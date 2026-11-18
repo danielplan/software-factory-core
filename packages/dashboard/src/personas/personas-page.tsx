@@ -212,7 +212,7 @@ function PersonaBody({
             on: tab === "signals",
           },
           {
-            name: "Tests",
+            name: "AI testers",
             count: page.tests.length,
             href: personaHash(persona.id, {}),
             on: tab === "tests",

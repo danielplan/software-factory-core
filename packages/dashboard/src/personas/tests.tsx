@@ -1,22 +1,14 @@
-// A persona's tests: "What should <name> try in the app?" with Start test,
-// and the runs, the last one first. A run's page shows the task, who it
+// A persona's tests: sending an AI tester in (ai-testers.tsx, a
+// prototype), and the earlier runs, the last one first. A run's page shows the task, who it
 // ran as, what the kobold did step by step (what it expected, and whether
 // that happened) and the signals it filed. Tests run on this computer,
 // never on the live app.
 
-import { ChevronLeft, Crosshair } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft } from "lucide-react";
 
-import {
-  type KobblePersonaPage,
-  messageOf,
-  type PersonaTest,
-  post,
-  type TestPage,
-} from "@/api";
+import { type KobblePersonaPage, type PersonaTest, type TestPage } from "@/api";
 import { PersonaFace } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/problem-box";
-import { Button } from "@/components/ui/button";
 import { personaHash } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { CARD, Chevron, ROW } from "@/signals/bits";
@@ -24,6 +16,7 @@ import { agoOf, countWords } from "@/signals/view";
 import { type Read, useRead } from "@/lib/use-read";
 import { Markdown } from "@/components/markdown";
 
+import { AiTesters } from "./ai-testers";
 import { SignalLine } from "./signal-line";
 import { StatusChip, StatusIcon } from "./test-bits";
 
@@ -31,7 +24,10 @@ export function TestsTab({ page }: Readonly<{ page: KobblePersonaPage }>) {
   const { persona, tests } = page;
   return (
     <>
-      <StartTest persona={persona.id} name={persona.name} />
+      <AiTesters persona={persona} />
+      <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.01em]">
+        Earlier tests
+      </h2>
       <div className={CARD}>
         {tests.length === 0 && (
           <p className="p-[50px] text-center text-muted-foreground">
@@ -75,62 +71,6 @@ function resultWords(test: PersonaTest): string {
   return { queued: "Waiting", running: "Running", failed: "Failed" }[
     test.status
   ];
-}
-
-function StartTest({
-  persona,
-  name,
-}: Readonly<{ persona: string; name: string }>) {
-  const [task, setTask] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const start = () => {
-    setBusy(true);
-    post("/api/kobble/tests", { persona, task }).then(
-      () => {
-        setBusy(false);
-        setTask("");
-        setProblem(null);
-      },
-      (error: unknown) => {
-        setBusy(false);
-        setProblem(messageOf(error));
-      },
-    );
-  };
-  return (
-    <div className={cn(CARD, "mb-4 px-5 py-[18px]")}>
-      <textarea
-        aria-label="The task"
-        value={task}
-        rows={2}
-        placeholder={`What should ${name} try in the app?`}
-        onChange={(event) => {
-          setTask(event.target.value);
-        }}
-        className="min-h-[60px] w-full resize-none rounded-[14px] bg-ground px-4 py-3.5 outline-none placeholder:text-faint focus-visible:ring-[3px] focus-visible:ring-ring/30"
-      />
-      <div className="mt-3 flex flex-wrap items-center gap-2.5">
-        <span className="text-[12.5px] text-muted-foreground">
-          Runs on this computer, on the current app
-        </span>
-        {problem && (
-          <span role="alert" className="text-[12.5px] text-destructive">
-            {problem}
-          </span>
-        )}
-        <Button
-          size="pill"
-          className="ml-auto"
-          disabled={busy || !task.trim()}
-          onClick={start}
-        >
-          <Crosshair aria-hidden strokeWidth={2.2} className="size-3.5" />
-          Start test
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 export function TestRun({ id }: Readonly<{ id: string }>) {
