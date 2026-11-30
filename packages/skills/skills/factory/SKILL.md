@@ -27,6 +27,8 @@ Use the following skills to create the run and manage its progress:
 
 Read each skill when you need to use it. Each skill has its own instructions and approach.
 
+**Copies of your own.** When you make a worktree to work on a branch beside the project, it is yours to clear: once its pull request is merged, remove it (`git worktree remove <folder>`, never `--force`; the branch stays) and say so. Before that, check it has no changes and that nothing still runs in it (a dev server, a preview). The factory sweeps merged, clean copies too, while its builder runs; don't count on it. The factory's own copies (`<project>-factory-copies/`, `<project>-prototypes/`) are not yours to remove.
+
 **Committing a run.** Commit the run file when its plan is agreed (with the card's agreement, when it has one) and again when the run ends (`done` or `stopped`), with only the run's own files. A run left uncommitted is history nobody else can read.
 
 ## What you notice along the way

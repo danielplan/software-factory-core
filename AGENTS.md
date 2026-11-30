@@ -53,6 +53,9 @@ here reach every company with its next upgrade, so they are made with care.
   and open a pull request; never push to main directly. A product's release
   notes (the Releases page) are written from the pull requests merged since
   the last release, so work pushed straight to main ships unlisted.
+  Working in a worktree of your own, take it away once its pull request is
+  merged (`git worktree remove <folder>`; the branch stays). The factory
+  sweeps merged, clean copies too, but only while its builder runs.
 - **Extensions never talk to each other; they plug in.** An extension can
   be installed and removed, so no code reaches into another one: the core
   defines the plugs (the slots, what an extension brings: pages, Home

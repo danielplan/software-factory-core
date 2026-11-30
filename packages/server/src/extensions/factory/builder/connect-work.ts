@@ -23,6 +23,7 @@ import { readBoard } from "../../../connect/board-file.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { copyName, Jobs } from "./jobs.ts";
+import { sweepFor, sweepingAfterMerges } from "./sweep.ts";
 import {
   type CodeHost,
   codeHostFor,
@@ -99,7 +100,11 @@ export function workFor(
   });
   const work = new BoardWork({
     cards: found.cards,
-    pullRequests,
+    // Worktrees beside the project whose pull request was merged go.
+    pullRequests: sweepingAfterMerges(
+      pullRequests,
+      sweepFor(project, pullRequests, [copies, homeOf(project)]),
+    ),
     jobs,
     onChange,
     places: () => parallelCards(root),
