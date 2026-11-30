@@ -6,7 +6,7 @@
 // still ends with "continue".
 
 // Sessions in a row on one card before the builder stops and asks.
-const CONTINUE_SESSIONS = 3;
+export const CONTINUE_SESSIONS = 3;
 // Sessions in a row that may add no commit.
 const STALLED_SESSIONS = 2;
 
@@ -17,8 +17,9 @@ export type Answer = { status: string; text: string };
 export type GaveUp = { text: string; note: "failed" | "out-of-sessions" };
 
 export type SessionSteps = {
-  // One session; true when earlier work on the branch exists.
-  session: (continued: boolean) => Promise<Answer>;
+  // One session (the n-th in a row); true when earlier work on the branch
+  // exists.
+  session: (continued: boolean, n: number) => Promise<Answer>;
   // The commit the branch is on.
   head: () => Promise<string>;
   // Tells the owner how far it is.
@@ -34,7 +35,7 @@ export async function runSessions(
   // (the copy is only made on the card's branch as it starts).
   let last: string | null = null;
   for (let n = 1; ; n++) {
-    const answer = await steps.session(continued || n > 1);
+    const answer = await steps.session(continued || n > 1, n);
     if (answer.status !== "continue") return { answer, gaveUp: null };
     const head = await steps.head();
     stalled = head === last ? stalled + 1 : 0;

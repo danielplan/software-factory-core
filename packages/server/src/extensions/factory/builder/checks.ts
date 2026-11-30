@@ -48,6 +48,9 @@ export async function checkWithFixes(options: {
   card?: number;
   shell?: Shell;
   onActivity: (line: string) => void;
+  // Which step it is at: the checks (after a round of fixing, which one),
+  // a round of fixing, pushing through the git hooks.
+  onStep?: (step: "checks" | "fix" | "push", round: number | null) => void;
   fix: (
     report: string,
     round: number,
@@ -55,49 +58,64 @@ export async function checkWithFixes(options: {
   // What the git hooks said when they refused the work; null when it went.
   publish?: () => Promise<string | null>;
 }): Promise<CheckOutcome & { blocked: string | null }> {
-  const { copy, available, base, onActivity } = options;
-  const check = async () => {
-    const changed = await changedFiles(copy, base);
-    const ran = await runChecks(
-      copy,
-      checksFor(copy, available, changed),
-      options.shell,
-      (c) => {
-        onActivity(`Checking ${c.name}: ${c.command}`);
-      },
-    );
-    const outcome = withReport(
-      withReport(
-        withReport(ran, libraryReport(copy, available, changed)),
-        extensionsReport(copy, available, changed),
-      ),
-      await knowledgeReport(copy),
-    );
-    if (options.card === undefined) return outcome;
-    return withReport(
-      outcome,
-      recordsNamedReport(
-        options.card,
-        recordsNotNamed(options.card, await changedFiles(copy, base, "added")),
-      ),
-    );
-  };
-  const checkAndPublish = async (): Promise<CheckOutcome> => {
-    const checked = await check();
+  const onStep = options.onStep ?? (() => undefined);
+  const checkAndPublish = async (
+    round: number | null,
+  ): Promise<CheckOutcome> => {
+    onStep("checks", round);
+    const checked = await checkOnce(options);
     if (!checked.passed || !options.publish) return checked;
+    onStep("push", null);
     const refused = await options.publish();
     return refused === null
       ? checked
       : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
   };
-  let checked = await checkAndPublish();
+  let checked = await checkAndPublish(null);
   for (let round = 1; !checked.passed && round <= FIX_ROUNDS; round++) {
+    onStep("fix", round);
     const answer = await options.fix(checked.report, round);
     if (answer.status === "blocked")
       return { ...checked, blocked: answer.text };
-    checked = await checkAndPublish();
+    checked = await checkAndPublish(round);
   }
   return { ...checked, blocked: null };
+}
+
+// The checks once, with every report of what is wrong.
+async function checkOnce(options: {
+  copy: string;
+  available: Available;
+  base: string;
+  card?: number;
+  shell?: Shell;
+  onActivity: (line: string) => void;
+}): Promise<CheckOutcome> {
+  const { copy, available, base, onActivity } = options;
+  const changed = await changedFiles(copy, base);
+  const ran = await runChecks(
+    copy,
+    checksFor(copy, available, changed),
+    options.shell,
+    (c) => {
+      onActivity(`Checking ${c.name}: ${c.command}`);
+    },
+  );
+  const outcome = withReport(
+    withReport(
+      withReport(ran, libraryReport(copy, available, changed)),
+      extensionsReport(copy, available, changed),
+    ),
+    await knowledgeReport(copy),
+  );
+  if (options.card === undefined) return outcome;
+  return withReport(
+    outcome,
+    recordsNamedReport(
+      options.card,
+      recordsNotNamed(options.card, await changedFiles(copy, base, "added")),
+    ),
+  );
 }
 
 const HOUR = 60 * 60_000;

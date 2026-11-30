@@ -6,6 +6,7 @@
 import type {
   Asking,
   CardView,
+  FlowAt,
   Stage,
   StuckView,
   WorkView,
@@ -63,6 +64,8 @@ export type FactoryView = {
     cards: number[];
     now: Record<number, string>;
     trace: Record<number, string[]>;
+    // Where it is in its flow on each card, and the steps before.
+    flow: Record<number, FlowAt[]>;
   };
 };
 
@@ -177,6 +180,7 @@ function builderOf(work: WorkView | null): FactoryView["builder"] {
     cards: cards.map((one) => one.number),
     // What it did on each card so far, step by step: its trace.
     trace: Object.fromEntries(cards.map((one) => [one.number, one.steps])),
+    flow: Object.fromEntries(cards.map((one) => [one.number, one.flow])),
     now: Object.fromEntries(
       cards.map((one) => [
         one.number,

@@ -51,6 +51,25 @@ export const cardViewSchema = z.object({
   hint: z.boolean().optional(),
 }) satisfies z.ZodType<ServedCard>;
 
+// Where the builder is in its flow on a card (the server's FlowAt).
+export const flowAtSchema = z.object({
+  step: z.enum([
+    "start",
+    "build",
+    "docs",
+    "main",
+    "settle",
+    "checks",
+    "fix",
+    "push",
+    "pr",
+    "comments",
+  ]),
+  round: z.number().nullable(),
+  of: z.number().nullable(),
+});
+export type FlowAt = z.infer<typeof flowAtSchema>;
+
 // A card the builder is on, and its steps so far.
 const workingSchema = z.object({
   number: z.number(),
@@ -58,6 +77,7 @@ const workingSchema = z.object({
   what: z.string(),
   activity: z.string().nullable(),
   steps: z.array(z.string()),
+  flow: z.array(flowAtSchema),
 });
 
 export const builderViewSchema = z.object({

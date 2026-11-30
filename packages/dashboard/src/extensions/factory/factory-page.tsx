@@ -99,8 +99,16 @@ function knownOf(view: FactoryView | null | undefined, number: number) {
   return {
     title: column?.cards.find((card) => card.number === number)?.title ?? null,
     place: column?.id ?? null,
-    trace: view?.builder.trace[number] ?? [],
+    work: builderOn(view, number),
     waiting: view?.waiting.find((one) => one.number === number) ?? null,
+  };
+}
+
+// What the builder did on the card so far, and where it is in its flow.
+function builderOn(view: FactoryView | null | undefined, number: number) {
+  return {
+    trace: view?.builder.trace[number] ?? [],
+    flow: view?.builder.flow[number] ?? [],
   };
 }
 

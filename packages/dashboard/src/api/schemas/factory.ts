@@ -10,6 +10,7 @@ import type {
   FactoryCard as ServedCard,
   FactoryView as Served,
 } from "../../../../server/src/extensions/factory/factory-view.ts";
+import { flowAtSchema } from "./work";
 
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 
@@ -77,6 +78,7 @@ export const factoryViewSchema = z.object({
     cards: z.array(z.number()),
     now: z.record(z.number(), z.string()),
     trace: z.record(z.number(), z.array(z.string())),
+    flow: z.record(z.number(), z.array(flowAtSchema)),
   }),
 }) satisfies z.ZodType<Served>;
 

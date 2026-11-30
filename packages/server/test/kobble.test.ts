@@ -364,6 +364,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           what: "building",
           activity: "Running the checks",
           steps: [],
+          flow: [{ step: "checks", round: null, of: null }],
         },
         also: [],
         activity: null,
@@ -402,6 +403,9 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
     assert.equal(view.builder.working, "#51 · Basket");
     assert.deepEqual(view.builder.cards, [51]);
     assert.deepEqual(view.builder.now, { 51: "Running the checks" });
+    assert.deepEqual(view.builder.flow, {
+      51: [{ step: "checks", round: null, of: null }],
+    });
     assert.equal(columnOf("#41", work), "Done");
     assert.equal(columnOf("#5", work), null);
     assert.deepEqual(factoryView(null, plugs).connected, false);

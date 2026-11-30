@@ -42,6 +42,13 @@ import { snapshotOf } from "./snapshot.ts";
 import { Unplaced } from "./unplaced.ts";
 import { clockOf } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
+import {
+  noteActivity,
+  noteStep,
+  type Running,
+  runningOf,
+  workingOf,
+} from "./running.ts";
 
 export const EVERY_MS = 60_000;
 
@@ -59,14 +66,6 @@ export type BoardWorkOptions = {
   // The builder on from the start (the factory's own board work); off
   // when not given, until it is switched on.
   building?: boolean;
-};
-
-// A job on a card, at its lane's place (its working copy).
-type Running = { job: Job; title: string; steps: string[]; place: number };
-const STEPS = 40;
-const WHAT: Record<Job["kind"], string> = {
-  build: "building",
-  feedback: "answering the review of",
 };
 
 export class BoardWork {
@@ -323,7 +322,7 @@ export class BoardWork {
   }
 
   private begin(job: Job, card: BoardCard, place: number): void {
-    const running: Running = { job, title: card.title, steps: [], place };
+    const running = runningOf(job, card.title, place);
     this.running.set(job.number, running);
     this.options.onChange();
     void this.options.jobs
@@ -331,10 +330,14 @@ export class BoardWork {
         job,
         card,
         (line) => {
-          running.steps = [...running.steps, line].slice(-STEPS);
+          noteActivity(running, line);
           this.options.onChange();
         },
         place,
+        (step, round, of) => {
+          noteStep(running, step, round, of);
+          this.options.onChange();
+        },
       )
       .then(({ pausedUntil }) => {
         if (pausedUntil) this.pausedUntil = pausedUntil;
@@ -348,16 +351,6 @@ export class BoardWork {
         void this.refresh();
       });
   }
-}
-
-function workingOf(one: Running) {
-  return {
-    number: one.job.number,
-    title: one.title,
-    what: WHAT[one.job.kind],
-    activity: one.steps.at(-1) ?? null,
-    steps: [...one.steps],
-  };
 }
 
 const messageOf = (error: unknown): string =>

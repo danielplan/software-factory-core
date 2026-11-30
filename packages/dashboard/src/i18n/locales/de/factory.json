@@ -127,5 +127,121 @@
     "didItWork": "Fragt, ob es geklappt hat",
     "byHand": "Von Hand bearbeitet",
     "other": "Neuigkeit"
+  },
+  "flow": {
+    "title": "Wie der Builder daran arbeitet",
+    "nowAt": "Jetzt: {{step}}. Zeig auf ein Kästchen, um zu sehen, was der Builder dort tut.",
+    "notNow": "Der Builder arbeitet gerade nicht an dieser Karte. Zeig auf ein Kästchen, um zu sehen, was er dort tut.",
+    "session": "Sitzung {{n}} von {{of}}",
+    "round": "Runde {{n}} von {{of}}",
+    "edges": {
+      "yes": "ja",
+      "no": "nein",
+      "notYet": "noch nicht",
+      "stuck": "blockiert",
+      "done": "fertig",
+      "red": "rot",
+      "redAfter": "noch rot",
+      "green": "grün",
+      "refused": "abgelehnt"
+    },
+    "nodes": {
+      "fromTodo": {
+        "label": "Aus To do",
+        "about": "Die Karte ist vereinbart und liegt in To do. Der Builder nimmt sie, sobald er einen freien Platz hat und die Karten, auf die sie wartet, fertig sind."
+      },
+      "start": {
+        "label": "Nimmt die Karte",
+        "about": "Er schiebt die Karte nach In progress und schreibt das auf die Karte. Die Karte bekommt eine eigene Arbeitskopie auf ihrem eigenen Branch."
+      },
+      "byHand": {
+        "label": "Arbeitet jemand von Hand daran?",
+        "about": "Ist der Branch der Karte in einer Kopie offen, die nicht der Factory gehört, arbeitet ein Mensch daran. Dann überlässt der Builder ihm die Karte und baut nichts."
+      },
+      "leftToThem": {
+        "label": "Ihnen überlassen",
+        "about": "Die Karte bleibt in In progress für die Person, die daran arbeitet. Zum Zurückgeben die Kopie auf einen anderen Branch wechseln und die Karte nach To do schieben."
+      },
+      "build": {
+        "label": "Baut den Plan",
+        "about": "Claude Code arbeitet auf dem Branch der Karte nach dem vereinbarten Plan: schreibt den Code, schaut sich die App in einem eigenen Browser an und committet. Bis zu drei Sitzungen am Stück."
+      },
+      "finished": {
+        "label": "Fertig?",
+        "about": "Jede Sitzung endet mit einem Wort. Noch nicht fertig: eine weitere Sitzung. Blockiert, zwei Sitzungen ohne Fortschritt oder drei Sitzungen verbraucht: er hält an und fragt dich."
+      },
+      "asksYou": {
+        "label": "Fragt dich",
+        "about": "Die Karte geht nach Backlog, als festgefahren markiert, mit dem Grund. Was er gebaut hat, bleibt in der Kopie der Factory und wird nicht gepusht. Schreib einen Hinweis und schieb die Karte nach To do, damit er es noch einmal versucht."
+      },
+      "docsOwed": {
+        "label": "Brauchen die Docs das?",
+        "about": "Hat sich der Code geändert, aber keine Wissensdatei (docs/, BLUEPRINT.md, AGENTS.md), und sagt der Lauf nicht warum, sind die Docs ein Update schuldig."
+      },
+      "docs": {
+        "label": "Aktualisiert die Docs",
+        "about": "Eine Runde, damit die Wissensbasis mit dem Code Schritt hält."
+      },
+      "main": {
+        "label": "Holt das neueste main",
+        "about": "Inzwischen wurden vielleicht andere Karten gemergt. Er holt das neueste main in den Branch, damit die Prüfungen auf dem laufen, was main sein wird."
+      },
+      "clash": {
+        "label": "Konflikt mit main?",
+        "about": "Kollidieren auf dem Branch geänderte Dateien mit auf main geänderten?"
+      },
+      "settle": {
+        "label": "Löst den Konflikt",
+        "about": "Der Builder holt main noch einmal und löst die kollidierenden Dateien. Schafft er es nicht, hält er an und fragt dich."
+      },
+      "checks": {
+        "label": "Führt die Prüfungen aus",
+        "about": "Die Factory selbst führt den verify-Befehl jedes berührten Produkts aus, dazu ihre eigenen Prüfungen: Bibliotheken, Erweiterungen, Wissensbasis, Namen der Einträge."
+      },
+      "green": {
+        "label": "Alles grün?",
+        "about": "Grün: er pusht. Rot: eine Runde Korrekturen, bis zu drei. Nach drei noch rot: er hält an und fragt dich. Arbeit mit roten Prüfungen wird nie gepusht."
+      },
+      "stillRed": {
+        "label": "Fragt dich",
+        "about": "Nach drei Runden sind die Prüfungen noch rot: Die Karte geht nach Backlog, als festgefahren markiert, mit dem Fehlerbericht. Die Arbeit bleibt ungepusht in der Kopie der Factory."
+      },
+      "fix": {
+        "label": "Behebt, was rot ist",
+        "about": "Der Builder bekommt den Fehlerbericht und behebt jede rote Prüfung, auch eine, die schon vor seiner Änderung rot war. Dann laufen die Prüfungen erneut."
+      },
+      "push": {
+        "label": "Pusht den Branch",
+        "about": "Er committet und pusht durch die eigenen Git-Hooks des Repositorys. Was die Hooks ablehnen, zählt als rote Prüfung und geht in die Korrektur."
+      },
+      "pr": {
+        "label": "Öffnet den Pull Request",
+        "about": "Er öffnet den Pull Request oder aktualisiert ihn, mit dem, was er getan hat, und den Screenshots des Branches, und schreibt auf die Karte, dass sie bereit ist."
+      },
+      "review": {
+        "label": "Review",
+        "about": "Die Karte geht nach Review. Deine Kommentare auf der Karte oder im Pull Request holen den Builder zurück."
+      },
+      "fromReview": {
+        "label": "Review-Kommentar",
+        "about": "Du hast nach dem letzten Wort des Builders auf die Karte oder ihren Pull Request geschrieben."
+      },
+      "comments": {
+        "label": "Beantwortet die Kommentare",
+        "about": "Auf demselben Branch ändert der Builder, was die Kommentare verlangen."
+      },
+      "answered": {
+        "label": "Ging es?",
+        "about": "Kann er nicht tun, was verlangt wurde, sagt er im Pull Request warum und wartet auf dich."
+      },
+      "asksOnPr": {
+        "label": "Fragt dich im PR",
+        "about": "Er schreibt in den Pull Request, was er von dir braucht."
+      },
+      "replies": {
+        "label": "Antwortet im PR",
+        "about": "Er schreibt in den Pull Request, was er geändert hat. Ein Entwurf wird bereit, sobald die Prüfungen bestehen."
+      }
+    }
   }
 }

@@ -10,6 +10,7 @@ import type {
 } from "@software-factory/core";
 
 import type { Board } from "./connect/board-file.ts";
+import type { FlowAt } from "./flow-step.ts";
 import type { PartView } from "@software-factory/launcher";
 
 export type KitView = {
@@ -76,6 +77,8 @@ export type CardView = {
 // What the builder is doing: on or off, the card it works on, its last
 // step, and what went wrong last.
 // A card the builder is on: what kind of work, and its latest step.
+export type { FlowAt, FlowStep } from "./flow-step.ts";
+
 type Working = {
   number: number;
   title: string;
@@ -83,6 +86,8 @@ type Working = {
   activity: string | null;
   // Everything it did on the card so far (its last steps), oldest first.
   steps: string[];
+  // Where it is in its flow, and the steps before, oldest first.
+  flow: FlowAt[];
 };
 
 export type BuilderView = {

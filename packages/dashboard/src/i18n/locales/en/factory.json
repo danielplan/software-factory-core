@@ -127,5 +127,121 @@
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
     "other": "Update"
+  },
+  "flow": {
+    "title": "How the builder works on it",
+    "nowAt": "Now: {{step}}. Point at a box to see what the builder does there.",
+    "notNow": "The builder isn't on this card right now. Point at a box to see what it does there.",
+    "session": "Session {{n}} of {{of}}",
+    "round": "Round {{n}} of {{of}}",
+    "edges": {
+      "yes": "yes",
+      "no": "no",
+      "notYet": "not yet",
+      "stuck": "blocked",
+      "done": "done",
+      "red": "red",
+      "redAfter": "still red",
+      "green": "green",
+      "refused": "refused"
+    },
+    "nodes": {
+      "fromTodo": {
+        "label": "From To do",
+        "about": "The card was agreed and is in To do. The builder takes it when it has a free place and the cards it waits for are done."
+      },
+      "start": {
+        "label": "Takes the card",
+        "about": "It moves the card to In progress and says so on the card. The card gets a working copy of its own, on its own branch."
+      },
+      "byHand": {
+        "label": "Someone on it by hand?",
+        "about": "If the card's branch is open in a copy that isn't the factory's, a person works on it. Then the builder leaves the card to them and builds nothing."
+      },
+      "leftToThem": {
+        "label": "Left to them",
+        "about": "The card stays in In progress for the person who works on it. To hand it back, switch that copy to another branch and move the card to To do."
+      },
+      "build": {
+        "label": "Builds the plan",
+        "about": "Claude Code works on the card's branch from the agreed plan: it writes the code, looks at the app in a browser of its own and commits. Up to three sessions in a row."
+      },
+      "finished": {
+        "label": "Finished?",
+        "about": "Each session ends with a word. Not finished yet: another session. Blocked, two sessions that add nothing, or three sessions used: it stops and asks you."
+      },
+      "asksYou": {
+        "label": "Asks you",
+        "about": "The card goes to Backlog, marked stuck, with why. What it built stays in the factory's copy and isn't pushed. Write a hint and move the card to To do to let it try again."
+      },
+      "docsOwed": {
+        "label": "Docs need it?",
+        "about": "When the code changed but no knowledge file did (docs/, BLUEPRINT.md, AGENTS.md), and the run doesn't say why, the docs owe an update."
+      },
+      "docs": {
+        "label": "Updates the docs",
+        "about": "One round to keep the knowledge base in step with the code."
+      },
+      "main": {
+        "label": "Brings in the newest main",
+        "about": "Other cards may have been merged meanwhile. It brings the newest main into the branch, so the checks run on what main will be."
+      },
+      "clash": {
+        "label": "Clash with main?",
+        "about": "Do files changed on the branch clash with files changed on main?"
+      },
+      "settle": {
+        "label": "Settles the clash",
+        "about": "The builder brings main in again and settles the clashing files. If it can't, it stops and asks you."
+      },
+      "checks": {
+        "label": "Runs the checks",
+        "about": "The factory itself runs the verify command of every product the branch touches, and its own checks: libraries, extensions, the knowledge base, how records are named."
+      },
+      "green": {
+        "label": "All green?",
+        "about": "Green: it pushes. Red: a round of fixing, up to three. Still red after three: it stops and asks you. Work with red checks is never pushed."
+      },
+      "stillRed": {
+        "label": "Asks you",
+        "about": "After three rounds the checks are still red: the card goes to Backlog, marked stuck, with the failing report. The work stays in the factory's copy, not pushed."
+      },
+      "fix": {
+        "label": "Fixes what is red",
+        "about": "The builder gets the failing report and fixes every red check, also one that was red before its change. Then the checks run again."
+      },
+      "push": {
+        "label": "Pushes the branch",
+        "about": "It commits and pushes through the repository's own git hooks. What the hooks refuse counts as a red check and goes to fixing."
+      },
+      "pr": {
+        "label": "Opens the pull request",
+        "about": "It opens the pull request, or updates it, with what it did and the screenshots the branch adds, and says on the card that it's ready."
+      },
+      "review": {
+        "label": "Review",
+        "about": "The card moves to Review. Your comments on it or on the pull request bring the builder back."
+      },
+      "fromReview": {
+        "label": "Review comment",
+        "about": "You wrote on the card or its pull request after the builder's last word."
+      },
+      "comments": {
+        "label": "Answers the comments",
+        "about": "On the same branch, the builder changes what the comments ask for."
+      },
+      "answered": {
+        "label": "Could it?",
+        "about": "If it can't do what was asked, it says why on the pull request and waits for you."
+      },
+      "asksOnPr": {
+        "label": "Asks you on the PR",
+        "about": "It says on the pull request what it needs from you."
+      },
+      "replies": {
+        "label": "Replies on the PR",
+        "about": "It says on the pull request what it changed. A draft becomes ready once the checks pass."
+      }
+    }
   }
 }

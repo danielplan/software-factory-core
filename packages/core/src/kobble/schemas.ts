@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
+import { fromOneTask } from "./one-task.ts";
 import { reproSchema } from "./repro.ts";
 
 // An id that is also a file or folder name: letters, digits and dashes.
@@ -422,20 +423,6 @@ export const personaTestSchema = z.preprocess(
       .optional(),
   }),
 );
-
-// A test written before tests had days (a mission: one task) reads as a
-// test of one day with that task as its only situation.
-function fromOneTask(value: unknown): unknown {
-  if (typeof value !== "object" || value === null || !("task" in value))
-    return value;
-  const { task, ...rest } = value as Record<string, unknown>;
-  return {
-    title: task,
-    story: "",
-    days: [{ title: "", situations: [task] }],
-    ...rest,
-  };
-}
 
 // When the live app was last read, and where to go on from next time.
 export const syncStateSchema = z.strictObject({

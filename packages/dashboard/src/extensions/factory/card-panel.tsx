@@ -30,7 +30,9 @@ import {
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
+import type { FlowAt } from "@/api/schemas/work";
 import { type CardType, TypeMenu } from "@/components/card-type";
+import { BuildFlow } from "./build-flow";
 import type { Waiting } from "./answer-text";
 import { Heading, History, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
@@ -41,7 +43,7 @@ export function CardPanel({
   number,
   title,
   place,
-  trace,
+  work,
   waiting,
   onClose,
   onDelete,
@@ -51,8 +53,8 @@ export function CardPanel({
   title: string | null;
   // The board's column it is in, when the board shows it.
   place: Place | null;
-  // What the builder did on it so far, while it builds.
-  trace: string[];
+  // What the builder did on it so far, and where it is in its flow.
+  work: { trace: string[]; flow: FlowAt[] };
   // The question it waits on, as the box above the columns shows it.
   waiting: Waiting | null;
   onClose: () => void;
@@ -100,7 +102,8 @@ export function CardPanel({
           <Body
             panel={panel}
             place={place}
-            trace={trace}
+            trace={work.trace}
+            flow={work.flow}
             waiting={waiting}
             // The answer is on the card now: read it again, so its bubble
             // and the new status show.
@@ -201,18 +204,21 @@ const WHERE: Record<Where, LucideIcon> = {
 };
 
 // The parts, top to bottom: the head (title and the one status line), what
-// Needs you (only an open question), the pull request, what it asks for and
-// the History.
+// Needs you (only an open question), how the builder works on it (while it
+// is in progress, or the builder is on it), the pull request, what it asks
+// for and the History.
 function Body({
   panel,
   place,
   trace,
+  flow,
   waiting,
   onSent,
 }: Readonly<{
   panel: Panel;
   place: Place | null;
   trace: string[];
+  flow: FlowAt[];
   waiting: Waiting | null;
   onSent: () => void;
 }>) {
@@ -256,6 +262,9 @@ function Body({
             </div>
           )}
         </section>
+      )}
+      {(place === "building" || flow.length > 0) && (
+        <BuildFlow flow={flow} inReview={place === "review"} />
       )}
       {panel.pullRequest && <PullRequest pr={panel.pullRequest} />}
       {panel.about && (

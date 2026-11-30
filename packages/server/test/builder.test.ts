@@ -36,8 +36,13 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       { title: "Old", stage: "review", body: "", comments: [], closed: true },
     ],
   ]);
+  // Where the builder is in its flow, as it fixes the checks.
+  let flowAtFix: string[] = [];
   const { claude, prompts } = pretendClaude((options) => {
     if (options.prompt.includes("make the checks pass")) {
+      flowAtFix = (work.view().builder.working?.flow ?? []).map((at) =>
+        [at.step, at.round, at.of].filter((one) => one !== null).join(" "),
+      );
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
       return "Fixed the test.\nSTATUS: done";
     }
@@ -67,6 +72,13 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   assert.equal(kept.get(4)?.stage, "done");
   // Built: the checks failed once, the builder fixed them, they passed.
   assert.deepEqual(checks, ["npm ci", "npm test", "npm ci", "npm test"]);
+  assert.deepEqual(flowAtFix, [
+    "start",
+    "build 1 3",
+    "main",
+    "checks",
+    "fix 1 3",
+  ]);
   assert.ok(prompts.some((p) => p.includes("1 test failed")));
   const card2 = kept.get(2);
   assert.equal(card2?.stage, "review");

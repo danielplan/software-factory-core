@@ -92,6 +92,7 @@ test("the kobold's card says what it works on, or that it rests", () => {
             what: "building",
             activity: null,
             steps: [],
+            flow: [],
           },
           also: [],
           activity: null,

@@ -34,6 +34,20 @@ at the foot. The status line and the note lines come from the factory's
 notes on the card (`note` on each message of the card's read) and the board's
 column (`card-view.ts`).
 
+A card in In progress (or one the builder is on) also shows **How the
+builder works on it**: the builder's flow as a chart (React Flow), with each
+step as a box, each decision as a rhombus with its answers on the arrows,
+the stops that need a person and the ends as pills. Two flows: building a
+card from To do (take the card, someone on it by hand?, build in sessions,
+finished?, docs owed?, newest main, clash?, checks, all green?, fix rounds,
+push, pull request, Review) and answering review comments (answer, could
+it?, then the same newest main, checks and push, reply on the pull
+request). The step it is at now stands out with its session or round, the
+steps before are ticked; pointing at a box says below the chart what the
+builder does there. The builder reports each step as it reaches it (`flow`
+on each card it works on, from `builder/running.ts`); the chart's boxes and
+arrows are in `build-flow-graph.ts`.
+
 A card's question is answered the same way in the panel and in the box above
 the columns (`AskForm`): the answer is posted on the card as if written on
 GitHub, and the question leaves both. The box's head is one line (number,

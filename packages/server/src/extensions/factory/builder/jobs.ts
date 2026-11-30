@@ -13,18 +13,12 @@
 
 import { type Available, type Claude } from "@software-factory/core";
 
+import type { FlowStep } from "../../../api.ts";
 import type { Browser } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { copyName, headOf, publishBranch } from "./branches.ts";
-import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
-import {
-  changedFiles,
-  checkWithFixes,
-  failedChecksSection,
-  FIX_ROUNDS,
-  type Shell,
-} from "./checks.ts";
+import { checkWithFixes, FIX_ROUNDS, type Shell } from "./checks.ts";
 import type { BoardCard, Job } from "./decide.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
@@ -33,9 +27,10 @@ import { buildPrompt, feedbackPrompt, fixChecksPrompt } from "./prompts.ts";
 import { onNewestMain } from "./newest-main.ts";
 import { markComment, type Note, pausedComment, readNote } from "./protocol.ts";
 import { openOrUpdate } from "./pull-requests.ts";
-import { runSessions } from "./sessions.ts";
+import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { Paused, pausedText } from "./usage-limit.ts";
+import { giveUp, stuckOn } from "./stuck-on.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
 export type { BuildCopy } from "./turn.ts";
@@ -69,13 +64,14 @@ type Place = {
   chat: () => Promise<ReadCopy>;
   build: () => Promise<BuildCopy>;
   name: string;
+  step: Step;
 };
 
 const BUILD_TIME_MS = 3 * 60 * 60_000;
 
-// How the owner lets the builder try again on a card it gave up on.
-const HAND_BACK =
-  "The card waits in **Backlog**, marked stuck: write a hint here (or on the Factory page) and move it to **To do** to let the builder try again.";
+// Says which step of its flow the job is at: a step it repeats with which
+// time it is, of how many.
+export type Step = (step: FlowStep, round?: number, of?: number) => void;
 
 export class Jobs {
   private readonly options: JobsOptions;
@@ -91,11 +87,13 @@ export class Jobs {
     card: BoardCard,
     onActivity: (line: string) => void,
     place = 1,
+    step: Step = () => undefined,
   ): Promise<{ pausedUntil: Date | null }> {
     const at: Place = {
       chat: () => this.options.copies.chat(place),
       build: () => this.options.copies.build(place),
       name: copyName(job.lane, place),
+      step,
     };
     try {
       if (job.kind === "build") await this.build(card, at, onActivity);
@@ -121,6 +119,7 @@ export class Jobs {
     onActivity: (line: string) => void,
   ) {
     const { cards } = this.options;
+    at.step("start");
     if (
       await byHand(card, at, this.options.cards, (text) =>
         this.say(card.number, text, "by-hand"),
@@ -140,8 +139,15 @@ export class Jobs {
       if (card.stuck) await cards.markStuck?.(card.number, false);
     }
     const { answer, gaveUp } = await runSessions(continued, {
-      session: (earlier) =>
-        this.agent(card, at, buildPrompt(card, earlier, at.name), onActivity),
+      session: (earlier, n) => {
+        at.step("build", n, CONTINUE_SESSIONS);
+        return this.agent(
+          card,
+          at,
+          buildPrompt(card, earlier, at.name),
+          onActivity,
+        );
+      },
       head: async () => headOf((await at.build()).path),
       progress: (n, of, text) =>
         this.say(
@@ -151,27 +157,21 @@ export class Jobs {
         ),
     });
     if (gaveUp !== null) {
-      await this.giveUp(card, at, gaveUp.text, gaveUp.note, null);
+      await giveUp(this.options, card, at, gaveUp);
       return;
     }
     if (answer.status === "blocked") {
-      await this.stuck(card.number, answer.text, "blocked");
+      await stuckOn(this.options.cards, card.number, answer.text, "blocked");
       return;
     }
     if (answer.status !== "done") {
-      await this.giveUp(card, at, answer.text, "failed", null);
+      await giveUp(this.options, card, at, {
+        text: answer.text,
+        note: "failed",
+      });
       return;
     }
     await this.checkedPullRequest(card, at, answer.text, onActivity);
-  }
-
-  // The builder is stuck on the card (a question, or it gave up): it says
-  // why, and the card waits in Backlog, marked stuck, for the owner.
-  private async stuck(number: number, text: string, note: Note) {
-    const { cards } = this.options;
-    await this.say(number, text, note);
-    await cards.markStuck?.(number, true);
-    await cards.move(number, "backlog");
   }
 
   // A build the builder calls done: the checks, then the pull request.
@@ -182,24 +182,29 @@ export class Jobs {
     onActivity: (line: string) => void,
   ) {
     const { cards, codeHost } = this.options;
-    await keepKnowledge(card, at, codeHost.baseBranch, (prompt) =>
-      this.agent(card, at, prompt, onActivity),
-    );
+    await keepKnowledge(card, at, codeHost.baseBranch, (prompt) => {
+      at.step("docs");
+      return this.agent(card, at, prompt, onActivity);
+    });
     const checked = await this.checkAndPush(card, at, onActivity);
     if (checked.blocked !== null) {
-      await this.stuck(card.number, checked.blocked, "blocked");
-      return;
-    }
-    if (!checked.passed) {
-      await this.giveUp(
-        card,
-        at,
-        `${text}\n\nThe work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`,
-        "checks-failed",
-        checked.report,
+      await stuckOn(
+        this.options.cards,
+        card.number,
+        checked.blocked,
+        "blocked",
       );
       return;
     }
+    if (!checked.passed) {
+      await giveUp(this.options, card, at, {
+        text: `${text}\n\nThe work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`,
+        note: "checks-failed",
+        report: checked.report,
+      });
+      return;
+    }
+    at.step("pr");
     const url = await this.pullRequest(card, at, text);
     await this.say(
       card.number,
@@ -207,30 +212,6 @@ export class Jobs {
       "review-ready",
     );
     await cards.move(card.number, "review");
-  }
-
-  // The builder gave up: what it did so far stays in the factory's copy, on
-  // the card's branch, never pushed while its checks fail; the card waits in
-  // Backlog, stuck, for the owner, with what is wrong.
-  private async giveUp(
-    card: BoardCard,
-    at: Place,
-    text: string,
-    note: Note,
-    report: string | null,
-  ) {
-    const copy = await at.build();
-    const base = await this.options.codeHost.baseBranch();
-    const changed = (await changedFiles(copy.path, base)).length > 0;
-    const failed = report === null ? "" : `\n\n${failedChecksSection(report)}`;
-    const kept = changed
-      ? `What it did so far stays in the factory's copy, on the branch \`${branchOf(card.number)}\`: it is not pushed while its checks do not pass.`
-      : "It changed nothing yet.";
-    await this.stuck(
-      card.number,
-      `${text}${failed}\n\n${kept}\n\n${HAND_BACK}`,
-      note,
-    );
   }
 
   private async feedback(
@@ -246,6 +227,7 @@ export class Jobs {
       )
     )
       return;
+    at.step("comments");
     const answer = await this.agent(
       card,
       at,
@@ -315,9 +297,13 @@ export class Jobs {
     at: Place,
     onActivity: (line: string) => void,
   ) {
+    at.step("main");
     const clashed = await onNewestMain(
       await at.build(),
-      (prompt) => this.agent(card, at, prompt, onActivity),
+      (prompt) => {
+        at.step("settle");
+        return this.agent(card, at, prompt, onActivity);
+      },
       card,
       onActivity,
     );
@@ -329,6 +315,9 @@ export class Jobs {
       card: card.number,
       ...(this.options.shell ? { shell: this.options.shell } : {}),
       onActivity,
+      onStep: (name, round) => {
+        at.step(name, round ?? undefined, FIX_ROUNDS);
+      },
       fix: (report, round) =>
         this.agent(
           card,
