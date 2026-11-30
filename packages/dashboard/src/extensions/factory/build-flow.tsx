@@ -9,16 +9,12 @@ import "@xyflow/react/dist/style.css";
 
 import {
   type Edge,
-  Handle,
   MarkerType,
-  type Node,
-  type NodeProps,
-  Position,
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
 import type { TFunction } from "i18next";
-import { Check, Route } from "lucide-react";
+import { Route } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -31,10 +27,10 @@ import {
   nowIn,
   type NodeId,
   type Shape,
-  type Side,
   type Where,
   whereOf,
 } from "./build-flow-graph";
+import { type BoxNode, NODE_TYPES, type State } from "./build-flow-box";
 import { Heading, STEP } from "./card-history";
 
 // The grid: the distance between columns and between rows, each shape's
@@ -47,140 +43,16 @@ const SIZE: Record<Shape, { width: number; height: number }> = {
   stop: { width: 112, height: 32 },
   end: { width: 140, height: 30 },
 };
+// A step beside the main line is narrower, so the answers on the arrows
+// to it stay readable.
+const SIDE_STEP = 132;
 const WIDTH = COLUMN * 2 + SIZE.step.width;
 
-type State = "now" | "passed" | "ahead";
-type BoxData = {
-  shape: Shape;
-  label: string;
-  // Which session or round, at the step it is at now.
-  detail: string | null;
-  state: State;
-  chosen: boolean;
-};
-type BoxNode = Node<BoxData, "box">;
-
-const POSITION: Record<Side, Position> = {
-  t: Position.Top,
-  b: Position.Bottom,
-  l: Position.Left,
-  r: Position.Right,
-};
-const HANDLE = "!size-1 !min-h-0 !min-w-0 !border-0 !bg-transparent";
-
-// Every side takes lines in and lets them out.
-function Handles() {
-  return (Object.keys(POSITION) as Side[]).map((side) => (
-    <span key={side}>
-      <Handle
-        id={`${side}-in`}
-        type="target"
-        position={POSITION[side]}
-        isConnectable={false}
-        className={HANDLE}
-      />
-      <Handle
-        id={`${side}-out`}
-        type="source"
-        position={POSITION[side]}
-        isConnectable={false}
-        className={HANDLE}
-      />
-    </span>
-  ));
+function sizeOf(shape: Shape, col: number) {
+  return shape === "step" && col !== 0
+    ? { ...SIZE.step, width: SIDE_STEP }
+    : SIZE[shape];
 }
-
-function Box({ data }: NodeProps<BoxNode>) {
-  return data.shape === "decision" ? (
-    <Rhombus data={data} />
-  ) : (
-    <Plain data={data} />
-  );
-}
-
-// A decision: a rhombus with its question inside.
-function Rhombus({ data }: Readonly<{ data: BoxData }>) {
-  const { width, height } = SIZE.decision;
-  const points = [
-    [width / 2, 1],
-    [width - 1, height / 2],
-    [width / 2, height - 1],
-    [1, height / 2],
-  ]
-    .map((point) => point.join(","))
-    .join(" ");
-  return (
-    <div
-      style={{ width, height }}
-      className="relative grid cursor-pointer place-items-center"
-    >
-      <svg
-        aria-hidden
-        viewBox={`0 0 ${String(width)} ${String(height)}`}
-        className="absolute inset-0 overflow-visible"
-      >
-        <polygon
-          points={points}
-          className={cn(
-            "fill-card stroke-arrow",
-            data.chosen && "stroke-wash-foreground",
-          )}
-          strokeWidth={data.chosen ? 2 : 1.25}
-        />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center px-8 text-center text-[11px] leading-tight font-medium">
-        {data.label}
-      </span>
-      <Handles />
-    </div>
-  );
-}
-
-const PLAIN: Record<Exclude<Shape, "decision">, string> = {
-  step: "rounded-lg border border-border-soft bg-card",
-  stop: "rounded-full border border-dashed border-warning/60 bg-warning/[0.07] text-[11px]",
-  end: "rounded-full bg-ground text-[11px] font-medium text-muted-foreground",
-};
-const STATE: Record<State, string> = {
-  now: "border-wash-foreground/50 bg-wash font-semibold text-wash-foreground shadow-[0_0_0_4px_var(--wash)]",
-  passed: "text-muted-foreground",
-  ahead: "",
-};
-
-// A step, a stop or an end: a box or a pill.
-function Plain({ data }: Readonly<{ data: BoxData }>) {
-  const shape = data.shape === "decision" ? "step" : data.shape;
-  return (
-    <div
-      style={SIZE[shape]}
-      className={cn(
-        "flex cursor-pointer items-center justify-center gap-1.5 px-2.5 text-center text-[11.5px] leading-tight",
-        PLAIN[shape],
-        STATE[data.state],
-        data.chosen && "ring-2 ring-wash-foreground/40",
-      )}
-    >
-      {data.state === "now" && (
-        <span
-          aria-hidden
-          className="size-1.5 flex-none animate-breathe rounded-full bg-wash-foreground"
-        />
-      )}
-      {data.state === "passed" && (
-        <Check aria-hidden className="size-3 flex-none text-success" />
-      )}
-      <span className="grid">
-        <span>{data.label}</span>
-        {data.detail && (
-          <span className="text-[10px] font-normal">{data.detail}</span>
-        )}
-      </span>
-      <Handles />
-    </div>
-  );
-}
-
-const NODE_TYPES = { box: Box };
 
 const COLOURS = {
   "--xy-background-color": "transparent",
@@ -221,7 +93,7 @@ function boxesOf(
 ): BoxNode[] {
   const detail = detailOf(where, m);
   return chart.nodes.map((node) => {
-    const size = SIZE[node.shape];
+    const size = sizeOf(node.shape, node.col);
     const now = node.step !== undefined && node.step === where.now;
     const passed = node.step !== undefined && where.passed.has(node.step);
     return {
@@ -233,6 +105,7 @@ function boxesOf(
       },
       data: {
         shape: node.shape,
+        size,
         label: m(`factory.flow.nodes.${node.id}.label`),
         detail: now ? detail : null,
         state: stateOf(now, passed),
@@ -311,6 +184,7 @@ function Chart({
         />
       </div>
       {shown && <Explained id={shown} />}
+      <p className="text-xs text-faint">{t("factory.flow.paused")}</p>
     </section>
   );
 }

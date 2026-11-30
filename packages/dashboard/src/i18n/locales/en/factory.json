@@ -138,41 +138,41 @@
       "yes": "yes",
       "no": "no",
       "notYet": "not yet",
-      "stuck": "blocked",
       "done": "done",
       "red": "red",
       "redAfter": "still red",
       "green": "green",
-      "refused": "refused"
+      "refused": "refused",
+      "stops": "stops"
     },
     "nodes": {
       "fromTodo": {
         "label": "From To do",
-        "about": "The card was agreed and is in To do. The builder takes it when it has a free place and the cards it waits for are done."
+        "about": "The card is in To do with its agreed plan. The builder takes it when it has a free place and the cards it waits for are done."
       },
       "start": {
         "label": "Takes the card",
-        "about": "It moves the card to In progress and says so on the card. The card gets a working copy of its own, on its own branch."
+        "about": "It moves the card to In progress and says on the card that it started (a card already there, it carries on). It works on the card's branch in a copy of its own."
       },
       "byHand": {
         "label": "Someone on it by hand?",
-        "about": "If the card's branch is open in a copy that isn't the factory's, a person works on it. Then the builder leaves the card to them and builds nothing."
+        "about": "Is the card's branch open in a copy that isn't the factory's? Then a person works on it, and the builder builds nothing."
       },
       "leftToThem": {
         "label": "Left to them",
-        "about": "The card stays in In progress for the person who works on it. To hand it back, switch that copy to another branch and move the card to To do."
+        "about": "It says so on the card and leaves it to them, in In progress. To hand it back, switch that copy to another branch and move the card to To do."
       },
       "build": {
         "label": "Builds the plan",
-        "about": "Claude Code works on the card's branch from the agreed plan: it writes the code, looks at the app in a browser of its own and commits. Up to three sessions in a row."
+        "about": "Claude Code works on the card's branch from the agreed plan: it writes the code, can look at the app in a browser of its own, and commits. Each session ends with a status word."
       },
       "finished": {
         "label": "Finished?",
-        "about": "Each session ends with a word. Not finished yet: another session. Blocked, two sessions that add nothing, or three sessions used: it stops and asks you."
+        "about": "Done: on to the docs. Not finished yet: another session, up to three in a row. Blocked, failed, two sessions that add no commit, or three sessions used: it stops."
       },
       "asksYou": {
         "label": "Asks you",
-        "about": "The card goes to Backlog, marked stuck, with why. What it built stays in the factory's copy and isn't pushed. Write a hint and move the card to To do to let it try again."
+        "about": "The card goes to Backlog, marked stuck, with why. What it built stays in the factory's copy, not pushed. Write a hint and move the card to To do (or press Continue after three sessions) to let it go on."
       },
       "docsOwed": {
         "label": "Docs need it?",
@@ -188,11 +188,11 @@
       },
       "clash": {
         "label": "Clash with main?",
-        "about": "Do files changed on the branch clash with files changed on main?"
+        "about": "Bringing in the newest main: do files changed on the branch clash with files changed on main?"
       },
       "settle": {
         "label": "Settles the clash",
-        "about": "The builder brings main in again and settles the clashing files. If it can't, it stops and asks you."
+        "about": "The builder brings main in again and settles the clashing files, in one turn."
       },
       "checks": {
         "label": "Runs the checks",
@@ -200,15 +200,11 @@
       },
       "green": {
         "label": "All green?",
-        "about": "Green: it pushes. Red: a round of fixing, up to three. Still red after three: it stops and asks you. Work with red checks is never pushed."
-      },
-      "stillRed": {
-        "label": "Asks you",
-        "about": "After three rounds the checks are still red: the card goes to Backlog, marked stuck, with the failing report. The work stays in the factory's copy, not pushed."
+        "about": "Green: it pushes. Red: a round of fixing, up to three, with the checks run again after each. Still red after three rounds: it stops. Work with red checks is never pushed."
       },
       "fix": {
         "label": "Fixes what is red",
-        "about": "The builder gets the failing report and fixes every red check, also one that was red before its change. Then the checks run again."
+        "about": "The builder gets the failing report and fixes every red check, also one that was red before its change. Then the checks run again. If it says only you can unblock it, it stops at once."
       },
       "push": {
         "label": "Pushes the branch",
@@ -224,24 +220,45 @@
       },
       "fromReview": {
         "label": "Review comment",
-        "about": "You wrote on the card or its pull request after the builder's last word."
+        "about": "The card is in Review, and you wrote on it or on its pull request after the builder's last word."
       },
       "comments": {
         "label": "Answers the comments",
-        "about": "On the same branch, the builder changes what the comments ask for."
+        "about": "On the card's branch, the builder changes what your comments ask for."
       },
       "answered": {
-        "label": "Could it?",
-        "about": "If it can't do what was asked, it says why on the pull request and waits for you."
+        "label": "Done?",
+        "about": "Done: on to the newest main and the checks. Not done (it can't, or needs you): it says why on the pull request."
       },
       "asksOnPr": {
         "label": "Asks you on the PR",
-        "about": "It says on the pull request what it needs from you."
+        "about": "It says on the pull request what it needs from you; the card stays in Review."
       },
       "replies": {
         "label": "Replies on the PR",
-        "about": "It says on the pull request what it changed. A draft becomes ready once the checks pass."
+        "about": "It answers on the pull request with what it changed. A draft pull request becomes ready again once the checks pass."
+      },
+      "settled": {
+        "label": "Settled?",
+        "about": "Settled: on to the checks. Not settled: it stops and says why."
+      },
+      "checksStop": {
+        "label": "Asks you",
+        "about": "The card goes to Backlog, marked stuck, with why: the clash it couldn't settle, or the checks that still fail. The work stays in the factory's copy, on the card's branch, not pushed."
+      },
+      "byHandPr": {
+        "label": "Someone on it by hand?",
+        "about": "Is the card's branch open in a copy that isn't the factory's? Then a person works on it, and the builder changes nothing."
+      },
+      "leftToThemPr": {
+        "label": "Left to them",
+        "about": "It says so on the pull request and leaves it to them."
+      },
+      "checksStopPr": {
+        "label": "Says so on the PR",
+        "about": "A clash it couldn't settle: it says why on the pull request. Checks still red after three rounds: the changes aren't pushed, the pull request becomes a draft, and it says what fails."
       }
-    }
+    },
+    "paused": "Any step can pause when Claude's usage limit is reached; the card carries on when it resets."
   }
 }

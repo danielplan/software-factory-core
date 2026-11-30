@@ -119,13 +119,13 @@ export class Jobs {
     onActivity: (line: string) => void,
   ) {
     const { cards } = this.options;
-    at.step("start");
     if (
       await byHand(card, at, this.options.cards, (text) =>
         this.say(card.number, text, "by-hand"),
       )
     )
       return;
+    at.step("start");
     const continued =
       card.stage === "doing" ||
       card.thread.some((m) => readNote(m.body) === "started");

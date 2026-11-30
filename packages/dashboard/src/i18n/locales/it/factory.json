@@ -139,41 +139,41 @@
       "yes": "sì",
       "no": "no",
       "notYet": "non ancora",
-      "stuck": "bloccato",
       "done": "fatto",
       "red": "rosso",
       "redAfter": "ancora rosso",
       "green": "verde",
-      "refused": "rifiutato"
+      "refused": "rifiutato",
+      "stops": "si ferma"
     },
     "nodes": {
       "fromTodo": {
         "label": "Da To do",
-        "about": "La card è stata concordata ed è in To do. Il builder la prende quando ha un posto libero e le card da cui dipende sono fatte."
+        "about": "La card è in To do con il suo piano concordato. Il builder la prende quando ha un posto libero e le card da cui dipende sono fatte."
       },
       "start": {
         "label": "Prende la card",
-        "about": "Sposta la card in In progress e lo scrive sulla card. La card riceve una copia di lavoro tutta sua, sul suo branch."
+        "about": "Sposta la card in In progress e scrive sulla card che ha iniziato (se è già lì, continua). Lavora sul branch della card in una copia tutta sua."
       },
       "byHand": {
         "label": "Qualcuno ci lavora a mano?",
-        "about": "Se il branch della card è aperto in una copia che non è della factory, ci lavora una persona. Allora il builder lascia la card a lei e non costruisce niente."
+        "about": "Il branch della card è aperto in una copia che non è della factory? Allora ci lavora una persona, e il builder non costruisce niente."
       },
       "leftToThem": {
         "label": "Lasciata a loro",
-        "about": "La card resta in In progress per chi ci lavora. Per restituirla, passa quella copia a un altro branch e sposta la card in To do."
+        "about": "Lo scrive sulla card e la lascia a loro, in In progress. Per restituirla, passa quella copia a un altro branch e sposta la card in To do."
       },
       "build": {
         "label": "Costruisce il piano",
-        "about": "Claude Code lavora sul branch della card a partire dal piano concordato: scrive il codice, guarda l'app in un browser tutto suo e fa commit. Fino a tre sessioni di fila."
+        "about": "Claude Code lavora sul branch della card a partire dal piano concordato: scrive il codice, può guardare l'app in un browser tutto suo e fa commit. Ogni sessione finisce con una parola di stato."
       },
       "finished": {
         "label": "Finito?",
-        "about": "Ogni sessione finisce con una parola. Non ancora finito: un'altra sessione. Bloccato, due sessioni che non aggiungono niente o tre sessioni usate: si ferma e ti chiede."
+        "about": "Fatto: si passa ai docs. Non ancora finito: un'altra sessione, fino a tre di fila. Bloccato, fallito, due sessioni senza commit o tre sessioni usate: si ferma."
       },
       "asksYou": {
         "label": "Ti chiede",
-        "about": "La card va in Backlog, segnata come bloccata, con il perché. Quello che ha costruito resta nella copia della factory e non viene pushato. Scrivi un suggerimento e sposta la card in To do per farlo riprovare."
+        "about": "La card va in Backlog, segnata come bloccata, con il perché. Quello che ha costruito resta nella copia della factory, non pushato. Scrivi un suggerimento e sposta la card in To do (o premi Continua dopo tre sessioni) per farlo proseguire."
       },
       "docsOwed": {
         "label": "Servono i docs?",
@@ -189,11 +189,11 @@
       },
       "clash": {
         "label": "Conflitto con main?",
-        "about": "I file cambiati sul branch sono in conflitto con quelli cambiati su main?"
+        "about": "Portando dentro il main più nuovo: i file cambiati sul branch sono in conflitto con quelli cambiati su main?"
       },
       "settle": {
         "label": "Risolve il conflitto",
-        "about": "Il builder riporta dentro main e risolve i file in conflitto. Se non ci riesce, si ferma e ti chiede."
+        "about": "Il builder riporta dentro main e risolve i file in conflitto, in un turno."
       },
       "checks": {
         "label": "Esegue i controlli",
@@ -201,15 +201,11 @@
       },
       "green": {
         "label": "Tutto verde?",
-        "about": "Verde: fa il push. Rosso: un giro di correzioni, fino a tre. Ancora rosso dopo tre: si ferma e ti chiede. Un lavoro con controlli rossi non viene mai pushato."
-      },
-      "stillRed": {
-        "label": "Ti chiede",
-        "about": "Dopo tre giri i controlli sono ancora rossi: la card va in Backlog, segnata come bloccata, con il rapporto degli errori. Il lavoro resta nella copia della factory, non pushato."
+        "about": "Verde: fa il push. Rosso: un giro di correzioni, fino a tre, con i controlli rieseguiti dopo ognuno. Ancora rosso dopo tre giri: si ferma. Un lavoro con controlli rossi non viene mai pushato."
       },
       "fix": {
         "label": "Corregge il rosso",
-        "about": "Il builder riceve il rapporto degli errori e corregge ogni controllo rosso, anche uno che era rosso prima della sua modifica. Poi i controlli girano di nuovo."
+        "about": "Il builder riceve il rapporto degli errori e corregge ogni controllo rosso, anche uno che era rosso prima della sua modifica. Poi i controlli girano di nuovo. Se dice che solo tu puoi sbloccarlo, si ferma subito."
       },
       "push": {
         "label": "Fa il push del branch",
@@ -225,24 +221,45 @@
       },
       "fromReview": {
         "label": "Commento di review",
-        "about": "Hai scritto sulla card o sulla sua pull request dopo l'ultima parola del builder."
+        "about": "La card è in Review e hai scritto su di essa o sulla sua pull request dopo l'ultima parola del builder."
       },
       "comments": {
         "label": "Risponde ai commenti",
-        "about": "Sullo stesso branch, il builder cambia quello che chiedono i commenti."
+        "about": "Sul branch della card, il builder cambia quello che chiedono i tuoi commenti."
       },
       "answered": {
-        "label": "Ci è riuscito?",
-        "about": "Se non riesce a fare quello che è stato chiesto, lo spiega sulla pull request e ti aspetta."
+        "label": "Fatto?",
+        "about": "Fatto: si passa al main più nuovo e ai controlli. Non fatto (non può, o gli servi tu): lo spiega sulla pull request."
       },
       "asksOnPr": {
         "label": "Ti chiede sulla PR",
-        "about": "Scrive sulla pull request cosa gli serve da te."
+        "about": "Scrive sulla pull request cosa gli serve da te; la card resta in Review."
       },
       "replies": {
         "label": "Risponde sulla PR",
-        "about": "Scrive sulla pull request cosa ha cambiato. Una bozza diventa pronta quando i controlli passano."
+        "about": "Risponde sulla pull request con quello che ha cambiato. Una pull request in bozza torna pronta quando i controlli passano."
+      },
+      "settled": {
+        "label": "Risolto?",
+        "about": "Risolto: si passa ai controlli. Non risolto: si ferma e dice perché."
+      },
+      "checksStop": {
+        "label": "Ti chiede",
+        "about": "La card va in Backlog, segnata come bloccata, con il perché: il conflitto che non ha risolto o i controlli ancora rossi. Il lavoro resta nella copia della factory, sul branch della card, non pushato."
+      },
+      "byHandPr": {
+        "label": "Qualcuno ci lavora a mano?",
+        "about": "Il branch della card è aperto in una copia che non è della factory? Allora ci lavora una persona, e il builder non cambia niente."
+      },
+      "leftToThemPr": {
+        "label": "Lasciata a loro",
+        "about": "Lo scrive sulla pull request e la lascia a loro."
+      },
+      "checksStopPr": {
+        "label": "Lo dice sulla PR",
+        "about": "Un conflitto che non ha risolto: spiega perché sulla pull request. Controlli ancora rossi dopo tre giri: le modifiche non vengono pushate, la pull request diventa una bozza e scrive cosa fallisce."
       }
-    }
+    },
+    "paused": "Ogni passo può fermarsi quando si raggiunge il limite d'uso di Claude; la card riprende quando si azzera."
   }
 }

@@ -138,41 +138,41 @@
       "yes": "ja",
       "no": "nein",
       "notYet": "noch nicht",
-      "stuck": "blockiert",
       "done": "fertig",
       "red": "rot",
       "redAfter": "noch rot",
       "green": "grün",
-      "refused": "abgelehnt"
+      "refused": "abgelehnt",
+      "stops": "hält an"
     },
     "nodes": {
       "fromTodo": {
         "label": "Aus To do",
-        "about": "Die Karte ist vereinbart und liegt in To do. Der Builder nimmt sie, sobald er einen freien Platz hat und die Karten, auf die sie wartet, fertig sind."
+        "about": "Die Karte liegt mit ihrem vereinbarten Plan in To do. Der Builder nimmt sie, sobald er einen freien Platz hat und die Karten, auf die sie wartet, fertig sind."
       },
       "start": {
         "label": "Nimmt die Karte",
-        "about": "Er schiebt die Karte nach In progress und schreibt das auf die Karte. Die Karte bekommt eine eigene Arbeitskopie auf ihrem eigenen Branch."
+        "about": "Er schiebt die Karte nach In progress und schreibt auf die Karte, dass er angefangen hat (liegt sie schon dort, macht er weiter). Er arbeitet auf dem Branch der Karte in einer eigenen Kopie."
       },
       "byHand": {
         "label": "Arbeitet jemand von Hand daran?",
-        "about": "Ist der Branch der Karte in einer Kopie offen, die nicht der Factory gehört, arbeitet ein Mensch daran. Dann überlässt der Builder ihm die Karte und baut nichts."
+        "about": "Ist der Branch der Karte in einer Kopie offen, die nicht der Factory gehört? Dann arbeitet ein Mensch daran, und der Builder baut nichts."
       },
       "leftToThem": {
         "label": "Ihnen überlassen",
-        "about": "Die Karte bleibt in In progress für die Person, die daran arbeitet. Zum Zurückgeben die Kopie auf einen anderen Branch wechseln und die Karte nach To do schieben."
+        "about": "Er schreibt das auf die Karte und überlässt sie ihnen, in In progress. Zum Zurückgeben die Kopie auf einen anderen Branch wechseln und die Karte nach To do schieben."
       },
       "build": {
         "label": "Baut den Plan",
-        "about": "Claude Code arbeitet auf dem Branch der Karte nach dem vereinbarten Plan: schreibt den Code, schaut sich die App in einem eigenen Browser an und committet. Bis zu drei Sitzungen am Stück."
+        "about": "Claude Code arbeitet auf dem Branch der Karte nach dem vereinbarten Plan: schreibt den Code, kann sich die App in einem eigenen Browser ansehen und committet. Jede Sitzung endet mit einem Statuswort."
       },
       "finished": {
         "label": "Fertig?",
-        "about": "Jede Sitzung endet mit einem Wort. Noch nicht fertig: eine weitere Sitzung. Blockiert, zwei Sitzungen ohne Fortschritt oder drei Sitzungen verbraucht: er hält an und fragt dich."
+        "about": "Fertig: weiter zu den Docs. Noch nicht fertig: eine weitere Sitzung, bis zu drei am Stück. Blockiert, fehlgeschlagen, zwei Sitzungen ohne Commit oder drei Sitzungen verbraucht: er hält an."
       },
       "asksYou": {
         "label": "Fragt dich",
-        "about": "Die Karte geht nach Backlog, als festgefahren markiert, mit dem Grund. Was er gebaut hat, bleibt in der Kopie der Factory und wird nicht gepusht. Schreib einen Hinweis und schieb die Karte nach To do, damit er es noch einmal versucht."
+        "about": "Die Karte geht nach Backlog, als festgefahren markiert, mit dem Grund. Was er gebaut hat, bleibt ungepusht in der Kopie der Factory. Schreib einen Hinweis und schieb die Karte nach To do (oder drück nach drei Sitzungen Weiter), damit er weitermacht."
       },
       "docsOwed": {
         "label": "Brauchen die Docs das?",
@@ -188,11 +188,11 @@
       },
       "clash": {
         "label": "Konflikt mit main?",
-        "about": "Kollidieren auf dem Branch geänderte Dateien mit auf main geänderten?"
+        "about": "Beim Holen des neuesten main: Kollidieren auf dem Branch geänderte Dateien mit auf main geänderten?"
       },
       "settle": {
         "label": "Löst den Konflikt",
-        "about": "Der Builder holt main noch einmal und löst die kollidierenden Dateien. Schafft er es nicht, hält er an und fragt dich."
+        "about": "Der Builder holt main noch einmal und löst die kollidierenden Dateien, in einem Zug."
       },
       "checks": {
         "label": "Führt die Prüfungen aus",
@@ -200,15 +200,11 @@
       },
       "green": {
         "label": "Alles grün?",
-        "about": "Grün: er pusht. Rot: eine Runde Korrekturen, bis zu drei. Nach drei noch rot: er hält an und fragt dich. Arbeit mit roten Prüfungen wird nie gepusht."
-      },
-      "stillRed": {
-        "label": "Fragt dich",
-        "about": "Nach drei Runden sind die Prüfungen noch rot: Die Karte geht nach Backlog, als festgefahren markiert, mit dem Fehlerbericht. Die Arbeit bleibt ungepusht in der Kopie der Factory."
+        "about": "Grün: er pusht. Rot: eine Runde Korrekturen, bis zu drei, nach jeder laufen die Prüfungen erneut. Nach drei Runden noch rot: er hält an. Arbeit mit roten Prüfungen wird nie gepusht."
       },
       "fix": {
         "label": "Behebt, was rot ist",
-        "about": "Der Builder bekommt den Fehlerbericht und behebt jede rote Prüfung, auch eine, die schon vor seiner Änderung rot war. Dann laufen die Prüfungen erneut."
+        "about": "Der Builder bekommt den Fehlerbericht und behebt jede rote Prüfung, auch eine, die schon vor seiner Änderung rot war. Dann laufen die Prüfungen erneut. Sagt er, dass nur du es lösen kannst, hält er sofort an."
       },
       "push": {
         "label": "Pusht den Branch",
@@ -224,24 +220,45 @@
       },
       "fromReview": {
         "label": "Review-Kommentar",
-        "about": "Du hast nach dem letzten Wort des Builders auf die Karte oder ihren Pull Request geschrieben."
+        "about": "Die Karte liegt in Review, und du hast nach dem letzten Wort des Builders auf sie oder ihren Pull Request geschrieben."
       },
       "comments": {
         "label": "Beantwortet die Kommentare",
-        "about": "Auf demselben Branch ändert der Builder, was die Kommentare verlangen."
+        "about": "Auf dem Branch der Karte ändert der Builder, was deine Kommentare verlangen."
       },
       "answered": {
-        "label": "Ging es?",
-        "about": "Kann er nicht tun, was verlangt wurde, sagt er im Pull Request warum und wartet auf dich."
+        "label": "Erledigt?",
+        "about": "Erledigt: weiter zum neuesten main und den Prüfungen. Nicht erledigt (geht nicht, oder er braucht dich): er sagt im Pull Request warum."
       },
       "asksOnPr": {
         "label": "Fragt dich im PR",
-        "about": "Er schreibt in den Pull Request, was er von dir braucht."
+        "about": "Er schreibt in den Pull Request, was er von dir braucht; die Karte bleibt in Review."
       },
       "replies": {
         "label": "Antwortet im PR",
-        "about": "Er schreibt in den Pull Request, was er geändert hat. Ein Entwurf wird bereit, sobald die Prüfungen bestehen."
+        "about": "Er antwortet im Pull Request mit dem, was er geändert hat. Ein Entwurf wird wieder bereit, sobald die Prüfungen bestehen."
+      },
+      "settled": {
+        "label": "Gelöst?",
+        "about": "Gelöst: weiter zu den Prüfungen. Nicht gelöst: er hält an und sagt warum."
+      },
+      "checksStop": {
+        "label": "Fragt dich",
+        "about": "Die Karte geht nach Backlog, als festgefahren markiert, mit dem Grund: der Konflikt, den er nicht lösen konnte, oder die Prüfungen, die noch fehlschlagen. Die Arbeit bleibt ungepusht in der Kopie der Factory, auf dem Branch der Karte."
+      },
+      "byHandPr": {
+        "label": "Arbeitet jemand von Hand daran?",
+        "about": "Ist der Branch der Karte in einer Kopie offen, die nicht der Factory gehört? Dann arbeitet ein Mensch daran, und der Builder ändert nichts."
+      },
+      "leftToThemPr": {
+        "label": "Ihnen überlassen",
+        "about": "Er schreibt das in den Pull Request und überlässt ihn ihnen."
+      },
+      "checksStopPr": {
+        "label": "Sagt es im PR",
+        "about": "Ein Konflikt, den er nicht lösen konnte: er sagt im Pull Request warum. Prüfungen nach drei Runden noch rot: die Änderungen werden nicht gepusht, der Pull Request wird ein Entwurf, und er sagt, was fehlschlägt."
       }
-    }
+    },
+    "paused": "Jeder Schritt kann pausieren, wenn Claudes Nutzungsgrenze erreicht ist; die Karte geht weiter, sobald sie zurückgesetzt ist."
   }
 }
