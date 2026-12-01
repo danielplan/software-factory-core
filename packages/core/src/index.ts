@@ -225,6 +225,8 @@ export {
   type KobblePersona,
   type KobbleSignal,
   type PersonaTest,
+  SIGNAL_SOURCES,
+  SIGNAL_TYPES,
   type SignalStep,
   type SyncState,
   type TestDay,

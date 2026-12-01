@@ -116,9 +116,16 @@ test("an embedded factory starts headless with the app's own kit and extension, 
     state.products.map((p) => [p.id, p.kit]),
     [["notes-app", "note-kit"]],
   );
+  // The app's API answers with the token it is given, and only with it.
+  const signals = await fetch(`${started.address}/api/app/signals`, {
+    headers: { authorization: `Bearer ${started.token}` },
+  });
+  assert.equal(signals.status, 200);
+  const refused = await fetch(`${started.address}/api/app/signals`);
+  assert.equal(refused.status, 401);
   // The builder's checks run the app's kit's verify for its products.
   assert.ok(given);
-  const { available } = given as Host;
+  const { available } = given;
   assert.deepEqual(
     checksFor(folder, available, ["notes-app/today.md"]).map((c) => c.command),
     ["node -e 0"],

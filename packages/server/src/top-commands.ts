@@ -10,6 +10,7 @@ import { parseArgs } from "node:util";
 import { CORE_VERSION, findFactory } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
+import { appToken } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
@@ -32,6 +33,8 @@ software-factory verify [file…] [--pushed]   each product's verify command (wi
                                              --pushed: the ones a push changes, from git's pre-push input)
 software-factory check-format [file…]        each product's format check (with files: the products they are in)
 software-factory upgrade                     the project's factory, to this core's version
+software-factory app-token [--new]           the token another program on this computer uses for the
+                                             factory's API (--new: a new one; the old one stops working)
 software-factory help                        this help
 ${CARD_USAGE}
 ${PROTOTYPE_USAGE}`;
@@ -68,6 +71,7 @@ const ANSWERED = new Map<
         : verifyHere(from, rest, allKits, out),
   ],
   ["check-format", (from, rest, out) => checkFormatHere(from, rest, out)],
+  ["app-token", (from, _rest, out, args) => appTokenHere(from, args, out)],
 ]);
 
 // Answers a command that ends here; its exit code, or null when the server
@@ -137,6 +141,19 @@ async function checkDocsHere(from: string, out: Out): Promise<number> {
       : "The knowledge base holds: links, written paths, page types, decision records, no orphans.",
   );
   return faults.length > 0 ? 1 : 0;
+}
+
+// The factory's app token, for another program on this computer: kept, or
+// made anew with --new (the old one then stops working).
+function appTokenHere(from: string, args: string[], out: Out): number {
+  const factory = findFactory(from);
+  if (!factory) {
+    out("There is no factory here: run it in a project.");
+    return 1;
+  }
+  // Only the token, so a script can take it as it is.
+  out(appToken(factory, args.includes("--new")));
+  return 0;
 }
 
 // What the command was given on its standard input (git's lines for a hook);

@@ -21,6 +21,7 @@ import { allKits } from "@software-factory/kits";
 import { templateFolder } from "@software-factory/knowledge-base";
 import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
+import { appToken } from "../app-token.ts";
 import { githubSetup } from "../extensions/github/board-setup.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
@@ -72,6 +73,9 @@ export type StartedFactory = {
   // Where it answers (http://localhost:<port>), its API under /api.
   address: string;
   port: number;
+  // The factory's app token, for its API under /api/app/ (sent as
+  // Authorization: Bearer <token>).
+  token: string;
   // Stops what the factory started (its parts, its background work, its
   // agents) and lets go of the port.
   stop: () => Promise<void>;
@@ -122,7 +126,13 @@ export async function startWith(
   resumeParts(session, options.resume ?? []);
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
-  return { ok: true, address: `http://localhost:${String(port)}`, port, stop };
+  return {
+    ok: true,
+    address: `http://localhost:${String(port)}`,
+    port,
+    token: appToken(join(options.project, FACTORY_FOLDER)),
+    stop,
+  };
 }
 
 // What the server takes from the start: its page (none headless), its

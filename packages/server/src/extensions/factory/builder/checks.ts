@@ -82,27 +82,6 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
 }
 
-// The checks, and up to FIX_ROUNDS rounds of fixing while any is red (the
-// builder fixes every red check, also one that was red before its change);
-// it stops early when the builder says only the owner can unblock it.
-export async function checkWithFixes(
-  options: CheckOptions & {
-    fix: (
-      report: string,
-      round: number,
-    ) => Promise<{ status: string; text: string }>;
-  },
-): Promise<CheckOutcome & { blocked: string | null }> {
-  let checked = await checkOnce(options);
-  for (let round = 1; !checked.passed && round <= FIX_ROUNDS; round++) {
-    const answer = await options.fix(checked.report, round);
-    if (answer.status === "blocked")
-      return { ...checked, blocked: answer.text };
-    checked = await checkOnce(options);
-  }
-  return { ...checked, blocked: null };
-}
-
 const HOUR = 60 * 60_000;
 const TAIL = 30;
 const FAILED_LINES = 40;
@@ -297,8 +276,7 @@ export const realShell: Shell = (cwd, command) =>
     });
   });
 
-// What fails, said on the card when the builder gives up, or on the pull
-// request when the checks fail again after review comments.
+// What fails, said on the card when the builder gives up.
 export function failedChecksSection(report: string): string {
   return `## The checks fail
 

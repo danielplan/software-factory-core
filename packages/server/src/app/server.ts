@@ -1,7 +1,9 @@
 // The factory's local web server: the web interface's files, the state it
 // shows (once, and as a stream of changes), and its buttons. It answers only
 // whom reach.ts lets in, and buttons only from its own page (which sends
-// PAGE_HEADER), so another web page cannot press them.
+// PAGE_HEADER), so another web page cannot press them. Another program on
+// this computer uses the API under /api/app/ with the factory's app token
+// instead (app-api.ts).
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
@@ -21,8 +23,15 @@ import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
 import type { Session } from "../session.ts";
+import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
-import { admit, lanRoutes, type Reach, THIS_COMPUTER } from "./reach.ts";
+import {
+  admit,
+  fromThisComputer,
+  lanRoutes,
+  type Reach,
+  THIS_COMPUTER,
+} from "./reach.ts";
 
 export const PAGE_HEADER = "x-software-factory";
 // A picture from the project that a setup card shows.
@@ -58,8 +67,11 @@ export function startServer(options: {
   restartFactory?: (resume: string[]) => Promise<void>;
 }): { server: Server; changed: () => void } {
   const watchers = new Set<ServerResponse>();
+  // Who else looks at every change: the app API's stream (app-api.ts).
+  const lookers: (() => void)[] = [];
   const tell = (event: string) => {
     for (const response of watchers) response.write(event);
+    for (const look of lookers) look();
   };
   // What is installed may have changed: each extension's background work
   // follows it.
@@ -79,6 +91,10 @@ export function startServer(options: {
     { ...options, cli: options.cli ?? realCli() },
   );
   reconcile = app.reconcile;
+  const appReach = appReachOf(session.options.project, app);
+  lookers.push(() => {
+    appReach.events.look();
+  });
   const reach = options.reach ?? THIS_COMPUTER;
   const routes = {
     ...routesFor(session),
@@ -94,20 +110,30 @@ export function startServer(options: {
       page: options.page,
       session,
       reach,
+      appReach,
     });
   });
   server.on("listening", () => {
-    const address = server.address();
-    const port = typeof address === "object" && address ? address.port : 0;
-    const base = `http://localhost:${String(port)}/api`;
-    session.serveToolsAt(base);
-    app.listen(base);
-    session.begin();
-    app.start();
+    listening(server, session, app);
   });
   server.on("close", app.close);
   server.listen(options.port, reach.lan ? "0.0.0.0" : "127.0.0.1");
   return { server, changed };
+}
+
+// The server listens: the kobolds' tools at its address, then the rest begins.
+function listening(
+  server: Server,
+  session: Session,
+  app: ReturnType<typeof assemble>,
+): void {
+  const address = server.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  const base = `http://localhost:${String(port)}/api`;
+  session.serveToolsAt(base);
+  app.listen(base);
+  session.begin();
+  app.start();
 }
 
 function routesFor(session: Session): Record<string, Route> {
@@ -174,6 +200,7 @@ type Context = {
   page: string | null;
   session: Session;
   reach: Reach;
+  appReach: AppReach;
 };
 
 async function answer(
@@ -183,6 +210,16 @@ async function answer(
 ): Promise<void> {
   const url = new URL(incoming.url ?? "/", "http://localhost");
   if (!admit(incoming, response, url, context.reach)) return;
+  if (url.pathname.startsWith(APP_API)) {
+    await answerAppApi(
+      incoming,
+      response,
+      url,
+      context.appReach,
+      fromThisComputer(incoming),
+    );
+    return;
+  }
   const own = context.answers.find((one) => one.matches(incoming, url));
   if (url.pathname === "/api/events") {
     stream(response, context);

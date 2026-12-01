@@ -86,6 +86,9 @@ Other commands:
   `package.json` (`npm run verify`) and git hooks (`lefthook.yml`), written
   again by each upgrade; the team's own hooks go in `factory/hooks.yml`.
 - `npx software-factory verify` runs every product's `verify` command.
+- `npx software-factory app-token` prints the token another program on this
+  computer uses to put cards on the board, report signals and hear what
+  happens: see [the app API](docs/reference/app-api.md).
 
 ![System: the product's parts and how they connect, with Start and Open](docs/images/system.png)
 

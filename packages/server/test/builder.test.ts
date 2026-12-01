@@ -41,10 +41,12 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
       return "Fixed the test.\nSTATUS: done";
     }
-    if (options.prompt.includes("review comments")) {
+    if (options.prompt.includes("asked for a change")) {
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello, renamed");
       return "Renamed it.\nSTATUS: done";
     }
+    // The line's later steps (refactor, demo, learnings) just pass.
+    if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     writeFileSync(join(options.cwd, "app", "greeting.png"), "a picture");
     return "Added a greeting. ![it](app/HELLO.md)\nSTATUS: done";
@@ -107,22 +109,32 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   );
   assert.deepEqual(work.view().builder.steps, []);
 
-  // A review comment is answered on the same branch; a draft becomes
-  // ready, and its description stays about the whole card.
-  const description = pr.body;
-  pr.draft = true;
+  // A change asked on the card in Review: back in To do, built again on the
+  // same branch through the line, the same pull request updated, its
+  // description still about the whole card; comments on the pull request
+  // start nothing.
   pr.thread.push({
     author: "owner",
-    body: "Rename it",
+    body: "Just a thought",
     at: now(),
     where: "pull request",
   });
   await work.refresh();
   await settled(work);
-  assert.equal(readNote(pr.thread.at(-1)?.body ?? ""), "fixed");
-  assert.match(pr.thread.at(-1)?.body ?? "", /Renamed it/);
-  assert.equal(pr.draft, false);
-  assert.equal(pr.body, description);
+  assert.equal(kept.get(2)?.stage, "review");
+  card2.comments.push({
+    author: "owner",
+    body: "Rename it",
+    at: now(),
+    where: "card",
+  });
+  card2.stage = "todo";
+  await work.refresh();
+  await settled(work);
+  assert.equal(kept.get(2)?.stage, "review");
+  assert.equal(prs.made.length, 1);
+  assert.match(pr.body, /Closes #2\./);
+  assert.equal(readNote(card2.comments.at(-1)?.body ?? ""), "review-ready");
   assert.match(
     await run("git", [
       "-C",

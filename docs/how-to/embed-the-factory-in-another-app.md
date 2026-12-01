@@ -32,7 +32,9 @@ bring kits and extensions of its own. The start is `startFactory` in
      extensions: [myModule], // the same shape as Kobble's own modules
    });
    if (!started.ok) throw new Error(started.problems.join("\n"));
-   // started.address: http://localhost:<port>, its API under /api
+   // started.address: http://localhost:<port>
+   // started.token: its app token, for the API under /api/app/
+   // (Authorization: Bearer <token>; decision 0019)
    await started.stop(); // its parts, background work and agents stop
    ```
 
@@ -57,7 +59,7 @@ bring kits and extensions of its own. The start is `startFactory` in
 From the command line, `software-factory <folder> --headless [--port <port>]
 [--extensions <id,id>]` starts it the same way, with Kobble's kits and
 extensions only: code of an app's own comes only through `startFactory`
-([decision 0019](../decisions/0019-code-extensions-only-from-an-embedding-app.md)).
+([decision 0020](../decisions/0020-code-extensions-only-from-an-embedding-app.md)).
 
 ## Checks of an app's own kit
 
