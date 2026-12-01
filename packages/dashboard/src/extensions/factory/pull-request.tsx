@@ -7,20 +7,18 @@ import { messageOf, post } from "@/api/client";
 import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
-// The pull request, a link to it; where Kobble merges itself (the code on
+// The card's pull request (none: nothing), a link to it; where Kobble merges itself (the code on
 // this computer), with Merge beside it.
 export function PullRequest({
-  pr,
-  number,
+  panel,
   onMerged,
-}: Readonly<{
-  pr: NonNullable<Panel["pullRequest"]>;
-  number: number;
-  onMerged: () => void;
-}>) {
+}: Readonly<{ panel: Panel; onMerged: () => void }>) {
   const t = useTranslation().t;
-  const state = prStateOf(pr, t);
   const [problem, setProblem] = useState<string | null>(null);
+  const pr = panel.pullRequest;
+  if (!pr) return null;
+  const { number } = panel;
+  const state = prStateOf(pr, t);
   return (
     <section className="grid gap-2">
       <div className="flex items-center gap-2">

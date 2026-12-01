@@ -264,13 +264,7 @@ function Body({
           )}
         </section>
       )}
-      {panel.pullRequest && (
-        <PullRequest
-          pr={panel.pullRequest}
-          number={panel.number}
-          onMerged={onSent}
-        />
-      )}
+      <PullRequest panel={panel} onMerged={onSent} />
       {place === "review" && panel.pullRequest?.state === "OPEN" && (
         <ChangeBox number={panel.number} onSent={onSent} />
       )}
