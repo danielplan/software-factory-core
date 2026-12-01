@@ -15,6 +15,7 @@ const LOOP = [
   "prototype",
   "implement",
   "refactor",
+  "check-feature",
   "demo",
   "record-learnings",
   "resolve-conflicts",

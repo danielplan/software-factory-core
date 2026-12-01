@@ -1,9 +1,10 @@
 // What each step of the build line does on a card (walk.ts walks them).
 // The runner's own steps: take the card, sync it with main, run the checks
-// and push, open the pull request. Every agent step is a turn of the same
+// and push, open the pull request. An agent step is a turn of the same
 // Claude Code conversation (one per job), told which step it is on and
-// which skill to follow; Implement may take a few sessions in a row
-// (sessions.ts). The pull request's description is what Implement said
+// which skill to follow, unless it keeps a conversation of its own (the
+// feature check), which goes on across its rounds; Implement may take a few
+// sessions in a row (sessions.ts). The pull request's description is what Implement said
 // when it finished.
 
 import { randomUUID } from "node:crypto";
@@ -74,6 +75,8 @@ export class BuildLine {
     id: randomUUID(),
     resume: false,
   };
+  // The steps that keep a conversation of their own, by step.
+  private readonly own = new Map<string, Conversation>();
   // What Implement said when it finished: the pull request's description.
   private description = "";
 
@@ -95,7 +98,24 @@ export class BuildLine {
       await this.pullRequest();
       return passed();
     }
+    if (step.conversation === "own") return await this.ownTurn(step, input);
     return outcomeOf(await this.turn(stepPrompt(this.tools.card, step, input)));
+  }
+
+  // A step in its own conversation: started on its first round, gone on in
+  // on the next, so it knows what it found before.
+  private async ownTurn(step: PlacedStep, input: StepInput): Promise<Outcome> {
+    const conversation = this.own.get(step.id) ?? {
+      id: randomUUID(),
+      resume: false,
+    };
+    const prompt = stepPrompt(this.tools.card, step, input, {
+      own: true,
+      again: conversation.resume,
+    });
+    const answer = await this.tools.agent(prompt, { ...conversation });
+    this.own.set(step.id, { ...conversation, resume: true });
+    return outcomeOf(answer);
   }
 
   private async turn(prompt: string, clashes?: string[]): Promise<Answer> {

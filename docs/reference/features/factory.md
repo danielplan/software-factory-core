@@ -57,8 +57,8 @@ ask. Choosing a step opens what it is over the chart: who does it, which
 extension adds it, its skill, its limit, where it goes when it passes or
 fails, and what the runner does. The steps are data the extensions declare
 (`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
-Factory's own (`extensions/factory/flow-steps.ts`), and Testing's persona
-test in the place of the demo. It is the line the builder walks on every
+Factory's own (`extensions/factory/flow-steps.ts`); Testing adds none, its
+personas are for feedback. It is the line the builder walks on every
 card (below), and a step's panel shows its skill's text.
 
 ## The builder
@@ -72,7 +72,8 @@ was at work: Explorations estimates a hand-off from the last built cards
 It walks the card's build line, the one "How it builds" shows, step by step
 (`builder/walk.ts`, what each step does in `builder/build-line.ts`). Every
 agent step is a turn of the same Claude Code conversation, told which step
-it is on and which skill to follow.
+it is on and which skill to follow, except the feature check, which keeps a
+conversation of its own (`conversation: "own"` on the step).
 
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
@@ -86,10 +87,17 @@ it is on and which skill to follow.
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
    pull request's description.
-3. **Refactor** (`refactor`), then **Demo** (`demo`), or, with Testing,
-   the **persona test** in its place (`persona-test`). One that finds the
-   work does not do what the card asks sends it back to Implement with what
-   it found (`STATUS: back`), a few times.
+3. **Refactor** (`refactor`), then **Check the feature**
+   (`check-feature`): every card is checked once, by a checker that did not
+   build it, in a conversation of its own, in the running product. With a
+   prototype it compares against the agreed variant; without one, against
+   what the card says the feature should do and how. It looks at the bigger
+   picture first (does it fit the product, do the screens around it still
+   work, is anything missing), then at the details that matter, and decides
+   by its own judgement. What needs changing goes back to Implement as a
+   change list (`STATUS: back`), up to two rounds; on the next round it goes
+   on in its conversation and checks that each change was made. It also
+   leaves the screenshots and how to try it for the pull request.
 4. **Record learnings** (`record-learnings`), and one more round when the
    branch still owes the knowledge base (`knowledge-kept.ts`).
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
