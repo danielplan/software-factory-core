@@ -80,7 +80,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       "sync:passed",
       "implement:passed",
       "refactor:passed",
-      "demo:passed",
+      "check-feature:passed",
       "record-learnings:passed",
       "checks:failed",
       "fix-checks:passed",
