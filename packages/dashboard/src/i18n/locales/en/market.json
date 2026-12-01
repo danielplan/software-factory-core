@@ -125,6 +125,10 @@
     "jira": {
       "name": "Jira Cloud",
       "about": "Work tracked in a Jira Cloud project, with an API token."
+    },
+    "local": {
+      "name": "This computer",
+      "about": "Cards and code kept on this computer only, with no account anywhere."
     }
   },
   "staysIn": {
@@ -149,7 +153,8 @@
     "switchTo": "Switch to {{name}}",
     "switchShort": {
       "github": "GitHub",
-      "jira": "Jira"
+      "jira": "Jira",
+      "local": "This computer"
     },
     "switchTitle": "Switch from {{from}} to {{to}}?",
     "switchText": "Your cards stay where they are. Next you connect {{to}}.",

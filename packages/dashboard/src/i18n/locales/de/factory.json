@@ -58,6 +58,7 @@
     "answered": "Beantwortet",
     "setType": "Typ wählen",
     "changeType": "Typ ändern",
+    "merge": "Zusammenführen",
     "line": "Gebaut auf der Linie „{{line}}“"
   },
   "prStates": {

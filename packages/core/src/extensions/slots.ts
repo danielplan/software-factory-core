@@ -16,9 +16,11 @@ export const fillsOf = (extension: Extension): Slot[] => [
   ]),
 ];
 
-// One slot: who can fill it, and who does. Where the code lives has one
-// filler today, so it is in use; the tasks are where the company's tracker
-// is, or nowhere until one is connected.
+// One slot: who can fill it, and who does. The tasks are where the
+// company's tracker is, or nowhere until one is connected. The code lives
+// with the tracker when the tracker keeps code too (a GitHub board, this
+// computer only); with another tracker (Jira) it lives with the first
+// extension that can hold it (GitHub).
 export type SlotState = { slot: Slot; fillers: string[]; inUse: string | null };
 
 // The slots, filled by the extensions there are (installed or not: Jira in
@@ -31,11 +33,8 @@ export function slotsOf(
     const fillers = extensions
       .filter((extension) => fillsOf(extension).includes(slot))
       .map((extension) => extension.id);
-    const only = fillers.length === 1 ? (fillers[0] ?? null) : null;
-    const inUse =
-      slot === "tasks"
-        ? (fillers.find((id) => id === company.tracker) ?? null)
-        : only;
+    const tracker = fillers.find((id) => id === company.tracker) ?? null;
+    const inUse = slot === "tasks" ? tracker : (tracker ?? fillers[0] ?? null);
     return { slot, fillers, inUse };
   });
 }

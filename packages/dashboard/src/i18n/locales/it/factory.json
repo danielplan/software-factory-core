@@ -59,6 +59,7 @@
     "answered": "Risposto",
     "setType": "Scegli il tipo",
     "changeType": "Cambia il tipo",
+    "merge": "Unisci",
     "line": "Costruita sulla linea «{{line}}»"
   },
   "prStates": {

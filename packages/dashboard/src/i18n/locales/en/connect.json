@@ -66,5 +66,10 @@
   },
   "checking": "Checking…",
   "connect": "Connect",
-  "noColumn": "· no column"
+  "noColumn": "· no column",
+  "local": {
+    "about": "The factory keeps its cards in its own records and its code in a repository on this computer. Nothing goes to GitHub or anywhere else, so there are no releases and nobody else sees the board.",
+    "keep": "Keep it on this computer",
+    "step": "Cards and code on this computer"
+  }
 }

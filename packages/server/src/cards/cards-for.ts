@@ -12,8 +12,9 @@ import type { Cards } from "./cards.ts";
 
 export type Connected = { cards: Cards; repository: string };
 
-// A tracker's cards for its entry in board.json.
-export type TasksOf = (entry: Board[string]) => Connected;
+// A tracker's cards for its entry in board.json, in this factory's folder
+// (a board kept on this computer is in its records).
+export type TasksOf = (entry: Board[string], factory: string) => Connected;
 
 // The trackers' cards, by the extension that fills the `tasks` slot.
 export type TaskBoards = Readonly<Record<string, TasksOf>>;
@@ -31,7 +32,7 @@ export function cardsFor(
   const { tracker } = read.company;
   const entry = readBoard(root)[tracker];
   const tasks = boards[tracker];
-  if (tasks && entry) return tasks(entry);
+  if (tasks && entry) return tasks(entry, root);
   return {
     problem:
       tracker === "none"

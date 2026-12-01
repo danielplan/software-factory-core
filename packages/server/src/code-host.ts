@@ -2,8 +2,10 @@
 // It comes from the extension that fills the `code` slot (where the code
 // lives), so the builder, the card panel, Resolve, Releases and the notes
 // of Kobble's own releases never name a host. GitHub is the
-// only one today; another one (GitLab) comes as an add-on that fills the
-// slot and gives its own CodeHost.
+// one host on the internet today; "This computer" keeps the code in a
+// repository beside the project instead (extensions/local/). Another one
+// (GitLab) comes as an add-on that fills the slot and gives its own
+// CodeHost.
 
 import { join } from "node:path";
 
@@ -101,8 +103,9 @@ export type CodeHost = PullRequests & {
   fileLink: (branch: string, path: string) => string;
 };
 
-// A host's CodeHost for one repository ("owner/name" on GitHub).
-export type CodeHostOf = (repository: string) => CodeHost;
+// A host's CodeHost for one repository ("owner/name" on GitHub), for the
+// factory in this folder (a host on this computer keeps its records there).
+export type CodeHostOf = (repository: string, factory: string) => CodeHost;
 
 // The code hosts, by the extension that fills the `code` slot with one.
 export type CodeHosts = Readonly<Record<string, CodeHostOf>>;
@@ -126,5 +129,5 @@ export function codeHostFor(
     return {
       problem: `The code lives with ${inUse}, where the builder cannot push yet.`,
     };
-  return host(repository);
+  return host(repository, root);
 }

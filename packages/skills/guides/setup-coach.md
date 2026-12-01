@@ -76,9 +76,11 @@ belongs to; an area the project has nothing for stays empty.
 3. **Team and board** (`Team and board`): the people in the history (by
    name, never a role: everyone can do everything) and the factory's two
    **slots**, named as the owner will see them in the Marketplace: **Your
-   code** (where the code lives: GitHub, the only one today, so nothing to
-   choose) and **Your tasks** (where work is tracked: a GitHub board or Jira
-   Cloud, the owner picks one). A slot is filled once, here: every extension
+   code** (where the code lives: GitHub, or this computer when the tasks
+   are kept there too) and **Your tasks** (where work is tracked: a GitHub
+   board, Jira Cloud, or this computer only with no account anywhere; the
+   owner picks one; this computer is connected right after opening the
+   factory, in Settings › Where work is tracked). A slot is filled once, here: every extension
    that uses it uses that same one, and a later swap applies to all of them.
    Only Kobble defines slots; never promise one the Marketplace does not
    show. The factory works from a board: there is no board of its own. When the code is not on GitHub yet, say the owner connects a board

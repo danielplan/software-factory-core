@@ -337,8 +337,8 @@ test("connecting Jira: the token is checked against Jira, which lists the projec
     const turn = (id: string, on: boolean) => post("/api/add-ons", { id, on });
     assert.equal((await turn("github", true)).status, 200);
     assert.equal((await turn("voice", true)).status, 200);
-    // Jira stays off: with no board chosen no tracker was on.
-    assert.deepEqual(factory(session).company.without, ["jira"]);
+    // Jira and this computer stay off: with no board chosen no tracker was on.
+    assert.deepEqual(factory(session).company.without, ["jira", "local"]);
     assert.deepEqual(factory(session).company.extensions, ["voice"]);
     await turn("voice", false);
     assert.deepEqual(factory(session).company.extensions, []);

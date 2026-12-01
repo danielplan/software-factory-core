@@ -11,6 +11,7 @@ import * as explorations from "../extensions/explorations/index.ts";
 import * as factory from "../extensions/factory/index.ts";
 import { githubAddOn } from "../extensions/github/index.ts";
 import { jiraAddOn } from "../extensions/jira/index.ts";
+import { localAddOn } from "../extensions/local/index.ts";
 import * as personas from "../extensions/personas/index.ts";
 import * as releases from "../extensions/releases/index.ts";
 import * as signals from "../extensions/signals/index.ts";
@@ -32,7 +33,8 @@ export const KOBBLE_EXTENSIONS: Extension[] = KOBBLE_MODULES.map(
 );
 
 // The add-ons that ship with the factory, through this GitHub CLI and this
-// way of reaching Jira (stand-ins in the tests).
+// way of reaching Jira (stand-ins in the tests), and the one that keeps
+// everything on this computer.
 export function addOnModules(cli?: Cli, fetcher?: Fetcher): ExtensionModule[] {
-  return [githubAddOn(cli), jiraAddOn(fetcher)];
+  return [githubAddOn(cli), jiraAddOn(fetcher), localAddOn()];
 }

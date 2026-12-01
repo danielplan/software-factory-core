@@ -102,7 +102,12 @@ export const cardPanelSchema = z.object({
     }),
   ),
   pullRequest: z
-    .object({ url: z.string(), state: z.string(), draft: z.boolean() })
+    .object({
+      url: z.string(),
+      state: z.string(),
+      draft: z.boolean(),
+      canMerge: z.boolean(),
+    })
     .nullable(),
 }) satisfies z.ZodType<ServedPanel>;
 
