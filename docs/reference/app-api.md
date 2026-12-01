@@ -32,20 +32,29 @@ header does not open it.
 
 ## Requests
 
-| Request              | Body                                                                              | Answer                                                            |
-| -------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `GET cards`          |                                                                                   | `{ cards, read, problem }`: the board as the builder last read it |
-| `GET cards/<number>` |                                                                                   | one card                                                          |
-| `POST cards`         | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`)           | `{ number, title, url, stage }`                                   |
-| `GET signals`        |                                                                                   | `{ signals }`, in the order of their ids                          |
-| `GET signals/<id>`   |                                                                                   | one signal                                                        |
-| `POST signals`       | `type`, `text`, `source` (optional), `sourceId` (optional), `customer` (optional) | the signal as kept, with its id                                   |
-| `GET events`         |                                                                                   | the stream (below)                                                |
+| Request              | Body                                                                                         | Answer                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GET cards`          |                                                                                              | `{ cards, read, problem }`: the board as the builder last read it |
+| `GET cards/<number>` |                                                                                              | one card                                                          |
+| `POST cards`         | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`), `labels` (optional) | `{ number, title, url, stage, labels }`                           |
+| `GET signals`        |                                                                                              | `{ signals }`, in the order of their ids                          |
+| `GET signals/<id>`   |                                                                                              | one signal                                                        |
+| `POST signals`       | `type`, `text`, `source` (optional), `sourceId` (optional), `customer` (optional)            | the signal as kept, with its id                                   |
+| `GET events`         |                                                                                              | the stream (below)                                                |
 
 Each path starts with `/api/app/`. A card is the board's card as the Factory
 page shows it, with `working`: whether the builder is at work on it now. A
 card put in To do is the go-ahead to build it
 ([decision 0002](../decisions/0002-no-planning-stage.md)).
+
+A new card can carry `labels`: up to 20 texts of 1 to 50 characters, each
+kept once. The build line a card walks is one of them (`line: short`, the
+team's lines in `factory/lines.json`,
+[the Factory](features/factory.md)). A labelled card is made in Backlog,
+labelled, and only then moved to To do, so the builder never takes it up
+without them. GitHub makes a label it lacks (grey); a board that can't carry
+labels refuses the card (409) instead of dropping them. A card read back
+has its `labels`.
 
 A signal's `type` is one of `bug`, `request`, `feedback`, `idea`,
 `question`. Its `source` is `app` (what the program's users said), `usage`

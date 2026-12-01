@@ -5,7 +5,12 @@
 // between two marks, so whoever runs the factory (on another computer)
 // reads it there.
 
-import { type Kept, stageLabel, withoutKept } from "@software-factory/core";
+import {
+  type Kept,
+  labelledStage,
+  stageLabel,
+  withoutKept,
+} from "@software-factory/core";
 
 import type { Stage } from "../api.ts";
 import { STAGES } from "../api.ts";
@@ -81,6 +86,10 @@ export type Cards = {
   // Marks the card as one the builder got stuck on (STUCK_LABEL), or takes
   // the mark off.
   markStuck?: (number: number, stuck: boolean) => Promise<void>;
+  // Puts these labels on the card as well (made where they are tracked and
+  // missing), keeping the ones it has: another program's own labels, such as
+  // the build line a card is built on ("line: short").
+  addLabels?: (number: number, labels: string[]) => Promise<void>;
   // Not wanted any more: taken off the board and closed as not planned
   // where it is tracked, so it stays findable there.
   remove?: (number: number) => Promise<void>;
@@ -107,6 +116,17 @@ export function isStuck(labels: string[]): boolean {
 
 export function typeOf(labels: string[]): CardType | null {
   return CARD_TYPES.find((type) => labels.includes(typeLabel(type))) ?? null;
+}
+
+// What a card's labels mark, as the board shows it: the labels themselves,
+// its type, the stuck mark and the team's stage that holds it.
+export function marksOf(labels: string[]) {
+  return {
+    labels,
+    type: typeOf(labels),
+    stuck: isStuck(labels),
+    held: labelledStage(labels),
+  };
 }
 
 const START = "<!-- factory:agreed-plan -->";

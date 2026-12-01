@@ -6,7 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { KobbleSignal } from "@software-factory/core";
+import {
+  KobbleStore,
+  type KobbleSignal,
+  lineLabel,
+  lineOf,
+} from "@software-factory/core";
 
 import type { CardView, WorkView } from "../src/api.ts";
 import { answerAppApi, type AppReach } from "../src/app/app-api.ts";
@@ -15,6 +20,7 @@ import { AppEvents, cardEvents } from "../src/app/app-events.ts";
 import { PAGE_HEADER } from "../src/app/server.ts";
 import type { Card, Cards } from "../src/cards/cards.ts";
 import type { WorkPlug } from "../src/plugs/work.ts";
+import { localCards } from "../src/extensions/local/cards.ts";
 import { Refused } from "../src/refused.ts";
 import { topCommand } from "../src/top-commands.ts";
 import { kobbleFactory } from "./kobble-factory.ts";
@@ -197,6 +203,16 @@ async function served(reach: AppReach, fromHere = true) {
   return { server, base: `http://127.0.0.1:${String(port)}/api/app` };
 }
 
+// Puts a new card through the API.
+function maker(base: string, auth: Record<string, string>) {
+  return (body: unknown) =>
+    fetch(`${base}/cards`, {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify(body),
+    });
+}
+
 function standIns(factory: string) {
   const made: { title: string; body: string; stage: string | undefined }[] = [];
   let refreshed = 0;
@@ -264,12 +280,7 @@ test("with the token, a program reads the board's cards and puts a new one in Ba
       404,
     );
 
-    const make = (body: unknown) =>
-      fetch(`${base}/cards`, {
-        method: "POST",
-        headers: auth,
-        body: JSON.stringify(body),
-      });
+    const make = maker(base, auth);
     const created = await make({
       title: " Add a desk ",
       body: "Why",
@@ -281,6 +292,7 @@ test("with the token, a program reads the board's cards and puts a new one in Ba
       title: "Add a desk",
       url: "https://example.com/9",
       stage: "todo",
+      labels: [],
     });
     await make({ title: "Later" });
     assert.deepEqual(stand.made, [
@@ -455,5 +467,75 @@ test("in a running factory, a program reports a signal, reads it back and hears 
   } finally {
     stream.abort();
     factory.close();
+  }
+});
+
+test("a new card carries the labels a program asks for, so it walks the build line they name", async () => {
+  const factory = aFactory();
+  const token = appToken(factory);
+  const cards = localCards(() => new KobbleStore(factory));
+  const stand = standIns(factory);
+  const { server, base } = await served({ ...stand.reach, cards: () => cards });
+  const auth = { authorization: `Bearer ${token}` };
+  const make = maker(base, auth);
+  try {
+    const created = await make({
+      title: "Add a customer",
+      stage: "todo",
+      labels: [" line: short ", "line: short", "desk: sales"],
+    });
+    assert.equal(created.status, 200);
+    const answer = (await created.json()) as {
+      number: number;
+      stage: string;
+      labels: string[];
+    };
+    assert.equal(answer.stage, "todo");
+    assert.deepEqual(answer.labels, ["line: short", "desk: sales"]);
+    const card = await cards.show(answer.number);
+    assert.equal(card.stage, "todo");
+    assert.deepEqual(card.labels, ["line: short", "desk: sales"]);
+    const short = {
+      id: "short",
+      name: "Short",
+      about: "Small changes.",
+      leaveOut: ["refactor"],
+    };
+    assert.equal(lineOf(card.labels, [short])?.id, "short");
+    assert.equal(lineLabel("short"), "line: short");
+
+    assert.equal(
+      (await make({ title: "x", labels: "line: short" })).status,
+      400,
+    );
+    assert.equal((await make({ title: "x", labels: [""] })).status, 400);
+    assert.equal(
+      (await make({ title: "x", labels: ["a".repeat(51)] })).status,
+      400,
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test("a board that can't carry labels refuses a labelled card instead of dropping them", async () => {
+  const factory = aFactory();
+  const token = appToken(factory);
+  const stand = standIns(factory);
+  const { server, base } = await served(stand.reach);
+  try {
+    const refused = await fetch(`${base}/cards`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: JSON.stringify({ title: "x", labels: ["line: short"] }),
+    });
+    assert.equal(refused.status, 409);
+    assert.match(
+      ((await refused.json()) as { error: string }).error,
+      /can't carry labels/,
+    );
+    assert.deepEqual(stand.made, []);
+  } finally {
+    server.close();
   }
 });

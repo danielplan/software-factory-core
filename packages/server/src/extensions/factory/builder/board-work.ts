@@ -8,8 +8,6 @@
 // a person answers. The cards the builder got stuck on are shown apart
 // (Stuck); the owner's hint on one hands it back to the builder (To do).
 
-import { labelledStage } from "@software-factory/core";
-
 import type {
   Asking,
   BuilderView,
@@ -18,12 +16,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../../api.ts";
-import {
-  type Card,
-  type Cards,
-  isStuck,
-  typeOf,
-} from "../../../cards/cards.ts";
+import { type Card, type Cards, marksOf } from "../../../cards/cards.ts";
 import {
   asksIfItWorked,
   type BoardCard,
@@ -265,9 +258,7 @@ export class BoardWork {
         ...this.seen.of(number),
         closed,
         asks: false,
-        type: typeOf(labels),
-        stuck: isStuck(labels),
-        held: labelledStage(labels),
+        ...marksOf(labels),
         reverted: this.options.jobs.wasReverted(number),
       }),
     );
