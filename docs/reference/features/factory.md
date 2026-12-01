@@ -155,7 +155,11 @@ conversation of its own (`conversation: "own"` on the step).
    Backlog with what failed, plus a signal when Signals is installed
    (`builder/merge-on-green.ts`,
    [decision 0022](../../decisions/0022-merge-on-green.md)). A code host
-   that cannot merge leaves the pull request for review.
+   that cannot merge leaves the pull request for review. When the merge
+   fails because main moved on while the card was built (cards built side
+   by side, another merged first), the card goes back to To do
+   ("merge-again") and is built again on the newest main, at most twice;
+   then its pull request waits for review.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).
 A card in Review changes only through **Ask for a change** in its panel:
