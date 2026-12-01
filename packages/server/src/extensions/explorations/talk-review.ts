@@ -15,7 +15,7 @@ import type { Call } from "./reviewers.ts";
 // its hand.
 export type Reviewing = {
   call: (exploration: string, call: Call) => { id: string };
-  raise: (exploration: string, by: Call["by"], on: string | null) => unknown;
+  raise: (exploration: string, by: Call["by"]) => unknown;
 };
 
 export function callingReviewer(
@@ -32,7 +32,7 @@ export function callingReviewer(
 }
 
 // A new choice about how it works behind the screens: the tech expert
-// raises its hand.
+// raises its hand (it looks at the whole board, this first).
 export function raisedByChoice(
   makers: { reviewing: Reviewing } | null,
   exploration: string,
@@ -45,7 +45,7 @@ export function raisedByChoice(
       one.area === "tech" &&
       !before.things.some((was) => was.id === one.id),
   );
-  if (drawn) makers?.reviewing.raise(exploration, "tech", drawn.id);
+  if (drawn) makers?.reviewing.raise(exploration, "tech");
 }
 
 // A thing the kobold names (to point at it): refused when it is not on the

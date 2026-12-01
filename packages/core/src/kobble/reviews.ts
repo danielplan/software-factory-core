@@ -33,6 +33,8 @@ export const NOTE_STATES = ["open", "fix", "kept"] as const;
 
 export const reviewNoteSchema = z.strictObject({
   n: z.number().int().positive(),
+  // The thing on the board it is about; none for the board as a whole.
+  on: z.string().nullable(),
   // Where it is: a screen and its part, or a line of the plan.
   where: text,
   // What could happen, in a line.
@@ -55,7 +57,8 @@ export const REVIEW_STATUSES = ["looking", "asking", "done", "failed"] as const;
 export const reviewSchema = z.strictObject({
   id: z.string().regex(/^R-\d+$/),
   by: z.enum(REVIEWERS),
-  // The thing on the board it was called to; none for the whole board.
+  // The thing the team pointed it at first (it always looks at the whole
+  // board); none when they pointed at nothing.
   on: z.string().nullable(),
   // What the team asked, when they asked something.
   asked: z.string().nullable(),
@@ -77,6 +80,9 @@ export const reviewSchema = z.strictObject({
   problem: z.string().nullable(),
   // A raised hand stays up until the team has seen it.
   seen: z.boolean(),
+  // What was on the board when it looked (each thing, a prototype with how
+  // often it was changed), so the next look knows what is new.
+  saw: z.array(z.string()),
 });
 export type Review = z.infer<typeof reviewSchema>;
 

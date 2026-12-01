@@ -1,7 +1,7 @@
-// A reviewer on the board, at the thing it was called to: while it looks,
-// it sits on the thing's corner and says what it is doing; when it asks one
-// thing back, its question is there to answer; once it looked, a pill says
-// how many notes wait, and opens them.
+// The reviewers on the board: while one looks, it sits on the corner of the
+// thing the team pointed it at and says what it is doing; when it asks one
+// thing back, its question is there to answer; once it looked, a pill on
+// each thing its notes are about says how many wait there, and opens them.
 
 import { useInternalNode, ViewportPortal } from "@xyflow/react";
 import { useState } from "react";
@@ -14,38 +14,60 @@ import { Button } from "@/components/ui/button";
 import { useReviewsPanel } from "./panel-state";
 import { type Review, SEATS } from "./who";
 
-// The latest look of each reviewer at each thing, when it has something to
-// show there.
-function shownOf(page: ExplorationPage): Review[] {
-  const latest = new Map<string, Review>();
-  for (const one of page.reviews)
-    if (one.on) latest.set(`${one.by}/${one.on}`, one);
-  return [...latest.values()].filter(
-    (one) =>
-      one.status === "looking" ||
-      one.status === "asking" ||
-      one.notes.some((note) => note.state === "open"),
-  );
+// What shows at each thing: a reviewer looking or asking where the team
+// pointed it, and the open notes of each reviewer about that thing (a look
+// at the whole board can leave notes on several things).
+type Mark = { key: string; thing: string; review: Review; count: number };
+
+function marksOf(page: ExplorationPage): Mark[] {
+  const marks = new Map<string, Mark>();
+  for (const review of page.reviews) {
+    if (
+      review.on &&
+      (review.status === "looking" || review.status === "asking")
+    )
+      marks.set(`${review.by}/${review.on}/now`, {
+        key: `${review.id}/now`,
+        thing: review.on,
+        review,
+        count: 0,
+      });
+    for (const note of review.notes) {
+      if (note.state !== "open" || !note.on) continue;
+      const key = `${review.by}/${note.on}`;
+      const was = marks.get(key);
+      marks.set(key, {
+        key,
+        thing: note.on,
+        review,
+        count: (was?.count ?? 0) + 1,
+      });
+    }
+  }
+  return [...marks.values()];
 }
 
 export function ReviewsOnTheBoard({
   page,
 }: Readonly<{ page: ExplorationPage }>) {
+  const rows = new Map<string, number>();
   return (
     <ViewportPortal>
-      {shownOf(page).map((review, at) => (
-        <AtThing key={review.id} page={page} review={review} row={at} />
-      ))}
+      {marksOf(page).map((mark) => {
+        const row = rows.get(mark.thing) ?? 0;
+        rows.set(mark.thing, row + 1);
+        return <AtThing key={mark.key} page={page} mark={mark} row={row} />;
+      })}
     </ViewportPortal>
   );
 }
 
 function AtThing({
   page,
-  review,
+  mark,
   row,
-}: Readonly<{ page: ExplorationPage; review: Review; row: number }>) {
-  const node = useInternalNode(review.on ?? "");
+}: Readonly<{ page: ExplorationPage; mark: Mark; row: number }>) {
+  const node = useInternalNode(mark.thing);
   if (!node) return null;
   const { x, y } = node.internals.positionAbsolute;
   const width = node.measured.width ?? 0;
@@ -53,22 +75,23 @@ function AtThing({
     <div
       className="pointer-events-auto absolute z-20 flex flex-col items-start gap-1.5"
       style={{
-        transform: `translate(${String(x + 12)}px, ${String(y - 50 - row * 46)}px)`,
+        transform: `translate(${String(x + 12 + row * 170)}px, ${String(y - 50)}px)`,
         maxWidth: Math.max(width, 280),
       }}
     >
-      <Shown page={page} review={review} />
+      <Shown page={page} mark={mark} />
     </div>
   );
 }
 
 function Shown({
   page,
-  review,
-}: Readonly<{ page: ExplorationPage; review: Review }>) {
+  mark,
+}: Readonly<{ page: ExplorationPage; mark: Mark }>) {
+  const { review } = mark;
+  if (mark.count > 0) return <NotesPill review={review} count={mark.count} />;
   if (review.status === "asking") return <Asking page={page} review={review} />;
-  if (review.status === "looking") return <Looking review={review} />;
-  return <NotesPill review={review} />;
+  return <Looking review={review} />;
 }
 
 function Head({ review }: Readonly<{ review: Review }>) {
@@ -98,10 +121,12 @@ function Looking({ review }: Readonly<{ review: Review }>) {
   );
 }
 
-function NotesPill({ review }: Readonly<{ review: Review }>) {
+function NotesPill({
+  review,
+  count,
+}: Readonly<{ review: Review; count: number }>) {
   const t = useTranslation().t;
   const panel = useReviewsPanel();
-  const open = review.notes.filter((note) => note.state === "open").length;
   return (
     <button
       type="button"
@@ -118,7 +143,7 @@ function NotesPill({ review }: Readonly<{ review: Review }>) {
       />
       {t("explore.reviewers.notesPill", {
         name: t(`explore.reviewers.name.${review.by}`),
-        count: open,
+        count,
       })}
     </button>
   );

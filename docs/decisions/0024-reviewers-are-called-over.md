@@ -31,9 +31,12 @@ Chosen: reviewers called over. Two of them sit at the table on the board:
 the **UI expert** and the **tech expert**, and the test user (a persona,
 through Testing) when Testing is installed.
 
-- **Called, not scheduled.** The team drags one onto a thing (or the empty
-  board), clicks it, or asks Doodle ("UI expert, have a look"). No question
+- **Called, not scheduled.** The team drags one onto a thing (where to look
+  first), clicks it, or asks Doodle ("UI expert, have a look"). No question
   is needed: each does its usual check.
+- **The whole board, its part first.** It always looks at the whole board and
+  picks what matters for its part, and pins each note to the thing it is
+  about.
 - **Its own conversation.** Each look runs apart from Doodle, read-only,
   with its own guide (`ui-expert.md`, `tech-expert.md`). It does not see
   Doodle's reasoning, only the board, the plan card, the prototype's code and
@@ -42,9 +45,10 @@ through Testing) when Testing is installed.
   depends on it, then leaves at most three notes, each naming where its
   knowledge came from. The team fixes a note (Doodle takes it up), keeps it
   as it is, or asks why.
-- **A raised hand.** When something it watches changes (a new prototype, a
-  choice about how it works), it looks by itself, at most once in ten
-  minutes, and its hand stays up until the team opens it. Doodle hears its
+- **A raised hand.** When something it watches changes (a prototype made or
+  changed, a choice or plan line about how it works), it looks by itself
+  after a moment, starting from what is new since its last look, never when
+  nothing changed and at most once in ten minutes, and its hand stays up until the team opens it. Doodle hears its
   notes with the team's next words and raises the first when the topic at
   hand is settled.
 - **It learns the team.** What the team fixed and kept (and why) becomes a

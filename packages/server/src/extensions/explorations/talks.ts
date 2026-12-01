@@ -238,6 +238,7 @@ export class ExplorationTalks {
         ...this.options,
         id,
         act: (act) => this.act(id, act, "kobold").said,
+        techWritten: () => this.maker?.reviewing.raise(id, "tech"),
       }),
     };
   }

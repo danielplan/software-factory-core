@@ -232,30 +232,39 @@ expert** (how it looks and works for the customers) and the **tech expert**
 user** (a persona who tries a prototype). Called over, not run as a step
 ([decision 0024](../../decisions/0024-reviewers-are-called-over.md)):
 
-- **Calling one.** Drag it onto a thing on the board (onto the empty board:
-  the whole board), click it for a small box (what to look at, and a
-  question if you like), or ask Doodle, which calls it with
-  `call_reviewer`. No question is needed: it does its usual check. The test
+- **Calling one.** Drag it onto a thing on the board ("look here first";
+  onto the empty board: just a look), click it for a small box (where to look
+  first, and a question if you like), or ask Doodle, which calls it with
+  `call_reviewer`. No question is needed: it does its usual check. It always
+  looks at the whole board and picks what matters for its part (the UI
+  expert the screens, the tech expert the plan's Tech part, its choices and
+  the code). The test
   user dropped on a prototype starts a test of it as the exploration's first
   persona.
 - **Looking.** Each look is a Claude Code conversation of its own,
   read-only (no editing; git only to read the prototype's branch), with its
   guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan
-  card, the prototype's code and the pictures of it running (it must open
-  them), the product, its notes before and what it learned about the team.
-  While it looks, it sits on the thing's corner and says what it is doing.
+  card, every prototype's code and the pictures of it running (it must open
+  them), the product, its notes before, what is new on the board since its
+  last look (`saw`), and what it learned about the team. While it looks, it
+  sits on the corner of the thing it was pointed at and says what it is
+  doing.
 - **Asking back.** When its judgement depends on one fact, it asks one
   question on the board, answered there or in the panel; the same
   conversation goes on.
 - **Notes.** At most three, each with where, what could happen, what to do
   instead, the longer why, and where its knowledge came from (the
   prototype, the code, the plan, the product's rules, general knowledge or
-  the web). A pill on the thing counts the open ones; the **Reviews** button
+  the web), and names the thing it is about. A pill on each thing counts the
+  open notes about it; the **Reviews** button
   in the top bar opens them all: **Fix it** (passed to Doodle as the team's
   words), **Keep it** (with why, if you like), **Why?**.
-- **A raised hand.** A new prototype makes the UI expert look by itself; a
-  new choice about how it works (`area: tech`), the tech expert; at most
-  once in ten minutes each. Its hand stays up until the team opens it.
+- **A raised hand.** A prototype made or changed makes the UI expert look by
+  itself; a new choice about how it works (`area: tech`) or a line written
+  in the plan's Tech part, the tech expert. It waits a moment (90 seconds),
+  looks at the whole board starting from what is new since its last look,
+  and does not look when nothing changed or more than once in ten minutes.
+  Its hand stays up until the team opens it.
   Doodle hears the notes with the team's next words and takes up the first
   when the topic at hand is settled.
 - **What they learned.** Once every note of a look is fixed or kept, a short

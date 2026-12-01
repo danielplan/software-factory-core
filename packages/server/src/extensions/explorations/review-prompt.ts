@@ -35,17 +35,18 @@ export type PromptInput = {
   root: string;
   // Its notes before, in this exploration, with what the team did.
   before: Review[];
+  // What changed on the board since its last look; none on its first.
+  changed: string[] | null;
   learned: LearnedLine[];
   products: string;
 };
 
 export function reviewPrompt(input: PromptInput): string {
   const { exploration, board, review } = input;
-  const target = review.on
-    ? board.things.find((one) => one.id === review.on)
-    : undefined;
   return [
     `You were called over to exploration ${exploration.id}, "${exploration.title}", ${calledWords(review)}.`,
+    "Look at the whole board and the plan, and pick what matters for your part; name in each note the thing it is about.",
+    ...changedLines(input.changed),
     review.asked
       ? `They asked: "${review.asked}". Answer that, and do your usual check too.`
       : "They asked nothing: do your usual check.",
@@ -57,7 +58,7 @@ export function reviewPrompt(input: PromptInput): string {
     "## The plan card",
     cardText(input.card),
     "",
-    ...prototypeLines(input, target),
+    ...prototypeLines(input),
     "## What you said before in this exploration",
     ...beforeLines(input.before),
     "",
@@ -72,7 +73,9 @@ export function reviewPrompt(input: PromptInput): string {
 }
 
 function calledWords(review: Review): string {
-  const to = review.on ? `to ${review.on}` : "to the whole board";
+  const to = review.on
+    ? `pointed at ${review.on} (look there first)`
+    : "to the whole board";
   if (review.called === "hand")
     return `${to}: nobody called you; you raise your hand because something you watch changed. Speak only if something really matters, otherwise give no notes`;
   if (review.called === "doodle")
@@ -80,18 +83,23 @@ function calledWords(review: Review): string {
   return `${to}, by the team`;
 }
 
-// The prototype it looks at: the one it was called to, or for the whole
-// board every prototype there is; its branch, and its pictures to open.
-function prototypeLines(
-  input: PromptInput,
-  target: Board["things"][number] | undefined,
-): string[] {
-  const made = input.board.things.filter(
-    (one) => one.kind === "prototype" && (!target || target.id === one.id),
+// What changed since its last look: where a raised hand looks first.
+function changedLines(changed: string[] | null): string[] {
+  if (changed === null) return [];
+  return changed.length > 0
+    ? [
+        `New or changed since your last look: ${changed.join(", ")}. Look there first; never raise again what you said before.`,
+      ]
+    : ["Nothing changed on the board since your last look."];
+}
+
+// Every prototype on the board: its branch, and its pictures to open.
+function prototypeLines(input: PromptInput): string[] {
+  const made = input.board.things.flatMap((one) =>
+    one.kind === "prototype" ? [one] : [],
   );
   if (made.length === 0) return ["## No prototype", "(none on the board)", ""];
   return made.flatMap((one) => {
-    if (one.kind !== "prototype") return [];
     const pictures = picturesOf(input.root, input.exploration.id, one.key);
     return [
       `## Prototype ${one.key}: ${one.name}`,
@@ -132,6 +140,7 @@ const answerSchema = z.object({
   notes: z
     .array(
       z.object({
+        on: z.string().nullish(),
         where: z.string().min(1),
         what: z.string().min(1),
         suggestion: z.string().min(1),
@@ -168,4 +177,32 @@ export function lastJson(text: string): unknown {
   } catch {
     return null;
   }
+}
+
+// What a look saw: each thing on the board, a prototype with how often it
+// was changed, so the next look knows what is new.
+export function sawOf(board: Board): string[] {
+  return board.things.flatMap((one) => {
+    if (one.kind === "prototype")
+      return [`${one.id}@${String(one.changes?.length ?? 0)}`];
+    if (one.kind === "mark" || one.kind === "problem" || one.kind === "heard")
+      return [];
+    return [one.id];
+  });
+}
+
+// What is on the board now that the last look did not see.
+export function changedSince(
+  board: Board,
+  saw: string[] | null,
+): string[] | null {
+  if (saw === null) return null;
+  const before = new Set(saw);
+  const known = new Set(saw.map((one) => one.split("@")[0]));
+  return sawOf(board)
+    .filter((one) => !before.has(one))
+    .map((one) => {
+      const id = one.split("@")[0] ?? one;
+      return known.has(id) ? `${id} (changed)` : id;
+    });
 }

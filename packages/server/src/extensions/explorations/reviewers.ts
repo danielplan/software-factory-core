@@ -25,11 +25,13 @@ import { guidesFolder } from "@software-factory/skills";
 import { Refused } from "../../refused.ts";
 import { reviewsOf, saveReviews } from "./review-files.ts";
 import { explorationOf } from "./actions.ts";
-import { lookPrompt } from "./look-prompt.ts";
+import { LOOK_RIGHTS, lookPrompt } from "./look-prompt.ts";
 import {
+  changedSince,
   readAnswer,
   REVIEWER_NAMES,
   type ReviewAnswer,
+  sawOf,
 } from "./review-prompt.ts";
 import { learnFrom } from "./learning.ts";
 import { fixWords, heardWords, toWords } from "./review-words.ts";
@@ -42,26 +44,6 @@ const HAND_REST_MS = 10 * 60_000;
 const HAND_DELAY_MS = 90_000;
 const handDelay = () =>
   Number(process.env.KOBBLE_HAND_DELAY_MS ?? "") || HAND_DELAY_MS;
-
-// It reads the product, the prototype's branch (git show, git diff) and
-// the web for what the product cannot tell it; it changes nothing.
-const RIGHTS = {
-  readOnly: true,
-  tools: ["Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch"],
-  deny: [
-    "Read(**/.env*)",
-    "Bash(git push:*)",
-    "Bash(git commit:*)",
-    "Bash(git checkout:*)",
-    "Bash(git switch:*)",
-    "Bash(git reset:*)",
-    "Bash(git merge:*)",
-    "Bash(rm:*)",
-    "Bash(mv:*)",
-    "Bash(npm:*)",
-    "Bash(npx:*)",
-  ],
-};
 
 const NOTE_STATE: Record<"fix" | "keep" | "open", ReviewNote["state"]> = {
   fix: "fix",
@@ -129,6 +111,7 @@ export class ExplorationReviewers {
       notes: [],
       problem: null,
       seen: call.called !== "hand",
+      saw: sawOf(store.board(exploration)),
     };
     saveReviews(store, exploration, { reviews: [...all, review] });
     this.options.onChange();
@@ -136,41 +119,44 @@ export class ExplorationReviewers {
     return review;
   }
 
-  // Something a reviewer watches changed: it raises its hand, unless it is
-  // looking already or raised it a short while ago.
-  // It waits a moment first, so it looks at what has settled (a prototype
-  // the team has tried, a choice they have read), and not at a thing that
-  // is still changing.
-  raise(exploration: string, by: Reviewer, on: string | null): void {
+  // Something a reviewer watches changed: after a moment (so it looks at
+  // what has settled, not at a thing still changing) it looks at the whole
+  // board by itself, starting from what is new since its last look; never
+  // while it is looking, nor more than once in a while, nor when nothing
+  // changed.
+  raise(exploration: string, by: Reviewer): void {
     const key = `${exploration}/${by}`;
     const last = this.hands.get(key) ?? 0;
     if (Date.now() - last < HAND_REST_MS) return;
     this.hands.set(key, Date.now());
     setTimeout(() => {
       try {
-        this.raiseNow(exploration, by, on);
+        this.raiseNow(exploration, by);
       } catch {
-        // Gone meanwhile (the thing, the exploration): the hand stays down.
+        // Gone meanwhile: the hand stays down.
       }
     }, handDelay()).unref();
   }
 
-  private raiseNow(
-    exploration: string,
-    by: Reviewer,
-    on: string | null,
-  ): Review | null {
+  private raiseNow(exploration: string, by: Reviewer): Review | null {
     const store = this.options.store();
-    if (!store.get("explorations", exploration)) return null;
-    if (
-      reviewsOf(store, exploration).reviews.some(
-        (one) => one.by === by && one.status === "looking",
-      )
-    )
-      return null;
     if (store.get("explorations", exploration)?.status !== "exploring")
       return null;
-    return this.call(exploration, { by, on, asked: null, called: "hand" });
+    const mine = reviewsOf(store, exploration).reviews.filter(
+      (one) => one.by === by,
+    );
+    if (mine.some((one) => one.status === "looking")) return null;
+    const changed = changedSince(
+      store.board(exploration),
+      mine.at(-1)?.saw ?? null,
+    );
+    if (changed?.length === 0) return null;
+    return this.call(exploration, {
+      by,
+      on: null,
+      asked: null,
+      called: "hand",
+    });
   }
 
   // The team answered the question it asked back: it goes on looking.
@@ -259,7 +245,7 @@ export class ExplorationReviewers {
       .run({
         cwd: this.options.project,
         prompt,
-        ...RIGHTS,
+        ...LOOK_RIGHTS,
         instructions: readFileSync(
           join(guidesFolder, `${review.by === "ui" ? "ui" : "tech"}-expert.md`),
           "utf8",
@@ -318,8 +304,17 @@ export class ExplorationReviewers {
       );
       return;
     }
+    const things = new Set(
+      this.options
+        .store()
+        .board(exploration)
+        .things.map((one) => one.id),
+    );
     const notes: ReviewNote[] = answer.notes.slice(0, 3).map((note, at) => ({
       n: at + 1,
+      // The thing it is about, when it is on the board; else where the team
+      // pointed it.
+      on: note.on && things.has(note.on) ? note.on : review.on,
       where: note.where,
       what: note.what,
       suggestion: note.suggestion,

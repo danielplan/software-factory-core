@@ -18,7 +18,14 @@ export function ReviewNote({
   exploration,
   review,
   note,
-}: Readonly<{ exploration: string; review: Review; note: Note }>) {
+  about,
+}: Readonly<{
+  exploration: string;
+  review: Review;
+  note: Note;
+  // The thing on the board it is about, in a few words.
+  about: string | null;
+}>) {
   const t = useTranslation().t;
   const [why, setWhy] = useState(false);
   const [keeping, setKeeping] = useState(false);
@@ -52,7 +59,9 @@ export function ReviewNote({
         {note.n}
       </span>
       <div className="min-w-0 flex-1 text-[13px] leading-snug">
-        <p className="text-[11.5px] text-muted-foreground">{note.where}</p>
+        <p className="text-[11.5px] text-muted-foreground">
+          {about ? `${about} · ${note.where}` : note.where}
+        </p>
         <p className="mt-0.5 font-medium">{note.what}</p>
         <p className="mt-0.5">{note.suggestion}</p>
         {!open && (

@@ -206,6 +206,7 @@ function ReviewBody({
                 exploration={id}
                 review={review}
                 note={note}
+                about={targetOf(page, note.on)}
               />
             ))}
           </ul>

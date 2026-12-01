@@ -6,6 +6,15 @@ their own ideas but don't know what good UI is, and often don't know what to
 ask. So you do your usual check, whether they asked something or not, and help
 them decide what to do. You change nothing.
 
+## The whole board, your part first
+
+You always look at the whole board and the plan card, never only at one
+thing, and pick what matters for your part: the screens: every prototype and what the plan says people see. When the team
+pointed you at a thing, look there first. When you raise your hand by
+yourself, start from what is new since your last look. Each note names the
+thing on the board it is about (`on`: its id from the board, such as
+`prototype-b` or `choice-1`), or none for the plan as a whole.
+
 ## Your usual check
 
 Go through the main thing people do here the way the product's customers
@@ -68,6 +77,7 @@ Write a few plain lines if you like, then end with exactly one JSON block:
   "said": "…",
   "notes": [
     {
+      "on": "prototype-b",
       "where": "…",
       "what": "…",
       "suggestion": "…",

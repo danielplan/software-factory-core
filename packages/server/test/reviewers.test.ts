@@ -6,8 +6,10 @@ import { test } from "node:test";
 import type { Review } from "@software-factory/core";
 
 import {
+  changedSince,
   lastJson,
   readAnswer,
+  sawOf,
 } from "../src/extensions/explorations/review-prompt.ts";
 import { raisedByChoice } from "../src/extensions/explorations/talk-review.ts";
 import { learnedOf } from "../src/extensions/explorations/review-files.ts";
@@ -22,8 +24,8 @@ const NOTES = `I tried it on a phone.
 
 \`\`\`json
 {"question_back": null, "said": "It works; two things.", "notes": [
- {"where": "Basket, My usual card", "what": "A second tap orders it all twice.", "suggestion": "Show what is already in the basket.", "why": "The card says nothing about the basket.", "source_kind": "prototype", "source": "looks/A.png"},
- {"where": "Double it", "what": "Each tap doubles again.", "suggestion": "Make it a switch.", "why": "It multiplies.", "source_kind": "code", "source": "App.jsx doubleIt"}
+ {"on": "prototype-a", "where": "Basket, My usual card", "what": "A second tap orders it all twice.", "suggestion": "Show what is already in the basket.", "why": "The card says nothing about the basket.", "source_kind": "prototype", "source": "looks/A.png"},
+ {"on": "nowhere", "where": "Double it", "what": "Each tap doubles again.", "suggestion": "Make it a switch.", "why": "It multiplies.", "source_kind": "code", "source": "App.jsx doubleIt"}
 ]}
 \`\`\``;
 
@@ -68,13 +70,21 @@ test("called over to a prototype, the UI expert looks read-only, opens its pictu
     const review = page.reviews[0];
     assert.ok(review);
     assert.equal(review.said, "It works; two things.");
+    // A note names its thing; one naming nothing on the board goes where
+    // the team pointed it.
     assert.deepEqual(
-      review.notes.map((note) => [note.n, note.state, note.sourceKind]),
+      review.notes.map((note) => [
+        note.n,
+        note.on,
+        note.state,
+        note.sourceKind,
+      ]),
       [
-        [1, "open", "prototype"],
-        [2, "open", "code"],
+        [1, "prototype-a", "open", "prototype"],
+        [2, "prototype-a", "open", "code"],
       ],
     );
+    assert.ok(review.saw.includes("prototype-a@0"));
     const run = factory.seen[0];
     assert.ok(run);
     assert.equal(run.readOnly, true);
@@ -83,6 +93,10 @@ test("called over to a prototype, the UI expert looks read-only, opens its pictu
     assert.match(run.prompt, /proto\/X-1-a/);
     assert.match(run.prompt, /looks\/A\.png \(?|open each with Read/);
     assert.match(run.prompt, /They asked nothing: do your usual check/);
+    assert.match(run.prompt, /pointed at prototype-a \(look there first\)/);
+    assert.match(run.prompt, /Look at the whole board/);
+    // Every prototype, not only the one it was pointed at.
+    assert.match(run.prompt, /proto\/X-1-b/);
   } finally {
     factory.close();
   }
@@ -251,12 +265,12 @@ test("Doodle calls a reviewer over on the team's word", async () => {
 });
 
 test("a new choice about how it works makes the tech expert raise its hand, once", () => {
-  const raised: [string, string, string | null][] = [];
+  const raised: [string, string][] = [];
   const makers = {
     reviewing: {
       call: () => ({ id: "R-1" }),
-      raise: (exploration: string, by: string, on: string | null) => {
-        raised.push([exploration, by, on]);
+      raise: (exploration: string, by: string) => {
+        raised.push([exploration, by]);
       },
     },
   };
@@ -286,7 +300,40 @@ test("a new choice about how it works makes the tech expert raise its hand, once
     { things: [choice("choice-2", "tech")], links: [] },
     { things: [choice("choice-2", "tech")], links: [] },
   );
-  assert.deepEqual(raised, [["X-1", "tech", "choice-2"]]);
+  assert.deepEqual(raised, [["X-1", "tech"]]);
+});
+
+test("what is new since a reviewer's last look: new things, and prototypes changed since", () => {
+  const made = (changes: string[]) => ({
+    id: "prototype-a",
+    kind: "prototype" as const,
+    agreed: false,
+    place: null,
+    by: "kobold" as const,
+    key: "A",
+    name: "One",
+    difference: "",
+    branch: "proto/X-1-a",
+    tests: [],
+    changes,
+  });
+  const note = {
+    id: "note-1",
+    kind: "note" as const,
+    agreed: false,
+    place: null,
+    by: "kobold" as const,
+    text: "x",
+  };
+  const before = { things: [made([])], links: [] };
+  const saw = sawOf(before);
+  assert.deepEqual(saw, ["prototype-a@0"]);
+  assert.equal(changedSince(before, null), null);
+  assert.deepEqual(changedSince(before, saw), []);
+  assert.deepEqual(
+    changedSince({ things: [made(["bigger"]), note], links: [] }, saw),
+    ["prototype-a (changed)", "note-1"],
+  );
 });
 
 test("a reviewer's answer is read from its last JSON block, fenced or not", () => {
@@ -330,6 +377,7 @@ test("a raised hand: Doodle draws a choice about how it works, the tech expert l
     const hand = page.reviews[0];
     assert.ok(hand);
     assert.equal(hand.called, "hand");
+    assert.equal(hand.on, null);
     assert.equal(hand.by, "tech");
     assert.equal(hand.seen, false);
     assert.match(
