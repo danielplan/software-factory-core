@@ -381,11 +381,22 @@ test("before a push, verify checks only the products the commits no remote has y
       `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
       [kit],
       out,
-      shell,
+      { shell },
     ),
   );
   assert.equal(pushed.code, 0);
   assert.deepEqual(pushed.ran, ["app: npm run verify"]);
+  // The commit the factory has just checked is not checked again.
+  const checked = said((out, shell) =>
+    verifyPushed(
+      project,
+      `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
+      [kit],
+      out,
+      { shell, checked: sha },
+    ),
+  );
+  assert.deepEqual([checked.code, checked.ran], [0, []]);
   // A branch deleted, or nothing pushed: nothing to check.
   const deleted = said((out, shell) =>
     verifyPushed(
@@ -393,7 +404,7 @@ test("before a push, verify checks only the products the commits no remote has y
       `(delete) ${zeros} refs/heads/old ${sha}\n`,
       [kit],
       out,
-      shell,
+      { shell },
     ),
   );
   assert.deepEqual([deleted.code, deleted.ran], [0, []]);

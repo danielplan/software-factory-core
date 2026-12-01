@@ -10,6 +10,7 @@ import {
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import {
   type Kept,
   now,
@@ -51,7 +52,10 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
     writeFileSync(join(options.cwd, "app", "greeting.png"), "a picture");
     return "Added a greeting. ![it](app/HELLO.md)\nSTATUS: done";
   });
-  const { work, board, prs, checks } = setUp(kept, claude, copy, [false, true]);
+  const { work, board, prs, checks, runs } = setUp(kept, claude, copy, [
+    false,
+    true,
+  ]);
 
   // Off, the board is only shown.
   await work.refresh();
@@ -65,6 +69,26 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   work.switch("build", true);
   await settled(work);
 
+  // The card's run is kept step by step: the checks failed once, were
+  // fixed, and passed.
+  const kept2 = readRuns(runs).find((one) => one.card === 2);
+  assert.ok(kept2);
+  assert.deepEqual(
+    kept2.steps.map((one) => `${one.step}:${one.outcome}`),
+    [
+      "take:passed",
+      "sync:passed",
+      "implement:passed",
+      "refactor:passed",
+      "check-feature:passed",
+      "record-learnings:passed",
+      "checks:failed",
+      "fix-checks:passed",
+      "checks:passed",
+      "pull-request:passed",
+    ],
+  );
+  assert.notEqual(kept2.ended, null);
   // The closed card is done.
   assert.equal(kept.get(4)?.stage, "done");
   // Built: the checks failed once, the builder fixed them, they passed.
@@ -404,6 +428,53 @@ test("a builder that stops halfway is told to carry on in the same conversation"
   assert.match(prompts[1] ?? "", /nothing you started keeps running/);
 });
 
+test("the feature check runs in a conversation of its own and sends a change list back", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      10,
+      {
+        title: "Checked",
+        stage: "todo",
+        body: withPlan("", "The plan."),
+        comments: [],
+      },
+    ],
+  ]);
+  const builder: { id: string; resume: boolean }[] = [];
+  const checker: { id: string; resume: boolean }[] = [];
+  let built = 0;
+  const { claude, prompts } = pretendClaude((options) => {
+    const session = options.session ?? { id: "", resume: false };
+    if (options.prompt.includes("Your step: Check the feature")) {
+      checker.push(session);
+      return checker.length === 1
+        ? "1. The empty list has no way to add the first item.\nSTATUS: back"
+        : "Every change is made.\nSTATUS: done";
+    }
+    builder.push(session);
+    if (options.prompt.includes("building card")) {
+      built++;
+      writeFileSync(join(options.cwd, "app", "CHECKED.md"), String(built));
+    }
+    return "Done.\nSTATUS: done";
+  });
+  const { work } = setUp(kept, claude, copy, []);
+  work.switch("build", true);
+  await settled(work);
+  assert.equal(kept.get(10)?.stage, "review");
+  assert.equal(built, 2);
+  assert.equal(checker.length, 2);
+  assert.equal(checker[0]?.resume, false);
+  assert.equal(checker[1]?.resume, true);
+  assert.equal(checker[1].id, checker[0].id);
+  assert.ok(builder.every((one) => one.id !== checker[0]?.id));
+  const rebuild = prompts.filter((p) => p.includes("building card"))[1] ?? "";
+  assert.match(rebuild, /no way to add the first item/);
+  const again = prompts.filter((p) => p.includes("Check the feature"))[1] ?? "";
+  assert.match(again, /Check that each change you asked for is made/);
+});
+
 test("a builder that is not finished but not blocked goes on in the next session, without asking", async () => {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
@@ -419,7 +490,7 @@ test("a builder that is not finished but not blocked goes on in the next session
   ]);
   let session = 0;
   const { claude, prompts } = pretendClaude((options) => {
-    // The line's later steps (refactor, demo, learnings) just pass.
+    // The line's later steps (refactor, check, learnings) just pass.
     if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
     session++;
     writeFileSync(join(options.cwd, "app", "BIG.md"), String(session));

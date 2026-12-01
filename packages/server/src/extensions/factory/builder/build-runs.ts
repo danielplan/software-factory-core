@@ -1,0 +1,121 @@
+// What the builder did on each card's build line, step by step: the run
+// records behind a card's path ("How it builds" with the card) and the
+// failures over the last runs. Kept on this computer, next to the builder's
+// working copies (build-runs.json), the newest KEPT runs; a run is the walk
+// of one job (walk.ts).
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+export type StepOutcome = "now" | "passed" | "failed" | "stopped";
+
+export type StepRun = {
+  step: string;
+  outcome: StepOutcome;
+  at: string;
+  // What it found (a failure's report, why it stopped), short.
+  note: string | null;
+};
+
+export type CardRun = {
+  card: number;
+  started: string;
+  ended: string | null;
+  steps: StepRun[];
+};
+
+const KEPT = 30;
+const NOTE = 400;
+const FILE = "build-runs.json";
+
+export const runsFileIn = (copies: string) => join(copies, FILE);
+
+// The runs kept in the file, oldest first; none when there is no file yet
+// or it is not one.
+export function readRuns(file: string): CardRun[] {
+  if (!existsSync(file)) return [];
+  try {
+    const read = JSON.parse(readFileSync(file, "utf8")) as { runs?: unknown };
+    return Array.isArray(read.runs) ? (read.runs as CardRun[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const short = (text: string | null) =>
+  text === null ? null : text.trim().slice(0, NOTE) || null;
+
+// One job's run, written as it goes.
+export class BuildRun {
+  private readonly file: string;
+  private readonly run: CardRun;
+  private readonly now: () => Date;
+
+  constructor(file: string, card: number, now: () => Date = () => new Date()) {
+    this.file = file;
+    this.now = now;
+    this.run = {
+      card,
+      started: now().toISOString(),
+      ended: null,
+      steps: [],
+    };
+    this.save();
+  }
+
+  // A step starts.
+  begin(step: string): void {
+    this.run.steps.push({
+      step,
+      outcome: "now",
+      at: this.now().toISOString(),
+      note: null,
+    });
+    this.save();
+  }
+
+  // How the step that is on now ended.
+  end(outcome: Exclude<StepOutcome, "now">, note: string | null): void {
+    const last = this.run.steps.at(-1);
+    if (last?.outcome !== "now") return;
+    last.outcome = outcome;
+    last.note = short(note);
+    this.save();
+  }
+
+  finish(): void {
+    this.run.ended = this.now().toISOString();
+    this.save();
+  }
+
+  private save(): void {
+    const others = readRuns(this.file).filter(
+      (one) => one.card !== this.run.card || one.started !== this.run.started,
+    );
+    mkdirSync(dirname(this.file), { recursive: true });
+    writeFileSync(
+      this.file,
+      `${JSON.stringify({ runs: [...others, this.run].slice(-KEPT) }, null, 2)}\n`,
+    );
+  }
+}
+
+// Each card's last run, and over the last `of` runs, how many failed or
+// stopped at each step.
+export function runsView(
+  runs: CardRun[],
+  of = 10,
+): { last: Record<number, StepRun[]>; failures: Record<string, number> } {
+  const last: Record<number, StepRun[]> = {};
+  for (const run of runs) last[run.card] = run.steps;
+  const failures: Record<string, number> = {};
+  for (const run of runs.slice(-of)) {
+    const failed = new Set(
+      run.steps
+        .filter((one) => one.outcome === "failed" || one.outcome === "stopped")
+        .map((one) => one.step),
+    );
+    for (const step of failed) failures[step] = (failures[step] ?? 0) + 1;
+  }
+  return { last, failures };
+}
