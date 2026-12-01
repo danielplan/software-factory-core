@@ -26,6 +26,7 @@ import {
   FROM_TODO,
   NODE_WIDTH,
   PHASE_Y,
+  type StepMark,
 } from "./flow-layout";
 
 type PhaseNode = Node<{ phase: FlowPhase; width: number }, "phase">;
@@ -46,10 +47,18 @@ const TYPES = { dot: Dot, phase: PhaseName };
 
 const STILL = { draggable: false, selectable: false } as const;
 
+// What the chart shows over the line: the step chosen, how each went in a
+// card's run, and the failures over the last runs.
+export type Shown = {
+  chosen: string | null;
+  marks: Record<string, StepMark>;
+  failures: Record<string, number> | null;
+};
+
 function nodesOf(
   layout: FlowLayout,
   names: (id: string) => string | null,
-  chosen: string | null,
+  shown: Shown,
   t: TFunction,
 ): Node[] {
   const phases: PhaseNode[] = layout.phases.map((span) => ({
@@ -72,7 +81,9 @@ function nodesOf(
       ),
       from:
         spot.step && spot.step.by !== "factory" ? names(spot.step.by) : null,
-      chosen: spot.id === chosen,
+      chosen: spot.id === shown.chosen,
+      mark: shown.marks[spot.id] ?? null,
+      failures: shown.failures?.[spot.id] ?? null,
     },
     ...STILL,
   }));
@@ -120,19 +131,19 @@ function fitted(flow: ReactFlowInstance, nodes: Node[], box: HTMLElement) {
 export function FlowChart({
   view,
   names,
-  chosen,
+  shown,
   onChoose,
   box,
 }: Readonly<{
   view: FlowView;
   names: (id: string) => string | null;
-  chosen: string | null;
+  shown: Shown;
   onChoose: (id: string | null) => void;
   box: () => HTMLElement | null;
 }>) {
   const t = useTranslation().t;
   const layout = flowLayout(view);
-  const nodes = nodesOf(layout, names, chosen, t);
+  const nodes = nodesOf(layout, names, shown, t);
   return (
     <ReactFlow
       nodes={nodes}
