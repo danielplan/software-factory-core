@@ -162,5 +162,11 @@
     "close": "Close",
     "readSkill": "Read what it says",
     "hideSkill": "Hide it"
+  },
+  "change": {
+    "title": "Ask for a change",
+    "about": "Say what to change. The card goes back to To do, and the builder changes it on the same branch and updates this pull request.",
+    "placeholder": "What should be different?",
+    "send": "Send it back"
   }
 }

@@ -82,6 +82,8 @@ export class BuildLine {
   };
   // What Implement said when it finished: the pull request's description.
   private description = "";
+  // Merged on green, then taken back out because main failed after it.
+  reverted = false;
 
   constructor(tools: LineTools) {
     this.tools = tools;
@@ -244,7 +246,7 @@ export class BuildLine {
   private async merge(made: { number: number; url: string }): Promise<void> {
     const { card, codeHost, at } = this.tools;
     const copy = (await at.build()).path;
-    await mergeOnGreen(
+    const merged = await mergeOnGreen(
       {
         card,
         cards: this.tools.cards,
@@ -260,5 +262,6 @@ export class BuildLine {
       },
       made,
     );
+    this.reverted = merged === "reverted";
   }
 }

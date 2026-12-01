@@ -157,6 +157,11 @@ test("merge on green: main fails after the merge, so the change is taken back ou
   );
   assert.match(card.comments[1]?.body ?? "", /1 test failed/);
   assert.match(card.comments[1]?.body ?? "", /#3 waits in \*\*Backlog\*\*/);
+  // The app API's stream tells it as "reverted".
+  assert.equal(
+    work.view().cards.find((one) => one.number === 2)?.reverted,
+    true,
+  );
 
   // Taken back out through a pull request of its own, merged at once.
   const [first, revert] = host.prs.made;

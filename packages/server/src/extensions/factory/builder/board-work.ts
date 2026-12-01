@@ -66,7 +66,6 @@ type Running = { job: Job; title: string; steps: string[]; place: number };
 const STEPS = 40;
 const WHAT: Record<Job["kind"], string> = {
   build: "building",
-  feedback: "answering the review of",
 };
 
 export class BoardWork {
@@ -269,6 +268,7 @@ export class BoardWork {
         type: typeOf(labels),
         stuck: isStuck(labels),
         held: labelledStage(labels),
+        reverted: this.options.jobs.wasReverted(number),
       }),
     );
     this.problem = null;

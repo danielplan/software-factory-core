@@ -155,14 +155,13 @@ factory merges the latest main into it, and again right before the checks
 and the pull request. When that clashes, your prompt names the files:
 settle them first with [`resolve-conflicts`](../resolve-conflicts/SKILL.md).
 
-## Review comments (the builder, card in Review)
+## A change the owner asked for (card back in To do)
 
-Your answer here is said on the pull request as a comment; the pull
-request's description stays about the whole card.
-
-The owner commented on the card or the pull request. Change what they asked
-on the same branch, run the checks again, and answer what you changed, point
-by point. `STATUS: done`, or `STATUS: blocked` with one clear question.
+A card in Review is not changed there. When the owner asks for a change on
+the card, it comes back to To do and you build it again on the same branch:
+the change is the owner's last words in the conversation. Build only that,
+test-first, through the same steps; the pull request is updated, and its
+description stays about the whole card.
 
 ## The checks before the pull request
 

@@ -72,6 +72,9 @@ export type CardView = {
   held?: string | null;
   // Handed back to the builder with the owner's hint (in To do).
   hint?: boolean;
+  // Merged on green, then taken back out because main failed after it
+  // (since the factory started).
+  reverted?: boolean;
 };
 
 // What the builder is doing: on or off, the card it works on, its last
