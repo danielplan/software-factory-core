@@ -14,5 +14,8 @@
 - [Write a team's own extension](write-a-team-extension.md): how a team gets
   one, and the guide the builder follows.
 - [Add a kit](add-a-kit.md): teach the factory a new kind of product.
+- [Embed the factory in another app](embed-the-factory-in-another-app.md):
+  start a project's factory headless, with kits and extensions of the app's
+  own.
 - [Maintain the knowledge base](maintain-the-knowledge-base.md): where a fact
   goes, and how a page is written.

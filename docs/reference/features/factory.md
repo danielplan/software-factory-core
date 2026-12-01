@@ -79,7 +79,7 @@ saying what it is for, and the agent steps of the default line it leaves out.
       "id": "short",
       "name": "Short line",
       "about": "Small changes, built and merged quickly.",
-      "leaveOut": ["refactor", "check-feature", "record-learnings"]
+      "leaveOut": ["refactor", "record-learnings"]
     }
   ]
 }
@@ -89,8 +89,11 @@ A card carrying the label `line: short` walks that line; every other card
 walks the default one. The runner's steps (take the card, sync, the checks,
 the pull request) are never left out, so every card is still checked and
 goes through a pull request; neither is a step another kept step goes back
-to (Demo goes back to Implement), and a fixer goes with the step it fixes. A
-line that breaks these is left out and said among the factory's problems.
+to (Check the feature goes back to Implement), and a fixer goes with the step
+it fixes. A line that breaks these is left out and said among the factory's
+problems. A team's line may also leave out Check the feature itself (nothing
+goes back to it): its cards then reach Review without that check, so the
+example above keeps it.
 "How it builds" then offers **Every card** and each line above the chart,
 and draws the one chosen; an opened card says which line it is built on.
 
@@ -122,7 +125,8 @@ conversation of its own (`conversation: "own"` on the step).
    row that add no commit end it. What it says when it is done becomes the
    pull request's description.
 3. **Refactor** (`refactor`), then **Check the feature**
-   (`check-feature`): every card is checked once, by a checker that did not
+   (`check-feature`): every card on the default line is checked once (a
+   [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
    build it, in a conversation of its own, in the running product. With a
    prototype it compares against the agreed variant; without one, against
    what the card says the feature should do and how. It looks at the bigger
@@ -150,7 +154,7 @@ conversation of its own (`conversation: "own"` on the step).
    (`factory/revert-<number>`), and makes a new card, "Again: …", stuck in
    Backlog with what failed, plus a signal when Signals is installed
    (`builder/merge-on-green.ts`,
-   [decision 0020](../../decisions/0020-merge-on-green.md)). A code host
+   [decision 0022](../../decisions/0022-merge-on-green.md)). A code host
    that cannot merge leaves the pull request for review.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).

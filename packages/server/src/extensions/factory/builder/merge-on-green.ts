@@ -1,4 +1,4 @@
-// Merge on green (decision 0020): when the team chose it, the builder merges
+// Merge on green (decision 0022): when the team chose it, the builder merges
 // its own pull request as soon as every check passes, instead of leaving it
 // in Review. It then checks main again, at the commit that merged it, with
 // the checks of the products the card changed. When main fails there, it

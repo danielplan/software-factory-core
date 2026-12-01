@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { findFactory } from "@software-factory/core";
+import { CORE_VERSION, findFactory } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 import { appToken } from "./app-token.ts";
@@ -21,6 +21,10 @@ import { checkFormatHere, verifyHere, verifyPushed } from "./verify-command.ts";
 export const USAGE = `software-factory [folder] [--port <port>] [--no-open] [--local]
                                              start the project's factory and open it
                                              (your iPad on this network too, with its key; --local: only here)
+software-factory [folder] --headless [--port <port>] [--extensions <id,id>]
+                                             start it without its page, for another app that uses its API
+                                             (only here; --extensions: only these run, Factory anyway)
+software-factory --version                   the core's version
 software-factory new <name>                  a folder for a new idea, set up there
 software-factory check [folder]              the checks of Kobble's files (factory/kobble/)
 software-factory check-docs                  the knowledge base's checks (docs/)
@@ -36,6 +40,15 @@ ${CARD_USAGE}
 ${PROTOTYPE_USAGE}`;
 
 type Out = (line: string) => void;
+
+// The options the factory starts with (bin/command.ts reads them).
+const START_OPTIONS = {
+  port: { type: "string" },
+  "no-open": { type: "boolean" },
+  local: { type: "boolean" },
+  headless: { type: "boolean" },
+  extensions: { type: "string" },
+} as const;
 
 // The commands answered here, by their first word: the checks, and the rules.
 const ANSWERED = new Map<
@@ -70,25 +83,43 @@ export async function topCommand(
     process.stdout.write(`${line}\n`);
   },
 ): Promise<number | null> {
-  const { positionals } = parseArgs({
+  const { positionals, values } = parseArgs({
     args,
     allowPositionals: true,
     strict: false,
-    options: { port: { type: "string" }, "no-open": { type: "boolean" } },
+    options: START_OPTIONS,
   });
   const [first] = positionals;
   if (args.includes("--help") || args.includes("-h") || first === "help") {
     out(USAGE);
     return 0;
   }
+  if (args.includes("--version") || first === "version") {
+    out(CORE_VERSION);
+    return 0;
+  }
   const answer = first === undefined ? undefined : ANSWERED.get(first);
   if (answer) return answer(from, positionals.slice(1), out, args);
-  // Starting the factory, and the commands answered elsewhere (card, upgrade).
-  if (
-    first === undefined ||
-    ["new", "card", "prototype", "upgrade"].includes(first)
-  )
+  // The commands answered elsewhere, with options of their own.
+  if (first !== undefined && ["card", "prototype", "upgrade"].includes(first))
     return null;
+  return startOrRefuse(first, Object.keys(values), from, out);
+}
+
+// Starting the factory (null), with only the options it knows, in nothing,
+// a new folder or one that is there.
+function startOrRefuse(
+  first: string | undefined,
+  options: string[],
+  from: string,
+  out: Out,
+): number | null {
+  const unknown = options.find((name) => !(name in START_OPTIONS));
+  if (unknown !== undefined) {
+    out(`There is no option “--${unknown}”.\n\n${USAGE}`);
+    return 1;
+  }
+  if (first === undefined || first === "new") return null;
   if (existsSync(resolve(from, first))) return null;
   out(`There is no command or folder “${first}”.\n\n${USAGE}`);
   return 1;

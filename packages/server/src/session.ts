@@ -245,6 +245,11 @@ export class Session {
     return { refused };
   }
 
+  // What keeps the factory from working as it should, in plain words.
+  problems(): string[] {
+    return this.factory?.problems ?? [];
+  }
+
   launcherOrRefuse(): Launcher {
     if (!this.launcher) throw new Refused("There is no factory open.");
     return this.launcher;
