@@ -161,7 +161,22 @@
     "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
     "close": "Close",
     "readSkill": "Read what it says",
-    "hideSkill": "Hide it"
+    "hideSkill": "Hide it",
+    "failed_one": "failed {{count}}×",
+    "failed_other": "failed {{count}}×",
+    "ofRuns": "{{n}} of 10",
+    "modes": {
+      "line": "The line",
+      "card": "Run of #{{n}}",
+      "failures": "Failures, last 10 runs"
+    },
+    "inRun": {
+      "now": "In #{{n}}: on it now",
+      "passed": "In #{{n}}: passed",
+      "failed": "In #{{n}}: failed",
+      "stopped": "In #{{n}}: stopped"
+    },
+    "seeRun": "See where it is on the line"
   },
   "change": {
     "title": "Ask for a change",

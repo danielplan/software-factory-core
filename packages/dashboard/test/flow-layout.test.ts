@@ -6,6 +6,7 @@ import {
   asksOwner,
   flowLayout,
   FROM_TODO,
+  marksOf,
   outcomesOf,
   TO_REVIEW,
 } from "../src/extensions/factory/flow-layout.ts";
@@ -108,4 +109,21 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
   assert.deepEqual(outcomesOf(implement as FlowStep, VIEW), [
     { when: "blocked", to: null, rounds: null },
   ]);
+});
+
+test("a card's run marks each step by how it last went, and its failures", () => {
+  const run = (step: string, outcome: "now" | "passed" | "failed") => ({
+    step,
+    outcome,
+    at: "",
+    note: outcome === "failed" ? "red" : null,
+  });
+  const marks = marksOf([
+    run("checks", "failed"),
+    run("fix", "passed"),
+    run("checks", "passed"),
+    run("persona", "now"),
+  ]);
+  assert.deepEqual(marks.checks, { outcome: "passed", fails: 1, note: "red" });
+  assert.deepEqual(marks.persona, { outcome: "now", fails: 0, note: null });
 });

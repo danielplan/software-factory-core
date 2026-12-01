@@ -17,7 +17,8 @@ import type { Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { Refused } from "../../refused.ts";
-import { ConnectedWork } from "./builder/connect-work.ts";
+import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
+import { ConnectedWork, copiesFolder } from "./builder/connect-work.ts";
 import { WEBHOOK_PATH } from "./builder/signals.ts";
 import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
@@ -74,6 +75,8 @@ export function serve(host: Host): Served {
             signals: host.plug("signals"),
           }),
         ),
+      "GET /api/kobble/factory/runs": () =>
+        runsView(readRuns(runsFileIn(copiesFolder(host.project)))),
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
       ...factoryCardRoutes(host.factory, host.slots.tasks, () =>

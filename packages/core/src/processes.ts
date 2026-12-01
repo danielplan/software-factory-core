@@ -27,6 +27,9 @@ export async function run(
           ),
         );
     });
+    // A tool that exits without reading its input closes the pipe; writing
+    // to it then fails (EPIPE) and would crash. Its exit code decides.
+    child.stdin.on("error", () => undefined);
     child.stdin.end(options.input ?? "");
   });
 }

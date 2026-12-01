@@ -20,16 +20,29 @@
     "ready_one": "1 Änderung bereit",
     "ready_other": "{{count}} Änderungen bereit",
     "release": "Kobble {{version}} ist da",
-    "prepare": "Das Update fürs Team vorbereiten",
     "updated": "Aktualisiert",
-    "updatedText": "{{changes}}, alles ist neu gestartet"
+    "updatedText": "{{changes}}, alles ist neu gestartet",
+    "upgrading": "Kobble wird auf {{version}} aktualisiert",
+    "stopped": "Kobble {{version}}: Update angehalten",
+    "canUpgrade": "Als Pull Request updaten"
   },
   "release": {
     "out": "Kobble {{version}} ist da",
-    "canPrepare": "Der Baumeister kann das Update als Karte vorbereiten: die neue Version, ihre Migrationen und die Prüfungen, als Pull Request, den das Team zusammenführt.",
-    "openCard": "#{{number}} öffnen",
-    "prepare": "Update vorbereiten",
-    "buildNow": "Jetzt bauen",
+    "canUpgrade": "Kobble macht den Pull Request für das Update selbst: die neue Version, ihre Migrationen und die Prüfungen, zum Zusammenführen fürs Team.",
+    "byItself": "Kobble macht den Pull Request für das Update von selbst, weil Updates hier von selbst kommen.",
+    "stopped": "Das Update hat angehalten: {{problem}}",
+    "upgrade": "Updaten",
+    "tryAgain": "Nochmal versuchen",
+    "stage": {
+      "copy": "Eine Kopie des Projekts wird vorbereitet…",
+      "install": "Das neue Kobble wird installiert…",
+      "upgrade": "Die Dateien der Fabrik werden aktualisiert…",
+      "push": "Der Branch wird committet und gepusht…",
+      "open": "Der Pull Request wird geöffnet…"
+    },
+    "waits": "Sein Pull Request #{{number}} wartet aufs Zusammenführen",
+    "merged": "Zusammengeführt: jeder Computer übernimmt es mit dem nächsten Update",
+    "closed": "Sein Pull Request #{{number}} wurde ohne Zusammenführen geschlossen",
     "openPullRequest": "Pull Request öffnen"
   },
   "lookAgain": "Nochmal schauen",
@@ -52,14 +65,5 @@
     "own": "dieser Ordner {{count}} eigene gespeicherte Änderung(en) hat, die nicht auf GitHub sind",
     "overwrite": "Dateien, die git nicht verwaltet, von der neuen Version überschrieben würden",
     "git": "git diesen Ordner nicht weiterbringen konnte"
-  },
-  "step": {
-    "placing": "Die Karte für das Update kommt aufs Board…",
-    "placingCard": "#{{number}} kommt nach Zu erledigen…",
-    "parked": "#{{number}} wartet im Backlog; der Baumeister beginnt, sobald sie in Zu erledigen ist",
-    "waiting": "#{{number}} ist in Zu erledigen; der Baumeister nimmt sie als Nächstes",
-    "building": "Der Baumeister macht das Update in #{{number}}",
-    "review": "#{{number}} ist gebaut: den Pull Request zusammenführen, um es zu übernehmen",
-    "stuck": "Der Baumeister kommt bei #{{number}} nicht weiter und braucht eine Antwort"
   }
 }

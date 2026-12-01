@@ -3,6 +3,7 @@
 import { run, stageAllButSettings } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { CHECKED_COMMIT } from "../../../verify-command.ts";
 
 // The commit the copy is on: a session that moved it did some work.
 export async function headOf(folder: string): Promise<string> {
@@ -28,32 +29,51 @@ export async function commitLeft(
 // the repository's own git hooks (a pre-push check runs here). Only work
 // whose checks pass is pushed. What the hooks said when they refused it;
 // null when it is pushed.
+// With `checked`, the commit the factory's checks have just passed: the
+// factory's own verify in the hook skips it (the team's other hooks run).
 export async function pushBranch(
   folder: string,
   branch: string,
+  checked?: string,
 ): Promise<string | null> {
   return await refusal(
-    run("git", [
-      "-C",
-      folder,
-      "push",
-      "--quiet",
-      "--force",
-      "origin",
-      `HEAD:refs/heads/${branch}`,
-    ]),
+    run(
+      "git",
+      [
+        "-C",
+        folder,
+        "push",
+        "--quiet",
+        "--force",
+        "origin",
+        `HEAD:refs/heads/${branch}`,
+      ],
+      checked ? { env: { [CHECKED_COMMIT]: checked } } : {},
+    ),
   );
 }
 
 // The card's work committed and pushed, both through the git hooks; what
-// they said when they refused it, null when it went.
+// they said when they refused it, null when it went. It is called right
+// after the checks passed on the copy, so the hook before the push does not
+// run them again, unless the commit hooks changed what was checked.
 export async function publishBranch(
   folder: string,
   card: { number: number; title: string },
 ): Promise<string | null> {
-  return (
-    (await commitLeft(folder, `#${String(card.number)} ${card.title}`)) ??
-    (await pushBranch(folder, branchOf(card.number)))
+  const git = (...args: string[]) => run("git", ["-C", folder, ...args]);
+  await stageAllButSettings(folder);
+  const checkedTree = (await git("write-tree")).trim();
+  const refused = await commitLeft(
+    folder,
+    `#${String(card.number)} ${card.title}`,
+  );
+  if (refused) return refused;
+  const committedTree = (await git("rev-parse", "HEAD^{tree}")).trim();
+  return await pushBranch(
+    folder,
+    branchOf(card.number),
+    committedTree === checkedTree ? await headOf(folder) : undefined,
   );
 }
 

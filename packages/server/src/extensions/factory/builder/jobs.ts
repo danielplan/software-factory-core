@@ -27,7 +27,8 @@ import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
-import { walkLine } from "./walk.ts";
+import { BuildRun } from "./build-runs.ts";
+import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import {
@@ -75,6 +76,8 @@ export type JobsOptions = {
   // profile (Playwright's), to look at what it built; without one it gets
   // none, never the person's own browser.
   browser?: () => Promise<Browser>;
+  // The file each job's run is kept in, step by step (build-runs.ts).
+  runs?: string;
   now?: () => Date;
 };
 
@@ -86,6 +89,16 @@ type Place = {
 };
 
 const BUILD_TIME_MS = 3 * 60 * 60_000;
+
+// How a step's outcome is kept in the card's run.
+function recordedOf(
+  outcome: Outcome,
+): ["passed" | "failed" | "stopped", string | null] {
+  if (outcome.kind === "pass") return ["passed", null];
+  if (outcome.kind === "fail") return ["failed", outcome.report];
+  if (outcome.kind === "stop") return ["stopped", outcome.text];
+  return ["stopped", "Left to the person working on it by hand."];
+}
 
 // Factory's own line, when no other is given.
 const FACTORY_LINE = orderFlow([
@@ -173,15 +186,33 @@ export class Jobs {
       ...(this.options.signals ? { signals: this.options.signals } : {}),
       now: () => this.now(),
     });
-    const walked = await walkLine(this.flow(), (step, input) =>
-      line.run(step, input),
-    );
+    const record = this.options.runs
+      ? new BuildRun(this.options.runs, card.number, () => this.now())
+      : null;
+    const walked = await walkLine(this.flow(), async (step, input) => {
+      record?.begin(step.id);
+      const outcome = await line.run(step, input);
+      record?.end(...recordedOf(outcome));
+      return outcome;
+    });
+    record?.finish();
     if (walked.kind === "done" || walked.kind === "left") return line.reverted;
+    await this.notBuilt(card, at, walked);
+    return false;
+  }
+
+  // The line stopped (a question, or a failure) or a step's rounds ran out:
+  // the card waits in Backlog, stuck, with why.
+  private async notBuilt(
+    card: BoardCard,
+    at: Place,
+    walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
+  ): Promise<void> {
     if (walked.kind === "stop") {
       if (walked.note === "blocked")
         await this.stuck(card.number, walked.text, "blocked");
       else await this.giveUp(card, at, walked.text, walked.note, null);
-      return false;
+      return;
     }
     const checks =
       walked.step.fixes?.step === "checks" || walked.step.id === "checks";
@@ -194,7 +225,6 @@ export class Jobs {
       checks ? "checks-failed" : "failed",
       walked.report,
     );
-    return false;
   }
 
   private flow(): FlowLine {

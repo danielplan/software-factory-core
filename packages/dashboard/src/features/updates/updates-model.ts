@@ -94,7 +94,7 @@ function quietTitle(updates: UpdatesState, { m, locale }: Saying): string {
 
 // The row in the sidebar, only when something needs the owner or just
 // happened: an update running, changes ready, changes that cannot be taken
-// yet, a newer Kobble, or an update in the last ten minutes.
+// yet, a newer Kobble and its upgrade, or an update in the last ten minutes.
 export type UpdateRow = {
   tone: "busy" | "new" | "blocked" | "release" | "done";
   title: string;
@@ -138,38 +138,60 @@ function changesRow(updates: UpdatesState, m: Words): UpdateRow | null {
 }
 
 type Release = UpdatesState["release"];
-type Step = NonNullable<Release["card"]>["step"];
 
-const STEP_TONE: Record<Step, UpdateRow["tone"]> = {
-  placing: "busy",
-  parked: "release",
-  waiting: "release",
-  building: "busy",
-  review: "release",
-  stuck: "blocked",
-};
-
-function releaseRow({ release }: UpdatesState, m: Words): UpdateRow | null {
-  if (!release.newest) return null;
-  const { card } = release;
+// A newer Kobble shows while Kobble makes its pull request, when that
+// stopped, while the pull request waits to be merged, and, where updates do
+// not come by themselves, until the owner presses Upgrade.
+function releaseRow(updates: UpdatesState, m: Words): UpdateRow | null {
+  const { release } = updates;
+  const version = release.newest;
+  if (!version) return null;
+  if (release.upgrading)
+    return {
+      tone: "busy",
+      title: m("updates.row.upgrading", { version }),
+      text: upgradeLine(release, m, updates.byItself),
+    };
+  if (release.problem)
+    return {
+      tone: "blocked",
+      title: m("updates.row.stopped", { version }),
+      text: release.problem,
+    };
+  const { pullRequest } = release;
+  if (pullRequest?.state === "OPEN")
+    return {
+      tone: "release",
+      title: m("updates.row.release", { version }),
+      text: upgradeLine(release, m, updates.byItself),
+    };
+  if (pullRequest || updates.byItself) return null;
   return {
-    tone: card ? STEP_TONE[card.step] : "release",
-    title: m("updates.row.release", { version: release.newest }),
-    text: card ? upgradeStep(card, m) : m("updates.row.prepare"),
+    tone: "release",
+    title: m("updates.row.release", { version }),
+    text: m("updates.row.canUpgrade"),
   };
 }
 
-// Where the upgrade card is, in a line: the sidebar row and the dialog.
-export function upgradeStep(
-  card: NonNullable<Release["card"]>,
+// Where the upgrade is, in a line: the sidebar row and the dialog.
+export function upgradeLine(
+  release: Release,
   m: Words,
+  byItself: boolean,
 ): string {
-  const number = card.number ?? "";
-  if (card.step === "placing")
-    return card.number
-      ? m("updates.step.placingCard", { number })
-      : m("updates.step.placing");
-  return m(`updates.step.${card.step}`, { number });
+  if (release.upgrading) return m(`updates.release.stage.${release.upgrading}`);
+  if (release.problem)
+    return m("updates.release.stopped", { problem: release.problem });
+  const { pullRequest } = release;
+  if (!pullRequest)
+    return m(
+      byItself ? "updates.release.byItself" : "updates.release.canUpgrade",
+    );
+  const { number } = pullRequest;
+  if (pullRequest.state === "MERGED") return m("updates.release.merged");
+  if (pullRequest.state === "CLOSED")
+    return m("updates.release.closed", { number });
+  return m("updates.release.waits", { number });
 }
 
 function doneRow(

@@ -27,3 +27,4 @@ one choice each, with the options considered and the reasons.
 - [0018: The board is sorted by topic, and only the prototype is agreed](0018-board-by-topic-only-the-prototype-agreed.md)
 - [0019: Another program uses the factory's app token, not the page's header](0019-another-program-uses-the-app-token.md)
 - [0020: The builder may merge its own passing work (merge on green)](0020-merge-on-green.md)
+- [0021: Kobble upgrades itself as a pull request, without a card](0021-kobble-upgrades-itself.md)
