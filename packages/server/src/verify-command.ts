@@ -55,12 +55,30 @@ export function verifyHere(
   return checkEach(from, files, out, shell, (product) => {
     const kit = kits.find((one) => one.kind === product.kind);
     const command = product.commands.verify ?? kit?.commands.verify;
-    if (!command)
+    if (command) return command;
+    if (kit) {
       out(
         `${product.id}: no verify command in its product.json, so nothing checks it.`,
       );
-    return command;
+      return undefined;
+    }
+    return ownScriptOf(product, out);
   });
+}
+
+// A product whose kit is none of Kobble's (an app that embeds the factory
+// brings it): its own `npm run verify`, when it has one; the kit's checks
+// run only inside that app.
+function ownScriptOf(product: Product, out: Out): string | undefined {
+  const inside = `its kit for a ${product.kind} is not one of Kobble's, so the kit's checks run only inside the app that brings it`;
+  if (scriptsOf(product.folder).includes("verify")) {
+    out(`${product.id}: ${inside}; here its own npm run verify runs.`);
+    return "npm run verify";
+  }
+  out(
+    `${product.id}: no verify command in its product.json or its package.json, and ${inside}.`,
+  );
+  return undefined;
 }
 
 // software-factory verify --pushed, as the git hook before a push runs it:

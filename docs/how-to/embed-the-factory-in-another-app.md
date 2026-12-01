@@ -59,8 +59,11 @@ From the command line, `software-factory <folder> --headless [--port <port>]
 extensions only: code of an app's own comes only through `startFactory`
 ([decision 0019](../decisions/0019-code-extensions-only-from-an-embedding-app.md)).
 
-## Open
+## Checks of an app's own kit
 
-The API's buttons (POST) still answer only Kobble's own page; another app's
-calls need their own way in. Checks the git hooks run (`software-factory
-verify`) know only Kobble's kits.
+Inside the running factory, the builder's checks use the kits the app
+passed in, so a product on the app's kit gets its kit's `verify`. The git
+hooks run `software-factory verify` on their own, outside the app, and know
+only Kobble's kits: for a product whose kit is the app's, they run the
+product's own `npm run verify` when its `package.json` has one, and say that
+the kit's checks run only inside the app.

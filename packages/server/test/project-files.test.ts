@@ -299,6 +299,32 @@ test("verify runs each product's verify command, or only those of the products t
   assert.match(outside.said, /no factory here/);
 });
 
+test("verify runs a product's own verify script when its kit is an embedding app's, and says where the kit's checks run", () => {
+  const { project, plain } = factoryWithProducts();
+  writeFileSync(
+    join(plain, "package.json"),
+    JSON.stringify({ scripts: { verify: "node check.js" } }),
+  );
+  const run = said((out, shell) =>
+    verifyHere(project, ["plain/a.ts", "server/b.ts"], [], out, shell),
+  );
+  assert.equal(run.code, 0);
+  assert.deepEqual(run.ran, ["plain: npm run verify"]);
+  assert.match(
+    run.said,
+    /plain: its kit for a web is not one of Kobble's, so the kit's checks run only inside the app that brings it; here its own npm run verify runs\./,
+  );
+  assert.match(
+    run.said,
+    /server: no verify command in its product\.json or its package\.json, and its kit for a web is not one of Kobble's/,
+  );
+  // A product with a command of its own runs it, whatever its kit.
+  assert.deepEqual(
+    said((out, shell) => verifyHere(project, ["app/x.ts"], [], out, shell)).ran,
+    ["app: npm run verify"],
+  );
+});
+
 test("check-format runs the format check of each product a file is in, when it has one", () => {
   const { project } = factoryWithProducts();
   const staged = said((out, shell) =>

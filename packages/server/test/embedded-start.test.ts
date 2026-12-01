@@ -9,7 +9,8 @@ import { defineExtension, defineKit } from "@software-factory/core";
 
 import { startWith } from "../src/app/start.ts";
 import type { FactoryStart } from "../src/app/index.ts";
-import type { ExtensionModule } from "../src/plugs/extension.ts";
+import { checksFor } from "../src/extensions/factory/builder/checks.ts";
+import type { ExtensionModule, Host } from "../src/plugs/extension.ts";
 
 // Another app embeds the factory: it starts it with kits and extension
 // modules of its own, says which extensions run, and leaves the page out.
@@ -23,18 +24,24 @@ const noteKit = defineKit({
 });
 
 let stopped = 0;
+// What the factory's extensions are given: the builder's checks read the
+// kits from it.
+let given: Host | null = null;
 const notes: ExtensionModule = {
   extension: defineExtension({
     id: "notes",
     name: "Notes",
     about: "A made-up extension of the embedding app.",
   }),
-  serve: () => ({
-    routes: { "GET /api/notes": () => ({ notes: ["first"] }) },
-    stop: () => {
-      stopped += 1;
-    },
-  }),
+  serve: (host) => {
+    given = host;
+    return {
+      routes: { "GET /api/notes": () => ({ notes: ["first"] }) },
+      stop: () => {
+        stopped += 1;
+      },
+    };
+  },
 };
 
 const standIns = {
@@ -87,7 +94,8 @@ const start = (options: Partial<FactoryStart> & { project: string }) =>
   );
 
 test("an embedded factory starts headless with the app's own kit and extension, and stops", async () => {
-  const started = await start({ project: project() });
+  const folder = project();
+  const started = await start({ project: folder });
   assert.ok(started.ok, JSON.stringify(started));
   const root = await fetch(started.address);
   assert.match(await root.text(), /runs headless/);
@@ -107,6 +115,13 @@ test("an embedded factory starts headless with the app's own kit and extension, 
   assert.deepEqual(
     state.products.map((p) => [p.id, p.kit]),
     [["notes-app", "note-kit"]],
+  );
+  // The builder's checks run the app's kit's verify for its products.
+  assert.ok(given);
+  const { available } = given as Host;
+  assert.deepEqual(
+    checksFor(folder, available, ["notes-app/today.md"]).map((c) => c.command),
+    ["node -e 0"],
   );
   await started.stop();
   assert.equal(stopped, 1);
