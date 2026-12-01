@@ -16,6 +16,7 @@ import {
   type PackageJson,
   readableName,
   readPackageJson,
+  recheckCommand,
   verifyCommand,
 } from "./package-json.ts";
 
@@ -82,7 +83,11 @@ const noPackage: PackageJson = {
 };
 
 function npmCommands(file: PackageJson): Product["commands"] {
-  return commandsOf({ start: npmStart(file), verify: verifyCommand(file) });
+  return commandsOf({
+    start: npmStart(file),
+    verify: verifyCommand(file),
+    recheck: recheckCommand(file),
+  });
 }
 
 function npmStart(file: PackageJson): string | undefined {

@@ -3,7 +3,9 @@
 // `npm ci` first where packages are missing), instead of taking the agent's
 // word for it, and checks that each such product uses only the libraries
 // its kit's rules and its blueprint name. A failure is written down for the agent's one round of
-// fixing and, if it stays, for the pull request.
+// fixing and, if it stays, for the pull request. After a red round only what
+// failed runs again (the product's recheck command, else its verify), with
+// the products the fix touched since: a fix never starts the whole suite over.
 
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -23,13 +25,28 @@ import { unlistedPackagesOf } from "@software-factory/kits";
 
 import { checkKnowledge } from "../../../knowledge-check.ts";
 
-export type Check = { name: string; folder: string; command: string };
+export type Check = {
+  name: string;
+  folder: string;
+  command: string;
+  // Runs only what failed last time; the command when the product has none.
+  recheck?: string;
+};
 export type CheckResult = Check & { ok: boolean; output: string };
 export type Shell = (
   cwd: string,
   command: string,
 ) => Promise<{ ok: boolean; output: string }>;
-export type CheckOutcome = { passed: boolean; report: string };
+export type CheckOutcome = {
+  passed: boolean;
+  report: string;
+  // The checks that failed, by name, and the commit they ran on: what the
+  // next round runs again.
+  failed?: string[];
+  head?: string;
+};
+// The round before: what failed in it and the commit it ran on.
+export type Earlier = { failed: string[]; head: string };
 
 // Rounds of fixing while a check is red, before the owner is asked.
 export const FIX_ROUNDS = 3;
@@ -44,6 +61,9 @@ type CheckOptions = {
   onActivity: (line: string) => void;
   // What the git hooks said when they refused the work; null when it went.
   publish?: () => Promise<string | null>;
+  // The round before, when this one checks a fix: only what failed then and
+  // the products changed since run again.
+  earlier?: Earlier;
 };
 
 // The checks once, and, when they pass, the work published (committed and
@@ -52,14 +72,22 @@ type CheckOptions = {
 export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   const { copy, available, base, onActivity } = options;
   const changed = await changedFiles(copy, base);
-  const ran = await runChecks(
-    copy,
-    checksFor(copy, available, changed),
-    options.shell,
-    (c) => {
+  const head = (await run("git", ["-C", copy, "rev-parse", "HEAD"])).trim();
+  const all = checksFor(copy, available, changed);
+  const checks = options.earlier
+    ? checksAgain(
+        copy,
+        all,
+        options.earlier.failed,
+        await changedSince(copy, options.earlier.head),
+      )
+    : all;
+  const ran = {
+    ...(await runChecks(copy, checks, options.shell, (c) => {
       onActivity(`Checking ${c.name}: ${c.command}`);
-    },
-  );
+    })),
+    head,
+  };
   let checked = withReport(
     withReport(
       withReport(ran, libraryReport(copy, available, changed)),
@@ -100,9 +128,41 @@ export function checksFor(
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
     return touches(copy, product.folder, changed) && command
-      ? [{ name: product.name, folder: product.folder, command }]
+      ? [
+          {
+            name: product.name,
+            folder: product.folder,
+            command,
+            ...(product.commands.recheck
+              ? { recheck: product.commands.recheck }
+              : {}),
+          },
+        ]
       : [];
   });
+}
+
+// The checks of a round after a fix: the ones that failed, with their
+// recheck command, and the ones whose product changed since (the fix, or
+// the newest main brought in), in full. The ones that passed and did not
+// change are not run again.
+export function checksAgain(
+  copy: string,
+  all: Check[],
+  failed: string[],
+  since: string[],
+): Check[] {
+  return all.flatMap((check) => {
+    if (failed.includes(check.name))
+      return [{ ...check, command: check.recheck ?? check.command }];
+    return touches(copy, check.folder, since) ? [check] : [];
+  });
+}
+
+// The files changed since a commit, committed or not.
+async function changedSince(copy: string, head: string): Promise<string[]> {
+  const out = await run("git", ["-C", copy, "diff", "--name-only", head]);
+  return out.split("\n").filter((line) => line.trim() !== "");
 }
 
 // The touched products that depend on a package neither their kit's
@@ -166,6 +226,7 @@ export async function knowledgeReport(copy: string): Promise<string> {
 function withReport(ran: CheckOutcome, more: string): CheckOutcome {
   if (more === "") return ran;
   return {
+    ...ran,
     passed: false,
     report: [ran.report, more].filter((part) => part !== "").join("\n\n"),
   };
@@ -209,7 +270,11 @@ export async function runChecks(
     });
   }
   const failed = results.filter((r) => !r.ok);
-  return { passed: failed.length === 0, report: reportOf(failed) };
+  return {
+    passed: failed.length === 0,
+    report: reportOf(failed),
+    failed: failed.map((r) => r.name),
+  };
 }
 
 // `npm ci` in the folder with the lock file nearest to the product

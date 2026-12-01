@@ -56,6 +56,12 @@ export function verifyCommand(file: PackageJson): string | undefined {
   return script === "test" ? "npm test" : `npm run ${script}`;
 }
 
+// The command that checks again only what failed last time: its recheck
+// script, when it has one.
+export function recheckCommand(file: PackageJson): string | undefined {
+  return file.scripts.has("recheck") ? "npm run recheck" : undefined;
+}
+
 // The commands found, without the ones that are not there.
 export function commandsOf(
   entries: Record<string, string | undefined>,

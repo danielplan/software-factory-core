@@ -10,6 +10,7 @@ import {
   doesOf,
   readableName,
   readPackageJson,
+  recheckCommand,
   verifyCommand,
 } from "./package-json.ts";
 import { rulesOf } from "./libraries.ts";
@@ -41,6 +42,7 @@ export const reactWebApp = defineKit({
       commands: commandsOf({
         start: file.scripts.has("dev") ? "npm run dev" : undefined,
         verify: verifyCommand(file),
+        recheck: recheckCommand(file),
       }),
     };
   },

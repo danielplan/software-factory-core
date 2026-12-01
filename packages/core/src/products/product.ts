@@ -41,6 +41,10 @@ export const productSchema = z.object({
   commands: z
     .object({
       verify: command,
+      // Checks again after a round with red checks: only what failed last
+      // time (a test tool's --last-failed), so a fix does not run the whole
+      // suite again. The verify command when there is none.
+      recheck: command,
       start: command,
       prototype: command,
       prototypeLive: command,

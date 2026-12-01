@@ -103,6 +103,9 @@ with the owner's agreement.
   records; one journey makes its last step fail, to prove the transaction
   rolls back. Each situation of the made-up world is written into it, so the
   database's own checks hold for it too.
+- A slow suite gets a **`recheck` script**: the checks of `verify` again
+  with only the tests that failed last time, when the test tool can: the
+  factory runs it after a red round instead of the whole suite.
 
 ## The database and the start
 

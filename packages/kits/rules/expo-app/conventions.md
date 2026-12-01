@@ -73,6 +73,13 @@ The same as a React web app's, plus `expo install --check` and expo-doctor
   use zero cache times, so Jest exits.
 - **Device flows** with Maestro on a simulator, finding elements by test id
   or label, never by position.
+- **One device**: Maestro flows run on one simulator and web runs in one
+  browser (Chromium), never a matrix, in `verify` and everywhere the factory
+  runs them. Another one runs on purpose, by its own script, outside the
+  factory's checks.
+- A **`recheck` script** runs the checks of `verify` again with only the
+  tests that failed last time (Playwright's `--last-failed`): the factory
+  runs it after a red round instead of the whole suite.
 
 ## The starter
 
