@@ -1,5 +1,5 @@
 // The jobs on a card: the coach plans it (read-only copy of main), the
-// builder builds it or answers its review comments (the card's branch in a
+// builder builds it, again when the owner asks for a change (the card's branch in a
 // copy of its own). After a build the factory runs the checks itself, gives
 // the builder up to three rounds to fix what is red, then commits and pushes
 // through the repository's own git hooks (what they refuse is fixed in the
@@ -21,7 +21,7 @@ import {
 
 import type { Browser } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
-import { copyName, publishBranch } from "./branches.ts";
+import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
 import { walkLine } from "./walk.ts";
@@ -29,7 +29,6 @@ import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import {
   changedFiles,
-  checkWithFixes,
   failedChecksSection,
   FIX_ROUNDS,
   type Shell,
@@ -37,8 +36,6 @@ import {
 import type { BoardCard, Job } from "./decide.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
-import { feedbackPrompt, fixChecksPrompt } from "./prompts.ts";
-import { onNewestMain } from "./newest-main.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { Paused, pausedText } from "./usage-limit.ts";
@@ -117,8 +114,7 @@ export class Jobs {
       name: copyName(job.lane, place),
     };
     try {
-      if (job.kind === "build") await this.build(card, at, onActivity);
-      else await this.feedback(card, at, onActivity);
+      await this.build(card, at, onActivity);
     } catch (error) {
       if (!(error instanceof Paused)) throw error;
       await this.options.cards.comment(
@@ -216,48 +212,6 @@ export class Jobs {
     );
   }
 
-  private async feedback(
-    card: BoardCard,
-    at: Place,
-    onActivity: (line: string) => void,
-  ) {
-    const pr = card.pullRequest;
-    if (!pr) return;
-    if (
-      await byHand(card, at, this.options.cards, (text) =>
-        this.sayOnPullRequest(pr.number, text, "by-hand"),
-      )
-    )
-      return;
-    const answer = await this.agent(
-      card,
-      at,
-      feedbackPrompt(card, at.name),
-      onActivity,
-    );
-    const note: Note = answer.status === "done" ? "fixed" : "blocked";
-    if (note === "fixed") {
-      const checked = await this.checkAndPush(card, at, onActivity);
-      if (checked.blocked !== null) {
-        await this.sayOnPullRequest(pr.number, checked.blocked, "blocked");
-        return;
-      }
-      // The description stays about the whole card: what this round did
-      // is said on the pull request instead.
-      if (!checked.passed) {
-        await this.options.codeHost.update(pr.number, null, true);
-        await this.sayOnPullRequest(
-          pr.number,
-          `${answer.text}\n\nThe checks still fail after ${String(FIX_ROUNDS)} rounds of fixing, so these changes are not pushed yet, and this is a draft until they pass:\n\n${checked.report}`,
-          "checks-failed",
-        );
-        return;
-      }
-      if (pr.draft) await this.options.codeHost.update(pr.number, null, false);
-    }
-    await this.sayOnPullRequest(pr.number, answer.text, note);
-  }
-
   // The builder's turn on the card's branch (turn.ts).
   private async agent(
     card: BoardCard,
@@ -300,42 +254,7 @@ export class Jobs {
     }
   }
 
-  // On the newest main, the checks with fixing rounds while red (checks.ts).
-  private async checkAndPush(
-    card: BoardCard,
-    at: Place,
-    onActivity: (line: string) => void,
-  ) {
-    const clashed = await onNewestMain(
-      await at.build(),
-      (prompt) => this.agent(card, at, prompt, onActivity),
-      card,
-      onActivity,
-    );
-    if (clashed) return clashed;
-    return await checkWithFixes({
-      copy: (await at.build()).path,
-      available: this.options.available,
-      base: await this.options.codeHost.baseBranch(),
-      card: card.number,
-      ...(this.options.shell ? { shell: this.options.shell } : {}),
-      onActivity,
-      fix: (report, round) =>
-        this.agent(
-          card,
-          at,
-          fixChecksPrompt(card, report, round, FIX_ROUNDS),
-          onActivity,
-        ),
-      publish: async () => publishBranch((await at.build()).path, card),
-    });
-  }
-
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
-  }
-
-  private async sayOnPullRequest(number: number, text: string, note: Note) {
-    await this.options.codeHost.comment(number, markComment(text, note));
   }
 }

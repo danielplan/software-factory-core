@@ -53,7 +53,7 @@ export type BoardCard = {
 
 // The coach answers in the cards (chat); the builder builds (build).
 export type Lane = "chat" | "build";
-export type JobKind = "build" | "feedback";
+export type JobKind = "build";
 export type Job = { lane: Lane; kind: JobKind; number: number };
 
 export type Decision = {
@@ -69,8 +69,9 @@ export type Decision = {
 
 type Found = Decision & { order: Record<JobKind | "resumed", Job[]> };
 
-// Jobs in the order they start: in the build lane, review comments first,
-// then interrupted builds, then new ones; within each, the board's order.
+// Jobs in the order they start: interrupted builds, then new ones; within
+// each, the board's order. A card in Review changes only when the owner
+// asks for a change on it (it goes back to To do).
 export function decide(
   cards: BoardCard[],
   running: ReadonlySet<number>,
@@ -82,14 +83,14 @@ export function decide(
     jobs: [],
     asks: [],
     stuck: [],
-    order: { feedback: [], resumed: [], build: [] },
+    order: { resumed: [], build: [] },
   };
   for (const card of cards) look(card, running, found, now);
-  const { feedback, resumed, build } = found.order;
+  const { resumed, build } = found.order;
   return {
     moves: found.moves,
     comments: found.comments,
-    jobs: [...feedback, ...resumed, ...build],
+    jobs: [...resumed, ...build],
     asks: found.asks,
     stuck: found.stuck,
   };
@@ -140,7 +141,6 @@ function pausedAt(card: BoardCard, now: Date): boolean {
 }
 
 // Every note but a pause, which only says the factory waits.
-const REVIEW_NOTES: readonly Note[] = NOTES.filter((n) => n !== "paused");
 
 function lookInStage(card: BoardCard, found: Found): void {
   const { number } = card;
@@ -155,13 +155,6 @@ function lookInStage(card: BoardCard, found: Found): void {
       break;
     case "doing":
       lookInProgress(card, found);
-      break;
-    case "review":
-      if (
-        card.pullRequest &&
-        ownerSpokeAfter(reviewTimeline(card), REVIEW_NOTES)
-      )
-        order.feedback.push({ lane: "build", kind: "feedback", number });
       break;
     default:
       break;
