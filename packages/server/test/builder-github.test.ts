@@ -135,6 +135,41 @@ test("pull requests: found by branch, opened as a draft, updated, commented, and
   );
 });
 
+test("a pull request merged through GitHub: the first way the repository allows, and the commit that merged it", async () => {
+  const { cli, asked } = pretendCli({
+    "pr merge 7 --repo o/r --merge": new Error("merge commits are not allowed"),
+    "pr merge 7 --repo o/r --squash": "",
+    "pr view 7 --repo o/r --json mergeCommit": { mergeCommit: { oid: "abc" } },
+  });
+  const merge = githubPullRequests(cli, "o/r").merge;
+  assert.ok(merge);
+  assert.equal(await merge(7), "abc");
+  assert.deepEqual(
+    asked.filter((a) => a[1] === "merge").map((a) => a.at(-1)),
+    ["--merge", "--squash"],
+  );
+
+  const none = githubPullRequests(
+    pretendCli({
+      "pr merge": new Error("not allowed"),
+      "pr view": { mergeCommit: null },
+    }).cli,
+    "o/r",
+  ).merge;
+  await assert.rejects(
+    none?.(7) ?? Promise.reject(new Error("none")),
+    /not allowed/,
+  );
+  const unsaid = githubPullRequests(
+    pretendCli({ "pr view": { mergeCommit: null } }).cli,
+    "o/r",
+  ).merge;
+  await assert.rejects(
+    unsaid?.(7) ?? Promise.reject(new Error("none")),
+    /did not say which commit/,
+  );
+});
+
 test("the checks run through the system's shell, with what failed written down", async () => {
   const folder = mkdtempSync(join(tmpdir(), "checks-"));
   assert.deepEqual(await realShell(folder, "echo fine"), {

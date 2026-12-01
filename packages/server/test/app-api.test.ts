@@ -108,6 +108,15 @@ test("between two looks, each card's start, review, merge, stuck and done are to
     cardEvents(before, after).map((one) => `${String(one.number)} ${one.what}`),
     ["1 started", "2 review-ready", "3 merged", "3 done", "4 stuck"],
   );
+  const reverted = viewOf([
+    card(3, { stage: "done", pullRequestState: "merged", reverted: true }),
+  ]);
+  assert.deepEqual(
+    cardEvents(after, reverted).map(
+      (one) => `${String(one.number)} ${one.what}`,
+    ),
+    ["3 reverted"],
+  );
   assert.deepEqual(cardEvents(after, after), []);
   assert.deepEqual(cardEvents(after, null), []);
 });

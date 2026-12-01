@@ -121,6 +121,7 @@
     "started": "Started building",
     "movedBack": "Moved back to planning",
     "reviewReady": "Checks passed",
+    "merged": "Checks passed, merged",
     "fixed": "Answered the review",
     "checksFailed": "Some checks still fail",
     "outOfSessions": "Out of sessions",

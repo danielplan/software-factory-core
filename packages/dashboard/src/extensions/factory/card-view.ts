@@ -77,6 +77,7 @@ type NoteKey =
   | "started"
   | "movedBack"
   | "reviewReady"
+  | "merged"
   | "fixed"
   | "checksFailed"
   | "outOfSessions"
@@ -93,6 +94,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   started: "started",
   "moved-back": "movedBack",
   "review-ready": "reviewReady",
+  merged: "merged",
   fixed: "fixed",
   "checks-failed": "checksFailed",
   "out-of-sessions": "outOfSessions",

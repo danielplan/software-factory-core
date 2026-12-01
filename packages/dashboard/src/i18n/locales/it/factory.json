@@ -122,6 +122,7 @@
     "started": "Ha iniziato a costruire",
     "movedBack": "Tornata alla pianificazione",
     "reviewReady": "Controlli superati",
+    "merged": "Controlli superati, unita",
     "fixed": "Ha risposto alla revisione",
     "checksFailed": "Alcuni controlli falliscono ancora",
     "outOfSessions": "Sessioni finite",

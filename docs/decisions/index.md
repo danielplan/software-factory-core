@@ -28,4 +28,5 @@ one choice each, with the options considered and the reasons.
 - [0019: Another program uses the factory's app token, not the page's header](0019-another-program-uses-the-app-token.md)
 - [0020: Kits and extensions as code come only from an app that embeds the core](0020-code-extensions-only-from-an-embedding-app.md)
 - [0021: Kobble upgrades itself as a pull request, without a card](0021-kobble-upgrades-itself.md)
-- [0022: A factory can keep its cards and code on this computer only](0022-a-factory-on-this-computer-only.md)
+- [0022: The builder may merge its own passing work (merge on green)](0022-merge-on-green.md)
+- [0023: A factory can keep its cards and code on this computer only](0023-a-factory-on-this-computer-only.md)

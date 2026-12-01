@@ -268,6 +268,7 @@ export class BoardWork {
         type: typeOf(labels),
         stuck: isStuck(labels),
         held: labelledStage(labels),
+        reverted: this.options.jobs.wasReverted(number),
       }),
     );
     this.problem = null;

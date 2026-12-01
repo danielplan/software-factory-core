@@ -15,9 +15,10 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { checkOnce, type Shell } from "./checks.ts";
+import { changedFiles, checkOnce, type Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
+import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import { onNewestMain } from "./newest-main.ts";
 import {
   buildPrompt,
@@ -54,6 +55,11 @@ export type LineTools = {
   say: (text: string, note: Note) => Promise<void>;
   // Whether a person works on the card by hand (said on the card).
   byHand: () => Promise<boolean>;
+  // Whether the team chose to merge on green (merge-on-green.ts), read
+  // when the pull request is open; none: it waits for review.
+  mergeOnGreen?: () => boolean;
+  signals?: NonNullable<MergeTools["signals"]>;
+  now?: () => Date;
 };
 
 const passed = (): Outcome => ({ kind: "pass" });
@@ -79,6 +85,8 @@ export class BuildLine {
   private readonly own = new Map<string, Conversation>();
   // What Implement said when it finished: the pull request's description.
   private description = "";
+  // Merged on green, then taken back out because main failed after it.
+  reverted = false;
 
   constructor(tools: LineTools) {
     this.tools = tools;
@@ -236,14 +244,44 @@ export class BuildLine {
 
   // Opens the pull request (or updates the one there is) with Implement's
   // description and the screenshots the branch adds, says it is ready and
-  // moves the card to Review.
+  // moves the card to Review; or merges it, when the team chose merge on
+  // green.
   private async pullRequest(): Promise<void> {
     const { card, cards, codeHost, at } = this.tools;
     const url = await openOrUpdate(codeHost, card, this.description, at);
+    if (this.tools.mergeOnGreen?.()) {
+      const made = await codeHost.find(branchOf(card.number));
+      if (made) {
+        await this.merge(made);
+        return;
+      }
+    }
     await this.tools.say(
       `Built, and every check passes: ${url} is ready for your review.`,
       "review-ready",
     );
     await cards.move(card.number, "review");
+  }
+
+  private async merge(made: { number: number; url: string }): Promise<void> {
+    const { card, codeHost, at } = this.tools;
+    const copy = (await at.build()).path;
+    const merged = await mergeOnGreen(
+      {
+        card,
+        cards: this.tools.cards,
+        codeHost,
+        available: this.tools.available,
+        copy,
+        changed: await changedFiles(copy, await codeHost.baseBranch()),
+        ...(this.tools.shell ? { shell: this.tools.shell } : {}),
+        onActivity: this.tools.onActivity,
+        say: this.tools.say,
+        ...(this.tools.signals ? { signals: this.tools.signals } : {}),
+        ...(this.tools.now ? { now: this.tools.now } : {}),
+      },
+      made,
+    );
+    this.reverted = merged === "reverted";
   }
 }

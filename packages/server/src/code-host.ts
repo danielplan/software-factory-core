@@ -50,10 +50,9 @@ export type PullRequests = {
   ) => Promise<void>;
   comment: (number: number, text: string) => Promise<void>;
   said: (number: number) => Promise<Message[]>;
-  // Merges an open one into the base branch, where the factory merges
-  // itself (this computer); none where people merge on the host's own page
-  // (GitHub).
-  merge?: (number: number) => Promise<void>;
+  // Merges the pull request into the main branch; the commit that brought
+  // it in. A host without it cannot merge on green.
+  merge?: (number: number) => Promise<string>;
 };
 
 // A release on the code host: a tag and the notes on it.

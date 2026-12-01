@@ -34,7 +34,7 @@ export const NO_RELEASES =
   "Releases are published on GitHub, and this factory keeps its code on this computer only. Connect GitHub to make releases.";
 
 export type LocalPullRequests = PullRequests & {
-  merge: (number: number) => Promise<void>;
+  merge: (number: number) => Promise<string>;
   // Takes a merged one back on the base branch.
   revert: (number: number) => Promise<void>;
 };
@@ -136,6 +136,7 @@ function mergeAndRevert(
       put({ ...request, state: "MERGED", draft: false, merge });
       const card = cardOfBranch(request.branch);
       if (card !== null) new LocalCards(store).close(card);
+      return merge;
     },
     revert: async (number) => {
       const request = get(number);

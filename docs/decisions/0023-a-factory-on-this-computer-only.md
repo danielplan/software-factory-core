@@ -39,7 +39,7 @@ panel and Resolve stay as they are.
   store (`requests/3.json`). Merging it merges its branch into main inside
   the home with `git merge-tree` (no working copy needed) and closes its
   card; it can be taken back with a new commit. The code host's optional
-  `merge` lets the card panel show Merge where Kobble merges itself.
+  `merge` (the one merge on green uses) lets the card panel show Merge.
 - **The cards** are records too (`cards/12.json`), in the factory's own
   stages as columns. Both kinds stay on this computer, out of git, like the
   signals.
@@ -51,7 +51,8 @@ panel and Resolve stay as they are.
 - Good, because a factory runs with git and Claude Code alone: no account,
   nothing published, and work still reaches main only through a merge
   request whose checks passed (decisions 0006 and 0007).
-- Good, because a later "merge on green" can use the same `merge`.
+- Good, because merge on green ([decision 0022](0022-merge-on-green.md))
+  works here too, through the same `merge`.
 - Bad, because there are no releases: they are published on GitHub, and the
   Releases page says so. The feedback board still needs the GitHub CLI, since
   it reaches Kobble's own repository.

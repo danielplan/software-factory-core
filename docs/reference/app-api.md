@@ -72,7 +72,9 @@ data: {"id":"S-0042","type":"request","source":"usage","text":"…"}
 ```
 
 A card's `what` is `started` (the builder began on it), `review-ready` (it
-reached Review), `merged` (its pull request was merged), `stuck` (the
+reached Review), `merged` (its pull request was merged), `reverted`
+(merged on green, then taken back out because main failed after it;
+[decision 0022](../decisions/0022-merge-on-green.md)), `stuck` (the
 builder got stuck on it) or `done` (it reached Done). The factory looks
 whenever its state changes, so a card's step is told once the builder or
 the board's next read shows it.

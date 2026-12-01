@@ -38,7 +38,9 @@ flowchart LR
    builder, builds the card test-first in a copy of its own, runs the checks
    and opens a pull request. See [the Factory](../reference/features/factory.md).
 4. **Review.** The team reviews the pull request and merges it. The builder
-   answers comments on the same branch; it never merges.
+   answers comments on the same branch; it never merges, unless the team
+   chose merge on green, where it merges its own passing work and checks
+   main after it.
 5. **Releases.** The Releases page turns what was merged into a numbered
    release, with notes written from the pull requests. See
    [Releases](../reference/features/releases.md).

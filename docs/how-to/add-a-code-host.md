@@ -9,7 +9,7 @@ builder, the card panel, Resolve, Releases and Settings › Updates ask the
 slot for a **code host** and never name one
 ([decision 0009](../decisions/0009-code-host-from-the-code-slot.md)). GitHub
 and This computer
-([decision 0022](../decisions/0022-a-factory-on-this-computer-only.md)) fill
+([decision 0023](../decisions/0023-a-factory-on-this-computer-only.md)) fill
 it today. Another host comes as an add-on that fills the slot with its own
 code host.
 

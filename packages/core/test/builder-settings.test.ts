@@ -8,6 +8,7 @@ import {
   builderModel,
   builderSettings,
   groupView,
+  mergesOnGreen,
   moveFormerValues,
   parallelCards,
   saveGroup,
@@ -33,6 +34,13 @@ test("the builder's model: the file's, Sonnet when it says nothing, none for tal
   assert.equal(builderModel(root("")), "sonnet");
   assert.equal(builderModel(root("FACTORY_BUILDER_MODEL=sonnet\n")), "sonnet");
   assert.equal(builderModel(root("FACTORY_BUILDER_MODEL=\n")), undefined);
+});
+
+test("merge on green: only when the team chose it", () => {
+  assert.equal(mergesOnGreen(null), false);
+  assert.equal(mergesOnGreen(root("")), false);
+  assert.equal(mergesOnGreen(root("FACTORY_MERGE_ON_GREEN=\n")), false);
+  assert.equal(mergesOnGreen(root("FACTORY_MERGE_ON_GREEN=merge\n")), true);
 });
 
 test("the builder's settings are the team's: team.env first, the old file until they move", () => {

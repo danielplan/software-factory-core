@@ -12,6 +12,8 @@ export const NOTES = [
   "progress",
   "moved-back",
   "review-ready",
+  // Merged on green: every check passed, the builder merged it itself.
+  "merged",
   "fixed",
   "checks-failed",
   // The builder used its sessions in a row and is not finished yet: nothing

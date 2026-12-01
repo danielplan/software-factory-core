@@ -16,9 +16,13 @@ const MOST = 30;
 // Cards read from the board at once.
 const AT_ONCE = 6;
 
+// Notes that end a build up to review (or merged on green).
+const BUILT = new Set<string | null>(["review-ready", "merged"]);
+
 // Notes that end a stretch of building.
 const ENDS = new Set([
   "review-ready",
+  "merged",
   "blocked",
   "failed",
   "checks-failed",
@@ -53,8 +57,7 @@ export function buildMinutes(comments: Comment[]): number | null {
     } else if (ENDS.has(one.note ?? "") && from !== null) {
       total += Math.max(0, one.at - from);
       from = null;
-      if (one.note === "review-ready")
-        return Math.max(1, Math.round(total / 60_000));
+      if (BUILT.has(one.note)) return Math.max(1, Math.round(total / 60_000));
     }
   }
   return null;
