@@ -36,7 +36,10 @@ default (Settings › Builder, "When a card passes its checks"). Work still
 reaches main only through pull requests, so the release notes list both the
 change and its removal. The code host's `merge` is optional: a host without
 it leaves the pull request for review, so a new host does not have to merge
-on green from the start.
+on green from the start. A merge that fails because main moved on while the
+card was built (cards built side by side, one merged first) sends the card
+back to To do to be built again on the newest main, at most twice; any
+other refusal leaves it for review.
 
 The merged card stays in Done, because its pull request is merged and the
 board's rules keep a merged card there. Building it again is a new card,
