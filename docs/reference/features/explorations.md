@@ -224,6 +224,49 @@ Doodle checks that the idea still matches what the person wants:
   the goal still looks the same, and offers to say the goal anew or park
   the new direction as its own exploration.
 
+## The reviewers
+
+Two reviewers sit **around the table** at the top of the board: the **UI
+expert** (how it looks and works for the customers) and the **tech expert**
+(holes in how it works behind the screens), and, with Testing, the **test
+user** (a persona who tries a prototype). Called over, not run as a step
+([decision 0024](../../decisions/0024-reviewers-are-called-over.md)):
+
+- **Calling one.** Drag it onto a thing on the board (onto the empty board:
+  the whole board), click it for a small box (what to look at, and a
+  question if you like), or ask Doodle, which calls it with
+  `call_reviewer`. No question is needed: it does its usual check. The test
+  user dropped on a prototype starts a test of it as the exploration's first
+  persona.
+- **Looking.** Each look is a Claude Code conversation of its own,
+  read-only (no editing; git only to read the prototype's branch), with its
+  guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan
+  card, the prototype's code and the pictures of it running (it must open
+  them), the product, its notes before and what it learned about the team.
+  While it looks, it sits on the thing's corner and says what it is doing.
+- **Asking back.** When its judgement depends on one fact, it asks one
+  question on the board, answered there or in the panel; the same
+  conversation goes on.
+- **Notes.** At most three, each with where, what could happen, what to do
+  instead, the longer why, and where its knowledge came from (the
+  prototype, the code, the plan, the product's rules, general knowledge or
+  the web). A pill on the thing counts the open ones; the **Reviews** button
+  in the top bar opens them all: **Fix it** (passed to Doodle as the team's
+  words), **Keep it** (with why, if you like), **Why?**.
+- **A raised hand.** A new prototype makes the UI expert look by itself; a
+  new choice about how it works (`area: tech`), the tech expert; at most
+  once in ten minutes each. Its hand stays up until the team opens it.
+  Doodle hears the notes with the team's next words and takes up the first
+  when the topic at hand is settled.
+- **What they learned.** Once every note of a look is fixed or kept, a short
+  conversation (`reviewers-learn.md`) rewrites a few lines about the team,
+  shown in the panel, where the team changes or removes any line.
+
+Kept as `reviews.json` beside the board (`reviewSchema`, core
+`kobble/reviews.ts`) and `kobble/reviewers/learned.json` for the whole
+factory; the server's side is `reviewers.ts`, `review-prompt.ts`,
+`review-routes.ts` and `learning.ts`, the page's `reviewers/`.
+
 ## The hand-off
 
 **Hand off** (on the team's yes) needs the prototype to build (**Build
@@ -325,6 +368,6 @@ the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
 answer a choice (`choice-modes.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
-writer, the ideas plug, a prototype's changes in the board Doodle reads
+writer, the ideas plug, the reviewers (`reviewers.test.ts`), a prototype's changes in the board Doodle reads
 (`prototype-changes-text.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.

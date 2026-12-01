@@ -298,5 +298,70 @@
     "copied": "Kopiert",
     "decisions": "Entscheidungen",
     "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
+  },
+  "reviewers": {
+    "table": "Am\nTisch",
+    "button": "Reviews",
+    "name": {
+      "ui": "UI-Profi",
+      "tech": "Technik-Profi",
+      "test": "Testnutzer"
+    },
+    "about": {
+      "ui": "Schaut, wie es für eure Kundschaft funktioniert.",
+      "tech": "Sucht Lücken darin, wie es hinter den Bildschirmen funktioniert.",
+      "test": "Eine Persona probiert einen Prototyp aus und denkt laut."
+    },
+    "dragHint": "Zieh {{name}} auf etwas auf dem Board, oder klick",
+    "callLabel": "{{name}} rufen",
+    "handUp": "Hat eine Frage",
+    "lookAt": "Anschauen",
+    "tryWhich": "Welcher Prototyp?",
+    "wholeBoard": "Das ganze Board",
+    "askOptional": "Etwas Bestimmtes anschauen? (optional)",
+    "haveALook": "Schau es dir an",
+    "tryIt": "Ausprobieren",
+    "testNeedsPrototype": "Der Testnutzer probiert einen Prototyp: zieh ihn auf einen.",
+    "looking": "schaut es sich an…",
+    "notesPill_one": "{{name}} · {{count}} Notiz",
+    "notesPill_other": "{{name}} · {{count}} Notizen",
+    "asksFirst": "{{name}} fragt zuerst",
+    "yourAnswer": "Deine Antwort",
+    "answer": "Antworten",
+    "fix": "Beheben",
+    "keep": "So lassen",
+    "why": "Warum?",
+    "openAgain": "Wieder öffnen",
+    "whyKeep": "Warum so lassen? (optional)",
+    "state": {
+      "fix": "An Doodle zum Beheben gegeben",
+      "kept": "So gelassen",
+      "open": "Offen"
+    },
+    "source": {
+      "prototype": "Aus dem Prototyp",
+      "code": "Aus dem Code",
+      "plan": "Aus dem Plan",
+      "product_docs": "Aus den Regeln des Produkts",
+      "general_knowledge": "Allgemeines Wissen",
+      "web": "Aus dem Web"
+    },
+    "learned": "Was die Reviewer über dich gelernt haben",
+    "learnedAbout": "Aus dem, was du behoben und gelassen hast. Ändere oder entferne jede Zeile.",
+    "learnedNone": "Noch nichts: Sie lernen aus dem, was du behebst und lässt.",
+    "changeLine": "Diese Zeile ändern",
+    "removeLine": "Diese Zeile entfernen",
+    "panelAbout": "Ein Blick von außen auf diese Erkundung. Sie zeigen, was dir entgangen sein könnte; du entscheidest.",
+    "close": "Schließen",
+    "none": "Noch hat niemand geschaut. Zieh einen Reviewer vom Tisch aufs Board.",
+    "called": {
+      "team": "Von dir zu {{target}} gerufen",
+      "doodle": "Von Doodle zu {{target}} gerufen",
+      "hand": "Meldet sich zu {{target}}"
+    },
+    "again": "Nochmal",
+    "youSaid": "du hast gesagt: {{answer}}",
+    "nothing": "Nichts Wichtiges: Für mich passt es.",
+    "wholeBoardIn": "das ganze Board"
   }
 }

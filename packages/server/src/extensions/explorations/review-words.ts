@@ -1,0 +1,25 @@
+// What the reviewers' looks are told as: what Doodle hears of a look, and
+// a note the team wants fixed, said to Doodle as their words.
+
+import type { Review, ReviewNote } from "@software-factory/core";
+
+import { REVIEWER_NAMES } from "./review-prompt.ts";
+
+// " to B", " at B" or nothing: the thing a look was called to.
+export function toWords(review: Review, word: string): string {
+  return review.on ? ` ${word} ${review.on}` : "";
+}
+
+// What Doodle hears of a look, with the team's next words.
+export function heardWords(review: Review): string {
+  const notes = review.notes
+    .map((note) => `${String(note.n)}. ${note.what} → ${note.suggestion}`)
+    .join(" ");
+  const count = review.notes.length;
+  return `got the ${REVIEWER_NAMES[review.by]}'s look${toWords(review, "at")} (${review.id}), with ${String(count)} note${count === 1 ? "" : "s"}: ${notes} The notes are on the board; when the topic at hand is settled, take up the first open one in a line, and let the team decide`;
+}
+
+// A note the team wants fixed, said to Doodle as their words.
+export function fixWords(review: Review, note: ReviewNote): string {
+  return `Please fix note ${String(note.n)} of the ${REVIEWER_NAMES[review.by]}${toWords(review, "on")}: ${note.where}: ${note.what} Its suggestion: ${note.suggestion} (A change to a prototype goes to the maker; a change to the plan goes on the card.)`;
+}

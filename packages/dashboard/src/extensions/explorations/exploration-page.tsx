@@ -25,6 +25,8 @@ import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { SplitButton, spanWords } from "./later-row";
 import { PlanButton } from "./plan-dialog";
+import { ReviewsPanelProvider } from "./reviewers/panel-state";
+import { ReviewsButton, ReviewsPanel } from "./reviewers/reviews-panel";
 import { TalkPanel } from "./side-panel";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
@@ -51,47 +53,50 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       <ProblemBox title={t("explore.cannotRead")} text={problem} />
     ) : null;
   return (
-    <div className="flex h-dvh flex-col">
-      <TopBar page={data} press={press} pending={pending} />
-      <div className="flex min-h-0 flex-1 max-lg:flex-col">
-        <BoardProblem value={say}>
-          {/* What did not work shows over the canvas only, not the talk. */}
-          <div className="relative flex min-h-0 min-w-0 flex-1">
-            {said && (
-              <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
-                <ProblemBox
-                  title={t("explore.didNotWork")}
-                  text={handOffProblem(said, t)}
-                />
-              </div>
-            )}
-            <Board
+    <ReviewsPanelProvider>
+      <div className="flex h-dvh flex-col">
+        <TopBar page={data} press={press} pending={pending} />
+        <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
+          <ReviewsPanel page={data} />
+          <BoardProblem value={say}>
+            {/* What did not work shows over the canvas only, not the talk. */}
+            <div className="relative flex min-h-0 min-w-0 flex-1">
+              {said && (
+                <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
+                  <ProblemBox
+                    title={t("explore.didNotWork")}
+                    text={handOffProblem(said, t)}
+                  />
+                </div>
+              )}
+              <Board
+                page={data}
+                attached={attached}
+                onPick={(thing) => {
+                  setAttached((now) =>
+                    now.includes(thing)
+                      ? now.filter((one) => one !== thing)
+                      : [...now, thing],
+                  );
+                }}
+              />
+            </div>
+          </BoardProblem>
+          <BoardProblem value={say}>
+            <TalkPanel
               page={data}
               attached={attached}
-              onPick={(thing) => {
-                setAttached((now) =>
-                  now.includes(thing)
-                    ? now.filter((one) => one !== thing)
-                    : [...now, thing],
-                );
+              onSent={() => {
+                setAttached([]);
+              }}
+              onDetach={(thing) => {
+                setAttached((now) => now.filter((one) => one !== thing));
               }}
             />
-          </div>
-        </BoardProblem>
-        <BoardProblem value={say}>
-          <TalkPanel
-            page={data}
-            attached={attached}
-            onSent={() => {
-              setAttached([]);
-            }}
-            onDetach={(thing) => {
-              setAttached((now) => now.filter((one) => one !== thing));
-            }}
-          />
-        </BoardProblem>
+          </BoardProblem>
+        </div>
       </div>
-    </div>
+    </ReviewsPanelProvider>
   );
 }
 
@@ -224,6 +229,7 @@ function TopBar({
       {open ? (
         <>
           <PlanButton page={page} />
+          <ReviewsButton page={page} />
           <Button
             variant="ring"
             size="pill-sm"

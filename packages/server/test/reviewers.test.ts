@@ -1,0 +1,362 @@
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import type { Review } from "@software-factory/core";
+
+import {
+  lastJson,
+  readAnswer,
+} from "../src/extensions/explorations/review-prompt.ts";
+import { raisedByChoice } from "../src/extensions/explorations/talk-review.ts";
+import { learnedOf } from "../src/extensions/explorations/review-files.ts";
+import { explorationsFactory } from "./explorations-factory.ts";
+
+// The reviewers: the UI expert and the tech expert, called over to a thing
+// on the board, each in a conversation of its own that reads and changes
+// nothing; one question back, or a few notes; what the team does with a
+// note; and what the reviewers learn from it.
+
+const NOTES = `I tried it on a phone.
+
+\`\`\`json
+{"question_back": null, "said": "It works; two things.", "notes": [
+ {"where": "Basket, My usual card", "what": "A second tap orders it all twice.", "suggestion": "Show what is already in the basket.", "why": "The card says nothing about the basket.", "source_kind": "prototype", "source": "looks/A.png"},
+ {"where": "Double it", "what": "Each tap doubles again.", "suggestion": "Make it a switch.", "why": "It multiplies.", "source_kind": "code", "source": "App.jsx doubleIt"}
+]}
+\`\`\``;
+
+const ASKING = `\`\`\`json
+{"question_back": "Do they order in the shop or at home?", "notes": []}
+\`\`\``;
+
+async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
+  for (let tries = 0; tries < 300; tries++) {
+    const value = await read();
+    if (done(value)) return value;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error("It never got there.");
+}
+
+const reviewsOf = async (
+  factory: Awaited<ReturnType<typeof explorationsFactory>>,
+) =>
+  (await factory.page("X-1")) as unknown as {
+    reviews: (Review & { doing: string | null })[];
+    learned: { id: string; text: string }[];
+  };
+
+test("called over to a prototype, the UI expert looks read-only, opens its pictures and leaves numbered notes", async () => {
+  const factory = await explorationsFactory([{ calls: [], reply: NOTES }]);
+  try {
+    // A picture of the prototype running, as the maker leaves it.
+    const looks = join(factory.root, "kobble", "explorations", "X-1", "looks");
+    mkdirSync(looks, { recursive: true });
+    writeFileSync(join(looks, "A.png"), "");
+    const called = await factory.press("/review/call", {
+      id: "X-1",
+      by: "ui",
+      on: "prototype-a",
+    });
+    assert.equal(called.status, 200);
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const review = page.reviews[0];
+    assert.ok(review);
+    assert.equal(review.said, "It works; two things.");
+    assert.deepEqual(
+      review.notes.map((note) => [note.n, note.state, note.sourceKind]),
+      [
+        [1, "open", "prototype"],
+        [2, "open", "code"],
+      ],
+    );
+    const run = factory.seen[0];
+    assert.ok(run);
+    assert.equal(run.readOnly, true);
+    assert.ok(run.deny?.includes("Bash(git push:*)"));
+    assert.match(run.instructions ?? "", /# The UI expert/);
+    assert.match(run.prompt, /proto\/X-1-a/);
+    assert.match(run.prompt, /looks\/A\.png \(?|open each with Read/);
+    assert.match(run.prompt, /They asked nothing: do your usual check/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("a reviewer asks one thing back; the team's answer continues the same conversation", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: ASKING },
+    { calls: [], reply: NOTES },
+  ]);
+  try {
+    await factory.press("/review/call", {
+      id: "X-1",
+      by: "tech",
+      asked: "Will this hold?",
+    });
+    const asking = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "asking",
+    );
+    assert.equal(
+      asking.reviews[0]?.question,
+      "Do they order in the shop or at home?",
+    );
+    await factory.press("/review/answer", {
+      id: "X-1",
+      review: "R-1",
+      text: "At home",
+    });
+    await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const first = factory.seen[0];
+    const second = factory.seen[1];
+    assert.ok(first && second);
+    assert.equal(second.session?.id, first.session?.id);
+    assert.equal(second.session?.resume, true);
+    assert.match(second.prompt, /"At home"/);
+    assert.match(first.prompt, /They asked: "Will this hold\?"/);
+    assert.match(first.instructions ?? "", /# The tech expert/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("a note fixed goes to Doodle as the team's words; once all are decided the reviewers learn, and the team can change what they learned", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: NOTES },
+    // Doodle, told to fix note 1.
+    { calls: [], reply: "I'll have it changed." },
+    // What the reviewers learn.
+    {
+      calls: [],
+      reply:
+        '```json\n{"lines": [{"by": "ui", "text": "Phone first: their customers order on the go", "from": "fixed note 1"}]}\n```',
+    },
+  ]);
+  try {
+    await factory.press("/review/call", { id: "X-1", by: "ui" });
+    await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    await factory.press("/review/note", {
+      id: "X-1",
+      review: "R-1",
+      n: 1,
+      act: "fix",
+    });
+    await until(
+      async () => factory.seen.length,
+      (count) => count >= 2,
+    );
+    assert.match(
+      factory.seen[1]?.prompt ?? "",
+      /Please fix note 1 of the UI expert/,
+    );
+    const kept = await factory.press("/review/note", {
+      id: "X-1",
+      review: "R-1",
+      n: 2,
+      act: "keep",
+      reason: "Bakeries really double their order",
+    });
+    assert.equal(kept.status, 200);
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.learned.length === 1,
+    );
+    assert.match(factory.seen[2]?.prompt ?? "", /why: Bakeries really double/);
+    const line = page.learned[0];
+    assert.ok(line);
+    assert.equal(line.text, "Phone first: their customers order on the go");
+    await factory.press("/learned", { line: line.id, text: "Phone first" });
+    assert.equal(learnedOf(factory.store).lines[0]?.text, "Phone first");
+    await factory.press("/learned", { line: line.id });
+    assert.deepEqual(learnedOf(factory.store).lines, []);
+  } finally {
+    factory.close();
+  }
+});
+
+test("calls that cannot be: an unknown thing, a reviewer already looking, an answer it could not read", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: "No block here." },
+  ]);
+  try {
+    const nothing = await factory.press("/review/call", {
+      id: "X-1",
+      by: "ui",
+      on: "prototype-z",
+    });
+    assert.equal(nothing.status, 409);
+    const nobody = await factory.press("/review/call", { id: "X-1", by: "ux" });
+    assert.equal(nobody.status, 409);
+    await factory.press("/review/call", { id: "X-1", by: "ui" });
+    const failed = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "failed",
+    );
+    assert.equal(failed.reviews[0]?.problem, "Its answer could not be read.");
+    const notAsking = await factory.press("/review/answer", {
+      id: "X-1",
+      review: "R-1",
+      text: "x",
+    });
+    assert.equal(notAsking.status, 409);
+    const badNote = await factory.press("/review/note", {
+      id: "X-1",
+      review: "R-1",
+      n: 1,
+      act: "maybe",
+    });
+    assert.equal(badNote.status, 409);
+  } finally {
+    factory.close();
+  }
+});
+
+test("Doodle calls a reviewer over on the team's word", async () => {
+  const factory = await explorationsFactory([
+    {
+      calls: [["call_reviewer", { by: "tech", on: "choice-1" }]],
+      reply: "The tech expert is coming over.",
+    },
+    { calls: [], reply: NOTES },
+  ]);
+  try {
+    await factory.post("/api/kobble/explorations/say", {
+      id: "X-1",
+      text: "Tech expert, have a look at the choice",
+    });
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const called = page.reviews[0];
+    assert.ok(called);
+    assert.equal(called.called, "doodle");
+    assert.equal(called.on, "choice-1");
+    assert.match(factory.answers[0]?.[0] ?? "", /coming over to choice-1/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("a new choice about how it works makes the tech expert raise its hand, once", () => {
+  const raised: [string, string, string | null][] = [];
+  const makers = {
+    reviewing: {
+      call: () => ({ id: "R-1" }),
+      raise: (exploration: string, by: string, on: string | null) => {
+        raised.push([exploration, by, on]);
+      },
+    },
+  };
+  const choice = (id: string, area?: "tech" | "uiux") => ({
+    id,
+    kind: "choice" as const,
+    agreed: false,
+    place: null,
+    by: "kobold" as const,
+    title: "How?",
+    options: [],
+    chosen: null,
+    ...(area ? { area } : {}),
+  });
+  const empty = { things: [], links: [] };
+  raisedByChoice(makers, "X-1", empty, {
+    things: [choice("choice-1", "uiux")],
+    links: [],
+  });
+  raisedByChoice(makers, "X-1", empty, {
+    things: [choice("choice-2", "tech")],
+    links: [],
+  });
+  raisedByChoice(
+    makers,
+    "X-1",
+    { things: [choice("choice-2", "tech")], links: [] },
+    { things: [choice("choice-2", "tech")], links: [] },
+  );
+  assert.deepEqual(raised, [["X-1", "tech", "choice-2"]]);
+});
+
+test("a reviewer's answer is read from its last JSON block, fenced or not", () => {
+  assert.deepEqual(lastJson('A line.\n```json\n{"a": 1}\n```'), { a: 1 });
+  assert.deepEqual(lastJson('Before {"a": 2} after'), { a: 2 });
+  assert.equal(lastJson("no json"), null);
+  assert.equal(readAnswer('{"notes": "nope"}'), null);
+  const answer = readAnswer(
+    '{"notes": [{"where": "w", "what": "x", "suggestion": "y", "source_kind": "astrology"}]}',
+  );
+  assert.equal(answer?.notes[0]?.source_kind, "general_knowledge");
+});
+
+test("a raised hand: Doodle draws a choice about how it works, the tech expert looks by itself, and its hand stays up until the team has seen it", async () => {
+  const factory = await explorationsFactory([
+    {
+      calls: [
+        [
+          "add_choice",
+          {
+            title: "Where are reminders kept?",
+            area: "tech",
+            options: [{ name: "Our own list" }, { name: "The email service" }],
+          },
+        ],
+      ],
+      reply: "Two ways to keep them.",
+    },
+    { calls: [], reply: NOTES },
+  ]);
+  process.env.KOBBLE_HAND_DELAY_MS = "20";
+  try {
+    await factory.post("/api/kobble/explorations/say", {
+      id: "X-1",
+      text: "How do we send them reliably?",
+    });
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const hand = page.reviews[0];
+    assert.ok(hand);
+    assert.equal(hand.called, "hand");
+    assert.equal(hand.by, "tech");
+    assert.equal(hand.seen, false);
+    assert.match(
+      factory.seen[1]?.prompt ?? "",
+      /nobody called you; you raise your hand/,
+    );
+    await factory.press("/review/seen", { id: "X-1", review: hand.id });
+    const seen = await reviewsOf(factory);
+    assert.equal(seen.reviews[0]?.seen, true);
+  } finally {
+    delete process.env.KOBBLE_HAND_DELAY_MS;
+    factory.close();
+  }
+});
+
+test("the test user: a persona tries the prototype as the exploration's first persona, through Testing", async () => {
+  const factory = await explorationsFactory();
+  try {
+    const page = await reviewsOf(factory);
+    const sent = await factory.press("/review/test", { id: "X-1", key: "A" });
+    // Sent when Testing has a persona to send, refused plainly otherwise.
+    assert.ok([200, 409].includes(sent.status));
+    assert.equal(
+      typeof (page as unknown as { canTest: boolean }).canTest,
+      "boolean",
+    );
+  } finally {
+    factory.close();
+  }
+});

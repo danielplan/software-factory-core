@@ -1,0 +1,66 @@
+---
+status: accepted
+date: 2026-12-01
+decision-makers: the maintainer
+---
+
+# Reviewers are called over while the team plans, not run as a step
+
+[Knowledge base](../index.md) · [Decisions](index.md)
+
+## Context and Problem Statement
+
+People who plan their own software in an exploration have ideas of their
+own, but often don't know what good UI is and can't judge the technology.
+Doodle plans with them, so it also judges its own plan, and the checks only
+come after the build (Check the feature). The team needs outside eyes on
+the screens and on the plan while it can still change cheaply, and often
+doesn't know what to ask. How do those eyes come in without turning planning
+into a list of steps?
+
+## Considered Options
+
+- A review step before hand-off, run every time.
+- Doodle asks the questions an expert would ask, itself.
+- Reviewers the team calls over, to a thing on the board, who also raise
+  their hand by themselves.
+
+## Decision Outcome
+
+Chosen: reviewers called over. Two of them sit at the table on the board:
+the **UI expert** and the **tech expert**, and the test user (a persona,
+through Testing) when Testing is installed.
+
+- **Called, not scheduled.** The team drags one onto a thing (or the empty
+  board), clicks it, or asks Doodle ("UI expert, have a look"). No question
+  is needed: each does its usual check.
+- **Its own conversation.** Each look runs apart from Doodle, read-only,
+  with its own guide (`ui-expert.md`, `tech-expert.md`). It does not see
+  Doodle's reasoning, only the board, the plan card, the prototype's code and
+  pictures, the product, and what it learned about the team.
+- **Questions, not changes.** It asks one thing back when its judgement
+  depends on it, then leaves at most three notes, each naming where its
+  knowledge came from. The team fixes a note (Doodle takes it up), keeps it
+  as it is, or asks why.
+- **A raised hand.** When something it watches changes (a new prototype, a
+  choice about how it works), it looks by itself, at most once in ten
+  minutes, and its hand stays up until the team opens it. Doodle hears its
+  notes with the team's next words and raises the first when the topic at
+  hand is settled.
+- **It learns the team.** What the team fixed and kept (and why) becomes a
+  few lines the next look starts from, which the team can change.
+
+### Consequences
+
+- Good, because the team gets outside eyes while planning, in their words,
+  without having to know what to ask.
+- Good, because each note says where it came from, so it can be checked.
+- Bad, because each look costs a Claude Code run (about a minute); raised
+  hands are limited for that reason.
+- Bad, because what they learn is kept for the whole factory, not for one
+  person: Kobble does not know who sits at the computer.
+
+## More Information
+
+[Explorations](../reference/features/explorations.md#the-reviewers),
+[decision 0018](0018-board-by-topic-only-the-prototype-agreed.md).
