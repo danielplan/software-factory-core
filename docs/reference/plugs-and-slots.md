@@ -36,7 +36,7 @@ one; `packages/core/src/extensions/slots.ts` says who fills each and who is
 in use: the code lives with the tracker when the tracker keeps code too,
 otherwise with the first extension that can hold it (GitHub). A code host
 that merges itself (This computer) gives `merge`, and the card panel shows
-Merge ([decision 0020](../decisions/0020-a-factory-on-this-computer-only.md)). An installed extension that uses a slot nothing can fill stops the
+Merge ([decision 0022](../decisions/0022-a-factory-on-this-computer-only.md)). An installed extension that uses a slot nothing can fill stops the
 factory, with the reason. In the Marketplace the slots show as connections:
 **Your code** and **Your tasks**. Jira can be connected, but its cards are
 not read yet.

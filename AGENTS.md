@@ -13,7 +13,9 @@ here reach every company with its next upgrade, so they are made with care.
   of product belongs in its kit; something only one company wants belongs in
   that company's repository or its own extension.
 - **Extensions and kits use only the core's published API** (what
-  `packages/core/src/index.ts` exports), never its internals.
+  `packages/core/src/index.ts` exports), never its internals. An app that
+  embeds the factory also uses the server's (`packages/server/src/app/index.ts`:
+  `startFactory` and the extension module's shape).
 - **A change a company would have to make by hand comes with a migration**
   in `packages/server/src/upgrade/migrations.ts`, for the release it comes
   in, so `software-factory upgrade` makes it; what it cannot decide alone it
