@@ -156,4 +156,5 @@ branches and pushes through the hooks (`branches.test.ts`), sessions and the
 usage limit, stuck cards and answers, the card look, the panel's status and
 note lines (`card-view.test.ts`) and the kobolds' calm words
 (`meet-view.test.ts`). Not built: reading
-Jira's cards; a code host other than GitHub.
+Jira's cards; a code host on the internet other than GitHub. A board and
+code host on this computer only (`local-add-on.test.ts`).

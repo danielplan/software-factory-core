@@ -43,6 +43,22 @@ test("each slot has the one filler the company chose, and every extension uses i
   );
 });
 
+test("the code lives with the tracker when it keeps code too, else with the first that can", () => {
+  const local = board("local", { fills: ["code"] });
+  assert.deepEqual(
+    slotsOf([github, jira, local], company("local")).map((one) => one.inUse),
+    ["local", "local"],
+  );
+  assert.deepEqual(
+    slotsOf([github, jira, local], company("jira")).map((one) => one.inUse),
+    ["github", "jira"],
+  );
+  assert.deepEqual(
+    slotsOf([github, jira, local], company("github")).map((one) => one.inUse),
+    ["github", "github"],
+  );
+});
+
 test("tasks have no filler in use until a tracker is connected", () => {
   assert.deepEqual(
     slotsOf([github, jira], company("none")).map((one) => one.inUse),

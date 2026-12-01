@@ -8,8 +8,10 @@ Where branches, pull requests and releases go is the `code` slot. The
 builder, the card panel, Resolve, Releases and Settings › Updates ask the
 slot for a **code host** and never name one
 ([decision 0009](../decisions/0009-code-host-from-the-code-slot.md)). GitHub
-is the only filler today. Another host comes as an add-on that fills the
-slot with its own code host.
+and This computer
+([decision 0019](../decisions/0019-a-factory-on-this-computer-only.md)) fill
+it today. Another host comes as an add-on that fills the slot with its own
+code host.
 
 ## Steps
 
@@ -26,7 +28,7 @@ slot with its own code host.
    module, so the tests can give it a stand-in for the host's command or API.
    Its declaration says `fills: ["code"]`; if it also tracks work, it says
    `tracker: true` and gives `tasks` too.
-3. **Give its code host.** Return `codeHost: (repository) => …` from the
+3. **Give its code host.** Return `codeHost: (repository, factory) => …` from the
    module, doing each job of `CodeHost` with the host's own tools (its
    command-line tool or API). Pushes stay git's own, through the
    repository's hooks.

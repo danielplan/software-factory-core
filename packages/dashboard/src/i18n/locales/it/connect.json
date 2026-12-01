@@ -66,5 +66,10 @@
   },
   "checking": "Controllo…",
   "connect": "Collega",
-  "noColumn": "· nessuna colonna"
+  "noColumn": "· nessuna colonna",
+  "local": {
+    "about": "La factory tiene le schede nei propri record e il codice in un repository su questo computer. Niente va su GitHub o altrove, quindi non ci sono release e nessun altro vede la board.",
+    "keep": "Tienilo su questo computer",
+    "step": "Schede e codice su questo computer"
+  }
 }

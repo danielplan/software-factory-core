@@ -15,6 +15,8 @@ const OWNERS: Record<string, string> = {
   explorations: "explorations",
   personas: "personas",
   tests: "testing",
+  cards: "local",
+  requests: "local",
 };
 
 // A store call naming a collection: store.all("signals"), .put(\n"tests" …

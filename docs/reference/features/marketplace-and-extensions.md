@@ -26,15 +26,16 @@ in `extensions`.
 
 ## Kobble's extensions
 
-| Extension    | Brings                                                                                        | Needs   | Slots           |
-| ------------ | --------------------------------------------------------------------------------------------- | ------- | --------------- |
-| Factory      | the Factory page, four Home blocks, Bolt, the stages Factory and Done; always installed       | —       | `code`, `tasks` |
-| Explorations | the Explorations page, a Home block, Doodle (and Tinker), the stage Explorations              | Factory | `tasks`         |
-| Signals      | the Signals page, a Home block, Sieve, the stage Signals                                      | —       | `tasks`         |
-| Personas     | the Personas page, Mimic                                                                      | Signals | —               |
-| Releases     | the Releases page, the stage Release                                                          | Factory | `code`          |
-| GitHub board | connecting a GitHub board through the GitHub CLI; fills `code` and `tasks`                    | —       | —               |
-| Jira Cloud   | connecting a Jira Cloud project with an API token; fills `tasks` (its cards are not read yet) | —       | —               |
+| Extension     | Brings                                                                                                            | Needs   | Slots           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- | ------- | --------------- |
+| Factory       | the Factory page, four Home blocks, Bolt, the stages Factory and Done; always installed                           | —       | `code`, `tasks` |
+| Explorations  | the Explorations page, a Home block, Doodle (and Tinker), the stage Explorations                                  | Factory | `tasks`         |
+| Signals       | the Signals page, a Home block, Sieve, the stage Signals                                                          | —       | `tasks`         |
+| Personas      | the Personas page, Mimic                                                                                          | Signals | —               |
+| Releases      | the Releases page, the stage Release                                                                              | Factory | `code`          |
+| GitHub board  | connecting a GitHub board through the GitHub CLI; fills `code` and `tasks`                                        | —       | —               |
+| Jira Cloud    | connecting a Jira Cloud project with an API token; fills `tasks` (its cards are not read yet)                     | —       | —               |
+| This computer | cards and code kept on this computer only, with merge requests merged here; fills `code` and `tasks`; no releases | —       | —               |
 
 How one is built: [the extension module](../extension-module.md).
 

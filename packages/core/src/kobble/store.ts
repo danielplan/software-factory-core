@@ -11,10 +11,13 @@
 //   explorations/X-1/world.json         the made-up world its prototypes share
 //   personas/<id>.json
 //   tests/T-0001.json    persona tests
+//   cards/12.json        a local board's cards (local-work.ts)
+//   requests/3.json      its merge requests
 //
 // The signals stay on this computer, out of git (ignored.ts), and with them
 // signals/.sync.json, where this computer last read the live app
-// (read-position.ts).
+// (read-position.ts). So do a local board's cards and merge requests: they
+// belong to this computer.
 //
 // The files are JSON, not Markdown with front matter: the platform reads and
 // writes JSON on its own, while front matter would need a YAML library. Each
@@ -50,6 +53,7 @@ import {
   readExplorationFile,
   saveExplorationFile,
 } from "./exploration-files.ts";
+import * as local from "./local-work.ts";
 import { type PlanCard, planCardSchema } from "./plan.ts";
 import { readPosition, savePosition } from "./read-position.ts";
 import {
@@ -78,6 +82,8 @@ type Kinds = {
   explorations: Exploration;
   personas: KobblePersona;
   tests: PersonaTest;
+  cards: local.LocalCard;
+  requests: local.LocalRequest;
 };
 export type { Kinds as KobbleKinds };
 export type KobbleKind = keyof Kinds;
@@ -87,6 +93,8 @@ const SCHEMAS: { [K in KobbleKind]: z.ZodType<Kinds[K]> } = {
   explorations: explorationSchema,
   personas: kobblePersonaSchema,
   tests: personaTestSchema,
+  cards: local.localCardSchema,
+  requests: local.localRequestSchema,
 };
 
 // What one record is called in a sentence.
@@ -95,6 +103,8 @@ const NAMED: Record<KobbleKind, string> = {
   explorations: "exploration",
   personas: "persona",
   tests: "test",
+  cards: "card",
+  requests: "merge request",
 };
 
 const BOARD_FILE = "board.json";
@@ -156,8 +166,10 @@ export class KobbleStore {
         `This ${NAMED[kind]} does not fit: ${z.prettifyError(parsed.error)}`,
       );
     const id = (parsed.data as { id: string }).id;
-    // Signal files stay on this computer (ignored.ts).
+    // Signal files and a local board stay on this computer (ignored.ts).
     if (kind === "signals") ignoreSignals(this.factory);
+    else if (kind === "cards" || kind === "requests")
+      addToGitignore(this.factory, `${KOBBLE_FOLDER}/${kind}/`);
     writeAtomically(this.fileOf(kind, id), parsed.data);
     return parsed.data;
   }
@@ -174,11 +186,13 @@ export class KobbleStore {
   }
 
   // The next free id: S-0001, S-0002… for signals, T-0001… for tests,
-  // X-1, X-2… for explorations.
-  nextId(kind: "signals" | "explorations" | "tests"): string {
+  // X-1, X-2… for explorations, 1, 2… for a local board's cards and
+  // requests.
+  nextId(kind: Exclude<KobbleKind, "personas">): string {
     const numbers = this.ids(kind).map((id) => Number(id.replace(/^\D+/, "")));
     const next = Math.max(0, ...numbers.filter(Number.isFinite)) + 1;
     if (kind === "explorations") return `X-${String(next)}`;
+    if (kind === "cards" || kind === "requests") return String(next);
     return `${kind === "signals" ? "S" : "T"}-${String(next).padStart(4, "0")}`;
   }
 

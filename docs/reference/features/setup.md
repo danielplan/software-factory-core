@@ -43,7 +43,9 @@ Who it's for become personas and the starting points become explorations
 waiting, each through its extension's plug. The last step offers one to
 start with (**Open it**), or **Look around first**. Right after, the page
 guides connecting where work is tracked: a GitHub board through the GitHub
-CLI, or Jira Cloud with an API token, each checked before it is saved.
+CLI, Jira Cloud with an API token, or this computer only (no account;
+the code's home is made beside the project), each checked before it is
+saved.
 
 ## Two kinds of start
 

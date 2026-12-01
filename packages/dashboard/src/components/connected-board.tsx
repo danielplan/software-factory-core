@@ -103,5 +103,7 @@ function whereOf(
       href: `https://${field("site")}/browse/${field("project")}`,
       site: "Jira",
     };
+  if (tracker === "local")
+    return { name: "this computer", href: "#/build", site: "This computer" };
   return { name: tracker, href: "#settings", site: tracker };
 }

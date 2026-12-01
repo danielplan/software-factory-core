@@ -42,7 +42,14 @@ export type CardPanel = {
     text: string;
     at: string;
   }[];
-  pullRequest: { url: string; state: string; draft: boolean } | null;
+  pullRequest: {
+    url: string;
+    state: string;
+    draft: boolean;
+    // Kobble merges it here (where the code lives on this computer); on
+    // GitHub people merge on its own page.
+    canMerge: boolean;
+  } | null;
 };
 
 const STATUS: Partial<Record<Note, string>> = {
@@ -83,8 +90,9 @@ export function factoryCardRoutes(
         cards.show(number),
         codeHost().find(branchOf(number)),
       ]);
-      return panelOf(card, pr);
+      return panelOf(card, pr, codeHost().merge !== undefined);
     },
+    "POST /api/kobble/factory/merge": mergeRoute(codeHost),
     "POST /api/kobble/factory/type": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
       const asked = field(body, "type");
@@ -121,9 +129,29 @@ export function factoryCardRoutes(
   };
 }
 
+// Merge: where the factory merges itself (the code on this computer), the
+// card's open pull request goes into main and the card is done.
+function mergeRoute(codeHost: () => PullRequests): Route {
+  return async (body) => {
+    const number = Number((body as { number?: unknown } | null)?.number);
+    if (!Number.isInteger(number)) throw new Refused("Say which card.");
+    const host = codeHost();
+    if (!host.merge)
+      throw new Refused("Merge it where the code lives, on its own page.");
+    const pr = await host.find(branchOf(number));
+    if (pr?.state !== "OPEN" || pr.draft)
+      throw new Refused(
+        `#${String(number)} has no pull request ready to merge.`,
+      );
+    await host.merge(pr.number);
+    return { merged: pr.number };
+  };
+}
+
 function panelOf(
   card: CardDetail,
   pr: { url: string; state: string; draft: boolean } | null,
+  merges: boolean,
 ): CardPanel {
   const plan = planOf(card.body);
   const about = aboutOf(card.body);
@@ -146,6 +174,13 @@ function panelOf(
       text: stripMarker(c.body),
       at: c.at,
     })),
-    pullRequest: pr ? { url: pr.url, state: pr.state, draft: pr.draft } : null,
+    pullRequest: pr
+      ? {
+          url: pr.url,
+          state: pr.state,
+          draft: pr.draft,
+          canMerge: merges && pr.state === "OPEN" && !pr.draft,
+        }
+      : null,
   };
 }

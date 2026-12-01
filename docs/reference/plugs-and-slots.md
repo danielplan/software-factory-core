@@ -26,26 +26,31 @@ board (`packages/server/src/app/plug-board.ts`).
 
 ## Slots
 
-| Slot    | What it is                                    | Filled by                                                      | Used by                                                                                          | Type                                                                                                           |
-| ------- | --------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `code`  | where branches, pull requests and releases go | GitHub (`fills: ["code"]`)                                     | Factory (the builder, the card panel, Resolve), Releases, Settings › Updates (Kobble's notes)    | `CodeHost` in `packages/server/src/code-host.ts`                                                               |
-| `tasks` | where work is tracked                         | the company's tracker: GitHub board, or Jira (`tracker: true`) | Factory, Signals (Fix makes a card), Explorations (the hand-off card), Releases (its repository) | `Cards` in `packages/server/src/cards/cards.ts`, made by `TasksOf` in `packages/server/src/cards/cards-for.ts` |
+| Slot    | What it is                                    | Filled by                                                                     | Used by                                                                                          | Type                                                                                                           |
+| ------- | --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `code`  | where branches, pull requests and releases go | GitHub or This computer (`fills: ["code"]`), the tracker's when it keeps code | Factory (the builder, the card panel, Resolve), Releases, Settings › Updates (Kobble's notes)    | `CodeHost` in `packages/server/src/code-host.ts`                                                               |
+| `tasks` | where work is tracked                         | the company's tracker: GitHub board, Jira or This computer (`tracker: true`)  | Factory, Signals (Fix makes a card), Explorations (the hand-off card), Releases (its repository) | `Cards` in `packages/server/src/cards/cards.ts`, made by `TasksOf` in `packages/server/src/cards/cards-for.ts` |
 
 Only Kobble defines slots (`SLOTS`) and only Kobble's own extensions fill
 one; `packages/core/src/extensions/slots.ts` says who fills each and who is
-in use. An installed extension that uses a slot nothing can fill stops the
+in use: the code lives with the tracker when the tracker keeps code too,
+otherwise with the first extension that can hold it (GitHub). A code host
+that merges itself (This computer) gives `merge`, and the card panel shows
+Merge ([decision 0019](../decisions/0019-a-factory-on-this-computer-only.md)). An installed extension that uses a slot nothing can fill stops the
 factory, with the reason. In the Marketplace the slots show as connections:
 **Your code** and **Your tasks**. Jira can be connected, but its cards are
 not read yet.
 
 ## Records behind the plugs
 
-| Collection     | Owner        | Reached by others through |
-| -------------- | ------------ | ------------------------- |
-| `signals`      | Signals      | `signals`                 |
-| `explorations` | Explorations | `ideas`                   |
-| `personas`     | Personas     | `personas`                |
-| `tests`        | Testing      | `tests`                   |
+| Collection     | Owner                   | Reached by others through |
+| -------------- | ----------------------- | ------------------------- |
+| `signals`      | Signals                 | `signals`                 |
+| `explorations` | Explorations            | `ideas`                   |
+| `personas`     | Personas                | `personas`                |
+| `tests`        | Testing                 | `tests`                   |
+| `cards`        | This computer (`local`) | the `tasks` slot          |
+| `requests`     | This computer (`local`) | the `code` slot           |
 
 `packages/server/test/record-owners.test.ts` checks that no file outside the
 owner's folder names its collection in a store call.

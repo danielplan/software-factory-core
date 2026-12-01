@@ -58,7 +58,8 @@
     "hideSteps": "Nascondi cosa sta facendo",
     "answered": "Risposto",
     "setType": "Scegli il tipo",
-    "changeType": "Cambia il tipo"
+    "changeType": "Cambia il tipo",
+    "merge": "Unisci"
   },
   "prStates": {
     "open": "Pronta per la tua revisione",

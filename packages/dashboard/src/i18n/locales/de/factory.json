@@ -57,7 +57,8 @@
     "hideSteps": "Ausblenden, was sie tut",
     "answered": "Beantwortet",
     "setType": "Typ wählen",
-    "changeType": "Typ ändern"
+    "changeType": "Typ ändern",
+    "merge": "Zusammenführen"
   },
   "prStates": {
     "open": "Bereit für deine Prüfung",

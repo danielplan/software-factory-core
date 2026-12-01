@@ -57,7 +57,8 @@
     "hideSteps": "Hide what it's doing",
     "answered": "Answered",
     "setType": "Set type",
-    "changeType": "Change type"
+    "changeType": "Change type",
+    "merge": "Merge"
   },
   "prStates": {
     "open": "Ready for your review",

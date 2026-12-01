@@ -253,6 +253,7 @@ export {
   WorldRefused,
   worldText,
 } from "./kobble/world.ts";
+export * from "./kobble/local-work.ts";
 export {
   addToGitignore,
   IGNORED_SIGNALS,

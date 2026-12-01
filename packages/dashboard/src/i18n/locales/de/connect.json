@@ -66,5 +66,10 @@
   },
   "checking": "Prüfe…",
   "connect": "Verbinden",
-  "noColumn": "· keine Spalte"
+  "noColumn": "· keine Spalte",
+  "local": {
+    "about": "Die Factory behält ihre Karten in den eigenen Einträgen und ihren Code in einem Repository auf diesem Computer. Nichts geht zu GitHub oder anderswohin, daher gibt es keine Releases und niemand sonst sieht das Board.",
+    "keep": "Auf diesem Computer behalten",
+    "step": "Karten und Code auf diesem Computer"
+  }
 }
