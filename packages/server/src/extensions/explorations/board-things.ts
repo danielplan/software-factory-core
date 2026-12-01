@@ -240,7 +240,7 @@ function line(
     case "choice":
       return choiceLine(head, thing);
     case "prototype":
-      return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${versionWords(thing)}`;
+      return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${versionWords(thing)}${changeWords(thing)}`;
     case "diagram":
       return `${head}: ${thing.title}`;
     // The team's own: a picture, a file, a link, a sketch, a mark.
@@ -258,6 +258,32 @@ function versionWords(made: Extract<Thing, { kind: "prototype" }>): string {
       `    ${one.key}. ${one.name}: ${one.difference || "—"}${one.key === made.variant ? " (shown)" : ""}`,
   );
   return ["; variants:", ...lines].join("\n");
+}
+
+// What the team asked to change on a prototype, in order, so the kobold
+// sees how long the chain is and where it started; long ones keep the
+// first and the last few.
+function changeWords(made: Extract<Thing, { kind: "prototype" }>): string {
+  const changes = made.changes ?? [];
+  if (changes.length === 0) return "";
+  const short = (one: string) =>
+    one.length > 120 ? one.slice(0, 119) + "…" : one;
+  const shown =
+    changes.length > 6
+      ? [
+          ...changes
+            .slice(0, 2)
+            .map((one, at) => `    ${String(at + 1)}. ${short(one)}`),
+          "    …",
+          ...changes
+            .slice(-3)
+            .map(
+              (one, at) =>
+                `    ${String(changes.length - 2 + at)}. ${short(one)}`,
+            ),
+        ]
+      : changes.map((one, at) => `    ${String(at + 1)}. ${short(one)}`);
+  return [`; changed ${String(changes.length)} times:`, ...shown].join("\n");
 }
 
 // A sketch card's marks are told with the card, and the marks on any other
