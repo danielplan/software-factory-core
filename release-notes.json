@@ -1,6 +1,228 @@
 {
   "releases": [
     {
+      "version": "0.15.1",
+      "date": "2026-12-01",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Explorations as a planning workbench.",
+            "text": "Doodle writes the plan card while you talk, sorts the board by topic with sticky notes, and draws pictures for each part. Plan opens a full-page spec with its decisions and trade-offs, and the card on the board carries the same text. A hand-off too big for one card goes as smaller cards in order."
+          },
+          {
+            "kind": "New",
+            "title": "The whiteboard takes any file.",
+            "text": "PDFs, texts, spreadsheets, recordings and videos, several at once, each as a card Doodle can read."
+          },
+          {
+            "kind": "New",
+            "title": "How it builds.",
+            "text": "Factory shows the build line as steps you can open, and each card's run step by step, with where runs fail most. A team can keep its own shorter lines, chosen per card with a label."
+          },
+          {
+            "kind": "New",
+            "title": "Check the feature.",
+            "text": "Before review, every card is checked once with fresh eyes, against the agreed prototype or what the card asks for, and sent back to Implement with a change list when something is off."
+          },
+          {
+            "kind": "New",
+            "title": "Ask for a change.",
+            "text": "On a card in Review, write what to change and send it back: Bolt builds it again on the same pull request. Comments on the pull request no longer start work."
+          },
+          {
+            "kind": "New",
+            "title": "Merge on green.",
+            "text": "A team can let Bolt merge a card whose checks pass (Settings › Builder). Main is checked again after the merge, and a change that breaks it is taken back out by itself."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble upgrades itself.",
+            "text": "A newer Kobble comes as a pull request Kobble makes on its own, with no card for Bolt: by itself when updates come by themselves, otherwise with Upgrade in the sidebar."
+          },
+          {
+            "kind": "New",
+            "title": "A factory on this computer only.",
+            "text": "The new add-on This computer keeps cards, code and merge requests on your computer, with git and Claude Code alone and no GitHub."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble inside another app.",
+            "text": "Another program on this computer can use the factory through an API with its own app token, and an app can start the factory itself, without its page, with its own kits and extensions."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pushing is quicker.",
+            "text": "Bolt's push no longer runs the checks it has just passed a second time."
+          },
+          {
+            "kind": "Changed",
+            "title": "Buttons that wait show it.",
+            "text": "A button spins until its work is done."
+          },
+          {
+            "kind": "Changed",
+            "title": "Old working copies are cleared.",
+            "text": "Copies of branches whose pull request is merged are taken away when nothing runs in them."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Windows.",
+            "text": "Previews show their output and stop, parts started with npx start, and a pull that brings a new Kobble installs it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Updates are no longer stuck on the factory's own changes.",
+            "text": "A file changed on this computer stops an update only when the new changes change it too, so the line the factory adds to its .gitignore no longer blocks every update."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Le esplorazioni come banco di pianificazione.",
+            "text": "Doodle scrive la scheda del piano mentre parlate, ordina la lavagna per argomento con i foglietti e disegna un'immagine per ogni parte. Piano apre una specifica a pagina intera con le sue decisioni e i compromessi, e la scheda sulla bacheca porta lo stesso testo. Un passaggio troppo grande per una scheda va come schede più piccole in ordine."
+          },
+          {
+            "kind": "New",
+            "title": "La lavagna prende qualsiasi file.",
+            "text": "PDF, testi, fogli di calcolo, registrazioni e video, anche più insieme, ognuno come una scheda che Doodle può leggere."
+          },
+          {
+            "kind": "New",
+            "title": "Come costruisce.",
+            "text": "Fabbrica mostra la linea di costruzione come passi che potete aprire, e il percorso di ogni scheda passo per passo, con dove le costruzioni falliscono di più. Una squadra può tenere le sue linee più corte, scelte per scheda con un'etichetta."
+          },
+          {
+            "kind": "New",
+            "title": "Controlla la funzione.",
+            "text": "Prima della revisione ogni scheda viene controllata una volta con occhi nuovi, rispetto al prototipo concordato o a ciò che chiede la scheda, e rimandata a Implementa con un elenco di modifiche quando qualcosa non va."
+          },
+          {
+            "kind": "New",
+            "title": "Chiedi una modifica.",
+            "text": "Su una scheda in Revisione scrivete cosa cambiare e rimandatela: Bolt la ricostruisce sulla stessa pull request. I commenti sulla pull request non avviano più lavoro."
+          },
+          {
+            "kind": "New",
+            "title": "Unisci quando è verde.",
+            "text": "Una squadra può lasciare che Bolt unisca una scheda i cui controlli passano (Impostazioni › Costruttore). Dopo l'unione main viene controllato di nuovo, e una modifica che lo rompe viene tolta da sola."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble si aggiorna da solo.",
+            "text": "Un Kobble più nuovo arriva come pull request che Kobble prepara da solo, senza scheda per Bolt: da solo quando gli aggiornamenti arrivano da soli, altrimenti con Aggiorna nella barra laterale."
+          },
+          {
+            "kind": "New",
+            "title": "Una fabbrica solo su questo computer.",
+            "text": "Il nuovo componente Questo computer tiene schede, codice e richieste di unione sul vostro computer, con solo git e Claude Code e senza GitHub."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble dentro un'altra app.",
+            "text": "Un altro programma su questo computer può usare la fabbrica tramite un'API con il suo token dell'app, e un'app può avviare la fabbrica da sé, senza la sua pagina, con i propri kit ed estensioni."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il push è più veloce.",
+            "text": "Il push di Bolt non ripete più i controlli appena superati."
+          },
+          {
+            "kind": "Changed",
+            "title": "I pulsanti che aspettano lo mostrano.",
+            "text": "Un pulsante gira finché il suo lavoro non è finito."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le vecchie copie di lavoro vengono tolte.",
+            "text": "Le copie dei branch la cui pull request è unita vengono tolte quando non ci gira niente."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Windows.",
+            "text": "Le anteprime mostrano il loro output e si fermano, le parti avviate con npx partono, e un pull che porta un nuovo Kobble lo installa."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli aggiornamenti non si bloccano più sulle modifiche della fabbrica stessa.",
+            "text": "Un file cambiato su questo computer ferma un aggiornamento solo quando anche le nuove modifiche lo cambiano, così la riga che la fabbrica aggiunge al suo .gitignore non blocca più ogni aggiornamento."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Explorationen als Planungswerkbank.",
+            "text": "Doodle schreibt die Plankarte, während ihr redet, ordnet das Board nach Themen mit Haftnotizen und zeichnet zu jedem Teil ein Bild. Plan öffnet eine ganzseitige Spezifikation mit ihren Entscheidungen und Abwägungen, und die Karte auf dem Board trägt denselben Text. Eine Übergabe, die für eine Karte zu groß ist, geht als kleinere Karten der Reihe nach."
+          },
+          {
+            "kind": "New",
+            "title": "Das Whiteboard nimmt jede Datei.",
+            "text": "PDFs, Texte, Tabellen, Aufnahmen und Videos, auch mehrere auf einmal, jede als Karte, die Doodle lesen kann."
+          },
+          {
+            "kind": "New",
+            "title": "Wie gebaut wird.",
+            "text": "Fabrik zeigt die Baulinie als Schritte, die ihr öffnen könnt, und den Lauf jeder Karte Schritt für Schritt, mit den Stellen, an denen Läufe am häufigsten scheitern. Ein Team kann eigene kürzere Linien haben, pro Karte mit einem Label gewählt."
+          },
+          {
+            "kind": "New",
+            "title": "Die Funktion prüfen.",
+            "text": "Vor dem Review wird jede Karte einmal mit frischem Blick geprüft, gegen den vereinbarten Prototyp oder das, was die Karte verlangt, und mit einer Änderungsliste an Umsetzen zurückgegeben, wenn etwas nicht passt."
+          },
+          {
+            "kind": "New",
+            "title": "Um eine Änderung bitten.",
+            "text": "Auf einer Karte im Review schreibt ihr, was zu ändern ist, und schickt sie zurück: Bolt baut sie auf demselben Pull Request neu. Kommentare im Pull Request starten keine Arbeit mehr."
+          },
+          {
+            "kind": "New",
+            "title": "Bei Grün zusammenführen.",
+            "text": "Ein Team kann Bolt eine Karte zusammenführen lassen, deren Prüfungen bestehen (Einstellungen › Bauer). Danach wird main erneut geprüft, und eine Änderung, die es kaputt macht, wird von selbst zurückgenommen."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble aktualisiert sich selbst.",
+            "text": "Ein neueres Kobble kommt als Pull Request, den Kobble selbst macht, ohne Karte für Bolt: von selbst, wenn Updates von selbst kommen, sonst mit Updaten in der Seitenleiste."
+          },
+          {
+            "kind": "New",
+            "title": "Eine Fabrik nur auf diesem Computer.",
+            "text": "Das neue Add-on Dieser Computer behält Karten, Code und Merge Requests auf eurem Computer, nur mit git und Claude Code und ohne GitHub."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble in einer anderen App.",
+            "text": "Ein anderes Programm auf diesem Computer kann die Fabrik über eine API mit eigenem App-Token nutzen, und eine App kann die Fabrik selbst starten, ohne ihre Seite, mit eigenen Kits und Erweiterungen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pushen geht schneller.",
+            "text": "Bolts Push führt die gerade bestandenen Prüfungen nicht noch einmal aus."
+          },
+          {
+            "kind": "Changed",
+            "title": "Wartende Buttons zeigen es.",
+            "text": "Ein Button dreht sich, bis seine Arbeit fertig ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Alte Arbeitskopien werden entfernt.",
+            "text": "Kopien von Branches, deren Pull Request zusammengeführt ist, werden entfernt, wenn nichts in ihnen läuft."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Windows.",
+            "text": "Vorschauen zeigen ihre Ausgabe und stoppen, mit npx gestartete Teile starten, und ein Pull, der ein neues Kobble bringt, installiert es."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Updates hängen nicht mehr an den eigenen Änderungen der Fabrik.",
+            "text": "Eine auf diesem Computer geänderte Datei hält ein Update nur auf, wenn auch die neuen Änderungen sie ändern, sodass die Zeile, die die Fabrik in ihre .gitignore schreibt, nicht mehr jedes Update blockiert."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.0",
       "date": "2026-11-30",
       "notes": {
