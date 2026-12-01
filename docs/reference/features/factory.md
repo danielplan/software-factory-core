@@ -58,8 +58,8 @@ extension adds it, its skill, its limit, where it goes when it passes or
 fails, and what the runner does. The steps are data the extensions declare
 (`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
 Factory's own (`extensions/factory/flow-steps.ts`), and Testing's persona
-test in the place of the demo. For now the builder still works a card in
-one long session (below); the tab says the line is where it is moving to.
+test in the place of the demo. It is the line the builder walks on every
+card (below), and a step's panel shows its skill's text.
 
 ## The builder
 
@@ -69,29 +69,41 @@ Its notes on each card ("started", "review-ready", …) also tell how long it
 was at work: Explorations estimates a hand-off from the last built cards
 ([the hand-off](explorations.md#the-hand-off)).
 
-1. It builds the card on its branch, `factory/issue-<number>`, test-first.
-   The card's text is the plan
+It walks the card's build line, the one "How it builds" shows, step by step
+(`builder/walk.ts`, what each step does in `builder/build-line.ts`). Every
+agent step is a turn of the same Claude Code conversation, told which step
+it is on and which skill to follow.
+
+1. **Take the card** (In progress, "started") and **sync with main**: the
+   latest main is merged into its branch, `factory/issue-<number>`, before
+   any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
+   and what it cannot settle goes back to the team (Resolve).
+2. **Implement** (`implement`), test-first. The card's text is the plan
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
    card with a prototype starts from the prototype's code and look
    ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
-2. A build is up to three sessions in a row. A session that ends unfinished
-   is followed by the next, with a short note on the card; two sessions in a
-   row that add no commit end it.
-3. Before a pull request it brings the knowledge base in line with what it
-   built (`knowledge-kept.ts`). Then the factory runs each changed product's
-   checks, the knowledge base's checks and a team extension's checks itself,
-   and gives the builder up to three rounds to fix a failure.
-4. Once they pass, the factory commits and pushes through the repository's
-   own git hooks, and opens the pull request where the code lives, through
-   the `code` slot. Only work whose checks pass is pushed; there are no draft
-   pull requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-5. Comments on the card or on the pull request in Review are answered on the
-   same branch. It never merges.
+   It is up to three sessions in a row: a session that ends unfinished is
+   followed by the next, with a short note on the card; two sessions in a
+   row that add no commit end it. What it says when it is done becomes the
+   pull request's description.
+3. **Refactor** (`refactor`), then **Demo** (`demo`), or, with Testing,
+   the **persona test** in its place (`persona-test`). One that finds the
+   work does not do what the card asks sends it back to Implement with what
+   it found (`STATUS: back`), a few times.
+4. **Record learnings** (`record-learnings`), and one more round when the
+   branch still owes the knowledge base (`knowledge-kept.ts`).
+5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
+   each changed product's checks, the knowledge base's and a team
+   extension's checks, then a commit and push through the repository's own
+   git hooks. Red goes to **Fix the checks** (`fix-checks`), up to three
+   rounds. Only work whose checks pass is pushed; there are no draft pull
+   requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
+6. **Open the pull request** where the code lives (the `code` slot), and the
+   card goes to Review. It never merges.
 
-Before each build or fix on a branch that exists, the latest main is merged
-in, and again right before the checks and the pull request, since main moves
-while a card is built (`builder/newest-main.ts`); a clash goes to the
-builder to settle, or back to the team (Resolve).
+A step that asks, or rounds used up, stop the card (Stuck cards, below).
+Comments on the card or on the pull request in Review are answered on the
+same branch, outside the line.
 When Claude's usage limit stops a job, the card says so and waits where it
 is, and the factory carries on once the limit resets.
 

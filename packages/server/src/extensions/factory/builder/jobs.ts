@@ -11,11 +11,20 @@
 // It never takes a card's branch from a copy that is not the factory's: a
 // person works on that card by hand.
 
-import { type Available, type Claude } from "@software-factory/core";
+import {
+  type Available,
+  type Claude,
+  defineExtension,
+  type FlowLine,
+  orderFlow,
+} from "@software-factory/core";
 
 import type { Browser } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
-import { copyName, headOf, publishBranch } from "./branches.ts";
+import { copyName, publishBranch } from "./branches.ts";
+import { BuildLine, type Conversation } from "./build-line.ts";
+import { FACTORY_FLOW } from "../flow-steps.ts";
+import { walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import {
@@ -28,12 +37,9 @@ import {
 import type { BoardCard, Job } from "./decide.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
-import { keepKnowledge } from "./knowledge-kept.ts";
-import { buildPrompt, feedbackPrompt, fixChecksPrompt } from "./prompts.ts";
+import { feedbackPrompt, fixChecksPrompt } from "./prompts.ts";
 import { onNewestMain } from "./newest-main.ts";
-import { markComment, type Note, pausedComment, readNote } from "./protocol.ts";
-import { openOrUpdate } from "./pull-requests.ts";
-import { runSessions } from "./sessions.ts";
+import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { Paused, pausedText } from "./usage-limit.ts";
 
@@ -57,6 +63,9 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
+  // The build line of the installed extensions, read for each job; none:
+  // Factory's own.
+  flow?: () => FlowLine | null;
   // A browser of its own for each turn, headless and without a saved
   // profile (Playwright's), to look at what it built; without one it gets
   // none, never the person's own browser.
@@ -72,6 +81,16 @@ type Place = {
 };
 
 const BUILD_TIME_MS = 3 * 60 * 60_000;
+
+// Factory's own line, when no other is given.
+const FACTORY_LINE = orderFlow([
+  defineExtension({
+    id: "factory",
+    name: "Factory",
+    about: "The board where work is built.",
+    flow: FACTORY_FLOW,
+  }),
+]);
 
 // How the owner lets the builder try again on a card it gave up on.
 const HAND_BACK =
@@ -115,54 +134,53 @@ export class Jobs {
     return this.options.now?.() ?? new Date();
   }
 
+  // The card's build line, step by step (walk.ts, build-line.ts).
   private async build(
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
   ) {
-    const { cards } = this.options;
-    if (
-      await byHand(card, at, this.options.cards, (text) =>
-        this.say(card.number, text, "by-hand"),
-      )
-    )
-      return;
-    const continued =
-      card.stage === "doing" ||
-      card.thread.some((m) => readNote(m.body) === "started");
-    if (card.stage !== "doing") {
-      await cards.move(card.number, "doing");
-      await this.say(
-        card.number,
-        "The builder started on this card.",
-        "started",
-      );
-      if (card.stuck) await cards.markStuck?.(card.number, false);
-    }
-    const { answer, gaveUp } = await runSessions(continued, {
-      session: (earlier) =>
-        this.agent(card, at, buildPrompt(card, earlier, at.name), onActivity),
-      head: async () => headOf((await at.build()).path),
-      progress: (n, of, text) =>
-        this.say(
-          card.number,
-          `Session ${String(n)} of ${String(of)} done:\n\n${text}`,
-          "progress",
+    const line = new BuildLine({
+      card,
+      at,
+      cards: this.options.cards,
+      codeHost: this.options.codeHost,
+      available: this.options.available,
+      ...(this.options.shell ? { shell: this.options.shell } : {}),
+      onActivity,
+      agent: (prompt, conversation, clashes) =>
+        this.agent(card, at, prompt, onActivity, { conversation, clashes }),
+      say: (text, note) => this.say(card.number, text, note),
+      byHand: () =>
+        byHand(card, at, this.options.cards, (text) =>
+          this.say(card.number, text, "by-hand"),
         ),
     });
-    if (gaveUp !== null) {
-      await this.giveUp(card, at, gaveUp.text, gaveUp.note, null);
+    const walked = await walkLine(this.flow(), (step, input) =>
+      line.run(step, input),
+    );
+    if (walked.kind === "done" || walked.kind === "left") return;
+    if (walked.kind === "stop") {
+      if (walked.note === "blocked")
+        await this.stuck(card.number, walked.text, "blocked");
+      else await this.giveUp(card, at, walked.text, walked.note, null);
       return;
     }
-    if (answer.status === "blocked") {
-      await this.stuck(card.number, answer.text, "blocked");
-      return;
-    }
-    if (answer.status !== "done") {
-      await this.giveUp(card, at, answer.text, "failed", null);
-      return;
-    }
-    await this.checkedPullRequest(card, at, answer.text, onActivity);
+    const checks =
+      walked.step.fixes?.step === "checks" || walked.step.id === "checks";
+    await this.giveUp(
+      card,
+      at,
+      checks
+        ? `The work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`
+        : `${walked.step.name} still finds the work does not do what the card asks, after the rounds it may send it back.`,
+      checks ? "checks-failed" : "failed",
+      walked.report,
+    );
+  }
+
+  private flow(): FlowLine {
+    return this.options.flow?.() ?? FACTORY_LINE;
   }
 
   // The builder is stuck on the card (a question, or it gave up): it says
@@ -172,41 +190,6 @@ export class Jobs {
     await this.say(number, text, note);
     await cards.markStuck?.(number, true);
     await cards.move(number, "backlog");
-  }
-
-  // A build the builder calls done: the checks, then the pull request.
-  private async checkedPullRequest(
-    card: BoardCard,
-    at: Place,
-    text: string,
-    onActivity: (line: string) => void,
-  ) {
-    const { cards, codeHost } = this.options;
-    await keepKnowledge(card, at, codeHost.baseBranch, (prompt) =>
-      this.agent(card, at, prompt, onActivity),
-    );
-    const checked = await this.checkAndPush(card, at, onActivity);
-    if (checked.blocked !== null) {
-      await this.stuck(card.number, checked.blocked, "blocked");
-      return;
-    }
-    if (!checked.passed) {
-      await this.giveUp(
-        card,
-        at,
-        `${text}\n\nThe work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`,
-        "checks-failed",
-        checked.report,
-      );
-      return;
-    }
-    const url = await this.pullRequest(card, at, text);
-    await this.say(
-      card.number,
-      `Built, and every check passes: ${url} is ready for your review.`,
-      "review-ready",
-    );
-    await cards.move(card.number, "review");
   }
 
   // The builder gave up: what it did so far stays in the factory's copy, on
@@ -281,6 +264,7 @@ export class Jobs {
     at: Place,
     prompt: string,
     onActivity: (line: string) => void,
+    line?: { conversation: Conversation; clashes: string[] | undefined },
   ) {
     const browser = this.options.browser
       ? await this.options.browser().catch(() => null)
@@ -303,6 +287,13 @@ export class Jobs {
         browser: browser
           ? { name: "browser", url: browser.url, headers: {} }
           : null,
+        ...(line
+          ? {
+              conversation: line.conversation,
+              prepared: true,
+              clashes: line.clashes ?? [],
+            }
+          : {}),
       });
     } finally {
       browser?.close();
@@ -338,12 +329,6 @@ export class Jobs {
         ),
       publish: async () => publishBranch((await at.build()).path, card),
     });
-  }
-
-  // Opens the card's pull request, or updates the one there is, with the
-  // screenshots the branch adds; its address.
-  private async pullRequest(card: BoardCard, at: Place, text: string) {
-    return await openOrUpdate(this.options.codeHost, card, text, at);
   }
 
   private async say(number: number, text: string, note: Note) {

@@ -34,13 +34,7 @@ export type CheckOutcome = { passed: boolean; report: string };
 // Rounds of fixing while a check is red, before the owner is asked.
 export const FIX_ROUNDS = 3;
 
-// The checks, and up to FIX_ROUNDS rounds of fixing while any is red (the
-// builder fixes every red check, also one that was red before its change);
-// it stops early when the builder says only the owner can unblock it. Once
-// they pass, the work is published (committed and pushed through the
-// repository's own git hooks); what the hooks refuse is one more red check,
-// fixed in the same rounds.
-export async function checkWithFixes(options: {
+type CheckOptions = {
   copy: string;
   available: Available;
   base: string;
@@ -48,54 +42,63 @@ export async function checkWithFixes(options: {
   card?: number;
   shell?: Shell;
   onActivity: (line: string) => void;
-  fix: (
-    report: string,
-    round: number,
-  ) => Promise<{ status: string; text: string }>;
   // What the git hooks said when they refused the work; null when it went.
   publish?: () => Promise<string | null>;
-}): Promise<CheckOutcome & { blocked: string | null }> {
+};
+
+// The checks once, and, when they pass, the work published (committed and
+// pushed through the repository's own git hooks); what the hooks refuse is
+// one more red check.
+export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   const { copy, available, base, onActivity } = options;
-  const check = async () => {
-    const changed = await changedFiles(copy, base);
-    const ran = await runChecks(
-      copy,
-      checksFor(copy, available, changed),
-      options.shell,
-      (c) => {
-        onActivity(`Checking ${c.name}: ${c.command}`);
-      },
-    );
-    const outcome = withReport(
-      withReport(
-        withReport(ran, libraryReport(copy, available, changed)),
-        extensionsReport(copy, available, changed),
-      ),
-      await knowledgeReport(copy),
-    );
-    if (options.card === undefined) return outcome;
-    return withReport(
-      outcome,
+  const changed = await changedFiles(copy, base);
+  const ran = await runChecks(
+    copy,
+    checksFor(copy, available, changed),
+    options.shell,
+    (c) => {
+      onActivity(`Checking ${c.name}: ${c.command}`);
+    },
+  );
+  let checked = withReport(
+    withReport(
+      withReport(ran, libraryReport(copy, available, changed)),
+      extensionsReport(copy, available, changed),
+    ),
+    await knowledgeReport(copy),
+  );
+  if (options.card !== undefined)
+    checked = withReport(
+      checked,
       recordsNamedReport(
         options.card,
         recordsNotNamed(options.card, await changedFiles(copy, base, "added")),
       ),
     );
-  };
-  const checkAndPublish = async (): Promise<CheckOutcome> => {
-    const checked = await check();
-    if (!checked.passed || !options.publish) return checked;
-    const refused = await options.publish();
-    return refused === null
-      ? checked
-      : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
-  };
-  let checked = await checkAndPublish();
+  if (!checked.passed || !options.publish) return checked;
+  const refused = await options.publish();
+  return refused === null
+    ? checked
+    : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
+}
+
+// The checks, and up to FIX_ROUNDS rounds of fixing while any is red (the
+// builder fixes every red check, also one that was red before its change);
+// it stops early when the builder says only the owner can unblock it.
+export async function checkWithFixes(
+  options: CheckOptions & {
+    fix: (
+      report: string,
+      round: number,
+    ) => Promise<{ status: string; text: string }>;
+  },
+): Promise<CheckOutcome & { blocked: string | null }> {
+  let checked = await checkOnce(options);
   for (let round = 1; !checked.passed && round <= FIX_ROUNDS; round++) {
     const answer = await options.fix(checked.report, round);
     if (answer.status === "blocked")
       return { ...checked, blocked: answer.text };
-    checked = await checkAndPublish();
+    checked = await checkOnce(options);
   }
   return { ...checked, blocked: null };
 }

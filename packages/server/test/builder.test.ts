@@ -407,6 +407,8 @@ test("a builder that is not finished but not blocked goes on in the next session
   ]);
   let session = 0;
   const { claude, prompts } = pretendClaude((options) => {
+    // The line's later steps (refactor, demo, learnings) just pass.
+    if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
     session++;
     writeFileSync(join(options.cwd, "app", "BIG.md"), String(session));
     return session < 3

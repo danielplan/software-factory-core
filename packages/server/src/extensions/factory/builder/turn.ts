@@ -45,6 +45,15 @@ export type TurnOptions = {
   // Its own browser, its only MCP server, so it never gets the person's
   // (their Claude Code's plugins and their browser profile).
   browser?: Mcp | null;
+  // The conversation it goes on in (one per job on the build line); none:
+  // a new one.
+  conversation?: { id: string; resume: boolean };
+  // The build line prepared the copy and brought main in (its sync step):
+  // the turn takes the copy as it is, a merge it left to settle included.
+  prepared?: boolean;
+  // With a prepared copy, the files its merge of main left clashing: the
+  // turn settles them, and what it leaves clashing stops the card.
+  clashes?: string[];
 };
 
 // Times a turn that stopped halfway is told to carry on.
@@ -53,33 +62,21 @@ const NUDGES = 2;
 export async function builderTurn(
   options: TurnOptions,
 ): Promise<{ status: string; text: string }> {
-  const { copy, card, onActivity, model } = options;
+  const { copy, card } = options;
   const branch = branchOf(card.number);
-  await copy.prepareSharedBranch(branch);
+  if (!options.prepared) await copy.prepareSharedBranch(branch);
   // Pushed elsewhere, the work never reaches the board: said before any
   // session is spent on it.
   const elsewhere = await options.host.originProblem(copy.path);
   if (elsewhere) return { status: "blocked", text: elsewhere };
-  const clashes = await copy.bringInMain();
-  if (clashes.length > 0)
-    onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
-  const prompt =
-    clashes.length > 0
-      ? `${options.prompt}\n\n${clashPrompt(clashes)}`
-      : options.prompt;
-  const id = randomUUID();
-  const turn = (text: string, resume: boolean) =>
-    options.claude.run({
-      cwd: copy.path,
-      prompt: text,
-      readOnly: false,
-      session: { id, resume },
-      timeLimitMs: options.timeLimitMs,
-      onActivity,
-      ...(model ? { model } : {}),
-      ...(options.browser ? { mcp: options.browser } : {}),
-    });
-  let result = await turn(prompt, false);
+  const { clashes, prompt } = await withMain(options);
+  const { id, resume } = options.conversation ?? {
+    id: randomUUID(),
+    resume: false,
+  };
+  const turn = (text: string, again: boolean) =>
+    runIn(options, id, text, again);
+  let result = await turn(prompt, resume);
   // A turn that ends without its status line stopped halfway (waiting for
   // something it left running, say): the same conversation goes on.
   for (
@@ -89,7 +86,7 @@ export async function builderTurn(
   )
     result = await turn(CARRY_ON, true);
   const unsettled = await leftClashing(copy, clashes);
-  await commitTurn(copy.path, card, onActivity);
+  await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
   if (unsettled) return { status: "blocked", text: unsettled };
   if (!result.ok)
@@ -109,6 +106,38 @@ export async function builderTurn(
         status: "failed",
         text: `${read.text}\n\nThe builder stopped ${String(NUDGES + 1)} times without finishing.`,
       };
+}
+
+// One run of Claude Code in the card's copy, in the conversation `id`.
+function runIn(
+  options: TurnOptions,
+  id: string,
+  prompt: string,
+  resume: boolean,
+) {
+  return options.claude.run({
+    cwd: options.copy.path,
+    prompt,
+    readOnly: false,
+    session: { id, resume },
+    timeLimitMs: options.timeLimitMs,
+    onActivity: options.onActivity,
+    ...(options.model ? { model: options.model } : {}),
+    ...(options.browser ? { mcp: options.browser } : {}),
+  });
+}
+
+// The latest main brought in first (unless the line's sync step did): the
+// files that clash, and the prompt that names them.
+async function withMain(
+  options: TurnOptions,
+): Promise<{ clashes: string[]; prompt: string }> {
+  if (options.prepared)
+    return { clashes: options.clashes ?? [], prompt: options.prompt };
+  const clashes = await options.copy.bringInMain();
+  if (clashes.length === 0) return { clashes, prompt: options.prompt };
+  options.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
+  return { clashes, prompt: `${options.prompt}\n\n${clashPrompt(clashes)}` };
 }
 
 // A clash the builder did not settle: the merge is given up, and the owner

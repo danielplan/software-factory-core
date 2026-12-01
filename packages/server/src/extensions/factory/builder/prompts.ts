@@ -24,21 +24,65 @@ export function buildPrompt(
   card: BoardCard,
   continued: boolean,
   copy = "build",
+  // What a later step sent back (a bug the persona hit, a demo that did
+  // not work).
+  sentBack: string | null = null,
 ): string {
   const earlier = continued
     ? "; earlier work on this branch exists: continue from it (read the run file first)"
+    : "";
+  const back = sentBack
+    ? `\n\nA later step sent the work back with this. Fix it first, test-first, then finish as usual:\n\n${sentBack}`
     : "";
   return `${SHARED}
 
 ## Your task: building card #${String(card.number)}
 
-The owner approved the plan by moving the card to **Ready**. Follow the guide's "Building" section.
-You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.
+The owner approved the plan by moving the card to **Ready**. Follow the guide's "Building" section and the \`implement\` skill.
+You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${back}
 ${copyLine(copy)}
 
 ${cardText(card)}
 
 ${answer("done", "blocked", "continue")}`;
+}
+
+// A step of the build line after Implement, in the same conversation: what
+// it is and its skill; a step that finds the work does not do what the card
+// asks says so (back), and the work goes back.
+export function stepPrompt(
+  card: BoardCard,
+  step: { name: string; about: string; skill?: string },
+  input: { report: string | null } | null,
+): string {
+  const skill = step.skill ? ` Follow the \`${step.skill}\` skill.` : "";
+  const report = input?.report
+    ? `\n\nWhat came back to this step:\n\n${input.report}`
+    : "";
+  return `${SHARED}
+
+## Your step: ${step.name}, card #${String(card.number)}
+
+${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, in the same conversation as the card's earlier steps.${report}
+
+${cardText(card)}
+
+${answer("done", "back", "blocked")}
+
+\`back\`: the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed.`;
+}
+
+// The newest main clashes with the card's branch: settled first.
+export function resolvePrompt(card: BoardCard, files: string[]): string {
+  return `${SHARED}
+
+## Your step: resolve conflicts, card #${String(card.number)}
+
+You are on branch \`${branchOf(card.number)}\`. ${clashPrompt(files)}
+
+${cardText(card)}
+
+${answer("done", "blocked")}`;
 }
 
 // What a run file says when the knowledge base has nothing to change.

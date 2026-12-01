@@ -23,9 +23,9 @@ test("Factory's line goes from taking the card to the pull request", () => {
       "sync",
       "implement",
       "refactor",
-      "checks",
       "demo",
       "record-learnings",
+      "checks",
       "pull-request",
     ],
   );
@@ -54,7 +54,7 @@ test("with Testing on, the persona test takes the demo's place", () => {
   const view = flowView([factory, testing]);
   const ids = view.line.map((step) => step.id);
   assert.ok(!ids.includes("demo"));
-  assert.equal(ids.indexOf("persona-test"), ids.indexOf("checks") + 1);
+  assert.equal(ids.indexOf("persona-test"), ids.indexOf("refactor") + 1);
   const persona = stepOf(view, "persona-test");
   assert.equal(persona.by, "testing");
   assert.equal(persona.replaces, "Demo");
