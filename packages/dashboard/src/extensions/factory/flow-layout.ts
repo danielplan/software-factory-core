@@ -9,6 +9,7 @@ import type {
   FlowPhase,
   FlowStep,
   FlowView,
+  TeamLineView,
   StepRun,
 } from "@/api/schemas/flow";
 
@@ -169,6 +170,20 @@ export function outcomesOf(
       ]
     : [];
   return [...fixers, ...fail];
+}
+
+// The default line without the steps a team's line leaves out, and without
+// their fixers: the line a card with its label walks (core lines.ts).
+export function narrowed(view: FlowView, line: TeamLineView | null): FlowView {
+  if (!line) return view;
+  const out = new Set(line.leaveOut);
+  return {
+    ...view,
+    line: view.line.filter((step) => !out.has(step.id)),
+    fixers: view.fixers.filter(
+      (fixer) => fixer.fixes === null || !out.has(fixer.fixes.step),
+    ),
+  };
 }
 
 // How a step went in a card's run: how it ended the last time it ran, and

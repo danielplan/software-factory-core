@@ -12,13 +12,12 @@ import {
   type Available,
   builderModel,
   type Claude,
-  loadFactory,
-  orderFlow,
   parallelCards,
   Workspace,
 } from "@software-factory/core";
 
 import type { Cli } from "../../../github-cli.ts";
+import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
@@ -100,10 +99,11 @@ export function workFor(
     },
     model: () => builderModel(root),
     runs: runsFileIn(copies),
-    // The installed extensions' line, as the factory's files are now.
-    flow: () => {
-      const loaded = loadFactory(root, available);
-      return "problem" in loaded ? null : orderFlow(loaded.extensions);
+    // The installed extensions' line, as the factory's files are now, or
+    // the team's line the card's labels choose.
+    flow: (labels) => {
+      const flow = installedFlow(root, available);
+      return flow && cardFlow(root, flow, labels);
     },
     ...(browser ? { browser } : {}),
   });

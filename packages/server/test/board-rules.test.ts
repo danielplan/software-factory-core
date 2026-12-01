@@ -49,6 +49,7 @@ function card(over: Partial<BoardCard> = {}): BoardCard {
     thread: [],
     pullRequest: null,
     awaitsAnswer: false,
+    labels: [],
     stuck: false,
     ...over,
   };

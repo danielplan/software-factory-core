@@ -1,7 +1,7 @@
 // "How it builds", in the Factory's header: the build line of the installed
 // extensions in a large dialog (/build/flow), as a chart with a legend
 // (agent, runner, can stop and ask), and what a chosen step is over it: the
-// line the builder walks on every card.
+// line the builder walks on every card, or one of the team's own lines.
 
 import { ReactFlowProvider } from "@xyflow/react";
 import { Bot, Cog, Hand, Info, Workflow } from "lucide-react";
@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import type { FactoryState } from "@/api/client";
 import { useRead } from "@/api/query";
-import { runsViewSchema } from "@/api/schemas/flow";
+import { runsViewSchema, type TeamLineView } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { FlowChart } from "./flow-chart";
-import { marksOf } from "./flow-layout";
+import { LineChoice } from "./flow-lines";
+import { marksOf, narrowed } from "./flow-layout";
 import { FlowStepPanel } from "./flow-step-panel";
 
 function Legend() {
@@ -101,11 +102,12 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const box = useRef<HTMLDivElement>(null);
   const [chosen, choose] = useState<string | null>(null);
+  const [line, pickLine] = useState<TeamLineView | null>(null);
   const card = Number(useSearchParams()[0].get("card")) || null;
   const [mode, setMode] = useState<Mode>(card ? "card" : "line");
   const runs = useRead("/api/kobble/factory/runs", runsViewSchema).data;
   const marks = mode === "card" && card ? marksOf(runs?.last[card] ?? []) : {};
-  const view = state.flow;
+  const view = narrowed(state.flow, line);
   const nameOf = (id: string) =>
     state.addOns.find((one) => one.id === id)?.name ?? id;
   const step = [...view.line, ...view.fixers].find((one) => one.id === chosen);
@@ -115,6 +117,14 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
         <Info aria-hidden className="mt-0.5 size-4 flex-none" />
         {t("factory.flow.about")}
       </DialogDescription>
+      <LineChoice
+        view={state.flow}
+        chosen={line}
+        onChoose={(next) => {
+          pickLine(next);
+          choose(null);
+        }}
+      />
       <Modes mode={mode} card={card} onMode={setMode} />
       <div
         ref={box}

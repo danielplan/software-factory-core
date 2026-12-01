@@ -37,7 +37,7 @@ import { DeleteCard } from "./delete-card";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
 import { ChangeBox } from "./change-box";
-import { RunLink } from "./run-link";
+import { LineAndRun } from "./run-link";
 
 export function CardPanel({
   number,
@@ -243,9 +243,11 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
-        {place !== null && place !== "todo" && (
-          <RunLink number={panel.number} />
-        )}
+        <LineAndRun
+          number={panel.number}
+          line={panel.line}
+          ran={place !== null && place !== "todo"}
+        />
       </header>
       {open && (
         <section

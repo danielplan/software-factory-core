@@ -87,6 +87,7 @@ export const cardPanelSchema = z.object({
   column: z.string(),
   building: z.boolean(),
   type: cardTypeSchema.nullable(),
+  line: z.string().nullable(),
   about: z.string(),
   plan: z.string().nullable(),
   status: z.string(),
