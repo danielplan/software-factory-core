@@ -6,7 +6,10 @@
 // once, so the release notes list both), and makes a new card in Backlog,
 // marked stuck, with what failed; and a signal, when Signals is installed.
 // The merged card stays in Done: its pull request is merged, so the board's
-// rules keep it there.
+// rules keep it there. When the merge fails because main moved on while the
+// card was built (cards built side by side, one merged first), the card goes
+// back to To do to be built again on the newest main, at most MERGE_AGAIN
+// times; any other refusal leaves it for review.
 
 import type { Available, KobbleSignal } from "@software-factory/core";
 import { run } from "@software-factory/core";
@@ -17,10 +20,15 @@ import type { NewSignal } from "../../../plugs/signals.ts";
 import { pushBranch } from "./branches.ts";
 import { checksFor, runChecks, type Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
-import { markComment, type Note } from "./protocol.ts";
+import { markComment, type Note, readNote } from "./protocol.ts";
+
+// How many times a card goes back to be built again on the newest main
+// before its pull request is left for review.
+export const MERGE_AGAIN = 2;
 
 export type MergeTools = {
-  card: Pick<BoardCard, "number" | "title" | "url">;
+  card: Pick<BoardCard, "number" | "title" | "url"> &
+    Partial<Pick<BoardCard, "thread">>;
   cards: Cards;
   codeHost: CodeHost;
   available: Available;
@@ -45,7 +53,7 @@ export function revertBranchOf(number: number): string {
 export async function mergeOnGreen(
   tools: MergeTools,
   pullRequest: { number: number; url: string },
-): Promise<"merged" | "reverted" | "left"> {
+): Promise<"merged" | "reverted" | "left" | "again"> {
   const { card, codeHost } = tools;
   const merge = codeHost.merge;
   if (!merge)
@@ -60,6 +68,8 @@ export async function mergeOnGreen(
     commit = await merge(pullRequest.number);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    if ((await mainMovedOn(tools.copy)) && timesAgain(tools.card) < MERGE_AGAIN)
+      return await buildAgain(tools, pullRequest, message);
     return await leaveForReview(
       tools,
       pullRequest,
@@ -78,6 +88,46 @@ export async function mergeOnGreen(
   }
   await takeBackOut(tools, pullRequest, commit, failed);
   return "reverted";
+}
+
+// Whether main has commits the card's branch does not: another card merged
+// while this one was built.
+async function mainMovedOn(copy: string): Promise<boolean> {
+  try {
+    await run("git", ["-C", copy, "fetch", "--quiet", "origin"]);
+    await run("git", [
+      "-C",
+      copy,
+      "merge-base",
+      "--is-ancestor",
+      "origin/main",
+      "HEAD",
+    ]);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+// How many times the card already went back to be built again.
+function timesAgain(card: MergeTools["card"]): number {
+  return (card.thread ?? []).filter(
+    (message) => readNote(message.body) === "merge-again",
+  ).length;
+}
+
+// The card goes back to To do, to be built again on the newest main.
+async function buildAgain(
+  tools: MergeTools,
+  pullRequest: { url: string },
+  why: string,
+): Promise<"again"> {
+  await tools.say(
+    `Built, and every check passed, but ${pullRequest.url} could not be merged: main moved on while it was built (${why}). It goes back to be built again on the newest main.`,
+    "merge-again",
+  );
+  await tools.cards.move(tools.card.number, "todo");
+  return "again";
 }
 
 // The pull request waits in Review, as without merge on green, with why it

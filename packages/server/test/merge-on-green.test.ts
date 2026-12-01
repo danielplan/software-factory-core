@@ -239,3 +239,66 @@ test("merge on green: a merge the code host refuses leaves the pull request for 
     /did not merge it \(merging is not allowed\)/,
   );
 });
+
+// A code host whose first merge finds main moved on: another card merged
+// first (a commit pushed to main), so it refuses; later merges go through.
+function mainMovesOnce(folder: string) {
+  const prs = pretendPullRequests();
+  let merges = 0;
+  const merge = async (number: number) => {
+    merges += 1;
+    if (merges === 1) {
+      const clone = mkdtempSync(join(tmpdir(), "other-"));
+      const git = (...args: string[]) => run("git", ["-C", clone, ...args]);
+      await run("git", [
+        "clone",
+        "--quiet",
+        "--branch",
+        "main",
+        join(folder, "origin.git"),
+        clone,
+      ]);
+      writeFileSync(join(clone, "OTHER.md"), "Another card");
+      await git("add", "OTHER.md");
+      await git(
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "--quiet",
+        "-m",
+        "Another card",
+      );
+      await git("push", "--quiet", "origin", "main");
+      throw new Error("the branch is behind main");
+    }
+    const pr = prs.made.find((one) => one.number === number);
+    if (!pr) throw new Error("no such pull request");
+    const commit = await realMerge(folder, pr.branch);
+    pr.state = "MERGED";
+    return commit;
+  };
+  return { prs, codeHost: { ...prs.pullRequests, merge } };
+}
+
+test("merge on green: when main moved on while the card was built, it is built again on the newest main and merged", async () => {
+  const { copy, folder } = await project();
+  const kept = aCard();
+  const { claude } = writesHello();
+  const host = mainMovesOnce(folder);
+  const { work } = setUp(kept, claude, copy, [true, true, true, true], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  const card = kept.get(2);
+  const notes = (card?.comments ?? []).map((comment) => readNote(comment.body));
+  assert.ok(notes.includes("merge-again"));
+  assert.equal(notes.at(-1), "merged");
+  assert.equal(card?.stage, "done");
+  assert.ok(await onMain(folder, "app/HELLO.md"));
+  assert.ok(await onMain(folder, "OTHER.md"));
+});
