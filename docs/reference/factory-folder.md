@@ -63,7 +63,8 @@ usage log is kept, whether the team's own extensions load) are in
 `factory/team.env`, which git keeps. Each person's own settings with their
 secrets are in `factory/settings/`, which git ignores: tokens, the AI models,
 where the usage log is kept. Jira's API token is kept there too; the board
-itself is in `board.json`.
+itself is in `board.json`. So is `app-token`, the token another program on
+this computer uses for [the app API](app-api.md).
 
 ## Outside the project
 

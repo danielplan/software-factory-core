@@ -10,6 +10,7 @@ import {
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import {
   type Kept,
   now,
@@ -41,15 +42,20 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
       return "Fixed the test.\nSTATUS: done";
     }
-    if (options.prompt.includes("review comments")) {
+    if (options.prompt.includes("asked for a change")) {
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello, renamed");
       return "Renamed it.\nSTATUS: done";
     }
+    // The line's later steps (refactor, demo, learnings) just pass.
+    if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     writeFileSync(join(options.cwd, "app", "greeting.png"), "a picture");
     return "Added a greeting. ![it](app/HELLO.md)\nSTATUS: done";
   });
-  const { work, board, prs, checks } = setUp(kept, claude, copy, [false, true]);
+  const { work, board, prs, checks, runs } = setUp(kept, claude, copy, [
+    false,
+    true,
+  ]);
 
   // Off, the board is only shown.
   await work.refresh();
@@ -63,6 +69,26 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   work.switch("build", true);
   await settled(work);
 
+  // The card's run is kept step by step: the checks failed once, were
+  // fixed, and passed.
+  const kept2 = readRuns(runs).find((one) => one.card === 2);
+  assert.ok(kept2);
+  assert.deepEqual(
+    kept2.steps.map((one) => `${one.step}:${one.outcome}`),
+    [
+      "take:passed",
+      "sync:passed",
+      "implement:passed",
+      "refactor:passed",
+      "demo:passed",
+      "record-learnings:passed",
+      "checks:failed",
+      "fix-checks:passed",
+      "checks:passed",
+      "pull-request:passed",
+    ],
+  );
+  assert.notEqual(kept2.ended, null);
   // The closed card is done.
   assert.equal(kept.get(4)?.stage, "done");
   // Built: the checks failed once, the builder fixed them, they passed.
@@ -107,22 +133,32 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   );
   assert.deepEqual(work.view().builder.steps, []);
 
-  // A review comment is answered on the same branch; a draft becomes
-  // ready, and its description stays about the whole card.
-  const description = pr.body;
-  pr.draft = true;
+  // A change asked on the card in Review: back in To do, built again on the
+  // same branch through the line, the same pull request updated, its
+  // description still about the whole card; comments on the pull request
+  // start nothing.
   pr.thread.push({
     author: "owner",
-    body: "Rename it",
+    body: "Just a thought",
     at: now(),
     where: "pull request",
   });
   await work.refresh();
   await settled(work);
-  assert.equal(readNote(pr.thread.at(-1)?.body ?? ""), "fixed");
-  assert.match(pr.thread.at(-1)?.body ?? "", /Renamed it/);
-  assert.equal(pr.draft, false);
-  assert.equal(pr.body, description);
+  assert.equal(kept.get(2)?.stage, "review");
+  card2.comments.push({
+    author: "owner",
+    body: "Rename it",
+    at: now(),
+    where: "card",
+  });
+  card2.stage = "todo";
+  await work.refresh();
+  await settled(work);
+  assert.equal(kept.get(2)?.stage, "review");
+  assert.equal(prs.made.length, 1);
+  assert.match(pr.body, /Closes #2\./);
+  assert.equal(readNote(card2.comments.at(-1)?.body ?? ""), "review-ready");
   assert.match(
     await run("git", [
       "-C",

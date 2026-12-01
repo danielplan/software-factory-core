@@ -67,7 +67,11 @@ a place of its own, never by editing the core's
     `software-factory check-docs` when a page changed;
   - **before a push:** `software-factory verify --pushed`, which runs the
     `verify` command of each product changed by the pushed commits no
-    remote has yet (a new branch counts only its own);
+    remote has yet (a new branch counts only its own). When the builder
+    pushes a card's work its checks have just passed, it names that
+    commit to the push (`SOFTWARE_FACTORY_CHECKED`), and this check skips
+    it rather than running the same checks twice; the team's own hooks
+    still run;
   - **after a pull or merge** that changed the top `package.json` or
     `package-lock.json` (such as an upgrade to a new core): `npm install`,
     so what runs is what the project asks for. A running factory needs a
