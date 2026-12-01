@@ -11,21 +11,15 @@ import { releaseChangeSchema } from "./releases.ts";
 
 const releaseSchema = z.object({
   newest: z.string().nullable(),
-  card: z
+  // The pull request of its upgrade, which Kobble makes itself.
+  pullRequest: z
     .object({
-      number: z.number().nullable(),
-      url: z.string().nullable(),
-      step: z.enum([
-        "placing",
-        "parked",
-        "waiting",
-        "building",
-        "review",
-        "stuck",
-      ]),
-      pullRequest: z.string().nullable(),
+      number: z.number(),
+      url: z.string(),
+      state: z.enum(["OPEN", "MERGED", "CLOSED"]),
     })
     .nullable(),
+  upgrading: z.enum(["copy", "install", "upgrade", "push", "open"]).nullable(),
   problem: z.string().nullable(),
 });
 
