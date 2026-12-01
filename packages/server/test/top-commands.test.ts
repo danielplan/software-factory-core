@@ -43,8 +43,15 @@ test("help is printed, never taken for a folder; a folder or nothing starts the 
     ["card", "list"],
     ["upgrade"],
     ["--port", "4400"],
+    ["shop", "--headless", "--extensions", "factory,signals"],
   ])
     assert.equal((await said(args, here)).code, null);
+  const version = await said(["--version"], here);
+  assert.equal(version.code, 0);
+  assert.match(version.said, /^\d+\.\d+\.\d+/);
+  const flag = await said(["--colour"], here);
+  assert.equal(flag.code, 1);
+  assert.match(flag.said, /no option “--colour”/);
 });
 
 test("check-docs runs the knowledge base's checks of the project's docs", async () => {

@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/app/index.ts"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.1",
     "@software-factory/core": "0.1.0",

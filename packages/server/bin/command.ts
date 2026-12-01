@@ -2,26 +2,20 @@
 // starts it): the commands that answer and end, or the project's factory
 // on this computer.
 
-import { playwrightBrowser } from "../src/kobble/browser.ts";
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { findFactory, projectOf, WarmClaude } from "@software-factory/core";
+import { findFactory, projectOf } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
-import { templateFolder } from "@software-factory/knowledge-base";
-import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { cardCommand } from "../src/cards/command.ts";
 import { prototypeCommand } from "../src/prototypes/command.ts";
 import { topCommand } from "../src/top-commands.ts";
-import { computerTools } from "../src/installables.ts";
 import { upgradeCommand } from "../src/upgrade/command.ts";
-import { startServer } from "../src/app/server.ts";
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
-import { Session } from "../src/session.ts";
-import { githubSetup } from "../src/extensions/github/board-setup.ts";
+import { startFactory, type StartedFactory } from "../src/app/start.ts";
 import { addOnModules, KOBBLE_MODULES } from "../src/app/modules.ts";
 import { slotFillers } from "../src/plugs/extension.ts";
 
@@ -70,64 +64,54 @@ const { values, positionals } = parseArgs({
     // Only this computer may open it, not the owner's other devices on the
     // local network (an iPad), which otherwise may with the key.
     local: { type: "boolean", default: false },
+    // Without the page, for another app that uses the factory through its
+    // API; only on this computer.
+    headless: { type: "boolean", default: false },
+    // Which extensions run, by id, comma-separated; Factory runs anyway.
+    extensions: { type: "string" },
   },
 });
 const port = Number(values.port);
 const project = projectFrom(positionals);
-const page = join(import.meta.dirname, "..", "..", "dashboard", "dist");
+const headless = values.headless;
+const local = values.local || headless;
+const reach = { lan: !local, key: local ? "" : lanKey() };
+const only = values.extensions
+  ?.split(",")
+  .map((id) => id.trim())
+  .filter(Boolean);
 
-let changed = () => {};
-// Claude Code on this computer, signed in with the owner's own account.
-const claude = new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
-const session = new Session({
+let started: StartedFactory | null = null;
+const result = await startFactory({
   project,
-  available: {
-    extensions,
-    kits: allKits,
-  },
-  templates: {
-    knowledgeBase: templateFolder,
-    agents: join(templatesFolder, "AGENTS.md"),
-  },
-  onChange: () => {
-    changed();
-  },
-  coach: {
-    claude,
-    guide: readFileSync(join(guidesFolder, "setup-coach.md"), "utf8"),
-    ideaGuide: readFileSync(join(guidesFolder, "idea-coach.md"), "utf8"),
-    trackers: [githubSetup()],
-    builderBrowser: playwrightBrowser,
-  },
-  tools: computerTools(),
-});
-const reach = { lan: !values.local, key: values.local ? "" : lanKey() };
-const started = startServer({
-  session,
-  page,
   port,
-  modules,
-  restartFactory,
   reach,
+  headless,
+  ...(only ? { only } : {}),
+  resume: (process.env[RESUME] ?? "").split(",").filter(Boolean),
+  restartFactory,
 });
-changed = started.changed;
-resumeParts(process.env[RESUME]);
+if (!result.ok) {
+  console.error(`The factory for ${project} did not start:`);
+  for (const problem of result.problems) console.error(`- ${problem}`);
+  process.exit(1);
+}
+started = result;
 
-const address = `http://localhost:${String(port)}`;
-console.log(`The software factory for ${project}: ${address}`);
+console.log(
+  `The software factory for ${project}: ${result.address}${headless ? " (headless: its API only)" : ""}`,
+);
 const onDevices = deviceAddress(reach, port);
 if (onDevices)
   console.log(`On your iPad or phone, on this network: ${onDevices}`);
 console.log(
   "Keep this window open. Closing it stops what the factory started.",
 );
-if (!values["no-open"]) openInBrowser(address);
+if (!values["no-open"] && !headless) openInBrowser(result.address);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.on(signal, () => {
-    session.close();
-    claude.stop();
-    process.exit(0);
+    void result.stop().then(() => process.exit(0));
   });
 
 // The project to open: a new folder for `new <name>`; otherwise the one
@@ -151,37 +135,18 @@ function projectFrom([first, name]: string[]): string {
 // The factory starting again on the Kobble an update installed, in this
 // same window: this one lets go of its port and its products, the new one
 // starts them again, and this one waits for it and ends with it.
-function restartFactory(resume: string[]): Promise<void> {
-  session.close();
-  started.server.closeAllConnections();
-  started.server.close(() => {
-    const again = spawn(
-      process.execPath,
-      [
-        ...process.execArgv,
-        ...process.argv.slice(1).filter((arg) => arg !== "--no-open"),
-        "--no-open",
-      ],
-      { stdio: "inherit", env: { ...process.env, [RESUME]: resume.join(",") } },
-    );
-    again.on("exit", (code) => process.exit(code ?? 0));
-  });
-  return Promise.resolve();
-}
-
-// Starts the parts that ran before, once the factory is open.
-function resumeParts(list: string | undefined, tries = 30): void {
-  const ids = (list ?? "").split(",").filter(Boolean);
-  if (ids.length === 0) return;
-  try {
-    const launcher = session.launcherOrRefuse();
-    for (const id of ids) void launcher.start(id).catch(() => {});
-  } catch {
-    if (tries > 0)
-      setTimeout(() => {
-        resumeParts(list, tries - 1);
-      }, 1000);
-  }
+async function restartFactory(resume: string[]): Promise<void> {
+  await started?.stop();
+  const again = spawn(
+    process.execPath,
+    [
+      ...process.execArgv,
+      ...process.argv.slice(1).filter((arg) => arg !== "--no-open"),
+      "--no-open",
+    ],
+    { stdio: "inherit", env: { ...process.env, [RESUME]: resume.join(",") } },
+  );
+  again.on("exit", (code) => process.exit(code ?? 0));
 }
 
 function openInBrowser(url: string): void {

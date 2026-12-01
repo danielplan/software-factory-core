@@ -18,8 +18,14 @@ import type { Extension, Guide, Kit } from "./extension.ts";
 import { slotsOf } from "./slots.ts";
 import { ownExtensionsSettings } from "./team.ts";
 
-// What the core knows about: every extension and kit installed.
-export type Available = { extensions: Extension[]; kits: Kit[] };
+// What the core knows about: every extension and kit installed. An app that
+// embeds the factory may say which extensions run (`only`, by id), whatever
+// the company file says; the ones always needed run anyway.
+export type Available = {
+  extensions: Extension[];
+  kits: Kit[];
+  only?: string[];
+};
 
 // A product with its kit's usual commands filled in where it says nothing.
 export type KnownProduct = Product & { kit: string };
@@ -40,7 +46,7 @@ export function assembleFactory(
   products: Product[],
   available: Available,
 ): Factory {
-  const problems: string[] = [];
+  const problems: string[] = [...twiceNamed(available)];
   const extensions = chosenExtensions(company, available, problems);
   const tracker = company.tracker;
   if (
@@ -101,12 +107,17 @@ function chosenExtensions(
   problems: string[],
 ): Extension[] {
   const named = (id: string) => available.extensions.some((e) => e.id === id);
-  for (const id of [...company.extensions, ...company.without])
+  const { only } = available;
+  for (const id of only ?? [...company.extensions, ...company.without])
     if (!named(id)) problems.push(`there is no extension "${id}"`);
-  const chosen = available.extensions.filter((extension) =>
+  const byCompany = (extension: Extension) =>
     extension.core
       ? !company.without.includes(extension.id)
-      : company.extensions.includes(extension.id),
+      : company.extensions.includes(extension.id);
+  const chosen = available.extensions.filter((extension) =>
+    only
+      ? extension.always || only.includes(extension.id)
+      : byCompany(extension),
   );
   problems.push(...extensionProblems(available.extensions, chosen, company));
   return chosen;
@@ -145,6 +156,21 @@ function extensionProblems(
           (id) =>
             `${extension.name} needs ${nameOf(id)}, which is not installed`,
         ),
+    ),
+  ];
+}
+
+// Two extensions or two kits with one id: which one is meant cannot be told.
+function twiceNamed(available: Available): string[] {
+  const twice = (ids: string[]) => [
+    ...new Set(ids.filter((id, at) => ids.indexOf(id) !== at)),
+  ];
+  return [
+    ...twice(available.extensions.map((e) => e.id)).map(
+      (id) => `there are two extensions "${id}"`,
+    ),
+    ...twice(available.kits.map((k) => k.id)).map(
+      (id) => `there are two kits "${id}"`,
     ),
   ];
 }
