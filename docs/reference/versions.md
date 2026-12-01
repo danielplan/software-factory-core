@@ -41,6 +41,9 @@ Everyone with access to this repository then gets it with `npm install`,
 and runs `npx software-factory` (the factory, `card …`, `upgrade`). To move
 to a newer release: change the tag, `npm install`, then
 `npx software-factory upgrade` (the `upgrade-factory` skill does all of it).
+The project's GitHub Action does this by itself once a day and opens it as
+a pull request from `kobble/upgrade-<version>`
+([settings and updates](features/settings-and-updates.md#updates)).
 A project without a `package.json` installs the same release globally:
 `npm install -g github:danielplan/software-factory-core#release-0.14.0`.
 

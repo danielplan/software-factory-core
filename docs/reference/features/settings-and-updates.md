@@ -14,7 +14,7 @@ tabs, one shown at a time, each at its own address (`#settings/<tab>`):
 | Connections   | where work is tracked (the board, with its columns matched to the stages), the live app                                       |
 | Stages        | the order of the stages; a clash between two is asked here                                                                    |
 | AI models     | a model for talking, one for making prototypes and one for the builder; thinking before talking; the builder's cards at once  |
-| Updates       | taking the newest work from GitHub, a newer Kobble, What's new in Kobble                                                      |
+| Updates       | taking the newest work from GitHub, a newer Kobble's pull request, What's new                                                 |
 | This computer | the language Kobble speaks here; the desktop start                                                                            |
 | Advanced      | the factory's own programs, and every other settings group: the usage log, the team's own extensions, an extension's settings |
 
@@ -36,20 +36,28 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   their package files changed; when that brings a new Kobble, the factory
   starts again on it with the parts that ran; otherwise the running products
   start again.
-- **A newer Kobble** is looked for once a day. **Prepare the upgrade** puts
-  "Upgrade Kobble to <version>" in To do for the builder; its pull
-  request, once merged, reaches every computer the same way. The press
-  answers at once and closes the dialog (so does Update now); the card is
-  made in the background, never twice: right before making it the board is
-  read again from GitHub, and an open card with that title (made by another
-  computer, or before a restart) is taken instead, moved to To do from
-  Backlog (`packages/server/src/updates/upgrade-card.ts`). The card says
-  the version the project's `package.json` pins as the one it is on, even
-  when this Kobble runs from another copy. The row then follows the card:
-  being put on the board, waiting in Backlog (**Build it now** moves it to
-  To do), in To do, building, its pull request to merge, or stuck. Only
-  open cards count; of several, the one furthest along
-  (`packages/server/src/updates/kobble-release.ts`).
+- **A newer Kobble** comes as a pull request, without the factory: the
+  project's GitHub Action, `.github/workflows/kobble-upgrade.yml` (a file the
+  core owns, written by setup and every upgrade:
+  `packages/server/src/upgrade-workflow.ts`), looks once a day for a
+  release newer than the one `package.json` pins, and can be started by
+  hand under Actions. When there is one and no pull request for it yet
+  (open, merged or closed), it pins it, runs `npm install` and
+  `npx software-factory upgrade`, and opens a pull request from
+  `kobble/upgrade-<version>` with what the upgrade said; what it leaves
+  under "Needs you" is done on that branch. The branch name is the same
+  for every run, so there is never a second one; nothing goes on the board
+  and the builder is not asked. With GitHub's own token the repository must
+  allow Actions to create pull requests (Settings › Actions › General), the
+  pull request starts no other workflow, and a change to a file in
+  `.github/workflows` is left out (the pull request says so); a token in the
+  secret `KOBBLE_UPGRADE_TOKEN` (contents, pull requests and workflows)
+  does all of it. Once merged, every computer takes it with its next update,
+  as above. The factory only follows it: every hour it looks for a newer
+  release and the pull request from its branch on the code host, and the
+  sidebar shows a row only while that pull request waits to be merged
+  (`packages/server/src/updates/kobble-release.ts`;
+  [decision 0019](../../decisions/0019-kobble-upgrades-come-from-a-github-action.md)).
 - **What's new in Kobble** shows what each version changed, in the
   person's language (else in English): the notes of Kobble's GitHub
   releases, read through the code host of the `code` slot after each look

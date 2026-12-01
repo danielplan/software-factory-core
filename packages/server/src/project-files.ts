@@ -11,6 +11,8 @@
 //   ends by taking in the team's own hooks, `factory/hooks.yml`, which the
 //   core makes from a short template when it is missing and never changes
 //   after.
+// - `.github/workflows/kobble-upgrade.yml`, whole: the GitHub Action that
+//   opens the pull request for a newer Kobble (upgrade-workflow.ts).
 // - In `package.json` (made when missing): the core pinned (pin-core.ts),
 //   lefthook at the core's version, and the scripts in CORE_SCRIPTS. Every
 //   other key and script is the team's.
@@ -19,12 +21,19 @@
 // before it is replaced, and the scripts replaced are said with their old
 // values, so the owner brings over what is the team's own.
 
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 
 import { FACTORY_FOLDER, idFrom } from "@software-factory/core";
 
 import { pinCore } from "./pin-core.ts";
+import { UPGRADE_WORKFLOW, UPGRADE_WORKFLOW_FILE } from "./upgrade-workflow.ts";
 
 export const HOOKS_FILE = "lefthook.yml";
 export const TEAM_HOOKS = `${FACTORY_FOLDER}/hooks.yml`;
@@ -131,6 +140,14 @@ export function writeProjectFiles(
   if (readText(join(project, HOOKS_FILE)) !== CORE_HOOKS) {
     writeFileSync(join(project, HOOKS_FILE), CORE_HOOKS);
     done.push(`Wrote ${HOOKS_FILE}, the factory's git hooks.`);
+  }
+  const workflow = join(project, UPGRADE_WORKFLOW_FILE);
+  if (readText(workflow) !== UPGRADE_WORKFLOW) {
+    mkdirSync(dirname(workflow), { recursive: true });
+    writeFileSync(workflow, UPGRADE_WORKFLOW);
+    done.push(
+      `Wrote ${UPGRADE_WORKFLOW_FILE}, which opens the pull request for a newer Kobble.`,
+    );
   }
   const replaced = writePackage(project, name, done);
   if (pinCore(project, version))
@@ -259,6 +276,14 @@ export function editedProjectFiles(project: string): string[] {
   if (hooks !== null && hooks.replaceAll("\r\n", "\n") !== CORE_HOOKS)
     edited.push(
       `${HOOKS_FILE} is not the one the core writes: software-factory upgrade writes it again. Put the team's own hooks in ${TEAM_HOOKS}.`,
+    );
+  const workflow = readText(join(project, UPGRADE_WORKFLOW_FILE));
+  if (
+    workflow !== null &&
+    workflow.replaceAll("\r\n", "\n") !== UPGRADE_WORKFLOW
+  )
+    edited.push(
+      `${UPGRADE_WORKFLOW_FILE} is not the one the core writes: software-factory upgrade writes it again.`,
     );
   const text = readText(join(project, "package.json"));
   if (text === null) return edited;

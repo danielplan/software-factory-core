@@ -94,7 +94,8 @@ function quietTitle(updates: UpdatesState, { m, locale }: Saying): string {
 
 // The row in the sidebar, only when something needs the owner or just
 // happened: an update running, changes ready, changes that cannot be taken
-// yet, a newer Kobble, or an update in the last ten minutes.
+// yet, a newer Kobble's pull request to merge, or an update in the last ten
+// minutes.
 export type UpdateRow = {
   tone: "busy" | "new" | "blocked" | "release" | "done";
   title: string;
@@ -138,38 +139,27 @@ function changesRow(updates: UpdatesState, m: Words): UpdateRow | null {
 }
 
 type Release = UpdatesState["release"];
-type Step = NonNullable<Release["card"]>["step"];
 
-const STEP_TONE: Record<Step, UpdateRow["tone"]> = {
-  placing: "busy",
-  parked: "release",
-  waiting: "release",
-  building: "busy",
-  review: "release",
-  stuck: "blocked",
-};
-
+// A newer Kobble needs the owner only once its pull request waits to be
+// merged; before that the project's GitHub Action is at work.
 function releaseRow({ release }: UpdatesState, m: Words): UpdateRow | null {
-  if (!release.newest) return null;
-  const { card } = release;
+  if (!release.newest || release.pullRequest?.state !== "OPEN") return null;
   return {
-    tone: card ? STEP_TONE[card.step] : "release",
+    tone: "release",
     title: m("updates.row.release", { version: release.newest }),
-    text: card ? upgradeStep(card, m) : m("updates.row.prepare"),
+    text: upgradeLine(release, m),
   };
 }
 
-// Where the upgrade card is, in a line: the sidebar row and the dialog.
-export function upgradeStep(
-  card: NonNullable<Release["card"]>,
-  m: Words,
-): string {
-  const number = card.number ?? "";
-  if (card.step === "placing")
-    return card.number
-      ? m("updates.step.placingCard", { number })
-      : m("updates.step.placing");
-  return m(`updates.step.${card.step}`, { number });
+// Where the upgrade is, in a line: the sidebar row and the dialog.
+export function upgradeLine(release: Release, m: Words): string {
+  const { pullRequest } = release;
+  if (!pullRequest) return m("updates.release.coming");
+  const { number } = pullRequest;
+  if (pullRequest.state === "MERGED") return m("updates.release.merged");
+  if (pullRequest.state === "CLOSED")
+    return m("updates.release.closed", { number });
+  return m("updates.release.waits", { number });
 }
 
 function doneRow(

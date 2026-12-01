@@ -6,12 +6,11 @@ import { after, test } from "node:test";
 
 import type { KeptRelease } from "@software-factory/core";
 
+import type { PullRequest } from "../src/code-host.ts";
 import {
   KobbleReleases,
   newerRelease,
-  upgradeBody,
-  upgradeTitle,
-  type ReleaseCard,
+  pinnedRelease,
 } from "../src/updates/kobble-release.ts";
 import { afterUpdate, servedUpdates } from "../src/updates/served.ts";
 
@@ -77,184 +76,84 @@ test("the newest release counts only when it is newer than this factory's", () =
     "abc\trefs/tags/release-0.9.0",
     "def\trefs/tags/release-0.12.0",
     "ghi\trefs/tags/release-0.11.1",
-    "jkl\trefs/tags/v0.12.0",
-    "",
+    "jkl\trefs/tags/release-0.12.0^{}",
   ];
   assert.equal(newerRelease(tags, "0.11.1"), "0.12.0");
   assert.equal(newerRelease(tags, "0.12.0"), null);
   assert.equal(newerRelease([], "0.11.1"), null);
-  assert.equal(upgradeTitle("0.12.0"), "Upgrade Kobble to 0.12.0");
-  assert.match(upgradeBody("0.11.1", "0.12.0"), /upgrade-factory skill/);
 });
 
-test("the releases are looked at, and the card on the board that prepares one is found", async () => {
+test("the pinned release is read from the project's pin", () => {
+  assert.equal(
+    pinnedRelease("github:o/software-factory-core#release-0.14.2"),
+    "0.14.2",
+  );
+  assert.equal(pinnedRelease("file:../software-factory-core"), null);
+  assert.equal(pinnedRelease(null), null);
+});
+
+const UPGRADE_PR: PullRequest = {
+  number: 61,
+  url: "u",
+  state: "OPEN",
+  draft: false,
+};
+
+test("a newer release is followed through the pull request its upgrade branch has", async () => {
   let tags = ["x\trefs/tags/release-0.12.0"];
+  let found: PullRequest | null = null;
+  const asked: string[] = [];
   let changes = 0;
-  const cards: ReleaseCard[] = [
-    { number: 60, title: "Upgrade Kobble to 0.12.0", url: "c", closed: true },
-    {
-      number: 61,
-      title: "Upgrade Kobble to 0.12.0",
-      url: "u",
-      closed: false,
-      stage: "todo",
-    },
-  ];
   const releases = new KobbleReleases({
     current: "0.11.1",
     tags: () => Promise.resolve(tags),
-    cards: () => cards,
+    pullRequest: (branch) => {
+      asked.push(branch);
+      return Promise.resolve(found);
+    },
     onChange: () => {
       changes += 1;
     },
   });
-  assert.deepEqual(releases.view(), {
-    newest: null,
-    card: null,
-    problem: null,
-  });
+  assert.deepEqual(releases.view(), { newest: null, pullRequest: null });
+  await releases.look();
+  assert.deepEqual(releases.view(), { newest: "0.12.0", pullRequest: null });
+  assert.deepEqual(asked, ["kobble/upgrade-0.12.0"]);
+  found = UPGRADE_PR;
   await releases.look();
   assert.deepEqual(releases.view(), {
     newest: "0.12.0",
-    card: { number: 61, url: "u", step: "waiting", pullRequest: null },
-    problem: null,
+    pullRequest: { number: 61, url: "u", state: "OPEN" },
   });
   await releases.look();
-  assert.equal(changes, 1);
+  assert.equal(changes, 2);
   tags = [];
   const stop = releases.follow(10);
   while (releases.view().newest !== null)
     await new Promise((resolve) => setTimeout(resolve, 10));
   stop();
-  assert.equal(changes, 2);
+  assert.deepEqual(releases.view(), { newest: null, pullRequest: null });
+  assert.equal(changes, 3);
 });
 
-test("the upgrade card shows where it is; of several, the one furthest along", async () => {
-  const title = "Upgrade Kobble to 0.12.0";
-  const cards: ReleaseCard[] = [];
+test("a code host that cannot be asked keeps the pull request known before", async () => {
+  let fail = false;
   const releases = new KobbleReleases({
     current: "0.11.1",
     tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
-    cards: () => cards,
+    pullRequest: () =>
+      fail ? Promise.reject(new Error("offline")) : Promise.resolve(UPGRADE_PR),
     onChange: () => {},
   });
   await releases.look();
-  const step = () => releases.view().card?.step;
-  cards.push({ number: 70, title, url: "a", closed: false, stage: "backlog" });
-  assert.equal(step(), "parked");
-  cards.push({ number: 71, title, url: "b", closed: false, stage: "todo" });
-  assert.equal(step(), "waiting");
-  cards.push({ number: 72, title, url: "c", closed: false, stage: "doing" });
-  assert.equal(step(), "building");
-  cards.push({
-    number: 73,
-    title,
-    url: "d",
-    closed: false,
-    stage: "review",
-    pullRequest: "pr",
-  });
-  assert.deepEqual(releases.view().card, {
-    number: 73,
-    url: "d",
-    step: "review",
-    pullRequest: "pr",
-  });
-  cards.splice(0, cards.length, {
-    number: 74,
-    title,
-    url: "e",
-    closed: false,
-    stage: "backlog",
-    stuck: true,
-  });
-  assert.equal(step(), "stuck");
-});
-
-test("preparing answers at once, shows the card being made, and moves a card waiting in Backlog to To do", async () => {
-  const title = "Upgrade Kobble to 0.12.0";
-  const cards: ReleaseCard[] = [];
-  let finish: () => void = () => {};
-  const made: string[] = [];
-  const built: number[] = [];
-  let refreshed = 0;
-  const releases = new KobbleReleases({
-    current: "0.11.1",
-    tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
-    cards: () => cards,
-    create: (name, _body, issue) => {
-      made.push(name);
-      return new Promise<void>((resolve) => {
-        issue({ number: 80, url: "n" });
-        finish = resolve;
-      });
-    },
-    build: (number) => {
-      built.push(number);
-      return Promise.resolve();
-    },
-    refresh: () => {
-      refreshed += 1;
-    },
-    onChange: () => {},
-  });
+  fail = true;
   await releases.look();
-  releases.prepare(() => "body");
-  releases.prepare(() => "body");
-  assert.deepEqual(made, [title]);
-  assert.deepEqual(releases.view().card, {
-    number: 80,
-    url: "n",
-    step: "placing",
-    pullRequest: null,
-  });
-  // GitHub added it to the board before it is in its column: still placing.
-  cards.push({ number: 80, title, url: "n", closed: false, stage: null });
-  assert.equal(releases.view().card?.step, "placing");
-  finish();
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(refreshed, 1);
-  cards[0] = { number: 80, title, url: "n", closed: false, stage: "todo" };
-  assert.equal(releases.view().card?.step, "waiting");
-  // A card left in Backlog: Build it now moves it.
-  cards[0] = { number: 80, title, url: "n", closed: false, stage: "backlog" };
-  releases.prepare(() => "body");
-  assert.deepEqual(built, [80]);
-  assert.equal(releases.view().card?.step, "placing");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(releases.view().card?.step, "parked");
-  assert.deepEqual(made, [title]);
+  assert.equal(releases.view().pullRequest?.number, 61);
 });
 
-test("a card that cannot be made says why, and can be asked again", async () => {
-  let fail = true;
-  const releases = new KobbleReleases({
-    current: "0.11.1",
-    tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
-    cards: () => [],
-    create: () =>
-      fail ? Promise.reject(new Error("GitHub said no")) : Promise.resolve(),
-    onChange: () => {},
-  });
-  await releases.look();
-  releases.prepare(() => "body");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(releases.view(), {
-    newest: "0.12.0",
-    card: null,
-    problem: "GitHub said no",
-  });
-  fail = false;
-  releases.prepare(() => "body");
-  assert.equal(releases.view().problem, null);
-  assert.equal(releases.view().card?.step, "placing");
-});
-
-test("the routes show the updates with the release, and prepare it once as a card", async () => {
+test("the routes show the updates with the release and its pull request", async () => {
   const project = mkdtempSync(join(tmpdir(), "updates-served-"));
   made.push(project);
-  const created: string[] = [];
-  const cards: ReleaseCard[] = [];
   const served = servedUpdates({
     project,
     restartRunning: () => Promise.resolve(),
@@ -265,18 +164,7 @@ test("the routes show the updates with the release, and prepare it once as a car
       tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
       offline: () => [],
       online: () => Promise.resolve(null),
-      cards: () => cards,
-      create: (title) => {
-        created.push(title);
-        cards.push({
-          number: 61,
-          title,
-          url: "u",
-          closed: false,
-          stage: "todo",
-        });
-        return Promise.resolve();
-      },
+      pullRequest: () => Promise.resolve(UPGRADE_PR),
     },
     onChange: () => {},
     git: () => Promise.resolve({ ok: false, log: [] }),
@@ -286,9 +174,8 @@ test("the routes show the updates with the release, and prepare it once as a car
     assert.ok(found, name);
     return found;
   };
+  assert.equal(served.routes["POST /api/updates/prepare-release"], undefined);
   const url = new URL("http://localhost/");
-  await route("POST /api/updates/prepare-release")({}, url);
-  assert.deepEqual(created, []);
   await route("POST /api/updates/look")({}, url);
   const view = (await route("GET /api/updates")({}, url)) as {
     release: unknown;
@@ -296,15 +183,9 @@ test("the routes show the updates with the release, and prepare it once as a car
   };
   assert.deepEqual(view.release, {
     newest: "0.12.0",
-    card: null,
-    problem: null,
+    pullRequest: { number: 61, url: "u", state: "OPEN" },
   });
   assert.equal(view.offline, true);
-  await route("POST /api/updates/prepare-release")({}, url);
-  await route("POST /api/updates/prepare-release")({}, url);
-  await new Promise((resolve) => setImmediate(resolve));
-  await route("POST /api/updates/prepare-release")({}, url);
-  assert.deepEqual(created, ["Upgrade Kobble to 0.12.0"]);
   served.start();
   served.close();
 });
@@ -349,8 +230,6 @@ function whatsNewRoute(github: { up: boolean }) {
         asked += 1;
         return Promise.resolve(github.up ? NEWER : null);
       },
-      cards: () => [],
-      create: () => Promise.resolve(),
     },
     onChange: () => {},
     git: () => Promise.resolve({ ok: false, log: [] }),

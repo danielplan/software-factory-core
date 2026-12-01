@@ -41,7 +41,7 @@ export function coreOf(
     () => {
       changed("updates");
     },
-    cards,
+    more.slots.tasks,
     more.slots.code,
     more.restartFactory,
   );

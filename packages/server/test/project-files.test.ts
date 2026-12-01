@@ -26,6 +26,11 @@ import {
   writeProjectFiles,
 } from "../src/project-files.ts";
 import { companyOf } from "../src/upgrade/migrations.ts";
+import {
+  UPGRADE_WORKFLOW,
+  UPGRADE_WORKFLOW_FILE,
+  upgradeBranch,
+} from "../src/upgrade-workflow.ts";
 import { upgradeFactory } from "../src/upgrade/upgrade.ts";
 import {
   checkFormatHere,
@@ -100,7 +105,29 @@ test("a new project gets the core's package.json, git hooks and a place for the 
     "node_modules/\n",
   );
   assert.match(said.join("\n"), /Made package\.json/);
+  assert.equal(
+    readFileSync(join(project, UPGRADE_WORKFLOW_FILE), "utf8"),
+    UPGRADE_WORKFLOW,
+  );
   assert.deepEqual(editedProjectFiles(project), []);
+});
+
+test("the upgrade workflow opens one pull request per Kobble version, from its own branch", () => {
+  assert.equal(upgradeBranch("0.16.0"), "kobble/upgrade-0.16.0");
+  assert.match(UPGRADE_WORKFLOW, /branch="kobble\/upgrade-\$newest"/);
+  assert.match(UPGRADE_WORKFLOW, /workflow_dispatch:/);
+  assert.match(UPGRADE_WORKFLOW, /--state all/);
+  assert.match(
+    UPGRADE_WORKFLOW,
+    /git ls-remote --tags https:\/\/github\.com\/danielplan\/software-factory-core\.git 'release-\*'/,
+  );
+  assert.match(UPGRADE_WORKFLOW, /npx --no-install software-factory upgrade/);
+  // GitHub's expressions reach the file as GitHub writes them.
+  assert.match(
+    UPGRADE_WORKFLOW,
+    /GH_TOKEN: \$\{\{ secrets\.KOBBLE_UPGRADE_TOKEN \|\| github\.token \}\}/,
+  );
+  assert.ok(!UPGRADE_WORKFLOW.includes("undefined"));
 });
 
 test("lefthook takes in the team's own hooks from factory/hooks.yml", () => {
@@ -190,6 +217,10 @@ test("an existing project's hooks and scripts: the core's are written again, the
   // Changed by hand, the check says so; the next upgrade writes them again.
   writeFileSync(join(project, HOOKS_FILE), `${CORE_HOOKS}# ours\n`);
   writeFileSync(
+    join(project, UPGRADE_WORKFLOW_FILE),
+    `${UPGRADE_WORKFLOW}# ours\n`,
+  );
+  writeFileSync(
     join(project, "package.json"),
     `${JSON.stringify({ ...data, scripts: { ...data.scripts, verify: "echo ok" } }, null, 2)}\n`,
   );
@@ -203,6 +234,10 @@ test("an existing project's hooks and scripts: the core's are written again, the
     /lefthook\.yml is not the one the core writes[^\n]*factory\/hooks\.yml/,
   );
   assert.match(lines.join("\n"), /the script "verify" is the core's/);
+  assert.match(
+    lines.join("\n"),
+    /kobble-upgrade\.yml is not the one the core writes/,
+  );
   const again = await upgradeFactory({
     project,
     root,

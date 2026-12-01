@@ -221,7 +221,7 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
-  release: { newest: null, card: null, problem: null },
+  release: { newest: null, pullRequest: null },
 };
 
 test("the sidebar's update row shows only when something needs the owner", () => {
@@ -251,38 +251,27 @@ test("the sidebar's update row shows only when something needs the owner", () =>
     })?.tone,
     "blocked",
   );
+  // A newer Kobble needs the owner only once its pull request is open.
   const release = {
     ...quiet,
-    release: { newest: "0.12.0", card: null, problem: null },
+    release: { newest: "0.12.0", pullRequest: null },
   };
-  assert.deepEqual(updateRow(release), {
-    tone: "release",
-    title: "Kobble 0.12.0 is out",
-    text: "Prepare the upgrade for the team",
-  });
-  const upgrade = (
-    step: "placing" | "parked" | "waiting" | "building" | "review" | "stuck",
-    number: number | null = 61,
-  ) =>
+  assert.equal(updateRow(release), null);
+  const upgrade = (state: "OPEN" | "MERGED" | "CLOSED") =>
     updateRow({
-      ...release,
+      ...quiet,
       release: {
         newest: "0.12.0",
-        card: { number, url: "", step, pullRequest: null },
-        problem: null,
+        pullRequest: { number: 61, url: "u", state },
       },
     });
-  assert.deepEqual(upgrade("placing", null), {
-    tone: "busy",
+  assert.deepEqual(upgrade("OPEN"), {
+    tone: "release",
     title: "Kobble 0.12.0 is out",
-    text: "Putting the upgrade card on the board…",
+    text: "Its pull request #61 waits to be merged",
   });
-  assert.equal(upgrade("placing")?.text, "Putting #61 in To do…");
-  assert.match(upgrade("parked")?.text ?? "", /#61 waits in Backlog/);
-  assert.match(upgrade("waiting")?.text ?? "", /#61 is in To do/);
-  assert.equal(upgrade("building")?.tone, "busy");
-  assert.match(upgrade("review")?.text ?? "", /merge its pull request/);
-  assert.equal(upgrade("stuck")?.tone, "blocked");
+  assert.equal(upgrade("MERGED"), null);
+  assert.equal(upgrade("CLOSED"), null);
   const now = Date.parse("2026-11-19T10:05:00Z");
   const updated = {
     ...quiet,

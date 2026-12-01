@@ -1,9 +1,9 @@
 // Updates in the sidebar, only when something needs the owner (see
 // updateRow): changes ready to take, an update running, changes this folder
-// cannot take yet, a newer Kobble and where its upgrade card is, or that it
+// cannot take yet, a newer Kobble's pull request to merge, or that it
 // just updated. Pressed, it opens what there is to know and do: the
-// changes, Update, Look again, and preparing the new Kobble as a card for
-// the builder. Update and Prepare close it: the row then says what happens.
+// changes, Update, Look again, and where the new Kobble's pull request is.
+// Update closes it: the row then says what happens.
 // The "Update by itself" switch is in Settings › Updates.
 
 import {
@@ -11,7 +11,6 @@ import {
   CircleCheck,
   Download,
   ExternalLink,
-  PackagePlus,
   RefreshCw,
   Sparkles,
   TriangleAlert,
@@ -38,7 +37,7 @@ import {
   type UpdateRow as Row,
   updateRow,
   updatesSummary,
-  upgradeStep,
+  upgradeLine,
 } from "./updates-model";
 
 const ICON: Record<Row["tone"], ReactNode> = {
@@ -136,14 +135,8 @@ function UpdateDetails({
           ))}
         </ul>
       )}
-      {release.newest && (
-        <ReleaseBox
-          release={release}
-          pressed={pressed}
-          onPrepare={() => press("/api/updates/prepare-release", true)}
-        />
-      )}
-      <Problem text={problem ?? release.problem} />
+      {release.newest && <ReleaseBox release={release} />}
+      <Problem text={problem} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
@@ -175,7 +168,7 @@ function Problem({ text }: Readonly<{ text: string | null }>) {
 }
 
 // A press of a button: Look again stays open (its answer shows in the
-// dialog); Update and Prepare close it once the factory took them, and the
+// dialog); Update closes it once the factory took it, and the
 // row follows. The pressed button spins until then; the others wait.
 function usePress(onStarted: () => void) {
   const [problem, setProblem] = useState<string | null>(null);
@@ -197,62 +190,28 @@ function usePress(onStarted: () => void) {
   return { problem, pressed, press };
 }
 
-// The one thing to do about the upgrade card: Prepare (none yet) or Build
-// it now (it waits in Backlog).
-function upgradeAction(
-  card: UpdatesView["release"]["card"],
-  m: ReturnType<typeof messagesIn>,
-): string | null {
-  if (!card) return m("updates.release.prepare");
-  return card.step === "parked" ? m("updates.release.buildNow") : null;
-}
-
-// A newer Kobble: what happens with it, where its upgrade card is, and the
-// one thing to do: Prepare the upgrade (no card yet) or Build it now (the
-// card waits in Backlog); links to the card and its pull request.
+// A newer Kobble: where its upgrade is (the project's GitHub Action opens
+// the pull request), with a link to the pull request once there is one.
 function ReleaseBox({
   release,
-  pressed,
-  onPrepare,
-}: Readonly<{
-  release: UpdatesView["release"];
-  pressed: boolean;
-  onPrepare: () => Promise<unknown>;
-}>) {
+}: Readonly<{ release: UpdatesView["release"] }>) {
   const m = messagesIn(useLanguage().locale);
-  const { card } = release;
-  const action = upgradeAction(card, m);
+  const { pullRequest } = release;
   return (
     <div className="grid gap-2 rounded-[10px] bg-surface px-3 py-2.5 text-[13px]">
       <span className="font-medium">
         {m("updates.release.out", { version: release.newest ?? "" })}
       </span>
       <span className="text-foreground-2">
-        {card ? upgradeStep(card, m) : m("updates.release.canPrepare")}
+        <Markdown text={upgradeLine(release, m)} />
       </span>
-      <div className="flex flex-wrap items-center gap-3">
-        {action && (
-          <Button
-            variant="outline"
-            className="h-8 px-3 text-[13px]"
-            disabled={pressed}
-            onClick={onPrepare}
-          >
-            <PackagePlus aria-hidden />
-            {action}
-          </Button>
-        )}
-        {card?.url && card.number !== null && (
-          <OutLink href={card.url}>
-            {m("updates.release.openCard", { number: card.number })}
-          </OutLink>
-        )}
-        {card?.pullRequest && (
-          <OutLink href={card.pullRequest}>
+      {pullRequest && (
+        <div className="flex flex-wrap items-center gap-3">
+          <OutLink href={pullRequest.url}>
             {m("updates.release.openPullRequest")}
           </OutLink>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 // Updates for the session's project: after an update, the products that
 // run start again, so the new version is what the owner sees; a new Kobble
-// in package.json is installed and the factory starts again on it.
+// in package.json is installed and the factory starts again on it. A newer
+// Kobble is followed through the pull request the project's GitHub Action
+// opens for it (upgrade-workflow.ts).
 
 import {
   CORE_VERSION,
@@ -12,18 +14,19 @@ import {
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Cards } from "../cards/cards.ts";
+import { cardsFor, type TaskBoards } from "../cards/cards-for.ts";
 import { codeHostFor, type CodeHosts } from "../code-host.ts";
 import { CORE_PACKAGE } from "../pin-core.ts";
 import type { Session } from "../session.ts";
+import { pinnedRelease } from "./kobble-release.ts";
 import { hostNotes, offlineNotes } from "./kobble-notes.ts";
 import { servedUpdates } from "./served.ts";
-import { pinnedRelease, upgradeCardOn } from "./upgrade-card.ts";
 
 export function updatesOf(
   session: Session,
   onChange: () => void,
-  cards: () => Cards,
+  // Where work is tracked: the project's repository is the board's.
+  boards: TaskBoards,
   // The code hosts, by the extension that fills the `code` slot: Kobble's
   // own releases are read through the one in use.
   hosts: CodeHosts,
@@ -75,10 +78,10 @@ export function updatesOf(
       },
       offline: () => offlineNotes(import.meta.dirname),
       online: () => hostNotes(kobbleReleases(session, hosts)),
-      cards: () => session.plugged.plug("work")?.view()?.cards ?? [],
-      create: upgradeCardOn(cards),
-      build: (number) => cards().move(number, "todo"),
-      refresh: () => session.plugged.plug("work")?.refresh(),
+      pullRequest: (branch) => {
+        const host = projectHost(session, boards, hosts);
+        return host ? host.find(branch) : Promise.resolve(null);
+      },
     },
   });
 }
@@ -120,6 +123,21 @@ const KOBBLE_REPOSITORY = RELEASE_SOURCE.replace(/^github:/, "");
 // github:owner/name → https://github.com/owner/name.git
 function repositoryUrl(): string {
   return `https://github.com/${KOBBLE_REPOSITORY}.git`;
+}
+
+// The project's own code host, where its GitHub Action opens the upgrade's
+// pull request; none before there is a board or a code host.
+function projectHost(session: Session, boards: TaskBoards, hosts: CodeHosts) {
+  const factory = join(session.options.project, FACTORY_FOLDER);
+  const board = cardsFor(factory, boards);
+  if ("problem" in board) return null;
+  const host = codeHostFor(
+    factory,
+    session.options.available.extensions,
+    hosts,
+    board.repository,
+  );
+  return "problem" in host ? null : host;
 }
 
 // Kobble's own releases, through the code host of the factory's `code`
