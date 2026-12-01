@@ -97,3 +97,10 @@ with the owner's agreement. Inline lint-disabling comments are refused.
   components where a component holds behaviour.
 - **Playwright** click-throughs against the running app for whole journeys,
   on a database of their own.
+- **One browser**: click-throughs run in Chromium only, in `verify` and
+  everywhere the factory runs them. No other browser or device project is
+  added to `verify`; a team that wants one runs it on purpose, by its own
+  script, outside the factory's checks.
+- A **`recheck` script** runs the checks of `verify` again with only the
+  tests that failed last time (Playwright's `--last-failed`): the factory
+  runs it after a red round instead of the whole suite.

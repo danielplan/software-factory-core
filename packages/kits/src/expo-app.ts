@@ -10,6 +10,7 @@ import {
   doesOf,
   readableName,
   readPackageJson,
+  recheckCommand,
   verifyCommand,
 } from "./package-json.ts";
 import { rulesOf } from "./libraries.ts";
@@ -33,6 +34,7 @@ export const expoApp = defineKit({
       commands: commandsOf({
         start: file.scripts.has("start") ? "npm start" : undefined,
         verify: verifyCommand(file),
+        recheck: recheckCommand(file),
       }),
     };
   },

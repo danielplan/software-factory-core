@@ -14,6 +14,7 @@ import {
   type PackageJson,
   readableName,
   readPackageJson,
+  recheckCommand,
   verifyCommand,
 } from "./package-json.ts";
 import { rulesOf } from "./libraries.ts";
@@ -55,6 +56,7 @@ export const typescriptPackage = defineKit({
         verify:
           verifyCommand(file) ??
           (file.scripts.has("build") ? "npm run build" : "npx tsc --noEmit"),
+        recheck: recheckCommand(file),
       }),
     };
   },

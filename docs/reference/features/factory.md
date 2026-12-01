@@ -175,6 +175,17 @@ when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
 left to the person working there.
 
+## Checks after a fix
+
+When the checks are red, the builder fixes them and the factory checks again,
+up to three rounds. A round after a fix runs only what failed: each failed
+product with its `recheck` command from `product.json` (only the tests that
+failed, such as Playwright's `--last-failed`; its `verify` when it has none),
+and in full only the products changed since the round before (the fix, or the
+newest main brought in). Products that passed and did not change are not run
+again. The library, extension, knowledge and record checks run every round.
+Browser click-throughs run in one browser (Chromium) in every kit.
+
 ## Stuck cards
 
 When the builder asks a question, cannot finish, or the checks stay red after

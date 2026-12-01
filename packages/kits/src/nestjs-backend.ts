@@ -16,6 +16,7 @@ import {
   doesOf,
   readableName,
   readPackageJson,
+  recheckCommand,
   verifyCommand,
 } from "./package-json.ts";
 import { rulesOf } from "./libraries.ts";
@@ -41,6 +42,7 @@ export const nestjsBackend = defineKit({
       commands: commandsOf({
         start: startCommand(file.scripts),
         verify: verifyCommand(file),
+        recheck: recheckCommand(file),
         checkWorld: file.scripts.has("check:world")
           ? "npm run check:world"
           : undefined,

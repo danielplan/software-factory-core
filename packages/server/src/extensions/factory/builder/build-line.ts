@@ -15,7 +15,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { changedFiles, checkOnce, type Shell } from "./checks.ts";
+import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
@@ -85,6 +85,9 @@ export class BuildLine {
   private readonly own = new Map<string, Conversation>();
   // What Implement said when it finished: the pull request's description.
   private description = "";
+  // The checks round before, while the checks are red: the next round runs
+  // only what failed and what changed since.
+  private earlier: Earlier | undefined;
   // Merged on green, then taken back out because main failed after it.
   reverted = false;
 
@@ -238,7 +241,12 @@ export class BuildLine {
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
       publish: () => publishBranch(copy.path, card),
+      ...(this.earlier ? { earlier: this.earlier } : {}),
     });
+    this.earlier =
+      !checked.passed && checked.failed && checked.head
+        ? { failed: checked.failed, head: checked.head }
+        : undefined;
     return checked.passed ? passed() : { kind: "fail", report: checked.report };
   }
 
