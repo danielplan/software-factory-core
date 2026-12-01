@@ -103,16 +103,34 @@ test("an update moves the folder forward and says how many changes came", async 
   assert.deepEqual(await updates.update(), { kind: "current" });
 });
 
-test("files changed by hand stop the update and are named", async () => {
+test("files changed by hand that the new changes change too stop the update and are named", async () => {
   const { folder, merge } = world();
-  merge("notes.md", "Notes");
+  merge("readme.md", "Theirs");
   writeFileSync(join(folder, "readme.md"), "changed by hand\n");
   const updates = new ProjectUpdates({ root: folder });
   const outcome = await updates.update();
   assert.equal(outcome.kind, "not-updated");
   assert.deepEqual(updates.state.blocked?.files, ["readme.md"]);
   assert.match(updates.state.blocked.reason, /changed by hand/);
-  assert.equal(existsSync(join(folder, "notes.md")), false);
+  assert.equal(
+    readFileSync(join(folder, "readme.md"), "utf8"),
+    "changed by hand\n",
+  );
+});
+
+test("a file changed by hand that the new changes leave alone stays, and the update goes ahead", async () => {
+  const { folder, merge } = world();
+  merge("notes.md", "Notes");
+  writeFileSync(join(folder, "readme.md"), "changed by hand\n");
+  const updates = new ProjectUpdates({ root: folder });
+  await updates.look();
+  assert.equal(updates.state.blocked, null);
+  assert.deepEqual(await updates.update(), { kind: "updated", count: 1 });
+  assert.equal(readFileSync(join(folder, "notes.md"), "utf8").trim(), "Notes");
+  assert.equal(
+    readFileSync(join(folder, "readme.md"), "utf8"),
+    "changed by hand\n",
+  );
 });
 
 test("another branch, or saved changes of its own, stop the update", async () => {
