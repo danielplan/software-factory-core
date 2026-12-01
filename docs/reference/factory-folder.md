@@ -72,3 +72,13 @@ builder's in `<project>-factory-copies/` and the prototypes' in
 `<project>-prototypes/`. A copy that lost its link to git is moved to
 `kept/` beside the copies, never deleted. The usage log, when it is on, is
 in `<project>-usage/`.
+
+Other copies of the project (worktrees an agent or a person made for a
+branch, anywhere) are taken away once they are finished with: while the
+builder or the coach is on, the factory sweeps them when it starts, as soon
+as it sees a card's pull request merged, and otherwise once an hour
+(`packages/server/src/extensions/factory/builder/sweep.ts`). A copy goes only when its branch's
+pull request is merged, it has no changes (no new files either) and no
+program runs in it; the branch stays, here and on origin. A detached or
+locked copy, and the builder's and the prototypes' own copies, are never
+swept.
