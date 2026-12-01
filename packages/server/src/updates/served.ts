@@ -4,9 +4,9 @@
 // installed when their package files changed; when that brings a new
 // Kobble, the factory itself starts again on it (with the products that
 // ran); otherwise the products that run start again. Beside it, whether a
-// newer Kobble is out (kobble-release.ts), and preparing it as a card. The
-// sidebar shows it when something needs the owner; Settings › Updates has
-// the switch.
+// newer Kobble is out, and Kobble making the pull request of its upgrade
+// itself (kobble-release.ts, self-upgrade.ts). The sidebar shows it when something
+// needs the owner; Settings › Updates has the switch.
 
 import {
   chooseUpdatesByItself,
@@ -18,12 +18,9 @@ import { join } from "node:path";
 
 import type { Route } from "../http.ts";
 import { on } from "../asked.ts";
-import {
-  KobbleReleases,
-  type ReleaseCard,
-  type ReleaseView,
-  upgradeBody,
-} from "./kobble-release.ts";
+import type { PullRequest } from "../code-host.ts";
+import type { UpgradeStage } from "./self-upgrade.ts";
+import { KobbleReleases, type ReleaseView } from "./kobble-release.ts";
 import { KobbleNotes, type KobbleNotesOptions } from "./kobble-notes.ts";
 import {
   type AfterUpdate,
@@ -48,18 +45,14 @@ export type UpdatesOptions = {
   restartFactory?: () => Promise<void>;
   releases: KobbleNotesOptions & {
     tags: () => Promise<string[] | null>;
-    cards: () => ReleaseCard[];
-    // Puts a card in To do on the connected board, told its number as soon
-    // as the issue is made.
-    create: (
-      title: string,
-      body: string,
-      made: (issue: { number: number; url: string }) => void,
-    ) => Promise<unknown>;
-    // Moves a card to To do.
-    build?: (number: number) => Promise<unknown>;
-    // Reads the board again.
-    refresh?: () => void;
+    // The pull request from a branch on the project's code host.
+    pullRequest?: (branch: string) => Promise<PullRequest | null>;
+    // Makes the upgrade's pull request; none where it cannot be made.
+    upgrade?: (
+      from: string,
+      to: string,
+      say: (stage: UpgradeStage) => void,
+    ) => Promise<PullRequest>;
   };
   onChange: () => void;
   git?: Git;
@@ -110,6 +103,8 @@ export function servedUpdates(options: UpdatesOptions) {
   const updates = projectUpdates(options, factory);
   const releases = new KobbleReleases({
     ...options.releases,
+    // A newer Kobble comes by itself when the team's updates do.
+    byItself: () => updates.state.byItself,
     onChange: options.onChange,
   });
   updates.subscribe(() => {
@@ -130,17 +125,14 @@ export function servedUpdates(options: UpdatesOptions) {
       await Promise.all([updates.look(), releases.look()]);
     },
     "POST /api/updates/update": () => updates.update(),
+    // Kobble makes the pull request of its upgrade to the newest release.
+    // It answers at once; the view follows it (kobble-release.ts).
+    "POST /api/updates/upgrade-kobble": () => {
+      releases.upgrade();
+      return view();
+    },
     "POST /api/updates/by-itself": (body) => {
       updates.chooseByItself(on(body));
-    },
-    // The upgrade to the newest Kobble, as a card in To do for the builder:
-    // made, or the one waiting in Backlog moved. It answers at once; the
-    // view follows the card (kobble-release.ts).
-    "POST /api/updates/prepare-release": () => {
-      releases.prepare((newest) =>
-        upgradeBody(options.releases.current, newest),
-      );
-      return view();
     },
   };
   return {

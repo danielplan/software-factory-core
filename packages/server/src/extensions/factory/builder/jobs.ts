@@ -61,9 +61,10 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
-  // The build line of the installed extensions, read for each job; none:
+  // The build line the card walks, read for each job: the installed
+  // extensions' line, or a team's line its labels choose (lines.ts); none:
   // Factory's own.
-  flow?: () => FlowLine | null;
+  flow?: (labels: string[]) => FlowLine | null;
   // A browser of its own for each turn, headless and without a saved
   // profile (Playwright's), to look at what it built; without one it gets
   // none, never the person's own browser.
@@ -168,7 +169,7 @@ export class Jobs {
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())
       : null;
-    const walked = await walkLine(this.flow(), async (step, input) => {
+    const walked = await walkLine(this.flow(card), async (step, input) => {
       record?.begin(step.id);
       const outcome = await line.run(step, input);
       record?.end(...recordedOf(outcome));
@@ -195,8 +196,8 @@ export class Jobs {
     );
   }
 
-  private flow(): FlowLine {
-    return this.options.flow?.() ?? FACTORY_LINE;
+  private flow(card: BoardCard): FlowLine {
+    return this.options.flow?.(card.labels) ?? FACTORY_LINE;
   }
 
   // The builder is stuck on the card (a question, or it gave up): it says

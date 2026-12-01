@@ -20,6 +20,7 @@ function card(number: number, stage: BoardCard["stage"]): BoardCard {
     thread: [],
     pullRequest: null,
     awaitsAnswer: false,
+    labels: [],
     stuck: false,
   };
 }

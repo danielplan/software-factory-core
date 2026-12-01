@@ -35,6 +35,7 @@ export {
 } from "./extensions/views.ts";
 export { fillsOf, type SlotState, slotsOf } from "./extensions/slots.ts";
 export * from "./extensions/flow.ts";
+export * from "./extensions/lines.ts";
 export * from "./extensions/stages.ts";
 export {
   addPart,
