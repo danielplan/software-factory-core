@@ -6,6 +6,7 @@ import {
   type Factory,
   groupView,
   type Kit,
+  orderFlow,
   shownView,
   slotsOf,
 } from "@software-factory/core";
@@ -13,6 +14,7 @@ import {
 import type { KitView, ProductView, State } from "./api.ts";
 import { readBoard } from "./connect/board-file.ts";
 import { flowView } from "./flow-view.ts";
+import { teamLines } from "./lines.ts";
 import { chosenStages, stagesView } from "./stages.ts";
 
 // What the page shows of an open factory, from its files.
@@ -33,12 +35,13 @@ export function factoryView(
   | "flow"
   | "slots"
 > {
+  const lines = teamLines(root, orderFlow(factory.extensions));
   return {
     root,
     company: factory.company,
     products: factory.products.map(productView),
     settings: factory.settings.map((group) => groupView(group, root)),
-    problems: factory.problems,
+    problems: [...factory.problems, ...lines.problems],
     board: readBoard(root),
     addOns: extensions.map((extension) => ({
       id: extension.id,
@@ -59,7 +62,7 @@ export function factoryView(
       settings: extension.settings.map((group) => group.id),
     })),
     stages: stagesOf(factory, root),
-    flow: flowView(factory.extensions),
+    flow: flowView(factory.extensions, lines.lines),
     slots: slotsOf(extensions, factory.company),
   };
 }

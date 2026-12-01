@@ -21,6 +21,7 @@ const CARD: BoardCard = {
   thread: [],
   pullRequest: null,
   awaitsAnswer: false,
+  labels: [],
   stuck: false,
 };
 

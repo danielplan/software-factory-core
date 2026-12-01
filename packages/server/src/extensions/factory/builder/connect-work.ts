@@ -13,15 +13,14 @@ import {
   builderModel,
   type Claude,
   type KobbleSignal,
-  loadFactory,
   mergesOnGreen,
-  orderFlow,
   parallelCards,
   Workspace,
 } from "@software-factory/core";
 
 import type { Cli } from "../../../github-cli.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
+import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
@@ -126,15 +125,17 @@ export function workFor(
 }
 
 // What the builder reads again for each job, as the factory's files are
-// now: its model, whether the team chose merge on green, and the installed
-// extensions' line.
+// now: its model, whether the team chose merge on green, and the card's
+// line.
 function readEachJob(root: string, available: Available) {
   return {
     model: () => builderModel(root),
     mergeOnGreen: () => mergesOnGreen(root),
-    flow: () => {
-      const loaded = loadFactory(root, available);
-      return "problem" in loaded ? null : orderFlow(loaded.extensions);
+    // The installed extensions' line, as the factory's files are now, or
+    // the team's line the card's labels choose.
+    flow: (labels: string[]) => {
+      const flow = installedFlow(root, available);
+      return flow && cardFlow(root, flow, labels);
     },
   };
 }

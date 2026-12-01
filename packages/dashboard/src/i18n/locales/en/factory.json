@@ -57,7 +57,8 @@
     "hideSteps": "Hide what it's doing",
     "answered": "Answered",
     "setType": "Set type",
-    "changeType": "Change type"
+    "changeType": "Change type",
+    "line": "Built on the line “{{line}}”"
   },
   "prStates": {
     "open": "Ready for your review",
@@ -162,6 +163,9 @@
     "close": "Close",
     "readSkill": "Read what it says",
     "hideSkill": "Hide it",
+    "lines": "Lines",
+    "everyCard": "Every card",
+    "lineAbout": "Cards labelled “{{label}}” walk this line. It leaves out: {{steps}}.",
     "failed_one": "failed {{count}}×",
     "failed_other": "failed {{count}}×",
     "ofRuns": "{{n}} of 10",

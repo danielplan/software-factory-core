@@ -6,6 +6,7 @@ import {
   asksOwner,
   flowLayout,
   FROM_TODO,
+  narrowed,
   marksOf,
   outcomesOf,
   TO_REVIEW,
@@ -39,6 +40,7 @@ const VIEW: FlowView = {
       fail: { when: "bug", back: "implement", rounds: 2 },
     }),
   ],
+  lines: [],
   fixers: [
     step("fix", {
       phase: "verify",
@@ -109,6 +111,27 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
   assert.deepEqual(outcomesOf(implement as FlowStep, VIEW), [
     { when: "blocked", to: null, rounds: null },
   ]);
+});
+
+test("a team's line leaves out its steps and their fixers", () => {
+  const line = {
+    id: "short",
+    name: "Short",
+    about: "Small changes.",
+    label: "line: short",
+    leaveOut: ["persona", "checks"],
+  };
+  const view = narrowed(VIEW, line);
+  assert.deepEqual(
+    view.line.map((step) => step.id),
+    ["take", "implement"],
+  );
+  // The fixer of a step left out goes with it; others stay.
+  assert.deepEqual(
+    view.fixers.map((step) => step.id),
+    ["lost"],
+  );
+  assert.equal(narrowed(VIEW, null), VIEW);
 });
 
 test("a card's run marks each step by how it last went, and its failures", () => {

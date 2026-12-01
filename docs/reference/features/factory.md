@@ -66,6 +66,34 @@ links to **Run of #N**: its last run on the line, each step passed, failed
 next to its working copies (`build-runs.json`, the newest 30,
 `builder/build-runs.ts`; `GET /api/kobble/factory/runs`).
 
+### The team's own lines
+
+A team can keep other lines beside it, in `factory/lines.json` (core
+`lines.ts`, read by the server's `lines.ts`): each has an id, a name, a line
+saying what it is for, and the agent steps of the default line it leaves out.
+
+```json
+{
+  "lines": [
+    {
+      "id": "short",
+      "name": "Short line",
+      "about": "Small changes, built and merged quickly.",
+      "leaveOut": ["refactor", "check-feature", "record-learnings"]
+    }
+  ]
+}
+```
+
+A card carrying the label `line: short` walks that line; every other card
+walks the default one. The runner's steps (take the card, sync, the checks,
+the pull request) are never left out, so every card is still checked and
+goes through a pull request; neither is a step another kept step goes back
+to (Demo goes back to Implement), and a fixer goes with the step it fixes. A
+line that breaks these is left out and said among the factory's problems.
+"How it builds" then offers **Every card** and each line above the chart,
+and draws the one chosen; an opened card says which line it is built on.
+
 ## The builder
 
 **Bolt**, the builder, works the cards in To do, up to five at once (Settings
@@ -74,7 +102,8 @@ Its notes on each card ("started", "review-ready", …) also tell how long it
 was at work: Explorations estimates a hand-off from the last built cards
 ([the hand-off](explorations.md#the-hand-off)).
 
-It walks the card's build line, the one "How it builds" shows, step by step
+It walks the card's build line (the default one, or the team's line its
+label chooses), the one "How it builds" shows, step by step
 (`builder/walk.ts`, what each step does in `builder/build-line.ts`). Every
 agent step is a turn of the same Claude Code conversation, told which step
 it is on and which skill to follow, except the feature check, which keeps a
