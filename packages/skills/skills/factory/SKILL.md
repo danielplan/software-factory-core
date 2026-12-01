@@ -22,6 +22,7 @@ Use the following skills to create the run and manage its progress:
 - **Plan the run → [`plan`](../plan/SKILL.md).** It clarifies the request, scope, plan and checks with the person. It may return to the person for decisions or to clarify the request.
 - **Implement → [`implement`](../implement/SKILL.md).** It implements the agreed scope test-first, checks correctness, and keeps the feature pages and the blueprint true to what it built.
 - **Review completed code → [`refactor`](../refactor/SKILL.md).** After substantive implementation and its checks, reconsider the affected structure and useful official ecosystem skills. Skip documentation-only changes; optional recommendations do not hold up working scope.
+- **Check it with fresh eyes → [`check-feature`](../check-feature/SKILL.md).** In the build line, a checker that did not build it tries the feature once, against the agreed prototype or the card, and sends what needs changing back as a change list.
 - **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
 - **Keep what was learnt → [`record-learnings`](../record-learnings/SKILL.md).** It writes the run's learnings into the knowledge base: conventions, lessons, decisions and the design guide.
 - **When main clashes → [`resolve-conflicts`](../resolve-conflicts/SKILL.md).** It settles a merge of main into the branch, keeping both sides.

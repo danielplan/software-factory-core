@@ -63,29 +63,44 @@ export function verifyHere(
   });
 }
 
+// The commit the factory's builder has just checked, named to the push
+// that publishes it: the hook before the push does not check it again.
+export const CHECKED_COMMIT = "SOFTWARE_FACTORY_CHECKED";
+
 // software-factory verify --pushed, as the git hook before a push runs it:
 // the products the pushed commits change, from what git gives the hook (a
 // line per branch: <local ref> <local sha> <remote ref> <remote sha>). The
 // commits are the ones no remote has yet, so a new branch counts only its
-// own. Nothing pushed, or no product changed: nothing to check.
+// own. Nothing pushed, or no product changed: nothing to check. A commit
+// the factory has just checked (CHECKED_COMMIT) is not checked twice.
 export function verifyPushed(
   from: string,
   input: string,
   kits: Kit[],
   out: Out,
-  shell: Shell = realShell,
+  {
+    shell = realShell,
+    checked = process.env[CHECKED_COMMIT],
+  }: { shell?: Shell; checked?: string } = {},
 ): number {
-  const files = pushedFiles(from, input);
+  const shas = pushedShas(input);
+  const unchecked = shas.filter((sha) => sha !== checked);
+  if (unchecked.length < shas.length)
+    out("The factory has just checked this commit: not checking it again.");
+  const files = pushedFiles(from, unchecked);
   if (files.length === 0) return 0;
   return verifyHere(from, files, kits, out, shell);
 }
 
-function pushedFiles(from: string, input: string): string[] {
-  const shas = input
+function pushedShas(input: string): string[] {
+  return input
     .split(/\r?\n/)
     .map((line) => line.trim().split(/\s+/))
     .filter((parts) => parts.length === 4 && !/^0+$/.test(parts[1] ?? ""))
     .map((parts) => parts[1] ?? "");
+}
+
+function pushedFiles(from: string, shas: string[]): string[] {
   const files = shas.flatMap((sha) =>
     execFileSync(
       GIT,

@@ -73,9 +73,11 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`,
-  `demo` as far as it can go without a person (screenshots, what you
-  tried) and `record-learnings`. When the prompt says earlier work exists, read
+  (`runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`
+  and `record-learnings`, one step per turn as the prompt says. Between
+  them a checker that did not build it (`check-feature`) tries the
+  feature in its own conversation; what it sends back is a change list
+  to make before anything else. When the prompt says earlier work exists, read
   the run file first and continue from it.
 - **A card with a prototype is built from the prototype.** When the card
   names a prototype branch (`proto/…`) and its variant, the team agreed
@@ -155,14 +157,13 @@ factory merges the latest main into it, and again right before the checks
 and the pull request. When that clashes, your prompt names the files:
 settle them first with [`resolve-conflicts`](../resolve-conflicts/SKILL.md).
 
-## Review comments (the builder, card in Review)
+## A change the owner asked for (card back in To do)
 
-Your answer here is said on the pull request as a comment; the pull
-request's description stays about the whole card.
-
-The owner commented on the card or the pull request. Change what they asked
-on the same branch, run the checks again, and answer what you changed, point
-by point. `STATUS: done`, or `STATUS: blocked` with one clear question.
+A card in Review is not changed there. When the owner asks for a change on
+the card, it comes back to To do and you build it again on the same branch:
+the change is the owner's last words in the conversation. Build only that,
+test-first, through the same steps; the pull request is updated, and its
+description stays about the whole card.
 
 ## The checks before the pull request
 

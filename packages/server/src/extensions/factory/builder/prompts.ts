@@ -7,7 +7,7 @@
 import { branchOf } from "../../../cards/cards.ts";
 import { type BoardCard, reviewTimeline } from "./decide.ts";
 import { type Message } from "../../../code-host.ts";
-import { isFactory, stripMarker } from "./protocol.ts";
+import { isFactory, readNote, stripMarker } from "./protocol.ts";
 
 const GUIDE =
   "the factory skill's guide board.md (in .claude/skills/factory/ or .agents/skills/factory/)";
@@ -24,8 +24,7 @@ export function buildPrompt(
   card: BoardCard,
   continued: boolean,
   copy = "build",
-  // What a later step sent back (a bug the persona hit, a demo that did
-  // not work).
+  // What a later step sent back (the feature check's change list).
   sentBack: string | null = null,
 ): string {
   const earlier = continued
@@ -34,12 +33,15 @@ export function buildPrompt(
   const back = sentBack
     ? `\n\nA later step sent the work back with this. Fix it first, test-first, then finish as usual:\n\n${sentBack}`
     : "";
+  const change = card.thread.some((m) => readNote(m.body) === "review-ready")
+    ? `\n\nThe card was built before and its pull request is open: the owner asked for a change (their last words below). Build that change on the same branch; the pull request's description you write at the end stays about the whole card.`
+    : "";
   return `${SHARED}
 
 ## Your task: building card #${String(card.number)}
 
 The owner approved the plan by moving the card to **Ready**. Follow the guide's "Building" section and the \`implement\` skill.
-You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${back}
+You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${change}${back}
 ${copyLine(copy)}
 
 ${cardText(card)}
@@ -47,13 +49,16 @@ ${cardText(card)}
 ${answer("done", "blocked", "continue")}`;
 }
 
-// A step of the build line after Implement, in the same conversation: what
-// it is and its skill; a step that finds the work does not do what the card
-// asks says so (back), and the work goes back.
+// A step of the build line after Implement, in the same conversation, or
+// in one of its own (the feature check): what it is and its skill; a step
+// that finds the work does not do what the card asks says so (back), and
+// the work goes back.
 export function stepPrompt(
   card: BoardCard,
   step: { name: string; about: string; skill?: string },
   input: { report: string | null } | null,
+  // A conversation of its own, and whether it already checked this card.
+  own: { own: boolean; again: boolean } = { own: false, again: false },
 ): string {
   const skill = step.skill ? ` Follow the \`${step.skill}\` skill.` : "";
   const report = input?.report
@@ -63,13 +68,21 @@ export function stepPrompt(
 
 ## Your step: ${step.name}, card #${String(card.number)}
 
-${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, in the same conversation as the card's earlier steps.${report}
+${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, ${whose(own)}${report}
 
 ${cardText(card)}
 
 ${answer("done", "back", "blocked")}
 
-\`back\`: the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed.`;
+\`back\`: ${own.own ? "the feature needs changes; give them as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
+}
+
+// Where the step stands: in the builder's conversation, or in its own.
+function whose(own: { own: boolean; again: boolean }): string {
+  if (!own.own) return "in the same conversation as the card's earlier steps.";
+  if (own.again)
+    return "and the builder has worked on what you sent back. Check that each change you asked for is made, then the feature once more as a whole.";
+  return "in a conversation of your own: you did not build this. Read the card, the run file and the branch's changes (`git diff` against the base branch) before you try it.";
 }
 
 // The newest main clashes with the card's branch: settled first.
@@ -99,19 +112,6 @@ The work on branch \`${branchOf(card.number)}\` is built, but it changes code an
 ${copyLine(copy)}
 
 ${cardText(card)}
-
-${answer("done", "blocked")}`;
-}
-
-export function feedbackPrompt(card: BoardCard, copy = "build"): string {
-  return `${SHARED}
-
-## Your task: review comments on card #${String(card.number)}
-
-The work is in pull request #${String(card.pullRequest?.number ?? "")} on branch \`${branchOf(card.number)}\`, and the card is in **Review**. Follow the guide's "Review comments" section.
-${copyLine(copy)}
-
-${cardText(card, reviewTimeline(card))}
 
 ${answer("done", "blocked")}`;
 }

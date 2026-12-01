@@ -7,6 +7,7 @@ import {
   flowLayout,
   FROM_TODO,
   narrowed,
+  marksOf,
   outcomesOf,
   TO_REVIEW,
 } from "../src/extensions/factory/flow-layout.ts";
@@ -131,4 +132,21 @@ test("a team's line leaves out its steps and their fixers", () => {
     ["lost"],
   );
   assert.equal(narrowed(VIEW, null), VIEW);
+});
+
+test("a card's run marks each step by how it last went, and its failures", () => {
+  const run = (step: string, outcome: "now" | "passed" | "failed") => ({
+    step,
+    outcome,
+    at: "",
+    note: outcome === "failed" ? "red" : null,
+  });
+  const marks = marksOf([
+    run("checks", "failed"),
+    run("fix", "passed"),
+    run("checks", "passed"),
+    run("persona", "now"),
+  ]);
+  assert.deepEqual(marks.checks, { outcome: "passed", fails: 1, note: "red" });
+  assert.deepEqual(marks.persona, { outcome: "now", fails: 0, note: null });
 });

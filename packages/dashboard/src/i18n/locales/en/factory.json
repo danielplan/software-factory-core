@@ -164,6 +164,27 @@
     "hideSkill": "Hide it",
     "lines": "Lines",
     "everyCard": "Every card",
-    "lineAbout": "Cards labelled “{{label}}” walk this line. It leaves out: {{steps}}."
+    "lineAbout": "Cards labelled “{{label}}” walk this line. It leaves out: {{steps}}.",
+    "failed_one": "failed {{count}}×",
+    "failed_other": "failed {{count}}×",
+    "ofRuns": "{{n}} of 10",
+    "modes": {
+      "line": "The line",
+      "card": "Run of #{{n}}",
+      "failures": "Failures, last 10 runs"
+    },
+    "inRun": {
+      "now": "In #{{n}}: on it now",
+      "passed": "In #{{n}}: passed",
+      "failed": "In #{{n}}: failed",
+      "stopped": "In #{{n}}: stopped"
+    },
+    "seeRun": "See where it is on the line"
+  },
+  "change": {
+    "title": "Ask for a change",
+    "about": "Say what to change. The card goes back to To do, and the builder changes it on the same branch and updates this pull request.",
+    "placeholder": "What should be different?",
+    "send": "Send it back"
   }
 }

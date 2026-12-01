@@ -5,6 +5,9 @@ import { z } from "zod";
 
 import type { SkillText as ServedSkill } from "../../../../server/src/extensions/factory/skill-text.ts";
 import type { FlowView as Served } from "../../../../server/src/flow-view.ts";
+import type { runsView } from "../../../../server/src/extensions/factory/builder/build-runs.ts";
+
+type ServedRuns = ReturnType<typeof runsView>;
 
 const flowStepSchema = z.object({
   id: z.string(),
@@ -68,3 +71,19 @@ export const skillTextSchema = z.object({
   name: z.string(),
   text: z.string(),
 }) satisfies z.ZodType<ServedSkill>;
+
+const stepRunSchema = z.object({
+  step: z.string(),
+  outcome: z.enum(["now", "passed", "failed", "stopped"]),
+  at: z.string(),
+  note: z.string().nullable(),
+});
+
+// Each card's last run, step by step, and the failures over the last runs
+// (GET /api/kobble/factory/runs).
+export const runsViewSchema = z.object({
+  last: z.record(z.string(), z.array(stepRunSchema)),
+  failures: z.record(z.string(), z.number()),
+}) satisfies z.ZodType<ServedRuns>;
+
+export type StepRun = z.infer<typeof stepRunSchema>;

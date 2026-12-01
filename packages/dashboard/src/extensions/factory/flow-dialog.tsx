@@ -5,12 +5,14 @@
 
 import { ReactFlowProvider } from "@xyflow/react";
 import { Bot, Cog, Hand, Info, Workflow } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryState } from "@/api/client";
-import type { TeamLineView } from "@/api/schemas/flow";
+import { useRead } from "@/api/query";
+import { runsViewSchema, type TeamLineView } from "@/api/schemas/flow";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,7 +23,7 @@ import {
 
 import { FlowChart } from "./flow-chart";
 import { LineChoice } from "./flow-lines";
-import { narrowed } from "./flow-layout";
+import { marksOf, narrowed } from "./flow-layout";
 import { FlowStepPanel } from "./flow-step-panel";
 
 function Legend() {
@@ -56,11 +58,55 @@ function Legend() {
   );
 }
 
+type Mode = "line" | "failures" | "card";
+
+// The line alone, where the last runs failed, or one card's run.
+function Modes({
+  mode,
+  card,
+  onMode,
+}: Readonly<{
+  mode: Mode;
+  card: number | null;
+  onMode: (mode: Mode) => void;
+}>) {
+  const t = useTranslation().t;
+  const modes: Mode[] = card
+    ? ["line", "card", "failures"]
+    : ["line", "failures"];
+  return (
+    <div className="flex flex-wrap gap-1">
+      {modes.map((one) => (
+        <button
+          key={one}
+          type="button"
+          aria-pressed={mode === one}
+          onClick={() => {
+            onMode(one);
+          }}
+          className={cn(
+            "rounded-lg px-3 py-1.5 text-[13px] font-medium",
+            mode === one
+              ? "bg-wash text-wash-foreground"
+              : "text-muted-foreground hover:bg-ground",
+          )}
+        >
+          {t(`factory.flow.modes.${one}`, { n: card ?? 0 })}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const box = useRef<HTMLDivElement>(null);
   const [chosen, choose] = useState<string | null>(null);
   const [line, pickLine] = useState<TeamLineView | null>(null);
+  const card = Number(useSearchParams()[0].get("card")) || null;
+  const [mode, setMode] = useState<Mode>(card ? "card" : "line");
+  const runs = useRead("/api/kobble/factory/runs", runsViewSchema).data;
+  const marks = mode === "card" && card ? marksOf(runs?.last[card] ?? []) : {};
   const view = narrowed(state.flow, line);
   const nameOf = (id: string) =>
     state.addOns.find((one) => one.id === id)?.name ?? id;
@@ -79,6 +125,7 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
           choose(null);
         }}
       />
+      <Modes mode={mode} card={card} onMode={setMode} />
       <div
         ref={box}
         className="relative overflow-hidden rounded-2xl border border-border-soft bg-card"
@@ -89,7 +136,11 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
           <FlowChart
             view={view}
             names={nameOf}
-            chosen={chosen}
+            shown={{
+              chosen,
+              marks,
+              failures: mode === "failures" ? (runs?.failures ?? {}) : null,
+            }}
             onChoose={choose}
             box={() => box.current}
           />
@@ -99,6 +150,8 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
             step={step}
             view={view}
             from={nameOf(step.by)}
+            mark={marks[step.id] ?? null}
+            card={card}
             onClose={() => {
               choose(null);
             }}
