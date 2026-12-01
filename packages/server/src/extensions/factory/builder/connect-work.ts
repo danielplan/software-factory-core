@@ -24,6 +24,7 @@ import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
+import { runsFileIn } from "./build-runs.ts";
 import { copyName, Jobs } from "./jobs.ts";
 import { sweepFor, sweepingAfterMerges } from "./sweep.ts";
 import {
@@ -67,7 +68,7 @@ export function workFor(
     settings;
   const found = cardsFor(root, settings.boards);
   if ("problem" in found) return null;
-  const copies = join(dirname(project), `${basename(project)}-factory-copies`);
+  const copies = copiesFolder(project);
   const codeHost = codeHostFor(
     root,
     available.extensions,
@@ -98,6 +99,7 @@ export function workFor(
       build: (place) => copyOf(copyName("build", place)),
     },
     model: () => builderModel(root),
+    runs: runsFileIn(copies),
     // The installed extensions' line, as the factory's files are now.
     flow: () => {
       const loaded = loadFactory(root, available);
@@ -121,6 +123,10 @@ export function workFor(
   });
   return { work, repository: found.repository, codeHost };
 }
+
+// Where the builder's working copies are, next to the project.
+export const copiesFolder = (project: string) =>
+  join(dirname(project), `${basename(project)}-factory-copies`);
 
 // The Factory's board work: connected once a factory with a board opens,
 // connected again when the board changes, stopped when the factory closes.

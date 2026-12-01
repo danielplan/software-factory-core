@@ -36,6 +36,8 @@ import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { DeleteCard } from "./delete-card";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
+import { ChangeBox } from "./change-box";
+import { RunLink } from "./run-link";
 
 export function CardPanel({
   number,
@@ -241,6 +243,9 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
+        {place !== null && place !== "todo" && (
+          <RunLink number={panel.number} />
+        )}
       </header>
       {open && (
         <section
@@ -263,6 +268,9 @@ function Body({
           number={panel.number}
           onMerged={onSent}
         />
+      )}
+      {place === "review" && panel.pullRequest?.state === "OPEN" && (
+        <ChangeBox number={panel.number} onSent={onSent} />
       )}
       {panel.about && (
         <section className="grid gap-2">

@@ -163,6 +163,28 @@
     "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
     "close": "Chiudi",
     "readSkill": "Leggi cosa dice",
-    "hideSkill": "Nascondi"
+    "hideSkill": "Nascondi",
+    "failed_one": "fallito {{count}}×",
+    "failed_many": "fallito {{count}}×",
+    "failed_other": "fallito {{count}}×",
+    "ofRuns": "{{n}} su 10",
+    "modes": {
+      "line": "La linea",
+      "card": "Giro di #{{n}}",
+      "failures": "Errori, ultimi 10 giri"
+    },
+    "inRun": {
+      "now": "In #{{n}}: in corso",
+      "passed": "In #{{n}}: superato",
+      "failed": "In #{{n}}: fallito",
+      "stopped": "In #{{n}}: fermato"
+    },
+    "seeRun": "Guarda dov'è sulla linea"
+  },
+  "change": {
+    "title": "Chiedi una modifica",
+    "about": "Di' cosa cambiare. La scheda torna in «Da fare», e il costruttore la modifica sullo stesso branch e aggiorna questa pull request.",
+    "placeholder": "Cosa dovrebbe essere diverso?",
+    "send": "Rimandala indietro"
   }
 }

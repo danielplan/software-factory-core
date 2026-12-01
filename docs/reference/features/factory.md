@@ -59,7 +59,12 @@ fails, and what the runner does. The steps are data the extensions declare
 (`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
 Factory's own (`extensions/factory/flow-steps.ts`), and Testing's persona
 test in the place of the demo. It is the line the builder walks on every
-card (below), and a step's panel shows its skill's text.
+card (below), and a step's panel shows its skill's text. **Failures, last
+10 runs** counts where the last runs failed or stopped, and a card's panel
+links to **Run of #N**: its last run on the line, each step passed, failed
+(with what it found) or on now. The builder keeps the runs step by step
+next to its working copies (`build-runs.json`, the newest 30,
+`builder/build-runs.ts`; `GET /api/kobble/factory/runs`).
 
 ## The builder
 
@@ -102,8 +107,11 @@ it is on and which skill to follow.
    card goes to Review. It never merges.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).
-Comments on the card or on the pull request in Review are answered on the
-same branch, outside the line.
+A card in Review changes only through **Ask for a change** in its panel:
+the owner says what to change, the card goes back to To do, and the builder
+walks the line again on the same branch (Implement starts from the ask) and
+updates the same pull request. Comments written on the pull request start
+nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
 is, and the factory carries on once the limit resets.
 

@@ -161,6 +161,27 @@
     "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
     "close": "Schließen",
     "readSkill": "Lesen, was er sagt",
-    "hideSkill": "Ausblenden"
+    "hideSkill": "Ausblenden",
+    "failed_one": "{{count}}× gescheitert",
+    "failed_other": "{{count}}× gescheitert",
+    "ofRuns": "{{n}} von 10",
+    "modes": {
+      "line": "Die Linie",
+      "card": "Lauf von #{{n}}",
+      "failures": "Fehler, letzte 10 Läufe"
+    },
+    "inRun": {
+      "now": "In #{{n}}: läuft gerade",
+      "passed": "In #{{n}}: bestanden",
+      "failed": "In #{{n}}: gescheitert",
+      "stopped": "In #{{n}}: angehalten"
+    },
+    "seeRun": "Sehen, wo sie auf der Linie ist"
+  },
+  "change": {
+    "title": "Eine Änderung erbitten",
+    "about": "Sag, was sich ändern soll. Die Karte geht zurück nach „Zu erledigen“, und der Builder ändert sie auf demselben Branch und aktualisiert diesen Pull Request.",
+    "placeholder": "Was soll anders sein?",
+    "send": "Zurückschicken"
   }
 }

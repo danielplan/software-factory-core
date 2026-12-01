@@ -283,7 +283,7 @@ test("stuck cards wait in Backlog for the owner, shown with what the builder sai
   );
 });
 
-test("review comments on the card or the pull request are answered, first of all", () => {
+test("a card in Review gets no job: a change is asked by moving it back to To do", () => {
   const pr = (thread: Message[]) => ({
     number: 9,
     url: "u",
@@ -292,27 +292,20 @@ test("review comments on the card or the pull request are answered, first of all
     thread: thread.map((m) => ({ ...m, where: "pull request" as const })),
   });
   const ready = factory("Built", "review-ready");
-  const review = (over: Partial<BoardCard>) =>
-    card({ number: 2, stage: "review", ...over });
-  assert.deepEqual(
-    decide([review({ thread: [ready], pullRequest: pr([]) })], none).jobs,
-    [],
-  );
-  assert.deepEqual(decide([review({ thread: [owner("Hm")] })], none).jobs, []);
   const decision = decide(
     [
       card({ number: 1, stage: "todo", agreedInText: true }),
-      // In the backlog: not the factory's to build yet.
-      card({ number: 3 }),
-      review({ thread: [ready], pullRequest: pr([owner("Rename it")]) }),
+      card({
+        number: 2,
+        stage: "review",
+        thread: [ready, owner("Rename it")],
+        pullRequest: pr([owner("Rename it too")]),
+      }),
     ],
     none,
   );
   assert.deepEqual(
     decision.jobs.map((j) => [j.kind, j.number]),
-    [
-      ["feedback", 2],
-      ["build", 1],
-    ],
+    [["build", 1]],
   );
 });
