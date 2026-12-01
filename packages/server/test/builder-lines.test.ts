@@ -35,7 +35,7 @@ const SHORT = {
   id: "short",
   name: "Short line",
   about: "Small changes, built and merged quickly.",
-  leaveOut: ["refactor", "check-feature", "record-learnings"],
+  leaveOut: ["refactor", "record-learnings"],
 };
 
 test("the team's lines from the factory's folder", () => {
@@ -49,7 +49,7 @@ test("the team's lines from the factory's folder", () => {
   const folder = folderWith({ lines: [SHORT] });
   assert.deepEqual(
     cardFlow(folder, FLOW, ["line: short"]).line.map((step) => step.id),
-    ["take", "sync", "implement", "checks", "pull-request"],
+    ["take", "sync", "implement", "check-feature", "checks", "pull-request"],
   );
   assert.equal(cardFlow(folder, FLOW, ["type: bug"]), FLOW);
 });
