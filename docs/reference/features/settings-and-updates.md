@@ -32,7 +32,11 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   (what origin's HEAD points to, else the remote's default, else main:
   `packages/server/src/base-branch.ts`) without anyone using git, only when
   nothing can be lost, by itself every few minutes (on
-  unless switched off). After it, what the changes need is installed when
+  unless switched off). Nothing can be lost when the folder is on that
+  branch, has no saved changes of its own, and no file changed here is one
+  the new changes change too; a file changed here that they leave alone
+  (such as the line the factory adds to `factory/.gitignore`) stays as it
+  is. After it, what the changes need is installed when
   their package files changed; when that brings a new Kobble, the factory
   starts again on it with the parts that ran; otherwise the running products
   start again.
