@@ -31,13 +31,14 @@ import { Refused } from "../../refused.ts";
 // The address of a card on the page: the Factory's board, the card open.
 export const cardUrl = (number: number) => `#/build?card=${String(number)}`;
 
+// Each answers as a promise, a refusal too.
+const later =
+  <A extends unknown[], T>(act: (...args: A) => T) =>
+  async (...args: A): Promise<T> =>
+    await Promise.resolve().then(() => act(...args));
+
 export function localCards(store: () => KobbleStore): Cards {
   const cards = new LocalCards(store);
-  // Each answers as a promise, a refusal too.
-  const later =
-    <A extends unknown[], T>(act: (...args: A) => T) =>
-    async (...args: A): Promise<T> =>
-      await Promise.resolve().then(() => act(...args));
   return {
     list: later(() => cards.list()),
     show: later((number: number) => cards.show(number)),
@@ -57,6 +58,9 @@ export function localCards(store: () => KobbleStore): Cards {
     ),
     bring: later((number: number) => {
       cards.find(number);
+    }),
+    addLabels: later((number: number, labels: string[]) => {
+      cards.addLabels(number, labels);
     }),
     writePlan: later((number: number, plan: string) => {
       cards.edit(number, (card) => ({
@@ -185,6 +189,13 @@ export class LocalCards {
         ...card.labels.filter((label) => !types.has(label)),
         ...(type ? [typeLabel(type)] : []),
       ],
+    }));
+  }
+
+  addLabels(number: number, labels: string[]): void {
+    this.edit(number, (card) => ({
+      ...card,
+      labels: [...new Set([...card.labels, ...labels])],
     }));
   }
 

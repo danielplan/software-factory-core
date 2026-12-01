@@ -5,6 +5,7 @@ import type { Board } from "@software-factory/core";
 
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { githubCards } from "../src/extensions/github/cards.ts";
+import { addIssueLabels } from "../src/extensions/github/labels.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { BOARD, pretendGitHub, type Taking } from "./pretend-github.ts";
 
@@ -112,4 +113,18 @@ test("a hand-off that fails between making the issue and adding it carries on wi
   } finally {
     factory.close();
   }
+});
+
+test("labels another program asks for are made when GitHub lacks them and put on the issue", async () => {
+  const { github, cards } = board();
+  await cards.create("Totals", "Per month.");
+  const add = (labels: string[]) =>
+    addIssueLabels(github.cli, BOARD.repository, 9, labels);
+  await add(["line: short"]);
+  assert.deepEqual([...github.made], ["line: short"]);
+  await add(["line: short", "desk: sales"]);
+  assert.deepEqual([...github.made], ["line: short", "desk: sales"]);
+  assert.deepEqual(github.labels.get(9), ["line: short", "desk: sales"]);
+  await add([]);
+  assert.deepEqual(github.labels.get(9), ["line: short", "desk: sales"]);
 });

@@ -194,6 +194,13 @@ export function pretendGitHub(taking: Taking = {}) {
     if (verb === "create") return makeIssue(value("--title"), value("--body"));
     return says("");
   };
+  // The repository's labels: listed, and made.
+  const label = (verb: string | undefined, args: string[]) => {
+    if (verb === "list")
+      return says(JSON.stringify([...made].map((name) => ({ name }))));
+    if (verb === "create") made.add(args[2] ?? "");
+    return says("");
+  };
   const run = (args: string[]) => {
     const [first, second] = args;
     if (first === "api" && second === "user") return says("octo\n");
@@ -211,10 +218,7 @@ export function pretendGitHub(taking: Taking = {}) {
       return says("{}");
     }
     if (first === "issue") return issue(args);
-    if (first === "label" && second === "create") {
-      made.add(args[2] ?? "");
-      return says("");
-    }
+    if (first === "label") return label(second, args);
     if (first === "project" && second === "item-delete") {
       removed.add(Number(/item-(\d+)/.exec(args.join(" "))?.[1]));
       return says("{}");

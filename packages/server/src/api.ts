@@ -63,6 +63,8 @@ export type CardView = {
   closed: boolean;
   // It waits in Done for a person to say whether it worked (Kobble).
   asks: boolean;
+  // Its labels where it is tracked (its type, stuck mark, build line …).
+  labels?: string[];
   // What kind of work it is (its "type: …" label), when it has one.
   type?: "bug" | "feature" | "improvement" | null;
   // The builder got stuck on it (its stuck label): not a new idea.

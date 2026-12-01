@@ -1,0 +1,38 @@
+// Labels another program asks a card to carry (its build line, say): the
+// ones GitHub lacks are made first, in a plain grey so a label the team
+// already coloured keeps its colour, then all are put on the issue.
+
+import { answer } from "../../github-cli.ts";
+import type { Cli } from "../../github-cli.ts";
+
+export async function addIssueLabels(
+  cli: Cli,
+  repository: string,
+  number: number,
+  labels: string[],
+): Promise<void> {
+  if (labels.length === 0) return;
+  const repo = ["--repo", repository];
+  const gh = async (args: string[]) => answer(await cli.run(args));
+  const listed = await gh([
+    "label",
+    "list",
+    ...repo,
+    "--limit",
+    "1000",
+    "--json",
+    "name",
+  ]);
+  const known = new Set(
+    (JSON.parse(listed) as { name: string }[]).map((label) => label.name),
+  );
+  for (const label of labels.filter((one) => !known.has(one)))
+    await gh(["label", "create", label, ...repo, "--color", "ededed"]);
+  await gh([
+    "issue",
+    "edit",
+    String(number),
+    ...repo,
+    ...labels.flatMap((label) => ["--add-label", label]),
+  ]);
+}
