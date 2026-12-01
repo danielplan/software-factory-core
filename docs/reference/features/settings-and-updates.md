@@ -40,7 +40,12 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   "Upgrade Kobble to <version>" in To do for the builder; its pull
   request, once merged, reaches every computer the same way. The press
   answers at once and closes the dialog (so does Update now); the card is
-  made in the background, never twice. The row then follows the card:
+  made in the background, never twice: right before making it the board is
+  read again from GitHub, and an open card with that title (made by another
+  computer, or before a restart) is taken instead, moved to To do from
+  Backlog (`packages/server/src/updates/upgrade-card.ts`). The card says
+  the version the project's `package.json` pins as the one it is on, even
+  when this Kobble runs from another copy. The row then follows the card:
   being put on the board, waiting in Backlog (**Build it now** moves it to
   To do), in To do, building, its pull request to merge, or stuck. Only
   open cards count; of several, the one furthest along
