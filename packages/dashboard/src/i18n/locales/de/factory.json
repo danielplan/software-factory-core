@@ -165,5 +165,11 @@
     "lines": "Linien",
     "everyCard": "Jede Karte",
     "lineAbout": "Karten mit dem Label „{{label}}“ laufen diese Linie. Sie lässt aus: {{steps}}."
+  },
+  "change": {
+    "title": "Eine Änderung erbitten",
+    "about": "Sag, was sich ändern soll. Die Karte geht zurück nach „Zu erledigen“, und der Builder ändert sie auf demselben Branch und aktualisiert diesen Pull Request.",
+    "placeholder": "Was soll anders sein?",
+    "send": "Zurückschicken"
   }
 }

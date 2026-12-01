@@ -31,3 +31,5 @@
 
 - [The live export](live-export.md): what Kobble reads from the live app, and
   how the app offers it.
+- [The app API](app-api.md): how another program on this computer puts work
+  on the board, reports signals and hears what happens.

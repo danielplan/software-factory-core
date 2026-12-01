@@ -7,12 +7,18 @@
 // an app run on is the product as the launcher starts it, and Playwright's
 // browser, unless the tests give stand-ins.
 
+import { join } from "node:path";
+
+import { FACTORY_FOLDER } from "@software-factory/core";
+
+import { connectedCards } from "../cards/cards-for.ts";
 import type { Cli } from "../github-cli.ts";
 import { guidesFor } from "../extension-guides.ts";
 import { homeLayoutRoutes } from "../home-layout.ts";
 import type { Route } from "../http.ts";
 import type { App, Browser, BrowserWish } from "../kobble/browser.ts";
 import { SupportTalk, supportRoutes } from "../kobble/support.ts";
+import type { SupportPlug } from "../kobble/support-plug.ts";
 import type { SupportTools } from "../kobble/support-tools.ts";
 import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
 import type { Session } from "../session.ts";
@@ -73,15 +79,7 @@ export function assemble(
       ? { restartFactory: options.restartFactory }
       : {}),
   });
-  const support = new SupportTalk({
-    claude: session.options.coach.claude,
-    project,
-    onChange: () => {
-      changed("support");
-    },
-    plugs: board.support,
-    guides: () => guidesFor(project, session.options.available, "support"),
-  });
+  const support = supportOf(session, changed, board.support);
   return {
     routes: {
       ...core.routes,
@@ -90,6 +88,10 @@ export function assemble(
       ...board.routes(),
     },
     answers: board.answers,
+    // For the API another program uses (app-api.ts).
+    plug: board.plug,
+    cards: () => connectedCards(join(project, FACTORY_FOLDER), slots.tasks),
+    changed,
     supportTools: (): SupportTools => support.tools(),
     // Where the server answers the kobolds' tools and the webhooks.
     listen: (base: string) => {
@@ -106,6 +108,24 @@ export function assemble(
       core.close();
     },
   };
+}
+
+// Sprocket, the support kobold, with the installed extensions' plugs into it.
+function supportOf(
+  session: Session,
+  changed: (what: string) => void,
+  plugs: () => SupportPlug[],
+): SupportTalk {
+  const { project } = session.options;
+  return new SupportTalk({
+    claude: session.options.coach.claude,
+    project,
+    onChange: () => {
+      changed("support");
+    },
+    plugs,
+    guides: () => guidesFor(project, session.options.available, "support"),
+  });
 }
 
 // Home: how the team arranged it, and the data of the blocks the installed
