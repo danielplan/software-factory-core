@@ -1,14 +1,17 @@
 // The build line as the page shows it (Factory › Flow): the steps of the
 // installed extensions in order, the fixers beside them, and for each what
 // it is, who does it (the runner or an agent), its skill, its limit and what
-// a failure does (core flow.ts).
+// a failure does (core flow.ts); and the team's own lines (lines.ts), each
+// with the label a card carries to walk it and the steps it leaves out.
 
 import {
   type Extension,
   type FlowPhase,
   FLOW_ICONS,
+  lineLabel,
   orderFlow,
   type PlacedStep,
+  type TeamLine,
 } from "@software-factory/core";
 
 export type FlowStepView = {
@@ -31,7 +34,21 @@ export type FlowStepView = {
   replaces: string | null;
 };
 
-export type FlowView = { line: FlowStepView[]; fixers: FlowStepView[] };
+export type LineView = {
+  id: string;
+  name: string;
+  about: string;
+  // The label a card carries to walk it.
+  label: string;
+  // The ids of the default line's steps it leaves out.
+  leaveOut: string[];
+};
+
+export type FlowView = {
+  line: FlowStepView[];
+  fixers: FlowStepView[];
+  lines: LineView[];
+};
 
 function failOf(step: PlacedStep): FlowStepView["fail"] {
   const fail = step.fail;
@@ -59,7 +76,10 @@ function stepView(step: PlacedStep, all: PlacedStep[]): FlowStepView {
   };
 }
 
-export function flowView(installed: Extension[]): FlowView {
+export function flowView(
+  installed: Extension[],
+  lines: TeamLine[] = [],
+): FlowView {
   const all = installed.flatMap((extension) =>
     extension.flow.map((step) => ({ ...step, by: extension.id })),
   );
@@ -67,5 +87,6 @@ export function flowView(installed: Extension[]): FlowView {
   return {
     line: line.map((step) => stepView(step, all)),
     fixers: fixers.map((step) => stepView(step, all)),
+    lines: lines.map((line) => ({ ...line, label: lineLabel(line.id) })),
   };
 }

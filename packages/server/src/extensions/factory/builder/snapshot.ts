@@ -46,6 +46,7 @@ async function boardCard(
     thread: [],
     pullRequest: null,
     awaitsAnswer: waiting.has(card.number),
+    labels: card.labels,
     stuck: isStuck(card.labels),
   };
   const read =

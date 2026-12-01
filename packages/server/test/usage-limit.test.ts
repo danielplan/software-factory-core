@@ -66,6 +66,7 @@ test("a paused card waits until the reset, or until the owner writes", async () 
     thread: more.map((m) => ({ ...m, author: "x", where: "card" as const })),
     pullRequest: null,
     awaitsAnswer: false,
+    labels: [],
     stuck: false,
   });
   const started = markComment("Started.", "started");

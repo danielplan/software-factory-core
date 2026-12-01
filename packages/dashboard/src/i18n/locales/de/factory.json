@@ -57,7 +57,8 @@
     "hideSteps": "Ausblenden, was sie tut",
     "answered": "Beantwortet",
     "setType": "Typ wählen",
-    "changeType": "Typ ändern"
+    "changeType": "Typ ändern",
+    "line": "Gebaut auf der Linie „{{line}}“"
   },
   "prStates": {
     "open": "Bereit für deine Prüfung",
@@ -161,6 +162,9 @@
     "close": "Schließen",
     "readSkill": "Lesen, was er sagt",
     "hideSkill": "Ausblenden",
+    "lines": "Linien",
+    "everyCard": "Jede Karte",
+    "lineAbout": "Karten mit dem Label „{{label}}“ laufen diese Linie. Sie lässt aus: {{steps}}.",
     "failed_one": "{{count}}× gescheitert",
     "failed_other": "{{count}}× gescheitert",
     "ofRuns": "{{n}} von 10",

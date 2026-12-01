@@ -47,6 +47,8 @@ export type BoardCard = {
   // Kobble knows its issue as an idea's version, and nobody has said yet
   // whether it worked.
   awaitsAnswer: boolean;
+  // Its labels where it is tracked (a team's line: "line: short").
+  labels: string[];
   // The builder got stuck on it (the stuck label where it is tracked).
   stuck: boolean;
 };
