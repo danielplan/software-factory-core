@@ -102,8 +102,11 @@ it is on and which skill to follow.
    card goes to Review. It never merges.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).
-Comments on the card or on the pull request in Review are answered on the
-same branch, outside the line.
+A card in Review changes only through **Ask for a change** in its panel:
+the owner says what to change, the card goes back to To do, and the builder
+walks the line again on the same branch (Implement starts from the ask) and
+updates the same pull request. Comments written on the pull request start
+nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
 is, and the factory carries on once the limit resets.
 

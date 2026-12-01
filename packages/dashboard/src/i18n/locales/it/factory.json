@@ -163,5 +163,11 @@
     "close": "Chiudi",
     "readSkill": "Leggi cosa dice",
     "hideSkill": "Nascondi"
+  },
+  "change": {
+    "title": "Chiedi una modifica",
+    "about": "Di' cosa cambiare. La scheda torna in «Da fare», e il costruttore la modifica sullo stesso branch e aggiorna questa pull request.",
+    "placeholder": "Cosa dovrebbe essere diverso?",
+    "send": "Rimandala indietro"
   }
 }

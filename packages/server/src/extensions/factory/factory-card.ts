@@ -5,7 +5,7 @@
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { branchOf } from "../../cards/cards.ts";
+import { branchOf, type Cards } from "../../cards/cards.ts";
 import { type Note, readNote, stripMarker } from "./builder/protocol.ts";
 import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
@@ -101,14 +101,16 @@ export function factoryCardRoutes(
     // and settles the clash, then puts it in Review again.
     "POST /api/kobble/factory/resolve": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
-      if (!Number.isInteger(number)) throw new Refused("Say which card.");
-      const { cards } = connected();
-      const pr = await codeHost().find(branchOf(number));
-      if (pr?.state !== "OPEN")
-        throw new Refused(`#${String(number)} has no open pull request.`);
-      await cards.comment(number, RESOLVE_ASK);
-      await cards.move(number, "todo");
-      return { moved: "todo" };
+      return await backToTodo(connected, codeHost, number, RESOLVE_ASK);
+    },
+    // Ask for a change: the owner's words on the card, and the card back in
+    // To do; the builder walks its line again on the same branch and updates
+    // the same pull request.
+    "POST /api/kobble/factory/change": async (body) => {
+      const asked = (body ?? {}) as { number?: unknown; text?: unknown };
+      const text = typeof asked.text === "string" ? asked.text.trim() : "";
+      if (!text) throw new Refused("Say what to change.");
+      return await backToTodo(connected, codeHost, Number(asked.number), text);
     },
     "POST /api/kobble/factory/delete": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
@@ -119,6 +121,24 @@ export function factoryCardRoutes(
       return { deleted: number };
     },
   };
+}
+
+// The owner's words on a card in Review, and the card back in To do: the
+// builder walks its line again on the same branch (Resolve, a change).
+async function backToTodo(
+  connected: () => { cards: Cards },
+  codeHost: () => PullRequests,
+  number: number,
+  words: string,
+) {
+  if (!Number.isInteger(number)) throw new Refused("Say which card.");
+  const { cards } = connected();
+  const pr = await codeHost().find(branchOf(number));
+  if (pr?.state !== "OPEN")
+    throw new Refused(`#${String(number)} has no open pull request.`);
+  await cards.comment(number, words);
+  await cards.move(number, "todo");
+  return { moved: "todo" };
 }
 
 function panelOf(
