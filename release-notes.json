@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.3",
+      "date": "2026-12-01",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Doodle asks about the goal behind an idea.",
+            "text": "For a new app or a big change, Doodle first says its guess of what you want to achieve with it, and whether one of your products could already do it. The guess stays on the plan card as a proposed Goal line until you confirm or correct it."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle steps back on a long chain of changes.",
+            "text": "After about five changes to one prototype, Doodle says in one line what has moved since the first version and whether the goal still looks the same, and offers to say the goal anew or keep the new direction as an exploration of its own."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Doodle chiede l'obiettivo dietro un'idea.",
+            "text": "Per una nuova app o un cambiamento grande, Doodle dice prima cosa pensa che tu voglia ottenere, e se uno dei tuoi prodotti potrebbe già farlo. L'ipotesi resta sulla scheda del piano come riga Obiettivo proposta, finché non la confermi o la correggi."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle fa un passo indietro dopo molte modifiche.",
+            "text": "Dopo circa cinque modifiche allo stesso prototipo, Doodle dice in una riga cosa è cambiato dalla prima versione e se l'obiettivo sembra ancora lo stesso, e propone di riformularlo o di tenere la nuova direzione come esplorazione a sé."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Doodle fragt nach dem Ziel hinter einer Idee.",
+            "text": "Bei einer neuen App oder einer großen Änderung sagt Doodle zuerst, was du damit vermutlich erreichen willst, und ob eines deiner Produkte das schon könnte. Die Vermutung steht als vorgeschlagene Ziel-Zeile auf der Plankarte, bis du sie bestätigst oder korrigierst."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle tritt nach vielen Änderungen einen Schritt zurück.",
+            "text": "Nach etwa fünf Änderungen an einem Prototyp sagt Doodle in einer Zeile, was sich seit der ersten Version bewegt hat und ob das Ziel noch dasselbe scheint, und bietet an, das Ziel neu zu fassen oder die neue Richtung als eigene Erkundung zu behalten."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.2",
       "date": "2026-12-01",
       "notes": {
