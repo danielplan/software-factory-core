@@ -1,8 +1,7 @@
 // "How it builds", in the Factory's header: the build line of the installed
 // extensions in a large dialog (/build/flow), as a chart with a legend
-// (agent, runner, can stop and ask), and what a chosen step is over it. For
-// now the builder still works a card in one long session: the line is where
-// it is moving to, and the dialog says so.
+// (agent, runner, can stop and ask), and what a chosen step is over it: the
+// line the builder walks on every card.
 
 import { ReactFlowProvider } from "@xyflow/react";
 import { Bot, Cog, Hand, Info, Workflow } from "lucide-react";

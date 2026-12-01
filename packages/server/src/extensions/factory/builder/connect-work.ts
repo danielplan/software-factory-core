@@ -12,6 +12,8 @@ import {
   type Available,
   builderModel,
   type Claude,
+  loadFactory,
+  orderFlow,
   parallelCards,
   Workspace,
 } from "@software-factory/core";
@@ -96,6 +98,11 @@ export function workFor(
       build: (place) => copyOf(copyName("build", place)),
     },
     model: () => builderModel(root),
+    // The installed extensions' line, as the factory's files are now.
+    flow: () => {
+      const loaded = loadFactory(root, available);
+      return "problem" in loaded ? null : orderFlow(loaded.extensions);
+    },
     ...(browser ? { browser } : {}),
   });
   const work = new BoardWork({

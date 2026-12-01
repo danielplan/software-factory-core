@@ -11,3 +11,5 @@ This skill guides the agent's verification and delivery. Show the working result
 4. **Write the "Result" section** of the run file: what was built, how to try it, what was not checked, the commit.
 
 Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and implementation corrections to `implement`.
+
+**In the factory's build line**, this is the Demo step, after Implement and Refactor, in the same conversation. When what was built does not do what the card asks, do not fix it here: say what you saw and how to see it again (the steps, what happened, a screenshot) and end with `STATUS: back`; the work goes back to Implement with it.

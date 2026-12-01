@@ -1,0 +1,229 @@
+// What each step of the build line does on a card (walk.ts walks them).
+// The runner's own steps: take the card, sync it with main, run the checks
+// and push, open the pull request. Every agent step is a turn of the same
+// Claude Code conversation (one per job), told which step it is on and
+// which skill to follow; Implement may take a few sessions in a row
+// (sessions.ts). The pull request's description is what Implement said
+// when it finished.
+
+import { randomUUID } from "node:crypto";
+
+import type { Available, PlacedStep } from "@software-factory/core";
+
+import type { Cards } from "../../../cards/cards.ts";
+import type { CodeHost } from "../../../code-host.ts";
+import { headOf, publishBranch } from "./branches.ts";
+import { branchOf } from "../../../cards/cards.ts";
+import { checkOnce, type Shell } from "./checks.ts";
+import type { BoardCard } from "./decide.ts";
+import { keepKnowledge } from "./knowledge-kept.ts";
+import { onNewestMain } from "./newest-main.ts";
+import {
+  buildPrompt,
+  fixChecksPrompt,
+  resolvePrompt,
+  stepPrompt,
+} from "./prompts.ts";
+import { type Note, readNote } from "./protocol.ts";
+import { openOrUpdate } from "./pull-requests.ts";
+import { runSessions } from "./sessions.ts";
+import type { BuildCopy } from "./turn.ts";
+import type { Outcome, StepInput } from "./walk.ts";
+
+export type Answer = { status: string; text: string };
+
+// One conversation for the whole job: the first turn starts it, every
+// later one goes on in it.
+export type Conversation = { id: string; resume: boolean };
+
+export type LineTools = {
+  card: BoardCard;
+  at: { name: string; build: () => Promise<BuildCopy> };
+  cards: Cards;
+  codeHost: CodeHost;
+  available: Available;
+  shell?: Shell;
+  onActivity: (line: string) => void;
+  // An agent's turn on the card's branch, in the job's conversation.
+  agent: (
+    prompt: string,
+    conversation: Conversation,
+    clashes?: string[],
+  ) => Promise<Answer>;
+  say: (text: string, note: Note) => Promise<void>;
+  // Whether a person works on the card by hand (said on the card).
+  byHand: () => Promise<boolean>;
+};
+
+const passed = (): Outcome => ({ kind: "pass" });
+
+// An agent's answer as the step's outcome.
+function outcomeOf(answer: Answer): Outcome {
+  if (answer.status === "done") return passed();
+  if (answer.status === "back") return { kind: "fail", report: answer.text };
+  return {
+    kind: "stop",
+    text: answer.text,
+    note: answer.status === "blocked" ? "blocked" : "failed",
+  };
+}
+
+export class BuildLine {
+  private readonly tools: LineTools;
+  private readonly conversation: Conversation = {
+    id: randomUUID(),
+    resume: false,
+  };
+  // What Implement said when it finished: the pull request's description.
+  private description = "";
+
+  constructor(tools: LineTools) {
+    this.tools = tools;
+  }
+
+  // The step's work, by what it is.
+  async run(step: PlacedStep, input: StepInput): Promise<Outcome> {
+    this.tools.onActivity(`Step: ${step.name}`);
+    if (step.id === "take") return await this.take();
+    if (step.id === "sync") return await this.sync();
+    if (step.id === "resolve-conflicts") return await this.resolve();
+    if (step.id === "implement") return await this.implement(input);
+    if (step.id === "fix-checks") return await this.fixChecks(input);
+    if (step.id === "record-learnings") return await this.learnings(step);
+    if (step.id === "checks") return await this.checks();
+    if (step.id === "pull-request") {
+      await this.pullRequest();
+      return passed();
+    }
+    return outcomeOf(await this.turn(stepPrompt(this.tools.card, step, input)));
+  }
+
+  private async turn(prompt: string, clashes?: string[]): Promise<Answer> {
+    const answer = await this.tools.agent(
+      prompt,
+      { ...this.conversation },
+      clashes,
+    );
+    this.conversation.resume = true;
+    return answer;
+  }
+
+  private async take(): Promise<Outcome> {
+    const { card, cards } = this.tools;
+    if (await this.tools.byHand()) return { kind: "left" };
+    if (card.stage !== "doing") {
+      await cards.move(card.number, "doing");
+      await this.tools.say("The builder started on this card.", "started");
+      if (card.stuck) await cards.markStuck?.(card.number, false);
+    }
+    return passed();
+  }
+
+  // The newest main merged in; files that clash go to the fixer.
+  private async sync(): Promise<Outcome> {
+    const copy = await this.tools.at.build();
+    await copy.prepareSharedBranch(branchOf(this.tools.card.number));
+    const elsewhere = await this.tools.codeHost.originProblem(copy.path);
+    if (elsewhere) return { kind: "stop", text: elsewhere, note: "blocked" };
+    const clashes = await copy.bringInMain();
+    if (clashes.length === 0) return passed();
+    this.tools.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
+    return { kind: "fail", report: clashes.join("\n") };
+  }
+
+  // The clash settled by the agent; what it left clashing stops the card
+  // (turn.ts).
+  private async resolve(): Promise<Outcome> {
+    const copy = await this.tools.at.build();
+    const files = await copy.clashing();
+    return outcomeOf(
+      await this.turn(resolvePrompt(this.tools.card, files), files),
+    );
+  }
+
+  // A few sessions in a row while it is not finished; what it says when it
+  // is becomes the pull request's description.
+  private async implement(input: StepInput): Promise<Outcome> {
+    const { card } = this.tools;
+    const continued =
+      card.stage === "doing" ||
+      card.thread.some((m) => readNote(m.body) === "started");
+    const { answer, gaveUp } = await runSessions(continued, {
+      session: (earlier) =>
+        this.turn(buildPrompt(card, earlier, this.tools.at.name, input.report)),
+      head: async () => headOf((await this.tools.at.build()).path),
+      progress: (n, of, text) =>
+        this.tools.say(
+          `Session ${String(n)} of ${String(of)} done:\n\n${text}`,
+          "progress",
+        ),
+    });
+    if (gaveUp !== null)
+      return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
+    if (answer.status === "done") this.description = answer.text;
+    return outcomeOf(answer);
+  }
+
+  private async fixChecks(input: StepInput): Promise<Outcome> {
+    const { card } = this.tools;
+    const rounds = 3;
+    return outcomeOf(
+      await this.turn(
+        fixChecksPrompt(card, input.report ?? "", input.round, rounds),
+      ),
+    );
+  }
+
+  // The learnings, and one more round when the branch still owes the
+  // knowledge base (knowledge-kept.ts).
+  private async learnings(step: PlacedStep): Promise<Outcome> {
+    const outcome = outcomeOf(
+      await this.turn(stepPrompt(this.tools.card, step, null)),
+    );
+    if (outcome.kind === "pass")
+      await keepKnowledge(
+        this.tools.card,
+        this.tools.at,
+        this.tools.codeHost.baseBranch,
+        (prompt) => this.turn(prompt),
+      );
+    return outcome;
+  }
+
+  // On the newest main, the checks, then the push through the git hooks.
+  private async checks(): Promise<Outcome> {
+    const { card, at, codeHost, onActivity } = this.tools;
+    const copy = await at.build();
+    const clashed = await onNewestMain(
+      copy,
+      (prompt) => this.turn(prompt),
+      card,
+      onActivity,
+    );
+    if (clashed)
+      return { kind: "stop", text: clashed.blocked, note: "blocked" };
+    const checked = await checkOnce({
+      copy: copy.path,
+      available: this.tools.available,
+      base: await codeHost.baseBranch(),
+      card: card.number,
+      ...(this.tools.shell ? { shell: this.tools.shell } : {}),
+      onActivity,
+      publish: () => publishBranch(copy.path, card),
+    });
+    return checked.passed ? passed() : { kind: "fail", report: checked.report };
+  }
+
+  // Opens the pull request (or updates the one there is) with Implement's
+  // description and the screenshots the branch adds, says it is ready and
+  // moves the card to Review.
+  private async pullRequest(): Promise<void> {
+    const { card, cards, codeHost, at } = this.tools;
+    const url = await openOrUpdate(codeHost, card, this.description, at);
+    await this.tools.say(
+      `Built, and every check passes: ${url} is ready for your review.`,
+      "review-ready",
+    );
+    await cards.move(card.number, "review");
+  }
+}

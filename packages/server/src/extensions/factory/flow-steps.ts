@@ -1,8 +1,8 @@
 // Factory's build line: what the builder does to a card from To do to
 // Review, step by step (core flow-step.ts). The runner takes the card and
-// syncs it with main; the agent implements it and refactors it; the runner
-// runs the checks; the agent demos it and records what it learned; the
-// runner opens the pull request. A conflict and red checks each have a
+// syncs it with main; the agent implements it, refactors it, demos it and
+// records what it learned; the runner runs the checks on all of it and
+// opens the pull request. A conflict and red checks each have a
 // fixer beside the line. Other extensions add their steps around these
 // (Testing's persona test takes the place of the demo).
 
@@ -70,34 +70,6 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     limit: "1 session",
   },
   {
-    id: "checks",
-    name: "Run the checks",
-    about:
-      "Merges main again if it moved, runs each product's verify and the reports, and pushes through the git hooks. A refused push counts as red.",
-    phase: "verify",
-    who: "runner",
-    icon: "checks",
-    does: [
-      "git merge origin/main, if main moved",
-      "npm run verify, for each product",
-      "The reports: library, extensions, knowledge, records",
-      "git push, through the hooks",
-    ],
-  },
-  {
-    id: "fix-checks",
-    name: "Fix the checks",
-    about:
-      "Only when the checks are red: reads what failed and fixes its cause, then the runner runs the checks again.",
-    phase: "verify",
-    who: "agent",
-    icon: "wrench",
-    skill: "fix-checks",
-    limit: "1 session a round",
-    fixes: { step: "checks", when: "red", rounds: 3 },
-    fail: { when: "still red", ask: true },
-  },
-  {
     id: "demo",
     name: "Demo",
     about:
@@ -119,6 +91,34 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     icon: "book",
     skill: "record-learnings",
     limit: "1 session",
+  },
+  {
+    id: "checks",
+    name: "Run the checks",
+    about:
+      "Merges main again if it moved, runs each product's verify and the reports on everything the card changed (its docs too), and pushes through the git hooks. A refused push counts as red.",
+    phase: "hand-over",
+    who: "runner",
+    icon: "checks",
+    does: [
+      "git merge origin/main, if main moved",
+      "npm run verify, for each product",
+      "The reports: library, extensions, knowledge, records",
+      "git push, through the hooks",
+    ],
+  },
+  {
+    id: "fix-checks",
+    name: "Fix the checks",
+    about:
+      "Only when the checks are red: reads what failed and fixes its cause, then the runner runs the checks again.",
+    phase: "hand-over",
+    who: "agent",
+    icon: "wrench",
+    skill: "fix-checks",
+    limit: "1 session a round",
+    fixes: { step: "checks", when: "red", rounds: 3 },
+    fail: { when: "still red", ask: true },
   },
   {
     id: "pull-request",
