@@ -45,10 +45,21 @@ const flowStepSchema = z.object({
 export const flowViewSchema = z.object({
   line: z.array(flowStepSchema),
   fixers: z.array(flowStepSchema),
+  // The team's own lines: the label a card carries, the steps left out.
+  lines: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      about: z.string(),
+      label: z.string(),
+      leaveOut: z.array(z.string()),
+    }),
+  ),
 }) satisfies z.ZodType<Served>;
 
 export type FlowView = z.infer<typeof flowViewSchema>;
 export type FlowStep = FlowView["line"][number];
+export type TeamLineView = FlowView["lines"][number];
 export type FlowPhase = FlowStep["phase"];
 export type FlowIcon = FlowStep["icon"];
 

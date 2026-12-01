@@ -21,6 +21,7 @@ import { ConnectedWork } from "./builder/connect-work.ts";
 import { WEBHOOK_PATH } from "./builder/signals.ts";
 import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
+import { lineNameOf } from "../../lines.ts";
 import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
 import { PastBuilds } from "./past-builds.ts";
 import { FACTORY_FLOW } from "./flow-steps.ts";
@@ -75,8 +76,11 @@ export function serve(host: Host): Served {
         ),
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
-      ...factoryCardRoutes(host.factory, host.slots.tasks, () =>
-        work.hostOrRefuse(),
+      ...factoryCardRoutes(
+        host.factory,
+        host.slots.tasks,
+        () => work.hostOrRefuse(),
+        (labels) => lineNameOf(host.factory, host.available, labels),
       ),
       ...workRoutes(work),
     },

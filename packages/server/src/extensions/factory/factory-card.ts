@@ -28,6 +28,8 @@ export type CardPanel = {
   // In the builder's column: it cannot be deleted meanwhile.
   building: boolean;
   type: CardType | null;
+  // The team's line it is built on (its label chose it); none: the default.
+  line: string | null;
   // What the card asks for, without the agreed plan; the plan apart.
   about: string;
   plan: string | null;
@@ -67,6 +69,8 @@ export function factoryCardRoutes(
   boards: TaskBoards,
   // Where the code lives: the card's pull request is there.
   codeHost: () => PullRequests,
+  // The name of the team's line a card's labels choose (lines.ts).
+  lineName: (labels: string[]) => string | null = () => null,
 ): Record<string, Route> {
   const connected = () => {
     const found = cardsFor(factory, boards);
@@ -83,7 +87,7 @@ export function factoryCardRoutes(
         cards.show(number),
         codeHost().find(branchOf(number)),
       ]);
-      return panelOf(card, pr);
+      return panelOf(card, pr, lineName(card.labels));
     },
     "POST /api/kobble/factory/type": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
@@ -124,6 +128,7 @@ export function factoryCardRoutes(
 function panelOf(
   card: CardDetail,
   pr: { url: string; state: string; draft: boolean } | null,
+  line: string | null,
 ): CardPanel {
   const plan = planOf(card.body);
   const about = aboutOf(card.body);
@@ -136,6 +141,7 @@ function panelOf(
     column: card.column,
     building: card.stage === "doing",
     type: typeOf(card.labels),
+    line,
     about,
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),

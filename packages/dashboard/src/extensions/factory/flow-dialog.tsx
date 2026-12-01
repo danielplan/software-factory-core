@@ -1,7 +1,7 @@
 // "How it builds", in the Factory's header: the build line of the installed
 // extensions in a large dialog (/build/flow), as a chart with a legend
 // (agent, runner, can stop and ask), and what a chosen step is over it: the
-// line the builder walks on every card.
+// line the builder walks on every card, or one of the team's own lines.
 
 import { ReactFlowProvider } from "@xyflow/react";
 import { Bot, Cog, Hand, Info, Workflow } from "lucide-react";
@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryState } from "@/api/client";
+import type { TeamLineView } from "@/api/schemas/flow";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { FlowChart } from "./flow-chart";
+import { LineChoice } from "./flow-lines";
+import { narrowed } from "./flow-layout";
 import { FlowStepPanel } from "./flow-step-panel";
 
 function Legend() {
@@ -57,7 +60,8 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const box = useRef<HTMLDivElement>(null);
   const [chosen, choose] = useState<string | null>(null);
-  const view = state.flow;
+  const [line, pickLine] = useState<TeamLineView | null>(null);
+  const view = narrowed(state.flow, line);
   const nameOf = (id: string) =>
     state.addOns.find((one) => one.id === id)?.name ?? id;
   const step = [...view.line, ...view.fixers].find((one) => one.id === chosen);
@@ -67,6 +71,14 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
         <Info aria-hidden className="mt-0.5 size-4 flex-none" />
         {t("factory.flow.about")}
       </DialogDescription>
+      <LineChoice
+        view={state.flow}
+        chosen={line}
+        onChoose={(next) => {
+          pickLine(next);
+          choose(null);
+        }}
+      />
       <div
         ref={box}
         className="relative overflow-hidden rounded-2xl border border-border-soft bg-card"

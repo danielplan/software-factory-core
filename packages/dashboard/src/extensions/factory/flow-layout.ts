@@ -5,7 +5,12 @@
 // step back to the one a failure returns to. Kept apart from the chart so it
 // is checked on its own.
 
-import type { FlowPhase, FlowStep, FlowView } from "@/api/schemas/flow";
+import type {
+  FlowPhase,
+  FlowStep,
+  FlowView,
+  TeamLineView,
+} from "@/api/schemas/flow";
 
 export const DOT = 52;
 export const NODE_WIDTH = 120;
@@ -164,4 +169,18 @@ export function outcomesOf(
       ]
     : [];
   return [...fixers, ...fail];
+}
+
+// The default line without the steps a team's line leaves out, and without
+// their fixers: the line a card with its label walks (core lines.ts).
+export function narrowed(view: FlowView, line: TeamLineView | null): FlowView {
+  if (!line) return view;
+  const out = new Set(line.leaveOut);
+  return {
+    ...view,
+    line: view.line.filter((step) => !out.has(step.id)),
+    fixers: view.fixers.filter(
+      (fixer) => fixer.fixes === null || !out.has(fixer.fixes.step),
+    ),
+  };
 }

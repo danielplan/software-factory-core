@@ -16,6 +16,7 @@ import {
   Hand,
   ListTodo,
   type LucideIcon,
+  Workflow,
   X,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
@@ -241,6 +242,12 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
+        {panel.line && (
+          <p className="flex items-center gap-2 px-1 text-[13px] text-muted-foreground">
+            <Workflow aria-hidden className="size-3.5" />
+            {t("factory.panel.line", { line: panel.line })}
+          </p>
+        )}
       </header>
       {open && (
         <section

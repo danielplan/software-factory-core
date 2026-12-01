@@ -20,6 +20,7 @@ acme/                    the project, one repository
    ├─ team.env           the team's settings, in git
    ├─ home.json          how the team arranged Home (when it did)
    ├─ stages.json        the order of stages the team chose (when it did)
+   ├─ lines.json         the team's own build lines (when it has some)
    ├─ theme.css          the look of the company's app (when it has one)
    ├─ extensions/        the team's own extensions, one folder each
    ├─ runs/              its history

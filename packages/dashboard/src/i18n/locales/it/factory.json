@@ -58,7 +58,8 @@
     "hideSteps": "Nascondi cosa sta facendo",
     "answered": "Risposto",
     "setType": "Scegli il tipo",
-    "changeType": "Cambia il tipo"
+    "changeType": "Cambia il tipo",
+    "line": "Costruita sulla linea «{{line}}»"
   },
   "prStates": {
     "open": "Pronta per la tua revisione",
@@ -162,6 +163,9 @@
     "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
     "close": "Chiudi",
     "readSkill": "Leggi cosa dice",
-    "hideSkill": "Nascondi"
+    "hideSkill": "Nascondi",
+    "lines": "Linee",
+    "everyCard": "Ogni scheda",
+    "lineAbout": "Le schede con l’etichetta «{{label}}» seguono questa linea. Salta: {{steps}}."
   }
 }
