@@ -59,7 +59,12 @@ fails, and what the runner does. The steps are data the extensions declare
 (`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
 Factory's own (`extensions/factory/flow-steps.ts`), and Testing's persona
 test in the place of the demo. It is the line the builder walks on every
-card (below), and a step's panel shows its skill's text.
+card (below), and a step's panel shows its skill's text. **Failures, last
+10 runs** counts where the last runs failed or stopped, and a card's panel
+links to **Run of #N**: its last run on the line, each step passed, failed
+(with what it found) or on now. The builder keeps the runs step by step
+next to its working copies (`build-runs.json`, the newest 30,
+`builder/build-runs.ts`; `GET /api/kobble/factory/runs`).
 
 ## The builder
 

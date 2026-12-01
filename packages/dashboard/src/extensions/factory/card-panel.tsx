@@ -37,6 +37,7 @@ import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { DeleteCard } from "./delete-card";
 import { AskForm } from "./waiting-card";
 import { ChangeBox } from "./change-box";
+import { RunLink } from "./run-link";
 
 export function CardPanel({
   number,
@@ -242,6 +243,9 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
+        {place !== null && place !== "todo" && (
+          <RunLink number={panel.number} />
+        )}
       </header>
       {open && (
         <section

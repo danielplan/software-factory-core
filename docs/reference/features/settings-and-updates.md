@@ -58,7 +58,7 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   takes it with its next update, as above
   (`packages/server/src/updates/self-upgrade.ts`,
   `packages/server/src/updates/kobble-release.ts`;
-  [decision 0019](../../decisions/0019-kobble-upgrades-itself.md)).
+  [decision 0021](../../decisions/0021-kobble-upgrades-itself.md)).
 - **What's new in Kobble** shows what each version changed, in the
   person's language (else in English): the notes of Kobble's GitHub
   releases, read through the code host of the `code` slot after each look

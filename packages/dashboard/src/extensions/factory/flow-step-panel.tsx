@@ -16,7 +16,7 @@ import {
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
-import { outcomesOf } from "./flow-layout";
+import { outcomesOf, type StepMark } from "./flow-layout";
 
 const CHIP =
   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] [&_svg]:size-3";
@@ -138,11 +138,16 @@ export function FlowStepPanel({
   step,
   view,
   from,
+  mark,
+  card,
   onClose,
 }: Readonly<{
   step: FlowStep;
   view: FlowView;
   from: string;
+  // How it went in the card's run shown.
+  mark: StepMark | null;
+  card: number | null;
   onClose: () => void;
 }>) {
   const t = useTranslation().t;
@@ -162,6 +167,17 @@ export function FlowStepPanel({
         <Chips step={step} from={from} />
         <p className="text-[13.5px] text-muted-foreground">{step.about}</p>
       </div>
+      {mark && card && (
+        <p
+          className={cn(
+            "rounded-lg px-3 py-2 text-[12.5px]",
+            mark.fails > 0 ? "bg-destructive/10" : "bg-ground",
+          )}
+        >
+          {t(`factory.flow.inRun.${mark.outcome}`, { n: card })}
+          {mark.note && `: ${mark.note}`}
+        </p>
+      )}
       {step.skill && <SkillBox key={step.skill} name={step.skill} />}
       <Lines title={t("factory.flow.outcomes")} items={outcomes} />
       <Lines

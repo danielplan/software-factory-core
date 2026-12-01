@@ -32,17 +32,22 @@ const YEAR = 60 * 60 * 24 * 365;
 
 // Whether the request may go on; when not, it has been answered (turned
 // away, or let in with its key kept and sent on without it).
+// Whether the request comes from this computer, by its own name.
+export function fromThisComputer(incoming: IncomingMessage): boolean {
+  const host = (incoming.headers.host ?? "").replace(/:\d+$/, "");
+  const from = (incoming.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
+  return LOOPBACK.has(from) && HOSTS.has(host);
+}
+
 export function admit(
   incoming: IncomingMessage,
   response: ServerResponse,
   url: URL,
   reach: Reach,
 ): boolean {
-  const host = (incoming.headers.host ?? "").replace(/:\d+$/, "");
+  if (fromThisComputer(incoming)) return true;
   const from = (incoming.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
-  const near = LOOPBACK.has(from);
-  if (near && HOSTS.has(host)) return true;
-  if (!reach.lan || near) {
+  if (!reach.lan || LOOPBACK.has(from)) {
     send(response, 403, { error: "Not here." });
     return false;
   }
