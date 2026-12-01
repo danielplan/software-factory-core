@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,6 +15,7 @@ import { GIT } from "@software-factory/knowledge-base";
 
 import {
   commitLeft,
+  publishBranch,
   pushBranch,
 } from "../src/extensions/factory/builder/branches.ts";
 import { githubOriginProblem as originProblem } from "../src/extensions/github/code-host.ts";
@@ -112,4 +119,28 @@ test("commits and pushes go through the repository's own git hooks, and say what
     /2 tests failed/,
   );
   assert.throws(() => git(origin, "rev-parse", "--verify", "factory/issue-10"));
+});
+
+test("the commit the checks just passed is named to the push, so its hook does not check it again", async () => {
+  const { folder, origin } = copy();
+  const seen = join(folder, "..", "seen");
+  const hook = (name: string, body: string) => {
+    const path = join(folder, ".git", "hooks", name);
+    writeFileSync(path, `#!/bin/sh\n${body}\n`);
+    chmodSync(path, 0o755);
+  };
+  hook("pre-push", `echo "$SOFTWARE_FACTORY_CHECKED" > "${seen}"`);
+  writeFileSync(join(folder, "app.ts"), "export const a = 2;\n");
+
+  assert.equal(await publishBranch(folder, { number: 10, title: "A" }), null);
+  const head = git(folder, "rev-parse", "HEAD");
+  assert.equal(git(origin, "rev-parse", "factory/issue-10"), head);
+  assert.equal(readFileSync(seen, "utf8").trim(), head);
+
+  // A commit hook that changes the work: what is pushed is not what was
+  // checked, so the hook before the push checks it.
+  hook("pre-commit", `echo "// formatted" >> app.ts && git add app.ts`);
+  writeFileSync(join(folder, "app.ts"), "export const a = 3;\n");
+  assert.equal(await publishBranch(folder, { number: 10, title: "B" }), null);
+  assert.equal(readFileSync(seen, "utf8").trim(), "");
 });
