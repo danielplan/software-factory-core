@@ -210,6 +210,20 @@ When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
 prototype in the real app, with variants to switch between: see
 [prototypes](prototypes.md).
 
+Doodle checks that the idea still matches what the person wants:
+
+- **The goal behind it.** For a new app or a big change, Doodle first
+  guesses what the person wants to achieve ("I think you want this so
+  that …"), says whether an existing product could already carry it, and
+  keeps the guess as a proposed **Goal:** line in the plan card's Product
+  part until the person confirms or corrects it.
+- **Step back on a long chain.** The board Doodle reads lists what the
+  team asked to change on each prototype, in order (the first two and the
+  last three once there are more than six). After about five changes,
+  Doodle says in one line what moved since the first version and whether
+  the goal still looks the same, and offers to say the goal anew or park
+  the new direction as its own exploration.
+
 ## The hand-off
 
 **Hand off** (on the team's yes) needs the prototype to build (**Build
@@ -311,5 +325,6 @@ the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
 answer a choice (`choice-modes.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
-writer, the ideas plug. Not checked by a test: what Doodle draws; that is
+writer, the ideas plug, a prototype's changes in the board Doodle reads
+(`prototype-changes-text.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.
