@@ -31,6 +31,9 @@ board (`packages/server/src/app/plug-board.ts`).
 | `code`  | where branches, pull requests and releases go | GitHub (`fills: ["code"]`)                                     | Factory (the builder, the card panel, Resolve), Releases, Settings › Updates (Kobble's notes)    | `CodeHost` in `packages/server/src/code-host.ts`                                                               |
 | `tasks` | where work is tracked                         | the company's tracker: GitHub board, or Jira (`tracker: true`) | Factory, Signals (Fix makes a card), Explorations (the hand-off card), Releases (its repository) | `Cards` in `packages/server/src/cards/cards.ts`, made by `TasksOf` in `packages/server/src/cards/cards-for.ts` |
 
+A code host may merge a pull request (`merge`, used by merge on green);
+one that cannot leaves the builder's pull requests for review.
+
 Only Kobble defines slots (`SLOTS`) and only Kobble's own extensions fill
 one; `packages/core/src/extensions/slots.ts` says who fills each and who is
 in use. An installed extension that uses a slot nothing can fill stops the

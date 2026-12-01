@@ -152,6 +152,7 @@ export {
   askOverMinutes,
   builderModel,
   builderSettings,
+  mergesOnGreen,
   parallelCards,
 } from "./agents/builder-settings.ts";
 export {

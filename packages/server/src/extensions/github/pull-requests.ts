@@ -1,7 +1,7 @@
 // The builder's pull requests on GitHub, through the GitHub CLI: found by
 // their branch (open, merged or closed), opened (once the checks pass),
-// changed (back to a draft while new changes fail them), and everything
-// said on one (its comments, its reviews and the comments on its lines),
+// changed (back to a draft while new changes fail them), merged (merge on
+// green), and everything said on one (its comments, its reviews and the comments on its lines),
 // oldest first.
 
 import type {
@@ -69,7 +69,46 @@ export function githubPullRequests(cli: Cli, repository: string): PullRequests {
       await gh(["pr", "comment", String(number), ...repo, "--body", text]);
     },
     said: (number) => saidOn(json, repository, number),
+    merge: (number) => merge(gh, json, [String(number), ...repo]),
   };
+}
+
+// Merges the pull request the first way the repository allows; the commit
+// that merged it.
+async function merge(
+  gh: (args: string[]) => Promise<string>,
+  json: Json,
+  which: string[],
+): Promise<string> {
+  await mergeAllowed(gh, which);
+  const merged = await json<{ mergeCommit: { oid: string } | null }>([
+    "pr",
+    "view",
+    ...which,
+    "--json",
+    "mergeCommit",
+  ]);
+  if (!merged.mergeCommit)
+    throw new Error("GitHub did not say which commit merged it.");
+  return merged.mergeCommit.oid;
+}
+
+// A repository may allow only some ways of merging: a merge commit first,
+// then a squash, then a rebase; the last refusal when none is allowed.
+async function mergeAllowed(
+  gh: (args: string[]) => Promise<string>,
+  which: string[],
+): Promise<void> {
+  let refused: unknown = null;
+  for (const way of ["--merge", "--squash", "--rebase"]) {
+    try {
+      await gh(["pr", "merge", ...which, way]);
+      return;
+    } catch (error) {
+      refused = error;
+    }
+  }
+  throw refused;
 }
 
 async function defaultBranch(

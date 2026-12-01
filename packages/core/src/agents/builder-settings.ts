@@ -1,6 +1,7 @@
 // The builder's own settings, in the factory's Settings tab: how many cards
 // each lane works on at once, how long a card may take before a hand-off is
-// kept for later, and the model the builder uses (Sonnet unless
+// kept for later, whether work that passes its checks is merged at once,
+// and the model the builder uses (Sonnet unless
 // the team picks another, or none for the model for talking). Read again for each job, so a change counts from
 // the next one. The same for the whole team, so they are kept in the
 // factory's team.env, which git shares (team-file.ts).
@@ -12,6 +13,8 @@ import { MODEL_CHOICES } from "./model-setting.ts";
 export const PARALLEL_KEY = "FACTORY_PARALLEL_CARDS";
 export const BUILDER_MODEL_KEY = "FACTORY_BUILDER_MODEL";
 export const ASK_OVER_KEY = "FACTORY_ASK_OVER_MINUTES";
+export const MERGE_ON_GREEN_KEY = "FACTORY_MERGE_ON_GREEN";
+const MERGE_ON_GREEN = "merge";
 // A hand-off the builder will likely need longer than this for is kept for
 // later, until the team says Build now.
 const ASK_OVER_DEFAULT = 60;
@@ -58,6 +61,17 @@ export const builderSettings: SettingGroup = {
       min: 0,
       max: 1440,
     },
+    {
+      key: MERGE_ON_GREEN_KEY,
+      label: "When a card passes its checks",
+      help: "Wait for your review: the pull request waits in Review. Merge it at once: the builder merges its own pull request, checks main again, and takes the change back out (with a new stuck card saying why) when main fails.",
+      kind: "choice",
+      default: "",
+      choices: [
+        { value: "", label: "Wait for your review" },
+        { value: MERGE_ON_GREEN, label: "Merge it at once" },
+      ],
+    },
   ],
 };
 
@@ -91,4 +105,13 @@ export function askOverMinutes(root: string | null): number {
     value >= 0
     ? value
     : ASK_OVER_DEFAULT;
+}
+
+// Whether the builder merges its own pull request once every check passes
+// (merge on green); off unless the team chose it.
+export function mergesOnGreen(root: string | null): boolean {
+  if (!root) return false;
+  return (
+    readGroup(builderSettings, root)[MERGE_ON_GREEN_KEY] === MERGE_ON_GREEN
+  );
 }

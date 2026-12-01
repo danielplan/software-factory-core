@@ -48,6 +48,9 @@ export type PullRequests = {
   ) => Promise<void>;
   comment: (number: number, text: string) => Promise<void>;
   said: (number: number) => Promise<Message[]>;
+  // Merges the pull request into the main branch; the commit that brought
+  // it in. A host without it cannot merge on green.
+  merge?: (number: number) => Promise<string>;
 };
 
 // A release on the code host: a tag and the notes on it.

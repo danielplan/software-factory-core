@@ -60,6 +60,7 @@ export function serve(host: Host): Served {
     onChange: host.stateChanged,
     codeHosts: host.slots.code,
     boards: host.slots.tasks,
+    signals: () => host.plug("signals"),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
   });
   const offer = workOffer(work, new PastBuilds(host.cards));

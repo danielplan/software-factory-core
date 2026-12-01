@@ -16,8 +16,11 @@ import {
   type Claude,
   defineExtension,
   type FlowLine,
+  type KobbleSignal,
   orderFlow,
 } from "@software-factory/core";
+
+import type { NewSignal } from "../../../plugs/signals.ts";
 
 import type { Browser } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
@@ -63,6 +66,11 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
+  // Whether the team chose merge on green, read for each pull request;
+  // none: it waits for review.
+  mergeOnGreen?: () => boolean;
+  // Signals' report, when it is installed (merge on green's failures).
+  signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
   // The build line of the installed extensions, read for each job; none:
   // Factory's own.
   flow?: () => FlowLine | null;
@@ -155,6 +163,11 @@ export class Jobs {
         byHand(card, at, this.options.cards, (text) =>
           this.say(card.number, text, "by-hand"),
         ),
+      ...(this.options.mergeOnGreen
+        ? { mergeOnGreen: this.options.mergeOnGreen }
+        : {}),
+      ...(this.options.signals ? { signals: this.options.signals } : {}),
+      now: () => this.now(),
     });
     const walked = await walkLine(this.flow(), (step, input) =>
       line.run(step, input),

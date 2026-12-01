@@ -54,6 +54,7 @@ const STATUS: Partial<Record<Note, string>> = {
   progress: "The builder is building it, session by session",
   "moved-back": "Moved back to Planning",
   "review-ready": "Built: the pull request is ready for your review",
+  merged: "Built and merged: every check passed",
   fixed: "Review comments answered",
   "checks-failed": "Built, but some checks still fail",
   "out-of-sessions":

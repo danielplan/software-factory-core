@@ -159,7 +159,18 @@ export function pretendBoard(kept: Map<number, Kept>) {
         ?.comments.push({ author: "me", body: text, at: now(), where: "card" });
       return Promise.resolve();
     },
-    create: () => Promise.reject(new Error("not here")),
+    // A new card, numbered after the last one.
+    create: (title, body, stage) => {
+      const number = Math.max(0, ...kept.keys()) + 1;
+      kept.set(number, {
+        title,
+        stage: stage ?? "backlog",
+        body,
+        comments: [],
+      });
+      said.push(`#${String(number)} made`);
+      return cards.show(number);
+    },
     bring: () => Promise.reject(new Error("not here")),
     dependOn: () => Promise.reject(new Error("not here")),
     replace: () => Promise.reject(new Error("not here")),
