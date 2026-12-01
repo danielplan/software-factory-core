@@ -35,7 +35,7 @@ const SHORT = {
   id: "short",
   name: "Short line",
   about: "Small changes, built and merged quickly.",
-  leaveOut: ["refactor", "demo", "record-learnings"],
+  leaveOut: ["refactor", "check-feature", "record-learnings"],
 };
 
 test("the team's lines from the factory's folder", () => {
@@ -82,7 +82,7 @@ test("a card with a line's label is built on that line", async () => {
 
   assert.deepEqual(asked, [["line: short"]]);
   assert.equal(kept.get(2)?.stage, "review");
-  // Only Implement asked the agent: no refactor, demo or learnings turn.
+  // Only Implement asked the agent: no refactor, check or learnings turn.
   assert.ok(!prompts.some((p) => p.includes("## Your step: Refactor")));
   assert.ok(!prompts.some((p) => p.includes("## Your step: Demo")));
   assert.ok(!prompts.some((p) => p.includes("## Your step: Record learnings")));

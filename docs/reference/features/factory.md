@@ -79,7 +79,7 @@ saying what it is for, and the agent steps of the default line it leaves out.
       "id": "short",
       "name": "Short line",
       "about": "Small changes, built and merged quickly.",
-      "leaveOut": ["refactor", "demo", "record-learnings"]
+      "leaveOut": ["refactor", "check-feature", "record-learnings"]
     }
   ]
 }
