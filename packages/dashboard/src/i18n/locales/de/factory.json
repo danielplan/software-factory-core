@@ -120,6 +120,7 @@
     "started": "Mit dem Bauen begonnen",
     "movedBack": "Zurück in die Planung",
     "reviewReady": "Prüfungen bestanden",
+    "merged": "Prüfungen bestanden, zusammengeführt",
     "fixed": "Die Prüfung beantwortet",
     "checksFailed": "Einige Prüfungen schlagen noch fehl",
     "outOfSessions": "Sitzungen aufgebraucht",

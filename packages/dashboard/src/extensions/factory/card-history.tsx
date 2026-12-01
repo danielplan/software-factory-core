@@ -20,6 +20,7 @@ import {
   TriangleAlert,
   Undo2,
   UserRound,
+  GitMerge,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -49,6 +50,7 @@ const ICONS: Record<string, LucideIcon> = {
   progress: Hammer,
   "moved-back": Undo2,
   "review-ready": CircleCheck,
+  merged: GitMerge,
   fixed: MessageSquareReply,
   "checks-failed": TriangleAlert,
   "out-of-sessions": CirclePause,

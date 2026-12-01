@@ -16,8 +16,11 @@ import {
   type Claude,
   defineExtension,
   type FlowLine,
+  type KobbleSignal,
   orderFlow,
 } from "@software-factory/core";
+
+import type { NewSignal } from "../../../plugs/signals.ts";
 
 import type { Browser } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
@@ -25,7 +28,7 @@ import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
 import { BuildRun } from "./build-runs.ts";
-import { type Outcome, walkLine } from "./walk.ts";
+import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import {
@@ -61,6 +64,11 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
+  // Whether the team chose merge on green, read for each pull request;
+  // none: it waits for review.
+  mergeOnGreen?: () => boolean;
+  // Signals' report, when it is installed (merge on green's failures).
+  signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
   // The build line the card walks, read for each job: the installed
   // extensions' line, or a team's line its labels choose (lines.ts); none:
   // Factory's own.
@@ -109,6 +117,7 @@ const HAND_BACK =
 
 export class Jobs {
   private readonly options: JobsOptions;
+  private readonly reverted = new Set<number>();
 
   constructor(options: JobsOptions) {
     this.options = options;
@@ -128,7 +137,8 @@ export class Jobs {
       name: copyName(job.lane, place),
     };
     try {
-      await this.build(card, at, onActivity);
+      if (await this.build(card, at, onActivity))
+        this.reverted.add(card.number);
     } catch (error) {
       if (!(error instanceof Paused)) throw error;
       await this.options.cards.comment(
@@ -140,6 +150,12 @@ export class Jobs {
     return { pausedUntil: null };
   }
 
+  // Whether the card was merged on green and then taken back out, since
+  // the factory started.
+  wasReverted(number: number): boolean {
+    return this.reverted.has(number);
+  }
+
   private now(): Date {
     return this.options.now?.() ?? new Date();
   }
@@ -149,7 +165,7 @@ export class Jobs {
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
-  ) {
+  ): Promise<boolean> {
     const line = new BuildLine({
       card,
       at,
@@ -165,6 +181,11 @@ export class Jobs {
         byHand(card, at, this.options.cards, (text) =>
           this.say(card.number, text, "by-hand"),
         ),
+      ...(this.options.mergeOnGreen
+        ? { mergeOnGreen: this.options.mergeOnGreen }
+        : {}),
+      ...(this.options.signals ? { signals: this.options.signals } : {}),
+      now: () => this.now(),
     });
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())
@@ -176,7 +197,18 @@ export class Jobs {
       return outcome;
     });
     record?.finish();
-    if (walked.kind === "done" || walked.kind === "left") return;
+    if (walked.kind === "done" || walked.kind === "left") return line.reverted;
+    await this.notBuilt(card, at, walked);
+    return false;
+  }
+
+  // The line stopped (a question, or a failure) or a step's rounds ran out:
+  // the card waits in Backlog, stuck, with why.
+  private async notBuilt(
+    card: BoardCard,
+    at: Place,
+    walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
+  ): Promise<void> {
     if (walked.kind === "stop") {
       if (walked.note === "blocked")
         await this.stuck(card.number, walked.text, "blocked");

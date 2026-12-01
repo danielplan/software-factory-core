@@ -145,7 +145,17 @@ conversation of its own (`conversation: "own"` on the step).
    rounds. Only work whose checks pass is pushed; there are no draft pull
    requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
 6. **Open the pull request** where the code lives (the `code` slot), and the
-   card goes to Review. It never merges.
+   card goes to Review. It never merges, unless the team chose **merge on
+   green** (Settings › Builder, "When a card passes its checks"): then it
+   merges its own pull request, the card goes to Done ("merged"), and it
+   checks main again at the commit that merged it, with the checks of the
+   products the card changed. When main fails there, it takes the change
+   back out through a pull request of its own, merged at once
+   (`factory/revert-<number>`), and makes a new card, "Again: …", stuck in
+   Backlog with what failed, plus a signal when Signals is installed
+   (`builder/merge-on-green.ts`,
+   [decision 0022](../../decisions/0022-merge-on-green.md)). A code host
+   that cannot merge leaves the pull request for review.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).
 A card in Review changes only through **Ask for a change** in its panel:
@@ -183,8 +193,9 @@ branch in the factory's copy.
 
 ## Rules that must hold
 
-- The builder never merges, never pushes to main, and never skips the git
-  hooks.
+- The builder never pushes to main and never skips the git hooks. It merges
+  only with merge on green, only its own pull request, and only once every
+  check passes.
 - Nothing in the builder, the card panel or Resolve names a code host.
 - Work whose checks fail is never pushed.
 

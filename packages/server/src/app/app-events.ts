@@ -22,7 +22,7 @@ export function workingNumbers(view: WorkView): Set<number> {
 export type CardEvent = {
   number: number;
   title: string;
-  what: "started" | "review-ready" | "merged" | "stuck" | "done";
+  what: "started" | "review-ready" | "merged" | "reverted" | "stuck" | "done";
 };
 
 // Where each card stood at one look at the board.
@@ -38,6 +38,7 @@ function seenOf(view: WorkView | null): Seen {
         stage: card.stage,
         merged: card.pullRequestState === "merged",
         stuck: card.stuck === true,
+        reverted: card.reverted === true,
       },
     ]),
   );
@@ -45,7 +46,8 @@ function seenOf(view: WorkView | null): Seen {
 
 // What happened to the cards between two looks at the board: each card
 // the builder started, that reached Review or Done, whose pull request was
-// merged, or that the builder got stuck on.
+// merged (or, merged on green, taken back out), or that the builder got
+// stuck on.
 export function cardEvents(
   before: WorkView | null,
   after: WorkView | null,
@@ -66,6 +68,7 @@ type Place = {
   working: boolean;
   stage: string | null;
   merged: boolean;
+  reverted: boolean;
   stuck: boolean;
 };
 
@@ -74,6 +77,7 @@ const NOWHERE: Place = {
   working: false,
   stage: null,
   merged: false,
+  reverted: false,
   stuck: false,
 };
 
@@ -82,6 +86,7 @@ const STEPS: [CardEvent["what"], (place: Place) => boolean][] = [
   ["started", (place) => place.working],
   ["review-ready", (place) => place.stage === "review"],
   ["merged", (place) => place.merged],
+  ["reverted", (place) => place.reverted],
   ["stuck", (place) => place.stuck],
   ["done", (place) => place.stage === "done"],
 ];
