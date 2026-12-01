@@ -25,6 +25,7 @@ import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
+import { FIT_PAD } from "@/lib/board-view";
 import { cn } from "@/lib/utils";
 
 import { useBoardDo } from "./frame";
@@ -51,6 +52,18 @@ import { useAdding, useBoardPoint } from "./use-adding";
 import { useBoardNodes } from "./use-board-nodes";
 import { useBoardView } from "./use-board-view";
 import { usePictureDrop } from "./use-picture-drop";
+
+// Fit view shows every thing, clear of the toolbar at the bottom.
+const px = (n: number) => `${String(n)}px` as `${number}px`;
+const FIT_ALL = {
+  maxZoom: 1,
+  padding: {
+    top: px(FIT_PAD.side),
+    left: px(FIT_PAD.side),
+    right: px(FIT_PAD.side),
+    bottom: px(FIT_PAD.bottom),
+  },
+} as const;
 
 const NODE_TYPES: NodeTypes = {
   problem: ProblemNode,
@@ -239,7 +252,11 @@ function Tools({
         onDrawing={adding.setDrawing}
         onNoteAt={adding.writeAt}
       />
-      <Controls showInteractive={false} position="bottom-left" />
+      <Controls
+        showInteractive={false}
+        position="bottom-left"
+        fitViewOptions={FIT_ALL}
+      />
       <AddToolbar
         tool={adding.tool}
         onTool={adding.setTool}

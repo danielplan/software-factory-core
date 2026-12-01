@@ -62,7 +62,14 @@ export function LiveScreen({
         </DialogTrigger>
         {making && <StillMade />}
       </div>
-      <DialogContent className="h-[90dvh] w-[94vw] max-w-[94vw] grid-rows-[auto_1fr] gap-2 p-3 sm:max-w-[94vw]">
+      <DialogContent
+        className="h-[90dvh] w-[94vw] max-w-[94vw] grid-rows-[auto_1fr] gap-2 p-3 sm:max-w-[94vw]"
+        // Focus stays on the window, not in the prototype: Escape closes it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+      >
         <DialogTitle className="flex items-center gap-3 pr-8 text-[13px]">
           {title}
           {making && (

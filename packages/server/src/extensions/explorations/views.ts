@@ -127,8 +127,15 @@ function lineOf(board: Board, talk: TalkView): string | null {
   const said = (
     talk.messages.findLast((m) => m.from === "kobold")?.text ?? ""
   ).replace(new RegExp(STEP_MARK, "g"), "");
+  return questionOf(said);
+}
+
+// The last question in what the kobold said. Lines (bullets, paragraphs)
+// first: a bullet without a full stop is not glued to the question after it.
+export function questionOf(said: string): string | null {
   const question = said
-    .split(/(?<=[.!?])\s+/)
+    .split(/\n+/)
+    .flatMap((line) => line.split(/(?<=[.!?])\s+/))
     .findLast((sentence) => sentence.trim().endsWith("?"));
   return question?.trim() ?? null;
 }

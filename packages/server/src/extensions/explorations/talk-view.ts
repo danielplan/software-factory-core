@@ -2,7 +2,7 @@
 // exploration: what was said, the answer while it is written, what the
 // kobold does, how far it got, why it could not answer, and what it points at.
 
-import type { DoingKind } from "@software-factory/core";
+import type { Board, DoingKind } from "@software-factory/core";
 
 import type { Step, Talk } from "../../coach/talk.ts";
 
@@ -27,6 +27,16 @@ export function viewOf(
   talk: Talk | undefined,
   kept: TalkView["messages"],
   pointed: TalkView["pointed"],
+  board?: Board,
+): TalkView {
+  const view = shownView(talk, kept, pointed);
+  return board ? namedThings(view, board) : view;
+}
+
+function shownView(
+  talk: Talk | undefined,
+  kept: TalkView["messages"],
+  pointed: TalkView["pointed"],
 ): TalkView {
   if (!talk)
     return {
@@ -48,4 +58,36 @@ export function viewOf(
     problem: talk.problem,
     pointed,
   };
+}
+
+// The kobold names things by their words, but now and then says an id
+// ("In choice-1 you picked…"): the team reads the thing's words instead.
+function namedThings(view: TalkView, board: Board): TalkView {
+  const names = board.things.flatMap((thing) => {
+    const words = nameOf(thing);
+    return words ? [{ id: thing.id, words }] : [];
+  });
+  if (names.length === 0) return view;
+  const named = (text: string) =>
+    names.reduce(
+      (now, { id, words }) =>
+        now.replace(new RegExp(`\\b${id}\\b`, "g"), `“${words}”`),
+      text,
+    );
+  return {
+    ...view,
+    messages: view.messages.map((m) =>
+      m.from === "kobold" ? { ...m, text: named(m.text) } : m,
+    ),
+    writing: view.writing === null ? null : named(view.writing),
+  };
+}
+
+function nameOf(thing: Board["things"][number]): string | null {
+  let words: string | null = null;
+  if ("title" in thing && typeof thing.title === "string") words = thing.title;
+  else if ("name" in thing && typeof thing.name === "string")
+    words = thing.name;
+  if (!words) return null;
+  return words.length > 50 ? `${words.slice(0, 49)}…` : words;
 }

@@ -56,7 +56,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       <div className="flex min-h-0 flex-1 max-lg:flex-col">
         <BoardProblem value={say}>
           {/* What did not work shows over the canvas only, not the talk. */}
-          <div className="relative flex min-h-0 min-w-0 flex-1">
+          <div className="relative flex min-h-0 min-w-0 flex-1 max-lg:min-h-[50dvh]">
             {said && (
               <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
                 <ProblemBox

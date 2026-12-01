@@ -63,8 +63,11 @@ How to keep it:
   Tech which parts talk to which (a flowchart), what happens in order
   behind the screens (a `sequenceDiagram`) and the data kept (an
   `erDiagram`). Plain words, a dozen boxes at most, the decisions folded
-  in. Change a picture when the plan changes (same title), never add a
-  second version. A picture says what the lines cannot at a glance; the
+  in. Parts that do not connect (Before and After) go one under the other
+  (`flowchart TB`, each a `subgraph` drawn `LR`) and are drawn in reverse
+  unless held in order: link them invisibly, first to second
+  (`Before ~~~ After`). Change a picture when the plan changes (same
+  title), never add a second version. A picture says what the lines cannot at a glance; the
   lines say what was decided. Picked choices go into the spec on their
   own, with their trade-offs.
 - **The estimate.** Once the card takes shape, read `past_builds` and give

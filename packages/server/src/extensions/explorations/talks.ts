@@ -79,6 +79,7 @@ export class ExplorationTalks {
       this.talks.get(id),
       this.options.store().conversation(id).messages,
       this.pointed.get(id) ?? null,
+      this.options.store().board(id),
     );
   }
 

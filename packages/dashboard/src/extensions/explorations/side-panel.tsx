@@ -22,7 +22,7 @@ export function TalkPanel({
   const [refused, setRefused] = useState<string | null>(null);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   return (
-    <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:w-full max-lg:border-t max-lg:border-l-0">
+    <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:h-[42dvh] max-lg:w-full max-lg:border-t max-lg:border-l-0">
       <Who page={page} />
       <ChatTab
         page={page}

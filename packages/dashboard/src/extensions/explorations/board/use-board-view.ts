@@ -1,10 +1,13 @@
-// Where the board looks: it fits the things after each layout, until a
-// person moves or zooms it; then only when a new thing comes. It moves to a
+// Where the board looks: it fits the things after each layout (readable
+// and clear of the toolbar, lib/board-view.ts), until a person moves or
+// zooms it; then only when a new thing comes. It moves to a
 // thing the kobold points at while the page is open: what it pointed at
 // before the page opened is old news, and the board opens fitted.
 
-import { type OnMoveStart, useReactFlow } from "@xyflow/react";
+import { type OnMoveStart, useReactFlow, useStore } from "@xyflow/react";
 import { useEffect, useRef } from "react";
+
+import { fittedView } from "@/lib/board-view";
 
 import type { ThingNode } from "./nodes";
 
@@ -13,15 +16,28 @@ export function useBoardView(
   arranged: number,
   pointed: { thing: string; times: number } | null,
 ): OnMoveStart {
-  const { fitView } = useReactFlow<ThingNode>();
+  const { fitView, getNodes, getNodesBounds, setViewport } =
+    useReactFlow<ThingNode>();
+  const width = useStore((s) => s.width);
+  const height = useStore((s) => s.height);
   const view = useRef({ count: 0, touched: false });
   useEffect(() => {
-    if (arranged === 0) return;
+    if (arranged === 0 || nodes.length === 0) return;
     const more = nodes.length > view.current.count;
     view.current.count = nodes.length;
     if (view.current.touched && !more) return;
-    void fitView({ duration: 400, padding: 0.12, maxZoom: 1 });
-  }, [arranged, nodes.length, fitView]);
+    void setViewport(fittedView(getNodesBounds(getNodes()), width, height), {
+      duration: 400,
+    });
+  }, [
+    arranged,
+    nodes.length,
+    width,
+    height,
+    getNodes,
+    getNodesBounds,
+    setViewport,
+  ]);
 
   const thing = pointed?.thing ?? null;
   const times = pointed?.times ?? 0;
