@@ -43,8 +43,9 @@ export function startServer(options: {
   // The extension modules it serves, each while it is installed: Kobble's
   // own and the add-ons (stand-ins in the tests).
   modules: ExtensionModule[];
-  // The built web interface (index.html and its files).
-  page: string;
+  // The built web interface (index.html and its files); none when the
+  // factory runs headless, used only through its API.
+  page: string | null;
   port: number;
   // Who besides this computer may reach it (none in the tests).
   reach?: Reach;
@@ -170,7 +171,7 @@ type Context = {
   // What the installed extensions answer themselves.
   answers: ReturnType<ReturnType<typeof assemble>["answers"]>;
   supportTools: Parameters<typeof answerAgentTools>[3]["supportTools"];
-  page: string;
+  page: string | null;
   session: Session;
   reach: Reach;
 };
@@ -241,7 +242,18 @@ function stream(
   response.write(": connected\n\n");
 }
 
-function sendFile(response: ServerResponse, page: string, path: string): void {
+function sendFile(
+  response: ServerResponse,
+  page: string | null,
+  path: string,
+): void {
+  if (page === null) {
+    response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+    response.end(
+      "This factory runs headless: its page is not served. Its API is under /api.",
+    );
+    return;
+  }
   const wanted = normalize(join(page, decodeURIComponent(path)));
   const inside = wanted === page || wanted.startsWith(page + sep);
   const file =

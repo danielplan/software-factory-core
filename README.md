@@ -77,6 +77,10 @@ without its key are turned away. `--local` keeps it on this computer only.
 Other commands:
 
 - `npx software-factory upgrade` brings the factory to the release you pinned.
+- `npx software-factory --headless` starts the factory without its page, for
+  another app that uses its API; such an app can also start it itself, with
+  kits and extensions of its own
+  ([embed the factory in another app](docs/how-to/embed-the-factory-in-another-app.md)).
 - `npx software-factory new <name>` starts a new project for a new idea. A
   Every project gets the factory's checks at its top: scripts in
   `package.json` (`npm run verify`) and git hooks (`lefthook.yml`), written

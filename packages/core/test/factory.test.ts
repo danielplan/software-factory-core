@@ -82,6 +82,43 @@ test("core extensions can be switched off, add-ons are chosen by name", () => {
   assert.equal(voice.core, false);
 });
 
+test("an app that embeds the factory says which extensions run, whatever the company file says", () => {
+  const company = companySchema.parse({
+    name: "Beta",
+    extensions: ["voice"],
+    without: ["github-runner"],
+  });
+  const always = defineExtension({
+    id: "always-on",
+    name: "Always on",
+    about: "Needed by every factory.",
+    core: true,
+    always: true,
+  });
+  const factory = assembleFactory(company, [], {
+    ...available,
+    extensions: [...available.extensions, always],
+    only: ["github-runner", "telepathy"],
+  });
+  assert.deepEqual(
+    factory.extensions.map((e) => e.id),
+    ["github-runner", "always-on"],
+  );
+  assert.deepEqual(factory.problems, ['there is no extension "telepathy"']);
+});
+
+test("two extensions or two kits with one id are said, as which is meant cannot be told", () => {
+  const company = companySchema.parse({ name: "Beta" });
+  const factory = assembleFactory(company, [], {
+    extensions: [...available.extensions, voice],
+    kits: [...available.kits, ...available.kits.slice(0, 1)],
+  });
+  assert.deepEqual(factory.problems, [
+    'there are two extensions "voice"',
+    `there are two kits "${available.kits[0]?.id ?? ""}"`,
+  ]);
+});
+
 test("what does not fit is said in plain words before anything starts", () => {
   const company = companySchema.parse({
     name: "Beta",

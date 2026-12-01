@@ -58,6 +58,8 @@ const run = (command, args) =>
 mkdirSync(out, { recursive: true });
 for (const name of [
   "bin",
+  "index.js",
+  "index.d.ts",
   "node_modules",
   "package.json",
   "README.md",
@@ -80,7 +82,9 @@ writeFileSync(
       rewriteRelativeImportExtensions: true,
       rootDir: join(here, "packages"),
       outDir: bundled,
-      declaration: false,
+      // Types for an app that embeds the factory (startFactory, kits and
+      // extensions of its own).
+      declaration: true,
       sourceMap: false,
     },
     include: PACKAGES.flatMap((name) => [
@@ -121,7 +125,21 @@ for (const name of PACKAGES) {
         name: own.name,
         version,
         type: "module",
-        ...(own.exports ? { exports: { ".": "./src/index.js" } } : {}),
+        // The published entry; the server's command too, which the
+        // release's own bin starts.
+        ...(own.exports
+          ? {
+              exports: {
+                ".": {
+                  types: own.exports["."].replace(/\.ts$/, ".d.ts"),
+                  default: own.exports["."].replace(/\.ts$/, ".js"),
+                },
+                ...(name === "server"
+                  ? { "./bin/software-factory.js": "./bin/software-factory.js" }
+                  : {}),
+              },
+            }
+          : {}),
       },
       null,
       2,
@@ -137,6 +155,16 @@ writeFileSync(
   `${JSON.stringify({ name: "@software-factory/dashboard", version }, null, 2)}\n`,
 );
 
+// What an app that embeds the factory imports from "software-factory": the
+// server's start and the core's published API.
+writeFileSync(
+  join(out, "index.js"),
+  'export * from "@software-factory/core";\nexport * from "@software-factory/server";\n',
+);
+writeFileSync(
+  join(out, "index.d.ts"),
+  'export * from "@software-factory/core";\nexport * from "@software-factory/server";\n',
+);
 mkdirSync(join(out, "bin"), { recursive: true });
 writeFileSync(
   join(out, "bin", "software-factory.js"),
@@ -153,6 +181,7 @@ writeFileSync(
       type: "module",
       engines: { node: ">=24" },
       bin: { "software-factory": "bin/software-factory.js" },
+      exports: { ".": { types: "./index.d.ts", default: "./index.js" } },
       // The core's own packages are bundled, so npm takes them from inside
       // the package (it bundles only what is also a dependency).
       dependencies: Object.fromEntries(
