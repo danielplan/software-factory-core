@@ -5,7 +5,12 @@
 // step back to the one a failure returns to. Kept apart from the chart so it
 // is checked on its own.
 
-import type { FlowPhase, FlowStep, FlowView } from "@/api/schemas/flow";
+import type {
+  FlowPhase,
+  FlowStep,
+  FlowView,
+  StepRun,
+} from "@/api/schemas/flow";
 
 export const DOT = 52;
 export const NODE_WIDTH = 120;
@@ -164,4 +169,26 @@ export function outcomesOf(
       ]
     : [];
   return [...fixers, ...fail];
+}
+
+// How a step went in a card's run: how it ended the last time it ran, and
+// how many times it failed or stopped before.
+export type StepMark = {
+  outcome: StepRun["outcome"];
+  fails: number;
+  note: string | null;
+};
+
+export function marksOf(steps: StepRun[]): Record<string, StepMark> {
+  const marks: Record<string, StepMark> = {};
+  for (const one of steps) {
+    const was = marks[one.step];
+    const failed = one.outcome === "failed" || one.outcome === "stopped";
+    marks[one.step] = {
+      outcome: one.outcome,
+      fails: (was?.fails ?? 0) + (failed ? 1 : 0),
+      note: failed ? one.note : (was?.note ?? null),
+    };
+  }
+  return marks;
 }

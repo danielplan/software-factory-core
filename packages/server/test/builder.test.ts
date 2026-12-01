@@ -10,6 +10,7 @@ import {
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import {
   type Kept,
   now,
@@ -51,7 +52,10 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
     writeFileSync(join(options.cwd, "app", "greeting.png"), "a picture");
     return "Added a greeting. ![it](app/HELLO.md)\nSTATUS: done";
   });
-  const { work, board, prs, checks } = setUp(kept, claude, copy, [false, true]);
+  const { work, board, prs, checks, runs } = setUp(kept, claude, copy, [
+    false,
+    true,
+  ]);
 
   // Off, the board is only shown.
   await work.refresh();
@@ -65,6 +69,26 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   work.switch("build", true);
   await settled(work);
 
+  // The card's run is kept step by step: the checks failed once, were
+  // fixed, and passed.
+  const kept2 = readRuns(runs).find((one) => one.card === 2);
+  assert.ok(kept2);
+  assert.deepEqual(
+    kept2.steps.map((one) => `${one.step}:${one.outcome}`),
+    [
+      "take:passed",
+      "sync:passed",
+      "implement:passed",
+      "refactor:passed",
+      "demo:passed",
+      "record-learnings:passed",
+      "checks:failed",
+      "fix-checks:passed",
+      "checks:passed",
+      "pull-request:passed",
+    ],
+  );
+  assert.notEqual(kept2.ended, null);
   // The closed card is done.
   assert.equal(kept.get(4)?.stage, "done");
   // Built: the checks failed once, the builder fixed them, they passed.

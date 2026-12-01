@@ -7,6 +7,7 @@
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import {
   BookMarked,
+  Check,
   Code,
   Eye,
   GitCompareArrows,
@@ -26,7 +27,13 @@ import { useTranslation } from "react-i18next";
 import type { FlowIcon, FlowStep } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
 
-import { asksOwner, DOT, NODE_WIDTH, type Side } from "./flow-layout";
+import {
+  asksOwner,
+  DOT,
+  NODE_WIDTH,
+  type Side,
+  type StepMark,
+} from "./flow-layout";
 
 const ICONS: Record<FlowIcon, LucideIcon> = {
   inbox: Inbox,
@@ -49,6 +56,10 @@ export type DotData = {
   // The extension that adds the step, when it is not Factory.
   from: string | null;
   chosen: boolean;
+  // How it went in the card's run shown, if it ran there.
+  mark: StepMark | null;
+  // In how many of the last runs it failed or stopped.
+  failures: number | null;
 };
 export type DotNode = Node<DotData, "dot">;
 
@@ -117,6 +128,37 @@ function Shape({ step }: Readonly<{ step: FlowStep | null }>) {
   );
 }
 
+// The ring around a step by how it went in the run shown.
+const RINGS: Record<StepMark["outcome"] | "none", string> = {
+  none: "",
+  passed: "",
+  now: "ring-4 ring-wash-foreground/40 ring-offset-2 animate-pulse",
+  failed: "ring-2 ring-destructive/60 ring-offset-2",
+  stopped: "ring-2 ring-destructive/60 ring-offset-2",
+};
+
+// A tick on a step that passed; the count of the last runs it failed in.
+function Marked({
+  mark,
+  failures,
+}: Readonly<{ mark: StepMark | null; failures: number | null }>) {
+  const t = useTranslation().t;
+  return (
+    <>
+      {mark?.outcome === "passed" && (
+        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full bg-success text-white">
+          <Check aria-hidden className="size-2.5" strokeWidth={3} />
+        </span>
+      )}
+      {failures ? (
+        <span className="absolute -bottom-1.5 -left-3 rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-white">
+          {t("factory.flow.ofRuns", { n: failures })}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 export function Dot({ data }: NodeProps<DotNode>) {
   const t = useTranslation().t;
   const { step } = data;
@@ -130,11 +172,13 @@ export function Dot({ data }: NodeProps<DotNode>) {
     >
       <span
         className={cn(
-          "rounded-xl",
+          "relative rounded-xl",
           data.chosen && "ring-2 ring-foreground/25 ring-offset-2",
+          RINGS[data.mark?.outcome ?? "none"],
         )}
       >
         <Shape step={step} />
+        <Marked mark={data.mark} failures={data.failures} />
       </span>
       <span className="text-xs leading-tight font-medium">
         {step?.name ?? data.name}
@@ -142,6 +186,11 @@ export function Dot({ data }: NodeProps<DotNode>) {
       {step?.skill && (
         <span className="-mt-1 font-mono text-[10px] text-wash-foreground">
           {step.skill}
+        </span>
+      )}
+      {data.mark && data.mark.fails > 0 && (
+        <span className="-mt-1 text-[10px] text-destructive">
+          {t("factory.flow.failed", { count: data.mark.fails })}
         </span>
       )}
       {data.from && (

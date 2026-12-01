@@ -280,11 +280,13 @@ export function setUp(
   const board = pretendBoard(kept);
   const prs = pretendPullRequests();
   const checks: string[] = [];
+  const runs = join(mkdtempSync(join(tmpdir(), "runs-")), "build-runs.json");
   const jobs = new Jobs({
     cards: board.cards,
     codeHost: prs.pullRequests,
     claude,
     available,
+    runs,
     copies: {
       chat: (place) => copy(copyName("chat", place)),
       build: (place) => copy(copyName("build", place)),
@@ -308,5 +310,5 @@ export function setUp(
     now: () => new Date(0),
     places: () => places,
   });
-  return { work, board, prs, checks };
+  return { work, board, prs, checks, runs };
 }
