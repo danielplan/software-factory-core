@@ -18,6 +18,7 @@ import { CORE_PACKAGE } from "../pin-core.ts";
 import type { Session } from "../session.ts";
 import { hostNotes, offlineNotes } from "./kobble-notes.ts";
 import { servedUpdates } from "./served.ts";
+import { pinnedRelease, upgradeCardOn } from "./upgrade-card.ts";
 
 export function updatesOf(
   session: Session,
@@ -59,7 +60,7 @@ export function updatesOf(
         }
       : {}),
     releases: {
-      current: CORE_VERSION,
+      current: projectRelease(project),
       tags: async () => {
         try {
           const out = await run(
@@ -75,11 +76,17 @@ export function updatesOf(
       offline: () => offlineNotes(import.meta.dirname),
       online: () => hostNotes(kobbleReleases(session, hosts)),
       cards: () => session.plugged.plug("work")?.view()?.cards ?? [],
-      create: (title, body, made) => cards().create(title, body, "todo", made),
+      create: upgradeCardOn(cards),
       build: (number) => cards().move(number, "todo"),
       refresh: () => session.plugged.plug("work")?.refresh(),
     },
   });
+}
+
+// The release the project's factory is on: the one its package.json pins,
+// even when this Kobble runs from another copy; else this Kobble's.
+function projectRelease(project: string): string {
+  return pinnedRelease(pinnedKobble(project)) ?? CORE_VERSION;
 }
 
 function launcherOf(session: Session) {
