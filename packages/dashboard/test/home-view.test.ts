@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { CardView, WorkView } from "../src/api/client.ts";
 import { loopOf, statusLine, waitingOf } from "../src/lib/home-view.ts";
 import { updateRow } from "../src/features/updates/updates-model.ts";
+import type { UpdatesView } from "../src/api/schemas/updates.ts";
 
 function card(
   number: number,
@@ -221,7 +222,7 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
-  release: { newest: null, card: null, problem: null },
+  release: { newest: null, pullRequest: null, upgrading: null, problem: null },
 };
 
 test("the sidebar's update row shows only when something needs the owner", () => {
@@ -251,38 +252,46 @@ test("the sidebar's update row shows only when something needs the owner", () =>
     })?.tone,
     "blocked",
   );
-  const release = {
-    ...quiet,
-    release: { newest: "0.12.0", card: null, problem: null },
-  };
-  assert.deepEqual(updateRow(release), {
-    tone: "release",
-    title: "Kobble 0.12.0 is out",
-    text: "Prepare the upgrade for the team",
-  });
-  const upgrade = (
-    step: "placing" | "parked" | "waiting" | "building" | "review" | "stuck",
-    number: number | null = 61,
-  ) =>
+  // A newer Kobble: Upgrade where updates do not come by themselves; the
+  // upgrade while it runs or when it stopped; its pull request while open.
+  const newer = (release: Partial<UpdatesView["release"]>, byItself = false) =>
     updateRow({
-      ...release,
+      ...quiet,
+      byItself,
       release: {
         newest: "0.12.0",
-        card: { number, url: "", step, pullRequest: null },
+        pullRequest: null,
+        upgrading: null,
         problem: null,
+        ...release,
       },
     });
-  assert.deepEqual(upgrade("placing", null), {
-    tone: "busy",
+  assert.deepEqual(newer({}), {
+    tone: "release",
     title: "Kobble 0.12.0 is out",
-    text: "Putting the upgrade card on the board…",
+    text: "Upgrade it as a pull request",
   });
-  assert.equal(upgrade("placing")?.text, "Putting #61 in To do…");
-  assert.match(upgrade("parked")?.text ?? "", /#61 waits in Backlog/);
-  assert.match(upgrade("waiting")?.text ?? "", /#61 is in To do/);
-  assert.equal(upgrade("building")?.tone, "busy");
-  assert.match(upgrade("review")?.text ?? "", /merge its pull request/);
-  assert.equal(upgrade("stuck")?.tone, "blocked");
+  assert.equal(newer({}, true), null);
+  assert.deepEqual(newer({ upgrading: "install" }, true), {
+    tone: "busy",
+    title: "Upgrading Kobble to 0.12.0",
+    text: "Installing the new Kobble…",
+  });
+  assert.deepEqual(newer({ problem: "push refused" }, true), {
+    tone: "blocked",
+    title: "Kobble 0.12.0: upgrade stopped",
+    text: "push refused",
+  });
+  const pullRequest = (state: "OPEN" | "MERGED" | "CLOSED") => ({
+    pullRequest: { number: 61, url: "u", state },
+  });
+  assert.deepEqual(newer(pullRequest("OPEN"), true), {
+    tone: "release",
+    title: "Kobble 0.12.0 is out",
+    text: "Its pull request #61 waits to be merged",
+  });
+  assert.equal(newer(pullRequest("MERGED")), null);
+  assert.equal(newer(pullRequest("CLOSED")), null);
   const now = Date.parse("2026-11-19T10:05:00Z");
   const updated = {
     ...quiet,

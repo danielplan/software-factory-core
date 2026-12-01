@@ -1,10 +1,10 @@
 // Factory's build line: what the builder does to a card from To do to
 // Review, step by step (core flow-step.ts). The runner takes the card and
-// syncs it with main; the agent implements it, refactors it, demos it and
-// records what it learned; the runner runs the checks on all of it and
-// opens the pull request. A conflict and red checks each have a
-// fixer beside the line. Other extensions add their steps around these
-// (Testing's persona test takes the place of the demo).
+// syncs it with main; the agent implements it and refactors it; a checker
+// with fresh eyes, in a conversation of its own, checks the feature once;
+// the agent records what it learned; the runner runs the checks on all of
+// it and opens the pull request. A conflict and red checks each have a
+// fixer beside the line. Other extensions add their steps around these.
 
 import type { FlowStepFile } from "@software-factory/core";
 
@@ -70,16 +70,17 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     limit: "1 session",
   },
   {
-    id: "demo",
-    name: "Demo",
+    id: "check-feature",
+    name: "Check the feature",
     about:
-      "Starts the product, tries what the card asked for, and leaves screenshots and how to try it for the pull request. What doesn't work goes back to implementing.",
+      "A checker that did not build it, in a conversation of its own, tries the feature in the running product once: against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. What needs changing goes back to implementing as a change list; it also leaves screenshots and how to try it for the pull request.",
     phase: "test",
     who: "agent",
     icon: "eye",
-    skill: "demo",
-    limit: "1 session",
-    fail: { when: "doesn't work", back: "implement", rounds: 1 },
+    skill: "check-feature",
+    limit: "1 session a round",
+    conversation: "own",
+    fail: { when: "needs changes", back: "implement", rounds: 2 },
   },
   {
     id: "record-learnings",

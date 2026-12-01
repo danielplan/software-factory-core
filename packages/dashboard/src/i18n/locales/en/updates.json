@@ -20,16 +20,29 @@
     "ready_one": "1 change ready",
     "ready_other": "{{count}} changes ready",
     "release": "Kobble {{version}} is out",
-    "prepare": "Prepare the upgrade for the team",
     "updated": "Updated",
-    "updatedText": "{{changes}}, everything started again"
+    "updatedText": "{{changes}}, everything started again",
+    "upgrading": "Upgrading Kobble to {{version}}",
+    "stopped": "Kobble {{version}}: upgrade stopped",
+    "canUpgrade": "Upgrade it as a pull request"
   },
   "release": {
     "out": "Kobble {{version}} is out",
-    "canPrepare": "The builder can prepare the upgrade as a card: the new version, its migrations and the checks, as a pull request for the team to merge.",
-    "openCard": "Open #{{number}}",
-    "prepare": "Prepare the upgrade",
-    "buildNow": "Build it now",
+    "canUpgrade": "Kobble makes the upgrade's pull request itself: the new version, its migrations and the checks, for the team to merge.",
+    "byItself": "Kobble makes the upgrade's pull request by itself, as updates come by themselves here.",
+    "stopped": "The upgrade stopped: {{problem}}",
+    "upgrade": "Upgrade",
+    "tryAgain": "Try again",
+    "stage": {
+      "copy": "Getting a copy of the project ready…",
+      "install": "Installing the new Kobble…",
+      "upgrade": "Upgrading the factory's files…",
+      "push": "Committing and pushing the branch…",
+      "open": "Opening the pull request…"
+    },
+    "waits": "Its pull request #{{number}} waits to be merged",
+    "merged": "Merged: every computer takes it with its next update",
+    "closed": "Its pull request #{{number}} was closed without merging",
     "openPullRequest": "Open the pull request"
   },
   "lookAgain": "Look again",
@@ -52,14 +65,5 @@
     "own": "this folder has {{count}} saved change(s) of its own that are not on GitHub",
     "overwrite": "files here that git does not keep would be overwritten by the new version",
     "git": "git could not move this folder forward"
-  },
-  "step": {
-    "placing": "Putting the upgrade card on the board…",
-    "placingCard": "Putting #{{number}} in To do…",
-    "parked": "#{{number}} waits in Backlog; the builder starts once it is in To do",
-    "waiting": "#{{number}} is in To do; the builder starts on it next",
-    "building": "The builder is upgrading in #{{number}}",
-    "review": "#{{number}} is built: merge its pull request to take it",
-    "stuck": "The builder is stuck on #{{number}} and needs an answer"
   }
 }

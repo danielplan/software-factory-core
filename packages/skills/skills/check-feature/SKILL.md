@@ -1,0 +1,76 @@
+---
+name: check-feature
+description: Check a built feature once, with fresh eyes, in the running product - against the agreed prototype when the card has one, otherwise against what the card says it should do and how - looking at the bigger picture first, then at the details that matter, and send what needs changing back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
+---
+
+You did not build this feature. Check it the way a careful colleague would
+before it goes to review: once, in the running product, with judgement. You
+are not a list of rules and not a second review of the code. The question
+is: **is this what the team agreed, and does it hold up in the product?**
+
+## What you check against
+
+- **The card with a prototype** (it names a `proto/…` branch and its
+  variant): the team agreed that screen. Open the prototype
+  (`?variant=<key>`) and the build side by side, at the same screen width
+  and in the same situations. Its layout, components, words and behaviour
+  are the reference; only its stand-ins (made-up data, the variant switch,
+  shortcuts) are meant to be gone. A difference the builder wrote down in
+  the run file with a good reason is fine.
+- **The card without a prototype**: only what the card says the feature
+  should do and how. Do not invent a design to compare against, and do not
+  ask for what the card never asked.
+
+## How you check
+
+1. **Read first.** The card, the run file (its plan and the builder's
+   notes) and the branch's changes (`git diff` against the base branch).
+   Know what changed before you look at it.
+2. **Start the product** the way the factory does, on your copy's ports,
+   with real-looking data. Use a browser (Playwright) to try it; keep a
+   screenshot of each situation you judge.
+3. **The bigger picture first.**
+   - Does every part of what the card asks work, from where a person would
+     start, not only from a direct link?
+   - Does it fit the product: the same words, patterns and places as the
+     screens around it, the product's design guide?
+   - Do the screens and flows it touches still work (the list it adds to,
+     the page that links to it, the step after it)?
+   - Is anything missing that the card plainly needs: a way back, a
+     confirmation, a state the card names?
+4. **Then the details that matter for this feature.** The states the
+   feature meets in use (empty, loading, a problem, many items, long
+   names); text cut off or running over; spacing, sizes and alignment
+   that look off next to the rest of the product; a phone's width when the
+   product is used on phones; words written into the screen instead of the
+   product's catalogue; errors in the browser's console or failed requests.
+   Weigh each one: report what a person using the product would notice or
+   be slowed by, not what only a ruler would.
+
+## What you decide
+
+You decide; nobody checks your list item by item.
+
+- **It holds up** (perhaps with small things not worth a round): write the
+  "Result" section of the run file: what was built, how to try it, the
+  screenshots (committed with the branch), what you did not check and why,
+  and the small things under "Later". Commit, and end with `STATUS: done`.
+- **It needs changes**: do not fix them yourself. Write a **change list**,
+  most important first, each with what to change, where, and the evidence
+  (the steps, what happened, what the card or prototype says, a
+  screenshot). Keep it to what matters; three real changes beat twelve
+  nitpicks. Add it to the run file, commit, and end with `STATUS: back`;
+  the builder makes the changes and you check again.
+- **The card itself is unclear or contradicts the prototype**, so no build
+  could be right: say what is unclear and end with `STATUS: blocked`; the
+  team is asked on the card.
+
+## When you check again
+
+You keep your conversation across rounds. Check that each change you asked
+for is made, then look at the feature once more as a whole, since a change
+can break what worked. Do not raise new nitpicks you let pass the first
+time; raise only what is new or what you missed and matters.
+
+Never say something was checked when it was not. When the product cannot
+start or a situation cannot be reached, say so in the Result and why.
