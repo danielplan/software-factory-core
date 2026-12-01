@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.2",
+      "date": "2026-12-01",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Checks after a fix run only what failed.",
+            "text": "When the checks are red, the next round runs only the products that failed, with their new `recheck` command (only the tests that failed), and in full only the products changed since. A fix no longer starts the whole suite over."
+          },
+          {
+            "kind": "Changed",
+            "title": "One browser.",
+            "text": "In every kit, browser click-throughs run in Chromium only, in the checks and wherever the factory runs them. Other browsers run only when someone asks for them."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Dopo una correzione i controlli rifanno solo ciò che è fallito.",
+            "text": "Quando i controlli sono rossi, il giro successivo esegue solo i prodotti che sono falliti, con il loro nuovo comando `recheck` (solo i test falliti), e per intero solo i prodotti cambiati nel frattempo. Una correzione non fa più ripartire tutti i test."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un solo browser.",
+            "text": "In ogni kit i test nel browser girano solo in Chromium, nei controlli e ovunque la fabbrica li esegua. Gli altri browser girano solo quando qualcuno li chiede."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Nach einer Korrektur prüfen die Checks nur, was fehlschlug.",
+            "text": "Sind die Checks rot, führt die nächste Runde nur die fehlgeschlagenen Produkte aus, mit ihrem neuen Befehl `recheck` (nur die fehlgeschlagenen Tests), und vollständig nur die Produkte, die sich seither geändert haben. Eine Korrektur startet nicht mehr die ganze Testreihe neu."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Browser.",
+            "text": "In jedem Kit laufen Browser-Tests nur in Chromium, in den Checks und überall, wo die Fabrik sie ausführt. Andere Browser laufen nur, wenn jemand sie anfordert."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.1",
       "date": "2026-12-01",
       "notes": {

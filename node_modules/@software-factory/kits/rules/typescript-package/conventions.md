@@ -56,3 +56,6 @@ with the owner's agreement.
 
 - Unit tests for every rule and for the schemas' edge cases: what they
   accept, what they refuse and what they say when they refuse.
+- A slow suite gets a **`recheck` script**: the checks of `verify` again
+  with only the tests that failed last time, when the test tool can: the
+  factory runs it after a red round instead of the whole suite.

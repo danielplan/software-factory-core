@@ -114,6 +114,13 @@ with the owner's agreement. Inline lint-disabling comments are refused.
   change to a journey is handed over. They need a browser
   (`npx playwright install --only-shell chromium` once), so `npm run verify`
   leaves them out.
+- **One browser**: click-throughs run in Chromium only, in `verify` and
+  everywhere the factory runs them. No other browser or device project is
+  added to `verify`; a team that wants one runs it on purpose, by its own
+  script, outside the factory's checks.
+- A **`recheck` script** runs the checks of `verify` again with only the
+  tests that failed last time (Playwright's `--last-failed`): the factory
+  runs it after a red round instead of the whole suite.
 
 ## The starter
 
