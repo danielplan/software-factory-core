@@ -101,7 +101,7 @@ export async function playwrightBrowser(
     String(port),
     ...browserOptions(wish),
   ]);
-  const child = spawn(file, args, { stdio: "ignore" });
+  const child = spawn(file, args, { stdio: "ignore", windowsHide: true });
   const close = () => {
     child.kill();
   };
