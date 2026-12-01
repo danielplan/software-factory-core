@@ -6,8 +6,9 @@
 // (resolve the conflict, fix the checks) and the step is tried again, the
 // line goes back to an earlier step a few times, or the builder stops and
 // asks on the card. Extensions add steps the way they add stages, by naming
-// their neighbours, and may take the place of a step (Testing's persona test
-// takes the place of the demo).
+// their neighbours, and may take the place of a step. An agent step is a
+// turn of the job's one conversation, unless it keeps a conversation of its
+// own (the feature check, so it does not judge work it remembers making).
 
 import { z } from "zod";
 
@@ -73,6 +74,9 @@ export const flowStepSchema = z.object({
       rounds: z.number().int().min(1).default(1),
     })
     .optional(),
+  // Whose conversation an agent step is a turn of: the job's, shared with
+  // the other steps, or its own, kept across its own rounds.
+  conversation: z.enum(["job", "own"]).default("job"),
   // The step it takes the place of, when its extension is installed.
   replaces: id.optional(),
   after: z.array(id).default([]),

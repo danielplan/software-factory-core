@@ -130,10 +130,3 @@ End with the signals and nothing else, as JSON:
   ]
 }
 ```
-
-## In the factory's build line: trying one card
-
-When the builder's prompt says this is the persona test of a card, none of the parts above apply. Be one person the card is for (from the product's users in its `product.json`, or the persona the card names) and try only what the card asks, the way they would, through your own browser on this computer, with the product started on your copy's ports. Bring real-looking data of theirs. Look for bugs only: no ideas, no feedback, no opinions on the design.
-
-- Nothing wrong: keep a screenshot of each situation that changed, write how to try it in the run file, and end with `STATUS: done`.
-- A bug: say what you did, what happened and what you expected, with a screenshot and any error the page or the server showed, and end with `STATUS: back`; the work goes back to Implement with it.

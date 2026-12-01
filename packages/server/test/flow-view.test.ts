@@ -11,8 +11,8 @@ function stepOf(view: FlowView, id: string) {
   return step;
 }
 
-// The build line the Flow tab shows: Factory's own, and with Testing on,
-// its persona test in the place of the demo.
+// The build line the Flow tab shows: Factory's own, with the feature check
+// in the Test phase; Testing adds no step (personas are for feedback).
 
 test("Factory's line goes from taking the card to the pull request", () => {
   const view = flowView([factory]);
@@ -23,7 +23,7 @@ test("Factory's line goes from taking the card to the pull request", () => {
       "sync",
       "implement",
       "refactor",
-      "demo",
+      "check-feature",
       "record-learnings",
       "checks",
       "pull-request",
@@ -50,16 +50,20 @@ test("Factory's line goes from taking the card to the pull request", () => {
   assert.ok(take.does.length > 0);
 });
 
-test("with Testing on, the persona test takes the demo's place", () => {
+test("the feature check goes back to implementing, and Testing adds no step", () => {
   const view = flowView([factory, testing]);
   const ids = view.line.map((step) => step.id);
-  assert.ok(!ids.includes("demo"));
-  assert.equal(ids.indexOf("persona-test"), ids.indexOf("refactor") + 1);
-  const persona = stepOf(view, "persona-test");
-  assert.equal(persona.by, "testing");
-  assert.equal(persona.replaces, "Demo");
-  assert.deepEqual(persona.fail, {
-    when: "bug",
+  assert.deepEqual(
+    ids,
+    flowView([factory]).line.map((step) => step.id),
+  );
+  assert.ok(!ids.includes("persona-test"));
+  const check = stepOf(view, "check-feature");
+  assert.equal(check.by, "factory");
+  assert.equal(check.skill, "check-feature");
+  assert.equal(check.phase, "test");
+  assert.deepEqual(check.fail, {
+    when: "needs changes",
     back: "implement",
     rounds: 2,
   });
