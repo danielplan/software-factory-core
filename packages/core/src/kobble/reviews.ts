@@ -14,6 +14,10 @@ const text = z.string().trim().min(1);
 
 export const REVIEWERS = ["ui", "tech"] as const;
 export type Reviewer = (typeof REVIEWERS)[number];
+// Who a look is from: a reviewer, or the test user (a persona who tried a
+// prototype; what they ran into comes back as notes on it).
+export const REVIEW_BY = [...REVIEWERS, "test"] as const;
+export type ReviewBy = (typeof REVIEW_BY)[number];
 
 // Where a note's knowledge came from: what is in front of it (the
 // prototype, the code), what the team decided (the plan, the board), the
@@ -41,8 +45,9 @@ export const reviewNoteSchema = z.strictObject({
   where: text,
   // What could happen, in a line.
   what: text,
-  // What to do instead, or the decision to make, in a line.
-  suggestion: text,
+  // What to do instead, or the decision to make, in a line; none from the
+  // test user, who only says what happened.
+  suggestion: z.string(),
   // The longer why, shown on Why?.
   why: z.string(),
   // The tech expert's: whether it is hard or easy to change later, and when
@@ -62,7 +67,7 @@ export const REVIEW_STATUSES = ["looking", "asking", "done", "failed"] as const;
 
 export const reviewSchema = z.strictObject({
   id: z.string().regex(/^R-\d+$/),
-  by: z.enum(REVIEWERS),
+  by: z.enum(REVIEW_BY),
   // The thing the team pointed it at first (it always looks at the whole
   // board); none when they pointed at nothing.
   on: z.string().nullable(),
@@ -108,7 +113,7 @@ export const decisionSchema = z.strictObject({
   exploration: z.string(),
   review: z.string(),
   n: z.number().int().positive(),
-  by: z.enum(REVIEWERS),
+  by: z.enum(REVIEW_BY),
   what: z.string(),
   suggestion: z.string(),
   act: z.enum(DECISION_ACTS),

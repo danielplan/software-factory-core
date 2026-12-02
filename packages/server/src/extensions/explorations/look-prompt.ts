@@ -6,7 +6,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { KobbleStore, Review, Reviewer } from "@software-factory/core";
+import type {
+  KobbleStore,
+  Review,
+  ReviewBy,
+  Reviewer,
+} from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { explorationOf } from "./actions.ts";
@@ -60,8 +65,8 @@ const GUIDES: Record<Reviewer, string[]> = {
   tech: ["tech-expert.md"],
 };
 
-export function lookGuide(by: Reviewer): string {
-  return GUIDES[by]
+export function lookGuide(by: ReviewBy): string {
+  return (by === "test" ? [] : GUIDES[by])
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
     .join("\n\n");
 }

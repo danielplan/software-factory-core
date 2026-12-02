@@ -245,7 +245,10 @@ user** (a persona who tries a prototype). Called over, not run as a step
   prototype at once: it is not tested while the maker changes it, and a
   change asked while a persona tests it waits and starts by itself once the
   test is done (`test-wait.ts`), so the persona never meets a page that is
-  gone or half changed.
+  gone or half changed. What the persona ran into comes back here, never
+  to Signals: the test user's look, with a note on the prototype for each
+  finding (where it happened, what happened, the test and its step), fixed
+  or kept like a reviewer's note, and Doodle hears it.
 - **Looking.** Each look is a Claude Code conversation of its own,
   read-only (no editing; git only to read the prototype's branch), with its
   guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan

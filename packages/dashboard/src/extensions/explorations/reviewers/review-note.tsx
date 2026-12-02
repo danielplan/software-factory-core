@@ -60,10 +60,10 @@ export function ReviewNote({
       </span>
       <div className="min-w-0 flex-1 text-[13px] leading-snug">
         <p className="text-[11.5px] text-muted-foreground">
-          {about ? `${about} · ${note.where}` : note.where}
+          {[about, note.where].filter(Boolean).join(" · ")}
         </p>
         <p className="mt-0.5 font-medium">{note.what}</p>
-        <p className="mt-0.5">{note.suggestion}</p>
+        {note.suggestion && <p className="mt-0.5">{note.suggestion}</p>}
         <Undo note={note} />
         {!open && (
           <p className="mt-1 text-[12px] text-muted-foreground">

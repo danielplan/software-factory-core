@@ -3,7 +3,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { Review } from "@software-factory/core";
+import type { PersonaTest, Review } from "@software-factory/core";
+
+import type { NewSignal } from "../src/plugs/signals.ts";
 
 import {
   changedSince,
@@ -12,6 +14,8 @@ import {
   sawOf,
 } from "../src/extensions/explorations/review-prompt.ts";
 import { raisedByChoice } from "../src/extensions/explorations/talk-review.ts";
+import { testLook } from "../src/extensions/explorations/test-notes.ts";
+import { heardWords } from "../src/extensions/explorations/review-words.ts";
 import {
   decisionsOf,
   houseRulesOf,
@@ -475,6 +479,53 @@ test("the test user: a persona tries the prototype as the exploration's first pe
     assert.equal(
       typeof (page as unknown as { canTest: boolean }).canTest,
       "boolean",
+    );
+  } finally {
+    factory.close();
+  }
+});
+
+test("the test user's try comes back as notes on the prototype, which the team fixes or keeps like a reviewer's", async () => {
+  const factory = await explorationsFactory();
+  try {
+    const test = {
+      id: "T-0007",
+      on: "proto/X-1-a",
+      persona: "mia",
+      started: "2026-12-02T10:00:00.000Z",
+      ended: "2026-12-02T10:02:00.000Z",
+      steps: [
+        { did: "Tapped Done", asExpected: false },
+        { did: "Paid", asExpected: true },
+      ],
+    } as unknown as PersonaTest;
+    const finding = {
+      text: "Done added it all again.",
+      step: { test: "T-0007", number: 1, did: "Tapped Done" },
+    } as unknown as NewSignal;
+    const look = testLook(factory.store, test, [finding], "Mia");
+    assert.ok(look);
+    assert.equal(look.exploration, "X-1");
+    const { review } = look;
+    assert.equal(review.by, "test");
+    assert.equal(review.on, "prototype-a");
+    assert.equal(review.said, "Mia tried prototype A: 2 steps, 1 as expected.");
+    assert.deepEqual(
+      review.notes.map((note) => [note.on, note.where, note.what, note.source]),
+      [
+        [
+          "prototype-a",
+          "Tapped Done",
+          "Done added it all again.",
+          "T-0007, step 1",
+        ],
+      ],
+    );
+    assert.match(heardWords(review), /test user's try of prototype-a/);
+    // Not a prototype's branch: nothing comes back here.
+    assert.equal(
+      testLook(factory.store, { ...test, on: "main" }, [finding], "Mia"),
+      null,
     );
   } finally {
     factory.close();

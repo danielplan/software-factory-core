@@ -13,7 +13,7 @@ import {
   type Exploration,
   NOTE_SOURCES,
   type Review,
-  type Reviewer,
+  type ReviewBy,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -21,9 +21,10 @@ import { boardText } from "./board-things.ts";
 import { cardText } from "./card.ts";
 import type { PlanCard } from "@software-factory/core";
 
-export const REVIEWER_NAMES: Record<Reviewer, string> = {
+export const REVIEWER_NAMES: Record<ReviewBy, string> = {
   ui: "UI expert",
   tech: "Tech expert",
+  test: "test user",
 };
 
 export type PromptInput = {
