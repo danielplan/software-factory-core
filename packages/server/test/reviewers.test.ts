@@ -22,7 +22,7 @@ import {
 } from "../src/extensions/explorations/review-files.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// The reviewers: the UI expert and the tech expert, called over to a thing
+// The reviewers: the UI, tech and product experts, called over to a thing
 // on the board, each in a conversation of its own that reads and changes
 // nothing; one question back, or a few notes; what the team does with a
 // note; and what the reviewers learn from it.
@@ -272,6 +272,87 @@ test("the tech expert says what is hard to undo and when the team's way is fine;
     assert.match(told?.prompt ?? "", /fine as long as you stay with one shop/);
     assert.match(told?.prompt ?? "", /plan card's Tech part/);
   } finally {
+    factory.close();
+  }
+});
+
+const CLASH = `\`\`\`json
+{"question_back": null, "said": "The fee and the free cancel clash.", "notes": [
+ {"on": null, "where": "Cancelling", "what": "When someone cancels 3 hours before, the plan says free and the fee rule says half.", "suggestion": "Which wins: free until 24 h, half until 5 h, or always free?", "fine_if": null, "why": "A cancellation window is the time before which cancelling is free. Free keeps customers; a fee protects the trip already planned.", "source_kind": "plan", "source": "Product part, cancelling lines"}
+]}
+\`\`\``;
+
+test("the product expert reads the plan as a whole with its own guide; a note kept goes on the plan card's Product part through Doodle", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: CLASH },
+    { calls: [], reply: "Noted." },
+    { calls: [], reply: "Noted." },
+  ]);
+  try {
+    await factory.press("/review/call", { id: "X-1", by: "product" });
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const review = page.reviews[0];
+    assert.ok(review);
+    assert.equal(review.by, "product");
+    const note = review.notes[0];
+    assert.ok(note);
+    assert.equal(note.on, null);
+    assert.equal(note.undo, undefined);
+    assert.match(factory.seen[0]?.instructions ?? "", /# The product expert/);
+    await factory.press("/review/note", {
+      id: "X-1",
+      review: "R-1",
+      n: 1,
+      act: "keep",
+      reason: "Free cancelling is our promise",
+    });
+    const told = await until(
+      async () =>
+        factory.seen.find((one) => one.prompt.includes("We keep note 1")),
+      (one) => one !== undefined,
+    );
+    assert.match(told?.prompt ?? "", /Product expert/);
+    assert.match(told?.prompt ?? "", /plan card's Product part/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("a line written in the plan's Product part makes the product expert raise its hand", async () => {
+  const factory = await explorationsFactory([
+    {
+      calls: [
+        [
+          "write_card",
+          {
+            area: "product",
+            lines: [{ text: "Cancelling is free until 24 hours before." }],
+          },
+        ],
+      ],
+      reply: "Written on the card.",
+    },
+    { calls: [], reply: CLASH },
+  ]);
+  process.env.KOBBLE_HAND_DELAY_MS = "20";
+  try {
+    await factory.post("/api/kobble/explorations/say", {
+      id: "X-1",
+      text: "Cancelling should be free a day before.",
+    });
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const hand = page.reviews[0];
+    assert.ok(hand);
+    assert.equal(hand.by, "product");
+    assert.equal(hand.called, "hand");
+  } finally {
+    delete process.env.KOBBLE_HAND_DELAY_MS;
     factory.close();
   }
 });

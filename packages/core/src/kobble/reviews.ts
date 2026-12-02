@@ -1,4 +1,5 @@
-// The reviewers of an exploration: the UI expert and the tech expert, whom
+// The reviewers of an exploration: the UI expert, the tech expert and the
+// product expert, whom
 // the team calls over to a thing on the board (or who raise their hand by
 // themselves), each looking in a conversation of its own. What each look
 // gave is kept beside the board (reviews.json): the question it asked back,
@@ -12,7 +13,7 @@ import { z } from "zod";
 
 const text = z.string().trim().min(1);
 
-export const REVIEWERS = ["ui", "tech"] as const;
+export const REVIEWERS = ["ui", "tech", "product"] as const;
 export type Reviewer = (typeof REVIEWERS)[number];
 // Who a look is from: a reviewer, or the test user (a persona who tried a
 // prototype; what they ran into comes back as notes on it).

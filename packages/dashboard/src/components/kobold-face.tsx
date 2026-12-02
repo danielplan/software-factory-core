@@ -61,11 +61,11 @@ function Head({
 }
 
 // The reviewers' own: the UI expert's round glasses and pencil, the tech
-// expert's hard hat.
-export type KoboldHat = PersonaHat | "flop" | "glasses" | "hardhat";
+// expert's hard hat, the product expert's bowler.
+export type KoboldHat = PersonaHat | "flop" | "glasses" | "hardhat" | "bowler";
 
 function Hat({ hat, color }: Readonly<{ hat: KoboldHat; color: string }>) {
-  if (hat === "glasses" || hat === "hardhat")
+  if (hat === "glasses" || hat === "hardhat" || hat === "bowler")
     return <ReviewerHat hat={hat} color={color} />;
   switch (hat) {
     case "phones":
@@ -145,7 +145,7 @@ function Hat({ hat, color }: Readonly<{ hat: KoboldHat; color: string }>) {
 function ReviewerHat({
   hat,
   color,
-}: Readonly<{ hat: "glasses" | "hardhat"; color: string }>) {
+}: Readonly<{ hat: "glasses" | "hardhat" | "bowler"; color: string }>) {
   switch (hat) {
     case "glasses":
       return (
@@ -191,6 +191,21 @@ function ReviewerHat({
             width={2.8}
             height={10}
             rx={1}
+            fill="#fff"
+            opacity={0.55}
+          />
+        </>
+      );
+    case "bowler":
+      return (
+        <>
+          <path d="M14 20.5 Q14 9.5 22 9.5 Q30 9.5 30 20.5 Z" fill={color} />
+          <rect x={9.5} y={19.5} width={25} height={3} rx={1.5} fill={color} />
+          <rect
+            x={14}
+            y={17}
+            width={16}
+            height={2.2}
             fill="#fff"
             opacity={0.55}
           />

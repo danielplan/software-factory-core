@@ -1,5 +1,5 @@
 // The explorer's tool to call a reviewer over, when the team asks for one
-// ("UI expert, have a look"): the UI expert or the tech expert looks at a
+// ("UI expert, have a look"): the UI, tech or product expert looks at a
 // thing on the board, or the whole board, in a conversation of its own.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -10,7 +10,7 @@ import { toolAnswer } from "../../mcp.ts";
 export function addReviewerTool(
   server: McpServer,
   call: (call: {
-    by: "ui" | "tech";
+    by: "ui" | "tech" | "product";
     on: string | null;
     asked: string | null;
   }) => string,
@@ -19,11 +19,13 @@ export function addReviewerTool(
     "call_reviewer",
     {
       description:
-        'Calls a reviewer over, only when the team asks for one ("UI expert, have a look", "what would a tech expert say?"): the UI expert (how it looks and works for the customers) or the tech expert (holes in how it works behind the screens). It looks on its own, in a minute or two, and leaves its notes on the board; you hear them with the team\'s next words. Never call one by yourself: a reviewer raises its hand on its own.',
+        'Calls a reviewer over, only when the team asks for one ("UI expert, have a look", "what would a tech expert say?"): the UI expert (how it looks and works for the customers), the tech expert (holes in how it works behind the screens) or the product expert (whether the plan makes sense as a whole for the business: rules that clash, numbers that do not add up, cases nobody thought of). It looks on its own, in a minute or two, and leaves its notes on the board; you hear them with the team\'s next words. Never call one by yourself: a reviewer raises its hand on its own.',
       inputSchema: {
         by: z
-          .enum(["ui", "tech"])
-          .describe("ui: the UI expert; tech: the tech expert."),
+          .enum(["ui", "tech", "product"])
+          .describe(
+            "ui: the UI expert; tech: the tech expert; product: the product expert.",
+          ),
         on: z
           .string()
           .optional()

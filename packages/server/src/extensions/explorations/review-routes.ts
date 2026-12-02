@@ -109,6 +109,6 @@ function ruleActOf(act: string): (typeof RULE_ACTS)[number] {
 
 function reviewerOf(by: string): Reviewer {
   if (!REVIEWERS.includes(by as Reviewer))
-    throw new Refused(`There is no reviewer “${by}”: ui or tech.`);
+    throw new Refused(`There is no reviewer “${by}”: ui, tech or product.`);
   return by as Reviewer;
 }

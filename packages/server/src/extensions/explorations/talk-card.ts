@@ -34,8 +34,10 @@ export function cardTools(
     store: () => KobbleStore;
     onChange: () => void;
     act: (act: Act) => string;
-    // The plan's tech part written: the tech expert raises its hand.
+    // The plan's tech part written: the tech expert raises its hand; its
+    // product part: the product expert.
     techWritten?: () => void;
+    productWritten?: () => void;
   },
 ): CardTools {
   const { id } = on;
@@ -49,6 +51,7 @@ export function cardTools(
     writeCard: (area, lines, remove) => {
       const text = saved(writeLines(card(), area, lines, remove));
       if (area === "tech") on.techWritten?.();
+      if (area === "product") on.productWritten?.();
       return text;
     },
     pictureCard: (area, title, diagram) =>

@@ -239,6 +239,7 @@ export class ExplorationTalks {
         id,
         act: (act) => this.act(id, act, "kobold").said,
         techWritten: () => this.maker?.reviewing.raise(id, "tech"),
+        productWritten: () => this.maker?.reviewing.raise(id, "product"),
       }),
     };
   }

@@ -305,11 +305,13 @@
     "name": {
       "ui": "UI expert",
       "tech": "Tech expert",
+      "product": "Product expert",
       "test": "Test user"
     },
     "about": {
       "ui": "Looks at how it works for your customers.",
       "tech": "Looks for holes in how it works behind the screens.",
+      "product": "Checks that the plan makes sense as a whole for the business.",
       "test": "A persona tries a prototype, thinking out loud."
     },
     "dragHint": "Drag {{name}} onto something on the board, or click",
@@ -372,6 +374,7 @@
       "by": {
         "ui": "UI expert",
         "tech": "tech expert",
+        "product": "product expert",
         "all": "reviewers"
       },
       "from_one": "from {{count}} of your decisions",
