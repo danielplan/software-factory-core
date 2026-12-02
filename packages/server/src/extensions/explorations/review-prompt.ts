@@ -145,6 +145,8 @@ const answerSchema = z.object({
         what: z.string().min(1),
         suggestion: z.string().min(1),
         why: z.string().optional().default(""),
+        undo: z.enum(["hard", "easy"]).nullish().catch(null),
+        fine_if: z.string().nullish(),
         source_kind: z.enum(NOTE_SOURCES).catch("general_knowledge"),
         source: z.string().optional().default(""),
       }),

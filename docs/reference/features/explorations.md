@@ -249,6 +249,16 @@ user** (a persona who tries a prototype). Called over, not run as a step
   last look (`saw`), and what it learned about the team. While it looks, it
   sits on the corner of the thing it was pointed at and says what it is
   doing.
+- **How the tech expert thinks.** Like the developer sitting next to the
+  team, not a checklist: it imagines the feature went wrong a year from now,
+  plays the plan through situations (what is there already, the data,
+  growing and changing, something outside breaking, more than needed,
+  safety and privacy, running it, what the builder would guess), raises
+  what is **hard to undo** now and lets what is easy wait, and names the
+  trade-off and when the team's way is fine. Both reviewers search the web
+  whenever a fact makes a note sharper (general words only), and name the
+  established source they lean on (ATAM, ISO/IEC 25010, OWASP, GDPR; for
+  UI, usability heuristics and accessibility guidelines).
 - **Asking back.** When its judgement depends on one fact, it asks one
   question on the board, answered there or in the panel; the same
   conversation goes on.
@@ -258,7 +268,11 @@ user** (a persona who tries a prototype). Called over, not run as a step
   the web), and names the thing it is about. A pill on each thing counts the
   open notes about it; the **Reviews** button
   in the top bar opens them all: **Fix it** (passed to Doodle as the team's
-  words), **Keep it** (with why, if you like), **Why?**.
+  words), **Keep it** (with why, if you like), **Why?**. A tech note also
+  says whether it is hard or easy to change later (`undo`) and when the
+  team's way is fine (`fineIf`); a tech note kept goes to Doodle, which
+  writes it on the plan card's Tech part as a decision taken knowingly,
+  with the team's reason and when to look at it again.
 - **A raised hand.** A prototype made or changed makes the UI expert look by
   itself; a new choice about how it works (`area: tech`) or a line written
   in the plan's Tech part, the tech expert. It waits a moment (90 seconds),

@@ -200,6 +200,50 @@ test("a note fixed goes to Doodle as the team's words; once all are decided the 
   }
 });
 
+const HOLE = `\`\`\`json
+{"question_back": null, "said": "One thing to decide now.", "notes": [
+ {"on": null, "where": "Orders", "what": "When you open a second shop, no order says which shop it is for.", "suggestion": "Give orders a shop now, or wait?", "undo": "hard", "fine_if": "you stay with one shop this year", "why": "Fixing all old orders later is long.", "source_kind": "general_knowledge", "source": "one-way doors"}
+]}
+\`\`\``;
+
+test("the tech expert says what is hard to undo and when the team's way is fine; a hole kept goes on the plan card through Doodle", async () => {
+  // Doodle and the learning step each get a turn; which comes first does
+  // not matter here.
+  const factory = await explorationsFactory([
+    { calls: [], reply: HOLE },
+    { calls: [], reply: "Noted." },
+    { calls: [], reply: "Noted." },
+  ]);
+  try {
+    await factory.press("/review/call", { id: "X-1", by: "tech" });
+    const page = await until(
+      () => reviewsOf(factory),
+      (now) => now.reviews[0]?.status === "done",
+    );
+    const note = page.reviews[0]?.notes[0];
+    assert.ok(note);
+    assert.equal(note.undo, "hard");
+    assert.equal(note.fineIf, "you stay with one shop this year");
+    await factory.press("/review/note", {
+      id: "X-1",
+      review: "R-1",
+      n: 1,
+      act: "keep",
+      reason: "One shop for years",
+    });
+    const told = await until(
+      async () =>
+        factory.seen.find((one) => one.prompt.includes("We keep note 1")),
+      (one) => one !== undefined,
+    );
+    assert.match(told?.prompt ?? "", /Our reason: One shop for years/);
+    assert.match(told?.prompt ?? "", /fine as long as you stay with one shop/);
+    assert.match(told?.prompt ?? "", /plan card's Tech part/);
+  } finally {
+    factory.close();
+  }
+});
+
 test("calls that cannot be: an unknown thing, a reviewer already looking, an answer it could not read", async () => {
   const factory = await explorationsFactory([
     { calls: [], reply: "No block here." },

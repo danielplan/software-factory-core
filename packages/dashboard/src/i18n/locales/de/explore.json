@@ -362,6 +362,11 @@
     "again": "Nochmal",
     "youSaid": "du hast gesagt: {{answer}}",
     "nothing": "Nichts Wichtiges: Für mich passt es.",
-    "wholeBoardIn": "das ganze Board"
+    "wholeBoardIn": "das ganze Board",
+    "undo": {
+      "hard": "Später schwer zu ändern",
+      "easy": "Später leicht zu ändern"
+    },
+    "fineIf": "So in Ordnung, wenn {{when}}"
   }
 }

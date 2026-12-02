@@ -362,6 +362,11 @@
     "again": "Try again",
     "youSaid": "you said: {{answer}}",
     "nothing": "Nothing that matters: it looks fine to me.",
-    "wholeBoardIn": "the whole board"
+    "wholeBoardIn": "the whole board",
+    "undo": {
+      "hard": "Hard to change later",
+      "easy": "Easy to change later"
+    },
+    "fineIf": "Fine as it is if {{when}}"
   }
 }

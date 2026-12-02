@@ -364,6 +364,11 @@
     "youSaid": "hai detto: {{answer}}",
     "nothing": "Niente di importante: per me va bene.",
     "wholeBoardIn": "tutta la lavagna",
-    "notesPill_many": "{{name}} · {{count}} note"
+    "notesPill_many": "{{name}} · {{count}} note",
+    "undo": {
+      "hard": "Difficile da cambiare dopo",
+      "easy": "Facile da cambiare dopo"
+    },
+    "fineIf": "Va bene così se {{when}}"
   }
 }

@@ -64,6 +64,7 @@ export function ReviewNote({
         </p>
         <p className="mt-0.5 font-medium">{note.what}</p>
         <p className="mt-0.5">{note.suggestion}</p>
+        <Undo note={note} />
         {!open && (
           <p className="mt-1 text-[12px] text-muted-foreground">
             {t(`explore.reviewers.state.${note.state}`)}
@@ -88,6 +89,30 @@ export function ReviewNote({
         )}
       </div>
     </li>
+  );
+}
+
+// The tech expert's: hard or easy to change later, and when the team's way
+// is fine as it is.
+function Undo({ note }: Readonly<{ note: Note }>) {
+  const t = useTranslation().t;
+  if (!note.undo && !note.fineIf) return null;
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted-foreground">
+      {note.undo && (
+        <span
+          className={cn(
+            "rounded-full px-2 py-px font-medium",
+            note.undo === "hard"
+              ? "bg-[#c2410c]/10 text-[#c2410c]"
+              : "bg-surface",
+          )}
+        >
+          {t(`explore.reviewers.undo.${note.undo}`)}
+        </span>
+      )}
+      {note.fineIf && t("explore.reviewers.fineIf", { when: note.fineIf })}
+    </p>
   );
 }
 

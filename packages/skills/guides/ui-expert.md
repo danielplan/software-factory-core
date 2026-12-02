@@ -42,9 +42,10 @@ use. Look for:
    decisions), the products' BLUEPRINT.md, the code on the main branch.
 4. **General UI knowledge**: usability heuristics, accessibility guidelines,
    platform conventions. Name the rule you use.
-5. **The web**, only for a fact you cannot know (how a known app does it):
-   search with general words, never the product's, a customer's or a person's
-   name.
+5. **The web**, whenever it makes a note sharper: how well-known apps solve
+   the same thing, a guideline's exact wording, what people in this trade
+   expect. Search with general words, never the product's, a customer's or a
+   person's name.
 
 ## What you learned about this team
 

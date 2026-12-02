@@ -34,7 +34,7 @@ import {
   sawOf,
 } from "./review-prompt.ts";
 import { learnFrom } from "./learning.ts";
-import { fixWords, heardWords, toWords } from "./review-words.ts";
+import { fixWords, heardWords, keptWords, toWords } from "./review-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
 // A raised hand: at most once in this long per reviewer and exploration.
@@ -66,7 +66,8 @@ export type ReviewersOptions = {
   onChange: () => void;
   // Doodle hears what a reviewer said, with the team's next words.
   heard: (exploration: string, words: string) => void;
-  // A note the team wants fixed, passed to Doodle as their words.
+  // A note the team wants fixed (or a tech note kept, to write on the plan
+  // card), passed to Doodle as their words.
   fix: (exploration: string, words: string) => void;
 };
 
@@ -197,6 +198,8 @@ export class ExplorationReviewers {
       notes: review.notes.map((one) => (one.n === n ? changed : one)),
     });
     if (state === "fix") this.options.fix(exploration, fixWords(review, note));
+    if (state === "kept" && review.by === "tech")
+      this.options.fix(exploration, keptWords(review, changed));
     if (now.notes.every((one) => one.state !== "open"))
       void learnFrom(this.options, now).then(() => {
         this.options.onChange();
@@ -319,6 +322,8 @@ export class ExplorationReviewers {
       what: note.what,
       suggestion: note.suggestion,
       why: note.why,
+      ...(note.undo ? { undo: note.undo } : {}),
+      ...(note.fine_if?.trim() ? { fineIf: note.fine_if.trim() } : {}),
       sourceKind: note.source_kind,
       source: note.source,
       state: "open",

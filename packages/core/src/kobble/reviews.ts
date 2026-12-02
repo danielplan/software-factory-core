@@ -43,6 +43,10 @@ export const reviewNoteSchema = z.strictObject({
   suggestion: text,
   // The longer why, shown on Why?.
   why: z.string(),
+  // The tech expert's: whether it is hard or easy to change later, and when
+  // the team's way is fine as it is.
+  undo: z.enum(["hard", "easy"]).optional(),
+  fineIf: z.string().optional(),
   sourceKind: z.enum(NOTE_SOURCES),
   source: z.string(),
   state: z.enum(NOTE_STATES),
