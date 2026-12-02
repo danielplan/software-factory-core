@@ -24,7 +24,13 @@ import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
 import type { MakerTools } from "./maker-tools.ts";
-import { beingMadeIn, lookAt, notWhileMade, released } from "./looks.ts";
+import {
+  beingMadeIn,
+  lookAt,
+  notWhileMade,
+  released,
+  runsAt,
+} from "./looks.ts";
 import type { Told } from "./made.ts";
 
 import {
@@ -36,7 +42,6 @@ import {
   freeVariant,
   withVariant,
 } from "./versions.ts";
-import type { Browser } from "../../kobble/browser.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { cutOffAsks } from "./cut-off.ts";
@@ -52,8 +57,6 @@ type PrototypesOptions = {
   project: string;
   root: string;
   claude: Claude;
-  // A browser for the maker to click through its prototype (Playwright's).
-  browser?: () => Promise<Browser>;
   store: () => KobbleStore;
   worlds: ExplorationWorlds;
   onChange: () => void;
@@ -355,7 +358,14 @@ export class ExplorationPrototypes {
       mark: (now) => {
         this.mark(exploration.id, key, now);
       },
-      look: () => this.look(exploration.id, key, made),
+      runs: () =>
+        runsAt({
+          mode: this.mode,
+          exploration: exploration.id,
+          made:
+            prototypeOf(this.options.store().board(exploration.id), key) ??
+            made,
+        }),
     });
     const next = this.desk.waiting(exploration.id, key);
     const store = this.options.store();

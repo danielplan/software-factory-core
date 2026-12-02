@@ -46,7 +46,6 @@ export function serve(host: Host): Served {
     project: host.project,
     root: host.factory,
     claude: host.claude,
-    browser: host.browser,
     store: host.store,
     cards: host.cards,
     ideas: () => host.plug("work")?.ideas() ?? [],

@@ -160,7 +160,6 @@ export class StartUp {
             model: makerModel(root),
             session: { id: randomUUID(), resume: false },
             mcp: undefined,
-            browser: undefined,
             onStep: () => undefined,
             instructions: startGuide(),
           }),

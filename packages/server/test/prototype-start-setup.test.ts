@@ -204,11 +204,9 @@ test("while the first prototype is made, a start is worked out, checked and kept
   const on = project();
   const claude = pretendClaude([
     { calls: [], reply: `Read it.\n\nStart: ${SERVER}` },
+    // One run each: a short path, no second round of looking and fixing.
     { calls: [], reply: "Made A." },
-    // It looks at its pictures, and answers again.
-    { calls: [], reply: "Made A, looked." },
     { calls: [], reply: "Made B." },
-    { calls: [], reply: "Made B, looked." },
   ]);
   const prototypes = prototypesOf(on, claude.claude);
   try {
@@ -229,10 +227,10 @@ test("while the first prototype is made, a start is worked out, checked and kept
     // and it carries no line.
     prototypes.change(exploration(on), "B", "another change");
     await until(() => !prototypes.mode.runOf("X-1", "B").making);
-    assert.equal(claude.seen.length, 5);
-    assert.match(claude.seen[3]?.prompt ?? "", /prototype B/);
+    assert.equal(claude.seen.length, 3);
+    assert.match(claude.seen[2]?.prompt ?? "", /prototype B/);
     assert.ok(
-      !claude.seen.slice(3).some((one) => /start command/.test(one.prompt)),
+      !claude.seen.slice(2).some((one) => /start command/.test(one.prompt)),
     );
     assert.equal(startSetUpOf(on, "B"), false);
     assert.equal(startSetUpOf(on, "A"), true);

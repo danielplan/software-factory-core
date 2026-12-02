@@ -1,9 +1,9 @@
 // Making one prototype: its copy of the code (it runs meanwhile, so the
-// team watches it change), the maker asked with the explore skill, its own
-// tool to look and a browser to click through it, in the conversation it
-// keeps for that prototype; then started again so the newest runs, made to
-// look once when it did not, and what it made committed, pushed and told
-// (made.ts).
+// team watches it change), the maker asked with the explore skill and its
+// own tool to look, in the conversation it keeps for that prototype; then
+// started again so the newest runs, and what it made committed, pushed and
+// told (made.ts). A short path: one run of the maker, no rounds of looking
+// and fixing after it.
 
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -17,9 +17,7 @@ import {
 
 import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
-import type { Browser } from "../../kobble/browser.ts";
-import type { Photograph } from "../../kobble/usage-pictures.ts";
-import { lookAndFix, type Looks } from "./looks.ts";
+import { heardFrom, type Runs } from "./looks.ts";
 import { type Failed, finishMaking, type Ready } from "./made.ts";
 import { askerFor, type MakerDesk } from "./maker-desk.ts";
 import { askFor } from "./making-words.ts";
@@ -31,8 +29,6 @@ type MakeOn = {
   project: string;
   root: string;
   claude: Claude;
-  browser?: () => Promise<Browser>;
-  photograph?: Photograph;
   mode: PrototypeMode;
   desk: MakerDesk;
   ready: Ready;
@@ -48,22 +44,19 @@ type MakeOn = {
   // Picked up after the factory closed on it (cut-off.ts).
   resumed?: boolean;
   mark: (now: { opens?: string; states?: string[] }) => void;
-  look: () => Promise<Looks>;
+  // Whether it starts and its page answers, once it is made.
+  runs: () => Promise<Runs>;
 };
 
-// The maker's browser, open while it makes the prototype; without one (none
-// could start) it still makes it, and only looks at pictures.
 export async function makeOne(on: MakeOn): Promise<void> {
-  const browser = on.browser ? await on.browser().catch(() => null) : null;
   try {
-    await makeWith(on, browser);
+    await makeWith(on);
   } finally {
-    browser?.close();
     dropAsked(on.project, on.exploration.id, on.made);
   }
 }
 
-async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
+async function makeWith(on: MakeOn): Promise<void> {
   const { mode, desk, exploration, made, change } = on;
   const { key } = made;
   const copy = versionCopy(on.project, exploration.id, key, made.branch);
@@ -83,9 +76,6 @@ async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
     model: makerModel(on.root),
     session,
     mcp: desk.mcpFor(exploration.id, key),
-    browser: browser
-      ? { name: "browser", url: browser.url, headers: {} }
-      : undefined,
     onStep: stepsInto(mode, exploration.id, key),
     onFresh: (fresh) => {
       desk.use(exploration.id, key, fresh);
@@ -93,23 +83,21 @@ async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
     },
   });
   const asked = askedOf(on);
-  let result: Awaited<ReturnType<typeof lookAndFix>>;
+  let result: Awaited<ReturnType<typeof ask>>;
   try {
-    const first = await ask(asked, false);
+    result = await ask(asked, false);
     // Started again, so what runs is the newest, server and all (a page
     // reloads by itself as files change, a server does not).
     await mode.stop(exploration.id, key);
-    result = await lookAndFix(first, {
-      ask: (prompt) => ask(prompt, true),
-      look: on.look,
-      looked: () => desk.hasLooked(exploration.id, key),
-      opens: (page) => {
-        on.mark({ opens: page });
-      },
-      states: (states) => {
-        on.mark({ states });
-      },
-    });
+    if (result.ok)
+      heardFrom(result.text, {
+        opens: (page) => {
+          on.mark({ opens: page });
+        },
+        states: (states) => {
+          on.mark({ states });
+        },
+      });
   } finally {
     saveSession(savedAt, desk.done(exploration.id, key));
   }
@@ -123,7 +111,7 @@ async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
     result,
     ready: on.ready,
     failed: on.failed,
-    look: on.look,
+    runs: on.runs,
   });
 }
 

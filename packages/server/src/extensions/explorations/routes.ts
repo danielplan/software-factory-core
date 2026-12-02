@@ -42,7 +42,6 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { BoardIdea, PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
-import type { Browser } from "../../kobble/browser.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
 
@@ -50,8 +49,6 @@ export type ExplorationsOptions = {
   project: string;
   root: string;
   claude: Claude;
-  // A browser the maker clicks through its prototype with.
-  browser?: () => Promise<Browser>;
   store: () => KobbleStore;
   cards: () => Cards;
   // The board's ideas (its Backlog), as the builder last read them.

@@ -76,7 +76,7 @@ const KEPT_LINES = 6;
 const TRIAL_WITHIN_MS = 3 * 60_000;
 
 // Whether an address answers with a page.
-async function answers(url: string): Promise<boolean> {
+export async function answers(url: string): Promise<boolean> {
   try {
     const reply = await fetch(url, { signal: AbortSignal.timeout(2000) });
     return reply.status < 500;
