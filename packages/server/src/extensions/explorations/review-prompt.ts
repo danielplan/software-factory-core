@@ -24,6 +24,7 @@ import type { PlanCard } from "@software-factory/core";
 export const REVIEWER_NAMES: Record<ReviewBy, string> = {
   ui: "UI expert",
   tech: "Tech expert",
+  product: "Product expert",
   test: "test user",
 };
 

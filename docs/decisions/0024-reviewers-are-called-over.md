@@ -27,8 +27,9 @@ into a list of steps?
 
 ## Decision Outcome
 
-Chosen: reviewers called over. Two of them sit at the table on the board:
-the **UI expert** and the **tech expert**, and the test user (a persona,
+Chosen: reviewers called over. Three of them sit at the table on the board:
+the **UI expert**, the **tech expert** and the **product expert**, and the
+test user (a persona,
 through Testing) when Testing is installed.
 
 - **Called, not scheduled.** The team drags one onto a thing (where to look
@@ -38,7 +39,7 @@ through Testing) when Testing is installed.
   picks what matters for its part, and pins each note to the thing it is
   about.
 - **Its own conversation.** Each look runs apart from Doodle, read-only,
-  with its own guide (`ui-expert.md`, `tech-expert.md`). It does not see
+  with its own guide (`ui-expert.md`, `tech-expert.md`, `product-expert.md`). It does not see
   Doodle's reasoning, only the board, the plan card, the prototype's code and
   pictures, the product, and the team's house rules.
 - **Questions, not changes.** It asks one thing back when its judgement
@@ -57,6 +58,18 @@ through Testing) when Testing is installed.
   it leans on. Every decision on a note is logged and never rewritten; from
   it a reviewer proposes a house rule ("one shop for now"), which counts
   only once the team confirms it, and wins over the rulebook.
+
+- **The product expert (added 2 Dec 2026).** Watching a domain expert plan
+  showed that Doodle mostly does what it is told without thinking it
+  through again, and that its answers don't explain the idea behind a
+  choice or lay out the ways to go. The product expert reads the plan again
+  as a whole for the business (rules that clash, numbers that don't add up,
+  cases nobody thought of, what is needed rather than asked for), and
+  leaves notes only when something does not add up. It says the one
+  obvious way in a plain line, lays out ways with their trade-offs only
+  when there is a real choice, and explains an idea the team may not know
+  in a plain sentence. It raises its hand when the plan's Product
+  part is written; a product note kept goes on that part.
 
 ### Consequences
 

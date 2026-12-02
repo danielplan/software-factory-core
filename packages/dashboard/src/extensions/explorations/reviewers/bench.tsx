@@ -1,5 +1,5 @@
 // The reviewers around the table, at the top of the board: the UI expert,
-// the tech expert and, with Testing, the test user. Drag one onto a thing on
+// the tech expert, the product expert and, with Testing, the test user. Drag one onto a thing on
 // the board to call it over (onto the empty board: the whole board); a
 // click opens a small box to call it with a question, or nothing to ask.
 // While one looks, its seat says so; a raised hand stays up until the team
@@ -96,8 +96,8 @@ export function Bench({
   const [box, setBox] = useState<SeatId | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const seats: SeatId[] = page.canTest
-    ? ["test", "ui", "tech"]
-    : ["ui", "tech"];
+    ? ["test", "ui", "tech", "product"]
+    : ["ui", "tech", "product"];
   const { drag, onDown, onMove, onUp } = useSeatDrag({
     // Dropped on a thing (or the empty board): called over to it.
     dropped: (seat, on) => {

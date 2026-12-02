@@ -1,17 +1,19 @@
 // The reviewers around the table, as the page draws them: the UI expert
-// with round glasses, the tech expert with a hard hat, and the test user
+// with round glasses, the tech expert with a hard hat, the product expert
+// with a bowler, and the test user
 // (Mimic, the tester, with its cap), who tries a prototype as a persona.
 
 import type { ExplorationPage } from "@/api/client";
 import type { KoboldHat } from "@/components/kobold-face";
 
-export type ReviewerId = "ui" | "tech";
+export type ReviewerId = "ui" | "tech" | "product";
 export type SeatId = ReviewerId | "test";
 export type Review = ExplorationPage["reviews"][number];
 
 export const SEATS: Record<SeatId, { hat: KoboldHat; color: string }> = {
   ui: { hat: "glasses", color: "#6d4ad8" },
   tech: { hat: "hardhat", color: "#c2410c" },
+  product: { hat: "bowler", color: "#15803d" },
   test: { hat: "cap", color: "#e64f86" },
 };
 

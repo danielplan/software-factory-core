@@ -306,11 +306,13 @@
     "name": {
       "ui": "Esperto UI",
       "tech": "Esperto tecnico",
+      "product": "Esperto di prodotto",
       "test": "Utente di prova"
     },
     "about": {
       "ui": "Guarda come funziona per i tuoi clienti.",
       "tech": "Cerca i punti deboli di come funziona dietro gli schermi.",
+      "product": "Controlla che il piano abbia senso nel suo insieme per l'attività.",
       "test": "Una persona prova un prototipo, pensando ad alta voce."
     },
     "dragHint": "Trascina {{name}} su qualcosa nella lavagna, o clicca",
@@ -374,6 +376,7 @@
       "by": {
         "ui": "esperto UI",
         "tech": "esperto tecnico",
+        "product": "esperto di prodotto",
         "all": "revisori"
       },
       "from_one": "da {{count}} vostra decisione",

@@ -374,13 +374,16 @@ on, go on.
 
 ## The reviewers
 
-Two reviewers sit around the table: the **UI expert** (how it looks and works
-for the customers) and the **tech expert** (holes in how it works behind the
-screens). The team calls one over to a thing on the board by dragging it there,
+Three reviewers sit around the table: the **UI expert** (how it looks and
+works for the customers), the **tech expert** (holes in how it works behind
+the screens) and the **product expert** (whether the plan makes sense as a
+whole for the business: rules that clash, numbers that don't add up, cases
+nobody thought of, what they need rather than what they asked for). The team calls one over to a thing on the board by dragging it there,
 or asks you ("UI expert, have a look"): then call it with `call_reviewer`,
 naming the thing, and what they asked if they asked something. Never call one
 on your own: each raises its hand by itself when something it watches
-changes (a new prototype, a choice about how it works).
+changes (a new prototype, a choice about how it works, the plan's Tech or
+Product part written).
 
 A reviewer looks in a conversation of its own, and its notes land on the
 board. You hear them with the team's next words. Don't repeat them. When the

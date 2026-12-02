@@ -29,13 +29,13 @@ export function fixWords(review: Review, note: ReviewNote): string {
   return `Please fix note ${String(note.n)} of the ${REVIEWER_NAMES[review.by]}${toWords(review, "on")}: ${note.where}: ${note.what}${suggestionWords(note)} (A change to a prototype goes to the maker; a change to the plan goes on the card.)`;
 }
 
-// A tech note the team keeps as it is, said to Doodle as their words: it
-// goes on the plan card's Tech part as a decision taken knowingly, with
-// their reason and when to look at it again.
+// A tech or product note the team keeps as it is, said to Doodle as their
+// words: it goes on the plan card's Tech or Product part as a decision
+// taken knowingly, with their reason and when to look at it again.
 export function keptWords(review: Review, note: ReviewNote): string {
   const reason = note.reason ? ` Our reason: ${note.reason}` : "";
   const again = note.fineIf ? ` It is fine as long as ${note.fineIf}.` : "";
-  return `We keep note ${String(note.n)} of the ${REVIEWER_NAMES[review.by]} as it is: ${note.what}${reason}${again} Write it on the plan card's Tech part as a decision we took knowingly, with when to look at it again; don't change the plan otherwise.`;
+  return `We keep note ${String(note.n)} of the ${REVIEWER_NAMES[review.by]} as it is: ${note.what}${reason}${again} Write it on the plan card's ${review.by === "product" ? "Product" : "Tech"} part as a decision we took knowingly, with when to look at it again; don't change the plan otherwise.`;
 }
 
 function suggestionWords(note: ReviewNote): string {

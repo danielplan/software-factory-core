@@ -226,10 +226,11 @@ Doodle checks that the idea still matches what the person wants:
 
 ## The reviewers
 
-Two reviewers sit **around the table** at the top of the board: the **UI
-expert** (how it looks and works for the customers) and the **tech expert**
-(holes in how it works behind the screens), and, with Testing, the **test
-user** (a persona who tries a prototype). Called over, not run as a step
+Three reviewers sit **around the table** at the top of the board: the **UI
+expert** (how it looks and works for the customers), the **tech expert**
+(holes in how it works behind the screens) and the **product expert**
+(whether the plan makes sense as a whole for the business), and, with
+Testing, the **test user** (a persona who tries a prototype). Called over, not run as a step
 ([decision 0024](../../decisions/0024-reviewers-are-called-over.md)):
 
 - **Calling one.** Drag it onto a thing on the board ("look here first";
@@ -238,7 +239,8 @@ user** (a persona who tries a prototype). Called over, not run as a step
   `call_reviewer`. No question is needed: it does its usual check. It always
   looks at the whole board and picks what matters for its part (the UI
   expert the screens, the tech expert the plan's Tech part, its choices and
-  the code). The test
+  the code, the product expert the plan as a whole: its rules, numbers and
+  what it is for). The test
   user dropped on a prototype starts a test of it as the exploration's first
   persona: use it the way you would on an ordinary day, with what the
   prototype is for. A persona and the maker never work on the same
@@ -251,7 +253,7 @@ user** (a persona who tries a prototype). Called over, not run as a step
   or kept like a reviewer's note, and Doodle hears it.
 - **Looking.** Each look is a Claude Code conversation of its own,
   read-only (no editing; git only to read the prototype's branch), with its
-  guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan
+  guide (`ui-expert.md`, `tech-expert.md`, `product-expert.md`). It reads the board, the plan
   card, every prototype's code and the pictures of it running (it must open
   them), the product, its notes before, what is new on the board since its
   last look (`saw`), and the team's house rules and what it kept before for
@@ -268,6 +270,22 @@ user** (a persona who tries a prototype). Called over, not run as a step
   whenever a fact makes a note sharper (general words only), and name the
   established source they lean on (ATAM, ISO/IEC 25010, OWASP, GDPR; for
   UI, usability heuristics and accessibility guidelines).
+- **How the product expert thinks.** Like an experienced product owner
+  sitting next to the team, because Doodle mostly does what the team says
+  and nobody else asks "does this add up?". It says back what the team wants
+  to achieve and asks of each part whether it serves it (what they need, not
+  only what they asked for), puts the plan's rules side by side with each
+  other and with the product's decisions, works one real example through the
+  numbers, and plays the cases through (undoing, zero/one/too many, time,
+  two at once, who pays and who gains, what is there already, what nobody
+  said). It leaves notes only when something does not add up; an empty
+  look is fine. When there is one obvious right way it says it in one plain
+  line; only when the ways lead to really different consequences does it
+  lay them out (two, rarely three) with what each gains and costs. An idea
+  the team may not know gets one plain sentence. It does not judge the look
+  or how it is
+  built. It names the method it leans on (jobs to be done, specification by
+  example, pre-mortem).
 - **Asking back.** When its judgement depends on one fact, it asks one
   question on the board, answered there or in the panel; the same
   conversation goes on.
@@ -281,10 +299,12 @@ user** (a persona who tries a prototype). Called over, not run as a step
   says whether it is hard or easy to change later (`undo`) and when the
   team's way is fine (`fineIf`); a tech note kept goes to Doodle, which
   writes it on the plan card's Tech part as a decision taken knowingly,
-  with the team's reason and when to look at it again.
+  with the team's reason and when to look at it again; a product note kept
+  goes the same way to the Product part.
 - **A raised hand.** A prototype made or changed makes the UI expert look by
   itself; a new choice about how it works (`area: tech`) or a line written
-  in the plan's Tech part, the tech expert. It waits a moment (90 seconds),
+  in the plan's Tech part, the tech expert; a line written in the plan's
+  Product part, the product expert. It waits a moment (90 seconds),
   looks at the whole board starting from what is new since its last look,
   and does not look when nothing changed or more than once in ten minutes.
   Its hand stays up until the team opens it.

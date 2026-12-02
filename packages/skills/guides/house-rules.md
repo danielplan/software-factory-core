@@ -1,6 +1,7 @@
 # The team's house rules
 
-The reviewers (the UI expert and the tech expert) leave notes on the team's
+The reviewers (the UI expert, the tech expert and the product expert) leave
+notes on the team's
 explorations, and the team decides each one: fixes it, or keeps it as it is,
 sometimes saying why. Every decision is logged. You read the log and propose
 a house rule only where it shows one: something this team decided should
@@ -17,7 +18,7 @@ proposal; you never decide for them.
   again at a second shop".
 - Never propose again a rule that is there already (confirmed, proposed or
   turned down), or one saying the same in other words.
-- Each rule says whom it is for (`ui`, `tech` or `all`) and `from`: the
+- Each rule says whom it is for (`ui`, `tech`, `product` or `all`) and `from`: the
   decision ids it comes from (such as `D-4`).
 - At most three proposals, each under twenty words, in plain words. None is
   fine, and usual.

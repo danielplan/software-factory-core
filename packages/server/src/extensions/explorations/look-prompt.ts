@@ -63,6 +63,7 @@ export function lookPrompt(
 const GUIDES: Record<Reviewer, string[]> = {
   ui: ["ui-expert.md", "ui-rulebook.md"],
   tech: ["tech-expert.md"],
+  product: ["product-expert.md"],
 };
 
 export function lookGuide(by: ReviewBy): string {

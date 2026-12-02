@@ -305,11 +305,13 @@
     "name": {
       "ui": "UI-Profi",
       "tech": "Technik-Profi",
+      "product": "Produkt-Profi",
       "test": "Testnutzer"
     },
     "about": {
       "ui": "Schaut, wie es für eure Kundschaft funktioniert.",
       "tech": "Sucht Lücken darin, wie es hinter den Bildschirmen funktioniert.",
+      "product": "Prüft, ob der Plan als Ganzes fürs Geschäft Sinn ergibt.",
       "test": "Eine Persona probiert einen Prototyp aus und denkt laut."
     },
     "dragHint": "Zieh {{name}} auf etwas auf dem Board, oder klick",
@@ -372,6 +374,7 @@
       "by": {
         "ui": "UI-Profi",
         "tech": "Technik-Profi",
+        "product": "Produkt-Profi",
         "all": "Prüfer"
       },
       "from_one": "aus {{count}} eurer Entscheidungen",

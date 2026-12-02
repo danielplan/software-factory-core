@@ -1,9 +1,9 @@
-// The reviewers of an exploration: the UI expert and the tech expert. The
+// The reviewers of an exploration: the UI, tech and product experts. The
 // team calls one over to a thing on the board (or to the whole board),
 // with or without a question; Doodle can call one on the team's word; and
 // each raises its hand by itself when something it watches changes (a
 // prototype made, a choice drawn). Each look is a conversation of its own
-// (guides ui-expert.md, tech-expert.md), read-only: it reads the board,
+// (guides ui-expert.md, tech-expert.md, product-expert.md), read-only: it reads the board,
 // the plan card, the prototype's code and pictures, the product, and the
 // team's house rules, and answers with one question back or a few
 // numbered notes. The team fixes a note (Doodle takes it up), keeps it as
@@ -206,7 +206,7 @@ export class ExplorationReviewers {
       ...(changed.reason ? { reason: changed.reason } : {}),
     });
     if (state === "fix") this.options.fix(exploration, fixWords(review, note));
-    if (state === "kept" && review.by === "tech")
+    if (state === "kept" && (review.by === "tech" || review.by === "product"))
       this.options.fix(exploration, keptWords(review, changed));
     if (now.notes.every((one) => one.state !== "open"))
       void proposeRules(this.options).then(() => {
