@@ -24,7 +24,7 @@ import {
   TestProblem,
 } from "../../kobble/browser.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { NewSignal, SignalsPlug } from "../../plugs/signals.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
 import { inLanguage } from "../../language.ts";
 import { BrowserConsole } from "./browser-console.ts";
 import { askedOf, newTest, type TestDraft } from "./new-test.ts";
@@ -40,7 +40,6 @@ import {
   stepNumber,
 } from "./prompts.ts";
 import { BrowserRecorder } from "./recorder.ts";
-import { fileFindings } from "./findings-go.ts";
 import { failedRequests, type Recording, reproOf } from "./repro.ts";
 
 export type TestOptions = {
@@ -50,9 +49,9 @@ export type TestOptions = {
   store: () => KobbleStore;
   // Personas' plug: who is tested (Testing needs Personas).
   personas: () => PersonasPlug | null;
-  // Where findings go: Signals (none: nothing filed), or a prototype's own.
+  // Signals' plug, where the findings go; none while Signals is not
+  // installed, and then a test files nothing.
   signals: () => SignalsPlug | null;
-  prototypeTested?: (test: PersonaTest, findings: NewSignal[]) => void;
   // The apps a persona can be sent into, for writing the story.
   apps: () => App[];
   // The address of the app under test, started on this computer: the
@@ -323,7 +322,9 @@ export class TestRuns {
       at: this.now(),
       repro: (moment) => reproOf(test, of, moment),
     });
-    return fileFindings(this.options, test, reported);
+    return (this.options.signals()?.report(reported) ?? []).map(
+      (signal) => signal.id,
+    );
   }
 
   private async ask(

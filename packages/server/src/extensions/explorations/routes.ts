@@ -10,6 +10,7 @@ import {
   askOverMinutes,
   type Claude,
   type KobbleStore,
+  type PersonaTest,
 } from "@software-factory/core";
 
 import type { Route } from "../../http.ts";
@@ -28,7 +29,9 @@ import {
   newExploration,
   startExploration,
 } from "./actions.ts";
+import { withThing } from "./board-things.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
+import { prototypeBranch, prototypeOf } from "./versions.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
@@ -42,9 +45,6 @@ import { explorationPage, explorationsView } from "./views.ts";
 import type { Browser } from "../../kobble/browser.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
-import { testPrototype } from "./test-prototype.ts";
-import { ExplorationReviewers } from "./reviewers.ts";
-import { reviewRoutes } from "./review-routes.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -73,25 +73,13 @@ export function servedExplorations(options: ExplorationsOptions) {
   const worlds = new ExplorationWorlds(options);
   const talks = new ExplorationTalks({ ...options, worlds });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
-  const reviewers = new ExplorationReviewers({
-    ...options,
-    heard: (id, words) => {
-      talks.personDid(id, words);
-    },
-    fix: (id, words) => {
-      talks.sayNow(id, words, []);
-    },
-  });
-  toldOfPrototypes(prototypes, talks, reviewers);
+  toldOfPrototypes(prototypes, talks);
   // A restart while a maker was at work: it carries on.
   prototypes.pickUpCutOff();
   // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
   const handOffNow = handOffRunner(handOffs, prototypes, options);
-  talks.makeWith({
-    ...makersFor(store, prototypes, options, handOffNow),
-    reviewing: reviewers,
-  });
+  talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // A button: done, then the page is told.
   const button =
     (act: (body: unknown) => unknown): Route =>
@@ -100,14 +88,8 @@ export function servedExplorations(options: ExplorationsOptions) {
       options.onChange();
       return answer ?? {};
     };
-  const making = (id: string, key: string) =>
-    prototypes.mode.runOf(id, key).making;
   const routes = {
-    ...readRoutes(store, { talks, prototypes, handOffs, reviewers }, options),
-    ...reviewRoutes(store, button, {
-      reviewers,
-      test: (body) => testPrototype(store(), options.testing(), body, making),
-    }),
+    ...readRoutes(store, { talks, prototypes, handOffs }, options),
     ...buttonRoutes(store, button, {
       talks,
       prototypes,
@@ -125,7 +107,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     // Test: a test on the prototype's branch, as the exploration's
     // first persona; it shows on the prototype's card.
     testRoute: button((body) => ({
-      test: testPrototype(store(), options.testing(), body, making),
+      test: testPrototype(store(), options.testing(), body),
     })),
     close: () => {
       prototypes.close();
@@ -140,7 +122,7 @@ function makersFor(
   prototypes: ExplorationPrototypes,
   options: ExplorationsOptions,
   handOffNow: HandOffNow,
-): Omit<Parameters<ExplorationTalks["makeWith"]>[0], "reviewing"> {
+): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
     make: (id, ...asked) => {
@@ -190,17 +172,47 @@ function makersFor(
   };
 }
 
+// Test: a test on the prototype's branch, as the exploration's
+// first persona; it shows on the prototype's card.
+function testPrototype(
+  store: KobbleStore,
+  testing: TestsPlug | null,
+  body: unknown,
+): PersonaTest {
+  const exploration = explorationOf(store, field(body, "id"));
+  const key = field(body, "key");
+  const board = store.board(exploration.id);
+  const persona = exploration.personas[0];
+  const made = prototypeOf(board, key);
+  if (!made) throw new Refused(`${exploration.id} has no prototype ${key}.`);
+  if (!persona)
+    throw new Refused("Testing needs a persona: this exploration has none.");
+  if (!testing)
+    throw new Refused(
+      "Testing is not installed: install it in the Marketplace (#extensions) to test a prototype.",
+    );
+  const test = testing.start({
+    persona,
+    task: field(body, "task"),
+    on: prototypeBranch(exploration.id, key),
+  });
+  store.saveBoard(
+    exploration.id,
+    withThing(board, { ...made, tests: [...made.tests, test.id] }),
+  );
+  return test;
+}
+
 function readRoutes(
   store: () => KobbleStore,
   on: {
     talks: ExplorationTalks;
     prototypes: ExplorationPrototypes;
     handOffs: HandOffs;
-    reviewers: ExplorationReviewers;
   },
   options: ExplorationsOptions,
 ): Record<string, Route> {
-  const { talks, prototypes, handOffs, reviewers } = on;
+  const { talks, prototypes, handOffs } = on;
   return {
     "GET /api/kobble/explorations/picture": (_body, url) => {
       const file = store().ownFile(
@@ -238,7 +250,6 @@ function readRoutes(
         unmade: unmadeIn(options.project, store().board(exploration.id)),
         personas: options.personas(),
         testing: options.testing(),
-        doing: (review) => reviewers.doingOf(review),
       });
     },
   };

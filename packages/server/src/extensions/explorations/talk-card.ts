@@ -34,8 +34,6 @@ export function cardTools(
     store: () => KobbleStore;
     onChange: () => void;
     act: (act: Act) => string;
-    // The plan's tech part written: the tech expert raises its hand.
-    techWritten?: () => void;
   },
 ): CardTools {
   const { id } = on;
@@ -46,11 +44,8 @@ export function cardTools(
     return cardText(next);
   };
   return {
-    writeCard: (area, lines, remove) => {
-      const text = saved(writeLines(card(), area, lines, remove));
-      if (area === "tech") on.techWritten?.();
-      return text;
-    },
+    writeCard: (area, lines, remove) =>
+      saved(writeLines(card(), area, lines, remove)),
     pictureCard: (area, title, diagram) =>
       saved(withPicture(card(), area, title, diagram)),
     estimateCard: (estimate, parts) =>

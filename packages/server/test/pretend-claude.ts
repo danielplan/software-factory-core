@@ -26,9 +26,6 @@ export function pretendClaude(
   const answers: string[][] = [];
   const claude: Claude = {
     async run(options) {
-      // As the real one (WarmClaude): every run is a conversation of its own.
-      if (!options.session?.id)
-        throw new Error("A warm conversation needs a session id.");
       seen.push(options);
       const turn = turns[seen.length - 1];
       if (!turn) return { ok: false, text: "", error: "spawn claude ENOENT" };

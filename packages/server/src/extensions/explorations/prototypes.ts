@@ -41,12 +41,10 @@ import type { ExplorationWorlds } from "./worlds.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { cutOffAsks } from "./cut-off.ts";
 import { addressOf } from "./address.ts";
-import type { TestsPlug } from "../../plugs/tests.ts";
-import { testsOf, waitsForTests } from "./test-wait.ts";
 
 // How a change asked for starts: now (a new run), told (to the maker at
 // work, in its run) or waits (for the run after it).
-export type ChangeStart = "now" | "told" | "waits" | "afterTest";
+export type ChangeStart = "now" | "told" | "waits";
 
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
@@ -59,8 +57,6 @@ type PrototypesOptions = {
   store: () => KobbleStore;
   worlds: ExplorationWorlds;
   onChange: () => void;
-  // Testing's tests: a prototype being tested is not changed under them.
-  testing?: () => TestsPlug | null;
 };
 
 export class ExplorationPrototypes {
@@ -307,26 +303,13 @@ export class ExplorationPrototypes {
     const store = this.options.store();
     const made = prototypeOf(store.board(exploration.id), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-    store.saveBoard(
+    const board = store.saveBoard(
       exploration.id,
       withThing(store.board(exploration.id), {
         ...made,
         changes: [...(made.changes ?? []), request.trim()],
       }),
     );
-    // Asked while a persona tests it: it waits for the test (test-wait.ts).
-    const tests = testsOf(this.options.store, exploration.id, key);
-    const later = () => this.startChange(exploration, key, request);
-    if (waitsForTests(() => this.options.testing?.() ?? null, tests, later))
-      return "afterTest";
-    return this.startChange(exploration, key, request);
-  }
-
-  private startChange(
-    exploration: Exploration,
-    key: string,
-    request: string,
-  ): ChangeStart {
     // Asked while the maker is on it: it waits, and starts by itself once
     // the maker is done.
     if (this.mode.runOf(exploration.id, key).making) {
@@ -335,7 +318,6 @@ export class ExplorationPrototypes {
       this.desk.wait(exploration.id, key, request);
       return "waits";
     }
-    const board = this.options.store().board(exploration.id);
     this.begin(exploration, board, key, request);
     return "now";
   }
