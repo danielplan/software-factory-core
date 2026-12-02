@@ -189,7 +189,7 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the problem and what we heard, draw the picture of how it would work and the one choice that is open first, with two or three ways, and ask what matters most.",
+      "We start this exploration. Read the problem and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
     );
   }
 
