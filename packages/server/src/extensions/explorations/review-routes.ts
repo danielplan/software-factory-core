@@ -16,6 +16,7 @@ import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
 import type { ExplorationReviewers } from "./reviewers.ts";
+import { prototypeOf } from "./versions.ts";
 
 const NOTE_ACTS = ["fix", "keep", "open"] as const;
 
@@ -76,14 +77,8 @@ function moreRoutes(
   return {
     "POST /api/kobble/explorations/review/test": button((body) => {
       const id = field(body, "id");
-      const exploration = store().get("explorations", id);
-      return {
-        test: test({
-          id,
-          key: field(body, "key"),
-          task: `Do the main thing this is for, as you would: ${exploration?.problem || exploration?.title || "try it"}`,
-        }),
-      };
+      const key = field(body, "key");
+      return { test: test({ id, key, task: tryTask(store(), id, key) }) };
     }),
     "POST /api/kobble/explorations/house-rule": button((body) => ({
       rules: changeRule(store(), {
@@ -93,6 +88,16 @@ function moreRoutes(
       }),
     })),
   };
+}
+
+// What the test user is asked to do: use the prototype as on an ordinary
+// day, for what it is for.
+function tryTask(store: KobbleStore, id: string, key: string): string {
+  const made = prototypeOf(store.board(id), key);
+  if (!made) return "Use it the way you would on an ordinary day.";
+  const what = made.difference.trim();
+  const day = `Use “${made.name}” the way you would on an ordinary day`;
+  return what ? `${day}: ${what}` : `${day}.`;
 }
 
 function ruleActOf(act: string): (typeof RULE_ACTS)[number] {

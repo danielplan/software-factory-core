@@ -240,7 +240,12 @@ user** (a persona who tries a prototype). Called over, not run as a step
   expert the screens, the tech expert the plan's Tech part, its choices and
   the code). The test
   user dropped on a prototype starts a test of it as the exploration's first
-  persona.
+  persona: use it the way you would on an ordinary day, with what the
+  prototype is for. A persona and the maker never work on the same
+  prototype at once: it is not tested while the maker changes it, and a
+  change asked while a persona tests it waits and starts by itself once the
+  test is done (`test-wait.ts`), so the persona never meets a page that is
+  gone or half changed.
 - **Looking.** Each look is a Claude Code conversation of its own,
   read-only (no editing; git only to read the prototype's branch), with its
   guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan

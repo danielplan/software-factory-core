@@ -100,11 +100,13 @@ export function servedExplorations(options: ExplorationsOptions) {
       options.onChange();
       return answer ?? {};
     };
+  const making = (id: string, key: string) =>
+    prototypes.mode.runOf(id, key).making;
   const routes = {
     ...readRoutes(store, { talks, prototypes, handOffs, reviewers }, options),
     ...reviewRoutes(store, button, {
       reviewers,
-      test: (body) => testPrototype(store(), options.testing(), body),
+      test: (body) => testPrototype(store(), options.testing(), body, making),
     }),
     ...buttonRoutes(store, button, {
       talks,
@@ -123,7 +125,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     // Test: a test on the prototype's branch, as the exploration's
     // first persona; it shows on the prototype's card.
     testRoute: button((body) => ({
-      test: testPrototype(store(), options.testing(), body),
+      test: testPrototype(store(), options.testing(), body, making),
     })),
     close: () => {
       prototypes.close();

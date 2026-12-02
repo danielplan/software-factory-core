@@ -16,6 +16,8 @@ export function testPrototype(
   store: KobbleStore,
   testing: TestsPlug | null,
   body: unknown,
+  // Whether the maker is at work on it now: then it is not tested.
+  making: (id: string, key: string) => boolean = () => false,
 ): PersonaTest {
   const exploration = explorationOf(store, field(body, "id"));
   const key = field(body, "key");
@@ -28,6 +30,10 @@ export function testPrototype(
   if (!testing)
     throw new Refused(
       "Testing is not installed: install it in the Marketplace (#extensions) to test a prototype.",
+    );
+  if (making(exploration.id, key))
+    throw new Refused(
+      `Prototype ${key} is being changed right now: try it once it is ready.`,
     );
   const test = testing.start({
     persona,
