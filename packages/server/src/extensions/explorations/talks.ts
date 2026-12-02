@@ -34,7 +34,6 @@ import { CHANGE_WORDS } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
-import { callingReviewer, onTheBoard, raisedByChoice } from "./talk-review.ts";
 
 // It reads the product, and the web for what the product cannot tell it
 // (prices, services, rules, how others solve it).
@@ -201,7 +200,15 @@ export class ExplorationTalks {
       act: (act) => this.act(id, act, "kobold").said,
       look: () => this.look(id),
       point: (thing) => {
-        onTheBoard(this.options.store(), id, thing);
+        const store = this.options.store();
+        const exploration = store.get("explorations", id);
+        if (!exploration) throw new Refused(`There is no exploration “${id}”.`);
+        if (
+          !completed(exploration, store.board(id)).things.some(
+            (one) => one.id === thing,
+          )
+        )
+          throw new Refused(`There is no thing “${thing}” on the board.`);
         const times = (this.pointed.get(id)?.times ?? 0) + 1;
         this.pointed.set(id, { thing, times });
         this.options.onChange();
@@ -233,12 +240,10 @@ export class ExplorationTalks {
         return this.look(id);
       },
       addIdea: (idea) => parkIdea(this.options, idea),
-      callReviewer: callingReviewer(this.maker, id),
       ...cardTools({
         ...this.options,
         id,
         act: (act) => this.act(id, act, "kobold").said,
-        techWritten: () => this.maker?.reviewing.raise(id, "tech"),
       }),
     };
   }
@@ -248,12 +253,10 @@ export class ExplorationTalks {
   act(id: string, act: Act, by: "kobold" | "person"): { said: string } {
     const store = this.options.store();
     const exploration = explorationOf(store, id);
-    const before = completed(exploration, store.board(id));
-    const done = applyAct(before, act, by);
+    const done = applyAct(completed(exploration, store.board(id)), act, by);
     if (act.act === "remove") this.maker?.release(id, act.id);
     store.saveBoard(id, done.board);
     this.options.onChange();
-    raisedByChoice(this.maker, id, before, done.board);
     return { said: `${done.said}\n\n${this.look(id)}` };
   }
 

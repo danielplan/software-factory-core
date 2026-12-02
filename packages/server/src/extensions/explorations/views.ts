@@ -13,14 +13,10 @@ import {
   faceOf,
   type Heard,
   type KobbleStore,
-  type HouseRule,
   type PersonaTest,
   type PlanCard,
-  type Review,
   type Thing,
 } from "@software-factory/core";
-
-import { houseRulesOf, reviewsOf } from "./review-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -109,12 +105,6 @@ export type ExplorationPage = {
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
-  // The reviewers' looks, newest last, each with its last step while it
-  // looks; the team's house rules; and whether a persona can be
-  // sent to try a prototype (Testing installed, and a persona to send).
-  reviews: (Review & { doing: string | null })[];
-  rules: HouseRule[];
-  canTest: boolean;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -213,8 +203,6 @@ export function explorationPage(
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
     testing: TestsPlug | null;
-    // What a reviewer's look is doing now.
-    doing: (review: string) => string | null;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
@@ -253,12 +241,6 @@ export function explorationPage(
     unmade: more.unmade,
     card: store.card(exploration.id),
     spec: specOf(store.card(exploration.id), board),
-    reviews: reviewsOf(store, exploration.id).reviews.map((one) => ({
-      ...one,
-      doing: more.doing(one.id),
-    })),
-    rules: houseRulesOf(store).rules,
-    canTest: Boolean(more.testing) && exploration.personas.length > 0,
   };
 }
 

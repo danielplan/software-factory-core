@@ -49,7 +49,6 @@ reads `productSchema` (`packages/core/src/products/product.ts`) and
 | Explorations     | `explorations/X-1/` (`exploration.json`, `board.json`, `conversation.md`, `pictures/`, `handoff.md`) | yes                            |
 | Personas         | `personas/<id>.json`                                                                                 | yes                            |
 | Tests            | `tests/T-0001.json`                                                                                  | yes                            |
-| Reviewers        | `explorations/X-1/reviews.json`, `reviewers/decisions.json`, `reviewers/house-rules.json`            | yes                            |
 | Test screenshots | `test-shots/T-0001/`                                                                                 | no: they stay on this computer |
 
 Each record is JSON, checked against its schema

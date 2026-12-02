@@ -46,9 +46,6 @@ export function serve(host: Host): Served {
     store: host.store,
     personas: () => host.plug("personas"),
     signals: () => host.plug("signals"),
-    prototypeTested: (test, findings) => {
-      host.plug("ideas")?.tested(test, findings);
-    },
     apps: host.apps,
     app: (test) =>
       test.on === "main"

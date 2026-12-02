@@ -60,13 +60,10 @@ function Head({
   );
 }
 
-// The reviewers' own: the UI expert's round glasses and pencil, the tech
-// expert's hard hat.
-export type KoboldHat = PersonaHat | "flop" | "glasses" | "hardhat";
-
-function Hat({ hat, color }: Readonly<{ hat: KoboldHat; color: string }>) {
-  if (hat === "glasses" || hat === "hardhat")
-    return <ReviewerHat hat={hat} color={color} />;
+function Hat({
+  hat,
+  color,
+}: Readonly<{ hat: PersonaHat | "flop"; color: string }>) {
   switch (hat) {
     case "phones":
       return (
@@ -142,63 +139,6 @@ function Hat({ hat, color }: Readonly<{ hat: KoboldHat; color: string }>) {
   }
 }
 
-function ReviewerHat({
-  hat,
-  color,
-}: Readonly<{ hat: "glasses" | "hardhat"; color: string }>) {
-  switch (hat) {
-    case "glasses":
-      return (
-        <>
-          <circle
-            cx={17.3}
-            cy={29}
-            r={4.6}
-            fill="none"
-            stroke={color}
-            strokeWidth={1.6}
-          />
-          <circle
-            cx={26.7}
-            cy={29}
-            r={4.6}
-            fill="none"
-            stroke={color}
-            strokeWidth={1.6}
-          />
-          <path d="M13 19 Q22 12 31 19 Q22 16.5 13 19Z" fill={color} />
-          <rect
-            x={29}
-            y={9}
-            width={3}
-            height={11}
-            rx={1}
-            transform="rotate(25 30 14)"
-            fill="#f2c14e"
-            stroke={color}
-            strokeWidth={0.8}
-          />
-        </>
-      );
-    case "hardhat":
-      return (
-        <>
-          <path d="M11 21.5 Q11 11.5 22 11.5 Q33 11.5 33 21.5 Z" fill={color} />
-          <rect x={9} y={20.5} width={26} height={3} rx={1.5} fill={color} />
-          <rect
-            x={20.6}
-            y={11.2}
-            width={2.8}
-            height={10}
-            rx={1}
-            fill="#fff"
-            opacity={0.55}
-          />
-        </>
-      );
-  }
-}
-
 // A persona's kobold on its coloured tile.
 export function PersonaFace({
   face,
@@ -244,7 +184,7 @@ export function KoboldHead({
 }: Readonly<{
   size?: number;
   className?: string;
-  hat?: KoboldHat;
+  hat?: PersonaHat | "flop";
   color?: string;
   // Eyes closed: a resting kobold.
   asleep?: boolean;
