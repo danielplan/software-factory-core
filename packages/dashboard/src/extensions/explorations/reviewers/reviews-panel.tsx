@@ -2,7 +2,7 @@
 // the panel it opens over the conversation: each look, newest first, with
 // who looked at what and why it came (called by the team, through Doodle,
 // or a raised hand), its question back, its sentence and its notes; and
-// what the reviewers learned about the team. A raised hand opened here goes
+// the team's house rules. A raised hand opened here goes
 // down.
 
 import { Glasses, X } from "lucide-react";
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { callOver } from "./bench";
-import { LearnedLines } from "./learned-lines";
+import { HouseRulesList } from "./house-rules";
 import { useReviewsPanel } from "./panel-state";
 import { ReviewNote } from "./review-note";
 import { type Review, SEATS, targetOf, waiting } from "./who";
@@ -101,7 +101,7 @@ export function ReviewsPanel({ page }: Readonly<{ page: ExplorationPage }>) {
             focused={panel.focus === review.id}
           />
         ))}
-        <LearnedLines lines={page.learned} />
+        <HouseRulesList rules={page.rules} />
       </div>
     </aside>
   );

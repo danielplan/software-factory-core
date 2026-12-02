@@ -1,7 +1,8 @@
 // What a reviewer is told when it is called over: who called it and to
 // what, the board, the plan card, the prototype it looks at (its branch
 // and the pictures of it running, which it must open), what it said before
-// in this exploration, and what it learned about the team. And how its
+// in this exploration, the team's house rules and what it turned down for
+// a reason. And how its
 // answer is read back: the JSON block it ends with.
 
 import { existsSync, readdirSync } from "node:fs";
@@ -10,7 +11,6 @@ import { join } from "node:path";
 import {
   type Board,
   type Exploration,
-  type LearnedLine,
   NOTE_SOURCES,
   type Review,
   type Reviewer,
@@ -37,7 +37,10 @@ export type PromptInput = {
   before: Review[];
   // What changed on the board since its last look; none on its first.
   changed: string[] | null;
-  learned: LearnedLine[];
+  // The house rules the team confirmed, for this reviewer.
+  rules: string[];
+  // Notes of its the team kept, with their reason, anywhere.
+  turnedDown: string[];
   products: string;
 };
 
@@ -62,9 +65,14 @@ export function reviewPrompt(input: PromptInput): string {
     "## What you said before in this exploration",
     ...beforeLines(input.before),
     "",
-    "## What you learned about this team",
-    ...(input.learned.length > 0
-      ? input.learned.map((line) => `- ${line.text}`)
+    "## The team's house rules (they decided these; they win over your rulebook)",
+    ...(input.rules.length > 0
+      ? input.rules.map((rule) => `- ${rule}`)
+      : ["(none yet)"]),
+    "",
+    "## What the team kept as it is before, and why (don't raise it again)",
+    ...(input.turnedDown.length > 0
+      ? input.turnedDown.map((one) => `- ${one}`)
       : ["(nothing yet)"]),
     "",
     "## The products",

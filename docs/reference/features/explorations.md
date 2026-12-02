@@ -246,7 +246,8 @@ user** (a persona who tries a prototype). Called over, not run as a step
   guide (`ui-expert.md`, `tech-expert.md`). It reads the board, the plan
   card, every prototype's code and the pictures of it running (it must open
   them), the product, its notes before, what is new on the board since its
-  last look (`saw`), and what it learned about the team. While it looks, it
+  last look (`saw`), and the team's house rules and what it kept before for
+  a reason. While it looks, it
   sits on the corner of the thing it was pointed at and says what it is
   doing.
 - **How the tech expert thinks.** Like the developer sitting next to the
@@ -281,14 +282,26 @@ user** (a persona who tries a prototype). Called over, not run as a step
   Its hand stays up until the team opens it.
   Doodle hears the notes with the team's next words and takes up the first
   when the topic at hand is settled.
-- **What they learned.** Once every note of a look is fixed or kept, a short
-  conversation (`reviewers-learn.md`) rewrites a few lines about the team,
-  shown in the panel, where the team changes or removes any line.
+- **Where their knowledge comes from.** The UI expert has a rulebook
+  (`ui-rulebook.md`): Nielsen's usability heuristics, WCAG 2.2 AA, Apple's
+  and Material's platform guidelines and GOV.UK's proven patterns, each rule
+  with an id and its link, cited in a note's `source` (source kind
+  `rulebook`). The tech expert names the method or source it leans on.
+- **The decisions and the house rules.** Every Fix it, Keep it (with its
+  reason) and Open again is logged and never rewritten. Once every note of a
+  look is decided, a short conversation (`house-rules.md`) reads the log and
+  may propose a **house rule**, only from a reason the team gave or the same
+  decision twice, pointing at the decisions it came from. In the panel the
+  team says **Yes, that's a rule** or **Not right** (kept, so it is not
+  proposed again), and can say a confirmed rule in its own words or remove
+  it. Looks get the confirmed rules, which win over the rulebook, and the
+  notes kept for a reason.
 
 Kept as `reviews.json` beside the board (`reviewSchema`, core
-`kobble/reviews.ts`) and `kobble/reviewers/learned.json` for the whole
-factory; the server's side is `reviewers.ts`, `review-prompt.ts`,
-`review-routes.ts` and `learning.ts`, the page's `reviewers/`.
+`kobble/reviews.ts`), and for the whole factory
+`kobble/reviewers/decisions.json` and `kobble/reviewers/house-rules.json`,
+all in git; the server's side is `reviewers.ts`, `review-prompt.ts`,
+`review-routes.ts` and `house-rules.ts`, the page's `reviewers/`.
 
 ## The hand-off
 

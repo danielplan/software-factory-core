@@ -1,7 +1,8 @@
 // Where the reviewers' looks are kept: beside an exploration's board
-// (reviews.json), and what they learned about the team for the whole
-// factory (kobble/reviewers/learned.json). Written whole each time, through
-// a file beside it, so a half-written file is never read.
+// (reviews.json); and, for the whole factory, what the team decided about
+// their notes (kobble/reviewers/decisions.json, only ever added to) and the
+// house rules (kobble/reviewers/house-rules.json). Written whole each time,
+// through a file beside it, so a half-written file is never read.
 
 import {
   existsSync,
@@ -13,9 +14,12 @@ import {
 import { dirname, join } from "node:path";
 
 import {
+  type Decision,
+  type Decisions,
+  decisionsSchema,
+  type HouseRules,
+  houseRulesSchema,
   type KobbleStore,
-  type Learned,
-  learnedSchema,
   type Reviews,
   reviewsSchema,
 } from "@software-factory/core";
@@ -25,8 +29,8 @@ import { Refused } from "../../refused.ts";
 
 const reviewsFile = (store: KobbleStore, id: string) =>
   join(store.root, "explorations", id, "reviews.json");
-const learnedFile = (store: KobbleStore) =>
-  join(store.root, "reviewers", "learned.json");
+const reviewersFile = (store: KobbleStore, name: string) =>
+  join(store.root, "reviewers", name);
 
 // What the reviewers said about an exploration; none before one looked,
 // or when the file cannot be read.
@@ -44,17 +48,49 @@ export function saveReviews(
   return write(reviewsFile(store, id), reviewsSchema, reviews, "reviews.json");
 }
 
-// What the reviewers learned about the team, for every exploration.
-export function learnedOf(store: KobbleStore): Learned {
-  return readOr(learnedFile(store), learnedSchema, { lines: [] });
+// What the team decided about the reviewers' notes, oldest first.
+export function decisionsOf(store: KobbleStore): Decisions {
+  return readOr(reviewersFile(store, "decisions.json"), decisionsSchema, {
+    decisions: [],
+  });
 }
 
-export function saveLearned(store: KobbleStore, learned: Learned): Learned {
+// One more decision, added at the end; the ones before never change.
+export function logDecision(
+  store: KobbleStore,
+  decision: Omit<Decision, "id" | "at">,
+): Decision {
+  const now = decisionsOf(store).decisions;
+  const added: Decision = {
+    id: `D-${String(now.length + 1)}`,
+    at: new Date().toISOString(),
+    ...decision,
+  };
+  write(
+    reviewersFile(store, "decisions.json"),
+    decisionsSchema,
+    { decisions: [...now, added] },
+    "The decisions",
+  );
+  return added;
+}
+
+// The team's house rules, for every exploration.
+export function houseRulesOf(store: KobbleStore): HouseRules {
+  return readOr(reviewersFile(store, "house-rules.json"), houseRulesSchema, {
+    rules: [],
+  });
+}
+
+export function saveHouseRules(
+  store: KobbleStore,
+  rules: HouseRules,
+): HouseRules {
   return write(
-    learnedFile(store),
-    learnedSchema,
-    learned,
-    "What the reviewers learned",
+    reviewersFile(store, "house-rules.json"),
+    houseRulesSchema,
+    rules,
+    "The house rules",
   );
 }
 

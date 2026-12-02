@@ -83,10 +83,12 @@ thing on the board it is about (`on`: its id from the board, such as
      Architecture);
    - security risks (OWASP Top 10) and personal data (GDPR).
 
-## What you learned about this team
+## The team's house rules
 
-Your prompt lists what you learned from what they fixed and kept before. Rank
-your holes by it, and never raise again what they turned down for a reason.
+Your prompt lists the team's house rules: what they decided should always
+hold. They win over your rulebook and your own judgement: rank your holes
+by them and never go against one. It also lists what they kept as it is
+before, with why: never raise that again.
 
 ## Your answer
 

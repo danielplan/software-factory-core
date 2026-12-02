@@ -343,14 +343,10 @@
       "code": "From the code",
       "plan": "From the plan",
       "product_docs": "From the product's own rules",
+      "rulebook": "From the rulebook",
       "general_knowledge": "General knowledge",
       "web": "From the web"
     },
-    "learned": "What the reviewers learned about you",
-    "learnedAbout": "From what you fixed and kept. Change or remove any line.",
-    "learnedNone": "Nothing yet: they learn from what you fix and keep.",
-    "changeLine": "Change this line",
-    "removeLine": "Remove this line",
     "panelAbout": "Outside eyes on this exploration. They point out what you may have missed; you decide.",
     "close": "Close",
     "none": "Nobody looked yet. Drag a reviewer from the table onto the board.",
@@ -367,6 +363,23 @@
       "hard": "Hard to change later",
       "easy": "Easy to change later"
     },
-    "fineIf": "Fine as it is if {{when}}"
+    "fineIf": "Fine as it is if {{when}}",
+    "rules": {
+      "title": "Your house rules",
+      "about": "What you decided should always hold. The reviewers follow these before their own rules.",
+      "none": "None yet. When you keep a note and say why, a reviewer may suggest one.",
+      "proposes": "A house rule, suggested by the {{name}}",
+      "by": {
+        "ui": "UI expert",
+        "tech": "tech expert",
+        "all": "reviewers"
+      },
+      "from_one": "from {{count}} of your decisions",
+      "from_other": "from {{count}} of your decisions",
+      "yes": "Yes, that's a rule",
+      "no": "Not right",
+      "change": "Say it in your words",
+      "remove": "Remove this rule"
+    }
   }
 }

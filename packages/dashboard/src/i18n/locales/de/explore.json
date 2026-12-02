@@ -343,14 +343,10 @@
       "code": "Aus dem Code",
       "plan": "Aus dem Plan",
       "product_docs": "Aus den Regeln des Produkts",
+      "rulebook": "Aus dem Regelwerk",
       "general_knowledge": "Allgemeines Wissen",
       "web": "Aus dem Web"
     },
-    "learned": "Was die Reviewer über dich gelernt haben",
-    "learnedAbout": "Aus dem, was du behoben und gelassen hast. Ändere oder entferne jede Zeile.",
-    "learnedNone": "Noch nichts: Sie lernen aus dem, was du behebst und lässt.",
-    "changeLine": "Diese Zeile ändern",
-    "removeLine": "Diese Zeile entfernen",
     "panelAbout": "Ein Blick von außen auf diese Erkundung. Sie zeigen, was dir entgangen sein könnte; du entscheidest.",
     "close": "Schließen",
     "none": "Noch hat niemand geschaut. Zieh einen Reviewer vom Tisch aufs Board.",
@@ -367,6 +363,23 @@
       "hard": "Später schwer zu ändern",
       "easy": "Später leicht zu ändern"
     },
-    "fineIf": "So in Ordnung, wenn {{when}}"
+    "fineIf": "So in Ordnung, wenn {{when}}",
+    "rules": {
+      "title": "Eure Hausregeln",
+      "about": "Was ihr entschieden habt, gilt immer. Die Prüfer folgen diesen Regeln vor ihren eigenen.",
+      "none": "Noch keine. Wenn ihr eine Notiz behaltet und sagt warum, kann ein Prüfer eine vorschlagen.",
+      "proposes": "Vorschlag für eine Hausregel ({{name}})",
+      "by": {
+        "ui": "UI-Profi",
+        "tech": "Technik-Profi",
+        "all": "Prüfer"
+      },
+      "from_one": "aus {{count}} eurer Entscheidungen",
+      "from_other": "aus {{count}} eurer Entscheidungen",
+      "yes": "Ja, das ist eine Regel",
+      "no": "Stimmt nicht",
+      "change": "In euren Worten sagen",
+      "remove": "Regel entfernen"
+    }
   }
 }

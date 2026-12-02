@@ -1,13 +1,21 @@
-// A look's first words: the exploration as the store has it now, the
+// A look's guide and first words: the exploration as the store has it now, the
 // reviewer's own notes before (to build on, never to repeat) and what it
-// learned about the team (review-prompt.ts says how they are put).
+// the team's house rules and what it kept as it is before, with why
+// (review-prompt.ts says how they are put).
 
-import type { KobbleStore, Review } from "@software-factory/core";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type { KobbleStore, Review, Reviewer } from "@software-factory/core";
+import { guidesFolder } from "@software-factory/skills";
 
 import { explorationOf } from "./actions.ts";
 import { productPicture } from "./product-picture.ts";
 import { changedSince, reviewPrompt } from "./review-prompt.ts";
-import { learnedOf, reviewsOf } from "./review-files.ts";
+import { decisionsOf, houseRulesOf, reviewsOf } from "./review-files.ts";
+
+// The notes kept for a reason it is told about: the latest ones.
+const TURNED_DOWN = 10;
 
 export function lookPrompt(
   on: { store: () => KobbleStore; root: string; project: string },
@@ -28,11 +36,34 @@ export function lookPrompt(
     review,
     root: on.root,
     before,
-    learned: learnedOf(store).lines.filter(
-      (line) => line.by === review.by || line.by === "all",
-    ),
+    rules: houseRulesOf(store)
+      .rules.filter(
+        (rule) =>
+          rule.state === "confirmed" &&
+          (rule.by === review.by || rule.by === "all"),
+      )
+      .map((rule) => rule.text),
+    turnedDown: decisionsOf(store)
+      .decisions.filter(
+        (one) => one.by === review.by && one.act === "kept" && one.reason,
+      )
+      .slice(-TURNED_DOWN)
+      .map((one) => `${one.what} (why: ${one.reason ?? ""})`),
     products: productPicture(on.root, on.project),
   });
+}
+
+// Its guide: how it thinks and answers, and for the UI expert its rulebook
+// (rules from published sources, cited by id).
+const GUIDES: Record<Reviewer, string[]> = {
+  ui: ["ui-expert.md", "ui-rulebook.md"],
+  tech: ["tech-expert.md"],
+};
+
+export function lookGuide(by: Reviewer): string {
+  return GUIDES[by]
+    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+    .join("\n\n");
 }
 
 // It reads the product, the prototype's branch (git show, git diff) and

@@ -12,7 +12,10 @@ import {
   sawOf,
 } from "../src/extensions/explorations/review-prompt.ts";
 import { raisedByChoice } from "../src/extensions/explorations/talk-review.ts";
-import { learnedOf } from "../src/extensions/explorations/review-files.ts";
+import {
+  decisionsOf,
+  houseRulesOf,
+} from "../src/extensions/explorations/review-files.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The reviewers: the UI expert and the tech expert, called over to a thing
@@ -47,7 +50,7 @@ const reviewsOf = async (
 ) =>
   (await factory.page("X-1")) as unknown as {
     reviews: (Review & { doing: string | null })[];
-    learned: { id: string; text: string }[];
+    rules: { id: string; text: string; state: string; from: string[] }[];
   };
 
 test("called over to a prototype, the UI expert looks read-only, opens its pictures and leaves numbered notes", async () => {
@@ -143,16 +146,16 @@ test("a reviewer asks one thing back; the team's answer continues the same conve
   }
 });
 
-test("a note fixed goes to Doodle as the team's words; once all are decided the reviewers learn, and the team can change what they learned", async () => {
+test("a note fixed goes to Doodle as the team's words; every decision is logged; once all are decided a house rule is proposed, and only the team confirms it", async () => {
   const factory = await explorationsFactory([
     { calls: [], reply: NOTES },
     // Doodle, told to fix note 1.
     { calls: [], reply: "I'll have it changed." },
-    // What the reviewers learn.
+    // A house rule proposed from the decisions.
     {
       calls: [],
       reply:
-        '```json\n{"lines": [{"by": "ui", "text": "Phone first: their customers order on the go", "from": "fixed note 1"}]}\n```',
+        '```json\n{"proposals": [{"by": "ui", "text": "Bakeries double their order: keep doubling", "from": ["D-2", "D-9"]}]}\n```',
     },
   ]);
   try {
@@ -185,16 +188,41 @@ test("a note fixed goes to Doodle as the team's words; once all are decided the 
     assert.equal(kept.status, 200);
     const page = await until(
       () => reviewsOf(factory),
-      (now) => now.learned.length === 1,
+      (now) => now.rules.length === 1,
     );
     assert.match(factory.seen[2]?.prompt ?? "", /why: Bakeries really double/);
-    const line = page.learned[0];
-    assert.ok(line);
-    assert.equal(line.text, "Phone first: their customers order on the go");
-    await factory.press("/learned", { line: line.id, text: "Phone first" });
-    assert.equal(learnedOf(factory.store).lines[0]?.text, "Phone first");
-    await factory.press("/learned", { line: line.id });
-    assert.deepEqual(learnedOf(factory.store).lines, []);
+    // Both decisions logged, in order, with the reason.
+    assert.deepEqual(
+      decisionsOf(factory.store).decisions.map((one) => [
+        one.id,
+        one.n,
+        one.act,
+        one.reason ?? null,
+      ]),
+      [
+        ["D-1", 1, "fix", null],
+        ["D-2", 2, "kept", "Bakeries really double their order"],
+      ],
+    );
+    // Proposed, pointing only at decisions there are; the reviewers don't
+    // look with it until the team confirms it.
+    const rule = page.rules[0];
+    assert.ok(rule);
+    assert.equal(rule.state, "proposed");
+    assert.deepEqual(rule.from, ["D-2"]);
+    await factory.press("/house-rule", { rule: rule.id, act: "confirm" });
+    assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
+    await factory.press("/house-rule", {
+      rule: rule.id,
+      act: "change",
+      text: "Doubling is normal here",
+    });
+    assert.equal(
+      houseRulesOf(factory.store).rules[0]?.text,
+      "Doubling is normal here",
+    );
+    await factory.press("/house-rule", { rule: rule.id, act: "remove" });
+    assert.deepEqual(houseRulesOf(factory.store).rules, []);
   } finally {
     factory.close();
   }

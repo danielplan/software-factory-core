@@ -4,14 +4,13 @@
 // each raises its hand by itself when something it watches changes (a
 // prototype made, a choice drawn). Each look is a conversation of its own
 // (guides ui-expert.md, tech-expert.md), read-only: it reads the board,
-// the plan card, the prototype's code and pictures, the product, and what
-// it learned about the team, and answers with one question back or a few
+// the plan card, the prototype's code and pictures, the product, and the
+// team's house rules, and answers with one question back or a few
 // numbered notes. The team fixes a note (Doodle takes it up), keeps it as
-// it is, or asks why; what they did teaches the reviewers (learning.ts).
+// it is, or asks why; what they did is logged, and may lead to a house
+// rule (house-rules.ts).
 
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import {
   type Claude,
@@ -20,12 +19,11 @@ import {
   type ReviewNote,
   type Reviewer,
 } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
 
 import { Refused } from "../../refused.ts";
-import { reviewsOf, saveReviews } from "./review-files.ts";
+import { logDecision, reviewsOf, saveReviews } from "./review-files.ts";
 import { explorationOf } from "./actions.ts";
-import { LOOK_RIGHTS, lookPrompt } from "./look-prompt.ts";
+import { LOOK_RIGHTS, lookGuide, lookPrompt } from "./look-prompt.ts";
 import {
   changedSince,
   readAnswer,
@@ -33,7 +31,7 @@ import {
   type ReviewAnswer,
   sawOf,
 } from "./review-prompt.ts";
-import { learnFrom } from "./learning.ts";
+import { proposeRules } from "./house-rules.ts";
 import { fixWords, heardWords, keptWords, toWords } from "./review-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
@@ -197,11 +195,21 @@ export class ExplorationReviewers {
       ...review,
       notes: review.notes.map((one) => (one.n === n ? changed : one)),
     });
+    logDecision(this.options.store(), {
+      exploration,
+      review: id,
+      n,
+      by: review.by,
+      what: note.what,
+      suggestion: note.suggestion,
+      act: state,
+      ...(changed.reason ? { reason: changed.reason } : {}),
+    });
     if (state === "fix") this.options.fix(exploration, fixWords(review, note));
     if (state === "kept" && review.by === "tech")
       this.options.fix(exploration, keptWords(review, changed));
     if (now.notes.every((one) => one.state !== "open"))
-      void learnFrom(this.options, now).then(() => {
+      void proposeRules(this.options).then(() => {
         this.options.onChange();
       });
     return now;
@@ -249,10 +257,7 @@ export class ExplorationReviewers {
         cwd: this.options.project,
         prompt,
         ...LOOK_RIGHTS,
-        instructions: readFileSync(
-          join(guidesFolder, `${review.by === "ui" ? "ui" : "tech"}-expert.md`),
-          "utf8",
-        ),
+        instructions: lookGuide(review.by),
         session: { id: review.session, resume },
         timeLimitMs: TIME_LIMIT_MS,
         onActivity: (line) => {

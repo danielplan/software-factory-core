@@ -13,14 +13,14 @@ import {
   faceOf,
   type Heard,
   type KobbleStore,
-  type LearnedLine,
+  type HouseRule,
   type PersonaTest,
   type PlanCard,
   type Review,
   type Thing,
 } from "@software-factory/core";
 
-import { learnedOf, reviewsOf } from "./review-files.ts";
+import { houseRulesOf, reviewsOf } from "./review-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -110,10 +110,10 @@ export type ExplorationPage = {
   // while nothing is written.
   spec: string | null;
   // The reviewers' looks, newest last, each with its last step while it
-  // looks; what they learned about the team; and whether a persona can be
+  // looks; the team's house rules; and whether a persona can be
   // sent to try a prototype (Testing installed, and a persona to send).
   reviews: (Review & { doing: string | null })[];
-  learned: LearnedLine[];
+  rules: HouseRule[];
   canTest: boolean;
 };
 
@@ -257,7 +257,7 @@ export function explorationPage(
       ...one,
       doing: more.doing(one.id),
     })),
-    learned: learnedOf(store).lines,
+    rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
   };
 }

@@ -40,7 +40,7 @@ through Testing) when Testing is installed.
 - **Its own conversation.** Each look runs apart from Doodle, read-only,
   with its own guide (`ui-expert.md`, `tech-expert.md`). It does not see
   Doodle's reasoning, only the board, the plan card, the prototype's code and
-  pictures, the product, and what it learned about the team.
+  pictures, the product, and the team's house rules.
 - **Questions, not changes.** It asks one thing back when its judgement
   depends on it, then leaves at most three notes, each naming where its
   knowledge came from. The team fixes a note (Doodle takes it up), keeps it
@@ -51,8 +51,12 @@ through Testing) when Testing is installed.
   nothing changed and at most once in ten minutes, and its hand stays up until the team opens it. Doodle hears its
   notes with the team's next words and raises the first when the topic at
   hand is settled.
-- **It learns the team.** What the team fixed and kept (and why) becomes a
-  few lines the next look starts from, which the team can change.
+- **Grounded, and it learns the team.** The UI expert cites a rulebook from
+  published sources (usability heuristics, WCAG 2.2, platform guidelines,
+  GOV.UK patterns); the tech expert names the established method or source
+  it leans on. Every decision on a note is logged and never rewritten; from
+  it a reviewer proposes a house rule ("one shop for now"), which counts
+  only once the team confirms it, and wins over the rulebook.
 
 ### Consequences
 
@@ -61,7 +65,10 @@ through Testing) when Testing is installed.
 - Good, because each note says where it came from, so it can be checked.
 - Bad, because each look costs a Claude Code run (about a minute); raised
   hands are limited for that reason.
-- Bad, because what they learn is kept for the whole factory, not for one
+- Good, because the house rules and the decisions they came from are in
+  git, readable and traceable, and nothing counts that the team did not
+  confirm.
+- Bad, because the house rules are kept for the whole factory, not for one
   person: Kobble does not know who sits at the computer.
 
 ## More Information

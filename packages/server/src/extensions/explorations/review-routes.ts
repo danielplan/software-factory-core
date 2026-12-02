@@ -2,7 +2,8 @@
 // the whole board), answering the question it asked back, what the team
 // does with a note (fix it, keep it, open it again), a raised hand seen,
 // sending a persona to try a prototype (the test user, through Testing),
-// and changing or taking away a line the reviewers learned.
+// and the team's house rules: confirming, turning down, changing or
+// taking one away.
 
 import {
   type KobbleStore,
@@ -13,7 +14,7 @@ import {
 import { field, optionalText, text } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
-import { changeLearned } from "./learning.ts";
+import { changeRule, RULE_ACTS } from "./house-rules.ts";
 import type { ExplorationReviewers } from "./reviewers.ts";
 
 const NOTE_ACTS = ["fix", "keep", "open"] as const;
@@ -66,7 +67,7 @@ export function reviewRoutes(
   };
 }
 
-// The test user, and the lines the reviewers learned.
+// The test user, and the house rules.
 function moreRoutes(
   store: () => KobbleStore,
   button: (act: (body: unknown) => unknown) => Route,
@@ -84,13 +85,21 @@ function moreRoutes(
         }),
       };
     }),
-    "POST /api/kobble/explorations/learned": button((body) => ({
-      lines: changeLearned(store(), {
-        line: field(body, "line"),
+    "POST /api/kobble/explorations/house-rule": button((body) => ({
+      rules: changeRule(store(), {
+        rule: field(body, "rule"),
+        act: ruleActOf(field(body, "act")),
         ...(optionalText(body, "text") ? { text: text(body, "text") } : {}),
       }),
     })),
   };
+}
+
+function ruleActOf(act: string): (typeof RULE_ACTS)[number] {
+  const found = RULE_ACTS.find((one) => one === act);
+  if (!found)
+    throw new Refused(`Do what with the rule? ${RULE_ACTS.join(", ")}.`);
+  return found;
 }
 
 function reviewerOf(by: string): Reviewer {

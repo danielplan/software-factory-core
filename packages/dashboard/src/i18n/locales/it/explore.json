@@ -344,14 +344,10 @@
       "code": "Dal codice",
       "plan": "Dal piano",
       "product_docs": "Dalle regole del prodotto",
+      "rulebook": "Dal regolamento",
       "general_knowledge": "Conoscenza generale",
       "web": "Dal web"
     },
-    "learned": "Cosa hanno imparato i revisori su di te",
-    "learnedAbout": "Da ciò che hai corretto e lasciato. Cambia o togli qualsiasi riga.",
-    "learnedNone": "Ancora niente: imparano da ciò che correggi e lasci.",
-    "changeLine": "Cambia questa riga",
-    "removeLine": "Togli questa riga",
     "panelAbout": "Occhi esterni su questa esplorazione. Indicano ciò che potresti non aver visto; decidi tu.",
     "close": "Chiudi",
     "none": "Nessuno ha ancora guardato. Trascina un revisore dal tavolo sulla lavagna.",
@@ -369,6 +365,24 @@
       "hard": "Difficile da cambiare dopo",
       "easy": "Facile da cambiare dopo"
     },
-    "fineIf": "Va bene così se {{when}}"
+    "fineIf": "Va bene così se {{when}}",
+    "rules": {
+      "title": "Le vostre regole di casa",
+      "about": "Quello che avete deciso deve valere sempre. I revisori le seguono prima delle proprie regole.",
+      "none": "Ancora nessuna. Quando tenete una nota e dite perché, un revisore può proporne una.",
+      "proposes": "Proposta di regola di casa ({{name}})",
+      "by": {
+        "ui": "esperto UI",
+        "tech": "esperto tecnico",
+        "all": "revisori"
+      },
+      "from_one": "da {{count}} vostra decisione",
+      "from_many": "da {{count}} vostre decisioni",
+      "from_other": "da {{count}} vostre decisioni",
+      "yes": "Sì, è una regola",
+      "no": "Non è giusto",
+      "change": "Ditela a parole vostre",
+      "remove": "Togli questa regola"
+    }
   }
 }

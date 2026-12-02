@@ -19,7 +19,7 @@ import {
   planCardSchema,
 } from "../../../../core/src/kobble/plan.ts";
 import {
-  learnedLineSchema,
+  houseRuleSchema,
   reviewSchema,
 } from "../../../../core/src/kobble/reviews.ts";
 import type {
@@ -180,7 +180,7 @@ export const explorationPageSchema = z.object({
   card: planCardSchema.nullable(),
   spec: z.string().nullable(),
   reviews: z.array(reviewSchema.extend({ doing: z.string().nullable() })),
-  learned: z.array(learnedLineSchema),
+  rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
 }) satisfies z.ZodType<ServedPage>;
 

@@ -3,9 +3,10 @@
 // themselves), each looking in a conversation of its own. What each look
 // gave is kept beside the board (reviews.json): the question it asked back,
 // one sentence, and a few numbered notes, each with what the team did with
-// it. What the reviewers learned from the team's answers is kept for the
-// whole factory (kobble/reviewers/learned.json), so the next look starts
-// from it.
+// it. What the team decided is logged (kobble/reviewers/decisions.json)
+// and the house rules it led to are kept for the whole factory
+// (kobble/reviewers/house-rules.json), both in git, so the next look starts
+// from them.
 
 import { z } from "zod";
 
@@ -16,13 +17,14 @@ export type Reviewer = (typeof REVIEWERS)[number];
 
 // Where a note's knowledge came from: what is in front of it (the
 // prototype, the code), what the team decided (the plan, the board), the
-// product's own rules (its docs), general knowledge (a named rule) or the
-// web (a page).
+// product's own rules (its docs), the reviewer's rulebook (published
+// sources), general knowledge (a named principle) or the web (a page).
 export const NOTE_SOURCES = [
   "prototype",
   "code",
   "plan",
   "product_docs",
+  "rulebook",
   "general_knowledge",
   "web",
 ] as const;
@@ -95,19 +97,48 @@ export const reviewsSchema = z.strictObject({
 });
 export type Reviews = z.infer<typeof reviewsSchema>;
 
-// What the reviewers learned about the team: a few lines, each from what
-// the team kept or changed, which the team can change or take away.
-export const learnedLineSchema = z.strictObject({
-  id: z.string().regex(/^L-\d+$/),
+// What the team decided about the reviewers' notes, one entry each time:
+// fixed, kept (with its reason) or opened again. Only ever added to, so
+// the house rules can always point back to where they came from.
+export const DECISION_ACTS = ["fix", "kept", "open"] as const;
+
+export const decisionSchema = z.strictObject({
+  id: z.string().regex(/^D-\d+$/),
+  at: z.iso.datetime(),
+  exploration: z.string(),
+  review: z.string(),
+  n: z.number().int().positive(),
+  by: z.enum(REVIEWERS),
+  what: z.string(),
+  suggestion: z.string(),
+  act: z.enum(DECISION_ACTS),
+  reason: z.string().optional(),
+});
+export type Decision = z.infer<typeof decisionSchema>;
+
+export const decisionsSchema = z.strictObject({
+  decisions: z.array(decisionSchema),
+});
+export type Decisions = z.infer<typeof decisionsSchema>;
+
+// The team's house rules: what this team decided should always hold ("phone
+// first", "one shop for now"), which win over the reviewers' rulebook. A
+// reviewer proposes one from the decisions; only the team confirms it. One
+// turned down stays, so it is not proposed again.
+export const HOUSE_RULE_STATES = ["proposed", "confirmed", "rejected"] as const;
+
+export const houseRuleSchema = z.strictObject({
+  id: z.string().regex(/^H-\d+$/),
   by: z.enum([...REVIEWERS, "all"]),
   text: text,
-  // What it was learned from, in a few words.
-  from: z.string(),
+  state: z.enum(HOUSE_RULE_STATES),
+  // The decisions it came from.
+  from: z.array(z.string()),
   added: z.iso.datetime(),
 });
-export type LearnedLine = z.infer<typeof learnedLineSchema>;
+export type HouseRule = z.infer<typeof houseRuleSchema>;
 
-export const learnedSchema = z.strictObject({
-  lines: z.array(learnedLineSchema).max(30),
+export const houseRulesSchema = z.strictObject({
+  rules: z.array(houseRuleSchema).max(60),
 });
-export type Learned = z.infer<typeof learnedSchema>;
+export type HouseRules = z.infer<typeof houseRulesSchema>;
