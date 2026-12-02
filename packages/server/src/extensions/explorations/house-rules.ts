@@ -5,6 +5,7 @@
 // more than once. Only the team confirms a rule; one turned down stays, so
 // it is not proposed again. The reviewers look with the confirmed ones.
 
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -64,6 +65,8 @@ export async function proposeRules(on: {
       readOnly: true,
       tools: [],
       instructions: readFileSync(join(guidesFolder, "house-rules.md"), "utf8"),
+      // A conversation of its own (the warm runner needs one).
+      session: { id: randomUUID(), resume: false },
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: () => {},
     })
