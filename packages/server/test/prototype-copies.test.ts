@@ -11,6 +11,7 @@ import {
   copyProblem,
   homeOf,
   removeIdeaCopies,
+  versionWorkspace,
 } from "../src/prototypes/copies.ts";
 import { inGit } from "./git-project.ts";
 
@@ -35,6 +36,29 @@ test("an exploration's copies and what was left beside them are removed; its bra
   removeIdeaCopies(project, "X-2");
   removeIdeaCopies(project, "../shop");
   assert.ok(existsSync(project));
+});
+
+test("a copy that could not be made is not left behind, so it is never taken for the version", async () => {
+  const project = join(mkdtempSync(join(tmpdir(), "copies-")), "shop");
+  mkdirSync(project);
+  writeFileSync(join(project, "README.md"), "Shop\n");
+  inGit(project);
+  const git = (...args: string[]) =>
+    execFileSync(GIT, args, { cwd: project, encoding: "utf8" });
+  // The version's branch is checked out somewhere else already.
+  const elsewhere = join(project, "..", "elsewhere");
+  git("worktree", "add", "--quiet", "-b", "proto/X-1-a", elsewhere, "main");
+  const folder = join(homeOf(project), "X-1", "a");
+  await assert.rejects(
+    versionWorkspace(project, {
+      name: "Prototype A",
+      folder,
+      branch: "proto/X-1-a",
+      env: {},
+    }),
+    /could not be made/,
+  );
+  assert.equal(existsSync(folder), false);
 });
 
 test("why a copy could not be made is said in plain words", () => {

@@ -298,5 +298,88 @@
     "copied": "Kopiert",
     "decisions": "Entscheidungen",
     "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
+  },
+  "reviewers": {
+    "table": "Am\nTisch",
+    "button": "Reviews",
+    "name": {
+      "ui": "UI-Profi",
+      "tech": "Technik-Profi",
+      "test": "Testnutzer"
+    },
+    "about": {
+      "ui": "Schaut, wie es für eure Kundschaft funktioniert.",
+      "tech": "Sucht Lücken darin, wie es hinter den Bildschirmen funktioniert.",
+      "test": "Eine Persona probiert einen Prototyp aus und denkt laut."
+    },
+    "dragHint": "Zieh {{name}} auf etwas auf dem Board, oder klick",
+    "callLabel": "{{name}} rufen",
+    "handUp": "Hat eine Frage",
+    "lookAt": "Anschauen",
+    "tryWhich": "Welcher Prototyp?",
+    "wholeBoard": "Das ganze Board",
+    "askOptional": "Etwas Bestimmtes anschauen? (optional)",
+    "haveALook": "Schau es dir an",
+    "tryIt": "Ausprobieren",
+    "testNeedsPrototype": "Der Testnutzer probiert einen Prototyp: zieh ihn auf einen.",
+    "looking": "schaut es sich an…",
+    "notesPill_one": "{{name}} · {{count}} Notiz",
+    "notesPill_other": "{{name}} · {{count}} Notizen",
+    "asksFirst": "{{name}} fragt zuerst",
+    "yourAnswer": "Deine Antwort",
+    "answer": "Antworten",
+    "fix": "Beheben",
+    "keep": "So lassen",
+    "why": "Warum?",
+    "openAgain": "Wieder öffnen",
+    "whyKeep": "Warum so lassen? (optional)",
+    "state": {
+      "fix": "An Doodle zum Beheben gegeben",
+      "kept": "So gelassen",
+      "open": "Offen"
+    },
+    "source": {
+      "prototype": "Aus dem Prototyp",
+      "code": "Aus dem Code",
+      "plan": "Aus dem Plan",
+      "product_docs": "Aus den Regeln des Produkts",
+      "rulebook": "Aus dem Regelwerk",
+      "general_knowledge": "Allgemeines Wissen",
+      "web": "Aus dem Web"
+    },
+    "panelAbout": "Ein Blick von außen auf diese Erkundung. Sie zeigen, was dir entgangen sein könnte; du entscheidest.",
+    "close": "Schließen",
+    "none": "Noch hat niemand geschaut. Zieh einen Reviewer vom Tisch aufs Board.",
+    "called": {
+      "team": "Von dir zu {{target}} gerufen",
+      "doodle": "Von Doodle zu {{target}} gerufen",
+      "hand": "Meldet sich zu {{target}}"
+    },
+    "again": "Nochmal",
+    "youSaid": "du hast gesagt: {{answer}}",
+    "nothing": "Nichts Wichtiges: Für mich passt es.",
+    "wholeBoardIn": "das ganze Board",
+    "undo": {
+      "hard": "Später schwer zu ändern",
+      "easy": "Später leicht zu ändern"
+    },
+    "fineIf": "So in Ordnung, wenn {{when}}",
+    "rules": {
+      "title": "Eure Hausregeln",
+      "about": "Was ihr entschieden habt, gilt immer. Die Prüfer folgen diesen Regeln vor ihren eigenen.",
+      "none": "Noch keine. Wenn ihr eine Notiz behaltet und sagt warum, kann ein Prüfer eine vorschlagen.",
+      "proposes": "Vorschlag für eine Hausregel ({{name}})",
+      "by": {
+        "ui": "UI-Profi",
+        "tech": "Technik-Profi",
+        "all": "Prüfer"
+      },
+      "from_one": "aus {{count}} eurer Entscheidungen",
+      "from_other": "aus {{count}} eurer Entscheidungen",
+      "yes": "Ja, das ist eine Regel",
+      "no": "Stimmt nicht",
+      "change": "In euren Worten sagen",
+      "remove": "Regel entfernen"
+    }
   }
 }

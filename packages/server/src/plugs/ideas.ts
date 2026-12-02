@@ -3,7 +3,13 @@
 // (Explore, and the "already" check), the core's setup, Personas (a
 // mission on a prototype) and the Factory (the cards explorations became).
 
-import type { Exploration, KobbleSignal } from "@software-factory/core";
+import type {
+  Exploration,
+  KobbleSignal,
+  PersonaTest,
+} from "@software-factory/core";
+
+import type { NewSignal } from "./signals.ts";
 
 export type Idea = {
   title: string;
@@ -27,6 +33,10 @@ export type IdeasPlug = {
   // The address of a prototype, by its branch, opened for a persona: where
   // a persona's mission on it runs.
   prototype: (branch: string, persona: string) => Promise<string>;
+  // A persona's test of a prototype is done: what they ran into goes back
+  // to the prototype in its exploration, never to Signals (which is for the
+  // product people use).
+  tested: (test: PersonaTest, findings: NewSignal[]) => void;
   // The board's cards explorations were handed off as: the card's number,
   // the exploration, its title, and the key of the prototype agreed (none
   // without one).
