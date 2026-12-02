@@ -277,6 +277,42 @@ test("a persona stuck on a day lives no more days; what the browser reported goe
   assert.equal(page.test.stuck, 1);
 });
 
+test("a test of a prototype files no signals: what the persona ran into goes back to the prototype", async () => {
+  const { folder, store } = acmeStore();
+  const claude: Claude = {
+    run: (options) =>
+      Promise.resolve({
+        ok: true,
+        text: options.prompt.startsWith("Part 2")
+          ? '{"signals":[{"type":"bug","text":"Done added it all again.","step":1}]}'
+          : JSON.stringify({
+              steps: [
+                { did: "Tapped Done", expected: "Closed", asExpected: false },
+              ],
+            }),
+      }),
+  };
+  const back: { test: string; findings: string[] }[] = [];
+  const runs = runsOf(store, folder, {
+    claude,
+    prototypeTested: (test, findings) => {
+      back.push({ test: test.id, findings: findings.map((one) => one.text) });
+    },
+  });
+  const signalsBefore = store.all("signals").length;
+  const started = runs.start({
+    persona: "mia",
+    task: "Refill the basket",
+    on: "proto/X-1-a",
+  });
+  await runs.settled();
+  assert.deepEqual(back, [
+    { test: started.id, findings: ["Done added it all again."] },
+  ]);
+  assert.deepEqual(store.get("tests", started.id)?.signals, []);
+  assert.equal(store.all("signals").length, signalsBefore);
+});
+
 test("a test needs a persona and what happens on their days; one at a time for each", () => {
   const { folder, store } = acmeStore();
   const runs = runsOf(store, folder, {

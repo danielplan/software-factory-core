@@ -134,12 +134,28 @@ export async function versionWorkspace(
   try {
     await workspace.prepareLocalBranch(copy.branch);
   } catch (error) {
+    // A half-made copy (on the base branch, say) must not stay, or the next
+    // start would take it for the version.
+    forgetCopy(project, copy.folder);
     const message = error instanceof Error ? error.message : String(error);
     throw new Refused(
       `The copy of ${copy.name} could not be made: ${copyProblem(message, baseBranch)}`,
     );
   }
   return workspace;
+}
+
+function forgetCopy(project: string, folder: string): void {
+  try {
+    git(project, ["worktree", "remove", "--force", folder]);
+  } catch {
+    rmSync(folder, { recursive: true, force: true });
+    try {
+      git(project, ["worktree", "prune"]);
+    } catch {
+      // Nothing to forget.
+    }
+  }
 }
 
 // Why git could not make a copy, in plain words: the two a new project
