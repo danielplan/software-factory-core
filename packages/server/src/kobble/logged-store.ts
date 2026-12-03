@@ -19,7 +19,8 @@ import {
 } from "./usage-log.ts";
 
 export class LoggedStore extends KobbleStore {
-  private readonly usage: UsageLog;
+  // Also for records kept beside the store (the reviewers' looks).
+  readonly usage: UsageLog;
   private readonly project: string;
 
   constructor(factory: string, project: string, usage: UsageLog) {
