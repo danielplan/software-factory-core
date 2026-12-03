@@ -161,13 +161,14 @@ export function MineNote({ item }: Readonly<{ item: Note }>) {
 }
 
 export function MineLink({ item }: Readonly<{ item: Link }>) {
+  const mine = useMine();
   return (
     <Card
       item={item}
       width={280}
       icon={<Link2 aria-hidden className="size-3 flex-none text-blue" />}
     >
-      <LinkBody item={item} />
+      <LinkBody item={item} picture={mine.picture} />
     </Card>
   );
 }

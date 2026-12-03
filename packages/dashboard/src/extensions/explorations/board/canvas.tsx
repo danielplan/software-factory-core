@@ -42,6 +42,7 @@ import {
   ProblemNode,
 } from "./things";
 import { FileNode } from "./file-node";
+import { LinkNode } from "./link-node";
 import { FloatingEdge } from "./floating-edge";
 import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
 import { AddToolbar } from "./mine/add-toolbar";
@@ -65,6 +66,7 @@ const NODE_TYPES: NodeTypes = {
   concept: ConceptNode,
   picture: PictureNode,
   file: FileNode,
+  link: LinkNode,
   topic: TopicFrame,
 };
 
