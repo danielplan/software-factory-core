@@ -66,35 +66,37 @@ export function TinkerSaid({
           <Clock job={job} now={now} />
         </div>
         <p className="font-medium text-foreground">{headlineOf(job, now, t)}</p>
-        {working && <AtWork doing={run?.doing ?? null} next={job.next ?? []} />}
+        {working && <Doing doing={run?.doing ?? null} />}
         {said.text && (
           <div className="text-foreground-2">
             <Markdown text={said.text} />
           </div>
         )}
+        {working && <Next next={job.next ?? []} />}
       </div>
     </div>
   );
 }
 
-// What Tinker does now, and the changes next in line.
-function AtWork({
-  doing,
-  next,
-}: Readonly<{ doing: VersionRun["doing"]; next: string[] }>) {
+// What Tinker does now.
+function Doing({ doing }: Readonly<{ doing: VersionRun["doing"] }>) {
   const t = useTranslation().t;
   return (
-    <>
-      <p className="text-muted-foreground">
-        {doing ? t(`explore.doing.${doing}`) : t("explore.tinker.starting")}
-      </p>
-      {next.length > 0 && (
-        <p className="text-muted-foreground">
-          <span className="font-medium">{t("explore.tinker.next")}</span>{" "}
-          {next.join(" · ")}
-        </p>
-      )}
-    </>
+    <p className="text-muted-foreground">
+      {doing ? t(`explore.doing.${doing}`) : t("explore.tinker.starting")}
+    </p>
+  );
+}
+
+// The changes next in line, asked while Tinker works.
+function Next({ next }: Readonly<{ next: string[] }>) {
+  const t = useTranslation().t;
+  if (next.length === 0) return null;
+  return (
+    <p className="border-t border-line-soft pt-1 text-muted-foreground">
+      <span className="font-medium">{t("explore.tinker.next")}</span>{" "}
+      {next.join(" · ")}
+    </p>
   );
 }
 
