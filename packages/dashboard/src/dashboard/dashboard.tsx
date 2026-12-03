@@ -7,6 +7,7 @@ import { Shell } from "@/components/shell";
 import { ConnectPage } from "@/connect/connect-page";
 import { ExplorationPage } from "@/explorations/exploration-page";
 import { ExplorationsPage } from "@/explorations/explorations-page";
+import { HomePage } from "@/home/home-page";
 import { FactoryPage } from "@/factory/factory-page";
 import { movedHash, type Place, placeOf } from "@/lib/routes";
 import { PersonasPage } from "@/personas/personas-page";
@@ -85,6 +86,8 @@ function PageBody({
   switch (page) {
     case "connect":
       return <ConnectPage trackers={trackersOf(state.addOns)} />;
+    case "home":
+      return <HomePage />;
     case "signals":
       return <SignalsPage open={open} app={state.company.name} />;
     case "personas":

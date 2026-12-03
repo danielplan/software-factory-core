@@ -1,5 +1,6 @@
 import {
   FlaskConical,
+  House,
   Inbox,
   Menu,
   Settings,
@@ -31,6 +32,7 @@ type Item = { page: Page; name: string; icon: ReactNode };
 // "build". Workshop and Settings sit quietly under the kobold's card.
 const GROUPS: Item[][] = [
   [
+    { page: "home", name: "Home", icon: <House aria-hidden /> },
     { page: "signals", name: "Signals", icon: <Inbox aria-hidden /> },
     {
       page: "explore",

@@ -6,6 +6,7 @@
 // Explorations is still the page "explore", and the Factory board "build":
 // their addresses stay as they were.
 export const PAGES = [
+  "home",
   "signals",
   "explore",
   "build",
@@ -24,7 +25,7 @@ export type Place = {
 };
 
 // The page shown when the address names none: what came in.
-const FIRST: Page = "signals";
+const FIRST: Page = "home";
 
 // The old pages and where they are now.
 const MOVED = new Map([
