@@ -79,7 +79,8 @@
     "file": "File",
     "link": "Link",
     "sketch": "Disegno",
-    "mark": "Segno"
+    "mark": "Segno",
+    "concept": "Concetto"
   },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
@@ -195,7 +196,8 @@
     "moveDown": "Sposta {{name}} giù",
     "pickAmount": "Scegli un valore",
     "amount": "{{value}} {{unit}}",
-    "checked": "letto il {{day}}"
+    "checked": "letto il {{day}}",
+    "conceptHere": "Qui:"
   },
   "doing": {
     "start": "Prepararsi",

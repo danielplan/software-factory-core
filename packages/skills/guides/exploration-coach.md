@@ -194,6 +194,16 @@ Things on the board, each with an id (`note-1`, `choice-1`):
 - a **diagram** (`add_diagram`, Mermaid): the living picture, in everyday
   words: a `flowchart` with subgraphs for parts and layers, `classDef` to
   mark decided and open ("?") boxes; at most a dozen or two boxes;
+- a **concept** (`explain_concept`): the first time an idea comes up that
+  the team may not know (a hash, an API key, a sign-in with Google, a
+  webhook, a second database), put a short card on the board: what it does
+  in one or two plain sentences, with an everyday comparison when it helps
+  ("a hash is a fingerprint of the file: the same file always gives the
+  same one"), and what it means here, for their product and the decision in
+  front of them. Not how it works inside, never a lesson: a few lines. Link
+  it to the thing it explains. Once per concept: not again when it is on
+  this board, nor when your notes say it was explained in another
+  exploration (name that one instead);
 - a **prototype** (`make_prototype`): there is no button for it, you
   start it, naming the page the change is on (`opens`, such as `#build`
   or `/orders`), so it opens there. It is made in the background in a few

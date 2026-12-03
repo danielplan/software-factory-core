@@ -17,7 +17,8 @@ Explorations until someone explores it.
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
-side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), small
+side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), **concept cards**
+(below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards
 and pen marks, below). Doodle sorts the board into **groups** by topic, a
@@ -32,6 +33,15 @@ A thing a person moved stays where they put it, outside its group's frame;
 the others move down where a moved thing is, so none ends up under it
 (`packages/dashboard/src/lib/around-placed.ts`). The
 Explorations overview shows each board in small, laid out the same way.
+
+A **concept card** (`explain_concept`) explains an idea the team may not
+know (a hash, an API key, a sign-in with Google) the first time it comes up:
+its name, what it does in one or two plain sentences, and what it means
+here, for their product and the decision in front of them. It is a few
+lines, not a lesson. Each of Doodle's turns names the concepts already
+explained on other explorations' boards
+(`server/src/extensions/explorations/concepts.ts`), so none is explained
+twice; the guide says to point at that exploration instead.
 
 Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes

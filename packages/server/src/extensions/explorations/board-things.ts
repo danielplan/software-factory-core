@@ -243,6 +243,8 @@ function line(
       return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${versionWords(thing)}${changeWords(thing)}`;
     case "diagram":
       return `${head}: ${thing.title}`;
+    case "concept":
+      return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
       return ownLine(head, thing, exploration, all);
