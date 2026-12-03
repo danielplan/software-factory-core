@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.15.6",
+      "date": "2026-12-03",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Explorations work on Windows again.",
+            "text": "A long exploration could stop Kobble on Windows because the instructions for the AI made its command too long. Now they are passed in a file."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Tinker's messages are no longer cut mid-word.",
+            "text": "A long report from Tinker now shows whole. A very long one is shortened where a sentence ends."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A new prototype never starts from an old one.",
+            "text": "Each prototype gets a branch of its own, so a new exploration no longer continues the code of an old prototype with the same number."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Le esplorazioni funzionano di nuovo su Windows.",
+            "text": "Un'esplorazione lunga poteva fermare Kobble su Windows, perché le istruzioni per l'AI rendevano il suo comando troppo lungo. Ora passano in un file."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I messaggi di Tinker non si interrompono più a metà parola.",
+            "text": "Un resoconto lungo di Tinker ora si vede per intero. Uno molto lungo viene accorciato dove finisce una frase."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un nuovo prototipo non parte mai da uno vecchio.",
+            "text": "Ogni prototipo ha un ramo tutto suo, così una nuova esplorazione non continua più il codice di un vecchio prototipo con lo stesso numero."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Erkundungen funktionieren wieder unter Windows.",
+            "text": "Eine lange Erkundung konnte Kobble unter Windows anhalten, weil die Anweisungen für die KI ihren Befehl zu lang machten. Jetzt werden sie in einer Datei übergeben."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Tinkers Nachrichten brechen nicht mehr mitten im Wort ab.",
+            "text": "Ein langer Bericht von Tinker wird jetzt ganz gezeigt. Ein sehr langer wird dort gekürzt, wo ein Satz endet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein neuer Prototyp beginnt nie mit einem alten.",
+            "text": "Jeder Prototyp bekommt einen eigenen Branch, sodass eine neue Erkundung nicht mehr den Code eines alten Prototyps mit derselben Nummer fortsetzt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.5",
       "date": "2026-12-03",
       "notes": {
