@@ -91,3 +91,18 @@ test("the maker's last words: its last paragraph", () => {
     "Changed the list.\nAdded recharts.",
   );
 });
+
+test("long last words are cut where a line or sentence ends, never in a word or a bold pair", () => {
+  const items = Array.from(
+    { length: 30 },
+    (_, n) => `- **Item ${n}:** made-up times for row ${n}.`,
+  ).join("\n");
+  const cut = lastWords(`Read it.\n\n${items}`, 200);
+  assert.ok(cut.length <= 202);
+  assert.ok(cut.endsWith(" …"));
+  assert.equal((cut.match(/\*\*/g) ?? []).length % 2, 0);
+  assert.match(cut, /\.\s…$/);
+  const one = lastWords(`Made it. ${"Words go here. ".repeat(40)}`, 100);
+  assert.match(one, /\. …$/);
+  assert.equal(lastWords("short", 100), "short");
+});
