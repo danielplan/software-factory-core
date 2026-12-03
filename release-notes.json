@@ -1,6 +1,78 @@
 {
   "releases": [
     {
+      "version": "0.15.4",
+      "date": "2026-12-03",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Retrospectives.",
+            "text": "A new extension you can install in the Marketplace. After the builder finishes a card, a kobold looks back at what its agents did and names what went oddly, such as a test that hung or a skill that was missing. Problems in your app become signals. Problems in the factory can be sent to Kobble's feedback board with one click, or by themselves once you switch that on."
+          },
+          {
+            "kind": "New",
+            "title": "Answer a stuck card from another app.",
+            "text": "When the builder gets stuck on a card, another app can answer its question through the app API, and the card moves on."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards built side by side no longer wait in Review.",
+            "text": "When main moved on while a card was built, its merge failed and the card stayed in Review. Now it is built again on the newest main, up to twice, and then merged."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The checks no longer hang after a test runs out of time.",
+            "text": "A test stopped by its time limit could leave a server running, and the checks then waited forever. Now they end and say which test failed."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Retrospettive.",
+            "text": "Una nuova estensione che puoi installare dal Marketplace. Dopo che il costruttore finisce una card, un kobold ripercorre il lavoro dei suoi agenti e segnala ciò che è andato storto, come un test bloccato o una skill mancante. I problemi della tua app diventano segnali. I problemi della fabbrica si possono inviare alla bacheca dei feedback di Kobble con un clic, o da soli se lo attivi."
+          },
+          {
+            "kind": "New",
+            "title": "Rispondere a una card bloccata da un'altra app.",
+            "text": "Quando il costruttore si blocca su una card, un'altra app può rispondere alla sua domanda tramite l'API dell'app, e la card va avanti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le card costruite in parallelo non restano più in Revisione.",
+            "text": "Se main andava avanti mentre una card veniva costruita, il merge falliva e la card restava in Revisione. Ora viene costruita di nuovo sull'ultimo main, fino a due volte, e poi unita."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I controlli non si bloccano più quando un test esaurisce il tempo.",
+            "text": "Un test fermato dal limite di tempo poteva lasciare un server acceso, e i controlli aspettavano per sempre. Ora finiscono e dicono quale test è fallito."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Retrospektiven.",
+            "text": "Eine neue Erweiterung, die du im Marketplace installieren kannst. Nachdem der Baumeister eine Karte fertig hat, schaut ein Kobold zurück, was seine Agenten getan haben, und nennt, was seltsam lief, etwa einen hängenden Test oder einen fehlenden Skill. Probleme deiner App werden zu Signalen. Probleme der Fabrik lassen sich mit einem Klick an Kobbles Feedback-Board senden, oder von selbst, wenn du das einschaltest."
+          },
+          {
+            "kind": "New",
+            "title": "Eine festhängende Karte aus einer anderen App beantworten.",
+            "text": "Wenn der Baumeister bei einer Karte festhängt, kann eine andere App seine Frage über die App-API beantworten, und die Karte geht weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nebeneinander gebaute Karten warten nicht mehr im Review.",
+            "text": "Wenn main weiterging, während eine Karte gebaut wurde, schlug ihr Merge fehl und die Karte blieb im Review. Jetzt wird sie auf dem neuesten main noch einmal gebaut, bis zu zweimal, und dann gemergt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Prüfungen hängen nicht mehr, wenn ein Test seine Zeit überschreitet.",
+            "text": "Ein Test, der an seinem Zeitlimit gestoppt wurde, konnte einen Server laufen lassen, und die Prüfungen warteten dann ewig. Jetzt enden sie und sagen, welcher Test fehlgeschlagen ist."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.3",
       "date": "2026-12-01",
       "notes": {
