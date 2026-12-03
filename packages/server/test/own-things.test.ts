@@ -31,6 +31,9 @@ function pretendTalks() {
 }
 
 const NOTHING = { title: null, site: null, image: null, icon: null };
+// No real browser in the tests: a page's photo cannot be taken here.
+const NO_PHOTO = () => Promise.reject(new Error("No browser in the tests."));
+const NOT_FRAMED = () => Promise.resolve(false);
 
 async function until(done: () => boolean): Promise<void> {
   for (let tries = 0; tries < 100 && !done(); tries++) await settle();
@@ -221,6 +224,8 @@ test("a link is the simple card at once, then gets its page's preview", async ()
           image: { bytes: PNG, kind: "png" as const },
           icon: { bytes: PNG, kind: "png" as const },
         }),
+      photograph: NO_PHOTO,
+      frame: NOT_FRAMED,
       onChange: () => (changed += 1),
     };
     const added = ownThings(on, "X-1", {
@@ -240,7 +245,8 @@ test("a link is the simple card at once, then gets its page's preview", async ()
     assert.equal(card.site, "Shopkeeper");
     assert.ok(card.preview && card.icon);
     assert.ok(factory.store.ownFile("X-1", "pictures", card.preview));
-    assert.equal(changed, 1);
+    // Its preview, and whether its page may be framed.
+    assert.equal(changed, 2);
     // Doodle hears of it once the preview is in.
     assert.deepEqual(did.at(0)?.things, [simple.id]);
   } finally {
@@ -252,7 +258,13 @@ test("a link whose page shares nothing, is slow or fails keeps the simple card",
   const factory = await explorationsFactory();
   try {
     const { talks, did } = pretendTalks();
-    const base = { store: factory.store, talks, onChange: () => undefined };
+    const base = {
+      store: factory.store,
+      talks,
+      photograph: NO_PHOTO,
+      frame: NOT_FRAMED,
+      onChange: () => undefined,
+    };
     ownThings({ ...base, look: () => Promise.resolve(NOTHING) }, "X-1", {
       do: { act: "link", url: "https://docs.example.org/", x: 0, y: 0 },
     });
@@ -444,6 +456,8 @@ test("a thing of the team's keeps its kind in the schema's view of the board", a
         store: factory.store,
         talks,
         look: () => Promise.resolve(NOTHING),
+        photograph: NO_PHOTO,
+        frame: NOT_FRAMED,
         onChange: () => undefined,
       },
       "X-1",

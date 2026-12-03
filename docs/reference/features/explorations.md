@@ -50,7 +50,11 @@ the board's tools: look at the board, add notes, diagrams and choices,
 change and remove things, link them, group them under a topic, point at
 one, mark the prototype to build (with the variant it names, or else the
 one shown), choose an option, and park another idea as an exploration of
-its own.
+its own. It also puts **web pages** on the board (`add_web_page`): a link
+card with the page's address and a short line on what to look at there
+(a competitor's prices, a service's offer), drawn as a card the layout
+places; the page is read and photographed in the background, as a
+person's link is (below).
 
 People move things, press **Build this** on a prototype, choose an option, add pictures
 and click things to attach them to what they type next; Doodle hears what
@@ -92,6 +96,19 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   only pages on the open web, never an address on the computer or its local
   network). The simple card (the site's icon, the address and the title) is
   shown at once and when a page shares no preview, is slow or fails.
+  In the background the server then also asks the page once whether it
+  lets itself be shown in a frame (its `X-Frame-Options` and the
+  `frame-ancestors` rule of its `Content-Security-Policy`; the answer is
+  kept on the link as `framed`), and takes a **photo of the page** at a
+  computer's width (1440 × 900) with Playwright's own command, as the
+  prototypes' pictures are taken, one page at a time, within a minute. The
+  photo is kept in the exploration's `pictures/` folder and Doodle is told
+  its path. A page that may be framed is shown **live** on the card (a
+  sandboxed frame, scrolled without moving the board); one that refuses
+  (most big sites) shows its photo. Both have an **Open the page** button
+  that opens the real page in a new tab. A page that cannot be asked or
+  photographed (too slow, it refuses, on a private network) keeps the card
+  as it was; adding the link never waits for any of this.
 - **Taken in.** A thing fades to "Taken in" only once Doodle has answered
   with it in front of it, never by itself. Marks, pictures, files and links come with
   the person's next message; only the person removes a thing. Doodle may move

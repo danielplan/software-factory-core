@@ -290,9 +290,9 @@ export const thingSchema = z.discriminatedUnion("kind", [
     type: z.string().max(200),
     size: z.number().int().nonnegative(),
   }),
-  // A web address a person put there, with what its page shares: the
-  // title, the site's name and the preview picture and small icon (none
-  // when the page shares none, or could not be read).
+  // A web address a person or the kobold put there, with what its page
+  // shares: the title, the site's name and the preview picture and small
+  // icon (none when the page shares none, or could not be read).
   z.strictObject({
     ...common,
     kind: z.literal("link"),
@@ -301,6 +301,13 @@ export const thingSchema = z.discriminatedUnion("kind", [
     site: text,
     preview: pictureFile.optional(),
     icon: pictureFile.optional(),
+    // A photo of the page as it looks on a computer, once one was taken.
+    page: pictureFile.optional(),
+    // Whether the page lets itself be shown in a frame on the card, once
+    // asked: most big sites do not.
+    framed: z.boolean().optional(),
+    // What to look at there, in a line: the kobold says it when it adds one.
+    lookFor: text.max(200).optional(),
   }),
   // A card a person draws on. Its drawings are the marks on it; its image is
   // the card as last drawn, for the kobold to see.

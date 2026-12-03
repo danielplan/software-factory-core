@@ -1,5 +1,7 @@
 // What the team's own things on a board come to for the kobold, in a line:
-// a picture, any other file (its type and size, and where to read it), a link (with its preview), a sketch card and the pen marks on a
+// a picture, any other file (its type and size, and where to read it), a
+// link (with its preview and the photo of its page; the kobold's own links
+// too, with what to look at there), a sketch card and the pen marks on a
 // card. Each says where to read its picture.
 
 import type { Exploration, Thing } from "@software-factory/core";
@@ -55,7 +57,13 @@ export function ownLine(
     }
     case "link": {
       const seen = reading(exploration, thing.preview, "its preview");
-      return `${head}: ${thing.title}, on ${thing.site}, ${thing.url}${seen}`;
+      const look = thing.lookFor ? `; look at: ${thing.lookFor}` : "";
+      const photo = reading(
+        exploration,
+        thing.page,
+        "the page as it looks on a computer",
+      );
+      return `${head}: ${thing.title}, on ${thing.site}, ${thing.url}${look}${seen}${photo}`;
     }
     case "sketch":
       return `${head}: a drawing${reading(exploration, thing.image)}`;

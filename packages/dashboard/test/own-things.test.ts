@@ -201,6 +201,14 @@ test("the team's own things are on the board's layer, not cards the layout place
     text: "Hi",
   } as Thing;
   const doodles = { ...note, id: "note-2", by: "kobold" } as Thing;
+  // A web page Doodle put there is a card the layout places.
+  const doodlesPage = {
+    ...link,
+    id: "link-2",
+    by: "kobold",
+    place: null,
+    lookFor: "The prices",
+  } as Thing;
   const picture = {
     ...base,
     id: "picture-1",
@@ -216,23 +224,29 @@ test("the team's own things are on the board's layer, not cards the layout place
       link,
       note,
       doodles,
+      doodlesPage,
       picture,
     ].map(onLayer),
-    [true, true, true, true, false, false],
+    [true, true, true, true, false, false, false],
   );
   const page = {
     exploration: { problem: "A problem" },
     board: {
-      things: [sketch("s", 0, 0), link, note, doodles, picture],
+      things: [sketch("s", 0, 0), link, note, doodles, doodlesPage, picture],
       links: [],
     },
     talk: { pointed: null },
   } as never;
   const nodes = nodesOf(page, [], { pointed: null, attached: [] });
-  // Only Doodle's note and the picture are cards on the board.
+  // Only Doodle's note, Doodle's link and the picture are cards on the
+  // board.
   assert.deepEqual(
     nodes.map((n) => n.id),
-    ["note-2", "picture-1"],
+    ["note-2", "link-2", "picture-1"],
+  );
+  assert.deepEqual(
+    ownOf([link, doodlesPage]).links.map((one) => one.id),
+    ["link-1"],
   );
 });
 

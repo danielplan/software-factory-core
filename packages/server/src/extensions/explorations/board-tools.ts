@@ -1,6 +1,6 @@
 // The kobold's tools in an exploration's conversation, served over MCP (the
 // standard way to give Claude new actions): it looks at the board, adds
-// notes, diagrams and choices, changes and removes things, links and
+// notes, diagrams, choices and web pages, changes and removes things, links and
 // unlinks them with a short label, groups them under a topic, points at a
 // thing (the person's view moves there), marks the prototype to build, and
 // starts making an
@@ -30,6 +30,7 @@ import { type MakeAsked, START } from "./makers.ts";
 import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 import { CONCEPT_TOOL } from "./concept-tool.ts";
 import { FROM, fromOf } from "./from-input.ts";
+import { addPageTool, type PageAsked } from "./page-tool.ts";
 
 export type BoardTools = {
   token: string;
@@ -37,6 +38,8 @@ export type BoardTools = {
   look: () => string;
   point: (id: string) => string;
   rename: (change: { title?: string; problem?: string }) => string;
+  // Puts a web page on the board, photographed in the background.
+  addPage: (asked: PageAsked) => string;
   // Parks another idea as an exploration of its own, waiting.
   addIdea: (idea: { title: string; problem: string }) => string;
   // Calls a reviewer over, on the team's word.
@@ -191,6 +194,7 @@ function serverFor(on: BoardTools): McpServer {
     (args) => toolAnswer(() => on.rename(args)),
   );
   addIdeaTool(server, on.addIdea);
+  addPageTool(server, on.addPage);
   addReviewerTool(server, on.callReviewer);
   addPrototypeTools(server, on);
   addDeeperTool(server, on.deeper);

@@ -1,7 +1,8 @@
 // What the team put on the board themselves, sorted out of its things:
 // sketch cards, the pen marks on cards (a sketch or any other), one-line
-// notes and links. Plain rules, so they are checked: which are on the
-// layer, where the pen can draw, how a sketch card grows around its marks.
+// notes and links (Doodle's own links are cards the layout places). Plain
+// rules, so they are checked: which are on the layer, where the pen can
+// draw, how a sketch card grows around its marks.
 
 import type { Thing, ThingNode } from "../nodes";
 
@@ -27,7 +28,7 @@ export function ownOf(things: Thing[]): Own {
     else if (thing.place === null) continue;
     else if (thing.kind === "sketch")
       own.sketches.push({ ...thing, place: thing.place });
-    else if (thing.kind === "link")
+    else if (thing.kind === "link" && thing.by === "person")
       own.links.push({ ...thing, place: thing.place });
     else if (thing.kind === "note" && thing.by === "person")
       own.notes.push({ ...thing, place: thing.place });

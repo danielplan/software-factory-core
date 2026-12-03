@@ -26,10 +26,10 @@ export type ThingNode = Node<ThingData, Thing["kind"]>;
 
 // What the team put on the board themselves is drawn on the board's own
 // layer (mine/), not as cards the layout places: their notes, their links,
-// sketch cards and the pen marks on cards.
+// sketch cards and the pen marks on cards. Doodle's links are laid out.
 export function onLayer(thing: Thing): boolean {
   return (
-    thing.kind === "link" ||
+    (thing.kind === "link" && thing.by === "person") ||
     thing.kind === "sketch" ||
     thing.kind === "mark" ||
     (thing.kind === "note" && thing.by === "person")
@@ -60,6 +60,8 @@ export function widthOf(thing: Thing): number {
       return 300;
     case "file":
       return 280;
+    case "link":
+      return 300;
     case "choice":
       // With its trade-offs, a column per option beside the points' labels.
       return thing.points?.length

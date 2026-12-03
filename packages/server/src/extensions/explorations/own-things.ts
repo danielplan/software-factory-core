@@ -1,18 +1,18 @@
 // What a person puts on an exploration's board themselves, besides pictures
 // (person-acts.ts): a one-line note, a link (with the preview its page
-// shares), a pen stroke on a card, and taking a stroke off again. All are
+// shares and a photo of it, web-pages.ts), a pen stroke on a card, and taking a stroke off again. All are
 // theirs: the kobold may move them, never change or remove them. A note is
 // heard at once; a link, a drawing and a picture come with their next
 // words, and each is marked taken in once the kobold has answered with it.
 
-import type { Board, KobbleStore, Thing } from "@software-factory/core";
+import type { Board, Thing } from "@software-factory/core";
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
-import { savePictureData, saveBytes } from "./board-pictures.ts";
+import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
-import type { Look } from "./link-preview.ts";
 import type { ExplorationTalks } from "./talks.ts";
+import { type PageDealings, readPage, siteOf } from "./web-pages.ts";
 
 const place = { x: z.number(), y: z.number() };
 const point = z.tuple([z.number(), z.number()]);
@@ -48,12 +48,7 @@ const actSchema = z.discriminatedUnion("act", [
 
 type Own = z.infer<typeof actSchema>;
 
-export type Dealings = {
-  store: KobbleStore;
-  talks: ExplorationTalks;
-  look: Look;
-  onChange: () => void;
-};
+export type Dealings = PageDealings & { talks: ExplorationTalks };
 
 const tidy = (value: number) => Math.round(value * 10) / 10;
 
@@ -99,9 +94,6 @@ function addNote(
   return thing;
 }
 
-const siteOf = (address: string) =>
-  new URL(address).hostname.replace(/^www\./, "");
-
 function addLink(
   on: Dealings,
   id: string,
@@ -121,47 +113,13 @@ function addLink(
     site: siteOf(url),
   };
   store.saveBoard(id, withThing(board, thing));
-  void previewed(on, id, thing.id, url).finally(() => {
+  // Doodle hears of it once the preview is in; the photo follows.
+  void readPage(on, id, thing.id, () => {
     talks.personDid(id, `added a link, ${thing.id} (${siteOf(url)})`, [
       thing.id,
     ]);
   });
   return thing;
-}
-
-// The link's card with what its page shares, when it shares something and
-// the card is still there; a page that fails leaves the simple card.
-async function previewed(
-  { store, look, onChange }: Dealings,
-  id: string,
-  thing: string,
-  url: string,
-): Promise<void> {
-  try {
-    const shared = await look(url);
-    const card = store.board(id).things.find((one) => one.id === thing);
-    if (card?.kind !== "link") return;
-    const image = shared.image
-      ? saveBytes(store, id, shared.image.bytes, shared.image.kind)
-      : undefined;
-    const icon = shared.icon
-      ? saveBytes(store, id, shared.icon.bytes, shared.icon.kind)
-      : undefined;
-    const board = store.board(id);
-    store.saveBoard(
-      id,
-      withThing(board, {
-        ...card,
-        title: shared.title?.trim().slice(0, 200) || card.title,
-        site: shared.site?.trim().slice(0, 100) || card.site,
-        ...(image ? { preview: image } : {}),
-        ...(icon ? { icon } : {}),
-      }),
-    );
-    onChange();
-  } catch {
-    // The simple card stays.
-  }
 }
 
 function draw(

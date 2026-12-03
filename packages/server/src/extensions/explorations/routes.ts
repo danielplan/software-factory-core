@@ -18,7 +18,7 @@ import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 import { FileAnswer } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
-import type { Look } from "./link-preview.ts";
+import type { PageReading } from "./web-pages.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import {
@@ -60,10 +60,10 @@ export type ExplorationsOptions = {
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
   testing: () => TestsPlug | null;
-  // How a link's page is read for its preview (the web, but in tests).
-  look?: Look;
   onChange: () => void;
-};
+  // How a link's page is read, asked about frames and photographed, and a
+  // made prototype photographed (the web and Playwright, but in tests).
+} & PageReading;
 
 export function servedExplorations(options: ExplorationsOptions) {
   const { store } = options;
