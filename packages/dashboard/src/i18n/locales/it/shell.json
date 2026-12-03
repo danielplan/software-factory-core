@@ -15,7 +15,8 @@
     "personas": "Personas",
     "extensions": "Marketplace",
     "settings": "Impostazioni",
-    "team": "Il tuo team"
+    "team": "Il tuo team",
+    "retrospectives": "Retrospettive"
   },
   "groups": {
     "work": "Lavoro",

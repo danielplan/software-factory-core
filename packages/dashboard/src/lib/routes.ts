@@ -19,6 +19,7 @@ export const PAGES = [
   "build",
   "testing",
   "releases",
+  "retrospectives",
   "personas",
   "extensions",
   "settings",
