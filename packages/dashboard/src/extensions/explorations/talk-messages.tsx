@@ -1,8 +1,9 @@
 // What was said in the exploration's group chat, the newest in view: the
-// kobold's words as plain text, the person's in a soft bubble, Tinker's as
-// its own member (tinker-said.tsx); the kobold's reply while it writes,
-// with what it is doing, and why it could not answer. What Tinker said
-// while the kobold answers comes after the reply.
+// kobold's words as plain text, the person's in a soft bubble, Tinker's and
+// the Expert's as their own members (tinker-said.tsx, expert-said.tsx); the
+// kobold's reply while it writes, with what it is doing, and why it could
+// not answer; "Expert is thinking…" while the Expert looks. What Tinker
+// said while the kobold answers comes after the reply.
 
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +12,9 @@ import type { ExplorationPage } from "@/api/client";
 import { Markdown } from "@/components/markdown";
 import { stopWords } from "@/i18n/server-texts";
 
+import { ExpertSaid } from "./expert/expert-said";
+import { ExpertThinking } from "./expert/expert-thinking";
+import { ProposedRules } from "./expert/house-rules";
 import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
@@ -25,26 +29,25 @@ export function Messages({
   const end = useRef<HTMLDivElement>(null);
   const said = talk.messages.length + talk.after.length;
   const writing = talk.writing?.length ?? 0;
+  const thinking = page.expert.thinking;
   useEffect(() => {
     const box = end.current;
     if (box) box.scrollTop = box.scrollHeight;
-  }, [said, writing]);
+  }, [said, writing, thinking]);
   return (
     <div
       ref={end}
       className="flex flex-1 flex-col gap-4 overflow-auto px-4 py-4 text-[12.5px] leading-relaxed"
     >
       {talk.messages.map((message, at) => (
-        <Message key={at} message={message} runs={page.runs} />
+        <Message key={at} message={message} page={page} />
       ))}
       {talk.writing !== null && <Writing talk={talk} />}
       {talk.after.map((message, at) => (
-        <Message
-          key={`after-${String(at)}`}
-          message={message}
-          runs={page.runs}
-        />
+        <Message key={`after-${String(at)}`} message={message} page={page} />
       ))}
+      {thinking && <ExpertThinking />}
+      <ProposedRules rules={page.rules} />
       {(talk.problem ?? refused) && (
         <Problem problem={talk.problem} refused={refused} />
       )}
@@ -53,16 +56,19 @@ export function Messages({
 }
 
 // One message of the group chat: Doodle's words as plain text, the
-// person's in a soft bubble, Tinker's as its own member (tinker-said.tsx).
+// person's in a soft bubble, Tinker's and the Expert's as their own
+// members.
 function Message({
   message,
-  runs,
+  page,
 }: Readonly<{
   message: ExplorationPage["talk"]["messages"][number];
-  runs: ExplorationPage["runs"];
+  page: ExplorationPage;
 }>) {
   if (message.from === "tinker")
-    return <TinkerSaid said={message} runs={runs} />;
+    return <TinkerSaid said={message} runs={page.runs} />;
+  if (message.from === "expert")
+    return <ExpertSaid id={page.exploration.id} said={message} />;
   if (message.from === "kobold")
     return (
       <div className="max-w-[94%] self-start">

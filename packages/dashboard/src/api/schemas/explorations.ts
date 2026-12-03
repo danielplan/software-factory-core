@@ -9,7 +9,11 @@ import {
   PERSONA_HATS,
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
-import { tinkerJobSchema } from "../../../../core/src/kobble/conversation.ts";
+import {
+  expertPointSchema,
+  expertReplySchema,
+  tinkerJobSchema,
+} from "../../../../core/src/kobble/conversation.ts";
 import {
   boardSchema,
   explorationSchema,
@@ -19,11 +23,7 @@ import {
   estimateSchema,
   planCardSchema,
 } from "../../../../core/src/kobble/plan.ts";
-import {
-  houseRuleSchema,
-  reviewSchema,
-  roundSchema,
-} from "../../../../core/src/kobble/reviews.ts";
+import { houseRuleSchema } from "../../../../core/src/kobble/expert-records.ts";
 import type {
   ExplorationPage as ServedPage,
   ExplorationRow as ServedRow,
@@ -150,12 +150,15 @@ const versionRunSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<ServedRun>;
 
-// A message of the exploration's group chat: the team's, Doodle's or
-// Tinker's, which carries its job.
+// A message of the exploration's group chat: the team's, Doodle's,
+// Tinker's, which carries its job, or the Expert's, which carries its
+// point (or the point it answers).
 const saidSchema = z.object({
-  from: z.enum(["kobold", "you", "tinker"]),
+  from: z.enum(["kobold", "you", "tinker", "expert"]),
   text: z.string(),
   job: tinkerJobSchema.optional(),
+  point: expertPointSchema.optional(),
+  reply: expertReplySchema.optional(),
 });
 
 // The conversation with the kobold, and Tinker.
@@ -195,9 +198,7 @@ export const explorationPageSchema = z.object({
   unmade: z.array(z.string()),
   card: planCardSchema.nullable(),
   spec: z.string().nullable(),
-  reviews: z.array(reviewSchema.extend({ doing: z.string().nullable() })),
-  rounds: z.array(roundSchema),
-  speakUp: z.boolean(),
+  expert: z.object({ jumpsIn: z.boolean(), thinking: z.boolean() }),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
 }) satisfies z.ZodType<ServedPage>;

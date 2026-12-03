@@ -1,8 +1,8 @@
 // The usage log, for a study of how the factory is used: every change to an
 // exploration is written as one line of JSON to usage.jsonl in the log's
 // folder (what the team and the kobold said, each board, the status, each
-// prototype with its change, each concept explained, each reviewer's look
-// and what the team did with its notes), and the reviewers' settings and
+// prototype with its change, each concept explained, each point of the
+// Expert's and what the team did with it), and the Expert's settings and
 // house rules for the whole factory, on this computer only. Only added to, never
 // rewritten; the folder can be copied as it is. It must never stop anyone's
 // work, so nothing it does can fail a request.
@@ -16,11 +16,8 @@ import type {
   Conversation,
   Decision,
   Exploration,
+  ExpertSettings,
   HouseRules,
-  Review,
-  ReviewerSettings,
-  Reviews,
-  Round,
 } from "@software-factory/core";
 
 export type UsageEvent = { event: string } & Record<string, unknown>;
@@ -93,6 +90,7 @@ export function conversationEvents(
   return after.messages.slice(before.messages.length).map((said) => ({
     event: `${said.from}-said`,
     text: said.text,
+    ...(said.point ? { point: said.point } : {}),
   }));
 }
 
@@ -139,94 +137,14 @@ function conceptEvents(before: Board, after: Board): UsageEvent[] {
   );
 }
 
-// The reviewers' looks at an exploration: each one called (by whom, on
-// what, with what question), the one thing it asked back and the team's
-// answer, what it said with its notes, or why it failed; and each panel
-// look (all three experts at once) with its short list of points.
-export function reviewEvents(before: Reviews, after: Reviews): UsageEvent[] {
-  const events: UsageEvent[] = [];
-  const old = new Map(before.reviews.map((look) => [look.id, look]));
-  const oldRounds = new Map((before.rounds ?? []).map((one) => [one.id, one]));
-  for (const round of after.rounds ?? []) {
-    const was = oldRounds.get(round.id);
-    if (!was) events.push(...panelCalled(round));
-    if (round.status !== "looking" && round.status !== was?.status)
-      events.push({
-        event: `panel-${round.status}`,
-        panel: round.id,
-        said: round.said,
-        points: round.points,
-      });
-  }
-  for (const look of after.reviews)
-    events.push(...lookEvents(old.get(look.id), look));
-  return events;
-}
-
-function panelCalled(round: Round): UsageEvent[] {
-  return [{ event: "panel-called", panel: round.id, called: round.called }];
-}
-
-function lookEvents(was: Review | undefined, look: Review): UsageEvent[] {
-  const which = { review: look.id, by: look.by };
-  return [
-    ...(was ? [] : [calledEvent(look)]),
-    ...talkEvents(was, look).map((one) => ({ ...one, ...which })),
-    ...endEvents(was, look).map((one) => ({ ...one, ...which })),
-  ];
-}
-
-function calledEvent(look: Review): UsageEvent {
-  return {
-    event: "review-called",
-    review: look.id,
-    by: look.by,
-    called: look.called,
-    on: look.on,
-    asked: look.asked,
-    panel: look.round ?? null,
-  };
-}
-
-// The one thing it asked back, and the team's answer.
-function talkEvents(was: Review | undefined, look: Review): UsageEvent[] {
-  const events: UsageEvent[] = [];
-  if (look.question && look.question !== was?.question)
-    events.push({ event: "review-asked", question: look.question });
-  if (look.answer && look.answer !== was?.answer)
-    events.push({ event: "review-answered", answer: look.answer });
-  return events;
-}
-
-// What it said with its notes once done, or why it failed.
-function endEvents(was: Review | undefined, look: Review): UsageEvent[] {
-  if (look.status === was?.status) return [];
-  if (look.status === "failed")
-    return [{ event: "review-failed", problem: look.problem }];
-  if (look.status !== "done") return [];
-  const notes = look.notes.map(
-    ({ n, on, where, what, suggestion, sourceKind, source }) => ({
-      n,
-      on,
-      where,
-      what,
-      suggestion,
-      sourceKind,
-      source,
-    }),
-  );
-  return [{ event: "review-done", said: look.said, notes }];
-}
-
-// What the team did with a reviewer's note: fixed, kept (with its
-// reason) or opened again.
+// What the team did with a point of the Expert's: fixed or kept (with its
+// reason).
 export function decisionEvent(decision: Decision): UsageEvent {
-  const { id, review, n, by, what, suggestion, act, reason } = decision;
+  const { id, point, by, what, suggestion, act, reason } = decision;
   return {
-    event: "note-decided",
+    event: "point-decided",
     decision: id,
-    review,
-    n,
+    point: point ?? null,
     by,
     what,
     suggestion,
@@ -252,14 +170,14 @@ export function houseRuleEvents(
     }));
 }
 
-// Whether the reviewers speak up on their own, when the team switched it.
-export function reviewerSettingEvents(
-  before: ReviewerSettings,
-  after: ReviewerSettings,
+// Whether the Expert jumps in by itself, when the team switched it.
+export function expertSettingEvents(
+  before: ExpertSettings,
+  after: ExpertSettings,
 ): UsageEvent[] {
   return before.speakUp === after.speakUp
     ? []
-    : [{ event: "reviewers-speak-up", on: after.speakUp }];
+    : [{ event: "expert-jumps-in", on: after.speakUp }];
 }
 
 export function prototypesOf(board: Board): Prototype[] {

@@ -1,7 +1,8 @@
 // The conversation about an exploration, as conversation.md keeps it: a
-// group chat of the team, Doodle (the kobold who talks with them) and
-// Tinker, who makes the prototypes. Each message after who said it, in
-// bold; Tinker's starts with its job in a comment.
+// group chat of the team, Doodle (the kobold who talks with them), Tinker,
+// who makes the prototypes, and the Expert, who speaks up when it matters.
+// Each message after who said it, in bold; Tinker's starts with its job in
+// a comment, the Expert's with its point (or the point it answers).
 
 import { z } from "zod";
 
@@ -21,12 +22,53 @@ export const tinkerJobSchema = z.object({
 // "down": made, but it does not start.
 export type TinkerJob = z.infer<typeof tinkerJobSchema>;
 
-// Who said it: the team ("you"), Doodle ("kobold") or Tinker, whose
-// message carries its job.
+// What a point of the Expert's is about: whether it solves the customers'
+// problem and is worth it, how the screens read and work, or what is hard
+// to build or undo. Each point is tagged, so the Expert can be split later.
+export const EXPERT_AREAS = ["product", "screens", "tech"] as const;
+export type ExpertArea = (typeof EXPERT_AREAS)[number];
+
+const smallerSchema = z.object({
+  area: z.enum(EXPERT_AREAS),
+  what: z.string(),
+  todo: z.string(),
+});
+
+// The Expert's one point in a message (what could happen is the message's
+// words): what to do, why, where it came from, the thing on the board and
+// the prototype it is about, the smaller notes folded under it, and what
+// the team did with it (fix it, keep it, with why).
+export const expertPointSchema = z.object({
+  id: z.string(),
+  area: z.enum(EXPERT_AREAS),
+  todo: z.string(),
+  why: z.string(),
+  source: z.string().optional(),
+  on: z.string().optional(),
+  prototype: z.string().optional(),
+  // What the team asked, when it answers an @Expert question.
+  asked: z.string().optional(),
+  smaller: z.array(smallerSchema),
+  state: z.enum(["open", "fix", "kept"]),
+  reason: z.string().optional(),
+});
+export type ExpertPoint = z.infer<typeof expertPointSchema>;
+
+// The Expert's answer to Why?: a reply quoting its point.
+export const expertReplySchema = z.object({
+  point: z.string(),
+  quote: z.string(),
+});
+
+// Who said it: the team ("you"), Doodle ("kobold"), Tinker, whose message
+// carries its job, or the Expert, whose message carries its point or the
+// point it answers.
 export type Said = {
-  from: "kobold" | "you" | "tinker";
+  from: "kobold" | "you" | "tinker" | "expert";
   text: string;
   job?: TinkerJob;
+  point?: ExpertPoint;
+  reply?: z.infer<typeof expertReplySchema>;
 };
 
 // The talk about an exploration: Claude Code's conversation id, to go on
@@ -34,19 +76,29 @@ export type Said = {
 export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
-const JOB = /^<!-- job: (\{.*\}) -->\n?/;
+const META = /^<!-- (job|point|reply): (\{.*\}) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
   tinker: "**Tinker:**",
+  expert: "**Expert:**",
 } as const;
-const MEMBERS = ["kobold", "you", "tinker"] as const;
+const MEMBERS = ["kobold", "you", "tinker", "expert"] as const;
+const METAS = {
+  job: tinkerJobSchema,
+  point: expertPointSchema,
+  reply: expertReplySchema,
+} as const;
+type Meta = keyof typeof METAS;
+const META_NAMES = Object.keys(METAS) as Meta[];
 
 export function talkText(talk: Conversation): string {
   const head = talk.session ? [`<!-- conversation: ${talk.session} -->`] : [];
   const said = talk.messages.map((m) => {
-    const job = m.job ? `<!-- job: ${JSON.stringify(m.job)} -->\n` : "";
-    return `${WHO[m.from]} ${job}${m.text.trim()}`;
+    const metas = META_NAMES.map((name) =>
+      m[name] ? `<!-- ${name}: ${JSON.stringify(m[name])} -->\n` : "",
+    ).join("");
+    return `${WHO[m.from]} ${metas}${m.text.trim()}`;
   });
   return `${[...head, ...said].join("\n\n")}\n`;
 }
@@ -62,23 +114,29 @@ export function talkFrom(text: string): Conversation {
   }
   return {
     session: SESSION.exec(text)?.[1] ?? null,
-    messages: messages.map(withJob),
+    messages: messages.map(withMetas),
   };
 }
 
-// A message with its job taken out of its words, when it has one that
-// reads.
-function withJob(said: Said): Said {
-  const text = said.text.trim();
-  const found = JOB.exec(text);
-  if (!found) return { ...said, text };
-  const rest = text.slice(found[0].length).trim();
+// A message with its job, point or reply taken out of its words, each
+// when it reads.
+function withMetas(said: Said): Said {
+  let text = said.text.trim();
+  const found: Partial<Said> = {};
+  for (let meta = META.exec(text); meta; meta = META.exec(text)) {
+    text = text.slice(meta[0].length).trim();
+    const name = meta[1] as Meta;
+    const read = readJson(meta[2] ?? "", METAS[name]);
+    if (read) Object.assign(found, { [name]: read });
+  }
+  return { ...said, text, ...found };
+}
+
+function readJson(json: string, schema: z.ZodType): unknown {
   try {
-    const job = tinkerJobSchema.safeParse(JSON.parse(found[1] ?? ""));
-    return job.success
-      ? { ...said, text: rest, job: job.data }
-      : { ...said, text: rest };
+    const parsed = schema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : null;
   } catch {
-    return { ...said, text: rest };
+    return null;
   }
 }

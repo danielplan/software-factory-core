@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import type { Way } from "./deeper.ts";
 import type { ChangeStart } from "./prototypes.ts";
-import type { Reviewing } from "./talk-review.ts";
 
 // What making a choice's prototype is asked: the choice, its options (none:
 // all), the page it opens on, and where its maker starts.
@@ -45,6 +44,4 @@ export type Makers = {
   // A thing taken off the board, when a prototype: refused while its maker
   // is on it; else what runs of it stops.
   release: (id: string, thing: string) => void;
-  // Who is called over to look (reviewers.ts).
-  reviewing: Reviewing;
 };

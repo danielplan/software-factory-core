@@ -24,7 +24,7 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
-import { addReviewerTool } from "./reviewer-tool.ts";
+import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type MakeAsked, START } from "./makers.ts";
 import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
@@ -42,15 +42,12 @@ export type BoardTools = {
   addPage: (asked: PageAsked) => string;
   // Parks another idea as an exploration of its own, waiting.
   addIdea: (idea: { title: string; problem: string }) => string;
-  // Calls a reviewer over, on the team's word.
-  callReviewer: (call: {
-    by: "ui" | "tech" | "product" | "all";
-    on: string | null;
-    asked: string | null;
-  }) => string;
-  // Starts making the prototype of a choice's option, or changing one.
+  // Asks the Expert, on the team's word.
+  askExpert: (asked: string) => string;
+  // Starts making the prototype of a choice's option, or changing one (a
+  // bigger change: a new screen, layout or step).
   make: (...asked: MakeAsked) => string;
-  change: (prototype: string, change: string) => string;
+  change: (prototype: string, change: string, bigger: boolean) => string;
   another: (
     prototype: string,
     way: { name: string; difference: string },
@@ -195,7 +192,7 @@ function serverFor(on: BoardTools): McpServer {
   );
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
-  addReviewerTool(server, on.callReviewer);
+  addExpertTool(server, on.askExpert);
   addPrototypeTools(server, on);
   addDeeperTool(server, on.deeper);
   addHandOffTool(server, on.handOff);
@@ -243,9 +240,18 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
           .string()
           .min(1)
           .describe("What to change, in the team's words, complete."),
+        bigger: z
+          .boolean()
+          .optional()
+          .describe(
+            "True for a bigger change: a new screen, layout or step (a few minutes); false or none for a small one (a word, a colour, a button moved).",
+          ),
       },
     },
-    (args) => toolAnswer(() => on.change(args.prototype, args.change)),
+    (args) =>
+      toolAnswer(() =>
+        on.change(args.prototype, args.change, args.bigger === true),
+      ),
   );
   addAnotherWay(server, on);
 }

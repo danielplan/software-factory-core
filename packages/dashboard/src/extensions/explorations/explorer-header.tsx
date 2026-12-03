@@ -50,12 +50,12 @@ export function Who({ page }: Readonly<{ page: ExplorationPage }>) {
           )}
         </span>
       </Face>
-      <span className="grid min-w-0">
-        <span className="flex items-baseline gap-2">
+      <span className="grid min-w-0 flex-1 overflow-hidden">
+        <span className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
           <span className="text-[15px] font-semibold tracking-[-0.01em]">
             {explorer?.name}
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="truncate text-xs text-muted-foreground">
             {t("explore.talk.yourExplorer")}
           </span>
         </span>

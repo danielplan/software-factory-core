@@ -45,3 +45,33 @@ test("a job that does not read leaves only the words", () => {
   ]);
   assert.equal(read.session, null);
 });
+
+test("the Expert's point and its answer to Why? are kept in conversation.md and read back", () => {
+  const talk: Conversation = {
+    session: null,
+    messages: [
+      {
+        from: "expert",
+        text: "Someone who wanted 08:00 just sees “full”.",
+        point: {
+          id: "E-1",
+          area: "product",
+          todo: "Offer the nearest free time.",
+          why: "The calls are the problem.",
+          prototype: "B",
+          smaller: [{ area: "screens", what: "Colour only.", todo: "Bold." }],
+          state: "kept",
+          reason: "One shop for now",
+        },
+      },
+      {
+        from: "expert",
+        text: "The calls are the problem.",
+        reply: { point: "E-1", quote: "Someone who wanted 08:00" },
+      },
+    ],
+  };
+  const text = talkText(talk);
+  assert.match(text, /\*\*Expert:\*\* <!-- point: \{"id":"E-1"/);
+  assert.deepEqual(talkFrom(text), talk);
+});

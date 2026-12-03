@@ -1,98 +1,48 @@
 // A persona's test of a prototype, back where it was asked for: what they
-// ran into becomes a look by the test user, with a note on the prototype
-// for each finding, which the team fixes or keeps like a reviewer's
-// (never a signal: Signals is for the product people use).
+// ran into is told to Doodle, with the team's next words (never a signal:
+// Signals is for the product people use). The test itself shows on the
+// prototype's card.
 
-import type {
-  KobbleStore,
-  PersonaTest,
-  Review,
-  ReviewNote,
-} from "@software-factory/core";
+import type { KobbleStore, PersonaTest } from "@software-factory/core";
 
 import type { NewSignal } from "../../plugs/signals.ts";
-import { reviewsOf, saveReviews } from "./review-files.ts";
-import { heardWords } from "./review-words.ts";
 import { branchParts } from "./routes.ts";
 import { prototypeOf } from "./versions.ts";
 
-// At most this many notes from one test: the ones the analyst put first.
+// At most this many findings from one test: the ones the analyst put first.
 const MOST = 8;
 
-export function testLook(
+// What Doodle hears of a test, or none when it is not a prototype's.
+function testWords(
   store: KobbleStore,
   test: PersonaTest,
   findings: NewSignal[],
   name: string,
-): { exploration: string; review: Review } | null {
+): { exploration: string; words: string } | null {
   const parts = test.on ? branchParts(test.on) : null;
   if (!parts) return null;
-  const made = prototypeOf(store.board(parts.exploration), parts.key);
-  if (!made) return null;
-  const all = reviewsOf(store, parts.exploration).reviews;
-  const now = new Date().toISOString();
+  if (!prototypeOf(store.board(parts.exploration), parts.key)) return null;
   const fine = test.steps.filter((step) => step.asExpected).length;
-  const notes: ReviewNote[] = findings
+  const ran = findings
     .slice(0, MOST)
-    .map((finding, at) => noteOf(test, made.id, finding, at + 1));
+    .map((finding, at) => `${String(at + 1)}. ${finding.text}`)
+    .join(" ");
+  const tried = `${name} tried prototype ${parts.key}: ${String(test.steps.length)} steps, ${String(fine)} as expected.`;
   return {
     exploration: parts.exploration,
-    review: {
-      id: `R-${String(all.length + 1)}`,
-      by: "test",
-      on: made.id,
-      asked: null,
-      called: "team",
-      status: "done",
-      started: test.started ?? now,
-      finished: test.ended ?? now,
-      session: test.id,
-      question: null,
-      answer: null,
-      said: `${name} tried prototype ${parts.key}: ${String(test.steps.length)} steps, ${String(fine)} as expected.`,
-      notes,
-      problem: null,
-      seen: false,
-      saw: [],
-    },
+    words: `got a persona's test of prototype ${parts.key} (${test.id}): ${tried} What they ran into: ${ran} When the topic at hand is settled, take up the first one in a line, and let the team decide`,
   };
 }
 
-function noteOf(
-  test: PersonaTest,
-  on: string,
-  finding: NewSignal,
-  n: number,
-): ReviewNote {
-  const step = finding.step;
-  return {
-    n,
-    on,
-    where: step ? step.did : "",
-    what: finding.text,
-    suggestion: "",
-    why: "",
-    sourceKind: "prototype",
-    source: step ? `${test.id}, step ${String(step.number)}` : test.id,
-    state: "open",
-  };
-}
-
-// The test user's look kept beside the board, and told to the kobold who
-// talks with the team (`tell`), when it has notes.
+// Told to the kobold who talks with the team (`tell`), when they ran into
+// something.
 export function tookTest(
   store: KobbleStore,
   test: PersonaTest,
   of: { findings: NewSignal[]; name: string },
   tell: (exploration: string, words: string) => void,
 ): void {
-  const look = testLook(store, test, of.findings, of.name);
-  if (!look) return;
-  const now = reviewsOf(store, look.exploration);
-  saveReviews(store, look.exploration, {
-    ...now,
-    reviews: [...now.reviews, look.review],
-  });
-  if (look.review.notes.length > 0)
-    tell(look.exploration, heardWords(look.review));
+  if (of.findings.length === 0) return;
+  const told = testWords(store, test, of.findings, of.name);
+  if (told) tell(told.exploration, told.words);
 }

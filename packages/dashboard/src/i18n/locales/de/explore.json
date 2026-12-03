@@ -149,12 +149,11 @@
     "showArchived": "Die {{n}} anderen Varianten zeigen, archiviert seit eine vereinbart ist",
     "hideArchived": "Die anderen Varianten wieder archivieren",
     "usualState": "normal",
-    "stillMade": "Wird noch gebaut: du kannst es benutzen, und es ändert sich, während der Kobold arbeitet",
+    "stillMade": "Tinker ändert ihn",
     "startingTitle": "Prototyp startet",
     "preparingCopy": "Seine Kopie des Codes wird vorbereitet",
     "runningStart": "Sein Startbefehl läuft",
     "settingUpStart": "{{name}} findet heraus, wie deine App startet",
-    "tinkerSetUp": "{{name}} hat eingerichtet, wie deine App startet, für das ganze Team.",
     "couldNotTitle": "{{name}} konnte deine App nicht starten.",
     "couldNotNoReason": "{{name}} hat mehrere Wege versucht, deine App zu starten, aber keiner hat geklappt.",
     "tryAgain": "Nochmal versuchen",
@@ -304,83 +303,35 @@
     "decisions": "Entscheidungen",
     "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
   },
-  "reviewers": {
-    "table": "Am\nTisch",
-    "button": "Reviews",
-    "name": {
-      "ui": "UI-Profi",
-      "tech": "Technik-Profi",
-      "product": "Produkt-Profi",
-      "test": "Testnutzer"
+  "expert": {
+    "name": "Expert",
+    "area": {
+      "product": "Produkt",
+      "screens": "Bildschirme",
+      "tech": "Technik"
     },
-    "about": {
-      "ui": "Schaut, wie es für eure Kundschaft funktioniert.",
-      "tech": "Sucht Lücken darin, wie es hinter den Bildschirmen funktioniert.",
-      "product": "Prüft, ob der Plan als Ganzes fürs Geschäft Sinn ergibt.",
-      "test": "Eine Persona probiert einen Prototyp aus und denkt laut."
-    },
-    "dragHint": "Zieh {{name}} auf etwas auf dem Board, oder klick",
-    "callLabel": "{{name}} rufen",
-    "handUp": "Hat eine Frage",
-    "lookAt": "Anschauen",
-    "tryWhich": "Welcher Prototyp?",
-    "wholeBoard": "Das ganze Board",
-    "askOptional": "Etwas Bestimmtes anschauen? (optional)",
-    "haveALook": "Schau es dir an",
-    "tryIt": "Ausprobieren",
-    "testNeedsPrototype": "Der Testnutzer probiert einen Prototyp: zieh ihn auf einen.",
-    "looking": "schaut es sich an…",
-    "notesPill_one": "{{name}} · {{count}} Notiz",
-    "notesPill_other": "{{name}} · {{count}} Notizen",
-    "asksFirst": "{{name}} fragt zuerst",
-    "yourAnswer": "Deine Antwort",
-    "answer": "Antworten",
     "fix": "Beheben",
     "keep": "So lassen",
     "why": "Warum?",
-    "openAgain": "Wieder öffnen",
     "whyKeep": "Warum so lassen? (optional)",
     "state": {
-      "fix": "An Doodle zum Beheben gegeben",
-      "kept": "So gelassen",
-      "open": "Offen"
+      "fix": "Zum Beheben weitergegeben",
+      "kept": "So gelassen"
     },
-    "source": {
-      "prototype": "Aus dem Prototyp",
-      "code": "Aus dem Code",
-      "plan": "Aus dem Plan",
-      "product_docs": "Aus den Regeln des Produkts",
-      "rulebook": "Aus dem Regelwerk",
-      "general_knowledge": "Allgemeines Wissen",
-      "web": "Aus dem Web"
-    },
-    "panelAbout": "Ein Blick von außen auf diese Erkundung. Sie zeigen, was dir entgangen sein könnte; du entscheidest.",
-    "close": "Schließen",
-    "none": "Noch hat niemand geschaut. Zieh einen Reviewer vom Tisch aufs Board.",
-    "called": {
-      "team": "Von dir zu {{target}} gerufen",
-      "doodle": "Von Doodle zu {{target}} gerufen",
-      "hand": "Meldet sich zu {{target}}"
-    },
-    "again": "Nochmal",
-    "youSaid": "du hast gesagt: {{answer}}",
-    "nothing": "Nichts Wichtiges: Für mich passt es.",
-    "wholeBoardIn": "das ganze Board",
-    "undo": {
-      "hard": "Später schwer zu ändern",
-      "easy": "Später leicht zu ändern"
-    },
-    "fineIf": "So in Ordnung, wenn {{when}}",
+    "smaller_one": "{{count}} kleinere Notiz",
+    "smaller_other": "{{count}} kleinere Notizen",
+    "thinking": "Expert denkt nach…",
     "rules": {
       "title": "Eure Hausregeln",
-      "about": "Was ihr entschieden habt, gilt immer. Die Prüfer folgen diesen Regeln vor ihren eigenen.",
-      "none": "Noch keine. Wenn ihr eine Notiz behaltet und sagt warum, kann ein Prüfer eine vorschlagen.",
+      "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",
+      "none": "Noch keine. Wenn ihr einen Punkt so lasst und sagt warum, kann eine vorgeschlagen werden.",
       "proposes": "Vorschlag für eine Hausregel ({{name}})",
       "by": {
-        "ui": "UI-Profi",
-        "tech": "Technik-Profi",
-        "product": "Produkt-Profi",
-        "all": "Prüfer"
+        "product": "Produkt",
+        "screens": "Bildschirme",
+        "tech": "Technik",
+        "ui": "Bildschirme",
+        "all": "alles"
       },
       "from_one": "aus {{count}} eurer Entscheidungen",
       "from_other": "aus {{count}} eurer Entscheidungen",
@@ -389,25 +340,15 @@
       "change": "In euren Worten sagen",
       "remove": "Regel entfernen"
     },
-    "panel": {
-      "look": "Alles anschauen",
-      "busy": "Die Expert:innen schauen…",
-      "about": "Die UI-, Produkt- und Tech-Expert:innen schauen sich jeweils für sich das ganze Board an. Du bekommst eine kurze Liste: höchstens drei Punkte, das Wichtigste zuerst.",
-      "speakUp": "Von selbst melden",
-      "speakUpOn": "Sie schauen von selbst, wenn sich etwas Neues gesetzt hat, und bringen einen Punkt nach dem anderen.",
-      "speakUpOff": "Sie schauen nur, wenn du fragst.",
-      "title": "Alles anschauen",
-      "called": {
-        "team": "Du hast die Expert:innen gefragt",
-        "doodle": "Doodle hat die Expert:innen für dich gefragt",
-        "hand": "Die Expert:innen haben von selbst geschaut"
-      },
-      "ready": "fertig",
-      "nothing": "Gerade nichts Wichtiges: für sie sieht es gut aus.",
-      "also": "{{who}} sagt dasselbe",
-      "all": "Alle Notizen ansehen ({{count}})",
-      "fewer": "Nur die kurze Liste zeigen"
-    }
+    "testIt": "{{name}} ausprobieren lassen",
+    "switch": {
+      "label": "Der Expert meldet sich von selbst",
+      "on": "Der Expert schaut auf Produkt, Bildschirme und Technik und meldet sich von selbst, wenn etwas wichtig ist. Frag ihn jederzeit mit @Expert.",
+      "off": "Der Expert ist still: Er antwortet nur, wenn du @Expert schreibst. Schalte ihn ein, damit er sich von selbst meldet."
+    },
+    "testItAnyone": "Eine Persona ausprobieren lassen",
+    "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt.",
+    "aPersona": "eine Persona"
   },
   "phone": {
     "open": "Auf dem Handy",

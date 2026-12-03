@@ -42,8 +42,7 @@ import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
 import { testPrototype } from "./test-prototype.ts";
-import { ExplorationReviewers } from "./reviewers.ts";
-import { reviewRoutes } from "./review-routes.ts";
+import { expertRoutes } from "./expert-routes.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -70,25 +69,18 @@ export function servedExplorations(options: ExplorationsOptions) {
   const worlds = new ExplorationWorlds(options);
   const talks = new ExplorationTalks({ ...options, worlds });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
-  const reviewers = new ExplorationReviewers({
-    ...options,
-    heard: (id, words) => {
-      talks.personDid(id, words);
-    },
-    fix: (id, words) => {
-      talks.sayNow(id, words, []);
-    },
-  });
-  toldOfPrototypes(prototypes, talks, reviewers);
+  toldOfPrototypes(prototypes, talks);
   // A restart while a maker was at work: it carries on.
   prototypes.pickUpCutOff();
   // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
-  const handOffNow = handOffRunner(handOffs, prototypes, options);
-  talks.makeWith({
-    ...makersFor(store, prototypes, options, handOffNow),
-    reviewing: reviewers,
-  });
+  const runner = handOffRunner(handOffs, prototypes, options);
+  // The team asking to hand off is a moment for the Expert.
+  const handOffNow: HandOffNow = (id, asked) => {
+    talks.expert.moment(id, { kind: "handoff" }, "handoff");
+    return runner(id, asked);
+  };
+  talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // A button: done, then the page is told.
   const button =
     (act: (body: unknown) => unknown): Route =>
@@ -100,11 +92,8 @@ export function servedExplorations(options: ExplorationsOptions) {
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {
-    ...readRoutes(store, { talks, prototypes, handOffs, reviewers }, options),
-    ...reviewRoutes(store, button, {
-      reviewers,
-      test: (body) => testPrototype(store(), options.testing(), body, making),
-    }),
+    ...readRoutes(store, { talks, prototypes, handOffs }, options),
+    ...expertRoutes(store, button, () => talks.pointActs()),
     ...buttonRoutes(store, button, {
       talks,
       prototypes,
@@ -137,7 +126,7 @@ function makersFor(
   prototypes: ExplorationPrototypes,
   options: ExplorationsOptions,
   handOffNow: HandOffNow,
-): Omit<Parameters<ExplorationTalks["makeWith"]>[0], "reviewing"> {
+): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
     make: (id, ...asked) => {
@@ -193,11 +182,10 @@ function readRoutes(
     talks: ExplorationTalks;
     prototypes: ExplorationPrototypes;
     handOffs: HandOffs;
-    reviewers: ExplorationReviewers;
   },
   options: ExplorationsOptions,
 ): Record<string, Route> {
-  const { talks, prototypes, handOffs, reviewers } = on;
+  const { talks, prototypes, handOffs } = on;
   return {
     "GET /api/kobble/explorations/picture": (_body, url) => {
       const file = store().ownFile(
@@ -235,7 +223,7 @@ function readRoutes(
         unmade: unmadeIn(options.project, store().board(exploration.id)),
         personas: options.personas(),
         testing: options.testing(),
-        doing: (review) => reviewers.doingOf(review),
+        expertThinking: talks.expert.thinking(exploration.id),
       });
     },
   };

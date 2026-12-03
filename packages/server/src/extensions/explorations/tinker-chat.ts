@@ -13,6 +13,7 @@ import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { failedNote, madeNote, type MadeReport } from "./made.ts";
 import { lastWords } from "./making-words.ts";
+import { ChatNews } from "./chat-news.ts";
 
 type InChat = {
   talk: (id: string) => Talk;
@@ -24,8 +25,8 @@ type InChat = {
 
 export class TinkerInChat {
   private readonly on: InChat;
-  // What Doodle has not heard yet, by exploration.
-  private readonly news = new Map<string, string[]>();
+  // What Doodle has not heard yet.
+  readonly news = new ChatNews();
 
   constructor(on: InChat) {
     this.on = on;
@@ -66,44 +67,29 @@ export class TinkerInChat {
     });
   }
 
-  ready(id: string, key: string, made: MadeReport): void {
+  // Made or changed: what Tinker did (make or change), for who watches.
+  ready(id: string, key: string, made: MadeReport): TinkerJob["act"] {
     const state = made.runs.page ? "done" : "down";
-    this.ended(id, key, state, spokenOf(made.said));
-    this.heard(id, madeNote(key, made));
+    const act = this.ended(id, key, state, spokenOf(made.said));
+    this.news.add(id, madeNote(key, made));
     this.on.point(id, made.thing);
+    return act;
   }
 
   failed(id: string, key: string, why: string): void {
     this.ended(id, key, "failed", null);
-    this.heard(id, failedNote(key, why));
-  }
-
-  // What Doodle hears of Tinker with its next turn (taken), as lines of its
-  // prompt; none when there is nothing new.
-  take(id: string): string[] {
-    const words = this.news.get(id) ?? [];
-    this.news.delete(id);
-    return words;
-  }
-
-  // Doodle's turn failed: it hears it again next time.
-  giveBack(id: string, words: string[]): void {
-    for (const one of words.toReversed()) this.heard(id, one, true);
-  }
-
-  private heard(id: string, words: string, first = false): void {
-    const before = this.news.get(id) ?? [];
-    this.news.set(id, first ? [words, ...before] : [...before, words]);
+    this.news.add(id, failedNote(key, why));
   }
 
   // The message of Tinker's job on the prototype, over: how it went, its
-  // last words (the words asked stay when it has none) and how long it took.
+  // last words (the words asked stay when it has none) and how long it
+  // took; what the job was.
   private ended(
     id: string,
     key: string,
     state: TinkerJob["state"],
     said: string | null,
-  ): void {
+  ): TinkerJob["act"] {
     const end = Date.now();
     const over = (message: CoachMessage): CoachMessage => {
       // What was next in line has its own message now.
@@ -116,7 +102,12 @@ export class TinkerInChat {
       };
     };
     const talk = this.on.talk(id);
-    if (talk.rewrite(workingOn(key), over)) return;
+    let act: TinkerJob["act"] = "change";
+    const was = talk.rewrite(workingOn(key), (message) => {
+      act = jobOf(message).act;
+      return over(message);
+    });
+    if (was) return act;
     // Its message is not there any more (a new conversation): a new one.
     const since = new Date(end).toISOString();
     const job: TinkerJob = {
@@ -127,6 +118,7 @@ export class TinkerInChat {
       since,
     };
     talk.post(over({ from: "tinker", text: this.on.nameOf(id, key), job }));
+    return act;
   }
 }
 

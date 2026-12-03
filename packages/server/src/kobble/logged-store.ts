@@ -19,7 +19,7 @@ import {
 } from "./usage-log.ts";
 
 export class LoggedStore extends KobbleStore {
-  // Also for records kept beside the store (the reviewers' looks).
+  // Also for records kept beside the store (the Expert's decisions).
   readonly usage: UsageLog;
   private readonly project: string;
 

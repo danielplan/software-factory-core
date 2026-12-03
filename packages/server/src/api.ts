@@ -8,7 +8,7 @@ import type {
   GroupView,
   ShownView,
   SlotState,
-  TinkerJob,
+  Said,
 } from "@software-factory/core";
 
 import type { Board } from "./connect/board-file.ts";
@@ -306,12 +306,11 @@ export type Card = {
   confirmed: boolean;
 };
 
-// Who said it: the coach, the owner, or a helper at work beside the coach
-// (Tinker, in an exploration's group chat), whose message carries its job.
-export type CoachMessage = {
-  from: "coach" | "owner" | "tinker";
-  text: string;
-  job?: TinkerJob;
+// Who said it: the coach, the owner, or a member beside the coach in an
+// exploration's group chat: Tinker, whose message carries its job, or the
+// Expert, whose message carries its point (or the point it answers).
+export type CoachMessage = Omit<Said, "from"> & {
+  from: "coach" | "owner" | "tinker" | "expert";
 };
 
 // The stages agreed work goes through, on the connected board (its

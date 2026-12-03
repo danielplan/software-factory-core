@@ -12,7 +12,7 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
-import { cardText } from "./card.ts";
+import { turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -20,7 +20,6 @@ import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import { type Act, applyAct } from "./board-acts.ts";
 import { boardText, completed } from "./board-things.ts";
-import { explainedLine } from "./concepts.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { addPage } from "./page-tool.ts";
 import type { PageReading } from "./web-pages.ts";
@@ -29,11 +28,13 @@ import { TinkerInChat } from "./tinker-chat.ts";
 import { prototypeOf } from "./versions.ts";
 import { inTalk, keptAs, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { CHANGE_WORDS, HANDED_OVER, makingNow } from "./making-words.ts";
+import { CHANGE_WORDS, HANDED_OVER } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
-import { callingReviewer, onTheBoard, raisedByChoice } from "./talk-review.ts";
+import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
+import { ExpertInChat } from "./expert.ts";
+import { type PointActs } from "./expert-acts.ts";
 
 // It reads the product, and the web for what the product cannot tell it
 // (prices, services, rules, how others solve it).
@@ -65,8 +66,9 @@ export class ExplorationTalks {
   private readonly news = new PersonNews();
   private toolsUrl = "";
   private readonly options: TalksOptions;
-  // Tinker, a member of each exploration's chat.
+  // Tinker and the Expert, members of each exploration's chat.
   readonly tinker: TinkerInChat;
+  readonly expert: ExpertInChat;
   constructor(options: TalksOptions) {
     this.options = options;
     this.tinker = new TinkerInChat({
@@ -77,6 +79,26 @@ export class ExplorationTalks {
       nameOf: (id, key) =>
         prototypeOf(options.store().board(id), key)?.name ?? key,
     });
+    this.expert = new ExpertInChat({
+      ...options,
+      root: options.root ?? "",
+      talk: (id) => this.talk(id),
+    });
+  }
+
+  // What the Expert's buttons need (expert-acts.ts).
+  pointActs(): PointActs {
+    return {
+      ...this.options,
+      talk: (id) => this.talk(id),
+      news: this.expert.news,
+      change: (id, prototype, change) => {
+        this.makers().change(id, prototype, change);
+      },
+      sayNow: (id, words) => {
+        this.sayNow(id, words, []);
+      },
+    };
   }
 
   // Where the server answers each exploration's tools (its id is added).
@@ -145,6 +167,12 @@ export class ExplorationTalks {
       named.length > 0
         ? `\n\n(They attached, from the board: ${named.join(", ")}.)`
         : "";
+    // "@Expert …": the Expert answers; Doodle takes no turn for it.
+    if (/@expert\b/i.test(text)) {
+      this.talk(id).post({ from: "owner", text: text.trim() });
+      this.expert.ask(id, text);
+      return;
+    }
     const said = this.talk(id).heard(text, more);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
@@ -183,15 +211,19 @@ export class ExplorationTalks {
             : "all its options";
         return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${HANDED_OVER}\n\n${this.look(id)}`;
       },
-      change: (prototype, change) => {
+      change: (prototype, change, bigger) => {
+        if (bigger) this.expert.biggerNext(id, prototype);
         return CHANGE_WORDS[this.makers().change(id, prototype, change)](
           prototype,
         );
       },
       handOff: (split) => this.makers().handOff(id, split),
-      deeper: (prototype, keep, ways) =>
-        this.makers().deeper(id, prototype, keep, ways),
+      deeper: (prototype, keep, ways) => {
+        this.expert.biggerNext(id, prototype);
+        return this.makers().deeper(id, prototype, keep, ways);
+      },
       another: (prototype, way) => {
+        this.expert.biggerNext(id, prototype);
         const variant = this.makers().another(id, prototype, way);
         return `Adding variant ${variant} to prototype ${prototype}; the team switches between its variants on the board. ${HANDED_OVER}`;
       },
@@ -203,13 +235,14 @@ export class ExplorationTalks {
       addIdea: (idea) => parkIdea(this.options, idea),
       addPage: (asked) =>
         `${addPage({ ...this.options, store: this.options.store() }, id, asked)}\n\n${this.look(id)}`,
-      callReviewer: callingReviewer(this.maker, id),
+      askExpert: (asked) => {
+        this.expert.ask(id, asked);
+        return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
+      },
       ...cardTools({
         ...this.options,
         id,
         act: (act) => this.act(id, act, "kobold").said,
-        techWritten: () => this.maker?.reviewing.raise(id, "tech"),
-        productWritten: () => this.maker?.reviewing.raise(id, "product"),
       }),
     };
   }
@@ -224,7 +257,9 @@ export class ExplorationTalks {
     if (act.act === "remove") this.maker?.release(id, act.id);
     store.saveBoard(id, done.board);
     this.options.onChange();
-    raisedByChoice(this.maker, id, before, done.board);
+    const choice = techChoiceDrawn(before, done.board);
+    if (choice)
+      this.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
     return { said: `${done.said}\n\n${this.look(id)}` };
   }
 
@@ -241,31 +276,16 @@ export class ExplorationTalks {
     spokenIn?: string,
   ): Promise<void> {
     const store = this.options.store();
-    const exploration = explorationOf(store, id);
-    const heard = exploration.heard.map((one) => `- ${one.text}`);
     const news = this.news.take(id);
-    const did = news.words;
-    const tinker = this.tinker.take(id);
-    const making = this.maker?.making(id) ?? [];
-    const prompt = [
+    const tinker = this.tinker.news.take(id);
+    const expert = this.expert.news.take(id);
+    const prompt = turnPrompt(
+      store,
+      id,
       said,
-      ...(did.length > 0
-        ? ["", `(Since you last spoke, they ${did.join("; ")}.)`]
-        : []),
-      ...(tinker.length > 0
-        ? ["", `(Since you last spoke, Tinker ${tinker.join("; ")}.)`]
-        : []),
-      ...makingNow(making),
-      "",
-      "(The board now:",
-      boardText(exploration, store.board(id)),
-      ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
-      ")",
-      `(${cardText(store.card(id))})`,
-      ...explainedLine(store, id),
-      "",
-      "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then answer in at most 60 words, in short Markdown: what changed in a line, a short list when there is more than one point, then one question on its own line.)",
-    ].join("\n");
+      { did: news.words, tinker, expert },
+      this.maker?.making(id) ?? [],
+    );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,
       instructions: inLanguage(
@@ -279,7 +299,8 @@ export class ExplorationTalks {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
-      this.tinker.giveBack(id, tinker);
+      this.tinker.news.giveBack(id, tinker);
+      this.expert.news.giveBack(id, expert);
     }
   }
 
@@ -297,7 +318,9 @@ export class ExplorationTalks {
       who: "The explorer",
       onChange: () => {
         this.options.onChange();
-        if (!talk.working) this.save(id, talk);
+        if (talk.working) return;
+        this.save(id, talk);
+        this.expert.quiet(id);
       },
       kept: {
         conversation: kept.session ?? randomUUID(),

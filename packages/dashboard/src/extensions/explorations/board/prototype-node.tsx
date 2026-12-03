@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 
 import { BuildThis } from "./build-this";
 import { Frame, useBoardDo } from "./frame";
-import { Making, MakingLine } from "./prototype-making";
+import { TestIt } from "./test-it";
+import { Making } from "./prototype-making";
 import { OnYourPhone } from "./prototype-phone";
 import { Starting } from "./prototype-starting";
 import { States } from "./prototype-states";
@@ -153,18 +154,15 @@ function Shown({
   start: (() => Promise<unknown>) | null;
 }>) {
   const live = run?.state === "running" && run.url !== null;
-  if (run?.making && !live) return <Making run={run} />;
+  if (run?.making && !live) return <Making />;
   return (
-    <>
-      {run?.making && <MakingLine run={run} />}
-      <Screen
-        run={shown}
-        at={at}
-        title={title}
-        start={start}
-        making={run?.making === true}
-      />
-    </>
+    <Screen
+      run={shown}
+      at={at}
+      title={title}
+      start={start}
+      making={run?.making === true}
+    />
   );
 }
 
@@ -177,7 +175,6 @@ function shownOf(
 }
 
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {
-  const t = useTranslation().t;
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
   const [picked, pick] = useState<string | null>(null);
@@ -226,24 +223,27 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       />
       <OnYourPhone run={run} title={`${thing.key} · ${thing.name}`} />
       <StartNotes notes={notes} retry={tryStart} />
-      <About words={stateWords(run, t)} test={page.tests[thing.key] ?? null} />
+      <Odd run={run} />
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <LastTest test={page.tests[thing.key] ?? null} />
+        <TestIt page={page} prototype={thing.key} />
+      </div>
     </Frame>
   );
 }
 
-// What odd thing happened, and its last persona test.
-function About({
-  words,
-  test,
-}: Readonly<{
-  words: string | null;
-  test: TestResult | null;
-}>) {
+// What odd thing happened to it, in a line.
+function Odd({ run }: Readonly<{ run: VersionRun | undefined }>) {
+  const words = stateWords(run, useTranslation().t);
+  return words && <div className="text-xs text-foreground-2">{words}</div>;
+}
+
+// Its last persona test, in a line that opens it.
+function LastTest({ test }: Readonly<{ test: TestResult | null }>) {
   const t = useTranslation().t;
   const result = test ? testWords(test, t) : null;
   return (
     <>
-      {words && <div className="text-xs text-foreground-2">{words}</div>}
       {test && result && (
         <Link
           className="nodrag flex gap-1.5 text-xs"

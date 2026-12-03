@@ -64,15 +64,15 @@ test("Tinker's message is live while it works, gets the change next in line, and
   assert.equal(typeof done.job.seconds, "number");
   assert.deepEqual(pointed, ["prototype-a"]);
   // Doodle hears it once, with its next turn.
-  const heard = tinker.take("X-1");
+  const heard = tinker.news.take("X-1");
   assert.match(
     heard[0] ?? "",
     /finished prototype A .*starts and its page answers/,
   );
-  assert.deepEqual(tinker.take("X-1"), []);
+  assert.deepEqual(tinker.news.take("X-1"), []);
   // Its turn failed: it hears it again.
-  tinker.giveBack("X-1", heard);
-  assert.deepEqual(tinker.take("X-1"), heard);
+  tinker.news.giveBack("X-1", heard);
+  assert.deepEqual(tinker.news.take("X-1"), heard);
 });
 
 test("a change that does not start, or could not be made, says so; the words asked stay", () => {
@@ -91,7 +91,10 @@ test("a change that does not start, or could not be made, says so; the words ask
   assert.equal(talk.messages[1]?.job?.state, "failed");
   assert.equal(talk.messages[1].job.act, "change");
   assert.equal(talk.messages[1].text, "Bigger");
-  assert.match(tinker.take("X-1").join("\n"), /could not finish prototype B/);
+  assert.match(
+    tinker.news.take("X-1").join("\n"),
+    /could not finish prototype B/,
+  );
   // Done with no message of its own left (a new conversation): a new one.
   talk.messages = [];
   tinker.failed("X-1", "B", "stopped");

@@ -10,14 +10,15 @@ which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
 [the design system](design-system.md#faces).
 
-| Name     | Job                                                      | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                          |
-| -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                        |
-| Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`)   |
-| Tinker   | Doodle's helper, who builds the prototype                | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
-| Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                            |
-| Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                |
-| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | —                                             | —                                                                                  |
+| Name     | Job                                                      | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                           |
+| -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                         |
+| Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`)    |
+| Tinker   | Doodle's helper, who builds the prototype                | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`)  |
+| Expert   | speaks up in an exploration's chat when it matters       | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`            | none: it reads, read-only (`packages/server/src/extensions/explorations/expert.ts`) |
+| Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                             |
+| Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                 |
+| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | —                                             | —                                                                                   |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -59,9 +60,11 @@ nothing and reports a live line and what it did last
 (`packages/dashboard/src/lib/meet.ts`). The frame adds what it knows itself
 (Sprocket, Doodle, Bolt) and shows it everywhere, so no extension reaches
 into another. How the lines are worded is in
-`packages/dashboard/src/lib/meet-view.ts`. Tinker is a member of each
-exploration's chat, so Doodle names it "Tinker" to the team (its guide,
-`exploration-coach.md`).
+`packages/dashboard/src/lib/meet-view.ts`. Tinker and the Expert are
+members of each exploration's chat, so Doodle names them "Tinker" and "the
+Expert" to the team (its guide, `exploration-coach.md`). The Expert has no
+place in the sidebar: it lives only in the chat, its face drawn there
+(`packages/dashboard/src/extensions/explorations/expert/`).
 
 ## What each may do
 
@@ -72,6 +75,10 @@ exploration's chat, so Doodle names it "Tinker" to the team (its guide,
   prototype. It thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).
 - **Tinker** works in the prototype's own copy of the code, on its branch.
+- **The Expert** reads and changes nothing: it looks read-only and posts at
+  most one point per moment in the chat; the team decides what happens to
+  it. Teaching stays with Doodle
+  ([decision 0025](../decisions/0025-one-expert-in-the-group-chat.md)).
 - **Bolt** works in its own copies (`<project>-factory-copies/`), on the
   card's branch, and pushes only work whose checks pass
   ([decision 0007](../decisions/0007-push-only-passing-work.md)). It never

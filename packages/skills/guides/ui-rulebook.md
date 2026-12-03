@@ -1,4 +1,4 @@
-# The UI expert's rulebook
+# The Expert's rulebook for screens
 
 Rules from published, authoritative sources, in our own words. Cite a rule
 by its id and name in `source` ("WCAG 2.5.8 Target size", "Nielsen H5 Error
