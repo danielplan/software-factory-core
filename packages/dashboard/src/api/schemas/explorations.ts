@@ -18,6 +18,11 @@ import {
   estimateSchema,
   planCardSchema,
 } from "../../../../core/src/kobble/plan.ts";
+import {
+  houseRuleSchema,
+  reviewSchema,
+  roundSchema,
+} from "../../../../core/src/kobble/reviews.ts";
 import type {
   ExplorationPage as ServedPage,
   ExplorationRow as ServedRow,
@@ -182,6 +187,11 @@ export const explorationPageSchema = z.object({
   unmade: z.array(z.string()),
   card: planCardSchema.nullable(),
   spec: z.string().nullable(),
+  reviews: z.array(reviewSchema.extend({ doing: z.string().nullable() })),
+  rounds: z.array(roundSchema),
+  speakUp: z.boolean(),
+  rules: z.array(houseRuleSchema),
+  canTest: z.boolean(),
 }) satisfies z.ZodType<ServedPage>;
 
 export type ExplorationsView = z.infer<typeof explorationsViewSchema>;

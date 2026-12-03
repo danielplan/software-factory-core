@@ -35,6 +35,11 @@ live app. Bugs and ideas come out of the same days.
    The browser's errors back a bug up where the diary shows it, and so do
    the requests that failed, each at its moment. A **bug** comes with
    **how to reproduce it** (below).
+   Signals are for the product people use: a test of a **prototype** files
+   none. What the persona ran into goes back to the prototype, in its
+   exploration, as the test user's notes on it, which the team fixes or
+   keeps like a reviewer's, and Doodle hears (`findings-go.ts`; Explorations'
+   `tested`, `test-notes.ts`).
 
 The Testing page (`#testing`) lists the tests, newest first, with their
 persona, days, a bar per moment (went fine, not as expected with nothing

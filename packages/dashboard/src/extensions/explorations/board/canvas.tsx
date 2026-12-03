@@ -52,6 +52,8 @@ import { useAdding, useBoardPoint } from "./use-adding";
 import { useBoardNodes } from "./use-board-nodes";
 import { useBoardView } from "./use-board-view";
 import { usePictureDrop } from "./use-picture-drop";
+import { Bench } from "../reviewers/bench";
+import { ReviewsOnTheBoard } from "../reviewers/on-the-board";
 
 const NODE_TYPES: NodeTypes = {
   problem: ProblemNode,
@@ -181,6 +183,9 @@ function Canvas({ page, attached, onPick }: BoardProps) {
       )}
     >
       {pictures.refused && <Refused words={pictures.refused} />}
+      {["waiting", "exploring"].includes(page.exploration.status) && (
+        <Bench page={page} attached={attached} />
+      )}
       {readsTheBoard(page) && (
         <ReadingBoard
           talk={page.talk}
@@ -210,6 +215,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
         style={COLOURS}
       >
         <Background gap={16} />
+        <ReviewsOnTheBoard page={page} />
         <Tools nodes={nodes} adding={adding} pictures={pictures} />
       </ReactFlow>
     </div>

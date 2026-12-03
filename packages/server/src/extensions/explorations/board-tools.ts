@@ -24,6 +24,7 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
+import { addReviewerTool } from "./reviewer-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type MakeAsked, START } from "./makers.ts";
 import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
@@ -38,6 +39,12 @@ export type BoardTools = {
   rename: (change: { title?: string; problem?: string }) => string;
   // Parks another idea as an exploration of its own, waiting.
   addIdea: (idea: { title: string; problem: string }) => string;
+  // Calls a reviewer over, on the team's word.
+  callReviewer: (call: {
+    by: "ui" | "tech" | "product" | "all";
+    on: string | null;
+    asked: string | null;
+  }) => string;
   // Starts making the prototype of a choice's option, or changing one.
   make: (...asked: MakeAsked) => string;
   change: (prototype: string, change: string) => string;
@@ -184,6 +191,7 @@ function serverFor(on: BoardTools): McpServer {
     (args) => toolAnswer(() => on.rename(args)),
   );
   addIdeaTool(server, on.addIdea);
+  addReviewerTool(server, on.callReviewer);
   addPrototypeTools(server, on);
   addDeeperTool(server, on.deeper);
   addHandOffTool(server, on.handOff);
