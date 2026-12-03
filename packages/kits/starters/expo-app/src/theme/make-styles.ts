@@ -1,4 +1,9 @@
-import { StyleSheet } from 'react-native';
+import {
+  StyleSheet,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { palettes, type Palette, type Scheme } from './tokens';
 import { useScheme } from './use-theme';
 
@@ -12,7 +17,10 @@ import { useScheme } from './use-theme';
  * mean rewriting every style in its own language, so this small helper sits on
  * React Native's own StyleSheet and useColorScheme.
  */
-export function makeStyles<T extends StyleSheet.NamedStyles<T>>(
+/** A sheet's named styles (React Native 0.88 no longer exports this type). */
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
+
+export function makeStyles<T extends NamedStyles<T>>(
   build: (colors: Palette) => T,
 ): () => T {
   const built = new Map<Scheme, T>();

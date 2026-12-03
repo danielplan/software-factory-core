@@ -6,7 +6,10 @@ import { sharedWorldBackend } from "./shared-world.ts";
 import { situations } from "./situations.ts";
 
 // Prototype mode only (npm run prototype): before the app renders, MSW's
-// service worker starts answering /api with the pretend backend. Its data is
+// service worker starts answering /api with the pretend backend. A browser
+// gives a service worker only to a page on https or on this computer: on a
+// phone on the same Wi-Fi (http://<this computer's address>:<port>/) the
+// pretend backend answers inside the page instead (startPretend). Its data is
 // the factory's shared world when the prototype was started with
 // FACTORY_WORLD_URL (prototype/shared-world.ts); otherwise the situation
 // named in ?situation= (the first one otherwise), and nothing is kept: a
@@ -30,11 +33,16 @@ async function backendFor(refresh: () => void): Promise<{
   return { backend: pretendBackend(situation.data()), current: situation.key };
 }
 
-export async function startPrototype(refresh: () => void = () => undefined) {
-  followReloads();
-  const { backend, current } = await backendFor(refresh);
+type Handler = ReturnType<typeof pretendHandler>;
+
+async function startPretend(handler: Handler) {
+  if (!window.isSecureContext || !("serviceWorker" in navigator)) {
+    const { setupServer } = await import("msw/native");
+    setupServer(handler).listen({ onUnhandledRequest: "bypass" });
+    return;
+  }
   const base = import.meta.env.BASE_URL;
-  await setupWorker(pretendHandler("/api/*", () => backend)).start({
+  await setupWorker(handler).start({
     serviceWorker: {
       url: `${base}mockServiceWorker.js`,
       options: { scope: base },
@@ -42,6 +50,12 @@ export async function startPrototype(refresh: () => void = () => undefined) {
     onUnhandledRequest: "bypass",
     quiet: true,
   });
+}
+
+export async function startPrototype(refresh: () => void = () => undefined) {
+  followReloads();
+  const { backend, current } = await backendFor(refresh);
+  await startPretend(pretendHandler("/api/*", () => backend));
   window.parent.postMessage(
     {
       type: "factory-prototype",
