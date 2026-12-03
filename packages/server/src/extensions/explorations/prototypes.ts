@@ -23,6 +23,7 @@ import { MakerDesk } from "./maker-desk.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
+import { withOwnBranch } from "./own-branch.ts";
 import type { MakerTools } from "./maker-tools.ts";
 import {
   beingMadeIn,
@@ -129,7 +130,12 @@ export class ExplorationPrototypes {
     );
     if (planned.change)
       notWhileMade(this.mode.runOf(exploration.id, planned.key));
-    const saved = store.saveBoard(exploration.id, planned.board);
+    const saved = store.saveBoard(
+      exploration.id,
+      planned.change
+        ? planned.board
+        : withOwnBranch(this.options.project, planned.board, planned.key),
+    );
     if (start?.trim())
       this.starts.set(`${exploration.id}/${planned.key}`, start.trim());
     this.begin(exploration, saved, planned.key, planned.change);
