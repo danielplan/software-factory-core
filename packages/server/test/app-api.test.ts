@@ -217,10 +217,28 @@ function standIns(factory: string) {
   const made: { title: string; body: string; stage: string | undefined }[] = [];
   let refreshed = 0;
   let changed: string[] = [];
+  const answers: { number: number; text: string }[] = [];
   const work = {
-    view: () => viewOf([card(7, { stage: "doing" }), card(8)], [7]),
+    view: () => ({
+      ...viewOf([card(7, { stage: "doing" }), card(8)], [7]),
+      stuck: [
+        {
+          number: 8,
+          title: "Card 8",
+          url: "https://example.com/8",
+          text: "Verify is red on main. May I loosen the checks?",
+          note: "asked",
+          since: "2026-12-02T09:58:00.000Z",
+          ask: null,
+        },
+      ],
+    }),
     refresh: () => {
       refreshed += 1;
+    },
+    answer: (number: number, text: string) => {
+      answers.push({ number, text });
+      return Promise.resolve();
     },
   } as unknown as WorkPlug;
   const cards = {
@@ -253,6 +271,7 @@ function standIns(factory: string) {
     made,
     refreshed: () => refreshed,
     changed: () => changed,
+    answers,
   };
 }
 
@@ -535,6 +554,44 @@ test("a board that can't carry labels refuses a labelled card instead of droppin
       /can't carry labels/,
     );
     assert.deepEqual(stand.made, []);
+  } finally {
+    server.close();
+  }
+});
+
+test("a program reads what the builder asks on a stuck card and answers it for the owner", async () => {
+  const factory = aFactory();
+  const token = appToken(factory);
+  const stand = standIns(factory);
+  const { server, base } = await served(stand.reach);
+  const auth = {
+    authorization: `Bearer ${token}`,
+    "content-type": "application/json",
+  };
+  try {
+    const stuck = (await (
+      await fetch(`${base}/cards/8`, { headers: auth })
+    ).json()) as { question: { text: string } | null };
+    assert.equal(
+      stuck.question?.text,
+      "Verify is red on main. May I loosen the checks?",
+    );
+    const free = (await (
+      await fetch(`${base}/cards/7`, { headers: auth })
+    ).json()) as { question: unknown };
+    assert.equal(free.question, null);
+    const answer = (number: number, body: unknown) =>
+      fetch(`${base}/cards/${String(number)}/answer`, {
+        method: "POST",
+        headers: auth,
+        body: JSON.stringify(body),
+      });
+    const answered = await answer(8, { text: " Yes, go ahead " });
+    assert.equal(answered.status, 200);
+    assert.deepEqual(await answered.json(), { answered: 8 });
+    assert.deepEqual(stand.answers, [{ number: 8, text: "Yes, go ahead" }]);
+    assert.equal((await answer(7, { text: "Yes" })).status, 409);
+    assert.equal((await answer(8, { text: " " })).status, 400);
   } finally {
     server.close();
   }
