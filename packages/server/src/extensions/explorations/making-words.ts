@@ -32,10 +32,37 @@ export function notShared(why: string | null): string | null {
     : null;
 }
 
-// The kobold's last words: the end of its answer, a few lines at most.
-export function lastWords(text: string): string {
+// The kobold's last words: the last paragraph of its answer, whole when it
+// fits, else cut where a line or a sentence ends, never inside a word or a
+// bold pair.
+export function lastWords(text: string, most = 1500): string {
   const paragraphs = text.trim().split(/\n\s*\n/);
-  return (paragraphs.at(-1) ?? "").trim().slice(0, 600);
+  return cutCleanly((paragraphs.at(-1) ?? "").trim(), most);
+}
+
+function cutCleanly(text: string, most: number): string {
+  if (text.length <= most) return text;
+  const head = text.slice(0, most);
+  const kept = head.slice(0, cutAt(head)).trimEnd();
+  // A bold pair the cut opened and never closed would show its stars.
+  const open = (kept.match(/\*\*/g) ?? []).length % 2 === 1;
+  return `${open ? kept.slice(0, kept.lastIndexOf("**")).trimEnd() : kept} …`;
+}
+
+// Where to cut: at a line's end in the second half, else after a sentence,
+// else at any line's end, else before the last word.
+function cutAt(head: string): number {
+  const line = head.lastIndexOf("\n");
+  if (line > head.length / 2) return line;
+  const sentence = Math.max(
+    head.lastIndexOf(". "),
+    head.lastIndexOf("! "),
+    head.lastIndexOf("? "),
+  );
+  if (sentence > 0) return sentence + 1;
+  if (line > 0) return line;
+  const space = head.lastIndexOf(" ");
+  return space > 0 ? space : head.length;
 }
 
 // The question of the choice an option belongs to.
