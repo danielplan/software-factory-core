@@ -271,10 +271,9 @@ accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
 Expert can be split again later.
 
-- **Members.** The top of the chat shows the faces of Doodle, Tinker and
-  the Expert with "3 in the chat ▾"; the menu says in a line what each
-  does, has the Expert's **jumps in** box and the team's house rules
-  (`chat-members.tsx`).
+- **On or off.** A small switch **Expert** under the chat, next to the
+  microphone (`expert-switch.tsx`): on, it jumps in by itself; off, it
+  only answers when asked.
 - **It jumps in only when it matters, at most once per moment**
   (`expert.ts`): a new prototype made; a change that is a new screen,
   layout or step (Doodle passes such a change on with `bigger`, and so are
@@ -293,8 +292,8 @@ Expert can be split again later.
   with one point, in the same form, jumping in or not; Doodle takes no
   turn for it. When the team asks Doodle in words, Doodle calls it with
   `call_expert`.
-- **Jumps in** (`kobble/reviewers/settings.json`, `speakUp`), on unless the
-  team unticks it in the members menu; off, it only answers when asked.
+- **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
+  on unless the team turns it off.
 - **Its message** has the area, the point and what to do, its source, and
   three buttons: **Fix it** hands the point to Tinker as a change on the
   prototype it is about (Tinker's job message appears; a point about the
@@ -324,9 +323,10 @@ Expert can be split again later.
   logged and never rewritten (`kobble/reviewers/decisions.json`). A point
   kept with a reason has a short conversation (`house-rules.md`) read the
   log and maybe propose a **house rule**, only from a reason the team gave
-  or the same decision twice. In the members menu the team says **Yes,
-  that's a rule** or **Not right**, and can say a confirmed rule in its own
-  words or remove it. The Expert looks with the confirmed rules, which win
+  or the same decision twice. A proposed rule shows in the chat, where the team
+  says **Yes, that's a rule** or **Not right**; the confirmed ones are in
+  **Settings › AI models**, where the team can say one in its own words or
+  remove it (`house-rules-card.tsx`). The Expert looks with the confirmed rules, which win
   over its rulebook.
 - **Test it with a persona.** With Testing installed and a persona on the
   exploration, a prototype's card has **Test it with a persona**: the

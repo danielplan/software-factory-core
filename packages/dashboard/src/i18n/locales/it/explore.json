@@ -325,15 +325,6 @@
     "smaller_other": "{{count}} note minori",
     "thinking": "Expert sta pensando…",
     "source": "Fonte: {{source}}",
-    "members": {
-      "count": "{{count}} nella chat",
-      "label": "Chi è in questa chat",
-      "doodle": "Pianifica con voi e disegna sulla lavagna",
-      "tinker": "Crea e modifica i prototipi",
-      "expert": "Guarda prodotto, schermate e tecnica insieme. Interviene solo quando ve ne pentireste se tacesse; chiedete quando volete con @Expert.",
-      "always": "sempre",
-      "jumpsIn": "interviene"
-    },
     "rules": {
       "title": "Le vostre regole di casa",
       "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",
@@ -354,7 +345,12 @@
       "change": "Ditela a parole vostre",
       "remove": "Togli questa regola"
     },
-    "testIt": "Prova con una persona"
+    "testIt": "Prova con una persona",
+    "switch": {
+      "label": "Expert",
+      "on": "L'Expert interviene da solo quando qualcosa conta. Spento: risponde solo quando scrivi @Expert.",
+      "off": "L'Expert risponde solo quando scrivi @Expert. Acceso: interviene anche da solo quando qualcosa conta."
+    }
   },
   "phone": {
     "open": "Sul telefono",

@@ -1,6 +1,6 @@
 // Who talks in an exploration: the explorer kobold, its face free (a click
 // opens the "Your kobolds" panel with it lit), with its name, its role and
-// what it does now; and who else is in the chat (chat-members.tsx).
+// what it does now.
 
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,6 @@ import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
 import { KOBOLDS } from "@/lib/kobolds";
 
-import { ChatMembers } from "./expert/chat-members";
 import { useDoing } from "./use-doing";
 
 // What the explorer does now, in a few words: answering or a step of its
@@ -64,7 +63,6 @@ export function Who({ page }: Readonly<{ page: ExplorationPage }>) {
           {doing ?? t("explore.talk.role")}
         </span>
       </span>
-      <ChatMembers page={page} />
     </div>
   );
 }

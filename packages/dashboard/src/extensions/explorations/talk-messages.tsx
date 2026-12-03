@@ -14,6 +14,7 @@ import { stopWords } from "@/i18n/server-texts";
 
 import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
+import { ProposedRules } from "./expert/house-rules";
 import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
@@ -46,6 +47,7 @@ export function Messages({
         <Message key={`after-${String(at)}`} message={message} page={page} />
       ))}
       {thinking && <ExpertThinking />}
+      <ProposedRules rules={page.rules} />
       {(talk.problem ?? refused) && (
         <Problem problem={talk.problem} refused={refused} />
       )}

@@ -1,7 +1,8 @@
 // The Expert's buttons in the chat: Fix it, Keep it (with an optional
-// reason) and Why? on a point; whether it jumps in by itself (the chat's
-// members menu); and the team's house rules: confirming, turning down,
-// changing or taking one away.
+// reason) and Why? on a point; whether it jumps in by itself (the switch
+// under the chat); and the team's house rules (Settings, and a proposed
+// one in the chat): reading them, confirming, turning down, changing or
+// taking one away.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -14,7 +15,7 @@ import {
   type PointActs,
   whyPoint,
 } from "./expert-acts.ts";
-import { saveExpertSettings } from "./expert-files.ts";
+import { houseRulesOf, saveExpertSettings } from "./expert-files.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
 
 export function expertRoutes(
@@ -43,6 +44,7 @@ export function expertRoutes(
         speakUp: (body as { on?: unknown } | null)?.on === true,
       }),
     })),
+    "GET /api/kobble/explorations/house-rules": () => houseRulesOf(store()),
     "POST /api/kobble/explorations/house-rule": button((body) => ({
       rules: changeRule(store(), {
         rule: field(body, "rule"),

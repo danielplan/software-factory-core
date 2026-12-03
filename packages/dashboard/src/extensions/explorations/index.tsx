@@ -15,6 +15,7 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 
 import { ExplorationPage } from "./exploration-page";
 import { ExplorationsPage } from "./explorations-page";
+import { HouseRulesCard } from "./expert/house-rules-card";
 import { ExploringBlock } from "./home-block";
 
 function Page({ open }: PageProps) {
@@ -58,4 +59,11 @@ export const explorations: PageModule = {
   blocks: ({ state, input }) => ({
     exploring: <ExploringBlock input={input} addOns={state.addOns} />,
   }),
+  settings: (t) => [
+    {
+      name: t("explore.expert.rules.title"),
+      tab: "AI models",
+      body: <HouseRulesCard />,
+    },
+  ],
 };

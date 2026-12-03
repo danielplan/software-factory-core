@@ -323,15 +323,6 @@
     "smaller_other": "{{count}} kleinere Notizen",
     "thinking": "Expert denkt nach…",
     "source": "Quelle: {{source}}",
-    "members": {
-      "count": "{{count}} im Chat",
-      "label": "Wer in diesem Chat ist",
-      "doodle": "Plant mit euch und zeichnet auf das Board",
-      "tinker": "Baut und ändert die Prototypen",
-      "expert": "Schaut auf Produkt, Bildschirme und Technik zugleich. Meldet sich nur, wenn ihr es sonst bereuen würdet; fragt jederzeit mit @Expert.",
-      "always": "immer",
-      "jumpsIn": "meldet sich"
-    },
     "rules": {
       "title": "Eure Hausregeln",
       "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",
@@ -351,7 +342,12 @@
       "change": "In euren Worten sagen",
       "remove": "Regel entfernen"
     },
-    "testIt": "Mit einer Persona testen"
+    "testIt": "Mit einer Persona testen",
+    "switch": {
+      "label": "Expert",
+      "on": "Der Expert meldet sich von selbst, wenn etwas wichtig ist. Aus: Er antwortet nur, wenn du @Expert schreibst.",
+      "off": "Der Expert antwortet nur, wenn du @Expert schreibst. An: Er meldet sich auch von selbst, wenn etwas wichtig ist."
+    }
   },
   "phone": {
     "open": "Auf dem Handy",

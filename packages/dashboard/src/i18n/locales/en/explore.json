@@ -323,15 +323,6 @@
     "smaller_other": "{{count}} smaller notes",
     "thinking": "Expert is thinking…",
     "source": "Source: {{source}}",
-    "members": {
-      "count": "{{count}} in the chat",
-      "label": "Who is in this chat",
-      "doodle": "Plans with you and draws on the board",
-      "tinker": "Makes and changes the prototypes",
-      "expert": "Looks at product, screens and tech together. Speaks up only when you'd regret not hearing it; ask any time with @Expert.",
-      "always": "always",
-      "jumpsIn": "jumps in"
-    },
     "rules": {
       "title": "Your house rules",
       "about": "What you decided should always hold. The Expert follows these before its own rules.",
@@ -351,7 +342,12 @@
       "change": "Say it in your words",
       "remove": "Remove this rule"
     },
-    "testIt": "Test it with a persona"
+    "testIt": "Test it with a persona",
+    "switch": {
+      "label": "Expert",
+      "on": "The Expert speaks up by itself when something matters. Off: it only answers when you write @Expert.",
+      "off": "The Expert only answers when you write @Expert. On: it also speaks up by itself when something matters."
+    }
   },
   "phone": {
     "open": "On your phone",
