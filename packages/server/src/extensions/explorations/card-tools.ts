@@ -112,7 +112,7 @@ function addEstimate(server: McpServer, on: CardTools): void {
     "estimate_card",
     {
       description:
-        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it once the card takes shape and again when it grows. Over the team's limit, also give two to five parts: each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. null takes the estimate off.",
+        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it once the card takes shape and again when it grows. Over the team's limit, also give two to five parts: each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. This only writes them on the plan card: no card is made until hand_off (with split). null takes the estimate off.",
       inputSchema: {
         estimate: estimate.nullable(),
         parts: z
