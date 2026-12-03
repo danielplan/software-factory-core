@@ -16,7 +16,7 @@ import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
 
 import { nameOf } from "./board/nodes";
-import { ExpertCard } from "./expert/expert-card";
+import { ExpertChip } from "./expert/expert-chip";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
 
@@ -43,7 +43,6 @@ export function ChatTab({
       {open && attached.length > 0 && (
         <Attached page={page} attached={attached} onDetach={onDetach} />
       )}
-      {open && <ExpertCard on={page.expert.jumpsIn} />}
       {open && (
         <TalkBox
           page={page}
@@ -118,6 +117,7 @@ function TalkBox({
       onTalk={() => {
         call.start();
       }}
+      expert={page.expert.jumpsIn}
     />
   );
 }
@@ -133,6 +133,7 @@ function TypeBox({
   onSend,
   onStop,
   onTalk,
+  expert,
 }: Readonly<{
   // A new exploration, waiting for the team's idea.
   fresh: boolean;
@@ -142,6 +143,8 @@ function TypeBox({
   onSend: () => void;
   onStop: () => Promise<unknown>;
   onTalk: () => void;
+  // Whether the Expert speaks up by itself (its chip next to the microphone).
+  expert: boolean;
 }>) {
   const t = useTranslation().t;
   // It grows with the words, up to about eight lines, and shrinks when sent.
@@ -189,6 +192,7 @@ function TypeBox({
         >
           <Mic aria-hidden className="size-4" />
         </Button>
+        <ExpertChip on={expert} />
         <ChatSend
           busy={busy}
           typed={text.trim() !== ""}

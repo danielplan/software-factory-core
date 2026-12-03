@@ -1,6 +1,7 @@
-// The Expert as a mini card above the box to type in: its face, its name,
-// what it does now, and a switch. On, it speaks up by itself when
-// something matters; off, it only answers when someone writes @Expert.
+// The Expert as a small chip in the box to type in, next to the
+// microphone: its face, its name and a switch; what it does now is its
+// tooltip. On, it speaks up by itself when something matters; off, it only
+// answers when someone writes @Expert.
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { EXPERT } from "./expert-face";
 
-export function ExpertCard({ on }: Readonly<{ on: boolean }>) {
+export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
   const t = useTranslation().t;
   // What was just switched, until the page says so itself.
   const [asked, setAsked] = useState<boolean | null>(null);
@@ -30,31 +31,33 @@ export function ExpertCard({ on }: Readonly<{ on: boolean }>) {
       },
     );
   };
+  const about =
+    problem ??
+    (shown ? t("explore.expert.switch.on") : t("explore.expert.switch.off"));
   return (
-    <div className="mx-4 mb-2 flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2">
+    <span
+      title={about}
+      className="flex h-7 items-center gap-1.5 rounded-full border border-border bg-card pr-1.5 pl-1"
+    >
       <KoboldHead
-        size={28}
+        size={18}
         hat={EXPERT.hat}
         color={EXPERT.color}
         className={shown ? undefined : "opacity-50 grayscale"}
       />
-      <span className="grid min-w-0 flex-1">
-        <label htmlFor="expert-switch" className="text-[13px] font-semibold">
-          {t("explore.expert.name")}
-        </label>
-        <span className="truncate text-[12px] text-muted-foreground">
-          {problem ??
-            (shown
-              ? t("explore.expert.switch.on")
-              : t("explore.expert.switch.off"))}
-        </span>
-      </span>
+      <label
+        htmlFor="expert-switch"
+        className="text-[12px] font-medium text-foreground-2"
+      >
+        {t("explore.expert.name")}
+      </label>
       <Switch
         id="expert-switch"
+        size="sm"
         checked={shown}
         onCheckedChange={change}
         aria-label={t("explore.expert.switch.label")}
       />
-    </div>
+    </span>
   );
 }

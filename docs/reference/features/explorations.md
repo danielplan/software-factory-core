@@ -271,9 +271,10 @@ accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
 Expert can be split again later.
 
-- **On or off.** The Expert is a mini card above the box to type in: its
-  face, its name, what it does now and a switch (`expert-card.tsx`). On,
-  it jumps in by itself; off, it only answers when asked.
+- **On or off.** A small chip in the box to type in, next to the
+  microphone: the Expert's face, its name and a switch, with what it does
+  now as its tooltip (`expert-chip.tsx`). On, it jumps in by itself; off,
+  it only answers when asked.
 - **It jumps in only when it matters, at most once per moment**
   (`expert.ts`): a new prototype made; a change that is a new screen,
   layout or step (Doodle passes such a change on with `bigger`, and so are
