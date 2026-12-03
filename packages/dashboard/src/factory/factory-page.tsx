@@ -21,6 +21,7 @@ import { CARD } from "@/signals/bits";
 import { CardPanel } from "./card-panel";
 import { TypeChip } from "./card-type";
 import { ColumnIcon } from "./column-icon";
+import { type AgedCard, AgeTag, madeUp, oldestFirst } from "./review-age";
 import { WaitingCards } from "./waiting-card";
 
 export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
@@ -46,7 +47,9 @@ export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
         }
       />
       {shown && <ProblemBox title="That did not work" text={shown} />}
-      <OpenCard value={setOpen}>{data && <Board view={data} />}</OpenCard>
+      <OpenCard value={setOpen}>
+        {data && <Board view={madeUp(data)} />}
+      </OpenCard>
       {open !== null && (
         <CardPanel
           number={open}
@@ -86,7 +89,10 @@ function Columns({ view }: Readonly<{ view: FactoryView }>) {
               {column.cards.length}
             </span>
           </h2>
-          {column.cards.map((card) => (
+          {(column.id === "review"
+            ? oldestFirst(column.cards)
+            : column.cards
+          ).map((card) => (
             <Card key={card.number} card={card} />
           ))}
           {column.cards.length === 0 && (
@@ -150,7 +156,7 @@ function builderWords(builder: FactoryView["builder"]): string {
 
 // A card on the board: it lifts under the pointer, and a click opens it
 // beside the board (card-panel.tsx).
-function Card({ card }: Readonly<{ card: FactoryCard }>) {
+function Card({ card }: Readonly<{ card: AgedCard }>) {
   const open = use(OpenCard);
   return (
     <button
@@ -164,6 +170,7 @@ function Card({ card }: Readonly<{ card: FactoryCard }>) {
         #{card.number}
       </span>
       <span className="leading-[1.35] font-semibold">{card.title}</span>
+      {card.reviewSince && <AgeTag since={card.reviewSince} />}
       {(card.type ?? card.from ?? card.fix) && (
         <span className="flex flex-wrap gap-1.5">
           <TypeChip type={card.type ?? null} />
