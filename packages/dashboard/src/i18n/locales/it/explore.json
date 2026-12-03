@@ -386,6 +386,25 @@
       "no": "Non è giusto",
       "change": "Ditela a parole vostre",
       "remove": "Togli questa regola"
+    },
+    "panel": {
+      "look": "Guarda tutto",
+      "busy": "Gli esperti stanno guardando…",
+      "about": "Gli esperti di UI, prodotto e tecnica guardano ognuno per conto suo tutta la lavagna. Ricevi una sola lista breve: al massimo tre punti, il più importante per primo.",
+      "speakUp": "Intervengono da soli",
+      "speakUpOn": "Guardano da soli quando qualcosa di nuovo si è assestato, e portano un punto alla volta.",
+      "speakUpOff": "Guardano solo quando lo chiedi tu.",
+      "title": "Guarda tutto",
+      "called": {
+        "team": "Hai chiesto agli esperti",
+        "doodle": "Doodle ha chiesto agli esperti per te",
+        "hand": "Gli esperti hanno guardato da soli"
+      },
+      "ready": "fatto",
+      "nothing": "Niente di importante per ora: a loro sembra a posto.",
+      "also": "anche {{who}} dice lo stesso",
+      "all": "Vedi tutte le note ({{count}})",
+      "fewer": "Mostra solo la lista breve"
     }
   }
 }

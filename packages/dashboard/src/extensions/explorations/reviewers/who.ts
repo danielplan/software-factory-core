@@ -29,10 +29,20 @@ export const handUp = (review: Review | null) =>
 // How many notes still wait for the team, and hands still up: the count on
 // the Reviews button.
 export function waiting(page: ExplorationPage): number {
+  // A panel look's notes count only when they made its short list.
+  const listed = new Set(
+    page.rounds.flatMap((round) =>
+      round.points.map((point) => `${point.review}#${String(point.n)}`),
+    ),
+  );
   return page.reviews.reduce(
     (sum, one) =>
       sum +
-      one.notes.filter((note) => note.state === "open").length +
+      one.notes.filter(
+        (note) =>
+          note.state === "open" &&
+          (!one.round || listed.has(`${one.id}#${String(note.n)}`)),
+      ).length +
       (one.status === "asking" ? 1 : 0),
     0,
   );

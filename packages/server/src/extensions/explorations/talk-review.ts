@@ -15,6 +15,7 @@ import type { Call } from "./reviewers.ts";
 // its hand.
 export type Reviewing = {
   call: (exploration: string, call: Call) => { id: string };
+  panel: (exploration: string, called: "doodle") => { id: string };
   raise: (exploration: string, by: Call["by"]) => unknown;
 };
 
@@ -25,7 +26,15 @@ export function callingReviewer(
   return (call) => {
     const reviewer = makers?.reviewing;
     if (!reviewer) throw new Refused("No reviewer can be called here.");
-    const review = reviewer.call(exploration, { ...call, called: "doodle" });
+    if (call.by === "all") {
+      const round = reviewer.panel(exploration, "doodle");
+      return `The UI, product and tech experts are looking at everything (${round.id}), each on their own; their short list lands on the Reviews panel in a few minutes, and you hear it with the team's next words.`;
+    }
+    const review = reviewer.call(exploration, {
+      ...call,
+      by: call.by,
+      called: "doodle",
+    });
     const to = call.on ? ` to ${call.on}` : "";
     return `The ${REVIEWER_NAMES[call.by]} is coming over${to} (${review.id}); its notes land on the board in a minute or two, and you hear them with the team's next words.`;
   };

@@ -95,11 +95,41 @@ export const reviewSchema = z.strictObject({
   // What was on the board when it looked (each thing, a prototype with how
   // often it was changed), so the next look knows what is new.
   saw: z.array(z.string()),
+  // The panel look it is part of (all three experts at once), when it is.
+  round: z.string().optional(),
 });
 export type Review = z.infer<typeof reviewSchema>;
 
+// A panel look: the three experts look at the whole board at once, each in
+// a conversation of its own, and what they found comes back as one short
+// list: at most three points, the most important first, each one of their
+// notes (with the notes of other experts that say the same).
+export const ROUND_STATUSES = ["looking", "done", "failed"] as const;
+
+const noteRef = z.strictObject({
+  review: z.string().regex(/^R-\d+$/),
+  n: z.number().int().positive(),
+});
+
+export const roundSchema = z.strictObject({
+  id: z.string().regex(/^P-\d+$/),
+  called: z.enum(["team", "doodle", "hand"]),
+  status: z.enum(ROUND_STATUSES),
+  started: z.iso.datetime(),
+  finished: z.iso.datetime().nullable(),
+  // The experts' looks in it.
+  reviews: z.array(z.string()),
+  // The short list: each point is a note, with the ones it stands for.
+  points: z.array(z.strictObject({ ...noteRef.shape, also: z.array(noteRef) })),
+  // One sentence for the whole look.
+  said: z.string().nullable(),
+  seen: z.boolean(),
+});
+export type Round = z.infer<typeof roundSchema>;
+
 export const reviewsSchema = z.strictObject({
   reviews: z.array(reviewSchema),
+  rounds: z.array(roundSchema).optional(),
 });
 export type Reviews = z.infer<typeof reviewsSchema>;
 
@@ -143,6 +173,14 @@ export const houseRuleSchema = z.strictObject({
   added: z.iso.datetime(),
 });
 export type HouseRule = z.infer<typeof houseRuleSchema>;
+
+// How the reviewers work for this factory: whether they speak up on their
+// own (look by themselves when something they watch changes) or only when
+// asked. On unless the team switched it off.
+export const reviewerSettingsSchema = z.strictObject({
+  speakUp: z.boolean(),
+});
+export type ReviewerSettings = z.infer<typeof reviewerSettingsSchema>;
 
 export const houseRulesSchema = z.strictObject({
   rules: z.array(houseRuleSchema).max(60),

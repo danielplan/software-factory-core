@@ -15,6 +15,7 @@ import { field, optionalText, text } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
+import { saveReviewerSettings } from "./review-files.ts";
 import type { ExplorationReviewers } from "./reviewers.ts";
 import { prototypeOf } from "./versions.ts";
 
@@ -61,6 +62,14 @@ export function reviewRoutes(
         }),
       };
     }),
+    "POST /api/kobble/explorations/review/panel": button((body) => ({
+      round: reviewers.panel(field(body, "id"), "team"),
+    })),
+    "POST /api/kobble/explorations/review/speak-up": button((body) => ({
+      settings: saveReviewerSettings(store(), {
+        speakUp: (body as { on?: unknown } | null)?.on === true,
+      }),
+    })),
     "POST /api/kobble/explorations/review/seen": button((body) => ({
       review: reviewers.seen(field(body, "id"), field(body, "review")),
     })),

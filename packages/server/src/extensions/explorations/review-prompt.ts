@@ -14,6 +14,7 @@ import {
   NOTE_SOURCES,
   type Review,
   type ReviewBy,
+  type ReviewNote,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -217,4 +218,27 @@ export function changedSince(
       const id = one.split("@")[0] ?? one;
       return known.has(id) ? `${id} (changed)` : id;
     });
+}
+
+// A look's notes as they are kept: at most three, numbered, each on the
+// thing it names when that is on the board, else where the team pointed it.
+export function notesFrom(
+  answer: ReviewAnswer,
+  review: Review,
+  board: Board,
+): ReviewNote[] {
+  const things = new Set(board.things.map((one) => one.id));
+  return answer.notes.slice(0, 3).map((note, at) => ({
+    n: at + 1,
+    on: note.on && things.has(note.on) ? note.on : review.on,
+    where: note.where,
+    what: note.what,
+    suggestion: note.suggestion,
+    why: note.why,
+    ...(note.undo ? { undo: note.undo } : {}),
+    ...(note.fine_if?.trim() ? { fineIf: note.fine_if.trim() } : {}),
+    sourceKind: note.source_kind,
+    source: note.source,
+    state: "open",
+  }));
 }

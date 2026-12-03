@@ -17,10 +17,11 @@ import {
   type PersonaTest,
   type PlanCard,
   type Review,
+  type Round,
   type Thing,
 } from "@software-factory/core";
 
-import { houseRulesOf, reviewsOf } from "./review-files.ts";
+import { houseRulesOf, reviewerSettingsOf, reviewsOf } from "./review-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -113,6 +114,10 @@ export type ExplorationPage = {
   // looks; the team's house rules; and whether a persona can be
   // sent to try a prototype (Testing installed, and a persona to send).
   reviews: (Review & { doing: string | null })[];
+  // The panel's looks (Look at everything), each with its short list, and
+  // whether the reviewers speak up on their own.
+  rounds: Round[];
+  speakUp: boolean;
   rules: HouseRule[];
   canTest: boolean;
 };
@@ -257,6 +262,8 @@ export function explorationPage(
       ...one,
       doing: more.doing(one.id),
     })),
+    rounds: reviewsOf(store, exploration.id).rounds ?? [],
+    speakUp: reviewerSettingsOf(store).speakUp,
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
   };

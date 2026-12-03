@@ -21,6 +21,7 @@ import {
 import {
   houseRuleSchema,
   reviewSchema,
+  roundSchema,
 } from "../../../../core/src/kobble/reviews.ts";
 import type {
   ExplorationPage as ServedPage,
@@ -180,6 +181,8 @@ export const explorationPageSchema = z.object({
   card: planCardSchema.nullable(),
   spec: z.string().nullable(),
   reviews: z.array(reviewSchema.extend({ doing: z.string().nullable() })),
+  rounds: z.array(roundSchema),
+  speakUp: z.boolean(),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
 }) satisfies z.ZodType<ServedPage>;

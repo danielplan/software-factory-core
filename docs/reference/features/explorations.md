@@ -233,6 +233,21 @@ expert** (how it looks and works for the customers), the **tech expert**
 Testing, the **test user** (a persona who tries a prototype). Called over, not run as a step
 ([decision 0024](../../decisions/0024-reviewers-are-called-over.md)):
 
+- **Look at everything.** The button at the top of the Reviews panel (or
+  Doodle's `call_reviewer` with `all`, when the team asks what the experts
+  say) has the UI, product and tech experts look at the whole board at
+  once, each in a conversation of its own and in its own area, without
+  asking anything back. Once all three looked, a short conversation of its
+  own (no tools) picks **one short list**: at most three of their notes, the
+  most important first, each tagged with the expert it comes from, and the
+  notes of other experts that say the same folded into it
+  (`review-panel.ts`, `review-panel-runs.ts`); when it cannot, one note from
+  each expert is taken in turn. Every note stays one click away (See every
+  note). Doodle hears the short list and brings up one point at a time.
+- **Speaking up on their own.** A switch on the Reviews panel, on unless
+  the team switches it off (`kobble/reviewers/settings.json`). On, the
+  reviewers raise their hand by themselves as below; off, they only look
+  when asked (`review-hands.ts`).
 - **Calling one.** Drag it onto a thing on the board ("look here first";
   onto the empty board: just a look), click it for a small box (where to look
   first, and a question if you like), or ask Doodle, which calls it with
@@ -329,6 +344,7 @@ Kept as `reviews.json` beside the board (`reviewSchema`, core
 `kobble/reviews.ts`), and for the whole factory
 `kobble/reviewers/decisions.json` and `kobble/reviewers/house-rules.json`,
 all in git; the server's side is `reviewers.ts`, `review-prompt.ts`,
+`review-panel.ts`, `review-panel-runs.ts`, `review-hands.ts`,
 `review-routes.ts` and `house-rules.ts`, the page's `reviewers/`.
 
 ## The hand-off

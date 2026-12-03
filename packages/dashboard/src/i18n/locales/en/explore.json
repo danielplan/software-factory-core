@@ -383,6 +383,25 @@
       "no": "Not right",
       "change": "Say it in your words",
       "remove": "Remove this rule"
+    },
+    "panel": {
+      "look": "Look at everything",
+      "busy": "The experts are looking…",
+      "about": "The UI, product and tech experts each look at the whole board on their own. You get one short list: at most three points, the most important first.",
+      "speakUp": "Speak up on their own",
+      "speakUpOn": "They look by themselves when something new settles, and bring up one point at a time.",
+      "speakUpOff": "They only look when you ask.",
+      "title": "Look at everything",
+      "called": {
+        "team": "You asked the experts",
+        "doodle": "Doodle asked the experts for you",
+        "hand": "The experts looked by themselves"
+      },
+      "ready": "done",
+      "nothing": "Nothing that matters right now: it looks fine to them.",
+      "also": "{{who}} said the same",
+      "all": "See every note ({{count}})",
+      "fewer": "Show only the short list"
     }
   }
 }

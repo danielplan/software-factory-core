@@ -19,12 +19,20 @@ export function ReviewNote({
   review,
   note,
   about,
+  area,
+  also = [],
+  number,
 }: Readonly<{
   exploration: string;
   review: Review;
   note: Note;
   // The thing on the board it is about, in a few words.
   about: string | null;
+  // In a panel look: the expert it comes from, the other experts who said
+  // the same, and its place in the short list.
+  area?: string;
+  also?: string[];
+  number?: number;
 }>) {
   const t = useTranslation().t;
   const [why, setWhy] = useState(false);
@@ -52,16 +60,10 @@ export function ReviewNote({
         !open && "opacity-70",
       )}
     >
-      <span
-        className="mt-0.5 grid size-5 flex-none place-items-center rounded-full text-[11px] font-bold text-white"
-        style={{ background: SEATS[review.by].color }}
-      >
-        {note.n}
-      </span>
+      <Dot n={number ?? note.n} color={SEATS[review.by].color} />
       <div className="min-w-0 flex-1 text-[13px] leading-snug">
-        <p className="text-[11.5px] text-muted-foreground">
-          {[about, note.where].filter(Boolean).join(" · ")}
-        </p>
+        <Area area={area} also={also} color={SEATS[review.by].color} />
+        <Where about={about} where={note.where} />
         <p className="mt-0.5 font-medium">{note.what}</p>
         {note.suggestion && <p className="mt-0.5">{note.suggestion}</p>}
         <Undo note={note} />
@@ -89,6 +91,50 @@ export function ReviewNote({
         )}
       </div>
     </li>
+  );
+}
+
+// The note's number, in its expert's colour.
+function Dot({ n, color }: Readonly<{ n: number; color: string }>) {
+  return (
+    <span
+      className="mt-0.5 grid size-5 flex-none place-items-center rounded-full text-[11px] font-bold text-white"
+      style={{ background: color }}
+    >
+      {n}
+    </span>
+  );
+}
+
+// What it is about on the board, and where.
+function Where({
+  about,
+  where,
+}: Readonly<{ about: string | null; where: string }>) {
+  return (
+    <p className="text-[11.5px] text-muted-foreground">
+      {[about, where].filter(Boolean).join(" · ")}
+    </p>
+  );
+}
+
+// In a panel look: the expert a note comes from, and who said the same.
+function Area({
+  area,
+  also,
+  color,
+}: Readonly<{ area: string | undefined; also: string[]; color: string }>) {
+  const t = useTranslation().t;
+  if (!area) return null;
+  const same =
+    also.length > 0
+      ? ` · ${t("explore.reviewers.panel.also", { who: also.join(", ") })}`
+      : "";
+  return (
+    <p className="text-[11.5px] font-semibold" style={{ color }}>
+      {area}
+      {same}
+    </p>
   );
 }
 

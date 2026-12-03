@@ -1,7 +1,8 @@
 // Where the reviewers' looks are kept: beside an exploration's board
 // (reviews.json); and, for the whole factory, what the team decided about
-// their notes (kobble/reviewers/decisions.json, only ever added to) and the
-// house rules (kobble/reviewers/house-rules.json). Written whole each time,
+// their notes (kobble/reviewers/decisions.json, only ever added to), the
+// house rules (kobble/reviewers/house-rules.json) and whether they speak up
+// on their own (kobble/reviewers/settings.json). Written whole each time,
 // through a file beside it, so a half-written file is never read.
 
 import {
@@ -20,6 +21,8 @@ import {
   type HouseRules,
   houseRulesSchema,
   type KobbleStore,
+  type ReviewerSettings,
+  reviewerSettingsSchema,
   type Reviews,
   reviewsSchema,
 } from "@software-factory/core";
@@ -91,6 +94,26 @@ export function saveHouseRules(
     houseRulesSchema,
     rules,
     "The house rules",
+  );
+}
+
+// How the reviewers work for this factory; they speak up on their own
+// unless the team switched it off.
+export function reviewerSettingsOf(store: KobbleStore): ReviewerSettings {
+  return readOr(reviewersFile(store, "settings.json"), reviewerSettingsSchema, {
+    speakUp: true,
+  });
+}
+
+export function saveReviewerSettings(
+  store: KobbleStore,
+  settings: ReviewerSettings,
+): ReviewerSettings {
+  return write(
+    reviewersFile(store, "settings.json"),
+    reviewerSettingsSchema,
+    settings,
+    "The reviewers' settings",
   );
 }
 

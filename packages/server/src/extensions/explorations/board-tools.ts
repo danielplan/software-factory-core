@@ -39,7 +39,7 @@ export type BoardTools = {
   addIdea: (idea: { title: string; problem: string }) => string;
   // Calls a reviewer over, on the team's word.
   callReviewer: (call: {
-    by: "ui" | "tech" | "product";
+    by: "ui" | "tech" | "product" | "all";
     on: string | null;
     asked: string | null;
   }) => string;

@@ -426,6 +426,7 @@ test("a new choice about how it works makes the tech expert raise its hand, once
   const makers = {
     reviewing: {
       call: () => ({ id: "R-1" }),
+      panel: () => ({ id: "P-1" }),
       raise: (exploration: string, by: string) => {
         raised.push([exploration, by]);
       },

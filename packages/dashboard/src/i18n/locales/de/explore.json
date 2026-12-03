@@ -383,6 +383,25 @@
       "no": "Stimmt nicht",
       "change": "In euren Worten sagen",
       "remove": "Regel entfernen"
+    },
+    "panel": {
+      "look": "Alles anschauen",
+      "busy": "Die Expert:innen schauen…",
+      "about": "Die UI-, Produkt- und Tech-Expert:innen schauen sich jeweils für sich das ganze Board an. Du bekommst eine kurze Liste: höchstens drei Punkte, das Wichtigste zuerst.",
+      "speakUp": "Von selbst melden",
+      "speakUpOn": "Sie schauen von selbst, wenn sich etwas Neues gesetzt hat, und bringen einen Punkt nach dem anderen.",
+      "speakUpOff": "Sie schauen nur, wenn du fragst.",
+      "title": "Alles anschauen",
+      "called": {
+        "team": "Du hast die Expert:innen gefragt",
+        "doodle": "Doodle hat die Expert:innen für dich gefragt",
+        "hand": "Die Expert:innen haben von selbst geschaut"
+      },
+      "ready": "fertig",
+      "nothing": "Gerade nichts Wichtiges: für sie sieht es gut aus.",
+      "also": "{{who}} sagt dasselbe",
+      "all": "Alle Notizen ansehen ({{count}})",
+      "fewer": "Nur die kurze Liste zeigen"
     }
   }
 }

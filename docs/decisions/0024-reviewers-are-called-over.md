@@ -71,13 +71,24 @@ through Testing) when Testing is installed.
   in a plain sentence. It raises its hand when the plan's Product
   part is written; a product note kept goes on that part.
 
+- **One panel, three experts (added 3 Dec 2026).** Watching the founder
+  plan, calling one of three kobolds over felt like one decision too many:
+  he asked for a button that "analyses everything" and a switch for advice
+  that comes by itself, "not something continuous". The experts stay
+  separate (each its own area, guide and conversation, none anchored on the
+  others), but **Look at everything** runs all three on the whole board and
+  gives one short list of at most three points, the most important first,
+  each tagged with its area. A switch, **Speak up on their own**, turns the
+  raised hands off or on. Calling one expert stays possible.
+
 ### Consequences
 
 - Good, because the team gets outside eyes while planning, in their words,
   without having to know what to ask.
 - Good, because each note says where it came from, so it can be checked.
 - Bad, because each look costs a Claude Code run (about a minute); raised
-  hands are limited for that reason.
+  hands are limited for that reason, and Look at everything costs three
+  runs and a short one to pick the list.
 - Good, because the house rules and the decisions they came from are in
   git, readable and traceable, and nothing counts that the team did not
   confirm.

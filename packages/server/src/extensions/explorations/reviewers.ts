@@ -18,14 +18,22 @@ import {
   type Review,
   type ReviewNote,
   type Reviewer,
+  type Round,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { Hands } from "./review-hands.ts";
 import { logDecision, reviewsOf, saveReviews } from "./review-files.ts";
-import { explorationOf } from "./actions.ts";
-import { LOOK_RIGHTS, lookGuide, lookPrompt } from "./look-prompt.ts";
 import {
-  changedSince,
+  firstWords,
+  type PanelOn,
+  panelStep,
+  startPanel,
+} from "./review-panel-runs.ts";
+import { explorationOf } from "./actions.ts";
+import { LOOK_RIGHTS, lookGuide } from "./look-prompt.ts";
+import {
+  notesFrom,
   readAnswer,
   REVIEWER_NAMES,
   type ReviewAnswer,
@@ -35,14 +43,6 @@ import { proposeRules } from "./house-rules.ts";
 import { fixWords, heardWords, keptWords, toWords } from "./review-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
-// A raised hand: at most once in this long per reviewer and exploration.
-const HAND_REST_MS = 10 * 60_000;
-// How long a raised hand waits before it looks; KOBBLE_HAND_DELAY_MS sets
-// another (the tests).
-const HAND_DELAY_MS = 90_000;
-const handDelay = () =>
-  Number(process.env.KOBBLE_HAND_DELAY_MS ?? "") || HAND_DELAY_MS;
-
 const NOTE_STATE: Record<"fix" | "keep" | "open", ReviewNote["state"]> = {
   fix: "fix",
   keep: "kept",
@@ -54,6 +54,8 @@ export type Call = {
   on: string | null;
   asked: string | null;
   called: Review["called"];
+  // The panel look it is part of (review-panel.ts).
+  round?: string;
 };
 
 export type ReviewersOptions = {
@@ -73,7 +75,10 @@ export class ExplorationReviewers {
   private readonly options: ReviewersOptions;
   // What each look is doing now, by review id: its last step.
   private readonly doing = new Map<string, string>();
-  private readonly hands = new Map<string, number>();
+  private readonly hands = new Hands({
+    store: () => this.options.store(),
+    call: (exploration, call) => this.call(exploration, call),
+  });
   constructor(options: ReviewersOptions) {
     this.options = options;
   }
@@ -91,7 +96,8 @@ export class ExplorationReviewers {
       !store.board(exploration).things.some((one) => one.id === call.on)
     )
       throw new Refused(`There is no thing “${call.on}” on the board.`);
-    const all = reviewsOf(store, exploration).reviews;
+    const kept = reviewsOf(store, exploration);
+    const all = kept.reviews;
     if (all.some((one) => one.by === call.by && one.status === "looking"))
       throw new Refused(`The ${REVIEWER_NAMES[call.by]} is already looking.`);
     const review: Review = {
@@ -111,8 +117,9 @@ export class ExplorationReviewers {
       problem: null,
       seen: call.called !== "hand",
       saw: sawOf(store.board(exploration)),
+      ...(call.round ? { round: call.round } : {}),
     };
-    saveReviews(store, exploration, { reviews: [...all, review] });
+    saveReviews(store, exploration, { ...kept, reviews: [...all, review] });
     this.options.onChange();
     void this.look(exploration, review.id, false);
     return review;
@@ -124,38 +131,7 @@ export class ExplorationReviewers {
   // while it is looking, nor more than once in a while, nor when nothing
   // changed.
   raise(exploration: string, by: Reviewer): void {
-    const key = `${exploration}/${by}`;
-    const last = this.hands.get(key) ?? 0;
-    if (Date.now() - last < HAND_REST_MS) return;
-    this.hands.set(key, Date.now());
-    setTimeout(() => {
-      try {
-        this.raiseNow(exploration, by);
-      } catch {
-        // Gone meanwhile: the hand stays down.
-      }
-    }, handDelay()).unref();
-  }
-
-  private raiseNow(exploration: string, by: Reviewer): Review | null {
-    const store = this.options.store();
-    if (store.get("explorations", exploration)?.status !== "exploring")
-      return null;
-    const mine = reviewsOf(store, exploration).reviews.filter(
-      (one) => one.by === by,
-    );
-    if (mine.some((one) => one.status === "looking")) return null;
-    const changed = changedSince(
-      store.board(exploration),
-      mine.at(-1)?.saw ?? null,
-    );
-    if (changed?.length === 0) return null;
-    return this.call(exploration, {
-      by,
-      on: null,
-      asked: null,
-      called: "hand",
-    });
+    this.hands.raise(exploration, by);
   }
 
   // The team answered the question it asked back: it goes on looking.
@@ -215,6 +191,17 @@ export class ExplorationReviewers {
     return now;
   }
 
+  // Look at everything: the three experts at once, on the whole board, and
+  // one short list once they all looked (review-panel-runs.ts).
+  panel(exploration: string, called: Round["called"]): Round {
+    return startPanel(this.panelOn, exploration, called);
+  }
+
+  private readonly panelOn: PanelOn = {
+    options: () => this.options,
+    call: (exploration, call) => this.call(exploration, call),
+  };
+
   // A raised hand the team has looked at.
   seen(exploration: string, id: string): Review {
     return this.save(exploration, {
@@ -233,9 +220,10 @@ export class ExplorationReviewers {
 
   private save(exploration: string, review: Review): Review {
     const store = this.options.store();
-    const all = reviewsOf(store, exploration).reviews;
+    const now = reviewsOf(store, exploration);
     saveReviews(store, exploration, {
-      reviews: all.map((one) => (one.id === review.id ? review : one)),
+      ...now,
+      reviews: now.reviews.map((one) => (one.id === review.id ? review : one)),
     });
     this.options.onChange();
     return review;
@@ -251,7 +239,7 @@ export class ExplorationReviewers {
     const review = this.reviewOf(exploration, id);
     const prompt = resume
       ? `The team answered your question: "${review.answer ?? ""}". Now finish your check and end with the JSON block, as your guide says.`
-      : lookPrompt(this.options, exploration, review);
+      : firstWords(this.options, exploration, review);
     const result = await this.options.claude
       .run({
         cwd: this.options.project,
@@ -278,6 +266,7 @@ export class ExplorationReviewers {
         finished: new Date().toISOString(),
         problem: result.error ?? "It stopped without an answer.",
       });
+      panelStep(this.options, exploration, now.round);
       return;
     }
     const answer = readAnswer(result.text);
@@ -288,6 +277,7 @@ export class ExplorationReviewers {
         finished: new Date().toISOString(),
         problem: "Its answer could not be read.",
       });
+      panelStep(this.options, exploration, now.round);
       return;
     }
     this.kept(exploration, now, answer, resume);
@@ -299,8 +289,14 @@ export class ExplorationReviewers {
     answer: ReviewAnswer,
     resumed: boolean,
   ): void {
-    // One question back, once: after the answer it must judge.
-    if (answer.question_back && !resumed && answer.notes.length === 0) {
+    // One question back, once: after the answer it must judge. On the
+    // panel it never asks back.
+    if (
+      answer.question_back &&
+      !resumed &&
+      !review.round &&
+      answer.notes.length === 0
+    ) {
       this.save(exploration, {
         ...review,
         status: "asking",
@@ -312,27 +308,11 @@ export class ExplorationReviewers {
       );
       return;
     }
-    const things = new Set(
-      this.options
-        .store()
-        .board(exploration)
-        .things.map((one) => one.id),
+    const notes = notesFrom(
+      answer,
+      review,
+      this.options.store().board(exploration),
     );
-    const notes: ReviewNote[] = answer.notes.slice(0, 3).map((note, at) => ({
-      n: at + 1,
-      // The thing it is about, when it is on the board; else where the team
-      // pointed it.
-      on: note.on && things.has(note.on) ? note.on : review.on,
-      where: note.where,
-      what: note.what,
-      suggestion: note.suggestion,
-      why: note.why,
-      ...(note.undo ? { undo: note.undo } : {}),
-      ...(note.fine_if?.trim() ? { fineIf: note.fine_if.trim() } : {}),
-      sourceKind: note.source_kind,
-      source: note.source,
-      state: "open",
-    }));
     const done = this.save(exploration, {
       ...review,
       status: "done",
@@ -343,6 +323,8 @@ export class ExplorationReviewers {
     // A raised hand with nothing to say goes down by itself.
     if (review.called === "hand" && notes.length === 0)
       this.save(exploration, { ...done, seen: true });
-    if (notes.length > 0) this.options.heard(exploration, heardWords(done));
+    if (review.round) panelStep(this.options, exploration, review.round);
+    else if (notes.length > 0)
+      this.options.heard(exploration, heardWords(done));
   }
 }

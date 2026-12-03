@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 import { callOver } from "./bench";
 import { HouseRulesList } from "./house-rules";
+import { PanelControls, RoundCard } from "./panel-look";
 import { useReviewsPanel } from "./panel-state";
 import { ReviewNote } from "./review-note";
 import { type Review, SEATS, targetOf, waiting } from "./who";
@@ -88,19 +89,26 @@ export function ReviewsPanel({ page }: Readonly<{ page: ExplorationPage }>) {
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <PanelControls page={page} />
         {page.reviews.length === 0 && (
           <p className="text-[13px] text-muted-foreground">
             {t("explore.reviewers.none")}
           </p>
         )}
-        {page.reviews.toReversed().map((review) => (
-          <ReviewCard
-            key={review.id}
-            page={page}
-            review={review}
-            focused={panel.focus === review.id}
-          />
+        {page.rounds.toReversed().map((round) => (
+          <RoundCard key={round.id} page={page} round={round} />
         ))}
+        {page.reviews
+          .filter((review) => !review.round)
+          .toReversed()
+          .map((review) => (
+            <ReviewCard
+              key={review.id}
+              page={page}
+              review={review}
+              focused={panel.focus === review.id}
+            />
+          ))}
         <HouseRulesList rules={page.rules} />
       </div>
     </aside>

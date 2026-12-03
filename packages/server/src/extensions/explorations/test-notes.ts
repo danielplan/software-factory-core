@@ -88,8 +88,11 @@ export function tookTest(
 ): void {
   const look = testLook(store, test, of.findings, of.name);
   if (!look) return;
-  const all = reviewsOf(store, look.exploration).reviews;
-  saveReviews(store, look.exploration, { reviews: [...all, look.review] });
+  const now = reviewsOf(store, look.exploration);
+  saveReviews(store, look.exploration, {
+    ...now,
+    reviews: [...now.reviews, look.review],
+  });
   if (look.review.notes.length > 0)
     tell(look.exploration, heardWords(look.review));
 }
