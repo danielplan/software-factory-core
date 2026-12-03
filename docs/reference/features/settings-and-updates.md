@@ -79,7 +79,11 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
 - **The usage log** (off by default): a record of how the factory is used,
   for a study. Every change to an exploration is a line of JSON in a folder
   next to the project; each prototype change is a patch and, when it is
-  opened, a picture at a computer's and a phone's width.
+  opened, a picture at a computer's and a phone's width. The reviewers are
+  in it too: each look (who called it, the one thing it asked back and the
+  answer, its notes), each panel look, what the team did with a note (fixed
+  or kept, with why), house rules proposed or confirmed, the "speak up on
+  their own" switch, and each concept card put on the board.
 
 ## Where it lives
 
