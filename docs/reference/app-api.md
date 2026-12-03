@@ -32,20 +32,29 @@ header does not open it.
 
 ## Requests
 
-| Request              | Body                                                                                         | Answer                                                            |
-| -------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `GET cards`          |                                                                                              | `{ cards, read, problem }`: the board as the builder last read it |
-| `GET cards/<number>` |                                                                                              | one card                                                          |
-| `POST cards`         | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`), `labels` (optional) | `{ number, title, url, stage, labels }`                           |
-| `GET signals`        |                                                                                              | `{ signals }`, in the order of their ids                          |
-| `GET signals/<id>`   |                                                                                              | one signal                                                        |
-| `POST signals`       | `type`, `text`, `source` (optional), `sourceId` (optional), `customer` (optional)            | the signal as kept, with its id                                   |
-| `GET events`         |                                                                                              | the stream (below)                                                |
+| Request                      | Body                                                                                         | Answer                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GET cards`                  |                                                                                              | `{ cards, read, problem }`: the board as the builder last read it |
+| `GET cards/<number>`         |                                                                                              | one card, with `question` (below)                                 |
+| `POST cards/<number>/answer` | `text`                                                                                       | `{ answered }`: the owner's answer on a stuck card                |
+| `POST cards`                 | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`), `labels` (optional) | `{ number, title, url, stage, labels }`                           |
+| `GET signals`                |                                                                                              | `{ signals }`, in the order of their ids                          |
+| `GET signals/<id>`           |                                                                                              | one signal                                                        |
+| `POST signals`               | `type`, `text`, `source` (optional), `sourceId` (optional), `customer` (optional)            | the signal as kept, with its id                                   |
+| `GET events`                 |                                                                                              | the stream (below)                                                |
 
 Each path starts with `/api/app/`. A card is the board's card as the Factory
 page shows it, with `working`: whether the builder is at work on it now. A
 card put in To do is the go-ahead to build it
 ([decision 0002](../decisions/0002-no-planning-stage.md)).
+
+A card read alone also has `question`: when the builder got stuck on it, what
+it asks the owner, as the Factory page shows it (`text`, the question in
+`ask` when the builder wrote one, `note`, `since`); else `null`. A program
+that runs the factory headless puts that question to its owner and sends
+the answer with `POST cards/<number>/answer`; the builder carries on with it
+as with an answer on the Factory page. A card the builder is not stuck on
+is refused (409).
 
 A new card can carry `labels`: up to 20 texts of 1 to 50 characters, each
 kept once. The build line a card walks is one of them (`line: short`, the
