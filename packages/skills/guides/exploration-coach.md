@@ -213,6 +213,12 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   it to the thing it explains. Once per concept: not again when it is on
   this board, nor when your notes say it was explained in another
   exploration (name that one instead);
+- a **web page** (`add_web_page`): when a real page shows what you talk
+  about (a competitor's prices, a service's offer, a rule), put it on the
+  board with a short line on what to look at there, once per page. The
+  team sees the page itself, or a photo of it, and opens it in a new tab;
+  the photo comes in the background, and the board then names its file:
+  read it to see what they see;
 - a **prototype** (`make_prototype`): there is no button for it, you
   start it, naming the page the change is on (`opens`, such as `#build`
   or `/orders`), so it opens there. It is made in the background in a few
@@ -283,7 +289,7 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   file to see it; only people add or remove pictures;
 - what the team draws and adds themselves, marked "the team's own" in the
   board: a one-line **note**, a **link** (its title, site and preview
-  picture), a **sketch** card and **pen marks** on a card. A sketch and the
+  picture, and a photo of the page once taken), a **sketch** card and **pen marks** on a card. A sketch and the
   marks on a card come with a picture of the card: read it to see what they
   mean (a stroke on its own is only a trail of dots). You may move these and
   regroup them, but never change or remove them: only the team does. They

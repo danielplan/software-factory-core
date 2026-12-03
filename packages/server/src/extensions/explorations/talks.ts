@@ -22,6 +22,8 @@ import { type Act, applyAct } from "./board-acts.ts";
 import { boardText, completed } from "./board-things.ts";
 import { explainedLine } from "./concepts.ts";
 import type { BoardTools } from "./board-tools.ts";
+import { addPage } from "./page-tool.ts";
+import type { PageReading } from "./web-pages.ts";
 import {
   failedNote,
   failedWords,
@@ -54,7 +56,8 @@ type TalksOptions = {
   // The made-up worlds the explorations' prototypes share.
   worlds: ExplorationWorlds;
   onChange: () => void;
-} & CardSources;
+} & CardSources &
+  PageReading;
 
 export class ExplorationTalks {
   private readonly talks = new Map<string, Talk>();
@@ -234,6 +237,8 @@ export class ExplorationTalks {
         return this.look(id);
       },
       addIdea: (idea) => parkIdea(this.options, idea),
+      addPage: (asked) =>
+        `${addPage({ ...this.options, store: this.options.store() }, id, asked)}\n\n${this.look(id)}`,
       callReviewer: callingReviewer(this.maker, id),
       ...cardTools({
         ...this.options,
