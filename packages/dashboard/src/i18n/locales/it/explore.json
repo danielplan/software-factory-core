@@ -150,12 +150,11 @@
     "showArchived": "Mostra le altre {{n}} varianti, archiviate da quando una è concordata",
     "hideArchived": "Archivia di nuovo le altre varianti",
     "usualState": "normale",
-    "stillMade": "Ancora in lavorazione: puoi usarlo, e cambia mentre il kobold lavora",
+    "stillMade": "Tinker lo sta cambiando",
     "startingTitle": "Avvio del prototipo",
     "preparingCopy": "Preparo la sua copia del codice",
     "runningStart": "Eseguo il suo comando di avvio",
     "settingUpStart": "{{name}} sta capendo come avviare la tua app",
-    "tinkerSetUp": "{{name}} ha preparato come avviare la tua app, per tutto il team.",
     "couldNotTitle": "{{name}} non è riuscito ad avviare la tua app.",
     "couldNotNoReason": "{{name}} ha provato diversi modi per avviare la tua app, ma nessuno ha funzionato.",
     "tryAgain": "Riprova",
@@ -324,7 +323,6 @@
     "smaller_many": "{{count}} note minori",
     "smaller_other": "{{count}} note minori",
     "thinking": "Expert sta pensando…",
-    "source": "Fonte: {{source}}",
     "rules": {
       "title": "Le vostre regole di casa",
       "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",
@@ -352,7 +350,8 @@
       "off": "L'Expert è in silenzio: risponde solo quando scrivi @Expert. Accendilo perché intervenga da solo."
     },
     "testItAnyone": "Fallo provare a una persona",
-    "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca."
+    "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca.",
+    "aPersona": "una persona"
   },
   "phone": {
     "open": "Sul telefono",

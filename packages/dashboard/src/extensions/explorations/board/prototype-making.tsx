@@ -1,19 +1,14 @@
-// A prototype while Tinker, Doodle's helper, makes it, before it runs: its
-// page drawing itself piece by piece with a light sweeping over it, Tinker
-// hopping at its work, and under it Tinker's name tag: who it is, what it
-// makes and what that means for you. Once it runs, the live screen shows
-// instead, with the same tag above it. Motion only when the computer allows
-// it.
+// A prototype while Tinker makes it, before it runs: its page drawing
+// itself piece by piece with a light sweeping over it, and Tinker hopping
+// at its work. What Tinker does is its own message in the chat. Once it
+// runs, the live screen shows instead. Motion only when the computer
+// allows it.
 
 import { type CSSProperties, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 
-import type { VersionRun } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
-import { NameTag } from "@/components/meet/name-tag";
 import { MAKER } from "@/lib/kobolds";
-import { makerTag } from "@/lib/meet-view";
 import { cn } from "@/lib/utils";
 
 import { SCREEN } from "./prototype-screen";
@@ -97,25 +92,8 @@ function Page() {
   );
 }
 
-// Tinker's name tag: two lines and its face, the grey one saying what it
-// makes, about how long it takes and that there is nothing to do.
-function Tag({ run }: Readonly<{ run: VersionRun }>) {
-  const t = useTranslation().t;
-  const now = useNow();
-  return <NameTag id="maker" line={makerTag(run, now, t)} />;
-}
-
-// While it runs and is made at once: its tag above the live screen.
-export function MakingLine({ run }: Readonly<{ run: VersionRun }>) {
-  if (!(run.state === "running" && run.url)) return null;
-  return <Tag run={run} />;
-}
-
-export function Making({ run }: Readonly<{ run: VersionRun }>) {
-  return (
-    <div className="grid gap-2.5">
-      <Page />
-      <Tag run={run} />
-    </div>
-  );
+// Before it runs: its page drawing itself, with Tinker at work. What
+// Tinker does, and for how long, is its own message in the chat.
+export function Making() {
+  return <Page />;
 }

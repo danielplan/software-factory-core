@@ -1,10 +1,9 @@
 // What Tinker did about starting the app, when the project had no start
-// command: one calm line on the first prototype that started this way, and,
-// only when Tinker could not get the app to start, a calm box that says so
+// command: only when Tinker could not get the app to start, a calm box that says so
 // in plain words with one way on, Try again, which runs the starting steps
 // once more. No person is asked for anything.
 
-import { Info, Sparkles } from "lucide-react";
+import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
@@ -37,22 +36,10 @@ export function StartNotes({
 }>) {
   return (
     <>
-      {notes.line && <TinkerLine />}
       {notes.reason !== null && (
         <CouldNot reason={notes.reason} retry={retry} />
       )}
     </>
-  );
-}
-
-// Tinker's line: what it did, for the whole team.
-export function TinkerLine() {
-  const t = useTranslation().t;
-  return (
-    <p className="flex items-start gap-1.5 text-xs text-foreground-2">
-      <Sparkles aria-hidden className="mt-0.5 size-3 flex-none text-blue" />
-      {t("explore.board.tinkerSetUp", { name: MAKER.name })}
-    </p>
   );
 }
 

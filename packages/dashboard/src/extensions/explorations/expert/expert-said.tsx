@@ -82,11 +82,6 @@ function PointBody({
           {point.reason ? `: ${point.reason}` : ""}
         </p>
       )}
-      {point.source && (
-        <p className="text-[11px] text-muted-foreground">
-          {t("explore.expert.source", { source: point.source })}
-        </p>
-      )}
       <Smaller smaller={point.smaller} />
     </>
   );

@@ -286,7 +286,9 @@ Expert can be split again later.
   thinking…**.
 - **At most one point.** In one moment it posts the one point the team
   would regret not hearing (it hurts the customers, or it is costly to
-  change later). What is below that bar is folded under it as "N smaller
+  change later). The bar is about the idea, not the details: edge
+  cases and polish (a typo in an address, a label, one state) are for the
+  build and go among the smaller notes. What is below that bar is folded under it as "N smaller
   notes"; when nothing clears the bar it posts nothing. It never repeats
   what the team already fixed, kept or decided.
 - **Asked any time.** "@Expert …" in the chat has it answer that question
@@ -295,7 +297,8 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
-- **Its message** has the area, the point and what to do, its source, and
+- **Its message** has the area, the point and what to do (its source is
+  kept with it for the record and the builder, not shown), and
   three buttons: **Fix it** hands the point to Tinker as a change on the
   prototype it is about (Tinker's job message appears; a point about the
   plan goes to Doodle as the team's words instead), **Keep it** marks it

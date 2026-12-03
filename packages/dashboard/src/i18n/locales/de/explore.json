@@ -149,12 +149,11 @@
     "showArchived": "Die {{n}} anderen Varianten zeigen, archiviert seit eine vereinbart ist",
     "hideArchived": "Die anderen Varianten wieder archivieren",
     "usualState": "normal",
-    "stillMade": "Wird noch gebaut: du kannst es benutzen, und es ändert sich, während der Kobold arbeitet",
+    "stillMade": "Tinker ändert ihn",
     "startingTitle": "Prototyp startet",
     "preparingCopy": "Seine Kopie des Codes wird vorbereitet",
     "runningStart": "Sein Startbefehl läuft",
     "settingUpStart": "{{name}} findet heraus, wie deine App startet",
-    "tinkerSetUp": "{{name}} hat eingerichtet, wie deine App startet, für das ganze Team.",
     "couldNotTitle": "{{name}} konnte deine App nicht starten.",
     "couldNotNoReason": "{{name}} hat mehrere Wege versucht, deine App zu starten, aber keiner hat geklappt.",
     "tryAgain": "Nochmal versuchen",
@@ -322,7 +321,6 @@
     "smaller_one": "{{count}} kleinere Notiz",
     "smaller_other": "{{count}} kleinere Notizen",
     "thinking": "Expert denkt nach…",
-    "source": "Quelle: {{source}}",
     "rules": {
       "title": "Eure Hausregeln",
       "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",
@@ -349,7 +347,8 @@
       "off": "Der Expert ist still: Er antwortet nur, wenn du @Expert schreibst. Schalte ihn ein, damit er sich von selbst meldet."
     },
     "testItAnyone": "Eine Persona ausprobieren lassen",
-    "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt."
+    "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt.",
+    "aPersona": "eine Persona"
   },
   "phone": {
     "open": "Auf dem Handy",

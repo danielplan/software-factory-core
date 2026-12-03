@@ -81,14 +81,14 @@ export function LiveScreen({
   );
 }
 
-// On a prototype still being made: a note at its foot that it is not done,
-// which lets the clicks through to the app.
+// On a prototype Tinker is changing: a small note in its corner, which lets
+// the clicks through to the app.
 function StillMade() {
   const t = useTranslation().t;
   return (
-    <span className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center gap-1.5 rounded-full bg-blue px-2.5 py-1 text-[11px] font-medium text-blue-foreground shadow-card">
+    <span className="pointer-events-none absolute top-2 left-2 flex items-center gap-1 rounded-full bg-card/95 px-2 py-0.5 text-[11px] font-medium text-blue shadow-card">
       <LoaderCircle aria-hidden className="size-3 flex-none animate-spin" />
-      <span className="truncate">{t("explore.board.stillMade")}</span>
+      {t("explore.board.stillMade")}
     </span>
   );
 }

@@ -2,7 +2,6 @@
 // which made-up data it shows, each a labelled row of short segments that
 // never wrap, and what the variant shown is, right under its switch.
 
-import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/markdown";
@@ -76,8 +75,7 @@ export function ShownVariant({
 }: Readonly<{ letter?: string; name?: string; difference: string }>) {
   if (!name && !difference) return null;
   return (
-    <div className="flex gap-2 rounded-[9px] bg-[#f6f7f9] px-2.5 py-2 text-xs">
-      <Info aria-hidden className="mt-0.5 size-3.5 flex-none text-faint" />
+    <div className="text-xs">
       <div className="grid min-w-0 gap-0.5">
         {name && (
           <span className="font-semibold text-foreground">

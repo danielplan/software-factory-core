@@ -149,12 +149,11 @@
     "showArchived": "Show the {{n}} other variants, archived since one was agreed",
     "hideArchived": "Archive the other variants again",
     "usualState": "usual",
-    "stillMade": "Still being made: you can use it, and it changes as the kobold works",
+    "stillMade": "Tinker is changing it",
     "startingTitle": "Starting the prototype",
     "preparingCopy": "Preparing its copy of the code",
     "runningStart": "Running its start command",
     "settingUpStart": "{{name}} is working out how to start your app",
-    "tinkerSetUp": "{{name}} set up how to start your app, for the whole team.",
     "couldNotTitle": "{{name}} could not get your app to start.",
     "couldNotNoReason": "{{name}} tried a few ways to start your app, but none of them came up.",
     "tryAgain": "Try again",
@@ -322,7 +321,6 @@
     "smaller_one": "{{count}} smaller note",
     "smaller_other": "{{count}} smaller notes",
     "thinking": "Expert is thinking…",
-    "source": "Source: {{source}}",
     "rules": {
       "title": "Your house rules",
       "about": "What you decided should always hold. The Expert follows these before its own rules.",
@@ -349,7 +347,8 @@
       "off": "The Expert is quiet: it only answers when you write @Expert. Switch it on to let it speak up by itself."
     },
     "testItAnyone": "Let a persona try it",
-    "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck."
+    "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck.",
+    "aPersona": "a persona"
   },
   "phone": {
     "open": "On your phone",
