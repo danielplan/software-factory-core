@@ -7,7 +7,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { addToGitignore } from "@software-factory/core";
+import { addToGitignore, type KobbleStore } from "@software-factory/core";
 
 import {
   answers,
@@ -19,7 +19,13 @@ import {
   type Photograph,
   playwrightPhotograph,
 } from "../../kobble/usage-pictures.ts";
-import { type Made, opensIn, statesIn, shownAddress } from "./versions.ts";
+import {
+  type Made,
+  opensIn,
+  prototypeOf,
+  statesIn,
+  shownAddress,
+} from "./versions.ts";
 
 export const START_WITHIN_MS = 3 * 60_000;
 
@@ -177,4 +183,28 @@ export function released(
     mode.stop(exploration, key).catch(() => {
       // It says on its own run why it did not stop.
     });
+}
+
+// How the maker's prototype looks running now, on the page it opens on (or
+// another), one picture a variant (or only one).
+export function lookNow(
+  on: {
+    mode: PrototypeMode;
+    root: string;
+    store: () => KobbleStore;
+    photograph?: Photograph;
+  },
+  exploration: string,
+  made: Made,
+  want: { variant?: string; page?: string } = {},
+): Promise<Looks> {
+  const now = prototypeOf(on.store().board(exploration), made.key) ?? made;
+  return lookAt({
+    mode: on.mode,
+    root: on.root,
+    exploration,
+    made: want.page ? { ...now, opens: want.page } : now,
+    ...(on.photograph ? { photograph: on.photograph } : {}),
+    ...(want.variant ? { only: want.variant } : {}),
+  });
 }

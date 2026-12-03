@@ -26,7 +26,7 @@ import { makeOne } from "./making.ts";
 import type { MakerTools } from "./maker-tools.ts";
 import {
   beingMadeIn,
-  lookAt,
+  lookNow,
   notWhileMade,
   released,
   runsAt,
@@ -45,6 +45,7 @@ import {
 import type { ExplorationWorlds } from "./worlds.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { cutOffAsks } from "./cut-off.ts";
+import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { testsOf, waitsForTests } from "./test-wait.ts";
@@ -262,32 +263,12 @@ export class ExplorationPrototypes {
     return beingMadeIn(this.mode.view(exploration));
   }
 
-  // How it looks running, on the page it opens on (or another), one
-  // picture a variant (or only one).
-  private look(
-    exploration: string,
-    key: string,
-    made: Made,
-    want: { variant?: string; page?: string } = {},
-  ) {
-    const now =
-      prototypeOf(this.options.store().board(exploration), key) ?? made;
-    return lookAt({
-      mode: this.mode,
-      root: this.options.root,
-      exploration,
-      made: want.page ? { ...now, opens: want.page } : now,
-      photograph: this.options.photograph,
-      ...(want.variant ? { only: want.variant } : {}),
-    });
-  }
-
   // The maker's own tool: it looks at the prototype it makes.
   makerTools(exploration: string, key: string): MakerTools {
     const made = prototypeOf(this.options.store().board(exploration), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
     return this.desk.tools(exploration, key, (want) =>
-      this.look(exploration, key, made, want),
+      lookNow({ ...this.options, mode: this.mode }, exploration, made, want),
     );
   }
 
@@ -307,16 +288,7 @@ export class ExplorationPrototypes {
   // commit on its branch; it keeps running, and its page reloads as the
   // kobold changes it.
   change(exploration: Exploration, key: string, request: string): ChangeStart {
-    const store = this.options.store();
-    const made = prototypeOf(store.board(exploration.id), key);
-    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-    store.saveBoard(
-      exploration.id,
-      withThing(store.board(exploration.id), {
-        ...made,
-        changes: [...(made.changes ?? []), request.trim()],
-      }),
-    );
+    keepChangeAsked(this.options.store(), exploration.id, key, request);
     // Asked while a persona tests it: it waits for the test (test-wait.ts).
     const tests = testsOf(this.options.store, exploration.id, key);
     const later = () => this.startChange(exploration, key, request);
