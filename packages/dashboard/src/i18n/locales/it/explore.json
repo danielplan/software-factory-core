@@ -299,5 +299,11 @@
     "copied": "Copiato",
     "decisions": "Decisioni",
     "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
+  },
+  "phone": {
+    "open": "Sul telefono",
+    "title": "Prova {{title}} sul telefono",
+    "expoGo": "Inquadra il codice con la fotocamera del telefono. Si apre nell'app Expo Go (da installare una volta dall'App Store o da Google Play). Il telefono deve essere sulla stessa rete Wi-Fi di questo computer. Le modifiche appaiono sul telefono appena vengono fatte.",
+    "browser": "Inquadra il codice con la fotocamera del telefono per aprirlo nel browser del telefono. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer."
   }
 }

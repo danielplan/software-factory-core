@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { useRead } from "@/api/query";
 import { Tile } from "@/components/layout/sidebar-links";
+import { QrCode } from "@/components/qr-code";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,8 +25,7 @@ const lanSchema = z.object({
   // The address as a QR code: its side, in squares, and the dark ones.
   qr: z.object({ size: z.number(), path: z.string() }).nullable(),
 });
-type Qr = NonNullable<z.infer<typeof lanSchema>["qr"]>;
-const HERE = new Set(["localhost", "127.0.0.1", "[::1]"]);
+export const HERE = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export function DeviceRow() {
   const t = useTranslation().t;
@@ -53,21 +53,6 @@ export function DeviceRow() {
         <CopyLink address={address} />
       </DialogContent>
     </Dialog>
-  );
-}
-
-function QrCode({ qr, label }: Readonly<{ qr: Qr; label: string }>) {
-  const { size, path } = qr;
-  return (
-    <svg
-      viewBox={`0 0 ${String(size)} ${String(size)}`}
-      role="img"
-      aria-label={label}
-      className="mx-auto size-56 rounded-lg bg-white"
-      shapeRendering="crispEdges"
-    >
-      <path d={path} fill="#101828" />
-    </svg>
   );
 }
 
