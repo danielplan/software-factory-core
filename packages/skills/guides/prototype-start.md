@@ -24,6 +24,17 @@ person you work for is not a developer and is never asked for anything.
 - **Print one line when the page answers**: `FACTORY_URL=http://localhost:<port>`.
   Until then it prints nothing like it. The factory waits for that line and
   then opens the address to check that it answers.
+- **On the owner's phone too, when it can.** When `FACTORY_LAN_HOST` is set
+  (this computer's address on the network), make the app reachable there
+  as well and print a second line before `FACTORY_URL=`:
+  `FACTORY_PHONE_URL=<address>`. The factory shows it as a QR code. An Expo
+  app: its development server with `--lan` and
+  `REACT_NATIVE_PACKAGER_HOSTNAME=$FACTORY_LAN_HOST`, and
+  `FACTORY_PHONE_URL=exp://$FACTORY_LAN_HOST:<port>` (Expo Go). A web app:
+  listening on every address, and `http://$FACTORY_LAN_HOST:<port>`. Never
+  when `FACTORY_LAN_HOST` is not set: then it stays on this computer. When
+  the project's app has a `prototype:live` script, prefer it: it already
+  does this.
 - **Pick a free port by itself**, never a fixed one: several prototypes run
   on one computer. Ask the system for a free port (a tiny `node -e` or
   `python3 -c` does it), give it to the app, and print the address with that

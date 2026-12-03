@@ -298,5 +298,11 @@
     "copied": "Copied",
     "decisions": "Decisions",
     "pictureProblem": "This picture could not be drawn; here is its text."
+  },
+  "phone": {
+    "open": "On your phone",
+    "title": "Try {{title}} on your phone",
+    "expoGo": "Scan this with the phone's camera. It opens in the Expo Go app (install it once from the App Store or Google Play). The phone has to be on the same Wi-Fi as this computer. Changes show on the phone as soon as they are made.",
+    "browser": "Scan this with the phone's camera to open it in the phone's browser. The phone has to be on the same Wi-Fi as this computer."
   }
 }

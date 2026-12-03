@@ -298,5 +298,11 @@
     "copied": "Kopiert",
     "decisions": "Entscheidungen",
     "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
+  },
+  "phone": {
+    "open": "Auf dem Handy",
+    "title": "{{title}} auf dem Handy ausprobieren",
+    "expoGo": "Scanne das mit der Kamera des Handys. Es öffnet sich in der App Expo Go (einmal aus dem App Store oder Google Play installieren). Das Handy muss im selben WLAN sein wie dieser Computer. Änderungen erscheinen auf dem Handy, sobald sie gemacht sind.",
+    "browser": "Scanne das mit der Kamera des Handys, um es im Browser des Handys zu öffnen. Das Handy muss im selben WLAN sein wie dieser Computer."
   }
 }

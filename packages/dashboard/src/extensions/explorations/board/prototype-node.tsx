@@ -2,7 +2,8 @@
 // switched on top, outside the app, and its screen below, always the same
 // size: the live app while it runs (on its branch, on the page the change
 // is on, with the variant picked; at a desktop's size, shrunk; Bigger opens
-// it full size), being made, or a sketch with Start in its middle; how the
+// it full size; On your phone shows a QR code for the phone), being made,
+// or a sketch with Start in its middle; how the
 // variant differs, what odd thing happened, and its last persona test.
 // Build this (on its bar) agrees to build it, with the variant shown.
 
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { BuildThis } from "./build-this";
 import { Frame, useBoardDo } from "./frame";
 import { Making, MakingLine } from "./prototype-making";
+import { OnYourPhone } from "./prototype-phone";
 import { Starting } from "./prototype-starting";
 import { States } from "./prototype-states";
 import { Segment, ShownVariant, SwitchRow } from "./prototype-switches";
@@ -222,6 +224,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
         at={thing.key.charCodeAt(0) - 65}
         start={open && notes.reason === null ? tryStart : null}
       />
+      <OnYourPhone run={run} title={`${thing.key} · ${thing.name}`} />
       <StartNotes notes={notes} retry={tryStart} />
       <About words={stateWords(run, t)} test={page.tests[thing.key] ?? null} />
     </Frame>
