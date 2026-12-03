@@ -69,6 +69,9 @@ export class Talk {
   // Words said while the coach answered that could not go into its turn:
   // answered right after it, with the turn's rights.
   private waiting: string[] = [];
+  // What other members said while the coach answered: shown after its
+  // answer, and kept after it once the turn is over.
+  after: CoachMessage[] = [];
   private stopping = false;
   private last: { spokenIn: string | undefined; rights: TurnRights } | null =
     null;
@@ -152,10 +155,26 @@ export class Talk {
     this.changed();
   }
 
-  // A line the coach says without being asked (something it finished).
-  told(text: string): void {
-    this.messages = [...this.messages, { from: "coach", text }];
+  // A message by another member of the conversation (Tinker, at work
+  // beside the coach). While the coach answers it comes after the answer
+  // being written, so the answer reads first.
+  post(message: CoachMessage): void {
+    if (this.working) this.after = [...this.after, message];
+    else this.messages = [...this.messages, message];
     this.changed();
+  }
+
+  // The newest message `which` picks, changed; false when there is none.
+  rewrite(
+    which: (message: CoachMessage) => boolean,
+    change: (message: CoachMessage) => CoachMessage,
+  ): boolean {
+    const list = this.after.some(which) ? this.after : this.messages;
+    const at = list.findLastIndex(which);
+    if (at < 0) return false;
+    list[at] = change(list[at] as CoachMessage);
+    this.changed();
+    return true;
   }
 
   // The owner's words, shown as said. While the coach answers they steer
@@ -228,6 +247,8 @@ export class Talk {
     ).trim();
     if ((result.ok || stopped) && reply)
       this.messages = [...this.messages, { from: "coach", text: reply }];
+    this.messages = [...this.messages, ...this.after];
+    this.after = [];
     if (!result.ok && !stopped)
       this.problem = problemOf(result.error ?? "", this.who);
     this.writing = null;

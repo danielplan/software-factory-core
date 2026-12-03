@@ -59,8 +59,9 @@ nothing and reports a live line and what it did last
 (`packages/dashboard/src/lib/meet.ts`). The frame adds what it knows itself
 (Sprocket, Doodle, Bolt) and shows it everywhere, so no extension reaches
 into another. How the lines are worded is in
-`packages/dashboard/src/lib/meet-view.ts`. Doodle calls Tinker "my helper"
-to the team (its guide, `exploration-coach.md`).
+`packages/dashboard/src/lib/meet-view.ts`. Tinker is a member of each
+exploration's chat, so Doodle names it "Tinker" to the team (its guide,
+`exploration-coach.md`).
 
 ## What each may do
 

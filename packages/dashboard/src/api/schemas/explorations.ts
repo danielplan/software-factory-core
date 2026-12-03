@@ -9,6 +9,7 @@ import {
   PERSONA_HATS,
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
+import { tinkerJobSchema } from "../../../../core/src/kobble/conversation.ts";
 import {
   boardSchema,
   explorationSchema,
@@ -149,12 +150,19 @@ const versionRunSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<ServedRun>;
 
-// The conversation with the kobold.
+// A message of the exploration's group chat: the team's, Doodle's or
+// Tinker's, which carries its job.
+const saidSchema = z.object({
+  from: z.enum(["kobold", "you", "tinker"]),
+  text: z.string(),
+  job: tinkerJobSchema.optional(),
+});
+
+// The conversation with the kobold, and Tinker.
 const talkSchema = z.object({
-  messages: z.array(
-    z.object({ from: z.enum(["kobold", "you"]), text: z.string() }),
-  ),
+  messages: z.array(saidSchema),
   writing: z.string().nullable(),
+  after: z.array(saidSchema),
   doing: z.enum(DOING_KINDS).nullable(),
   step: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   problem: z.string().nullable(),

@@ -27,14 +27,27 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   through or photographing it; a bigger one (a new screen or flow, several
   pages, data the prototype lacks) takes the time it needs, reads the code
   it needs and looks once at the result (`look_at_prototype`, one
-  variant). Doodle says in a line when one will take longer, and roughly
-  how long. Time limits stay as they were.
+  variant). Doodle hands it to Tinker in one line, with roughly how long:
+  about 30 seconds for a small change, a few minutes for a new screen or
+  flow. Time limits stay as they were.
   Once it is done, the factory checks that the prototype starts and its page
-  answers, nothing more. Doodle tells the team in a line what changed and
-  hands it to them to try; it sends no changes of its own after it. When it
-  does not start, Doodle says so and does not call it ready.
-- The prototype runs while it is made, starts again once Tinker is done, and
-  opens on the page the change is on.
+  answers, nothing more.
+- **Tinker is a member of the exploration's chat.** It posts its own message
+  when it starts, which stays live while it works (what it does now, a
+  clock, the changes next in line) and turns into "Changed prototype B.
+  It's on the board." with its last words and the time it took, or says
+  plainly that it could not, or that it does not start. Doodle takes no
+  turn for it: it hears what Tinker did with the team's next words, and
+  what to change next is the team's call (`tinker-chat.ts`; the message
+  and its job are kept in `conversation.md`).
+- **The team keeps talking with Doodle while Tinker works.** A change
+  asked meanwhile is next in line for that prototype: it starts by itself
+  once Tinker is done, never as a second run on the same copy.
+- The prototype runs while it is made and opens on the page the change is
+  on. Once Tinker is done, a prototype that still runs and whose page
+  answers is left as it is (its page reloaded as Tinker changed it); only
+  one that stopped, crashed or does not answer is started again
+  (`runsAt` in `looks.ts`).
 - Opening an exploration starts its prototype by itself (the agreed one,
   otherwise the newest) when none runs, only where the project names a
   prototype start command (`canRun` on the exploration's page); without one
@@ -65,9 +78,10 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
 - A version's copy starts from origin's base branch, or from this
   computer's own when the project has no origin yet (a new project, a demo
   copy).
-- When a prototype cannot be made, Doodle is told why at once and says so
-  in plain words, never that Tinker is still on it, and offers to make it
-  again or hand off from the agreed picture.
+- When a prototype cannot be made, Tinker's message says so in plain
+  words, and Doodle hears why with the team's next words: it never says
+  Tinker is still on it, and offers to make it again or hand off from the
+  agreed picture.
 - A restart of the factory while Tinker is at work does not lose the
   prototype: what Tinker was asked and its conversation are saved beside
   the copy as it starts, and when the factory starts again it picks Tinker

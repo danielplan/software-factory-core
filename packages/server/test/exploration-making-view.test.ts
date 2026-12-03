@@ -30,6 +30,7 @@ test("the list says which version Tinker makes in an exploration, for the sideba
     const quiet = {
       messages: [],
       writing: null,
+      after: [],
       activity: null,
       doing: null,
       step: 0 as const,

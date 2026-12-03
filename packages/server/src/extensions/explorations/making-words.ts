@@ -104,14 +104,18 @@ export function commitWords(
   return [title, lastWords(answer)].filter(Boolean).join("\n\n");
 }
 
+// What Doodle is told once Tinker has the work: Tinker tells the team in
+// the chat what it does and when it is done, so Doodle only hands it over
+// in one line, with roughly how long it takes.
+export const HANDED_OVER =
+  "Tinker has it now: its own message in the chat shows what it does, a clock, and says when it is done. Say in one line that you passed it on to Tinker and roughly how long it takes: about 30 s for a small change (a word, a colour, a button moved), a few minutes for a new screen or flow. Do not say when it is done or what it made: Tinker does.";
+
 // What the kobold is told of a change it asked for.
 export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
   {
-    now: (p) => `Changing prototype ${p}; the board shows it being made.`,
-    told: (p) =>
-      `The maker at work on prototype ${p} takes the change in now, in the same run.`,
+    now: (p) => `Tinker is changing prototype ${p}. ${HANDED_OVER}`,
     waits: (p) =>
-      `Prototype ${p} is still being made: the change waits and starts by itself once it is ready. Say so.`,
+      `Tinker is still on prototype ${p}: the change is next in line and starts by itself once Tinker is done (its message in the chat shows it waiting). Say so in one line; the team can go on talking with you meanwhile.`,
     afterTest: (p) =>
       `A persona is testing prototype ${p} right now: the change waits and starts by itself once the test is done, so it is not changed under them. Say so.`,
   };
@@ -120,6 +124,6 @@ export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
 // now, or nothing when none is.
 export function makingNow(making: string[]): string[] {
   return making.length > 0
-    ? ["", `(Prototypes being made now, by the maker: ${making.join("; ")}.)`]
+    ? ["", `(Prototypes Tinker is on now: ${making.join("; ")}.)`]
     : [];
 }

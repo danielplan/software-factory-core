@@ -411,5 +411,19 @@
     "title": "Try {{title}} on your phone",
     "expoGo": "Scan this with the phone's camera. It opens in the Expo Go app (install it once from the App Store or Google Play). The phone has to be on the same Wi-Fi as this computer. Changes show on the phone as soon as they are made.",
     "browser": "Scan this with the phone's camera to open it in the phone's browser. The phone has to be on the same Wi-Fi as this computer."
+  },
+  "tinker": {
+    "making": "Making prototype {{key}}",
+    "changing": "Changing prototype {{key}}",
+    "made": "Made prototype {{key}}. It's on the board.",
+    "changed": "Changed prototype {{key}}. It's on the board.",
+    "down": "Prototype {{key}} is done, but it does not start. Doodle can have it looked at.",
+    "failedMake": "I could not make prototype {{key}}, so there is no preview of it. Ask Doodle to try again.",
+    "failedChange": "I could not finish changing prototype {{key}}. Ask Doodle to try again.",
+    "stopped": "I stopped before prototype {{key}} was done.",
+    "starting": "Getting started",
+    "next": "Next in line:",
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min {{seconds}} s"
   }
 }

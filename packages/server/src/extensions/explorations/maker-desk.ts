@@ -19,7 +19,8 @@ const keyOf = (exploration: string, key: string) => `${exploration}/${key}`;
 export class MakerDesk {
   private url = "";
   private readonly tokens = new Map<string, string>();
-  // Changes asked while the maker was on the prototype, oldest first.
+  // Changes asked while Tinker was on the prototype, oldest first: next in
+  // line, made in the run after.
   private readonly asked = new Map<string, string[]>();
 
   // The conversation of each prototype's maker, while it makes it, and the
@@ -48,23 +49,6 @@ export class MakerDesk {
   // continued): changes are told to it, and it is the one kept.
   use(exploration: string, key: string, session: string): void {
     this.sessions.set(keyOf(exploration, key), session);
-  }
-
-  // A change asked while the maker is on the prototype goes into what it does
-  // now, so it is made in the same run instead of a new one after it; false
-  // when it could not (then it waits).
-  tell(
-    claude: Claude,
-    exploration: string,
-    key: string,
-    request: string,
-  ): boolean {
-    const session = this.sessions.get(keyOf(exploration, key));
-    if (!session || !claude.tell) return false;
-    return claude.tell(
-      session,
-      `The team asks for a change while you make this prototype; make it too, in this same run: ${request.trim()}`,
-    );
   }
 
   // The maker is done, or stopped: its conversation is kept for the next

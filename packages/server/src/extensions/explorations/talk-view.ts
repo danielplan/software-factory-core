@@ -1,14 +1,18 @@
-// What the page shows of the conversation with the kobold about an
-// exploration: what was said, the answer while it is written, what the
-// kobold does, how far it got, why it could not answer, and what it points at.
+// What the page shows of the conversation about an exploration, a group
+// chat of the team, Doodle and Tinker: what was said, Doodle's answer while
+// it is written, what Doodle does, how far it got, why it could not answer,
+// and what it points at.
 
-import type { DoingKind } from "@software-factory/core";
+import type { DoingKind, Said } from "@software-factory/core";
 
+import type { CoachMessage } from "../../api.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
 
 export type TalkView = {
-  messages: { from: "kobold" | "you"; text: string }[];
+  messages: Said[];
   writing: string | null;
+  // What Tinker said while Doodle answers: shown after the answer.
+  after: Said[];
   // What the explorer does now, as a kind of action: the page has the words
   // for it, in each language.
   doing: DoingKind | null;
@@ -32,20 +36,31 @@ export function viewOf(
     return {
       messages: kept,
       writing: null,
+      after: [],
       doing: null,
       step: 0,
       problem: null,
       pointed: null,
     };
   return {
-    messages: talk.messages.map((m) => ({
-      from: m.from === "coach" ? "kobold" : "you",
-      text: m.text,
-    })),
+    messages: talk.messages.map(keptAs),
     writing: talk.writing,
+    after: talk.after.map(keptAs),
     doing: talk.doing,
     step: talk.step,
     problem: talk.problem,
     pointed,
   };
+}
+
+// Who said it, as conversation.md keeps it and as the talk has it.
+const KEPT = { coach: "kobold", owner: "you", tinker: "tinker" } as const;
+const IN_TALK = { kobold: "coach", you: "owner", tinker: "tinker" } as const;
+
+export function keptAs(message: CoachMessage): Said {
+  return { ...message, from: KEPT[message.from] };
+}
+
+export function inTalk(message: Said): CoachMessage {
+  return { ...message, from: IN_TALK[message.from] };
 }

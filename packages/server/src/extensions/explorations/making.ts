@@ -1,8 +1,8 @@
 // Making one prototype: its copy of the code (it runs meanwhile, so the
 // team watches it change), the maker asked with the explore skill and its
 // own tool to look, in the conversation it keeps for that prototype; then
-// started again so the newest runs, and what it made committed, pushed and
-// told (made.ts). A short path: one run of the maker, no rounds of looking
+// what it made committed, pushed and told (made.ts), and started again only
+// when it does not run any more. A short path: one run of the maker, no rounds of looking
 // and fixing after it.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -86,9 +86,9 @@ async function makeWith(on: MakeOn): Promise<void> {
   let result: Awaited<ReturnType<typeof ask>>;
   try {
     result = await ask(asked, false);
-    // Started again, so what runs is the newest, server and all (a page
-    // reloads by itself as files change, a server does not).
-    await mode.stop(exploration.id, key);
+    // Not started again: what still runs shows the change already (its
+    // page reloads as files change); one that stopped or does not answer
+    // is started again once it is made (looks.ts, runsAt).
     if (result.ok)
       heardFrom(result.text, {
         opens: (page) => {

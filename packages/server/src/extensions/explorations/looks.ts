@@ -110,23 +110,38 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// The short check before a prototype is called ready: started (beside
-// whatever else runs) and its page answering. Why not, when it does not.
-export async function runsAt(on: {
+type RunsOn = {
   mode: PrototypeMode;
   exploration: string;
   made: Made;
   // Whether a page answers (the tests give their own).
   answer?: (url: string) => Promise<boolean>;
   within?: number;
-}): Promise<Runs> {
+};
+
+// The short check before a prototype is called ready: its page answering.
+// One that still runs and answers is left as it is (its page reloaded as
+// Tinker changed it); one that stopped, crashed or does not answer any more
+// is started again (beside whatever else runs). Why not, when it does not.
+export async function runsAt(on: RunsOn): Promise<Runs> {
+  const { mode, exploration, made } = on;
+  const now = mode.runOf(exploration, made.key);
+  if (now.state === "running" && now.url) {
+    const page = shownAddress(now.url, made);
+    if (await (on.answer ?? answers)(page)) return { page, problem: null };
+    await mode.stop(exploration, made.key);
+  }
   let url: string;
   try {
-    url = await running(on.mode, on.exploration, on.made.key);
+    url = await running(mode, exploration, made.key);
   } catch (error) {
     return { page: null, problem: messageOf(error) };
   }
-  const page = shownAddress(url, on.made);
+  return answering(on, shownAddress(url, made));
+}
+
+// Its page, once it answers; why not when it does not in time.
+async function answering(on: RunsOn, page: string): Promise<Runs> {
   const answer = on.answer ?? answers;
   const until = Date.now() + (on.within ?? ANSWER_WITHIN_MS);
   for (;;) {

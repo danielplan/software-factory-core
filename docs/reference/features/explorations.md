@@ -170,8 +170,16 @@ line ("4 steps") that opens. They show while Doodle works and stay
 afterwards. The server keeps them in its words as `<!-- step: name -->`
 (`coach/kept-steps.ts`; Markdown shows nothing of them elsewhere, the voice
 leaves them out); the page words each step by its name (`explore.steps`). A
-turn Kobble starts itself opens with what started it, as its first step
-("Tinker finished the prototype").
+turn Kobble starts itself opens with what started it, as its first step.
+
+The chat is a group chat: the team, Doodle and **Tinker**, who posts its
+own messages about the prototypes it makes ([prototypes](prototypes.md)).
+Each message says who said it (`from`: `you`, `kobold` for Doodle,
+`tinker`); Tinker's carries its job (the prototype, make or change, working,
+done, does not start or failed, since when, how long it took, what is next
+in line), kept in `conversation.md` in a comment before its words. Another
+member joins the same way. What Tinker says while Doodle answers shows after
+Doodle's answer.
 
 ## While Doodle reads
 

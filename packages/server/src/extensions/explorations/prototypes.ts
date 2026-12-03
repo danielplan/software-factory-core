@@ -50,9 +50,9 @@ import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { testsOf, waitsForTests } from "./test-wait.ts";
 
-// How a change asked for starts: now (a new run), told (to the maker at
-// work, in its run) or waits (for the run after it).
-export type ChangeStart = "now" | "told" | "waits" | "afterTest";
+// How a change asked for starts: now (a new run) or waits, next in line
+// (for the run after the one at work, or for a persona's test to end).
+export type ChangeStart = "now" | "waits" | "afterTest";
 
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
@@ -189,6 +189,7 @@ export class ExplorationPrototypes {
       problem: null,
     });
     this.mark(exploration.id, key, { making: true });
+    this.told.started?.(exploration.id, key, change);
     void this.making(exploration, board, key, change, resumed).catch(
       (error: unknown) => {
         const problem = error instanceof Error ? error.message : String(error);
@@ -248,10 +249,15 @@ export class ExplorationPrototypes {
     this.mode.close();
   }
 
-  // Who is told when a prototype is made (the conversation, which reviews
-  // it and points at it) and when one could not be made (so it stops
-  // saying the maker is on it).
-  private told: Told = { ready: null, failed: null };
+  // Who is told when Tinker starts on a prototype, of a change that waits
+  // for it, when it is made and when it could not be (the conversation,
+  // where Tinker says so).
+  private told: Told = {
+    started: null,
+    queued: null,
+    ready: null,
+    failed: null,
+  };
 
   whenDone(told: Told): void {
     this.told = told;
@@ -302,12 +308,11 @@ export class ExplorationPrototypes {
     key: string,
     request: string,
   ): ChangeStart {
-    // Asked while the maker is on it: it waits, and starts by itself once
-    // the maker is done.
+    // Asked while Tinker is on it: next in line, it starts by itself once
+    // Tinker is done (never two runs on the same copy at once).
     if (this.mode.runOf(exploration.id, key).making) {
-      if (this.desk.tell(this.options.claude, exploration.id, key, request))
-        return "told";
       this.desk.wait(exploration.id, key, request);
+      this.told.queued?.(exploration.id, key, request);
       return "waits";
     }
     const board = this.options.store().board(exploration.id);
