@@ -286,9 +286,11 @@ Expert can be split again later.
   thinking…**.
 - **At most one point.** In one moment it posts the one point the team
   would regret not hearing (it hurts the customers, or it is costly to
-  change later). The bar is about the idea, not the details: edge
-  cases and polish (a typo in an address, a label, one state) are for the
-  build and go among the smaller notes. What is below that bar is folded under it as "N smaller
+  change later). The bar is what will really happen to these
+  customers: an edge case from the exploration's own people and story
+  ("Mia opens the email on her laptop: does the link find the basket?")
+  clears it; a textbook case any careful build handles (a typo in an
+  address, form checks) goes among the smaller notes. What is below that bar is folded under it as "N smaller
   notes"; when nothing clears the bar it posts nothing. It never repeats
   what the team already fixed, kept or decided.
 - **Asked any time.** "@Expert …" in the chat has it answer that question
