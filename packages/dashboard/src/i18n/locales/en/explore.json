@@ -345,8 +345,8 @@
     "testIt": "Let {{name}} try it",
     "switch": {
       "label": "The Expert speaks up by itself",
-      "on": "Speaks up when something matters",
-      "off": "Only when you write @Expert"
+      "on": "The Expert looks at product, screens and tech, and speaks up by itself when something matters. Ask it any time with @Expert.",
+      "off": "The Expert is quiet: it only answers when you write @Expert. Switch it on to let it speak up by itself."
     },
     "testItAnyone": "Let a persona try it",
     "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck."

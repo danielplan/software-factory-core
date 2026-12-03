@@ -348,8 +348,8 @@
     "testIt": "Fallo provare a {{name}}",
     "switch": {
       "label": "L'Expert interviene da solo",
-      "on": "Interviene quando qualcosa conta",
-      "off": "Solo quando scrivi @Expert"
+      "on": "L'Expert guarda prodotto, schermate e tecnica, e interviene da solo quando qualcosa conta. Chiedigli quando vuoi con @Expert.",
+      "off": "L'Expert è in silenzio: risponde solo quando scrivi @Expert. Accendilo perché intervenga da solo."
     },
     "testItAnyone": "Fallo provare a una persona",
     "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca."
