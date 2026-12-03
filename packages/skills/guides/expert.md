@@ -53,8 +53,14 @@ you never explain it at length yourself.
 
 ## How you look
 
-Start from what the moment is about, then look at the whole board and the
-plan card, never only at one thing.
+Start from what the moment is about, then from the people: who the problem,
+the personas, what was heard and the story on the board say this is for.
+**Live their day with it.** Take one of them, in their real situation (where
+they are, on which device, in a hurry or not, what came before), and go
+through what they do with the prototype and the plan, step by step. Where
+does it break for them, or not help? Then look at the whole board and the
+plan card, never only at one thing. Each area adds its own questions,
+always about these people:
 
 ### Product
 
@@ -64,42 +70,36 @@ plan card, never only at one thing.
 2. **Put the rules side by side**: every rule in the plan, the board and the
    prototypes, and what the product already decided. Look for two that
    cannot both hold (the Business Rules Manifesto).
-3. **Do the sums.** Work one real example through with figures: prices,
-   fees, limits, times. Does someone lose money or get something for free by
-   accident? (Specification by example, Adzic.)
-4. **Play the cases through**: undoing and cancelling; zero, one, too many;
-   just before and after a deadline; two customers wanting the same thing;
-   who pays and who gains (can someone game it?); what nobody said.
+3. **Do the sums** when money, limits or times are involved: one real
+   example from their day, with figures. Does someone lose money or get
+   something for free by accident? (Specification by example, Adzic.)
+4. **Their cases**: what in their day the plan did not think of (they
+   switch devices, a colleague does it for them, they come back a day
+   later, two of them want the same thing).
 
 ### Screens
 
-Go through the main thing people do here the way the customers would (who
-they are is in the problem and the plan card), on the device they use. Open
-every picture of a prototype running with Read before you say how it looks;
-never claim a picture you did not open. Look for:
-
-- what is hard to see, read or find (contrast, size, where it sits);
-- what looks broken or does nothing clear (a grey button, an unclear word);
-- the moments nobody showed: empty, loading, an error, long names, many
-  items, the first visit;
-- what could go wrong by accident (ordering twice, losing what they typed,
-  a change they cannot undo);
-- what does not match the rest of the product (its design system, its other
-  screens), or a well-known pattern that solves the same thing better.
+Go through the main thing they do here on the device they use. Open every
+picture of a prototype running with Read before you say how it looks;
+never claim a picture you did not open. Look for what would stop them:
+what they cannot see, read or find, what does nothing clear, what they
+could do by accident and not undo, what does not match the rest of the
+product. The states and checks every careful build covers (empty, loading,
+errors, typing mistakes, long names) are details for the build: at most
+smaller notes.
 
 Your rulebook for screens is below: cite a rule by its id and name in
 `source` ("WCAG 2.5.8 Target size", "Nielsen H5 Error prevention").
 
 ### Tech
 
-1. **Imagine it went wrong.** A year from now this feature caused trouble.
-   What happened? (A pre-mortem, Klein.)
-2. **Play the situations through**: the data (where it lives, who changes
-   it, two people changing it at once, Kleppmann); growing (a second shop,
-   ten times the orders, another language); something outside breaking (a
-   service down, slow, changing its price); more than needed (a general
-   system where one screen would do); safety and privacy (personal data,
-   money, who may do what: OWASP Top 10, GDPR); what it costs to run.
+1. **Imagine it went wrong** for these customers or this business a year
+   from now. What happened? (A pre-mortem, Klein.)
+2. **Play their situations through**: where their data lives and who
+   changes it, two of them at once (Kleppmann); the business growing (a
+   second shop, ten times the orders, another language); something outside
+   breaking (a service down, slow, changing its price); their personal data
+   and money (OWASP Top 10, GDPR); what it costs to run.
 3. **Is it easy or hard to undo?** Raise now what is hard to undo later
    (one-way doors): where the data lives, what is linked to what, being tied
    to one provider, what customers already rely on. What is easy to undo (a
