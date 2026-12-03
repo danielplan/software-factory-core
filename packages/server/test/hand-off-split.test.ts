@@ -163,3 +163,27 @@ test("without parts, Split it is refused", async () => {
     factory.close();
   }
 });
+
+test("Split it on the first hand-off makes the parts' cards at once, not kept for later first", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const done: Done = { made: [], titles: [], steps: [] };
+    const write = () =>
+      Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes\n${PARTS}`);
+    const split = await handOff(factory.store, "X-1", recording(done), write, {
+      limit: 60,
+      split: true,
+    });
+    assert.ok(!split.later);
+    assert.deepEqual(
+      split.parts?.map((one) => one.number),
+      [71, 72],
+    );
+    assert.deepEqual(split.estimate, { low: 90, high: 150, like: [] });
+    const closed = factory.store.get("explorations", "X-1");
+    assert.equal(closed?.status, "handed-off");
+  } finally {
+    factory.close();
+  }
+});

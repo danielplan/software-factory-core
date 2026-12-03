@@ -179,7 +179,9 @@ function estimateText(card: PlanCard): string {
   if (!card.estimate) return "Estimate: none yet.";
   const { low, high } = card.estimate;
   const parts = card.parts
-    ? ", split into " + String(card.parts.length) + " parts"
+    ? ", " +
+      String(card.parts.length) +
+      " parts written (no cards yet: hand_off with split makes them)"
     : "";
   return `Estimate: ${String(low)}-${String(high)} minutes${parts}.`;
 }

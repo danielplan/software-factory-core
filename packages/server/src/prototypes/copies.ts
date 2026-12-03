@@ -35,6 +35,15 @@ export function urlIn(line: string): string | null {
   return URL_LINE.exec(line.trim())?.[1] ?? null;
 }
 
+// The line that says where a phone on the same network opens it, when it
+// can: `FACTORY_PHONE_URL=exp://192.168.1.20:8081` for Expo Go, or an
+// http address for a web app. The last one counts.
+const PHONE_LINE = /^FACTORY_PHONE_URL=((?:exps?|https?):\/\/\S+)\s*$/;
+
+export function phoneUrlIn(line: string): string | null {
+  return PHONE_LINE.exec(line.trim())?.[1] ?? null;
+}
+
 // The copies live next to the project, in `<project>-prototypes/`.
 export function homeOf(project: string): string {
   return join(dirname(project), `${basename(project)}-prototypes`);
@@ -134,12 +143,28 @@ export async function versionWorkspace(
   try {
     await workspace.prepareLocalBranch(copy.branch);
   } catch (error) {
+    // A half-made copy (on the base branch, say) must not stay, or the next
+    // start would take it for the version.
+    forgetCopy(project, copy.folder);
     const message = error instanceof Error ? error.message : String(error);
     throw new Refused(
       `The copy of ${copy.name} could not be made: ${copyProblem(message, baseBranch)}`,
     );
   }
   return workspace;
+}
+
+function forgetCopy(project: string, folder: string): void {
+  try {
+    git(project, ["worktree", "remove", "--force", folder]);
+  } catch {
+    rmSync(folder, { recursive: true, force: true });
+    try {
+      git(project, ["worktree", "prune"]);
+    } catch {
+      // Nothing to forget.
+    }
+  }
 }
 
 // Why git could not make a copy, in plain words: the two a new project

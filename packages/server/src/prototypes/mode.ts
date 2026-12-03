@@ -16,9 +16,11 @@ import { createInterface } from "node:readline";
 import type { DoingKind } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
+import { type Qr, qrOf } from "../qr.ts";
 import { Refused } from "../refused.ts";
 import {
   companyOf,
+  phoneUrlIn,
   type PrototypeCopy,
   urlIn,
   versionWorkspace,
@@ -36,6 +38,10 @@ export type VersionRun = {
   making: boolean;
   // Where it runs, once the start command said so.
   url: string | null;
+  // Where a phone on the same network opens it (Expo Go, or a browser),
+  // with the address as a QR code for the phone's camera; once the start
+  // command said so (FACTORY_PHONE_URL=…), none otherwise.
+  phone: { url: string; qr: Qr } | null;
   // What the kobold is doing while it makes it, in a few words (for the
   // kobold who talks with the team), the kind of that action (for the page,
   // which words it), and since when it makes it.
@@ -108,6 +114,7 @@ export class PrototypeMode {
         state: "stopped",
         making: false,
         url: null,
+        phone: null,
         activity: null,
         doing: null,
         since: null,
@@ -168,6 +175,7 @@ export class PrototypeMode {
     this.set(idea, version, {
       state: "starting",
       url: null,
+      phone: null,
       problem: null,
       startProblem: null,
       start: { step: "copy", line: null, since },
@@ -195,7 +203,12 @@ export class PrototypeMode {
         return;
       }
     }
-    this.set(idea, version, { state: "stopped", url: null, problem: null });
+    this.set(idea, version, {
+      state: "stopped",
+      url: null,
+      phone: null,
+      problem: null,
+    });
   }
 
   // Tries a start command in the version's copy, beside whatever else runs:
@@ -273,7 +286,10 @@ export class PrototypeMode {
     this.set(idea, version, { start: step(null) });
     const heard = (line: string) => {
       const url = urlIn(line);
+      const phone = phoneUrlIn(line);
       if (url) this.set(idea, version, { state: "running", url });
+      else if (phone)
+        this.set(idea, version, { phone: { url: phone, qr: qrOf(phone) } });
       else if (this.runOf(idea, version).state === "starting" && line.trim())
         this.set(idea, version, { start: step(shortLine(line)) });
     };

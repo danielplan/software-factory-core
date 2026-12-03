@@ -13,10 +13,15 @@ import {
   faceOf,
   type Heard,
   type KobbleStore,
+  type HouseRule,
   type PersonaTest,
   type PlanCard,
+  type Review,
+  type Round,
   type Thing,
 } from "@software-factory/core";
+
+import { houseRulesOf, reviewerSettingsOf, reviewsOf } from "./review-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -105,6 +110,16 @@ export type ExplorationPage = {
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
+  // The reviewers' looks, newest last, each with its last step while it
+  // looks; the team's house rules; and whether a persona can be
+  // sent to try a prototype (Testing installed, and a persona to send).
+  reviews: (Review & { doing: string | null })[];
+  // The panel's looks (Look at everything), each with its short list, and
+  // whether the reviewers speak up on their own.
+  rounds: Round[];
+  speakUp: boolean;
+  rules: HouseRule[];
+  canTest: boolean;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -203,6 +218,8 @@ export function explorationPage(
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
     testing: TestsPlug | null;
+    // What a reviewer's look is doing now.
+    doing: (review: string) => string | null;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
@@ -241,6 +258,14 @@ export function explorationPage(
     unmade: more.unmade,
     card: store.card(exploration.id),
     spec: specOf(store.card(exploration.id), board),
+    reviews: reviewsOf(store, exploration.id).reviews.map((one) => ({
+      ...one,
+      doing: more.doing(one.id),
+    })),
+    rounds: reviewsOf(store, exploration.id).rounds ?? [],
+    speakUp: reviewerSettingsOf(store).speakUp,
+    rules: houseRulesOf(store).rules,
+    canTest: Boolean(more.testing) && exploration.personas.length > 0,
   };
 }
 
@@ -264,18 +289,13 @@ function labelOf(thing: Thing, problem: string): string {
         return "What we heard";
       case "note":
         return thing.text;
-      case "choice":
-        return thing.title;
       case "prototype":
         return `${thing.key}: ${thing.name}`;
-      case "diagram":
-      case "picture":
-      case "file":
-      case "link":
-        return thing.title;
       case "sketch":
       case "mark":
         return "Drawing";
+      default:
+        return thing.title;
     }
   })();
   const plain = plainWords(words);

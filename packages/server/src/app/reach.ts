@@ -12,9 +12,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { homedir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 
-import { encode } from "uqr";
-
 import { type Route, send } from "../http.ts";
+import { qrOf } from "../qr.ts";
 
 export type Reach = {
   // Whether other devices on the local network may reach it too.
@@ -97,32 +96,39 @@ export function lanKey(home = homedir()): string {
 // The address another device opens once, with the key: on this computer's
 // first address on the local network. None without --lan or a network.
 export function deviceAddress(reach: Reach, port: number): string | null {
+  const lan = lanAddress();
+  if (!reach.lan || !lan) return null;
+  return `http://${lan}:${String(port)}/?key=${reach.key}`;
+}
+
+// This computer's first address on the local network, none without one.
+export function lanAddress(): string | null {
   const lan = Object.values(networkInterfaces())
     .flat()
     .find((one) => one && one.family === "IPv4" && !one.internal);
-  if (!reach.lan || !lan) return null;
-  return `http://${lan.address}:${String(port)}/?key=${reach.key}`;
+  return lan?.address ?? null;
+}
+
+// Prototypes may be opened on the owner's phone when the factory lets its
+// devices in: their start commands are told this computer's address on the
+// network in FACTORY_LAN_HOST, so they listen there too and say where
+// (FACTORY_PHONE_URL=…). With --local, or without a network, they are not
+// told, and stay on this computer.
+export function tellPrototypesTheNetwork(reach: Reach): void {
+  const host = reach.lan ? lanAddress() : null;
+  if (host) process.env.FACTORY_LAN_HOST = host;
+  else delete process.env.FACTORY_LAN_HOST;
 }
 
 // Where the owner's other devices open it, as the sidebar shows it: the
 // address and its QR code (none without a network or with --local).
+// The factory's prototypes are told the same (tellPrototypesTheNetwork).
 export function lanRoutes(reach: Reach, port: number): Record<string, Route> {
+  tellPrototypesTheNetwork(reach);
   return {
     "GET /api/lan": () => {
       const address = deviceAddress(reach, port);
       return { address, qr: address ? qrOf(address) : null };
     },
   };
-}
-
-// The address as a QR code, for the device's camera: its side, in squares,
-// and the dark squares as an SVG path.
-export function qrOf(text: string): { size: number; path: string } {
-  const { data, size } = encode(text, { border: 2 });
-  const path = data
-    .flatMap((row, y) =>
-      row.map((dark, x) => (dark ? `M${String(x)} ${String(y)}h1v1h-1z` : "")),
-    )
-    .join("");
-  return { size, path };
 }

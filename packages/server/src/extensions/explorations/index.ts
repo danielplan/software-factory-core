@@ -13,6 +13,7 @@ import { keptAll, usageOf } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
+import { tookTest } from "./test-notes.ts";
 import { servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
@@ -73,6 +74,14 @@ export function serve(host: Host): Served {
         personas,
         prototype: (id, key, persona) =>
           explorations.prototypes.address(id, key, persona),
+        // A persona's test of a prototype: what they ran into, back on it.
+        tested: (test, findings) => {
+          const name = personas()?.get(test.persona)?.name ?? "The test user";
+          tookTest(host.store(), test, { findings, name }, (id, words) => {
+            explorations.talks.personDid(id, words);
+          });
+          host.changed("explorations");
+        },
       }),
       home: { blocks: () => homeBlocks(host) },
     },

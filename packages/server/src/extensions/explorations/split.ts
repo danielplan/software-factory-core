@@ -3,7 +3,8 @@
 // works on its own, in the order to build. Each becomes a card in To do
 // that waits for the one before it (blocked by): the builder builds them
 // one after another, each with its own pull request, from the same agreed
-// prototype.
+// prototype. Split on the first hand-off, it is made at once from the
+// spec just written, without being kept for later first.
 
 import type { Exploration, KobbleStore } from "@software-factory/core";
 
@@ -24,12 +25,14 @@ import { type HandOffPart, partText } from "./parts.ts";
 async function handOffParts(
   cards: Cards,
   exploration: Exploration,
+  kept: Written,
   prototype: string | undefined,
 ): Promise<{ number: number; url: string }[]> {
-  const kept = exploration.later;
-  const parts = kept?.parts ?? [];
-  if (!kept || parts.length < 2)
-    throw new Refused(`${exploration.id} has no parts to split it into.`);
+  const parts = kept.parts ?? [];
+  if (parts.length < 2)
+    throw new Refused(
+      `${exploration.id} has no parts to split it into: the spec writer kept it as one card. Hand it off as one card, or keep exploring to make it smaller.`,
+    );
   const made: { number: number; url: string }[] = [];
   for (const [index, part] of parts.entries()) {
     const written: Written = {
@@ -71,15 +74,16 @@ export async function handOffSplit(
   store: KobbleStore,
   cards: Cards,
   exploration: Exploration,
+  written: Written,
   prototype: string | undefined,
 ): Promise<HandedOff> {
-  const made = await handOffParts(cards, exploration, prototype);
+  const made = await handOffParts(cards, exploration, written, prototype);
   const [first] = made;
   if (!first) throw new Refused(`${exploration.id} has no parts.`);
   const list = made.map((one) => `#${String(one.number)}`).join(", ");
   store.saveHandoff(
     exploration.id,
-    `# ${exploration.title}\n\n${exploration.later?.spec ?? ""}\n\nHanded off split, as ${list}.\n`,
+    `# ${exploration.title}\n\n${written.spec}\n\nHanded off split, as ${list}.\n`,
   );
   const now = store.get("explorations", exploration.id) ?? exploration;
   store.put("explorations", {
@@ -91,7 +95,7 @@ export async function handOffSplit(
     later: false,
     issue: first.number,
     url: first.url,
-    estimate: exploration.later?.estimate ?? null,
+    estimate: written.estimate,
     parts: made,
   };
 }

@@ -24,12 +24,15 @@ export function ideasOffer(on: {
   personas: () => PersonasPlug | null;
   // A prototype's address, opened for a persona.
   prototype: (id: string, key: string, persona: string) => Promise<string>;
+  // A persona's test of a prototype, done: its findings, back on it.
+  tested: IdeasPlug["tested"];
 }): IdeasPlug {
   return {
     all: () => on.store().all("explorations"),
     take: (idea) => newExploration(on.store(), idea, on.personas()),
     hear: (signal) => hearSignal(on.store(), signal),
     address: exploreAt,
+    tested: on.tested,
     prototype: (branch, persona) => {
       const parts = branchParts(branch);
       if (!parts) throw new Refused(`“${branch}” is not a prototype's branch.`);

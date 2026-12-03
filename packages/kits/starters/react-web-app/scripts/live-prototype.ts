@@ -8,7 +8,10 @@ import { createServer } from "vite";
 // prototype maker changes the screens, and each change shows within a
 // second. The pretend backend's service worker is served from
 // prototype/public, so the real app never has it. With FACTORY_WORLD_URL
-// set, the pretend backend uses the factory's shared world.
+// set, the pretend backend uses the factory's shared world. With
+// FACTORY_LAN_HOST set (the factory lets the owner's devices in), it also
+// listens on the network and prints FACTORY_PHONE_URL=, the address a phone
+// on the same Wi-Fi opens (the factory shows it as a QR code).
 
 const usage = "Usage: npm run prototype:live [-- --port <port>]\n";
 let values: { port?: string };
@@ -25,6 +28,7 @@ if (!Number.isInteger(port) || port <= 0 || port > 65535) {
 }
 
 const root = resolve(import.meta.dirname, "..");
+const lan = process.env.FACTORY_LAN_HOST ?? "";
 // Vite hands VITE_ settings to the page.
 process.env.VITE_FACTORY_WORLD_URL = process.env.FACTORY_WORLD_URL ?? "";
 const server = await createServer({
@@ -33,7 +37,8 @@ const server = await createServer({
   mode: "prototype",
   base: "/",
   publicDir: resolve(root, "prototype", "public"),
-  server: { host: "127.0.0.1", port, strictPort: true },
+  server: { host: lan ? "0.0.0.0" : "127.0.0.1", port, strictPort: true },
 });
 await server.listen();
 process.stdout.write(`Prototype live at http://127.0.0.1:${port}/\n`);
+if (lan) process.stdout.write(`FACTORY_PHONE_URL=http://${lan}:${port}/\n`);

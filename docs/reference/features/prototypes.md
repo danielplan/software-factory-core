@@ -12,11 +12,14 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
 - **One prototype per exploration**, on its branch `proto/X-<n>-<key>`, in
   its own copy of the code in `<project>-prototypes/`.
 - **Variants:** the options, four at most, switched outside the app through
-  the page address (`?variant=B`). Each variant may show its **states**
+  the page address (`?variant=B`). Several only when there is a real choice
+  with really different results; when a familiar, obvious way fits, the
+  prototype has that one variant and the team can ask for another way. Each variant may show its **states**
   too (empty, loading, a problem, many items: `?state=<name>`).
 - Doodle asks for a change (`change_prototype`), another way
   (`another_way`) or, once the team picks one variant, new variants refining
-  it (`dig_deeper`).
+  it (`dig_deeper`: as many as there are really different refinements, one
+  is fine).
 - **A short path.** Tinker reads the product's design system, keeps one
   conversation per prototype and adds the made-up data the change needs. A
   change is one run, and its size decides how long: a small one goes

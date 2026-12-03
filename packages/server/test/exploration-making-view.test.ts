@@ -17,6 +17,7 @@ test("the list says which version Tinker makes in an exploration, for the sideba
       state: "stopped",
       making: false,
       url: null,
+      phone: null,
       activity: null,
       doing: null,
       since: null,
