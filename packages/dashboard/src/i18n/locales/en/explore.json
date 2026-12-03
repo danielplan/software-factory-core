@@ -409,7 +409,7 @@
   "phone": {
     "open": "On your phone",
     "title": "Try {{title}} on your phone",
-    "expoGo": "Scan this with the phone's camera. It opens in the Expo Go app (install it once from the App Store or Google Play). The phone has to be on the same Wi-Fi as this computer. Changes show on the phone as soon as they are made.",
+    "expoGo": "Scan this with the phone's camera. It opens in the Expo Go app (install it once from the App Store or Google Play). The phone has to be on the same Wi-Fi as this computer. Changes show on the phone as soon as they are made. Expo Go on the phone and this computer have to be signed in to the same free Expo account: in a terminal in the project, run npx expo login once, and sign in to Expo Go with the same account.",
     "browser": "Scan this with the phone's camera to open it in the phone's browser. The phone has to be on the same Wi-Fi as this computer."
   }
 }

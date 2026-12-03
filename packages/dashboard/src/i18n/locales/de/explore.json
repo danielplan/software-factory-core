@@ -409,7 +409,7 @@
   "phone": {
     "open": "Auf dem Handy",
     "title": "{{title}} auf dem Handy ausprobieren",
-    "expoGo": "Scanne das mit der Kamera des Handys. Es öffnet sich in der App Expo Go (einmal aus dem App Store oder Google Play installieren). Das Handy muss im selben WLAN sein wie dieser Computer. Änderungen erscheinen auf dem Handy, sobald sie gemacht sind.",
+    "expoGo": "Scanne das mit der Kamera des Handys. Es öffnet sich in der App Expo Go (einmal aus dem App Store oder Google Play installieren). Das Handy muss im selben WLAN sein wie dieser Computer. Änderungen erscheinen auf dem Handy, sobald sie gemacht sind. Expo Go auf dem Handy und dieser Computer müssen im selben kostenlosen Expo-Konto angemeldet sein: einmal im Terminal im Projekt npx expo login ausführen und in Expo Go mit demselben Konto anmelden.",
     "browser": "Scanne das mit der Kamera des Handys, um es im Browser des Handys zu öffnen. Das Handy muss im selben WLAN sein wie dieser Computer."
   }
 }
