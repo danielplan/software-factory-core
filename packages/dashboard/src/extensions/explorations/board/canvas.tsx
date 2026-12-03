@@ -34,6 +34,7 @@ import { ReadingBoard } from "./reading-board";
 import { readsTheBoard } from "./reading";
 import { ChoiceNode } from "./choice-node";
 import {
+  ConceptNode,
   DiagramNode,
   HeardNode,
   NoteNode,
@@ -61,6 +62,7 @@ const NODE_TYPES: NodeTypes = {
   choice: ChoiceNode,
   prototype: PrototypeNode,
   diagram: DiagramNode,
+  concept: ConceptNode,
   picture: PictureNode,
   file: FileNode,
   topic: TopicFrame,

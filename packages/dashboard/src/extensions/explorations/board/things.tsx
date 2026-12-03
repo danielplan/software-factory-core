@@ -3,7 +3,8 @@
 // persona's face), a note (a sticky), a choice (the question and its options: click
 // one to pick it; choice-node.tsx),
 // a diagram (drawn
-// from Mermaid) and a picture a person put there.
+// from Mermaid), a concept explained in a few lines and a picture a person
+// put there.
 
 import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
@@ -110,6 +111,25 @@ export function DiagramNode({ data }: NodeProps<ThingNode>) {
           {text}
         </pre>
       )}
+    </Frame>
+  );
+}
+
+// A concept the team may not know, explained the first time it comes up:
+// what it does, and what it means here.
+export function ConceptNode({ data }: NodeProps<ThingNode>) {
+  const t = useTranslation().t;
+  const { thing } = data;
+  if (thing.kind !== "concept") return null;
+  return (
+    <Frame data={data} title={thing.title}>
+      <div className="text-[13px] leading-[1.45]">
+        <Markdown text={thing.what} inline />
+      </div>
+      <div className="border-t border-border-soft pt-1.5 text-[12.5px] leading-[1.45]">
+        <span className="font-medium">{t("explore.board.conceptHere")} </span>
+        <Markdown text={thing.here} inline />
+      </div>
     </Frame>
   );
 }

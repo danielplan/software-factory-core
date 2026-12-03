@@ -78,7 +78,8 @@
     "file": "Datei",
     "link": "Link",
     "sketch": "Zeichnung",
-    "mark": "Markierung"
+    "mark": "Markierung",
+    "concept": "Begriff"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -194,7 +195,8 @@
     "moveDown": "{{name}} nach unten",
     "pickAmount": "Wert wählen",
     "amount": "{{value}} {{unit}}",
-    "checked": "gelesen am {{day}}"
+    "checked": "gelesen am {{day}}",
+    "conceptHere": "Hier:"
   },
   "doing": {
     "start": "Sich bereit machen",
@@ -403,5 +405,11 @@
       "all": "Alle Notizen ansehen ({{count}})",
       "fewer": "Nur die kurze Liste zeigen"
     }
+  },
+  "phone": {
+    "open": "Auf dem Handy",
+    "title": "{{title}} auf dem Handy ausprobieren",
+    "expoGo": "Scanne das mit der Kamera des Handys. Es öffnet sich in der App Expo Go (einmal aus dem App Store oder Google Play installieren). Das Handy muss im selben WLAN sein wie dieser Computer. Änderungen erscheinen auf dem Handy, sobald sie gemacht sind.",
+    "browser": "Scanne das mit der Kamera des Handys, um es im Browser des Handys zu öffnen. Das Handy muss im selben WLAN sein wie dieser Computer."
   }
 }

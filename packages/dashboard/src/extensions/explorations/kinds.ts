@@ -7,6 +7,7 @@ import {
   CircleAlert,
   GitFork,
   Image,
+  Lightbulb,
   Link2,
   type LucideIcon,
   MessagesSquare,
@@ -42,6 +43,11 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
     diagram: {
       Icon: Workflow,
       tint: "bg-[#e3f4f8] text-[#106a80]",
+    },
+    // A concept explained in a few lines, the first time it comes up.
+    concept: {
+      Icon: Lightbulb,
+      tint: "bg-[#fef6dc] text-[#8a6a0c]",
     },
     picture: {
       Icon: Image,

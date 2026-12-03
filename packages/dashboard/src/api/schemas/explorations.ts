@@ -53,6 +53,7 @@ const thingKindSchema = z.enum([
   "choice",
   "prototype",
   "diagram",
+  "concept",
   "picture",
   "file",
 ]);
@@ -127,6 +128,12 @@ const versionRunSchema = z.object({
   state: z.enum(["stopped", "starting", "running", "failed"]),
   making: z.boolean(),
   url: z.string().nullable(),
+  phone: z
+    .object({
+      url: z.string(),
+      qr: z.object({ size: z.number(), path: z.string() }),
+    })
+    .nullable(),
   activity: z.string().nullable(),
   doing: z.enum(DOING_KINDS).nullable(),
   since: z.string().nullable(),

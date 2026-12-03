@@ -79,7 +79,8 @@
     "file": "File",
     "link": "Link",
     "sketch": "Disegno",
-    "mark": "Segno"
+    "mark": "Segno",
+    "concept": "Concetto"
   },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
@@ -195,7 +196,8 @@
     "moveDown": "Sposta {{name}} giù",
     "pickAmount": "Scegli un valore",
     "amount": "{{value}} {{unit}}",
-    "checked": "letto il {{day}}"
+    "checked": "letto il {{day}}",
+    "conceptHere": "Qui:"
   },
   "doing": {
     "start": "Prepararsi",
@@ -406,5 +408,11 @@
       "all": "Vedi tutte le note ({{count}})",
       "fewer": "Mostra solo la lista breve"
     }
+  },
+  "phone": {
+    "open": "Sul telefono",
+    "title": "Prova {{title}} sul telefono",
+    "expoGo": "Inquadra il codice con la fotocamera del telefono. Si apre nell'app Expo Go (da installare una volta dall'App Store o da Google Play). Il telefono deve essere sulla stessa rete Wi-Fi di questo computer. Le modifiche appaiono sul telefono appena vengono fatte.",
+    "browser": "Inquadra il codice con la fotocamera del telefono per aprirlo nel browser del telefono. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer."
   }
 }

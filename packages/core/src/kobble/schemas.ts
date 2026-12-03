@@ -264,6 +264,16 @@ export const thingSchema = z.discriminatedUnion("kind", [
     title: text,
     diagram: text,
   }),
+  // A concept the team may not know (a hash, an API key, a sign-in with
+  // Google), put on the board the first time it comes up: what it does and
+  // why it matters here, in a few plain lines, not how it works inside.
+  z.strictObject({
+    ...common,
+    kind: z.literal("concept"),
+    title: text,
+    what: text,
+    here: text,
+  }),
   z.strictObject({
     ...common,
     kind: z.literal("picture"),

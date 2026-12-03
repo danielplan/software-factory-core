@@ -78,7 +78,8 @@
     "file": "File",
     "link": "Link",
     "sketch": "Drawing",
-    "mark": "Mark"
+    "mark": "Mark",
+    "concept": "Concept"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -194,7 +195,8 @@
     "moveDown": "Move {{name}} down",
     "pickAmount": "Pick a value",
     "amount": "{{value}} {{unit}}",
-    "checked": "read {{day}}"
+    "checked": "read {{day}}",
+    "conceptHere": "Here:"
   },
   "doing": {
     "start": "Getting ready",
@@ -403,5 +405,11 @@
       "all": "See every note ({{count}})",
       "fewer": "Show only the short list"
     }
+  },
+  "phone": {
+    "open": "On your phone",
+    "title": "Try {{title}} on your phone",
+    "expoGo": "Scan this with the phone's camera. It opens in the Expo Go app (install it once from the App Store or Google Play). The phone has to be on the same Wi-Fi as this computer. Changes show on the phone as soon as they are made.",
+    "browser": "Scan this with the phone's camera to open it in the phone's browser. The phone has to be on the same Wi-Fi as this computer."
   }
 }

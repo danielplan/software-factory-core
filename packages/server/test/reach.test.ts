@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { admit, lanKey, qrOf, type Reach } from "../src/app/reach.ts";
+import { admit, lanKey, type Reach } from "../src/app/reach.ts";
+import { qrOf } from "../src/qr.ts";
 
 // Who may reach the factory: this computer by its own name; with --lan, the
 // owner's other devices (an iPad) once they opened the printed address.

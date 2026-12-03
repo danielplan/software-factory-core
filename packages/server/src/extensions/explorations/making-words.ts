@@ -115,3 +115,11 @@ export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
     afterTest: (p) =>
       `A persona is testing prototype ${p} right now: the change waits and starts by itself once the test is done, so it is not changed under them. Say so.`,
   };
+
+// The line the kobold reads with its turn about the prototypes being made
+// now, or nothing when none is.
+export function makingNow(making: string[]): string[] {
+  return making.length > 0
+    ? ["", `(Prototypes being made now, by the maker: ${making.join("; ")}.)`]
+    : [];
+}

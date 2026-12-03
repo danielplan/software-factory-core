@@ -289,18 +289,13 @@ function labelOf(thing: Thing, problem: string): string {
         return "What we heard";
       case "note":
         return thing.text;
-      case "choice":
-        return thing.title;
       case "prototype":
         return `${thing.key}: ${thing.name}`;
-      case "diagram":
-      case "picture":
-      case "file":
-      case "link":
-        return thing.title;
       case "sketch":
       case "mark":
         return "Drawing";
+      default:
+        return thing.title;
     }
   })();
   const plain = plainWords(words);

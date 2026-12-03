@@ -172,6 +172,13 @@ export async function handOff(
   );
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
+  // Split it: as its parts' cards at once, from the spec just written, even
+  // on the first hand-off (the team said yes to splitting before it was
+  // kept for later).
+  if (more.split) {
+    more.onCard?.();
+    return handOffSplit(store, connected, exploration, written, agreed?.key);
+  }
   const later = keepForLater(
     store,
     exploration,
@@ -181,8 +188,6 @@ export async function handOff(
   );
   if (later) return later;
   more.onCard?.();
-  if (more.split && exploration.status === "later")
-    return handOffSplit(store, connected, exploration, agreed?.key);
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
