@@ -54,7 +54,7 @@ export function freeKey(board: Board, key: string): string {
   }
 }
 
-export function prototypeBranch(exploration: string, key: string): string {
+function prototypeBranch(exploration: string, key: string): string {
   return `proto/${exploration}-${key.toLowerCase()}`;
 }
 

@@ -10,7 +10,10 @@
 app. Doodle starts it itself (`make_prototype`); there is no button.
 
 - **One prototype per exploration**, on its branch `proto/X-<n>-<key>`, in
-  its own copy of the code in `<project>-prototypes/`.
+  its own copy of the code in `<project>-prototypes/`. A new prototype never
+  takes a branch that is already there, here or on origin (one left by an
+  earlier exploration of the same number, where explorations are not in
+  git): it gets `-2`, `-3` … instead, and keeps that name.
 - **Variants:** the options, four at most, switched outside the app through
   the page address (`?variant=B`). Several only when there is a real choice
   with really different results; when a familiar, obvious way fits, the

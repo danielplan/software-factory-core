@@ -9,7 +9,7 @@ import { Refused } from "../../refused.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { explorationOf } from "./actions.ts";
 import { withThing } from "./board-things.ts";
-import { prototypeBranch, prototypeOf } from "./versions.ts";
+import { prototypeOf } from "./versions.ts";
 
 // Test: a test on the prototype's branch, as the exploration's
 // first persona; it shows on the prototype's card.
@@ -39,7 +39,7 @@ export function testPrototype(
   const test = testing.start({
     persona,
     task: optionalText(body, "task")?.trim() || tryTask(made),
-    on: prototypeBranch(exploration.id, key),
+    on: made.branch,
   });
   store.saveBoard(
     exploration.id,
