@@ -129,6 +129,10 @@
     "local": {
       "name": "Dieser Computer",
       "about": "Karten und Code nur auf diesem Computer, ganz ohne Konto."
+    },
+    "retrospectives": {
+      "name": "Retrospektiven",
+      "about": "Schaut zurück, wie jede Karte gebaut wurde, und meldet, was seltsam lief."
     }
   },
   "staysIn": {

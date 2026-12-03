@@ -1,0 +1,46 @@
+{
+  "about": "After each card is built, a kobold looks back at what the agents did and points out what went oddly. The app's problems become signals; the factory's go to Kobble.",
+  "reading": "Reading the retrospectives…",
+  "couldNotRead": "The retrospectives could not be read",
+  "lookFailed": "The last look back did not work",
+  "didNotWork": "That did not work",
+  "lookNow": "Look back now",
+  "status": {
+    "looking": "Looking back at the cards just built…",
+    "never_one": "Not looked back yet. 1 built card is waiting.",
+    "never_other": "Not looked back yet. {{count}} built cards are waiting.",
+    "never_zero": "Not looked back yet. It looks by itself once the factory finishes a card.",
+    "looked_one": "Last looked back {{at}}. 1 built card is waiting.",
+    "looked_other": "Last looked back {{at}}. {{count}} built cards are waiting.",
+    "looked_zero": "Last looked back {{at}}. Every built card has been looked at."
+  },
+  "sendToKobble": {
+    "title": "Send the factory's problems to Kobble by themselves",
+    "about": "Kobble's feedback board is public, and a finding shows a little of what was built. Off: they wait here for you to send them."
+  },
+  "open": "To look at",
+  "noneOpen": "Nothing to look at. Problems found in the next built cards show here.",
+  "sent": "Sent",
+  "dismissed_one": "Dismissed (1)",
+  "dismissed_other": "Dismissed ({{count}})",
+  "places": {
+    "factory": "Factory",
+    "app": "App",
+    "unsure": "Not sure"
+  },
+  "card": "Card #{{number}}",
+  "seen_one": "seen once, {{at}}",
+  "seen_other": "seen {{count}} times, last {{at}}",
+  "evidence": "From the trace",
+  "noSignals": "Signals is not installed, so the app's problems cannot become signals.",
+  "sendTo": {
+    "factory": "Send to Kobble",
+    "app": "Make it a signal"
+  },
+  "sentTo": {
+    "kobble": "Kobble {{ref}}",
+    "signals": "Signal {{ref}}"
+  },
+  "dismiss": "Dismiss",
+  "restore": "Bring back"
+}

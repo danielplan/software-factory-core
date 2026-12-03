@@ -14,6 +14,7 @@ import marketEn from "./locales/en/market.json" with { type: "json" };
 import meetEn from "./locales/en/meet.json" with { type: "json" };
 import personasEn from "./locales/en/personas.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
+import retrospectivesEn from "./locales/en/retrospectives.json" with { type: "json" };
 import settingsEn from "./locales/en/settings.json" with { type: "json" };
 import setupEn from "./locales/en/setup.json" with { type: "json" };
 import shellEn from "./locales/en/shell.json" with { type: "json" };
@@ -36,6 +37,7 @@ import marketIt from "./locales/it/market.json" with { type: "json" };
 import meetIt from "./locales/it/meet.json" with { type: "json" };
 import personasIt from "./locales/it/personas.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
+import retrospectivesIt from "./locales/it/retrospectives.json" with { type: "json" };
 import settingsIt from "./locales/it/settings.json" with { type: "json" };
 import setupIt from "./locales/it/setup.json" with { type: "json" };
 import shellIt from "./locales/it/shell.json" with { type: "json" };
@@ -58,6 +60,7 @@ import marketDe from "./locales/de/market.json" with { type: "json" };
 import meetDe from "./locales/de/meet.json" with { type: "json" };
 import personasDe from "./locales/de/personas.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
+import retrospectivesDe from "./locales/de/retrospectives.json" with { type: "json" };
 import settingsDe from "./locales/de/settings.json" with { type: "json" };
 import setupDe from "./locales/de/setup.json" with { type: "json" };
 import shellDe from "./locales/de/shell.json" with { type: "json" };
@@ -82,6 +85,7 @@ const en = {
   meet: meetEn,
   personas: personasEn,
   releases: releasesEn,
+  retrospectives: retrospectivesEn,
   settings: settingsEn,
   setup: setupEn,
   shell: shellEn,
@@ -106,6 +110,7 @@ const it = {
   meet: meetIt,
   personas: personasIt,
   releases: releasesIt,
+  retrospectives: retrospectivesIt,
   settings: settingsIt,
   setup: setupIt,
   shell: shellIt,
@@ -130,6 +135,7 @@ const de = {
   meet: meetDe,
   personas: personasDe,
   releases: releasesDe,
+  retrospectives: retrospectivesDe,
   settings: settingsDe,
   setup: setupDe,
   shell: shellDe,

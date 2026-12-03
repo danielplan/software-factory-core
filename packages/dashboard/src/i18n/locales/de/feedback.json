@@ -151,6 +151,10 @@
       },
       "team": {
         "text": "Möchtest du auf dieser Seite etwas ändern? Sag es mir"
+      },
+      "retrospectives": {
+        "text": "Ein Fund wirkt falsch? Melde es",
+        "said": "Ein Fund der Retrospektive wirkt falsch"
       }
     },
     "starts": {

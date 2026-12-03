@@ -130,6 +130,10 @@
     "local": {
       "name": "Questo computer",
       "about": "Schede e codice tenuti solo su questo computer, senza nessun account."
+    },
+    "retrospectives": {
+      "name": "Retrospettive",
+      "about": "Ripercorre come è stata costruita ogni card e segnala ciò che è andato storto."
     }
   },
   "staysIn": {

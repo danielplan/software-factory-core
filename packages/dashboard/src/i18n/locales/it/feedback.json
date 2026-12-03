@@ -152,6 +152,10 @@
       },
       "team": {
         "text": "Vuoi cambiare qualcosa in questa pagina? Dimmelo"
+      },
+      "retrospectives": {
+        "text": "Una segnalazione sembra sbagliata? Segnalalo",
+        "said": "Una segnalazione della retrospettiva sembra sbagliata"
       }
     },
     "starts": {

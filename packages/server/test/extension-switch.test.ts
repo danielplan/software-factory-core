@@ -16,13 +16,23 @@ const company = companySchema.parse({ name: "Beta" });
 const WITH_GITHUB = [...KOBBLE_EXTENSIONS, githubAddOn().extension];
 const ids = (list: { id: string }[]) => list.map((e) => e.id);
 
-test("Kobble's own extensions are installed until the company removes one", () => {
+test("Kobble's own extensions are installed until the company removes one; one the team installs is not, until it does", () => {
   const factory = assembleFactory(company, [], {
     extensions: WITH_GITHUB,
     kits: [],
   });
   assert.deepEqual(factory.problems, []);
-  assert.deepEqual(ids(factory.extensions), ids(WITH_GITHUB));
+  assert.deepEqual(
+    ids(factory.extensions),
+    ids(WITH_GITHUB.filter((extension) => extension.core)),
+  );
+  assert.ok(!ids(factory.extensions).includes("retrospectives"));
+  const installed = assembleFactory(
+    switched(company, KOBBLE_EXTENSIONS, "retrospectives", true),
+    [],
+    { extensions: WITH_GITHUB, kits: [] },
+  );
+  assert.ok(ids(installed.extensions).includes("retrospectives"));
 });
 
 test("removing one takes it out, and installing it again brings it back with what it needs", () => {

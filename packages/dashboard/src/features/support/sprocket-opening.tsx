@@ -34,6 +34,7 @@ const HERE: Record<Page, Kind | "ask"> = {
   build: "bug",
   testing: "bug",
   releases: "bug",
+  retrospectives: "bug",
   personas: "wish",
   extensions: "wish",
   settings: "ask",

@@ -1,0 +1,50 @@
+{
+  "about": "Dopo ogni card costruita, un kobold ripercorre il lavoro degli agenti e segnala ciò che è andato storto. I problemi dell'app diventano segnali; quelli della fabbrica vanno a Kobble.",
+  "reading": "Lettura delle retrospettive…",
+  "couldNotRead": "Non è stato possibile leggere le retrospettive",
+  "lookFailed": "L'ultima retrospettiva non è riuscita",
+  "didNotWork": "Non ha funzionato",
+  "lookNow": "Guarda indietro ora",
+  "status": {
+    "looking": "Sto ripercorrendo le card appena costruite…",
+    "never_one": "Nessuna retrospettiva ancora. 1 card costruita è in attesa.",
+    "never_other": "Nessuna retrospettiva ancora. {{count}} card costruite sono in attesa.",
+    "never_zero": "Nessuna retrospettiva ancora. Parte da sola quando la fabbrica finisce una card.",
+    "looked_one": "Ultima retrospettiva {{at}}. 1 card costruita è in attesa.",
+    "looked_other": "Ultima retrospettiva {{at}}. {{count}} card costruite sono in attesa.",
+    "looked_zero": "Ultima retrospettiva {{at}}. Tutte le card costruite sono state guardate.",
+    "never_many": "Nessuna retrospettiva ancora. {{count}} card costruite sono in attesa.",
+    "looked_many": "Ultima retrospettiva {{at}}. {{count}} card costruite sono in attesa."
+  },
+  "sendToKobble": {
+    "title": "Invia da soli a Kobble i problemi della fabbrica",
+    "about": "La bacheca dei feedback di Kobble è pubblica e una segnalazione mostra un po' di ciò che è stato costruito. Spento: restano qui finché non li invii tu."
+  },
+  "open": "Da guardare",
+  "noneOpen": "Niente da guardare. I problemi trovati nelle prossime card costruite compaiono qui.",
+  "sent": "Inviati",
+  "dismissed_one": "Scartati (1)",
+  "dismissed_other": "Scartati ({{count}})",
+  "places": {
+    "factory": "Fabbrica",
+    "app": "App",
+    "unsure": "Non sicuro"
+  },
+  "card": "Card #{{number}}",
+  "seen_one": "visto una volta, {{at}}",
+  "seen_other": "visto {{count}} volte, l'ultima {{at}}",
+  "evidence": "Dalla traccia",
+  "noSignals": "Segnali non è installato, quindi i problemi dell'app non possono diventare segnali.",
+  "sendTo": {
+    "factory": "Invia a Kobble",
+    "app": "Rendilo un segnale"
+  },
+  "sentTo": {
+    "kobble": "Kobble {{ref}}",
+    "signals": "Segnale {{ref}}"
+  },
+  "dismiss": "Scarta",
+  "restore": "Riporta",
+  "dismissed_many": "Scartati ({{count}})",
+  "seen_many": "visto {{count}} volte, l'ultima {{at}}"
+}
