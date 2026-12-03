@@ -39,6 +39,9 @@ export type SpecInput = {
 
 export type SpecWriter = (input: SpecInput) => Promise<string | null>;
 
+// Who said it, as the spec writer reads the conversation.
+const SPEAKERS = { kobold: "Explorer", you: "Team", tinker: "Tinker" } as const;
+
 export function specWriter(options: {
   claude: Claude;
   project: string;
@@ -50,9 +53,7 @@ export function specWriter(options: {
     const store = options.store();
     const said = store
       .conversation(exploration.id)
-      .messages.map(
-        (m) => `${m.from === "kobold" ? "Explorer" : "Team"}: ${m.text}`,
-      );
+      .messages.map((m) => `${SPEAKERS[m.from]}: ${m.text}`);
     const prompt = [
       `Write the spec for exploration ${exploration.id}, "${exploration.title}", as the guide says. Today is ${new Date().toISOString().slice(0, 10)}.`,
       "",

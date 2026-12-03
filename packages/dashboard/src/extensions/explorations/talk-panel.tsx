@@ -1,8 +1,6 @@
-// The conversation with the kobold beside the canvas, roomy as a chat:
-// what was said (the kobold's words as plain text, the person's in a soft
-// bubble, the newest in view), its
-// reply while it writes, what it is doing, why it could not answer, and a
-// box to talk to it. It changes the board while it talks. The panel it
+// The conversation beside the canvas, a group chat of the team, the kobold
+// and Tinker, roomy as a chat: what was said (talk-messages.tsx) and a box
+// to talk to the kobold. It changes the board while it talks. The panel it
 // sits in: side-panel.tsx.
 
 import { Mic } from "lucide-react";
@@ -11,17 +9,14 @@ import { useTranslation } from "react-i18next";
 
 import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { ChatSend } from "@/components/chat-send";
-import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
-import { stopWords } from "@/i18n/server-texts";
 
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
 
 import { nameOf } from "./board/nodes";
-import { endsWithStep, Said } from "./said";
-import { useDoing } from "./use-doing";
+import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
 
 export function ChatTab({
@@ -201,87 +196,6 @@ function TypeBox({
         />
       </div>
     </form>
-  );
-}
-
-function Messages({
-  page,
-  refused,
-}: Readonly<{ page: ExplorationPage; refused: string | null }>) {
-  const { talk } = page;
-  // The newest words are in view: at the end when it opens, and again when
-  // something is said or the kobold writes.
-  const end = useRef<HTMLDivElement>(null);
-  const said = talk.messages.length;
-  const writing = talk.writing?.length ?? 0;
-  useEffect(() => {
-    const box = end.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [said, writing]);
-  return (
-    <div
-      ref={end}
-      className="flex flex-1 flex-col gap-4 overflow-auto px-4 py-4 text-[12.5px] leading-relaxed"
-    >
-      {talk.messages.map((message, at) =>
-        message.from === "kobold" ? (
-          <div key={at} className="max-w-[94%] self-start">
-            <Said text={message.text} />
-          </div>
-        ) : (
-          <div
-            key={at}
-            className="max-w-[85%] self-end rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-foreground"
-          >
-            <Markdown text={message.text} />
-          </div>
-        ),
-      )}
-      {talk.writing !== null && <Writing talk={talk} />}
-      {(talk.problem ?? refused) && (
-        <Problem problem={talk.problem} refused={refused} />
-      )}
-    </div>
-  );
-}
-
-// Why the kobold could not answer, in the language shown, or why what the
-// person did was refused.
-function Problem({
-  problem,
-  refused,
-}: Readonly<{ problem: string | null; refused: string | null }>) {
-  const t = useTranslation().t;
-  const words = problem
-    ? stopWords(problem, t)
-    : { reason: refused ?? "", how: "" };
-  return (
-    <p role="alert" className="text-xs text-destructive">
-      {problem
-        ? [words.reason, words.how].filter(Boolean).join(". ") + "."
-        : words.reason}
-    </p>
-  );
-}
-
-// The kobold's answer while it writes, or what it is doing before it does.
-function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
-  const doing = useDoing(talk);
-  const line = (
-    <p className="flex items-center gap-2 self-start text-[12.5px] [overflow-wrap:anywhere] text-muted-foreground">
-      <span className="size-1.5 flex-none rounded-full bg-blue motion-safe:animate-breathe" />
-      {doing.line}
-    </p>
-  );
-  if (!talk.writing) return line;
-  // Its words so far, with the steps it took; after a step, what it does now.
-  return (
-    <div className="grid max-w-[94%] gap-2 self-start">
-      <div className="text-muted-foreground">
-        <Said text={talk.writing} />
-      </div>
-      {endsWithStep(talk.writing) && line}
-    </div>
   );
 }
 

@@ -6,10 +6,7 @@ import { test } from "node:test";
 
 import type { Board } from "@software-factory/core";
 
-import {
-  failedNote,
-  failedWords,
-} from "../src/extensions/explorations/made.ts";
+import { failedNote } from "../src/extensions/explorations/made.ts";
 import { unmadeIn } from "../src/extensions/explorations/unmade.ts";
 import { git } from "../src/prototypes/copies.ts";
 
@@ -17,11 +14,13 @@ import { git } from "../src/prototypes/copies.ts";
 // promise it, and a hand-off does not wait for it.
 
 test("the kobold hears that a prototype could not be made, and not to say it is on its way", () => {
-  const words = failedWords("A", "git worktree failed: invalid reference");
-  assert.match(words, /^\(Not from the team: Prototype A could not be made/);
-  assert.match(words, /Never say the maker is still making it/);
-  assert.match(words, /hand off from the agreed picture/);
-  assert.match(failedNote("A", "x"), /never say it is still being made/);
+  const words = failedNote("A", "git worktree failed: invalid reference");
+  assert.match(
+    words,
+    /^could not finish prototype A, so there is no new preview/,
+  );
+  assert.match(words, /invalid reference/);
+  assert.match(words, /never say it is still being made/);
 });
 
 test("a prototype whose branch is nowhere, and not being made, was never made", () => {

@@ -24,16 +24,12 @@ import { explainedLine } from "./concepts.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { addPage } from "./page-tool.ts";
 import type { PageReading } from "./web-pages.ts";
-import {
-  failedNote,
-  failedWords,
-  type MadeReport,
-  reviewWords,
-} from "./made.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
-import { type TalkView, viewOf } from "./talk-view.ts";
+import { TinkerInChat } from "./tinker-chat.ts";
+import { prototypeOf } from "./versions.ts";
+import { inTalk, keptAs, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { CHANGE_WORDS, makingNow } from "./making-words.ts";
+import { CHANGE_WORDS, HANDED_OVER, makingNow } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
@@ -69,8 +65,18 @@ export class ExplorationTalks {
   private readonly news = new PersonNews();
   private toolsUrl = "";
   private readonly options: TalksOptions;
+  // Tinker, a member of each exploration's chat.
+  readonly tinker: TinkerInChat;
   constructor(options: TalksOptions) {
     this.options = options;
+    this.tinker = new TinkerInChat({
+      talk: (id) => this.talk(id),
+      point: (id, thing) => {
+        this.point(id, thing);
+      },
+      nameOf: (id, key) =>
+        prototypeOf(options.store().board(id), key)?.name ?? key,
+    });
   }
 
   // Where the server answers each exploration's tools (its id is added).
@@ -87,12 +93,8 @@ export class ExplorationTalks {
     );
   }
 
-  // The kobold says a line by itself and points at a thing: a prototype
-  // made while it was answering.
-  private tell(id: string, text: string, thing: string): void {
-    const talk = this.talk(id);
-    talk.told(text);
-    this.save(id, talk);
+  // The board moves to a thing (the kobold points at it, or Tinker made it).
+  private point(id: string, thing: string): void {
     const times = (this.pointed.get(id)?.times ?? 0) + 1;
     this.pointed.set(id, { thing, times });
     this.options.onChange();
@@ -109,42 +111,6 @@ export class ExplorationTalks {
   private makers(): Makers {
     if (!this.maker) throw new Refused("Prototypes cannot be made here.");
     return this.maker;
-  }
-
-  // A prototype the maker finished: the kobold looks at what it made (the
-  // maker's own words and the files it changed), reviews it against the
-  // plan, says so, and points at it. Busy answering, it hears of it with
-  // the next message instead.
-  review(id: string, key: string, made: MadeReport): void {
-    const talk = this.talk(id);
-    if (talk.working) {
-      this.news.add(
-        id,
-        `got prototype ${key} made (the maker says: ${made.said.slice(0, 600)})`,
-      );
-      this.tell(
-        id,
-        `Prototype ${key} is ready (${made.name}). Try it on the board.`,
-        made.thing,
-      );
-      return;
-    }
-    const times = (this.pointed.get(id)?.times ?? 0) + 1;
-    this.pointed.set(id, { thing: made.thing, times });
-    talk.opensWith("prototype_made");
-    void this.answer(id, talk, reviewWords(key, made));
-  }
-
-  // A prototype could not be made: heard at once, or with the next turn
-  // while the kobold is answering.
-  failed(id: string, key: string, why: string): void {
-    const talk = this.talk(id);
-    if (talk.working) {
-      this.personDid(id, failedNote(key, why));
-      return;
-    }
-    talk.opensWith("prototype_failed");
-    void this.answer(id, talk, failedWords(key, why));
   }
 
   // `things`: what they put on the board by it, taken in once heard.
@@ -206,9 +172,7 @@ export class ExplorationTalks {
       look: () => this.look(id),
       point: (thing) => {
         onTheBoard(this.options.store(), id, thing);
-        const times = (this.pointed.get(id)?.times ?? 0) + 1;
-        this.pointed.set(id, { thing, times });
-        this.options.onChange();
+        this.point(id, thing);
         return `Pointing at ${thing}.`;
       },
       make: (choice, options, opens, start) => {
@@ -217,7 +181,7 @@ export class ExplorationTalks {
           options.length > 0
             ? `options ${options.join(", ")}`
             : "all its options";
-        return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now.\n\n${this.look(id)}`;
+        return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${HANDED_OVER}\n\n${this.look(id)}`;
       },
       change: (prototype, change) => {
         return CHANGE_WORDS[this.makers().change(id, prototype, change)](
@@ -229,7 +193,7 @@ export class ExplorationTalks {
         this.makers().deeper(id, prototype, keep, ways),
       another: (prototype, way) => {
         const variant = this.makers().another(id, prototype, way);
-        return `Adding variant ${variant} to prototype ${prototype}; the team switches between its variants on the board.`;
+        return `Adding variant ${variant} to prototype ${prototype}; the team switches between its variants on the board. ${HANDED_OVER}`;
       },
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
@@ -281,11 +245,15 @@ export class ExplorationTalks {
     const heard = exploration.heard.map((one) => `- ${one.text}`);
     const news = this.news.take(id);
     const did = news.words;
+    const tinker = this.tinker.take(id);
     const making = this.maker?.making(id) ?? [];
     const prompt = [
       said,
       ...(did.length > 0
         ? ["", `(Since you last spoke, they ${did.join("; ")}.)`]
+        : []),
+      ...(tinker.length > 0
+        ? ["", `(Since you last spoke, Tinker ${tinker.join("; ")}.)`]
         : []),
       ...makingNow(making),
       "",
@@ -309,7 +277,10 @@ export class ExplorationTalks {
     });
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
-    } else this.news.giveBack(id, news);
+    } else {
+      this.news.giveBack(id, news);
+      this.tinker.giveBack(id, tinker);
+    }
   }
 
   // The conversation about an exploration (its Stop, for one).
@@ -331,10 +302,7 @@ export class ExplorationTalks {
       kept: {
         conversation: kept.session ?? randomUUID(),
         started: kept.session !== null,
-        messages: kept.messages.map((m) => ({
-          from: m.from === "kobold" ? "coach" : "owner",
-          text: m.text,
-        })),
+        messages: kept.messages.map(inTalk),
         map: EMPTY,
       },
     });
@@ -347,10 +315,7 @@ export class ExplorationTalks {
   private save(id: string, talk: Talk): void {
     this.options.store().saveConversation(id, {
       session: talk.messages.some((m) => m.from === "coach") ? talk.id : null,
-      messages: talk.messages.map((m) => ({
-        from: m.from === "coach" ? "kobold" : "you",
-        text: m.text,
-      })),
+      messages: talk.messages.map(keptAs),
     });
   }
 }

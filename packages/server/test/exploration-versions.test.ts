@@ -14,7 +14,7 @@ import {
   notWhileMade,
   runsAt,
 } from "../src/extensions/explorations/looks.ts";
-import { reviewWords } from "../src/extensions/explorations/made.ts";
+import { madeNote } from "../src/extensions/explorations/made.ts";
 import {
   cutOffIn,
   cutRun,
@@ -75,6 +75,7 @@ test("a choice's options are the variants of one prototype, switched outside the
       calls: [["look_at_prototype", { variant: "B" }]],
       reply: "Moved the button.\n\n**Opens at:** `#build`",
     },
+    // No turn of Doodle's after Tinker: the team's next words.
     {
       calls: [
         [
@@ -96,6 +97,19 @@ test("a choice's options are the variants of one prototype, switched outside the
       assert.ok(thing?.kind === "prototype");
       return thing;
     };
+    // Tinker says in the chat that it is done; Doodle takes no turn.
+    const tinkerDone = async () =>
+      (await factory.settled("X-1")).talk.messages.find(
+        (one) => one.from === "tinker" && one.job?.state !== "working",
+      );
+    while (!(await tinkerDone()))
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    const said = await tinkerDone();
+    assert.equal(said?.job?.state, "down");
+    assert.equal(said.job.act, "make");
+    assert.equal(said.text, "Moved the button.");
+    assert.equal(factory.seen.slice().length, 2);
+    await factory.press("/say", { id: "X-1", text: "And a floating one?" });
     while (factory.seen.length < 4 || made().variants?.length !== 3)
       await new Promise((resolve) => setTimeout(resolve, 20));
     const prototype = made();
@@ -114,9 +128,10 @@ test("a choice's options are the variants of one prototype, switched outside the
       factory.answers[1]?.[0] ?? "",
       /could not be looked at: .*no server here/,
     );
+    // Doodle hears what Tinker did with the team's next words.
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /It does not start: .*no server here/,
+      /Since you last spoke, Tinker finished prototype A2 .*it does not start \(.*no server here/,
     );
     assert.match(factory.seen[3]?.prompt ?? "", /Add variant D \(“Floating”\)/);
     await factory.press("/board", {
@@ -250,14 +265,18 @@ test("a prototype made is a short path: its last words are heard, it is only che
   assert.deepEqual(pages, ["#signals"]);
   assert.deepEqual(states, [["empty", "problem"]]);
   const made = { key: "A", opens: "#signals" } as never;
+  // What the prototype's run was asked: started or stopped.
+  const asked: string[] = [];
   const mode = (state: "running" | "failed") =>
     ({
-      start: () => Promise.resolve(),
+      start: () => Promise.resolve(asked.push("start")),
+      stop: () => Promise.resolve(asked.push("stop")),
       runOf: () =>
         state === "running"
           ? { state, url: "http://localhost:5200/" }
           : { state, url: null, problem: "It stopped: no server here" },
     }) as never;
+  // Still running and answering once Tinker is done: not started again.
   const runs = await runsAt({
     mode: mode("running"),
     exploration: "X-1",
@@ -268,6 +287,8 @@ test("a prototype made is a short path: its last words are heard, it is only che
     page: "http://localhost:5200/#signals",
     problem: null,
   });
+  assert.deepEqual(asked, []);
+  // Running but not answering any more: started again.
   const silent = await runsAt({
     mode: mode("running"),
     exploration: "X-1",
@@ -277,17 +298,20 @@ test("a prototype made is a short path: its last words are heard, it is only che
   });
   assert.equal(silent.page, null);
   assert.match(silent.problem ?? "", /nothing answered/);
+  assert.deepEqual(asked, ["stop", "start"]);
+  // Crashed: started again, and why it does not start.
+  asked.length = 0;
   const down = await runsAt({ mode: mode("failed"), exploration: "X-1", made });
   assert.match(down.problem ?? "", /no server here/);
-  const report = { name: "Bigger", thing: "t-1", said: "Made it.", files: "" };
-  const ready = reviewWords("A", { ...report, runs });
+  assert.deepEqual(asked, ["start"]);
+  const report = { name: "Bigger", thing: "t-1", said: "Made it." };
+  const ready = madeNote("A", { ...report, runs });
   assert.match(ready, /starts and its page answers/);
-  assert.match(ready, /ask them to try it/);
-  assert.match(ready, /Do not ask for changes of your own/);
-  assert.doesNotMatch(ready, /picture/i);
+  assert.match(ready, /told the team in the chat/);
+  assert.match(ready, /its last words: Made it\./);
   assert.match(
-    reviewWords("A", { ...report, runs: down }),
-    /does not start: .*do not call it ready/,
+    madeNote("A", { ...report, said: "", runs: down }),
+    /does not start \(.*no server here\); offer to have it fixed/,
   );
   assert.throws(() => {
     notWhileMade({ version: "A", making: true } as never);
@@ -310,32 +334,11 @@ test("changes asked while the maker works wait, and come as one request once it 
   );
 });
 
-test("a prototype's makers go on in one conversation, and a change asked mid-run is told to the maker at work", () => {
+test("a prototype's makers go on in one conversation", () => {
   const desk = new MakerDesk();
-  const told: string[] = [];
-  const claude: Claude = {
-    run: () => Promise.resolve({ ok: true, text: "" }),
-    tell: (session, message) => {
-      told.push(`${session}|${message}`);
-      return true;
-    },
-  };
   const first = desk.sessionFor("X-1", "A");
   assert.equal(first.resume, false);
-  assert.equal(desk.tell(claude, "X-1", "A", "Bigger tabs"), true);
-  assert.match(told[0] ?? "", new RegExp(`^${first.id}\\|.*Bigger tabs$`));
-  assert.equal(desk.tell(claude, "X-1", "B", "Bigger tabs"), false);
-  assert.equal(
-    desk.tell(
-      { run: () => Promise.resolve({ ok: true, text: "" }) },
-      "X-1",
-      "A",
-      "Bigger tabs",
-    ),
-    false,
-  );
   desk.done("X-1", "A");
-  assert.equal(desk.tell(claude, "X-1", "A", "Bold"), false);
   assert.deepEqual(desk.sessionFor("X-1", "A"), { id: first.id, resume: true });
   desk.use("X-1", "A", "fresh");
   desk.done("X-1", "A");

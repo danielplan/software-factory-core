@@ -8,6 +8,7 @@ import type {
   GroupView,
   ShownView,
   SlotState,
+  TinkerJob,
 } from "@software-factory/core";
 
 import type { Board } from "./connect/board-file.ts";
@@ -305,7 +306,13 @@ export type Card = {
   confirmed: boolean;
 };
 
-export type CoachMessage = { from: "coach" | "owner"; text: string };
+// Who said it: the coach, the owner, or a helper at work beside the coach
+// (Tinker, in an exploration's group chat), whose message carries its job.
+export type CoachMessage = {
+  from: "coach" | "owner" | "tinker";
+  text: string;
+  job?: TinkerJob;
+};
 
 // The stages agreed work goes through, on the connected board (its
 // columns matched to them). There is no planning stage: work is thought

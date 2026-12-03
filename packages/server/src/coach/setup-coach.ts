@@ -121,7 +121,10 @@ export class SetupCoach {
     saveSetup(this.options.project, {
       conversation: talk.id,
       phase: this.finished ? "open" : this.phase,
-      messages: talk.messages,
+      // Only the owner and the coach talk here.
+      messages: talk.messages.flatMap((m) =>
+        m.from === "tinker" ? [] : [{ from: m.from, text: m.text }],
+      ),
       map: talk.map,
     });
   }

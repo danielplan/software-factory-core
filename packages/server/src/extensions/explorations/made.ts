@@ -1,6 +1,8 @@
 // What making a version gave: committed and pushed (so a teammate opens it
 // too; the board says when it could not be), shown on the board as ready or
-// stopped, and told to the kobold who talks with the team.
+// stopped, and told to the conversation, where Tinker says so in its own
+// message. Doodle does not take a turn for it: it hears of it with the
+// team's next words (tinker-news.ts).
 
 import type { Claude, Workspace } from "@software-factory/core";
 
@@ -9,13 +11,12 @@ import { commitWords, notShared, stopped } from "./making-words.ts";
 import type { Runs } from "./looks.ts";
 import type { Made } from "./versions.ts";
 
-// A prototype the maker finished: its name, its thing on the board, what
-// the maker said it did, the files it changed, and whether it runs.
+// A prototype Tinker finished: its name, its thing on the board, what
+// Tinker said it did, and whether it runs.
 export type MadeReport = {
   name: string;
   thing: string;
   said: string;
-  files: string;
   runs: Runs;
 };
 
@@ -27,8 +28,21 @@ export type Ready =
 export type Failed =
   ((exploration: string, key: string, why: string) => void) | null;
 
-// Both, as the prototypes are told them.
-export type Told = { ready: Ready; failed: Failed };
+// Who is told when Tinker starts on a prototype (what it was asked: the
+// change, or none for a new one), and of a change that waits for it.
+export type Started =
+  | ((exploration: string, key: string, change: string | undefined) => void)
+  | null;
+export type Queued =
+  ((exploration: string, key: string, change: string) => void) | null;
+
+// All of them, as the prototypes are told them.
+export type Told = {
+  started: Started;
+  queued: Queued;
+  ready: Ready;
+  failed: Failed;
+};
 
 export async function finishMaking(on: {
   mode: PrototypeMode;
@@ -39,14 +53,20 @@ export async function finishMaking(on: {
   result: Awaited<ReturnType<Claude["run"]>>;
   ready: Ready;
   failed: Failed;
-  // Started and its page asked, once it is made.
+  // Started when it is not running, and its page asked, once it is made.
   runs: () => Promise<Runs>;
 }): Promise<void> {
   const { mode, workspace, exploration, made, change, result } = on;
   await workspace.commitAll(
     commitWords(exploration, made, change, result.ok ? result.text : ""),
   );
-  const unshared = notShared(await workspace.pushBranch(made.branch));
+  // Shared with the team while its page is asked: neither waits for the
+  // other.
+  const [pushed, runs] = await Promise.all([
+    workspace.pushBranch(made.branch),
+    result.ok ? on.runs() : null,
+  ]);
+  const unshared = notShared(pushed);
   const problem = result.ok
     ? unshared
     : stopped(result.error, made.branch, unshared);
@@ -56,44 +76,29 @@ export async function finishMaking(on: {
     doing: null,
     problem,
   });
-  if (!result.ok) on.failed?.(exploration, made.key, problem ?? "");
-  if (result.ok)
+  if (!runs) on.failed?.(exploration, made.key, problem ?? "");
+  else
     on.ready?.(exploration, made.key, {
       name: change ? `changed: ${change}` : made.name,
       thing: made.id,
       said: result.text.trim().slice(0, 3000),
-      files: (await workspace.changes()).slice(0, 2000),
-      runs: await on.runs(),
+      runs,
     });
 }
 
-// What the kobold who talks with the team hears of a prototype made: the
-// maker's words, the files it changed, and whether it runs. It tells the
-// team in a line and hands it to them to try; it does not send changes of
-// its own (a short path: the team says what to change next).
-export function reviewWords(key: string, made: MadeReport): string {
+// What Doodle hears of a prototype made, with the team's next words: what
+// Tinker said and whether it runs. Tinker told the team already; what to
+// change next is the team's call.
+export function madeNote(key: string, made: MadeReport): string {
   const { page, problem } = made.runs;
   const runs = page
-    ? `It starts and its page answers (${page}).`
-    : `It does not start: ${problem ?? "nothing answered"}. Say so in one line, do not call it ready to try, and offer to have it fixed (change_prototype) when the team wants.`;
-  const report = [
-    `Prototype ${key} (${made.name}) is made.`,
-    made.said ? `The maker who built it says:\n${made.said}` : "",
-    made.files ? `The files it changed:\n${made.files}` : "",
-    runs,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-  return `(Not from the team: ${report}\n\nTell the team in one or two plain lines what changed and where to look, then ask them to try it on the board. Do not ask for changes of your own: what to change next is the team's call. A question you asked before that they have not answered yet is not asked again: at most say in a few words that it is still open.)`;
+    ? "it starts and its page answers"
+    : `it does not start (${(problem ?? "nothing answered").slice(0, 300)}); offer to have it fixed (change_prototype) when the team wants`;
+  const said = made.said ? `; its last words: ${made.said.slice(0, 600)}` : "";
+  return `finished prototype ${key} (${made.name}) and told the team in the chat; ${runs}${said}`;
 }
 
-// What the kobold who talks with the team hears of a prototype that could
-// not be made: why, and that it must not say it is still on its way.
-export function failedWords(key: string, why: string): string {
-  return `(Not from the team: Prototype ${key} could not be made, so there is no preview of it. Why, in the factory's words: ${why.slice(0, 600)}\n\nTell the team in one or two plain lines, without the technical words: there is no preview of ${key}, and what that means for them. Never say the maker is still making it. Then offer what they can do next: have it made again (make_prototype) when the reason may pass, or carry on and hand off from the agreed picture.)`;
-}
-
-// The same, noted for the next turn while the kobold is answering.
+// The same for a prototype that could not be made.
 export function failedNote(key: string, why: string): string {
-  return `prototype ${key} could not be made, so there is no preview of it (${why.slice(0, 300)}); never say it is still being made`;
+  return `could not finish prototype ${key}, so there is no new preview of it (${why.slice(0, 300)}); never say it is still being made`;
 }

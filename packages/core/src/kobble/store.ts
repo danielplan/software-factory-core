@@ -72,6 +72,7 @@ import {
   type SyncState,
 } from "./schemas.ts";
 import { type World, worldSchema } from "./world.ts";
+import { type Conversation, talkFrom, talkText } from "./conversation.ts";
 
 export const KOBBLE_FOLDER = "kobble";
 
@@ -118,13 +119,6 @@ const OWN_NAMES: Record<OwnFolder, RegExp> = {
 const TALK_FILE = "conversation.md";
 const WORLD_FILE = "world.json";
 const EMPTY_BOARD: Board = { things: [], links: [] };
-
-// The talk with the kobold about an exploration: Claude Code's conversation
-// id, to go on with it, and what was said.
-export type Conversation = {
-  session: string | null;
-  messages: { from: "kobold" | "you"; text: string }[];
-};
 
 export class KobbleStore {
   readonly root: string;
@@ -362,32 +356,4 @@ export class KobbleStore {
 export function heardOf(signal: KobbleSignal): Heard {
   const { id, type, source, persona, at, text, repro } = signal;
   return { id, type, source, persona, at, text, ...(repro ? { repro } : {}) };
-}
-
-// conversation.md: the conversation's id in a comment, then each message
-// after who said it, in bold.
-const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
-const WHO = { kobold: "**Kobold:**", you: "**You:**" } as const;
-
-function talkText(talk: Conversation): string {
-  const head = talk.session ? [`<!-- conversation: ${talk.session} -->`] : [];
-  const said = talk.messages.map((m) => `${WHO[m.from]} ${m.text.trim()}`);
-  return `${[...head, ...said].join("\n\n")}\n`;
-}
-
-function talkFrom(text: string): Conversation {
-  const messages: Conversation["messages"] = [];
-  for (const line of text.split("\n")) {
-    const from =
-      (["kobold", "you"] as const).find((who) => line.startsWith(WHO[who])) ??
-      null;
-    const last = messages.at(-1);
-    if (from)
-      messages.push({ from, text: line.slice(WHO[from].length).trim() });
-    else if (last && !SESSION.test(line)) last.text += `\n${line}`;
-  }
-  return {
-    session: SESSION.exec(text)?.[1] ?? null,
-    messages: messages.map((m) => ({ ...m, text: m.text.trim() })),
-  };
 }

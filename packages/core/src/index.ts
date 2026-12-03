@@ -263,8 +263,8 @@ export {
   IGNORED_SIGNALS,
   ignoreSignals,
 } from "./kobble/ignored.ts";
+export type { Conversation, Said, TinkerJob } from "./kobble/conversation.ts";
 export {
-  type Conversation,
   heardOf,
   KOBBLE_FOLDER,
   type KobbleKind,

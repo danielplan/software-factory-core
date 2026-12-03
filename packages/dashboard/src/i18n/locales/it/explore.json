@@ -417,5 +417,19 @@
     "title": "Prova {{title}} sul telefono",
     "expoGo": "Inquadra il codice con la fotocamera del telefono. Si apre nell'app Expo Go (da installare una volta dall'App Store o da Google Play). Il telefono deve essere sulla stessa rete Wi-Fi di questo computer. Le modifiche appaiono sul telefono appena vengono fatte. Expo Go sul telefono e questo computer devono essere entrati nello stesso account Expo gratuito: una volta, in un terminale nel progetto, scrivi npx expo login, ed entra in Expo Go con lo stesso account.",
     "browser": "Inquadra il codice con la fotocamera del telefono per aprirlo nel browser del telefono. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer."
+  },
+  "tinker": {
+    "making": "Sto creando il prototipo {{key}}",
+    "changing": "Sto modificando il prototipo {{key}}",
+    "made": "Ho creato il prototipo {{key}}. È sulla lavagna.",
+    "changed": "Ho modificato il prototipo {{key}}. È sulla lavagna.",
+    "down": "Il prototipo {{key}} è pronto, ma non si avvia. Doodle può farlo controllare.",
+    "failedMake": "Non sono riuscito a creare il prototipo {{key}}, quindi non c'è un'anteprima. Chiedi a Doodle di riprovare.",
+    "failedChange": "Non sono riuscito a finire la modifica al prototipo {{key}}. Chiedi a Doodle di riprovare.",
+    "stopped": "Mi sono fermato prima di finire il prototipo {{key}}.",
+    "starting": "Sto iniziando",
+    "next": "Il prossimo:",
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min {{seconds}} s"
   }
 }
