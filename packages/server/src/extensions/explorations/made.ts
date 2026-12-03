@@ -6,17 +6,17 @@ import type { Claude, Workspace } from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { commitWords, notShared, stopped } from "./making-words.ts";
-import type { Looks } from "./looks.ts";
+import type { Runs } from "./looks.ts";
 import type { Made } from "./versions.ts";
 
 // A prototype the maker finished: its name, its thing on the board, what
-// the maker said it did, the files it changed, and how it looks running.
+// the maker said it did, the files it changed, and whether it runs.
 export type MadeReport = {
   name: string;
   thing: string;
   said: string;
   files: string;
-  looks: Looks;
+  runs: Runs;
 };
 
 export type Ready =
@@ -39,8 +39,8 @@ export async function finishMaking(on: {
   result: Awaited<ReturnType<Claude["run"]>>;
   ready: Ready;
   failed: Failed;
-  // Started and photographed, once it is made.
-  look: () => Promise<Looks>;
+  // Started and its page asked, once it is made.
+  runs: () => Promise<Runs>;
 }): Promise<void> {
   const { mode, workspace, exploration, made, change, result } = on;
   await workspace.commitAll(
@@ -63,28 +63,28 @@ export async function finishMaking(on: {
       thing: made.id,
       said: result.text.trim().slice(0, 3000),
       files: (await workspace.changes()).slice(0, 2000),
-      looks: await on.look(),
+      runs: await on.runs(),
     });
 }
 
 // What the kobold who talks with the team hears of a prototype made: the
-// maker's words, the files it changed, and the pictures of it running,
-// which it reads before it says it is ready.
+// maker's words, the files it changed, and whether it runs. It tells the
+// team in a line and hands it to them to try; it does not send changes of
+// its own (a short path: the team says what to change next).
 export function reviewWords(key: string, made: MadeReport): string {
-  const { pictures, problem } = made.looks;
-  const looked =
-    pictures.length > 0
-      ? `Pictures of it running, on the page it opens on (one per variant): ${pictures.join(", ")}. Read each one first. When a picture does not show what was asked, say so in one line and have it fixed (change_prototype); do not ask the team to try it.`
-      : `It could not be looked at running: ${problem ?? "no picture"}. Say so in one line; do not call it ready to try.`;
+  const { page, problem } = made.runs;
+  const runs = page
+    ? `It starts and its page answers (${page}).`
+    : `It does not start: ${problem ?? "nothing answered"}. Say so in one line, do not call it ready to try, and offer to have it fixed (change_prototype) when the team wants.`;
   const report = [
     `Prototype ${key} (${made.name}) is made.`,
     made.said ? `The maker who built it says:\n${made.said}` : "",
     made.files ? `The files it changed:\n${made.files}` : "",
-    looked,
+    runs,
   ]
     .filter(Boolean)
     .join("\n\n");
-  return `(Not from the team: ${report}\n\nReview it for the team: is it what the plan and the problem asked for, what is missing or off, and one thing to try or change. Then ask them to try it on the board. A question you asked before that they have not answered yet is not asked again: at most say in a few words that it is still open.)`;
+  return `(Not from the team: ${report}\n\nTell the team in one or two plain lines what changed and where to look, then ask them to try it on the board. Do not ask for changes of your own: what to change next is the team's call. A question you asked before that they have not answered yet is not asked again: at most say in a few words that it is still open.)`;
 }
 
 // What the kobold who talks with the team hears of a prototype that could

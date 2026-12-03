@@ -20,11 +20,19 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   (`another_way`) or, once the team picks one variant, new variants refining
   it (`dig_deeper`: as many as there are really different refinements, one
   is fine).
-- Tinker reads the product's design system, keeps one conversation per
-  prototype, adds the made-up data the change needs, looks at pictures of
-  what it made (`look_at_prototype`) and clicks once through it. It runs no
-  rounds of checks. Doodle reviews the pictures and Tinker's words for the
-  team.
+- **A short path.** Tinker reads the product's design system, keeps one
+  conversation per prototype and adds the made-up data the change needs. A
+  change is one run, and its size decides how long: a small one goes
+  straight to the place and changes only what was asked, without clicking
+  through or photographing it; a bigger one (a new screen or flow, several
+  pages, data the prototype lacks) takes the time it needs, reads the code
+  it needs and looks once at the result (`look_at_prototype`, one
+  variant). Doodle says in a line when one will take longer, and roughly
+  how long. Time limits stay as they were.
+  Once it is done, the factory checks that the prototype starts and its page
+  answers, nothing more. Doodle tells the team in a line what changed and
+  hands it to them to try; it sends no changes of its own after it. When it
+  does not start, Doodle says so and does not call it ready.
 - The prototype runs while it is made, starts again once Tinker is done, and
   opens on the page the change is on.
 - Opening an exploration starts its prototype by itself (the agreed one,
@@ -118,5 +126,5 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 ## Checked and not checked
 
 Checked by tests: prototypes, their copies and states, versions, digging
-deeper, worlds, picking up a maker after a restart. Not checked by a test: how good a prototype looks; Tinker
-looks at its pictures and Doodle reviews them.
+deeper, worlds, picking up a maker after a restart. Not checked by a test: how good a prototype looks; the
+team tries it, and the build checks it later.

@@ -1,30 +1,44 @@
-// How a prototype looks once it is made: it is started (beside whatever
-// else runs) and photographed on the page the change is on, once for each
-// variant, so the kobold who talks with the team sees what was made before
-// it says it is ready. When it cannot start or be photographed, the kobold
-// is told why instead.
+// Whether a prototype made runs, and how it looks when the maker asks. Once
+// it is made, the factory only checks that it starts and its page answers
+// (a short path: no pictures, no clicking through; the team tries it). The
+// maker may still look at it, photographed on its page, when it cannot
+// tell from the code whether it shows what was asked.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { addToGitignore, type Claude } from "@software-factory/core";
+import { addToGitignore, type KobbleStore } from "@software-factory/core";
 
-import type { PrototypeMode, VersionRun } from "../../prototypes/mode.ts";
+import {
+  answers,
+  type PrototypeMode,
+  type VersionRun,
+} from "../../prototypes/mode.ts";
 import { Refused } from "../../refused.ts";
 import {
   type Photograph,
   playwrightPhotograph,
 } from "../../kobble/usage-pictures.ts";
-import { type Made, opensIn, statesIn, shownAddress } from "./versions.ts";
+import {
+  type Made,
+  opensIn,
+  prototypeOf,
+  statesIn,
+  shownAddress,
+} from "./versions.ts";
 
 export const START_WITHIN_MS = 3 * 60_000;
 
 export type Looks = {
   pictures: string[];
   problem: string | null;
-  // Where it runs, each variant looked at, for the maker's browser.
-  addresses?: string[];
 };
+
+// Whether it runs: the page it opens on, or why not.
+export type Runs = { page: string | null; problem: string | null };
+
+// How long its page has to answer once it says where it runs.
+const ANSWER_WITHIN_MS = 60_000;
 
 export async function lookAt(on: {
   mode: PrototypeMode;
@@ -50,14 +64,11 @@ export async function lookAt(on: {
   const take = on.photograph ?? playwrightPhotograph;
   const shown = variantsShown(made, on.only);
   const pictures: string[] = [];
-  const addresses = shown.map((variant) =>
-    shownAddress(url, { ...made, variant }),
-  );
-  for (const [n, variant] of shown.entries()) {
+  for (const variant of shown) {
     const name = [made.key, variant].filter(Boolean).join("-");
     const file = join(folder, `${name}.png`);
     try {
-      await take(addresses[n] ?? url, file, "1440,900");
+      await take(shownAddress(url, { ...made, variant }), file, "1440,900");
       pictures.push(file);
     } catch (error) {
       return {
@@ -66,7 +77,7 @@ export async function lookAt(on: {
       };
     }
   }
-  return { pictures, problem: null, addresses };
+  return { pictures, problem: null };
 }
 
 // The variants looked at: the one asked for, else each; "" when the
@@ -99,38 +110,35 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-type Result = Awaited<ReturnType<Claude["run"]>>;
-
-// The maker looks at what it made before it is called ready: the page the
-// change is on is kept, the prototype photographed, and the maker, in the
-// same conversation, shown the pictures to fix what does not show what was
-// asked. What it said last counts; when it could not look, it is told why
-// and goes on as it was.
-export async function lookAndFix(
-  made: Result,
-  on: {
-    ask: (prompt: string) => Promise<Result>;
-    look: () => Promise<Looks>;
-    opens: (page: string) => void;
-    // The states it said each variant can be shown in.
-    states?: (states: string[]) => void;
-    // It looked by itself with its tool: then it is not made to again.
-    looked?: () => boolean;
-  },
-): Promise<Result> {
-  if (!made.ok) return made;
-  heard(made.text, on);
-  if (on.looked?.()) return made;
-  const { pictures, problem } = await on.look();
-  if (pictures.length === 0) return made;
-  const fixed = await on.ask(lookWords(pictures, problem));
-  if (!fixed.ok) return made;
-  heard(fixed.text, on);
-  return fixed;
+// The short check before a prototype is called ready: started (beside
+// whatever else runs) and its page answering. Why not, when it does not.
+export async function runsAt(on: {
+  mode: PrototypeMode;
+  exploration: string;
+  made: Made;
+  // Whether a page answers (the tests give their own).
+  answer?: (url: string) => Promise<boolean>;
+  within?: number;
+}): Promise<Runs> {
+  let url: string;
+  try {
+    url = await running(on.mode, on.exploration, on.made.key);
+  } catch (error) {
+    return { page: null, problem: messageOf(error) };
+  }
+  const page = shownAddress(url, on.made);
+  const answer = on.answer ?? answers;
+  const until = Date.now() + (on.within ?? ANSWER_WITHIN_MS);
+  for (;;) {
+    if (await answer(page)) return { page, problem: null };
+    if (Date.now() > until)
+      return { page: null, problem: `nothing answered at ${page}` };
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
 }
 
 // The page and the states the maker's last words name.
-function heard(
+export function heardFrom(
   said: string,
   on: { opens: (page: string) => void; states?: (states: string[]) => void },
 ): void {
@@ -138,17 +146,6 @@ function heard(
   if (page) on.opens(page);
   const states = statesIn(said);
   if (states) on.states?.(states);
-}
-
-function lookWords(pictures: string[], problem: string | null): string {
-  return [
-    "Here is what you made, running, on the page it opens on (one picture per variant):",
-    ...pictures.map((file) => `- ${file}`),
-    problem ? `Not every picture could be taken: ${problem}` : "",
-    "Read each picture. Does it show what was asked, with the made-up data the change needs to be seen, on the right page? Fix what does not, in this copy. Then end again with your last words (what you changed, where to look, every library you added or piece you copied) and the Opens at line.",
-  ]
-    .filter(Boolean)
-    .join("\n");
 }
 
 // A prototype is changed once the maker is done with it.
@@ -186,4 +183,28 @@ export function released(
     mode.stop(exploration, key).catch(() => {
       // It says on its own run why it did not stop.
     });
+}
+
+// How the maker's prototype looks running now, on the page it opens on (or
+// another), one picture a variant (or only one).
+export function lookNow(
+  on: {
+    mode: PrototypeMode;
+    root: string;
+    store: () => KobbleStore;
+    photograph?: Photograph;
+  },
+  exploration: string,
+  made: Made,
+  want: { variant?: string; page?: string } = {},
+): Promise<Looks> {
+  const now = prototypeOf(on.store().board(exploration), made.key) ?? made;
+  return lookAt({
+    mode: on.mode,
+    root: on.root,
+    exploration,
+    made: want.page ? { ...now, opens: want.page } : now,
+    ...(on.photograph ? { photograph: on.photograph } : {}),
+    ...(want.variant ? { only: want.variant } : {}),
+  });
 }

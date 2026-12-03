@@ -10,9 +10,11 @@ import {
 } from "../src/extensions/explorations/maker-desk.ts";
 import { lookedWords } from "../src/extensions/explorations/maker-tools.ts";
 import {
-  lookAndFix,
+  heardFrom,
   notWhileMade,
+  runsAt,
 } from "../src/extensions/explorations/looks.ts";
+import { reviewWords } from "../src/extensions/explorations/made.ts";
 import {
   cutOffIn,
   cutRun,
@@ -114,7 +116,7 @@ test("a choice's options are the variants of one prototype, switched outside the
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /could not be looked at running: .*no server here/,
+      /It does not start: .*no server here/,
     );
     assert.match(factory.seen[3]?.prompt ?? "", /Add variant D \(“Floating”\)/);
     await factory.press("/board", {
@@ -238,46 +240,54 @@ test("a prototype the factory closed on while it was being made says so", () => 
   assert.match(run.problem ?? "", /stopped while being made/);
 });
 
-test("the maker is shown pictures of what it made and fixes it, before it is called ready", async () => {
+test("a prototype made is a short path: its last words are heard, it is only checked to start, and the team is handed it to try", async () => {
   const pages: string[] = [];
-  const asked: string[] = [];
-  const done = await lookAndFix(
-    { ok: true, text: "Made it.\n\nOpens at: #signals" },
-    {
-      ask: (prompt) => {
-        asked.push(prompt);
-        return Promise.resolve({
-          ok: true,
-          text: "Fixed.\n\nOpens at: #build",
-        });
-      },
-      look: () =>
-        Promise.resolve({ pictures: ["/looks/A-A.png"], problem: null }),
-      opens: (page) => {
-        pages.push(page);
-      },
-    },
-  );
-  assert.equal(done.text, "Fixed.\n\nOpens at: #build");
-  assert.deepEqual(pages, ["#signals", "#build"]);
-  assert.match(asked[0] ?? "", /\/looks\/A-A\.png/);
-  const blind = await lookAndFix(
-    { ok: true, text: "Made it." },
-    {
-      ask: () => Promise.reject(new Error("not asked")),
-      look: () => Promise.resolve({ pictures: [], problem: "no browser" }),
-      opens: () => undefined,
-    },
-  );
-  assert.equal(blind.text, "Made it.");
-  const failed = { ok: false, text: "", error: "stopped" };
-  assert.equal(
-    await lookAndFix(failed, {
-      ask: () => Promise.reject(new Error("not asked")),
-      look: () => Promise.reject(new Error("not looked")),
-      opens: () => undefined,
-    }),
-    failed,
+  const states: string[][] = [];
+  heardFrom("Made it.\n\nStates: empty, problem\nOpens at: #signals", {
+    opens: (page) => pages.push(page),
+    states: (named) => states.push(named),
+  });
+  assert.deepEqual(pages, ["#signals"]);
+  assert.deepEqual(states, [["empty", "problem"]]);
+  const made = { key: "A", opens: "#signals" } as never;
+  const mode = (state: "running" | "failed") =>
+    ({
+      start: () => Promise.resolve(),
+      runOf: () =>
+        state === "running"
+          ? { state, url: "http://localhost:5200/" }
+          : { state, url: null, problem: "It stopped: no server here" },
+    }) as never;
+  const runs = await runsAt({
+    mode: mode("running"),
+    exploration: "X-1",
+    made,
+    answer: () => Promise.resolve(true),
+  });
+  assert.deepEqual(runs, {
+    page: "http://localhost:5200/#signals",
+    problem: null,
+  });
+  const silent = await runsAt({
+    mode: mode("running"),
+    exploration: "X-1",
+    made,
+    answer: () => Promise.resolve(false),
+    within: 0,
+  });
+  assert.equal(silent.page, null);
+  assert.match(silent.problem ?? "", /nothing answered/);
+  const down = await runsAt({ mode: mode("failed"), exploration: "X-1", made });
+  assert.match(down.problem ?? "", /no server here/);
+  const report = { name: "Bigger", thing: "t-1", said: "Made it.", files: "" };
+  const ready = reviewWords("A", { ...report, runs });
+  assert.match(ready, /starts and its page answers/);
+  assert.match(ready, /ask them to try it/);
+  assert.match(ready, /Do not ask for changes of your own/);
+  assert.doesNotMatch(ready, /picture/i);
+  assert.match(
+    reviewWords("A", { ...report, runs: down }),
+    /does not start: .*do not call it ready/,
   );
   assert.throws(() => {
     notWhileMade({ version: "A", making: true } as never);
@@ -332,7 +342,7 @@ test("a prototype's makers go on in one conversation, and a change asked mid-run
   assert.deepEqual(desk.sessionFor("X-1", "A"), { id: "fresh", resume: true });
 });
 
-test("the maker continues its conversation with a browser beside its own tool, and starts anew when it cannot", async () => {
+test("the maker continues its conversation with its own tool only, and starts anew when it cannot", async () => {
   const runs: RunOptions[] = [];
   const fresh: string[] = [];
   const claude: Claude = {
@@ -351,7 +361,6 @@ test("the maker continues its conversation with a browser beside its own tool, a
     model: "sonnet",
     session: { id: "old", resume: true },
     mcp: { name: "prototype", url: "https://x/mcp", headers: {} },
-    browser: { name: "browser", url: "https://b/mcp", headers: {} },
     onStep: () => undefined,
     onFresh: (session) => fresh.push(session),
   });
@@ -361,24 +370,20 @@ test("the maker continues its conversation with a browser beside its own tool, a
   assert.ok(tried && again);
   assert.equal(tried.session?.id, "old");
   assert.equal(tried.model, "sonnet");
-  assert.equal(tried.alsoMcp?.[0]?.name, "browser");
+  assert.equal(tried.mcp?.name, "prototype");
+  assert.equal(tried.alsoMcp, undefined);
   assert.notEqual(again.session?.id, "old");
   assert.equal(again.session?.resume, false);
   assert.deepEqual(fresh, [again.session.id]);
 });
 
-test("what the maker is told it looked at: the pictures, and where to use it in its browser", () => {
-  const words = lookedWords({
-    pictures: ["/looks/A-A.png"],
-    problem: null,
-    addresses: ["http://localhost:5200/?variant=A"],
-  });
+test("what the maker is told it looked at: the pictures, never a browser to click through", () => {
+  const words = lookedWords({ pictures: ["/looks/A-A.png"], problem: null });
   assert.match(words, /\/looks\/A-A\.png/);
-  assert.match(words, /runs at http:\/\/localhost:5200\/\?variant=A/);
-  assert.match(words, /click, type/);
-  assert.doesNotMatch(
-    lookedWords({ pictures: ["/a.png"], problem: null }),
-    /runs at/,
+  assert.doesNotMatch(words, /browser|click/);
+  assert.match(
+    lookedWords({ pictures: [], problem: "no picture" }),
+    /could not be looked at/,
   );
 });
 
