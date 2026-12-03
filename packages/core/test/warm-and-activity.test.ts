@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { readFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
 
@@ -371,7 +372,32 @@ test("extra tools can be denied, and instructions last the whole conversation", 
     instructions: "Be brief.",
   });
   assert.ok(args.includes("Read(**/.env*)"));
-  assert.equal(args[args.indexOf("--append-system-prompt") + 1], "Be brief.");
+  const file = args[args.indexOf("--append-system-prompt-file") + 1] ?? "";
+  assert.equal(readFileSync(file, "utf8"), "Be brief.");
+  assert.ok(!args.includes("Be brief."));
+});
+
+test("long instructions stay out of the command, which Windows keeps under 32,767 characters", () => {
+  const guide = "Think it through with the team. ".repeat(2000);
+  const args = claudeArgs({
+    cwd: "/work",
+    prompt: "",
+    readOnly: false,
+    onActivity: () => {},
+    instructions: guide,
+  });
+  assert.ok(args.join(" ").length < 4000);
+  const file = args[args.indexOf("--append-system-prompt-file") + 1] ?? "";
+  assert.equal(readFileSync(file, "utf8"), guide);
+  // The same instructions, the same file: every turn finds it unchanged.
+  const again = claudeArgs({
+    cwd: "/work",
+    prompt: "",
+    readOnly: false,
+    onActivity: () => {},
+    instructions: guide,
+  });
+  assert.equal(again[again.indexOf("--append-system-prompt-file") + 1], file);
 });
 
 test("while Claude thinks before its words, the activity says so once", async () => {
