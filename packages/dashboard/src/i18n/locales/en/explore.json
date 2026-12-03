@@ -342,12 +342,14 @@
       "change": "Say it in your words",
       "remove": "Remove this rule"
     },
-    "testIt": "Test it with a persona",
+    "testIt": "Let {{name}} try it",
     "switch": {
-      "label": "Expert",
-      "on": "The Expert speaks up by itself when something matters. Off: it only answers when you write @Expert.",
-      "off": "The Expert only answers when you write @Expert. On: it also speaks up by itself when something matters."
-    }
+      "label": "The Expert speaks up by itself",
+      "on": "Speaks up when something matters",
+      "off": "Only when you write @Expert"
+    },
+    "testItAnyone": "Let a persona try it",
+    "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck."
   },
   "phone": {
     "open": "On your phone",

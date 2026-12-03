@@ -271,9 +271,9 @@ accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
 Expert can be split again later.
 
-- **On or off.** A small switch **Expert** under the chat, next to the
-  microphone (`expert-switch.tsx`): on, it jumps in by itself; off, it
-  only answers when asked.
+- **On or off.** The Expert is a mini card above the box to type in: its
+  face, its name, what it does now and a switch (`expert-card.tsx`). On,
+  it jumps in by itself; off, it only answers when asked.
 - **It jumps in only when it matters, at most once per moment**
   (`expert.ts`): a new prototype made; a change that is a new screen,
   layout or step (Doodle passes such a change on with `bigger`, and so are
@@ -328,8 +328,8 @@ Expert can be split again later.
   **Settings › AI models**, where the team can say one in its own words or
   remove it (`house-rules-card.tsx`). The Expert looks with the confirmed rules, which win
   over its rulebook.
-- **Test it with a persona.** With Testing installed and a persona on the
-  exploration, a prototype's card has **Test it with a persona**: the
+- **Let a persona try it.** With Testing installed and a persona on the
+  exploration, a prototype's card has **Let Mia try it** (the persona's face and name, and a line on what happens): the
   exploration's first persona uses it the way they would on an ordinary
   day, with what the prototype is for. A persona and Tinker never work on
   the same prototype at once: it is not tested while Tinker changes it, and

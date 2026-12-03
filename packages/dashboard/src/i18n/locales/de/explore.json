@@ -342,12 +342,14 @@
       "change": "In euren Worten sagen",
       "remove": "Regel entfernen"
     },
-    "testIt": "Mit einer Persona testen",
+    "testIt": "{{name}} ausprobieren lassen",
     "switch": {
-      "label": "Expert",
-      "on": "Der Expert meldet sich von selbst, wenn etwas wichtig ist. Aus: Er antwortet nur, wenn du @Expert schreibst.",
-      "off": "Der Expert antwortet nur, wenn du @Expert schreibst. An: Er meldet sich auch von selbst, wenn etwas wichtig ist."
-    }
+      "label": "Der Expert meldet sich von selbst",
+      "on": "Meldet sich, wenn etwas wichtig ist",
+      "off": "Nur wenn du @Expert schreibst"
+    },
+    "testItAnyone": "Eine Persona ausprobieren lassen",
+    "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt."
   },
   "phone": {
     "open": "Auf dem Handy",

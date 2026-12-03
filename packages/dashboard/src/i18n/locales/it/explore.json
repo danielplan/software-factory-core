@@ -345,12 +345,14 @@
       "change": "Ditela a parole vostre",
       "remove": "Togli questa regola"
     },
-    "testIt": "Prova con una persona",
+    "testIt": "Fallo provare a {{name}}",
     "switch": {
-      "label": "Expert",
-      "on": "L'Expert interviene da solo quando qualcosa conta. Spento: risponde solo quando scrivi @Expert.",
-      "off": "L'Expert risponde solo quando scrivi @Expert. Acceso: interviene anche da solo quando qualcosa conta."
-    }
+      "label": "L'Expert interviene da solo",
+      "on": "Interviene quando qualcosa conta",
+      "off": "Solo quando scrivi @Expert"
+    },
+    "testItAnyone": "Fallo provare a una persona",
+    "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca."
   },
   "phone": {
     "open": "Sul telefono",
