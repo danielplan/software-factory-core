@@ -113,3 +113,11 @@ export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
     waits: (p) =>
       `Prototype ${p} is still being made: the change waits and starts by itself once it is ready. Say so.`,
   };
+
+// The line the kobold reads with its turn about the prototypes being made
+// now, or nothing when none is.
+export function makingNow(making: string[]): string[] {
+  return making.length > 0
+    ? ["", `(Prototypes being made now, by the maker: ${making.join("; ")}.)`]
+    : [];
+}

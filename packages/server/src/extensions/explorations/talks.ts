@@ -20,6 +20,7 @@ import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import { type Act, applyAct } from "./board-acts.ts";
 import { boardText, completed } from "./board-things.ts";
+import { explainedLine } from "./concepts.ts";
 import type { BoardTools } from "./board-tools.ts";
 import {
   failedNote,
@@ -30,7 +31,7 @@ import {
 import { PersonNews, takenIn } from "./person-news.ts";
 import { type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { CHANGE_WORDS } from "./making-words.ts";
+import { CHANGE_WORDS, makingNow } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
@@ -283,18 +284,14 @@ export class ExplorationTalks {
       ...(did.length > 0
         ? ["", `(Since you last spoke, they ${did.join("; ")}.)`]
         : []),
-      ...(making.length > 0
-        ? [
-            "",
-            `(Prototypes being made now, by the maker: ${making.join("; ")}.)`,
-          ]
-        : []),
+      ...makingNow(making),
       "",
       "(The board now:",
       boardText(exploration, store.board(id)),
       ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
       ")",
       `(${cardText(store.card(id))})`,
+      ...explainedLine(store, id),
       "",
       "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then answer in at most 60 words, in short Markdown: what changed in a line, a short list when there is more than one point, then one question on its own line.)",
     ].join("\n");

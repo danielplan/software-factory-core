@@ -54,6 +54,8 @@ export function widthOf(thing: Thing): number {
       return 520;
     case "diagram":
       return 380;
+    case "concept":
+      return 280;
     case "picture":
       return 300;
     case "file":

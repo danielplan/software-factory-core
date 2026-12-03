@@ -48,6 +48,7 @@ const thingKindSchema = z.enum([
   "choice",
   "prototype",
   "diagram",
+  "concept",
   "picture",
   "file",
 ]);

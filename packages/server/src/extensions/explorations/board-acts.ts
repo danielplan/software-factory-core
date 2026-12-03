@@ -27,6 +27,7 @@ import {
   withExtras,
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
+import { type ConceptAct, newConcept } from "./concepts.ts";
 
 // A new thing, arrowed from one on the board in the same step, and the
 // group it goes under.
@@ -35,6 +36,7 @@ type From = { from?: string; label?: string; group?: string };
 export type Act =
   | ({ act: "note"; text: string } & From)
   | ({ act: "diagram"; title: string; diagram: string } & From)
+  | (ConceptAct & From)
   | ({
       act: "choice";
       title: string;
@@ -194,10 +196,16 @@ function theirs(board: Board, act: Act): void {
 
 export function applyAct(board: Board, act: Act, by: By): Done {
   if (by === "kobold") theirs(board, act);
+  if (act.act === "concept")
+    return added(board, { ...newConcept(board, act), ...fresh(by) }, act);
   return applied(board, act, by);
 }
 
-function applied(board: Board, act: Act, by: By): Done {
+function applied(
+  board: Board,
+  act: Exclude<Act, { act: "concept" }>,
+  by: By,
+): Done {
   switch (act.act) {
     case "note":
       return added(

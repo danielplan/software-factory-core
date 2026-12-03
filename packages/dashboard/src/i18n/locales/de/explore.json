@@ -78,7 +78,8 @@
     "file": "Datei",
     "link": "Link",
     "sketch": "Zeichnung",
-    "mark": "Markierung"
+    "mark": "Markierung",
+    "concept": "Begriff"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -194,7 +195,8 @@
     "moveDown": "{{name}} nach unten",
     "pickAmount": "Wert wählen",
     "amount": "{{value}} {{unit}}",
-    "checked": "gelesen am {{day}}"
+    "checked": "gelesen am {{day}}",
+    "conceptHere": "Hier:"
   },
   "doing": {
     "start": "Sich bereit machen",

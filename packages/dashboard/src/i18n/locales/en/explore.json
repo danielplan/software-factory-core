@@ -78,7 +78,8 @@
     "file": "File",
     "link": "Link",
     "sketch": "Drawing",
-    "mark": "Mark"
+    "mark": "Mark",
+    "concept": "Concept"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -194,7 +195,8 @@
     "moveDown": "Move {{name}} down",
     "pickAmount": "Pick a value",
     "amount": "{{value}} {{unit}}",
-    "checked": "read {{day}}"
+    "checked": "read {{day}}",
+    "conceptHere": "Here:"
   },
   "doing": {
     "start": "Getting ready",
