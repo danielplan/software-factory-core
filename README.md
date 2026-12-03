@@ -1,7 +1,7 @@
-# Software factory 0.15.4
+# Software factory 0.15.5
 
 The core, built to install from this repository: in a project,
 
-    npm install -D github:<owner>/software-factory-core#release-0.15.4
+    npm install -D github:<owner>/software-factory-core#release-0.15.5
 
 then `npx software-factory`. Built from the main branch by scripts/build-release.mjs.

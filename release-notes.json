@@ -1,6 +1,138 @@
 {
   "releases": [
     {
+      "version": "0.15.5",
+      "date": "2026-12-03",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "The exploration is a group chat.",
+            "text": "You, Doodle and Tinker talk in one chat. Tinker posts there when it has made or changed a prototype, and Doodle no longer answers after every one of Tinker's messages. Jobs for Tinker wait in a queue."
+          },
+          {
+            "kind": "New",
+            "title": "An Expert in the chat.",
+            "text": "When something new is on the board, such as a new prototype, a bigger change, a tech choice or a hand-off, the Expert may say the one thing about product, screens or tech that you would regret not hearing. The smaller notes stay folded. Answer with Fix it, Keep it or Why?, or ask it any time with @Expert. You turn it on and off with its switch in the chat box. Confirmed house rules are in Settings › AI models."
+          },
+          {
+            "kind": "New",
+            "title": "Concept cards.",
+            "text": "The first time a new idea comes up, Doodle explains it on the board with a small card, and never explains the same idea twice."
+          },
+          {
+            "kind": "New",
+            "title": "Prototypes on your phone.",
+            "text": "Open a prototype on your phone with a QR code: web prototypes in the browser, without https, and Expo apps in Expo Go (the same Expo account is needed)."
+          },
+          {
+            "kind": "New",
+            "title": "Web pages on the board.",
+            "text": "A link to a web page shows the page itself on the board, or a picture of it when the site does not allow that."
+          },
+          {
+            "kind": "Changed",
+            "title": "Split it at the first hand-off.",
+            "text": "When a hand-off is too big, its parts become cards right away, also on the first hand-off."
+          },
+          {
+            "kind": "Changed",
+            "title": "Quicker prototype changes.",
+            "text": "Small changes to a prototype take a shorter path."
+          },
+          {
+            "kind": "Changed",
+            "title": "The usage log records the Expert.",
+            "text": "With the usage log on, it also keeps what the Expert said, what the team decided and the concept cards."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "L'esplorazione è una chat di gruppo.",
+            "text": "Tu, Doodle e Tinker parlate in un'unica chat. Tinker vi scrive quando ha creato o cambiato un prototipo, e Doodle non risponde più dopo ogni messaggio di Tinker. I lavori per Tinker aspettano in coda."
+          },
+          {
+            "kind": "New",
+            "title": "Un Expert nella chat.",
+            "text": "Quando sulla lavagna c'è qualcosa di nuovo, come un nuovo prototipo, un cambiamento più grande, una scelta tecnica o una consegna, l'Expert può dire l'unica cosa su prodotto, schermate o tecnica che ti dispiacerebbe non sentire. Le note minori restano chiuse. Rispondi con Correggi, Lascia così o Perché?, oppure chiedigli in qualsiasi momento con @Expert. Lo accendi e lo spegni con il suo interruttore nella casella della chat. Le regole della casa confermate sono in Impostazioni › Modelli AI."
+          },
+          {
+            "kind": "New",
+            "title": "Schede dei concetti.",
+            "text": "La prima volta che emerge un'idea nuova, Doodle la spiega sulla lavagna con una piccola scheda, e non spiega mai due volte la stessa idea."
+          },
+          {
+            "kind": "New",
+            "title": "Prototipi sul tuo telefono.",
+            "text": "Apri un prototipo sul telefono con un codice QR: i prototipi web nel browser, senza https, e le app Expo in Expo Go (serve lo stesso account Expo)."
+          },
+          {
+            "kind": "New",
+            "title": "Pagine web sulla lavagna.",
+            "text": "Un link a una pagina web mostra la pagina stessa sulla lavagna, o una sua immagine quando il sito non lo permette."
+          },
+          {
+            "kind": "Changed",
+            "title": "Dividi già alla prima consegna.",
+            "text": "Quando una consegna è troppo grande, le sue parti diventano subito card, anche alla prima consegna."
+          },
+          {
+            "kind": "Changed",
+            "title": "Modifiche ai prototipi più rapide.",
+            "text": "Le piccole modifiche a un prototipo seguono una strada più breve."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il registro d'uso registra l'Expert.",
+            "text": "Con il registro d'uso attivo, conserva anche ciò che ha detto l'Expert, ciò che il team ha deciso e le schede dei concetti."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Die Erkundung ist ein Gruppenchat.",
+            "text": "Du, Doodle und Tinker sprecht in einem Chat. Tinker schreibt dort, wenn es einen Prototyp gemacht oder geändert hat, und Doodle antwortet nicht mehr nach jeder Nachricht von Tinker. Aufträge für Tinker warten in einer Schlange."
+          },
+          {
+            "kind": "New",
+            "title": "Ein Expert im Chat.",
+            "text": "Wenn etwas Neues auf dem Board ist, etwa ein neuer Prototyp, eine größere Änderung, eine technische Wahl oder eine Übergabe, sagt der Expert vielleicht das eine zu Produkt, Bildschirmen oder Technik, das du nicht verpassen möchtest. Die kleineren Hinweise bleiben eingeklappt. Antworte mit Beheben, So lassen oder Warum?, oder frag ihn jederzeit mit @Expert. Du schaltest ihn mit seinem Schalter im Chatfeld ein und aus. Bestätigte Hausregeln stehen in Einstellungen › KI-Modelle."
+          },
+          {
+            "kind": "New",
+            "title": "Konzeptkarten.",
+            "text": "Wenn eine neue Idee zum ersten Mal aufkommt, erklärt Doodle sie auf dem Board mit einer kleinen Karte, und dieselbe Idee nie zweimal."
+          },
+          {
+            "kind": "New",
+            "title": "Prototypen auf deinem Telefon.",
+            "text": "Öffne einen Prototyp mit einem QR-Code auf dem Telefon: Web-Prototypen im Browser, ohne https, und Expo-Apps in Expo Go (dasselbe Expo-Konto ist nötig)."
+          },
+          {
+            "kind": "New",
+            "title": "Webseiten auf dem Board.",
+            "text": "Ein Link auf eine Webseite zeigt die Seite selbst auf dem Board, oder ein Bild von ihr, wenn die Seite das nicht erlaubt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Aufteilen schon bei der ersten Übergabe.",
+            "text": "Wenn eine Übergabe zu groß ist, werden ihre Teile sofort zu Karten, auch bei der ersten Übergabe."
+          },
+          {
+            "kind": "Changed",
+            "title": "Schnellere Änderungen an Prototypen.",
+            "text": "Kleine Änderungen an einem Prototyp nehmen einen kürzeren Weg."
+          },
+          {
+            "kind": "Changed",
+            "title": "Das Nutzungsprotokoll hält den Expert fest.",
+            "text": "Mit eingeschaltetem Nutzungsprotokoll speichert es auch, was der Expert gesagt hat, was das Team entschieden hat, und die Konzeptkarten."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.4",
       "date": "2026-12-03",
       "notes": {
