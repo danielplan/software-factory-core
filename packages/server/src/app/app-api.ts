@@ -16,7 +16,7 @@ import {
   SIGNAL_TYPES,
 } from "@software-factory/core";
 
-import type { CardView, WorkView } from "../api.ts";
+import type { CardView, StuckView, WorkView } from "../api.ts";
 import { carriesToken } from "../app-token.ts";
 import type { Cards } from "../cards/cards.ts";
 import { z } from "zod";
@@ -68,6 +68,11 @@ export function appReachOf(
 // at work on it now.
 export type AppCard = CardView & { working: boolean };
 
+// One card read alone also says, when the builder got stuck on it, what it
+// asks the owner (StuckView) as its question, so a program can put it to
+// them.
+export type AppCardAlone = AppCard & { question: StuckView | null };
+
 function workOrRefuse(reach: AppReach): WorkView {
   const view = reach.work()?.view() ?? null;
   if (!view)
@@ -99,12 +104,30 @@ const ROUTES: Record<string, AppRoute | undefined> = {
     const view = workOrRefuse(reach);
     return { cards: cardsOf(view), read: view.read, problem: view.problem };
   },
-  "GET cards/<id>": (reach, _body, id) => {
-    const card = cardsOf(workOrRefuse(reach)).find(
-      (one) => String(one.number) === id,
-    );
+  "GET cards/<id>": (reach, _body, id): AppCardAlone => {
+    const view = workOrRefuse(reach);
+    const card = cardsOf(view).find((one) => String(one.number) === id);
     if (!card) throw new NotFound(`There is no card #${id} on the board.`);
-    return card;
+    const question =
+      view.stuck?.find((one) => one.number === card.number) ?? null;
+    return { ...card, question };
+  },
+  // The owner's answer on a card the builder got stuck on, handed back to
+  // the builder as the Factory page's answer is.
+  "POST cards/<id>/answer": async (reach, body, id) => {
+    const work = reach.work();
+    if (!work)
+      throw new Refused(
+        "There is no board to answer on: the Factory is off or no board is connected.",
+      );
+    const number = Number(id);
+    if (!work.view()?.stuck?.some((one) => one.number === number))
+      throw new Refused(`The builder is not stuck on card #${id}.`);
+    const said = field(body, "text");
+    if (typeof said !== "string" || said.trim() === "")
+      throw new Asked("Send { text }: the owner's answer.");
+    await work.answer(number, said.trim());
+    return { answered: number };
   },
   "POST cards": async (reach, body) => {
     const asked = newCardOf(body);
@@ -177,8 +200,10 @@ function routeOf(
   path: string,
 ): { route: AppRoute; id: string } | null {
   const [area = "", id = "", ...more] = path.split("/");
-  const key = `${method} ${area}${path.includes("/") ? "/<id>" : ""}`;
-  const route = more.length > 0 ? undefined : ROUTES[key];
+  const withId = path.includes("/") ? "/<id>" : "";
+  const rest = more.length > 0 ? "/" + more.join("/") : "";
+  const key = `${method} ${area}${withId}${rest}`;
+  const route = ROUTES[key];
   return route ? { route, id: decodeURIComponent(id) } : null;
 }
 
