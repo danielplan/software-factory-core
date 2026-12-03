@@ -151,6 +151,10 @@
       },
       "team": {
         "text": "Something on this page you would change? Tell me"
+      },
+      "retrospectives": {
+        "text": "A finding looks wrong? Report it",
+        "said": "A retrospective finding looks wrong"
       }
     },
     "starts": {

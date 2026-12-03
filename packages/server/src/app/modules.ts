@@ -14,6 +14,7 @@ import { jiraAddOn } from "../extensions/jira/index.ts";
 import { localAddOn } from "../extensions/local/index.ts";
 import * as personas from "../extensions/personas/index.ts";
 import * as releases from "../extensions/releases/index.ts";
+import * as retrospectives from "../extensions/retrospectives/index.ts";
 import * as signals from "../extensions/signals/index.ts";
 import * as testing from "../extensions/testing/index.ts";
 import type { Cli } from "../github-cli.ts";
@@ -26,6 +27,7 @@ export const KOBBLE_MODULES: ExtensionModule[] = [
   personas,
   testing,
   releases,
+  retrospectives,
 ];
 
 export const KOBBLE_EXTENSIONS: Extension[] = KOBBLE_MODULES.map(

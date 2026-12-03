@@ -39,6 +39,7 @@ export type {
 } from "./schemas/testing.ts";
 export type { TestNow } from "./schemas/signals.ts";
 export type { ReleasesView } from "./schemas/releases.ts";
+export type { Finding, RetrospectivesView } from "./schemas/retrospectives.ts";
 export type { FactoryCard, FactoryView } from "./schemas/factory.ts";
 export type {
   ExplorationPage,

@@ -10,6 +10,7 @@ import { explorations } from "@/extensions/explorations/index";
 import { factory } from "@/extensions/factory/index";
 import { personas } from "@/extensions/personas/index";
 import { releases } from "@/extensions/releases/index";
+import { retrospectives } from "@/extensions/retrospectives/index";
 import { signals } from "@/extensions/signals/index";
 import { testing } from "@/extensions/testing/index";
 import {
@@ -25,6 +26,7 @@ const MODULES: readonly PageModule[] = [
   factory,
   testing,
   releases,
+  retrospectives,
   personas,
 ];
 

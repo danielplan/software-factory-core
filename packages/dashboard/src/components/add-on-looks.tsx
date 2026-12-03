@@ -1,5 +1,6 @@
 import {
   Code,
+  History,
   Columns3,
   FlaskConical,
   Inbox,
@@ -39,6 +40,7 @@ const LOOKS: Record<string, Look | undefined> = {
   signals: { icon: <Inbox aria-hidden />, colour: "var(--understand)" },
   personas: { icon: <Users aria-hidden />, colour: "var(--source-app)" },
   releases: { icon: <Tag aria-hidden />, colour: "#8b5cf6" },
+  retrospectives: { icon: <History aria-hidden />, colour: "#0d9488" },
   github: { icon: <Logo icon={siGithub} />, colour: INK },
   jira: { icon: <Logo icon={siJira} />, colour: "#2684ff" },
   local: { icon: <Laptop aria-hidden />, colour: INK },

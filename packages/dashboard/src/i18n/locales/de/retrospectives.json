@@ -1,0 +1,46 @@
+{
+  "about": "Nach jeder gebauten Karte schaut ein Kobold zurück, was die Agenten getan haben, und zeigt, was seltsam lief. Probleme der App werden zu Signalen, die der Fabrik gehen an Kobble.",
+  "reading": "Retrospektiven werden gelesen…",
+  "couldNotRead": "Die Retrospektiven konnten nicht gelesen werden",
+  "lookFailed": "Der letzte Rückblick hat nicht geklappt",
+  "didNotWork": "Das hat nicht geklappt",
+  "lookNow": "Jetzt zurückschauen",
+  "status": {
+    "looking": "Schaut auf die gerade gebauten Karten zurück…",
+    "never_one": "Noch kein Rückblick. 1 gebaute Karte wartet.",
+    "never_other": "Noch kein Rückblick. {{count}} gebaute Karten warten.",
+    "never_zero": "Noch kein Rückblick. Er startet von selbst, sobald die Fabrik eine Karte fertig hat.",
+    "looked_one": "Zuletzt zurückgeschaut {{at}}. 1 gebaute Karte wartet.",
+    "looked_other": "Zuletzt zurückgeschaut {{at}}. {{count}} gebaute Karten warten.",
+    "looked_zero": "Zuletzt zurückgeschaut {{at}}. Alle gebauten Karten wurden angeschaut."
+  },
+  "sendToKobble": {
+    "title": "Probleme der Fabrik von selbst an Kobble senden",
+    "about": "Kobbles Feedback-Board ist öffentlich, und ein Fund zeigt ein wenig von dem, was gebaut wurde. Aus: Sie warten hier, bis du sie sendest."
+  },
+  "open": "Anzuschauen",
+  "noneOpen": "Nichts anzuschauen. Probleme in den nächsten gebauten Karten erscheinen hier.",
+  "sent": "Gesendet",
+  "dismissed_one": "Verworfen (1)",
+  "dismissed_other": "Verworfen ({{count}})",
+  "places": {
+    "factory": "Fabrik",
+    "app": "App",
+    "unsure": "Unsicher"
+  },
+  "card": "Karte #{{number}}",
+  "seen_one": "einmal gesehen, {{at}}",
+  "seen_other": "{{count}}-mal gesehen, zuletzt {{at}}",
+  "evidence": "Aus der Spur",
+  "noSignals": "Signale ist nicht installiert, daher können Probleme der App keine Signale werden.",
+  "sendTo": {
+    "factory": "An Kobble senden",
+    "app": "Als Signal melden"
+  },
+  "sentTo": {
+    "kobble": "Kobble {{ref}}",
+    "signals": "Signal {{ref}}"
+  },
+  "dismiss": "Verwerfen",
+  "restore": "Zurückholen"
+}

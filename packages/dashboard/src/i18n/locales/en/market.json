@@ -129,6 +129,10 @@
     "local": {
       "name": "This computer",
       "about": "Cards and code kept on this computer only, with no account anywhere."
+    },
+    "retrospectives": {
+      "name": "Retrospectives",
+      "about": "Looks back at how each card was built and reports what went oddly."
     }
   },
   "staysIn": {
