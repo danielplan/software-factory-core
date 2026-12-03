@@ -128,5 +128,6 @@ export type PlanLine = z.infer<typeof lineSchema>;
 export type PlanPicture = z.infer<typeof pictureSchema>;
 export type PlanArea = (typeof PLAN_AREAS)[number];
 
-// The reviewers who look at a plan while it is worked out (reviews.ts).
-export * from "./reviews.ts";
+// What the team decided about the Expert's points while the plan is worked
+// out, and the house rules it led to (expert-records.ts).
+export * from "./expert-records.ts";

@@ -1,0 +1,220 @@
+// What the Expert is told when it looks: the moment it looks at (or the
+// team's question), the board, the plan card, every prototype (its branch
+// and the pictures of it running, which it must open), the chat lately,
+// its points before with what the team did, and the team's house rules.
+// And how its answer is read back: the JSON block it ends with, one point
+// or none, with the smaller notes folded under it.
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import {
+  type Board,
+  EXPERT_AREAS,
+  type Exploration,
+  type KobbleStore,
+  type Said,
+} from "@software-factory/core";
+import { guidesFolder } from "@software-factory/skills";
+import { z } from "zod";
+
+import { inLanguage } from "../../language.ts";
+import { explorationOf } from "./actions.ts";
+import { boardText } from "./board-things.ts";
+import { cardText } from "./card.ts";
+import { houseRulesOf } from "./expert-files.ts";
+import { productPicture } from "./product-picture.ts";
+
+// When it looks: a new prototype made, a change that is a new screen,
+// layout or step (Tinker's bigger path), a tech choice drawn, the team
+// asking to hand off; or asked, any time, by the team (@Expert) or by
+// Doodle on the team's word.
+export type Moment =
+  | { kind: "made" | "bigger"; prototype: string }
+  | { kind: "choice"; choice: string }
+  | { kind: "handoff" }
+  | { kind: "asked"; asked: string };
+
+// The chat lately: the last messages it reads.
+const LATELY = 14;
+
+export function expertPrompt(
+  on: { store: () => KobbleStore; root: string; project: string },
+  id: string,
+  moment: Moment,
+): string {
+  const store = on.store();
+  const exploration = explorationOf(store, id);
+  const board = store.board(id);
+  const said = store.conversation(id).messages;
+  const rules = houseRulesOf(store)
+    .rules.filter((rule) => rule.state === "confirmed")
+    .map((rule) => `- ${rule.text}`);
+  return [
+    `Exploration ${id}, "${exploration.title}". ${momentWords(moment)}`,
+    `Today is ${new Date().toISOString().slice(0, 10)}.`,
+    "",
+    "## The board",
+    boardText(exploration, board),
+    "",
+    "## The plan card",
+    cardText(store.card(id)),
+    "",
+    ...prototypeLines(on.root, exploration, board),
+    "## The chat lately",
+    ...said.slice(-LATELY).map(chatLine),
+    "",
+    "## Your points before, and what the team did (never raise them again)",
+    ...beforeLines(said),
+    "",
+    "## The team's house rules (they decided these; they win over your rulebook)",
+    ...(rules.length > 0 ? rules : ["(none yet)"]),
+    "",
+    "## The products",
+    productPicture(on.root, on.project),
+  ].join("\n");
+}
+
+function momentWords(moment: Moment): string {
+  switch (moment.kind) {
+    case "made":
+      return `Tinker just made prototype ${moment.prototype}, a new prototype. Look at it first.`;
+    case "bigger":
+      return `Tinker just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
+    case "choice":
+      return `Doodle just drew ${moment.choice} on the board, a choice whose options differ in how it works behind the screens (data, sign-in, payments or outside services). Look at it first.`;
+    case "handoff":
+      return "The team asked to hand this exploration off to be built: the last moment to say what they would regret.";
+    case "asked":
+      return `The team asks you, in the chat: "${moment.asked}". Answer that, as one point, even when it is below your bar.`;
+  }
+}
+
+const WHO: Record<Said["from"], string> = {
+  you: "Team",
+  kobold: "Doodle",
+  tinker: "Tinker",
+  expert: "You",
+};
+
+function chatLine(said: Said): string {
+  const job = said.job ? ` [${said.job.act} ${said.job.prototype}]` : "";
+  return `- ${WHO[said.from]}${job}: ${said.text.slice(0, 400)}`;
+}
+
+function beforeLines(said: Said[]): string[] {
+  const points = said.flatMap(({ text, point }) => {
+    if (!point) return [];
+    const why = point.reason ? `: ${point.reason}` : "";
+    return [`- (${point.area}) ${text} → ${point.todo} [${point.state}${why}]`];
+  });
+  return points.length > 0 ? points : ["(nothing yet)"];
+}
+
+// Every prototype on the board: its branch, and its pictures to open.
+function prototypeLines(
+  root: string,
+  exploration: Exploration,
+  board: Board,
+): string[] {
+  const made = board.things.flatMap((one) =>
+    one.kind === "prototype" ? [one] : [],
+  );
+  if (made.length === 0) return ["## No prototype", "(none on the board)", ""];
+  return made.flatMap((one) => {
+    const pictures = picturesOf(root, exploration.id, one.key);
+    return [
+      `## Prototype ${one.key}: ${one.name}`,
+      `Its code is on branch \`${one.branch}\`: read it with \`git show ${one.branch}:<path>\`, and what it changed with \`git diff HEAD...${one.branch} --stat\` (leave out node_modules).`,
+      pictures.length > 0
+        ? `Pictures of it running, one per variant (open each with Read before you judge how it looks): ${pictures.join(", ")}`
+        : "No picture of it running yet: judge from its code and say so.",
+      "",
+    ];
+  });
+}
+
+function picturesOf(root: string, exploration: string, key: string): string[] {
+  const folder = join(root, "kobble", "explorations", exploration, "looks");
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((name) => name === `${key}.png` || name.startsWith(`${key}-`))
+    .map((name) => join(folder, name));
+}
+
+// Its guide: how it thinks and answers, and its rulebook for screens
+// (rules from published sources, cited by id), in the team's language.
+export function expertGuide(): string {
+  return inLanguage(
+    ["expert.md", "ui-rulebook.md"]
+      .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+      .join("\n\n"),
+  );
+}
+
+// It reads the product, the prototypes' branches (git show, git diff) and
+// the web for what the product cannot tell it; it changes nothing.
+export const LOOK_RIGHTS = {
+  readOnly: true,
+  tools: ["Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch"],
+  deny: [
+    "Read(**/.env*)",
+    "Bash(git push:*)",
+    "Bash(git commit:*)",
+    "Bash(git checkout:*)",
+    "Bash(git switch:*)",
+    "Bash(git reset:*)",
+    "Bash(git merge:*)",
+    "Bash(rm:*)",
+    "Bash(mv:*)",
+    "Bash(npm:*)",
+    "Bash(npx:*)",
+  ],
+};
+
+const area = z.enum(EXPERT_AREAS).catch("product");
+const words = z.string().trim().min(1);
+
+// The JSON block it ends with: its one point, or none, and the smaller
+// notes below the bar.
+const answerSchema = z.object({
+  point: z
+    .object({
+      area,
+      what: words,
+      todo: words,
+      why: words,
+      on: z.string().nullish(),
+      source: z.string().nullish(),
+    })
+    .nullable(),
+  smaller: z
+    .array(z.object({ area, what: words, todo: z.string().default("") }))
+    .max(8)
+    .optional()
+    .default([]),
+});
+export type ExpertAnswer = z.infer<typeof answerSchema>;
+
+// Its answer read; null when there is no JSON block that fits.
+export function readAnswer(text: string): ExpertAnswer | null {
+  const parsed = answerSchema.safeParse(lastJson(text));
+  return parsed.success ? parsed.data : null;
+}
+
+// The JSON an agent ended its answer with: the last fenced block, or from
+// the first "{" to the last "}"; null when it is not JSON.
+export function lastJson(text: string): unknown {
+  const end = text.lastIndexOf("```");
+  const start = end > 0 ? text.lastIndexOf("```", end - 1) : -1;
+  const fenced =
+    start >= 0 ? text.slice(text.indexOf("\n", start) + 1, end) : "";
+  const block = fenced.includes("{")
+    ? fenced
+    : text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  try {
+    return JSON.parse(block);
+  } catch {
+    return null;
+  }
+}

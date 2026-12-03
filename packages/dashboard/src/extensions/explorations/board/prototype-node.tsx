@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 import { BuildThis } from "./build-this";
 import { Frame, useBoardDo } from "./frame";
+import { TestIt } from "./test-it";
 import { Making, MakingLine } from "./prototype-making";
 import { OnYourPhone } from "./prototype-phone";
 import { Starting } from "./prototype-starting";
@@ -227,6 +228,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       <OnYourPhone run={run} title={`${thing.key} · ${thing.name}`} />
       <StartNotes notes={notes} retry={tryStart} />
       <About words={stateWords(run, t)} test={page.tests[thing.key] ?? null} />
+      <TestIt page={page} prototype={thing.key} />
     </Frame>
   );
 }

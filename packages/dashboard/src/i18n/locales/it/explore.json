@@ -305,84 +305,46 @@
     "decisions": "Decisioni",
     "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
   },
-  "reviewers": {
-    "table": "Attorno\nal tavolo",
-    "button": "Revisioni",
-    "name": {
-      "ui": "Esperto UI",
-      "tech": "Esperto tecnico",
-      "product": "Esperto di prodotto",
-      "test": "Utente di prova"
+  "expert": {
+    "name": "Expert",
+    "area": {
+      "product": "Prodotto",
+      "screens": "Schermate",
+      "tech": "Tecnica"
     },
-    "about": {
-      "ui": "Guarda come funziona per i tuoi clienti.",
-      "tech": "Cerca i punti deboli di come funziona dietro gli schermi.",
-      "product": "Controlla che il piano abbia senso nel suo insieme per l'attività.",
-      "test": "Una persona prova un prototipo, pensando ad alta voce."
-    },
-    "dragHint": "Trascina {{name}} su qualcosa nella lavagna, o clicca",
-    "callLabel": "Chiama {{name}}",
-    "handUp": "Ha una domanda",
-    "lookAt": "Guarda",
-    "tryWhich": "Quale prototipo?",
-    "wholeBoard": "Tutta la lavagna",
-    "askOptional": "Qualcosa in particolare da guardare? (facoltativo)",
-    "haveALook": "Dai un'occhiata",
-    "tryIt": "Provalo",
-    "testNeedsPrototype": "L'utente di prova prova un prototipo: trascinalo su uno.",
-    "looking": "sta guardando…",
-    "notesPill_one": "{{name}} · {{count}} nota",
-    "notesPill_other": "{{name}} · {{count}} note",
-    "asksFirst": "{{name}} chiede prima",
-    "yourAnswer": "La tua risposta",
-    "answer": "Rispondi",
     "fix": "Correggi",
     "keep": "Lascia così",
     "why": "Perché?",
-    "openAgain": "Riapri",
     "whyKeep": "Perché lasciarlo così? (facoltativo)",
     "state": {
-      "fix": "Mandato a Doodle da correggere",
-      "kept": "Lasciato così",
-      "open": "Aperta"
+      "fix": "Passato per la correzione",
+      "kept": "Lasciato così"
     },
-    "source": {
-      "prototype": "Dal prototipo",
-      "code": "Dal codice",
-      "plan": "Dal piano",
-      "product_docs": "Dalle regole del prodotto",
-      "rulebook": "Dal regolamento",
-      "general_knowledge": "Conoscenza generale",
-      "web": "Dal web"
+    "smaller_one": "{{count}} nota minore",
+    "smaller_many": "{{count}} note minori",
+    "smaller_other": "{{count}} note minori",
+    "thinking": "Expert sta pensando…",
+    "source": "Fonte: {{source}}",
+    "members": {
+      "count": "{{count}} nella chat",
+      "label": "Chi è in questa chat",
+      "doodle": "Pianifica con voi e disegna sulla lavagna",
+      "tinker": "Crea e modifica i prototipi",
+      "expert": "Guarda prodotto, schermate e tecnica insieme. Interviene solo quando ve ne pentireste se tacesse; chiedete quando volete con @Expert.",
+      "always": "sempre",
+      "jumpsIn": "interviene"
     },
-    "panelAbout": "Occhi esterni su questa esplorazione. Indicano ciò che potresti non aver visto; decidi tu.",
-    "close": "Chiudi",
-    "none": "Nessuno ha ancora guardato. Trascina un revisore dal tavolo sulla lavagna.",
-    "called": {
-      "team": "L'hai chiamato su {{target}}",
-      "doodle": "Doodle l'ha chiamato su {{target}}",
-      "hand": "Ha alzato la mano su {{target}}"
-    },
-    "again": "Riprova",
-    "youSaid": "hai detto: {{answer}}",
-    "nothing": "Niente di importante: per me va bene.",
-    "wholeBoardIn": "tutta la lavagna",
-    "notesPill_many": "{{name}} · {{count}} note",
-    "undo": {
-      "hard": "Difficile da cambiare dopo",
-      "easy": "Facile da cambiare dopo"
-    },
-    "fineIf": "Va bene così se {{when}}",
     "rules": {
       "title": "Le vostre regole di casa",
-      "about": "Quello che avete deciso deve valere sempre. I revisori le seguono prima delle proprie regole.",
-      "none": "Ancora nessuna. Quando tenete una nota e dite perché, un revisore può proporne una.",
+      "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",
+      "none": "Ancora nessuna. Quando lasciate così un punto e dite perché, può esserne proposta una.",
       "proposes": "Proposta di regola di casa ({{name}})",
       "by": {
-        "ui": "esperto UI",
-        "tech": "esperto tecnico",
-        "product": "esperto di prodotto",
-        "all": "revisori"
+        "product": "prodotto",
+        "screens": "schermate",
+        "tech": "tecnica",
+        "ui": "schermate",
+        "all": "tutto"
       },
       "from_one": "da {{count}} vostra decisione",
       "from_many": "da {{count}} vostre decisioni",
@@ -392,25 +354,7 @@
       "change": "Ditela a parole vostre",
       "remove": "Togli questa regola"
     },
-    "panel": {
-      "look": "Guarda tutto",
-      "busy": "Gli esperti stanno guardando…",
-      "about": "Gli esperti di UI, prodotto e tecnica guardano ognuno per conto suo tutta la lavagna. Ricevi una sola lista breve: al massimo tre punti, il più importante per primo.",
-      "speakUp": "Intervengono da soli",
-      "speakUpOn": "Guardano da soli quando qualcosa di nuovo si è assestato, e portano un punto alla volta.",
-      "speakUpOff": "Guardano solo quando lo chiedi tu.",
-      "title": "Guarda tutto",
-      "called": {
-        "team": "Hai chiesto agli esperti",
-        "doodle": "Doodle ha chiesto agli esperti per te",
-        "hand": "Gli esperti hanno guardato da soli"
-      },
-      "ready": "fatto",
-      "nothing": "Niente di importante per ora: a loro sembra a posto.",
-      "also": "anche {{who}} dice lo stesso",
-      "all": "Vedi tutte le note ({{count}})",
-      "fewer": "Mostra solo la lista breve"
-    }
+    "testIt": "Prova con una persona"
   },
   "phone": {
     "open": "Sul telefono",

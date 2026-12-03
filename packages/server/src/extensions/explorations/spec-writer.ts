@@ -40,7 +40,12 @@ export type SpecInput = {
 export type SpecWriter = (input: SpecInput) => Promise<string | null>;
 
 // Who said it, as the spec writer reads the conversation.
-const SPEAKERS = { kobold: "Explorer", you: "Team", tinker: "Tinker" } as const;
+const SPEAKERS = {
+  kobold: "Explorer",
+  you: "Team",
+  tinker: "Tinker",
+  expert: "Expert",
+} as const;
 
 export function specWriter(options: {
   claude: Claude;

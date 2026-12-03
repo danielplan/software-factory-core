@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by 0025
 date: 2026-12-01
 decision-makers: the maintainer
 ---
@@ -7,6 +7,9 @@ decision-makers: the maintainer
 # Reviewers are called over while the team plans, not run as a step
 
 [Knowledge base](../index.md) · [Decisions](index.md)
+
+Superseded by [decision 0025](0025-one-expert-in-the-group-chat.md): one
+Expert in the group chat replaces the bench, the raised hands and the panel.
 
 ## Context and Problem Statement
 
@@ -97,5 +100,5 @@ through Testing) when Testing is installed.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md#the-reviewers),
+[Explorations](../reference/features/explorations.md#the-expert),
 [decision 0018](0018-board-by-topic-only-the-prototype-agreed.md).

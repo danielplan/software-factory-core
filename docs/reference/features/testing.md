@@ -36,9 +36,9 @@ live app. Bugs and ideas come out of the same days.
    the requests that failed, each at its moment. A **bug** comes with
    **how to reproduce it** (below).
    Signals are for the product people use: a test of a **prototype** files
-   none. What the persona ran into goes back to the prototype, in its
-   exploration, as the test user's notes on it, which the team fixes or
-   keeps like a reviewer's, and Doodle hears (`findings-go.ts`; Explorations'
+   none. A prototype is tested from its card (**Test it with a persona**);
+   what the persona ran into goes back to its exploration, where Doodle
+   hears it with the team's next words (`findings-go.ts`; Explorations'
    `tested`, `test-notes.ts`).
 
 The Testing page (`#testing`) lists the tests, newest first, with their

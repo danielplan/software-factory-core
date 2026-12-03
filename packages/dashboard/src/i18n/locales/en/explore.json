@@ -304,83 +304,45 @@
     "decisions": "Decisions",
     "pictureProblem": "This picture could not be drawn; here is its text."
   },
-  "reviewers": {
-    "table": "Around\nthe table",
-    "button": "Reviews",
-    "name": {
-      "ui": "UI expert",
-      "tech": "Tech expert",
-      "product": "Product expert",
-      "test": "Test user"
+  "expert": {
+    "name": "Expert",
+    "area": {
+      "product": "Product",
+      "screens": "Screens",
+      "tech": "Tech"
     },
-    "about": {
-      "ui": "Looks at how it works for your customers.",
-      "tech": "Looks for holes in how it works behind the screens.",
-      "product": "Checks that the plan makes sense as a whole for the business.",
-      "test": "A persona tries a prototype, thinking out loud."
-    },
-    "dragHint": "Drag {{name}} onto something on the board, or click",
-    "callLabel": "Call the {{name}} over",
-    "handUp": "Has a question",
-    "lookAt": "Look at",
-    "tryWhich": "Which prototype?",
-    "wholeBoard": "The whole board",
-    "askOptional": "Anything special to look at? (optional)",
-    "haveALook": "Have a look",
-    "tryIt": "Try it",
-    "testNeedsPrototype": "The test user tries a prototype: drag it onto one.",
-    "looking": "having a look…",
-    "notesPill_one": "{{name}} · {{count}} note",
-    "notesPill_other": "{{name}} · {{count}} notes",
-    "asksFirst": "{{name}} asks first",
-    "yourAnswer": "Your answer",
-    "answer": "Answer",
     "fix": "Fix it",
     "keep": "Keep it",
     "why": "Why?",
-    "openAgain": "Open again",
     "whyKeep": "Why keep it? (optional)",
     "state": {
-      "fix": "Sent to Doodle to fix",
-      "kept": "Kept as it is",
-      "open": "Open"
+      "fix": "Passed on to fix",
+      "kept": "Kept as it is"
     },
-    "source": {
-      "prototype": "From the prototype",
-      "code": "From the code",
-      "plan": "From the plan",
-      "product_docs": "From the product's own rules",
-      "rulebook": "From the rulebook",
-      "general_knowledge": "General knowledge",
-      "web": "From the web"
+    "smaller_one": "{{count}} smaller note",
+    "smaller_other": "{{count}} smaller notes",
+    "thinking": "Expert is thinking…",
+    "source": "Source: {{source}}",
+    "members": {
+      "count": "{{count}} in the chat",
+      "label": "Who is in this chat",
+      "doodle": "Plans with you and draws on the board",
+      "tinker": "Makes and changes the prototypes",
+      "expert": "Looks at product, screens and tech together. Speaks up only when you'd regret not hearing it; ask any time with @Expert.",
+      "always": "always",
+      "jumpsIn": "jumps in"
     },
-    "panelAbout": "Outside eyes on this exploration. They point out what you may have missed; you decide.",
-    "close": "Close",
-    "none": "Nobody looked yet. Drag a reviewer from the table onto the board.",
-    "called": {
-      "team": "You called it to {{target}}",
-      "doodle": "Doodle called it to {{target}}",
-      "hand": "Raised its hand about {{target}}"
-    },
-    "again": "Try again",
-    "youSaid": "you said: {{answer}}",
-    "nothing": "Nothing that matters: it looks fine to me.",
-    "wholeBoardIn": "the whole board",
-    "undo": {
-      "hard": "Hard to change later",
-      "easy": "Easy to change later"
-    },
-    "fineIf": "Fine as it is if {{when}}",
     "rules": {
       "title": "Your house rules",
-      "about": "What you decided should always hold. The reviewers follow these before their own rules.",
-      "none": "None yet. When you keep a note and say why, a reviewer may suggest one.",
-      "proposes": "A house rule, suggested by the {{name}}",
+      "about": "What you decided should always hold. The Expert follows these before its own rules.",
+      "none": "None yet. When you keep a point and say why, one may be suggested.",
+      "proposes": "A house rule, suggested for {{name}}",
       "by": {
-        "ui": "UI expert",
-        "tech": "tech expert",
-        "product": "product expert",
-        "all": "reviewers"
+        "product": "the product",
+        "screens": "the screens",
+        "tech": "the tech",
+        "ui": "the screens",
+        "all": "everything"
       },
       "from_one": "from {{count}} of your decisions",
       "from_other": "from {{count}} of your decisions",
@@ -389,25 +351,7 @@
       "change": "Say it in your words",
       "remove": "Remove this rule"
     },
-    "panel": {
-      "look": "Look at everything",
-      "busy": "The experts are looking…",
-      "about": "The UI, product and tech experts each look at the whole board on their own. You get one short list: at most three points, the most important first.",
-      "speakUp": "Speak up on their own",
-      "speakUpOn": "They look by themselves when something new settles, and bring up one point at a time.",
-      "speakUpOff": "They only look when you ask.",
-      "title": "Look at everything",
-      "called": {
-        "team": "You asked the experts",
-        "doodle": "Doodle asked the experts for you",
-        "hand": "The experts looked by themselves"
-      },
-      "ready": "done",
-      "nothing": "Nothing that matters right now: it looks fine to them.",
-      "also": "{{who}} said the same",
-      "all": "See every note ({{count}})",
-      "fewer": "Show only the short list"
-    }
+    "testIt": "Test it with a persona"
   },
   "phone": {
     "open": "On your phone",

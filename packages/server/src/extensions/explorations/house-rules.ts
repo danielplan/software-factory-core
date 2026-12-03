@@ -1,9 +1,10 @@
-// The team's house rules. Once every note of a look is fixed or kept, a
-// short conversation (guide house-rules.md) reads the decisions so far and
-// the house rules there are, and proposes a new rule only where the
-// decisions show one: a reason the team gave, or the same kind of decision
-// more than once. Only the team confirms a rule; one turned down stays, so
-// it is not proposed again. The reviewers look with the confirmed ones.
+// The team's house rules. When the team keeps a point of the Expert's and
+// says why, a short conversation (guide house-rules.md) reads the decisions
+// so far and the house rules there are, and proposes a new rule only where
+// the decisions show one: a reason the team gave, or the same kind of
+// decision more than once. Only the team confirms a rule; one turned down
+// stays, so it is not proposed again. The Expert looks with the confirmed
+// ones.
 
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -11,16 +12,16 @@ import { join } from "node:path";
 
 import {
   type Claude,
+  HOUSE_RULE_BY,
   type HouseRule,
   type KobbleStore,
-  REVIEWERS,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
-import { decisionsOf, houseRulesOf, saveHouseRules } from "./review-files.ts";
-import { lastJson } from "./review-prompt.ts";
+import { decisionsOf, houseRulesOf, saveHouseRules } from "./expert-files.ts";
+import { lastJson } from "./expert-prompt.ts";
 
 const TIME_LIMIT_MS = 2 * 60_000;
 // The decisions it reads: the latest ones.
@@ -30,7 +31,7 @@ const proposalsSchema = z.object({
   proposals: z
     .array(
       z.object({
-        by: z.enum([...REVIEWERS, "all"]),
+        by: z.enum(HOUSE_RULE_BY),
         text: z.string().trim().min(1).max(200),
         from: z.array(z.string()).optional().default([]),
       }),
@@ -47,7 +48,7 @@ export async function proposeRules(on: {
   const decisions = decisionsOf(store).decisions.slice(-LATEST);
   const rules = houseRulesOf(store).rules;
   const prompt = [
-    "## What the team decided about the reviewers' notes, oldest first",
+    "## What the team decided about the Expert's points, oldest first",
     ...decisions.map(
       (one) =>
         `- ${one.id} [${one.by}] ${one.what} → ${one.suggestion}: ${actWords(one.act, one.reason)}`,
@@ -94,7 +95,7 @@ export async function proposeRules(on: {
 
 function actWords(act: string, reason?: string): string {
   if (act === "fix") return "they fixed it";
-  if (act === "open") return "they opened it again";
+  if (act === "open") return "they opened it again (before the Expert)";
   return reason ? `they kept it as it is (why: ${reason})` : "they kept it";
 }
 

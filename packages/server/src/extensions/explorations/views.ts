@@ -16,12 +16,10 @@ import {
   type HouseRule,
   type PersonaTest,
   type PlanCard,
-  type Review,
-  type Round,
   type Thing,
 } from "@software-factory/core";
 
-import { houseRulesOf, reviewerSettingsOf, reviewsOf } from "./review-files.ts";
+import { expertSettingsOf, houseRulesOf } from "./expert-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -110,14 +108,10 @@ export type ExplorationPage = {
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
-  // The reviewers' looks, newest last, each with its last step while it
-  // looks; the team's house rules; and whether a persona can be
+  // The Expert in the chat: whether it jumps in by itself, and whether it
+  // is looking now; the team's house rules; and whether a persona can be
   // sent to try a prototype (Testing installed, and a persona to send).
-  reviews: (Review & { doing: string | null })[];
-  // The panel's looks (Look at everything), each with its short list, and
-  // whether the reviewers speak up on their own.
-  rounds: Round[];
-  speakUp: boolean;
+  expert: { jumpsIn: boolean; thinking: boolean };
   rules: HouseRule[];
   canTest: boolean;
 };
@@ -218,8 +212,8 @@ export function explorationPage(
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
     testing: TestsPlug | null;
-    // What a reviewer's look is doing now.
-    doing: (review: string) => string | null;
+    // Whether the Expert is looking now.
+    expertThinking: boolean;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
@@ -258,12 +252,10 @@ export function explorationPage(
     unmade: more.unmade,
     card: store.card(exploration.id),
     spec: specOf(store.card(exploration.id), board),
-    reviews: reviewsOf(store, exploration.id).reviews.map((one) => ({
-      ...one,
-      doing: more.doing(one.id),
-    })),
-    rounds: reviewsOf(store, exploration.id).rounds ?? [],
-    speakUp: reviewerSettingsOf(store).speakUp,
+    expert: {
+      jumpsIn: expertSettingsOf(store).speakUp,
+      thinking: more.expertThinking,
+    },
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
   };

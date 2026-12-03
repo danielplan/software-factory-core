@@ -1,10 +1,10 @@
-// Where the reviewers' looks are kept: beside an exploration's board
-// (reviews.json); and, for the whole factory, what the team decided about
-// their notes (kobble/reviewers/decisions.json, only ever added to), the
-// house rules (kobble/reviewers/house-rules.json) and whether they speak up
-// on their own (kobble/reviewers/settings.json). Written whole each time,
-// through a file beside it, so a half-written file is never read; each
-// change also goes to the usage log when it is on.
+// What the Expert learns from the team, kept for the whole factory in
+// kobble/reviewers/ (the reviewers' folder, kept as it was): what the team
+// decided about its points (decisions.json, only ever added to), the house
+// rules (house-rules.json) and whether it jumps in by itself
+// (settings.json). Written whole each time, through a file beside it, so a
+// half-written file is never read; each change also goes to the usage log
+// when it is on.
 
 import {
   existsSync,
@@ -19,56 +19,27 @@ import {
   type Decision,
   type Decisions,
   decisionsSchema,
+  type ExpertSettings,
+  expertSettingsSchema,
   type HouseRules,
   houseRulesSchema,
   type KobbleStore,
-  type ReviewerSettings,
-  reviewerSettingsSchema,
-  type Reviews,
-  reviewsSchema,
 } from "@software-factory/core";
 import { z } from "zod";
 
 import { LoggedStore } from "../../kobble/logged-store.ts";
 import {
   decisionEvent,
+  expertSettingEvents,
   houseRuleEvents,
-  reviewerSettingEvents,
-  reviewEvents,
   type UsageEvent,
 } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
 
-const reviewsFile = (store: KobbleStore, id: string) =>
-  join(store.root, "explorations", id, "reviews.json");
 const reviewersFile = (store: KobbleStore, name: string) =>
   join(store.root, "reviewers", name);
 
-// What the reviewers said about an exploration; none before one looked,
-// or when the file cannot be read.
-export function reviewsOf(store: KobbleStore, id: string): Reviews {
-  return readOr(reviewsFile(store, id), reviewsSchema, { reviews: [] });
-}
-
-export function saveReviews(
-  store: KobbleStore,
-  id: string,
-  reviews: Reviews,
-): Reviews {
-  if (!store.get("explorations", id))
-    throw new Refused(`There is no exploration “${id}”.`);
-  const before = reviewsOf(store, id);
-  const saved = write(
-    reviewsFile(store, id),
-    reviewsSchema,
-    reviews,
-    "reviews.json",
-  );
-  logged(store, id, () => reviewEvents(before, saved));
-  return saved;
-}
-
-// What the team decided about the reviewers' notes, oldest first.
+// What the team decided about the Expert's points, oldest first.
 export function decisionsOf(store: KobbleStore): Decisions {
   return readOr(reviewersFile(store, "decisions.json"), decisionsSchema, {
     decisions: [],
@@ -118,26 +89,26 @@ export function saveHouseRules(
   return saved;
 }
 
-// How the reviewers work for this factory; they speak up on their own
-// unless the team switched it off.
-export function reviewerSettingsOf(store: KobbleStore): ReviewerSettings {
-  return readOr(reviewersFile(store, "settings.json"), reviewerSettingsSchema, {
+// How the Expert works for this factory; it jumps in by itself unless the
+// team switched it off.
+export function expertSettingsOf(store: KobbleStore): ExpertSettings {
+  return readOr(reviewersFile(store, "settings.json"), expertSettingsSchema, {
     speakUp: true,
   });
 }
 
-export function saveReviewerSettings(
+export function saveExpertSettings(
   store: KobbleStore,
-  settings: ReviewerSettings,
-): ReviewerSettings {
-  const before = reviewerSettingsOf(store);
+  settings: ExpertSettings,
+): ExpertSettings {
+  const before = expertSettingsOf(store);
   const saved = write(
     reviewersFile(store, "settings.json"),
-    reviewerSettingsSchema,
+    expertSettingsSchema,
     settings,
-    "The reviewers' settings",
+    "The Expert's settings",
   );
-  logged(store, null, () => reviewerSettingEvents(before, saved));
+  logged(store, null, () => expertSettingEvents(before, saved));
   return saved;
 }
 

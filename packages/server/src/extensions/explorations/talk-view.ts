@@ -54,8 +54,18 @@ export function viewOf(
 }
 
 // Who said it, as conversation.md keeps it and as the talk has it.
-const KEPT = { coach: "kobold", owner: "you", tinker: "tinker" } as const;
-const IN_TALK = { kobold: "coach", you: "owner", tinker: "tinker" } as const;
+const KEPT = {
+  coach: "kobold",
+  owner: "you",
+  tinker: "tinker",
+  expert: "expert",
+} as const;
+const IN_TALK = {
+  kobold: "coach",
+  you: "owner",
+  tinker: "tinker",
+  expert: "expert",
+} as const;
 
 export function keptAs(message: CoachMessage): Said {
   return { ...message, from: KEPT[message.from] };

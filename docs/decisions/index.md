@@ -30,4 +30,5 @@ one choice each, with the options considered and the reasons.
 - [0021: Kobble upgrades itself as a pull request, without a card](0021-kobble-upgrades-itself.md)
 - [0022: The builder may merge its own passing work (merge on green)](0022-merge-on-green.md)
 - [0023: A factory can keep its cards and code on this computer only](0023-a-factory-on-this-computer-only.md)
-- [0024: Reviewers are called over while the team plans, not run as a step](0024-reviewers-are-called-over.md)
+- [0024: Reviewers are called over while the team plans, not run as a step](0024-reviewers-are-called-over.md) (superseded by 0025)
+- [0025: One Expert in the group chat, jumping in only when it matters](0025-one-expert-in-the-group-chat.md)

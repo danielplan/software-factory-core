@@ -1,9 +1,10 @@
 // A factory with the example company's explorations, a pretend Claude
 // that plays the given turns, and short ways to press the explorations'
 // buttons and read their pages. Its prototypes' branches are in the
-// project, as they are once made.
+// project, as they are once made. The Expert does not jump in by itself
+// unless a test lets it (`expert`), so it takes no turn a test did not give.
 
-import { cpSync } from "node:fs";
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { KobbleStore, readCompany, saveCompany } from "@software-factory/core";
@@ -26,6 +27,7 @@ const NOT_RUNNING = 'echo "no server here" >&2; exit 1';
 export async function explorationsFactory(
   turns: Turn[] = [],
   start: string | null = NOT_RUNNING,
+  expert = false,
 ) {
   const pretend = pretendClaude(turns);
   // With Kobble's own extensions, Explorations among them.
@@ -34,6 +36,13 @@ export async function explorationsFactory(
   cpSync(join(ACME, "factory", "kobble"), join(root, "kobble"), {
     recursive: true,
   });
+  if (!expert) {
+    mkdirSync(join(root, "kobble", "reviewers"), { recursive: true });
+    writeFileSync(
+      join(root, "kobble", "reviewers", "settings.json"),
+      JSON.stringify({ speakUp: false }),
+    );
+  }
   if (start !== null) {
     const read = readCompany(join(root, "factory.json"));
     if ("problem" in read) throw new Error(read.problem);

@@ -1,7 +1,7 @@
 // The team's house rules: what it decided should always hold, which the
-// reviewers follow before their own rulebook. A reviewer proposes one from
-// what the team fixed and kept; the team says yes or no, and can say a
-// confirmed one in its own words or take it away.
+// Expert follows before its own rulebook. One is proposed from what the
+// team fixed and kept; the team says yes or no, and can say a confirmed
+// one in its own words or take it away.
 
 import { Pencil, X } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-import { SEATS } from "./who";
+import { EXPERT } from "./expert-face";
 
 type Rule = ExplorationPage["rules"][number];
 type Act = (act: string, text?: string) => Promise<void>;
@@ -37,19 +37,19 @@ export function HouseRulesList({ rules }: Readonly<{ rules: Rule[] }>) {
   const proposed = rules.filter((rule) => rule.state === "proposed");
   const confirmed = rules.filter((rule) => rule.state === "confirmed");
   return (
-    <section className="mt-4 rounded-2xl border border-dashed border-border bg-surface px-3.5 py-3">
+    <section className="mt-2 rounded-2xl border border-dashed border-border bg-surface px-3.5 py-3">
       <h3 className="text-[13.5px] font-semibold">
-        {t("explore.reviewers.rules.title")}
+        {t("explore.expert.rules.title")}
       </h3>
       <p className="text-[12px] text-muted-foreground">
-        {t("explore.reviewers.rules.about")}
+        {t("explore.expert.rules.about")}
       </p>
       {proposed.map((rule) => (
         <Proposed key={rule.id} rule={rule} />
       ))}
       {confirmed.length === 0 && proposed.length === 0 && (
         <p className="mt-2 text-[12.5px] text-muted-foreground">
-          {t("explore.reviewers.rules.none")}
+          {t("explore.expert.rules.none")}
         </p>
       )}
       {confirmed.length > 0 && (
@@ -63,33 +63,32 @@ export function HouseRulesList({ rules }: Readonly<{ rules: Rule[] }>) {
   );
 }
 
-// A rule a reviewer proposes: yes, it is a rule, or not right.
+// A rule proposed: yes, it is a rule, or not right.
 function Proposed({ rule }: Readonly<{ rule: Rule }>) {
   const t = useTranslation().t;
   const { act, problem } = useRuleAct(rule);
-  const who = rule.by === "all" ? null : SEATS[rule.by];
   return (
     <div className="mt-2 rounded-xl border border-border bg-card px-3 py-2.5 text-[13px]">
       <p
         className="text-[11.5px] font-semibold"
-        style={who ? { color: who.color } : undefined}
+        style={{ color: EXPERT.color }}
       >
-        {t("explore.reviewers.rules.proposes", {
-          name: t(`explore.reviewers.rules.by.${rule.by}`),
+        {t("explore.expert.rules.proposes", {
+          name: t(`explore.expert.rules.by.${rule.by}`),
         })}
       </p>
       <p className="mt-0.5 font-medium">{rule.text}</p>
       {rule.from.length > 0 && (
         <p className="text-[11.5px] text-muted-foreground">
-          {t("explore.reviewers.rules.from", { count: rule.from.length })}
+          {t("explore.expert.rules.from", { count: rule.from.length })}
         </p>
       )}
       <div className="mt-2 flex gap-1.5">
         <Button size="sm" onClick={() => act("confirm")}>
-          {t("explore.reviewers.rules.yes")}
+          {t("explore.expert.rules.yes")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => act("reject")}>
-          {t("explore.reviewers.rules.no")}
+          {t("explore.expert.rules.no")}
         </Button>
       </div>
       {problem && (
@@ -128,7 +127,7 @@ function Confirmed({ rule }: Readonly<{ rule: Rule }>) {
         <p className="min-w-0 flex-1">
           {rule.text}{" "}
           <span className="text-[11.5px] text-muted-foreground">
-            {t(`explore.reviewers.rules.by.${rule.by}`)}
+            {t(`explore.expert.rules.by.${rule.by}`)}
           </span>
           {problem && (
             <span className="block text-[12px] text-destructive">
@@ -139,7 +138,7 @@ function Confirmed({ rule }: Readonly<{ rule: Rule }>) {
       )}
       <button
         type="button"
-        aria-label={t("explore.reviewers.rules.change")}
+        aria-label={t("explore.expert.rules.change")}
         className="text-muted-foreground hover:text-foreground"
         onClick={() => {
           setEditing((now) => !now);
@@ -149,7 +148,7 @@ function Confirmed({ rule }: Readonly<{ rule: Rule }>) {
       </button>
       <button
         type="button"
-        aria-label={t("explore.reviewers.rules.remove")}
+        aria-label={t("explore.expert.rules.remove")}
         className="text-muted-foreground hover:text-destructive"
         onClick={() => {
           void act("remove");

@@ -259,128 +259,89 @@ Doodle checks that the idea still matches what the person wants:
   the goal still looks the same, and offers to say the goal anew or park
   the new direction as its own exploration.
 
-## The reviewers
+## The Expert
 
-Three reviewers sit **around the table** at the top of the board: the **UI
-expert** (how it looks and works for the customers), the **tech expert**
-(holes in how it works behind the screens) and the **product expert**
-(whether the plan makes sense as a whole for the business), and, with
-Testing, the **test user** (a persona who tries a prototype). Called over, not run as a step
-([decision 0024](../../decisions/0024-reviewers-are-called-over.md)):
+The **Expert** is one member of the exploration's group chat, beside the
+team, Doodle and Tinker
+([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
+which replaced the reviewers of decision 0024). It looks at three areas
+together: **product** (does it solve the customers' problem, is it worth
+it), **screens** (does it read and work on a phone, every state,
+accessibility) and **tech** (what is hard to build or undo: data, sign-in,
+payments, two people at once). Each point is tagged with its area, so the
+Expert can be split again later.
 
-- **Look at everything.** The button at the top of the Reviews panel (or
-  Doodle's `call_reviewer` with `all`, when the team asks what the experts
-  say) has the UI, product and tech experts look at the whole board at
-  once, each in a conversation of its own and in its own area, without
-  asking anything back. Once all three looked, a short conversation of its
-  own (no tools) picks **one short list**: at most three of their notes, the
-  most important first, each tagged with the expert it comes from, and the
-  notes of other experts that say the same folded into it
-  (`review-panel.ts`, `review-panel-runs.ts`); when it cannot, one note from
-  each expert is taken in turn. Every note stays one click away (See every
-  note). Doodle hears the short list and brings up one point at a time.
-- **Speaking up on their own.** A switch on the Reviews panel, on unless
-  the team switches it off (`kobble/reviewers/settings.json`). On, the
-  reviewers raise their hand by themselves as below; off, they only look
-  when asked (`review-hands.ts`).
-- **Calling one.** Drag it onto a thing on the board ("look here first";
-  onto the empty board: just a look), click it for a small box (where to look
-  first, and a question if you like), or ask Doodle, which calls it with
-  `call_reviewer`. No question is needed: it does its usual check. It always
-  looks at the whole board and picks what matters for its part (the UI
-  expert the screens, the tech expert the plan's Tech part, its choices and
-  the code, the product expert the plan as a whole: its rules, numbers and
-  what it is for). The test
-  user dropped on a prototype starts a test of it as the exploration's first
-  persona: use it the way you would on an ordinary day, with what the
-  prototype is for. A persona and the maker never work on the same
-  prototype at once: it is not tested while the maker changes it, and a
-  change asked while a persona tests it waits and starts by itself once the
-  test is done (`test-wait.ts`), so the persona never meets a page that is
-  gone or half changed. What the persona ran into comes back here, never
-  to Signals: the test user's look, with a note on the prototype for each
-  finding (where it happened, what happened, the test and its step), fixed
-  or kept like a reviewer's note, and Doodle hears it.
+- **Members.** The top of the chat shows the faces of Doodle, Tinker and
+  the Expert with "3 in the chat ▾"; the menu says in a line what each
+  does, has the Expert's **jumps in** box and the team's house rules
+  (`chat-members.tsx`).
+- **It jumps in only when it matters, at most once per moment**
+  (`expert.ts`): a new prototype made; a change that is a new screen,
+  layout or step (Doodle passes such a change on with `bigger`, and so are
+  another way and digging deeper); a tech choice drawn on the board (a
+  choice with `area: tech`, whose options differ in data, sign-in,
+  payments or outside services); and the team asking to hand off. Never
+  after a small fix. It waits while Doodle answers and looks, then posts,
+  once the chat is quiet; while it looks the chat shows **Expert is
+  thinking…**.
+- **At most one point.** In one moment it posts the one point the team
+  would regret not hearing (it hurts the customers, or it is costly to
+  change later). What is below that bar is folded under it as "N smaller
+  notes"; when nothing clears the bar it posts nothing. It never repeats
+  what the team already fixed, kept or decided.
+- **Asked any time.** "@Expert …" in the chat has it answer that question
+  with one point, in the same form, jumping in or not; Doodle takes no
+  turn for it. When the team asks Doodle in words, Doodle calls it with
+  `call_expert`.
+- **Jumps in** (`kobble/reviewers/settings.json`, `speakUp`), on unless the
+  team unticks it in the members menu; off, it only answers when asked.
+- **Its message** has the area, the point and what to do, its source, and
+  three buttons: **Fix it** hands the point to Tinker as a change on the
+  prototype it is about (Tinker's job message appears; a point about the
+  plan goes to Doodle as the team's words instead), **Keep it** marks it
+  decided, with an optional reason, and **Why?** has the Expert answer in
+  the chat, as a reply quoting the point (`expert-acts.ts`).
+- **Doodle takes no turn when the Expert posts.** It hears the point, and
+  what the team did with it, with the team's next words, as it hears
+  Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
+  depends on an idea the team may not know, Doodle explains it on the board
+  with a concept card (`explain_concept`), not the Expert.
 - **Looking.** Each look is a Claude Code conversation of its own,
-  read-only (no editing; git only to read the prototype's branch), with its
-  guide (`ui-expert.md`, `tech-expert.md`, `product-expert.md`). It reads the board, the plan
-  card, every prototype's code and the pictures of it running (it must open
-  them), the product, its notes before, what is new on the board since its
-  last look (`saw`), and the team's house rules and what it kept before for
-  a reason. While it looks, it
-  sits on the corner of the thing it was pointed at and says what it is
-  doing.
-- **How the tech expert thinks.** Like the developer sitting next to the
-  team, not a checklist: it imagines the feature went wrong a year from now,
-  plays the plan through situations (what is there already, the data,
-  growing and changing, something outside breaking, more than needed,
-  safety and privacy, running it, what the builder would guess), raises
-  what is **hard to undo** now and lets what is easy wait, and names the
-  trade-off and when the team's way is fine. Both reviewers search the web
-  whenever a fact makes a note sharper (general words only), and name the
-  established source they lean on (ATAM, ISO/IEC 25010, OWASP, GDPR; for
-  UI, usability heuristics and accessibility guidelines).
-- **How the product expert thinks.** Like an experienced product owner
-  sitting next to the team, because Doodle mostly does what the team says
-  and nobody else asks "does this add up?". It says back what the team wants
-  to achieve and asks of each part whether it serves it (what they need, not
-  only what they asked for), puts the plan's rules side by side with each
-  other and with the product's decisions, works one real example through the
-  numbers, and plays the cases through (undoing, zero/one/too many, time,
-  two at once, who pays and who gains, what is there already, what nobody
-  said). It leaves notes only when something does not add up; an empty
-  look is fine. When there is one obvious right way it says it in one plain
-  line; only when the ways lead to really different consequences does it
-  lay them out (two, rarely three) with what each gains and costs. An idea
-  the team may not know gets one plain sentence. It does not judge the look
-  or how it is
-  built. It names the method it leans on (jobs to be done, specification by
-  example, pre-mortem).
-- **Asking back.** When its judgement depends on one fact, it asks one
-  question on the board, answered there or in the panel; the same
-  conversation goes on.
-- **Notes.** At most three, each with where, what could happen, what to do
-  instead, the longer why, and where its knowledge came from (the
-  prototype, the code, the plan, the product's rules, general knowledge or
-  the web), and names the thing it is about. A pill on each thing counts the
-  open notes about it; the **Reviews** button
-  in the top bar opens them all: **Fix it** (passed to Doodle as the team's
-  words), **Keep it** (with why, if you like), **Why?**. A tech note also
-  says whether it is hard or easy to change later (`undo`) and when the
-  team's way is fine (`fineIf`); a tech note kept goes to Doodle, which
-  writes it on the plan card's Tech part as a decision taken knowingly,
-  with the team's reason and when to look at it again; a product note kept
-  goes the same way to the Product part.
-- **A raised hand.** A prototype made or changed makes the UI expert look by
-  itself; a new choice about how it works (`area: tech`) or a line written
-  in the plan's Tech part, the tech expert; a line written in the plan's
-  Product part, the product expert. It waits a moment (90 seconds),
-  looks at the whole board starting from what is new since its last look,
-  and does not look when nothing changed or more than once in ten minutes.
-  Its hand stays up until the team opens it.
-  Doodle hears the notes with the team's next words and takes up the first
-  when the topic at hand is settled.
-- **Where their knowledge comes from.** The UI expert has a rulebook
-  (`ui-rulebook.md`): Nielsen's usability heuristics, WCAG 2.2 AA, Apple's
-  and Material's platform guidelines and GOV.UK's proven patterns, each rule
-  with an id and its link, cited in a note's `source` (source kind
-  `rulebook`). The tech expert names the method or source it leans on.
-- **The decisions and the house rules.** Every Fix it, Keep it (with its
-  reason) and Open again is logged and never rewritten. Once every note of a
-  look is decided, a short conversation (`house-rules.md`) reads the log and
-  may propose a **house rule**, only from a reason the team gave or the same
-  decision twice, pointing at the decisions it came from. In the panel the
-  team says **Yes, that's a rule** or **Not right** (kept, so it is not
-  proposed again), and can say a confirmed rule in its own words or remove
-  it. Looks get the confirmed rules, which win over the rulebook, and the
-  notes kept for a reason.
+  read-only (no editing; git only to read the prototypes' branches), with
+  its guide `expert.md` and the rulebook for screens `ui-rulebook.md`
+  (Nielsen's usability heuristics, WCAG 2.2 AA, Apple's and Material's
+  platform guidelines, GOV.UK's patterns, each rule with an id). It reads
+  the moment or the question, the board, the plan card, every prototype's
+  code and the pictures of it running (it must open them), the chat lately,
+  its points before with what the team did, the house rules and the
+  product (`expert-prompt.ts`). The guide keeps the three areas' ways of
+  thinking: for product, what they want to achieve, rules side by side,
+  the sums and the cases; for screens, the main thing done on the device
+  people use, every state, accessibility; for tech, the pre-mortem, the
+  situations played through, what is hard to undo (and when the team's way
+  is fine), and the trade-off.
+- **The decisions and the house rules.** Every Fix it and Keep it is
+  logged and never rewritten (`kobble/reviewers/decisions.json`). A point
+  kept with a reason has a short conversation (`house-rules.md`) read the
+  log and maybe propose a **house rule**, only from a reason the team gave
+  or the same decision twice. In the members menu the team says **Yes,
+  that's a rule** or **Not right**, and can say a confirmed rule in its own
+  words or remove it. The Expert looks with the confirmed rules, which win
+  over its rulebook.
+- **Test it with a persona.** With Testing installed and a persona on the
+  exploration, a prototype's card has **Test it with a persona**: the
+  exploration's first persona uses it the way they would on an ordinary
+  day, with what the prototype is for. A persona and Tinker never work on
+  the same prototype at once: it is not tested while Tinker changes it, and
+  a change asked while a persona tests it waits until the test is done
+  (`test-wait.ts`). The test shows on the card; what the persona ran into
+  is told to Doodle with the team's next words, never to Signals
+  (`test-notes.ts`).
 
-Kept as `reviews.json` beside the board (`reviewSchema`, core
-`kobble/reviews.ts`), and for the whole factory
-`kobble/reviewers/decisions.json` and `kobble/reviewers/house-rules.json`,
-all in git; the server's side is `reviewers.ts`, `review-prompt.ts`,
-`review-panel.ts`, `review-panel-runs.ts`, `review-hands.ts`,
-`review-routes.ts` and `house-rules.ts`, the page's `reviewers/`.
+The points are kept in the chat (`conversation.md`, each with its point in
+a comment), and for the whole factory `kobble/reviewers/decisions.json`,
+`house-rules.json` and `settings.json` (the reviewers' folder, kept as it
+was), all in git.
 
 ## The hand-off
 
@@ -483,6 +444,6 @@ the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
 answer a choice (`choice-modes.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
-writer, the ideas plug, the reviewers (`reviewers.test.ts`), a prototype's changes in the board Doodle reads
+writer, the ideas plug, the Expert in the chat (`expert.test.ts`), a prototype's changes in the board Doodle reads
 (`prototype-changes-text.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.
