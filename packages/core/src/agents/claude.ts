@@ -2,6 +2,7 @@
 // settings of one run (one turn of a conversation) for any agent.
 
 import type { ClaudeResult } from "./events.ts";
+import { instructionsFile } from "./instructions-file.ts";
 
 // The factory's programs own every GitHub write, so an agent may not push or
 // use gh.
@@ -87,8 +88,12 @@ export function claudeArgs(options: RunOptions, input = false): string[] {
 function conversationArgs(options: RunOptions): string[] {
   const args: string[] = [];
   if (options.onText) args.push("--include-partial-messages");
+  // Through a file: on Windows they would make the command too long.
   if (options.instructions)
-    args.push("--append-system-prompt", options.instructions);
+    args.push(
+      "--append-system-prompt-file",
+      instructionsFile(options.instructions),
+    );
   if (options.session)
     args.push(
       options.session.resume ? "--resume" : "--session-id",
