@@ -345,6 +345,7 @@ export class TestRuns {
       ...rest,
       instructions: inLanguage(personaTestSkill()),
       session: { id: randomUUID(), resume: false },
+      once: true,
       timeLimitMs: timeLimitMs ?? DAY_LIMIT_MS,
       onActivity: () => {},
     });

@@ -41,6 +41,7 @@ import { LineAndRun } from "./run-link";
 
 export function CardPanel({
   number,
+  site,
   title,
   place,
   trace,
@@ -49,6 +50,9 @@ export function CardPanel({
   onDelete,
 }: Readonly<{
   number: number;
+  // The site the board lives on (GitHub, Jira), where the card opens too;
+  // none for a board kept on this computer.
+  site: string | null;
   // Shown at once, from the board, while the rest loads.
   title: string | null;
   // The board's column it is in, when the board shows it.
@@ -91,7 +95,7 @@ export function CardPanel({
       >
         <PanelHead
           number={number}
-          url={panel?.url ?? null}
+          away={site && panel?.url ? { url: panel.url, site } : null}
           onClose={onClose}
           chip={panel && <TypeMenu type={panel.type} onPick={pick} />}
         />
@@ -139,12 +143,12 @@ function useCloseOnEscape(onClose: () => void) {
 
 function PanelHead({
   number,
-  url,
+  away,
   chip,
   onClose,
 }: Readonly<{
   number: number;
-  url: string | null;
+  away: { url: string; site: string } | null;
   chip: ReactNode;
   onClose: () => void;
 }>) {
@@ -154,14 +158,14 @@ function PanelHead({
       <span className="text-[13px] text-muted-foreground">#{number}</span>
       {chip}
       <span className="flex-1" />
-      {url && (
+      {away && (
         <a
-          href={url}
+          href={away.url}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary"
         >
-          {t("factory.openOnGitHub")}{" "}
+          {t("factory.openOn", { site: away.site })}{" "}
           <ArrowUpRight className="size-3.5" aria-hidden />
         </a>
       )}

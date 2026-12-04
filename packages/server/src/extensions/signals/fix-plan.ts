@@ -85,6 +85,7 @@ export async function planFix(
     deny: ["Read(**/.env*)"],
     instructions: readFileSync(join(guidesFolder, "fix-plan.md"), "utf8"),
     session: { id: randomUUID(), resume: false },
+    once: true,
     timeLimitMs: TIME_LIMIT_MS,
     onActivity: () => {},
   });

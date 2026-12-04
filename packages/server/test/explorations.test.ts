@@ -326,7 +326,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     await agree("prototype-b", true);
     assert.match(
       String((await factory.press("/hand-off", { id: "X-1" })).body.error),
-      /No GitHub board is connected yet/,
+      /No board is connected yet/,
     );
     assert.equal(
       (

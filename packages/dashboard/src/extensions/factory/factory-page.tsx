@@ -1,4 +1,4 @@
-// Factory: the connected GitHub board, in four columns (To do, Building,
+// Factory: the connected board, in four columns (To do, Building,
 // Review, Done). Each card has its number and title, and either the
 // exploration and prototype it was handed off from (it opens it) or a red
 // Fix chip. The builder, which builds the cards in To do, has a quiet line
@@ -15,7 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type FactoryState, messageOf, post } from "@/api/client";
-import { boardOf } from "@/components/connected-board";
+import { elsewhereOf } from "@/lib/board-place";
 import { PageHead } from "@/components/layout/page-head";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ export function FactoryPage({
       say(messageOf(error));
     });
   };
-  const href = boardOf(state)?.href ?? null;
+  const away = elsewhereOf(state);
   const shown = problem ?? said ?? data?.problem ?? null;
   return (
     <>
@@ -72,7 +72,7 @@ export function FactoryPage({
           <>
             <HowItBuilds state={state} open={tab === "flow"} />
             {data?.connected && (
-              <Builder view={data} press={press} href={href} />
+              <Builder view={data} press={press} away={away} />
             )}
           </>
         }
@@ -84,6 +84,7 @@ export function FactoryPage({
       {open !== null && (
         <CardPanel
           number={open}
+          site={away?.site ?? null}
           {...knownOf(data, open)}
           onClose={() => {
             setOpen(null);
@@ -231,16 +232,16 @@ function Column({
   );
 }
 
-// The builder's quiet line and switch, Read it again, and the board on
-// GitHub.
+// The builder's quiet line and switch, Read it again, and the board where
+// it lives, when that is elsewhere.
 function Builder({
   view,
   press,
-  href,
+  away,
 }: Readonly<{
   view: FactoryView;
   press: (path: string, body?: object) => void;
-  href: string | null;
+  away: { href: string; site: string } | null;
 }>) {
   const t = useTranslation().t;
   const [reading, setReading] = useState(false);
@@ -279,10 +280,10 @@ function Builder({
         />
         {t("factory.readAgain")}
       </Button>
-      {href && (
+      {away && (
         <Button asChild variant="ring" size="pill">
-          <a href={href} target="_blank" rel="noreferrer">
-            {t("factory.openOnGitHub")}{" "}
+          <a href={away.href} target="_blank" rel="noreferrer">
+            {t("factory.openOn", { site: away.site })}{" "}
             <ArrowUpRight aria-hidden className="size-4" />
           </a>
         </Button>

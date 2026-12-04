@@ -1,6 +1,6 @@
 {
   "didNotWork": "Non ha funzionato",
-  "reading": "Leggo la bacheca su GitHub…",
+  "reading": "Leggo la bacheca…",
   "columns": {
     "todo": "Da fare",
     "building": "In costruzione",
@@ -16,7 +16,7 @@
   "nothingHere": "Niente qui",
   "showAll": "Mostra tutte e {{n}}",
   "readAgain": "Rileggi",
-  "openOnGitHub": "Apri su GitHub",
+  "openOn": "Apri su {{site}}",
   "builder": {
     "on": "Il costruttore prende le schede da Da fare",
     "off": "Il costruttore è spento",
@@ -25,8 +25,8 @@
     "building_other": "Costruisce {{count}} schede"
   },
   "notConnected": {
-    "title": "Ancora nessuna bacheca GitHub collegata.",
-    "text": "Il lavoro della fabbrica vive su una bacheca GitHub: correzioni e prototipi consegnati vanno nella colonna Da fare, e il costruttore li prende da lì.",
+    "title": "Ancora nessuna bacheca collegata.",
+    "text": "Il lavoro della fabbrica vive su una bacheca: correzioni e prototipi consegnati vanno nella colonna Da fare, e il costruttore li prende da lì.",
     "connect": "Collega una bacheca"
   },
   "card": {

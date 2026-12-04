@@ -98,6 +98,7 @@ export function specWriter(options: {
       deny: ["Read(**/.env*)"],
       instructions: readFileSync(join(guidesFolder, "handoff-spec.md"), "utf8"),
       session: { id: randomUUID(), resume: false },
+      once: true,
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: options.onActivity ?? (() => {}),
     });

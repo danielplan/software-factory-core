@@ -260,6 +260,46 @@ test("the board work is put together from a factory with a connected board, and 
   assert.equal(connected.view(), null);
 });
 
+// Connecting writes board.json first and names the tracker in the company
+// file after, each followed by a reload: the board connects on the second,
+// with no restart.
+test("the board work connects once the tracker is named after its board was written", () => {
+  const project = mkdtempSync(join(tmpdir(), "work-"));
+  const root = join(project, "factory");
+  mkdirSync(root);
+  const company = (tracker: string) => {
+    writeFileSync(
+      join(root, "factory.json"),
+      JSON.stringify({ name: "Co", about: "A test.", tracker, kits: [] }),
+    );
+  };
+  company("none");
+  const { cli } = pretendCli({});
+  const github = githubAddOn(cli);
+  const connected = new ConnectedWork({
+    project,
+    cli,
+    claude: { run: () => Promise.resolve({ ok: true, text: "" }) },
+    available: { kits: [], extensions: [github.extension] },
+    onChange: () => undefined,
+    codeHosts: slotFillers([github]).code,
+    boards: slotFillers([github]).tasks,
+  });
+  connected.connect(root);
+  writeFileSync(
+    join(root, "board.json"),
+    JSON.stringify({
+      github: { repository: "o/r", board: 1, label: "*", stages: {} },
+    }),
+  );
+  connected.connect(root);
+  assert.equal(connected.view(), null);
+  company("github");
+  connected.connect(root);
+  assert.notEqual(connected.view(), null);
+  connected.stop();
+});
+
 test("a failed check's report shows the lines that name what failed, then its summary", () => {
   const output = [
     "ok 1 adds",

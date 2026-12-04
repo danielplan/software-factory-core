@@ -137,6 +137,7 @@ export class FeedbackArrivals {
         tools: [],
         instructions: INSTRUCTIONS,
         session: { id: randomUUID(), resume: false },
+        once: true,
         timeLimitMs: MATCH_WITHIN_MS,
         onActivity: () => {},
       })

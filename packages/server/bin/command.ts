@@ -109,7 +109,8 @@ console.log(
 );
 if (!values["no-open"] && !headless) openInBrowser(result.address);
 
-for (const signal of ["SIGINT", "SIGTERM"] as const)
+// Closing the window (SIGHUP) stops it the same way as Ctrl+C.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
     void result.stop().then(() => process.exit(0));
   });

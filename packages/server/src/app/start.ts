@@ -212,8 +212,13 @@ function stopper(
   server: Server,
 ): () => Promise<void> {
   return () => {
-    session.close();
-    claude.stop?.();
+    // Claude Code goes even when something else would not stop cleanly: a
+    // kobold left running would outlive the factory.
+    try {
+      session.close();
+    } finally {
+      claude.stop?.();
+    }
     server.closeAllConnections();
     return new Promise<void>((resolve) => {
       server.close(() => {

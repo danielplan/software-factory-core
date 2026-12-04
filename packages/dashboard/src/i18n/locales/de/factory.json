@@ -1,6 +1,6 @@
 {
   "didNotWork": "Das hat nicht geklappt",
-  "reading": "Lese das Board auf GitHub…",
+  "reading": "Lese das Board…",
   "columns": {
     "todo": "Zu erledigen",
     "building": "Im Bau",
@@ -16,7 +16,7 @@
   "nothingHere": "Hier ist nichts",
   "showAll": "Alle {{n}} zeigen",
   "readAgain": "Neu lesen",
-  "openOnGitHub": "Auf GitHub öffnen",
+  "openOn": "Auf {{site}} öffnen",
   "builder": {
     "on": "Der Baumeister nimmt Karten aus Zu erledigen",
     "off": "Der Baumeister ist aus",
@@ -24,8 +24,8 @@
     "building_other": "Baut {{count}} Karten"
   },
   "notConnected": {
-    "title": "Noch kein GitHub-Board verbunden.",
-    "text": "Die Arbeit der Fabrik lebt auf einem GitHub-Board: Behebungen und übergebene Prototypen kommen in die Spalte Zu erledigen, und der Baumeister nimmt sie von dort.",
+    "title": "Noch kein Board verbunden.",
+    "text": "Die Arbeit der Fabrik lebt auf einem Board: Behebungen und übergebene Prototypen kommen in die Spalte Zu erledigen, und der Baumeister nimmt sie von dort.",
     "connect": "Ein Board verbinden"
   },
   "card": {

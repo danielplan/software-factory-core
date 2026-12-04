@@ -3,8 +3,9 @@
 // start on every turn makes the owner wait. Used like Claude.run: each
 // conversation (session id) keeps its own Claude Code process, which takes the
 // turns over standard input (stream-json) one at a time and closes after a
-// while without turns. A process that stopped is started again on the next
-// turn and continues the same conversation.
+// while without turns, or at once after a one-off run (`once`). A process
+// that stopped is started again on the next turn and continues the same
+// conversation.
 
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -194,8 +195,9 @@ export class WarmClaude {
       open.child.stdin.write(userLine(options.prompt));
     }).then((result) => {
       const done = result as ClaudeResult;
-      // A failed turn (for example a lost conversation) starts afresh next time.
-      if (!done.ok) this.close(id);
+      // A failed turn (for example a lost conversation) starts afresh next
+      // time; a one-off run has no next turn, so its Claude Code goes too.
+      if (!done.ok || options.once) this.close(id);
       else if (this.open.get(id) === open && !open.closed)
         open.idle = setTimeout(() => {
           this.close(id);

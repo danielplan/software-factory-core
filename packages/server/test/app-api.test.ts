@@ -391,7 +391,7 @@ test("a broken board says what went wrong", async () => {
     ...stand.reach,
     work: () => null,
     cards: () => {
-      throw new Refused("No GitHub board is connected yet.");
+      throw new Refused("No board is connected yet.");
     },
   };
   const failing: AppReach = {

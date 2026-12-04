@@ -87,7 +87,9 @@ place in the sidebar: it lives only in the chat, its face drawn there
   live app.
 - **Sieve** today only matches the feedback board's posts to personas; the
   "already" check for new signals is a plain rule
-  (`packages/core/src/kobble/already.ts`).
+  (`packages/core/src/kobble/already.ts`). Sorting the new signals is left
+  to a person, so Sieve is never shown at work on them: it rests, and its
+  card says how many wait for you on Signals.
 
 ## Without a face
 

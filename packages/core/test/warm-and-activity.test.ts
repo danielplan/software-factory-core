@@ -12,7 +12,12 @@ import { claudeArgs, describeEvent, WarmClaude } from "../src/index.ts";
 // few words streamed, then a result. "(stop)" in a turn makes it exit;
 // "(hold)" makes it wait for the next message, then answer both at once.
 function pretendClaude() {
-  const started: { args: string[]; cwd: string; turns: string[] }[] = [];
+  const started: {
+    args: string[];
+    cwd: string;
+    turns: string[];
+    killed: boolean;
+  }[] = [];
   const start = (_executable: string, args: string[], cwd: string) => {
     const stdin = new PassThrough();
     const stdout = new PassThrough();
@@ -21,12 +26,13 @@ function pretendClaude() {
       stdout,
       stderr: new PassThrough(),
       kill() {
+        record.killed = true;
         stdout.end();
         setImmediate(() => child.emit("close", null));
         return true;
       },
     });
-    const record = { args, cwd, turns: [] as string[] };
+    const record = { args, cwd, turns: [] as string[], killed: false };
     started.push(record);
     let buffer = "";
     stdin.on("data", (chunk: Buffer) => {
@@ -255,6 +261,23 @@ test("a conversation closes after a while without turns", async () => {
   await warm.run({ ...base, prompt: "B", session: { id: "a", resume: true } });
   assert.equal(pretend.started.length, 2);
   warm.stop();
+});
+
+// A one-off run (a quick look, a judge, a test's day) has no next turn: its
+// Claude Code is not kept waiting for one, so no process outlives the run.
+test("a one-off run closes its Claude Code as soon as it answers", async () => {
+  const pretend = pretendClaude();
+  const warm = new WarmClaude("claude", { start: pretend.start });
+  const kept = { ...base, prompt: "A", session: { id: "a", resume: false } };
+  assert.equal((await warm.run(kept)).ok, true);
+  const once = { ...base, prompt: "B", session: { id: "b", resume: false } };
+  assert.equal((await warm.run({ ...once, once: true })).ok, true);
+  assert.deepEqual(
+    pretend.started.map((one) => one.killed),
+    [false, true],
+  );
+  warm.stop();
+  assert.equal(pretend.started[0]!.killed, true);
 });
 
 const workspace = "C:\\work\\build";
