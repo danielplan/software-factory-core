@@ -63,6 +63,15 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   (`packages/server/src/updates/self-upgrade.ts`,
   `packages/server/src/updates/kobble-release.ts`;
   [decision 0021](../../decisions/0021-kobble-upgrades-itself.md)).
+- **An open page after an update** shows the new Kobble by itself. The
+  factory serves `index.html` with `Cache-Control: no-cache` (asked for
+  again every time) and the built files under `assets/`, whose names carry
+  their content's hash, as immutable. When the page's stream of changes
+  connects again after the factory restarted, the factory says which build
+  it serves; a page still on an older one reloads itself, once per build
+  (`packages/server/src/app/page-build.ts`,
+  `packages/dashboard/src/api/page-build.ts`;
+  [decision 0039](../../decisions/0039-an-open-page-follows-the-update.md)).
 - **What's new in Kobble** shows what each version changed, in the
   person's language (else in English): the notes of Kobble's GitHub
   releases, read through the code host of the `code` slot after each look
