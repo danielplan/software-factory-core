@@ -32,7 +32,8 @@ Each new signal goes through the **"already" check**
 that covers at least half of the signal's content words, or a fixed signal
 that says nearly the same. The row then says where it already is. **Sieve**,
 the sorter, is to take this over; today it only matches the feedback board's
-posts to personas.
+posts to personas. Until then Sieve rests and its card says how many new
+signals wait for you; it is never shown sorting them.
 
 ## What the team does with one
 

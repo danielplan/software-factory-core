@@ -18,7 +18,7 @@ import {
   makerNow,
   makerTag,
   minutesLeft,
-  sorterNow,
+  sorterLast,
   testerNow,
   testerTag,
 } from "../src/lib/meet-view.ts";
@@ -91,9 +91,10 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(testerNow([], en), null);
   assert.equal(testerNow(["Mia"], en), "Living a few days as Mia");
   assert.equal(testerNow(["Mia", "Omar"], en), "Testing with 2 personas");
-  assert.equal(sorterNow(0, en), null);
-  assert.equal(sorterNow(1, en), "Sorting 1 new signal");
-  assert.equal(sorterNow(4, en), "Sorting 4 new signals");
+  // New signals wait for a person: Sieve is never shown at work on them.
+  assert.equal(sorterLast(0, en), null);
+  assert.equal(sorterLast(1, en), "1 new signal waits for you on Signals");
+  assert.equal(sorterLast(4, en), "4 new signals wait for you on Signals");
 });
 
 test("the row of faces has everybody, Tinker always there, right after Doodle", () => {
@@ -248,7 +249,7 @@ test("every line is written in all three languages", () => {
     (m: typeof en) => makerNow({ version: "A", doing: null }, m),
     (m: typeof en) => testerNow(["Mia"], m),
     (m: typeof en) => testerNow(["Mia", "Omar"], m),
-    (m: typeof en) => sorterNow(2, m),
+    (m: typeof en) => sorterLast(2, m),
     (m: typeof en) => builtLast(work([card(1, "done")]), m),
     (m: typeof en) => exploredLast([{ title: "x" }], m),
   ];

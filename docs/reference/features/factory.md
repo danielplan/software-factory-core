@@ -21,6 +21,14 @@ or a fixed signal). A card at work shows only its small Building mark and
 light, and the page's header says "Building 1 card" (or how many): which step
 the builder is on is not said on the board.
 
+The page's words follow the connected board: a board on GitHub (or Jira)
+has **Open on GitHub** in the header and on each card's panel; a board kept
+on this computer has none, since this page is the board
+(`lib/board-place.ts`). Without a board the page says "No board is connected
+yet" and leads to connecting one. Connecting a board takes effect at once:
+the builder reads it as soon as both board.json and the company file name it
+(`builder/connect-work.ts`), with no restart.
+
 A card opens in a side panel in a few parts, top to bottom: its head (number,
 the type as a chip that opens the three types, the title and one plain
 status line with an icon, such as "Building, session 2 of 3", "Waiting for
@@ -231,7 +239,8 @@ branch in the factory's copy.
 Checked by tests: the builder's rules (`builder.test.ts`, `board-rules.test.ts`),
 branches and pushes through the hooks (`branches.test.ts`), sessions and the
 usage limit, stuck cards and answers, the card look, the panel's status and
-note lines (`card-view.test.ts`) and the kobolds' calm words
-(`meet-view.test.ts`). Not built: reading
+note lines (`card-view.test.ts`), the kobolds' calm words
+(`meet-view.test.ts`), the board's place (`board-place.test.ts`) and a
+board connecting without a restart (`builder-github.test.ts`). Not built: reading
 Jira's cards; a code host on the internet other than GitHub. A board and
 code host on this computer only (`local-add-on.test.ts`).

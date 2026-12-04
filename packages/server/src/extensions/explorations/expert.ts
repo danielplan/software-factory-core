@@ -135,6 +135,7 @@ export class ExpertInChat {
         ...LOOK_RIGHTS,
         instructions: expertGuide(),
         session: { id: randomUUID(), resume: false },
+        once: true,
         timeLimitMs: TIME_LIMIT_MS,
         onActivity: () => undefined,
       })

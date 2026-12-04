@@ -15,6 +15,7 @@ import {
   type KobbleSignal,
   mergesOnGreen,
   parallelCards,
+  readCompany,
   Workspace,
 } from "@software-factory/core";
 
@@ -140,6 +141,12 @@ function readEachJob(root: string, available: Available) {
   };
 }
 
+// The tracker the company file names, or none when it cannot be read.
+function trackerIn(root: string): string | null {
+  const read = readCompany(join(root, "factory.json"));
+  return "problem" in read ? null : read.company.tracker;
+}
+
 // Where the builder's working copies are, next to the project.
 export const copiesFolder = (project: string) =>
   join(dirname(project), `${basename(project)}-factory-copies`);
@@ -157,7 +164,7 @@ export class ConnectedWork {
   private signals: Signals | null = null;
   // The factory's own address, once it listens: where gh sends signals.
   private base: string | null = null;
-  // The board it was connected to, to see when it changes.
+  // The tracker and board it was connected to, to see when they change.
   private board = "";
   // The issues Kobble waits for "did it work?" about, once the records are
   // served (the board may connect before).
@@ -222,9 +229,11 @@ export class ConnectedWork {
   }
 
   // Connects to the factory's board, again when the board changed (the
-  // owner connected another one, or changed board.json by hand).
+  // owner connected another one, or changed board.json by hand) or the
+  // tracker did: connecting writes board.json before the company file
+  // names the tracker, and the board must follow both at once.
   connect(root: string): void {
-    const board = JSON.stringify(readBoard(root));
+    const board = JSON.stringify([trackerIn(root), readBoard(root)]);
     if (board === this.board) return;
     this.stop();
     this.board = board;

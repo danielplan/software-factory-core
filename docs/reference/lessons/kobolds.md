@@ -17,6 +17,15 @@
   always has a session id, and a job that fails is said once on the card,
   never tried again on every reading. (The in-card reply was later replaced
   by Ask Sprocket.)
+- **Sieve looked stuck.** The page showed Sieve "Sorting 2 new signals"
+  for as long as new signals waited, though nothing sorts them on its own:
+  a person does (Fix, Explore, Dismiss). Meanwhile one-off runs (Bolt's
+  quick look before Fix, the spec writer, the Expert, a test's day) kept
+  their Claude Code open for 15 minutes waiting for a turn that never
+  comes. Keep: a kobold is shown at work only while something of its own
+  runs, and what waits for a person is said as waiting; a one-off run says
+  `once`, so its Claude Code closes when it answers, and stopping the
+  factory (Ctrl+C, closing its window) stops every Claude Code it started.
 - **The builder rebuilt screens the team had already agreed.** A prototype
   never marked agreed, or agreed while the hand-off was already writing the
   card, reached the builder as "not the reference", and it wrote the

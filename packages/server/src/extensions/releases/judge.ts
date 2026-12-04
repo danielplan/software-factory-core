@@ -115,6 +115,7 @@ export class Judge {
         tools: [],
         instructions: inLanguage(RULE),
         session: { id: randomUUID(), resume: false },
+        once: true,
         timeLimitMs: TIME_LIMIT_MS,
         onActivity: () => {},
       })

@@ -54,14 +54,14 @@
     "makerAtWork": "Version {{version}}: bei der Arbeit",
     "tester": "Lebt ein paar Tage als {{persona}}",
     "testers_one": "Testet mit {{count}} Persona",
-    "testers_other": "Testet mit {{count}} Personas",
-    "sorter_one": "Sortiert {{count}} neues Signal",
-    "sorter_other": "Sortiert {{count}} neue Signale"
+    "testers_other": "Testet mit {{count}} Personas"
   },
   "last": {
     "builder": "Hat Karte #{{number}} gebaut, „{{title}}“",
     "explorer": "Hat „{{title}}“ durchdacht",
-    "maker": "Hat den Prototyp „{{label}}“ gemacht"
+    "maker": "Hat den Prototyp „{{label}}“ gemacht",
+    "sorter_one": "{{count}} neues Signal wartet auf dich bei Signale",
+    "sorter_other": "{{count}} neue Signale warten auf dich bei Signale"
   },
   "calm": {
     "support": "Beantwortet eine Frage",

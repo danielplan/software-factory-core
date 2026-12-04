@@ -1,6 +1,6 @@
 {
   "didNotWork": "That did not work",
-  "reading": "Reading the board on GitHub…",
+  "reading": "Reading the board…",
   "columns": {
     "todo": "To do",
     "building": "Building",
@@ -16,7 +16,7 @@
   "nothingHere": "Nothing here",
   "showAll": "Show all {{n}}",
   "readAgain": "Read it again",
-  "openOnGitHub": "Open on GitHub",
+  "openOn": "Open on {{site}}",
   "builder": {
     "on": "The builder takes cards from To do",
     "off": "The builder is off",
@@ -24,8 +24,8 @@
     "building_other": "Building {{count}} cards"
   },
   "notConnected": {
-    "title": "No GitHub board is connected yet.",
-    "text": "The factory's work lives on a GitHub board: fixes and handed-off prototypes go to its To do column, and the builder takes them from there.",
+    "title": "No board is connected yet.",
+    "text": "The factory's work lives on a board: fixes and handed-off prototypes go to its To do column, and the builder takes them from there.",
     "connect": "Connect a board"
   },
   "card": {

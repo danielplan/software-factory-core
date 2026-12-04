@@ -78,7 +78,7 @@ export function FromBoard({
       <RemoveRow
         path="/api/kobble/factory/delete"
         body={{ number: idea.number }}
-        what={t("explore.closeOnGitHub")}
+        what={t("explore.closeOnBoard")}
         onGone={setGone}
         onProblem={setProblem}
       />

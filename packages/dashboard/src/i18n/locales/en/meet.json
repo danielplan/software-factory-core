@@ -54,14 +54,14 @@
     "makerAtWork": "Version {{version}}: at work",
     "tester": "Living a few days as {{persona}}",
     "testers_one": "Testing with {{count}} persona",
-    "testers_other": "Testing with {{count}} personas",
-    "sorter_one": "Sorting {{count}} new signal",
-    "sorter_other": "Sorting {{count}} new signals"
+    "testers_other": "Testing with {{count}} personas"
   },
   "last": {
     "builder": "Built card #{{number}}, “{{title}}”",
     "explorer": "Thought through “{{title}}”",
-    "maker": "Made prototype “{{label}}”"
+    "maker": "Made prototype “{{label}}”",
+    "sorter_one": "{{count}} new signal waits for you on Signals",
+    "sorter_other": "{{count}} new signals wait for you on Signals"
   },
   "calm": {
     "support": "Answering a question",

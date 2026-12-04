@@ -71,6 +71,7 @@ export async function lookBack(
       tools: [],
       instructions: inLanguage(RULE),
       session: { id: randomUUID(), resume: false },
+      once: true,
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: () => {},
     })

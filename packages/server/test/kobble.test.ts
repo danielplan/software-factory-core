@@ -192,7 +192,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
       id: "S-0008",
     });
     assert.equal(fixed.status, 409);
-    assert.match(String(fixed.body.error), /^No GitHub board is connected/);
+    assert.match(String(fixed.body.error), /^No board is connected/);
     assert.equal(factory.store.get("signals", "S-0008")?.status, "new");
 
     // Already explored in X-1: added to it.
