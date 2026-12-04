@@ -92,10 +92,13 @@ export function nodesOf(
   marks: { pointed: string | null; attached: string[] },
 ): ThingNode[] {
   const before = new Map(earlier.map((node) => [node.id, node]));
-  // The problem only once it is said: a new exploration opens on an
-  // empty canvas.
+  // The problem only once it is said, and the goal with it (or once Doodle
+  // asked about it): a new exploration opens on an empty canvas.
   const drawn = page.board.things.filter(
-    (thing) => !(thing.kind === "problem" && unsaid(page)) && !onLayer(thing),
+    (thing) =>
+      !(thing.kind === "problem" && unsaid(page)) &&
+      !(thing.kind === "goal" && unsaid(page) && !goalSaid(page)) &&
+      !onLayer(thing),
   );
   return drawn.map((thing) => {
     const was = before.get(thing.id);
@@ -130,6 +133,12 @@ function unsaid(page: ExplorationPage): boolean {
   );
 }
 
+// Doodle asked about the goal, or someone said it.
+function goalSaid(page: ExplorationPage): boolean {
+  const goal = page.exploration.goal;
+  return Boolean(goal?.text || goal?.asked);
+}
+
 export function edgesOf(page: ExplorationPage): Edge[] {
   const agreed = new Set(
     page.board.things
@@ -156,6 +165,8 @@ export function nameOf(thing: Thing, kinds: TFunction = ENGLISH): string {
   switch (thing.kind) {
     case "problem":
       return kinds("explore.kinds.problem");
+    case "goal":
+      return kinds("explore.kinds.goal");
     case "heard":
       return kinds("explore.kinds.heard");
     case "note":

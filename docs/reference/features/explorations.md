@@ -15,7 +15,7 @@ Explorations until someone explores it.
 ## The whiteboard
 
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
-and zoom). On it: the problem, what was heard, choices with options A, B,
+and zoom). On it: the problem, the **Goal card** beside it (below), what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
 each option is a short title of a few words, at most 60 letters (a letter
@@ -146,8 +146,11 @@ far, or not talked about yet; the Explorations list shows the same three
 marks on each exploration.
 
 - Doodle writes it with `write_card` (a part at a time: lines added,
-  changed by id, removed), reads `past_builds` and gives `estimate_card`
-  (and, over the team's limit, two to five parts). Its instructions show
+  changed by id, removed). Only once the plan is done, right before it
+  offers to hand off, it reads `past_builds` and gives `estimate_card`
+  (and, over the team's limit, two to five parts); while planning it says
+  nothing about the builder's time or the team's limit, and the card it
+  reads every turn says so. Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
 - Each part explains itself with up to three **pictures**, Mermaid
@@ -263,26 +266,62 @@ When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
 prototype in the real app, with variants to switch between: see
 [prototypes](prototypes.md).
 
-Doodle checks that the idea still matches what the person wants:
+## The goal first
 
-- **The goal behind it.** For a new app or a big change, Doodle first
-  guesses what the person wants to achieve ("I think you want this so
-  that …"), says whether an existing product could already carry it, and
-  keeps the guess as a proposed **Goal:** line in the plan card's Product
-  part until the person confirms or corrects it.
+Doodle's job is the point of the change, not to carry out a request as it
+is asked
+([decision 0026](../../decisions/0026-doodle-asks-the-goal-the-expert-punches-holes.md)):
+
+- **It asks first.** On a new exploration (from a sentence, a signal, the
+  Backlog or Sprocket), and when a request changes direction, Doodle's
+  first answer asks about the goal, before it reads the product's code,
+  draws or offers choices: what should be better, for whom, and how they
+  would notice. One short question at a time, in plain words; it may offer
+  two or three tap answers drawn from what it knows, but never writes a
+  guessed goal as if agreed. Each turn reminds it while the goal is open
+  (`turn-prompt.ts`); the first look of a started exploration asks it too.
+- **The Goal card** sits beside the problem on every board (a `goal`
+  thing, its words in the exploration's record, `goal: {text, agreed,
+asked}`, `goals.ts`). Doodle keeps it with `set_goal`: the question it
+  asked (the card shows the goal open, with the question), the person's
+  own words, and agreed once they say it is right; new words are open
+  again until agreed. The person can write the goal on the card in their
+  own words (the pencil; `POST /api/kobble/explorations/goal`), which
+  agrees to it, and Doodle hears it with their next words. It stays on the
+  board (it cannot be taken off), shows once the problem is said or Doodle
+  asked, and the spec the builder gets opens with it (`### Goal`). It
+  replaces the "Goal:" line Doodle wrote on the plan card's Product part
+  before.
+- **Weighed against it.** A choice's first point is how well each option
+  serves the goal ("Serves the goal"), and Doodle recommends the one that
+  serves it best, naming the goal.
+- **Push back.** When a request does not serve the agreed goal, Doodle
+  says so in a line, with what might serve it better (`push_back`, which
+  only notes it for the usage log); the team decides, and Doodle goes on
+  with what they choose.
+- **Light.** A small change on a clear goal (a word, a colour, the next
+  step of an agreed plan) is the short path: no goal questions again.
 - **Step back on a long chain.** The board Doodle reads lists what the
   team asked to change on each prototype, in order (the first two and the
   last three once there are more than six). After about five changes,
   Doodle says in one line what moved since the first version and whether
-  the goal still looks the same, and offers to say the goal anew or park
-  the new direction as its own exploration.
+  it still serves the goal, and offers to say the goal anew or park the
+  new direction as its own exploration.
 
 ## The Expert
 
 The **Expert** is one member of the exploration's group chat, beside the
 team, Doodle and Tinker
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
-which replaced the reviewers of decision 0024). It looks at three areas
+which replaced the reviewers of decision 0024). **Its job is to punch holes
+in the plan** ([decision 0026](../../decisions/0026-doodle-asks-the-goal-the-expert-punches-holes.md)):
+once there is a plan, a prototype, a tech choice or a hand-off, it tries to
+break it (what fails, forgotten cases such as empty, old or missing data,
+errors, no connection, many items or permissions, what is hard to undo,
+what the data or tech cannot do, what a real person would trip over), and
+holds it against the agreed goal on the Goal card ("this does not reach
+the goal because …"). It never asks about the goal or restates the
+problem: that is Doodle's. It looks at three areas
 together: **product** (does it solve the customers' problem, is it worth
 it), **screens** (does it read and work on a phone, every state,
 accessibility) and **tech** (what is hard to build or undo: data, sign-in,
@@ -487,7 +526,7 @@ The page shows each step of the hand-off while it runs.
 | The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `card.ts`, `card-tools.ts`, `choice-modes.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
 | The board shape | `packages/core/src/kobble/board-shape.ts`                                                                                                                                              |
 | The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                                                              |
-| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/handoff-spec.md` (the card)                                                                            |
+| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/expert.md` (the Expert), `packages/skills/guides/handoff-spec.md` (the card)                           |
 | The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `card.json`, `conversation.md`, `pictures/`, `handoff.md`                                                      |
 
 The routes are under `/api/kobble/explorations` and
@@ -504,6 +543,6 @@ answer a choice (`choice-modes.test.ts`), an option's short title
 (`choice-option-names.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
-writer, the ideas plug, the Expert in the chat (`expert.test.ts`), a prototype's changes in the board Doodle reads
+writer, the ideas plug, the Expert in the chat (`expert.test.ts`), the goal first, the Goal card, the push-back in the usage log, the Expert's holes-only guide and the estimate only at hand-off (`exploration-goal.test.ts`), a prototype's changes in the board Doodle reads
 (`prototype-changes-text.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.

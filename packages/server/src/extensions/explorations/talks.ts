@@ -32,6 +32,7 @@ import { CHANGE_WORDS, startedWords } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
+import { goalTools } from "./goals.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
@@ -187,7 +188,7 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the problem and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
+      "We start this exploration. Read the problem and what we heard, then, before you read the product's code, draw or offer choices, ask about the goal first, as your guide says: one short question (what should be better, for whom, how they would notice), kept on the Goal card with set_goal.",
     );
   }
 
@@ -239,6 +240,7 @@ export class ExplorationTalks {
         this.expert.ask(id, asked);
         return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
       },
+      ...goalTools({ ...this.options, id, look: () => this.look(id) }),
       ...cardTools({
         ...this.options,
         id,
