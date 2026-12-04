@@ -72,3 +72,29 @@ test("a maker picked up again is told to carry on from its edits", async () => {
     factory.close();
   }
 });
+
+test("the maker keeps a prototype's variant in the page address, never in the tab's storage", async () => {
+  const factory = await explorationsFactory();
+  try {
+    const board = factory.store.board("X-1");
+    const exploration = factory.store.get("explorations", "X-1");
+    const made = prototypeOf(board, "A");
+    assert.ok(exploration && made);
+    const asked = askFor(
+      exploration,
+      board,
+      {
+        ...made,
+        variants: [
+          { key: "A", name: "One", difference: "" },
+          { key: "B", name: "Two", difference: "" },
+        ],
+      },
+      { change: undefined, maps: "" },
+    );
+    assert.match(asked, /every move inside the app carries `\?variant=`/);
+    assert.match(asked, /Never keep it in sessionStorage/);
+  } finally {
+    factory.close();
+  }
+});
