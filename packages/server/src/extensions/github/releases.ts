@@ -1,6 +1,7 @@
 // A repository's releases on GitHub, through the GitHub CLI: its tags, its
 // releases with their notes, the pull requests merged into the main branch
-// since a tag, and making a release (a tag on the main branch's latest
+// since a tag, a file on the main branch (where the code says its
+// version), and making a release (a tag on the main branch's latest
 // commit and a GitHub release on it).
 
 import type {
@@ -38,6 +39,15 @@ export function githubReleases(
     list: () => listed(json, repository),
     mergedSince: async (tag) =>
       mergedSince(gh, json, repository, await baseBranch(), tag),
+    fileOnMain: async (path) => {
+      const ran = await cli.run([
+        "api",
+        `repos/${repository}/contents/${path}?ref=${await baseBranch()}`,
+        "-H",
+        "Accept: application/vnd.github.raw",
+      ]);
+      return ran.code === 0 ? ran.out : null;
+    },
     create: async ({ tag, title, body }) => {
       await gh([
         "release",

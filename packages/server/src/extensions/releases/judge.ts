@@ -41,6 +41,7 @@ const RULE = [
   "Judge by what each pull request does for the people who use the product, not by how its title starts.",
   'When act is false, why says it is only fixes and improvements (for example "Only fixes and improvements since 1.4.2, nothing to do for anyone").',
   'When act is true, why says what changes for people (for example "Something changes for people: the old export is gone").',
+  "why never names the new number nor calls it a patch, minor or major release: the page works the number out and shows it beside your reason.",
   NOTES_RULE,
   'Answer with JSON only: {"act": true or false, "why": "one short sentence in plain words", "notes": {"en": [{"kind": "New", "title": "…", "text": "…"}], "it": […], "de": […]}}.',
 ].join("\n");
@@ -63,11 +64,15 @@ export class Judge {
   }
 
   // The kobold's judgement, or none when it could not give one.
-  judge(last: string | null, merged: Merged[]): Promise<Judgement | null> {
+  judge(
+    last: string | null,
+    merged: Merged[],
+    declared: string | null = null,
+  ): Promise<Judgement | null> {
     const key = keyOf(last, merged);
     let found = this.kept.get(key);
     if (!found) {
-      found = this.ask(last, merged);
+      found = this.ask(last, merged, declared);
       this.kept.clear();
       this.kept.set(key, found);
       // A failed try is asked again next time.
@@ -84,6 +89,7 @@ export class Judge {
   private async ask(
     last: string | null,
     merged: Merged[],
+    declared: string | null,
   ): Promise<Judgement | null> {
     const listed = merged.map((one) =>
       [
@@ -98,8 +104,13 @@ export class Judge {
         cwd: this.cwd,
         prompt: [
           last ? `The last release is ${last}.` : "There is no release yet.",
+          declared
+            ? `The code already says the next version is ${declared}.`
+            : "",
           `Merged since:\n${listed.join("\n\n")}`,
-        ].join("\n\n"),
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
         readOnly: true,
         tools: [],
         instructions: inLanguage(RULE),

@@ -22,12 +22,26 @@ tags and releases.
   away, with a reason line, and to draft the notes in the same answer.
   Reading the page uses no AI; **Release now** uses the answer Prepare gave
   (asked again then only when the factory started again since).
-- **The number** follows [the rule the core uses for itself](../versions.md#which-number-to-raise):
-  the last number goes up; the middle one only when people have to do
-  something or something they relied on changes or goes away; the first one
-  never by itself. Without the kobold's answer, the next patch is suggested.
-  The first release is `0.1.0`. The team can change the number; it must be
-  `x.y.z`, higher than the last, and not a tag that exists.
+- **The number** is worked out by the page, never taken from the kobold.
+  When the code on the main branch already says a version higher than the
+  last release (the `version` of the root `package.json`, or, in the core's
+  own repository, `CORE_VERSION` in `packages/core/src/version.ts`; `0.0.0`
+  counts as none), that is the number, and a release can take no other:
+  change the version in the code first. Otherwise it follows
+  [the rule the core uses for itself](../versions.md#which-number-to-raise):
+  the last number goes up; the middle one only when the kobold judges that
+  people have to do something or something they relied on changes or goes
+  away; the first one never by itself. Without the kobold's answer, the next
+  patch is suggested. The first release is `0.1.0`. The team can change the
+  number; it must be `x.y.z`, higher than the last, and not a tag that
+  exists.
+- **The reason** beside the number is the kobold's, shown only when it fits
+  how the number goes up (patch, minor or major, which the page shows too):
+  a reason for a minor never stands beside a patch. When it does not fit
+  (the code says another number, or the team typed one), the page says why
+  the number is what it is instead, and the release keeps no reason.
+- **After Prepare and after Release** the page reads the releases again, so
+  it shows the new last release, never the number of the one just made.
 - **The notes** are drafted by the kobold for the people who use the
   product: one line per change they notice, `New`, `Changed` or `Fixed`, a
   short title and one or two sentences, in English, with the same notes in
@@ -52,12 +66,12 @@ tags and releases.
 
 ## Where it lives
 
-| Part          | Where                                                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `judge.ts`, `notes.ts`, `product-releases.ts`, `routes.ts`       |
-| The code host | `CodeHost.releases` in `packages/server/src/code-host.ts`; GitHub's in `packages/server/src/extensions/github/releases.ts` |
-| The notes     | `packages/core/src/release-notes.ts`                                                                                       |
-| The page      | `packages/dashboard/src/extensions/releases/`                                                                              |
+| Part          | Where                                                                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `judge.ts`, `notes.ts`, `product-releases.ts`, `routes.ts`                                        |
+| The code host | `CodeHost.releases` in `packages/server/src/code-host.ts` (`fileOnMain` reads the version); GitHub's in `packages/server/src/extensions/github/releases.ts` |
+| The notes     | `packages/core/src/release-notes.ts`                                                                                                                        |
+| The page      | `packages/dashboard/src/extensions/releases/`                                                                                                               |
 
 The routes: `GET /api/releases`, `POST /api/releases/prepare`,
 `POST /api/releases`.

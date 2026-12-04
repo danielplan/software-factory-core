@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  aheadOf,
+  bumpOf,
   checkNumber,
   FIRST_NUMBER,
   lastNumber,
   nextNumber,
   numberOfTag,
+  suggestedNumber,
+  versionIn,
+  whyFits,
 } from "../src/extensions/releases/numbers.ts";
 import {
   bodyOf,
@@ -83,4 +88,57 @@ test("without the kobold's draft, each pull request is a change of its card's ty
     ].join("\n"),
   );
   assert.equal(bodyOf({ en: [] }, []), "\n");
+});
+
+test("how a number goes up from the last", () => {
+  assert.equal(bumpOf("0.1.0", null), "first");
+  assert.equal(bumpOf("1.4.3", "1.4.2"), "patch");
+  assert.equal(bumpOf("1.5.0", "1.4.2"), "minor");
+  assert.equal(bumpOf("2.0.0", "1.4.2"), "major");
+  assert.equal(bumpOf("1.4.2", "1.4.2"), null);
+  assert.equal(bumpOf("1.3.9", "1.4.2"), null);
+  assert.equal(bumpOf("one", "1.4.2"), null);
+});
+
+test("the code's version is the number when it is ahead of the last release", () => {
+  assert.equal(suggestedNumber("0.15.5", true, "0.15.6"), "0.15.6");
+  assert.equal(suggestedNumber("0.15.5", false, "0.16.0"), "0.16.0");
+  assert.equal(suggestedNumber("0.15.6", true, "0.15.6"), "0.16.0");
+  assert.equal(suggestedNumber("0.15.6", false, null), "0.15.7");
+  assert.equal(aheadOf("1.0.0", null), "1.0.0");
+  assert.equal(aheadOf("1.4.2", "1.4.3"), null);
+});
+
+test("the kobold's reason fits only a number that goes up its way", () => {
+  assert.equal(whyFits(false, "patch"), true);
+  assert.equal(whyFits(false, "minor"), false);
+  assert.equal(whyFits(true, "minor"), true);
+  assert.equal(whyFits(true, "major"), true);
+  assert.equal(whyFits(true, "patch"), false);
+  assert.equal(whyFits(true, "first"), true);
+  assert.equal(whyFits(false, null), false);
+});
+
+test("the version the code says, from package.json or the core's CORE_VERSION", () => {
+  assert.equal(versionIn("package.json", '{"version": "1.2.3"}'), "1.2.3");
+  assert.equal(versionIn("package.json", '{"version": "0.0.0"}'), null);
+  assert.equal(versionIn("package.json", '{"private": true}'), null);
+  assert.equal(versionIn("package.json", "not json"), null);
+  assert.equal(
+    versionIn(
+      "packages/core/src/version.ts",
+      'export const CORE_VERSION = "0.15.6";',
+    ),
+    "0.15.6",
+  );
+  assert.equal(versionIn("packages/core/src/version.ts", "nothing"), null);
+});
+
+test("a number other than the code's version ahead of the last is refused", () => {
+  assert.equal(checkNumber("0.15.6", "0.15.5", [], "0.15.6"), "0.15.6");
+  assert.throws(
+    () => checkNumber("0.16.0", "0.15.5", [], "0.15.6"),
+    /The code says the next version is 0\.15\.6/,
+  );
+  assert.equal(checkNumber("0.15.7", "0.15.6", [], "0.15.6"), "0.15.7");
 });

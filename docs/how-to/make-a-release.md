@@ -20,10 +20,11 @@ factory releases like any other.
    request; work reaches main only through one. Merge it.
 4. **The release and its notes.** In Kobble, on this repository's factory,
    open the Releases page and press **Prepare the release**: the kobold
-   reads the pull requests merged since the last release, suggests the
-   number and drafts the notes, in English, with the same notes in Italian
-   and German. Check the number is `CORE_VERSION` (change it if not) and
-   press **Release**. This makes the tag `v<version>` on main and the GitHub
+   reads the pull requests merged since the last release and drafts the
+   notes, in English, with the same notes in Italian and German. The number
+   is `CORE_VERSION` as it is on main (the page takes no other while it is
+   higher than the last release; if the page suggests another number,
+   step 2 did not reach main). Press **Release**. This makes the tag `v<version>` on main and the GitHub
    release with the notes. To change a word afterwards, edit the release on
    GitHub, keeping its shape (below).
 5. **Publish.** `npm run release -- --push` checks that the GitHub release
