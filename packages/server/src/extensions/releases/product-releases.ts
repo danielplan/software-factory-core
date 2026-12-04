@@ -1,7 +1,7 @@
 // A product's releases, through the code host (the `code` slot): the
 // vX.Y.Z tags there are, the past releases with their notes in each
 // language, the pull requests merged into the main branch since a tag,
-// and making a release (a tag on the main branch's latest commit and a
+// the version the code on the main branch says, and making a release (a tag on the main branch's latest commit and a
 // release on it). Nothing is kept in the factory's files.
 
 import { bodySections, type Language } from "@software-factory/core";
@@ -9,7 +9,7 @@ import { bodySections, type Language } from "@software-factory/core";
 import { typeOf } from "../../cards/cards.ts";
 import type { CodeReleases } from "../../code-host.ts";
 import type { Merged } from "./notes.ts";
-import { numberOfTag, tagOf } from "./numbers.ts";
+import { numberOfTag, tagOf, VERSION_FILES, versionIn } from "./numbers.ts";
 
 // The why of a release made here, kept in its notes where a page can read
 // it back (a comment, so the code host does not show it).
@@ -31,6 +31,8 @@ export type Releases = {
   past: () => Promise<Past[]>;
   // Merged into the main branch after this release (all of them without).
   merged: (since: string | null) => Promise<Merged[]>;
+  // The version the code on the main branch says; none when it says none.
+  declared: () => Promise<string | null>;
   make: (number: string, why: string | null, body: string) => Promise<void>;
 };
 
@@ -50,6 +52,7 @@ export function productReleases(host: CodeReleases): Releases {
             .map((label) => typeOf([label]))
             .find((type) => type !== null) ?? null,
       })),
+    declared: () => declaredOn(host),
     make: (number, why, body) =>
       host.create({
         tag: tagOf(number),
@@ -58,6 +61,19 @@ export function productReleases(host: CodeReleases): Releases {
           (why ? `<!-- software-factory:why ${whyJson(why)} -->\n` : "") + body,
       }),
   };
+}
+
+// The first version one of the files says, in their order.
+async function declaredOn(host: CodeReleases): Promise<string | null> {
+  const read = host.fileOnMain;
+  if (!read) return null;
+  const texts = await Promise.all(VERSION_FILES.map((path) => read(path)));
+  for (const [n, path] of VERSION_FILES.entries()) {
+    const text = texts[n];
+    const found = text ? versionIn(path, text) : null;
+    if (found) return found;
+  }
+  return null;
 }
 
 // JSON that can sit inside an HTML comment.

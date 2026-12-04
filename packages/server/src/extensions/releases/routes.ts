@@ -21,7 +21,14 @@ import { codeHostFor, type CodeHosts } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
 import { Judge } from "./judge.ts";
 import { bodyOf, listedNotes, type Merged } from "./notes.ts";
-import { checkNumber, lastNumber, nextNumber } from "./numbers.ts";
+import {
+  aheadOf,
+  bumpOf,
+  checkNumber,
+  lastNumber,
+  suggestedNumber,
+  whyFits,
+} from "./numbers.ts";
 import {
   type Past,
   productReleases,
@@ -51,11 +58,16 @@ export type ReleasesView =
       coming: {
         merged: Omit<Merged, "body">[];
         // The number suggested; none until the team prepares the release
-        // (reading the page asks no kobold).
+        // (reading the page asks no kobold). The code's version when the
+        // code says one ahead of the last release.
         next: string | null;
         // Why the number goes up the way it does; none when the kobold could
-        // not tell (it suggests the next patch, and the page says so).
+        // not tell (it suggests the next patch, and the page says so), or
+        // when its reason does not fit the number (the code says another).
         why: string | null;
+        // The version the code on the main branch says, when it is ahead of
+        // the last release: the only number a release can take.
+        declared: string | null;
         // The notes the kobold drafted, by language; none until the team
         // prepares the release, or when it drafted none (the notes then
         // list the pull requests).
@@ -93,6 +105,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
           merged: coming.merged.map(({ body: _body, ...one }) => one),
           next: coming.next,
           why: coming.why,
+          declared: coming.declared,
           notes: coming.notes,
         },
         past,
@@ -105,28 +118,49 @@ export function releasesRoutes(options: Options): Record<string, Route> {
       if (coming.merged.length === 0)
         throw new Refused(nothingFor(coming.last));
       options.changed("releases");
-      return { next: coming.next, why: coming.why, notes: coming.notes };
+      return {
+        next: coming.next,
+        why: coming.why,
+        declared: coming.declared,
+        notes: coming.notes,
+      };
     },
-    // Make it: the notes the kobold drafted (asked now when the factory
-    // started again since Prepare), else the pull requests listed.
+    // Make it, and tell the page.
     "POST /api/releases": async (body) => {
-      const releases = releasesOf();
-      const wanted = field(body, "number");
-      const coming = await comingRelease(releases, judge, false);
-      if (coming.merged.length === 0)
-        throw new Refused(nothingFor(coming.last));
-      const number = checkNumber(wanted, coming.last, coming.tags);
-      const judged =
-        coming.judged ?? (await judge.judge(coming.last, coming.merged));
-      await releases.make(
-        number,
-        judged?.why ?? null,
-        bodyOf(judged?.notes ?? listedNotes(coming.merged), coming.merged),
+      const number = await makeRelease(
+        releasesOf(),
+        judge,
+        field(body, "number"),
       );
       options.changed("releases");
       return { number };
     },
   };
+}
+
+// Make the release with the number wanted, once it is checked: the notes
+// the kobold drafted (asked now when the factory started again since
+// Prepare), else the pull requests listed; the kobold's reason only when
+// it fits the number released.
+async function makeRelease(
+  releases: Releases,
+  judge: Judge,
+  wanted: string,
+): Promise<string> {
+  const coming = await comingRelease(releases, judge, false);
+  if (coming.merged.length === 0) throw new Refused(nothingFor(coming.last));
+  const number = checkNumber(wanted, coming.last, coming.tags, coming.declared);
+  const judged =
+    coming.judged ??
+    (await judge.judge(coming.last, coming.merged, coming.declared));
+  const fits =
+    judged !== null && whyFits(judged.act, bumpOf(number, coming.last));
+  await releases.make(
+    number,
+    fits ? judged.why : null,
+    bodyOf(judged?.notes ?? listedNotes(coming.merged), coming.merged),
+  );
+  return number;
 }
 
 function nothingFor(last: string | null): string {
@@ -138,22 +172,34 @@ function nothingFor(last: string | null): string {
 // What the next release would hold, and the number suggested for it: the
 // kobold is asked only when `ask` (the team prepares the release);
 // otherwise only its answer already given is used, and without one there
-// is no suggestion yet.
+// is no suggestion yet. The number is worked out here, from the last
+// release and the version the code says, never taken from the kobold, and
+// its reason is shown only when it fits that number.
 async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
   const tags = await releases.tags();
   const last = lastNumber(tags);
-  const merged = await releases.merged(last);
+  const [merged, said] = await Promise.all([
+    releases.merged(last),
+    releases.declared(),
+  ]);
+  const declared = aheadOf(said, last);
   const asked = merged.length > 0 && ask;
   const judged = asked
-    ? await judge.judge(last, merged)
+    ? await judge.judge(last, merged, declared)
     : judge.known(last, merged);
   const prepared = asked || judged !== null;
+  const next = prepared
+    ? suggestedNumber(last, judged?.act ?? false, declared)
+    : null;
+  const fits =
+    judged !== null && next !== null && whyFits(judged.act, bumpOf(next, last));
   return {
     tags,
     last,
     merged,
-    next: prepared ? nextNumber(last, judged?.act ?? false) : null,
-    why: judged?.why ?? null,
+    declared,
+    next,
+    why: fits ? judged.why : null,
     notes: judged?.notes ?? null,
     judged,
   };

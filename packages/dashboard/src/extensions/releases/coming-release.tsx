@@ -1,14 +1,16 @@
 // The coming release: the work merged since the last release and, until
 // the team prepares it, Prepare the release (the kobold is asked nothing
 // before); once prepared, Release now at the top right, the number
-// suggested (Change turns it into a field), why, and the notes drafted.
+// suggested (Change turns it into a field), how it goes up and why, and
+// the notes drafted. After Prepare and after Release the page reads the
+// releases again, so it never shows a number of a release already made.
 
-import type { TFunction } from "i18next";
 import { LoaderCircle, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post, type ReleasesView } from "@/api/client";
+import { queryClient } from "@/api/query";
 import { TypeChip } from "@/components/card-type";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
@@ -18,17 +20,22 @@ import { cn } from "@/lib/utils";
 import { CARD } from "@/components/page-bits";
 
 import { DraftedNotes } from "./drafted-notes";
-import { problemWith, type Why, whyOf } from "./view";
-
-type Words = TFunction;
+import { bumpText, problemText, reasonText } from "./number-words";
+import { bumpOf, problemWith, whyOf } from "./view";
 
 type Connected = Extract<ReleasesView, { connected: true }>;
 
 type Suggested = {
   next: string | null;
   why: string | null;
+  declared: string | null;
   notes: Connected["coming"]["notes"];
 };
+
+// Prepare's answer, for the release after this last one.
+type Prepared = Suggested & { last: string | null };
+
+const RELEASES_KEY = ["/api/releases"];
 
 export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
   const t = useTranslation().t;
@@ -65,6 +72,7 @@ export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
             suggested={at.suggested}
             typed={at.typed}
             onType={at.setTyped}
+            number={at.number}
             problem={at.problem}
             last={last}
             view={at.shownView}
@@ -80,35 +88,47 @@ export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
 }
 
 // The coming release's state: the suggestion (from the server, or from
-// Prepare until the page reads it), the number typed instead, and the two
-// buttons' work.
+// Prepare while the server keeps no answer, only for the same last
+// release), the number typed instead, and the two buttons' work.
 function useComingRelease(view: Connected) {
   const { coming, last } = view;
   const [typed, setTyped] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [said, say] = useState<string | null>(null);
-  const [prepared, setPrepared] = useState<Suggested | null>(null);
+  const [kept, setPrepared] = useState<Prepared | null>(null);
+  const prepared = kept?.last === last ? kept : null;
   const suggested = coming.next ?? prepared?.next ?? null;
   const number = (typed ?? suggested ?? "").trim();
+  // The answer, once the releases are read again.
   const ask = (path: string, body: object, done: (answer: unknown) => void) => {
     setWorking(true);
     say(null);
-    post(path, body).then(
-      (answer) => {
-        setWorking(false);
+    post(path, body)
+      .then(async (answer) => {
         done(answer);
-      },
-      (error: unknown) => {
-        setWorking(false);
-        say(messageOf(error));
-      },
-    );
+        await queryClient.invalidateQueries({ queryKey: RELEASES_KEY });
+      })
+      .then(
+        () => {
+          setWorking(false);
+        },
+        (error: unknown) => {
+          setWorking(false);
+          say(messageOf(error));
+        },
+      );
   };
   const shownView =
     prepared && coming.next === null
       ? {
           ...view,
-          coming: { ...coming, why: prepared.why, notes: prepared.notes },
+          coming: {
+            ...coming,
+            next: prepared.next,
+            why: prepared.why,
+            declared: prepared.declared,
+            notes: prepared.notes,
+          },
         }
       : view;
   return {
@@ -119,15 +139,16 @@ function useComingRelease(view: Connected) {
     suggested,
     number,
     shownView,
-    problem: problemWith(number, last),
+    problem: problemWith(number, last, shownView.coming.declared),
     prepare: () => {
       ask("/api/releases/prepare", {}, (answer) => {
-        setPrepared(answer as Suggested);
+        setPrepared({ ...(answer as Suggested), last });
       });
     },
     release: () => {
       ask("/api/releases", { number }, () => {
         setTyped(null);
+        setPrepared(null);
       });
     },
   };
@@ -172,6 +193,7 @@ function NumberLine({
   suggested,
   typed,
   onType,
+  number,
   problem,
   last,
   view,
@@ -179,13 +201,14 @@ function NumberLine({
   suggested: string;
   typed: string | null;
   onType: (typed: string | null) => void;
+  number: string;
   problem: ReturnType<typeof problemWith>;
   last: string | null;
   view: Connected;
 }>) {
   const t = useTranslation().t;
-  const why = whyOf(view);
-  const reason = reasonText(why, t);
+  const reason = reasonText(whyOf(view, number), t, number);
+  const bump = bumpOf(number, last);
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
@@ -231,13 +254,16 @@ function NumberLine({
             </button>
           </>
         )}
+        {bump && bump !== "first" && (
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+            {bumpText(bump, t)}
+          </span>
+        )}
         {reason && <span className="text-muted-foreground">{reason}</span>}
       </div>
       {typed !== null && problem !== null && (
         <p role="alert" className="text-xs text-destructive">
-          {problem === "not-a-number" || last === null
-            ? t("releases.notANumber")
-            : t("releases.notHigher", { last })}
+          {problemText(problem, last, view.coming.declared, t)}
         </p>
       )}
     </div>
@@ -281,15 +307,4 @@ function Merged({
       </ul>
     </div>
   );
-}
-
-const REASONS = {
-  first: (t: Words) => t("releases.first"),
-  unknown: (t: Words) => t("releases.whyUnknown"),
-  nothing: () => null,
-};
-
-// The words of the line beside the number.
-function reasonText(why: Why, t: Words): string | null {
-  return why.kind === "said" ? why.text : REASONS[why.kind](t);
 }

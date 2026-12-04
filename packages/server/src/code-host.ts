@@ -83,6 +83,10 @@ export type CodeReleases = {
   // The pull requests merged into the main branch after this tag, oldest
   // first; all of them without a tag.
   mergedSince: (tag: string | null) => Promise<MergedRequest[]>;
+  // A file's text on the main branch; null when it is not there or cannot
+  // be read. A host without it gives no version from the code, and the
+  // next number follows the tags alone.
+  fileOnMain?: (path: string) => Promise<string | null>;
   // A release: the tag on the main branch's latest commit, and the notes
   // on it.
   create: (release: {

@@ -52,6 +52,7 @@ export const releasesViewSchema = z.discriminatedUnion("connected", [
       merged: z.array(mergedSchema),
       next: z.string().nullable(),
       why: z.string().nullable(),
+      declared: z.string().nullable(),
       notes: notesSchema.nullable(),
     }),
     past: z.array(pastSchema),

@@ -54,8 +54,31 @@ type World = {
   // The commits after the last tag.
   after: string[];
   issues: { number: number; labels: { name: string }[] }[];
+  // Files on the main branch, by path.
+  files?: Record<string, string>;
   refuse?: string;
 };
+
+type Said = (
+  out: unknown,
+  code?: number,
+  err?: string,
+) => Promise<{ code: number; out: string; err: string }>;
+
+// GitHub's API: the tags, the commits after a tag, a file on main, the
+// releases.
+function api(world: World, path: string, said: Said) {
+  if (path.includes("matching-refs"))
+    return said(world.tags.map((tag) => `refs/tags/${tag}`).join("\n"));
+  if (path.includes("/compare/")) return said(world.after.join("\n"));
+  const file = /\/contents\/(.+)\?ref=main$/.exec(path)?.[1];
+  if (file !== undefined) {
+    const text = world.files?.[file];
+    return text === undefined ? said("", 1, "HTTP 404") : said(text);
+  }
+  if (path.includes("/releases")) return said(world.releases);
+  return said("", 1, `unexpected api ${path}`);
+}
 
 function github(world: World) {
   const asked: string[][] = [];
@@ -71,17 +94,15 @@ function github(world: World) {
       const [first, second] = args;
       if (first === "repo") return said("main\n");
       if (first === "release") {
-        return world.refuse ? said("", 1, world.refuse) : said("");
+        if (world.refuse) return said("", 1, world.refuse);
+        // The tag is there once the release is made.
+        if (args[2]) world.tags.push(args[2]);
+        return said("");
       }
       if (first === "pr") return said(world.requests);
       if (first === "issue") return said(world.issues);
       const path = args[1] ?? "";
-      if (second === "api" || first === "api") {
-        if (path.includes("matching-refs"))
-          return said(world.tags.map((tag) => `refs/tags/${tag}`).join("\n"));
-        if (path.includes("/compare/")) return said(world.after.join("\n"));
-        if (path.includes("/releases")) return said(world.releases);
-      }
+      if (second === "api" || first === "api") return api(world, path, said);
       return said("", 1, `unexpected ${args.join(" ")}`);
     },
     start: () => ({ answer: () => undefined, done: Promise.resolve(0) }),
@@ -181,6 +202,7 @@ function routesOf(
       ) => Promise<{
         next: string | null;
         why: string | null;
+        declared: string | null;
         notes: ReleaseNotes | null;
       }>
     )({}, url);
@@ -201,6 +223,7 @@ test("reading the page asks no kobold; Prepare does, and the page then shows its
   assert.deepEqual(await prepare(), {
     next: "0.1.0",
     why: "Because.",
+    declared: null,
     notes: null,
   });
   assert.deepEqual(told, ["releases"]);
@@ -325,7 +348,12 @@ test("when the kobold cannot judge, Prepare suggests the next patch without a re
     after: ["sha5"],
   };
   const { prepare } = routesOf(world, "fails");
-  assert.deepEqual(await prepare(), { next: "1.4.4", why: null, notes: null });
+  assert.deepEqual(await prepare(), {
+    next: "1.4.4",
+    why: null,
+    declared: null,
+    notes: null,
+  });
 });
 
 test("Release now makes the tag on the main branch and the release with its notes, and tells the page", async () => {
@@ -498,4 +526,97 @@ test("past releases give their notes by language", async () => {
     view.past.map((one) => one.notes),
     [{ en: "- New: **A.** B.", it: "- New: **A it.** B." }],
   );
+});
+
+test("the code's version, when ahead of the last release, is the number, and the kobold's reason only shows when it fits", async () => {
+  const world: World = {
+    ...empty(),
+    tags: ["v0.15.5"],
+    requests: [request(5)],
+    after: ["sha5"],
+    files: {
+      "package.json": JSON.stringify({ name: "core", private: true }),
+      "packages/core/src/version.ts": 'export const CORE_VERSION = "0.15.6";\n',
+    },
+  };
+  const { get, post, prepare, asked, seen } = routesOf(world, {
+    act: true,
+    why: "Something changes for people: x",
+  });
+  const answer = await prepare();
+  assert.equal(answer.next, "0.15.6", "not 0.16.0: the code says 0.15.6");
+  assert.equal(answer.why, null, "a reason for a minor is not shown");
+  assert.match(
+    String(seen[0]),
+    /The code already says the next version is 0\.15\.6\./,
+  );
+  const view = await get();
+  assert.ok(view.connected);
+  assert.equal(view.coming.next, "0.15.6");
+  assert.equal(view.coming.declared, "0.15.6");
+  assert.equal(view.coming.why, null);
+  await assert.rejects(
+    post("0.16.0"),
+    /The code says the next version is 0\.15\.6/,
+  );
+  assert.ok(!asked.some((args) => args[0] === "release"));
+  await post("0.15.6");
+  const body = String(asked.find((args) => args[0] === "release")?.[10]);
+  assert.doesNotMatch(body, /software-factory:why/);
+});
+
+test("a version in the code that is not ahead of the last release leaves the number to the tags", async () => {
+  const world: World = {
+    ...empty(),
+    tags: ["v1.4.3"],
+    requests: [request(5)],
+    after: ["sha5"],
+    files: { "package.json": JSON.stringify({ version: "1.4.3" }) },
+  };
+  const { prepare } = routesOf(world, { act: false, why: "Only fixes" });
+  assert.deepEqual(await prepare(), {
+    next: "1.4.4",
+    why: "Only fixes",
+    declared: null,
+    notes: null,
+  });
+});
+
+test("a number the team types that goes up another way gets no kobold's reason on the release", async () => {
+  const world = {
+    ...empty(),
+    tags: ["v1.4.3"],
+    requests: [request(5)],
+    after: ["sha5"],
+  };
+  const { post, prepare, asked } = routesOf(world, {
+    act: false,
+    why: "Only fixes",
+  });
+  await prepare();
+  await post("1.5.0");
+  const body = String(asked.find((args) => args[0] === "release")?.[10]);
+  assert.doesNotMatch(body, /software-factory:why/);
+});
+
+test("after Release the page shows the new last release and no number of the one made", async () => {
+  const world = {
+    ...empty(),
+    tags: ["v1.4.3"],
+    requests: [request(5)],
+    after: ["sha5"],
+  };
+  const { get, post, prepare } = routesOf(world, {
+    act: false,
+    why: "Only fixes",
+  });
+  await prepare();
+  await post("1.4.4");
+  // Nothing was merged since the new tag.
+  world.after = [];
+  const view = await get();
+  assert.ok(view.connected);
+  assert.equal(view.last, "1.4.4");
+  assert.equal(view.coming.next, null);
+  assert.deepEqual(view.coming.merged, []);
 });

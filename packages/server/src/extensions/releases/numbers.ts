@@ -3,7 +3,9 @@
 // things included; the middle number goes up only when people have to do
 // something, or something they relied on changes or goes away (the same rule
 // the core follows, docs/reference/versions.md). The first number is never raised by
-// the kobold: the team types it when it wants to.
+// the kobold: the team types it when it wants to. When the code already
+// says the next version (versionIn), that is the number: the release must
+// match the code.
 
 import { Refused } from "../../refused.ts";
 
@@ -51,12 +53,82 @@ export function nextNumber(last: string | null, act: boolean): string {
     : `${String(parts[0])}.${String(parts[1])}.${String(parts[2] + 1)}`;
 }
 
+// How a number goes up from the last: the first release, the last number
+// (patch), the middle one (minor) or the first one (major); none when it
+// is not a number higher than the last.
+export type Bump = "first" | "patch" | "minor" | "major";
+
+export function bumpOf(number: string, last: string | null): Bump | null {
+  const parts = partsOf(number);
+  if (!parts) return null;
+  const before = last ? partsOf(last) : null;
+  if (!before) return "first";
+  if (compare(parts, before) <= 0) return null;
+  if (parts[0] !== before[0]) return "major";
+  return parts[1] === before[1] ? "patch" : "minor";
+}
+
+// The version the code says, when it is ahead of the last release: the
+// number the release has to take. None when the code says none, or one the
+// last release already has (the code was not raised: the tags decide).
+export function aheadOf(
+  declared: string | null,
+  last: string | null,
+): string | null {
+  return declared && bumpOf(declared, last) !== null ? declared : null;
+}
+
+// The number suggested: the code's when it is ahead, else the one after
+// the last by the kobold's judgement.
+export function suggestedNumber(
+  last: string | null,
+  act: boolean,
+  declared: string | null,
+): string {
+  return aheadOf(declared, last) ?? nextNumber(last, act);
+}
+
+// Whether the kobold's reason fits a number that goes up this way: having
+// people act raises the middle (or first) number, nothing to do only the
+// last. A reason for one kind of number is never shown beside another.
+export function whyFits(act: boolean, bump: Bump | null): boolean {
+  if (bump === null) return false;
+  if (bump === "first") return true;
+  return act ? bump !== "patch" : bump === "patch";
+}
+
+// The version the code says, from a file of the repository: the
+// package.json's `version`, or the core's own CORE_VERSION; none for
+// another file, no version in it, or 0.0.0 (a starter's placeholder).
+export const VERSION_FILES = [
+  "package.json",
+  "packages/core/src/version.ts",
+] as const;
+
+export function versionIn(path: string, text: string): string | null {
+  const found = path.endsWith(".json")
+    ? jsonVersion(text)
+    : (/\bCORE_VERSION\s*=\s*"([^"]+)"/.exec(text)?.[1] ?? null);
+  return found && partsOf(found) && found !== "0.0.0" ? found : null;
+}
+
+function jsonVersion(text: string): string | null {
+  try {
+    const read = JSON.parse(text) as { version?: unknown };
+    return typeof read.version === "string" ? read.version.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 // The number the team wants, refused with why unless it is x.y.z, higher
-// than the last, and not a tag there already.
+// than the last, not a tag there already, and the code's version when the
+// code says one ahead of the last.
 export function checkNumber(
   wanted: string,
   last: string | null,
   tags: string[],
+  declared: string | null = null,
 ): string {
   const number = wanted.trim();
   const parts = partsOf(number);
@@ -70,6 +142,11 @@ export function checkNumber(
   if (before && compare(parts, before) <= 0)
     throw new Refused(
       `${number} is not higher than the last release, ${last ?? ""}.`,
+    );
+  const ahead = aheadOf(declared, last);
+  if (ahead && ahead !== number)
+    throw new Refused(
+      `The code says the next version is ${ahead}. Release ${ahead}, or change the version in the code first.`,
     );
   return number;
 }
