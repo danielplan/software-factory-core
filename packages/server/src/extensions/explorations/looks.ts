@@ -7,7 +7,11 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { addToGitignore, type KobbleStore } from "@software-factory/core";
+import {
+  addToGitignore,
+  type Board,
+  type KobbleStore,
+} from "@software-factory/core";
 
 import {
   answers,
@@ -169,6 +173,14 @@ export function notWhileMade(run: VersionRun): void {
     throw new Refused(
       `Prototype ${run.version} is still being made: change it once it is ready.`,
     );
+}
+
+// A prototype that is not being made, or why it cannot be changed now.
+export function unbusyIn(board: Board, key: string, run: VersionRun): Made {
+  const made = prototypeOf(board, key);
+  if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
+  notWhileMade(run);
+  return made;
 }
 
 // What each prototype being made does now, for the kobold who talks with

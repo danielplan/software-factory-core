@@ -344,9 +344,14 @@ Expert can be split again later.
   the same prototype at once: it is not tested while Tinker changes it, and
   whatever Tinker is asked meanwhile (a change, a variant added, digging
   deeper, a variant kept, more options of its choice) waits until the test
-  is done, then starts by itself (`test-wait.ts`). The persona so tests one
-  version, the one it started on, and the board already shows what was
-  asked. The test shows on the card; what the persona ran into
+  is done, then starts by itself (`test-wait.ts`), in the order it was
+  asked: one watcher a prototype, so the first asked starts Tinker and the
+  others wait in line behind it. What waits is kept with the prototype on
+  the board (its `held`), so a restart of the factory does not lose it:
+  when the factory starts again it starts at once if the test is over, or
+  once it is; when the prototype was taken off meanwhile, it is dropped.
+  The persona so tests one version, the one it started on, and the board
+  already shows what was asked. The test shows on the card; what the persona ran into
   is told to Doodle with the team's next words, never to Signals
   (`test-notes.ts`).
 

@@ -260,6 +260,9 @@ export const thingSchema = z.discriminatedUnion("kind", [
     startSetUp: z.boolean().optional(),
     // What the team asked to change on it, in order: the handoff says it.
     changes: z.array(z.string()).optional(),
+    // What Tinker was asked while a persona tested it, oldest first: made
+    // once the test is done, also after a restart of the factory.
+    held: z.array(z.string()).optional(),
   }),
   z.strictObject({
     ...common,
