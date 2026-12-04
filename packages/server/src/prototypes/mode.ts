@@ -18,6 +18,7 @@ import { stopTree } from "@software-factory/launcher";
 import { type Qr, qrOf } from "../qr.ts";
 import { failedWith, shortLine, whyOf } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
+import type { ModeOptions } from "./mode-options.ts";
 import { Refused } from "../refused.ts";
 import {
   companyOf,
@@ -72,15 +73,6 @@ export type VersionRun = {
     line: string | null;
     since: string;
   } | null;
-};
-
-export type ModeOptions = {
-  project: string;
-  // The factory's folder (its company file names the commands).
-  root: string;
-  onChange: () => void;
-  // Where a prototype's copy is (an exploration's prototype of an option).
-  copyOf: (idea: string, version: string) => PrototypeCopy;
 };
 
 // The last lines a failed command printed, to say why.
@@ -198,7 +190,8 @@ export class PrototypeMode {
       start: { step: "copy", line: null, since },
     });
     try {
-      await versionWorkspace(this.options.project, copy);
+      const workspace = await versionWorkspace(this.options.project, copy);
+      await this.options.beforeStart?.(idea, version, workspace);
     } catch (error) {
       this.set(idea, version, {
         state: "failed",

@@ -14,6 +14,7 @@ import { COACH_HEADER } from "../../coach/setup-tools.ts";
 import { Refused } from "../../refused.ts";
 import type { MakerTools } from "./maker-tools.ts";
 import { goBackIn } from "./history.ts";
+import { catchUpIn } from "./main-catch-up.ts";
 
 const keyOf = (exploration: string, key: string) => `${exploration}/${key}`;
 
@@ -68,12 +69,15 @@ export class MakerDesk {
   }
 
   // The changes that waited, as one request (taken), or none. Going back
-  // to an earlier version is a request on its own: the changes asked
+  // to an earlier version, or the newest main brought in, is a request on
+  // its own: the changes asked
   // before it are taken first, then it, and what came after waits on.
   waiting(exploration: string, key: string): string | null {
     const at = keyOf(exploration, key);
     const all = this.asked.get(at) ?? [];
-    const back = all.findIndex((one) => goBackIn(one) !== null);
+    const back = all.findIndex(
+      (one) => goBackIn(one) !== null || catchUpIn(one),
+    );
     const until = back === 0 ? 1 : back;
     const asked = back === -1 ? all : all.slice(0, until);
     const rest = back === -1 ? [] : all.slice(until);

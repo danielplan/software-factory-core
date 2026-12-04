@@ -88,7 +88,9 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   and agreed (`goal-agreed`), and each time Doodle said a request does not
   serve it (`pushback-given`). So is each variant of a prototype chosen over
   the others, with who chose it (`variant-chosen`), and each going back to
-  an earlier version of a prototype (`version-restored`).
+  an earlier version of a prototype (`version-restored`), and the newest
+  main brought into a prototype before it starts (`main-brought-in`) or
+  given up on a clash (`main-not-brought-in`).
 
 ## Where it lives
 

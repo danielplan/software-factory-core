@@ -64,9 +64,3 @@ Traps met in Expo and React Native apps, and what to do about them.
   `spawn("npm")` fails with ENOENT), and PowerShell's script policy may block
   `npm.ps1`: use `npm.cmd` there.
 - Reload Expo Go after changing the root layout.
-- The prototype's live script prints two addresses: FACTORY_URL is the app
-  itself in the browser (Expo's web build, `expo start --web`), which the
-  board shows as each variant's screen at `?variant=`; FACTORY_PHONE_URL is
-  where Expo Go opens it (`exp://<address>:<port>`), which the board shows
-  as a QR code behind On your phone. A page with phone instructions or a QR
-  code at FACTORY_URL puts that page on the board instead of the app.

@@ -138,6 +138,18 @@ plugin …`, before the package manager's own lines) is its reason
 - A version's copy starts from origin's base branch, or from this
   computer's own when the project has no origin yet (a new project, a demo
   copy).
+- **A prototype starts on the newest main**: when the product's main moved
+  on since its branch was cut, main is merged into the branch before the
+  prototype starts or starts again, as the builder brings in main before
+  its checks. It is a merge, never a rebase, so no version already shown
+  changes its history; the merge is pushed like a version. While Tinker
+  changes the prototype or a persona tests it, it waits in their line, on
+  its own, and the prototype starts again on it once merged. A merge that
+  clashes is given up: the prototype starts on its branch as it is, and
+  Doodle hears in one line that main could not be brought in; that main is
+  not tried again until it moves on. Both are in the usage log
+  (`main-brought-in`, `main-not-brought-in`; `main-catch-up.ts`;
+  [decision 0035](../../decisions/0035-prototypes-start-on-the-newest-main.md)).
 - When a prototype cannot be made, Tinker's message says so in plain
   words, and Doodle hears why with the team's next words: it never says
   Tinker is still on it, and offers to make it again or hand off from the
@@ -242,7 +254,7 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 | Part       | Where                                                                                                                                                                                                                                                                                                                                                       |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                 |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`, `explore-from.ts`                                                                                                                                               |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`, `explore-from.ts`                                                                                                                           |
 | The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                              |
 | The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                              |
 | The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                   |
@@ -260,7 +272,9 @@ Doodle; the history, choosing a variant, going back (a new version with
 the old code, waiting for Tinker and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
 (`variant-phones.test.ts`), a variant's card moved (`variant-places.test.ts`), the variants' cards, their arrows and room under the prototype's card (`variant-nodes.test.ts`), a change explored from an earlier version
-(`prototype-explore-from.test.ts`), the variant boxes and the history list
+(`prototype-explore-from.test.ts`), the newest main merged in before a
+start, waiting for Tinker, and a clash given up and said once
+(`main-catch-up.test.ts`), the variant boxes and the history list
 (`variant-cards.test.ts`), the versions left to right with their arrows
 and the folded ones (`version-trail.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.

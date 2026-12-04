@@ -23,5 +23,8 @@ export function toldOfPrototypes(
     failed: (id, key, why) => {
       tinker.failed(id, key, why);
     },
+    heard: (id, line) => {
+      tinker.news.add(id, line);
+    },
   });
 }
