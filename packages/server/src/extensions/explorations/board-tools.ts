@@ -82,7 +82,7 @@ const TOOLS: BoardTool[] = [
   {
     name: "add_choice",
     description:
-      "A real choice: the question that has to be decided and its options (A, B, C), each a few words with a one-line difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
+      "A real choice: the question that has to be decided and its options (A, B, C), each a short title (two to five words) with what it means and how it differs kept apart in its difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
     input: {
       title: z.string().min(1),
       options: z.array(option),

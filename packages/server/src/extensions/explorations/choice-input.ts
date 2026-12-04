@@ -12,8 +12,18 @@ export const option = z.object({
     .string()
     .optional()
     .describe("An option to change (A, B…); none: a new one."),
-  name: z.string().optional().describe("A few words."),
-  difference: z.string().optional().describe("How it differs, in one line."),
+  name: z
+    .string()
+    .optional()
+    .describe(
+      "The option's title: two to five words, at most 60 letters, without its letter (Always on at work). The explanation goes in difference.",
+    ),
+  difference: z
+    .string()
+    .optional()
+    .describe(
+      "What the option means and how it differs, a sentence or two: the card shows it when the title is pointed at.",
+    ),
 });
 
 // A choice's trade-offs: the points its options are compared on, each with

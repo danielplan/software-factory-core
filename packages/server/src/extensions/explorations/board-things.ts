@@ -125,6 +125,21 @@ export function unlinked(board: Board, from: string, to: string): Board {
   return { ...board, links };
 }
 
+// An option's name is its title on the card: a few words. The rest goes in
+// its difference, so a long name is refused with where to put it.
+const MOST_NAME = 60;
+
+// The name as written, without a letter in front of it ("E · Always on"):
+// the card shows the letter already.
+function nameOf(given: string | undefined): string {
+  const name = (given ?? "").trim().replace(/^[A-Z]\s*[·:.)–—-]\s+/u, "");
+  if (name.length > MOST_NAME)
+    throw new Refused(
+      `An option's name is its title, a few words (at most ${String(MOST_NAME)} letters): “${name.slice(0, MOST_NAME)}…”. Put the explanation in its difference.`,
+    );
+  return name;
+}
+
 // Options added (the next free letter) or changed (by their letter).
 export function withOptions(options: Option[], changes: Partial<Option>[]) {
   let now = [...options];
@@ -137,14 +152,14 @@ function withOption(now: Option[], change: Partial<Option>): Option[] {
   const at = now.findIndex((one) => one.key === key);
   const before = now[at];
   if (!before) {
-    const name = change.name?.trim();
+    const name = nameOf(change.name);
     if (!name) throw new Refused("A new option needs a name.");
     const fresh = { name, difference: change.difference?.trim() ?? "" };
     return [...now, { key: nextLetter(now.map((one) => one.key)), ...fresh }];
   }
   return now.with(at, {
     key,
-    name: change.name?.trim() || before.name,
+    name: nameOf(change.name) || before.name,
     difference: change.difference?.trim() ?? before.difference,
   });
 }
