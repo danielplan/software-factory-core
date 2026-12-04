@@ -13,8 +13,18 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
   GitHub.
 - Your final answer is the comment, in GitHub Markdown, for a curious
   non-developer, following `AGENTS.md`: plain words, trade-offs, options.
-- Ask for an account, a credential or a purchase in your answer instead of
-  trying to get one.
+- Ask for an account or a purchase in your answer instead of trying to get
+  one.
+- A key the product needs from outside (the keys of a sign-in with Google, a
+  service's API key) is not a reason to stop, and never something to ask
+  for in a comment: name it in the product's `product.json` under `setup`
+  (its setting, a name, why it is needed, the owner's steps to get it, one
+  plain step each, the page where it is made, and the card's number), give
+  it a made-up stand-in in `.env.example`, build so the product works with
+  the stand-in or says plainly that it is not set up yet, and carry on. The
+  factory shows it to the owner under Needs setup after the build and keeps
+  the key they paste in the product's own `.env`. Never read, ask for or
+  write down the real value.
 - Something you notice outside the card (a bug, a rough edge, an idea):
   name it in your answer under **Noticed**, in a line each, so the owner can
   make it a card; don't fix it on the side.
@@ -118,7 +128,7 @@ own working copy; it has its own settings files, made from the examples.
   the browser tools are missing or the product does not start within a
   minute or two, say what you could not look at and carry on.
 - Stop only for a real problem, one that only the owner can solve: an
-  account, a credential, a purchase, a decision that changes scope, data or
+  account, a purchase (not a key: name it under `setup`), a decision that changes scope, data or
   what people see in a way the plan did not cover, or something in the plan
   that contradicts the code. Size, effort and risk are not reasons to stop.
 - A decision the plan does not settle and that is cheap to change later:

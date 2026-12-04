@@ -21,6 +21,7 @@ import { type Cli, realCli } from "../github-cli.ts";
 import { readBody, type Route, send } from "../http.ts";
 import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
+import { productKeyRoutes } from "../product-keys.ts";
 import { Refused } from "../refused.ts";
 import type { Session } from "../session.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
@@ -186,6 +187,7 @@ function routesFor(session: Session): Record<string, Route> {
     "POST /api/parts/start": (_b, url) => launcher().start(part(url)),
     "POST /api/parts/stop": (_b, url) => launcher().stop(part(url)),
     "POST /api/parts/restart": (_b, url) => launcher().restart(part(url)),
+    ...productKeyRoutes(session),
     "POST /api/start-all": () => launcher().startAll(),
     "POST /api/stop-all": () => launcher().stopAll(),
   };

@@ -12,6 +12,7 @@ import {
 } from "@software-factory/core";
 
 import type { KitView, ProductView, State } from "./api.ts";
+import { keysOf } from "./product-keys.ts";
 import { readBoard } from "./connect/board-file.ts";
 import { flowView } from "./flow-view.ts";
 import { teamLines } from "./lines.ts";
@@ -113,5 +114,6 @@ function productView(product: Factory["products"][number]): ProductView {
       ),
     ),
     users: product.users,
+    setup: keysOf(product),
   };
 }

@@ -14,6 +14,26 @@ import { PART_TYPES } from "../parts/part.ts";
 
 const command = z.string().min(1);
 
+// A key the product needs from outside that only its owner can get (the
+// keys of a sign-in with Google, a service's API key). The builder names it
+// here once the product needs it; the factory asks the owner for it and
+// keeps it in the product's own .env, which no agent ever reads
+// (the server's product-keys.ts).
+const setupNeedSchema = z.object({
+  // The setting the product reads ("GOOGLE_CLIENT_ID").
+  key: z.string().regex(/^[A-Z][A-Z0-9_]*$/, "capitals, digits and _"),
+  // What people call it ("Google sign-in: client ID").
+  name: z.string().min(1),
+  // What it is for, in a sentence.
+  why: z.string().min(1),
+  // How the owner gets it, one plain step each.
+  steps: z.array(z.string().min(1)).min(1),
+  // The page where it is made, when there is one.
+  link: z.url().optional(),
+  // The card that needed it.
+  card: z.number().int().positive().optional(),
+});
+
 export const productSchema = z.object({
   // Short and stable: used in branches, addresses and ids ("shop-app").
   id: z.string().regex(/^[a-z][a-z0-9-]*$/, "lowercase letters, digits and -"),
@@ -65,6 +85,8 @@ export const productSchema = z.object({
   // is that product's port in the copy, "{copy}" the copy's folder, "{data}"
   // a folder for its own data outside its code (a database's files).
   copyEnv: z.record(z.string(), z.string()).default({}),
+  // The keys it needs from its owner (setupNeedSchema).
+  setup: z.array(setupNeedSchema).default([]),
 });
 
 export type ProductFile = z.infer<typeof productSchema>;

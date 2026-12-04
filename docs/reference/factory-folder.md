@@ -36,7 +36,11 @@ tests.
 Each product describes itself next to its code: `product.json` (kind, users,
 commands, what it needs and, when its kit cannot tell, its type: screen,
 backend, data or outside service) and `BLUEPRINT.md` (its structure, promises
-and checks). `factory.json` lists the products' folders from the project's
+and checks). A key the product needs from its owner (a sign-in's keys, a
+service's API key) is named under `setup` in `product.json` and kept in the
+product's own `.env`, next to its code and ignored by git
+([decision 0027](../decisions/0027-the-factory-asks-for-a-products-keys.md)).
+`factory.json` lists the products' folders from the project's
 root, so the project can move as a whole. The core never names a product; it
 reads `productSchema` (`packages/core/src/products/product.ts`) and
 `companySchema` (`packages/core/src/company/company.ts`).
