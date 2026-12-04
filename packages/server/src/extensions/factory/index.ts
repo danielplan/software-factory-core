@@ -13,13 +13,13 @@ import { on, text } from "../../asked.ts";
 import type { WorkView } from "../../api.ts";
 import { type Route, send } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
+import { LIVE_PATH } from "../../code-host.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { Refused } from "../../refused.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
 import { ConnectedWork, copiesFolder } from "./builder/connect-work.ts";
-import { WEBHOOK_PATH } from "./builder/signals.ts";
 import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
 import { lineNameOf } from "../../lines.ts";
@@ -56,7 +56,6 @@ export const extension = defineExtension({
 export function serve(host: Host): Served {
   const work = new ConnectedWork({
     project: host.project,
-    cli: host.cli,
     claude: host.claude,
     available: host.available,
     onChange: host.stateChanged,
@@ -91,7 +90,7 @@ export function serve(host: Host): Served {
     answers: [
       {
         matches: (incoming, url) =>
-          url.pathname === WEBHOOK_PATH && incoming.method === "POST",
+          url.pathname === LIVE_PATH && incoming.method === "POST",
         answer: (incoming, response) => answerSignal(incoming, response, work),
       },
     ],
@@ -106,7 +105,7 @@ export function serve(host: Host): Served {
           baseBranch: () => baseBranchFor(host.project, work.hostOrNull()),
         }),
       ),
-    // Where GitHub's signals come (gh webhook forward).
+    // Where the code host's events come.
     listen: (base) => {
       work.listenAt(base);
     },
@@ -187,8 +186,7 @@ function workRoutes(work: ConnectedWork): Record<string, Route> {
   };
 }
 
-// A signal GitHub forwarded (gh webhook forward), signed with the
-// factory's secret.
+// An event the code host sent, checked by the host.
 async function answerSignal(
   incoming: IncomingMessage,
   response: ServerResponse,
@@ -196,12 +194,10 @@ async function answerSignal(
 ): Promise<void> {
   let body = "";
   for await (const chunk of incoming) body += String(chunk);
-  const header = incoming.headers["x-hub-signature-256"];
-  const event = incoming.headers["x-github-event"];
-  const taken = work.signal(
-    typeof event === "string" ? event : "",
-    body,
-    typeof header === "string" ? header : undefined,
+  const taken = work.signal(incoming.headers, body);
+  send(
+    response,
+    taken ? 200 : 403,
+    taken ? {} : { error: "Not the code host's." },
   );
-  send(response, taken ? 200 : 403, taken ? {} : { error: "Not GitHub's." });
 }

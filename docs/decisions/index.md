@@ -36,3 +36,4 @@ one choice each, with the options considered and the reasons.
 - [0027: A retrospective's factory findings go to Kobble by default, in general words](0027-factory-findings-go-to-kobble-by-default.md)
 - [0028: The prototypes of open explorations stay ready](0028-prototypes-stay-ready.md)
 - [0029: Quick questions in the chat, product decisions on the board](0029-quick-questions-in-the-chat.md)
+- [0032: Setup through a plug, every host through the code host](0032-setup-plug-and-code-host-only.md)

@@ -7,7 +7,6 @@
 import {
   CORE_VERSION,
   FACTORY_FOLDER,
-  RELEASE_SOURCE,
   releaseOf,
   run,
   Workspace,
@@ -16,7 +15,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 import { cardsFor, type TaskBoards } from "../cards/cards-for.ts";
-import { type CodeHost, codeHostFor, type CodeHosts } from "../code-host.ts";
+import {
+  type CodeHost,
+  codeHostFor,
+  type CodeHosts,
+  kobbleHome,
+} from "../code-host.ts";
 import { homeOf } from "../prototypes/copies.ts";
 import { CORE_PACKAGE } from "../pin-core.ts";
 import type { Session } from "../session.ts";
@@ -40,6 +44,7 @@ export function updatesOf(
   restartFactory?: (resume: string[]) => Promise<void>,
 ) {
   const { project } = session.options;
+  const home = kobbleHome(hosts, join(project, FACTORY_FOLDER));
   return servedUpdates({
     project,
     onChange,
@@ -71,28 +76,42 @@ export function updatesOf(
       : {}),
     releases: {
       current: projectRelease(project),
-      tags: async () => {
-        try {
-          const out = await run(
-            "git",
-            ["ls-remote", "--tags", repositoryUrl(), "release-*"],
-            { env: { GIT_TERMINAL_PROMPT: "0" } },
-          );
-          return out.split("\n");
-        } catch {
-          return null;
-        }
-      },
+      tags: () => releaseTags(home?.host.cloneUrl),
       offline: () => offlineNotes(import.meta.dirname),
-      online: () => hostNotes(kobbleReleases(session, hosts)),
-      ...upgradeOf(session, boards, hosts),
+      online: () =>
+        hostNotes(kobbleReleases(session, hosts, home?.repository ?? "")),
+      ...upgradeOf(session, boards, hosts, home?.host.compareLink),
     },
   });
 }
 
+// Kobble's release tags, as git lists them from the repository that keeps
+// Kobble (no sign-in needed); null when it cannot be read.
+async function releaseTags(cloneUrl: string | undefined) {
+  if (!cloneUrl) return null;
+  try {
+    const out = await run(
+      "git",
+      ["ls-remote", "--tags", cloneUrl, "release-*"],
+      {
+        env: { GIT_TERMINAL_PROMPT: "0" },
+      },
+    );
+    return out.split("\n");
+  } catch {
+    return null;
+  }
+}
+
 // Kobble's upgrade on the project's code host: its pull request, and
 // making it (self-upgrade.ts).
-function upgradeOf(session: Session, boards: TaskBoards, hosts: CodeHosts) {
+function upgradeOf(
+  session: Session,
+  boards: TaskBoards,
+  hosts: CodeHosts,
+  // Kobble's changes between two versions, as a link on its own host.
+  changes?: (from: string, to: string) => string,
+) {
   const { project } = session.options;
   return {
     pullRequest: (branch: string) => {
@@ -107,7 +126,12 @@ function upgradeOf(session: Session, boards: TaskBoards, hosts: CodeHosts) {
             "Kobble cannot open a pull request here: connect the board and where the code lives first.",
           ),
         );
-      return upgradeKobble(from, to, upgradeSteps(project, host), say);
+      return upgradeKobble(
+        from,
+        to,
+        { ...upgradeSteps(project, host), ...(changes ? { changes } : {}) },
+        say,
+      );
     },
   };
 }
@@ -141,14 +165,6 @@ function pinnedKobble(project: string): string | null {
     data.dependencies?.[CORE_PACKAGE] ??
     null
   );
-}
-
-// github:owner/name → owner/name
-const KOBBLE_REPOSITORY = RELEASE_SOURCE.replace(/^github:/, "");
-
-// github:owner/name → https://github.com/owner/name.git
-function repositoryUrl(): string {
-  return `https://github.com/${KOBBLE_REPOSITORY}.git`;
 }
 
 // The project's own code host, where its GitHub Action opens the upgrade's
@@ -194,14 +210,19 @@ function upgradeSteps(project: string, host: CodeHost): SelfUpgradeSteps {
   };
 }
 
-// Kobble's own releases, through the code host of the factory's `code`
-// slot; none before there is a factory, or without a code host.
-function kobbleReleases(session: Session, hosts: CodeHosts) {
+// Kobble's own releases (its repository), through the code host of the
+// factory's `code` slot; none before there is a factory, or without a code
+// host.
+function kobbleReleases(
+  session: Session,
+  hosts: CodeHosts,
+  repository: string,
+) {
   const host = codeHostFor(
     join(session.options.project, FACTORY_FOLDER),
     session.options.available.extensions,
     hosts,
-    KOBBLE_REPOSITORY,
+    repository,
   );
   return "problem" in host ? null : host.releases;
 }

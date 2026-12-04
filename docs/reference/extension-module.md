@@ -56,7 +56,15 @@ described as views, and fewer rights: see
 | `start`, `stop` | its background work: the live sync, tests to pick up, the builder's board work                                                                                            |
 
 Beside `serve`, an add-on that fills a slot gives `codeHost` (for `code`)
-or `tasks` (for `tasks`).
+or `tasks` (for `tasks`). A tracker add-on may also give `setup` (the
+setup plug): what the setup coach hears about its boards before it plans,
+and connecting the board the owner agreed to while it builds
+([setup](features/setup.md),
+[decision 0032](../decisions/0032-setup-plug-and-code-host-only.md)).
+
+The host an extension is served with gives no host's own tool (no GitHub
+CLI): a host is reached through its code host, and Kobble's own repository
+(the feedback board) through `kobbleHome()`.
 
 ## The host
 

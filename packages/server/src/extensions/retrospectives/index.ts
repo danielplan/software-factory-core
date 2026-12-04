@@ -7,13 +7,9 @@
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 
-import {
-  CORE_VERSION,
-  defineExtension,
-  RELEASE_SOURCE,
-} from "@software-factory/core";
+import { CORE_VERSION, defineExtension } from "@software-factory/core";
 
-import { boardOf, FeedbackBoard } from "../../feedback/board.ts";
+import { FeedbackBoard } from "../../feedback/board.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { teamWordsOf } from "./public-text.ts";
 import { Retrospectives } from "./retrospectives.ts";
@@ -40,8 +36,7 @@ const EVERY_MS = 10 * 60_000;
 export function serve(host: Host): Served {
   const copies = copiesOf(host.project);
   const board = new FeedbackBoard(
-    host.cli,
-    boardOf(RELEASE_SOURCE),
+    host.kobbleHome(),
     join(host.factory, "settings", "feedback-sent.json"),
   );
   const retrospectives = new Retrospectives({

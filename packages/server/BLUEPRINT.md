@@ -97,11 +97,10 @@ added to it.
 - **Types for the page:** the page imports some of the server's types by
   relative path (`packages/dashboard/src/api/client.ts` and a few
   features), not through a package export.
-- **GitHub outside the slots:** the board's cards (`tasks`) and branches,
-  pull requests and releases (`code`) come through the slots, but the
-  GitHub CLI (`src/github-cli.ts`) is also run directly by the core's
-  feedback board and by the Factory's webhook signals
-  (`gh webhook forward`).
+- **The GitHub CLI's file in the core:** `src/github-cli.ts` (the `Cli`
+  type and the real CLI) sits in `src/`, though only the GitHub add-on
+  runs it; the core reaches GitHub only through the code host and the
+  setup plug (decision 0032).
 - **Records read in the core package:** the live sync (Signals) takes
   events in with the core's `takeInEvents`, which reads the personas and
   the explorations itself; the usage log (`src/kobble/logged-store.ts`)

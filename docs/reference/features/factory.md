@@ -180,9 +180,10 @@ nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
 is, and the factory carries on once the limit resets.
 
-The board is read every minute. GitHub's signals about it come as they
-happen (`gh webhook forward`, with no public address needed), and then the
-timed reading is only the fallback.
+The board is read every minute. When the code host has live events
+(`live`), they come as they happen, and then the timed reading is only the
+fallback: GitHub's through `gh webhook forward`, with no public address
+needed (`packages/server/src/extensions/github/live.ts`).
 
 The builder keeps to its own cards: a card in In progress is its own only
 when its start is the factory's last word on it; a card a person moved there

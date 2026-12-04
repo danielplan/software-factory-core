@@ -7,7 +7,7 @@ import {
   isRelevant,
   Signals,
   verifySignature,
-} from "../src/extensions/factory/builder/signals.ts";
+} from "../src/extensions/github/live.ts";
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 

@@ -112,7 +112,14 @@ function steps(
 
 test("Kobble pins the release in a copy of its own, upgrades, pushes the branch and opens the pull request", async () => {
   const where = project();
-  const { steps: real, done, opened } = steps(where);
+  const {
+    steps: real,
+    done,
+    opened,
+  } = steps(where, {
+    changes: (from, to) =>
+      `https://code.example/core/compare/v${from}...v${to}`,
+  });
   const said: string[] = [];
   const made = await upgradeKobble("0.11.1", "0.12.0", real, (stage) =>
     said.push(stage),
@@ -210,4 +217,6 @@ test("the pull request says what the upgrade said and where Kobble's changes are
     /^Kobble 0\.15\.0 is out; this project's factory was on 0\.14\.2\./,
   );
   assert.match(body, /```\nDone:\n- A thing\.\n```/);
+  // Without a host that links Kobble's changes, the body has no link.
+  assert.doesNotMatch(body, /What changed in Kobble/);
 });

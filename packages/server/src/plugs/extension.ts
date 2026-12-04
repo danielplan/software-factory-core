@@ -4,7 +4,9 @@
 // the core loads: what it brings and needs, the slots it uses or fills, its
 // settings and guides) and serve(host), what it plugs in: its routes, the
 // plugs it offers, its Sprocket plug, its kobolds' tools and its background
-// work. The app (app/) answers and runs all of it only while the extension
+// work. A tracker add-on may also bring its setup (the setup plug): how
+// the factory's first setup connects its board with the owner. The app
+// (app/) answers and runs all of it only while the extension
 // is installed. Extensions never call each other: they meet at the plugs
 // (plugs/index.ts) and the slots, through the host the app gives each.
 
@@ -20,9 +22,9 @@ import type {
 
 import type { Cards } from "../cards/cards.ts";
 import type { TaskBoards, TasksOf } from "../cards/cards-for.ts";
-import type { CodeHostOf, CodeHosts } from "../code-host.ts";
+import type { CodeHost, CodeHostOf, CodeHosts } from "../code-host.ts";
 import type { Board } from "../connect/board-file.ts";
-import type { Cli } from "../github-cli.ts";
+import type { TrackerSetup } from "../connect/tracker-setup.ts";
 import type { Route } from "../http.ts";
 import type { App, Browser, BrowserWish } from "../kobble/browser.ts";
 import type { SupportPlug } from "../kobble/support-plug.ts";
@@ -34,6 +36,9 @@ export type ExtensionModule = {
   codeHost?: CodeHostOf;
   // A connected board's cards, when it fills the `tasks` slot.
   tasks?: TasksOf;
+  // The setup plug: what the setup coach hears about its boards, and
+  // connecting one, while the factory is first set up (a tracker add-on).
+  setup?: TrackerSetup;
   // What it plugs in: served once the server starts, answered and run only
   // while it is installed.
   serve?: (host: Host) => Served;
@@ -76,8 +81,6 @@ export type Host = {
   factory: string;
   // Claude Code on this computer, for its kobolds.
   claude: Claude;
-  // The GitHub CLI on this computer.
-  cli: Cli;
   // Kobble's records: refused before there is a factory (store), or none
   // (records). Each collection is one extension's own; the others reach it
   // through its plug.
@@ -94,6 +97,9 @@ export type Host = {
   // The slots' fillers, by the extension that fills each: where the code
   // lives (code) and where work is tracked (tasks).
   slots: { code: CodeHosts; tasks: TaskBoards };
+  // Kobble's own repository on the code host that keeps it (its feedback
+  // board), whatever fills the slots; none without that host.
+  kobbleHome: () => { repository: string; host: CodeHost } | null;
   // The connected board's cards; refused with how to connect one.
   cards: () => Cards;
   // What a kobold that looks at an app works with: the apps it can be sent
@@ -147,4 +153,10 @@ export function slotFillers(modules: ExtensionModule[]): {
       }),
     ) as Readonly<Record<string, T>>;
   return { code: by((m) => m.codeHost), tasks: by((m) => m.tasks) };
+}
+
+// The setup plug's providers among these modules: the trackers the setup
+// coach can connect a board with, in the modules' order.
+export function setupsOf(modules: ExtensionModule[]): TrackerSetup[] {
+  return modules.flatMap((module) => (module.setup ? [module.setup] : []));
 }

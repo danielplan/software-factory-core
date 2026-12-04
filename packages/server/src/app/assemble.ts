@@ -12,7 +12,6 @@ import { join } from "node:path";
 import { FACTORY_FOLDER } from "@software-factory/core";
 
 import { connectedCards } from "../cards/cards-for.ts";
-import type { Cli } from "../github-cli.ts";
 import { guidesFor } from "../extension-guides.ts";
 import { homeLayoutRoutes } from "../home-layout.ts";
 import type { Route } from "../http.ts";
@@ -38,7 +37,6 @@ export type TestsRunOn = {
 type Options = {
   // The extension modules Kobble ships with (stand-ins in the tests).
   modules: ExtensionModule[];
-  cli: Cli;
   testsRunOn?: TestsRunOn;
   // Starts the factory again on a new Kobble, with the parts that ran.
   restartFactory?: (resume: string[]) => Promise<void>;
@@ -63,7 +61,6 @@ export function assemble(
   const isOn = (id: string) => session.isOn(id);
   const slots = slotFillers(options.modules);
   const host = hostOf(session, {
-    cli: options.cli,
     changed,
     stateChanged,
     slots,
@@ -72,7 +69,6 @@ export function assemble(
   const board = servePlugged(options.modules, host, isOn);
   session.plugged.plugInto(board.plug);
   const core = coreOf(session, changed, {
-    cli: options.cli,
     slots,
     plug: board.plug,
     ...(options.restartFactory
