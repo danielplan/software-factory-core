@@ -217,15 +217,10 @@
     "zoomFit": "Fit",
     "versions": {
       "label": "Variants to compare",
-      "tryIt": "Try it",
-      "tryItHint": "Show this variant on the screen below",
-      "onScreen": "On the screen",
       "open": "Open",
       "openHint": "Open variant {{key}} in a new tab",
       "choose": "Choose this one",
       "chooseHint": "Keep this variant: it becomes the prototype, and the other variants go",
-      "noPicture": "No picture yet",
-      "pictureOf": "Variant {{key}}, as it looks",
       "history": "History",
       "count_one": "{{count}} version",
       "count_other": "{{count}} versions",
@@ -237,7 +232,8 @@
       "wentBack": "Went back to version {{n}}",
       "wentBackEarlier": "Went back to an earlier version",
       "chose": "Chose {{kept}} over {{over}}",
-      "pictureOfVersion": "Version {{n}}, as it looked"
+      "pictureOfVersion": "Version {{n}}, as it looked",
+      "variantTag": "Variant {{key}}"
     }
   },
   "doing": {

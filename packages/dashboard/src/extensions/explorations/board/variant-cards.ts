@@ -1,6 +1,6 @@
-// A prototype's variants as cards of their own, side by side in its frame
+// A prototype's variants as boxes of their own, side by side in its frame
 // (only while there are two or more to compare: once one is chosen the
-// others go), each with its last picture; and its history, newest first,
+// others go), each with its newest picture; and its history, newest first,
 // each version numbered, the current one marked, with its picture. Plain
 // rules, so they are checked.
 
@@ -14,8 +14,6 @@ export type VariantCard = {
   key: string;
   name: string;
   difference: string;
-  // The variant shown on the board's screen now.
-  shown: boolean;
   // Its picture at the newest version photographed; none yet.
   picture: string | null;
 };
@@ -31,10 +29,11 @@ export type HistoryRow = {
   picture: string | null;
 };
 
-// A variant card's width, the gap between them, and the frame's padding.
-const CARD = 232;
-const GAP = 10;
-const PADDING = 28;
+// A variant box's width (its screen and padding), the gap between them,
+// and the frame's padding.
+const CARD = 518;
+const GAP = 12;
+const PADDING = 26;
 // The prototype's card without variants to compare.
 export const PROTOTYPE_WIDTH = 520;
 
@@ -61,23 +60,18 @@ function newestPicture(made: Made, exploration: string, variant: string) {
 }
 
 // The variants to compare: none while there is one way only.
-export function variantCardsOf(
-  made: Made,
-  exploration: string,
-  shown: string,
-): VariantCard[] {
+export function variantCardsOf(made: Made, exploration: string): VariantCard[] {
   const variants = made.variants ?? [];
   if (variants.length < 2) return [];
   return variants.map((one) => ({
     key: one.key,
     name: one.name,
     difference: one.difference,
-    shown: one.key === shown,
     picture: newestPicture(made, exploration, one.key),
   }));
 }
 
-// The prototype's card, wide enough for its variant cards side by side.
+// The prototype's card, wide enough for its variants' boxes side by side.
 export function prototypeWidth(made: Made): number {
   const count = (made.variants?.length ?? 0) > 1 ? (made.variants ?? []) : [];
   if (count.length === 0) return PROTOTYPE_WIDTH;

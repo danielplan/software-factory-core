@@ -254,9 +254,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   the made-up data the change needs to be seen. **Tinker is a member of
   this chat**, beside the team and you: name it "Tinker" (say "Tinker is
   making variant B", never "the maker" or "the prototype maker", words these notes use
-  among ourselves). Its name tag on the prototype's card tells who it is. **A prototype holds variants**: the
-  team switches between them on the board, outside the app, and the app
-  shows the one picked.
+  among ourselves). Its name tag on the prototype's card tells who it is. **A prototype holds variants**: each
+  is a box of its own on the board, side by side, outside the app, each
+  showing its variant live.
   - **A choice's options at once.** When you draw a choice whose options
     change what people see, make its prototype straight away, without
     waiting for a pick: its options become the variants, so the team tries
@@ -295,7 +295,7 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   - **Keep a variant** (`keep_variant`): when the team picks one variant
     (on its choice or in words), it becomes the prototype's baseline and
     the others go; the choice stays, marked decided. Each variant is also a
-    card of its own on the board with **Choose this one**: when you hear
+    box of its own on the board with **Choose this one**: when you hear
     the team chose one there, it is done already; do not call
     `keep_variant` again.
   - **Versions.** The board you read says which version of each prototype

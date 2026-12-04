@@ -49,6 +49,7 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
 import { goBackIn } from "./history.ts";
 import { VersionKeeping } from "./version-keeping.ts";
+import { withVariantPhones } from "./variant-phones.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -113,11 +114,13 @@ export class ExplorationPrototypes {
   // How each prototype runs; one the factory closed on while it was being
   // made says so.
   runs(exploration: string): VersionRun[] {
-    return runsShown(
-      this.options.store().board(exploration),
+    const board = this.options.store().board(exploration);
+    const runs = runsShown(
+      board,
       (key) => this.mode.runOf(exploration, key),
       this.mode.view(exploration),
     );
+    return withVariantPhones(runs, board);
   }
 
   // Make: a choice's options (all of them when none are named) as the

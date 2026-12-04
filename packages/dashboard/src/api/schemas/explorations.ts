@@ -122,6 +122,12 @@ const testResultSchema = z.object({
   persona: z.string(),
 }) satisfies z.ZodType<ServedTest>;
 
+// Where a phone on the network opens a prototype, and its QR code.
+const phoneSchema = z.object({
+  url: z.string(),
+  qr: z.object({ size: z.number(), path: z.string() }),
+});
+
 // A prototype's version as prototype mode knows it now.
 const versionRunSchema = z.object({
   idea: z.string(),
@@ -129,12 +135,8 @@ const versionRunSchema = z.object({
   state: z.enum(["stopped", "starting", "running", "failed"]),
   making: z.boolean(),
   url: z.string().nullable(),
-  phone: z
-    .object({
-      url: z.string(),
-      qr: z.object({ size: z.number(), path: z.string() }),
-    })
-    .nullable(),
+  phone: phoneSchema.nullable(),
+  phones: z.record(z.string(), phoneSchema).optional(),
   activity: z.string().nullable(),
   doing: z.enum(DOING_KINDS).nullable(),
   since: z.string().nullable(),

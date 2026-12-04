@@ -1,50 +1,56 @@
-// A prototype's variants, each its own card side by side in the prototype's
-// frame, to compare: its picture (the newest taken, a sketch until then),
-// its letter and name, how it differs in a line, Try it (it shows on the
-// screen below), Open (in a new tab, while it runs) and Choose this one: it
-// becomes the prototype, the other variants go (their cards too), and the
-// history notes what was chosen over what.
+// A prototype's variants, each a box of its own side by side in the
+// prototype's frame, to compare: its letter and name, how it differs in a
+// line, its own screen (that variant live while the prototype runs, at its
+// own address; its newest picture, or a sketch, until then), Open (that
+// variant in a new tab), On your phone (that variant on the phone) and
+// Choose this one: it becomes the prototype, the other boxes go, and the
+// history notes what was chosen over what. Nothing switches between them.
 
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import type { VersionRun } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-import type { VariantCard } from "./variant-cards";
+import { OnYourPhone } from "./prototype-phone";
+import { SCREEN } from "./prototype-screen";
+import { Shown, shownOf } from "./prototype-view";
+import type { Made, VariantCard } from "./variant-cards";
 
-export function VariantRow({
+export function VariantBoxes({
+  made,
   cards,
-  url,
+  run,
+  state,
+  start,
   canChoose,
-  onTry,
   onChoose,
 }: Readonly<{
+  made: Made;
   cards: VariantCard[];
-  // Where the prototype runs, with the variant to open; none when it does
-  // not run.
-  url: (variant: string) => string | null;
+  run: VersionRun | undefined;
+  // The made-up data shown in every box (?state=).
+  state: string;
+  start: (() => Promise<unknown>) | null;
   canChoose: boolean;
-  onTry: (variant: string) => void;
   onChoose: (variant: string) => void;
 }>) {
   const t = useTranslation().t;
-  if (cards.length === 0) return null;
   return (
     <section
       aria-label={t("explore.board.versions.label")}
-      className="nodrag grid gap-2.5"
-      style={{ gridTemplateColumns: `repeat(${String(cards.length)}, 1fr)` }}
+      className="nodrag flex items-start gap-3"
     >
-      {cards.map((card) => (
-        <Variant
+      {cards.map((card, at) => (
+        <Box
           key={card.key}
           card={card}
-          url={url(card.key)}
+          title={`${made.key} · ${card.key} · ${card.name}`}
+          at={at}
+          run={run}
+          shown={shownOf(run, made.opens, { variant: card.key, state })}
+          start={start}
           canChoose={canChoose}
-          onTry={() => {
-            onTry(card.key);
-          }}
           onChoose={() => {
             onChoose(card.key);
           }}
@@ -54,61 +60,58 @@ export function VariantRow({
   );
 }
 
-function Variant({
+function Box({
   card,
-  url,
+  title,
+  at,
+  run,
+  shown,
+  start,
   canChoose,
-  onTry,
   onChoose,
 }: Readonly<{
   card: VariantCard;
-  url: string | null;
+  title: string;
+  at: number;
+  run: VersionRun | undefined;
+  shown: VersionRun | undefined;
+  start: (() => Promise<unknown>) | null;
   canChoose: boolean;
-  onTry: () => void;
   onChoose: () => void;
 }>) {
   const t = useTranslation().t;
+  const url = shown?.state === "running" ? shown.url : null;
   return (
     <article
-      aria-label={`${card.key} · ${card.name}`}
-      className={cn(
-        "grid min-w-0 content-start gap-1.5 rounded-[11px] border bg-card p-2",
-        card.shown ? "border-blue/45 bg-wash" : "border-line-soft",
-      )}
+      aria-label={title}
+      className="grid flex-none content-start gap-2 rounded-[12px] border border-line-soft bg-card p-3 shadow-[0_1px_2px_rgb(20_24_36/0.06)]"
+      style={{ width: SCREEN.width + 26 }}
     >
-      <button
-        type="button"
-        title={t("explore.board.versions.tryItHint")}
-        onClick={onTry}
-        className="block overflow-hidden rounded-[7px] bg-[#f3f4f7] shadow-[0_0_0_1px_var(--line-soft)]"
-      >
-        <Picture card={card} />
-      </button>
-      <div className="text-[12.5px] leading-snug font-semibold">
-        {card.key} · {card.name}
-      </div>
+      <header className="flex min-w-0 items-center gap-1.5">
+        <span className="inline-flex h-5 flex-none items-center rounded-full bg-[#e6eeff] px-1.5 text-[11px] font-medium text-[#2f5bb7]">
+          {t("explore.board.versions.variantTag", { key: card.key })}
+        </span>
+        <span className="truncate text-[13px] font-semibold">{card.name}</span>
+      </header>
       {card.difference && (
         <p
           title={card.difference}
-          className="line-clamp-2 text-xs text-muted-foreground"
+          className="line-clamp-2 min-h-8 text-xs text-muted-foreground"
         >
           {card.difference}
         </p>
       )}
-      <div className="flex items-center gap-1">
-        <Button
-          size="xs"
-          variant="ghost"
-          aria-pressed={card.shown}
-          title={t("explore.board.versions.tryItHint")}
-          onClick={onTry}
-        >
-          {card.shown
-            ? t("explore.board.versions.onScreen")
-            : t("explore.board.versions.tryIt")}
-        </Button>
+      <Shown
+        run={run}
+        shown={shown}
+        title={title}
+        at={at}
+        start={start}
+        picture={card.picture}
+      />
+      <div className="flex items-center gap-1.5">
         {url && (
-          <Button size="xs" variant="ghost" asChild>
+          <Button size="sm" variant="outline" asChild>
             <a
               href={url}
               target="_blank"
@@ -120,39 +123,17 @@ function Variant({
             </a>
           </Button>
         )}
+        <OnYourPhone run={run} title={title} variant={card.key} />
+        <Button
+          size="sm"
+          className="ml-auto"
+          disabled={!canChoose}
+          title={t("explore.board.versions.chooseHint")}
+          onClick={onChoose}
+        >
+          {t("explore.board.versions.choose")}
+        </Button>
       </div>
-      <Button
-        size="pill-sm"
-        variant="outline"
-        disabled={!canChoose}
-        title={t("explore.board.versions.chooseHint")}
-        onClick={onChoose}
-      >
-        {t("explore.board.versions.choose")}
-      </Button>
     </article>
-  );
-}
-
-// The variant's newest picture, or a sketch of a screen with its letter.
-function Picture({ card }: Readonly<{ card: VariantCard }>) {
-  const t = useTranslation().t;
-  if (card.picture)
-    return (
-      <img
-        src={card.picture}
-        alt={t("explore.board.versions.pictureOf", { key: card.key })}
-        className="aspect-[16/10] w-full object-cover object-top"
-        loading="lazy"
-      />
-    );
-  return (
-    <div
-      role="img"
-      aria-label={t("explore.board.versions.noPicture")}
-      className="grid aspect-[16/10] w-full place-items-center text-[22px] font-semibold text-faint"
-    >
-      {card.key}
-    </div>
   );
 }
