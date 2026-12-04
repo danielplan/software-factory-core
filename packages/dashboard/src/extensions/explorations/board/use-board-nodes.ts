@@ -12,7 +12,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExplorationPage } from "@/api/client";
 
 import { arrangeGroups, type Frame } from "@/lib/group-layout";
-import { forLayout, hangingPlace, thingIdOf } from "./variant-nodes";
 import {
   edgesOf,
   nodesOf,
@@ -53,22 +52,26 @@ export function useBoardNodes(
     // In a group, its sticky notes come first, together.
     const first = (n: ThingNode) =>
       n.data.thing.kind === "note" && n.data.thing.group ? 0 : 1;
-    const all = rest
+    const boxes = rest
       .toSorted((a, b) => first(a) - first(b))
       .map((n) => ({
         id: n.id,
         width: n.measured?.width ?? 0,
         height: n.measured?.height ?? 0,
         group: n.data.thing.group,
-        place: n.data.place,
+        place: n.data.thing.place,
       }));
-    // A prototype's variants' cards nobody moved hang under its card.
-    const laid = forLayout(all, latest.current.edges);
-    void arrangeGroups(laid.boxes, laid.arrows).then((laidOut) => {
+    void arrangeGroups(boxes, latest.current.edges).then((laidOut) => {
       if (stale) return;
       const { places } = laidOut;
       setFrames(laidOut.frames);
-      setNodes((now) => placedAll(now, places));
+      setNodes((now) =>
+        now.map((n) => ({
+          ...n,
+          position: n.data.thing.place ?? places.get(n.id) ?? n.position,
+          data: { ...n.data, placed: true },
+        })),
+      );
       setArranged((count) => count + 1);
     });
     return () => {
@@ -77,29 +80,4 @@ export function useBoardNodes(
   }, [shape, measured, setNodes]);
 
   return { nodes, edges, onNodesChange, arranged, frames };
-}
-
-// Every card where it goes: where a person put it, where the layout put
-// it, or (a variant's card nobody moved) under its prototype's card.
-function placedAll(
-  nodes: ThingNode[],
-  places: Map<string, { x: number; y: number }>,
-): ThingNode[] {
-  const at = (n: ThingNode) => n.data.place ?? places.get(n.id) ?? n.position;
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  return nodes.map((n) => {
-    const card = byId.get(thingIdOf(n.id));
-    const { thing, variant, place } = n.data;
-    const hangs = variant && !place && card && thing.kind === "prototype";
-    return {
-      ...n,
-      position: hangs
-        ? hangingPlace(thing, variant, {
-            position: at(card),
-            height: card.measured?.height ?? 0,
-          })
-        : at(n),
-      data: { ...n.data, placed: true },
-    };
-  });
 }

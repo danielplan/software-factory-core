@@ -255,8 +255,7 @@ test("the view re-fits for what Doodle adds, not for a picture the person placed
     by: "kobold" | "person",
     place: { x: number; y: number } | null,
     kind = "picture",
-  ) =>
-    ({ data: { thing: { by, place, kind }, place } }) as unknown as ThingNode;
+  ) => ({ data: { thing: { by, place, kind } } }) as unknown as ThingNode;
   assert.equal(ownedByPerson(node("person", { x: 1, y: 1 })), true);
   assert.equal(ownedByPerson(node("kobold", { x: 1, y: 1 })), false);
   assert.equal(ownedByPerson(node("person", null)), false);

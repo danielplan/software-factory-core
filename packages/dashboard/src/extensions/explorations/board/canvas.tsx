@@ -30,8 +30,6 @@ import { cn } from "@/lib/utils";
 import { useBoardDo } from "./frame";
 import { ownedByPerson, type ThingNode } from "./nodes";
 import { PrototypeNode } from "./prototype-node";
-import { VariantNode } from "./variant-node";
-import { thingIdOf } from "./variant-nodes";
 import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
@@ -64,7 +62,6 @@ const NODE_TYPES: NodeTypes = {
   note: NoteNode,
   choice: ChoiceNode,
   prototype: PrototypeNode,
-  variant: VariantNode,
   diagram: DiagramNode,
   concept: ConceptNode,
   picture: PictureNode,
@@ -113,7 +110,7 @@ function thingHandlers(
         !isFrame(node.id) &&
         !target.closest("button, a, input, textarea, iframe")
       )
-        onPick(thingIdOf(node.id));
+        onPick(node.id);
     },
   };
 }

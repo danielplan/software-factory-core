@@ -202,9 +202,6 @@
     "empty": "{{name}} disegna qui appena capisce la tua idea",
     "versions": {
       "open": "Apri",
-      "openHint": "Apri la variante {{key}} in una nuova scheda",
-      "choose": "Scegli questa",
-      "chooseHint": "Tieni questa variante: diventa il prototipo e le altre varianti spariscono",
       "version": "Versione {{n}}",
       "current": "Attuale",
       "made": "Fatto da Tinker",
@@ -214,20 +211,19 @@
       "wentBackEarlier": "Tornati a una versione precedente",
       "chose": "Scelta {{kept}} invece di {{over}}",
       "pictureOfVersion": "La versione {{n}}, com'era",
-      "variantTag": "Variante {{key}}",
       "exploreFrom": "Esplora da qui",
       "exploreFromHint": "La prossima modifica parte da questa versione e diventa una nuova versione a destra; quella attuale resta fino ad allora",
-      "startsHere": "La prossima modifica parte da qui",
       "startsFrom": "La prossima modifica parte dalla versione {{n}}",
       "notHere": "Parti da quella attuale",
       "notHereHint": "La prossima modifica riparte dalla versione attuale",
       "earlier_one": "{{count}} versione precedente",
       "earlier_many": "{{count}} versioni precedenti",
-      "earlier_other": "{{count}} versioni precedenti",
-      "fromVersion": "dalla versione {{n}}",
-      "variantsBelow_one": "{{count}} variante da confrontare, sotto",
-      "variantsBelow_many": "{{count}} varianti da confrontare, ognuna una scheda qui sotto: scegline una",
-      "variantsBelow_other": "{{count}} varianti da confrontare, ognuna una scheda qui sotto: scegline una"
+      "earlier_other": "{{count}} versioni precedenti"
+    },
+    "lane": {
+      "version": "v{{n}}",
+      "pick": "Scegli questa",
+      "pickHint": "Tieni questa variante: la corsia continua con lei, le altre righe e il loro codice spariscono"
     }
   },
   "doing": {

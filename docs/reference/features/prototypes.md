@@ -19,35 +19,36 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   with really different results; when a familiar, obvious way fits, the
   prototype has that one variant and the team can ask for another way. Each variant may show its **states**
   too (empty, loading, a problem, many items: `?state=<name>`).
-- **Each variant is a card of its own** on the board while there are two
-  or more to compare (`variant-node.tsx`, `variant-nodes.ts`): its letter
-  and name, how it differs in a line, **its own screen** (that variant
-  live, at its own address, while the prototype runs; its newest picture
-  or a sketch until then), **Open** (that variant in a new tab), **On your
-  phone** (that variant's own QR code) and **Choose this one**. Each card
-  is dragged on its own and keeps where a person put it (`variantPlaces` on
-  the board); until then the cards hang under the prototype's card, side by
-  side, and the layout keeps room for them there. The arrow from the choice
-  the variants answer leads into each variant's card. The **prototype's
-  card** keeps what is the whole prototype's: its name, its current
-  version and earlier versions, the made-up data shown on every variant's
-  screen, how it runs, its last persona test. Nothing on the board
-  switches between variants. Choosing keeps that variant as the
-  prototype's baseline, as Doodle's `keep_variant` does: the other
-  variants go from the board (their cards with them) and from the code, in
-  one short Tinker run; the choice the variants answer is marked with it,
-  and Doodle hears it with the team's next words. What was chosen over
-  what stays as a note in the history. Choose is off while Tinker is on
-  the prototype; chosen while a persona tests it, its code changes once
-  the test is done. With one variant left the prototype's card shows its
-  one screen again, and **Build this** comes back
-  ([decision 0034](../../decisions/0034-variants-as-cards-of-their-own.md)).
+- **A prototype is one lane on the board**, like a git graph (`lane.ts`
+  for which version goes where, `lane-size.ts` for the room each takes,
+  `lane-boxes.tsx`, `prototype-node.tsx`): a light frame titled with its
+  name, moved as one and kept where a person put it. Its versions run left
+  to right, each joined by a line to the one it was made on. Only the
+  newest version runs: the tip of its row is **live** (its screen at its
+  own address, **Open**, **On your phone**). Every earlier version is a
+  small frozen picture with its number and what changed. Under the lane a
+  slim footer: the made-up data shown on every screen, how it runs, the
+  earlier version the next change starts from, its last persona test. With
+  one version and one way, the lane is its one live screen, lightly framed.
+- **Variants fork the lane**: from the version they started at, one row
+  each, each row's tip that variant live with **Pick this**. The arrow from
+  the choice the variants answer meets the lane at the fork. Picking keeps
+  that variant as the prototype's baseline, as Doodle's `keep_variant`
+  does: the other rows go, their variants dropped from the code, in one
+  short Tinker run; the choice the variants answer is marked with it, and
+  Doodle hears it with the team's next words. The lane goes on as one row
+  showing the variant kept, and what was picked over what sits on the
+  fork (a note in the history). Pick is off while Tinker is on the
+  prototype; picked while a persona tests it, its code changes once the
+  test is done. With one variant left **Build this** comes back
+  ([decision 0036](../../decisions/0036-a-prototype-is-one-lane.md)).
 - **Pictures of each version.** Once a version Tinker made runs, each of
   its variants is photographed in the background (Playwright, at a
   computer's width, as the usage log's pictures are), kept on this computer
   only in `kobble/explorations/<id>/looks/versions/` (not in git). A
-  variant card shows its newest picture while the prototype is not
-  running, a sketch with its letter until there is one; a teammate's computer, without the pictures, shows the
+  version in the lane shows its picture of the variant it showed; a live
+  tip shows its newest picture while the prototype is not running, a
+  sketch with its letter until there is one; a teammate's computer, without the pictures, shows the
   sketch.
 - Doodle asks for a change (`change_prototype`), another way
   (`another_way`) or, once the team picks one variant, new variants refining
@@ -167,26 +168,21 @@ plugin …`, before the package manager's own lines) is its reason
   over the others (a note, no commit), and each going back. A version keeps
   what the board said of the prototype then (its name, variants, page and
   states) and the version it was made on (`on`).
-- **Versions on the board, left to right** (`version-trail.ts`,
-  `version-boxes.tsx`): the prototype's card is its current version, the
-  newest, on the right, the only one that runs. Each earlier version stands
-  left of it as a small box: its picture, its number, when, what changed,
-  the variants chosen just before it, **Explore from here** and **Go
-  back**. An arrow leads into each version from the one it was made on:
-  the one before it, or an earlier one the team explored from or went back
-  to (over the boxes when it skips some). A change Tinker makes is a new
-  version on the right; the one before turns into a box. Only the newest
-  three earlier versions are boxes: the older ones fold into a stub
-  ("4 earlier versions") that opens their list, with the same buttons.
+- **Versions in the lane.** A change made on the newest version of a row
+  continues the row; one made on an earlier version (Explore from here)
+  starts a new row off it, and the row explored away from keeps its tip as
+  a picture; going back is a new version on top, so it continues its row.
+  Each earlier version has **Explore from here** and **Go back**. Past
+  five columns the oldest versions fold into a stub ("4 earlier versions")
+  on the left that opens their list, with the same buttons.
 - **Explore from here** picks an earlier version for the next change to
-  start from (`startsFrom` on the board; the box is marked, and the card
+  start from (`startsFrom` on the board; the version is marked, and the footer
   says so, with **Start from the current one** to undo it). The current
   version keeps running meanwhile. Once Tinker starts the next change
   (`change_prototype`), that version's files become the copy's again (a
   commit on top, as going back does, so nothing is lost), the board's
   record of the prototype is as it was then, and the change is made on it:
-  a new version on the right, its arrow from the version it started from
-  (`explore-from.ts`). Choosing a variant, another way or digging deeper
+  a new row off the version it started from (`explore-from.ts`). Choosing a variant, another way or digging deeper
   work on the current version and drop the earlier one picked
   ([decision 0031](../../decisions/0031-versions-left-to-right-explore-from-here.md)).
 - **Go back to this version** makes an earlier version the prototype
@@ -201,12 +197,14 @@ plugin …`, before the package manager's own lines) is its reason
   persona tests it, it waits for the test to end (`test-wait.ts`). It is
   never handed to Tinker (`history.ts`, `version-keeping.ts`,
   `going-back.ts`; [decision 0030](../../decisions/0030-variants-as-boxes-versions-go-back-on-top.md)).
-- **Doodle and the Expert know the current version**: the board they read
-  says, for each prototype, which version is current (and when the team went
-  back to an earlier one), the earlier version the next change starts from
-  when the team explores from one, and its history in short lines, each
-  version made on another than the one before it saying which
-  (`prototype-words.ts`).
+- **Doodle and the Expert know the current version and the lane**: the
+  board they read says, for each prototype, which version is current (and
+  when the team went back to an earlier one), the earlier version the next
+  change starts from when the team explores from one, its history in short
+  lines, each version made on another than the one before it saying which
+  (`prototype-words.ts`), and its lane: each row's versions, which tip runs,
+  where a row was explored off and where the variants fork
+  (`lane-words.ts`).
 - A variant chosen and a version gone back to are in the usage log
   (`variant-chosen`, `version-restored`).
 - The branch is pushed to origin once committed, so a teammate's computer
@@ -251,14 +249,14 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 
 ## Where it lives
 
-| Part       | Where                                                                                                                                                                                                                                                                                                                                                       |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                 |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`, `explore-from.ts`                                                                                                                           |
-| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                              |
-| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                              |
-| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                   |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; how it runs: `prototype-run-state.tsx`; its variants' cards `variant-node.tsx` and where they go `variant-nodes.ts`, their screens `prototype-view.tsx`, its earlier versions `version-boxes.tsx`, their layout `version-trail.ts`, the folded list `prototype-history.tsx`) |
+| Part       | Where                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                             |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `explore-from.ts`                                                                                      |
+| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                          |
+| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                          |
+| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                               |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's lane `prototype-node.tsx`; which version goes where `lane.ts`, the room each takes `lane-size.ts`, the versions and lines `lane-boxes.tsx`, the screens `prototype-view.tsx`, the folded list `prototype-history.tsx`; how it runs: `prototype-run-state.tsx`) |
 
 ## Checked and not checked
 
@@ -271,10 +269,11 @@ crash, and a failed start's reason and last lines on the card and for
 Doodle; the history, choosing a variant, going back (a new version with
 the old code, waiting for Tinker and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
-(`variant-phones.test.ts`), a variant's card moved (`variant-places.test.ts`), the variants' cards, their arrows and room under the prototype's card (`variant-nodes.test.ts`), a change explored from an earlier version
+(`variant-phones.test.ts`), the lane in Doodle's words (`lane-words.test.ts`), a change explored from an earlier version
 (`prototype-explore-from.test.ts`), the newest main merged in before a
 start, waiting for Tinker, and a clash given up and said once
-(`main-catch-up.test.ts`), the variant boxes and the history list
-(`variant-cards.test.ts`), the versions left to right with their arrows
-and the folded ones (`version-trail.test.ts`). Not checked by a test: how good a prototype looks; the
+(`main-catch-up.test.ts`), the history list (`history-rows.test.ts`),
+the lane: one version, versions in a row, a row explored off, going back,
+variants forking and picked, the folded ones and the room each takes
+(`lane.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.
