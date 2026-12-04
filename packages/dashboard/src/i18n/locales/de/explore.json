@@ -200,7 +200,6 @@
     "zoomFit": "Einpassen",
     "empty": "{{name}} zeichnet hier, sobald es deine Idee versteht",
     "versions": {
-      "label": "Varianten zum Vergleichen",
       "open": "Öffnen",
       "openHint": "Variante {{key}} in einem neuen Tab öffnen",
       "choose": "Diese nehmen",
@@ -223,7 +222,9 @@
       "notHereHint": "Die nächste Änderung beginnt wieder bei der aktuellen Version",
       "earlier_one": "{{count}} frühere Version",
       "earlier_other": "{{count}} frühere Versionen",
-      "fromVersion": "von Version {{n}}"
+      "fromVersion": "von Version {{n}}",
+      "variantsBelow_one": "{{count}} Variante zum Vergleichen, unten",
+      "variantsBelow_other": "{{count}} Varianten zum Vergleichen, jede eine Karte darunter: wähle eine"
     }
   },
   "doing": {

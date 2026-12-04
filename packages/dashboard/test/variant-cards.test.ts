@@ -59,9 +59,9 @@ test("each variant is a box while there are two or more; one chosen leaves none"
     cards[1]?.picture,
     "/api/kobble/explorations/version-picture?id=X-1&name=A-1234567890ab-B.png",
   );
-  // Side by side: two boxes make the card about twice as wide (and its
-  // earlier version stands beside it).
-  assert.ok(prototypeWidth(made) > 2 * PROTOTYPE_WIDTH);
+  // Each variant is a card of its own: the prototype's card keeps its
+  // width (its earlier version stands beside it).
+  assert.ok(prototypeWidth(made) > PROTOTYPE_WIDTH);
   // Chosen: one variant left, no cards, the usual width.
   const chosen = prototype({ variants: [two[1]!], variant: "B" });
   assert.deepEqual(variantCardsOf(chosen, "X-1"), []);

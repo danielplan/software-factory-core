@@ -201,7 +201,6 @@
     "zoomFit": "Adatta",
     "empty": "{{name}} disegna qui appena capisce la tua idea",
     "versions": {
-      "label": "Varianti da confrontare",
       "open": "Apri",
       "openHint": "Apri la variante {{key}} in una nuova scheda",
       "choose": "Scegli questa",
@@ -225,7 +224,10 @@
       "earlier_one": "{{count}} versione precedente",
       "earlier_many": "{{count}} versioni precedenti",
       "earlier_other": "{{count}} versioni precedenti",
-      "fromVersion": "dalla versione {{n}}"
+      "fromVersion": "dalla versione {{n}}",
+      "variantsBelow_one": "{{count}} variante da confrontare, sotto",
+      "variantsBelow_many": "{{count}} varianti da confrontare, ognuna una scheda qui sotto: scegline una",
+      "variantsBelow_other": "{{count}} varianti da confrontare, ognuna una scheda qui sotto: scegline una"
     }
   },
   "doing": {

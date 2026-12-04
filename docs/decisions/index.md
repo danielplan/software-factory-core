@@ -40,3 +40,4 @@ one choice each, with the options considered and the reasons.
 - [0031: A prototype's versions stand left to right; a change can start from an earlier one](0031-versions-left-to-right-explore-from-here.md)
 - [0032: Setup through a plug, every host through the code host](0032-setup-plug-and-code-host-only.md)
 - [0033: Lefthook is the one git hook system](0033-lefthook-is-the-one-hook-system.md)
+- [0034: Each variant is a card of its own on the board](0034-variants-as-cards-of-their-own.md)

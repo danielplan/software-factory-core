@@ -9,7 +9,7 @@ import {
   trailOf,
 } from "../src/extensions/explorations/board/version-trail.ts";
 import {
-  cardWidth,
+  PROTOTYPE_WIDTH,
   type Made,
 } from "../src/extensions/explorations/board/variant-cards.ts";
 
@@ -49,14 +49,14 @@ test("one version: only the card; two: the earlier one beside it, an arrow betwe
   assert.equal(trailOf(prototype(undefined), "X-1").width, 0);
   const one = prototype([version("1111111")]);
   assert.equal(trailOf(one, "X-1").width, 0);
-  assert.equal(prototypeWidth(one), cardWidth(one));
+  assert.equal(prototypeWidth(one), PROTOTYPE_WIDTH);
   const two = prototype([version("1111111"), version("2222222")]);
   const trail = trailOf(two, "X-1");
   assert.equal(trail.boxes.length, 1);
   assert.equal(trail.current?.row.number, 2);
   assert.equal(trail.width, BOX + GAP);
   assert.deepEqual(trail.arrows, [{ from: 0, to: 1, folded: null }]);
-  assert.equal(prototypeWidth(two), BOX + GAP + cardWidth(two));
+  assert.equal(prototypeWidth(two), BOX + GAP + PROTOTYPE_WIDTH);
 });
 
 test("a version explored from an earlier one has its arrow from it; the one it starts from is marked", () => {

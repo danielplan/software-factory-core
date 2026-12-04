@@ -200,7 +200,6 @@
     "zoomFit": "Fit",
     "empty": "{{name}} draws here once it understands your idea",
     "versions": {
-      "label": "Variants to compare",
       "open": "Open",
       "openHint": "Open variant {{key}} in a new tab",
       "choose": "Choose this one",
@@ -223,7 +222,9 @@
       "notHereHint": "The next change starts from the current version again",
       "earlier_one": "{{count}} earlier version",
       "earlier_other": "{{count}} earlier versions",
-      "fromVersion": "from version {{n}}"
+      "fromVersion": "from version {{n}}",
+      "variantsBelow_one": "{{count}} variant to compare, below",
+      "variantsBelow_other": "{{count}} variants to compare, each a card below: choose one"
     }
   },
   "doing": {

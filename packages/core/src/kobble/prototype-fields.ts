@@ -96,6 +96,12 @@ export const prototypeFields = {
   held: z.array(z.string()).optional(),
   // Its versions, oldest first (above).
   history: z.array(versionSchema).optional(),
+  // Where a person put each variant's own card on the board, while there
+  // are two or more to compare (by variant key); the others are placed
+  // side by side under the prototype's card.
+  variantPlaces: z
+    .record(optionKey, z.strictObject({ x: z.number(), y: z.number() }))
+    .optional(),
   // Explore from here: the commit of an earlier version the next change
   // starts from, instead of the current one; gone once that change starts.
   startsFrom: z
