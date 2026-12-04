@@ -166,6 +166,7 @@ function productOf(kit: Kit, fields: Partial<Product> = {}): Product {
     commands: {},
     dependsOn: [],
     copyEnv: {},
+    setup: [],
     folder: "/code/shop",
     home: "/factory/products/shop",
     ...fields,

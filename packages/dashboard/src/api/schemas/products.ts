@@ -29,6 +29,18 @@ export const productViewSchema = z.object({
   port: z.number().nullable(),
   commands: z.record(z.string(), z.string()),
   users: z.array(z.object({ who: z.string(), does: z.string() })),
+  // The keys it needs from its owner: whether each is set, never its value.
+  setup: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      why: z.string(),
+      steps: z.array(z.string()),
+      link: z.string().optional(),
+      card: z.number().optional(),
+      set: z.boolean(),
+    }),
+  ),
 }) satisfies z.ZodType<ServedProduct>;
 
 export const jobSchema = z.object({

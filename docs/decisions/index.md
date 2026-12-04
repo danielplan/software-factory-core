@@ -33,3 +33,4 @@ one choice each, with the options considered and the reasons.
 - [0024: Reviewers are called over while the team plans, not run as a step](0024-reviewers-are-called-over.md) (superseded by 0025)
 - [0025: One Expert in the group chat, jumping in only when it matters](0025-one-expert-in-the-group-chat.md)
 - [0026: Doodle asks for the goal first; the Expert only punches holes](0026-doodle-asks-the-goal-the-expert-punches-holes.md)
+- [0027: The factory asks the owner for a product's keys after the build, and no agent sees them](0027-the-factory-asks-for-a-products-keys.md)

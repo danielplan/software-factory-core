@@ -190,5 +190,17 @@
     "about": "Sag, was sich ändern soll. Die Karte geht zurück nach „Zu erledigen“, und der Builder ändert sie auf demselben Branch und aktualisiert diesen Pull Request.",
     "placeholder": "Was soll anders sein?",
     "send": "Zurückschicken"
+  },
+  "setup": {
+    "title": "Einrichtung nötig",
+    "count_one": "{{count}} Schlüssel",
+    "count_other": "{{count}} Schlüssel",
+    "forCard": "für #{{n}}",
+    "start": "Einrichten",
+    "openPage": "Seite öffnen",
+    "paste": "Schlüssel einfügen ({{key}})",
+    "private": "Bleibt nur auf diesem Computer, in den Einstellungen des Produkts. Die KI sieht ihn nie, und Kobble zeigt ihn nicht wieder an.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…"
   }
 }

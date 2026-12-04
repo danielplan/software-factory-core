@@ -105,6 +105,7 @@ test("the backend starter checks its codes, its coverage and its made-up world",
     commands: {},
     dependsOn: [],
     copyEnv: {},
+    setup: [],
     folder,
     home: folder,
   })[0]!;
