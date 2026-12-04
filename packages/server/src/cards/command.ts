@@ -7,11 +7,11 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { parseArgs } from "node:util";
 
 import { findFactory } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import { MISUSED, readOptions } from "../command-line.ts";
 import { type Cli, realCli } from "../github-cli.ts";
 import { Refused } from "../refused.ts";
 import {
@@ -23,7 +23,7 @@ import {
 } from "./cards.ts";
 import { cardsFor, type TaskBoards } from "./cards-for.ts";
 
-export const CARD_USAGE = `software-factory card list [stage]          the board's cards, with their stage
+export const CARD_USAGE = `software-factory card list [stage]           the board's cards, with their stage
 software-factory card show <number>          a card: its text, comments, agreed plan
 software-factory card new <title> [--body-file <file>] [--found-while <number>]
                                              a new card in the backlog (something noticed
@@ -41,6 +41,18 @@ software-factory card agree <number> --plan-file <file> [--prototype <branch>]
 
 type Out = (line: string) => void;
 
+// The options the card commands know.
+const CARD_OPTIONS = {
+  "plan-file": { type: "string" },
+  "body-file": { type: "string" },
+  body: { type: "string" },
+  prototype: { type: "string" },
+  "found-while": { type: "string" },
+  on: { type: "string" },
+  by: { type: "string" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
 // Runs one card command; its exit code.
 export async function cardCommand(
   args: string[],
@@ -52,27 +64,25 @@ export async function cardCommand(
     process.stdout.write(`${line}\n`);
   },
 ): Promise<number> {
+  const read = readOptions(args, CARD_OPTIONS, "software-factory card");
+  if ("problem" in read) {
+    out(`${read.problem}\n\n${CARD_USAGE}`);
+    return MISUSED;
+  }
+  const values = read.values as Options;
+  const [verb = "help", ...rest] = read.positionals;
+  if (verb === "help" || values.help === true) {
+    out(CARD_USAGE);
+    return 0;
+  }
+  const command = VERBS[verb];
+  if (!command) {
+    out(`There is no card command “${verb}”.\n\n${CARD_USAGE}`);
+    return MISUSED;
+  }
   try {
-    const { values, positionals } = parseArgs({
-      args,
-      allowPositionals: true,
-      options: {
-        "plan-file": { type: "string" },
-        "body-file": { type: "string" },
-        body: { type: "string" },
-        prototype: { type: "string" },
-        "found-while": { type: "string" },
-        on: { type: "string" },
-        by: { type: "string" },
-      },
-    });
-    const [verb = "help", ...rest] = positionals;
-    if (verb === "help") {
-      out(CARD_USAGE);
-      return 0;
-    }
     const { cards, project } = cardsHere(from, boards);
-    await run(verb, rest, values, { cards, project, cli, out });
+    await command(rest, values, { cards, project, cli, out });
     return 0;
   } catch (error) {
     out(problemOf(error));
@@ -81,6 +91,7 @@ export async function cardCommand(
 }
 
 type Options = {
+  help?: boolean;
   "plan-file"?: string;
   "body-file"?: string;
   body?: string;
@@ -90,18 +101,6 @@ type Options = {
   by?: string;
 };
 type Context = { cards: Cards; project: string; cli: Cli; out: Out };
-
-async function run(
-  verb: string,
-  rest: string[],
-  options: Options,
-  context: Context,
-): Promise<void> {
-  const command = VERBS[verb];
-  if (!command)
-    throw new Refused(`There is no card command “${verb}”.\n\n${CARD_USAGE}`);
-  await command(rest, options, context);
-}
 
 type Verb = (
   rest: string[],

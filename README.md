@@ -74,7 +74,9 @@ iPad** at the bottom of the sidebar shows a QR code (the terminal prints the
 link as well). Open it there once and the device stays let in; devices
 without its key are turned away. `--local` keeps it on this computer only.
 
-Other commands:
+Other commands (`npx software-factory help` lists them all, with their
+options; `--version` prints the core's version;
+[the command](docs/reference/the-command.md)):
 
 - `npx software-factory upgrade` brings the factory to the release you pinned.
 - `npx software-factory --headless` starts the factory without its page, for
