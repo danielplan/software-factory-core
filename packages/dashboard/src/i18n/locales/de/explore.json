@@ -212,7 +212,7 @@
       "pictureOfVersion": "Version {{n}}, wie sie aussah"
     },
     "lane": {
-      "pick": "{{keep}} behalten, {{drop}} weg",
+      "pick": "Diese wählen",
       "pickHint": "Diese Idee behalten: die anderen und ihr Code verschwinden"
     },
     "ideas": {

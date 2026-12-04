@@ -307,7 +307,7 @@ that shapes the product and should stay in view is a choice on the board
 When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
 prototype in the real app: one lane on the board that shows ideas, not
 every change. Small changes count on the idea the team is on; a new idea
-runs beside it, compared side by side, with **Keep A, drop B**; going back
+runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
 
 ## The goal first

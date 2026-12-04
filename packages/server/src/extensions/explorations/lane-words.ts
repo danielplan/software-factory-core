@@ -97,7 +97,7 @@ export function laneWords(made: Made): string {
   const went = path.map((idea, at) => `    ${String(at + 1)}. ${line(idea)}`);
   const live =
     now.length > 1
-      ? `    now compared side by side, each running, the team keeps one ("Keep A, drop B") and the others go: ${now.map(line).join("; ")}`
+      ? `    now compared side by side, each running, the team keeps one ("Choose this one") and the others go: ${now.map(line).join("; ")}`
       : `    now: ${line(now[0] ?? { key: "", name: "", versions: [] })}, running`;
   return [
     "; ideas on the board (a small change counts on its idea; going back to an older idea drops the ideas after it):",

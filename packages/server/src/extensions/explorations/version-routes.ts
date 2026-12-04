@@ -1,4 +1,4 @@
-// A prototype's ideas and versions, as buttons on its lane: Keep A, drop B
+// A prototype's ideas and versions, as buttons on its lane: Choose this one
 // on an idea compared (it becomes the prototype's baseline and the others
 // go, as Doodle's keep_variant does), Go back to an idea or to one of its
 // changes, and the pictures of its versions. Doodle hears what was done
