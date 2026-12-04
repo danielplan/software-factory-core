@@ -5,6 +5,8 @@
 
 import { z } from "zod";
 
+import { goalSchema } from "./goal.ts";
+
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import { fromOneTask } from "./one-task-tests.ts";
 import {
@@ -127,6 +129,8 @@ export const explorationSchema = z.strictObject({
   signals: z.array(fileId),
   heard: z.array(heardSchema),
   problem: z.string(),
+  // The goal behind it (none on explorations from before it was asked).
+  goal: goalSchema.optional(),
   created: time,
   // The GitHub issue it was handed off as.
   work: z.number().int().positive().nullable(),
@@ -158,7 +162,7 @@ export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
 
 // The canvas of an exploration (board.json beside it): things joined by
 // arrows, laid out left to right along them. Kinds of things: the problem
-// (from the exploration itself) and what we heard (its signals), notes, a
+// and the goal (from the exploration itself) and what we heard (its signals), notes, a
 // choice (a question and its options, one of which may be chosen), a
 // prototype of an option, a diagram (Mermaid, in plain words) and what a
 // person puts on it themselves: a picture, any other file, a link (with its
@@ -210,6 +214,8 @@ const pointSchema = z.strictObject({
 
 export const thingSchema = z.discriminatedUnion("kind", [
   z.strictObject({ ...common, kind: z.literal("problem") }),
+  // The goal, from the exploration itself, beside the problem.
+  z.strictObject({ ...common, kind: z.literal("goal") }),
   z.strictObject({ ...common, kind: z.literal("heard") }),
   z.strictObject({ ...common, kind: z.literal("note"), text }),
   z.strictObject({

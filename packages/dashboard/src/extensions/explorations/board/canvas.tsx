@@ -42,6 +42,7 @@ import {
   ProblemNode,
 } from "./things";
 import { FileNode } from "./file-node";
+import { GoalNode } from "./goal-node";
 import { LinkNode } from "./link-node";
 import { FloatingEdge } from "./floating-edge";
 import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
@@ -56,6 +57,7 @@ import { usePictureDrop } from "./use-picture-drop";
 
 const NODE_TYPES: NodeTypes = {
   problem: ProblemNode,
+  goal: GoalNode,
   heard: HeardNode,
   note: NoteNode,
   choice: ChoiceNode,

@@ -24,6 +24,7 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
+import { addGoalTools, type GoalTools } from "./goal-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -56,7 +57,8 @@ export type BoardTools = {
   deeper: (prototype: string, keep: string, ways: Way[]) => Dug;
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
-} & CardTools;
+} & CardTools &
+  GoalTools;
 
 const TOOLS: BoardTool[] = [
   {
@@ -190,6 +192,7 @@ function serverFor(on: BoardTools): McpServer {
     },
     (args) => toolAnswer(() => on.rename(args)),
   );
+  addGoalTools(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

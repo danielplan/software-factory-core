@@ -1,6 +1,7 @@
 // What a person does on an exploration's board, as buttons: the acts of
 // person-acts.ts (on the board and on its plan card), a picture, any other
-// file (board-files.ts), and the things they add themselves (own-things.ts). Each is done, then the page is told.
+// file (board-files.ts), the goal in their own words, and the things they
+// add themselves (own-things.ts). Each is done, then the page is told.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -10,6 +11,7 @@ import { addFile } from "./board-files.ts";
 import { ownThings } from "./own-things.ts";
 import { addPicture, lineActOf, personActs } from "./person-acts.ts";
 import { explorationOf } from "./actions.ts";
+import { setGoal } from "./goals.ts";
 import { cardActDone } from "./talk-card.ts";
 import type { ExplorationTalks } from "./talks.ts";
 import type { PageReading } from "./web-pages.ts";
@@ -36,6 +38,16 @@ export function boardRoutes(
       const words = cardActDone(store(), on, act);
       if (act.act === "change") void talks.say(on, words);
       else talks.personDid(on, words);
+    }),
+    // A person writes the goal on its card in their own words: agreed,
+    // and the kobold hears it with their next words.
+    "POST /api/kobble/explorations/goal": button((body) => {
+      const on = id(body);
+      const goal = setGoal(store(), on, {
+        text: field(body, "text"),
+        agreed: true,
+      });
+      talks.personDid(on, `wrote the goal themselves: “${goal?.text ?? ""}”`);
     }),
     "POST /api/kobble/explorations/picture": button((body) => ({
       thing: addPicture(store(), talks, id(body), body),
