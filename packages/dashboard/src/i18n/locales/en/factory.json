@@ -33,7 +33,9 @@
     "from": "From the exploration “{{title}}”",
     "fromShort": "From “{{title}}”",
     "hintWithBuilder": "Your hint is with the builder",
-    "fix": "Fix"
+    "fix": "Fix",
+    "unfinished": "Hand-off not finished",
+    "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it."
   },
   "types": {
     "label": "Type",

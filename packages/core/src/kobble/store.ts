@@ -55,7 +55,7 @@ import {
 } from "./exploration-files.ts";
 import * as local from "./local-work.ts";
 import { type PlanCard, planCardSchema } from "./plan.ts";
-import { readPosition, savePosition } from "./read-position.ts";
+import { readPosition, savePosition, type SyncState } from "./read-position.ts";
 import {
   BOARD_FILE_NAME,
   type Board,
@@ -69,7 +69,6 @@ import {
   kobbleSignalSchema,
   type PersonaTest,
   personaTestSchema,
-  type SyncState,
 } from "./schemas.ts";
 import { type World, worldSchema } from "./world.ts";
 import { type Conversation, talkFrom, talkText } from "./conversation.ts";

@@ -62,6 +62,9 @@ export function localCards(store: () => KobbleStore): Cards {
     addLabels: later((number: number, labels: string[]) => {
       cards.addLabels(number, labels);
     }),
+    removeLabels: later((number: number, labels: string[]) => {
+      cards.removeLabels(number, labels);
+    }),
     writePlan: later((number: number, plan: string) => {
       cards.edit(number, (card) => ({
         ...card,
@@ -196,6 +199,13 @@ export class LocalCards {
     this.edit(number, (card) => ({
       ...card,
       labels: [...new Set([...card.labels, ...labels])],
+    }));
+  }
+
+  removeLabels(number: number, labels: string[]): void {
+    this.edit(number, (card) => ({
+      ...card,
+      labels: card.labels.filter((label) => !labels.includes(label)),
     }));
   }
 

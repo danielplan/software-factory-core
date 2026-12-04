@@ -70,6 +70,9 @@ export type CardView = {
   type?: "bug" | "feature" | "improvement" | null;
   // The builder got stuck on it (its stuck label): not a new idea.
   stuck?: boolean;
+  // A hand-off made it but has not finished (its "factory: hand-off not
+  // finished" label): handing off again finishes it.
+  unfinished?: boolean;
   // The team's stage that holds it (its "stage: …" label), when one does:
   // it is that piece of work's stage while it is not Done.
   held?: string | null;

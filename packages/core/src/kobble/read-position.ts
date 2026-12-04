@@ -12,8 +12,14 @@ import { join } from "node:path";
 
 import { z } from "zod";
 
-import { type SyncState, syncStateSchema } from "./schemas.ts";
 import { KobbleRefused, readJson, writeAtomically } from "./files.ts";
+
+// When the live app was last read, and where to go on from next time.
+const syncStateSchema = z.strictObject({
+  last: z.iso.datetime({ offset: true }).nullable(),
+  cursor: z.string().nullable(),
+});
+export type SyncState = z.infer<typeof syncStateSchema>;
 
 const SYNC_FILE = join("signals", ".sync.json");
 const FORMER_SYNC_FILE = "sync.json";

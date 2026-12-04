@@ -1,6 +1,8 @@
 // The items of a GitHub board as its GraphQL API answers them: each with
 // its Status column and, when it is an issue, the issue.
 
+import { STAGES, type StageMap } from "../../api.ts";
+import type { Card } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 
 type Issue = {
@@ -99,4 +101,25 @@ export async function readProject(
     if (!next?.hasNextPage || !next.endCursor) return { id: found.id, items };
     after = next.endCursor;
   }
+}
+
+// The item as a card of the board's repository (and carrying its label,
+// unless it takes in every card); null when it is not one.
+export function cardOf(
+  item: Item,
+  board: { repository: string; label: string; stages: StageMap },
+): Card | null {
+  const { issue } = item;
+  if (issue?.repository !== board.repository) return null;
+  if (board.label !== "*" && !issue.labels.includes(board.label)) return null;
+  return {
+    number: issue.number,
+    title: issue.title,
+    stage: STAGES.find((stage) => board.stages[stage] === item.status) ?? null,
+    column: item.status,
+    url: issue.url,
+    labels: issue.labels,
+    closed: issue.closed,
+    waitsFor: issue.waitsFor,
+  };
 }

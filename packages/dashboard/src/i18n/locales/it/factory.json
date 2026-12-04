@@ -34,7 +34,9 @@
     "from": "Dall'esplorazione “{{title}}”",
     "fromShort": "Da “{{title}}”",
     "hintWithBuilder": "Il tuo suggerimento è col costruttore",
-    "fix": "Correzione"
+    "fix": "Correzione",
+    "unfinished": "Consegna non finita",
+    "unfinishedWhy": "La consegna si è fermata prima che questa scheda fosse pronta: consegnala di nuovo per finirla."
   },
   "types": {
     "label": "Tipo",

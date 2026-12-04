@@ -29,7 +29,8 @@ export const BOARD = {
 // project item-add`). A board with a workflow that adds new issues by itself
 // has them as items already, so adding is answered with "already exists";
 // `showsAfter` is how many reads of the board go by before the item shows
-// (never, when Infinity). `addFails` is what the first adding is answered
+// (never, when Infinity); on a board that adds only when asked, it is how
+// many reads go by after adding. `addFails` is what the first adding is answered
 // with instead, for a failure between making an issue and adding it.
 export type Taking = {
   addsItself?: boolean;
@@ -167,6 +168,7 @@ export function pretendGitHub(taking: Taking = {}) {
         err: "GraphQL: Content already exists in this project (addProjectV2ItemById)\n",
       });
     off.delete(number);
+    if (taking.showsAfter) showsIn.set(number, taking.showsAfter);
     return says(JSON.stringify({ id: `item-${String(number)}` }));
   };
   // An issue: read, edited, commented on, made.
@@ -178,6 +180,7 @@ export function pretendGitHub(taking: Taking = {}) {
       return says({
         body: found.body,
         url: `https://github.com/acme/shop/issues/${String(number)}`,
+        labels: (labels.get(Number(number)) ?? []).map((name) => ({ name })),
         comments: [{ author: { login: "ana" }, body: "Euros only?" }],
       });
     if (verb === "edit" && found) {
@@ -201,6 +204,18 @@ export function pretendGitHub(taking: Taking = {}) {
     if (verb === "create") made.add(args[2] ?? "");
     return says("");
   };
+  // A new "blocked by" relation; GitHub refuses one that is there already.
+  const link = (waiting: number, args: string[]) => {
+    const on = Number(/issue_id=10(\d+)/.exec(args.join(" "))?.[1]);
+    if (blockedBy.get(waiting)?.includes(on))
+      return Promise.resolve({
+        code: 1,
+        out: "",
+        err: "HTTP 422: Validation Failed (issue dependency already exists)\n",
+      });
+    blockedBy.set(waiting, [...(blockedBy.get(waiting) ?? []), on]);
+    return says("{}");
+  };
   const run = (args: string[]) => {
     const [first, second] = args;
     if (first === "api" && second === "user") return says("octo\n");
@@ -211,12 +226,7 @@ export function pretendGitHub(taking: Taking = {}) {
     const blocked = /issues\/(\d+)\/dependencies\/blocked_by$/.exec(
       args[3] ?? "",
     );
-    if (first === "api" && blocked) {
-      const waiting = Number(blocked[1]);
-      const on = Number(/issue_id=10(\d+)/.exec(args.join(" "))?.[1]);
-      blockedBy.set(waiting, [...(blockedBy.get(waiting) ?? []), on]);
-      return says("{}");
-    }
+    if (first === "api" && blocked) return link(Number(blocked[1]), args);
     if (first === "issue") return issue(args);
     if (first === "label") return label(second, args);
     if (first === "project" && second === "item-delete") {

@@ -28,6 +28,7 @@ import {
 } from "./later.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
+import { finishedCards, startedCard } from "./hand-off-cards.ts";
 import { Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
@@ -326,7 +327,8 @@ function agreedOf(made: Made | undefined): string {
   return made ? `${made.key}/${chosenVariant(made)?.key ?? ""}` : "";
 }
 
-// The card of a hand-off. The issue is remembered on the exploration (its
+// The card of a hand-off (hand-off-cards.ts): made in To do and marked,
+// the mark that it is not finished taken off last. The issue is remembered on the exploration (its
 // `issue`, as for one that started from a Backlog issue) the moment it is
 // made, before it goes on the board, so a hand-off that fails in between
 // carries on with that issue when tried again, never making a second one.
@@ -337,18 +339,18 @@ async function handedOffCard(
   exploration: Exploration,
   text: string,
 ): Promise<{ number: number; url: string }> {
-  if (!exploration.issue)
-    return cards.create(exploration.title, text, "todo", (made) => {
-      store.put("explorations", {
-        ...explorationOf(store, exploration.id),
-        issue: made.number,
-      });
-    });
-  await cards.bring(exploration.issue);
-  await cards.writePlan(exploration.issue, text);
-  await cards.move(exploration.issue, "todo");
-  const { url } = await cards.show(exploration.issue);
-  return { number: exploration.issue, url };
+  const card = await startedCard(cards, exploration, {
+    title: exploration.title,
+    text,
+    stage: "todo",
+    earlier: exploration.issue,
+    made: (issue) => {
+      const now = explorationOf(store, exploration.id);
+      if (now.issue !== issue) store.put("explorations", { ...now, issue });
+    },
+  });
+  await finishedCards(cards, [card.number]);
+  return card;
 }
 
 // The exploration's title or problem, as the kobold renames it.

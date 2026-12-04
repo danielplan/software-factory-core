@@ -31,6 +31,7 @@ const factoryCardSchema = z.object({
   conflict: z.boolean(),
   resolving: z.boolean(),
   hint: z.boolean(),
+  unfinished: z.boolean(),
 }) satisfies z.ZodType<ServedCard>;
 
 // A card where the factory waits for the owner, and the question it asks.

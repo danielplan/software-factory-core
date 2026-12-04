@@ -5,14 +5,19 @@
 import { keptIn, withKept } from "@software-factory/core";
 
 import type { Stage, StageMap } from "../../api.ts";
-import { STAGES } from "../../api.ts";
 import { answer, ownerOf } from "../../github-cli.ts";
 import type { Cli } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 import type { Card, CardDetail, Cards, CardType } from "../../cards/cards.ts";
-import { addToBoard, putInColumn, type Waiting, WAITING } from "./on-board.ts";
+import {
+  addToBoard,
+  type Place,
+  putInColumn,
+  type Waiting,
+  WAITING,
+} from "./on-board.ts";
 import { blockedBy, relationsOf } from "./relations.ts";
-import { type Item, type Project, readProject } from "./items.ts";
+import { cardOf, type Item, type Project, readProject } from "./items.ts";
 import {
   heldArgs,
   labelArgs,
@@ -60,6 +65,10 @@ class GitHubCards {
   private readonly owner: string;
   private readonly repo: string[];
   private readonly waiting: Waiting;
+  // The items of the cards made here, by number: a board read right after
+  // adding an issue may not list it yet (on-board.ts), so moving or linking
+  // a card just made goes by the item GitHub answered with.
+  private readonly added = new Map<number, Place>();
 
   constructor(cli: Cli, board: GitHubBoard, waiting: Waiting) {
     this.cli = cli;
@@ -101,8 +110,8 @@ class GitHubCards {
   }
 
   async move(number: number, stage: Stage): Promise<void> {
-    const { project, item } = await this.find(number);
-    await this.setColumn(project.id, item.id, stage);
+    const { projectId, itemId } = await this.placeOf(number);
+    await this.setColumn(projectId, itemId, stage);
   }
 
   async comment(number: number, text: string): Promise<void> {
@@ -139,8 +148,9 @@ class GitHubCards {
     ).trim();
     const number = Number(/\/issues\/(\d+)/.exec(url)?.[1]);
     made({ number, url });
-    const { projectId, itemId } = await this.addToBoard(number, url);
-    await this.setColumn(projectId, itemId, stage);
+    const place = await this.addToBoard(number, url);
+    this.added.set(number, place);
+    await this.setColumn(place.projectId, place.itemId, stage);
     return {
       number,
       title,
@@ -230,10 +240,10 @@ class GitHubCards {
       await this.gh(args);
   }
 
-  // GitHub's "blocked by": the card waits for the other one.
+  // GitHub's "blocked by": the card waits for the other one (once).
   async dependOn(number: number, on: number): Promise<void> {
     if (number === on) throw new Refused("A card can't depend on itself.");
-    await this.find(number);
+    await this.placeOf(number);
     await blockedBy(this.cli, this.board.repository, number, on);
   }
 
@@ -294,22 +304,17 @@ class GitHubCards {
     throw new Refused(`There is no card #${String(number)} on the board.`);
   }
 
+  // Where the card is on the board: as the board lists it, or, for a card
+  // made here that the board does not list yet, the item GitHub answered.
+  private async placeOf(number: number): Promise<Place> {
+    const just = this.added.get(number);
+    if (just) return just;
+    const { project, item } = await this.find(number);
+    return { projectId: project.id, itemId: item.id };
+  }
+
   private cardOf(item: Item): Card | null {
-    const { issue } = item;
-    const { board } = this;
-    if (issue?.repository !== board.repository) return null;
-    if (board.label !== "*" && !issue.labels.includes(board.label)) return null;
-    return {
-      number: issue.number,
-      title: issue.title,
-      stage:
-        STAGES.find((stage) => board.stages[stage] === item.status) ?? null,
-      column: item.status,
-      url: issue.url,
-      labels: issue.labels,
-      closed: issue.closed,
-      waitsFor: issue.waitsFor,
-    };
+    return cardOf(item, this.board);
   }
 
   private async issue<T>(number: number, fields: string): Promise<T> {

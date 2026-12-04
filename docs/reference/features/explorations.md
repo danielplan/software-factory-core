@@ -398,7 +398,12 @@ it out.
    whole plan folded in below it, made in the backlog, made to wait for
    the one before (blocked by), then put in To do, so the builder builds
    them one after another, each its own pull request (`split.ts`,
-   `parts.ts`). Doodle, handing off on the team's yes, says so and asks
+   `parts.ts`). Each card is remembered on the exploration (its
+   `partCards`) the moment it is made, so a split hand-off that fails on
+   the way carries on with those cards when tried again, never making them
+   twice; linking and moving them again change nothing already done. A
+   card just made is linked and moved by the board item GitHub answered
+   with, since the board may not list it yet. Doodle, handing off on the team's yes, says so and asks
    which (`hand_off` with `split`).
 4. The card goes to **To do** on the team's board, through the `tasks` slot:
    the go-ahead to build. It ends with **How to reproduce** for each bug
@@ -412,6 +417,16 @@ it out.
    issue, adding it to the board first if it is missing, so no second issue
    is made. The same step makes every card the factory creates, so all of
    them take in such a board.
+   Every card a hand-off makes or fills in (one card or a split's parts) is
+   labelled with its exploration, `explored: <title>` (within GitHub's 50
+   letters, without commas), and with `factory: hand-off not finished`,
+   which comes off as the hand-off's last step, once its cards are in To
+   do (a split's parts made in the backlog and waiting for each other
+   first). A hand-off that fails on the way leaves its cards marked: they
+   are not shown as ideas in Explorations, a marked card on the Factory
+   board says **Hand-off not finished**, and handing off again finishes
+   them and takes the mark off (`hand-off-cards.ts`). A board kept on this
+   computer keeps the labels on its cards the same way.
 5. The exploration keeps the card's number and closes. The prototype's copy
    is removed; its branch stays, and the builder starts from its code and
    look ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).

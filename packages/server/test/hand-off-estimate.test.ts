@@ -49,6 +49,7 @@ function cardsInto(made: string[]): () => Cards {
       made.push(body);
       return Promise.resolve({ number: 52, url: "https://example.com/52" });
     },
+    move: () => Promise.resolve(),
   } as unknown as Cards;
   return () => cards;
 }

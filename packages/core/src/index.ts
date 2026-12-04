@@ -230,11 +230,11 @@ export {
   SIGNAL_SOURCES,
   SIGNAL_TYPES,
   type SignalStep,
-  type SyncState,
   type TestDay,
   type TestStep,
   type Thing,
 } from "./kobble/schemas.ts";
+export type { SyncState } from "./kobble/read-position.ts";
 export {
   REPRO_BODY_MOST,
   type Repro,

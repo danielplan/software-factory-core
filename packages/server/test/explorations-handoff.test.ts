@@ -7,6 +7,7 @@ import type { Cards } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { applyAct } from "../src/extensions/explorations/board-acts.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { plugsOf } from "./plugs.ts";
 
 // What is handed off: an idea that changes no screen goes without a
 // prototype; a board with a prototype hands off that prototype, agreed and
@@ -35,6 +36,7 @@ function cardsInto(made: string[]): () => Cards {
       made.push(body);
       return Promise.resolve({ number: 52, url: "https://example.com/52" });
     },
+    move: () => Promise.resolve(),
   } as unknown as Cards;
   return () => cards;
 }
@@ -178,6 +180,34 @@ test("prototypes that were never made do not hold up the hand-off: the board's a
       unmade: () => ["A", "B"],
     });
     assert.match(made[0] ?? "", /prototype=none/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("hand off gives the card the written spec, with the mark of the agreed prototype", async () => {
+  const factory = await explorationsFactory();
+  try {
+    const made: string[] = [];
+    const seen: string[] = [];
+    const spec = `Mia pays later.\n\n## The agreed plan\n\n${"The basket waits. ".repeat(30)}`;
+    await handOff(
+      factory.store,
+      "X-1",
+      cardsInto(made),
+      (input) => {
+        seen.push(input.branch ?? "", input.summary);
+        return Promise.resolve(spec);
+      },
+      { testing: plugsOf(factory.store).tests },
+    );
+    assert.equal(seen[0], "proto/X-1-b");
+    assert.match(seen[1] ?? "", /\*\*The question:\*\*/);
+    assert.ok(made[0]?.startsWith(spec));
+    assert.match(
+      made[0] ?? "",
+      /<!-- factory:kobble exploration=X-1 prototype=B -->$/,
+    );
   } finally {
     factory.close();
   }

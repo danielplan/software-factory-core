@@ -1,11 +1,13 @@
 // A card on the Factory board, opened beside it on a click; while the
 // builder is on it, only its small Building mark and its light (what it does
 // step by step is in the card's panel); handed back from Stuck, that
-// the owner's hint is with the builder; when its pull request clashes with
+// the owner's hint is with the builder; left by a hand-off that did not
+// finish, that it is not finished; when its pull request clashes with
 // main, Resolve.
 
 import {
   ArrowUpRight,
+  CircleDashed,
   FlaskConical,
   GitPullRequest,
   LoaderCircle,
@@ -67,16 +69,7 @@ export function Card({
       <span className="text-[13px] leading-[1.35] font-medium">
         {card.title}
       </span>
-      {card.hint && !building && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2 py-1 text-xs leading-snug font-medium text-wash-foreground">
-          <MessageCircle
-            aria-hidden
-            strokeWidth={2}
-            className="size-3 flex-none"
-          />
-          {t("factory.card.hintWithBuilder")}
-        </span>
-      )}
+      <Marks card={card} building={building} />
       {(card.type ?? card.fix) && (
         <span className="flex w-full min-w-0 flex-wrap gap-1.5">
           <TypeChip type={card.type ?? null} />
@@ -90,6 +83,42 @@ export function Card({
       <Origin card={card} />
       <PullRequest card={card} building={building} />
     </div>
+  );
+}
+
+// What the card is marked with: the owner's hint with the builder, a
+// hand-off that did not finish.
+function Marks({
+  card,
+  building,
+}: Readonly<{ card: FactoryCard; building: boolean }>) {
+  const t = useTranslation().t;
+  return (
+    <>
+      {card.hint && !building && (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2 py-1 text-xs leading-snug font-medium text-wash-foreground">
+          <MessageCircle
+            aria-hidden
+            strokeWidth={2}
+            className="size-3 flex-none"
+          />
+          {t("factory.card.hintWithBuilder")}
+        </span>
+      )}
+      {card.unfinished && (
+        <span
+          title={t("factory.card.unfinishedWhy")}
+          className="inline-flex items-center gap-1.5 rounded-md bg-type-bug/10 px-2 py-1 text-xs leading-snug font-medium text-type-bug"
+        >
+          <CircleDashed
+            aria-hidden
+            strokeWidth={2}
+            className="size-3 flex-none"
+          />
+          {t("factory.card.unfinished")}
+        </span>
+      )}
+    </>
   );
 }
 
