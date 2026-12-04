@@ -47,9 +47,9 @@ import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
-import { goBackIn } from "./history.ts";
 import { startingFrom } from "./explore-from.ts";
 import { VersionKeeping } from "./version-keeping.ts";
+import { catchUpIn } from "./main-catch-up.ts";
 import { withVariantPhones } from "./variant-phones.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
@@ -96,12 +96,14 @@ export class ExplorationPrototypes {
       onChange: options.onChange,
       copyOf: (exploration, key) =>
         copyOfVersion(options, this.worldUrl, exploration, key),
+      beforeStart: (...on) => this.versions.catchUp.beforeStart(...on),
     });
     this.startUp = new StartUp({ ...options, mode: this.mode });
     this.versions = new VersionKeeping({
       ...options,
       mode: this.mode,
       run: (...asked) => this.run(...asked),
+      heard: (exploration, line) => this.told.heard?.(exploration, line),
     });
   }
 
@@ -308,13 +310,16 @@ export class ExplorationPrototypes {
     // Tinker is done (never two runs on the same copy at once).
     if (this.mode.runOf(exploration.id, key).making) {
       this.desk.wait(exploration.id, key, request);
-      this.told.queued?.(exploration.id, key, request);
+      if (!catchUpIn(request)) this.told.queued?.(exploration.id, key, request);
       return "waits";
     }
-    if (goBackIn(request)) {
-      void this.versions.goingBack(exploration.id, key, request).then(() => {
-        this.nextInLine(exploration, key);
-      });
+    const own = this.versions.ownTurn(exploration.id, key, request);
+    if (own) {
+      void own
+        .catch(() => undefined)
+        .then(() => {
+          this.nextInLine(exploration, key);
+        });
       return "now";
     }
     const board = this.options.store().board(exploration.id);

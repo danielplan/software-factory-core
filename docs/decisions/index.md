@@ -41,3 +41,4 @@ one choice each, with the options considered and the reasons.
 - [0032: Setup through a plug, every host through the code host](0032-setup-plug-and-code-host-only.md)
 - [0033: Lefthook is the one git hook system](0033-lefthook-is-the-one-hook-system.md)
 - [0034: Each variant is a card of its own on the board](0034-variants-as-cards-of-their-own.md)
+- [0035: A prototype starts on the newest main](0035-prototypes-start-on-the-newest-main.md)

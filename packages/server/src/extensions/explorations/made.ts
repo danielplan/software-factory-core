@@ -36,12 +36,16 @@ export type Started =
 export type Queued =
   ((exploration: string, key: string, change: string) => void) | null;
 
+// Who hears a line about a prototype with the team's next words (Doodle).
+export type Heard = ((exploration: string, line: string) => void) | null;
+
 // All of them, as the prototypes are told them.
 export type Told = {
   started: Started;
   queued: Queued;
   ready: Ready;
   failed: Failed;
+  heard?: Heard;
 };
 
 // Nobody told yet.

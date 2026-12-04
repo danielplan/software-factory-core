@@ -28,6 +28,8 @@ import {
   withVersion,
 } from "./history.ts";
 import { Refused } from "../../refused.ts";
+import type { TestsPlug } from "../../plugs/tests.ts";
+import { catchUpIn, MainCatchUp } from "./main-catch-up.ts";
 import {
   freeVariant,
   type Made,
@@ -45,6 +47,9 @@ type KeepingOptions = {
   // A maker run on the prototype: now, after the one at work, or after a
   // persona's test of it.
   run: (exploration: Exploration, key: string, request: string) => ChangeStart;
+  testing?: () => TestsPlug | null;
+  // Doodle hears a line (the newest main could not be brought in).
+  heard: (exploration: string, line: string) => void;
 };
 
 // Who chose a variant: a person on the board, or Doodle on the team's word.
@@ -52,9 +57,24 @@ export type ChosenBy = "person" | "kobold";
 
 export class VersionKeeping {
   private readonly options: KeepingOptions;
+  // The newest main brought in before it starts (main-catch-up.ts).
+  readonly catchUp: MainCatchUp;
 
   constructor(options: KeepingOptions) {
     this.options = options;
+    this.catchUp = new MainCatchUp(options);
+  }
+
+  // A turn in Tinker's line that is not Tinker's: going back, or the
+  // newest main brought in; none for a change.
+  ownTurn(
+    exploration: string,
+    key: string,
+    request: string,
+  ): Promise<unknown> | null {
+    if (goBackIn(request)) return this.goingBack(exploration, key, request);
+    if (catchUpIn(request)) return this.catchUp.inLine(exploration, key);
+    return null;
   }
 
   // A version Tinker made: kept in the history, and once it runs, each
