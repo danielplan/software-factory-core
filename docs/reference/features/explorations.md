@@ -339,8 +339,11 @@ Expert can be split again later.
   exploration's first persona uses it the way they would on an ordinary
   day, with what the prototype is for. A persona and Tinker never work on
   the same prototype at once: it is not tested while Tinker changes it, and
-  a change asked while a persona tests it waits until the test is done
-  (`test-wait.ts`). The test shows on the card; what the persona ran into
+  whatever Tinker is asked meanwhile (a change, a variant added, digging
+  deeper, a variant kept, more options of its choice) waits until the test
+  is done, then starts by itself (`test-wait.ts`). The persona so tests one
+  version, the one it started on, and the board already shows what was
+  asked. The test shows on the card; what the persona ran into
   is told to Doodle with the team's next words, never to Signals
   (`test-notes.ts`).
 

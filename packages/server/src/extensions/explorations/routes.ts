@@ -130,8 +130,9 @@ function makersFor(
   return {
     making: (id) => prototypes.beingMade(id),
     make: (id, ...asked) => {
-      prototypes.make(explorationOf(store(), id), ...asked);
+      const made = prototypes.make(explorationOf(store(), id), ...asked);
       options.onChange();
+      return { key: made.key, start: made.start };
     },
     change: (id, prototype, change) => {
       const made = prototypes.change(
@@ -155,14 +156,14 @@ function makersFor(
       if (made?.kind === "prototype") prototypes.release(id, made.key);
     },
     deeper: (id, prototype, keep, ways) => {
-      const keys = prototypes.deeper(
+      const dug = prototypes.deeper(
         explorationOf(store(), id),
         prototype,
         keep,
         ways,
       );
       options.onChange();
-      return keys;
+      return dug;
     },
     another: (id, prototype, way) => {
       const made = prototypes.another(
@@ -262,7 +263,7 @@ function buttonRoutes(
         explorationOf(store(), id(body)),
         field(body, "choice"),
         [key(body)],
-      ),
+      ).board,
     })),
     "POST /api/kobble/explorations/open": button(async (body) => ({
       run: await prototypes.open(id(body), key(body), persona(body)),

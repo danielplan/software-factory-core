@@ -27,21 +27,24 @@ export const START = z
 export type Makers = {
   // What the exploration's prototypes being made do now.
   making: (id: string) => string[];
-  make: (id: string, ...asked: MakeAsked) => void;
+  // Each says how its making starts: now, after the maker's run at work,
+  // or after a persona's test of the prototype.
+  make: (id: string, ...asked: MakeAsked) => Started;
   // A prototype changed in its copy (now, or once its maker is done);
   // another way added as a variant (its letter).
   change: (id: string, prototype: string, change: string) => ChangeStart;
-  another: (id: string, prototype: string, way: Way) => string;
+  another: (id: string, prototype: string, way: Way) => Started;
   // The kept variant as the base, new ones refining it (their letters).
-  deeper: (
-    id: string,
-    prototype: string,
-    keep: string,
-    ways: Way[],
-  ) => string[];
+  deeper: (id: string, prototype: string, keep: string, ways: Way[]) => Dug;
   // Hands the exploration off, as the Hand off button does.
   handOff: (id: string, split?: boolean) => Promise<string>;
   // A thing taken off the board, when a prototype: refused while its maker
   // is on it; else what runs of it stops.
   release: (id: string, thing: string) => void;
 };
+
+// A prototype (or its new variant), and how its making starts.
+export type Started = { key: string; start: ChangeStart };
+
+// Digging deeper: the new variants' letters, and how their making starts.
+export type Dug = { keys: string[]; start: ChangeStart };

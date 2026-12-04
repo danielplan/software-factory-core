@@ -28,7 +28,7 @@ import { TinkerInChat } from "./tinker-chat.ts";
 import { prototypeOf } from "./versions.ts";
 import { inTalk, keptAs, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { CHANGE_WORDS, HANDED_OVER } from "./making-words.ts";
+import { CHANGE_WORDS, startedWords } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
@@ -204,12 +204,12 @@ export class ExplorationTalks {
         return `Pointing at ${thing}.`;
       },
       make: (choice, options, opens, start) => {
-        this.makers().make(id, choice, options, opens, start);
+        const started = this.makers().make(id, choice, options, opens, start);
         const which =
           options.length > 0
             ? `options ${options.join(", ")}`
             : "all its options";
-        return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${HANDED_OVER}\n\n${this.look(id)}`;
+        return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${startedWords(started.start, started.key)}\n\n${this.look(id)}`;
       },
       change: (prototype, change, bigger) => {
         if (bigger) this.expert.biggerNext(id, prototype);
@@ -224,8 +224,8 @@ export class ExplorationTalks {
       },
       another: (prototype, way) => {
         this.expert.biggerNext(id, prototype);
-        const variant = this.makers().another(id, prototype, way);
-        return `Adding variant ${variant} to prototype ${prototype}; the team switches between its variants on the board. ${HANDED_OVER}`;
+        const added = this.makers().another(id, prototype, way);
+        return `Adding variant ${added.key} to prototype ${prototype}; the team switches between its variants on the board. ${startedWords(added.start, prototype)}`;
       },
       rename: (words) => {
         renameExploration(this.options.store(), id, words);

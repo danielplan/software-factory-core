@@ -26,7 +26,7 @@ import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
-import { type MakeAsked, START } from "./makers.ts";
+import { type Dug, type MakeAsked, START } from "./makers.ts";
 import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 import { CONCEPT_TOOL } from "./concept-tool.ts";
 import { FROM, fromOf } from "./from-input.ts";
@@ -53,7 +53,7 @@ export type BoardTools = {
     way: { name: string; difference: string },
   ) => string;
   handOff: (split: boolean) => Promise<string>;
-  deeper: (prototype: string, keep: string, ways: Way[]) => string[];
+  deeper: (prototype: string, keep: string, ways: Way[]) => Dug;
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
 } & CardTools;

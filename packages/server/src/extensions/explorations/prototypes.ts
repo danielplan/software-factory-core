@@ -25,6 +25,7 @@ import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
 import { withOwnBranch } from "./own-branch.ts";
 import type { MakerTools } from "./maker-tools.ts";
+import type { Started } from "./makers.ts";
 import {
   beingMadeIn,
   lookNow,
@@ -49,7 +50,7 @@ import { cutOffAsks } from "./cut-off.ts";
 import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
-import { testsOf, waitsForTests } from "./test-wait.ts";
+import { heldForTests } from "./test-wait.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -112,14 +113,14 @@ export class ExplorationPrototypes {
   // variants of one prototype, made at once in its one copy of the code.
   // It goes on the board at once, joined to the choice by an arrow, and the
   // kobold makes it in the background; when the choice has one already,
-  // the options not made yet are added to it.
+  // the options not made yet are added to it (after a test of it, too).
   make(
     exploration: Exploration,
     choice: string,
     keys: string[],
     opens?: string,
     start?: string,
-  ): Board {
+  ): Started & { board: Board } {
     const store = this.options.store();
     const planned = choicePrototype(
       store.board(exploration.id),
@@ -138,28 +139,27 @@ export class ExplorationPrototypes {
     );
     if (start?.trim())
       this.starts.set(`${exploration.id}/${planned.key}`, start.trim());
-    this.begin(exploration, saved, planned.key, planned.change);
-    return saved;
+    if (!planned.change) this.begin(exploration, saved, planned.key);
+    const begun = planned.change
+      ? this.run(exploration, planned.key, planned.change)
+      : "now";
+    return { board: saved, key: planned.key, start: begun };
   }
 
   // Another way: a variant added to the prototype, made in its copy beside
-  // the others; the new variant's letter.
+  // the others; the new variant's letter, and how its making starts.
   another(
     exploration: Exploration,
     key: string,
     way: { name: string; difference: string },
-  ): string {
+  ): Started {
     const store = this.options.store();
     const board = store.board(exploration.id);
     const made = this.unbusy(board, exploration.id, key);
     const added = withVariant(made, { key: freeVariant(board, made), ...way });
-    this.begin(
-      exploration,
-      store.saveBoard(exploration.id, withThing(board, added.made)),
-      key,
-      `Add variant ${added.key} (“${way.name}”): ${way.difference}. Keep the other variants as they are.`,
-    );
-    return added.key;
+    store.saveBoard(exploration.id, withThing(board, added.made));
+    const asked = `Add variant ${added.key} (“${way.name}”): ${way.difference}. Keep the other variants as they are.`;
+    return { key: added.key, start: this.run(exploration, key, asked) };
   }
 
   // Dig deeper: the kept variant as the base, new variants refining it.
@@ -167,9 +167,8 @@ export class ExplorationPrototypes {
     const store = this.options.store();
     const board = store.board(exploration.id);
     const dug = deeperIn(this.unbusy(board, exploration.id, key), keep, ways);
-    const saved = store.saveBoard(exploration.id, withThing(board, dug.made));
-    this.begin(exploration, saved, key, dug.request);
-    return dug.keys;
+    store.saveBoard(exploration.id, withThing(board, dug.made));
+    return { keys: dug.keys, start: this.run(exploration, key, dug.request) };
   }
 
   // A prototype that is not being made, or why it cannot be changed now.
@@ -301,12 +300,16 @@ export class ExplorationPrototypes {
   // kobold changes it.
   change(exploration: Exploration, key: string, request: string): ChangeStart {
     keepChangeAsked(this.options.store(), exploration.id, key, request);
-    // Asked while a persona tests it: it waits for the test (test-wait.ts).
-    const tests = testsOf(this.options.store, exploration.id, key);
-    const later = () => this.startChange(exploration, key, request);
-    if (waitsForTests(() => this.options.testing?.() ?? null, tests, later))
+    return this.run(exploration, key, request);
+  }
+
+  // A maker run on a prototype already there (a change, a variant added,
+  // digging deeper): after a persona's test of it (test-wait.ts).
+  private run(exploration: Exploration, key: string, request: string) {
+    const start = () => this.startChange(exploration, key, request);
+    if (heldForTests(this.options, exploration.id, key, start))
       return "afterTest";
-    return this.startChange(exploration, key, request);
+    return start();
   }
 
   private startChange(
