@@ -61,8 +61,9 @@ Chosen: the factory asks, after the build, in a popup.
 - Bad, because the real key is only tried once the owner sets it: the
   builder can check its work with the stand-in only. The owner sees in the
   running product whether the sign-in works.
-- Neutral: changing or removing a key that is set is done in the `.env`
-  for now; a key that is set no longer shows.
+- Neutral: a key that is set leaves the board, and is changed in Settings ›
+  Connections › Product keys (the same popup). Removing one is done in the
+  `.env` for now.
 
 ## More Information
 

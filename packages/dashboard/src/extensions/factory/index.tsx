@@ -1,6 +1,7 @@
 // The Factory on the page: its board (#build) with the count of agreed
 // work not done yet in the sidebar, and its blocks on Home: the product in
-// a line, what waits, the loop and the reviews. Factory is always
+// a line, what waits, the loop and the reviews; in Settings › Connections,
+// the keys the products need. Factory is always
 // installed, but it is mounted like any other extension.
 
 import { Columns3 } from "lucide-react";
@@ -11,6 +12,7 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 import { openCardsOf } from "@/lib/shell-view";
 
 import { FactoryPage } from "./factory-page";
+import { ProductKeys } from "./setup-keys";
 import {
   LoopBlock,
   ReviewsBlock,
@@ -46,4 +48,11 @@ export const factory: PageModule = {
     loop: <LoopBlock input={input} state={state} />,
     reviews: <ReviewsBlock waiting={waiting} addOns={state.addOns} />,
   }),
+  settings: (t) => [
+    {
+      name: t("settings.sections.productKeys"),
+      tab: "Connections",
+      body: <ProductKeys />,
+    },
+  ],
 };

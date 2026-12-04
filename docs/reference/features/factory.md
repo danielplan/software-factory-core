@@ -233,6 +233,8 @@ factory itself, with no agent: the steps, a link to the page, and a field
 for the key. **Save** keeps it in the product's own `.env` (git is made to
 ignore it when it did not), and a running product starts again with it. The
 page never gets the value back: a key that is set leaves the list.
+**Settings › Connections › Product keys** lists every key, set or not;
+**Change** opens the same popup, and a new key replaces the one saved.
 
 - The builder never pushes to main and never skips the git hooks. It merges
   only with merge on green, only its own pull request, and only once every

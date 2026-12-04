@@ -205,6 +205,10 @@
     "paste": "Incolla la chiave ({{key}})",
     "private": "Resta solo su questo computer, nelle impostazioni del prodotto. L'IA non la vede mai e Kobble non la mostra più.",
     "save": "Salva",
-    "saving": "Salvataggio…"
+    "saving": "Salvataggio…",
+    "change": "Cambia",
+    "set": "Impostata",
+    "notSet": "Non ancora impostata",
+    "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   }
 }

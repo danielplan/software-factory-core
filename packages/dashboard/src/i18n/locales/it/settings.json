@@ -16,7 +16,8 @@
     "updates": "Aggiornamenti",
     "whatsNew": "Novità in Kobble",
     "programs": "I programmi della fabbrica",
-    "computer": "Questo computer"
+    "computer": "Questo computer",
+    "productKeys": "Chiavi dei prodotti"
   },
   "stages": {
     "about": "Il lavoro attraversa queste fasi, una dopo l'altra. Ognuna viene da un'estensione, che suggerisce dove sta. Sposta ogni fase dove il tuo team la vuole.",
@@ -53,5 +54,9 @@
     "restart": "Riavvia {{name}}",
     "set": "{{label}} (impostato)",
     "replace": "{{help}} Scrivine uno nuovo per sostituirlo."
+  },
+  "productKeys": {
+    "about": "Le chiavi che i tuoi prodotti richiedono dall'esterno, come l'accesso con Google o un servizio di pagamento. Ognuna resta solo su questo computer, nelle impostazioni del prodotto, e nessuna IA la vede mai.",
+    "none": "Nessun prodotto ha ancora bisogno di una chiave. Quando il builder aggiunge qualcosa che ne richiede una, compare qui e sopra la bacheca della Factory."
   }
 }
