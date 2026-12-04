@@ -22,7 +22,7 @@ export const option = z.object({
     .string()
     .optional()
     .describe(
-      "What the option means and how it differs, a sentence or two: the card shows it when the title is pointed at.",
+      "One short line under the title, at most 90 letters: what you get or give up with it, in plain words (Nothing to install, but slower). No lists of examples, no brackets; trade-offs go in points.",
     ),
 });
 
@@ -66,14 +66,36 @@ export const extras = {
         .array(
           z.object({
             at: z.number(),
-            says: z.string().min(1).describe("What this value means."),
+            says: z
+              .string()
+              .min(1)
+              .describe(
+                "What this value means, one short line; never which one you recommend (that is `recommended`).",
+              ),
           }),
         )
         .max(6)
-        .optional(),
+        .optional()
+        .describe(
+          "The stops (two to six): the slider snaps to them only, each shown on the track with its value, and the card says what the picked one means.",
+        ),
+      between: z
+        .boolean()
+        .optional()
+        .describe(
+          "true only when any value of the scale (min to max by step) may be picked, not only the marks; the card then says what the nearest mark means.",
+        ),
+      recommended: z
+        .number()
+        .optional()
+        .describe(
+          "The value you recommend (one of the marks, unless between): the slider starts there and the card marks it.",
+        ),
     })
     .optional()
-    .describe("For mode amount: the scale and what a few values mean."),
+    .describe(
+      "For mode amount: the scale, its stops (marks) and the value you recommend.",
+    ),
   sources: z
     .array(
       z.object({

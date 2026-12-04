@@ -12,6 +12,7 @@ import type {
 
 import { Refused } from "../../refused.ts";
 import { extrasLines } from "./choice-modes.ts";
+import { differenceOf, noPickWords } from "./option-words.ts";
 import { ownLine } from "./own-lines.ts";
 
 export type Option = { key: string; name: string; difference: string };
@@ -145,6 +146,7 @@ function nameOf(given: string | undefined, letters: string[]): string {
     lettered && letters.includes(lettered[1] ?? "")
       ? (lettered[2] ?? "").trim()
       : written;
+  noPickWords(name);
   if (written && !name)
     throw new Refused(
       `“${written}” is only the option's letter: give it a name, a few words.`,
@@ -181,13 +183,13 @@ function withOption(
   if (!before) {
     const name = nameOf(change.name, letters);
     if (!name) throw new Refused("A new option needs a name.");
-    const fresh = { name, difference: change.difference?.trim() ?? "" };
+    const fresh = { name, difference: differenceOf(change.difference) ?? "" };
     return [...now, { key: nextLetter(now.map((one) => one.key)), ...fresh }];
   }
   return now.with(at, {
     key,
     name: nameOf(change.name, letters) || before.name,
-    difference: change.difference?.trim() ?? before.difference,
+    difference: differenceOf(change.difference) ?? before.difference,
   });
 }
 

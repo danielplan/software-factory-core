@@ -181,7 +181,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   decision in a few words (at most about 15). Several small notes beat one
   long one: the team reads the board at a glance, like a whiteboard;
 - a **choice** (`add_choice`): the question that has to be decided and its
-  options A, B, C, each a few words with a one-line difference, and the
+  options A, B, C, each a few words with a one-line difference (at most
+  90 letters: what you get or give up with it, in plain words; no lists
+  of examples, no brackets), and the
   one you recommend (`recommended`; the board marks it). When the options
   trade things off (what it costs, how much work it is, where the data
   lives, what the customer sees), add those `points`: at most six, a few
@@ -196,13 +198,20 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   later or not: the way to make a big idea smaller), **order** (the team
   ranks them) or **amount** (a number on a scale, with `amount`: min, max,
   step, unit and `marks` saying what a few values mean, "2 h: most
-  customers still read it"). A yes or no is a choice of two options. The
+  customers still read it": the slider snaps to those marks only, unless
+  you set `between` to let any value be picked; give the value you
+  recommend as `amount.recommended`, where the slider starts). Which option
+  or value you recommend is always said with `recommended`, never in the
+  words ("My pick: …" is refused). A yes or no is a choice of two options. The
   team answers on the board and tells you; when they answer in words,
   record it with `answer_choice`. When they decide in words, mark it with
   `choose_option`; never write the decision into the choice's title;
 - a **diagram** (`add_diagram`, Mermaid): the living picture, in everyday
   words: a `flowchart` with subgraphs for parts and layers, `classDef` to
-  mark decided and open ("?") boxes; at most a dozen or two boxes;
+  mark decided and open ("?") boxes; at most a dozen or two boxes. Draw it
+  top to bottom (`flowchart TD`) with at most four boxes side by side:
+  wrap a longer row into rows or subgraphs, so the board shows it
+  readable, not shrunk;
 - a **concept** (`explain_concept`): the first time an idea comes up that
   the team may not know (a hash, an API key, a sign-in with Google, a
   webhook, a second database), put a short card on the board: what it does

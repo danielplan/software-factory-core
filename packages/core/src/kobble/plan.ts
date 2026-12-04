@@ -51,7 +51,10 @@ const sourceSchema = z.strictObject({
 });
 
 // A choice answered with a number: its scale, its unit, the value picked
-// (none yet) and what a few values mean ("≈ €40 a month").
+// (none yet) and what a few values mean ("≈ €40 a month"). With marks,
+// those are the only values to pick (its stops), unless `between` lets any
+// value of the scale be picked; `recommended` is the value the kobold
+// recommends, where the slider starts.
 const amountSchema = z
   .strictObject({
     min: z.number(),
@@ -63,6 +66,8 @@ const amountSchema = z
       .array(z.strictObject({ at: z.number(), says: text }))
       .max(6)
       .optional(),
+    between: z.boolean().optional(),
+    recommended: z.number().optional(),
   })
   .refine((one) => one.max > one.min, "max is above min");
 
