@@ -18,7 +18,9 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   its own page address (`?variant=B`). Several only when there is a real choice
   with really different results; when a familiar, obvious way fits, the
   prototype has that one variant and the team can ask for another way. Each variant may show its **states**
-  too (empty, loading, a problem, many items: `?state=<name>`).
+  too (empty, loading, a problem, many items: `?state=<name>`). The variant
+  and the state stay in the address as the app moves, so a reload comes back
+  on the same ones; never in sessionStorage, which the board's frames share.
 - **The board shows ideas, not every change** (`ideas.ts`, `lane.ts`,
   `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
   a prototype is one lane, a light frame titled with its name, moved as
