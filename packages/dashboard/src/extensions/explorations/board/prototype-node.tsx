@@ -4,7 +4,8 @@
 // is on, with the variant picked; at a desktop's size, shrunk; Bigger opens
 // it full size; On your phone shows a QR code for the phone), being made,
 // or a sketch with Start in its middle; how the
-// variant differs, what odd thing happened, and its last persona test.
+// variant differs, how it runs (Starting…, Ready, Doesn't start and why,
+// prototype-run-state.tsx), and its last persona test.
 // Build this (on its bar) agrees to build it, with the variant shown.
 
 import { Link } from "react-router";
@@ -27,21 +28,11 @@ import { Starting } from "./prototype-starting";
 import { States } from "./prototype-states";
 import { Segment, ShownVariant, SwitchRow } from "./prototype-switches";
 import { LiveScreen, SCREEN } from "./prototype-screen";
+import { RunState } from "./prototype-run-state";
 import { StartNotes, startNotes } from "./start-setup";
 import type { ThingNode } from "./nodes";
 
 const TINTS = ["#cfe0ff", "#ffd6e2", "#d6f2e7"];
-
-function stateWords(run: VersionRun | undefined, t: TFunction): string | null {
-  if (!run) return null;
-  // While Tinker makes it, its name tag says so: no "Starting…" under it.
-  if (run.making) return null;
-  if (run.state === "starting") return t("explore.starting");
-  if (run.startProblem !== null) return null;
-  if (run.state === "failed") return run.problem ?? t("explore.board.stopped");
-  // Running or stopped: what is odd about it (not shared with the team).
-  return run.problem;
-}
 
 function testWords(
   test: TestResult,
@@ -223,19 +214,13 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       />
       <OnYourPhone run={run} title={`${thing.key} · ${thing.name}`} />
       <StartNotes notes={notes} retry={tryStart} />
-      <Odd run={run} />
+      <RunState run={run} retry={tryStart} />
       <div className="flex min-h-7 items-center justify-between gap-2">
         <LastTest test={page.tests[thing.key] ?? null} />
         <TestIt page={page} prototype={thing.key} />
       </div>
     </Frame>
   );
-}
-
-// What odd thing happened to it, in a line.
-function Odd({ run }: Readonly<{ run: VersionRun | undefined }>) {
-  const words = stateWords(run, useTranslation().t);
-  return words && <div className="text-xs text-foreground-2">{words}</div>;
 }
 
 // Its last persona test, in a line that opens it.
