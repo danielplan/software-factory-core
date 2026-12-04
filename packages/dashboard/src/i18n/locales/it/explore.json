@@ -206,10 +206,6 @@
       "openHint": "Apri la variante {{key}} in una nuova scheda",
       "choose": "Scegli questa",
       "chooseHint": "Tieni questa variante: diventa il prototipo e le altre varianti spariscono",
-      "history": "Cronologia",
-      "count_one": "{{count}} versione",
-      "count_other": "{{count}} versioni",
-      "count_many": "{{count}} versioni",
       "version": "Versione {{n}}",
       "current": "Attuale",
       "made": "Fatto da Tinker",
@@ -219,7 +215,17 @@
       "wentBackEarlier": "Tornati a una versione precedente",
       "chose": "Scelta {{kept}} invece di {{over}}",
       "pictureOfVersion": "La versione {{n}}, com'era",
-      "variantTag": "Variante {{key}}"
+      "variantTag": "Variante {{key}}",
+      "exploreFrom": "Esplora da qui",
+      "exploreFromHint": "La prossima modifica parte da questa versione e diventa una nuova versione a destra; quella attuale resta fino ad allora",
+      "startsHere": "La prossima modifica parte da qui",
+      "startsFrom": "La prossima modifica parte dalla versione {{n}}",
+      "notHere": "Parti da quella attuale",
+      "notHereHint": "La prossima modifica riparte dalla versione attuale",
+      "earlier_one": "{{count}} versione precedente",
+      "earlier_many": "{{count}} versioni precedenti",
+      "earlier_other": "{{count}} versioni precedenti",
+      "fromVersion": "dalla versione {{n}}"
     }
   },
   "doing": {

@@ -205,9 +205,6 @@
       "openHint": "Open variant {{key}} in a new tab",
       "choose": "Choose this one",
       "chooseHint": "Keep this variant: it becomes the prototype, and the other variants go",
-      "history": "History",
-      "count_one": "{{count}} version",
-      "count_other": "{{count}} versions",
       "version": "Version {{n}}",
       "current": "Current",
       "made": "Made by Tinker",
@@ -217,7 +214,16 @@
       "wentBackEarlier": "Went back to an earlier version",
       "chose": "Chose {{kept}} over {{over}}",
       "pictureOfVersion": "Version {{n}}, as it looked",
-      "variantTag": "Variant {{key}}"
+      "variantTag": "Variant {{key}}",
+      "exploreFrom": "Explore from here",
+      "exploreFromHint": "The next change starts from this version and becomes a new version on the right; the current one stays until then",
+      "startsHere": "Next change starts here",
+      "startsFrom": "The next change starts from version {{n}}",
+      "notHere": "Start from the current one",
+      "notHereHint": "The next change starts from the current version again",
+      "earlier_one": "{{count}} earlier version",
+      "earlier_other": "{{count}} earlier versions",
+      "fromVersion": "from version {{n}}"
     }
   },
   "doing": {

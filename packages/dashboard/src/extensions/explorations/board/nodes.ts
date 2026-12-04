@@ -8,7 +8,7 @@ import type { Edge, Node } from "@xyflow/react";
 
 import type { ExplorationPage } from "../../../api/client.ts";
 import { ENGLISH } from "../../../i18n/messages.ts";
-import { prototypeWidth } from "./variant-cards.ts";
+import { prototypeWidth } from "./version-trail.ts";
 
 export type Thing = ExplorationPage["board"]["things"][number];
 

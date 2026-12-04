@@ -37,3 +37,4 @@ one choice each, with the options considered and the reasons.
 - [0028: The prototypes of open explorations stay ready](0028-prototypes-stay-ready.md)
 - [0029: Quick questions in the chat, product decisions on the board](0029-quick-questions-in-the-chat.md)
 - [0030: Each variant is a box of its own; going back to a version adds it on top](0030-variants-as-boxes-versions-go-back-on-top.md)
+- [0031: A prototype's versions stand left to right; a change can start from an earlier one](0031-versions-left-to-right-explore-from-here.md)

@@ -1,75 +1,64 @@
-// A prototype's history, folded under its card: every version, newest
-// first: when, what changed (what was asked, Tinker's own line), its
-// picture when one was taken, and the variants chosen over others. Go back
-// to this version makes an earlier one the prototype again, as a new
-// version on top, so nothing later is lost; asked while Tinker or a persona
-// is on the prototype, it waits its turn.
+// A prototype's versions as rows (the ones folded on the board, newest
+// first): when, what changed (what was asked, Tinker's own line), its
+// picture when one was taken, and the variants chosen over others. On an
+// earlier version: Explore from here (the next change starts from it, a
+// new version beside the current one) and Go back to this version (it is
+// the prototype again, as a new version on top, so nothing later is lost;
+// asked while Tinker or a persona is on the prototype, it waits its turn).
 
 import type { TFunction } from "i18next";
-import { Check, ChevronRight, History } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { momentIn } from "@/i18n/format";
 import { useLocale } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
 import type { HistoryRow } from "./variant-cards";
 
-export function PrototypeHistory({
+// What can be done with an earlier version: going back to it, or
+// exploring from it (the next change starts from it).
+export type VersionActs = {
+  can: boolean;
+  onGoBack: (commit: string) => void;
+  onExplore: (commit: string) => void;
+};
+
+// The versions and choices, newest first, as a list (the folded ones).
+export function VersionList({
   rows,
-  canGoBack,
-  onGoBack,
+  acts,
+  startsFrom,
 }: Readonly<{
   rows: HistoryRow[];
-  canGoBack: boolean;
-  onGoBack: (commit: string) => void;
+  acts: VersionActs;
+  startsFrom: string | undefined;
 }>) {
-  const t = useTranslation().t;
-  const count = rows.filter((row) => row.number !== null).length;
-  if (rows.length === 0) return null;
   return (
-    <Collapsible className="nodrag nowheel group/history border-t border-line-soft pt-2">
-      <CollapsibleTrigger className="flex w-full items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-        <History aria-hidden className="size-3.5" />
-        <span className="font-medium text-foreground">
-          {t("explore.board.versions.history")}
-        </span>
-        {t("explore.board.versions.count", { count })}
-        <ChevronRight
-          aria-hidden
-          className="ml-auto size-3.5 transition-transform group-data-[state=open]/history:rotate-90"
+    <ol className="grid max-h-[340px] gap-1.5 overflow-y-auto pr-1">
+      {rows.map((row) => (
+        <Row
+          key={`${row.version.at}-${row.version.commit ?? row.version.kind}`}
+          row={row}
+          acts={acts}
+          startsHere={
+            startsFrom !== undefined && row.version.commit === startsFrom
+          }
         />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <ol className="mt-2 grid max-h-[340px] gap-1.5 overflow-y-auto pr-1">
-          {rows.map((row) => (
-            <Row
-              key={`${row.version.at}-${row.version.commit ?? row.version.kind}`}
-              row={row}
-              canGoBack={canGoBack}
-              onGoBack={onGoBack}
-            />
-          ))}
-        </ol>
-      </CollapsibleContent>
-    </Collapsible>
+      ))}
+    </ol>
   );
 }
 
 function Row({
   row,
-  canGoBack,
-  onGoBack,
+  acts,
+  startsHere,
 }: Readonly<{
   row: HistoryRow;
-  canGoBack: boolean;
-  onGoBack: (commit: string) => void;
+  acts: VersionActs;
+  startsHere: boolean;
 }>) {
   const t = useTranslation().t;
   const locale = useLocale();
@@ -108,26 +97,63 @@ function Row({
           <p className="line-clamp-2 text-muted-foreground">{version.said}</p>
         )}
         {!row.current && version.commit && (
-          <Button
-            size="xs"
-            variant="outline"
-            className="mt-0.5 justify-self-start"
-            disabled={!canGoBack}
-            title={t("explore.board.versions.goBackHint")}
-            onClick={() => {
-              onGoBack(version.commit ?? "");
-            }}
-          >
-            {t("explore.board.versions.goBack")}
-          </Button>
+          <VersionButtons
+            commit={version.commit}
+            acts={acts}
+            startsHere={startsHere}
+          />
         )}
       </div>
     </li>
   );
 }
 
+// Explore from here (or, once picked, back to the current one) and Go
+// back, for an earlier version.
+export function VersionButtons({
+  commit,
+  acts,
+  startsHere,
+}: Readonly<{ commit: string; acts: VersionActs; startsHere: boolean }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="mt-0.5 flex flex-wrap gap-1">
+      <Button
+        size="xs"
+        variant={startsHere ? "secondary" : "outline"}
+        disabled={!acts.can}
+        title={t(
+          startsHere
+            ? "explore.board.versions.notHereHint"
+            : "explore.board.versions.exploreFromHint",
+        )}
+        onClick={() => {
+          acts.onExplore(startsHere ? "" : commit);
+        }}
+      >
+        {t(
+          startsHere
+            ? "explore.board.versions.notHere"
+            : "explore.board.versions.exploreFrom",
+        )}
+      </Button>
+      <Button
+        size="xs"
+        variant="outline"
+        disabled={!acts.can}
+        title={t("explore.board.versions.goBackHint")}
+        onClick={() => {
+          acts.onGoBack(commit);
+        }}
+      >
+        {t("explore.board.versions.goBack")}
+      </Button>
+    </div>
+  );
+}
+
 // What changed at a version, in the page's language where Kobble words it.
-function whatOf(row: HistoryRow, t: TFunction): string {
+export function whatOf(row: HistoryRow, t: TFunction): string {
   const { version } = row;
   const named = (one: { key: string; name: string }) =>
     `${one.key} · ${one.name}`;
@@ -145,10 +171,16 @@ function whatOf(row: HistoryRow, t: TFunction): string {
   return version.what;
 }
 
-function Thumb({ row }: Readonly<{ row: HistoryRow }>) {
+// Its picture: small in a row, the box's width on the board (wide).
+export function Thumb({
+  row,
+  wide = false,
+}: Readonly<{ row: HistoryRow; wide?: boolean }>) {
   const t = useTranslation().t;
-  const box =
-    "aspect-[16/10] w-16 flex-none overflow-hidden rounded-[5px] bg-[#f3f4f7] shadow-[0_0_0_1px_var(--line-soft)]";
+  const box = cn(
+    "aspect-[16/10] flex-none overflow-hidden rounded-[5px] bg-[#f3f4f7] shadow-[0_0_0_1px_var(--line-soft)]",
+    wide ? "w-full" : "w-16",
+  );
   if (!row.picture) return <div aria-hidden className={box} />;
   return (
     <img

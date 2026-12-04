@@ -205,9 +205,6 @@
       "openHint": "Variante {{key}} in einem neuen Tab öffnen",
       "choose": "Diese nehmen",
       "chooseHint": "Diese Variante behalten: Sie wird zum Prototyp, die anderen Varianten fallen weg",
-      "history": "Verlauf",
-      "count_one": "{{count}} Version",
-      "count_other": "{{count}} Versionen",
       "version": "Version {{n}}",
       "current": "Aktuell",
       "made": "Von Tinker gemacht",
@@ -217,7 +214,16 @@
       "wentBackEarlier": "Zurück zu einer früheren Version",
       "chose": "{{kept}} statt {{over}} gewählt",
       "pictureOfVersion": "Version {{n}}, wie sie aussah",
-      "variantTag": "Variante {{key}}"
+      "variantTag": "Variante {{key}}",
+      "exploreFrom": "Von hier aus erkunden",
+      "exploreFromHint": "Die nächste Änderung beginnt bei dieser Version und wird eine neue Version rechts; die aktuelle bleibt bis dahin",
+      "startsHere": "Nächste Änderung beginnt hier",
+      "startsFrom": "Die nächste Änderung beginnt bei Version {{n}}",
+      "notHere": "Bei der aktuellen beginnen",
+      "notHereHint": "Die nächste Änderung beginnt wieder bei der aktuellen Version",
+      "earlier_one": "{{count}} frühere Version",
+      "earlier_other": "{{count}} frühere Versionen",
+      "fromVersion": "von Version {{n}}"
     }
   },
   "doing": {

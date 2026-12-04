@@ -5,9 +5,10 @@
 // the live app while it runs, at a desktop's size, shrunk; Bigger opens it
 // full size; On your phone shows a QR code for the phone; being made, or a
 // sketch with Start in its middle). Then the made-up data shown, how it
-// runs (Starting…, Ready, Doesn't start and why, prototype-run-state.tsx), its last persona test, and its history, folded
-// (prototype-history.tsx). Build this (on its bar) agrees to build it; with
-// variants, one is chosen first.
+// runs (Starting…, Ready, Doesn't start and why, prototype-run-state.tsx)
+// and its last persona test. The card is its current version; its earlier
+// versions stand left of it, with arrows (version-trail.tsx). Build this
+// (on its bar) agrees to build it; with variants, one is chosen first.
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -24,8 +25,10 @@ import { TestIt } from "./test-it";
 import { OnYourPhone } from "./prototype-phone";
 import { States } from "./prototype-states";
 import { ShownVariant } from "./prototype-switches";
-import { PrototypeHistory } from "./prototype-history";
-import { historyOf, type Made, variantCardsOf } from "./variant-cards";
+import type { VersionActs } from "./prototype-history";
+import { cardWidth, type Made, variantCardsOf } from "./variant-cards";
+import { ARC, GAP, trailOf } from "./version-trail";
+import { CurrentVersion, VersionTrail } from "./version-boxes";
 import { VariantBoxes } from "./variant-row";
 import { Shown, shownOf } from "./prototype-view";
 import { RunState } from "./prototype-run-state";
@@ -68,20 +71,34 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const notes = startNotes(thing, run);
   const start = open && notes.reason === null ? tryStart : null;
   const one = oneWay(thing);
+  const trail = trailOf(thing, page.exploration.id);
+  const acts: VersionActs = {
+    can: open,
+    onGoBack: (commit) => void act("go-back", { key: thing.key, commit }),
+    onExplore: (commit) => void act("explore-from", { key: thing.key, commit }),
+  };
   return (
-    <Frame
-      data={data}
-      title={thing.name}
-      tag={thing.key}
-      glow={run?.making === true}
-      action={one && <BuildThis data={data} variant={one.variant} />}
+    <div
+      className={cn("relative flex items-start", !data.placed && "opacity-0")}
+      style={{ gap: GAP, paddingTop: trail.width > 0 ? ARC : 0 }}
     >
-      {one ? (
-        <OneWay made={thing} run={run} state={state} start={start} />
-      ) : (
-        <VariantBoxes
+      <VersionTrail trail={trail} acts={acts} startsFrom={thing.startsFrom} />
+      <Frame
+        data={data}
+        title={thing.name}
+        tag={thing.key}
+        width={cardWidth(thing)}
+        glow={run?.making === true}
+        action={one && <BuildThis data={data} variant={one.variant} />}
+      >
+        <CurrentVersion
+          trail={trail}
+          startsFrom={thing.startsFrom}
+          acts={acts}
+        />
+        <Ways
           made={thing}
-          cards={variantCardsOf(thing, page.exploration.id)}
+          exploration={page.exploration.id}
           run={run}
           state={state}
           start={start}
@@ -90,22 +107,43 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
             void act("choose-variant", { key: thing.key, variant: key });
           }}
         />
-      )}
-      <States states={thing.states ?? []} shown={state} onPick={setState} />
-      <StartNotes notes={notes} retry={tryStart} />
-      <RunState run={run} retry={tryStart} />
-      <div className="flex min-h-7 items-center justify-between gap-2">
-        <LastTest test={page.tests[thing.key] ?? null} />
-        <TestIt page={page} prototype={thing.key} />
-      </div>
-      <PrototypeHistory
-        rows={historyOf(thing, page.exploration.id)}
-        canGoBack={open}
-        onGoBack={(commit) => {
-          void act("go-back", { key: thing.key, commit });
-        }}
-      />
-    </Frame>
+        <States states={thing.states ?? []} shown={state} onPick={setState} />
+        <StartNotes notes={notes} retry={tryStart} />
+        <RunState run={run} retry={tryStart} />
+        <div className="flex min-h-7 items-center justify-between gap-2">
+          <LastTest test={page.tests[thing.key] ?? null} />
+          <TestIt page={page} prototype={thing.key} />
+        </div>
+      </Frame>
+    </div>
+  );
+}
+
+// Its one way, or its variants side by side, each a box of its own.
+function Ways({
+  made,
+  exploration,
+  canChoose,
+  onChoose,
+  ...shown
+}: Readonly<{
+  made: Made;
+  exploration: string;
+  run: VersionRun | undefined;
+  state: string;
+  start: (() => Promise<unknown>) | null;
+  canChoose: boolean;
+  onChoose: (variant: string) => void;
+}>) {
+  if (oneWay(made)) return <OneWay made={made} {...shown} />;
+  return (
+    <VariantBoxes
+      made={made}
+      cards={variantCardsOf(made, exploration)}
+      {...shown}
+      canChoose={canChoose}
+      onChoose={onChoose}
+    />
   );
 }
 

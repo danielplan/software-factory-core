@@ -302,9 +302,14 @@ Things on the board, each with an id (`note-1`, `choice-1`):
     `keep_variant` again.
   - **Versions.** The board you read says which version of each prototype
     is current and lists its history (each Tinker change, each variant
-    chosen, each going back). The team goes back to an earlier version
-    with **Go back to this version** on the prototype's history: it comes
-    back as a new version on top, nothing later is lost. When they ask you
+    chosen, each going back, and which version each was made on). The
+    team sees the earlier versions left of the prototype, newest on the
+    right. They go back to one with **Go back**: it comes back as a new
+    version on top, nothing later is lost. With **Explore from here** they
+    pick an earlier version for the next change to start from: the board
+    you read says so, and your next `change_prototype` is made on that
+    version's code, a new version beside the current one (say so: "Tinker
+    starts from version 2"). The current version stays until then. When they ask you
     to undo a change, point them there (name the version), or ask Tinker
     for the change back when it is small.
   - **Dig deeper** (`dig_deeper`): when the team picks one variant and

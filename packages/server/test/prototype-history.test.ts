@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { Claude, PersonaTest } from "@software-factory/core";
+import type { PersonaTest } from "@software-factory/core";
 
 import type { TestsPlug } from "../src/plugs/tests.ts";
 import { LoggedStore } from "../src/kobble/logged-store.ts";
@@ -24,87 +24,26 @@ import {
   numbered,
 } from "../src/extensions/explorations/history.ts";
 import { MakerDesk } from "../src/extensions/explorations/maker-desk.ts";
-import { ExplorationPrototypes } from "../src/extensions/explorations/prototypes.ts";
 import {
   pictureName,
   picturesFolder,
 } from "../src/extensions/explorations/version-pictures.ts";
-import {
-  type Made,
-  prototypeOf,
-} from "../src/extensions/explorations/versions.ts";
-import type { ExplorationWorlds } from "../src/extensions/explorations/worlds.ts";
 import { versionCopy } from "../src/prototypes/copies.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import {
+  made,
+  prototypesOf,
+  SERVER,
+  tinker,
+  until,
+  type Factory,
+} from "./prototype-helpers.ts";
 import { git, inGit } from "./git-project.ts";
 
 // A prototype's history: every version Tinker makes is kept; a variant
 // chosen leaves the others behind as a note; going back to a version is a
 // new version with that version's code, so nothing later is lost, and it
 // waits for Tinker and for a persona's test like any change.
-
-// A start command that comes up: a page on a free port.
-const SERVER = `node -e "const s=require('http').createServer((q,r)=>r.end('ok')).listen(0,'127.0.0.1',()=>console.log('FACTORY_URL=http://127.0.0.1:'+s.address().port))"`;
-
-type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
-
-// A Tinker that writes what it is told to its copy: each run the next
-// files, and says so.
-function tinker(runs: Record<string, string>[]): Claude {
-  let at = 0;
-  return {
-    run(options) {
-      const files = runs[at] ?? {};
-      at += 1;
-      for (const [name, text] of Object.entries(files))
-        writeFileSync(join(options.cwd, name), text);
-      return Promise.resolve({
-        ok: true,
-        text: `Changed the screen.\n\nIt now says ${Object.values(files).join(", ")}.\n\nStates: none\nOpens at: /`,
-      });
-    },
-  };
-}
-
-function prototypesOf(
-  factory: Factory,
-  on: { claude?: Claude; testing?: TestsPlug; store?: LoggedStore } = {},
-) {
-  const store = on.store ?? factory.store;
-  const taken: string[] = [];
-  const prototypes = new ExplorationPrototypes({
-    project: factory.project,
-    root: factory.root,
-    claude: on.claude ?? factory.claude,
-    store: () => store,
-    worlds: {
-      offered: () => false,
-      startFor: () => undefined,
-    } as unknown as ExplorationWorlds,
-    photograph: (url, file) => {
-      taken.push(url);
-      writeFileSync(file, "png");
-      return Promise.resolve();
-    },
-    onChange: () => undefined,
-    ...(on.testing ? { testing: () => on.testing ?? null } : {}),
-  });
-  return { prototypes, taken };
-}
-
-async function until(done: () => boolean): Promise<void> {
-  const stop = Date.now() + 60_000;
-  while (!done()) {
-    assert.ok(Date.now() < stop, "it did not happen in time");
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-}
-
-const made = (factory: Factory, key: string): Made => {
-  const found = prototypeOf(factory.store.board("X-1"), key);
-  assert.ok(found);
-  return found;
-};
 
 test("every version Tinker makes is kept; going back is a new version with the old code, the later ones kept", async () => {
   const factory = await explorationsFactory([], SERVER);

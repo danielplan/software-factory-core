@@ -52,7 +52,7 @@ export function RunState({
   if (said.kind === "failed")
     return <DoesNotStart why={said.why} output={said.output} retry={retry} />;
   return (
-    <div role="status" className="flex items-center gap-1.5 text-xs">
+    <div role="status" className="flex min-w-0 items-center gap-1.5 text-xs">
       {said.dot && (
         <span className={`size-2 flex-none rounded-full ${said.dot}`} />
       )}
