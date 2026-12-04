@@ -50,7 +50,7 @@ function addPicture(server: McpServer, on: CardTools): void {
     "picture_card",
     {
       description:
-        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). At most a dozen boxes, top to bottom (flowchart TD) with at most four side by side, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
+        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). About ten boxes at most (more than 12 is refused: split it into two pictures), top to bottom (flowchart TD) with at most four side by side, inside subgraphs too, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
       inputSchema: {
         area: z.enum(ASKED_AREAS),
         title: z.string().min(1).max(80),
