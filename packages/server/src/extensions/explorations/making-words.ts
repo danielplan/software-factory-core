@@ -84,6 +84,8 @@ export function askFor(
     resumed?: boolean;
     maps: string;
     start?: string;
+    // What went wrong when it last started, when it does not start now.
+    notStarting?: string;
   },
 ): string {
   const { key, branch } = made;
@@ -98,6 +100,9 @@ export function askFor(
     variantsWords(made),
     more.start
       ? `Where to start, from the explorer who already read the code: go straight to these places, without reading around them again.\n${more.start}`
+      : "",
+    more.notStarting
+      ? `It does not start now: ${more.notStarting}\nFix that too, as part of this, so it starts again.`
       : "",
     more.maps,
   ]
@@ -163,5 +168,16 @@ export function startedWords(start: ChangeStart, prototype: string): string {
 export function makingNow(making: string[]): string[] {
   return making.length > 0
     ? ["", `(Prototypes Tinker is on now: ${making.join("; ")}.)`]
+    : [];
+}
+
+// The prototypes that do not start now, with what went wrong: Doodle says
+// it in plain words and offers to have Tinker fix it.
+export function notStartingNow(troubles: string[]): string[] {
+  return troubles.length > 0
+    ? [
+        "",
+        `(Prototypes that do not start now, each with what its start printed:\n${troubles.join("\n\n")}\nWhen it matters for what the team asks, say in plain words what is wrong (no code, no log lines), and offer to have Tinker fix it (change_prototype).)`,
+      ]
     : [];
 }

@@ -1,4 +1,4 @@
-// Doodle's quick questions in the chat (decision 0028): a question with a
+// Doodle's quick questions in the chat (decision 0029): a question with a
 // few short answers to tap, or a statement to confirm, shown under its
 // message. A tap sends a normal message of the person's, so the chat, its
 // conversation.md and Doodle's memory stay plain words; the question then

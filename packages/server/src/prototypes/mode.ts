@@ -7,7 +7,6 @@
 // stopped with the version). What runs is known only while the factory is
 // open; nothing of it is stored.
 
-import { stripVTControlCharacters } from "node:util";
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname } from "node:path";
@@ -17,6 +16,8 @@ import type { DoingKind } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
 import { type Qr, qrOf } from "../qr.ts";
+import { failedWith, shortLine, whyOf } from "./start-errors.ts";
+import type { ModeListener } from "./mode-listener.ts";
 import { Refused } from "../refused.ts";
 import {
   companyOf,
@@ -50,8 +51,12 @@ export type VersionRun = {
   since: string | null;
   // What the kobold did while it made it, oldest first: its trace.
   steps: string[];
-  // Why it stopped or could not start, or what is odd about it.
+  // Why it stopped or could not start (the first line of its start's
+  // output that says what went wrong), or what is odd about it.
   problem: string | null;
+  // The last lines its start command printed when it failed or crashed
+  // (up to 40), for Show more and for the kobolds; none otherwise.
+  output: string[];
   // Why Tinker could not work out how to start the app, in plain words
   // (the project has no start command); none otherwise.
   startProblem: string | null;
@@ -76,7 +81,7 @@ export type ModeOptions = {
 };
 
 // The last lines a failed command printed, to say why.
-const KEPT_LINES = 6;
+const KEPT_LINES = 40;
 
 // How long a start command Tinker proposes has to come up.
 const TRIAL_WITHIN_MS = 3 * 60_000;
@@ -95,6 +100,7 @@ export class PrototypeMode {
   readonly options: ModeOptions;
   private readonly runs = new Map<string, VersionRun>();
   private readonly children = new Map<string, ChildProcess>();
+  private readonly listeners: ModeListener[] = [];
 
   constructor(options: ModeOptions) {
     this.options = options;
@@ -120,10 +126,16 @@ export class PrototypeMode {
         since: null,
         steps: [],
         problem: null,
+        output: [],
         startProblem: null,
         start: null,
       }
     );
+  }
+
+  // Who hears what happens to the versions (the keeper, keeper.ts).
+  listen(listener: ModeListener): void {
+    this.listeners.push(listener);
   }
 
   // Changes what is known of a version, and says so.
@@ -132,7 +144,9 @@ export class PrototypeMode {
     const run = { ...now, ...change };
     if (run.state !== "starting") run.start = null;
     if (run.making && !now.making) run.since = new Date().toISOString();
+    if (run.state !== "failed") run.output = [];
     this.runs.set(keyOf(idea, version), run);
+    for (const listener of this.listeners) listener.changed?.(now, run);
     this.options.onChange();
   }
 
@@ -183,7 +197,10 @@ export class PrototypeMode {
     try {
       await versionWorkspace(this.options.project, copy);
     } catch (error) {
-      this.set(idea, version, { state: "failed", problem: messageOf(error) });
+      this.set(idea, version, {
+        state: "failed",
+        ...failedWith(messageOf(error).split("\n").slice(-KEPT_LINES)),
+      });
       return this.runOf(idea, version);
     }
     this.launch(idea, version, copy, start);
@@ -199,7 +216,7 @@ export class PrototypeMode {
     if (stop && existsSync(copy.folder)) {
       const { code, lines } = await this.finished(spawnIn(copy, stop));
       if (code !== 0) {
-        this.set(idea, version, { state: "failed", problem: said(lines) });
+        this.set(idea, version, { state: "failed", ...failedWith(lines) });
         return;
       }
     }
@@ -253,7 +270,7 @@ export class PrototypeMode {
     return {
       ok: false,
       why: ownEnd
-        ? said(lines)
+        ? whyOf(lines)
         : `Nothing said where it runs within ${String(Math.round(within / 60_000))} minutes. ${lines.join("\n")}`.trim(),
     };
   }
@@ -297,14 +314,19 @@ export class PrototypeMode {
       if (this.children.get(key) !== child) return;
       this.children.delete(key);
       const { state, url } = this.runOf(idea, version);
-      if (code !== 0)
-        this.set(idea, version, { state: "failed", problem: said(lines) });
-      else if (state === "starting" || url === null)
+      if (code !== 0) {
+        this.set(idea, version, { state: "failed", ...failedWith(lines) });
+        // It had come up: it crashed (one that never came up did not).
+        if (state === "running")
+          for (const listener of this.listeners)
+            listener.crashed?.(idea, version);
+      } else if (state === "starting" || url === null) {
         this.set(idea, version, {
           state: "running",
           problem:
             "It started, but did not say where: the start command prints a line FACTORY_URL=<address>.",
         });
+      }
     });
   }
 
@@ -356,21 +378,10 @@ function spawnIn(copy: PrototypeCopy, command: string): ChildProcess {
   });
 }
 
-function said(lines: string[]): string {
-  const text = lines.join("\n").trim();
-  return text ? `It stopped: ${text}` : "It stopped without saying why.";
-}
-
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
 function keyOf(idea: string, version: string): string {
   return `${idea}/${version}`;
-}
-
-// A start command's line as the page shows it: without colours, cut short.
-function shortLine(line: string): string {
-  const plain = stripVTControlCharacters(line).trim();
-  return plain.length > 90 ? `${plain.slice(0, 89)}…` : plain;
 }

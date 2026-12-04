@@ -1,4 +1,4 @@
-// A quick question of Doodle's under its message (decision 0028): a few
+// A quick question of Doodle's under its message (decision 0029): a few
 // short answers to tap (Suggestion) or a statement to confirm
 // (Confirmation), and always "Own words…", which puts the cursor in the
 // chat's box. A tap sends a normal message of the person's; then it folds

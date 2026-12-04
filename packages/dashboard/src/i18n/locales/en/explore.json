@@ -148,6 +148,11 @@
     "couldNotTitle": "{{name}} could not get your app to start.",
     "couldNotNoReason": "{{name}} tried a few ways to start your app, but none of them came up.",
     "tryAgain": "Try again",
+    "ready": "Ready",
+    "doesNotStart": "Doesn't start: {{why}}",
+    "showOutput": "Show more",
+    "hideOutput": "Show less",
+    "outputLabel": "What its start printed last",
     "mine": {
       "label": "Add to the board",
       "pen": "Pen",

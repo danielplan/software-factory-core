@@ -23,6 +23,7 @@ test("the list says which version Tinker makes in an exploration, for the sideba
       since: null,
       steps: [],
       problem: null,
+      output: [],
       startProblem: null,
       start: null,
       ...over,

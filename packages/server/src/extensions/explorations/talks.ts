@@ -291,7 +291,10 @@ export class ExplorationTalks {
       id,
       said,
       { did: news.words, tinker, expert },
-      this.maker?.making(id) ?? [],
+      {
+        making: this.maker?.making(id) ?? [],
+        notStarting: this.maker?.notStarting?.(id) ?? [],
+      },
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,

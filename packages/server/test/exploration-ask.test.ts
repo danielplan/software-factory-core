@@ -15,7 +15,7 @@ import {
 } from "../src/kobble/usage-log.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// Doodle's quick questions in the chat (decision 0028): a question with a
+// Doodle's quick questions in the chat (decision 0029): a question with a
 // few short answers to tap, or a statement to confirm, under its message.
 // A tap is sent as the person's own message, folds the question and can't
 // be repeated; writing something else folds it as answered in their own

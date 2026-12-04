@@ -141,6 +141,7 @@ const versionRunSchema = z.object({
   since: z.string().nullable(),
   steps: z.array(z.string()),
   problem: z.string().nullable(),
+  output: z.array(z.string()),
   startProblem: z.string().nullable(),
   start: z
     .object({

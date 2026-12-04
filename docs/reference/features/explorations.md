@@ -270,7 +270,7 @@ no words yet it is Doodle's first look again.
 
 A question that only moves the conversation along is asked in the chat; one
 that shapes the product and should stay in view is a choice on the board
-([decision 0028](../../decisions/0028-quick-questions-in-the-chat.md)).
+([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md)).
 
 - **In the chat** (Doodle's `ask` tool, `asks.ts`): a goal question, "is
   this right as written?", one detail ("15 or 30 minutes?") or which of a
@@ -500,7 +500,8 @@ it out.
    take is over the team's limit (Settings › AI models, Builder, "Ask before long
    cards", 60 minutes; 0 never asks), no card is made: the exploration is
    **kept for later** (status `later`) with its spec, its estimate and what
-   was agreed, and its prototypes stay. It shows under **Later** on the
+   was agreed, and its prototypes' copies stay (they stop running until
+   it is explored again or built). It shows under **Later** on the
    Explorations page and on its own page with **Build now** and **Keep
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.
