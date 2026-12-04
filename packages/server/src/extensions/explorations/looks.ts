@@ -194,6 +194,16 @@ export function beingMadeIn(runs: VersionRun[]): string[] {
     });
 }
 
+// The prototypes that run or start, of those named, stopped.
+export async function stopRuns(
+  mode: PrototypeMode,
+  which: (run: VersionRun) => boolean,
+): Promise<void> {
+  for (const run of mode.view())
+    if (which(run) && ["running", "starting"].includes(run.state))
+      await mode.stop(run.idea, run.version);
+}
+
 // A prototype taken off the board: refused while its maker is on it, else
 // what runs of it stops.
 export function released(

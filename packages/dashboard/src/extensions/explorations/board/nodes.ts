@@ -8,6 +8,7 @@ import type { Edge, Node } from "@xyflow/react";
 
 import type { ExplorationPage } from "../../../api/client.ts";
 import { ENGLISH } from "../../../i18n/messages.ts";
+import { prototypeWidth } from "./variant-cards.ts";
 
 export type Thing = ExplorationPage["board"]["things"][number];
 
@@ -53,7 +54,8 @@ export const droppedCard = (thing: Thing) =>
 export function widthOf(thing: Thing): number | undefined {
   switch (thing.kind) {
     case "prototype":
-      return 520;
+      // Wider with its variants' cards side by side.
+      return prototypeWidth(thing);
     case "diagram":
       return undefined;
     case "concept":

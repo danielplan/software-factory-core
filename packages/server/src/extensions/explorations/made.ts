@@ -44,6 +44,14 @@ export type Told = {
   failed: Failed;
 };
 
+// Nobody told yet.
+export const NOBODY_TOLD: Told = {
+  started: null,
+  queued: null,
+  ready: null,
+  failed: null,
+};
+
 export async function finishMaking(on: {
   mode: PrototypeMode;
   workspace: Workspace;
@@ -55,9 +63,15 @@ export async function finishMaking(on: {
   failed: Failed;
   // Started when it is not running, and its page asked, once it is made.
   runs: () => Promise<Runs>;
+  // The version it made, kept in the prototype's history.
+  versioned?: (version: {
+    commit: string;
+    said: string;
+    runs: boolean;
+  }) => void;
 }): Promise<void> {
   const { mode, workspace, exploration, made, change, result } = on;
-  await workspace.commitAll(
+  const commit = await workspace.commitAll(
     commitWords(exploration, made, change, result.ok ? result.text : ""),
   );
   // Shared with the team while its page is asked: neither waits for the
@@ -66,6 +80,11 @@ export async function finishMaking(on: {
     workspace.pushBranch(made.branch),
     result.ok ? on.runs() : null,
   ]);
+  on.versioned?.({
+    commit,
+    said: result.ok ? result.text.slice(-3000) : "",
+    runs: Boolean(runs?.page),
+  });
   const unshared = notShared(pushed);
   const problem = result.ok
     ? unshared

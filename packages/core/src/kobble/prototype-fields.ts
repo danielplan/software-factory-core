@@ -1,0 +1,91 @@
+// A prototype's own fields on the board, beside the ones every thing has
+// (schemas.ts): its variants and the one shown, its data states, where it
+// opens, whether it is being made, what was asked of it, and its history.
+//
+// The history is every version of the prototype, oldest first: each time
+// Tinker made or changed it (a commit on its branch), each time the team
+// went back to an earlier version (a new commit with that version's code),
+// and each variant chosen over the others (a note, no commit). A version
+// keeps what the board said of the prototype then (its name, variants,
+// page and states), so going back to it brings those back too.
+
+import { z } from "zod";
+
+import { optionKey } from "./plan.ts";
+
+const text = z.string().trim().min(1);
+const time = z.iso.datetime({ offset: true });
+
+export const optionSchema = z.strictObject({
+  key: optionKey,
+  name: text,
+  difference: z.string(),
+});
+
+// Where it opens: a path ("/fuel/planner") or a page of the app ("#build").
+const opens = z
+  .string()
+  .regex(/^[/#?][^\s]*$/, "a page of the app: /path or #page");
+const states = z.array(z.string().min(1).max(30)).max(8);
+
+const versionSchema = z.strictObject({
+  at: time,
+  // made: Tinker made it; changed: Tinker changed it; back: the team went
+  // back to an earlier version; chose: a variant chosen over the others.
+  kind: z.enum(["made", "changed", "back", "chose"]),
+  // Its commit on the prototype's branch (none for a choice).
+  commit: z
+    .string()
+    .regex(/^[0-9a-f]{7,40}$/)
+    .optional(),
+  // What changed, in a line: what was asked, or what was chosen.
+  what: z.string().max(300),
+  // Tinker's own line on what it did.
+  said: z.string().max(300).optional(),
+  // Gone back to: the commit of the version brought back.
+  from: z
+    .string()
+    .regex(/^[0-9a-f]{7,40}$/)
+    .optional(),
+  // A choice: the variant kept, and the ones it was chosen over.
+  kept: optionSchema.optional(),
+  over: z.array(optionSchema).optional(),
+  // What the board said of the prototype at this version.
+  name: z.string().optional(),
+  difference: z.string().optional(),
+  variants: z.array(optionSchema).optional(),
+  variant: optionKey.optional(),
+  opens: opens.optional(),
+  states: states.optional(),
+  // The variants photographed at this version ("" when it had none to
+  // switch between), on this computer (kobble/explorations/<id>/looks/).
+  pictures: z.array(z.string().max(4)).optional(),
+});
+
+export const prototypeFields = {
+  // Its variants (a choice's options, and other ways), all made in this
+  // one copy; which one shows is chosen outside the app, by the page
+  // address (?variant=<key>). Without them, it is one way only.
+  variants: z.array(optionSchema).optional(),
+  // The variant shown on the board, and the one agreed with it.
+  variant: optionKey.optional(),
+  // The states each variant can be shown in (empty, loading, a problem
+  // …), chosen outside the app by its address (?state=<name>), as the
+  // maker said.
+  states: states.optional(),
+  // Where it opens: the page the change is on, as the maker said.
+  opens: opens.optional(),
+  // Being made when last saved: when no maker is on it now, the factory
+  // closed before it was done.
+  making: z.boolean().optional(),
+  // The start of the project's prototypes was worked out while this one was
+  // made: it carries Tinker's line about it, once.
+  startSetUp: z.boolean().optional(),
+  // What the team asked to change on it, in order: the handoff says it.
+  changes: z.array(z.string()).optional(),
+  // What Tinker was asked while a persona tested it, oldest first: made
+  // once the test is done, also after a restart of the factory.
+  held: z.array(z.string()).optional(),
+  // Its versions, oldest first (above).
+  history: z.array(versionSchema).optional(),
+};
