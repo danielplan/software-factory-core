@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import {
   fitting,
   LEAST_CARD,
+  LEAST_SCALE,
   MOST_CARD,
   MOST_HEIGHT,
   naturalSize,
   shownOnCard,
 } from "../src/extensions/explorations/board/diagram-size.ts";
 
-// A diagram is shown on the board at its natural size, so its words read at
-// the board's own size: the card grows with it up to a most, and a bigger
-// one shows a part, opened whole in the large view.
+// A diagram is always shown whole on the board: at its natural size when it
+// fits, so its words read at the board's own size; shrunk to fit the card's
+// most when bigger, never below the least scale; and, bigger still, at that
+// least scale on a card that grows further, never cut.
 
 test("a diagram's natural size comes from its viewBox", () => {
   assert.deepEqual(
@@ -23,32 +24,47 @@ test("a diagram's natural size comes from its viewBox", () => {
   assert.equal(naturalSize('<svg viewBox="0 0 0 10">'), null);
 });
 
-test("a small diagram keeps the card's own width and is shown whole", () => {
-  const { card, shown, cut } = shownOnCard({ width: 200, height: 150 });
-  assert.equal(card, LEAST_CARD);
-  assert.deepEqual(shown, { width: 200, height: 150 });
-  assert.equal(cut, false);
+test("a small diagram keeps the card's own width at its natural size", () => {
+  assert.deepEqual(shownOnCard({ width: 200, height: 150 }), {
+    card: LEAST_CARD,
+    shown: { width: 200, height: 150 },
+    scale: 1,
+  });
 });
 
-test("a wider diagram grows the card, not shrinks its words", () => {
-  const { card, shown, cut } = shownOnCard({ width: 600, height: 300 });
-  assert.equal(card, 626);
-  assert.deepEqual(shown, { width: 600, height: 300 });
-  assert.equal(cut, false);
+test("a wider diagram that fits grows the card, not shrinks its words", () => {
+  assert.deepEqual(shownOnCard({ width: 1000, height: 700 }), {
+    card: 1026,
+    shown: { width: 1000, height: 700 },
+    scale: 1,
+  });
 });
 
-test("a very wide or tall diagram shows a part at its natural size, said to be cut", () => {
-  const { card, shown, cut } = shownOnCard({ width: 1800, height: 900 });
-  assert.equal(card, MOST_CARD);
-  assert.deepEqual(shown, { width: MOST_CARD - 26, height: MOST_HEIGHT });
-  assert.equal(cut, true);
+test("a bigger diagram is shrunk whole to fit the card's most, keeping its shape", () => {
+  const wide = shownOnCard({ width: 1240, height: 400 });
+  assert.equal(wide.card, MOST_CARD);
+  assert.equal(wide.scale, (MOST_CARD - 26) / 1240);
+  assert.deepEqual(wide.shown, { width: MOST_CARD - 26, height: 346 });
+  const tall = shownOnCard({ width: 600, height: 1000 });
+  assert.equal(tall.scale, MOST_HEIGHT / 1000);
+  assert.deepEqual(tall.shown, { width: 480, height: MOST_HEIGHT });
+  assert.equal(tall.card, 506);
+});
+
+test("a diagram too big even shrunk stops at the least scale and grows the card further", () => {
+  const { card, shown, scale } = shownOnCard({ width: 2400, height: 900 });
+  assert.equal(scale, LEAST_SCALE);
+  assert.deepEqual(shown, { width: 1800, height: 675 });
+  assert.equal(card, 1826);
+  // Mermaid's 12-pixel words stay at least 9 pixels.
+  assert.equal(12 * scale, 9);
 });
 
 test("before it is drawn the card has its least width", () => {
   assert.deepEqual(shownOnCard(null), {
     card: LEAST_CARD,
     shown: null,
-    cut: false,
+    scale: 1,
   });
 });
 

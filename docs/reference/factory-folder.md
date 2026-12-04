@@ -53,7 +53,8 @@ reads `productSchema` (`packages/core/src/products/product.ts`) and
 | Test screenshots | `test-shots/T-0001/`                                                                                                      | no: they stay on this computer |
 
 Each record is JSON, checked against its schema
-(`packages/core/src/kobble/schemas.ts`) when it is read and written, and
+(`packages/core/src/kobble/schemas.ts`, a test's in `persona-tests.ts`)
+when it is read and written, and
 written whole: to a file beside it, then renamed. `software-factory check`
 checks these files and what they name. An exploration keeps its own copy of
 the signals it heard, so it reads the same on a teammate's computer.

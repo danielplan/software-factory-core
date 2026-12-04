@@ -1,8 +1,8 @@
-// A diagram on the board, drawn from Mermaid (diagram.ts) at its natural
-// size, so its words read at the board's own size: the card grows with the
-// picture up to a most, and a bigger one shows its top left part with a
-// line saying so (diagram-size.ts). A click on the picture, or Open large
-// on the card's bar, opens it whole (diagram-view.tsx).
+// A diagram on the board, drawn from Mermaid (diagram.ts), always whole: at
+// its natural size when it fits, so its words read at the board's own size,
+// the card growing with it up to a most; a bigger one shrunk to fit, its
+// words never below 9 pixels (diagram-size.ts). A click on the picture, or
+// Open large on the card's bar, opens it large to read (diagram-view.tsx).
 
 import type { NodeProps } from "@xyflow/react";
 import { Maximize2 } from "lucide-react";
@@ -61,35 +61,24 @@ function OpenLarge({ title, svg, natural }: Drawn) {
   );
 }
 
-// The picture on the card at its natural size, the part that fits; a
+// The whole picture on the card, at its natural size or shrunk to fit; a
 // click opens it large.
 function OnCard({ title, svg, natural }: Drawn) {
   const t = useTranslation().t;
-  const { shown, cut } = shownOnCard(natural);
+  const { shown } = shownOnCard(natural);
   return (
     <DiagramView title={title} svg={svg} natural={natural}>
       <button
         type="button"
         aria-label={`${title}: ${t("explore.board.diagramOpen")}`}
-        className="nodrag grid cursor-zoom-in justify-items-center gap-1.5 text-left"
+        className="nodrag grid cursor-zoom-in justify-items-center text-left"
       >
         <span
-          className="block overflow-hidden"
+          className="block [&_svg]:block [&_svg]:h-full [&_svg]:w-full [&_svg]:max-w-none"
           style={{ width: shown?.width, height: shown?.height }}
-        >
-          <span
-            className="block [&_svg]:block [&_svg]:h-full [&_svg]:w-full [&_svg]:max-w-none"
-            style={{ width: natural.width, height: natural.height }}
-            // Mermaid's strict mode cleans the picture (diagram.ts).
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
-        </span>
-        {cut && (
-          <span className="inline-flex items-center gap-1 justify-self-start rounded-full bg-wash px-2 py-0.5 text-[11.5px] font-medium text-wash-foreground">
-            <Maximize2 aria-hidden className="size-3" />
-            {t("explore.board.diagramPart")}
-          </span>
-        )}
+          // Mermaid's strict mode cleans the picture (diagram.ts).
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
       </button>
     </DiagramView>
   );

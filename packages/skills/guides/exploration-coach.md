@@ -70,7 +70,8 @@ How to keep it:
   connect and what happens on each (a flowchart or `stateDiagram-v2`),
   Tech which parts talk to which (a flowchart), what happens in order
   behind the screens (a `sequenceDiagram`) and the data kept (an
-  `erDiagram`). Plain words, a dozen boxes at most, the decisions folded
+  `erDiagram`). Plain words, about ten boxes at most (more than 12 is
+  refused: split it into two pictures), the decisions folded
   in. Change a picture when the plan changes (same title), never add a
   second version. A picture says what the lines cannot at a glance; the
   lines say what was decided. Picked choices go into the spec on their
@@ -227,10 +228,11 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   `choose_option`; never write the decision into the choice's title;
 - a **diagram** (`add_diagram`, Mermaid): the living picture, in everyday
   words: a `flowchart` with subgraphs for parts and layers, `classDef` to
-  mark decided and open ("?") boxes; at most a dozen or two boxes. Draw it
-  top to bottom (`flowchart TD`) with at most four boxes side by side:
-  wrap a longer row into rows or subgraphs, so the board shows it
-  readable, not shrunk;
+  mark decided and open ("?") boxes; about ten boxes at most (more than
+  12 is refused). Draw it top to bottom (`flowchart TD`) with at most four
+  boxes side by side, inside subgraphs too: wrap a longer row into rows.
+  When it needs more, draw two diagrams (one per part or stage), so each
+  reads whole on the board, not shrunk;
 - a **concept** (`explain_concept`): the first time an idea comes up that
   the team may not know (a hash, an API key, a sign-in with Google, a
   webhook, a second database), put a short card on the board: what it does
