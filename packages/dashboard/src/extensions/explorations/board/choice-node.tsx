@@ -5,10 +5,10 @@
 // columns of a table, a row per point and a cell per option, with lines
 // between the rows and the columns; the chosen one softly green. A choice
 // answered in its own way (several, scope, order, amount) shows its own
-// answer (choice-answers.tsx). An option shows its short name, clamped to a
-// few lines as the table's cells are; pointing at it, reaching it with the
-// keyboard, or pressing it long on a touch screen shows the whole name and
-// what it means (option-text.ts) in the dashboard's tooltip.
+// answer (choice-answers.tsx). Its words are shown whole: an option's short
+// name and its one-line difference, the table's labels and cells wrapped;
+// only words longer than the kobold may write now (older boards) are folded,
+// with a More (more-text.tsx).
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
 
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
-import { OptionHint } from "./option-hint";
+import { MoreText } from "./more-text";
+import { MOST_CELL, MOST_DIFFERENCE } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 
@@ -76,7 +77,8 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
-// An option as a row of the list (a choice without points).
+// An option as a row of the list (a choice without points): its name to
+// click, its difference under it.
 function OptionRow({
   option,
   thing,
@@ -87,11 +89,11 @@ function OptionRow({
   return (
     <div
       className={cn(
-        "nodrag flex min-w-0 items-center gap-2 rounded-[10px] px-2 py-[7px]",
+        "nodrag grid gap-0.5 rounded-[10px] px-2 py-[7px]",
         chosen ? `${CHOSEN} shadow-[inset_0_0_0_1.5px_#12a594]` : "bg-ground",
       )}
     >
-      <OptionHint option={option}>
+      <span className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           aria-pressed={chosen}
@@ -102,20 +104,31 @@ function OptionRow({
         >
           <Letter option={option} chosen={chosen} />
           <span className="grid min-w-0 flex-1">
-            <span
-              className={cn(
-                "line-clamp-2 break-words",
-                chosen && "font-semibold",
-              )}
-            >
+            <span className={cn("break-words", chosen && "font-semibold")}>
               {option.name}
             </span>
             {thing.recommended === option.key && <RecommendedBadge />}
           </span>
         </button>
-      </OptionHint>
-      {made.has(option.key) && <HasPrototype className="flex-none" />}
+        {made.has(option.key) && <HasPrototype className="flex-none" />}
+      </span>
+      <Difference option={option} className="pl-7" />
     </div>
+  );
+}
+
+// What an option means, one line under its name.
+function Difference({
+  option,
+  className,
+}: Readonly<{ option: Option; className?: string }>) {
+  if (!option.difference) return null;
+  return (
+    <MoreText
+      text={option.difference}
+      most={MOST_DIFFERENCE}
+      className={cn("text-[11.5px] text-muted-foreground", className)}
+    />
   );
 }
 
@@ -142,10 +155,9 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
           <tr key={point.label} className={cn("border-t", LINE)}>
             <th
               scope="row"
-              title={point.label}
-              className="py-1.5 pr-2 text-left align-top font-medium text-muted-foreground"
+              className="py-1.5 pr-2 text-left align-top font-medium break-words text-muted-foreground"
             >
-              <span className="line-clamp-2 break-words">{point.label}</span>
+              {point.label}
             </th>
             {thing.options.map((option) => (
               <td
@@ -156,12 +168,10 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
                   tint(option.key),
                 )}
               >
-                <span
-                  title={point.cells[option.key]}
-                  className="line-clamp-4 break-words"
-                >
-                  {point.cells[option.key] ?? "—"}
-                </span>
+                <MoreText
+                  text={point.cells[option.key] ?? "—"}
+                  most={MOST_CELL}
+                />
               </td>
             ))}
           </tr>
@@ -181,32 +191,32 @@ function OptionHead({
   const chosen = thing.chosen === option.key;
   return (
     <th
-      className={cn("p-0 align-top font-normal", COLUMN_LINE, chosen && CHOSEN)}
+      className={cn(
+        "p-0 pb-[7px] align-top font-normal",
+        COLUMN_LINE,
+        chosen && CHOSEN,
+      )}
     >
-      <OptionHint option={option}>
-        <button
-          type="button"
-          aria-pressed={chosen}
-          className="grid w-full gap-1 px-2 py-[7px] text-left"
-          onClick={() => {
-            choose(option.key);
-          }}
-        >
-          <span className="flex items-start gap-1.5">
-            <Letter option={option} chosen={chosen} />
-            <span
-              className={cn(
-                "line-clamp-3 min-w-0 break-words",
-                chosen && "font-semibold",
-              )}
-            >
-              {option.name}
-            </span>
+      <button
+        type="button"
+        aria-pressed={chosen}
+        className="grid w-full gap-1 px-2 pt-[7px] text-left"
+        onClick={() => {
+          choose(option.key);
+        }}
+      >
+        <span className="flex items-start gap-1.5">
+          <Letter option={option} chosen={chosen} />
+          <span
+            className={cn("min-w-0 break-words", chosen && "font-semibold")}
+          >
+            {option.name}
           </span>
-          {thing.recommended === option.key && <RecommendedBadge />}
-          {made.has(option.key) && <HasPrototype />}
-        </button>
-      </OptionHint>
+        </span>
+        {thing.recommended === option.key && <RecommendedBadge />}
+        {made.has(option.key) && <HasPrototype />}
+      </button>
+      <Difference option={option} className="px-2 pt-0.5" />
     </th>
   );
 }

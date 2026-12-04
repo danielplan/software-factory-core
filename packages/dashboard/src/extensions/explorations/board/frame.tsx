@@ -71,9 +71,13 @@ export function Frame({
   tone = "card",
   glow = false,
   action,
+  width,
   children,
 }: Readonly<{
   data: ThingData;
+  // Its own width, for a card that sizes itself to what it shows (a
+  // diagram); others take their kind's width (nodes.ts).
+  width?: number;
   title?: string;
   // After the kind, in its badge: the prototype's letter.
   tag?: string;
@@ -92,6 +96,7 @@ export function Frame({
   return (
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}
+      style={width === undefined ? undefined : { width }}
       className={cn(
         "group/thing grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
         outlineOf(thing.kind === "prototype" && thing.agreed, tone, yours),

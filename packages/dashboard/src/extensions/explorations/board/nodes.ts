@@ -48,12 +48,14 @@ export const ownedByPerson = (n: ThingNode) =>
 export const droppedCard = (thing: Thing) =>
   thing.kind === "picture" || thing.kind === "file";
 
-export function widthOf(thing: Thing): number {
+// A kind's width on the board; none for a diagram, whose card sizes itself
+// to its picture (diagram-size.ts).
+export function widthOf(thing: Thing): number | undefined {
   switch (thing.kind) {
     case "prototype":
       return 520;
     case "diagram":
-      return 380;
+      return undefined;
     case "concept":
       return 280;
     case "picture":
@@ -97,11 +99,12 @@ export function nodesOf(
   );
   return drawn.map((thing) => {
     const was = before.get(thing.id);
+    const width = widthOf(thing);
     return {
       id: thing.id,
       type: thing.kind,
       position: thing.place ?? was?.position ?? { x: 0, y: 0 },
-      width: widthOf(thing),
+      ...(width === undefined ? {} : { width }),
       data: {
         thing,
         page,

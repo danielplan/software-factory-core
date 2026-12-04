@@ -189,7 +189,6 @@
       "remove": "Vom Board entfernen (nur du kannst das)"
     },
     "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen.",
-    "tellDoodle": "Doodle sagen",
     "scope": {
       "now": "Jetzt",
       "later": "Später",
@@ -197,10 +196,18 @@
     },
     "moveUp": "{{name}} nach oben",
     "moveDown": "{{name}} nach unten",
-    "pickAmount": "Wert wählen",
     "amount": "{{value}} {{unit}}",
     "checked": "gelesen am {{day}}",
-    "conceptHere": "Hier:"
+    "conceptHere": "Hier:",
+    "submit": "Absenden",
+    "submitted": "Abgesendet",
+    "more": "Mehr",
+    "less": "Weniger",
+    "diagramOpen": "Groß öffnen",
+    "diagramPart": "Ein Teil des Diagramms. Öffne es, um alles zu sehen.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomFit": "Einpassen"
   },
   "doing": {
     "start": "Sich bereit machen",
@@ -296,7 +303,7 @@
     "fine": "Passt",
     "change": "Ändern",
     "ask": "Doodle fragen",
-    "send": "Doodle sagen",
+    "send": "Absenden",
     "cancel": "Abbrechen",
     "changeLabel": "Wie soll es sich ändern?",
     "back": "Board",

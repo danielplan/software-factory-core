@@ -33,9 +33,9 @@ import { PrototypeNode } from "./prototype-node";
 import { ReadingBoard } from "./reading-board";
 import { readsTheBoard } from "./reading";
 import { ChoiceNode } from "./choice-node";
+import { DiagramNode } from "./diagram-node";
 import {
   ConceptNode,
-  DiagramNode,
   HeardNode,
   NoteNode,
   PictureNode,

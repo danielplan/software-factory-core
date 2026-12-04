@@ -21,9 +21,17 @@ side in a table: a row per point, such as cost or work, a cell per option;
 each option is a short title of a few words, at most 60 letters (a letter
 of the choice's own written in front, "B: Only when asked", is dropped,
 and a name that is only that letter is refused), with what it means kept
-apart and shown in a tooltip when the option is pointed at, reached with
-the keyboard, or pressed long on a touch screen, and long words clamped to
-a few lines on the card), one living diagram (Mermaid), **concept cards**
+apart in one short line under it, at most 90 letters (what you get or give
+up; longer is refused, and the trade-offs go in the table). The card shows
+these words whole; only longer words on older boards are folded to two
+lines with a **More**. Which option Doodle recommends is its
+`recommended`, never written into the words ("My pick: …" is refused). One
+living diagram (Mermaid), drawn top to bottom with at most four boxes side
+by side, shown at its natural size so its words read at the board's size:
+its card grows with it up to 760 pixels wide, a bigger one shows a part of
+it with a line saying so, and a click on it (or Open large) shows it whole
+in a dialog with zoom (`diagram-size.ts`, `diagram-view.tsx`); the plan's
+pictures open the same way. **Concept cards**
 (below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards
@@ -178,9 +186,13 @@ on the choice as its **sources**, each with the day it was read.
 A choice keeps the part of the plan it decides (`area`, for Doodle; not
 shown on the card) and how it is answered (`mode`): one option (as before), **several** (checkboxes),
 **scope** (each option now, later or not), **order** (up and down) or
-**amount** (a slider with its unit and what a few values mean). Each
-answer is kept on the board as it is given (an `answer` act); **Tell
-Doodle** says it in the conversation. Doodle records an answer given in
+**amount** (a slider with its unit: with two or more marks, it moves from
+mark to mark only, each on the track with its number, unless Doodle sets
+`between`; it starts on the value Doodle recommends, `amount.recommended`,
+and under it says what the value shown means; `amount-scale.ts`). Each
+answer is kept on the board as it is given (an `answer` act); the card's
+**Submit** says it in the conversation (it waits for an answer; a slider
+not moved gives the value it starts on). Doodle records an answer given in
 words with `answer_choice`. Changing how a choice is answered clears its
 answers.
 
