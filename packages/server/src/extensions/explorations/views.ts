@@ -152,7 +152,7 @@ export function explorationsView(
   const linked = new Set(
     store
       .all("explorations")
-      .flatMap((one) => [one.issue, one.work])
+      .flatMap((one) => [one.issue, one.work, ...(one.partCards ?? [])])
       .filter((number): number is number => typeof number === "number"),
   );
   const rows = store.all("explorations").map((exploration) => {

@@ -50,6 +50,7 @@ export function githubCards(
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),
     writePlan: (number, plan) => cards.writePlan(number, plan),
+    rewrite: (number, title, body) => cards.rewrite(number, title, body),
     keepWork: (number, kept, held) => cards.keepWork(number, kept, held),
     dependOn: (number, on) => cards.dependOn(number, on),
     replace: (number, by) => cards.replace(number, by),
@@ -163,13 +164,16 @@ class GitHubCards {
     };
   }
 
-  // An issue made earlier, to be a card: already on the board, or added now.
-  async bring(number: number): Promise<void> {
-    const project = await this.project();
-    if (project.items.some((item) => this.cardOf(item)?.number === number))
-      return;
+  // An issue made earlier, to be a card: already on the board, or added now
+  // and remembered by its item, as a card made here is (a board read right
+  // after may not list it yet).
+  async bring(number: number): Promise<{ url: string }> {
+    const known = this.added.has(number);
+    const listed = known ? undefined : await this.cardNumbered(number);
+    if (listed) return { url: listed.url };
     const { url } = await this.issue<{ url: string }>(number, "url");
-    await this.addToBoard(number, url);
+    if (!known) this.added.set(number, await this.addToBoard(number, url));
+    return { url };
   }
 
   // The issue put on the board, its item found there (on-board.ts).
@@ -192,6 +196,11 @@ class GitHubCards {
     await this.editBody(number, (body) => withPlan(body, plan));
   }
 
+  // A new title and text for the card, in place of its own.
+  async rewrite(number: number, title: string, body: string): Promise<void> {
+    await this.edit(number, ["--title", title, "--body", body]);
+  }
+
   // The card's text, changed by `change`, written back when it differs.
   private async editBody(
     number: number,
@@ -199,15 +208,16 @@ class GitHubCards {
   ): Promise<void> {
     const { body } = await this.issue<{ body: string }>(number, "body");
     const written = change(body);
-    if (written !== body)
-      await this.gh([
-        "issue",
-        "edit",
-        String(number),
-        ...this.repo,
-        "--body",
-        written,
-      ]);
+    if (written !== body) await this.edit(number, ["--body", written]);
+  }
+
+  private async edit(number: number, args: string[]): Promise<void> {
+    await this.gh(["issue", "edit", String(number), ...this.repo, ...args]);
+  }
+
+  private async close(number: number): Promise<void> {
+    const reason = ["--reason", "not planned"];
+    await this.gh(["issue", "close", String(number), ...this.repo, ...reason]);
   }
 
   // The card's piece of work: what it keeps in its text, and the label of the
@@ -229,8 +239,7 @@ class GitHubCards {
     const { card } = await this.find(number);
     if (type) await this.gh(labelArgs(type, this.repo));
     const edit = typeEdit(card.labels, type);
-    if (edit.length > 0)
-      await this.gh(["issue", "edit", String(number), ...this.repo, ...edit]);
+    if (edit.length > 0) await this.edit(number, edit);
   }
 
   // The stuck mark as a label (made when GitHub has none of that name).
@@ -257,14 +266,7 @@ class GitHubCards {
       `Replaced by #${String(by)}, which does this now.`,
     );
     await this.comment(by, `Replaces #${String(number)}.`);
-    await this.gh([
-      "issue",
-      "close",
-      String(number),
-      ...this.repo,
-      "--reason",
-      "not planned",
-    ]);
+    await this.close(number);
   }
 
   // Closed as not planned and taken off the board; the issue stays on GitHub.
@@ -274,15 +276,7 @@ class GitHubCards {
       throw new Refused(
         `The builder is on #${String(number)}: stop it before deleting the card.`,
       );
-    if (!card.closed)
-      await this.gh([
-        "issue",
-        "close",
-        String(number),
-        ...this.repo,
-        "--reason",
-        "not planned",
-      ]);
+    if (!card.closed) await this.close(number);
     await this.gh([
       "project",
       "item-delete",
@@ -292,6 +286,11 @@ class GitHubCards {
       "--id",
       item.id,
     ]);
+  }
+
+  // The card with that number, when the board lists it.
+  private async cardNumbered(number: number): Promise<Card | undefined> {
+    return (await this.list()).find((card) => card.number === number);
   }
 
   // The card with that number, its item and the board.

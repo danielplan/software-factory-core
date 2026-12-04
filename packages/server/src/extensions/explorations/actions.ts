@@ -28,7 +28,11 @@ import {
 } from "./later.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
-import { finishedCards, startedCard } from "./hand-off-cards.ts";
+import {
+  finishedCards,
+  replacedLeftovers,
+  startedCard,
+} from "./hand-off-cards.ts";
 import { Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
@@ -197,7 +201,7 @@ export async function handOff(
     id,
     `# ${exploration.title}\n\n${text}\n\nHanded off as #${String(card.number)}.\n`,
   );
-  // Read again: the issue was remembered on it while the card was made.
+  // Read again: the card was remembered on it while it was made.
   store.put("explorations", {
     ...withoutLater(explorationOf(store, id)),
     status: "handed-off",
@@ -328,26 +332,27 @@ function agreedOf(made: Made | undefined): string {
 }
 
 // The card of a hand-off (hand-off-cards.ts): made in To do and marked,
-// the mark that it is not finished taken off last. The issue is remembered on the exploration (its
-// `issue`, as for one that started from a Backlog issue) the moment it is
-// made, before it goes on the board, so a hand-off that fails in between
-// carries on with that issue when tried again, never making a second one.
-// The issue stays on the exploration after the hand-off, as the card it is.
+// the mark that it is not finished taken off last. The card is remembered
+// on the exploration (the first of its `partCards`) the moment it is made,
+// before it goes on the board, so a hand-off that fails in between carries
+// on with that card when tried again, never making a second one; one an
+// exploration of a Backlog issue fills in is that issue. Cards an earlier
+// try made as a split's other parts are closed as replaced by this one.
 async function handedOffCard(
   store: KobbleStore,
   cards: Cards,
   exploration: Exploration,
   text: string,
 ): Promise<{ number: number; url: string }> {
-  const card = await startedCard(cards, exploration, {
+  const card = await startedCard(store, cards, exploration, {
     title: exploration.title,
     text,
     stage: "todo",
-    earlier: exploration.issue,
-    made: (issue) => {
-      const now = explorationOf(store, exploration.id);
-      if (now.issue !== issue) store.put("explorations", { ...now, issue });
-    },
+    index: 0,
+  });
+  await replacedLeftovers(store, cards, exploration, {
+    first: card.number,
+    count: 1,
   });
   await finishedCards(cards, [card.number]);
   return card;

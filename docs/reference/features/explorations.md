@@ -415,8 +415,8 @@ it out.
    the go-ahead to build. It ends with **How to reproduce** for each bug
    from a test the exploration heard (its copy keeps the reproduction:
    [testing](testing.md)). `handoff.md` keeps a copy. The issue is made and
-   remembered on the exploration (its `issue`) at once, then added to the
-   board. A board that adds new issues by itself answers that the content
+   remembered on the exploration (the first of its `partCards`) at once,
+   then added to the board. A board that adds new issues by itself answers that the content
    exists: that is accepted, and the card is looked for on the board, every
    2 seconds, for about 30. When it never shows, the hand-off says so and
    gives the issue's number. Handing off again carries on with the remembered
@@ -432,7 +432,19 @@ it out.
    are not shown as ideas in Explorations, a marked card on the Factory
    board says **Hand-off not finished**, and handing off again finishes
    them and takes the mark off (`hand-off-cards.ts`). A board kept on this
-   computer keeps the labels on its cards the same way.
+   computer keeps the labels on its cards the same way. The builder leaves
+   a marked card in To do alone until the mark is off. The exploration's
+   page says the last hand-off did not finish, and its button reads
+   **Hand off again**.
+   Handing off again writes each remembered card anew, title and text, as
+   the hand-off is now (a card the factory made is its own: no second plan
+   added below the first); the Backlog issue an exploration started from
+   keeps its title and words, the plan added (or replaced) below them.
+   A hand-off tried again with fewer cards than before (split into fewer
+   parts, or one card now, Build now after a split that failed) carries on
+   with the first ones; each card left over is taken off the board and
+   closed as not planned, replaced by the hand-off's first card (a note on
+   both), its hand-off marks taken off, and forgotten.
 5. The exploration keeps the card's number and closes. The prototype's copy
    is removed; its branch stays, and the builder starts from its code and
    look ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).

@@ -42,6 +42,8 @@
   "drop": "Drop",
   "dropping": "Dropping…",
   "handOff": "Hand off {{key}}",
+  "handOffAgain": "Hand off again",
+  "handOffUnfinished": "The last hand-off did not finish: its cards wait on the board, marked “Hand-off not finished”. Hand off again to finish it.",
   "handOffBoard": "Hand off",
   "handOffMissing": {
     "prototype": "Press Build this on the prototype the factory should start from.",
