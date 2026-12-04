@@ -1,10 +1,9 @@
-// A prototype's versions as rows (the ones folded on the board, newest
-// first): when, what changed (what was asked, Tinker's own line), its
-// picture when one was taken, and the variants chosen over others. On an
-// earlier version: Explore from here (the next change starts from it, a
-// new version beside the current one) and Go back to this version (it is
-// the prototype again, as a new version on top, so nothing later is lost;
-// asked while Tinker or a persona is on the prototype, it waits its turn).
+// A prototype's versions as rows (an idea's changes, or the folded ideas',
+// newest first): when, what changed (what was asked, Tinker's own line),
+// its picture when one was taken, and the variants chosen over others. On
+// an earlier version: Go back to this (it is the prototype again, as a new
+// version on top, so nothing later is lost in the code; asked while Tinker
+// or a persona is on the prototype, it waits its turn).
 
 import type { TFunction } from "i18next";
 import { Check } from "lucide-react";
@@ -17,24 +16,17 @@ import { cn } from "@/lib/utils";
 
 import type { HistoryRow } from "./history-rows";
 
-// What can be done with an earlier version: going back to it, or
-// exploring from it (the next change starts from it).
+// What can be done with an earlier version: going back to it.
 export type VersionActs = {
   can: boolean;
   onGoBack: (commit: string) => void;
-  onExplore: (commit: string) => void;
 };
 
 // The versions and choices, newest first, as a list (the folded ones).
 export function VersionList({
   rows,
   acts,
-  startsFrom,
-}: Readonly<{
-  rows: HistoryRow[];
-  acts: VersionActs;
-  startsFrom: string | undefined;
-}>) {
+}: Readonly<{ rows: HistoryRow[]; acts: VersionActs }>) {
   return (
     <ol className="grid max-h-[340px] gap-1.5 overflow-y-auto pr-1">
       {rows.map((row) => (
@@ -42,24 +34,13 @@ export function VersionList({
           key={`${row.version.at}-${row.version.commit ?? row.version.kind}`}
           row={row}
           acts={acts}
-          startsHere={
-            startsFrom !== undefined && row.version.commit === startsFrom
-          }
         />
       ))}
     </ol>
   );
 }
 
-function Row({
-  row,
-  acts,
-  startsHere,
-}: Readonly<{
-  row: HistoryRow;
-  acts: VersionActs;
-  startsHere: boolean;
-}>) {
+function Row({ row, acts }: Readonly<{ row: HistoryRow; acts: VersionActs }>) {
   const t = useTranslation().t;
   const locale = useLocale();
   const { version, number } = row;
@@ -97,58 +78,32 @@ function Row({
           <p className="line-clamp-2 text-muted-foreground">{version.said}</p>
         )}
         {!row.current && version.commit && (
-          <VersionButtons
-            commit={version.commit}
-            acts={acts}
-            startsHere={startsHere}
-          />
+          <GoBack commit={version.commit} acts={acts} />
         )}
       </div>
     </li>
   );
 }
 
-// Explore from here (or, once picked, back to the current one) and Go
-// back, for an earlier version.
-export function VersionButtons({
+// Go back to this, for an earlier version.
+function GoBack({
   commit,
   acts,
-  startsHere,
-}: Readonly<{ commit: string; acts: VersionActs; startsHere: boolean }>) {
+}: Readonly<{ commit: string; acts: VersionActs }>) {
   const t = useTranslation().t;
   return (
-    <div className="mt-0.5 flex flex-wrap gap-1">
-      <Button
-        size="xs"
-        variant={startsHere ? "secondary" : "outline"}
-        disabled={!acts.can}
-        title={t(
-          startsHere
-            ? "explore.board.versions.notHereHint"
-            : "explore.board.versions.exploreFromHint",
-        )}
-        onClick={() => {
-          acts.onExplore(startsHere ? "" : commit);
-        }}
-      >
-        {t(
-          startsHere
-            ? "explore.board.versions.notHere"
-            : "explore.board.versions.exploreFrom",
-        )}
-      </Button>
-      <Button
-        size="xs"
-        variant="outline"
-        disabled={!acts.can}
-        title={t("explore.board.versions.goBackHint")}
-        onClick={() => {
-          acts.onGoBack(commit);
-        }}
-      >
-        {t("explore.board.versions.goBack")}
-      </Button>
-    </div>
+    <Button
+      size="xs"
+      variant="outline"
+      className="mt-0.5 justify-self-start"
+      disabled={!acts.can}
+      title={t("explore.board.versions.goBackHint")}
+      onClick={() => {
+        acts.onGoBack(commit);
+      }}
+    >
+      {t("explore.board.versions.goBack")}
+    </Button>
   );
 }
 

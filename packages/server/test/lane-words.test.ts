@@ -4,13 +4,15 @@ import { test } from "node:test";
 import { laneWords } from "../src/extensions/explorations/lane-words.ts";
 import type { Made } from "../src/extensions/explorations/versions.ts";
 
-const at = "1970-01-01T00:00:00.000Z";
-const ways = [
-  { key: "A", name: "Phone", difference: "" },
-  { key: "B", name: "Email", difference: "" },
-];
+// Doodle and the Expert read the ideas on the board, not every change.
 
-const prototype = (history: NonNullable<Made["history"]>): Made => ({
+type Version = NonNullable<Made["history"]>[number];
+
+const at = "1970-01-01T00:00:00.000Z";
+const way = (key: string, name: string) => ({ key, name, difference: "" });
+const ways = [way("A", "Phone"), way("B", "Email")];
+
+const prototype = (history: Version[]): Made => ({
   id: "p",
   kind: "prototype",
   key: "A",
@@ -24,64 +26,63 @@ const prototype = (history: NonNullable<Made["history"]>): Made => ({
   history,
 });
 
-test("a lane of one row names its versions and its running tip", () => {
+const changed = (commit: string, more: Partial<Version> = {}): Version => ({
+  at,
+  kind: "changed",
+  commit,
+  what: `Change ${commit.slice(0, 1)}`,
+  ...more,
+});
+
+const start: Version[] = [
+  { at, kind: "made", commit: "1111111", what: "Home", name: "Home" },
+  changed("2222222"),
+  changed("3333333"),
+];
+
+test("small changes count on the idea the team is on", () => {
+  assert.match(
+    laneWords(prototype(start)),
+    /now: Home \(2 changes, now version 3\), running$/,
+  );
+});
+
+test("a new idea beside it: both compared, running", () => {
   const words = laneWords(
-    prototype([
-      { at, kind: "made", commit: "1111111", what: "Home" },
-      { at, kind: "changed", commit: "2222222", what: "Bigger" },
-      {
-        at,
-        kind: "back",
-        commit: "3333333",
-        what: "Back to 1",
-        from: "1111111",
-      },
-    ]),
+    prototype([...start, changed("4444444", { variants: ways })]),
   );
   assert.match(
     words,
-    /lane, left to right:\n {4}row 1: v1 → v2 → v3 \[tip, running\]$/,
+    /now compared side by side.+: A · Phone \(3 changes, now version 4\); B · Email \(0 changes, now version 4\)/,
   );
 });
 
-test("exploring from an earlier version starts a row off it", () => {
-  const words = laneWords(
-    prototype([
-      { at, kind: "made", commit: "1111111", what: "Home" },
-      { at, kind: "changed", commit: "2222222", what: "Bigger" },
-      { at, kind: "changed", commit: "3333333", what: "Calm", on: "1111111" },
-      { at, kind: "changed", commit: "4444444", what: "Calmer" },
-    ]),
-  );
-  assert.match(words, /row 1: v1 → v2 \[tip, a picture\]/);
-  assert.match(words, /row 2 \(explored off v1\): v3 → v4 \[tip, running\]/);
-});
-
-test("variants fork the lane; once picked the note sits on the fork", () => {
-  const forked = prototype([
-    { at, kind: "made", commit: "1111111", what: "Home" },
+test("the new idea kept goes on from the one it was compared with; going back undoes it", () => {
+  const kept: Version[] = [
+    ...start,
+    changed("4444444", { variants: ways }),
     {
       at,
-      kind: "changed",
-      commit: "2222222",
-      what: "Two ways",
-      variants: ways,
+      kind: "chose",
+      what: "Chose B over A",
+      kept: ways[1],
+      over: [way("A", "Phone")],
     },
-  ]);
-  assert.match(
-    laneWords(forked),
-    /the tip forks after v1 into one row a variant \(A, B\), each tip running with Pick this/,
+    changed("5555555", { variant: "B" }),
+  ];
+  const words = laneWords(prototype(kept));
+  assert.match(words, /\n {4}1\. A · Phone \(3 changes, now version 4\)\n/);
+  assert.match(words, /now: B · Email \(1 change, now version 5\), running/);
+  const undone = laneWords(
+    prototype([
+      ...kept,
+      { ...changed("6666666"), kind: "back", from: "3333333" },
+    ]),
   );
-  const picked = prototype([
-    ...(forked.history ?? []),
-    { at, kind: "chose", what: "Chose B (“Email”) over A (“Phone”)" },
-    { at, kind: "changed", commit: "3333333", what: "Bigger" },
-  ]);
-  const words = laneWords(picked);
-  assert.match(words, /row 1: v1 → v2 \(Chose B .+\) → v3 \[tip, running\]/);
-  assert.doesNotMatch(words, /forks/);
+  assert.doesNotMatch(undone, /Email/);
+  assert.match(undone, /now: A · Phone \(4 changes, now version 6\), running/);
 });
 
-test("a prototype not made yet has no lane words", () => {
+test("a prototype not made yet has no idea words", () => {
   assert.equal(laneWords(prototype([])), "");
 });

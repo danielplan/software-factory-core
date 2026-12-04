@@ -204,24 +204,25 @@
       "version": "Version {{n}}",
       "current": "Aktuell",
       "made": "Von Tinker gemacht",
-      "goBack": "Zu dieser Version zurück",
+      "goBack": "Hierhin zurück",
       "goBackHint": "Diese Version wird wieder zum Prototyp, als neue Version obendrauf: Nichts Späteres geht verloren",
       "wentBack": "Zurück zu Version {{n}}",
       "wentBackEarlier": "Zurück zu einer früheren Version",
       "chose": "{{kept}} statt {{over}} gewählt",
-      "pictureOfVersion": "Version {{n}}, wie sie aussah",
-      "exploreFrom": "Von hier aus erkunden",
-      "exploreFromHint": "Die nächste Änderung beginnt bei dieser Version und wird eine neue Version rechts; die aktuelle bleibt bis dahin",
-      "startsFrom": "Die nächste Änderung beginnt bei Version {{n}}",
-      "notHere": "Bei der aktuellen beginnen",
-      "notHereHint": "Die nächste Änderung beginnt wieder bei der aktuellen Version",
-      "earlier_one": "{{count}} frühere Version",
-      "earlier_other": "{{count}} frühere Versionen"
+      "pictureOfVersion": "Version {{n}}, wie sie aussah"
     },
     "lane": {
-      "version": "v{{n}}",
       "pick": "{{keep}} behalten, {{drop}} weg",
-      "pickHint": "Diese Variante behalten: die Spur geht mit ihr weiter, die anderen Reihen und ihr Code verschwinden"
+      "pickHint": "Diese Idee behalten: die anderen und ihr Code verschwinden"
+    },
+    "ideas": {
+      "changes_one": "{{count}} Änderung",
+      "changes_other": "{{count}} Änderungen",
+      "earlier_one": "{{count}} frühere Idee",
+      "earlier_other": "{{count}} frühere Ideen",
+      "goBack": "Zu dieser Idee zurück",
+      "goBackHint": "Diese Idee wird wieder zum Prototyp; jede spätere Idee verschwindet, wie beim Rückgängigmachen",
+      "kept": "{{kept}} statt {{over}} behalten"
     }
   },
   "doing": {

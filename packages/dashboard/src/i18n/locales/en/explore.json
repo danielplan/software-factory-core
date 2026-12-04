@@ -204,24 +204,25 @@
       "version": "Version {{n}}",
       "current": "Current",
       "made": "Made by Tinker",
-      "goBack": "Go back to this version",
+      "goBack": "Go back to this",
       "goBackHint": "This version becomes the prototype again, as a new version on top: nothing later is lost",
       "wentBack": "Went back to version {{n}}",
       "wentBackEarlier": "Went back to an earlier version",
       "chose": "Chose {{kept}} over {{over}}",
-      "pictureOfVersion": "Version {{n}}, as it looked",
-      "exploreFrom": "Explore from here",
-      "exploreFromHint": "The next change starts from this version and becomes a new version on the right; the current one stays until then",
-      "startsFrom": "The next change starts from version {{n}}",
-      "notHere": "Start from the current one",
-      "notHereHint": "The next change starts from the current version again",
-      "earlier_one": "{{count}} earlier version",
-      "earlier_other": "{{count}} earlier versions"
+      "pictureOfVersion": "Version {{n}}, as it looked"
     },
     "lane": {
-      "version": "v{{n}}",
       "pick": "Keep {{keep}}, drop {{drop}}",
-      "pickHint": "Keep this variant: the lane goes on with it, and the other rows and their code go"
+      "pickHint": "Keep this idea: the others and their code go"
+    },
+    "ideas": {
+      "changes_one": "{{count}} change",
+      "changes_other": "{{count}} changes",
+      "earlier_one": "{{count}} earlier idea",
+      "earlier_other": "{{count}} earlier ideas",
+      "goBack": "Go back to this idea",
+      "goBackHint": "This idea becomes the prototype again; every idea after it goes, like undo",
+      "kept": "Kept {{kept}} over {{over}}"
     }
   },
   "doing": {

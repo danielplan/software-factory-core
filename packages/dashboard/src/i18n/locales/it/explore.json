@@ -205,25 +205,27 @@
       "version": "Versione {{n}}",
       "current": "Attuale",
       "made": "Fatto da Tinker",
-      "goBack": "Torna a questa versione",
+      "goBack": "Torna a questa",
       "goBackHint": "Questa versione torna a essere il prototipo, come nuova versione in cima: non si perde nulla di quello che è venuto dopo",
       "wentBack": "Tornati alla versione {{n}}",
       "wentBackEarlier": "Tornati a una versione precedente",
       "chose": "Scelta {{kept}} invece di {{over}}",
-      "pictureOfVersion": "La versione {{n}}, com'era",
-      "exploreFrom": "Esplora da qui",
-      "exploreFromHint": "La prossima modifica parte da questa versione e diventa una nuova versione a destra; quella attuale resta fino ad allora",
-      "startsFrom": "La prossima modifica parte dalla versione {{n}}",
-      "notHere": "Parti da quella attuale",
-      "notHereHint": "La prossima modifica riparte dalla versione attuale",
-      "earlier_one": "{{count}} versione precedente",
-      "earlier_many": "{{count}} versioni precedenti",
-      "earlier_other": "{{count}} versioni precedenti"
+      "pictureOfVersion": "La versione {{n}}, com'era"
     },
     "lane": {
-      "version": "v{{n}}",
       "pick": "Tieni {{keep}}, togli {{drop}}",
-      "pickHint": "Tieni questa variante: la corsia continua con lei, le altre righe e il loro codice spariscono"
+      "pickHint": "Tieni questa idea: le altre e il loro codice spariscono"
+    },
+    "ideas": {
+      "changes_one": "{{count}} modifica",
+      "changes_many": "{{count}} modifiche",
+      "changes_other": "{{count}} modifiche",
+      "earlier_one": "{{count}} idea precedente",
+      "earlier_many": "{{count}} idee precedenti",
+      "earlier_other": "{{count}} idee precedenti",
+      "goBack": "Torna a questa idea",
+      "goBackHint": "Questa idea torna a essere il prototipo; ogni idea venuta dopo sparisce, come un annulla",
+      "kept": "Tenuta {{kept}} invece di {{over}}"
     }
   },
   "doing": {

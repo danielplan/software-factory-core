@@ -8,6 +8,10 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> What the lane draws is superseded by
+> [decision 0037](0037-the-board-shows-ideas.md): ideas, not every version;
+> Explore from here is gone. The lane itself still holds.
+
 ## Context and Problem Statement
 
 A prototype was spread over several cards: a header card with its

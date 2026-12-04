@@ -200,3 +200,11 @@ export function chosenOn(board: Board, made: Made, keep: string): Board {
     ? withThing(board, { ...choice, chosen: keep })
     : board;
 }
+
+// The prototype without an earlier version picked to start from: a field
+// older boards may still carry (Explore from here is gone, decision 0037).
+export function fromCurrent(made: Made): Made {
+  const now = { ...made };
+  delete now.startsFrom;
+  return now;
+}

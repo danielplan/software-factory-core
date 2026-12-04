@@ -47,7 +47,7 @@ import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
-import { startingFrom } from "./explore-from.ts";
+import { currentOf } from "./history.ts";
 import { VersionKeeping } from "./version-keeping.ts";
 import { catchUpIn } from "./main-catch-up.ts";
 import { withVariantPhones } from "./variant-phones.ts";
@@ -351,13 +351,11 @@ export class ExplorationPrototypes {
     change?: string,
     resumed = false,
   ): Promise<void> {
-    // A change starts from the version the team explores from, if any.
-    const { board, on } = await startingFrom(
-      { ...this.options, exploration: exploration.id, key },
-      { given, fresh: Boolean(change) && !resumed },
-    );
+    // A change is made on the current version.
+    const board = given;
     const made = prototypeOf(board, key);
     if (!made) return;
+    const on = currentOf(made)?.version.commit ?? undefined;
     const start = this.starts.get(`${exploration.id}/${key}`);
     this.starts.delete(`${exploration.id}/${key}`);
     await makeOne({
