@@ -4,15 +4,24 @@
 // tallest; the stub of the folded versions first. The lines run from the
 // right of a box into the left of the next, a step down where a row forks
 // off. The choice's arrow meets the version the variants fork from. Plain
-// numbers, so they are checked.
+// numbers, so they are checked. A phone app's boxes are narrow and tall,
+// its screen a phone's (screen-kind.ts).
 
 import type { Lane } from "./lane.ts";
+import type { ScreenKind } from "./screen-kind.ts";
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
 // An earlier version, a live tip, the stub; the room between them.
 export const BOX = { width: 196, height: 212 };
 export const TIP = { width: 492, height: 372 };
+// On a phone's screen: the phone (207 × 434) and the lines around it.
+export const PHONE_BOX = { width: 196, height: 250 };
+export const PHONE_TIP = { width: 280, height: 530 };
+const SIZES = {
+  desktop: { box: BOX, tip: TIP },
+  phone: { box: PHONE_BOX, tip: PHONE_TIP },
+};
 export const STUB = { width: 92, height: 120 };
 export const GAP = { x: 36, y: 20 };
 // How far down a box its line comes in and goes out.
@@ -31,11 +40,11 @@ export type LaneSize = {
 };
 
 // Each column's width and each row's height.
-function tracksOf(lane: Lane) {
+function tracksOf(lane: Lane, sizes: (live: boolean) => typeof BOX) {
   const widths: number[] = [];
   const heights: number[] = [];
   for (const box of lane.boxes) {
-    const size = box.live ? TIP : BOX;
+    const size = sizes(box.live);
     widths[box.col] = Math.max(widths[box.col] ?? 0, size.width);
     heights[box.lane] = Math.max(heights[box.lane] ?? 0, size.height);
   }
@@ -46,9 +55,11 @@ function tracksOf(lane: Lane) {
   return { widths, heights };
 }
 
-export function laneSize(lane: Lane): LaneSize {
+export function laneSize(lane: Lane, screen: ScreenKind = "desktop"): LaneSize {
   const stub = lane.folded.length > 0;
-  const { widths, heights } = tracksOf(lane);
+  const sizes = (live: boolean) =>
+    live ? SIZES[screen].tip : SIZES[screen].box;
+  const { widths, heights } = tracksOf(lane, sizes);
   const xs = offsets(widths, GAP.x);
   const ys = offsets(heights, GAP.y);
   const at = new Map<string, Rect>();
@@ -56,7 +67,7 @@ export function laneSize(lane: Lane): LaneSize {
     at.set(box.id, {
       x: xs[box.col] ?? 0,
       y: ys[box.lane] ?? 0,
-      ...(box.live ? TIP : BOX),
+      ...sizes(box.live),
     });
   if (stub) at.set("stub", { x: 0, y: 0, ...STUB });
   const paths = lane.lines.flatMap((line) => {
@@ -107,6 +118,6 @@ function pathOf(a: Rect, b: Rect): string {
 }
 
 // The prototype's width on the board: its lane and frame.
-export function laneWidth(lane: Lane): number {
-  return laneSize(lane).width + FRAMED;
+export function laneWidth(lane: Lane, screen: ScreenKind = "desktop"): number {
+  return laneSize(lane, screen).width + FRAMED;
 }

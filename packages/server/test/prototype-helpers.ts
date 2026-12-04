@@ -42,7 +42,13 @@ export function tinker(runs: Record<string, string>[]): Claude {
 
 export function prototypesOf(
   factory: Factory,
-  on: { claude?: Claude; testing?: TestsPlug; store?: LoggedStore } = {},
+  on: {
+    claude?: Claude;
+    testing?: TestsPlug;
+    store?: LoggedStore;
+    // The size of each picture taken.
+    sizes?: (size: string) => void;
+  } = {},
 ) {
   const store = on.store ?? factory.store;
   const taken: string[] = [];
@@ -55,8 +61,9 @@ export function prototypesOf(
       offered: () => false,
       startFor: () => undefined,
     } as unknown as ExplorationWorlds,
-    photograph: (url, file) => {
+    photograph: (url, file, size) => {
       taken.push(url);
+      on.sizes?.(size);
       writeFileSync(file, "png");
       return Promise.resolve();
     },

@@ -1,6 +1,7 @@
-// A running prototype on the board, at a desktop's size (1280 × 800) shrunk
-// to fit its card, so a page for a computer shows its real layout and can
-// be used there. Bigger opens it over the board at full size.
+// A running prototype on the board, at its screen's size (screen-kind.ts: a
+// computer's 1280 × 800 shrunk to fit its card, or a phone's 390 × 844 in a
+// phone's frame), so the app shows its real layout and can be used there.
+// Bigger opens it over the board at full size.
 
 import { LoaderCircle, Maximize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,17 +15,7 @@ import {
 
 import { cn } from "@/lib/utils";
 
-const DESKTOP = { width: 1280, height: 800 };
-// The card's inside width (nodes.ts: 520, less its padding and border).
-const SHOWN = 492;
-const SCALE = SHOWN / DESKTOP.width;
-
-// The screen's size on the card: the same whether the prototype runs, is
-// being made or waits, so the card does not jump.
-export const SCREEN = {
-  width: SHOWN,
-  height: Math.round(DESKTOP.height * SCALE),
-};
+import { frameClass, type ScreenFrame, useScreenFrame } from "./screen-kind";
 
 export function LiveScreen({
   url,
@@ -32,24 +23,26 @@ export function LiveScreen({
   making = false,
 }: Readonly<{ url: string; title: string; making?: boolean }>) {
   const t = useTranslation().t;
+  const frame = useScreenFrame();
   return (
     <Dialog>
       <div
         className={cn(
-          "nodrag nowheel group relative overflow-hidden rounded-[9px] shadow-[0_0_0_1px_var(--line-soft)]",
+          "nodrag nowheel group relative overflow-hidden",
+          frameClass(frame),
+          !frame.phone && "shadow-[0_0_0_1px_var(--line-soft)]",
           // Still being made: usable, with a ring and a note that it changes.
           making && "shadow-[0_0_0_2px_var(--blue)]",
         )}
-        style={SCREEN}
+        style={frame.shown}
       >
         <iframe
           title={t("explore.board.running", { title })}
           src={url}
-          className="origin-top-left border-0"
+          className="origin-top-left border-0 bg-card"
           style={{
-            width: DESKTOP.width,
-            height: DESKTOP.height,
-            transform: `scale(${String(SCALE)})`,
+            ...frame.page,
+            transform: `scale(${String(frame.scale)})`,
           }}
         />
         <DialogTrigger asChild>
@@ -62,7 +55,7 @@ export function LiveScreen({
         </DialogTrigger>
         {making && <StillMade />}
       </div>
-      <DialogContent className="h-[90dvh] w-[94vw] max-w-[94vw] grid-rows-[auto_1fr] gap-2 p-3 sm:max-w-[94vw]">
+      <DialogContent className={bigger(frame)}>
         <DialogTitle className="flex items-center gap-3 pr-8 text-[13px]">
           {title}
           {making && (
@@ -74,11 +67,23 @@ export function LiveScreen({
         <iframe
           title={title}
           src={url}
-          className="size-full rounded-lg border-0"
+          className={cn(
+            "rounded-lg border-0",
+            frame.phone ? "justify-self-center" : "size-full",
+          )}
+          style={frame.phone ? { ...frame.page, maxHeight: "80dvh" } : {}}
         />
       </DialogContent>
     </Dialog>
   );
+}
+
+// Bigger: the whole window for a computer's page, a phone's size for a
+// phone app.
+function bigger(frame: ScreenFrame): string {
+  return frame.phone
+    ? "w-auto max-w-[94vw] grid-rows-[auto_auto] gap-2 p-3 sm:max-w-[94vw]"
+    : "h-[90dvh] w-[94vw] max-w-[94vw] grid-rows-[auto_1fr] gap-2 p-3 sm:max-w-[94vw]";
 }
 
 // On a prototype Tinker is changing: a small note in its corner, which lets

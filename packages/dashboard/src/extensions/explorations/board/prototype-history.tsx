@@ -15,6 +15,7 @@ import { useLocale } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
 import type { HistoryRow } from "./history-rows";
+import { useScreenFrame } from "./screen-kind";
 
 // What can be done with an earlier version: going back to it.
 export type VersionActs = {
@@ -132,9 +133,12 @@ export function Thumb({
   wide = false,
 }: Readonly<{ row: HistoryRow; wide?: boolean }>) {
   const t = useTranslation().t;
+  const phone = useScreenFrame().phone;
   const box = cn(
-    "aspect-[16/10] flex-none overflow-hidden rounded-[5px] bg-[#f3f4f7] shadow-[0_0_0_1px_var(--line-soft)]",
-    wide ? "w-full" : "w-16",
+    "flex-none overflow-hidden rounded-[5px] bg-[#f3f4f7] shadow-[0_0_0_1px_var(--line-soft)]",
+    phone ? "aspect-[390/844] justify-self-center" : "aspect-[16/10]",
+    phone && (wide ? "h-[150px] rounded-[10px]" : "h-12"),
+    !phone && (wide ? "w-full" : "w-16"),
   );
   if (!row.picture) return <div aria-hidden className={box} />;
   return (

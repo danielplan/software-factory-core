@@ -49,9 +49,21 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   was a box, read the same way: consecutive versions with the same
   variants are one idea
   ([decision 0037](../../decisions/0037-the-board-shows-ideas.md)).
+- **A phone app on a phone's screen.** A prototype is seen on the screen of
+  the product its version changes: for a product on a phone kit (an Expo
+  app; a kit's `screen`, or the product's own `screen` in `product.json`)
+  the live screen, the sketch, Tinker at work and the pictures are a phone
+  (390 × 844 at half size in a phone-shaped frame), the app in its own
+  mobile layout, and the lane's boxes are narrow and tall; a web product
+  keeps a computer's screen (1280 × 800 shrunk to the card). Which product
+  is read from what the prototype's branch changed against the base branch;
+  with none changed, a phone only when every product with a screen is a
+  phone app. The screen is kept on the prototype (`screen`) once a version
+  is made, and when a prototype made before is opened ([decision 0038](../../decisions/0038-phone-apps-on-a-phone-screen.md)).
 - **Pictures of each version.** Once a version Tinker made runs, each of
   its variants is photographed in the background (Playwright, at a
-  computer's width, as the usage log's pictures are), kept on this computer
+  computer's width, or a phone's for a phone app, as the usage log's
+  pictures are), kept on this computer
   only in `kobble/explorations/<id>/looks/versions/` (not in git). A
   version in the lane shows its picture of the variant it showed; a live
   tip shows its newest picture while the prototype is not running, a
@@ -240,14 +252,14 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 
 ## Where it lives
 
-| Part       | Where                                                                                                                                                                                                                                                                                                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                      |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`                                                                                                                                                                  |
-| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                                                                   |
-| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                   |
-| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                                                        |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's lane `prototype-node.tsx`; its ideas `ideas.ts`, where they go `lane.ts`, the room each takes `lane-size.ts`, the ideas gone on from `idea-boxes.tsx`, the live ones and lines `lane-boxes.tsx`, the screens `prototype-view.tsx`, the versions listed `prototype-history.tsx`; how it runs: `prototype-run-state.tsx`) |
+| Part       | Where                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                      |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`                                                                                                                                                                           |
+| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                                                                                                   |
+| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                                                   |
+| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                                                                                        |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's lane `prototype-node.tsx`; its ideas `ideas.ts`, where they go `lane.ts`, the room each takes `lane-size.ts`, the ideas gone on from `idea-boxes.tsx`, the live ones and lines `lane-boxes.tsx`, the screens `prototype-view.tsx` and their kind `screen-kind.ts`, the versions listed `prototype-history.tsx`; how it runs: `prototype-run-state.tsx`) |
 
 ## Checked and not checked
 
@@ -267,5 +279,7 @@ start, waiting for Tinker, and a clash given up and said once
 the ideas: small changes counted on their idea, a new idea beside it,
 keeping the new one or the old one, going back to an older idea as undo,
 an old history read as ideas, the folded ones and the room each takes
-(`lane.test.ts`). Not checked by a test: how good a prototype looks; the
+(`lane.test.ts`); a phone app's screen: the product a version changes
+deciding it, a product's own screen over its kit's, and its pictures at a
+phone's size (`prototype-screen.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.

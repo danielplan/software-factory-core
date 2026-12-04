@@ -124,7 +124,7 @@ export function LiveTip({
         start={tip.start}
         picture={box.picture}
       />
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {url && (
           <Button size="sm" variant="outline" asChild>
             <a href={url} target="_blank" rel="noreferrer">

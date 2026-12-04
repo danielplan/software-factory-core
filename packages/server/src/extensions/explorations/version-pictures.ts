@@ -15,6 +15,7 @@ import {
   playwrightPhotograph,
 } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
+import { keepScreen } from "./prototype-screen.ts";
 import { prototypeOf, shownAddress } from "./versions.ts";
 
 // The pictures of a version, on this computer.
@@ -59,9 +60,24 @@ type PicturesOn = {
   photograph?: Photograph;
 };
 
+// A version made: the screen it is seen on kept on the prototype, then,
+// once it runs, each variant photographed on that screen.
+export async function seeVersion(
+  on: PicturesOn & { project: string },
+  exploration: string,
+  key: string,
+  made: { commit: string; runs: boolean },
+): Promise<void> {
+  await keepScreen(on, exploration, key);
+  if (made.runs) await photographVersion(on, exploration, key, made.commit);
+}
+
+// The size a version is photographed at: a computer's screen, or a phone's.
+const SIZES = { desktop: "1440,900", phone: "390,844" } as const;
+
 // Each variant of a version, photographed as it runs; nothing when it
 // cannot be (no browser, it stopped).
-export async function photographVersion(
+async function photographVersion(
   on: PicturesOn,
   exploration: string,
   key: string,
@@ -82,7 +98,11 @@ export async function photographVersion(
   for (const variant of shown)
     try {
       const file = join(folder, pictureName(key, commit, variant));
-      await take(shownAddress(url, { ...made, variant }), file, "1440,900");
+      await take(
+        shownAddress(url, { ...made, variant }),
+        file,
+        SIZES[made.screen ?? "desktop"],
+      );
       pictures.push(variant);
     } catch {
       break;

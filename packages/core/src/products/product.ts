@@ -11,6 +11,7 @@ import { dirname, resolve } from "node:path";
 import { z } from "zod";
 
 import { PART_TYPES } from "../parts/part.ts";
+import { SCREENS } from "./screens.ts";
 
 const command = z.string().min(1);
 
@@ -58,6 +59,9 @@ export const productSchema = z.object({
   // folder, that explorations' prototypes start their shared world from
   // (kobble/situations.ts).
   world: z.string().min(1).optional(),
+  // The screen its prototypes are seen on, when it differs from its kit's
+  // (a phone or a computer, decision 0038).
+  screen: z.enum(SCREENS).optional(),
   // The products it needs running (a phone app needs its backend).
   dependsOn: z.array(z.string()).default([]),
   // Settings it gets in a working copy of the factory, so a copy runs on

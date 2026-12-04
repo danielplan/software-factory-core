@@ -125,6 +125,7 @@ export {
   type Product,
   type ProductFile,
 } from "./products/product.ts";
+export type { Screen } from "./products/screens.ts";
 export {
   changeEnvText,
   checkChanges,

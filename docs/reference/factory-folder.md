@@ -35,7 +35,8 @@ tests.
 
 Each product describes itself next to its code: `product.json` (kind, users,
 commands, what it needs and, when its kit cannot tell, its type: screen,
-backend, data or outside service) and `BLUEPRINT.md` (its structure, promises
+backend, data or outside service; and, when its kit's does not fit, the
+screen its prototypes are seen on: `phone` or `desktop`) and `BLUEPRINT.md` (its structure, promises
 and checks). `factory.json` lists the products' folders from the project's
 root, so the project can move as a whole. The core never names a product; it
 reads `productSchema` (`packages/core/src/products/product.ts`) and

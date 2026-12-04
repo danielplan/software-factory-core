@@ -27,6 +27,7 @@ import type { VersionActs } from "./prototype-history";
 import { type Lane, laneOf } from "./lane";
 import type { Made } from "./history-rows";
 import { laneSize, laneWidth } from "./lane-size";
+import { ScreenContext } from "./screen-kind";
 import { LaneLines, LiveTip, type Tip } from "./lane-boxes";
 import { Earlier, FrozenBox } from "./idea-boxes";
 import { RunState } from "./prototype-run-state";
@@ -74,11 +75,13 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       data={data}
       title={thing.name}
       tag={thing.key}
-      width={laneWidth(lane)}
+      width={laneWidth(lane, thing.screen)}
       glow={run?.making === true}
       action={one !== null && <BuildThis data={data} variant={one} />}
     >
-      <LaneArea lane={lane} tip={tip} acts={acts} />
+      <ScreenContext value={thing.screen}>
+        <LaneArea lane={lane} tip={tip} acts={acts} />
+      </ScreenContext>
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
@@ -121,7 +124,7 @@ function LaneArea({
   tip,
   acts,
 }: Readonly<{ lane: Lane; tip: Tip; acts: VersionActs }>) {
-  const size = laneSize(lane);
+  const size = laneSize(lane, tip.made.screen);
   const stub = size.at.get("stub");
   return (
     <div

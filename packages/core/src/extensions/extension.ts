@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { productSchema, type Product } from "../products/product.ts";
+import { SCREENS } from "../products/screens.ts";
 import { partSchema, type Part } from "../parts/part.ts";
 import { settingGroupSchema } from "../settings/setting-groups.ts";
 import { flowStepSchema } from "./flow-step.ts";
@@ -172,6 +173,9 @@ export const kitSchema = z.object({
   // The MCP servers the agents use on such a product, by name: written into
   // the project's .mcp.json when a product of this kind is added.
   mcp: z.record(id, mcpServerSchema).default({}),
+  // The screen its products' prototypes are seen on: a phone's for a phone
+  // app (decision 0038); none for a kit without screens.
+  screen: z.enum(SCREENS).optional(),
   // Recognises any code, so it only takes a folder in which no other kit
   // finds a product, there or below (setup/detect.ts).
   fallback: z.boolean().default(false),

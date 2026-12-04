@@ -56,7 +56,7 @@ export function widthOf(thing: Thing): number | undefined {
   switch (thing.kind) {
     case "prototype":
       // As wide as its lane of versions.
-      return laneWidth(laneOf(thing, ""));
+      return laneWidth(laneOf(thing, ""), thing.screen);
     case "diagram":
       return undefined;
     case "concept":

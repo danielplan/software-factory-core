@@ -14,8 +14,11 @@ import {
   FRAMED,
   laneSize,
   laneWidth,
+  PHONE_BOX,
+  PHONE_TIP,
   TIP,
 } from "../src/extensions/explorations/board/lane-size.ts";
+import { FRAMES } from "../src/extensions/explorations/board/screen-kind.ts";
 
 // The board shows ideas, not every change: small changes count on the idea
 // the team is on; a new idea is a box of its own, compared side by side;
@@ -227,4 +230,34 @@ test("going back to an idea brings it back on its own, not compared again", () =
   const before = lane.boxes[0]?.idea;
   assert.ok(before);
   assert.equal(backTo(before).version.commit, "2222222");
+});
+
+test("a phone app's lane: narrow, tall boxes that fit a phone's screen", () => {
+  const made = prototype(
+    [version("1111111"), version("2222222", {}, ["A", "B"])],
+    {
+      screen: "phone",
+    },
+  );
+  const lane = laneOf(made, "X-1");
+  const size = laneSize(lane, made.screen);
+  const phone = FRAMES.phone.shown;
+  assert.deepEqual(phone, { width: 207, height: 434 });
+  // The phone and its name and buttons fit in the live box.
+  assert.ok(PHONE_TIP.width >= phone.width);
+  assert.ok(PHONE_TIP.height >= phone.height + 64);
+  for (const box of lane.boxes)
+    assert.deepEqual(
+      {
+        width: size.at.get(box.id)?.width,
+        height: size.at.get(box.id)?.height,
+      },
+      box.live ? PHONE_TIP : PHONE_BOX,
+    );
+  // Narrower than the same lane on a computer's screen.
+  assert.ok(laneWidth(lane, "phone") < laneWidth(lane));
+  // A computer's page keeps its shape on the card.
+  const desktop = FRAMES.desktop;
+  assert.equal(desktop.shown.width, TIP.width);
+  assert.equal(desktop.page.width * desktop.scale, desktop.shown.width);
 });
