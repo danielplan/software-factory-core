@@ -3,7 +3,7 @@
 // to right (ideas.ts, lane.ts, lane-size.ts): the ideas the team went on
 // from as small pictures with their changes (idea-boxes.tsx), then the
 // idea live now, running, with Open and the phone; ideas compared side by
-// side fork the lane, one row each, each with "Keep A, drop B"
+// side fork the lane, one row each, each with "Choose this one"
 // (lane-boxes.tsx). Under the lane, a slim footer: the made-up data shown,
 // how it runs (Starting…, Ready, Doesn't start and why,
 // prototype-run-state.tsx) and its last persona test. Build this (on its

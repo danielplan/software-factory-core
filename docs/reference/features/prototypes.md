@@ -28,7 +28,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   opening it lists them, newest first, each with **Go back to this**. A
   **new idea**, a different answer to compare, is made beside the one the
   team is on: two ideas side by side, both running live, one row each, the
-  lane forking into them, each with **Keep A, drop B** (these are the
+  lane forking into them, each with **Choose this one** (these are the
   prototype's variants). Keeping one keeps it as the baseline, as Doodle's
   `keep_variant` does: the others go, with their code, in one short Tinker
   run; the choice they answer is marked with it, and what was picked over
