@@ -8,6 +8,10 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> How the board draws a prototype is superseded by
+> [decision 0036](0036-a-prototype-is-one-lane.md): one lane, versions left
+> to right, variants forking it. The history model here still holds.
+
 ## Context and Problem Statement
 
 A prototype holds its variants (up to four) in one copy of the code, and

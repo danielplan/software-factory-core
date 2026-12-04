@@ -15,7 +15,7 @@ import { momentIn } from "@/i18n/format";
 import { useLocale } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-import type { HistoryRow } from "./variant-cards";
+import type { HistoryRow } from "./history-rows";
 
 // What can be done with an earlier version: going back to it, or
 // exploring from it (the next change starts from it).

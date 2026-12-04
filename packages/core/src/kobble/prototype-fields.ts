@@ -96,9 +96,8 @@ export const prototypeFields = {
   held: z.array(z.string()).optional(),
   // Its versions, oldest first (above).
   history: z.array(versionSchema).optional(),
-  // Where a person put each variant's own card on the board, while there
-  // are two or more to compare (by variant key); the others are placed
-  // side by side under the prototype's card.
+  // No longer used: variants are rows of the prototype's lane now
+  // (decision 0036). Kept so boards saved with it still load.
   variantPlaces: z
     .record(optionKey, z.strictObject({ x: z.number(), y: z.number() }))
     .optional(),

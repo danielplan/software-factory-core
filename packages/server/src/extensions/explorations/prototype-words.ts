@@ -1,16 +1,18 @@
 // A prototype in the board's short lines, as Doodle and the Expert read it:
 // its variants and the one shown, what the team asked to change on it, and
 // its versions: which one is current, what came before (each made on which
-// one), and the earlier one the next change starts from.
+// one), and the earlier one the next change starts from; and its lane on the
+// board (lane-words.ts): which row is which, the tips, where it forks.
 
 import type { Thing } from "@software-factory/core";
 
 import { currentOf, madeOn, type Numbered, numbered } from "./history.ts";
+import { laneWords } from "./lane-words.ts";
 
 type Made = Extract<Thing, { kind: "prototype" }>;
 
 export function prototypeWords(made: Made): string {
-  return `${variantWords(made)}${changeWords(made)}${historyWords(made)}`;
+  return `${variantWords(made)}${changeWords(made)}${historyWords(made)}${laneWords(made)}`;
 }
 
 // A prototype's variants, and the one the team looks at.

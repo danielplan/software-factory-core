@@ -1,22 +1,12 @@
-// A prototype's variants, each a card of its own on the board (only while
-// there are two or more to compare: once one is chosen the others go), each
-// with its newest picture; and its history, newest first,
-// each version numbered, the current one marked, with its picture. Plain
-// rules, so they are checked.
+// A prototype's history, newest first, each version numbered, the current
+// one marked, with its picture, and the picture of each variant at a
+// version (the lane draws them: lane.ts). Plain rules, so they are checked.
 
 import type { ExplorationPage } from "../../../api/client.ts";
 
 type Thing = ExplorationPage["board"]["things"][number];
 export type Made = Extract<Thing, { kind: "prototype" }>;
 type Version = NonNullable<Made["history"]>[number];
-
-export type VariantCard = {
-  key: string;
-  name: string;
-  difference: string;
-  // Its picture at the newest version photographed; none yet.
-  picture: string | null;
-};
 
 export type HistoryRow = {
   version: Version;
@@ -29,15 +19,9 @@ export type HistoryRow = {
   picture: string | null;
 };
 
-// A variant's own card on the board: its screen and padding.
-export const VARIANT_WIDTH = 518;
-// The prototype's card (its earlier versions stand beside it:
-// version-trail.ts).
-export const PROTOTYPE_WIDTH = 520;
-
 // A version's picture of a variant ("" when it had none to switch
 // between), as the server keeps it.
-function pictureOf(
+export function pictureOf(
   exploration: string,
   key: string,
   version: Version,
@@ -46,27 +30,6 @@ function pictureOf(
   if (!version.commit || !version.pictures?.includes(variant)) return null;
   const name = `${key}-${version.commit.slice(0, 12)}-${variant || "base"}.png`;
   return `/api/kobble/explorations/version-picture?id=${encodeURIComponent(exploration)}&name=${name}`;
-}
-
-// The newest picture of a variant.
-function newestPicture(made: Made, exploration: string, variant: string) {
-  for (const version of [...(made.history ?? [])].reverse()) {
-    const picture = pictureOf(exploration, made.key, version, variant);
-    if (picture) return picture;
-  }
-  return null;
-}
-
-// The variants to compare: none while there is one way only.
-export function variantCardsOf(made: Made, exploration: string): VariantCard[] {
-  const variants = made.variants ?? [];
-  if (variants.length < 2) return [];
-  return variants.map((one) => ({
-    key: one.key,
-    name: one.name,
-    difference: one.difference,
-    picture: newestPicture(made, exploration, one.key),
-  }));
 }
 
 // The history, newest first.

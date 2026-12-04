@@ -1,6 +1,7 @@
 // An arrow on the board that meets each thing on the side facing the other
 // (floating-edge.ts), with its short label, so arrows between packed things
-// in a group neither loop round nor cross the cards.
+// in a group neither loop round nor cross the cards. Into a prototype whose
+// variants fork, it comes down onto the lane right above the fork.
 
 import {
   BaseEdge,
@@ -28,6 +29,18 @@ function rectOf(node: InternalNode) {
   };
 }
 
+// Where the arrow ends on a lane that forks: on its top edge, right above
+// the fork (its hidden "fork" handle), coming in from above, so the arrow
+// stays in sight over the board instead of under the lane's versions.
+function forkOf(node: InternalNode) {
+  const fork = node.internals.handleBounds?.target?.find(
+    (one) => one.id === "fork",
+  );
+  if (!fork) return null;
+  const at = node.internals.positionAbsolute;
+  return { x: at.x + fork.x + fork.width / 2, y: at.y };
+}
+
 export function FloatingEdge({
   id,
   source,
@@ -39,7 +52,15 @@ export function FloatingEdge({
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   if (!from || !to) return null;
-  const ends = floatingEnds(rectOf(from), rectOf(to));
+  const fork = forkOf(to);
+  const ends = fork
+    ? {
+        ...floatingEnds(rectOf(from), { ...fork, width: 2, height: 2 }),
+        tx: fork.x,
+        ty: fork.y,
+        targetSide: "top" as const,
+      }
+    : floatingEnds(rectOf(from), rectOf(to));
   const [path, labelX, labelY] = getBezierPath({
     sourceX: ends.sx,
     sourceY: ends.sy,

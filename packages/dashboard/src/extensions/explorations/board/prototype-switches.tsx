@@ -1,10 +1,8 @@
-// The switches on top of a prototype, outside the app: which variant and
-// which made-up data it shows, each a labelled row of short segments that
-// never wrap, and what the variant shown is, right under its switch.
+// The switches on a prototype, outside the app: which made-up data it
+// shows, a labelled row of short segments that never wrap.
 
 import type { ReactNode } from "react";
 
-import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 // A labelled row of segments.
@@ -64,30 +62,5 @@ export function Segment({
     >
       {children}
     </button>
-  );
-}
-
-// What the variant shown is: its letter and name, and how it differs.
-export function ShownVariant({
-  letter,
-  name,
-  difference,
-}: Readonly<{ letter?: string; name?: string; difference: string }>) {
-  if (!name && !difference) return null;
-  return (
-    <div className="text-xs">
-      <div className="grid min-w-0 gap-0.5">
-        {name && (
-          <span className="font-semibold text-foreground">
-            {letter ? `${letter} · ${name}` : name}
-          </span>
-        )}
-        {difference && (
-          <div className="text-muted-foreground">
-            <Markdown text={difference} />
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
