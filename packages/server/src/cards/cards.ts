@@ -90,6 +90,8 @@ export type Cards = {
   // missing), keeping the ones it has: another program's own labels, such as
   // the build line a card is built on ("line: short").
   addLabels?: (number: number, labels: string[]) => Promise<void>;
+  // Takes these labels off the card (nothing when it does not carry one).
+  removeLabels?: (number: number, labels: string[]) => Promise<void>;
   // Not wanted any more: taken off the board and closed as not planned
   // where it is tracked, so it stays findable there.
   remove?: (number: number) => Promise<void>;
@@ -110,6 +112,23 @@ export const typeLabel = (type: CardType) => `type: ${type}`;
 // apart from the new ideas there.
 export const STUCK_LABEL = "factory: stuck";
 
+// A card a hand-off made or filled in names the exploration it was planned
+// in ("explored: <title>"), within GitHub's 50 letters for a label and
+// without commas (GitHub's command reads a comma as between two labels).
+const EXPLORED = "explored: ";
+const LABEL_MOST = 50;
+export function exploredLabel(title: string): string {
+  const name = title.replaceAll(",", " ").replaceAll(/\s+/g, " ").trim();
+  const room = LABEL_MOST - EXPLORED.length;
+  const cut = name.length > room ? name.slice(0, room - 1) + "…" : name;
+  return EXPLORED + cut;
+}
+
+// A hand-off made the card but has not finished yet (the cards waiting for
+// each other, put in To do): the mark comes off as its last step, so a card
+// a failed hand-off left behind says so until the hand-off is tried again.
+export const UNFINISHED_LABEL = "factory: hand-off not finished";
+
 export function isStuck(labels: string[]): boolean {
   return labels.includes(STUCK_LABEL);
 }
@@ -119,12 +138,14 @@ export function typeOf(labels: string[]): CardType | null {
 }
 
 // What a card's labels mark, as the board shows it: the labels themselves,
-// its type, the stuck mark and the team's stage that holds it.
+// its type, the stuck mark, an unfinished hand-off and the team's stage
+// that holds it.
 export function marksOf(labels: string[]) {
   return {
     labels,
     type: typeOf(labels),
     stuck: isStuck(labels),
+    unfinished: labels.includes(UNFINISHED_LABEL),
     held: labelledStage(labels),
   };
 }

@@ -18,6 +18,9 @@ export const WAITING: Waiting = { looks: 15, every: 2000 };
 // that adds new issues by itself does a moment before the factory does.
 const ON_BOARD_ALREADY = /Content already exists in this project/i;
 
+// Where a card is on the board: the board's id and the card's item.
+export type Place = { projectId: string; itemId: string };
+
 // The board as read once: its id and the item of the issue, when it lists it.
 export type Look = { projectId: string; itemId: string | null };
 
@@ -31,7 +34,7 @@ export async function addToBoard(
   on: { owner: string; board: number; waiting: Waiting },
   issue: { number: number; url: string },
   look: () => Promise<Look>,
-): Promise<{ projectId: string; itemId: string }> {
+): Promise<Place> {
   const ran = await cli.run([
     "project",
     "item-add",
@@ -69,7 +72,7 @@ export async function putInColumn(
     column: string | undefined;
     stage: string;
   },
-  at: { projectId: string; itemId: string },
+  at: Place,
 ): Promise<void> {
   const { column } = on;
   if (!column)

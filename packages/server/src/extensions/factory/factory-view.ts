@@ -43,6 +43,8 @@ export type FactoryCard = {
   resolving: boolean;
   // Handed back from Stuck with the owner's hint: first in To do.
   hint: boolean;
+  // A hand-off made it but did not finish: handing off again finishes it.
+  unfinished: boolean;
 };
 
 export type FactoryView = {
@@ -84,13 +86,18 @@ function columnOfCard(card: CardView): Column | null {
 // The board's ideas: open cards in its Backlog or in no column, not agreed
 // work yet. They wait in Explorations until someone explores one. A card the
 // builder got stuck on waits in Backlog too, but is not an idea: it shows in
-// the Factory page's Stuck list only.
+// the Factory page's Stuck list only. Nor is a card a hand-off made but did
+// not finish (its exploration hands it off again).
 export function boardIdeas(
   work: WorkView | null,
 ): { number: number; title: string; url: string }[] {
   return (work?.cards ?? [])
     .filter(
-      (card) => !card.closed && !card.stuck && columnOfCard(card) === null,
+      (card) =>
+        !card.closed &&
+        !card.stuck &&
+        !card.unfinished &&
+        columnOfCard(card) === null,
     )
     .map(({ number, title, url }) => ({ number, title, url }));
 }
@@ -132,6 +139,7 @@ export function factoryView(
         conflict: clashes && column === "review",
         resolving: clashes && (column === "todo" || column === "building"),
         hint: card.hint ?? false,
+        unfinished: card.unfinished ?? false,
       },
     };
   });

@@ -33,7 +33,9 @@
     "from": "Aus der Erkundung „{{title}}\"",
     "fromShort": "Aus „{{title}}\"",
     "hintWithBuilder": "Dein Hinweis ist beim Baumeister",
-    "fix": "Behebung"
+    "fix": "Behebung",
+    "unfinished": "Übergabe nicht fertig",
+    "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen."
   },
   "types": {
     "label": "Art",

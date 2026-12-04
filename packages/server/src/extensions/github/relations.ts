@@ -20,13 +20,17 @@ type RelatedAnswer = {
   };
 };
 
-// The card waits for the other one (GitHub's "blocked by").
+// The card waits for the other one (GitHub's "blocked by"). Nothing is
+// asked when it already does: GitHub refuses the same link twice, and
+// linking again (a hand-off tried again) is to be safe.
 export async function blockedBy(
   cli: Cli,
   repository: string,
   number: number,
   on: number,
 ): Promise<void> {
+  const { dependsOn } = await relationsOf(cli, repository, number);
+  if (dependsOn.some((one) => one.number === on)) return;
   const id = answer(
     await cli.run([
       "api",

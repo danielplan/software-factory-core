@@ -133,6 +133,9 @@ export const explorationSchema = z.strictObject({
   // The board's issue it started from (an idea in the board's Backlog);
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
+  // Handed off split: each part's card, kept as it is made, so a retry
+  // carries on with them (split.ts).
+  partCards: z.array(z.number().int().positive()).optional(),
   // Kept for later (status "later"): the spec written at hand-off, its
   // estimate, what was agreed on the board then, and since when it waits;
   // and the smaller parts the spec writer split it into, each a card that
@@ -432,17 +435,10 @@ export const personaTestSchema = z.preprocess(
   }),
 );
 
-// When the live app was last read, and where to go on from next time.
-export const syncStateSchema = z.strictObject({
-  last: time.nullable(),
-  cursor: z.string().nullable(),
-});
-
 export type KobbleSignal = z.infer<typeof kobbleSignalSchema>;
 export type Exploration = z.infer<typeof explorationSchema>;
 export type Heard = z.infer<typeof heardSchema>;
 export type KobblePersona = z.infer<typeof kobblePersonaSchema>;
-export type SyncState = z.infer<typeof syncStateSchema>;
 export type Already = z.infer<typeof alreadySchema>;
 export type PersonaTest = z.infer<typeof personaTestSchema>;
 export type TestStep = z.infer<typeof testStepSchema>;

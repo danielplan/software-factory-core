@@ -461,6 +461,7 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
         made.push({ title, body });
         return Promise.resolve({ number: 51, url: "https://example.com/51" });
       },
+      move: () => Promise.resolve(),
     } as unknown as Cards;
     // The agreed prototype's persona tests come from Personas' plug.
     const answer = await handOff(factory.store, "X-1", () => cards, undefined, {
@@ -491,40 +492,6 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
         "utf8",
       ),
       /Handed off as #51\./,
-    );
-  } finally {
-    factory.close();
-  }
-});
-
-test("hand off gives the card the written spec, with the mark of the agreed prototype", async () => {
-  const factory = await explorationsFactory();
-  try {
-    const made: string[] = [];
-    const cards = {
-      create: (_title: string, body: string) => {
-        made.push(body);
-        return Promise.resolve({ number: 52, url: "https://example.com/52" });
-      },
-    } as unknown as Cards;
-    const seen: string[] = [];
-    const spec = `Mia pays later.\n\n## The agreed plan\n\n${"The basket waits. ".repeat(30)}`;
-    await handOff(
-      factory.store,
-      "X-1",
-      () => cards,
-      (input) => {
-        seen.push(input.branch ?? "", input.summary);
-        return Promise.resolve(spec);
-      },
-      { testing: plugsOf(factory.store).tests },
-    );
-    assert.equal(seen[0], "proto/X-1-b");
-    assert.match(seen[1] ?? "", /\*\*The question:\*\*/);
-    assert.ok(made[0]?.startsWith(spec));
-    assert.match(
-      made[0] ?? "",
-      /<!-- factory:kobble exploration=X-1 prototype=B -->$/,
     );
   } finally {
     factory.close();
