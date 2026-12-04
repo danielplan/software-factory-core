@@ -12,7 +12,7 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
-import { turnPrompt } from "./turn-prompt.ts";
+import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -37,14 +37,6 @@ import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
-
-// It reads the product, and the web for what the product cannot tell it
-// (prices, services, rules, how others solve it).
-const RIGHTS = {
-  readOnly: true,
-  tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
-  deny: ["Read(**/.env*)"],
-};
 
 type TalksOptions = {
   claude: Claude;
@@ -286,15 +278,14 @@ export class ExplorationTalks {
     const news = this.news.take(id);
     const tinker = this.tinker.news.take(id);
     const expert = this.expert.news.take(id);
+    const making = this.maker?.making(id) ?? [];
+    const notStarting = this.maker?.notStarting?.(id) ?? [];
     const prompt = turnPrompt(
       store,
       id,
       said,
       { did: news.words, tinker, expert },
-      {
-        making: this.maker?.making(id) ?? [],
-        notStarting: this.maker?.notStarting?.(id) ?? [],
-      },
+      { making, notStarting },
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,
