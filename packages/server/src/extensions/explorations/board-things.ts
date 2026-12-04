@@ -321,21 +321,16 @@ function changeWords(made: Extract<Thing, { kind: "prototype" }>): string {
   if (changes.length === 0) return "";
   const short = (one: string) =>
     one.length > 120 ? one.slice(0, 119) + "…" : one;
+  const numbered = (from: number) => (one: string, at: number) =>
+    `    ${String(from + at)}. ${short(one)}`;
   const shown =
     changes.length > 6
       ? [
-          ...changes
-            .slice(0, 2)
-            .map((one, at) => `    ${String(at + 1)}. ${short(one)}`),
+          ...changes.slice(0, 2).map(numbered(1)),
           "    …",
-          ...changes
-            .slice(-3)
-            .map(
-              (one, at) =>
-                `    ${String(changes.length - 2 + at)}. ${short(one)}`,
-            ),
+          ...changes.slice(-3).map(numbered(changes.length - 2)),
         ]
-      : changes.map((one, at) => `    ${String(at + 1)}. ${short(one)}`);
+      : changes.map(numbered(1));
   return [`; changed ${String(changes.length)} times:`, ...shown].join("\n");
 }
 

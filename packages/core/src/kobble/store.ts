@@ -67,9 +67,8 @@ import {
   type Heard,
   type KobbleSignal,
   kobbleSignalSchema,
-  type PersonaTest,
-  personaTestSchema,
 } from "./schemas.ts";
+import { type PersonaTest, personaTestSchema } from "./persona-tests.ts";
 import { type World, worldSchema } from "./world.ts";
 import { type Conversation, talkFrom, talkText } from "./conversation.ts";
 

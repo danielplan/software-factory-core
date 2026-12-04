@@ -27,6 +27,8 @@ import {
   withExtras,
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
+import { checkBoxes } from "./diagram-boxes.ts";
+import { recommendedOf } from "./option-words.ts";
 import { type ConceptAct, newConcept } from "./concepts.ts";
 
 // A new thing, arrowed from one on the board in the same step, and the
@@ -119,7 +121,8 @@ function changed(board: Board, act: Change): Done {
     act.title
   )
     next.title = act.title.trim();
-  if (next.kind === "diagram" && act.diagram) next.diagram = act.diagram;
+  if (next.kind === "diagram" && act.diagram)
+    next.diagram = checkBoxes(act.diagram);
   const now = next.kind === "choice" ? changedChoice(board, next, act) : next;
   return { board: withThing(board, now), said: `Changed ${act.id}.` };
 }
@@ -165,18 +168,6 @@ function newChoice(
     },
     act,
   );
-}
-
-// The option recommended, by its letter; one the choice has not refused.
-function recommendedOf(
-  options: Option[],
-  key: string | undefined,
-): string | undefined {
-  const letter = key?.trim().toUpperCase();
-  if (!letter) return undefined;
-  if (!options.some((one) => one.key === letter))
-    throw new Refused(`There is no option ${letter} to recommend.`);
-  return letter;
 }
 
 // What a person adds themselves (a prototype is made for them, and stays the
@@ -226,7 +217,7 @@ function applied(
           kind: "diagram",
           ...fresh(by),
           title: act.title.trim(),
-          diagram: act.diagram,
+          diagram: checkBoxes(act.diagram),
         },
         act,
       );

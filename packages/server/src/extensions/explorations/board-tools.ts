@@ -72,7 +72,7 @@ const TOOLS: BoardTool[] = [
   {
     name: "add_diagram",
     description:
-      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); at most a dozen boxes, no developer words. Draw it top to bottom (flowchart TD), at most four boxes side by side: wrap a long row into rows or subgraphs, so it stays readable on the board.",
+      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); about ten boxes at most (more than 12 is refused), no developer words. Draw it top to bottom (flowchart TD), at most four boxes side by side, inside subgraphs too: wrap a long row into rows. When it needs more, draw two diagrams (one per part or stage), so each reads whole on the board.",
     input: { title: z.string().min(1), diagram: z.string().min(1), ...FROM },
     act: (a) => ({
       act: "diagram",

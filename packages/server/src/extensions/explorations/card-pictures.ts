@@ -16,6 +16,7 @@ import {
 
 import { Refused } from "../../refused.ts";
 import { answerWords } from "./choice-modes.ts";
+import { checkBoxes } from "./diagram-boxes.ts";
 
 type Area = PlanPicture["area"];
 type Choice = Extract<Thing, { kind: "choice" }>;
@@ -32,7 +33,7 @@ function checked(diagram: string): string {
     );
   if (text.includes("```"))
     throw new Refused("A picture is the diagram alone, without ``` around it.");
-  return text;
+  return checkBoxes(text);
 }
 
 // A picture drawn, changed (the same title in the same part) or taken off
