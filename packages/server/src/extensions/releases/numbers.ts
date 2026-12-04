@@ -4,8 +4,8 @@
 // something, or something they relied on changes or goes away (the same rule
 // the core follows, docs/reference/versions.md). The first number is never raised by
 // the kobold: the team types it when it wants to. When the code already
-// says the next version (versionIn), that is the number: the release must
-// match the code.
+// says the next version (codeVersion), that is the number: the release
+// must match the code.
 
 import { Refused } from "../../refused.ts";
 
@@ -97,19 +97,41 @@ export function whyFits(act: boolean, bump: Bump | null): boolean {
   return act ? bump !== "patch" : bump === "patch";
 }
 
-// The version the code says, from a file of the repository: the
-// package.json's `version`, or the core's own CORE_VERSION; none for
-// another file, no version in it, or 0.0.0 (a starter's placeholder).
-export const VERSION_FILES = [
-  "package.json",
-  "packages/core/src/version.ts",
-] as const;
+// The version the code says, from a file of the repository: the core's
+// own CORE_VERSION, or the root package.json's `version`; none for another
+// file, no version in it, or 0.0.0 (a starter's placeholder).
+export const VERSION_FILES = {
+  core: "packages/core/src/version.ts",
+  packageJson: "package.json",
+} as const;
+
+export type CodeVersions = { core: string | null; packageJson: string | null };
 
 export function versionIn(path: string, text: string): string | null {
   const found = path.endsWith(".json")
     ? jsonVersion(text)
     : (/\bCORE_VERSION\s*=\s*"([^"]+)"/.exec(text)?.[1] ?? null);
   return found && partsOf(found) && found !== "0.0.0" ? found : null;
+}
+
+// The version the code declares as its next release, which the release
+// then has to take; none when the tags decide. The core's CORE_VERSION is
+// kept by hand as the release number, so it counts whenever it is ahead of
+// the last release. A package.json's `version` is often npm's or a
+// starter's default (1.0.0) and never kept up, so it counts only when it is
+// the very next patch or minor after the last release, and not a release
+// already: never before the first release, and never a new first number
+// (0.4.2 to 1.0.0), which the team types itself.
+export function codeVersion(
+  said: CodeVersions,
+  last: string | null,
+  tags: string[],
+): string | null {
+  if (said.core) return aheadOf(said.core, last);
+  const version = said.packageJson;
+  if (!version || !last || tags.includes(tagOf(version))) return null;
+  const next = [nextNumber(last, false), nextNumber(last, true)];
+  return next.includes(version) ? version : null;
 }
 
 function jsonVersion(text: string): string | null {

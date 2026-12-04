@@ -22,9 +22,10 @@ import { Refused } from "../../refused.ts";
 import { Judge } from "./judge.ts";
 import { bodyOf, listedNotes, type Merged } from "./notes.ts";
 import {
-  aheadOf,
   bumpOf,
   checkNumber,
+  type CodeVersions,
+  codeVersion,
   lastNumber,
   suggestedNumber,
   whyFits,
@@ -82,15 +83,20 @@ export const NO_REPOSITORY =
 export function releasesRoutes(options: Options): Record<string, Route> {
   const factory = join(options.project, FACTORY_FOLDER);
   const judge = new Judge(options.claude, options.project);
-  const found = () => releasesFor(options, factory);
+  const kept = keptVersions();
+  // `fresh`: the code's version read again, not the one read a moment ago.
+  const found = (fresh: boolean) =>
+    releasesFor(options, factory, (repository, releases) =>
+      kept(repository, releases, fresh),
+    );
   const releasesOf = (): Releases => {
-    const one = found();
+    const one = found(true);
     if ("problem" in one) throw new Refused(one.problem);
     return one.releases;
   };
   return {
     "GET /api/releases": async (): Promise<ReleasesView> => {
-      const one = found();
+      const one = found(false);
       if ("problem" in one) return { connected: false, problem: one.problem };
       const { releases } = one;
       const [coming, past] = await Promise.all([
@@ -182,7 +188,7 @@ async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
     releases.merged(last),
     releases.declared(),
   ]);
-  const declared = aheadOf(said, last);
+  const declared = codeVersion(said, last, tags);
   const asked = merged.length > 0 && ask;
   const judged = asked
     ? await judge.judge(last, merged, declared)
@@ -205,10 +211,50 @@ async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
   };
 }
 
-// The repository's releases on its code host, or why there are none.
+// How long the version the code says is kept for the page: reading it
+// asks the code host for two files, and the page is read often (each time
+// it opens, and after every change it is told of). Preparing and making a
+// release always read it again.
+const VERSIONS_KEPT_MS = 60_000;
+
+type Kept = {
+  repository: string;
+  at: number;
+  versions: Promise<CodeVersions>;
+};
+
+// The code's versions, kept a short while per repository.
+function keptVersions() {
+  let kept: Kept | null = null;
+  return (repository: string, releases: Releases, fresh: boolean) =>
+    (): Promise<CodeVersions> => {
+      const at = Date.now();
+      const before = kept;
+      if (
+        !fresh &&
+        before?.repository === repository &&
+        at - before.at < VERSIONS_KEPT_MS
+      )
+        return before.versions;
+      const one: Kept = { repository, at, versions: releases.declared() };
+      kept = one;
+      // A read that failed is not kept.
+      one.versions.catch(() => {
+        if (kept === one) kept = null;
+      });
+      return one.versions;
+    };
+}
+
+// The repository's releases on its code host, or why there are none; the
+// version its code says, as `declared` gives it (kept a short while).
 function releasesFor(
   options: Options,
   factory: string,
+  declared: (
+    repository: string,
+    releases: Releases,
+  ) => () => Promise<CodeVersions>,
 ): { repository: string; releases: Releases } | { problem: string } {
   const board = cardsFor(factory, options.boards);
   if ("problem" in board) return { problem: NO_REPOSITORY };
@@ -219,8 +265,12 @@ function releasesFor(
     board.repository,
   );
   if ("problem" in host) return host;
+  const releases = productReleases(host.releases);
   return {
     repository: board.repository,
-    releases: productReleases(host.releases),
+    releases: {
+      ...releases,
+      declared: declared(board.repository, releases),
+    },
   };
 }

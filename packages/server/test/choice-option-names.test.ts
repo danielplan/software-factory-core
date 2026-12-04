@@ -74,3 +74,44 @@ test("changing an option to a long name is refused, and its old name stays other
     difference: "Every hour",
   });
 });
+
+test("only one of the choice's own letters is dropped, and a name that is only a letter is refused", () => {
+  const choice = choiceOf([
+    { name: "A · Always on" },
+    { name: "Q: what is it?" },
+    { name: "C — Never" },
+    { name: "A-frame tent" },
+    { name: "B.Sc. students" },
+  ]);
+  assert.deepEqual(
+    choice.options.map((one) => one.name),
+    ["Always on", "Q: what is it?", "Never", "A-frame tent", "B.Sc. students"],
+  );
+  for (const name of ["A · ", "B:", "B )", "A —"])
+    assert.throws(
+      () => choiceOf([{ name: "Always" }, { name }]),
+      /only the option's letter: give it a name/u,
+      name,
+    );
+});
+
+test("changing an option keeps a letter that is not the choice's, and refuses only a letter", () => {
+  const board = applyAct(
+    empty,
+    { act: "choice", title: "When?", options: [{ name: "Always" }] },
+    "kobold",
+  ).board;
+  const id = board.things[0]?.id ?? "";
+  const renamed = (name: string) => {
+    const thing = applyAct(
+      board,
+      { act: "change", id, options: [{ key: "A", name }] },
+      "kobold",
+    ).board.things[0];
+    assert.ok(thing?.kind === "choice");
+    return thing.options[0]?.name;
+  };
+  assert.equal(renamed("A) Every day"), "Every day");
+  assert.equal(renamed("Z: zero days"), "Z: zero days");
+  assert.throws(() => renamed("A · "), /only the option's letter/u);
+});

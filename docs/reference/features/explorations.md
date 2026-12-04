@@ -18,9 +18,12 @@ Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
-each option is a short title of a few words, at most 60 letters, with what
-it means kept apart and shown when the title is pointed at, and long words
-clamped to a few lines on the card), one living diagram (Mermaid), **concept cards**
+each option is a short title of a few words, at most 60 letters (a letter
+of the choice's own written in front, "B: Only when asked", is dropped,
+and a name that is only that letter is refused), with what it means kept
+apart and shown in a tooltip when the option is pointed at, reached with
+the keyboard, or pressed long on a touch screen, and long words clamped to
+a few lines on the card), one living diagram (Mermaid), **concept cards**
 (below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards

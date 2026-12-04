@@ -5,6 +5,7 @@ import {
   aheadOf,
   bumpOf,
   checkNumber,
+  codeVersion,
   FIRST_NUMBER,
   lastNumber,
   nextNumber,
@@ -141,4 +142,27 @@ test("a number other than the code's version ahead of the last is refused", () =
     /The code says the next version is 0\.15\.6/,
   );
   assert.equal(checkNumber("0.15.7", "0.15.6", [], "0.15.6"), "0.15.7");
+});
+
+test("the code's release version: CORE_VERSION when ahead; package.json's only as the very next patch or minor", () => {
+  const core = (version: string) => ({ core: version, packageJson: "9.9.9" });
+  const pkg = (version: string) => ({ core: null, packageJson: version });
+  assert.equal(codeVersion(core("0.16.0"), "0.15.5", ["v0.15.5"]), "0.16.0");
+  assert.equal(codeVersion(core("1.0.0"), null, []), "1.0.0");
+  assert.equal(codeVersion(core("0.15.5"), "0.15.5", ["v0.15.5"]), null);
+  const tags = ["v0.3.1", "v0.3.2"];
+  assert.equal(codeVersion(pkg("0.3.3"), "0.3.2", tags), "0.3.3");
+  assert.equal(codeVersion(pkg("0.4.0"), "0.3.2", tags), "0.4.0");
+  // npm's (or a starter's) default, a skipped number, an old one, or none
+  // before the first release: the tags decide.
+  assert.equal(codeVersion(pkg("1.0.0"), "0.3.2", tags), null);
+  assert.equal(codeVersion(pkg("0.3.5"), "0.3.2", tags), null);
+  assert.equal(codeVersion(pkg("0.5.0"), "0.3.2", tags), null);
+  assert.equal(codeVersion(pkg("0.3.1"), "0.3.2", tags), null);
+  assert.equal(codeVersion(pkg("0.1.0"), null, []), null);
+  assert.equal(codeVersion(pkg("0.3.3"), "0.3.2", [...tags, "v0.3.3"]), null);
+  assert.equal(
+    codeVersion({ core: null, packageJson: null }, "0.3.2", tags),
+    null,
+  );
 });

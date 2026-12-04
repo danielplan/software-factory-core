@@ -565,7 +565,7 @@ test("the code's version, when ahead of the last release, is the number, and the
   assert.doesNotMatch(body, /software-factory:why/);
 });
 
-test("a version in the code that is not ahead of the last release leaves the number to the tags", async () => {
+test("a version in the code that is not ahead of the last release leaves the number to the tags; reading the page soon again reads the code once", async () => {
   const world: World = {
     ...empty(),
     tags: ["v1.4.3"],
@@ -573,13 +573,21 @@ test("a version in the code that is not ahead of the last release leaves the num
     after: ["sha5"],
     files: { "package.json": JSON.stringify({ version: "1.4.3" }) },
   };
-  const { prepare } = routesOf(world, { act: false, why: "Only fixes" });
+  const { get, prepare, asked } = routesOf(world, {
+    act: false,
+    why: "Only fixes",
+  });
+  const reads = () => asked.filter((a) => a.join(" ").includes("/contents/"));
+  await get();
+  await get();
+  assert.equal(reads().length, 2, "the two files, read once");
   assert.deepEqual(await prepare(), {
     next: "1.4.4",
     why: "Only fixes",
     declared: null,
     notes: null,
   });
+  assert.equal(reads().length, 4, "Prepare reads the code again");
 });
 
 test("a number the team types that goes up another way gets no kobold's reason on the release", async () => {

@@ -9,10 +9,14 @@ import { spawnSync, type StdioOptions } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { type Company, findFactory } from "@software-factory/core";
+import {
+  type Company,
+  CORE_VERSION,
+  findFactory,
+} from "@software-factory/core";
 
 import { baseBranchOf } from "../base-branch.ts";
-import { MISUSED } from "../command-line.ts";
+import { MISUSED, readOptions } from "../command-line.ts";
 import { Refused } from "../refused.ts";
 import {
   cardCopy,
@@ -49,17 +53,15 @@ export async function prototypeCommand(
   stdio: StdioOptions = "inherit",
 ): Promise<number> {
   try {
-    const [first] = args;
-    if (first === undefined || ["help", "--help", "-h"].includes(first)) {
-      out(PROTOTYPE_USAGE);
+    const [first = "", ...after] = args;
+    const atOnce = answeredAtOnce(first);
+    if (atOnce !== null) {
+      out(atOnce);
       return 0;
     }
-    // Options come after the prototype asked for (they go to the project's
-    // start command): one before it is a mistake.
-    if (first.startsWith("-")) {
-      out(
-        `There is no option “${first}” for software-factory prototype.\n\n${PROTOTYPE_USAGE}`,
-      );
+    const problem = misuse(first, after);
+    if (problem !== null) {
+      out(`${problem}\n\n${PROTOTYPE_USAGE}`);
       return MISUSED;
     }
     const root = findFactory(from);
@@ -79,6 +81,39 @@ export async function prototypeCommand(
     out(problemOf(error));
     return 1;
   }
+}
+
+const HELP = ["help", "--help", "-h"];
+const VERSION = ["--version", "-v"];
+const ENDS = ["--stop", "--remove"];
+
+// The help (also with nothing asked) and the version: said at once.
+function answeredAtOnce(first: string): string | null {
+  if (first === "" || HELP.includes(first)) return PROTOTYPE_USAGE;
+  return VERSION.includes(first) ? CORE_VERSION : null;
+}
+
+// What is wrong with the words, in a line; none when nothing is. Options
+// come after the prototype asked for (they go to the project's start
+// command), so one before it is a mistake; `list`, --stop and --remove take
+// none, so one after them is too.
+function misuse(first: string, after: string[]): string | null {
+  if (first.startsWith("-"))
+    return `There is no option “${first}” for software-factory prototype.`;
+  if (first === "list") {
+    const read = readOptions(after, {}, "software-factory prototype list");
+    if ("problem" in read) return read.problem;
+    const [extra] = read.positionals;
+    return extra === undefined
+      ? null
+      : `software-factory prototype list takes nothing after it, not “${extra}”.`;
+  }
+  // After a card's number, or an exploration and its option.
+  const at = /^#?\d+$/.test(first) ? 0 : 1;
+  const [end, extra] = after.slice(at);
+  return end !== undefined && ENDS.includes(end) && extra !== undefined
+    ? `${end} takes nothing after it, not “${extra}”.`
+    : null;
 }
 
 type Context = {

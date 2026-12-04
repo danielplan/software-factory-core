@@ -13,7 +13,7 @@ import { allKits } from "@software-factory/kits";
 import { appToken } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
-import { MISUSED, readOptions } from "./command-line.ts";
+import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
 import { rulesHere } from "./rules-command.ts";
@@ -201,15 +201,27 @@ async function given(
 ): Promise<number | null> {
   if (args.includes("--help") || args.includes("-h")) return help(out);
   if (args.includes("--version") || args.includes("-v")) return version(out);
-  const read = readOptions(args, command.options, name);
-  if ("problem" in read) {
+  const misused = (problem: string) => {
     out(
-      `${read.problem}\n\n${command.usage}\n\nAll the commands: software-factory help`,
+      `${problem}\n\n${command.usage}\n\nAll the commands: software-factory help`,
     );
     return MISUSED;
-  }
+  };
+  const read = readOptions(args, command.options, name);
+  if ("problem" in read) return misused(read.problem);
+  const wrong = valueProblem(read.values);
+  if (wrong !== null) return misused(wrong);
   if (!command.answer) return null;
   return command.answer(from, read.positionals, out, read.values);
+}
+
+// What is wrong with an option's value, in a line: a port that is not one
+// (the server would fail on it); none when nothing is.
+function valueProblem(values: Values): string | null {
+  const port = values.port;
+  return typeof port === "string" && portOf(port) === null
+    ? portProblem("--port")
+    : null;
 }
 
 function help(out: Out): number {

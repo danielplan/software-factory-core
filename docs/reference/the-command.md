@@ -30,16 +30,24 @@ command keeps its lines of help and the options it knows.
 | `software-factory card …`                     | the board's cards, for planning in a coding agent (`software-factory card help`) |
 | `software-factory prototype …`                | a card's or an exploration's prototype (`software-factory prototype help`)       |
 
+`--version` (`-v`) and `--help` (`-h`) work with every command, `card` and
+`prototype` too. Each card command takes only its own options (`card list
+--on 3` is a mistake: `--on` is `card depends`'s), and `--on`, `--by` and
+`--found-while` take a card's number.
+
 `software-factory prototype <number> [options]` passes the options after
 the card's number to the project's own start command, so they are not the
-command's to check; an option before the number is a mistake.
+command's to check; an option before the number is a mistake, and so is
+anything after `prototype list`, `--stop` or `--remove`.
 
 ## When a command is given wrongly
 
 An option the command does not know, an option that needs a value and has
 none (`--port` alone, or `--port --local`), a value given to an option that
-takes none (`--no-open=yes`), an unknown command or an unknown card command
-is said in one line, followed by how that command is used:
+takes none (`--no-open=yes`), a value of the wrong kind (a `--port` that is
+not a whole number from 1 to 65535, such as `abc`, `99999` or `-1`; a card
+option that is not a card's number), an unknown command or an unknown card
+command is said in one line, followed by how that command is used:
 
 ```text
 $ npx software-factory check --all
