@@ -7,13 +7,19 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { after, test } from "node:test";
 
 import type { Claude, KobbleSignal, RunOptions } from "@software-factory/core";
 
 import type { NewSignal, SignalsPlug } from "../src/plugs/signals.ts";
 import { readFindings } from "../src/extensions/retrospectives/look-back.ts";
+import {
+  scrubbed,
+  type TeamWords,
+  teamsIn,
+  teamWordsOf,
+} from "../src/extensions/retrospectives/public-text.ts";
 import { Retrospectives } from "../src/extensions/retrospectives/retrospectives.ts";
 import {
   type Run,
@@ -27,9 +33,9 @@ import {
 // Retrospectives: a run's trace read into a digest (the long calls, the
 // errors, what was done again and again, the computer's sleep), and the
 // look back with a stand-in kobold, Signals and Kobble's board: the app's
-// findings become signals, the factory's wait for the team unless it
-// switched sending on, and a problem seen again is counted, never sent
-// twice.
+// findings become signals, the factory's go to Kobble's public board by
+// themselves (unless the team switched that off) in general words only, and
+// a problem seen again is counted, never sent twice.
 
 const made: string[] = [];
 after(() => {
@@ -199,8 +205,21 @@ test("the kobold's answer is read, a finding that does not read is left out, and
 
 type World = ReturnType<typeof world>;
 
-function world(options: { signals?: boolean; replies?: string[] } = {}) {
+// The made-up team's words, as its factory gives them.
+const TEAM: TeamWords = {
+  names: ["Acme", "Garden Shop", "garden-shop", "app"],
+  paths: ["/work/acme", "apps/garden-shop"],
+};
+
+function world(
+  options: { signals?: boolean; replies?: string[]; kept?: object } = {},
+) {
   const root = folder("retro");
+  const file = join(root, "factory", "settings", "retrospectives.json");
+  if (options.kept) {
+    mkdirSync(join(root, "factory", "settings"), { recursive: true });
+    writeFileSync(file, JSON.stringify(options.kept));
+  }
   const runs: Run[] = [];
   const asked: RunOptions[] = [];
   const replies = [...(options.replies ?? [])];
@@ -232,7 +251,7 @@ function world(options: { signals?: boolean; replies?: string[] } = {}) {
   const posted: { title: string; body: string }[] = [];
   let changes = 0;
   const retrospectives = new Retrospectives({
-    file: join(root, "factory", "settings", "retrospectives.json"),
+    file,
     runs: () => runs,
     folders: () => [],
     slept: () => Promise.resolve([{ from: at(10), to: at(20) }]),
@@ -248,6 +267,7 @@ function world(options: { signals?: boolean; replies?: string[] } = {}) {
         });
       },
     },
+    teamWords: () => TEAM,
     version: "0.15.3",
     changed: () => {
       changes++;
@@ -299,7 +319,7 @@ function looked(w: World) {
     .findings.map((one) => [one.key, one.status, one.sent?.to ?? null]);
 }
 
-test("a look back finds what went oddly: the app's become signals, the factory's wait for the team", async () => {
+test("a look back finds what went oddly: the app's become signals, the factory's go to Kobble by themselves", async () => {
   const w = world({
     replies: [
       answer(
@@ -320,24 +340,26 @@ test("a look back finds what went oddly: the app's become signals, the factory's
   assert.deepEqual(looked(w).sort(byKey), [
     ["odd", "new", null],
     ["slow-test", "sent", "signals"],
-    ["verify-hangs", "new", null],
+    ["verify-hangs", "sent", "kobble"],
   ]);
   assert.equal(w.reported[0]?.source, "errors");
   assert.equal(w.reported[0].sourceId, "retrospective:slow-test");
   assert.match(w.reported[0].text, /Evidence slow-test/);
-  assert.equal(w.posted.length, 0);
+  assert.equal(w.posted.length, 1);
   assert.equal(w.retrospectives.view().waiting, 0);
   assert.ok(w.changes() > 0);
 });
 
-test("with sending switched on, the factory's findings go to Kobble's board by themselves", async () => {
+test("sending to Kobble is on from the start, and the trace's lines stay on this computer", async () => {
   const w = world({ replies: [answer(finding("verify-hangs", "factory"))] });
-  w.retrospectives.setSendToKobble(true);
+  assert.equal(w.retrospectives.view().sendToKobble, true);
   w.runs.push(run(7, 0));
   await w.retrospectives.lookBack();
   assert.equal(w.posted[0]?.title, "Title verify-hangs");
+  assert.match(w.posted[0].body, /What verify-hangs/);
   assert.match(w.posted[0].body, /Why it is Kobble's/);
   assert.match(w.posted[0].body, /Kobble 0\.15\.3/);
+  assert.doesNotMatch(w.posted[0].body, /Evidence|From the trace|```/);
   const [one] = w.retrospectives.view().findings;
   assert.deepEqual(one?.sent, {
     to: "kobble",
@@ -444,4 +466,138 @@ test("one look at a time: asked again while looking, it is the same look", async
   await one;
   assert.equal(w.asked.length, 1);
   assert.equal(w.retrospectives.view().looking, false);
+});
+
+test("a factory from before, whose switch was never touched, sends by itself too", async () => {
+  // Cores up to 0.15.6 wrote "sendToKobble": false on every save.
+  const w = world({
+    kept: { looked: [], findings: [], sendToKobble: false, lastLook: null },
+    replies: [answer(finding("verify-hangs", "factory"))],
+  });
+  assert.equal(w.retrospectives.view().sendToKobble, true);
+  w.runs.push(run(7, 0));
+  await w.retrospectives.lookBack();
+  assert.equal(w.posted.length, 1);
+});
+
+test("switched off by the team, the factory's findings wait, and stay waiting after a restart", async () => {
+  const w = world({ replies: [answer(finding("verify-hangs", "factory"))] });
+  w.retrospectives.setSendToKobble(false);
+  assert.equal(w.retrospectives.view().sendToKobble, false);
+  w.runs.push(run(7, 0));
+  await w.retrospectives.lookBack();
+  assert.equal(w.posted.length, 0);
+  assert.deepEqual(looked(w), [["verify-hangs", "new", null]]);
+  const again = world({
+    kept: { looked: [], findings: [], toKobble: "off" },
+  });
+  assert.equal(again.retrospectives.view().sendToKobble, false);
+  again.retrospectives.setSendToKobble(true);
+  assert.equal(again.retrospectives.view().sendToKobble, true);
+});
+
+test("a factory finding that names something of the team's waits; sent by the team, that is taken out", async () => {
+  const named = (key: string, title: string, what: string) => ({
+    ...finding(key, "factory"),
+    title,
+    what,
+  });
+  const w = world({
+    replies: [
+      answer(
+        named("by-company", "Acme's verify hangs", "The hook hung."),
+        named(
+          "by-product",
+          "The check timed out",
+          "The Garden Shop tests ran past the time limit.",
+        ),
+        named(
+          "by-path",
+          "A guide was missing",
+          "It looked in /work/acme/apps/garden-shop/AGENTS.md.",
+        ),
+        named(
+          "by-email",
+          "The hook asked who",
+          "git asked for an author; mario@example.com was used.",
+        ),
+        named(
+          "by-code",
+          "The hook failed",
+          "It printed:\n```\nconst token = read()\n```",
+        ),
+        named(
+          "general",
+          "The verify step has no time limit",
+          "A test of the product hung, and the build line waited an hour.",
+        ),
+      ),
+    ],
+  });
+  w.runs.push(run(7, 0));
+  await w.retrospectives.lookBack();
+  assert.deepEqual(
+    w.posted.map((post) => post.title),
+    ["The verify step has no time limit"],
+  );
+  const waiting = w.retrospectives
+    .view()
+    .findings.filter((one) => one.status === "new");
+  assert.equal(waiting.length, 5);
+  for (const one of waiting) await w.retrospectives.send(one.id, "factory");
+  const all = w.posted.map((post) => `${post.title}\n${post.body}`).join("\n");
+  for (const leak of [
+    /Acme/,
+    /Garden Shop/i,
+    /\/work\/acme/,
+    /garden-shop/,
+    /mario@example\.com/,
+    /const token/,
+    /```/,
+    /Evidence/,
+  ])
+    assert.doesNotMatch(all, leak);
+  assert.match(all, /\[taken out\]'s verify hangs/);
+});
+
+test("what of a text is the team's, and what is left once it is taken out", () => {
+  assert.deepEqual(teamsIn("The verify step hung in the app.", TEAM), []);
+  assert.deepEqual(teamsIn("acme's hook, see https://acme.example/x", TEAM), [
+    "a name of the company or its products",
+    "a web address",
+  ]);
+  assert.deepEqual(teamsIn("Read ~/notes and C:\\work\\x", TEAM), [
+    "a path on this computer",
+  ]);
+  // A name inside another word is not the name.
+  assert.deepEqual(teamsIn("Acmeish tools", TEAM), []);
+  assert.equal(
+    scrubbed("Mail ops@acme.io from /Users/mario/x about Acme.", TEAM),
+    "Mail [taken out] from [taken out] about [taken out].",
+  );
+});
+
+test("the team's words come from its factory: the company, its products, the project", () => {
+  const project = folder("garden");
+  const factory = join(project, "factory");
+  mkdirSync(join(project, "apps", "shop"), { recursive: true });
+  mkdirSync(factory, { recursive: true });
+  writeFileSync(
+    join(factory, "factory.json"),
+    JSON.stringify({
+      name: "Acme",
+      products: ["apps/shop"],
+      brand: { factory: "Acme Works" },
+    }),
+  );
+  writeFileSync(
+    join(project, "apps", "shop", "product.json"),
+    JSON.stringify({ id: "garden-shop", name: "Garden Shop", kind: "web-app" }),
+  );
+  const words = teamWordsOf(project, factory);
+  for (const name of ["Acme", "Acme Works", "Garden Shop", "garden-shop"])
+    assert.ok(words.names.includes(name), name);
+  assert.ok(words.names.includes(basename(project)));
+  for (const path of [project, "apps/shop", join(project, "apps", "shop")])
+    assert.ok(words.paths.includes(path), path);
 });

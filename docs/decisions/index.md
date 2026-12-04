@@ -32,3 +32,4 @@ one choice each, with the options considered and the reasons.
 - [0023: A factory can keep its cards and code on this computer only](0023-a-factory-on-this-computer-only.md)
 - [0024: Reviewers are called over while the team plans, not run as a step](0024-reviewers-are-called-over.md) (superseded by 0025)
 - [0025: One Expert in the group chat, jumping in only when it matters](0025-one-expert-in-the-group-chat.md)
+- [0026: A retrospective's factory findings go to Kobble by default, in general words](0026-factory-findings-go-to-kobble-by-default.md)

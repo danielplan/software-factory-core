@@ -3,10 +3,13 @@
 // Each finding goes where it belongs: one in the app becomes a signal
 // (through Signals' plug), so the team's own flow turns it into work; one
 // in the factory goes to Kobble's feedback board as a bug, with the
-// person's own GitHub sign-in. That board is public, so a factory finding
-// is sent by itself only while the team has switched that on; otherwise it
-// waits on the page for Send to Kobble. The same problem seen again is
-// counted on its finding, never sent twice.
+// person's own GitHub sign-in. That board is public, so what is sent says
+// only what went wrong in Kobble, in general words, never the lines from
+// the trace (public-text.ts). A factory finding goes by itself unless the
+// team switched that off (decision 0026); one that names something of the
+// team's waits on the page for Send to Kobble, which sends it with that
+// taken out. The same problem seen again is counted on its finding, never
+// sent twice.
 //
 // What it found is kept on this computer, like the runs it reads, in the
 // factory's personal settings folder (never in git).
@@ -19,6 +22,7 @@ import type { Claude } from "@software-factory/core";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
 import { lookBack as askKobold, type Place, type Seen } from "./look-back.ts";
+import { publicPost, type TeamWords } from "./public-text.ts";
 import {
   type Run,
   runDigest,
@@ -49,8 +53,11 @@ type Kept = {
   // The runs already looked back at, by key.
   looked: string[];
   findings: Finding[];
-  // Factory findings go to Kobble's board by themselves.
-  sendToKobble: boolean;
+  // Whether factory findings go to Kobble's board by themselves, as the
+  // team chose; null: never chosen, which is on (decision 0026). Cores up
+  // to 0.15.6 kept a "sendToKobble" that was written false on every save,
+  // so it never told a choice: it is read as never chosen.
+  toKobble: "on" | "off" | null;
   lastLook: string | null;
   // Why the last look found nothing to say, when it could not look.
   problem: string | null;
@@ -88,6 +95,8 @@ export type Options = {
   cwd: string;
   signals: () => SignalsPlug | null;
   kobble: KobbleBoard;
+  // The team's own words, which never go on Kobble's public board.
+  teamWords: () => TeamWords;
   version: string;
   changed: () => void;
   now?: () => Date;
@@ -102,7 +111,7 @@ const FIRST_ID = 1;
 const EMPTY: Kept = {
   looked: [],
   findings: [],
-  sendToKobble: false,
+  toKobble: null,
   lastLook: null,
   problem: null,
 };
@@ -123,10 +132,11 @@ export class Retrospectives {
     const { file } = this.options;
     if (!existsSync(file)) return EMPTY;
     try {
-      return {
-        ...EMPTY,
-        ...(JSON.parse(readFileSync(file, "utf8")) as Partial<Kept>),
+      const kept = JSON.parse(readFileSync(file, "utf8")) as Partial<Kept> & {
+        sendToKobble?: unknown;
       };
+      delete kept.sendToKobble;
+      return { ...EMPTY, ...kept };
     } catch {
       return EMPTY;
     }
@@ -152,7 +162,7 @@ export class Retrospectives {
       looking: this.looking !== null,
       lastLook: kept.lastLook,
       problem: kept.problem,
-      sendToKobble: kept.sendToKobble,
+      sendToKobble: kept.toKobble !== "off",
       waiting: this.waiting(kept).length,
       signals: this.options.signals() !== null,
       findings: [...kept.findings].sort((a, b) => b.last.localeCompare(a.last)),
@@ -250,22 +260,28 @@ export class Retrospectives {
   }
 
   // A new finding goes on by itself: the app's to Signals, the factory's to
-  // Kobble while the team has switched that on. Failing quietly: it then
-  // waits on the page.
+  // Kobble unless the team switched that off, and only when it names
+  // nothing of the team's. Failing quietly: it then waits on the page.
   private async sendByItself(finding: Finding): Promise<void> {
     if (finding.where === "unsure") return;
     if (finding.where === "app" && !this.options.signals()) return;
-    if (finding.where === "factory" && !this.read().sendToKobble) return;
-    await this.send(finding.id, finding.where).catch(() => undefined);
+    if (finding.where === "factory" && this.read().toKobble === "off") return;
+    await this.send(finding.id, finding.where, "itself").catch(() => undefined);
   }
 
   // Sends a finding where the team says: to Kobble, or as the app's signal.
-  async send(id: string, to: Exclude<Place, "unsure">): Promise<Finding> {
+  // By itself, a finding that names something of the team's is refused;
+  // sent by the team, that is taken out.
+  async send(
+    id: string,
+    to: Exclude<Place, "unsure">,
+    by: "team" | "itself" = "team",
+  ): Promise<Finding> {
     const finding = this.find(id);
     if (finding.status === "sent")
       throw new Refused("This finding was sent already.");
     const sent =
-      to === "app" ? this.toSignals(finding) : await this.toKobble(finding);
+      to === "app" ? this.toSignals(finding) : await this.toKobble(finding, by);
     return this.change(id, { status: "sent", sent, where: to });
   }
 
@@ -298,17 +314,18 @@ export class Retrospectives {
     return { to: "signals", ref: signal.id, url: null };
   }
 
-  private async toKobble(finding: Finding): Promise<Sent> {
-    const body = [
-      finding.what,
-      finding.why && `**Why it is Kobble's:** ${finding.why}`,
-      finding.evidence &&
-        `**From the trace:**\n\n\`\`\`\n${finding.evidence}\n\`\`\``,
-      `Seen ${String(finding.times)} ${finding.times === 1 ? "time" : "times"}, on Kobble ${this.options.version}. Found by a retrospective.`,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-    const post = await this.options.kobble.send(finding.title, body);
+  private async toKobble(
+    finding: Finding,
+    by: "team" | "itself",
+  ): Promise<Sent> {
+    const words = this.options.teamWords();
+    const { title, body } = publicPost(
+      finding,
+      words,
+      by,
+      this.options.version,
+    );
+    const post = await this.options.kobble.send(title, body);
     return { to: "kobble", ref: `#${String(post.number)}`, url: post.url };
   }
 
@@ -326,7 +343,7 @@ export class Retrospectives {
   }
 
   setSendToKobble(on: boolean): void {
-    this.write({ ...this.read(), sendToKobble: on });
+    this.write({ ...this.read(), toKobble: on ? "on" : "off" });
   }
 
   private find(id: string): Finding {

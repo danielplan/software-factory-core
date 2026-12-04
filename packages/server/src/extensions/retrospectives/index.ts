@@ -15,6 +15,7 @@ import {
 
 import { boardOf, FeedbackBoard } from "../../feedback/board.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
+import { teamWordsOf } from "./public-text.ts";
 import { Retrospectives } from "./retrospectives.ts";
 import { retrospectivesRoutes } from "./routes.ts";
 import {
@@ -52,6 +53,7 @@ export function serve(host: Host): Served {
     cwd: host.project,
     signals: () => host.plug("signals"),
     kobble: { send: (title, body) => board.send("bug", title, body) },
+    teamWords: () => teamWordsOf(host.project, host.factory),
     version: CORE_VERSION,
     changed: () => {
       host.changed("retrospectives");
