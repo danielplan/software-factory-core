@@ -27,6 +27,7 @@ import {
   withExtras,
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
+import { isVariantCard, movedVariant } from "./variant-places.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
 import { recommendedOf } from "./option-words.ts";
 import { type ConceptAct, newConcept } from "./concepts.ts";
@@ -251,6 +252,8 @@ function placedOrChosen(
   act: Extract<Act, { act: "choose" | "move" | "show" | "group" }>,
 ): Done {
   if (act.act === "group") return grouped(board, act.title, act.ids);
+  if (act.act === "move" && isVariantCard(act.id))
+    return movedVariant(board, act);
   const thing = thingOf(board, act.id);
   if (act.act === "show") return shown(board, thing, act.variant);
   if (act.act === "move")

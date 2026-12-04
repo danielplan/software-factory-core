@@ -7,7 +7,7 @@
 // Plain rules, so they are checked.
 
 import {
-  cardWidth,
+  PROTOTYPE_WIDTH,
   historyOf,
   type HistoryRow,
   type Made,
@@ -83,7 +83,7 @@ export function trailOf(made: Made, exploration: string): Trail {
   const slots = slotsOf([
     ...(folded.length > 0 ? [STUB] : []),
     ...shown.map(() => BOX),
-    cardWidth(made),
+    PROTOTYPE_WIDTH,
   ]);
   return {
     folded: [...folded].reverse(),
@@ -132,5 +132,5 @@ function arrowsOf(
 
 // The prototype's width on the board: its card and its earlier versions.
 export function prototypeWidth(made: Made): number {
-  return trailOf(made, "").width + cardWidth(made);
+  return trailOf(made, "").width + PROTOTYPE_WIDTH;
 }

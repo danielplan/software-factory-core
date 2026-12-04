@@ -1,7 +1,7 @@
 // A prototype on the board. With variants (a choice's options, other
-// ways), each is a box of its own side by side, with its own screen, Open,
-// phone and Choose this one (variant-row.tsx); nothing switches between
-// them. With one way only, what it is and its screen (prototype-view.tsx:
+// ways), each is a card of its own under this one, with its own screen,
+// Open, phone and Choose this one (variant-node.tsx); this card keeps what
+// is the whole prototype's. With one way only, what it is and its screen (prototype-view.tsx:
 // the live app while it runs, at a desktop's size, shrunk; Bigger opens it
 // full size; On your phone shows a QR code for the phone; being made, or a
 // sketch with Start in its middle). Then the made-up data shown, how it
@@ -13,7 +13,6 @@
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import type { NodeProps } from "@xyflow/react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TestResult, VersionRun } from "@/api/client";
@@ -26,10 +25,10 @@ import { OnYourPhone } from "./prototype-phone";
 import { States } from "./prototype-states";
 import { ShownVariant } from "./prototype-switches";
 import type { VersionActs } from "./prototype-history";
-import { cardWidth, type Made, variantCardsOf } from "./variant-cards";
+import { type Made, PROTOTYPE_WIDTH } from "./variant-cards";
 import { ARC, GAP, trailOf } from "./version-trail";
 import { CurrentVersion, VersionTrail } from "./version-boxes";
-import { VariantBoxes } from "./variant-row";
+import { useShownState } from "./shown-state";
 import { Shown, shownOf } from "./prototype-view";
 import { RunState } from "./prototype-run-state";
 import { StartNotes, startNotes } from "./start-setup";
@@ -53,7 +52,7 @@ function testWords(
 }
 
 // A prototype with one way only, and what it is; none when it has
-// variants to compare (each has a box of its own).
+// variants to compare (each has a card of its own).
 function oneWay(made: Made) {
   if ((made.variants?.length ?? 0) > 1) return null;
   const variant = made.variants?.[0];
@@ -63,7 +62,7 @@ function oneWay(made: Made) {
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
-  const [state, setState] = useState("");
+  const [state, setState] = useShownState(thing.id);
   if (thing.kind !== "prototype") return null;
   const run = page.runs.find((one) => one.version === thing.key);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
@@ -87,7 +86,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
         data={data}
         title={thing.name}
         tag={thing.key}
-        width={cardWidth(thing)}
+        width={PROTOTYPE_WIDTH}
         glow={run?.making === true}
         action={one && <BuildThis data={data} variant={one.variant} />}
       >
@@ -96,21 +95,15 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           startsFrom={thing.startsFrom}
           acts={acts}
         />
-        <Ways
-          made={thing}
-          exploration={page.exploration.id}
-          run={run}
-          state={state}
-          start={start}
-          canChoose={open && !run?.making}
-          onChoose={(key) => {
-            void act("choose-variant", { key: thing.key, variant: key });
-          }}
-        />
+        {one ? (
+          <OneWay made={thing} run={run} state={state} start={start} />
+        ) : (
+          <VariantsBelow made={thing} />
+        )}
         <States states={thing.states ?? []} shown={state} onPick={setState} />
         <StartNotes notes={notes} retry={tryStart} />
         <RunState run={run} retry={tryStart} />
-        <div className="flex min-h-7 items-center justify-between gap-2">
+        <div className="flex min-h-7 items-center justify-between gap-2 empty:hidden">
           <LastTest test={page.tests[thing.key] ?? null} />
           <TestIt page={page} prototype={thing.key} />
         </div>
@@ -119,31 +112,14 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
-// Its one way, or its variants side by side, each a box of its own.
-function Ways({
-  made,
-  exploration,
-  canChoose,
-  onChoose,
-  ...shown
-}: Readonly<{
-  made: Made;
-  exploration: string;
-  run: VersionRun | undefined;
-  state: string;
-  start: (() => Promise<unknown>) | null;
-  canChoose: boolean;
-  onChoose: (variant: string) => void;
-}>) {
-  if (oneWay(made)) return <OneWay made={made} {...shown} />;
+// With variants to compare: each is a card of its own, under this one.
+function VariantsBelow({ made }: Readonly<{ made: Made }>) {
+  const t = useTranslation().t;
+  const count = made.variants?.length ?? 0;
   return (
-    <VariantBoxes
-      made={made}
-      cards={variantCardsOf(made, exploration)}
-      {...shown}
-      canChoose={canChoose}
-      onChoose={onChoose}
-    />
+    <p className="text-xs text-muted-foreground">
+      {t("explore.board.versions.variantsBelow", { count })}
+    </p>
   );
 }
 

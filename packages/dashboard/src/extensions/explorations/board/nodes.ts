@@ -8,6 +8,8 @@ import type { Edge, Node } from "@xyflow/react";
 
 import type { ExplorationPage } from "../../../api/client.ts";
 import { ENGLISH } from "../../../i18n/messages.ts";
+import { VARIANT_WIDTH } from "./variant-cards.ts";
+import { variantCardId, variantEdges, variantsApart } from "./variant-nodes.ts";
 import { prototypeWidth } from "./version-trail.ts";
 
 export type Thing = ExplorationPage["board"]["things"][number];
@@ -22,8 +24,12 @@ export type ThingData = {
   // Placed by the layout (false until then: drawn invisibly, to be
   // measured first).
   placed: boolean;
+  // Where a person put it; none while the layout places it.
+  place: { x: number; y: number } | null;
+  // A variant's own card: its key (variant-nodes.ts).
+  variant?: string;
 };
-export type ThingNode = Node<ThingData, Thing["kind"]>;
+export type ThingNode = Node<ThingData, Thing["kind"] | "variant">;
 
 // What the team put on the board themselves is drawn on the board's own
 // layer (mine/), not as cards the layout places: their notes, their links,
@@ -42,7 +48,7 @@ export function onLayer(thing: Thing): boolean {
 // rest, so adding it moves nothing else and the view stays where it is.
 export const ownedByPerson = (n: ThingNode) =>
   n.data.thing.by === "person" &&
-  n.data.thing.place !== null &&
+  n.data.place !== null &&
   droppedCard(n.data.thing);
 
 // A card a person dropped onto the board: a picture or any other file.
@@ -84,7 +90,8 @@ export function widthOf(thing: Thing): number | undefined {
 export function shapeOf(node: ThingNode): string {
   const round = (value: number | undefined) =>
     value === undefined ? -1 : Math.round(value / 8) * 8;
-  const { place, group } = node.data.thing;
+  const { group } = node.data.thing;
+  const { place } = node.data;
   return `${node.id}:${String(round(node.measured?.width))}x${String(round(node.measured?.height))}:${place ? "fixed" : (group ?? "")}`;
 }
 
@@ -102,27 +109,54 @@ export function nodesOf(
       !(thing.kind === "goal" && unsaid(page) && !goalSaid(page)) &&
       !onLayer(thing),
   );
-  return drawn.map((thing) => {
-    const was = before.get(thing.id);
-    const width = widthOf(thing);
+  const nodeOf = (
+    thing: Thing,
+    card: { id: string; place: { x: number; y: number } | null },
+    variant?: string,
+  ): ThingNode => {
+    const was = before.get(card.id);
+    const width = variant ? VARIANT_WIDTH : widthOf(thing);
     return {
-      id: thing.id,
-      type: thing.kind,
-      position: thing.place ?? was?.position ?? { x: 0, y: 0 },
+      id: card.id,
+      type: variant ? "variant" : thing.kind,
+      position: card.place ?? was?.position ?? { x: 0, y: 0 },
       ...(width === undefined ? {} : { width }),
       data: {
         thing,
         page,
         pointed: marks.pointed === thing.id,
         attached: marks.attached.includes(thing.id),
-        placed: thing.place !== null || (was?.data.placed ?? false),
+        placed: card.place !== null || was?.data.placed === true,
+        place: card.place,
+        ...(variant ? { variant } : {}),
       },
-      // What is inside takes the mouse; a thing is dragged by its bar (a
-      // sticky note anywhere).
-      ...(thing.kind === "note" ? {} : { dragHandle: ".thing-handle" }),
-      ...(was?.measured ? { measured: was.measured } : {}),
+      ...dragAndSize(thing, was),
     };
-  });
+  };
+  return drawn.flatMap((thing) => [
+    nodeOf(thing, { id: thing.id, place: thing.place }),
+    // A prototype's variants to compare: each a card of its own.
+    ...variantsApart(thing).map(({ key }) =>
+      nodeOf(
+        thing,
+        {
+          id: variantCardId(thing.id, key),
+          place:
+            (thing.kind === "prototype" && thing.variantPlaces?.[key]) || null,
+        },
+        key,
+      ),
+    ),
+  ]);
+}
+
+// What is inside takes the mouse; a thing is dragged by its bar (a sticky
+// note anywhere). Its size as measured before.
+function dragAndSize(thing: Thing, was: ThingNode | undefined) {
+  return {
+    ...(thing.kind === "note" ? {} : { dragHandle: ".thing-handle" }),
+    ...(was?.measured ? { measured: was.measured } : {}),
+  };
 }
 
 // The problem is not said yet and nothing points to or from it.
@@ -147,7 +181,7 @@ export function edgesOf(page: ExplorationPage): Edge[] {
       .filter((thing) => thing.kind === "prototype" && thing.agreed)
       .map((thing) => thing.id),
   );
-  return page.board.links.map((link) => {
+  const edges = page.board.links.map((link) => {
     const colour = agreed.has(link.to) ? "#12a594" : "#b6bccb";
     return {
       id: link.id,
@@ -160,6 +194,8 @@ export function edgesOf(page: ExplorationPage): Edge[] {
       markerEnd: { type: "arrowclosed" as const, color: colour },
     };
   });
+  // An arrow into a prototype whose variants are cards: into each.
+  return variantEdges(edges, page.board.things);
 }
 
 // A thing's name in a few words, for the chips of what is attached.

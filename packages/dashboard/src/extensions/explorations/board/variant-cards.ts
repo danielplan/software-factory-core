@@ -1,6 +1,6 @@
-// A prototype's variants as boxes of their own, side by side in its frame
-// (only while there are two or more to compare: once one is chosen the
-// others go), each with its newest picture; and its history, newest first,
+// A prototype's variants, each a card of its own on the board (only while
+// there are two or more to compare: once one is chosen the others go), each
+// with its newest picture; and its history, newest first,
 // each version numbered, the current one marked, with its picture. Plain
 // rules, so they are checked.
 
@@ -29,12 +29,10 @@ export type HistoryRow = {
   picture: string | null;
 };
 
-// A variant box's width (its screen and padding), the gap between them,
-// and the frame's padding.
-const CARD = 518;
-const GAP = 12;
-const PADDING = 26;
-// The prototype's card without variants to compare.
+// A variant's own card on the board: its screen and padding.
+export const VARIANT_WIDTH = 518;
+// The prototype's card (its earlier versions stand beside it:
+// version-trail.ts).
 export const PROTOTYPE_WIDTH = 520;
 
 // A version's picture of a variant ("" when it had none to switch
@@ -69,15 +67,6 @@ export function variantCardsOf(made: Made, exploration: string): VariantCard[] {
     difference: one.difference,
     picture: newestPicture(made, exploration, one.key),
   }));
-}
-
-// The prototype's card, wide enough for its variants' boxes side by side
-// (its earlier versions beside it: version-trail.ts).
-export function cardWidth(made: Made): number {
-  const count = (made.variants?.length ?? 0) > 1 ? (made.variants ?? []) : [];
-  if (count.length === 0) return PROTOTYPE_WIDTH;
-  const width = count.length * CARD + (count.length - 1) * GAP + PADDING;
-  return Math.max(PROTOTYPE_WIDTH, width);
 }
 
 // The history, newest first.
