@@ -16,7 +16,7 @@
   },
   "sendToKobble": {
     "title": "Send the factory's problems to Kobble by themselves",
-    "about": "Kobble's feedback board is public, and a finding shows a little of what was built. Off: they wait here for you to send them."
+    "about": "On from the start. Only Kobble's own problems are sent, in general words, to its public feedback board: never your company's or products' names, paths, data or the lines from the trace. A finding that names something of yours waits here. Off: they all wait here for you to send them."
   },
   "open": "To look at",
   "noneOpen": "Nothing to look at. Problems found in the next built cards show here.",
