@@ -57,6 +57,24 @@ test("each starter is a product with its standards, checks and blueprint", () =>
   }
 });
 
+// The project's lefthook.yml, the core's, is the one hook system (decision
+// 0033): a product brings no hooks of its own.
+test("no starter brings a git hook system of its own", () => {
+  for (const { kit } of STARTERS) {
+    const folder = kit.starter ?? "";
+    for (const own of [".husky", "lefthook.yml", ".simple-git-hooks.json"])
+      assert.ok(!existsSync(join(folder, own)), `${kit.id}: ${own}`);
+    const data = readJson(join(folder, "package.json"));
+    const packages = {
+      ...(data.dependencies as Record<string, string> | undefined),
+      ...(data.devDependencies as Record<string, string> | undefined),
+    };
+    for (const hooks of ["husky", "lefthook", "simple-git-hooks"])
+      assert.ok(!(hooks in packages), `${kit.id}: ${hooks}`);
+    assert.equal(scriptsOf(folder).prepare, undefined, kit.id);
+  }
+});
+
 test("the starters with a prototype mode check that the real app has none of it", () => {
   for (const { kit } of STARTERS.filter((s) => s.prototype)) {
     const folder = kit.starter ?? "";

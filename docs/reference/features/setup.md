@@ -96,6 +96,17 @@ bring the team's own hooks into `factory/hooks.yml`; a script the core
 replaced is named with its old value. `software-factory check` says when one
 of these files was changed by hand.
 
+Lefthook is the one hook system
+([decision 0033](../../decisions/0033-lefthook-is-the-one-hook-system.md)):
+where husky is still in the project's top or a product's folder (`.husky/`,
+the `husky` package or key, a `prepare` that runs it, git's `core.hooksPath`
+into `.husky`), setup and every upgrade remove it. The commands of its
+hooks that the core's `lefthook.yml` does not run already go into
+`factory/hooks.yml` as jobs named `<hook> (from husky)`; when that file has
+one of the same hooks already, they go in `factory/hooks-from-husky.yml`
+for the owner to bring over. `software-factory check` says where husky is
+still there.
+
 ## How a new product is made
 
 Each new product is a job the page shows while it works, in this order:
