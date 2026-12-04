@@ -30,3 +30,15 @@ export function noPickWords(words: string | undefined): void {
       `“${words}” says which one you recommend: leave that out of the words and give it as \`recommended\` (the card shows its badge).`,
     );
 }
+
+// The option recommended, by its letter; one the choice has not refused.
+export function recommendedOf(
+  options: { key: string }[],
+  key: string | undefined,
+): string | undefined {
+  const letter = key?.trim().toUpperCase();
+  if (!letter) return undefined;
+  if (!options.some((one) => one.key === letter))
+    throw new Refused(`There is no option ${letter} to recommend.`);
+  return letter;
+}

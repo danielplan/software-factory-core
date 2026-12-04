@@ -26,12 +26,17 @@ up; longer is refused, and the trade-offs go in the table). The card shows
 these words whole; only longer words on older boards are folded to two
 lines with a **More**. Which option Doodle recommends is its
 `recommended`, never written into the words ("My pick: …" is refused). One
-living diagram (Mermaid), drawn top to bottom with at most four boxes side
-by side, shown at its natural size so its words read at the board's size:
-its card grows with it up to 760 pixels wide, a bigger one shows a part of
-it with a line saying so, and a click on it (or Open large) shows it whole
-in a dialog with zoom (`diagram-size.ts`, `diagram-view.tsx`); the plan's
-pictures open the same way. **Concept cards**
+living diagram (Mermaid), drawn top to bottom with about ten boxes and at
+most four side by side (subgraphs too); the server refuses one with more
+than 12 boxes (`diagram-boxes.ts`, the plan's pictures too), so Doodle
+splits it into two. A diagram on the board is always shown whole, never
+cut: at its natural size when it fits, so its words read at the board's
+size, its card growing with it up to 1100 pixels wide and 800 tall; a
+bigger one shrunk to fit, keeping its shape, but never below three
+quarters (its words stay at least 9 pixels), and past that its card grows
+further; the board's layout makes room for the grown card. A click on it
+(or Open large) shows it in a dialog with zoom (`diagram-size.ts`,
+`diagram-view.tsx`); the plan's pictures open the same way. **Concept cards**
 (below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards

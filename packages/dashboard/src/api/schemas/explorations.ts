@@ -14,10 +14,10 @@ import {
   expertReplySchema,
   tinkerJobSchema,
 } from "../../../../core/src/kobble/conversation.ts";
+import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
 import {
   boardSchema,
   explorationSchema,
-  TEST_STATUSES,
 } from "../../../../core/src/kobble/schemas.ts";
 import {
   estimateSchema,

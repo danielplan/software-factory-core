@@ -18,7 +18,7 @@
   },
   "sendToKobble": {
     "title": "Invia da soli a Kobble i problemi della fabbrica",
-    "about": "La bacheca dei feedback di Kobble è pubblica e una segnalazione mostra un po' di ciò che è stato costruito. Spento: restano qui finché non li invii tu."
+    "about": "Acceso fin dall'inizio. Solo i problemi di Kobble stesso vengono inviati, con parole generali, alla sua bacheca dei feedback pubblica: mai i nomi della tua azienda o dei prodotti, percorsi, dati o le righe della traccia. Una segnalazione che nomina qualcosa di tuo resta qui. Spento: restano tutte qui finché non le invii tu."
   },
   "open": "Da guardare",
   "noneOpen": "Niente da guardare. I problemi trovati nelle prossime card costruite compaiono qui.",

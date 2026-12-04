@@ -226,14 +226,12 @@ export {
   type Heard,
   type KobblePersona,
   type KobbleSignal,
-  type PersonaTest,
   SIGNAL_SOURCES,
   SIGNAL_TYPES,
   type SignalStep,
-  type TestDay,
-  type TestStep,
   type Thing,
 } from "./kobble/schemas.ts";
+export type { PersonaTest, TestDay, TestStep } from "./kobble/persona-tests.ts";
 export type { SyncState } from "./kobble/read-position.ts";
 export {
   REPRO_BODY_MOST,
