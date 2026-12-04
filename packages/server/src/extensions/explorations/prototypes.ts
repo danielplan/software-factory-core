@@ -32,6 +32,7 @@ import {
   notWhileMade,
   released,
   runsAt,
+  unbusyIn,
 } from "./looks.ts";
 import type { Told } from "./made.ts";
 
@@ -39,7 +40,6 @@ import {
   prototypeOf,
   choicePrototype,
   runsShown,
-  type Made,
   markedIn,
   freeVariant,
   withVariant,
@@ -50,7 +50,7 @@ import { cutOffAsks } from "./cut-off.ts";
 import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
-import { heldForTests } from "./test-wait.ts";
+import { TestHolds } from "./test-wait.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -79,9 +79,15 @@ export class ExplorationPrototypes {
   // Where each maker starts, as the kobold who asked for it read the code
   // (taken by the maker it was given to).
   private readonly starts = new Map<string, string>();
+  // What waits for a persona's test of the prototype to end.
+  private readonly holds: TestHolds;
 
   constructor(options: PrototypesOptions) {
     this.options = options;
+    this.holds = new TestHolds({
+      ...options,
+      start: (...asked) => this.startChange(...asked),
+    });
     this.mode = new PrototypeMode({
       project: options.project,
       root: options.root,
@@ -155,7 +161,7 @@ export class ExplorationPrototypes {
   ): Started {
     const store = this.options.store();
     const board = store.board(exploration.id);
-    const made = this.unbusy(board, exploration.id, key);
+    const made = unbusyIn(board, key, this.mode.runOf(exploration.id, key));
     const added = withVariant(made, { key: freeVariant(board, made), ...way });
     store.saveBoard(exploration.id, withThing(board, added.made));
     const asked = `Add variant ${added.key} (“${way.name}”): ${way.difference}. Keep the other variants as they are.`;
@@ -166,17 +172,10 @@ export class ExplorationPrototypes {
   deeper(exploration: Exploration, key: string, keep: string, ways: Way[]) {
     const store = this.options.store();
     const board = store.board(exploration.id);
-    const dug = deeperIn(this.unbusy(board, exploration.id, key), keep, ways);
+    const made = unbusyIn(board, key, this.mode.runOf(exploration.id, key));
+    const dug = deeperIn(made, keep, ways);
     store.saveBoard(exploration.id, withThing(board, dug.made));
     return { keys: dug.keys, start: this.run(exploration, key, dug.request) };
-  }
-
-  // A prototype that is not being made, or why it cannot be changed now.
-  private unbusy(board: Board, exploration: string, key: string): Made {
-    const made = prototypeOf(board, key);
-    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-    notWhileMade(this.mode.runOf(exploration, key));
-    return made;
   }
 
   private begin(
@@ -251,6 +250,7 @@ export class ExplorationPrototypes {
   }
 
   close(): void {
+    this.holds.close();
     this.mode.close();
   }
 
@@ -306,10 +306,8 @@ export class ExplorationPrototypes {
   // A maker run on a prototype already there (a change, a variant added,
   // digging deeper): after a persona's test of it (test-wait.ts).
   private run(exploration: Exploration, key: string, request: string) {
-    const start = () => this.startChange(exploration, key, request);
-    if (heldForTests(this.options, exploration.id, key, start))
-      return "afterTest";
-    return start();
+    if (this.holds.held(exploration, key, request)) return "afterTest";
+    return this.startChange(exploration, key, request);
   }
 
   private startChange(
@@ -329,11 +327,14 @@ export class ExplorationPrototypes {
     return "now";
   }
 
-  // Every maker the factory closed on, picked up again (cut-off.ts).
+  // Every maker the factory closed on, picked up again (cut-off.ts), and
+  // what waited for a persona's test then (test-wait.ts).
   pickUpCutOff(): void {
     const making = (id: string, key: string) => this.mode.runOf(id, key).making;
     for (const one of cutOffAsks(this.options, making))
       this.begin(one.exploration, one.board, one.key, one.change, true);
+    // What waited for a persona's test: in the order asked.
+    this.holds.pickUp();
   }
 
   private async making(

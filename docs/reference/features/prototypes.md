@@ -89,7 +89,9 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   prototype: what Tinker was asked and its conversation are saved beside
   the copy as it starts, and when the factory starts again it picks Tinker
   up in the same copy and conversation, told to look at its uncommitted
-  edits and carry on (`cut-off.ts`).
+  edits and carry on (`cut-off.ts`); what was asked of Tinker while a
+  persona tested the prototype is kept on the board and made then too
+  (`test-wait.ts`).
 - The branch is pushed to origin once committed, so a teammate's computer
   opens it too; when it cannot be, the board says it is only on this
   computer. **Open** runs it with the product's prototype command, one at a
