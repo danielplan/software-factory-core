@@ -254,10 +254,34 @@ test("a phone app's lane: narrow, tall boxes that fit a phone's screen", () => {
       },
       box.live ? PHONE_TIP : PHONE_BOX,
     );
-  // Narrower than the same lane on a computer's screen.
-  assert.ok(laneWidth(lane, "phone") < laneWidth(lane));
+  // The ideas compared stand side by side, in one row of phones.
+  assert.equal(size.height, PHONE_TIP.height);
+  assert.equal(laneWidth(lane, "phone"), 2 * PHONE_TIP.width + 36 + FRAMED);
+  // On a computer's screen they stay one above the other.
+  assert.ok(laneSize(lane).height > TIP.height);
   // A computer's page keeps its shape on the card.
   const desktop = FRAMES.desktop;
   assert.equal(desktop.shown.width, TIP.width);
   assert.equal(desktop.page.width * desktop.scale, desktop.shown.width);
+});
+
+test("phone ideas compared after a path: side by side, a line over the first into the next", () => {
+  const lane = laneOf(
+    prototype([
+      ...compared,
+      chose("B", "A"),
+      version("4444444", {}, ["B", "C"]),
+    ]),
+    "X-1",
+  );
+  const size = laneSize(lane, "phone");
+  const [kept, b, c] = lane.boxes.map((box) => size.at.get(box.id));
+  assert.ok(kept && b && c);
+  assert.deepEqual([b.y, c.y], [0, 0]);
+  assert.ok(c.x > b.x + b.width);
+  // Into B straight on; into C over B's top and down into C.
+  const [intoB, intoC] = size.paths.slice(-2).map((one) => one.d);
+  assert.match(intoB ?? "", /^M [\d.]+ 56 H [\d.]+$/);
+  assert.match(intoC ?? "", / V 0$/);
+  assert.equal(size.fork?.x, kept.x + kept.width + 18);
 });

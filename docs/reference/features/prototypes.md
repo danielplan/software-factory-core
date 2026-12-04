@@ -54,7 +54,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   app; a kit's `screen`, or the product's own `screen` in `product.json`)
   the live screen, the sketch, Tinker at work and the pictures are a phone
   (390 × 844 at half size in a phone-shaped frame), the app in its own
-  mobile layout, and the lane's boxes are narrow and tall; a web product
+  mobile layout, and the lane's boxes are narrow and tall, the ideas compared side by side in one row (the line into each past the first goes over the top of the ones before it); a web product
   keeps a computer's screen (1280 × 800 shrunk to the card). Which product
   is read from what the prototype's branch changed against the base branch;
   with none changed, a phone only when every product with a screen is a
