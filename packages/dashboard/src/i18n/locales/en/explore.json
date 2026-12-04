@@ -220,7 +220,7 @@
     },
     "lane": {
       "version": "v{{n}}",
-      "pick": "Pick this",
+      "pick": "Keep {{keep}}, drop {{drop}}",
       "pickHint": "Keep this variant: the lane goes on with it, and the other rows and their code go"
     }
   },

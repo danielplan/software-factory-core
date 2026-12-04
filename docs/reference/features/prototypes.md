@@ -31,7 +31,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   earlier version the next change starts from, its last persona test. With
   one version and one way, the lane is its one live screen, lightly framed.
 - **Variants fork the lane**: from the version they started at, one row
-  each, each row's tip that variant live with **Pick this**. The arrow from
+  each, each row's tip that variant live with **Keep A, drop B**. The arrow from
   the choice the variants answer meets the lane at the fork. Picking keeps
   that variant as the prototype's baseline, as Doodle's `keep_variant`
   does: the other rows go, their variants dropped from the code, in one

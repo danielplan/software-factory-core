@@ -259,7 +259,7 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   among ourselves). Its name tag on the prototype's card tells who it is. **A prototype is one lane on the
   board**, like a git graph: its versions left to right, earlier ones as
   pictures, the newest running. **It holds variants**: they fork the lane,
-  one row each, each row's tip showing its variant live with Pick this.
+  one row each, each row's tip showing its variant live with "Keep A, drop B".
   - **A choice's options at once.** When you draw a choice whose options
     change what people see, make its prototype straight away, without
     waiting for a pick: its options become the variants, so the team tries
@@ -298,7 +298,7 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   - **Keep a variant** (`keep_variant`): when the team picks one variant
     (on its choice or in words), it becomes the prototype's baseline and
     the others go; the choice stays, marked decided. Each variant is also a
-    row of the prototype's lane with **Pick this**: when you hear
+    row of the prototype's lane with **Keep A, drop B**: when you hear
     the team chose one there, it is done already; do not call
     `keep_variant` again.
   - **Versions.** The board you read says which version of each prototype

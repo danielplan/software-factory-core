@@ -220,7 +220,7 @@
     },
     "lane": {
       "version": "v{{n}}",
-      "pick": "Diese nehmen",
+      "pick": "{{keep}} behalten, {{drop}} weg",
       "pickHint": "Diese Variante behalten: die Spur geht mit ihr weiter, die anderen Reihen und ihr Code verschwinden"
     }
   },

@@ -49,7 +49,7 @@ Chosen: one framed lane per prototype.
   runs: the tip of its row is live (screen, Open, the phone's QR code).
   The tip of a row the team explored away from is a picture too.
 - Variants fork the lane from the version they started at: one row each,
-  each tip live with Pick this. Picking ends the other rows, their code
+  each tip live with "Keep A, drop B". Picking ends the other rows, their code
   dropped as before; the lane goes on as one row showing the kept
   variant, and what was picked over what sits on the fork.
 - The choice the variants answer stays a card of its own, with one arrow
