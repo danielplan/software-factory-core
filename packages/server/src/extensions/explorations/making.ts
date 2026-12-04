@@ -46,6 +46,12 @@ type MakeOn = {
   mark: (now: { opens?: string; states?: string[] }) => void;
   // Whether it starts and its page answers, once it is made.
   runs: () => Promise<Runs>;
+  // The version it made, for the prototype's history.
+  versioned?: (version: {
+    commit: string;
+    said: string;
+    runs: boolean;
+  }) => void;
 };
 
 export async function makeOne(on: MakeOn): Promise<void> {
@@ -112,6 +118,7 @@ async function makeWith(on: MakeOn): Promise<void> {
     ready: on.ready,
     failed: on.failed,
     runs: on.runs,
+    ...(on.versioned ? { versioned: on.versioned } : {}),
   });
 }
 

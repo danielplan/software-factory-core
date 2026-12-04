@@ -15,6 +15,7 @@ import { extrasLines } from "./choice-modes.ts";
 import { differenceOf, noPickWords } from "./option-words.ts";
 import { ownLine } from "./own-lines.ts";
 import { goalWords } from "./goals.ts";
+import { prototypeWords } from "./prototype-words.ts";
 
 export type Option = { key: string; name: string; difference: string };
 // A row of a choice's table: a point the options are compared on, each
@@ -291,7 +292,7 @@ function line(
     case "choice":
       return choiceLine(head, thing);
     case "prototype":
-      return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${versionWords(thing)}${changeWords(thing)}`;
+      return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${prototypeWords(thing)}`;
     case "diagram":
       return `${head}: ${thing.title}`;
     case "concept":
@@ -300,43 +301,6 @@ function line(
     default:
       return ownLine(head, thing, exploration, all);
   }
-}
-
-// A prototype's variants, and the one the team looks at.
-function versionWords(made: Extract<Thing, { kind: "prototype" }>): string {
-  const variants = made.variants ?? [];
-  if (variants.length < 2) return "";
-  const lines = variants.map(
-    (one) =>
-      `    ${one.key}. ${one.name}: ${one.difference || "—"}${one.key === made.variant ? " (shown)" : ""}`,
-  );
-  return ["; variants:", ...lines].join("\n");
-}
-
-// What the team asked to change on a prototype, in order, so the kobold
-// sees how long the chain is and where it started; long ones keep the
-// first and the last few.
-function changeWords(made: Extract<Thing, { kind: "prototype" }>): string {
-  const changes = made.changes ?? [];
-  if (changes.length === 0) return "";
-  const short = (one: string) =>
-    one.length > 120 ? one.slice(0, 119) + "…" : one;
-  const shown =
-    changes.length > 6
-      ? [
-          ...changes
-            .slice(0, 2)
-            .map((one, at) => `    ${String(at + 1)}. ${short(one)}`),
-          "    …",
-          ...changes
-            .slice(-3)
-            .map(
-              (one, at) =>
-                `    ${String(changes.length - 2 + at)}. ${short(one)}`,
-            ),
-        ]
-      : changes.map((one, at) => `    ${String(at + 1)}. ${short(one)}`);
-  return [`; changed ${String(changes.length)} times:`, ...shown].join("\n");
 }
 
 // A sketch card's marks are told with the card, and the marks on any other

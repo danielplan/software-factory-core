@@ -18,7 +18,6 @@ import { removeIdeaCopies } from "../../prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
-import { withThing } from "./board-things.ts";
 import { MakerDesk } from "./maker-desk.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
@@ -32,25 +31,24 @@ import {
   notWhileMade,
   released,
   runsAt,
-  unbusyIn,
+  stopRuns,
 } from "./looks.ts";
-import type { Told } from "./made.ts";
+import { NOBODY_TOLD, type Told } from "./made.ts";
 
 import {
   prototypeOf,
   choicePrototype,
   runsShown,
   markedIn,
-  freeVariant,
-  withVariant,
 } from "./versions.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { deeperIn, type Way } from "./deeper.ts";
 import { cutOffAsks } from "./cut-off.ts";
 import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
+import { goBackIn } from "./history.ts";
+import { VersionKeeping } from "./version-keeping.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -81,6 +79,8 @@ export class ExplorationPrototypes {
   private readonly starts = new Map<string, string>();
   // What waits for a persona's test of the prototype to end.
   private readonly holds: TestHolds;
+  // Its versions: kept, chosen between, gone back to.
+  private readonly versions: VersionKeeping;
 
   constructor(options: PrototypesOptions) {
     this.options = options;
@@ -96,6 +96,11 @@ export class ExplorationPrototypes {
         copyOfVersion(options, this.worldUrl, exploration, key),
     });
     this.startUp = new StartUp({ ...options, mode: this.mode });
+    this.versions = new VersionKeeping({
+      ...options,
+      mode: this.mode,
+      run: (...asked) => this.run(...asked),
+    });
   }
 
   // Where the server answers the made-up worlds (the exploration's id is
@@ -152,30 +157,22 @@ export class ExplorationPrototypes {
     return { board: saved, key: planned.key, start: begun };
   }
 
-  // Another way: a variant added to the prototype, made in its copy beside
-  // the others; the new variant's letter, and how its making starts.
-  another(
-    exploration: Exploration,
-    key: string,
-    way: { name: string; difference: string },
-  ): Started {
-    const store = this.options.store();
-    const board = store.board(exploration.id);
-    const made = unbusyIn(board, key, this.mode.runOf(exploration.id, key));
-    const added = withVariant(made, { key: freeVariant(board, made), ...way });
-    store.saveBoard(exploration.id, withThing(board, added.made));
-    const asked = `Add variant ${added.key} (“${way.name}”): ${way.difference}. Keep the other variants as they are.`;
-    return { key: added.key, start: this.run(exploration, key, asked) };
+  // Another way: a variant added (version-keeping.ts).
+  another(...asked: Parameters<VersionKeeping["another"]>) {
+    return this.versions.another(...asked);
   }
 
-  // Dig deeper: the kept variant as the base, new variants refining it.
-  deeper(exploration: Exploration, key: string, keep: string, ways: Way[]) {
-    const store = this.options.store();
-    const board = store.board(exploration.id);
-    const made = unbusyIn(board, key, this.mode.runOf(exploration.id, key));
-    const dug = deeperIn(made, keep, ways);
-    store.saveBoard(exploration.id, withThing(board, dug.made));
-    return { keys: dug.keys, start: this.run(exploration, key, dug.request) };
+  // Dig deeper, or keep a variant as the baseline (version-keeping.ts).
+  deeper(...asked: Parameters<VersionKeeping["deeper"]>) {
+    return this.versions.deeper(...asked);
+  }
+
+  // Go back to an earlier version: its code again as a new version on top
+  // (nothing later is lost), once Tinker and a persona's test are done
+  // with the prototype, in line like a change.
+  goBack(exploration: Exploration, key: string, commit: string): ChangeStart {
+    const asked = this.versions.asked(exploration.id, key, commit);
+    return this.run(exploration, key, asked);
   }
 
   private begin(
@@ -217,12 +214,10 @@ export class ExplorationPrototypes {
     persona?: string,
   ): Promise<VersionRun> {
     this.options.worlds.startFor(exploration, persona);
-    for (const run of this.mode.view())
-      if (
-        !(run.idea === exploration && run.version === key) &&
-        ["running", "starting"].includes(run.state)
-      )
-        await this.mode.stop(run.idea, run.version);
+    await stopRuns(
+      this.mode,
+      (run) => run.idea !== exploration || run.version !== key,
+    );
     return this.startUp.open(exploration, key);
   }
 
@@ -243,9 +238,7 @@ export class ExplorationPrototypes {
   // Handed off or dropped: its prototypes stop and their copies go; the
   // branches stay (the builder builds from the agreed one).
   async removeAll(exploration: string): Promise<void> {
-    for (const run of this.mode.view(exploration))
-      if (["running", "starting"].includes(run.state))
-        await this.mode.stop(run.idea, run.version);
+    await stopRuns(this.mode, (run) => run.idea === exploration);
     removeIdeaCopies(this.options.project, exploration);
   }
 
@@ -257,12 +250,7 @@ export class ExplorationPrototypes {
   // Who is told when Tinker starts on a prototype, of a change that waits
   // for it, when it is made and when it could not be (the conversation,
   // where Tinker says so).
-  private told: Told = {
-    started: null,
-    queued: null,
-    ready: null,
-    failed: null,
-  };
+  private told: Told = NOBODY_TOLD;
 
   whenDone(told: Told): void {
     this.told = told;
@@ -322,9 +310,22 @@ export class ExplorationPrototypes {
       this.told.queued?.(exploration.id, key, request);
       return "waits";
     }
+    if (goBackIn(request)) {
+      void this.versions.goingBack(exploration.id, key, request).then(() => {
+        this.nextInLine(exploration, key);
+      });
+      return "now";
+    }
     const board = this.options.store().board(exploration.id);
     this.begin(exploration, board, key, request);
     return "now";
+  }
+
+  // What waited for the prototype, once it is free: a change for Tinker,
+  // or going back.
+  private nextInLine(exploration: Exploration, key: string): void {
+    const next = this.desk.waiting(exploration.id, key);
+    if (next) this.startChange(exploration, key, next);
   }
 
   // Every maker the factory closed on, picked up again (cut-off.ts), and
@@ -371,9 +372,8 @@ export class ExplorationPrototypes {
             prototypeOf(this.options.store().board(exploration.id), key) ??
             made,
         }),
+      versioned: this.versions.whenMade(exploration.id, key, change),
     });
-    const next = this.desk.waiting(exploration.id, key);
-    const store = this.options.store();
-    if (next) this.begin(exploration, store.board(exploration.id), key, next);
+    this.nextInLine(exploration, key);
   }
 }

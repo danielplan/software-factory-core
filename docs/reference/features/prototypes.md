@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Explorations](explorations.md)
 
-**Type:** Reference · Answers: how does Tinker make an exploration's prototype in the real app, with variants and states, and what data does it run on?
+**Type:** Reference · Answers: how does Tinker make an exploration's prototype in the real app, with variants and states, how does the team compare and choose variants and go back to an earlier version, and what data does it run on?
 
 ## What it does
 
@@ -19,6 +19,25 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   with really different results; when a familiar, obvious way fits, the
   prototype has that one variant and the team can ask for another way. Each variant may show its **states**
   too (empty, loading, a problem, many items: `?state=<name>`).
+- **Each variant is a card of its own** on the prototype's card, side by
+  side, so they are easy to compare (`variant-row.tsx`): its picture, its
+  letter and name, how it differs in a line, **Try it** (it shows on the
+  prototype's screen below), **Open** (that variant in a new tab, while the
+  prototype runs) and **Choose this one**. Choosing keeps that variant as
+  the prototype's baseline, as Doodle's `keep_variant` does: the other
+  variants go from the board (their cards with them) and from the code, in
+  one short Tinker run; the choice the variants answer is marked with it,
+  and Doodle hears it with the team's next words. What was chosen over
+  what stays as a note in the history, not as cards. Choose is off while
+  Tinker is on the prototype; chosen while a persona tests it, its code
+  changes once the test is done.
+- **Pictures of each version.** Once a version Tinker made runs, each of
+  its variants is photographed in the background (Playwright, at a
+  computer's width, as the usage log's pictures are), kept on this computer
+  only in `kobble/explorations/<id>/looks/versions/` (not in git). A
+  variant card shows its newest picture, a sketch with its letter until
+  there is one; a teammate's computer, without the pictures, shows the
+  sketch.
 - Doodle asks for a change (`change_prototype`), another way
   (`another_way`) or, once the team picks one variant, new variants refining
   it (`dig_deeper`: as many as there are really different refinements, one
@@ -92,6 +111,31 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   edits and carry on (`cut-off.ts`); what was asked of Tinker while a
   persona tested the prototype is kept on the board and made then too
   (`test-wait.ts`).
+- **History.** Every version is kept with the prototype on the board (its
+  `history`, oldest first, the newest 60): each Tinker run (a commit on its
+  branch: when, what was asked, Tinker's own line), each choice of a variant
+  over the others (a note, no commit), and each going back. A version keeps
+  what the board said of the prototype then (its name, variants, page and
+  states). The prototype's card has the history folded under it: newest
+  first, numbered, the current version marked, with its picture.
+- **Go back to this version** makes an earlier version the prototype
+  again, as a new version on top: the old version's files become a new
+  commit on the branch (`git read-tree` of its commit, then committed and
+  pushed), so every later version stays and can be gone back to as well.
+  The board's record of the prototype (its variants too) is as it was
+  then, the version's pictures are the new one's, and a prototype that ran
+  is started again on it. Going back waits like any work of Tinker's: while
+  Tinker is on the prototype it is next in line, on its own (changes asked
+  before it are made first, together; those after it, after); while a
+  persona tests it, it waits for the test to end (`test-wait.ts`). It is
+  never handed to Tinker (`history.ts`, `version-keeping.ts`,
+  `going-back.ts`; [decision 0028](../../decisions/0028-variants-as-cards-versions-go-back-on-top.md)).
+- **Doodle and the Expert know the current version**: the board they read
+  says, for each prototype, which version is current (and when the team went
+  back to an earlier one) and its history in short lines
+  (`prototype-words.ts`).
+- A variant chosen and a version gone back to are in the usage log
+  (`variant-chosen`, `version-restored`).
 - The branch is pushed to origin once committed, so a teammate's computer
   opens it too; when it cannot be, the board says it is only on this
   computer. **Open** runs it with the product's prototype command, one at a
@@ -137,13 +181,18 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 | Part       | Where                                                                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`    |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`          |
 | The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts` |
 | The copies | `packages/server/src/prototypes/`                                                                                                                                              |
 | The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                      |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card)                                                                                                 |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; its variants' cards `variant-row.tsx`, its history `prototype-history.tsx`)                     |
 
 ## Checked and not checked
 
 Checked by tests: prototypes, their copies and states, versions, digging
-deeper, worlds, picking up a maker after a restart. Not checked by a test: how good a prototype looks; the
+deeper, worlds, picking up a maker after a restart; the history, choosing a
+variant, going back (a new version with the old code, waiting for Tinker
+and for a test) and the board text with the current version
+(`prototype-history.test.ts`), the variant cards and the history list
+(`variant-cards.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.

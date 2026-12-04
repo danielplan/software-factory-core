@@ -1,16 +1,17 @@
 // A prototype on the board: its variants (a choice's options, other ways)
-// switched on top, outside the app, and its screen below, always the same
-// size: the live app while it runs (on its branch, on the page the change
+// as cards of their own side by side on top, to compare and choose one
+// (variant-row.tsx), and its screen below, always the same size: the live app while it runs (on its branch, on the page the change
 // is on, with the variant picked; at a desktop's size, shrunk; Bigger opens
 // it full size; On your phone shows a QR code for the phone), being made,
 // or a sketch with Start in its middle; how the
-// variant differs, what odd thing happened, and its last persona test.
-// Build this (on its bar) agrees to build it, with the variant shown.
+// variant differs, what odd thing happened, its last persona test, and its
+// history, folded (prototype-history.tsx). Build this (on its bar) agrees
+// to build it, with the variant shown.
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import type { NodeProps } from "@xyflow/react";
-import { Check, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -25,7 +26,10 @@ import { Making } from "./prototype-making";
 import { OnYourPhone } from "./prototype-phone";
 import { Starting } from "./prototype-starting";
 import { States } from "./prototype-states";
-import { Segment, ShownVariant, SwitchRow } from "./prototype-switches";
+import { ShownVariant } from "./prototype-switches";
+import { PrototypeHistory } from "./prototype-history";
+import { historyOf, variantCardsOf } from "./variant-cards";
+import { VariantRow } from "./variant-row";
 import { LiveScreen, SCREEN } from "./prototype-screen";
 import { StartNotes, startNotes } from "./start-setup";
 import type { ThingNode } from "./nodes";
@@ -126,6 +130,18 @@ function shownUrl(url: string, opens: string | undefined, picked: Picked) {
 
 type Picked = { variant: string; state: string };
 
+// Where a variant opens in a new tab, while the prototype runs.
+function variantUrl(
+  run: VersionRun | undefined,
+  opens: string | undefined,
+  state: string,
+) {
+  return (variant: string) =>
+    run?.state === "running" && run.url
+      ? shownUrl(run.url, opens, { variant, state })
+      : null;
+}
+
 // A prototype's variants (none when it is one way only) and the one shown:
 // the one picked here, at once, else the one the board keeps.
 function variantsOf(made: Made, picked: string | null) {
@@ -133,9 +149,7 @@ function variantsOf(made: Made, picked: string | null) {
     (made.variants?.length ?? 0) > 1 ? (made.variants ?? []) : [];
   const first = variants[0]?.key ?? "";
   const variant = variants.length > 0 ? (picked ?? made.variant ?? first) : "";
-  // The agreed one: the variant the board keeps, once the prototype is agreed.
-  const agreed = made.agreed ? (made.variant ?? variant) : undefined;
-  return { variants, variant, agreed };
+  return { variants, variant };
 }
 
 // What the frame shows: the live screen (with what the kobold does, while
@@ -180,13 +194,18 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const [picked, pick] = useState<string | null>(null);
   const [state, setState] = useState("");
   if (thing.kind !== "prototype") return null;
-  const { variants, variant, agreed } = variantsOf(thing, picked);
+  const { variants, variant } = variantsOf(thing, picked);
   const run = page.runs.find((one) => one.version === thing.key);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const shownRun = shownOf(run, thing.opens, { variant, state });
-  const about = variants.find((one) => one.key === variant);
+  const about = variants.find((one) => one.key === variant) ?? null;
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
+  const cards = variantCardsOf(thing, page.exploration.id, variant);
+  const show = (key: string) => {
+    pick(key);
+    void act("board", { do: { act: "show", id: thing.id, variant: key } });
+  };
   return (
     <Frame
       data={data}
@@ -195,23 +214,16 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       glow={run?.making === true}
       action={<BuildThis data={data} variant={variant} />}
     >
-      {variants.length > 0 && (
-        <Variants
-          variants={variants}
-          shown={variant}
-          agreed={agreed}
-          onPick={(key) => {
-            pick(key);
-            void act("board", {
-              do: { act: "show", id: thing.id, variant: key },
-            });
-          }}
-        />
-      )}
-      <ShownVariant
-        letter={about?.key}
-        name={about?.name}
-        difference={about?.difference ?? thing.difference}
+      <VariantsPart
+        made={thing}
+        cards={cards}
+        about={about}
+        url={variantUrl(run, thing.opens, state)}
+        canChoose={open && !run?.making}
+        onTry={show}
+        onChoose={(key) => {
+          void act("choose-variant", { key: thing.key, variant: key });
+        }}
       />
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <Shown
@@ -228,7 +240,35 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
         <LastTest test={page.tests[thing.key] ?? null} />
         <TestIt page={page} prototype={thing.key} />
       </div>
+      <PrototypeHistory
+        rows={historyOf(thing, page.exploration.id)}
+        canGoBack={open}
+        onGoBack={(commit) => {
+          void act("go-back", { key: thing.key, commit });
+        }}
+      />
     </Frame>
+  );
+}
+
+// The variants to compare, as cards; with one way only, what it is.
+function VariantsPart({
+  made,
+  about,
+  ...row
+}: Readonly<
+  {
+    made: Made;
+    about: { key: string; name: string; difference: string } | null;
+  } & Parameters<typeof VariantRow>[0]
+>) {
+  if (row.cards.length > 0) return <VariantRow {...row} />;
+  return (
+    <ShownVariant
+      letter={about?.key}
+      name={about?.name}
+      difference={(about ?? made).difference}
+    />
   );
 }
 
@@ -256,66 +296,5 @@ function LastTest({ test }: Readonly<{ test: TestResult | null }>) {
         </Link>
       )}
     </>
-  );
-}
-
-// The switch between a prototype's variants, outside the app: one short
-// segment each, its letter (its name on hover and under the switch), a tick
-// on the agreed one. Once one is agreed, the others are archived behind a
-// "+N" segment that shows them again; nothing is removed.
-function Variants({
-  variants,
-  shown,
-  agreed,
-  onPick,
-}: Readonly<{
-  variants: NonNullable<Made["variants"]>;
-  shown: string;
-  agreed: string | undefined;
-  onPick: (key: string) => void;
-}>) {
-  const b = useTranslation().t;
-  const [all, showAll] = useState(false);
-  const archived = agreed !== undefined && !all;
-  const listed = archived
-    ? variants.filter((one) => one.key === agreed)
-    : variants;
-  const others = variants.length - 1;
-  return (
-    <SwitchRow label={b("explore.board.variant")} role="tablist">
-      {listed.map((one) => (
-        <Segment
-          key={one.key}
-          role="tab"
-          on={one.key === shown}
-          title={[`${one.key} · ${one.name}`, one.difference]
-            .filter(Boolean)
-            .join(": ")}
-          onPick={() => {
-            onPick(one.key);
-          }}
-        >
-          {one.key}
-          {one.key === agreed && (
-            <Check aria-hidden className="size-3 flex-none text-[#197653]" />
-          )}
-        </Segment>
-      ))}
-      {agreed !== undefined && others > 0 && (
-        <Segment
-          on={false}
-          title={
-            archived
-              ? b("explore.board.showArchived", { n: others })
-              : b("explore.board.hideArchived")
-          }
-          onPick={() => {
-            showAll(archived);
-          }}
-        >
-          {archived ? `+${String(others)}` : "−"}
-        </Segment>
-      )}
-    </SwitchRow>
   );
 }

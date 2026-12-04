@@ -263,8 +263,9 @@ no words yet it is Doodle's first look again.
 ## The prototype
 
 When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
-prototype in the real app, with variants to switch between: see
-[prototypes](prototypes.md).
+prototype in the real app, with variants to compare side by side, each a
+card of its own with **Choose this one**, and a history of its versions to
+go back to: see [prototypes](prototypes.md).
 
 ## The goal first
 
@@ -397,7 +398,8 @@ Expert can be split again later.
   day, with what the prototype is for. A persona and Tinker never work on
   the same prototype at once: it is not tested while Tinker changes it, and
   whatever Tinker is asked meanwhile (a change, a variant added, digging
-  deeper, a variant kept, more options of its choice) waits until the test
+  deeper, a variant kept, more options of its choice, going back to an
+  earlier version) waits until the test
   is done, then starts by itself (`test-wait.ts`), in the order it was
   asked: one watcher a prototype, so the first asked starts Tinker and the
   others wait in line behind it. What waits is kept with the prototype on
@@ -544,5 +546,6 @@ answer a choice (`choice-modes.test.ts`), an option's short title
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
 writer, the ideas plug, the Expert in the chat (`expert.test.ts`), the goal first, the Goal card, the push-back in the usage log, the Expert's holes-only guide and the estimate only at hand-off (`exploration-goal.test.ts`), a prototype's changes in the board Doodle reads
-(`prototype-changes-text.test.ts`). Not checked by a test: what Doodle draws; that is
+(`prototype-changes-text.test.ts`), and its current version and history
+there (`prototype-history.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.

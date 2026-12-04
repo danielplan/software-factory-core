@@ -16,6 +16,7 @@ import {
   optionKey,
 } from "./plan.ts";
 
+import { optionSchema, prototypeFields } from "./prototype-fields.ts";
 import { reproSchema } from "./repro.ts";
 
 // An id that is also a file or folder name: letters, digits and dashes.
@@ -200,12 +201,6 @@ const common = {
   group: text.max(40).optional(),
 };
 
-const optionSchema = z.strictObject({
-  key: optionKey,
-  name: text,
-  difference: z.string(),
-});
-
 // A point a choice's options are compared on (what it costs, how much work
 // it is, where the data lives): a row of the choice's table, with each
 // option's cell by its letter.
@@ -249,33 +244,8 @@ export const thingSchema = z.discriminatedUnion("kind", [
     // The kobold's last words when it made it: what it changed, and every
     // library it added or piece it copied, so the build checks them.
     said: z.string().optional(),
-    // Its variants (a choice's options, and other ways), all made in this
-    // one copy; which one shows is chosen outside the app, by the page
-    // address (?variant=<key>). Without them, it is one way only.
-    variants: z.array(optionSchema).optional(),
-    // The variant shown on the board, and the one agreed with it.
-    variant: optionKey.optional(),
-    // The states each variant can be shown in (empty, loading, a problem
-    // …), chosen outside the app by its address (?state=<name>), as the
-    // maker said.
-    states: z.array(z.string().min(1).max(30)).max(8).optional(),
-    // Where it opens: the page the change is on, as the maker said
-    // (a path, "/fuel/planner", or a page of the app, "#build").
-    opens: z
-      .string()
-      .regex(/^[/#?][^\s]*$/, "a page of the app: /path or #page")
-      .optional(),
-    // Being made when last saved: when no maker is on it now, the factory
-    // closed before it was done.
-    making: z.boolean().optional(),
-    // The start of the project's prototypes was worked out while this one was
-    // made: it carries Tinker's line about it, once.
-    startSetUp: z.boolean().optional(),
-    // What the team asked to change on it, in order: the handoff says it.
-    changes: z.array(z.string()).optional(),
-    // What Tinker was asked while a persona tested it, oldest first: made
-    // once the test is done, also after a restart of the factory.
-    held: z.array(z.string()).optional(),
+    // Its variants, states, page, history … (prototype-fields.ts).
+    ...prototypeFields,
   }),
   z.strictObject({
     ...common,
