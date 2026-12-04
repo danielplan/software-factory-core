@@ -171,3 +171,70 @@ test("a person answers on the board and agrees to card lines; the page shows the
     factory.close();
   }
 });
+
+test("amount with stops: only its marks are picked, the recommended one is a mark, and no pick words in them", () => {
+  const scale = {
+    min: 5,
+    max: 60,
+    step: 5,
+    unit: "minutes",
+    marks: [
+      { at: 5, says: "Greys at a short hiccup" },
+      { at: 15, says: "Fifteen missed readings, clearly not live" },
+      { at: 60, says: "Calm, but an hour-old value looks live" },
+    ],
+  };
+  const board = added("amount", {
+    options: [],
+    amount: { ...scale, recommended: 15 },
+  });
+  assert.equal(choiceOn(board).amount?.recommended, 15);
+  assert.equal(choiceOn(answer(board, { value: 60 })).amount?.value, 60);
+  assert.throws(() => answer(board, { value: 30 }), /Pick one of 5, 15, 60/);
+  assert.match(
+    boardText(
+      {
+        id: "X-1",
+        title: "T",
+        status: "exploring",
+        problem: "p",
+        heard: [],
+      } as never,
+      board,
+    ),
+    /\(only its marks\).*you recommend 15/u,
+  );
+  assert.throws(
+    () =>
+      added("amount", { options: [], amount: { ...scale, recommended: 30 } }),
+    /one of the marks: 5, 15, 60/,
+  );
+  assert.throws(
+    () =>
+      added("amount", {
+        options: [],
+        amount: {
+          ...scale,
+          marks: [
+            { at: 15, says: "My pick: fifteen missed readings" },
+            { at: 5, says: "Short" },
+          ],
+        },
+      }),
+    /give it as `recommended`/,
+  );
+  assert.throws(
+    () =>
+      added("amount", {
+        options: [],
+        amount: { ...scale, marks: [{ at: 90, says: "Off" }] },
+      }),
+    /is on the scale, between 5 and 60/,
+  );
+  // Any value between the marks, when the kobold says so.
+  const free = added("amount", {
+    options: [],
+    amount: { ...scale, between: true, recommended: 30 },
+  });
+  assert.equal(choiceOn(answer(free, { value: 30 })).amount?.value, 30);
+});

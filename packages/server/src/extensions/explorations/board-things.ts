@@ -12,7 +12,9 @@ import type {
 
 import { Refused } from "../../refused.ts";
 import { extrasLines } from "./choice-modes.ts";
+import { differenceOf, noPickWords } from "./option-words.ts";
 import { ownLine } from "./own-lines.ts";
+import { goalWords } from "./goals.ts";
 
 export type Option = { key: string; name: string; difference: string };
 // A row of a choice's table: a point the options are compared on, each
@@ -82,8 +84,8 @@ export function withThing(board: Board, thing: Thing): Board {
 
 export function withoutThing(board: Board, id: string): Board {
   const thing = thingOf(board, id);
-  if (thing.kind === "problem")
-    throw new Refused("The problem stays on the board: change its words.");
+  if (thing.kind === "problem" || thing.kind === "goal")
+    throw new Refused(`The ${thing.kind} stays on the board: change it.`);
   // A prototype the team did not agree on can go (a broken first version
   // is in nobody's way then); the agreed one is what is built, so it
   // stays until the agreement is taken back. Its branch stays either way.
@@ -145,6 +147,7 @@ function nameOf(given: string | undefined, letters: string[]): string {
     lettered && letters.includes(lettered[1] ?? "")
       ? (lettered[2] ?? "").trim()
       : written;
+  noPickWords(name);
   if (written && !name)
     throw new Refused(
       `“${written}” is only the option's letter: give it a name, a few words.`,
@@ -181,13 +184,13 @@ function withOption(
   if (!before) {
     const name = nameOf(change.name, letters);
     if (!name) throw new Refused("A new option needs a name.");
-    const fresh = { name, difference: change.difference?.trim() ?? "" };
+    const fresh = { name, difference: differenceOf(change.difference) ?? "" };
     return [...now, { key: nextLetter(now.map((one) => one.key)), ...fresh }];
   }
   return now.with(at, {
     key,
     name: nameOf(change.name, letters) || before.name,
-    difference: change.difference?.trim() ?? before.difference,
+    difference: differenceOf(change.difference) ?? before.difference,
   });
 }
 
@@ -216,20 +219,21 @@ export function agreed(board: Board, id: string, now: boolean): Board {
   };
 }
 
-// The problem, and what we heard when the exploration has signals, are on
-// every board; the problem points to the first choice when nothing else
-// does.
+// The problem, the goal right after it, and what we heard (with signals)
+// are on every board; the problem points to the first choice by default.
 export function completed(exploration: Exploration, board: Board): Board {
-  const fixed: Thing[] = [];
   const fresh = { agreed: false, place: null, by: "kobold" as const };
-  if (!board.things.some((one) => one.kind === "problem"))
-    fixed.push({ id: "problem", kind: "problem", ...fresh });
-  if (
-    exploration.heard.length > 0 &&
-    !board.things.some((one) => one.kind === "heard")
-  )
-    fixed.push({ id: "heard", kind: "heard", ...fresh });
-  return { ...board, things: [...fixed, ...board.things] };
+  const missing = (kind: "problem" | "goal" | "heard") =>
+    board.things.some((one) => one.kind === kind)
+      ? []
+      : [{ id: kind, kind, ...fresh }];
+  const things = [
+    ...missing("problem"),
+    ...(exploration.heard.length > 0 ? missing("heard") : []),
+    ...board.things,
+  ];
+  const at = things.findIndex((one) => one.kind === "problem") + 1;
+  return { ...board, things: things.toSpliced(at, 0, ...missing("goal")) };
 }
 
 function headOf(thing: Thing): string {
@@ -240,9 +244,13 @@ function headOf(thing: Thing): string {
   return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;
 }
 
-// The problem, or what we heard.
-function fixedWords(kind: "problem" | "heard", exploration: Exploration) {
+// The problem, the goal, or what we heard.
+function fixedWords(
+  kind: "problem" | "goal" | "heard",
+  exploration: Exploration,
+) {
   if (kind === "problem") return exploration.problem || "not said yet";
+  if (kind === "goal") return goalWords(exploration);
   return exploration.heard.map((one) => one.text).join(" / ");
 }
 
@@ -275,6 +283,7 @@ function line(
   const head = headOf(thing);
   switch (thing.kind) {
     case "problem":
+    case "goal":
     case "heard":
       return `${head}: ${fixedWords(thing.kind, exploration)}`;
     case "note":

@@ -11,6 +11,7 @@ import {
   type Exploration,
   type Face,
   faceOf,
+  type Goal,
   type Heard,
   type KobbleStore,
   type HouseRule,
@@ -30,8 +31,8 @@ import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
 import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
 
-const specOf = (card: PlanCard | null, board: Board) =>
-  hasCard(card) ? cardSpec(card, board) : null;
+const specOf = (card: PlanCard | null, board: Board, goal?: Goal) =>
+  hasCard(card) ? cardSpec(card, board, goal) : null;
 import type { TalkView } from "./talk-view.ts";
 
 type PersonaTag = { id: string; name: string; face: Face };
@@ -165,14 +166,19 @@ export function explorationsView(
       work: exploration.work,
       personas: tagsOf(personas, exploration.personas),
       signals: exploration.signals.length,
-      // Pen marks are on a card, not cards of their own.
+      // Pen marks are on a card, not cards of their own; the goal shows
+      // once it is said.
       things: board.things
-        .filter((thing) => thing.kind !== "mark")
+        .filter(
+          (thing) =>
+            thing.kind !== "mark" &&
+            !(thing.kind === "goal" && !exploration.goal?.text),
+        )
         .map((thing) => ({
           id: thing.id,
           kind: thing.kind,
           agreed: thing.agreed,
-          label: labelOf(thing, exploration.problem),
+          label: labelOf(thing, exploration.problem, exploration.goal?.text),
         })),
       links: board.links.map(({ from, to }) => ({ from, to })),
       line:
@@ -251,7 +257,7 @@ export function explorationPage(
     handingOff: more.handingOff,
     unmade: more.unmade,
     card: store.card(exploration.id),
-    spec: specOf(store.card(exploration.id), board),
+    spec: specOf(store.card(exploration.id), board, exploration.goal),
     expert: {
       jumpsIn: expertSettingsOf(store).speakUp,
       thinking: more.expertThinking,
@@ -272,11 +278,13 @@ function resultOf(test: PersonaTest): TestResult {
 }
 
 // A thing's own words, short enough for the preview.
-function labelOf(thing: Thing, problem: string): string {
+function labelOf(thing: Thing, problem: string, goal?: string): string {
   const words = (() => {
     switch (thing.kind) {
       case "problem":
         return problem;
+      case "goal":
+        return goal || "Goal";
       case "heard":
         return "What we heard";
       case "note":

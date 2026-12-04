@@ -115,3 +115,75 @@ test("changing an option keeps a letter that is not the choice's, and refuses on
   assert.equal(renamed("Z: zero days"), "Z: zero days");
   assert.throws(() => renamed("A · "), /only the option's letter/u);
 });
+
+test("an option's difference is one short line: a long one is refused, saying to shorten it", () => {
+  const long =
+    "Bring onto the main page what is known elsewhere: fuel in litres, running hours, next service (all in Care today)";
+  assert.throws(
+    () => choiceOf([{ name: "Add missing figures", difference: long }]),
+    /one short line \(at most 90 letters\).*shorten it.*points/u,
+  );
+  const short = choiceOf([
+    {
+      name: "Add missing figures",
+      difference: " Litres, hours and next service on Home ",
+    },
+  ]);
+  assert.equal(
+    short.options[0]?.difference,
+    "Litres, hours and next service on Home",
+  );
+});
+
+test("changing an option to a long difference is refused; a kept long one stays", () => {
+  const long = "x".repeat(91);
+  const board = {
+    things: [
+      {
+        id: "choice-1",
+        kind: "choice",
+        by: "kobold",
+        title: "When?",
+        options: [{ key: "A", name: "Always", difference: long }],
+      },
+    ],
+    links: [],
+  } as unknown as Board;
+  assert.throws(
+    () =>
+      applyAct(
+        board,
+        {
+          act: "change",
+          id: "choice-1",
+          options: [{ key: "A", difference: long }],
+        },
+        "kobold",
+      ),
+    /at most 90 letters/u,
+  );
+  const renamed = applyAct(
+    board,
+    { act: "change", id: "choice-1", options: [{ key: "A", name: "Often" }] },
+    "kobold",
+  ).board.things[0];
+  assert.ok(renamed?.kind === "choice");
+  assert.deepEqual(renamed.options[0], {
+    key: "A",
+    name: "Often",
+    difference: long,
+  });
+});
+
+test("an option never says it is the recommended one in its words", () => {
+  const options: Record<string, string>[] = [
+    {
+      name: "Fewer figures",
+      difference: "My pick: only what the owner acts on",
+    },
+    { name: "Fewer figures (recommended)" },
+    { name: "Fewer figures", difference: "I recommend this one" },
+  ];
+  for (const option of options)
+    assert.throws(() => choiceOf([option]), /give it as `recommended`/u);
+});

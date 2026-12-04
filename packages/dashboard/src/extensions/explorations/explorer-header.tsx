@@ -9,6 +9,7 @@ import type { ExplorationPage } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
 import { KOBOLDS } from "@/lib/kobolds";
+import { cn } from "@/lib/utils";
 
 import { useDoing } from "./use-doing";
 
@@ -59,7 +60,13 @@ export function Who({ page }: Readonly<{ page: ExplorationPage }>) {
             {t("explore.talk.yourExplorer")}
           </span>
         </span>
-        <span className="truncate text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "text-xs leading-snug text-muted-foreground",
+            // Its role whole; a long step of its work in two lines.
+            doing && "line-clamp-2 break-words",
+          )}
+        >
           {doing ?? t("explore.talk.role")}
         </span>
       </span>

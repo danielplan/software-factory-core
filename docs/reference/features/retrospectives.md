@@ -23,7 +23,7 @@ Each finding says where it belongs, and goes there:
   as a bug, by itself, with the person's own GitHub sign-in. **Send the
   factory's problems to Kobble by themselves** is on from the start; a
   team that switches it off keeps its factory findings waiting for **Send
-  to Kobble** ([decision 0026](../../decisions/0026-factory-findings-go-to-kobble-by-default.md)).
+  to Kobble** ([decision 0027](../../decisions/0027-factory-findings-go-to-kobble-by-default.md)).
   The board is public, so what goes there is only what went wrong in
   Kobble, in general words (see below); a finding that names something of
   the team's waits for **Send to Kobble**.

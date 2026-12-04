@@ -13,6 +13,7 @@ import {
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { noPickWords } from "./option-words.ts";
 
 type Choice = Extract<Thing, { kind: "choice" }>;
 export type Mode = (typeof CHOICE_MODES)[number];
@@ -69,6 +70,16 @@ function sourcesOf(sources: ChoiceExtras["sources"]): Source[] | undefined {
   });
 }
 
+// Its stops, when the scale has them: the values of its marks, the only
+// ones to pick (two or more marks, and not `between`). An older answer off
+// its marks keeps the scale free, as the card shows it.
+function stopsOf(amount: Amount): number[] | null {
+  const marks = amount.marks ?? [];
+  if (amount.between === true || marks.length < 2) return null;
+  const stops = marks.map((one) => one.at).toSorted((a, b) => a - b);
+  return amount.value === null || stops.includes(amount.value) ? stops : null;
+}
+
 function amountOf(
   amount: ChoiceExtras["amount"],
   before: Amount | undefined,
@@ -76,14 +87,40 @@ function amountOf(
   if (!amount) return before;
   if (amount.max <= amount.min)
     throw new Refused("An amount's max is above its min.");
-  return {
+  for (const mark of amount.marks ?? []) {
+    onScale(amount, mark.at, `A mark (${String(mark.at)}) is`);
+    noPickWords(mark.says);
+  }
+  const next: Amount = {
     min: amount.min,
     max: amount.max,
     step: amount.step > 0 ? amount.step : 1,
     unit: amount.unit.trim().slice(0, 20),
     value: amount.value ?? before?.value ?? null,
     ...(amount.marks ? { marks: amount.marks.slice(0, 6) } : {}),
+    ...(amount.between === undefined ? {} : { between: amount.between }),
   };
+  return amount.recommended === undefined
+    ? next
+    : { ...next, recommended: recommendedOf(next, amount.recommended) };
+}
+
+function onScale(amount: Omit<Amount, "value">, at: number, what: string) {
+  if (at < amount.min || at > amount.max)
+    throw new Refused(
+      `${what} on the scale, between ${String(amount.min)} and ${String(amount.max)}.`,
+    );
+}
+
+// The value the kobold recommends: one of the stops, when there are.
+function recommendedOf(amount: Amount, recommended: number): number {
+  const stops = stopsOf(amount);
+  if (stops && !stops.includes(recommended))
+    throw new Refused(
+      `The value you recommend is one of the marks: ${stops.join(", ")}.`,
+    );
+  onScale(amount, recommended, "The value you recommend is");
+  return recommended;
 }
 
 // A choice with its extras set (on a new choice, or changed). Changing how
@@ -136,6 +173,9 @@ function scopeOf(choice: Choice, scope: Record<string, string>) {
 
 function valueOf(amount: Amount, value: number | null): number | null {
   if (value === null) return null;
+  const stops = stopsOf(amount);
+  if (stops && !stops.includes(value))
+    throw new Refused(`Pick one of ${stops.join(", ")}.`);
   if (value < amount.min || value > amount.max)
     throw new Refused(
       `Pick between ${String(amount.min)} and ${String(amount.max)}.`,
@@ -242,11 +282,14 @@ function howLine(choice: Choice): string[] {
 
 function scaleLine(choice: Choice): string[] {
   if (!choice.amount) return [];
-  const { min, max, step, unit, marks = [] } = choice.amount;
+  const { min, max, step, unit, marks = [], recommended } = choice.amount;
   const told = marks.map((one) => String(one.at) + ": " + one.says);
   const means = told.length > 0 ? "; " + told.join("; ") : "";
+  const stops = stopsOf(choice.amount) ? " (only its marks)" : "";
+  const yours =
+    recommended === undefined ? "" : `; you recommend ${String(recommended)}`;
   return [
-    `    Scale ${String(min)}–${String(max)} ${unit} by ${String(step)}${means}`,
+    `    Scale ${String(min)}–${String(max)} ${unit} by ${String(step)}${stops}${means}${yours}`,
   ];
 }
 

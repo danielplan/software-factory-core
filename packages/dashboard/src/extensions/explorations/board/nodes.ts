@@ -48,12 +48,14 @@ export const ownedByPerson = (n: ThingNode) =>
 export const droppedCard = (thing: Thing) =>
   thing.kind === "picture" || thing.kind === "file";
 
-export function widthOf(thing: Thing): number {
+// A kind's width on the board; none for a diagram, whose card sizes itself
+// to its picture (diagram-size.ts).
+export function widthOf(thing: Thing): number | undefined {
   switch (thing.kind) {
     case "prototype":
       return 520;
     case "diagram":
-      return 380;
+      return undefined;
     case "concept":
       return 280;
     case "picture":
@@ -90,18 +92,22 @@ export function nodesOf(
   marks: { pointed: string | null; attached: string[] },
 ): ThingNode[] {
   const before = new Map(earlier.map((node) => [node.id, node]));
-  // The problem only once it is said: a new exploration opens on an
-  // empty canvas.
+  // The problem only once it is said, and the goal with it (or once Doodle
+  // asked about it): a new exploration opens on an empty canvas.
   const drawn = page.board.things.filter(
-    (thing) => !(thing.kind === "problem" && unsaid(page)) && !onLayer(thing),
+    (thing) =>
+      !(thing.kind === "problem" && unsaid(page)) &&
+      !(thing.kind === "goal" && unsaid(page) && !goalSaid(page)) &&
+      !onLayer(thing),
   );
   return drawn.map((thing) => {
     const was = before.get(thing.id);
+    const width = widthOf(thing);
     return {
       id: thing.id,
       type: thing.kind,
       position: thing.place ?? was?.position ?? { x: 0, y: 0 },
-      width: widthOf(thing),
+      ...(width === undefined ? {} : { width }),
       data: {
         thing,
         page,
@@ -125,6 +131,12 @@ function unsaid(page: ExplorationPage): boolean {
       (link) => link.from === "problem" || link.to === "problem",
     )
   );
+}
+
+// Doodle asked about the goal, or someone said it.
+function goalSaid(page: ExplorationPage): boolean {
+  const goal = page.exploration.goal;
+  return Boolean(goal?.text || goal?.asked);
 }
 
 export function edgesOf(page: ExplorationPage): Edge[] {
@@ -153,6 +165,8 @@ export function nameOf(thing: Thing, kinds: TFunction = ENGLISH): string {
   switch (thing.kind) {
     case "problem":
       return kinds("explore.kinds.problem");
+    case "goal":
+      return kinds("explore.kinds.goal");
     case "heard":
       return kinds("explore.kinds.heard");
     case "note":

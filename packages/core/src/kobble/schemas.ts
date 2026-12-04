@@ -5,6 +5,8 @@
 
 import { z } from "zod";
 
+import { goalSchema } from "./goal.ts";
+
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import { fromOneTask } from "./one-task-tests.ts";
 import {
@@ -127,6 +129,8 @@ export const explorationSchema = z.strictObject({
   signals: z.array(fileId),
   heard: z.array(heardSchema),
   problem: z.string(),
+  // The goal behind it (none on explorations from before it was asked).
+  goal: goalSchema.optional(),
   created: time,
   // The GitHub issue it was handed off as.
   work: z.number().int().positive().nullable(),
@@ -153,12 +157,14 @@ export const explorationSchema = z.strictObject({
     .optional(),
 });
 
-// A prototype's branch: proto/X-<n>-<key>, the key in small letters.
-export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
+// A prototype's branch: proto/X-<n>-<key>, the key in small letters, with
+// -2, -3 … when an earlier exploration of the same number left that name
+// (own-branch.ts in the explorations extension picks the first free one).
+export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*(?:-\d+)?$/;
 
 // The canvas of an exploration (board.json beside it): things joined by
 // arrows, laid out left to right along them. Kinds of things: the problem
-// (from the exploration itself) and what we heard (its signals), notes, a
+// and the goal (from the exploration itself) and what we heard (its signals), notes, a
 // choice (a question and its options, one of which may be chosen), a
 // prototype of an option, a diagram (Mermaid, in plain words) and what a
 // person puts on it themselves: a picture, any other file, a link (with its
@@ -210,6 +216,8 @@ const pointSchema = z.strictObject({
 
 export const thingSchema = z.discriminatedUnion("kind", [
   z.strictObject({ ...common, kind: z.literal("problem") }),
+  // The goal, from the exploration itself, beside the problem.
+  z.strictObject({ ...common, kind: z.literal("goal") }),
   z.strictObject({ ...common, kind: z.literal("heard") }),
   z.strictObject({ ...common, kind: z.literal("note"), text }),
   z.strictObject({
@@ -232,7 +240,10 @@ export const thingSchema = z.discriminatedUnion("kind", [
     difference: z.string(),
     branch: z
       .string()
-      .regex(PROTOTYPE_BRANCH, "a prototype's branch is proto/X-<n>-<key>"),
+      .regex(
+        PROTOTYPE_BRANCH,
+        "a prototype's branch is proto/X-<n>-<key>, or proto/X-<n>-<key>-<number> when that name was taken",
+      ),
     // Its persona tests, the last one last.
     tests: z.array(fileId),
     // The kobold's last words when it made it: what it changed, and every

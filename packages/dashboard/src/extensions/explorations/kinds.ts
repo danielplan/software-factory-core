@@ -15,6 +15,7 @@ import {
   Paperclip,
   Pencil,
   StickyNote,
+  Target,
   Workflow,
 } from "lucide-react";
 
@@ -26,6 +27,11 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
     problem: {
       Icon: CircleAlert,
       tint: "bg-[#fdf1d8] text-[#8a5a12]",
+    },
+    // The goal beside it, in the person's own words.
+    goal: {
+      Icon: Target,
+      tint: "bg-[#e6f6f3] text-[#0d7a6d]",
     },
     heard: {
       Icon: MessagesSquare,

@@ -15,8 +15,25 @@ import {
   boardEvents,
   conversationEvents,
   explorationEvents,
+  type UsageEvent,
   type UsageLog,
 } from "./usage-log.ts";
+
+// Also to the usage log, when it is on, for records kept beside the store
+// (the Expert's decisions, Doodle's push-backs); it never stops anyone's
+// work.
+export function logged(
+  store: KobbleStore,
+  exploration: string | null,
+  events: () => UsageEvent[],
+): void {
+  if (!(store instanceof LoggedStore)) return;
+  try {
+    store.usage.write(exploration, events());
+  } catch {
+    // The log must never stop anyone's work.
+  }
+}
 
 export class LoggedStore extends KobbleStore {
   // Also for records kept beside the store (the Expert's decisions).

@@ -10,6 +10,7 @@ import {
   ASKED_AREAS,
   type Board,
   type Estimate,
+  type Goal,
   PLAN_AREAS,
   type PlanArea,
   type PlanCard,
@@ -175,8 +176,11 @@ function lineText(line: PlanLine): string {
   return `  - ${line.id} (${state}${why}${asked}): ${line.text}`;
 }
 
+// The estimate is for the hand-off moment only: while planning, the card
+// says nothing about the builder's time.
 function estimateText(card: PlanCard): string {
-  if (!card.estimate) return "Estimate: none yet.";
+  if (!card.estimate)
+    return "Estimate: none yet (only once the plan is done, right before you offer to hand off; never talk about the builder's time or limit before).";
   const { low, high } = card.estimate;
   const parts = card.parts
     ? ", " +
@@ -250,8 +254,8 @@ function estimateWords(estimate: Estimate): string {
 }
 
 // The card as the spec the hand-off reads (spec-writer.ts' shape): the
-// four parts, the estimate line and, over the limit, the parts.
-export function cardSpec(card: PlanCard, board?: Board): string {
+// goal, the four parts, the estimate line and, over the limit, the parts.
+export function cardSpec(card: PlanCard, board?: Board, goal?: Goal): string {
   const areas = PLAN_AREAS.flatMap((area) => {
     const lines = card[area].map(specLine);
     if (lines.length === 0 && area === "testing") return [];
@@ -271,7 +275,15 @@ export function cardSpec(card: PlanCard, board?: Board): string {
     part.spec,
     estimateWords(part.estimate),
   ]);
+  const aim = goal?.text
+    ? [
+        "### Goal",
+        goal.agreed ? `- ${goal.text}` : `- _Proposed:_ ${goal.text}`,
+        "",
+      ]
+    : [];
   return [
+    ...aim,
     ...areas,
     ...decisionsSpec(board),
     ...estimate,

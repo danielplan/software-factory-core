@@ -1,20 +1,23 @@
 // A choice answered in its own way: tick several options, sort each into
 // now, later or not, put them in order, or pick a number on a scale (with
 // what a few values mean). Each answer is kept on the board as it is given;
-// "Tell Doodle" says it in the conversation once the person is done. Under
-// any choice: the part of the plan it decides and the pages its facts came
-// from, with the day they were read.
+// Submit, the card's button, says it in the conversation once the person is
+// done (it waits for an answer, and after it says Submitted until the answer
+// changes). Under any choice: the part of the plan it decides and the pages
+// its facts came from, with the day they were read.
 
-import { ArrowDown, ArrowUp, ExternalLink, MessageSquare } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { Amount } from "./amount-answer";
+import { startOf } from "./amount-scale";
 import type { ThingNode } from "./nodes";
-import { OptionHint } from "./option-hint";
-import { cellsOf } from "./option-text";
+import { MoreText } from "./more-text";
+import { cellsOf, MOST_DIFFERENCE } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -33,7 +36,8 @@ function answeredYet(choice: Choice): boolean {
     case "order":
       return choice.order !== undefined;
     case "amount":
-      return (choice.amount?.value ?? null) !== null;
+      // Always: its slider starts on a value (amount-scale.ts).
+      return choice.amount !== undefined;
     default:
       return false;
   }
@@ -44,38 +48,49 @@ export function ChoiceAnswer({
   act,
 }: Readonly<{ thing: Choice; act: Act }>) {
   const t = useTranslation().t;
-  // The answer last told: Tell Doodle shows again once it changes.
-  const given = JSON.stringify([
-    thing.picked,
-    thing.scope,
-    thing.order,
-    thing.amount?.value,
-  ]);
+  // The answer last submitted: Submit comes back once it changes.
+  const given = givenOf(thing);
   const [told, setTold] = useState<string | null>(null);
   const answer = (given: Record<string, unknown>) =>
     act("board", { do: { act: "answer", id: thing.id, ...given } });
+  const submit = async () => {
+    // A slider not moved yet gives the value it starts on.
+    const start =
+      thing.amount && thing.amount.value === null
+        ? startOf(thing.amount)
+        : null;
+    if (start !== null) await answer({ value: start });
+    await act("board", { do: { act: "tell", id: thing.id } });
+    setTold(givenOf(thing, start));
+  };
   return (
     <div className="nodrag grid gap-1.5">
       {thing.mode === "several" && <Several thing={thing} answer={answer} />}
       {thing.mode === "scope" && <Scoped thing={thing} answer={answer} />}
       {thing.mode === "order" && <Ordered thing={thing} answer={answer} />}
       {thing.mode === "amount" && <Amount thing={thing} answer={answer} />}
-      {answeredYet(thing) && told !== given && (
-        <Button
-          variant="ring"
-          size="pill-sm"
-          className="justify-self-start"
-          onClick={async () => {
-            await act("board", { do: { act: "tell", id: thing.id } });
-            setTold(given);
-          }}
-        >
-          <MessageSquare aria-hidden />
-          {t("explore.board.tellDoodle")}
-        </Button>
-      )}
+      <Button
+        size="pill-sm"
+        className="justify-self-start"
+        disabled={!answeredYet(thing) || told === given}
+        onClick={submit}
+      >
+        {told === given && <Check aria-hidden />}
+        {t(told === given ? "explore.board.submitted" : "explore.board.submit")}
+      </Button>
     </div>
   );
+}
+
+// The answer given so far, to see when it changes; with the value a
+// slider gives when it was not moved.
+function givenOf(choice: Choice, start: number | null = null): string {
+  return JSON.stringify([
+    choice.picked,
+    choice.scope,
+    choice.order,
+    choice.amount?.value ?? start,
+  ]);
 }
 
 function OptionWords({
@@ -83,30 +98,28 @@ function OptionWords({
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
   const cells = cellsOf(thing.points, option.key);
-  // Long words are clamped to a few lines; pointing at them, or reaching
-  // them with the keyboard, shows them whole.
+  // Shown whole: the short name, its one-line difference and the table's
+  // cells; only an older, longer difference is folded, with a More.
   return (
-    <OptionHint option={option}>
-      <span tabIndex={0} className="grid min-w-0 flex-1 text-left">
-        <span className="line-clamp-2 font-medium break-words">
-          <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
-            {option.key}
-          </span>
-          {option.name}
+    <span className="grid min-w-0 flex-1 gap-0.5 text-left">
+      <span className="font-medium break-words">
+        <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
+          {option.key}
         </span>
-        {thing.recommended === option.key && <RecommendedBadge />}
-        {option.difference && (
-          <span className="line-clamp-2 text-[11.5px] break-words text-muted-foreground">
-            {option.difference}
-          </span>
-        )}
-        {cells && (
-          <span title={cells} className="truncate text-[11.5px] text-faint">
-            {cells}
-          </span>
-        )}
+        {option.name}
       </span>
-    </OptionHint>
+      {thing.recommended === option.key && <RecommendedBadge />}
+      {option.difference && (
+        <MoreText
+          text={option.difference}
+          most={MOST_DIFFERENCE}
+          className="text-[11.5px] text-muted-foreground"
+        />
+      )}
+      {cells && (
+        <span className="text-[11.5px] break-words text-faint">{cells}</span>
+      )}
+    </span>
   );
 }
 
@@ -234,58 +247,6 @@ function Ordered({
       </div>
     );
   });
-}
-
-function Amount({
-  thing,
-  answer,
-}: Readonly<{ thing: Choice; answer: Answer }>) {
-  const t = useTranslation().t;
-  const scale = thing.amount;
-  const [value, setValue] = useState<number | null>(scale?.value ?? null);
-  if (!scale) return null;
-  const shown = value ?? scale.min;
-  const give = () => {
-    if (shown !== scale.value) void answer({ value: shown });
-  };
-  return (
-    <div className="grid gap-2 rounded-[10px] bg-ground px-3 py-2.5">
-      <span className="text-lg font-semibold">
-        {value === null
-          ? t("explore.board.pickAmount")
-          : t("explore.board.amount", { value: shown, unit: scale.unit })}
-      </span>
-      <input
-        type="range"
-        min={scale.min}
-        max={scale.max}
-        step={scale.step}
-        value={shown}
-        aria-label={thing.title}
-        onChange={(event) => {
-          setValue(Number(event.target.value));
-        }}
-        onPointerUp={give}
-        onKeyUp={give}
-        className="w-full accent-[#12a594]"
-      />
-      {scale.marks && scale.marks.length > 0 && (
-        <ul className="grid gap-0.5 text-[11.5px] text-muted-foreground">
-          {scale.marks.map((mark) => (
-            <li key={mark.at}>
-              <span className="font-medium text-foreground">
-                {t("explore.board.amount", {
-                  value: mark.at,
-                  unit: scale.unit,
-                })}
-              </span>
-              <span className="ml-1">{mark.says}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
 }
 
 // The pages a choice's facts came from.

@@ -27,12 +27,11 @@ import {
 } from "@software-factory/core";
 import { z } from "zod";
 
-import { LoggedStore } from "../../kobble/logged-store.ts";
+import { logged } from "../../kobble/logged-store.ts";
 import {
   decisionEvent,
   expertSettingEvents,
   houseRuleEvents,
-  type UsageEvent,
 } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
 
@@ -110,20 +109,6 @@ export function saveExpertSettings(
   );
   logged(store, null, () => expertSettingEvents(before, saved));
   return saved;
-}
-
-// Also to the usage log, when it is on; it never stops anyone's work.
-function logged(
-  store: KobbleStore,
-  exploration: string | null,
-  events: () => UsageEvent[],
-): void {
-  if (!(store instanceof LoggedStore)) return;
-  try {
-    store.usage.write(exploration, events());
-  } catch {
-    // The log must never stop anyone's work.
-  }
 }
 
 function readOr<T>(file: string, schema: z.ZodType<T>, none: T): T {

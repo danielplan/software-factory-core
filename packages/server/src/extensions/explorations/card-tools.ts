@@ -1,7 +1,7 @@
 // The explorer's tools for the plan card (card.ts) and the choices'
 // answers: it writes the card while the team talks, a part of the plan at
 // a time; gives the estimate (and, over the team's limit, the parts) from
-// the builder's past cards; and records an answer the team gave in words
+// the builder's past cards, only once the plan is done, at hand-off; and records an answer the team gave in words
 // to a choice answered in its own way.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -50,7 +50,7 @@ function addPicture(server: McpServer, on: CardTools): void {
     "picture_card",
     {
       description:
-        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). At most a dozen boxes, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
+        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). At most a dozen boxes, top to bottom (flowchart TD) with at most four side by side, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
       inputSchema: {
         area: z.enum(ASKED_AREAS),
         title: z.string().min(1).max(80),
@@ -104,7 +104,7 @@ function addEstimate(server: McpServer, on: CardTools): void {
     "past_builds",
     {
       description:
-        "The last cards the builder built, with how many minutes it was at work on each, and the team's limit for one card: to estimate this card by.",
+        "The last cards the builder built, with how many minutes it was at work on each, and the team's limit for one card: to estimate this card by, once the plan is done and you are about to offer to hand off. Not while planning.",
     },
     () => toolAnswer(() => on.pastBuilds()),
   );
@@ -112,7 +112,7 @@ function addEstimate(server: McpServer, on: CardTools): void {
     "estimate_card",
     {
       description:
-        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it once the card takes shape and again when it grows. Over the team's limit, also give two to five parts: each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. This only writes them on the plan card: no card is made until hand_off (with split). null takes the estimate off.",
+        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it only once the plan is done, right before you offer to hand off (again if the plan grows after that); never while planning, and never talk about the builder's time or the team's limit before then. Over the team's limit, also give two to five parts: each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. This only writes them on the plan card: no card is made until hand_off (with split). null takes the estimate off.",
       inputSchema: {
         estimate: estimate.nullable(),
         parts: z

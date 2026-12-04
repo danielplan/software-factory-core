@@ -1,10 +1,8 @@
 // The things on the board, drawn in their frame (frame.tsx): the problem
 // (a yellow note with its personas), what we heard (its signals with their
 // persona's face), a note (a sticky), a choice (the question and its options: click
-// one to pick it; choice-node.tsx),
-// a diagram (drawn
-// from Mermaid), a concept explained in a few lines and a picture a person
-// put there.
+// one to pick it; choice-node.tsx), a concept explained in a few lines and
+// a picture a person put there. A diagram is drawn in diagram-node.tsx.
 
 import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +11,6 @@ import { PersonaFace } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
-import { useDiagram } from "./diagram";
 import { Frame } from "./frame";
 import type { ThingNode } from "./nodes";
 import { Sticky } from "./sticky";
@@ -84,34 +81,6 @@ export function NoteNode({ data }: NodeProps<ThingNode>) {
       <Markdown text={thing.text} inline />
       <Handle type="source" position={Position.Right} className="opacity-0" />
     </Sticky>
-  );
-}
-
-export function DiagramNode({ data }: NodeProps<ThingNode>) {
-  const { thing } = data;
-  const text = thing.kind === "diagram" ? thing.diagram : "";
-  const { svg, problem } = useDiagram(text);
-  if (thing.kind !== "diagram") return null;
-  return (
-    <Frame data={data} title={thing.title}>
-      {svg && (
-        <div
-          role="img"
-          aria-label={thing.title}
-          className="nodrag grid place-items-center overflow-hidden [&_svg]:h-auto [&_svg]:max-w-full"
-          // Mermaid's strict mode cleans the picture (diagram.ts).
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      )}
-      {!svg && !problem && (
-        <div className="h-32 animate-pulse rounded-lg bg-ground" />
-      )}
-      {problem && (
-        <pre className="nodrag rounded-md bg-ground p-2 text-xs whitespace-pre-wrap">
-          {text}
-        </pre>
-      )}
-    </Frame>
   );
 }
 

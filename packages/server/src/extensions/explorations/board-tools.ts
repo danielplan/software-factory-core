@@ -24,6 +24,7 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
+import { addGoalTools, type GoalTools } from "./goal-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -56,7 +57,8 @@ export type BoardTools = {
   deeper: (prototype: string, keep: string, ways: Way[]) => Dug;
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
-} & CardTools;
+} & CardTools &
+  GoalTools;
 
 const TOOLS: BoardTool[] = [
   {
@@ -70,7 +72,7 @@ const TOOLS: BoardTool[] = [
   {
     name: "add_diagram",
     description:
-      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); at most a dozen boxes, no developer words.",
+      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); at most a dozen boxes, no developer words. Draw it top to bottom (flowchart TD), at most four boxes side by side: wrap a long row into rows or subgraphs, so it stays readable on the board.",
     input: { title: z.string().min(1), diagram: z.string().min(1), ...FROM },
     act: (a) => ({
       act: "diagram",
@@ -82,7 +84,7 @@ const TOOLS: BoardTool[] = [
   {
     name: "add_choice",
     description:
-      "A real choice: the question that has to be decided and its options (A, B, C), each a short title (two to five words) with what it means and how it differs kept apart in its difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
+      "A real choice: the question that has to be decided and its options (A, B, C), each a short title (two to five words) with one short line in its difference (at most 90 letters: what you get or give up with it), and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
     input: {
       title: z.string().min(1),
       options: z.array(option),
@@ -190,6 +192,7 @@ function serverFor(on: BoardTools): McpServer {
     },
     (args) => toolAnswer(() => on.rename(args)),
   );
+  addGoalTools(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

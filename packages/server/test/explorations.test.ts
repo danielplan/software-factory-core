@@ -122,7 +122,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     );
     assert.deepEqual(
       started.board.things.map((t) => t.id),
-      ["problem", "choice-1", "diagram-1", "note-1"],
+      ["problem", "goal", "choice-1", "diagram-1", "note-1"],
     );
     assert.deepEqual(
       started.board.links.map((l) => l.label),

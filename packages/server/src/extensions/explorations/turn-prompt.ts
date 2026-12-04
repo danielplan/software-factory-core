@@ -1,9 +1,9 @@
 // What Doodle is told with the team's words at each turn: what people did
 // on the board since it last spoke, what Tinker and the Expert did in the
-// chat, the prototypes Tinker is on now, the board, the plan card and the
-// concepts explained, and how to answer.
+// chat, the prototypes Tinker is on now, the board, the plan card, the
+// concepts explained, where the goal stands, and how to answer.
 
-import type { KobbleStore } from "@software-factory/core";
+import type { Exploration, KobbleStore } from "@software-factory/core";
 
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
@@ -34,9 +34,22 @@ export function turnPrompt(
     ")",
     `(${cardText(store.card(id))})`,
     ...explainedLine(store, id),
+    ...goalLine(exploration.goal),
     "",
     "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then answer in at most 60 words, in short Markdown: what changed in a line, a short list when there is more than one point, then one question on its own line.)",
   ].join("\n");
+}
+
+// While the goal is open, a reminder to settle it before anything else;
+// once agreed, to weigh what is asked against it.
+function goalLine(goal: Exploration["goal"]): string[] {
+  if (goal?.agreed)
+    return [
+      "(The goal is agreed: weigh what is asked and every option against it; when a request does not serve it, say so briefly with push_back and let them decide. Small changes need no goal questions.)",
+    ];
+  return [
+    "(The goal is still open. Unless this is only a small change, settle it first, as your guide says: one short question about what should be better, for whom and how they would notice, before you read the product's code, draw or offer choices. Never write your guess as the goal.)",
+  ];
 }
 
 function sinceLines(words: string[], who: string): string[] {

@@ -6,7 +6,7 @@
 // person's own GitHub sign-in. That board is public, so what is sent says
 // only what went wrong in Kobble, in general words, never the lines from
 // the trace (public-text.ts). A factory finding goes by itself unless the
-// team switched that off (decision 0026); one that names something of the
+// team switched that off (decision 0027); one that names something of the
 // team's waits on the page for Send to Kobble, which sends it with that
 // taken out. The same problem seen again is counted on its finding, never
 // sent twice.
@@ -54,7 +54,7 @@ type Kept = {
   looked: string[];
   findings: Finding[];
   // Whether factory findings go to Kobble's board by themselves, as the
-  // team chose; null: never chosen, which is on (decision 0026). Cores up
+  // team chose; null: never chosen, which is on (decision 0027). Cores up
   // to 0.15.6 kept a "sendToKobble" that was written false on every save,
   // so it never told a choice: it is read as never chosen.
   toKobble: "on" | "off" | null;

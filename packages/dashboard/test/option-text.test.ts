@@ -3,18 +3,23 @@ import { test } from "node:test";
 
 import {
   cellsOf,
-  optionHint,
+  folded,
+  MOST_DIFFERENCE,
 } from "../src/extensions/explorations/board/option-text.ts";
 
-// A choice's option on the card: its short name clamped, the whole of it
-// shown when pointed at.
+// A choice's words on the card are shown whole; only words longer than the
+// kobold may write now (older boards) are folded, with a More.
 
-test("pointing at an option shows its whole name, then what it means", () => {
+test("an option's one-line difference is shown whole, an older long one folded", () => {
+  const short = "Litres, hours and next service on Home";
+  const long =
+    "Bring onto Home what is known elsewhere: fuel in litres, running hours, next service (these are in Care today).";
+  assert.equal(folded(short, MOST_DIFFERENCE), false);
   assert.equal(
-    optionHint({ name: "Always on", difference: " Watches every screen. " }),
-    "Always on\nWatches every screen.",
+    folded(` ${"x".repeat(MOST_DIFFERENCE)} `, MOST_DIFFERENCE),
+    false,
   );
-  assert.equal(optionHint({ name: "Never", difference: "" }), "Never");
+  assert.equal(folded(long, MOST_DIFFERENCE), true);
 });
 
 test("an option's cells of the table, in one line", () => {
