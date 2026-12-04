@@ -44,6 +44,7 @@ import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
 import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
+import { versionRoutes } from "./version-routes.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -110,6 +111,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
+    ...versionRoutes(store, button, { root: options.root, talks, prototypes }),
   };
   return {
     routes,

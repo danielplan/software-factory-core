@@ -36,4 +36,6 @@ one choice each, with the options considered and the reasons.
 - [0027: A retrospective's factory findings go to Kobble by default, in general words](0027-factory-findings-go-to-kobble-by-default.md)
 - [0028: The prototypes of open explorations stay ready](0028-prototypes-stay-ready.md)
 - [0029: Quick questions in the chat, product decisions on the board](0029-quick-questions-in-the-chat.md)
+- [0030: Each variant is a box of its own; going back to a version adds it on top](0030-variants-as-boxes-versions-go-back-on-top.md)
 - [0032: Setup through a plug, every host through the code host](0032-setup-plug-and-code-host-only.md)
+- [0033: Lefthook is the one git hook system](0033-lefthook-is-the-one-hook-system.md)

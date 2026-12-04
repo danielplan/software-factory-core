@@ -2,7 +2,8 @@
 // opens a QR code of the address the prototype's start command gave for a
 // phone on the same network (server/src/prototypes/mode.ts, phone). An
 // Expo app opens in Expo Go and changes there live while Tinker works; a web
-// app opens in the phone's browser. Only while it runs and says where.
+// app opens in the phone's browser; a variant's box, that variant. Only
+// while it runs and says where.
 
 import { Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -21,9 +22,16 @@ import {
 export function OnYourPhone({
   run,
   title,
-}: Readonly<{ run: VersionRun | undefined; title: string }>) {
+  variant,
+}: Readonly<{
+  run: VersionRun | undefined;
+  title: string;
+  // One variant's box: that variant on the phone.
+  variant?: string;
+}>) {
   const t = useTranslation().t;
-  const phone = run?.state === "running" ? run.phone : null;
+  const own = variant ? run?.phones?.[variant] : undefined;
+  const phone = run?.state === "running" ? (own ?? run.phone) : null;
   if (!phone) return null;
   const expoGo = /^exps?:\/\//.test(phone.url);
   return (

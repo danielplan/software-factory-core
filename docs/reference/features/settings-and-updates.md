@@ -86,7 +86,9 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   put on the board. So is the goal behind each exploration: each question
   Doodle asked about it (`goal-asked`), its words changed (`goal-changed`)
   and agreed (`goal-agreed`), and each time Doodle said a request does not
-  serve it (`pushback-given`).
+  serve it (`pushback-given`). So is each variant of a prototype chosen over
+  the others, with who chose it (`variant-chosen`), and each going back to
+  an earlier version of a prototype (`version-restored`).
 
 ## Where it lives
 

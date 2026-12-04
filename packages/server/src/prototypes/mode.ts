@@ -43,6 +43,9 @@ export type VersionRun = {
   // with the address as a QR code for the phone's camera; once the start
   // command said so (FACTORY_PHONE_URL=…), none otherwise.
   phone: { url: string; qr: Qr } | null;
+  // The same for each of its variants (?variant=B), when it has several:
+  // each variant has a box of its own on the board.
+  phones?: Record<string, { url: string; qr: Qr }>;
   // What the kobold is doing while it makes it, in a few words (for the
   // kobold who talks with the team), the kind of that action (for the page,
   // which words it), and since when it makes it.
