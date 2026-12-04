@@ -16,17 +16,8 @@ import {
   optionKey,
 } from "./plan.ts";
 
+import { fileId, text, time } from "./record-fields.ts";
 import { reproSchema } from "./repro.ts";
-
-// An id that is also a file or folder name: letters, digits and dashes.
-const fileId = z
-  .string()
-  .regex(
-    /^[A-Za-z0-9][A-Za-z0-9-]*$/,
-    "only letters, digits and dashes, starting with a letter or digit",
-  );
-const text = z.string().trim().min(1);
-const time = z.iso.datetime({ offset: true });
 
 // From the live app: bug, request or feedback. From a test (a persona
 // living a few days in the app before launch): bug, idea or question (an
