@@ -92,29 +92,8 @@
     "yourExplorer": "dein Erkunder",
     "talking": "Spricht mit dir",
     "outLoud": "Laut sprechen",
-    "takeOff": "Abnehmen"
-  },
-  "reading": {
-    "title": "{{name}} liest",
-    "stopped": "{{name}} hat angehalten",
-    "hint": "Es wird gezeichnet, sobald die Idee verstanden ist",
-    "noneDrawn": "Es wurde nichts gezeichnet.",
-    "stoppedAt": "{{step}}: angehalten",
-    "tryAgain": "Nochmal versuchen",
-    "steps": {
-      "idea": {
-        "doing": "Deine Idee lesen",
-        "done": "Idee gelesen"
-      },
-      "product": {
-        "doing": "Lernen, wie das Produkt funktioniert",
-        "done": "Gelernt, wie das Produkt funktioniert"
-      },
-      "board": {
-        "doing": "Auf dem Board zeichnen",
-        "done": "Auf dem Board gezeichnet"
-      }
-    }
+    "takeOff": "Abnehmen",
+    "tryAgain": "Nochmal versuchen"
   },
   "stopped": {
     "signedOut": "Claude Code ist nicht angemeldet",
@@ -216,7 +195,8 @@
     "diagramOpen": "Groß öffnen",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
-    "zoomFit": "Einpassen"
+    "zoomFit": "Einpassen",
+    "empty": "{{name}} zeichnet hier, sobald es deine Idee versteht"
   },
   "doing": {
     "start": "Sich bereit machen",
@@ -271,6 +251,7 @@
     "name_exploration": "Hat die Erkundung umbenannt",
     "set_goal": "Das Ziel auf seiner Karte festgehalten",
     "push_back": "Gesagt, was dem Ziel besser dienen könnte",
+    "ask": "Hat dir eine kurze Frage gestellt",
     "make_prototype": "Hat Tinker gebeten, den Prototyp zu bauen",
     "change_prototype": "Hat Tinker gebeten, den Prototyp zu ändern",
     "another_way": "Hat Tinker um eine weitere Variante gebeten",
@@ -331,8 +312,10 @@
       "tech": "Technik"
     },
     "fix": "Beheben",
+    "fixThis": "Beheben: {{fix}}",
     "keep": "So lassen",
     "why": "Warum?",
+    "whyLine": "Warum",
     "whyKeep": "Warum so lassen? (optional)",
     "state": {
       "fix": "Zum Beheben weitergegeben",

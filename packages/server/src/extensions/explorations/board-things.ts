@@ -275,17 +275,14 @@ function choiceLine(head: string, thing: Extract<Thing, { kind: "choice" }>) {
   ].join("\n");
 }
 
-function line(
-  thing: Thing,
-  exploration: Exploration,
-  all: Thing[] = [],
-): string {
+// A thing's line, in the exploration `of`.
+function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
   const head = headOf(thing);
   switch (thing.kind) {
     case "problem":
     case "goal":
     case "heard":
-      return `${head}: ${fixedWords(thing.kind, exploration)}`;
+      return `${head}: ${fixedWords(thing.kind, of)}`;
     case "note":
       return `${head}: ${thing.text}`;
     case "choice":
@@ -298,7 +295,7 @@ function line(
       return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
-      return ownLine(head, thing, exploration, all);
+      return ownLine(head, thing, of, all);
   }
 }
 

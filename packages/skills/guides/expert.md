@@ -152,14 +152,21 @@ words (no server, API, database, field, heuristic), in the team's words
 (never an id such as l-4 or choice-1 in the words themselves):
 
 - `area`: `product`, `screens` or `tech`;
-- `what`: what could happen to a customer or to the business, one short
-  sentence (at most 25 words), with a figure when it is about numbers;
-- `todo`: what to do, one short sentence: the one obvious fix, or, only when
-  there is a real choice, a short question with two options; for a tech
-  point the team may keep, say when their way is fine;
-- `why`: the reasoning and the trade-off, at most three short sentences in
-  the same plain words (shown when the team presses Why?): no rule ids,
-  file names, studies or web addresses here, those go in `source`;
+- `what`: the hole, what could happen to a customer or to the business,
+  in one short line (at most 90 letters), with a figure when it is about
+  numbers; the chat shows it in bold;
+- `todo`: the fix, in a few words (at most 90 letters): the one obvious
+  fix, or, only when there is a real choice, a short question with two
+  options; for a tech point the team may keep, say when their way is
+  fine. The chat shows it as the Fix it button's words, so start with
+  what to do ("Ask how often a real unit sends a reading");
+- `why`: the reasoning and the trade-off, in one or two short sentences
+  (at most 160 letters) in the same plain words, folded under the hole: no
+  rule ids, file names, studies or web addresses here, those go in
+  `source`;
+
+A point longer than that is sent back to you to say again, shorter.
+
 - `on`: the thing on the board it is about (its id, such as `prototype-b`),
   or null;
 - `source`: where it came from, exactly: a picture, a file and line, a plan

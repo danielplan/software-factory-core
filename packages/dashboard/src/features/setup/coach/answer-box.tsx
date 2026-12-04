@@ -1,8 +1,13 @@
 import { ArrowUp, Mic } from "lucide-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CoachView } from "@/api/client";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputTextarea,
+} from "@/components/ai-elements/prompt-input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { showsVoice } from "@/lib/voice/call";
@@ -10,7 +15,8 @@ import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
 
-// Where the owner answers: the box to type in, with Talk beside it (or, as
+// Where the owner answers (shadcn AI Elements' Prompt Input pattern): the
+// box to type in, with Talk beside it (or, as
 // a big box, below it with Send); during a call, the voice in its place.
 export function Answer({
   call,
@@ -72,65 +78,48 @@ function Reply({
 }>) {
   const t = useTranslation().t;
   const [text, setText] = useState("");
-  const id = useId();
   const send = () => {
     if (!text.trim() || working) return;
     void onSay(text.trim());
     setText("");
   };
   return (
-    <form
+    <PromptInput
+      data-sprocket-answer
       className={cn(
-        big
-          ? "grid gap-2 rounded-xl border border-border bg-card p-3 shadow-soft focus-within:border-foreground/30"
-          : "flex items-end gap-2 rounded-xl bg-surface p-2 pl-4",
+        big && "[&_[data-slot=input-group]]:shadow-soft",
         className,
       )}
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
+      onSend={send}
     >
-      <label htmlFor={id} className="sr-only">
-        {t("setup.coach.answerLabel")}
-      </label>
-      <textarea
-        id={id}
+      <PromptInputTextarea
+        aria-label={t("setup.coach.answerLabel")}
         rows={big ? 3 : 2}
-        value={text}
+        text={text}
         autoFocus
         placeholder={placeholder}
-        className={cn(
-          "min-h-11 flex-1 resize-none bg-transparent py-2 text-[15px] outline-none placeholder:text-muted-foreground",
-          big && "px-1 text-base",
-        )}
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.shiftKey) return;
-          event.preventDefault();
-          send();
-        }}
+        className={cn("text-[15px]", big && "text-base")}
+        onText={setText}
+        onSend={send}
       />
-      <Buttons
-        big={big}
-        canSend={!working && text.trim() !== ""}
-        onTalk={onTalk}
-      />
-    </form>
+      <PromptInputFooter
+        align={big ? "block-end" : "inline-end"}
+        className={cn(big && "justify-end", !big && "pb-0")}
+      >
+        <Buttons canSend={!working && text.trim() !== ""} onTalk={onTalk} />
+      </PromptInputFooter>
+    </PromptInput>
   );
 }
 
 // Talk and Send (at the right, below a big box).
 function Buttons({
-  big,
   canSend,
   onTalk,
-}: Readonly<{ big: boolean; canSend: boolean; onTalk: () => void }>) {
+}: Readonly<{ canSend: boolean; onTalk: () => void }>) {
   const t = useTranslation().t;
   return (
-    <span className={cn("flex items-center gap-2", big && "justify-end")}>
+    <span className="flex items-center gap-2">
       <IconAction
         label={t("setup.coach.talk")}
         title={t("setup.coach.talkTitle")}

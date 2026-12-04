@@ -39,6 +39,8 @@ src/api/                talking to the server: the requests (client.ts),
                         server answers with, the source of its type
                         (schemas/), the feedback board
 src/components/ui/      shadcn's pieces, as generated
+src/components/ai-elements/  shadcn's AI Elements patterns: every chat with a
+                        kobold (Doodle's group chat, Sprocket, the setup coach)
 src/components/layout/  the frame every page sits in, setup's too
                         (shell.tsx), the sidebar, the page's head,
                         Sprocket's bar, a problem's box

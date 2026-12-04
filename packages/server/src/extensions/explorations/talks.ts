@@ -33,6 +33,7 @@ import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { goalTools } from "./goals.ts";
+import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
@@ -70,8 +71,11 @@ export class ExplorationTalks {
   // Tinker and the Expert, members of each exploration's chat.
   readonly tinker: TinkerInChat;
   readonly expert: ExpertInChat;
+  // Doodle's quick questions in the chat, asked and answered (asks.ts).
+  readonly asking: Asking;
   constructor(options: TalksOptions) {
     this.options = options;
+    this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
     this.tinker = new TinkerInChat({
       talk: (id) => this.talk(id),
       point: (id, thing) => {
@@ -188,7 +192,7 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the problem and what we heard, then, before you read the product's code, draw or offer choices, ask about the goal first, as your guide says: one short question (what should be better, for whom, how they would notice), kept on the Goal card with set_goal.",
+      "We start this exploration. Read the problem and what we heard, then, before you read the product's code, draw or offer choices, ask about the goal first, as your guide says: one short question (what should be better, for whom, how they would notice), kept on the Goal card with set_goal, with tap answers through ask when they help.",
     );
   }
 
@@ -241,6 +245,7 @@ export class ExplorationTalks {
         return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
       },
       ...goalTools({ ...this.options, id, look: () => this.look(id) }),
+      ask: (asked) => this.asking.ask(id, asked),
       ...cardTools({
         ...this.options,
         id,
@@ -297,6 +302,7 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
+    this.asking.turnEnded(id, answered);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {

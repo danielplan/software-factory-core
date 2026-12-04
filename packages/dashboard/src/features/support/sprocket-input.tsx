@@ -1,8 +1,14 @@
-// The bottom of Sprocket's window: a question's feed and the input.
+// The bottom of Sprocket's window: a question's feed and the input
+// (shadcn AI Elements' Prompt Input pattern).
 
 import { useTranslation } from "react-i18next";
 
 import { post } from "@/api/client";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputTextarea,
+} from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
 import { Messages } from "@/components/layout/sprocket-messages";
 
@@ -104,39 +110,28 @@ export function Input({
   };
   const placeholder = t(`feedback.window.placeholders.${thread.step}`);
   return (
-    <form
-      className="mx-4 mt-2 mb-4 flex flex-none items-end gap-2 rounded-xl border border-border bg-card p-1.5 transition-colors focus-within:border-[#c7cbfb]"
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
-    >
-      <textarea
+    <PromptInput data-sprocket-answer className="mx-4 mt-2 mb-4" onSend={send}>
+      <PromptInputTextarea
         id="sprocket-input"
         autoFocus
         rows={1}
-        value={text}
+        text={text}
         placeholder={placeholder}
-        onChange={(event) => {
-          onText(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            send();
+        onText={onText}
+        onSend={send}
+        className="max-h-32 min-h-8 py-2"
+      />
+      <PromptInputFooter align="inline-end" className="pb-0">
+        <ChatSend
+          busy={support?.writing != null}
+          typed={text.trim() !== ""}
+          onStop={() =>
+            post("/api/kobble/support/stop", {}).catch(() => undefined)
           }
-        }}
-        className="max-h-32 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[13px] outline-none placeholder:text-muted-foreground"
-      />
-      <ChatSend
-        busy={support?.writing != null}
-        typed={text.trim() !== ""}
-        onStop={() =>
-          post("/api/kobble/support/stop", {}).catch(() => undefined)
-        }
-        size="icon-sm"
-        label={t("feedback.window.sendMessage")}
-      />
-    </form>
+          size="icon-sm"
+          label={t("feedback.window.sendMessage")}
+        />
+      </PromptInputFooter>
+    </PromptInput>
   );
 }

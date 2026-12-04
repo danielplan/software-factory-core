@@ -1,11 +1,15 @@
-// The conversation: Sprocket's lines type in after a moment of thinking,
-// the person's own lines, and the quick replies under the last one.
+// The conversation (shadcn AI Elements' Chat and Message patterns):
+// Sprocket's lines type in after a moment of thinking, the person's own
+// lines, and the quick replies under the last one.
 
 import type { TFunction } from "i18next";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Chat, ChatTurn } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Message, MessageContent } from "@/components/ui/message";
 
 import { Thinking } from "./chips";
 import { useOnBoard } from "@/api/feedback-board";
@@ -83,12 +87,7 @@ function wordsOf(
 }
 
 // How much of the text is typed so far; it types in, two letters at a time.
-function useTyping(
-  line: KoboldSaid,
-  text: string,
-  onGrow: () => void,
-  onDone: () => void,
-): number {
+function useTyping(line: KoboldSaid, text: string, onDone: () => void): number {
   const [shown, setShown] = useState(() =>
     typed.has(line.id) ? text.length : 0,
   );
@@ -102,106 +101,89 @@ function useTyping(
     }
     const timer = setTimeout(() => {
       setShown((was) => Math.min(text.length, was + 2));
-      onGrow();
     }, 14);
     return () => {
       clearTimeout(timer);
     };
-  }, [shown, text, line.id, onDone, onGrow]);
+  }, [shown, text, line.id, onDone]);
   return shown;
 }
 
 function KoboldLine({
   line,
   thread,
-  onGrow,
   onDone,
 }: Readonly<{
   line: KoboldSaid;
   thread: Thread;
-  onGrow: () => void;
   onDone: () => void;
 }>) {
   const t = useTranslation().t;
   const n = line.number ?? 0;
   const onBoard = useOnBoard().find((one) => one.number === n);
   const text = wordsOf(line, thread, onBoard?.thumbs ?? 0, t);
-  const shown = useTyping(line, text, onGrow, onDone);
+  const shown = useTyping(line, text, onDone);
   const offer = line.say === "similar" && onBoard && shown >= text.length;
   return (
-    <div className="grid gap-2.5 self-stretch">
-      <div className="max-w-[92%] self-start">
-        <Markdown text={text.slice(0, shown)} />
-      </div>
-      {offer && thread.step === "similar" && (
-        <SimilarOffer post={onBoard} problem={thread.problem} />
-      )}
-      {offer && thread.step !== "similar" && (
-        <SimilarRow post={onBoard} thumbed={thread.follows === n} />
-      )}
-    </div>
+    <Message className="text-[13px]">
+      <MessageContent className="gap-2.5">
+        <div className="max-w-[92%] self-start">
+          <Markdown text={text.slice(0, shown)} />
+        </div>
+        {offer && thread.step === "similar" && (
+          <SimilarOffer post={onBoard} problem={thread.problem} />
+        )}
+        {offer && thread.step !== "similar" && (
+          <SimilarRow post={onBoard} thumbed={thread.follows === n} />
+        )}
+      </MessageContent>
+    </Message>
   );
 }
 
 export function Feed({ thread }: Readonly<{ thread: Thread }>) {
-  const box = useRef<HTMLDivElement>(null);
-  const inside = useRef<HTMLDivElement>(null);
-  // Kept at the newest line, unless the person scrolled up to read.
-  const pinned = useRef(true);
   const [, setDone] = useState(0);
-  const scroll = useCallback(() => {
-    const el = box.current;
-    if (el && pinned.current) el.scrollTop = el.scrollHeight;
-  }, []);
-  // Whatever grows (a line typing in, quick replies, the offer, the card
-  // above taking room), the newest stays in view.
-  useEffect(() => {
-    const observer = new ResizeObserver(scroll);
-    if (box.current) observer.observe(box.current);
-    if (inside.current) observer.observe(inside.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, [scroll]);
-  useEffect(scroll, [thread.lines.length, thread.thinking, scroll]);
   const last = thread.lines.at(-1);
   const lastTyped = last?.from === "kobold" && typed.has(last.id);
   return (
-    <div
-      ref={box}
-      onScroll={(event) => {
-        const el = event.currentTarget;
-        pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-      }}
-      className="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-3 pb-2 text-[13px] leading-relaxed [mask-image:linear-gradient(to_bottom,transparent,black_14px)]"
-    >
+    <Chat className="gap-2.5 px-4 pt-3 pb-2 text-[13px] leading-relaxed">
       <div className="flex-1" />
-      <div ref={inside} className="flex flex-col gap-2.5">
-        {thread.lines.map((line) =>
-          line.from === "you" ? (
-            <div
-              key={line.id}
-              className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-surface px-3 py-1.5 motion-safe:animate-rise"
+      {thread.lines.map((line) => (
+        <ChatTurn key={line.id} id={String(line.id)} mine={line.from === "you"}>
+          {line.from === "you" ? (
+            <Message
+              align="end"
+              className="text-[13px] motion-safe:animate-rise"
             >
-              {line.text}
-            </div>
+              <MessageContent>
+                <Bubble align="end" variant="muted" className="max-w-[85%]">
+                  <BubbleContent className="rounded-2xl rounded-br-md bg-surface px-3 py-1.5 text-[13px]">
+                    {line.text}
+                  </BubbleContent>
+                </Bubble>
+              </MessageContent>
+            </Message>
           ) : (
             <KoboldLine
-              key={line.id}
               line={line}
               thread={thread}
-              onGrow={scroll}
               onDone={() => {
                 setDone((n) => n + 1);
               }}
             />
-          ),
-        )}
-        {thread.thinking && <Thinking />}
-        {!thread.thinking && lastTyped && (
+          )}
+        </ChatTurn>
+      ))}
+      {thread.thinking && (
+        <ChatTurn id="thinking">
+          <Thinking />
+        </ChatTurn>
+      )}
+      {!thread.thinking && lastTyped && (
+        <ChatTurn id="replies">
           <QuickReplies thread={thread} say={last.say} />
-        )}
-      </div>
-    </div>
+        </ChatTurn>
+      )}
+    </Chat>
   );
 }

@@ -1,5 +1,19 @@
 {
   "send": "Invia",
   "steer": "Invia ora: entra nella risposta che sta scrivendo",
-  "stop": "Ferma"
+  "stop": "Ferma",
+  "toEnd": "Vai all'ultimo messaggio",
+  "ask": {
+    "ownWords": "Con parole tue…",
+    "send_zero": "Scegline una o più",
+    "send_one": "Invia questa risposta",
+    "send_other": "Invia queste {{count}} risposte",
+    "send_many": "Invia queste {{count}} risposte",
+    "goal": "L'obiettivo sulla scheda Obiettivo",
+    "yes": "Sì, è così",
+    "change": "Cambialo",
+    "confirmed": "Confermato",
+    "picked": "Scelto: {{picked}}",
+    "answeredOwn": "Hai risposto con parole tue"
+  }
 }
