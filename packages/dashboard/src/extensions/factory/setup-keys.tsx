@@ -67,7 +67,7 @@ export function SetupList({ products }: Readonly<{ products: ProductView[] }>) {
             </p>
             <Button
               size="pill-sm"
-              className="mt-1 self-start"
+              className="mt-auto self-start"
               onClick={() => {
                 setOpen(one);
               }}
