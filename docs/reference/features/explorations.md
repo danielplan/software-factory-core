@@ -17,7 +17,10 @@ Explorations until someone explores it.
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
-side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), **concept cards**
+side in a table: a row per point, such as cost or work, a cell per option;
+each option is a short title of a few words, at most 60 letters, with what
+it means kept apart and shown when the title is pointed at, and long words
+clamped to a few lines on the card), one living diagram (Mermaid), **concept cards**
 (below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards
@@ -447,7 +450,8 @@ Checked by tests: explorations and their versions, the board's acts, the
 hand-off and its refusals (`explorations-handoff.test.ts`), the estimate,
 the past build times and keeping for later (`hand-off-estimate.test.ts`),
 the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
-answer a choice (`choice-modes.test.ts`), the card step
+answer a choice (`choice-modes.test.ts`), an option's short title
+(`choice-option-names.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
 writer, the ideas plug, the Expert in the chat (`expert.test.ts`), a prototype's changes in the board Doodle reads

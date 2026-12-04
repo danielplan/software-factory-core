@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ThingNode } from "./nodes";
+import { cellsOf, optionHint } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -21,13 +22,6 @@ type Act = (path: string, body: Record<string, unknown>) => Promise<unknown>;
 const SCOPES = ["now", "later", "not"] as const;
 
 const ON = "bg-[#e3f5ee] shadow-[inset_0_0_0_1.5px_#12a594]";
-
-// The option's cells of the choice's table, in one short line.
-function cellsOf(choice: Choice, key: string): string {
-  return (choice.points ?? [])
-    .map((point) => `${point.label}: ${point.cells[key] ?? "—"}`)
-    .join(" · ");
-}
 
 function answeredYet(choice: Choice): boolean {
   switch (choice.mode) {
@@ -87,24 +81,27 @@ function OptionWords({
   thing,
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
-  const cells = cellsOf(thing, option.key);
+  const cells = cellsOf(thing.points, option.key);
+  // Long words are clamped to a few lines; pointing shows them whole.
   return (
-    <span className="grid min-w-0 flex-1 text-left">
-      <span className="font-medium">
+    <span title={optionHint(option)} className="grid min-w-0 flex-1 text-left">
+      <span className="line-clamp-2 font-medium break-words">
         <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
           {option.key}
         </span>
         {option.name}
-        {thing.recommended === option.key && (
-          <RecommendedBadge className="ml-1.5" />
-        )}
       </span>
+      {thing.recommended === option.key && <RecommendedBadge />}
       {option.difference && (
-        <span className="text-[11.5px] text-muted-foreground">
+        <span className="line-clamp-2 text-[11.5px] break-words text-muted-foreground">
           {option.difference}
         </span>
       )}
-      {cells && <span className="text-[11.5px] text-faint">{cells}</span>}
+      {cells && (
+        <span title={cells} className="truncate text-[11.5px] text-faint">
+          {cells}
+        </span>
+      )}
     </span>
   );
 }
