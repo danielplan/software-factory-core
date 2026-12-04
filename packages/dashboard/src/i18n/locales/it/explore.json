@@ -222,7 +222,7 @@
     },
     "lane": {
       "version": "v{{n}}",
-      "pick": "Scegli questa",
+      "pick": "Tieni {{keep}}, togli {{drop}}",
       "pickHint": "Tieni questa variante: la corsia continua con lei, le altre righe e il loro codice spariscono"
     }
   },
