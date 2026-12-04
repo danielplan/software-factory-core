@@ -209,18 +209,15 @@ export class ExplorationPrototypes {
     );
   }
 
-  // Open: this prototype runs, every other one stops (one at a time); for
-  // a persona, in the world of its situation.
+  // Open: this prototype runs, beside the others kept running (keeper.ts
+  // stops the one used longest ago when too many would); for a persona, in
+  // the world of its situation.
   async open(
     exploration: string,
     key: string,
     persona?: string,
   ): Promise<VersionRun> {
     this.options.worlds.startFor(exploration, persona);
-    await stopRuns(
-      this.mode,
-      (run) => run.idea !== exploration || run.version !== key,
-    );
     return this.startUp.open(exploration, key);
   }
 

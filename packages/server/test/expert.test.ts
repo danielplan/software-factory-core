@@ -7,7 +7,12 @@ import {
   decisionsOf,
   houseRulesOf,
 } from "../src/extensions/explorations/expert-files.ts";
-import { lastJson } from "../src/extensions/explorations/expert-prompt.ts";
+import {
+  lastJson,
+  POINT_LIMITS,
+  readAnswer,
+  tooLong,
+} from "../src/extensions/explorations/expert-prompt.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The Expert in the exploration's chat: it jumps in only at the moments
@@ -343,4 +348,43 @@ test("Doodle asks the Expert on the team's word; a persona's test needs no task"
 test("its answer is read from its last JSON block, fenced or not", () => {
   assert.deepEqual(lastJson('Hm.\n{"point": null}'), { point: null });
   assert.equal(lastJson("no json here"), null);
+});
+
+const LONG = `\`\`\`json
+{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit would show the red line all day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short."}, "smaller": []}
+\`\`\``;
+
+test("a point is short enough to read at a glance; a longer one is asked for again, shorter, once", async () => {
+  assert.deepEqual(POINT_LIMITS, { what: 90, why: 160, todo: 90 });
+  assert.equal(readAnswer(LONG), null);
+  assert.match(tooLong(LONG) ?? "", /`what` at most 90 letters/);
+  assert.equal(tooLong(POINT), null);
+  assert.equal(tooLong("no json"), null);
+  const factory = await explorationsFactory(
+    [
+      changeTurn(true),
+      { calls: [], reply: "Made the week view." },
+      { calls: [], reply: LONG },
+      { calls: [], reply: POINT },
+    ],
+    undefined,
+    true,
+  );
+  try {
+    await factory.press("/say", { id: "X-1", text: "Show a week" });
+    const messages = await until(
+      () => said(factory),
+      (now) => experts(now).length === 1,
+    );
+    assert.equal(
+      experts(messages)[0]?.text,
+      "Free and full slots differ only by colour.",
+    );
+    const again = factory.seen.at(-1);
+    assert.match(again?.prompt ?? "", /too long for the chat/);
+    const [look, shorter] = factory.seen.slice(-2).map((one) => one.session);
+    assert.deepEqual(shorter, { id: look?.id, resume: true });
+  } finally {
+    factory.close();
+  }
 });

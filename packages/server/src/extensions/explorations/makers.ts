@@ -27,6 +27,8 @@ export const START = z
 export type Makers = {
   // What the exploration's prototypes being made do now.
   making: (id: string) => string[];
+  // The exploration's prototypes that do not start now, and why.
+  notStarting?: (id: string) => string[];
   // Each says how its making starts: now, after the maker's run at work,
   // or after a persona's test of the prototype.
   make: (id: string, ...asked: MakeAsked) => Started;

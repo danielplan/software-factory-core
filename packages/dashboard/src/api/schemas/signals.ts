@@ -5,10 +5,8 @@
 
 import { z } from "zod";
 
-import {
-  kobbleSignalSchema,
-  TEST_STATUSES,
-} from "../../../../core/src/kobble/schemas.ts";
+import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
+import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
 import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
 import type { SyncView as ServedSync } from "../../../../server/src/extensions/signals/sync.ts";

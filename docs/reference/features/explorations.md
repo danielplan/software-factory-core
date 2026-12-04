@@ -26,12 +26,17 @@ up; longer is refused, and the trade-offs go in the table). The card shows
 these words whole; only longer words on older boards are folded to two
 lines with a **More**. Which option Doodle recommends is its
 `recommended`, never written into the words ("My pick: …" is refused). One
-living diagram (Mermaid), drawn top to bottom with at most four boxes side
-by side, shown at its natural size so its words read at the board's size:
-its card grows with it up to 760 pixels wide, a bigger one shows a part of
-it with a line saying so, and a click on it (or Open large) shows it whole
-in a dialog with zoom (`diagram-size.ts`, `diagram-view.tsx`); the plan's
-pictures open the same way. **Concept cards**
+living diagram (Mermaid), drawn top to bottom with about ten boxes and at
+most four side by side (subgraphs too); the server refuses one with more
+than 12 boxes (`diagram-boxes.ts`, the plan's pictures too), so Doodle
+splits it into two. A diagram on the board is always shown whole, never
+cut: at its natural size when it fits, so its words read at the board's
+size, its card growing with it up to 1100 pixels wide and 800 tall; a
+bigger one shrunk to fit, keeping its shape, but never below three
+quarters (its words stay at least 9 pixels), and past that its card grows
+further; the board's layout makes room for the grown card. A click on it
+(or Open large) shows it in a dialog with zoom (`diagram-size.ts`,
+`diagram-view.tsx`); the plan's pictures open the same way. **Concept cards**
 (below), small
 **sticky notes** (Doodle's yellow, a few words each), the prototype, and
 what the team adds themselves (pictures, files, links, notes, sketch cards
@@ -210,6 +215,12 @@ afterwards. The server keeps them in its words as `<!-- step: name -->`
 leaves them out); the page words each step by its name (`explore.steps`). A
 turn Kobble starts itself opens with what started it, as its first step.
 
+The chat is built on shadcn's AI Elements patterns
+(`components/ai-elements/`: Chat, Message, Prompt Input, Task, Suggestion,
+Confirmation), as Sprocket's window and the setup coach's are: the thread
+follows the answer while it is written as long as the person stays at the
+newest words, with a button back to them; the steps fold as a Task.
+
 The chat is a group chat: the team, Doodle and **Tinker**, who posts its
 own messages about the prototypes it makes ([prototypes](prototypes.md)).
 Each message says who said it (`from`: `you`, `kobold` for Doodle,
@@ -221,15 +232,11 @@ Doodle's answer.
 
 ## While Doodle reads
 
-On an empty board, while Doodle answers, the board shows a **reading card**
-in the middle: three stages (reading your idea, learning how the product
-works, drawing on the board), each ticked off when Doodle actually reports
-it, and under the current stage the plain step it is on ("Getting to know the
-product", "Looking at how the product looks", "Looking for where this
-happens", "Drawing a choice"). The chat and the header say the same step in
-the same words. Nothing is timed, and the card says nothing about how long it
-takes. The card goes when the board has something on it, and shows only on an
-empty board.
+The chat shows what Doodle does, step by step, in the line under its
+words; the board does not repeat it. A board with nothing drawn on it yet
+(only the problem and the goal) shows one quiet line at its top, "Doodle
+draws here once it understands your idea" (`board/empty-board.tsx`); a
+board with things on it shows nothing over them. Nothing is timed.
 
 How the words get there: the **server sorts, the page words**. For each action
 Claude Code reports, the server (`doingOf` in the core's `kobble/doing.ts`)
@@ -252,13 +259,48 @@ Tinker's line while it makes a prototype is sorted the same way: the run keeps
 the kind of the maker's last action (`doing`, next to the raw `activity` the
 kobold who talks with the team reads), and the board card words it.
 
-When Doodle really stops (Claude Code failed or was cut off), the card puts
-a red cross on the step it stopped at and says why in a red line, in plain
-words and in the language shown (`stopWords` in `i18n/server-texts.ts`; the
-chat says the same), with a small **Try again** link at its end. The link
+When Doodle really stops (Claude Code failed or was cut off), the chat says
+why in a red line, in plain words and in the language shown (`stopWords` in
+`i18n/server-texts.ts`), with a small **Try again** link at its end. The link
 (`POST /api/kobble/explorations/again`) takes the person's last words back
 and says them again, so the steps start over and the chat has them once; with
 no words yet it is Doodle's first look again.
+
+## Quick questions in the chat
+
+A question that only moves the conversation along is asked in the chat; one
+that shapes the product and should stay in view is a choice on the board
+([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md)).
+
+- **In the chat** (Doodle's `ask` tool, `asks.ts`): a goal question, "is
+  this right as written?", one detail ("15 or 30 minutes?") or which of a
+  few short readings the person meant. Two kinds: **answers**, a question
+  with two to four short answers to tap (each at most 40 letters, an
+  optional short line under it; one is picked, several only when the
+  question asks for more), always with **Own words…**, which puts the
+  cursor in the chat's box; and **confirm**, a statement with **Yes,
+  that's right** and **Change it** (the cursor again). A question longer
+  or with more answers than that is refused, so Doodle says it again.
+- **On the board**: choices between ways the product could go, with
+  their trade-offs; decisions worth seeing again at hand-off; what the
+  Expert checks against; prototypes, diagrams, the plan; numbers that
+  belong to the product (a slider).
+- **A tap is the person's own message** ("Who it's for: When to refill",
+  "Yes, that's right", in their language), so the chat, `conversation.md`,
+  Doodle's memory and the usage log stay plain words
+  (`POST /api/kobble/explorations/answer`). The question then folds to
+  what was picked and cannot be answered twice. When the person writes
+  something else instead, it folds as answered in their own words. A
+  confirm on the goal (`goal: true`) agrees the goal, as agreeing on its
+  card does.
+- **Kept with the conversation**: the question rides on Doodle's message
+  in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
+  reload, open or folded. It is put under the answer of the turn that
+  asked it once the turn is over; an answer that said nothing else says
+  the question. A turn that fails drops it.
+- **For the study**, the usage log records each question shown
+  (`ask-shown`) and how it was answered (`ask-answered`: what was picked,
+  or own words).
 
 ## The prototype
 
@@ -278,8 +320,10 @@ is asked
   first answer asks about the goal, before it reads the product's code,
   draws or offers choices: what should be better, for whom, and how they
   would notice. One short question at a time, in plain words; it may offer
-  two or three tap answers drawn from what it knows, but never writes a
-  guessed goal as if agreed. Each turn reminds it while the goal is open
+  two or three tap answers drawn from what it knows, as a quick question
+  in the chat (`ask`, below), but never writes a guessed goal as if
+  agreed. Once it wrote their words on the Goal card, it asks "is this
+  right?" as a quick question to confirm; "Yes, that's right" agrees it. Each turn reminds it while the goal is open
   (`turn-prompt.ts`); the first look of a started exploration asks it too.
 - **The Goal card** sits beside the problem on every board (a `goal`
   thing, its words in the exploration's record, `goal: {text, agreed,
@@ -357,9 +401,15 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
-- **Its message** has the area, the point and what to do (its source is
-  kept with it for the record and the builder, not shown), and
-  three buttons: **Fix it** hands the point to Tinker as a change on the
+- **Its message** is a card read at a glance: the area as a small tag,
+  the hole in one bold line (at most 90 letters), why it matters folded
+  under it (at most 160), and the fix as the first button's words ("Fix
+  it: Ask how often a real unit sends a reading", at most 90). A longer
+  point is sent back to the Expert to say again, shorter, once
+  (`tooLong` in `expert-prompt.ts`); an older point kept as one long text
+  shows its first sentence as the hole and the rest folded. Its source is
+  kept with it for the record and the builder, not shown. Three buttons:
+  **Fix it** hands the point to Tinker as a change on the
   prototype it is about (Tinker's job message appears; a point about the
   plan goes to Doodle as the team's words instead), **Keep it** marks it
   decided, with an optional reason, and **Why?** has the Expert answer in
@@ -452,7 +502,8 @@ it out.
    take is over the team's limit (Settings › AI models, Builder, "Ask before long
    cards", 60 minutes; 0 never asks), no card is made: the exploration is
    **kept for later** (status `later`) with its spec, its estimate and what
-   was agreed, and its prototypes stay. It shows under **Later** on the
+   was agreed, and its prototypes' copies stay (they stop running until
+   it is explored again or built). It shows under **Later** on the
    Explorations page and on its own page with **Build now** and **Keep
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.

@@ -1,5 +1,18 @@
 {
   "send": "Senden",
   "steer": "Jetzt senden: fließt in die Antwort ein, die gerade entsteht",
-  "stop": "Stopp"
+  "stop": "Stopp",
+  "toEnd": "Zur neuesten Nachricht",
+  "ask": {
+    "ownWords": "Eigene Worte…",
+    "send_zero": "Eine oder mehrere wählen",
+    "send_one": "Diese Antwort senden",
+    "send_other": "Diese {{count}} Antworten senden",
+    "goal": "Das Ziel auf der Ziel-Karte",
+    "yes": "Ja, so stimmt es",
+    "change": "Ändern",
+    "confirmed": "Bestätigt",
+    "picked": "Gewählt: {{picked}}",
+    "answeredOwn": "In eigenen Worten beantwortet"
+  }
 }

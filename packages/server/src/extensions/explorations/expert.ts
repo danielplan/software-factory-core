@@ -30,6 +30,7 @@ import {
   LOOK_RIGHTS,
   type Moment,
   readAnswer,
+  tooLong,
 } from "./expert-prompt.ts";
 import { pointNote } from "./expert-words.ts";
 
@@ -128,18 +129,24 @@ export class ExpertInChat {
   private async look(id: string, moment: Moment): Promise<void> {
     this.looking.add(id);
     this.on.onChange();
-    const result = await this.on.claude
-      .run({
-        cwd: this.on.project,
-        prompt: expertPrompt(this.on, id, moment),
-        ...LOOK_RIGHTS,
-        instructions: expertGuide(),
-        session: { id: randomUUID(), resume: false },
-        once: true,
-        timeLimitMs: TIME_LIMIT_MS,
-        onActivity: () => undefined,
-      })
-      .catch(() => ({ ok: false as const, text: "" }));
+    const session = randomUUID();
+    const run = (prompt: string, resume: boolean) =>
+      this.on.claude
+        .run({
+          cwd: this.on.project,
+          prompt,
+          ...LOOK_RIGHTS,
+          instructions: expertGuide(),
+          session: { id: session, resume },
+          once: true,
+          timeLimitMs: TIME_LIMIT_MS,
+          onActivity: () => undefined,
+        })
+        .catch(() => ({ ok: false as const, text: "" }));
+    let result = await run(expertPrompt(this.on, id, moment), false);
+    // A point too long for the chat is asked for again, shorter, once.
+    const shorter = result.ok ? tooLong(result.text) : null;
+    if (shorter) result = await run(shorter, true);
     const answer = result.ok ? readAnswer(result.text) : null;
     this.whenQuiet(id, () => {
       this.looking.delete(id);

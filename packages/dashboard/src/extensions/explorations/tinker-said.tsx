@@ -8,11 +8,13 @@ import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage, VersionRun } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
+import { Message } from "@/components/ui/message";
 import { Markdown } from "@/components/markdown";
 import { memberOf } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
 import { useNow } from "./board/prototype-making";
+import { MemberAvatar } from "./member-avatar";
 import {
   clockOf,
   headlineOf,
@@ -35,13 +37,15 @@ export function TinkerSaid({
   const now = jobNow(job, run);
   const working = now === "working";
   return (
-    <div className="flex max-w-[94%] items-start gap-2 self-start">
-      <KoboldHead
-        size={26}
-        hat={member.hat}
-        color={member.color}
-        className={cn("mt-0.5 flex-none", working && "motion-safe:animate-bob")}
-      />
+    <Message className="max-w-[94%] text-[12.5px]">
+      <MemberAvatar>
+        <KoboldHead
+          size={26}
+          hat={member.hat}
+          color={member.color}
+          className={cn(working && "motion-safe:animate-bob")}
+        />
+      </MemberAvatar>
       <div
         className={cn(
           "grid min-w-0 gap-1 rounded-xl rounded-tl-md border px-3 py-2",
@@ -74,7 +78,7 @@ export function TinkerSaid({
         )}
         {working && <Next next={job.next ?? []} />}
       </div>
-    </div>
+    </Message>
   );
 }
 

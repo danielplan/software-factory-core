@@ -1,6 +1,6 @@
 // The conversation with the kobold about an exploration: what the person
-// says (also while it answers: it joins that answer), Stop, and Try again after
-// the explorer stopped.
+// says (also while it answers: it joins that answer), a tap on one of its
+// quick questions, Stop, and Try again after the explorer stopped.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -18,12 +18,23 @@ export function talkRoutes(
   const id = (body: unknown) => explorationOf(store(), field(body, "id")).id;
   return {
     "POST /api/kobble/explorations/say": button((body) => {
+      talks.asking.personSaid(id(body));
       void talks.say(
         id(body),
         field(body, "text"),
         attachedIn(body),
         spokenIn(body),
       );
+    }),
+    // A tap on a quick question of Doodle's, with the words it sends.
+    "POST /api/kobble/explorations/answer": button((body) => {
+      const asked = body as { picked?: unknown } | null;
+      const picked = Array.isArray(asked?.picked)
+        ? asked.picked.filter((one): one is string => typeof one === "string")
+        : [];
+      const words = field(body, "text");
+      talks.asking.tapped(id(body), field(body, "ask"), picked);
+      void talks.say(id(body), words);
     }),
     "POST /api/kobble/explorations/again": button((body) => {
       void again(talks, id(body));

@@ -72,7 +72,34 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   on. Once Tinker is done, a prototype that still runs and whose page
   answers is left as it is (its page reloaded as Tinker changed it); only
   one that stopped, crashed or does not answer is started again
-  (`runsAt` in `looks.ts`).
+  (`runsAt` in `looks.ts`), in the background, without anyone opening it.
+- **The prototypes of open explorations stay ready**
+  ([decision 0028](../../decisions/0028-prototypes-stay-ready.md),
+  `keeper.ts`). One keeps running once it is made, changed or opened,
+  while its exploration is open; opening one never stops another. It stops
+  when the exploration is handed off, dropped or kept for later (its copy
+  stays then), when nobody opened or changed it for a while (Settings ›
+  Prototypes, "Stop an unused prototype after", 24 hours; 0 never), and
+  with the factory. At most a few run at once (Settings › Prototypes,
+  "Prototypes running at once", 3): when another starts, the one used
+  longest ago stops, never one Tinker is at work on or a persona is
+  testing. These settings are each computer's own
+  (`settings/prototypes.env`). When the factory starts again, the open
+  explorations' prototypes used most recently on this computer start again
+  by themselves, within that number, in the background (when each was last
+  used is kept beside its copy, `<copy>.used`). One that crashed after it
+  had come up is started again by itself, once.
+- **A start that fails says why.** The last 40 lines its start command
+  printed are kept with the run, and the first line that says what went
+  wrong (an error with its name, such as `PluginError: Failed to resolve
+plugin …`, before the package manager's own lines) is its reason
+  (`start-errors.ts`). The prototype's card says how it runs, plainly:
+  **Starting…**, **Ready**, or **Doesn't start:** and the reason, with
+  **Show more** (the lines it printed) and **Try again**; with the phone's
+  QR code when there is a phone address. Doodle reads the prototypes that
+  do not start, with their reason and last lines, at each turn, says what
+  is wrong in plain words and offers to have Tinker fix it; Tinker, asked
+  to change one that does not start, gets them too.
 - Opening an exploration starts its prototype by itself (the agreed one,
   otherwise the newest) when none runs, only where the project names a
   prototype start command (`canRun` on the exploration's page); without one
@@ -132,7 +159,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   before it are made first, together; those after it, after); while a
   persona tests it, it waits for the test to end (`test-wait.ts`). It is
   never handed to Tinker (`history.ts`, `version-keeping.ts`,
-  `going-back.ts`; [decision 0028](../../decisions/0028-variants-as-boxes-versions-go-back-on-top.md)).
+  `going-back.ts`; [decision 0030](../../decisions/0030-variants-as-boxes-versions-go-back-on-top.md)).
 - **Doodle and the Expert know the current version**: the board they read
   says, for each prototype, which version is current (and when the team went
   back to an earlier one) and its history in short lines
@@ -141,8 +168,8 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   (`variant-chosen`, `version-restored`).
 - The branch is pushed to origin once committed, so a teammate's computer
   opens it too; when it cannot be, the board says it is only on this
-  computer. **Open** runs it with the product's prototype command, one at a
-  time; **Test** sends a persona to try it on that branch (a test of one day, [Testing](testing.md)).
+  computer. **Open** runs it with the product's prototype command, beside
+  the others kept running; **Test** sends a persona to try it on that branch (a test of one day, [Testing](testing.md)).
 
 A kit gives the prototype mode and the starter for a brand-new app. The React
 web app and Expo app starters have the prototype mode, the shared world's
@@ -181,21 +208,26 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 
 ## Where it lives
 
-| Part       | Where                                                                                                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`                    |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`                          |
-| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                 |
-| The copies | `packages/server/src/prototypes/`                                                                                                                                                              |
-| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                      |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; its variants' boxes `variant-row.tsx`, their screens `prototype-view.tsx`, its history `prototype-history.tsx`) |
+| Part       | Where                                                                                                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`            |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`                                             |
+| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                         |
+| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                         |
+| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                              |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; how it runs: `prototype-run-state.tsx`; its variants' boxes `variant-row.tsx`, their screens `prototype-view.tsx`, its history `prototype-history.tsx`) |
 
 ## Checked and not checked
 
 Checked by tests: prototypes, their copies and states, versions, digging
-deeper, worlds, picking up a maker after a restart; the history, choosing a
-variant, going back (a new version with the old code, waiting for Tinker
-and for a test) and the board text with the current version
-(`prototype-history.test.ts`), the variant boxes and the history list
+deeper, worlds, picking up a maker after a restart; kept ready
+(`prototype-keeper.test.ts`): started once made, kept running while open,
+the most recently used within the number at once, stopped once handed off,
+dropped or unused too long, started again after a restart and after a
+crash, and a failed start's reason and last lines on the card and for
+Doodle; the history, choosing a variant, going back (a new version with
+the old code, waiting for Tinker and for a test) and the board text with
+the current version (`prototype-history.test.ts`), each variant's phone
+(`variant-phones.test.ts`), the variant boxes and the history list
 (`variant-cards.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.

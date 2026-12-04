@@ -19,6 +19,10 @@ like the team's data (repositories, quoted titles, names) is marked, and the
 person can take it out before one **Send**. Nothing leaves the computer
 before Send.
 
+[Retrospectives](retrospectives.md), when installed, posts the factory's
+own problems here as bugs by themselves, in general words only, never the
+team's names, paths or trace lines.
+
 A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
 `· wish`). GitHub drops the labels of someone who may not change the
 repository, so that line carries the kind, and it is how the board tells

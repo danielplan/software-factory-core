@@ -30,8 +30,8 @@ import { cn } from "@/lib/utils";
 import { useBoardDo } from "./frame";
 import { ownedByPerson, type ThingNode } from "./nodes";
 import { PrototypeNode } from "./prototype-node";
-import { ReadingBoard } from "./reading-board";
-import { readsTheBoard } from "./reading";
+import { EmptyBoard } from "./empty-board";
+import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
 import { DiagramNode } from "./diagram-node";
 import {
@@ -185,14 +185,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
       )}
     >
       {pictures.refused && <Refused words={pictures.refused} />}
-      {readsTheBoard(page) && (
-        <ReadingBoard
-          talk={page.talk}
-          onTryAgain={() => {
-            void act("again", {});
-          }}
-        />
-      )}
+      {boardIsEmpty(page) && <EmptyBoard />}
       <ReactFlow<ThingNode | TopicNode>
         nodes={drawn}
         edges={edges}

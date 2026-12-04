@@ -25,6 +25,7 @@ import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addGoalTools, type GoalTools } from "./goal-tool.ts";
+import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -58,7 +59,8 @@ export type BoardTools = {
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
 } & CardTools &
-  GoalTools;
+  GoalTools &
+  AskTool;
 
 const TOOLS: BoardTool[] = [
   {
@@ -72,7 +74,7 @@ const TOOLS: BoardTool[] = [
   {
     name: "add_diagram",
     description:
-      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); at most a dozen boxes, no developer words. Draw it top to bottom (flowchart TD), at most four boxes side by side: wrap a long row into rows or subgraphs, so it stays readable on the board.",
+      "A simple Mermaid flowchart in plain words (the steps of a journey, who talks to whom, the stages something goes through); about ten boxes at most (more than 12 is refused), no developer words. Draw it top to bottom (flowchart TD), at most four boxes side by side, inside subgraphs too: wrap a long row into rows. When it needs more, draw two diagrams (one per part or stage), so each reads whole on the board.",
     input: { title: z.string().min(1), diagram: z.string().min(1), ...FROM },
     act: (a) => ({
       act: "diagram",
@@ -193,6 +195,7 @@ function serverFor(on: BoardTools): McpServer {
     (args) => toolAnswer(() => on.rename(args)),
   );
   addGoalTools(server, on);
+  addAskTool(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

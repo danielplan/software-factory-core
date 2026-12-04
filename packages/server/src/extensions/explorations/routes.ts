@@ -29,6 +29,7 @@ import {
   startExploration,
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
+import { notStartingIn, PrototypeKeeper } from "./keeper.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
@@ -70,12 +71,18 @@ export function servedExplorations(options: ExplorationsOptions) {
   const worlds = new ExplorationWorlds(options);
   const talks = new ExplorationTalks({ ...options, worlds });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
+  // Keeps the open explorations' prototypes ready (keeper.ts).
+  const keeper = new PrototypeKeeper({
+    ...options,
+    mode: prototypes.mode,
+    start: (id, key) => prototypes.open(id, key),
+  });
   toldOfPrototypes(prototypes, talks);
   // A restart while a maker was at work: it carries on.
   prototypes.pickUpCutOff();
   // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
-  const runner = handOffRunner(handOffs, prototypes, options);
+  const runner = handOffRunner(handOffs, { prototypes, keeper }, options);
   // The team asking to hand off is a moment for the Expert.
   const handOffNow: HandOffNow = (id, asked) => {
     talks.expert.moment(id, { kind: "handoff" }, "handoff");
@@ -98,6 +105,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     ...buttonRoutes(store, button, {
       talks,
       prototypes,
+      keeper,
       handOffNow,
       personas: options.personas,
     }),
@@ -109,6 +117,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     routes,
     talks,
     prototypes,
+    keeper,
     worlds,
     // Test: a test on the prototype's branch, as the exploration's
     // first persona; it shows on the prototype's card.
@@ -116,6 +125,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       test: testPrototype(store(), options.testing(), body, making),
     })),
     close: () => {
+      keeper.close();
       prototypes.close();
     },
   };
@@ -131,6 +141,7 @@ function makersFor(
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
+    notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
     make: (id, ...asked) => {
       const made = prototypes.make(explorationOf(store(), id), ...asked);
       options.onChange();
@@ -238,6 +249,7 @@ function buttonRoutes(
   on: {
     talks: ExplorationTalks;
     prototypes: ExplorationPrototypes;
+    keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
     personas: () => PersonasPlug | null;
   },
@@ -267,9 +279,12 @@ function buttonRoutes(
         [key(body)],
       ).board,
     })),
-    "POST /api/kobble/explorations/open": button(async (body) => ({
-      run: await prototypes.open(id(body), key(body), persona(body)),
-    })),
+    "POST /api/kobble/explorations/open": button(async (body) => {
+      on.keeper.used(id(body), key(body));
+      return {
+        run: await prototypes.open(id(body), key(body), persona(body)),
+      };
+    }),
     // Handed off, the exploration is done: its prototypes stop. Handed off
     // again when kept for later: Build now, or Split it (split: true).
     "POST /api/kobble/explorations/hand-off": button(

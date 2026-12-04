@@ -2,7 +2,8 @@
 // plan card (or, without one, written, each step shown on the page),
 // compared with the builder's last built cards, then the card made and the
 // prototypes stopped. Over the team's limit it is kept for later instead:
-// its prototypes stay, so it can be explored again.
+// its prototypes' copies stay, so it can be explored again; they stop
+// running until then.
 
 import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
@@ -10,6 +11,7 @@ import { handOff } from "./actions.ts";
 import type { HandOffs } from "./handing-off.ts";
 import type { HandedOff } from "./later.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
+import type { PrototypeKeeper } from "./keeper.ts";
 import type { ExplorationsOptions } from "./routes.ts";
 import { cardSpec, hasCard } from "./card.ts";
 import { type SpecWriter, specWriter } from "./spec-writer.ts";
@@ -33,7 +35,7 @@ export function cardWriter(
 
 export function handOffRunner(
   handOffs: HandOffs,
-  prototypes: ExplorationPrototypes,
+  on: { prototypes: ExplorationPrototypes; keeper: PrototypeKeeper },
   options: ExplorationsOptions,
 ): (id: string, asked?: { split?: boolean }) => Promise<HandedOff> {
   return (id, asked = {}) =>
@@ -62,8 +64,8 @@ export function handOffRunner(
       });
       if (!handed.later) {
         stage("prototypes");
-        await prototypes.removeAll(id);
-      }
+        await on.prototypes.removeAll(id);
+      } else await on.keeper.sweep();
       return handed;
     });
 }

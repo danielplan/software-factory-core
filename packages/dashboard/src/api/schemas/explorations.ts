@@ -10,14 +10,15 @@ import {
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import {
+  askSchema,
   expertPointSchema,
   expertReplySchema,
   tinkerJobSchema,
 } from "../../../../core/src/kobble/conversation.ts";
+import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
 import {
   boardSchema,
   explorationSchema,
-  TEST_STATUSES,
 } from "../../../../core/src/kobble/schemas.ts";
 import {
   estimateSchema,
@@ -142,6 +143,7 @@ const versionRunSchema = z.object({
   since: z.string().nullable(),
   steps: z.array(z.string()),
   problem: z.string().nullable(),
+  output: z.array(z.string()),
   startProblem: z.string().nullable(),
   start: z
     .object({
@@ -154,13 +156,14 @@ const versionRunSchema = z.object({
 
 // A message of the exploration's group chat: the team's, Doodle's,
 // Tinker's, which carries its job, or the Expert's, which carries its
-// point (or the point it answers).
+// point (or the point it answers); Doodle's may carry a quick question.
 const saidSchema = z.object({
   from: z.enum(["kobold", "you", "tinker", "expert"]),
   text: z.string(),
   job: tinkerJobSchema.optional(),
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
+  ask: askSchema.optional(),
 });
 
 // The conversation with the kobold, and Tinker.

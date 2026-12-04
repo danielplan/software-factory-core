@@ -1,17 +1,21 @@
-// What was said in the exploration's group chat, the newest in view: the
+// What was said in the exploration's group chat (shadcn AI Elements' Chat
+// and Message patterns), the newest in view: the
 // kobold's words as plain text, the person's in a soft bubble, Tinker's and
 // the Expert's as their own members (tinker-said.tsx, expert-said.tsx); the
 // kobold's reply while it writes, with what it is doing, and why it could
 // not answer; "Expert is thinking…" while the Expert looks. What Tinker
 // said while the kobold answers comes after the reply.
 
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
+import { Chat, ChatTurn } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Message as Turn, MessageContent } from "@/components/ui/message";
 import { stopWords } from "@/i18n/server-texts";
 
+import { AskWidget } from "./ask-widget";
 import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
@@ -19,51 +23,68 @@ import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
 
+type Spoken = ExplorationPage["talk"]["messages"][number];
+
 export function Messages({
   page,
   refused,
-}: Readonly<{ page: ExplorationPage; refused: string | null }>) {
+  onOwnWords,
+  onTryAgain,
+}: Readonly<{
+  page: ExplorationPage;
+  refused: string | null;
+  // Puts the cursor in the chat's box, to answer in their own words.
+  onOwnWords: () => void;
+  onTryAgain: () => void;
+}>) {
   const { talk } = page;
-  // The newest words are in view: at the end when it opens, and again when
-  // something is said or the kobold writes.
-  const end = useRef<HTMLDivElement>(null);
-  const said = talk.messages.length + talk.after.length;
-  const writing = talk.writing?.length ?? 0;
-  const thinking = page.expert.thinking;
-  useEffect(() => {
-    const box = end.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [said, writing, thinking]);
   return (
-    <div
-      ref={end}
-      className="flex flex-1 flex-col gap-4 overflow-auto px-4 py-4 text-[12.5px] leading-relaxed"
-    >
+    <Chat className="px-4 py-4 text-[12.5px] leading-relaxed">
       {talk.messages.map((message, at) => (
-        <Message key={at} message={message} page={page} />
+        <ChatTurn key={at} id={String(at)} mine={message.from === "you"}>
+          <Message message={message} page={page} onOwnWords={onOwnWords} />
+        </ChatTurn>
       ))}
-      {talk.writing !== null && <Writing talk={talk} />}
+      {talk.writing !== null && (
+        <ChatTurn id="writing">
+          <Writing talk={talk} />
+        </ChatTurn>
+      )}
       {talk.after.map((message, at) => (
-        <Message key={`after-${String(at)}`} message={message} page={page} />
+        <ChatTurn key={`after-${String(at)}`} id={`after-${String(at)}`}>
+          <Message message={message} page={page} onOwnWords={onOwnWords} />
+        </ChatTurn>
       ))}
-      {thinking && <ExpertThinking />}
+      {page.expert.thinking && (
+        <ChatTurn id="expert-thinking">
+          <ExpertThinking />
+        </ChatTurn>
+      )}
       <ProposedRules rules={page.rules} />
       {(talk.problem ?? refused) && (
-        <Problem problem={talk.problem} refused={refused} />
+        <ChatTurn id="problem">
+          <Problem
+            problem={talk.problem}
+            refused={refused}
+            onTryAgain={onTryAgain}
+          />
+        </ChatTurn>
       )}
-    </div>
+    </Chat>
   );
 }
 
-// One message of the group chat: Doodle's words as plain text, the
-// person's in a soft bubble, Tinker's and the Expert's as their own
-// members.
+// One message of the group chat: Doodle's words as plain text, with its
+// quick question under them, the person's in a soft bubble, Tinker's and
+// the Expert's as their own members.
 function Message({
   message,
   page,
+  onOwnWords,
 }: Readonly<{
-  message: ExplorationPage["talk"]["messages"][number];
+  message: Spoken;
   page: ExplorationPage;
+  onOwnWords: () => void;
 }>) {
   if (message.from === "tinker")
     return <TinkerSaid said={message} runs={page.runs} />;
@@ -71,14 +92,29 @@ function Message({
     return <ExpertSaid id={page.exploration.id} said={message} />;
   if (message.from === "kobold")
     return (
-      <div className="max-w-[94%] self-start">
-        <Said text={message.text} />
-      </div>
+      <Turn className="max-w-[94%] text-[12.5px]">
+        <MessageContent className="gap-2">
+          <Said text={message.text} />
+          {message.ask && (
+            <AskWidget
+              id={page.exploration.id}
+              ask={message.ask}
+              onOwnWords={onOwnWords}
+            />
+          )}
+        </MessageContent>
+      </Turn>
     );
   return (
-    <div className="max-w-[85%] self-end rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-foreground">
-      <Markdown text={message.text} />
-    </div>
+    <Turn align="end" className="text-[12.5px]">
+      <MessageContent>
+        <Bubble align="end" variant="muted" className="max-w-[85%]">
+          <BubbleContent className="rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-[12.5px] text-foreground">
+            <Markdown text={message.text} />
+          </BubbleContent>
+        </Bubble>
+      </MessageContent>
+    </Turn>
   );
 }
 
@@ -87,16 +123,33 @@ function Message({
 function Problem({
   problem,
   refused,
-}: Readonly<{ problem: string | null; refused: string | null }>) {
+  onTryAgain,
+}: Readonly<{
+  problem: string | null;
+  refused: string | null;
+  onTryAgain: () => void;
+}>) {
   const t = useTranslation().t;
-  const words = problem
-    ? stopWords(problem, t)
-    : { reason: refused ?? "", how: "" };
+  if (!problem)
+    return (
+      <p role="alert" className="text-xs text-destructive">
+        {refused}
+      </p>
+    );
+  // The way out: how to fix it, and Try again, as a button.
+  const again = t("explore.talk.tryAgain");
+  const words = stopWords(problem, t);
+  const how = words.how === again ? "" : words.how;
   return (
     <p role="alert" className="text-xs text-destructive">
-      {problem
-        ? [words.reason, words.how].filter(Boolean).join(". ") + "."
-        : words.reason}
+      {[words.reason, how].filter(Boolean).join(". ")}.{" "}
+      <button
+        type="button"
+        className="font-medium underline underline-offset-2 hover:no-underline"
+        onClick={onTryAgain}
+      >
+        {again}
+      </button>
     </p>
   );
 }

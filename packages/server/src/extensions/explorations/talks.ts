@@ -12,7 +12,7 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
-import { turnPrompt } from "./turn-prompt.ts";
+import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -33,17 +33,10 @@ import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { goalTools } from "./goals.ts";
+import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
-
-// It reads the product, and the web for what the product cannot tell it
-// (prices, services, rules, how others solve it).
-const RIGHTS = {
-  readOnly: true,
-  tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
-  deny: ["Read(**/.env*)"],
-};
 
 type TalksOptions = {
   claude: Claude;
@@ -70,8 +63,11 @@ export class ExplorationTalks {
   // Tinker and the Expert, members of each exploration's chat.
   readonly tinker: TinkerInChat;
   readonly expert: ExpertInChat;
+  // Doodle's quick questions in the chat, asked and answered (asks.ts).
+  readonly asking: Asking;
   constructor(options: TalksOptions) {
     this.options = options;
+    this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
     this.tinker = new TinkerInChat({
       talk: (id) => this.talk(id),
       point: (id, thing) => {
@@ -188,7 +184,7 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the problem and what we heard, then, before you read the product's code, draw or offer choices, ask about the goal first, as your guide says: one short question (what should be better, for whom, how they would notice), kept on the Goal card with set_goal.",
+      "We start this exploration. Read the problem and what we heard, then, before you read the product's code, draw or offer choices, ask about the goal first, as your guide says: one short question (what should be better, for whom, how they would notice), kept on the Goal card with set_goal, with tap answers through ask when they help.",
     );
   }
 
@@ -241,6 +237,7 @@ export class ExplorationTalks {
         return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
       },
       ...goalTools({ ...this.options, id, look: () => this.look(id) }),
+      ask: (asked) => this.asking.ask(id, asked),
       ...cardTools({
         ...this.options,
         id,
@@ -281,12 +278,14 @@ export class ExplorationTalks {
     const news = this.news.take(id);
     const tinker = this.tinker.news.take(id);
     const expert = this.expert.news.take(id);
+    const making = this.maker?.making(id) ?? [];
+    const notStarting = this.maker?.notStarting?.(id) ?? [];
     const prompt = turnPrompt(
       store,
       id,
       said,
       { did: news.words, tinker, expert },
-      this.maker?.making(id) ?? [],
+      { making, notStarting },
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,
@@ -297,6 +296,7 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
+    this.asking.turnEnded(id, answered);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {

@@ -4,8 +4,8 @@
 // them. With one way only, what it is and its screen (prototype-view.tsx:
 // the live app while it runs, at a desktop's size, shrunk; Bigger opens it
 // full size; On your phone shows a QR code for the phone; being made, or a
-// sketch with Start in its middle). Then the made-up data shown, what odd
-// thing happened, its last persona test, and its history, folded
+// sketch with Start in its middle). Then the made-up data shown, how it
+// runs (Starting…, Ready, Doesn't start and why, prototype-run-state.tsx), its last persona test, and its history, folded
 // (prototype-history.tsx). Build this (on its bar) agrees to build it; with
 // variants, one is chosen first.
 
@@ -28,19 +28,9 @@ import { PrototypeHistory } from "./prototype-history";
 import { historyOf, type Made, variantCardsOf } from "./variant-cards";
 import { VariantBoxes } from "./variant-row";
 import { Shown, shownOf } from "./prototype-view";
+import { RunState } from "./prototype-run-state";
 import { StartNotes, startNotes } from "./start-setup";
 import type { ThingNode } from "./nodes";
-
-function stateWords(run: VersionRun | undefined, t: TFunction): string | null {
-  if (!run) return null;
-  // While Tinker makes it, its name tag says so: no "Starting…" under it.
-  if (run.making) return null;
-  if (run.state === "starting") return t("explore.starting");
-  if (run.startProblem !== null) return null;
-  if (run.state === "failed") return run.problem ?? t("explore.board.stopped");
-  // Running or stopped: what is odd about it (not shared with the team).
-  return run.problem;
-}
 
 function testWords(
   test: TestResult,
@@ -103,7 +93,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       )}
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
-      <Odd run={run} />
+      <RunState run={run} retry={tryStart} />
       <div className="flex min-h-7 items-center justify-between gap-2">
         <LastTest test={page.tests[thing.key] ?? null} />
         <TestIt page={page} prototype={thing.key} />
@@ -150,12 +140,6 @@ function OneWay({
       <OnYourPhone run={run} title={title} />
     </>
   );
-}
-
-// What odd thing happened to it, in a line.
-function Odd({ run }: Readonly<{ run: VersionRun | undefined }>) {
-  const words = stateWords(run, useTranslation().t);
-  return words && <div className="text-xs text-foreground-2">{words}</div>;
 }
 
 // Its last persona test, in a line that opens it.

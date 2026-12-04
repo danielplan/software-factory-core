@@ -7,11 +7,11 @@
 import { z } from "zod";
 
 import {
-  kobblePersonaSchema,
   TEST_STATUSES,
   testDaySchema,
   testStepSchema,
-} from "../../../../core/src/kobble/schemas.ts";
+} from "../../../../core/src/kobble/persona-tests.ts";
+import { kobblePersonaSchema } from "../../../../core/src/kobble/schemas.ts";
 import type { TestDraft as ServedDraft } from "../../../../server/src/extensions/testing/new-test.ts";
 import type {
   TestPage as ServedPage,

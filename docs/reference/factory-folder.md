@@ -53,7 +53,8 @@ reads `productSchema` (`packages/core/src/products/product.ts`) and
 | Test screenshots | `test-shots/T-0001/`                                                                                                      | no: they stay on this computer |
 
 Each record is JSON, checked against its schema
-(`packages/core/src/kobble/schemas.ts`) when it is read and written, and
+(`packages/core/src/kobble/schemas.ts`, a test's in `persona-tests.ts`)
+when it is read and written, and
 written whole: to a file beside it, then renamed. `software-factory check`
 checks these files and what they name. An exploration keeps its own copy of
 the signals it heard, so it reads the same on a teammate's computer.
@@ -64,7 +65,8 @@ The team's settings (the builder's cards at once and model, whether the
 usage log is kept, whether the team's own extensions load) are in
 `factory/team.env`, which git keeps. Each person's own settings with their
 secrets are in `factory/settings/`, which git ignores: tokens, the AI models,
-where the usage log is kept. Jira's API token is kept there too; the board
+where the usage log is kept, how many prototypes this computer keeps
+running (`settings/prototypes.env`). Jira's API token is kept there too; the board
 itself is in `board.json`. So is `app-token`, the token another program on
 this computer uses for [the app API](app-api.md).
 
@@ -72,7 +74,9 @@ this computer uses for [the app API](app-api.md).
 
 The kobolds' working copies sit next to the project, not in it: the
 builder's in `<project>-factory-copies/` and the prototypes' in
-`<project>-prototypes/`. A copy that lost its link to git is moved to
+`<project>-prototypes/`, each with a `<copy>.used` file beside it saying
+when it was last used on this computer (which prototypes start again after
+a restart). A copy that lost its link to git is moved to
 `kept/` beside the copies, never deleted. The usage log, when it is on, is
 in `<project>-usage/`.
 

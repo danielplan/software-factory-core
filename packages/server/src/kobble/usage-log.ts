@@ -1,7 +1,8 @@
 // The usage log, for a study of how the factory is used: every change to an
 // exploration is written as one line of JSON to usage.jsonl in the log's
 // folder (what the team and the kobold said, each board, the status, the
-// goal asked, changed and agreed, each push-back of Doodle's, each
+// goal asked, changed and agreed, each push-back of Doodle's, each quick
+// question shown and how it was answered, each
 // prototype with its change, each concept explained, each point of the
 // Expert's and what the team did with it), and the Expert's settings and
 // house rules for the whole factory, on this computer only. Only added to, never
@@ -117,16 +118,36 @@ export function pushbackEvent(pushed: {
   return { event: "pushback-given", ...pushed };
 }
 
-// What was said since the conversation was last saved.
+// What was said since the conversation was last saved, and each quick
+// question of Doodle's shown under its words.
 export function conversationEvents(
   before: Conversation,
   after: Conversation,
 ): UsageEvent[] {
-  return after.messages.slice(before.messages.length).map((said) => ({
-    event: `${said.from}-said`,
-    text: said.text,
-    ...(said.point ? { point: said.point } : {}),
-  }));
+  return after.messages.slice(before.messages.length).flatMap((said) => [
+    {
+      event: `${said.from}-said`,
+      text: said.text,
+      ...(said.point ? { point: said.point } : {}),
+    },
+    ...(said.ask ? [{ event: "ask-shown", ask: said.ask }] : []),
+  ]);
+}
+
+type Ask = NonNullable<Conversation["messages"][number]["ask"]>;
+
+// A quick question of Doodle's answered: what was picked, or the person's
+// own words instead (their words are their own message).
+export function askAnsweredEvent(
+  ask: Ask,
+  answer: NonNullable<Ask["answered"]>,
+): UsageEvent {
+  return {
+    event: "ask-answered",
+    ask: ask.id,
+    kind: ask.kind,
+    ...("own" in answer ? { own: true } : { picked: answer.picked }),
+  };
 }
 
 type Prototype = Extract<Board["things"][number], { kind: "prototype" }>;

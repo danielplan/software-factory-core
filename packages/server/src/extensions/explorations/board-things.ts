@@ -29,9 +29,7 @@ const MOST_POINTS = 6;
 // most six. A cell of an option that is gone goes with it.
 export function withPoints(options: Option[], points: Point[]): Point[] {
   if (points.length > MOST_POINTS)
-    throw new Refused(
-      `A choice compares its options on at most ${String(MOST_POINTS)} points.`,
-    );
+    throw new Refused(`A choice has at most ${String(MOST_POINTS)} points.`);
   const keys = new Set(options.map((one) => one.key));
   return points.map((point) => {
     const label = point.label.trim();
@@ -276,17 +274,14 @@ function choiceLine(head: string, thing: Extract<Thing, { kind: "choice" }>) {
   ].join("\n");
 }
 
-function line(
-  thing: Thing,
-  exploration: Exploration,
-  all: Thing[] = [],
-): string {
+// A thing's line, in the exploration `of`.
+function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
   const head = headOf(thing);
   switch (thing.kind) {
     case "problem":
     case "goal":
     case "heard":
-      return `${head}: ${fixedWords(thing.kind, exploration)}`;
+      return `${head}: ${fixedWords(thing.kind, of)}`;
     case "note":
       return `${head}: ${thing.text}`;
     case "choice":
@@ -299,7 +294,7 @@ function line(
       return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
-      return ownLine(head, thing, exploration, all);
+      return ownLine(head, thing, of, all);
   }
 }
 
