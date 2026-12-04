@@ -16,7 +16,8 @@
     "updates": "Updates",
     "whatsNew": "Neu in Kobble",
     "programs": "Die Programme der Fabrik",
-    "computer": "Dieser Computer"
+    "computer": "Dieser Computer",
+    "productKeys": "Produktschlüssel"
   },
   "stages": {
     "about": "Die Arbeit durchläuft diese Stufen, eine nach der anderen. Jede kommt von einer Erweiterung, die ihren Platz vorschlägt. Verschiebe jede Stufe dorthin, wo dein Team sie haben will.",
@@ -53,5 +54,9 @@
     "restart": "{{name}} neu starten",
     "set": "{{label}} (gesetzt)",
     "replace": "{{help}} Gib einen neuen ein, um ihn zu ersetzen."
+  },
+  "productKeys": {
+    "about": "Die Schlüssel, die deine Produkte von außen brauchen, etwa für die Anmeldung mit Google oder einen Zahlungsdienst. Jeder bleibt nur auf diesem Computer, in den Einstellungen des Produkts, und keine KI sieht ihn je.",
+    "none": "Noch braucht kein Produkt einen Schlüssel. Fügt der Builder etwas hinzu, das einen braucht, erscheint er hier und über dem Board der Factory."
   }
 }

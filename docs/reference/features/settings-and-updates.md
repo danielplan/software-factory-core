@@ -11,7 +11,7 @@ tabs, one shown at a time, each at its own address (`#settings/<tab>`):
 
 | Tab           | What is in it                                                                                                                 |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Connections   | where work is tracked (the board, with its columns matched to the stages), the live app                                       |
+| Connections   | where work is tracked (the board, with its columns matched to the stages), the live app, the products' keys                   |
 | Stages        | the order of the stages; a clash between two is asked here                                                                    |
 | AI models     | a model for talking, one for making prototypes and one for the builder; thinking before talking; the builder's cards at once  |
 | Updates       | taking the newest work from GitHub, upgrading to a newer Kobble, What's new                                                   |
