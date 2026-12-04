@@ -47,6 +47,14 @@ CLI, Jira Cloud with an API token, or this computer only (no account;
 the code's home is made beside the project), each checked before it is
 saved.
 
+What the coach hears about the boards there, and connecting one while it
+builds, comes through the **setup plug**: each tracker add-on brings its
+own setup (`setup` on its module, a `TrackerSetup` in
+`packages/server/src/connect/tracker-setup.ts`), and the app hands the
+coach every one it finds (`setupsOf`). GitHub's is
+`packages/server/src/extensions/github/board-setup.ts`; the core names no
+tracker ([decision 0032](../../decisions/0032-setup-plug-and-code-host-only.md)).
+
 ## Two kinds of start
 
 - **Start something new:** the coach interviews the owner and writes the

@@ -113,7 +113,6 @@ export async function stage(
     port: 0,
     // Kobble's own are served too, and answered once installed.
     modules: [...KOBBLE_MODULES, ...addOns],
-    cli: connectors.cli,
     testsRunOn,
   });
   await new Promise((resolve) => server.once("listening", resolve));

@@ -1,34 +1,25 @@
 // The feedback board's routes: what is on it (to find a similar post), what
 // this person sent and where each stands, and sending (a new post, or a 👍
-// on one there). Sending uses the person's own GitHub sign-in.
+// on one there). Sending uses the person's own sign-in on the code host
+// that keeps the core's repository.
 
 import { join } from "node:path";
 
-import {
-  type Claude,
-  FACTORY_FOLDER,
-  RELEASE_SOURCE,
-} from "@software-factory/core";
+import { type Claude, FACTORY_FOLDER } from "@software-factory/core";
 
+import { type CodeHosts, kobbleHome } from "../code-host.ts";
 import type { Route } from "../http.ts";
-import type { Cli } from "../github-cli.ts";
 import { field } from "../asked.ts";
 import type { PersonasPlug } from "../plugs/personas.ts";
 import type { SignalsPlug } from "../plugs/signals.ts";
 import { Refused } from "../refused.ts";
 import { FeedbackArrivals } from "./arrivals.ts";
-import {
-  boardOf,
-  FeedbackBoard,
-  KINDS,
-  type Kind,
-  type Post,
-} from "./board.ts";
+import { FeedbackBoard, KINDS, type Kind, type Post } from "./board.ts";
 
 export type FeedbackView = {
   board: string;
   url: string;
-  // Signed in to GitHub as.
+  // Signed in to the code host as.
   login: string | null;
   // The posts on the board, to find a similar one.
   posts: Post[];
@@ -38,7 +29,9 @@ export type FeedbackView = {
 
 type Options = {
   project: string;
-  cli: Cli;
+  // The code hosts: the core's repository is on the one its release
+  // source names.
+  hosts: CodeHosts;
   claude: Claude;
   // Where its posts arrive and who they are matched to: Signals' and
   // Personas' plugs, none while each is not installed.
@@ -47,16 +40,15 @@ type Options = {
   changed: () => void;
   // Signals changed (some arrived, or a persona was changed).
   onSignals: () => void;
-  // The board's repository: the core's own, beside its releases.
-  repository?: string;
+  // The core's release source ("<host>:<repository>"), for the tests.
+  source?: string;
 };
 
 export function feedbackRoutes(options: Options) {
   const { project, changed } = options;
   const factory = join(project, FACTORY_FOLDER);
   const board = new FeedbackBoard(
-    options.cli,
-    options.repository ?? boardOf(RELEASE_SOURCE),
+    kobbleHome(options.hosts, factory, options.source),
     join(factory, "settings", "feedback-sent.json"),
   );
   const arrivals = new FeedbackArrivals({
@@ -117,7 +109,7 @@ function boardRoutes(
       });
       return {
         board: board.repository,
-        url: `https://github.com/${board.repository}/issues`,
+        url: board.url(),
         login,
         posts,
         mine,

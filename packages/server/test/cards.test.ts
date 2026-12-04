@@ -12,7 +12,6 @@ import { planOf, stageNamed, withPlan } from "../src/cards/cards.ts";
 import { cardCommand } from "../src/cards/command.ts";
 import { githubCards } from "../src/extensions/github/cards.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
-import { slotFillers } from "../src/plugs/extension.ts";
 import { BOARD, pretendGitHub } from "./pretend-github.ts";
 
 // The board's cards for the coding agents: listed, shown, moved, made, and
@@ -54,8 +53,7 @@ function project(tracker = "github"): string {
 
 async function card(folder: string, cli: Cli, ...args: string[]) {
   const lines: string[] = [];
-  const boards = slotFillers([githubAddOn(cli)]).tasks;
-  const code = await cardCommand(args, boards, folder, cli, (line) =>
+  const code = await cardCommand(args, [githubAddOn(cli)], folder, (line) =>
     lines.push(line),
   );
   return { code, said: lines.join("\n") };

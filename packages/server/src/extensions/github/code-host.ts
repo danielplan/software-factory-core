@@ -1,11 +1,16 @@
-// GitHub as the code host, when the GitHub board fills the `code` slot:
-// its pull requests and releases, where a file on a branch is shown, and
-// whether the project's copy pushes to the board's repository at all.
+// GitHub as the code host, when the GitHub board fills the `code` slot
+// (and for the core's own repository, kobbleHome): its pull requests and
+// releases, where a file on a branch is shown, whether the project's copy
+// pushes to the board's repository at all, who is signed in, its issues
+// (the feedback board), its live events, and the links git and people
+// follow.
 
 import { run } from "@software-factory/core";
 
 import type { CodeHost } from "../../code-host.ts";
 import type { Cli } from "../../github-cli.ts";
+import { githubIssues, githubLogin } from "./issues.ts";
+import { githubLive } from "./live.ts";
 import { githubPullRequests } from "./pull-requests.ts";
 import { githubReleases } from "./releases.ts";
 
@@ -20,6 +25,12 @@ export function githubCodeHost(cli: Cli, repository: string): CodeHost {
     originProblem: (folder) => githubOriginProblem(folder, repository),
     fileLink: (branch, path) =>
       `https://github.com/${repository}/blob/${branch}/${path}${PICTURE.test(path) ? "?raw=true" : ""}`,
+    signedIn: () => githubLogin(cli),
+    cloneUrl: `https://github.com/${repository}.git`,
+    compareLink: (from, to) =>
+      `https://github.com/${repository}/compare/v${from}...v${to}`,
+    issues: githubIssues(cli, repository),
+    live: (wanted) => githubLive(cli, repository, wanted),
   };
 }
 

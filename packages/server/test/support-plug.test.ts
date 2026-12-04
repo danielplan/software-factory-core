@@ -8,7 +8,6 @@ import { KobbleStore } from "@software-factory/core";
 
 import { KOBBLE_EXTENSIONS, KOBBLE_MODULES } from "../src/app/modules.ts";
 import { servePlugged } from "../src/app/plug-board.ts";
-import type { Cli } from "../src/github-cli.ts";
 import type { Host } from "../src/plugs/extension.ts";
 import { placeIn } from "../src/kobble/support-tools.ts";
 import { plugsGuide } from "../src/kobble/support-plug.ts";
@@ -35,7 +34,6 @@ function sprocket(installed: string[]) {
       project: root,
       factory: root,
       claude: { run: () => Promise.resolve({ ok: true, text: "" }) },
-      cli: {} as Cli,
       store,
       records: store,
       changed: () => undefined,
@@ -43,6 +41,7 @@ function sprocket(installed: string[]) {
       isOn,
       plug,
       slots: { code: {}, tasks: {} },
+      kobbleHome: () => null,
       cards: () => {
         throw new Refused("No board here.");
       },

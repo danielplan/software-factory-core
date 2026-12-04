@@ -17,7 +17,6 @@ import { extname, join, normalize, sep } from "node:path";
 import { PICTURE_TYPES } from "../coach/pictures.ts";
 import { sendTheme, THEME_ROUTES } from "../theme.ts";
 import { answerAgentTools, isAgentTools } from "../agent-tools.ts";
-import { type Cli, realCli } from "../github-cli.ts";
 import { readBody, type Route, send } from "../http.ts";
 import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
@@ -58,8 +57,6 @@ export function startServer(options: {
   port: number;
   // Who besides this computer may reach it (none in the tests).
   reach?: Reach;
-  // The GitHub CLI (a stand-in in the tests).
-  cli?: Cli;
   // What persona tests run on (stand-ins in the tests).
   testsRunOn?: TestsRunOn;
   // Starts the factory again on a new Kobble, with the parts that ran; the
@@ -88,7 +85,7 @@ export function startServer(options: {
     () => {
       changed();
     },
-    { ...options, cli: options.cli ?? realCli() },
+    options,
   );
   reconcile = app.reconcile;
   const appReach = appReachOf(session.options.project, app);

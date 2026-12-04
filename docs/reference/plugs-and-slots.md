@@ -32,7 +32,14 @@ board (`packages/server/src/app/plug-board.ts`).
 | `tasks` | where work is tracked                         | the company's tracker: GitHub board, Jira or This computer (`tracker: true`)  | Factory, Signals (Fix makes a card), Explorations (the hand-off card), Releases (its repository) | `Cards` in `packages/server/src/cards/cards.ts`, made by `TasksOf` in `packages/server/src/cards/cards-for.ts` |
 
 A code host may merge a pull request (`merge`, used by merge on green);
-one that cannot leaves the builder's pull requests for review.
+one that cannot leaves the builder's pull requests for review. It may also
+say who is signed in (`signedIn`, for "Agreed by" on a card), give its
+issues (`issues`, the feedback board), its live events (`live`, so the
+Factory reads the board at once; they arrive at `LIVE_PATH`), and the links
+git and people follow (`cloneUrl`, `compareLink`). Kobble's own repository
+is reached on the code host its `RELEASE_SOURCE` names (`kobbleHome`),
+whatever fills the factory's slot
+([decision 0032](../decisions/0032-setup-plug-and-code-host-only.md)).
 
 Only Kobble defines slots (`SLOTS`) and only Kobble's own extensions fill
 one; `packages/core/src/extensions/slots.ts` says who fills each and who is

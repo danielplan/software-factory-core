@@ -7,8 +7,7 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 
 import type { TaskBoards } from "../cards/cards-for.ts";
 import { connectedCards } from "../cards/cards-for.ts";
-import type { CodeHosts } from "../code-host.ts";
-import type { Cli } from "../github-cli.ts";
+import { type CodeHosts, kobbleHome } from "../code-host.ts";
 import { appAddress, appsOf, playwrightBrowser } from "../kobble/browser.ts";
 import { storeOf } from "../kobble/records.ts";
 import type { ExtensionModule, Host } from "../plugs/extension.ts";
@@ -20,7 +19,6 @@ import type { TestsRunOn } from "./assemble.ts";
 export function hostOf(
   session: Session,
   on: {
-    cli: Cli;
     changed: (what: string) => void;
     stateChanged: () => void;
     slots: { code: CodeHosts; tasks: TaskBoards };
@@ -40,7 +38,6 @@ export function hostOf(
     project,
     factory,
     claude: coach.claude,
-    cli: on.cli,
     store: () => {
       const found = records();
       if (!found)
@@ -53,6 +50,7 @@ export function hostOf(
     isOn: (id) => session.isOn(id),
     plug,
     slots: on.slots,
+    kobbleHome: () => kobbleHome(on.slots.code, factory),
     cards: () => connectedCards(factory, on.slots.tasks),
     apps: runOn.apps,
     app: runOn.app,

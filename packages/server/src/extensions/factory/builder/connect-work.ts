@@ -3,9 +3,10 @@
 // the owner switches it on), with their
 // working copies in a folder next to the project. None without a connected
 // board. Which issues Kobble waits for "did it work?" about comes from the
-// records, once the server serves them.
+// records, once the server serves them. The code host's live events (when
+// it has them) make the board be read at once.
 
-import type { Browser } from "../../../kobble/browser.ts";
+import type { IncomingHttpHeaders } from "node:http";
 import { basename, dirname, join } from "node:path";
 
 import {
@@ -19,7 +20,7 @@ import {
   Workspace,
 } from "@software-factory/core";
 
-import type { Cli } from "../../../github-cli.ts";
+import type { Browser } from "../../../kobble/browser.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
@@ -34,22 +35,17 @@ import {
   type CodeHost,
   codeHostFor,
   type CodeHosts,
+  LIVE_PATH,
+  type LiveEvents,
 } from "../../../code-host.ts";
-import {
-  isRelevant,
-  Signals,
-  verifySignature,
-  WEBHOOK_PATH,
-} from "./signals.ts";
 
-// Reading the board while GitHub's signals come as they happen.
+// Reading the board while the code host's events come as they happen.
 const WITH_SIGNALS_MS = 10 * 60_000;
 
 export type WorkSettings = {
   // The factory's folder and the project around it.
   root: string;
   project: string;
-  cli: Cli;
   claude: Claude;
   available: Available;
   onChange: () => void;
@@ -156,13 +152,13 @@ export const copiesFolder = (project: string) =>
 export class ConnectedWork {
   private readonly settings: Omit<WorkSettings, "root">;
   private work: BoardWork | null = null;
-  private repository = "";
   private codeHost: CodeHost | null = null;
   // Why the builder cannot work the connected board (no code host to push
   // to); none when it can, or when no board is connected.
   private problem: string | null = null;
-  private signals: Signals | null = null;
-  // The factory's own address, once it listens: where gh sends signals.
+  private signals: LiveEvents | null = null;
+  // The factory's own address, once it listens: where the code host sends
+  // its events.
   private base: string | null = null;
   // The tracker and board it was connected to, to see when they change.
   private board = "";
@@ -181,28 +177,27 @@ export class ConnectedWork {
       : view;
   }
 
-  // The factory listens at this address: GitHub's signals can come.
+  // The factory listens at this address: the code host's events can come.
   listenAt(base: string): void {
     this.base = base;
     this.startSignals();
   }
 
-  // A signal from gh webhook forward: checked, and the board read at once
-  // when it is about this board. False when it is not GitHub's.
-  signal(event: string, body: string, signature: string | undefined): boolean {
-    if (!this.signals || !verifySignature(this.signals.secret, body, signature))
-      return false;
-    if (isRelevant(event, jsonOf(body), this.repository)) this.refresh();
+  // An event the code host sent: checked by the host, and the board read
+  // at once when it is about this board. False when it is not the host's.
+  signal(headers: IncomingHttpHeaders, body: string): boolean {
+    const relevant = this.signals?.take(headers, body) ?? null;
+    if (relevant === null) return false;
+    if (relevant) this.refresh();
     return true;
   }
 
   private startSignals(): void {
-    if (!this.work || !this.base || this.signals) return;
+    if (!this.work || !this.base || this.signals || !this.codeHost?.live)
+      return;
     const work = this.work;
-    this.signals = new Signals({
-      cli: this.settings.cli,
-      repository: this.repository,
-      url: `${this.base}${WEBHOOK_PATH.replace(/^\/api/, "")}`,
+    this.signals = this.codeHost.live({
+      url: `${this.base}${LIVE_PATH.replace(/^\/api/, "")}`,
       onLive: (moves) => {
         if (moves) work.every(WITH_SIGNALS_MS);
         void work.refresh();
@@ -241,7 +236,6 @@ export class ConnectedWork {
     const working = "problem" in made ? null : made;
     this.problem = "problem" in made ? made.problem : null;
     this.work = working?.work ?? null;
-    this.repository = working?.repository ?? "";
     this.codeHost = working?.codeHost ?? null;
     this.work?.start();
     this.startSignals();
@@ -276,13 +270,5 @@ export class ConnectedWork {
     this.orRefuse();
     if (!this.codeHost) throw new Refused("There is no code host yet.");
     return this.codeHost;
-  }
-}
-
-function jsonOf(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
   }
 }

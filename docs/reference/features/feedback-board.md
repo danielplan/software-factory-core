@@ -8,8 +8,9 @@
 
 Every factory can send a wish or a bug to the people who make the core, with
 nothing to host. Posts land as issues on the core's own public repository,
-the one in `RELEASE_SOURCE`; the team's code stays private. Sending uses the
-person's own GitHub sign-in, the GitHub CLI's.
+the one in `RELEASE_SOURCE`; the team's code stays private. The board reaches
+it through the code host that source names (`kobbleHome`, its `issues` and
+`signedIn`): today GitHub, with the person's own sign-in, the GitHub CLI's.
 
 In Sprocket's window, a wish or something wrong is told in words. A short
 script in the browser, not a model, asks one or two questions, offers a 👍 on
@@ -55,5 +56,6 @@ The routes: `GET /api/feedback`, `POST /api/feedback/send`,
 ## Checked and not checked
 
 Checked by tests: posts, thumbs, where each stands, arrivals as signals
-(`feedback.test.ts`). The feedback board runs the GitHub CLI itself, outside
-the slots: see [the server's blueprint](../../../packages/server/BLUEPRINT.md).
+(`feedback.test.ts`). The board runs no host's tools itself
+([decision 0032](../../decisions/0032-setup-plug-and-code-host-only.md));
+GitHub's issues are `packages/server/src/extensions/github/issues.ts`.

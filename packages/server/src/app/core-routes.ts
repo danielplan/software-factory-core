@@ -13,7 +13,6 @@ import { teamRoutes } from "../coach/setup-team.ts";
 import { putStartOnDesktop } from "../desktop-start.ts";
 import { feedbackRoutes } from "../feedback/routes.ts";
 import type { CodeHosts } from "../code-host.ts";
-import type { Cli } from "../github-cli.ts";
 import type { Route } from "../http.ts";
 import { languageRoutes } from "../language.ts";
 import type { PlugBoard } from "../plugs/index.ts";
@@ -26,7 +25,6 @@ export function coreOf(
   session: Session,
   changed: (what: string) => void,
   more: {
-    cli: Cli;
     // The slots' fillers: where work is tracked and where the code lives.
     slots: { tasks: TaskBoards; code: CodeHosts };
     plug: PlugBoard;
@@ -47,7 +45,7 @@ export function coreOf(
   );
   const feedback = feedbackRoutes({
     project,
-    cli: more.cli,
+    hosts: more.slots.code,
     claude: session.options.coach.claude,
     signals: () => more.plug("signals"),
     personas: () => more.plug("personas"),
