@@ -8,10 +8,22 @@ import { KobbleStore } from "@software-factory/core";
 
 import type { Cli } from "../src/github-cli.ts";
 import { FeedbackArrivals } from "../src/feedback/arrivals.ts";
-import { boardOf, FeedbackBoard } from "../src/feedback/board.ts";
+import { kobbleHome } from "../src/code-host.ts";
+import { githubCodeHost } from "../src/extensions/github/code-host.ts";
+import { FeedbackBoard } from "../src/feedback/board.ts";
 import { feedbackRoutes } from "../src/feedback/routes.ts";
 import { plugsOf } from "./plugs.ts";
 import { pretendClaude } from "./pretend-claude.ts";
+
+// GitHub as the code host, through this CLI: the hosts by id, and the
+// core's repository on it.
+const hosts = (cli: Cli) => ({
+  github: (repository: string) => githubCodeHost(cli, repository),
+});
+const home = (cli: Cli) => ({
+  repository: "acme/fb",
+  host: githubCodeHost(cli, "acme/fb"),
+});
 
 // Signals' and Personas' plugs, from the factory's records.
 function plugged(store: KobbleStore) {
@@ -104,11 +116,27 @@ function factory() {
 
 const url = new URL("http://localhost/");
 
-test("the board is the core's own repository, the one its releases come from", () => {
-  assert.equal(
-    boardOf("github:acme/software-factory-core"),
-    "acme/software-factory-core",
+test("the board is the core's own repository, on the host its release source names", async () => {
+  const { cli } = github([]);
+  const found = kobbleHome(
+    hosts(cli),
+    "f",
+    "github:acme/software-factory-core",
   );
+  assert.ok(found);
+  assert.equal(found.repository, "acme/software-factory-core");
+  assert.equal(found.host.name, "GitHub");
+  assert.equal(kobbleHome(hosts(cli), "f", "gitlab:acme/core"), null);
+  assert.equal(kobbleHome(hosts(cli), "f", "acme/core"), null);
+  // Without a host for it, the board is empty and sending is refused.
+  const none = new FeedbackBoard(null, join(factory().root, "x.json"));
+  assert.deepEqual(await none.posts(), []);
+  assert.equal(await none.login(), null);
+  assert.equal(none.url(), "");
+  await assert.rejects(none.send("bug", "x", "y"), {
+    message: /cannot be reached/,
+  });
+  await assert.rejects(none.thumb(1), { message: /cannot be reached/ });
 });
 
 test("a post's state comes from the issue: sent, seen, planned, done", async () => {
@@ -125,11 +153,7 @@ test("a post's state comes from the issue: sent, seen, planned, done", async () 
     // One of the core's own issues, not a post.
     issue(6, { body: "A card for the builder.", labels: [{ name: "bug" }] }),
   ]);
-  const board = new FeedbackBoard(
-    cli,
-    "acme/fb",
-    join(factory().root, "x.json"),
-  );
+  const board = new FeedbackBoard(home(cli), join(factory().root, "x.json"));
   const posts = await board.posts();
   assert.deepEqual(
     posts.map((one) => [one.number, one.kind, one.state, one.thumbs]),
@@ -149,18 +173,11 @@ test("with nobody signed in or no board there, the board is empty", async () => 
     run: () => Promise.reject(new Error("no gh")),
     start: () => ({ answer: () => undefined, done: Promise.resolve(0) }),
   };
-  const board = new FeedbackBoard(
-    none,
-    "acme/fb",
-    join(factory().root, "x.json"),
-  );
+  const board = new FeedbackBoard(home(none), join(factory().root, "x.json"));
   assert.deepEqual(await board.posts(), []);
   assert.equal(await board.login(), null);
   const out = github([], null);
-  assert.equal(
-    await new FeedbackBoard(out.cli, "acme/fb", "x.json").login(),
-    null,
-  );
+  assert.equal(await new FeedbackBoard(home(out.cli), "x.json").login(), null);
 });
 
 test("sending puts a post on the board and remembers it, then follows it", async () => {
@@ -168,12 +185,12 @@ test("sending puts a post on the board and remembers it, then follows it", async
   const { cli, asked } = github([issue(90, { title: "Dark look" })]);
   const routes = feedbackRoutes({
     project,
-    cli,
+    hosts: hosts(cli),
     claude: pretendClaude([]).claude,
     ...plugged(new KobbleStore(root)),
     changed: () => undefined,
     onSignals: () => undefined,
-    repository: "acme/software-factory-core",
+    source: "github:acme/software-factory-core",
   });
   const route = (name: string) => {
     const found = routes.routes[name];
@@ -218,7 +235,7 @@ test("sending is refused plainly: no kind, no title, a missing board, a bad numb
   const { cli } = github([]);
   const { routes } = feedbackRoutes({
     project,
-    cli,
+    hosts: hosts(cli),
     claude: pretendClaude([]).claude,
     ...plugged(new KobbleStore(root)),
     changed: () => undefined,
@@ -267,11 +284,7 @@ test("a post from others arrives once as a signal and is matched to a persona", 
   ]);
   let changed = 0;
   const arrivals = new FeedbackArrivals({
-    board: new FeedbackBoard(
-      cli,
-      "acme/fb",
-      join(root, "settings", "sent.json"),
-    ),
+    board: new FeedbackBoard(home(cli), join(root, "settings", "sent.json")),
     ...plugged(store),
     claude: claude.claude,
     factory: root,
@@ -309,11 +322,7 @@ test("a factory that does not read the board takes in nothing; a failed matching
   const { cli } = github([issue(41)]);
   const make = (claude: ReturnType<typeof pretendClaude>["claude"]) =>
     new FeedbackArrivals({
-      board: new FeedbackBoard(
-        cli,
-        "acme/fb",
-        join(root, "settings", "s.json"),
-      ),
+      board: new FeedbackBoard(home(cli), join(root, "settings", "s.json")),
       ...plugged(store),
       claude,
       factory: root,
@@ -340,7 +349,7 @@ test("a person changes or removes the persona a post was matched to", async () =
   const { cli } = github([issue(41)]);
   const { routes, arrivals } = feedbackRoutes({
     project,
-    cli,
+    hosts: hosts(cli),
     claude: pretendClaude([
       {
         calls: [],

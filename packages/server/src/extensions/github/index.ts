@@ -1,13 +1,16 @@
 // The GitHub board add-on: work tracked on a GitHub board (a project),
 // connected through the GitHub CLI on this computer, which keeps its own
 // sign-in. It fills the `tasks` slot (the board's cards, cards.ts) and the
-// `code` slot (branches and pull requests, code-host.ts).
+// `code` slot (branches and pull requests, code-host.ts), and sets up its
+// board with the owner in the factory's first setup (board-setup.ts,
+// through the setup plug).
 
 import { defineExtension } from "@software-factory/core";
 
 import { stagesOf, field, labelOf } from "../../connect/fields.ts";
 import { suggestStages } from "../../connect/stages.ts";
 import { Refused } from "../../refused.ts";
+import { githubSetup } from "./board-setup.ts";
 import { githubCodeHost } from "./code-host.ts";
 import {
   addOnRoutes,
@@ -38,6 +41,7 @@ export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
       ),
     }),
     codeHost: (repository) => githubCodeHost(cli, repository),
+    setup: githubSetup(cli),
     tasks: (entry) => {
       const board = entry as GitHubBoard;
       const cards = {

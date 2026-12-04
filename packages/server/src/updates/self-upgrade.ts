@@ -11,7 +11,7 @@
 // as it is, and a push refused because the branch appeared meanwhile ends
 // with the pull request someone else opened.
 
-import { RELEASE_SOURCE, stageAllButSettings } from "@software-factory/core";
+import { stageAllButSettings } from "@software-factory/core";
 
 import type { Opening, PullRequest } from "../code-host.ts";
 import { pinCore } from "../pin-core.ts";
@@ -40,6 +40,9 @@ export type SelfUpgradeSteps = {
   run: (folder: string, command: string, args: string[]) => Promise<string>;
   // Stages what changed, settings files left out.
   stage?: (folder: string) => Promise<void>;
+  // Kobble's changes between two versions, as a link on the code host that
+  // keeps it; none: the body has no link.
+  changes?: (from: string, to: string) => string;
 };
 
 export async function upgradeKobble(
@@ -95,12 +98,17 @@ export async function upgradeKobble(
     branch,
     base: await steps.baseBranch(),
     title: upgradeTitle(to),
-    body: upgradeBody(from, to, said),
+    body: upgradeBody(from, to, said, steps.changes?.(from, to) ?? null),
     draft: false,
   });
 }
 
-export function upgradeBody(from: string, to: string, said: string): string {
+export function upgradeBody(
+  from: string,
+  to: string,
+  said: string,
+  changes: string | null = null,
+): string {
   return [
     `Kobble ${to} is out; this project's factory was on ${from}. Kobble made this upgrade by itself.`,
     "",
@@ -110,14 +118,7 @@ export function upgradeBody(from: string, to: string, said: string): string {
     said.trim(),
     "```",
     "",
-    `What changed in Kobble: ${compareUrl(from, to)}`,
-    "",
+    ...(changes ? [`What changed in Kobble: ${changes}`, ""] : []),
     'Anything under "Needs you" is done on this branch before merging (the upgrade-factory skill helps). Once merged, every computer takes it with its next update.',
   ].join("\n");
-}
-
-// The core's commits between two releases, on GitHub.
-function compareUrl(from: string, to: string): string {
-  const repository = RELEASE_SOURCE.replace(/^github:/, "");
-  return `https://github.com/${repository}/compare/v${from}...v${to}`;
 }

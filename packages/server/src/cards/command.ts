@@ -10,11 +10,12 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import { CORE_VERSION, findFactory } from "@software-factory/core";
 
+import { codeHostFor } from "../code-host.ts";
 import { MISUSED, readOptions } from "../command-line.ts";
-import { type Cli, realCli } from "../github-cli.ts";
+import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
 import type { Cards } from "./cards.ts";
-import { cardsFor, type TaskBoards } from "./cards-for.ts";
+import { cardsFor } from "./cards-for.ts";
 import {
   CARD_NUMBERS,
   CARD_USAGE,
@@ -39,10 +40,10 @@ const EVERY_OPTION: ParseArgsOptionsConfig = Object.assign(
 // with every one; any other option only with the command it belongs to.
 export async function cardCommand(
   args: string[],
-  // Where work is tracked: the trackers' cards (the `tasks` slot).
-  boards: TaskBoards,
+  // The extension modules: where work is tracked (the `tasks` slot) and
+  // where the code lives (the `code` slot, who is signed in there).
+  modules: ExtensionModule[],
   from = process.cwd(),
-  cli: Cli = realCli(),
   out: Out = (line) => {
     process.stdout.write(`${line}\n`);
   },
@@ -61,11 +62,11 @@ export async function cardCommand(
     return 0;
   }
   try {
-    const { cards, project } = cardsHere(from, boards);
+    const { cards, project, signedIn } = cardsHere(from, modules);
     await read.command.run(read.rest, read.values, {
       cards,
       project,
-      cli,
+      signedIn,
       out,
     });
     return 0;
@@ -121,17 +122,33 @@ function readCard(args: string[]): Read {
   return { command, rest: read.positionals.slice(1), values };
 }
 
-// The cards of the board the factory here is connected to.
+// The cards of the board the factory here is connected to, and who is
+// signed in to its code host.
 function cardsHere(
   from: string,
-  boards: TaskBoards,
-): { cards: Cards; project: string } {
+  modules: ExtensionModule[],
+): {
+  cards: Cards;
+  project: string;
+  signedIn: () => Promise<string | null>;
+} {
   const root = findFactory(from);
   if (!root)
     throw new Refused("There is no factory here: run it in a project.");
-  const found = cardsFor(root, boards);
+  const slots = slotFillers(modules);
+  const found = cardsFor(root, slots.tasks);
   if ("problem" in found) throw new Refused(found.problem);
-  return { cards: found.cards, project: dirname(root) };
+  const host = codeHostFor(
+    root,
+    modules.map((module) => module.extension),
+    slots.code,
+    found.repository,
+  );
+  const signedIn = () =>
+    "problem" in host || !host.signedIn
+      ? Promise.resolve(null)
+      : host.signedIn();
+  return { cards: found.cards, project: dirname(root), signedIn };
 }
 
 // What went wrong, in a line: what the factory refused, or anything else

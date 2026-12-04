@@ -5,11 +5,19 @@
 // one host on the internet today; "This computer" keeps the code in a
 // repository beside the project instead (extensions/local/). Another one
 // (GitLab) comes as an add-on that fills the slot and gives its own
-// CodeHost.
+// CodeHost. Beyond the factory's own repository, a host may offer its
+// issues, its sign-in, its live events and links git and people follow:
+// the core reaches them only here (decision 0032), never a host's own tools.
 
+import type { IncomingHttpHeaders } from "node:http";
 import { join } from "node:path";
 
-import { type Extension, readCompany, slotsOf } from "@software-factory/core";
+import {
+  type Extension,
+  readCompany,
+  RELEASE_SOURCE,
+  slotsOf,
+} from "@software-factory/core";
 
 export type PullRequest = {
   number: number;
@@ -105,7 +113,80 @@ export type CodeHost = PullRequests & {
   originProblem: (folder: string) => Promise<string | null>;
   // A file on a branch, as a link; a picture is shown as it is.
   fileLink: (branch: string, path: string) => string;
+  // Who is signed in to the host on this computer; null when nobody is.
+  // A host without a sign-in has none.
+  signedIn?: () => Promise<string | null>;
+  // The repository's address git reads from without a sign-in.
+  cloneUrl?: string;
+  // The repository's changes between two releases (their versions), as a
+  // link.
+  compareLink?: (from: string, to: string) => string;
+  // The repository's issues: the public feedback board is the core's own.
+  issues?: HostIssues;
+  // The host's events as they happen, so the board is read at once (and
+  // on a timer meanwhile); a host without them is read on the timer.
+  live?: (wanted: LiveWanted) => LiveEvents;
 };
+
+// An issue on the host, in the core's words.
+export type HostIssue = {
+  number: number;
+  title: string;
+  body: string;
+  open: boolean;
+  labels: string[];
+  // When it was opened, as an ISO time.
+  at: string;
+  url: string;
+  // Who opened it (their name on the host).
+  by: string;
+  // Its 👍.
+  thumbs: number;
+};
+
+export type HostIssues = {
+  // Where people see them.
+  url: string;
+  // The issues (never pull requests) whose text has this, newest first;
+  // null when they cannot be read (nobody signed in, no connection).
+  search: (text: string) => Promise<HostIssue[] | null>;
+  // A new issue, opened with the person's own sign-in; refused in plain
+  // words when the host does not take it.
+  open: (issue: {
+    title: string;
+    body: string;
+    labels: string[];
+  }) => Promise<HostIssue>;
+  // A 👍 on one there.
+  thumb: (number: number) => Promise<void>;
+};
+
+// Where the host sends its events (the factory's address for them), and
+// what the factory does when they start and stop coming.
+export type LiveWanted = {
+  url: string;
+  // They come; `moves`: card moves come too, so the board is read less.
+  onLive: (moves: boolean) => void;
+  onLost: () => void;
+};
+
+export type LiveView = {
+  live: boolean;
+  moves: boolean;
+  problem: string | null;
+};
+
+export type LiveEvents = {
+  start: () => Promise<void>;
+  stop: () => void;
+  view: () => LiveView;
+  // An event sent to the factory: null when it is not this host's (its
+  // signature does not match), else whether it is about the board.
+  take: (headers: IncomingHttpHeaders, body: string) => boolean | null;
+};
+
+// Where the factory takes a host's live events (under its /api).
+export const LIVE_PATH = "/api/code-host/events";
 
 // A host's CodeHost for one repository ("owner/name" on GitHub), for the
 // factory in this folder (a host on this computer keeps its records there).
@@ -134,4 +215,19 @@ export function codeHostFor(
       problem: `The code lives with ${inUse}, where the builder cannot push yet.`,
     };
   return host(repository, root);
+}
+
+// Kobble's own home: the repository its releases come from, on the code
+// host its release source names ("<host>:<repository>"), whatever host the
+// factory's own code is on. Its issues are the public feedback board, its
+// address is where updates are read. None when no such host is there.
+export function kobbleHome(
+  hosts: CodeHosts,
+  factory: string,
+  source: string = RELEASE_SOURCE,
+): { repository: string; host: CodeHost } | null {
+  const at = source.indexOf(":");
+  const repository = source.slice(at + 1);
+  const host = at > 0 ? hosts[source.slice(0, at)] : undefined;
+  return host ? { repository, host: host(repository, factory) } : null;
 }

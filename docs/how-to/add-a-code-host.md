@@ -19,7 +19,10 @@ code host.
    say the base branch work goes into (`baseBranch`), find, open and update
    a pull request, comment on one, check that the copy pushes there, link a
    file on a branch, and its `releases`: list the tags and the releases, the
-   pull requests merged since a tag, make a release. Where no code host is at
+   pull requests merged since a tag, make a release. Optional: who is
+   signed in (`signedIn`), its issues (`issues`), its live events (`live`)
+   and its links (`cloneUrl`, `compareLink`); a host without them is read
+   on a timer and shows no such link. Where no code host is at
    hand, the base branch comes from git (`packages/server/src/base-branch.ts`).
    GitHub's is `packages/server/src/extensions/github/code-host.ts` (its
    releases in `releases.ts` beside it).
@@ -45,8 +48,10 @@ code host.
 
 ## What still names GitHub
 
-The feedback board and the Factory's webhook signals run the GitHub CLI
-directly, outside the slot (see
-[the server's blueprint](../../packages/server/BLUEPRINT.md)). Kobble's own
-release notes are on GitHub, so a factory whose code host is not GitHub
-shows the copy its Kobble carries.
+Nothing in the server's core runs a host's tools: the feedback board, the
+Factory's live events, Kobble's updates and "Agreed by" go through the code
+host ([decision 0032](../decisions/0032-setup-plug-and-code-host-only.md)).
+Kobble's own repository is on GitHub (`RELEASE_SOURCE`), so its feedback
+board and release notes need GitHub's code host; a factory whose code host
+is not GitHub shows the release notes its Kobble carries. On the page, the
+feedback board signs in through the GitHub add-on's routes.

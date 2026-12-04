@@ -5,11 +5,14 @@
 // Reading the board on a timer stays as the fallback: every minute while
 // the signals are not coming, every ten minutes while they are (every minute
 // still for a personal account's board, whose card moves GitHub does not
-// forward).
+// forward). The Factory reaches it as the code host's live events
+// (CodeHost.live).
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import type { IncomingHttpHeaders } from "node:http";
 
-import type { Cli } from "../../../github-cli.ts";
+import type { LiveEvents, LiveView, LiveWanted } from "../../code-host.ts";
+import type { Cli } from "../../github-cli.ts";
 
 const REPOSITORY_EVENTS = [
   "issues",
@@ -23,8 +26,6 @@ const PROJECT_EVENT = "projects_v2_item";
 const LIVE_AFTER_MS = 5_000;
 const RETRY_MS = 15_000;
 const MOST_RETRY_MS = 10 * 60_000;
-
-export const WEBHOOK_PATH = "/api/github/webhook";
 
 export function verifySignature(
   secret: string,
@@ -58,13 +59,6 @@ export function isRelevant(
   );
 }
 
-export type SignalsView = {
-  live: boolean;
-  // Card moves come as signals too (an organisation's board).
-  moves: boolean;
-  problem: string | null;
-};
-
 export type SignalsOptions = {
   cli: Cli;
   repository: string;
@@ -75,6 +69,41 @@ export type SignalsOptions = {
   retryMs?: number;
   liveAfterMs?: number;
 };
+
+// GitHub's live events for a repository's board, as the code host gives
+// them.
+export function githubLive(
+  cli: Cli,
+  repository: string,
+  wanted: LiveWanted,
+): LiveEvents {
+  const signals = new Signals({ cli, repository, ...wanted });
+  return {
+    start: () => signals.start(),
+    stop: () => {
+      signals.stop();
+    },
+    view: () => signals.view(),
+    take: (headers, body) => {
+      const header = headers["x-hub-signature-256"];
+      const event = headers["x-github-event"];
+      if (!verifySignature(signals.secret, body, one(header))) return null;
+      return isRelevant(one(event) ?? "", jsonOf(body), repository);
+    },
+  };
+}
+
+function one(header: IncomingHttpHeaders[string]): string | undefined {
+  return typeof header === "string" ? header : undefined;
+}
+
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
 
 export class Signals {
   readonly secret = randomBytes(24).toString("hex");
@@ -91,7 +120,7 @@ export class Signals {
     this.options = options;
   }
 
-  view(): SignalsView {
+  view(): LiveView {
     return { live: this.live, moves: this.moves, problem: this.problem };
   }
 

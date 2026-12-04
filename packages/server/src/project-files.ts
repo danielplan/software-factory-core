@@ -11,6 +11,8 @@
 //   ends by taking in the team's own hooks, `factory/hooks.yml`, which the
 //   core makes from a short template when it is missing and never changes
 //   after.
+// - No husky next to it: lefthook is the one hook system (decision 0033,
+//   leave-husky.ts); husky's hooks go into factory/hooks.yml.
 // - In `package.json` (made when missing): the core pinned (pin-core.ts),
 //   lefthook at the core's version, and the scripts in CORE_SCRIPTS. Every
 //   other key and script is the team's.
@@ -24,6 +26,7 @@ import { join } from "node:path";
 
 import { FACTORY_FOLDER, idFrom } from "@software-factory/core";
 
+import { huskyTraces, leaveHusky } from "./leave-husky.ts";
 import { pinCore } from "./pin-core.ts";
 
 export const HOOKS_FILE = "lefthook.yml";
@@ -112,6 +115,8 @@ export type ProjectFiles = {
   replaced: Record<string, string>;
   // Where a lefthook.yml the core did not write was kept; null when none.
   kept: string | null;
+  // What taking husky out leaves to the owner.
+  husky: string[];
 };
 
 // The core's project files written in the project, for the core at
@@ -128,6 +133,8 @@ export function writeProjectFiles(
     writeFileSync(team, teamHooks(kept));
     done.push(`Made ${TEAM_HOOKS} for the team's own git hooks.`);
   }
+  const husky = leaveHusky(project);
+  done.push(...husky.done);
   if (readText(join(project, HOOKS_FILE)) !== CORE_HOOKS) {
     writeFileSync(join(project, HOOKS_FILE), CORE_HOOKS);
     done.push(`Wrote ${HOOKS_FILE}, the factory's git hooks.`);
@@ -137,7 +144,7 @@ export function writeProjectFiles(
     done.push(
       `Pinned the core in package.json at release ${version}: run npm install.`,
     );
-  return { done, replaced, kept };
+  return { done, replaced, kept, husky: husky.left };
 }
 
 // A lefthook.yml the core did not write, moved into the factory folder;
@@ -235,8 +242,12 @@ export function projectFilesSaid(
   name: string,
   version: string,
 ): { done: string[]; left: string[] } {
-  const { done, replaced, kept } = writeProjectFiles(project, name, version);
-  const left: string[] = [];
+  const { done, replaced, kept, husky } = writeProjectFiles(
+    project,
+    name,
+    version,
+  );
+  const left: string[] = [...husky];
   if (kept)
     left.push(
       `The project's own lefthook.yml is kept as ${kept} (not taken in): bring over the hooks that are the team's own into ${TEAM_HOOKS}; the format, docs and verify hooks are the core's now.`,
@@ -254,7 +265,7 @@ export function projectFilesSaid(
 // The core's project files that were changed by hand: each said in a line.
 // A file that is not there is not checked (setup and upgrade write it).
 export function editedProjectFiles(project: string): string[] {
-  const edited: string[] = [];
+  const edited: string[] = huskyTraces(project);
   const hooks = readText(join(project, HOOKS_FILE));
   if (hooks !== null && hooks.replaceAll("\r\n", "\n") !== CORE_HOOKS)
     edited.push(

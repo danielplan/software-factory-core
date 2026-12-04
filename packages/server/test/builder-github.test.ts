@@ -278,7 +278,6 @@ test("the board work connects once the tracker is named after its board was writ
   const github = githubAddOn(cli);
   const connected = new ConnectedWork({
     project,
-    cli,
     claude: { run: () => Promise.resolve({ ok: true, text: "" }) },
     available: { kits: [], extensions: [github.extension] },
     onChange: () => undefined,

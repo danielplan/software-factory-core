@@ -17,7 +17,6 @@ import { upgradeCommand } from "../src/upgrade/command.ts";
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
 import { addOnModules, KOBBLE_MODULES } from "../src/app/modules.ts";
-import { slotFillers } from "../src/plugs/extension.ts";
 
 // The parts that ran before the factory started again on a new Kobble.
 const RESUME = "SOFTWARE_FACTORY_RESUME";
@@ -34,9 +33,7 @@ const extensions = modules.map((module) => module.extension);
 
 // The board's cards, for the coding agents: answered here, then done.
 if (process.argv[2] === "card")
-  process.exit(
-    await cardCommand(process.argv.slice(3), slotFillers(modules).tasks),
-  );
+  process.exit(await cardCommand(process.argv.slice(3), modules));
 
 // A card's prototype, in its own copy of the code: answered here, then done.
 if (process.argv[2] === "prototype")

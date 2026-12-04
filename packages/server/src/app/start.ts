@@ -22,11 +22,10 @@ import { templateFolder } from "@software-factory/knowledge-base";
 import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { appToken } from "../app-token.ts";
-import { githubSetup } from "../extensions/github/board-setup.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
 import { playwrightBrowser } from "../kobble/browser.ts";
-import type { ExtensionModule } from "../plugs/extension.ts";
+import { type ExtensionModule, setupsOf } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
 import { Session } from "../session.ts";
 import type { TestsRunOn } from "./assemble.ts";
@@ -254,7 +253,8 @@ function sessionFor(
       claude,
       guide: readFileSync(join(guidesFolder, "setup-coach.md"), "utf8"),
       ideaGuide: readFileSync(join(guidesFolder, "idea-coach.md"), "utf8"),
-      trackers: [githubSetup()],
+      // The setup plug: each tracker add-on's own setup.
+      trackers: setupsOf(modules),
       builderBrowser: playwrightBrowser,
     },
     tools: computerTools(),

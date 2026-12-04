@@ -47,6 +47,14 @@ CLI, Jira Cloud with an API token, or this computer only (no account;
 the code's home is made beside the project), each checked before it is
 saved.
 
+What the coach hears about the boards there, and connecting one while it
+builds, comes through the **setup plug**: each tracker add-on brings its
+own setup (`setup` on its module, a `TrackerSetup` in
+`packages/server/src/connect/tracker-setup.ts`), and the app hands the
+coach every one it finds (`setupsOf`). GitHub's is
+`packages/server/src/extensions/github/board-setup.ts`; the core names no
+tracker ([decision 0032](../../decisions/0032-setup-plug-and-code-host-only.md)).
+
 ## Two kinds of start
 
 - **Start something new:** the coach interviews the owner and writes the
@@ -95,6 +103,17 @@ A `lefthook.yml` the core did not write is kept as
 bring the team's own hooks into `factory/hooks.yml`; a script the core
 replaced is named with its old value. `software-factory check` says when one
 of these files was changed by hand.
+
+Lefthook is the one hook system
+([decision 0033](../../decisions/0033-lefthook-is-the-one-hook-system.md)):
+where husky is still in the project's top or a product's folder (`.husky/`,
+the `husky` package or key, a `prepare` that runs it, git's `core.hooksPath`
+into `.husky`), setup and every upgrade remove it. The commands of its
+hooks that the core's `lefthook.yml` does not run already go into
+`factory/hooks.yml` as jobs named `<hook> (from husky)`; when that file has
+one of the same hooks already, they go in `factory/hooks-from-husky.yml`
+for the owner to bring over. `software-factory check` says where husky is
+still there.
 
 ## How a new product is made
 

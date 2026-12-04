@@ -7,7 +7,6 @@ import type { ParseArgsOptionsConfig } from "node:util";
 
 import { GIT } from "@software-factory/knowledge-base";
 
-import type { Cli } from "../github-cli.ts";
 import { Refused } from "../refused.ts";
 import {
   type Card,
@@ -28,7 +27,14 @@ export type Options = {
   on?: string;
   by?: string;
 };
-export type Context = { cards: Cards; project: string; cli: Cli; out: Out };
+export type Context = {
+  cards: Cards;
+  project: string;
+  // Who is signed in to the factory's code host here; null when nobody is
+  // (or the host has no sign-in).
+  signedIn: () => Promise<string | null>;
+  out: Out;
+};
 
 // A card command: its lines in the help, the options it knows (each its
 // own: another command's option is refused) and what it does.
@@ -166,7 +172,7 @@ export const CARD_USAGE = Object.values(VERBS)
 async function agree(
   number: number,
   options: Options,
-  { cards, project, cli, out }: Context,
+  { cards, project, signedIn, out }: Context,
 ): Promise<void> {
   const file = options["plan-file"];
   if (!file) throw new Refused("Give the agreed plan: --plan-file <file>.");
@@ -177,7 +183,7 @@ async function agree(
     throw new Refused(
       `The prototype's branch ${branch} is not on the repository yet: push it (git push -u origin ${branch}), then agree again.`,
     );
-  const who = await loginOf(cli);
+  const who = await signedIn();
   const date = new Date().toISOString().slice(0, 10);
   await cards.writePlan(
     number,
@@ -267,9 +273,4 @@ function pushed(project: string, branch: string): boolean {
     },
   );
   return ran.status === 0 && ran.stdout.trim().length > 0;
-}
-
-async function loginOf(cli: Cli): Promise<string | null> {
-  const ran = await cli.run(["api", "user", "--jq", ".login"]);
-  return ran.code === 0 ? ran.out.trim() || null : null;
 }
