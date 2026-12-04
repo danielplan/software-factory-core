@@ -153,8 +153,10 @@ export const explorationSchema = z.strictObject({
     .optional(),
 });
 
-// A prototype's branch: proto/X-<n>-<key>, the key in small letters.
-export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
+// A prototype's branch: proto/X-<n>-<key>, the key in small letters, with
+// -2, -3 … when an earlier exploration of the same number left that name
+// (own-branch.ts in the explorations extension picks the first free one).
+export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*(?:-\d+)?$/;
 
 // The canvas of an exploration (board.json beside it): things joined by
 // arrows, laid out left to right along them. Kinds of things: the problem
@@ -232,7 +234,10 @@ export const thingSchema = z.discriminatedUnion("kind", [
     difference: z.string(),
     branch: z
       .string()
-      .regex(PROTOTYPE_BRANCH, "a prototype's branch is proto/X-<n>-<key>"),
+      .regex(
+        PROTOTYPE_BRANCH,
+        "a prototype's branch is proto/X-<n>-<key>, or proto/X-<n>-<key>-<number> when that name was taken",
+      ),
     // Its persona tests, the last one last.
     tests: z.array(fileId),
     // The kobold's last words when it made it: what it changed, and every
