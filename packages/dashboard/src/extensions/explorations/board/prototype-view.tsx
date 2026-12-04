@@ -12,8 +12,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { Making } from "./prototype-making";
-import { LiveScreen, SCREEN } from "./prototype-screen";
+import { LiveScreen } from "./prototype-screen";
 import { Starting } from "./prototype-starting";
+import { frameClass, useScreenFrame } from "./screen-kind";
 
 const TINTS = ["#cfe0ff", "#ffd6e2", "#d6f2e7"];
 
@@ -36,13 +37,17 @@ function Screen({
   picture?: string | null;
 }>) {
   const t = useTranslation().t;
+  const frame = useScreenFrame();
   if (run?.state === "running" && run.url)
     return <LiveScreen url={run.url} title={title} making={making} />;
   const starting = run?.state === "starting";
   return (
     <div
-      className="relative grid place-items-center rounded-[9px] bg-[#f3f4f7]"
-      style={SCREEN}
+      className={cn(
+        "relative grid place-items-center overflow-hidden bg-[#f3f4f7]",
+        frameClass(frame),
+      )}
+      style={frame.shown}
     >
       <Behind picture={picture} title={title} />
       {run?.state === "starting" && <Starting run={run} />}
@@ -59,7 +64,7 @@ function Screen({
       <div
         hidden={Boolean(picture)}
         className={cn(
-          "flex h-36 w-[300px] flex-col gap-2.5 rounded-lg bg-card p-3.5 opacity-60 shadow-[0_1px_4px_rgb(0_0_0/0.1)]",
+          "flex h-36 w-[min(300px,80%)] flex-col gap-2.5 rounded-lg bg-card p-3.5 opacity-60 shadow-[0_1px_4px_rgb(0_0_0/0.1)]",
           starting && "motion-safe:animate-pulse",
         )}
       >
@@ -85,7 +90,7 @@ function Behind({
     <img
       src={picture}
       alt={title}
-      className="absolute inset-0 size-full rounded-[9px] object-cover object-top opacity-80"
+      className="absolute inset-0 size-full object-cover object-top opacity-80"
     />
   );
 }

@@ -11,7 +11,7 @@ import { Face } from "@/components/meet/face";
 import { MAKER } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
-import { SCREEN } from "./prototype-screen";
+import { frameClass, useScreenFrame } from "./screen-kind";
 
 // The pieces of the page, in the order they appear.
 const PIECES = [
@@ -50,10 +50,14 @@ export function useNow(): number {
 }
 
 function Page() {
+  const frame = useScreenFrame();
   return (
     <div
-      className="relative overflow-hidden rounded-[9px] bg-[#f3f4f7] p-3"
-      style={SCREEN}
+      className={cn(
+        "relative overflow-hidden bg-[#f3f4f7] p-3",
+        frameClass(frame),
+      )}
+      style={frame.shown}
     >
       <div className="grid h-full grid-cols-12 grid-rows-[auto_1fr_1fr_auto] gap-1.5 rounded-md bg-card p-2 shadow-[0_1px_4px_rgb(0_0_0/0.08)]">
         {PIECES.map((piece, at) => (

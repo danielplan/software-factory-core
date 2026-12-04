@@ -14,6 +14,7 @@
 import { z } from "zod";
 
 import { optionKey } from "./plan.ts";
+import { SCREENS } from "../products/screens.ts";
 
 const text = z.string().trim().min(1);
 const time = z.iso.datetime({ offset: true });
@@ -96,6 +97,9 @@ export const prototypeFields = {
   held: z.array(z.string()).optional(),
   // Its versions, oldest first (above).
   history: z.array(versionSchema).optional(),
+  // The screen it is seen on: a phone's when the product it changes is
+  // built on a phone kit (decision 0038); a computer's when none is said.
+  screen: z.enum(SCREENS).optional(),
   // No longer used: variants are rows of the prototype's lane now
   // (decision 0036). Kept so boards saved with it still load.
   variantPlaces: z

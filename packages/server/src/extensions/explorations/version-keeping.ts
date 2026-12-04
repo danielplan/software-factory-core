@@ -11,7 +11,7 @@ import type { PrototypeMode } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
-import { photographVersion, samePictures } from "./version-pictures.ts";
+import { samePictures, seeVersion } from "./version-pictures.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { unbusyIn } from "./looks.ts";
 import type { Started } from "./makers.ts";
@@ -98,8 +98,7 @@ export class VersionKeeping {
       exploration,
       withVersion(board, key, madeVersion(now, made.commit, made, made.said)),
     );
-    if (made.runs)
-      void photographVersion(this.options, exploration, key, made.commit);
+    void seeVersion(this.options, exploration, key, made);
   }
 
   // Another way: a variant added to the prototype, made in its copy beside

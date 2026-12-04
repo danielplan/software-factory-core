@@ -25,6 +25,7 @@ export const sveltekitApp = defineKit({
   name: "SvelteKit web app",
   about: "A web app made with SvelteKit.",
   kind: "sveltekit-app",
+  screen: "desktop",
   commands: { start: "npm run dev" },
   rules: rulesOf("sveltekit-app"),
   port: PORT,

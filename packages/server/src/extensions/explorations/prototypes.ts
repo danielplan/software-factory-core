@@ -51,6 +51,7 @@ import { currentOf } from "./history.ts";
 import { VersionKeeping } from "./version-keeping.ts";
 import { catchUpIn } from "./main-catch-up.ts";
 import { withVariantPhones } from "./variant-phones.ts";
+import { keepScreen } from "./prototype-screen.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -221,6 +222,7 @@ export class ExplorationPrototypes {
     persona?: string,
   ): Promise<VersionRun> {
     this.options.worlds.startFor(exploration, persona);
+    void keepScreen(this.options, exploration, key, "unknown");
     return this.startUp.open(exploration, key);
   }
 
