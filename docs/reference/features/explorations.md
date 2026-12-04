@@ -306,8 +306,8 @@ that shapes the product and should stay in view is a choice on the board
 
 When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
 prototype in the real app, with variants to compare side by side, each a
-card of its own with **Choose this one**, and a history of its versions to
-go back to: see [prototypes](prototypes.md).
+card of its own with **Choose this one**, and its versions left to right
+on the board, to explore from or go back to: see [prototypes](prototypes.md).
 
 ## The goal first
 

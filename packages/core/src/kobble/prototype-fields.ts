@@ -7,7 +7,9 @@
 // went back to an earlier version (a new commit with that version's code),
 // and each variant chosen over the others (a note, no commit). A version
 // keeps what the board said of the prototype then (its name, variants,
-// page and states), so going back to it brings those back too.
+// page and states), so going back to it brings those back too, and the
+// version it was made on: the one before it, or an earlier one the team
+// chose to explore from (the board draws an arrow from it).
 
 import { z } from "zod";
 
@@ -44,6 +46,12 @@ const versionSchema = z.strictObject({
   said: z.string().max(300).optional(),
   // Gone back to: the commit of the version brought back.
   from: z
+    .string()
+    .regex(/^[0-9a-f]{7,40}$/)
+    .optional(),
+  // Made on: the commit of the version it started from (none for the
+  // first, and before versions kept it: then the one before it).
+  on: z
     .string()
     .regex(/^[0-9a-f]{7,40}$/)
     .optional(),
@@ -88,4 +96,10 @@ export const prototypeFields = {
   held: z.array(z.string()).optional(),
   // Its versions, oldest first (above).
   history: z.array(versionSchema).optional(),
+  // Explore from here: the commit of an earlier version the next change
+  // starts from, instead of the current one; gone once that change starts.
+  startsFrom: z
+    .string()
+    .regex(/^[0-9a-f]{7,40}$/)
+    .optional(),
 };

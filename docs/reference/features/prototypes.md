@@ -146,8 +146,29 @@ plugin …`, before the package manager's own lines) is its reason
   branch: when, what was asked, Tinker's own line), each choice of a variant
   over the others (a note, no commit), and each going back. A version keeps
   what the board said of the prototype then (its name, variants, page and
-  states). The prototype's card has the history folded under it: newest
-  first, numbered, the current version marked, with its picture.
+  states) and the version it was made on (`on`).
+- **Versions on the board, left to right** (`version-trail.ts`,
+  `version-boxes.tsx`): the prototype's card is its current version, the
+  newest, on the right, the only one that runs. Each earlier version stands
+  left of it as a small box: its picture, its number, when, what changed,
+  the variants chosen just before it, **Explore from here** and **Go
+  back**. An arrow leads into each version from the one it was made on:
+  the one before it, or an earlier one the team explored from or went back
+  to (over the boxes when it skips some). A change Tinker makes is a new
+  version on the right; the one before turns into a box. Only the newest
+  three earlier versions are boxes: the older ones fold into a stub
+  ("4 earlier versions") that opens their list, with the same buttons.
+- **Explore from here** picks an earlier version for the next change to
+  start from (`startsFrom` on the board; the box is marked, and the card
+  says so, with **Start from the current one** to undo it). The current
+  version keeps running meanwhile. Once Tinker starts the next change
+  (`change_prototype`), that version's files become the copy's again (a
+  commit on top, as going back does, so nothing is lost), the board's
+  record of the prototype is as it was then, and the change is made on it:
+  a new version on the right, its arrow from the version it started from
+  (`explore-from.ts`). Choosing a variant, another way or digging deeper
+  work on the current version and drop the earlier one picked
+  ([decision 0031](../../decisions/0031-versions-left-to-right-explore-from-here.md)).
 - **Go back to this version** makes an earlier version the prototype
   again, as a new version on top: the old version's files become a new
   commit on the branch (`git read-tree` of its commit, then committed and
@@ -162,7 +183,9 @@ plugin …`, before the package manager's own lines) is its reason
   `going-back.ts`; [decision 0030](../../decisions/0030-variants-as-boxes-versions-go-back-on-top.md)).
 - **Doodle and the Expert know the current version**: the board they read
   says, for each prototype, which version is current (and when the team went
-  back to an earlier one) and its history in short lines
+  back to an earlier one), the earlier version the next change starts from
+  when the team explores from one, and its history in short lines, each
+  version made on another than the one before it saying which
   (`prototype-words.ts`).
 - A variant chosen and a version gone back to are in the usage log
   (`variant-chosen`, `version-restored`).
@@ -208,14 +231,14 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 
 ## Where it lives
 
-| Part       | Where                                                                                                                                                                                                                                  |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`            |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`                                             |
-| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                         |
-| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                         |
-| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                              |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; how it runs: `prototype-run-state.tsx`; its variants' boxes `variant-row.tsx`, their screens `prototype-view.tsx`, its history `prototype-history.tsx`) |
+| Part       | Where                                                                                                                                                                                                                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                           |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `going-back.ts`, `version-pictures.ts`, `version-routes.ts`, `prototype-words.ts`, `variant-phones.ts`, `explore-from.ts`                                                                                                         |
+| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                        |
+| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                        |
+| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                             |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's card; how it runs: `prototype-run-state.tsx`; its variants' boxes `variant-row.tsx`, their screens `prototype-view.tsx`, its earlier versions `version-boxes.tsx`, their layout `version-trail.ts`, the folded list `prototype-history.tsx`) |
 
 ## Checked and not checked
 
@@ -228,6 +251,8 @@ crash, and a failed start's reason and last lines on the card and for
 Doodle; the history, choosing a variant, going back (a new version with
 the old code, waiting for Tinker and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
-(`variant-phones.test.ts`), the variant boxes and the history list
-(`variant-cards.test.ts`). Not checked by a test: how good a prototype looks; the
+(`variant-phones.test.ts`), a change explored from an earlier version
+(`prototype-explore-from.test.ts`), the variant boxes and the history list
+(`variant-cards.test.ts`), the versions left to right with their arrows
+and the folded ones (`version-trail.test.ts`). Not checked by a test: how good a prototype looks; the
 team tries it, and the build checks it later.

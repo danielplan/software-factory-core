@@ -62,16 +62,18 @@ export function withVersion(
 }
 
 // A version Tinker made: the prototype made, or changed as asked.
+// On: the version it was made on (none for the first).
 export function madeVersion(
   made: Made,
   commit: string,
-  change: string | undefined,
+  change: { change?: string; on?: string },
   said: string,
 ): Omit<Version, "at"> {
   return {
-    kind: change ? "changed" : "made",
+    kind: change.change ? "changed" : "made",
     commit,
-    what: change ?? made.name,
+    what: change.change ?? made.name,
+    ...(change.on ? { on: change.on } : {}),
     ...(said.trim() ? { said: firstLine(said) } : {}),
   };
 }
@@ -122,6 +124,18 @@ export function numbered(made: Made): Numbered[] {
 // The current version: the last one with a commit.
 export function currentOf(made: Made): Numbered | null {
   return numbered(made).findLast((one) => one.number !== null) ?? null;
+}
+
+// The version a version was made on: the one it names, the one it went
+// back to, or else the one before it; none for the first.
+export function madeOn(all: Numbered[], at: number): Numbered | null {
+  const { version } = all[at] ?? {};
+  const named = version?.on ?? version?.from;
+  if (named) {
+    const found = all.find((one) => one.version.commit === named);
+    if (found) return found;
+  }
+  return all.slice(0, at).findLast((one) => one.number !== null) ?? null;
 }
 
 // The version of a commit (its full or short name).

@@ -1,0 +1,81 @@
+// What the tests of a prototype's versions share: a factory with a real
+// git project, a Tinker that writes what it is told, and a wait.
+
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type { Claude } from "@software-factory/core";
+
+import type { LoggedStore } from "../src/kobble/logged-store.ts";
+import type { TestsPlug } from "../src/plugs/tests.ts";
+import { ExplorationPrototypes } from "../src/extensions/explorations/prototypes.ts";
+import {
+  type Made,
+  prototypeOf,
+} from "../src/extensions/explorations/versions.ts";
+import type { ExplorationWorlds } from "../src/extensions/explorations/worlds.ts";
+import type { explorationsFactory } from "./explorations-factory.ts";
+
+// A start command that comes up: a page on a free port.
+export const SERVER = `node -e "const s=require('http').createServer((q,r)=>r.end('ok')).listen(0,'127.0.0.1',()=>console.log('FACTORY_URL=http://127.0.0.1:'+s.address().port))"`;
+
+export type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
+
+// A Tinker that writes what it is told to its copy: each run the next
+// files, and says so.
+export function tinker(runs: Record<string, string>[]): Claude {
+  let at = 0;
+  return {
+    run(options) {
+      const files = runs[at] ?? {};
+      at += 1;
+      for (const [name, text] of Object.entries(files))
+        writeFileSync(join(options.cwd, name), text);
+      return Promise.resolve({
+        ok: true,
+        text: `Changed the screen.\n\nIt now says ${Object.values(files).join(", ")}.\n\nStates: none\nOpens at: /`,
+      });
+    },
+  };
+}
+
+export function prototypesOf(
+  factory: Factory,
+  on: { claude?: Claude; testing?: TestsPlug; store?: LoggedStore } = {},
+) {
+  const store = on.store ?? factory.store;
+  const taken: string[] = [];
+  const prototypes = new ExplorationPrototypes({
+    project: factory.project,
+    root: factory.root,
+    claude: on.claude ?? factory.claude,
+    store: () => store,
+    worlds: {
+      offered: () => false,
+      startFor: () => undefined,
+    } as unknown as ExplorationWorlds,
+    photograph: (url, file) => {
+      taken.push(url);
+      writeFileSync(file, "png");
+      return Promise.resolve();
+    },
+    onChange: () => undefined,
+    ...(on.testing ? { testing: () => on.testing ?? null } : {}),
+  });
+  return { prototypes, taken };
+}
+
+export async function until(done: () => boolean): Promise<void> {
+  const stop = Date.now() + 60_000;
+  while (!done()) {
+    assert.ok(Date.now() < stop, "it did not happen in time");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+export const made = (factory: Factory, key: string): Made => {
+  const found = prototypeOf(factory.store.board("X-1"), key);
+  assert.ok(found);
+  return found;
+};

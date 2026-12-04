@@ -48,6 +48,7 @@ import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
 import { goBackIn } from "./history.ts";
+import { startingFrom } from "./explore-from.ts";
 import { VersionKeeping } from "./version-keeping.ts";
 import { withVariantPhones } from "./variant-phones.ts";
 
@@ -340,11 +341,16 @@ export class ExplorationPrototypes {
 
   private async making(
     exploration: Exploration,
-    board: Board,
+    given: Board,
     key: string,
     change?: string,
     resumed = false,
   ): Promise<void> {
+    // A change starts from the version the team explores from, if any.
+    const { board, on } = await startingFrom(
+      { ...this.options, exploration: exploration.id, key },
+      { given, fresh: Boolean(change) && !resumed },
+    );
     const made = prototypeOf(board, key);
     if (!made) return;
     const start = this.starts.get(`${exploration.id}/${key}`);
@@ -372,7 +378,7 @@ export class ExplorationPrototypes {
             prototypeOf(this.options.store().board(exploration.id), key) ??
             made,
         }),
-      versioned: this.versions.whenMade(exploration.id, key, change),
+      versioned: this.versions.whenMade(exploration.id, key, { change, on }),
     });
     this.nextInLine(exploration, key);
   }

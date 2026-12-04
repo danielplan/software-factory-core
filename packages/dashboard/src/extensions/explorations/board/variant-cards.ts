@@ -71,8 +71,9 @@ export function variantCardsOf(made: Made, exploration: string): VariantCard[] {
   }));
 }
 
-// The prototype's card, wide enough for its variants' boxes side by side.
-export function prototypeWidth(made: Made): number {
+// The prototype's card, wide enough for its variants' boxes side by side
+// (its earlier versions beside it: version-trail.ts).
+export function cardWidth(made: Made): number {
   const count = (made.variants?.length ?? 0) > 1 ? (made.variants ?? []) : [];
   if (count.length === 0) return PROTOTYPE_WIDTH;
   const width = count.length * CARD + (count.length - 1) * GAP + PADDING;

@@ -11,6 +11,7 @@ import type { PrototypeMode } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
+import { fromCurrent } from "./explore-from.ts";
 import { photographVersion, samePictures } from "./version-pictures.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { unbusyIn } from "./looks.ts";
@@ -61,7 +62,13 @@ export class VersionKeeping {
   private made(
     exploration: string,
     key: string,
-    made: { commit: string; change?: string; said: string; runs: boolean },
+    made: {
+      commit: string;
+      change?: string;
+      on?: string;
+      said: string;
+      runs: boolean;
+    },
   ): void {
     const store = this.options.store();
     const board = store.board(exploration);
@@ -69,11 +76,7 @@ export class VersionKeeping {
     if (!now) return;
     store.saveBoard(
       exploration,
-      withVersion(
-        board,
-        key,
-        madeVersion(now, made.commit, made.change, made.said),
-      ),
+      withVersion(board, key, madeVersion(now, made.commit, made, made.said)),
     );
     if (made.runs)
       void photographVersion(this.options, exploration, key, made.commit);
@@ -87,7 +90,10 @@ export class VersionKeeping {
     way: { name: string; difference: string },
   ): Started {
     const { board, made } = this.free(exploration.id, key);
-    const added = withVariant(made, { key: freeVariant(board, made), ...way });
+    const added = withVariant(fromCurrent(made), {
+      key: freeVariant(board, made),
+      ...way,
+    });
     this.options
       .store()
       .saveBoard(exploration.id, withThing(board, added.made));
@@ -106,7 +112,7 @@ export class VersionKeeping {
     by: ChosenBy = "kobold",
   ) {
     const { board, made } = this.free(exploration.id, key);
-    const dug = deeperIn(made, keep, ways);
+    const dug = deeperIn(fromCurrent(made), keep, ways);
     this.options.store().saveBoard(exploration.id, withThing(board, dug.made));
     this.chose(exploration.id, made, dug.made.variant ?? keep, by);
     const start = this.options.run(exploration, key, dug.request);
@@ -121,11 +127,17 @@ export class VersionKeeping {
   }
 
   // What keeps the version Tinker makes, once it is made.
-  whenMade(exploration: string, key: string, change: string | undefined) {
+  // On: the version it is made on.
+  whenMade(
+    exploration: string,
+    key: string,
+    made: { change: string | undefined; on: string | undefined },
+  ) {
     return (version: { commit: string; said: string; runs: boolean }) => {
       this.made(exploration, key, {
         ...version,
-        ...(change ? { change } : {}),
+        ...(made.change ? { change: made.change } : {}),
+        ...(made.on ? { on: made.on } : {}),
       });
     };
   }
@@ -214,7 +226,7 @@ export class VersionKeeping {
     const now = prototypeOf(board, key) ?? made;
     store.saveBoard(
       exploration,
-      withVersion(withThing(board, asAt(now, version)), key, {
+      withVersion(withThing(board, fromCurrent(asAt(now, version))), key, {
         kind: "back",
         commit: went.commit,
         from,

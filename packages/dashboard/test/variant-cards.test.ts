@@ -5,9 +5,9 @@ import {
   historyOf,
   type Made,
   PROTOTYPE_WIDTH,
-  prototypeWidth,
   variantCardsOf,
 } from "../src/extensions/explorations/board/variant-cards.ts";
+import { prototypeWidth } from "../src/extensions/explorations/board/version-trail.ts";
 
 // A prototype's variants are boxes of their own, side by side, while there
 // are two or more to compare; once one is chosen, the others' boxes go.
@@ -59,7 +59,8 @@ test("each variant is a box while there are two or more; one chosen leaves none"
     cards[1]?.picture,
     "/api/kobble/explorations/version-picture?id=X-1&name=A-1234567890ab-B.png",
   );
-  // Side by side: two boxes make the card about twice as wide.
+  // Side by side: two boxes make the card about twice as wide (and its
+  // earlier version stands beside it).
   assert.ok(prototypeWidth(made) > 2 * PROTOTYPE_WIDTH);
   // Chosen: one variant left, no cards, the usual width.
   const chosen = prototype({ variants: [two[1]!], variant: "B" });
