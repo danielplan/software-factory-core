@@ -1,10 +1,13 @@
-// The Expert's message in the exploration's chat: its face and name, the
-// point with its area and what to do, and the team's buttons: Fix it
-// (Tinker takes it as a change), Keep it (with an optional reason, which
+// The Expert's message in the exploration's chat (shadcn AI Elements'
+// Message pattern): its face and name, then the point as a card read at a
+// glance: its area, the hole in one bold line, why folded under it, and the
+// team's buttons: Fix it, with the fix as its words (Tinker takes it as a
+// change), Keep it (with an optional reason, which
 // may become a house rule) and Why? (the Expert answers as a reply quoting
 // the point); once decided, what was done. The smaller notes are folded
 // under it. Its answer to Why? quotes the point it is about.
 
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,9 +15,17 @@ import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Message } from "@/components/ui/message";
 import { cn } from "@/lib/utils";
 
+import { MemberAvatar } from "../member-avatar";
 import { AreaTag } from "./area-tag";
+import { holeOf } from "./hole";
 import { EXPERT, type Point } from "./expert-face";
 
 type Said = ExplorationPage["talk"]["messages"][number];
@@ -23,13 +34,10 @@ export function ExpertSaid({ id, said }: Readonly<{ id: string; said: Said }>) {
   const t = useTranslation().t;
   const { point, reply } = said;
   return (
-    <div className="flex max-w-[94%] items-start gap-2 self-start">
-      <KoboldHead
-        size={26}
-        hat={EXPERT.hat}
-        color={EXPERT.color}
-        className="mt-0.5 flex-none"
-      />
+    <Message className="max-w-[94%] text-[12.5px]">
+      <MemberAvatar>
+        <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
+      </MemberAvatar>
       <div
         className={cn(
           "grid min-w-0 gap-1 rounded-xl rounded-tl-md bg-[#f7f4fe] px-3 py-2",
@@ -57,7 +65,7 @@ export function ExpertSaid({ id, said }: Readonly<{ id: string; said: Said }>) {
           </div>
         )}
       </div>
-    </div>
+    </Message>
   );
 }
 
@@ -67,13 +75,15 @@ function PointBody({
   point,
 }: Readonly<{ id: string; text: string; point: Point }>) {
   const t = useTranslation().t;
+  const { hole, more } = holeOf(text);
+  const why = [more, point.why].filter(Boolean).join(" ");
   return (
     <>
-      <p className="text-foreground">
+      <p className="font-semibold text-foreground">
         <AreaTag area={point.area} />
-        {text}
+        {hole}
       </p>
-      <p className="text-muted-foreground">{point.todo}</p>
+      {why && <Why why={why} />}
       {point.state === "open" ? (
         <Acts id={id} point={point} />
       ) : (
@@ -84,6 +94,25 @@ function PointBody({
       )}
       <Smaller smaller={point.smaller} />
     </>
+  );
+}
+
+// Why it matters, folded by default.
+function Why({ why }: Readonly<{ why: string }>) {
+  const t = useTranslation().t;
+  return (
+    <Collapsible>
+      <CollapsibleTrigger className="group flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
+        <ChevronRight
+          aria-hidden
+          className="size-3 transition-transform group-data-[state=open]:rotate-90"
+        />
+        {t("explore.expert.whyLine")}
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-0.5 pl-4 text-[12px] text-muted-foreground">
+        {why}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -109,8 +138,12 @@ function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
   return (
     <div className="mt-1.5 grid gap-1.5">
       <div className="flex flex-wrap gap-1.5">
-        <Button size="xs" onClick={() => act("fix")}>
-          {t("explore.expert.fix")}
+        <Button
+          size="xs"
+          className="h-auto min-h-6 max-w-full shrink py-1 text-left whitespace-normal"
+          onClick={() => act("fix")}
+        >
+          {t("explore.expert.fixThis", { fix: point.todo })}
         </Button>
         <Button
           size="xs"

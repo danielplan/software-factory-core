@@ -2,7 +2,8 @@
 // group chat of the team, Doodle (the kobold who talks with them), Tinker,
 // who makes the prototypes, and the Expert, who speaks up when it matters.
 // Each message after who said it, in bold; Tinker's starts with its job in
-// a comment, the Expert's with its point (or the point it answers).
+// a comment, the Expert's with its point (or the point it answers),
+// Doodle's with its quick question when it asked one.
 
 import { z } from "zod";
 
@@ -60,15 +61,55 @@ export const expertReplySchema = z.object({
   quote: z.string(),
 });
 
-// Who said it: the team ("you"), Doodle ("kobold"), Tinker, whose message
-// carries its job, or the Expert, whose message carries its point or the
-// point it answers.
+// A quick question of Doodle's under its message, answered in the chat
+// with a tap: a few short answers to pick from (`answers`: one, or several
+// when `several`; the person's own words always count too), or a statement
+// to confirm (`confirm`; `goal` when it is the goal on the Goal card). Once
+// answered it folds to what was picked, or to "in own words" when the
+// person wrote something else instead; it is never answered twice.
+export const ASK_LIMITS = { chips: { min: 2, max: 4 }, label: 40, line: 80 };
+const askChipSchema = z.object({
+  label: z.string().min(1).max(ASK_LIMITS.label),
+  line: z.string().max(ASK_LIMITS.line).optional(),
+});
+export const askSchema = z.discriminatedUnion("kind", [
+  z.object({
+    id: z.string(),
+    kind: z.literal("answers"),
+    question: z.string().min(1),
+    // A short name for what is asked ("Who it's for"), put before the
+    // pick in the message it sends.
+    about: z.string().optional(),
+    chips: z.array(askChipSchema).min(1),
+    several: z.boolean().optional(),
+    answered: z
+      .object({ picked: z.array(z.string()) })
+      .or(z.object({ own: z.literal(true) }))
+      .optional(),
+  }),
+  z.object({
+    id: z.string(),
+    kind: z.literal("confirm"),
+    statement: z.string().min(1),
+    goal: z.boolean().optional(),
+    answered: z
+      .object({ picked: z.array(z.string()) })
+      .or(z.object({ own: z.literal(true) }))
+      .optional(),
+  }),
+]);
+type Ask = z.infer<typeof askSchema>;
+
+// Who said it: the team ("you"), Doodle ("kobold"), whose message may
+// carry a quick question, Tinker, whose message carries its job, or the
+// Expert, whose message carries its point or the point it answers.
 export type Said = {
   from: "kobold" | "you" | "tinker" | "expert";
   text: string;
   job?: TinkerJob;
   point?: ExpertPoint;
   reply?: z.infer<typeof expertReplySchema>;
+  ask?: Ask;
 };
 
 // The talk about an exploration: Claude Code's conversation id, to go on
@@ -76,7 +117,7 @@ export type Said = {
 export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
-const META = /^<!-- (job|point|reply): (\{.*\}) -->\n?/;
+const META = /^<!-- (job|point|reply|ask): (\{.*\}) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -88,6 +129,7 @@ const METAS = {
   job: tinkerJobSchema,
   point: expertPointSchema,
   reply: expertReplySchema,
+  ask: askSchema,
 } as const;
 type Meta = keyof typeof METAS;
 const META_NAMES = Object.keys(METAS) as Meta[];

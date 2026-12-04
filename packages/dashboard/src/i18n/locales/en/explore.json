@@ -92,29 +92,8 @@
     "yourExplorer": "your explorer",
     "talking": "Talking with you",
     "outLoud": "Talk out loud",
-    "takeOff": "Take it off"
-  },
-  "reading": {
-    "title": "{{name}} is reading",
-    "stopped": "{{name}} stopped",
-    "hint": "It draws once it understands your idea",
-    "noneDrawn": "Nothing was drawn.",
-    "stoppedAt": "{{step}}: stopped",
-    "tryAgain": "Try again",
-    "steps": {
-      "idea": {
-        "doing": "Reading your idea",
-        "done": "Read your idea"
-      },
-      "product": {
-        "doing": "Learning how the product works",
-        "done": "Learned how the product works"
-      },
-      "board": {
-        "doing": "Drawing on the board",
-        "done": "Drew on the board"
-      }
-    }
+    "takeOff": "Take it off",
+    "tryAgain": "Try again"
   },
   "stopped": {
     "signedOut": "Claude Code is not signed in",
@@ -221,7 +200,8 @@
     "diagramOpen": "Open large",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "zoomFit": "Fit"
+    "zoomFit": "Fit",
+    "empty": "{{name}} draws here once it understands your idea"
   },
   "doing": {
     "start": "Getting ready",
@@ -276,6 +256,7 @@
     "name_exploration": "Renamed the exploration",
     "set_goal": "Kept the goal on its card",
     "push_back": "Said what might serve the goal better",
+    "ask": "Asked you a quick question",
     "make_prototype": "Asked Tinker to make the prototype",
     "change_prototype": "Asked Tinker to change the prototype",
     "another_way": "Asked Tinker for another variant",
@@ -336,8 +317,10 @@
       "tech": "Tech"
     },
     "fix": "Fix it",
+    "fixThis": "Fix it: {{fix}}",
     "keep": "Keep it",
     "why": "Why?",
+    "whyLine": "Why",
     "whyKeep": "Why keep it? (optional)",
     "state": {
       "fix": "Passed on to fix",

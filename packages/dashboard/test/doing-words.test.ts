@@ -37,20 +37,15 @@ test("every kind of action has words in every language, in everyday words", () =
   }
 });
 
-test("the card's stages and hint use everyday words in every language", () => {
+test("the empty board's line uses everyday words in every language", () => {
   for (const locale of LOCALES) {
-    const reading = resources[locale].translation.explore.reading;
-    assert.doesNotMatch(
-      JSON.stringify([reading.hint, reading.steps]),
-      FORBIDDEN[locale] ?? /$^/,
-      locale,
-    );
+    const board = resources[locale].translation.explore.board;
+    assert.doesNotMatch(board.empty, FORBIDDEN[locale] ?? /$^/, locale);
   }
-  const en = resources.en.translation.explore.reading;
-  assert.equal(en.steps.idea.doing, "Reading your idea");
-  assert.equal(en.steps.product.doing, "Learning how the product works");
-  assert.equal(en.steps.board.doing, "Drawing on the board");
-  assert.equal(en.hint, "It draws once it understands your idea");
+  assert.equal(
+    resources.en.translation.explore.board.empty,
+    "{{name}} draws here once it understands your idea",
+  );
 });
 
 // A clock the test moves by hand.

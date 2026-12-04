@@ -25,6 +25,7 @@ import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addGoalTools, type GoalTools } from "./goal-tool.ts";
+import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -58,7 +59,8 @@ export type BoardTools = {
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
 } & CardTools &
-  GoalTools;
+  GoalTools &
+  AskTool;
 
 const TOOLS: BoardTool[] = [
   {
@@ -193,6 +195,7 @@ function serverFor(on: BoardTools): McpServer {
     (args) => toolAnswer(() => on.rename(args)),
   );
   addGoalTools(server, on);
+  addAskTool(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

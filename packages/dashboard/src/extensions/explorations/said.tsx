@@ -1,12 +1,11 @@
 // What the kobold said, with the steps it took between its words: each step
 // a small grey line where it happened; three or more in a row fold into one
-// line ("4 steps") that opens. The server keeps a step in the words as
-// `<!-- step: name -->`.
+// line ("4 steps") that opens (shadcn AI Elements' Task pattern). The
+// server keeps a step in the words as `<!-- step: name -->`.
 
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Task, TaskItem } from "@/components/ai-elements/task";
 import { Markdown } from "@/components/markdown";
 
 const STEP = /<!-- step: ([a-z_]+) -->/;
@@ -49,52 +48,17 @@ export function Said({ text }: Readonly<{ text: string }>) {
 
 function Steps({ steps }: Readonly<{ steps: string[] }>) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  if (steps.length < FOLDED_FROM)
-    return (
-      <ul className="grid gap-0.5">
-        {steps.map((step, at) => (
-          <Step key={at} step={step} />
-        ))}
-      </ul>
-    );
-  const Chevron = open ? ChevronDown : ChevronRight;
-  return (
-    <div className="grid gap-0.5">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(!open);
-        }}
-        className="flex items-center gap-1.5 self-start text-[12px] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <Chevron className="size-3" aria-hidden />
-        {t("explore.steps.count", { count: steps.length })}
-      </button>
-      {open && (
-        <ul className="grid gap-0.5 pl-4">
-          {steps.map((step, at) => (
-            <Step key={at} step={step} />
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function Step({ step }: Readonly<{ step: string }>) {
-  const { t } = useTranslation();
   const words: Record<string, string> = t("explore.steps", {
     returnObjects: true,
   });
   return (
-    <li className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-      <span
-        className="size-1 rounded-full bg-muted-foreground/60"
-        aria-hidden
-      />
-      {words[step] ?? words["other"]}
-    </li>
+    <Task
+      title={t("explore.steps.count", { count: steps.length })}
+      folded={steps.length >= FOLDED_FROM}
+    >
+      {steps.map((step, at) => (
+        <TaskItem key={at}>{words[step] ?? words["other"]}</TaskItem>
+      ))}
+    </Task>
   );
 }

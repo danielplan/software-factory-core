@@ -93,29 +93,8 @@
     "yourExplorer": "il tuo esploratore",
     "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
-    "takeOff": "Toglilo"
-  },
-  "reading": {
-    "title": "{{name}} sta leggendo",
-    "stopped": "{{name}} si è fermato",
-    "hint": "Disegna quando ha capito la tua idea",
-    "noneDrawn": "Non è stato disegnato nulla.",
-    "stoppedAt": "{{step}}: fermato",
-    "tryAgain": "Riprova",
-    "steps": {
-      "idea": {
-        "doing": "Leggere la tua idea",
-        "done": "Idea letta"
-      },
-      "product": {
-        "doing": "Capire come funziona il prodotto",
-        "done": "Capito come funziona il prodotto"
-      },
-      "board": {
-        "doing": "Disegnare sulla lavagna",
-        "done": "Disegnato sulla lavagna"
-      }
-    }
+    "takeOff": "Toglilo",
+    "tryAgain": "Riprova"
   },
   "stopped": {
     "signedOut": "Claude Code non ha effettuato l’accesso",
@@ -222,7 +201,8 @@
     "diagramOpen": "Apri in grande",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci",
-    "zoomFit": "Adatta"
+    "zoomFit": "Adatta",
+    "empty": "{{name}} disegna qui appena capisce la tua idea"
   },
   "doing": {
     "start": "Prepararsi",
@@ -277,6 +257,7 @@
     "name_exploration": "Ha rinominato l'esplorazione",
     "set_goal": "Ha aggiornato l'obiettivo sulla sua scheda",
     "push_back": "Ha detto che cosa servirebbe meglio l'obiettivo",
+    "ask": "Ti ha fatto una domanda veloce",
     "make_prototype": "Ha chiesto a Tinker di fare il prototipo",
     "change_prototype": "Ha chiesto a Tinker di cambiare il prototipo",
     "another_way": "Ha chiesto a Tinker un'altra variante",
@@ -337,8 +318,10 @@
       "tech": "Tecnica"
     },
     "fix": "Correggi",
+    "fixThis": "Correggi: {{fix}}",
     "keep": "Lascia così",
     "why": "Perché?",
+    "whyLine": "Perché",
     "whyKeep": "Perché lasciarlo così? (facoltativo)",
     "state": {
       "fix": "Passato per la correzione",

@@ -1,13 +1,19 @@
 // The conversation beside the canvas, a group chat of the team, the kobold
-// and Tinker, roomy as a chat: what was said (talk-messages.tsx) and a box
-// to talk to the kobold. It changes the board while it talks. The panel it
+// and Tinker, roomy as a chat: what was said (talk-messages.tsx), with
+// Doodle's quick questions (ask-widget.tsx), and a box to talk to the
+// kobold. It changes the board while it talks. The panel it
 // sits in: side-panel.tsx.
 
 import { Mic } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type ExplorationPage, messageOf, post } from "@/api/client";
+import {
+  PromptInput,
+  PromptInputFooter,
+  PromptInputTextarea,
+} from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
 import { Button } from "@/components/ui/button";
 
@@ -37,9 +43,22 @@ export function ChatTab({
   onDetach: (thing: string) => void;
   onRefused: (text: string | null) => void;
 }>) {
+  // The box to type in, where "Own words…" and "Change it" put the cursor.
+  const box = useRef<HTMLTextAreaElement>(null);
   return (
     <>
-      <Messages page={page} refused={refused} />
+      <Messages
+        page={page}
+        refused={refused}
+        onOwnWords={() => box.current?.focus()}
+        onTryAgain={() => {
+          post("/api/kobble/explorations/again", {
+            id: page.exploration.id,
+          }).catch((error: unknown) => {
+            onRefused(messageOf(error));
+          });
+        }}
+      />
       {open && attached.length > 0 && (
         <Attached page={page} attached={attached} onDetach={onDetach} />
       )}
@@ -47,6 +66,7 @@ export function ChatTab({
         <TalkBox
           page={page}
           attached={attached}
+          box={box}
           onSent={onSent}
           onRefused={onRefused}
         />
@@ -60,11 +80,13 @@ export function ChatTab({
 function TalkBox({
   page,
   attached,
+  box,
   onSent,
   onRefused,
 }: Readonly<{
   page: ExplorationPage;
   attached: string[];
+  box: RefObject<HTMLTextAreaElement | null>;
   onSent: () => void;
   onRefused: (problem: string | null) => void;
 }>) {
@@ -108,6 +130,7 @@ function TalkBox({
   };
   return (
     <TypeBox
+      box={box}
       fresh={!page.exploration.problem}
       text={text}
       onText={setText}
@@ -122,10 +145,12 @@ function TalkBox({
   );
 }
 
-// The box to type in, roomy: two lines to start, growing with the words, Enter sends and
-// Shift+Enter starts a new line; Talk and Send (an arrow) below. While the
+// The box to type in (shadcn AI Elements' Prompt Input), roomy: two lines
+// to start, growing with the words, Enter sends and Shift+Enter starts a
+// new line; Talk, the Expert's chip and Send (an arrow) below. While the
 // kobold answers, what is sent joins its answer, and Stop ends it.
 function TypeBox({
+  box,
   fresh,
   text,
   onText,
@@ -135,6 +160,7 @@ function TypeBox({
   onTalk,
   expert,
 }: Readonly<{
+  box: RefObject<HTMLTextAreaElement | null>;
   // A new exploration, waiting for the team's idea.
   fresh: boolean;
   text: string;
@@ -147,42 +173,20 @@ function TypeBox({
   expert: boolean;
 }>) {
   const t = useTranslation().t;
-  // It grows with the words, up to about eight lines, and shrinks when sent.
-  const grow = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const box = grow.current;
-    if (!box) return;
-    box.style.height = "auto";
-    box.style.height = `${String(box.scrollHeight)}px`;
-  }, [text]);
   return (
-    <form
-      className="mx-4 mb-4 grid gap-2 rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_rgb(20_24_36/0.05)] focus-within:ring-2 focus-within:ring-blue/25"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSend();
-      }}
-    >
-      <textarea
+    <PromptInput className="mx-4 mb-4" onSend={onSend}>
+      <PromptInputTextarea
+        inputRef={box}
         aria-label={t("explore.talk.talk")}
         placeholder={
           fresh ? t("explore.talk.yourIdea") : t("explore.talk.placeholder")
         }
         rows={2}
-        value={text}
-        onChange={(event) => {
-          onText(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          // Enter sends; Shift+Enter starts a new line.
-          if (event.key !== "Enter" || event.shiftKey) return;
-          event.preventDefault();
-          if (text.trim()) onSend();
-        }}
-        ref={grow}
-        className="max-h-48 min-h-11 resize-none overflow-y-auto bg-transparent px-1 text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground"
+        text={text}
+        onText={onText}
+        onSend={onSend}
       />
-      <div className="flex items-center gap-2">
+      <PromptInputFooter>
         <Button
           type="button"
           size="pill-sm"
@@ -200,8 +204,8 @@ function TypeBox({
           size="pill-sm"
           className="ml-auto"
         />
-      </div>
-    </form>
+      </PromptInputFooter>
+    </PromptInput>
   );
 }
 

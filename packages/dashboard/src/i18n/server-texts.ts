@@ -107,7 +107,7 @@ export function stopWords(
         said === "no reason given"
           ? t("explore.stopped.noReason")
           : t("explore.stopped.other", { reason: said }),
-      how: t("explore.reading.tryAgain"),
+      how: t("explore.talk.tryAgain"),
     };
   }
   return { reason: problem.replace(/\.$/, ""), how: "" };

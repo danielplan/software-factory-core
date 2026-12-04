@@ -179,31 +179,55 @@ export const LOOK_RIGHTS = {
 const area = z.enum(EXPERT_AREAS).catch("product");
 const words = z.string().trim().min(1);
 
+// How long a point's parts may be, so the chat shows it at a glance: the
+// hole in one line, why in a short line folded under it, the fix as the
+// button's words.
+export const POINT_LIMITS = { what: 90, why: 160, todo: 90 } as const;
+
 // The JSON block it ends with: its one point, or none, and the smaller
-// notes below the bar.
-const answerSchema = z.object({
-  point: z
-    .object({
-      area,
-      what: words,
-      todo: words,
-      why: words,
-      on: z.string().nullish(),
-      source: z.string().nullish(),
-    })
-    .nullable(),
-  smaller: z
-    .array(z.object({ area, what: words, todo: z.string().default("") }))
-    .max(8)
-    .optional()
-    .default([]),
-});
+// notes below the bar; `limit` refuses a point longer than POINT_LIMITS.
+function answerSchemaOf(limit: boolean) {
+  const most = (key: keyof typeof POINT_LIMITS) =>
+    limit ? words.max(POINT_LIMITS[key]) : words;
+  return z.object({
+    point: z
+      .object({
+        area,
+        what: most("what"),
+        todo: most("todo"),
+        why: most("why"),
+        on: z.string().nullish(),
+        source: z.string().nullish(),
+      })
+      .nullable(),
+    smaller: z
+      .array(z.object({ area, what: words, todo: z.string().default("") }))
+      .max(8)
+      .optional()
+      .default([]),
+  });
+}
+const answerSchema = answerSchemaOf(true);
 export type ExpertAnswer = z.infer<typeof answerSchema>;
 
 // Its answer read; null when there is no JSON block that fits.
 export function readAnswer(text: string): ExpertAnswer | null {
   const parsed = answerSchema.safeParse(lastJson(text));
   return parsed.success ? parsed.data : null;
+}
+
+// What to tell it when its point fits in every way but its length: which
+// parts are too long, to say them again shorter; null otherwise.
+export function tooLong(text: string): string | null {
+  const parsed = answerSchemaOf(false).safeParse(lastJson(text));
+  const point = parsed.success ? parsed.data.point : null;
+  if (!point) return null;
+  const long = (Object.keys(POINT_LIMITS) as (keyof typeof POINT_LIMITS)[])
+    .filter((key) => point[key].length > POINT_LIMITS[key])
+    .map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
+  return long.length > 0
+    ? `Your point is too long for the chat: ${long.join(", ")}. Say the same point again, shorter, ending with the same JSON block.`
+    : null;
 }
 
 // The JSON an agent ended its answer with: the last fenced block, or from

@@ -1,19 +1,30 @@
-// What Sprocket and the person have said so far in Sprocket's window, with
+// What Sprocket and the person have said so far in Sprocket's window
+// (shadcn AI Elements' Chat and Message patterns), with
 // the answer as it is written: the support kobold's conversation, or the
 // setup coach's while Kobble is set up. Each persona Sprocket proposes shows
 // as its card (persona-card.tsx); the cards of its latest answer with cards
 // can be answered from the card, so with several, adding one leaves the
 // others' buttons (each card says once its persona is in Personas).
 
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Chat, ChatTurn } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Message, MessageContent } from "@/components/ui/message";
 import { partsOf, proposalsIn } from "@/lib/persona-proposal";
 
 import { PersonaCard } from "./persona-card";
 
 export type Said = { mine: boolean; text: string };
+
+// The box to answer in, beside the messages (sprocket-input.tsx and the
+// setup coach's box): a card's Change puts the cursor there.
+function focusAnswer() {
+  document
+    .querySelector<HTMLTextAreaElement>("[data-sprocket-answer] textarea")
+    ?.focus();
+}
 
 export function Messages({
   messages,
@@ -30,47 +41,41 @@ export function Messages({
   // back keeps the card's button spinning until it is sent.
   onSay?: (text: string) => Promise<unknown>;
 }>) {
-  const end = useRef<HTMLDivElement>(null);
-  const count = messages.length;
   // Sprocket's latest answer that proposed personas: its cards wait.
   const proposing = messages.findLastIndex(
     (message) => !message.mine && proposalsIn(message.text).length > 0,
   );
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [count, writing]);
-  // The box to answer in, next to the messages.
-  const focusAnswer = () => {
-    end.current?.parentElement?.parentElement
-      ?.querySelector("textarea")
-      ?.focus();
-  };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 py-3 text-[13px] leading-relaxed">
-      {messages.map((message, at) =>
-        message.mine ? (
-          <div
-            key={at}
-            className="max-w-[85%] self-end rounded-lg bg-surface px-3 py-1.5"
-          >
-            {message.text}
-          </div>
-        ) : (
-          <SprocketSaid
-            key={at}
-            text={message.text}
-            onSay={at === proposing && writing == null ? onSay : undefined}
-            onChange={focusAnswer}
-          />
-        ),
-      )}
+    <Chat className="gap-3 px-4 py-3 text-[13px] leading-relaxed">
+      {messages.map((message, at) => (
+        <ChatTurn key={at} id={String(at)} mine={message.mine}>
+          {message.mine ? (
+            <Message align="end" className="text-[13px]">
+              <MessageContent>
+                <Bubble align="end" variant="muted" className="max-w-[85%]">
+                  <BubbleContent className="rounded-lg bg-surface px-3 py-1.5 text-[13px]">
+                    {message.text}
+                  </BubbleContent>
+                </Bubble>
+              </MessageContent>
+            </Message>
+          ) : (
+            <SprocketSaid
+              text={message.text}
+              onSay={at === proposing && writing == null ? onSay : undefined}
+              onChange={focusAnswer}
+            />
+          )}
+        </ChatTurn>
+      ))}
       {writing != null && (
-        <div className="grid gap-3 self-stretch text-muted-foreground">
-          {writing ? <Written text={writing} /> : status}
-        </div>
+        <ChatTurn id="writing">
+          <div className="grid gap-3 text-muted-foreground">
+            {writing ? <Written text={writing} /> : status}
+          </div>
+        </ChatTurn>
       )}
-      <div ref={end} />
-    </div>
+    </Chat>
   );
 }
 
@@ -85,26 +90,28 @@ function SprocketSaid({
 }>) {
   const t = useTranslation().t;
   return (
-    <div className="grid gap-3 self-stretch">
-      {partsOf(text).map((part, at) =>
-        "proposal" in part ? (
-          <PersonaCard
-            key={at}
-            proposal={part.proposal}
-            onAdd={
-              onSay &&
-              (() =>
-                onSay(t("support.persona.yes", { name: part.proposal.name })))
-            }
-            onChange={onChange}
-          />
-        ) : (
-          <div key={at} className="self-start">
-            <Markdown text={part.text} />
-          </div>
-        ),
-      )}
-    </div>
+    <Message className="text-[13px]">
+      <MessageContent className="gap-3">
+        {partsOf(text).map((part, at) =>
+          "proposal" in part ? (
+            <PersonaCard
+              key={at}
+              proposal={part.proposal}
+              onAdd={
+                onSay &&
+                (() =>
+                  onSay(t("support.persona.yes", { name: part.proposal.name })))
+              }
+              onChange={onChange}
+            />
+          ) : (
+            <div key={at} className="self-start">
+              <Markdown text={part.text} />
+            </div>
+          ),
+        )}
+      </MessageContent>
+    </Message>
   );
 }
 

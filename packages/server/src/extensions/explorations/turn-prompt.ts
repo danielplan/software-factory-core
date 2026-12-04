@@ -63,3 +63,11 @@ function sinceLines(words: string[], who: string): string[] {
     ? ["", `(Since you last spoke, ${who}${words.join("; ")}.)`]
     : [];
 }
+
+// It reads the product, and the web for what the product cannot tell it
+// (prices, services, rules, how others solve it).
+export const RIGHTS = {
+  readOnly: true,
+  tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
+  deny: ["Read(**/.env*)"],
+};
