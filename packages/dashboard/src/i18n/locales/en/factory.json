@@ -190,5 +190,17 @@
     "about": "Say what to change. The card goes back to To do, and the builder changes it on the same branch and updates this pull request.",
     "placeholder": "What should be different?",
     "send": "Send it back"
+  },
+  "setup": {
+    "title": "Needs setup",
+    "count_one": "{{count}} key",
+    "count_other": "{{count}} keys",
+    "forCard": "for #{{n}}",
+    "start": "Set it up",
+    "openPage": "Open the page",
+    "paste": "Paste the key ({{key}})",
+    "private": "Kept only on this computer, in the product's own settings. The AI never sees it, and Kobble never shows it again.",
+    "save": "Save",
+    "saving": "Saving…"
   }
 }

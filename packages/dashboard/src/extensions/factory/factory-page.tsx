@@ -3,8 +3,9 @@
 // exploration and prototype it was handed off from (it opens it) or a red
 // Fix chip. The builder, which builds the cards in To do, has a quiet line
 // and its switch in the header; "Read it again" reads the board now. Above
-// the columns, what waits for the owner: the builder's questions, and the
-// cards it got stuck on (Stuck). Without a board, the page says so and
+// the columns, what waits for the owner: the builder's questions, the keys
+// the products need from the owner (Needs setup) and the cards it got stuck
+// on (Stuck). Without a board, the page says so and
 // leads to connecting one. "How it builds" in the header opens the build
 // line the builder follows (/build/flow, flow-dialog.tsx).
 
@@ -29,6 +30,7 @@ import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
+import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
 
@@ -79,7 +81,7 @@ export function FactoryPage({
       />
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
       <OpenCard value={setOpen}>
-        {data && <Board view={without(data, gone)} />}
+        {data && <Board view={without(data, gone)} products={state.products} />}
       </OpenCard>
       {open !== null && (
         <CardPanel
@@ -125,8 +127,12 @@ function without(view: FactoryView, gone: number[]): FactoryView {
   };
 }
 
-// What waits for the owner, then the columns.
-function Board({ view }: Readonly<{ view: FactoryView }>) {
+// What waits for the owner (questions, keys to set up, stuck cards), then
+// the columns.
+function Board({
+  view,
+  products,
+}: Readonly<{ view: FactoryView; products: FactoryState["products"] }>) {
   const t = useTranslation().t;
   // Connected, but not read yet (just started): no empty columns meanwhile.
   if (view.connected && view.read === null)
@@ -139,6 +145,7 @@ function Board({ view }: Readonly<{ view: FactoryView }>) {
   return (
     <>
       {view.connected && <WaitingCards waiting={view.waiting} />}
+      <SetupList products={products} />
       {view.connected && <StuckList stuck={view.stuck} />}
       <Columns view={view} />
     </>
