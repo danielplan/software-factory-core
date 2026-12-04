@@ -45,3 +45,4 @@ one choice each, with the options considered and the reasons.
 - [0036: A prototype is one lane on the board, like a git graph](0036-a-prototype-is-one-lane.md) (partly superseded by 0037)
 - [0037: The board shows ideas, not every change](0037-the-board-shows-ideas.md)
 - [0038: Phone apps show on a phone's screen](0038-phone-apps-on-a-phone-screen.md)
+- [0039: An open page follows a factory update](0039-an-open-page-follows-the-update.md)

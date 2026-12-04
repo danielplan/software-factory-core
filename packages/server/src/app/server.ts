@@ -24,6 +24,7 @@ import { Refused } from "../refused.ts";
 import type { Session } from "../session.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
+import { cacheOf, pageBuild } from "./page-build.ts";
 import {
   admit,
   fromThisComputer,
@@ -219,7 +220,7 @@ async function answer(
   }
   const own = context.answers.find((one) => one.matches(incoming, url));
   if (url.pathname === "/api/events") {
-    stream(response, context);
+    stream(response, context, pageBuild(context.page));
   } else if (own) {
     await own.answer(incoming, response, url);
   } else if (isAgentTools(incoming, url)) {
@@ -265,6 +266,7 @@ async function answerApi(
 function stream(
   response: ServerResponse,
   context: Pick<Context, "watchers">,
+  build: string | null,
 ): void {
   response.writeHead(200, {
     "content-type": "text/event-stream",
@@ -274,6 +276,8 @@ function stream(
   context.watchers.add(response);
   response.on("close", () => context.watchers.delete(response));
   response.write(": connected\n\n");
+  // The build served now: a page on an older one reloads itself.
+  if (build) response.write(`event: page\ndata: ${build}\n\n`);
 }
 
 function sendFile(
@@ -303,6 +307,7 @@ function sendFile(
   }
   response.writeHead(200, {
     "content-type": TYPES[extname(file)] ?? "application/octet-stream",
+    "cache-control": cacheOf(page, file),
   });
   response.end(readFileSync(file));
 }

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { messageOf, RequestProblem } from "./client";
+import { followBuild } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
 import { type State, stateSchema } from "./schemas/state";
 
@@ -43,6 +44,10 @@ export function useFactoryState(): {
     };
     events.addEventListener("kobble-changed", () => {
       void readAgain();
+    });
+    // After a factory update: an open page on the old build reloads.
+    events.addEventListener("page", (event: MessageEvent<string>) => {
+      followBuild(event.data);
     });
     events.onerror = () => {
       setConnected(false);
