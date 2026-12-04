@@ -71,6 +71,7 @@ const { values, positionals } = parseArgs({
     extensions: { type: "string" },
   },
 });
+// A whole number from 1 to 65535: topCommand refused any other.
 const port = Number(values.port);
 const project = projectFrom(positionals);
 const headless = values.headless;

@@ -6,8 +6,9 @@
 // between the rows and the columns; the chosen one softly green. A choice
 // answered in its own way (several, scope, order, amount) shows its own
 // answer (choice-answers.tsx). An option shows its short name, clamped to a
-// few lines as the table's cells are; pointing at it shows the whole name
-// and what it means (option-text.ts).
+// few lines as the table's cells are; pointing at it, reaching it with the
+// keyboard, or pressing it long on a touch screen shows the whole name and
+// what it means (option-text.ts) in the dashboard's tooltip.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
-import { optionHint } from "./option-text";
+import { OptionHint } from "./option-hint";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 
@@ -90,28 +91,29 @@ function OptionRow({
         chosen ? `${CHOSEN} shadow-[inset_0_0_0_1.5px_#12a594]` : "bg-ground",
       )}
     >
-      <button
-        type="button"
-        aria-pressed={chosen}
-        title={optionHint(option)}
-        className="flex min-w-0 flex-1 items-center gap-2 text-left"
-        onClick={() => {
-          choose(option.key);
-        }}
-      >
-        <Letter option={option} chosen={chosen} />
-        <span className="grid min-w-0 flex-1">
-          <span
-            className={cn(
-              "line-clamp-2 break-words",
-              chosen && "font-semibold",
-            )}
-          >
-            {option.name}
+      <OptionHint option={option}>
+        <button
+          type="button"
+          aria-pressed={chosen}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          onClick={() => {
+            choose(option.key);
+          }}
+        >
+          <Letter option={option} chosen={chosen} />
+          <span className="grid min-w-0 flex-1">
+            <span
+              className={cn(
+                "line-clamp-2 break-words",
+                chosen && "font-semibold",
+              )}
+            >
+              {option.name}
+            </span>
+            {thing.recommended === option.key && <RecommendedBadge />}
           </span>
-          {thing.recommended === option.key && <RecommendedBadge />}
-        </span>
-      </button>
+        </button>
+      </OptionHint>
       {made.has(option.key) && <HasPrototype className="flex-none" />}
     </div>
   );
@@ -181,29 +183,30 @@ function OptionHead({
     <th
       className={cn("p-0 align-top font-normal", COLUMN_LINE, chosen && CHOSEN)}
     >
-      <button
-        type="button"
-        aria-pressed={chosen}
-        title={optionHint(option)}
-        className="grid w-full gap-1 px-2 py-[7px] text-left"
-        onClick={() => {
-          choose(option.key);
-        }}
-      >
-        <span className="flex items-start gap-1.5">
-          <Letter option={option} chosen={chosen} />
-          <span
-            className={cn(
-              "line-clamp-3 min-w-0 break-words",
-              chosen && "font-semibold",
-            )}
-          >
-            {option.name}
+      <OptionHint option={option}>
+        <button
+          type="button"
+          aria-pressed={chosen}
+          className="grid w-full gap-1 px-2 py-[7px] text-left"
+          onClick={() => {
+            choose(option.key);
+          }}
+        >
+          <span className="flex items-start gap-1.5">
+            <Letter option={option} chosen={chosen} />
+            <span
+              className={cn(
+                "line-clamp-3 min-w-0 break-words",
+                chosen && "font-semibold",
+              )}
+            >
+              {option.name}
+            </span>
           </span>
-        </span>
-        {thing.recommended === option.key && <RecommendedBadge />}
-        {made.has(option.key) && <HasPrototype />}
-      </button>
+          {thing.recommended === option.key && <RecommendedBadge />}
+          {made.has(option.key) && <HasPrototype />}
+        </button>
+      </OptionHint>
     </th>
   );
 }

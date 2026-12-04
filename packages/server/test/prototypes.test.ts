@@ -191,3 +191,33 @@ test("help is said anywhere; an option before the prototype asked for is a mista
     /^There is no option “--stop” for software-factory prototype\.\n\nsoftware-factory prototype <number>/,
   );
 });
+
+test("the version works as with every command; list, --stop and --remove take nothing after them", async () => {
+  const outside = mkdtempSync(join(tmpdir(), "none-"));
+  for (const args of [["-v"], ["--version"]]) {
+    const { code, said: text } = await said(args, outside);
+    assert.equal(code, 0, args.join(" "));
+    assert.match(text, /^\d+\.\d+\.\d+$/);
+  }
+  const project = projectWith({ start: "true", stop: "true" });
+  const cases: [string[], RegExp][] = [
+    [
+      ["list", "--x"],
+      /^There is no option “--x” for software-factory prototype list\./,
+    ],
+    [["list", "all"], /prototype list takes nothing after it, not “all”/],
+    [["7", "--stop", "--now"], /^--stop takes nothing after it, not “--now”\./],
+    [["X-1", "b", "--remove", "all"], /^--remove takes nothing after it/],
+  ];
+  for (const [args, problem] of cases) {
+    const { code, said: text } = await said(args, project);
+    assert.equal(code, 2, args.join(" "));
+    assert.match(text, problem);
+    assert.match(text, /\n\nsoftware-factory prototype <number>/);
+  }
+  // Nothing was copied or run for them.
+  assert.equal(existsSync(join(project, "..", "shop-prototypes")), false);
+  // After the prototype asked for, the options are the start command's.
+  const started = await said(["7", "--stop-after", "5"], project);
+  assert.equal(started.code, 0);
+});

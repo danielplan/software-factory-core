@@ -129,10 +129,26 @@ export function unlinked(board: Board, from: string, to: string): Board {
 // its difference, so a long name is refused with where to put it.
 const MOST_NAME = 60;
 
-// The name as written, without a letter in front of it ("E · Always on"):
-// the card shows the letter already.
-function nameOf(given: string | undefined): string {
-  const name = (given ?? "").trim().replace(/^[A-Z]\s*[·:.)–—-]\s+/u, "");
+// A letter written in front of a name: one capital, then ·, :, ., ), -,
+// – or —, then a space (or nothing more): "E · Always on", "B: Only when
+// asked", "C) Never". "A-frame" or "Q&A" have no letter in front.
+const LETTERED = /^([A-Z])\s*[·:.)–—-](\s.*)?$/su;
+
+// The name as written, without the letter in front of it when that is one
+// of the choice's own letters (the card shows the letter already); "Q: what
+// is it?" in a choice of A to C keeps its Q. A name that is only a letter
+// ("A · ") is refused.
+function nameOf(given: string | undefined, letters: string[]): string {
+  const written = (given ?? "").trim();
+  const lettered = LETTERED.exec(written);
+  const name =
+    lettered && letters.includes(lettered[1] ?? "")
+      ? (lettered[2] ?? "").trim()
+      : written;
+  if (written && !name)
+    throw new Refused(
+      `“${written}” is only the option's letter: give it a name, a few words.`,
+    );
   if (name.length > MOST_NAME)
     throw new Refused(
       `An option's name is its title, a few words (at most ${String(MOST_NAME)} letters): “${name.slice(0, MOST_NAME)}…”. Put the explanation in its difference.`,
@@ -142,24 +158,35 @@ function nameOf(given: string | undefined): string {
 
 // Options added (the next free letter) or changed (by their letter).
 export function withOptions(options: Option[], changes: Partial<Option>[]) {
+  // The choice's letters: those it has, and as many more as options added.
+  const letters = [
+    ...options.map((one) => one.key),
+    ...Array.from({ length: options.length + changes.length }, (_, at) =>
+      String.fromCharCode(65 + at),
+    ),
+  ];
   let now = [...options];
-  for (const change of changes) now = withOption(now, change);
+  for (const change of changes) now = withOption(now, change, letters);
   return now.toSorted((a, b) => a.key.localeCompare(b.key));
 }
 
-function withOption(now: Option[], change: Partial<Option>): Option[] {
+function withOption(
+  now: Option[],
+  change: Partial<Option>,
+  letters: string[],
+): Option[] {
   const key = change.key?.trim().toUpperCase() ?? "";
   const at = now.findIndex((one) => one.key === key);
   const before = now[at];
   if (!before) {
-    const name = nameOf(change.name);
+    const name = nameOf(change.name, letters);
     if (!name) throw new Refused("A new option needs a name.");
     const fresh = { name, difference: change.difference?.trim() ?? "" };
     return [...now, { key: nextLetter(now.map((one) => one.key)), ...fresh }];
   }
   return now.with(at, {
     key,
-    name: nameOf(change.name) || before.name,
+    name: nameOf(change.name, letters) || before.name,
     difference: change.difference?.trim() ?? before.difference,
   });
 }

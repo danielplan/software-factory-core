@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ThingNode } from "./nodes";
-import { cellsOf, optionHint } from "./option-text";
+import { OptionHint } from "./option-hint";
+import { cellsOf } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -82,27 +83,30 @@ function OptionWords({
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
   const cells = cellsOf(thing.points, option.key);
-  // Long words are clamped to a few lines; pointing shows them whole.
+  // Long words are clamped to a few lines; pointing at them, or reaching
+  // them with the keyboard, shows them whole.
   return (
-    <span title={optionHint(option)} className="grid min-w-0 flex-1 text-left">
-      <span className="line-clamp-2 font-medium break-words">
-        <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
-          {option.key}
+    <OptionHint option={option}>
+      <span tabIndex={0} className="grid min-w-0 flex-1 text-left">
+        <span className="line-clamp-2 font-medium break-words">
+          <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
+            {option.key}
+          </span>
+          {option.name}
         </span>
-        {option.name}
+        {thing.recommended === option.key && <RecommendedBadge />}
+        {option.difference && (
+          <span className="line-clamp-2 text-[11.5px] break-words text-muted-foreground">
+            {option.difference}
+          </span>
+        )}
+        {cells && (
+          <span title={cells} className="truncate text-[11.5px] text-faint">
+            {cells}
+          </span>
+        )}
       </span>
-      {thing.recommended === option.key && <RecommendedBadge />}
-      {option.difference && (
-        <span className="line-clamp-2 text-[11.5px] break-words text-muted-foreground">
-          {option.difference}
-        </span>
-      )}
-      {cells && (
-        <span title={cells} className="truncate text-[11.5px] text-faint">
-          {cells}
-        </span>
-      )}
-    </span>
+    </OptionHint>
   );
 }
 

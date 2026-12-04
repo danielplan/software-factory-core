@@ -163,12 +163,14 @@ test("a new card lands in the backlog; mistakes are said plainly", async () => {
   assert.equal(colour.code, 2);
   assert.match(
     colour.said,
-    /^There is no option “--colour” for software-factory card\.\n\nsoftware-factory card list/,
+    /^There is no option “--colour” for software-factory card list\.\n\nsoftware-factory card list \[stage\]/,
   );
   const bare = await card(folder, github.cli, "depends", "3", "--on");
   assert.equal(bare.code, 2);
   assert.match(bare.said, /The option “--on” needs a value/);
   assert.match(await said("show", "x"), /Give the card's number/);
+  assert.equal((await card(folder, github.cli, "--colour")).code, 2);
+
   assert.match(await said("show", "77"), /no card #77/);
   assert.match(await said("move", "3", "later"), /not a stage/);
   assert.match(await said("new"), /Give the card a title/);
@@ -259,4 +261,75 @@ test("a card not wanted any more is deleted: closed as not planned and off the b
   );
   assert.ok(!github.closed.has(4));
   await assert.rejects(cards.remove?.(3) ?? Promise.resolve(), /no card #3/);
+});
+
+test("each card command takes only its own options; --version and --help work with all", async () => {
+  const github = pretendGitHub();
+  const folder = project();
+  // Each call to GitHub, to see that a command given wrongly makes none.
+  const calls: string[][] = [];
+  const cli: Cli = {
+    ...github.cli,
+    run: (args) => {
+      calls.push(args);
+      return github.cli.run(args);
+    },
+  };
+  const run = (...args: string[]) => card(folder, cli, ...args);
+  const cases: [string[], RegExp][] = [
+    [
+      ["list", "--on", "3"],
+      /^There is no option “--on” for software-factory card list\./,
+    ],
+    [
+      ["show", "3", "--body", "x"],
+      /no option “--body” for software-factory card show/,
+    ],
+    [
+      ["comment", "3", "--by", "4"],
+      /no option “--by” for software-factory card comment/,
+    ],
+    [
+      ["new", "Export", "--plan-file", "p.md"],
+      /no option “--plan-file” for software-factory card new/,
+    ],
+    [
+      ["agree", "3", "--on", "4"],
+      /no option “--on” for software-factory card agree/,
+    ],
+    [
+      ["depends", "3", "--on", "x"],
+      /^The option “--on” takes a card's number: --on 7\./,
+    ],
+    [["replace", "3", "--by=-1"], /^The option “--by” takes a card's number/],
+    [
+      ["new", "A", "--found-while", "0"],
+      /“--found-while” takes a card's number/,
+    ],
+  ];
+  for (const [args, said] of cases) {
+    const wrong = await run(...args);
+    assert.equal(wrong.code, 2, args.join(" "));
+    assert.match(wrong.said, said, args.join(" "));
+    assert.match(
+      wrong.said,
+      /All the card commands: software-factory card help$/,
+    );
+  }
+  assert.deepEqual(calls, [], "GitHub was not asked anything");
+  for (const args of [
+    ["-v"],
+    ["--version"],
+    ["list", "-v"],
+    ["depends", "--version"],
+  ]) {
+    const version = await run(...args);
+    assert.equal(version.code, 0, args.join(" "));
+    assert.match(version.said, /^\d+\.\d+\.\d+$/);
+  }
+  for (const args of [["show", "-h"], ["help"], []]) {
+    const help = await run(...args);
+    assert.equal(help.code, 0, args.join(" "));
+    assert.match(help.said, /software-factory card agree/);
+  }
 });

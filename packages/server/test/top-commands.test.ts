@@ -79,6 +79,17 @@ test("an option a command does not know is said in a line, with its usage, and e
       ["app-token", "--old"],
       /no option “--old” for software-factory app-token/,
     ],
+    // A port that is no port: said, never the server failing on it.
+    [
+      ["--port", "abc"],
+      /^The option “--port” takes a port, a whole number from 1 to 65535: --port 4300\./,
+    ],
+    [["--port", "99999"], /takes a port/],
+    [["--port=-1"], /takes a port/],
+    [["--port", "0"], /takes a port/],
+    [["--port", "4300.5"], /takes a port/],
+    [["new", "idea", "--port", "x"], /takes a port/],
+    [[".", "--headless", "--port", "70000"], /takes a port/],
   ];
   for (const [args, problem] of cases) {
     const { code, said: text } = await said(args, here);
@@ -100,10 +111,28 @@ test("the command itself: the version, and an unknown option without a stack tra
       cwd: mkdtempSync(join(tmpdir(), "bin-")),
       encoding: "utf8",
     });
-  const version = run("--version");
-  assert.equal(version.status, 0);
-  assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
-  for (const args of [["--colour"], ["--port"], ["card", "list", "--colour"]]) {
+  for (const args of [
+    ["--version"],
+    ["card", "-v"],
+    ["card", "--version"],
+    ["prototype", "-v"],
+    ["prototype", "--version"],
+  ]) {
+    const version = run(...args);
+    assert.equal(version.status, 0, args.join(" "));
+    assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
+  }
+  for (const args of [
+    ["--colour"],
+    ["--port"],
+    ["--port", "abc"],
+    ["--port", "99999"],
+    ["--port", "-1"],
+    ["--port=-1"],
+    ["card", "list", "--colour"],
+    ["card", "list", "--on", "3"],
+    ["prototype", "list", "--x"],
+  ]) {
     const wrong = run(...args);
     assert.equal(wrong.status, 2, args.join(" "));
     assert.match(wrong.stdout, /^There is no option|^The option/);

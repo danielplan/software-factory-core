@@ -23,11 +23,16 @@ tags and releases.
   Reading the page uses no AI; **Release now** uses the answer Prepare gave
   (asked again then only when the factory started again since).
 - **The number** is worked out by the page, never taken from the kobold.
-  When the code on the main branch already says a version higher than the
-  last release (the `version` of the root `package.json`, or, in the core's
-  own repository, `CORE_VERSION` in `packages/core/src/version.ts`; `0.0.0`
-  counts as none), that is the number, and a release can take no other:
-  change the version in the code first. Otherwise it follows
+  When the code on the main branch already says the next version, that is
+  the number, and a release can take no other: change the version in the
+  code first. In the core's own repository that is `CORE_VERSION` in
+  `packages/core/src/version.ts`, whenever it is higher than the last
+  release. Elsewhere it is the `version` of the root `package.json`, but
+  only when it is the very next patch or minor after the last release (from
+  0.3.2: 0.3.3 or 0.4.0): many projects leave npm's or their starter's
+  default there (`1.0.0`) and never raise it, so a version that skips
+  numbers, raises the first number, or comes before the first release
+  counts as none, as `0.0.0` does, and the tags decide. Otherwise it follows
   [the rule the core uses for itself](../versions.md#which-number-to-raise):
   the last number goes up; the middle one only when the kobold judges that
   people have to do something or something they relied on changes or goes
@@ -42,6 +47,9 @@ tags and releases.
   the number is what it is instead, and the release keeps no reason.
 - **After Prepare and after Release** the page reads the releases again, so
   it shows the new last release, never the number of the one just made.
+  The version the code says is read from the code host at most once a
+  minute while the page is only read (it asks for two files); Prepare and
+  Release always read it again.
 - **The notes** are drafted by the kobold for the people who use the
   product: one line per change they notice, `New`, `Changed` or `Fixed`, a
   short title and one or two sentences, in English, with the same notes in
