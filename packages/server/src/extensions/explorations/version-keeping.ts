@@ -11,7 +11,6 @@ import type { PrototypeMode } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
-import { fromCurrent } from "./explore-from.ts";
 import { photographVersion, samePictures } from "./version-pictures.ts";
 import { deeperIn, type Way } from "./deeper.ts";
 import { unbusyIn } from "./looks.ts";
@@ -20,6 +19,7 @@ import type { ChangeStart } from "./prototypes.ts";
 import {
   asAt,
   choiceNote,
+  fromCurrent,
   chosenOn,
   goBackAsked,
   goBackIn,

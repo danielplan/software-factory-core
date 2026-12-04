@@ -1,8 +1,7 @@
 // A prototype in the board's short lines, as Doodle and the Expert read it:
 // its variants and the one shown, what the team asked to change on it, and
-// its versions: which one is current, what came before (each made on which
-// one), and the earlier one the next change starts from; and its lane on the
-// board (lane-words.ts): which row is which, the tips, where it forks.
+// its versions: which one is current and what came before (each made on
+// which one); and the ideas on the board (lane-words.ts).
 
 import type { Thing } from "@software-factory/core";
 
@@ -66,7 +65,7 @@ function historyWords(made: Made): string {
     return `    ${head} ${when} ${version.kind}${onWords(all, at)}: ${short(version.what)}`;
   });
   return [
-    `; current version: ${String(current.number)} of ${String(all.filter((one) => one.number !== null).length)}${current.version.kind === "back" ? " (the team went back to an earlier one)" : ""}${startsWords(made)}; history:`,
+    `; current version: ${String(current.number)} of ${String(all.filter((one) => one.number !== null).length)}${current.version.kind === "back" ? " (the team went back to an earlier one)" : ""}; history:`,
     ...lines,
   ].join("\n");
 }
@@ -79,16 +78,4 @@ function onWords(all: Numbered[], at: number): string {
   const on = madeOn(all, at);
   const before = all.slice(0, at).findLast((it) => it.number !== null);
   return on && on !== before ? ` on version ${String(on.number)}` : "";
-}
-
-// The earlier version the team explores from: the next change starts
-// from it, not from the current one.
-function startsWords(made: Made): string {
-  if (!made.startsFrom) return "";
-  const from = numbered(made).find(
-    (one) => one.version.commit === made.startsFrom,
-  );
-  return from
-    ? `; the team explores from version ${String(from.number)}: your next change_prototype starts from its code, not the current one's`
-    : "";
 }

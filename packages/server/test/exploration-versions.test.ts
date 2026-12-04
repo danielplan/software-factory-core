@@ -79,8 +79,13 @@ test("a choice's options are the variants of one prototype, switched outside the
     {
       calls: [
         [
-          "another_way",
-          { prototype: "A2", name: "Floating", difference: "It floats" },
+          "change_prototype",
+          {
+            prototype: "A2",
+            change: "It floats",
+            newIdea: true,
+            idea: "Floating",
+          },
         ],
       ],
       reply: "Adding another.",

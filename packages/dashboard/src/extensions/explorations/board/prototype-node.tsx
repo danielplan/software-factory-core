@@ -1,14 +1,14 @@
 // A prototype on the board: one framed lane, titled with its name, that
-// moves as one and keeps where a person put it. Inside, its versions run
-// left to right like a git graph (lane.ts, lane-size.ts, lane-boxes.tsx):
-// earlier ones as small frozen pictures, the tip of the live row running
-// (with Open and the phone); variants fork the lane, one row each, each tip
-// with Pick this. Under the lane, a slim footer: the made-up data shown,
+// moves as one and keeps where a person put it. Inside, its ideas run left
+// to right (ideas.ts, lane.ts, lane-size.ts): the ideas the team went on
+// from as small pictures with their changes (idea-boxes.tsx), then the
+// idea live now, running, with Open and the phone; ideas compared side by
+// side fork the lane, one row each, each with "Keep A, drop B"
+// (lane-boxes.tsx). Under the lane, a slim footer: the made-up data shown,
 // how it runs (Starting…, Ready, Doesn't start and why,
-// prototype-run-state.tsx), the earlier version the next change starts
-// from, and its last persona test. Build this (on its bar) agrees to build
-// it; with variants, one is picked first. With one version and one way it
-// is just its live card, lightly framed.
+// prototype-run-state.tsx) and its last persona test. Build this (on its
+// bar) agrees to build it; with ideas compared, one is kept first. With
+// one idea it is just its live card, lightly framed.
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -27,7 +27,8 @@ import type { VersionActs } from "./prototype-history";
 import { type Lane, laneOf } from "./lane";
 import type { Made } from "./history-rows";
 import { laneSize, laneWidth } from "./lane-size";
-import { Earlier, FrozenBox, LaneLines, LiveTip, type Tip } from "./lane-boxes";
+import { LaneLines, LiveTip, type Tip } from "./lane-boxes";
+import { Earlier, FrozenBox } from "./idea-boxes";
 import { RunState } from "./prototype-run-state";
 import { StartNotes, startNotes } from "./start-setup";
 import type { ThingNode } from "./nodes";
@@ -77,16 +78,10 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       glow={run?.making === true}
       action={one !== null && <BuildThis data={data} variant={one} />}
     >
-      <LaneArea
-        lane={lane}
-        tip={tip}
-        acts={acts}
-        startsFrom={thing.startsFrom}
-      />
+      <LaneArea lane={lane} tip={tip} acts={acts} />
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
-      <StartsFrom lane={lane} startsFrom={thing.startsFrom} acts={acts} />
       <div className="flex min-h-7 items-center justify-between gap-2 empty:hidden">
         <LastTest test={page.tests[thing.key] ?? null} />
         <TestIt page={page} prototype={thing.key} />
@@ -100,12 +95,14 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
 function playOf(
   made: Made,
   act: ReturnType<typeof useBoardDo>,
-  on: Omit<Tip, "made" | "pick"> & { open: boolean; variants: string[] },
+  on: Omit<Tip, "made" | "pick" | "acts"> & {
+    open: boolean;
+    variants: string[];
+  },
 ): { acts: VersionActs; tip: Tip } {
   const acts: VersionActs = {
     can: on.open,
     onGoBack: (commit) => void act("go-back", { key: made.key, commit }),
-    onExplore: (commit) => void act("explore-from", { key: made.key, commit }),
   };
   const pick =
     on.open && on.variants.length > 1
@@ -114,22 +111,16 @@ function playOf(
       : null;
   return {
     acts,
-    tip: { made, run: on.run, state: on.state, start: on.start, pick },
+    tip: { made, run: on.run, state: on.state, start: on.start, pick, acts },
   };
 }
 
-// The lane: its versions where lane-size.ts puts them, joined by lines.
+// The lane: its ideas where lane-size.ts puts them, joined by lines.
 function LaneArea({
   lane,
   tip,
   acts,
-  startsFrom,
-}: Readonly<{
-  lane: Lane;
-  tip: Tip;
-  acts: VersionActs;
-  startsFrom: string | undefined;
-}>) {
+}: Readonly<{ lane: Lane; tip: Tip; acts: VersionActs }>) {
   const size = laneSize(lane);
   const stub = size.at.get("stub");
   return (
@@ -138,58 +129,23 @@ function LaneArea({
       style={{ width: size.width, height: size.height }}
     >
       <LaneLines size={size} />
-      {stub && (
-        <Earlier
-          rows={lane.folded}
-          rect={stub}
-          acts={acts}
-          startsFrom={startsFrom}
-        />
-      )}
+      {stub && <Earlier ideas={lane.folded} rect={stub} acts={acts} />}
       {lane.boxes.map((box) => {
         const rect = size.at.get(box.id);
         if (!rect) return null;
         return box.live ? (
           <LiveTip key={box.id} box={box} rect={rect} tip={tip} />
         ) : (
-          <FrozenBox key={box.id} box={box} rect={rect} acts={acts} />
+          <FrozenBox
+            key={box.id}
+            box={box}
+            rect={rect}
+            made={tip.made}
+            acts={acts}
+          />
         );
       })}
     </div>
-  );
-}
-
-// The earlier version the next change starts from, with back to the tip.
-function StartsFrom({
-  lane,
-  startsFrom,
-  acts,
-}: Readonly<{
-  lane: Lane;
-  startsFrom: string | undefined;
-  acts: VersionActs;
-}>) {
-  const t = useTranslation().t;
-  if (!startsFrom) return null;
-  const from = [
-    ...lane.boxes.flatMap((box) => (box.row ? [box.row] : [])),
-    ...lane.folded,
-  ].find((row) => row.version.commit === startsFrom);
-  if (!from) return null;
-  return (
-    <p className="flex items-center gap-1.5 rounded-[8px] bg-[#e6eeff] px-2 py-1 text-xs text-[#2f5bb7]">
-      {t("explore.board.versions.startsFrom", { n: from.number })}
-      <button
-        type="button"
-        className="nodrag ml-auto font-medium underline-offset-2 hover:underline disabled:opacity-50"
-        disabled={!acts.can}
-        onClick={() => {
-          acts.onExplore("");
-        }}
-      >
-        {t("explore.board.versions.notHere")}
-      </button>
-    </p>
   );
 }
 

@@ -235,59 +235,59 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
         on.make(args.choice, args.options ?? [], args.opens, args.start),
       ),
   );
+  addChangePrototype(server, on);
+}
+
+// Change a prototype: in place, or as a new idea beside it (decision 0037).
+function addChangePrototype(server: McpServer, on: BoardTools): void {
   server.registerTool(
     "change_prototype",
     {
       description:
-        "Change a prototype that is already on the board, as the team asks (what it shows, where a button leads, what a page says; name the variant when it is one variant's): the maker changes it in its copy in a few minutes; the board shows it being made, then running again. Use it whenever the team wants a prototype different; a note does not change it. Say in one line what you started.",
+        "Change a prototype that is already on the board, as the team asks; the maker changes it in its copy in a few minutes and the board shows it running again. Decide yourself whether it is a change or a new idea, by one test: would the team ever want to compare it with what is there now? No: a change (a fix, a word, a colour, a threshold, Fix it from the Expert), made in place on the idea they are on (name the variant when it is one variant's). Yes: a new idea (newIdea, with a short name), made beside the one they are on so they compare both running; four at most. Say which in one line (\"I'll try this as a new idea next to A\"). Use it whenever the team wants a prototype different; a note does not change it.",
       inputSchema: {
         prototype: z.string().describe("The prototype's letter (A, A2 …)."),
         change: z
           .string()
           .min(1)
-          .describe("What to change, in the team's words, complete."),
+          .describe(
+            "What to change, in the team's words, complete; for a new idea, how it differs, complete enough for the maker.",
+          ),
         bigger: z
           .boolean()
           .optional()
           .describe(
             "True for a bigger change: a new screen, layout or step (a few minutes); false or none for a small one (a word, a colour, a button moved).",
           ),
-      },
-    },
-    (args) =>
-      toolAnswer(() =>
-        on.change(args.prototype, args.change, args.bigger === true),
-      ),
-  );
-  addAnotherWay(server, on);
-}
-
-// Another way: a variant added to a prototype.
-function addAnotherWay(server: McpServer, on: BoardTools): void {
-  server.registerTool(
-    "another_way",
-    {
-      description:
-        "Another way to do what a prototype does: a variant added to it, made in its copy beside the others, so the team switches between them on the board and compares. Use it when the team is unsure how a screen should look or work, or asks to see it done differently; four variants at most. Say in one line how it differs.",
-      inputSchema: {
-        prototype: z
-          .string()
-          .describe("The prototype it is a variant of (A, A2 …)."),
-        name: z.string().min(1).describe("A few words."),
-        difference: z
+        newIdea: z
+          .boolean()
+          .optional()
+          .describe(
+            "True when it is a new idea to compare with the one the team is on, made beside it; false or none for a change in place.",
+          ),
+        idea: z
           .string()
           .min(1)
-          .describe("How it differs, complete enough for the maker."),
+          .max(60)
+          .optional()
+          .describe("The new idea's short name, a few words (with newIdea)."),
       },
     },
     (args) =>
       toolAnswer(() =>
-        on.another(args.prototype, {
-          name: args.name,
-          difference: args.difference,
-        }),
+        args.newIdea === true
+          ? on.another(args.prototype, {
+              name: args.idea ?? firstWords(args.change),
+              difference: args.change,
+            })
+          : on.change(args.prototype, args.change, args.bigger === true),
       ),
   );
+}
+
+// A new idea's name when none was given: its first few words.
+function firstWords(words: string): string {
+  return words.trim().split(/\s+/).slice(0, 5).join(" ");
 }
 
 export async function answerBoardTools(
