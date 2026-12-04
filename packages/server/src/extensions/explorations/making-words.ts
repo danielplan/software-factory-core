@@ -147,6 +147,17 @@ export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
       `A persona is testing prototype ${p} right now: the change waits and starts by itself once the test is done, so it is not changed under them. Say so.`,
   };
 
+// What the kobold is told when making a variant, or digging deeper, does not
+// start now (it waits for Tinker or a persona's test); nothing when it does.
+export function notNowWords(start: ChangeStart, prototype: string): string {
+  return start === "now" ? "" : CHANGE_WORDS[start](prototype);
+}
+
+// What the kobold is told when making a prototype or a variant starts.
+export function startedWords(start: ChangeStart, prototype: string): string {
+  return notNowWords(start, prototype) || HANDED_OVER;
+}
+
 // The line the kobold reads with its turn about the prototypes being made
 // now, or nothing when none is.
 export function makingNow(making: string[]): string[] {

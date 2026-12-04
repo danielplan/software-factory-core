@@ -1,6 +1,7 @@
-// A prototype a persona is testing is not changed under them: a change
-// asked meanwhile waits for the test to end and then starts by itself, and
-// a test is not started while the maker is at work on it (test-prototype.ts).
+// A prototype a persona is testing is not changed under them: anything
+// asked of the maker meanwhile waits for the test to end and then starts by
+// itself, and a test is not started while the maker is at work on it
+// (test-prototype.ts).
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -38,7 +39,7 @@ export function afterTests(
 
 // Whether `start` waits for a test going on now (then it runs once the test
 // is done) or can run at once.
-export function waitsForTests(
+function waitsForTests(
   testing: () => TestsPlug | null,
   tests: () => readonly string[],
   start: () => void,
@@ -49,10 +50,28 @@ export function waitsForTests(
 }
 
 // A prototype's tests, as the board has them now.
-export function testsOf(
+function testsOf(
   store: () => KobbleStore,
   exploration: string,
   key: string,
 ): () => readonly string[] {
   return () => prototypeOf(store().board(exploration), key)?.tests ?? [];
+}
+
+// A maker run on a prototype already there (a change, a variant added,
+// digging deeper, a variant kept): asked while a persona tests it, it waits
+// for the test and then starts by itself, so the test sees one version, the
+// one it started on. Whether it waits.
+export function heldForTests(
+  on: { store: () => KobbleStore; testing?: () => TestsPlug | null },
+  exploration: string,
+  key: string,
+  start: () => void,
+): boolean {
+  const later = () => {
+    // Taken off the board meanwhile: nothing to make.
+    if (prototypeOf(on.store().board(exploration), key)) start();
+  };
+  const tests = testsOf(on.store, exploration, key);
+  return waitsForTests(() => on.testing?.() ?? null, tests, later);
 }

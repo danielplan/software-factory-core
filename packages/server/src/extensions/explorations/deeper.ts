@@ -8,6 +8,8 @@ import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
+import type { Dug } from "./makers.ts";
+import { notNowWords } from "./making-words.ts";
 import { type Made, withVariant } from "./versions.ts";
 
 export type Way = { name: string; difference: string };
@@ -62,10 +64,15 @@ export function deeperIn(
   };
 }
 
+// What the kobold is told: what it started, and when it waits, for what.
+function dugWords(started: string, dug: Dug, prototype: string): string {
+  return [started, notNowWords(dug.start, prototype)].filter(Boolean).join(" ");
+}
+
 // The kobold's tool for it.
 export function addDeeperTool(
   server: McpServer,
-  deeper: (prototype: string, keep: string, ways: Way[]) => string[],
+  deeper: (prototype: string, keep: string, ways: Way[]) => Dug,
 ): void {
   server.registerTool(
     "dig_deeper",
@@ -93,8 +100,12 @@ export function addDeeperTool(
     },
     (args) =>
       toolAnswer(() => {
-        const keys = deeper(args.prototype, args.keep, args.ways);
-        return `Digging deeper into ${args.keep.toUpperCase()}: the other variants go, and ${keys.join(", ")} are being made as refinements of it.`;
+        const dug = deeper(args.prototype, args.keep, args.ways);
+        return dugWords(
+          `Digging deeper into ${args.keep.toUpperCase()}: the other variants go, and ${dug.keys.join(", ")} are being made as refinements of it.`,
+          dug,
+          args.prototype,
+        );
       }),
   );
   server.registerTool(
@@ -109,8 +120,12 @@ export function addDeeperTool(
     },
     (args) =>
       toolAnswer(() => {
-        deeper(args.prototype, args.keep, []);
-        return `Keeping ${args.keep.toUpperCase()} as the baseline: the other variants go.`;
+        const dug = deeper(args.prototype, args.keep, []);
+        return dugWords(
+          `Keeping ${args.keep.toUpperCase()} as the baseline: the other variants go.`,
+          dug,
+          args.prototype,
+        );
       }),
   );
 }
