@@ -12,6 +12,7 @@
 // sees it apart from the new ideas; moving it to To do hands it back.
 
 import type { Stage, StuckView } from "../../../api.ts";
+import { isUnfinished } from "../../../cards/cards.ts";
 import type { Message } from "../../../code-host.ts";
 import {
   AGREEMENT_NOTES,
@@ -149,9 +150,10 @@ function lookInStage(card: BoardCard, found: Found): void {
   const { order } = found;
   switch (card.stage) {
     case "todo":
-      // It waits in To do until the cards it depends on are done. Moved
-      // here, a stuck card is handed back to the builder.
-      if (card.waitsFor.length > 0) break;
+      // It waits in To do until the cards it depends on are done, and
+      // while the hand-off that made it has not finished. Moved here, a
+      // stuck card is handed back to the builder.
+      if (card.waitsFor.length > 0 || isUnfinished(card.labels)) break;
       if (!card.stuck && waitsForAnswer(card)) markStuck(card, found);
       else order.build.push({ lane: "build", kind: "build", number });
       break;

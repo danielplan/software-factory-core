@@ -98,7 +98,7 @@ test("a hand-off that fails between making the issue and adding it carries on wi
     });
     const handed = () => handOff(factory.store, "X-1", () => cards);
     await assert.rejects(handed(), /GitHub is down/);
-    assert.equal(factory.store.get("explorations", "X-1")?.issue, 9);
+    assert.deepEqual(factory.store.get("explorations", "X-1")?.partCards, [9]);
     assert.notEqual(
       factory.store.get("explorations", "X-1")?.status,
       "handed-off",
@@ -109,7 +109,7 @@ test("a hand-off that fails between making the issue and adding it carries on wi
     assert.equal(github.asked.issues.length, 1);
     assert.equal(github.issues.get(9)?.column, "Ready");
     assert.equal(factory.store.get("explorations", "X-1")?.work, 9);
-    assert.equal(factory.store.get("explorations", "X-1")?.issue, 9);
+    assert.deepEqual(factory.store.get("explorations", "X-1")?.partCards, [9]);
   } finally {
     factory.close();
   }

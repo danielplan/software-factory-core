@@ -56,9 +56,7 @@ export function localCards(store: () => KobbleStore): Cards {
         made?: (issue: { number: number; url: string }) => void,
       ) => cards.create(title, body, stage, made),
     ),
-    bring: later((number: number) => {
-      cards.find(number);
-    }),
+    bring: later((number: number) => cards.bring(number)),
     addLabels: later((number: number, labels: string[]) => {
       cards.addLabels(number, labels);
     }),
@@ -66,10 +64,10 @@ export function localCards(store: () => KobbleStore): Cards {
       cards.removeLabels(number, labels);
     }),
     writePlan: later((number: number, plan: string) => {
-      cards.edit(number, (card) => ({
-        ...card,
-        body: withPlan(card.body, plan),
-      }));
+      cards.writePlan(number, plan);
+    }),
+    rewrite: later((number: number, title: string, body: string) => {
+      cards.rewrite(number, title, body);
     }),
     keepWork: later(
       (
@@ -166,6 +164,20 @@ export class LocalCards {
     });
     made({ number, url: cardUrl(number) });
     return this.cardOf(record);
+  }
+
+  // An issue made earlier is a card on this board already.
+  bring(number: number): { url: string } {
+    this.find(number);
+    return { url: cardUrl(number) };
+  }
+
+  writePlan(number: number, plan: string): void {
+    this.edit(number, (card) => ({ ...card, body: withPlan(card.body, plan) }));
+  }
+
+  rewrite(number: number, title: string, body: string): void {
+    this.edit(number, (card) => ({ ...card, title, body }));
   }
 
   keepWork(

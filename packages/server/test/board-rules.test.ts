@@ -9,6 +9,7 @@ import {
   stuckOf,
   waitsForOwner,
 } from "../src/extensions/factory/builder/decide.ts";
+import { UNFINISHED_LABEL } from "../src/cards/cards.ts";
 import { type Message } from "../src/code-host.ts";
 import {
   isFactory,
@@ -177,6 +178,27 @@ test("To do builds the card as it is; it waits for the cards it depends on", () 
     todo({ thread: [factory("Crashed", "failed")] }).jobs,
     build,
   );
+});
+
+test("a card whose hand-off has not finished waits in To do, not built", () => {
+  const left = decide(
+    [
+      card({
+        stage: "todo",
+        labels: ["explored: Pay later", UNFINISHED_LABEL],
+      }),
+    ],
+    none,
+  );
+  assert.deepEqual(left.jobs, []);
+  assert.deepEqual(left.moves, []);
+  const finished = decide(
+    [card({ stage: "todo", labels: ["explored: Pay later"] })],
+    none,
+  );
+  assert.deepEqual(finished.jobs, [
+    { lane: "build", kind: "build", number: 1 },
+  ]);
 });
 
 test("a card an older builder left in To do with an open question goes to Backlog as stuck", () => {

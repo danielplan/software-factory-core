@@ -185,6 +185,7 @@ export function pretendGitHub(taking: Taking = {}) {
       });
     if (verb === "edit" && found) {
       if (args.includes("--body")) found.body = value("--body");
+      if (args.includes("--title")) found.title = value("--title");
       const now = new Set(labels.get(Number(number)));
       args.forEach((arg, at) => {
         if (arg === "--add-label") now.add(args[at + 1] ?? "");

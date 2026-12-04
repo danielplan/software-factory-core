@@ -16,7 +16,11 @@ import {
   withoutLater,
   type Written,
 } from "./later.ts";
-import { finishedCards, startedCard } from "./hand-off-cards.ts";
+import {
+  finishedCards,
+  replacedLeftovers,
+  startedCard,
+} from "./hand-off-cards.ts";
 import { partText } from "./parts.ts";
 
 // Handed off split: the parts' cards, made in the backlog, each waiting
@@ -25,8 +29,10 @@ import { partText } from "./parts.ts";
 // (hand-off-cards.ts). An exploration of a Backlog issue fills in that
 // issue with the first part. Each card is remembered on the exploration
 // (its `partCards`) the moment it is made: a hand-off that fails on the
-// way (linking, moving) carries on with those cards when tried again, and
-// linking and moving again change nothing that is already so.
+// way (linking, moving) carries on with those cards when tried again, each
+// written again as its part is now, and linking and moving again change
+// nothing that is already so. Cards an earlier try made for parts there
+// are no more of are closed as replaced.
 async function handOffParts(
   store: KobbleStore,
   cards: Cards,
@@ -45,16 +51,11 @@ async function handOffParts(
       spec: partText(part, index, parts, kept.spec),
       estimate: part.estimate,
     };
-    const card = await startedCard(cards, exploration, {
+    const card = await startedCard(store, cards, exploration, {
       title: `${exploration.title} · ${String(index + 1)}: ${part.title}`,
       stage: "backlog",
       text: cardText(written, exploration, prototype),
-      earlier:
-        (index === 0 ? exploration.issue : undefined) ??
-        remembered(store, exploration.id)[index],
-      made: (number) => {
-        remember(store, exploration.id, index, number);
-      },
+      index,
     });
     made.push(card);
   }
@@ -62,31 +63,15 @@ async function handOffParts(
     const before = made[index - 1];
     if (before) await cards.dependOn(card.number, before.number);
   }
-  await finishedCards(
-    cards,
-    made.map((card) => card.number),
-  );
+  const numbers = made.map((card) => card.number);
+  const [first] = numbers;
+  if (first !== undefined)
+    await replacedLeftovers(store, cards, exploration, {
+      first,
+      count: numbers.length,
+    });
+  await finishedCards(cards, numbers);
   return made;
-}
-
-// The parts' cards remembered on the exploration, read again each time:
-// the store has the latest.
-function remembered(store: KobbleStore, id: string): number[] {
-  return store.get("explorations", id)?.partCards ?? [];
-}
-
-function remember(
-  store: KobbleStore,
-  id: string,
-  index: number,
-  number: number,
-): void {
-  const now = store.get("explorations", id);
-  if (!now) return;
-  if (now.partCards?.[index] === number) return;
-  const partCards = [...(now.partCards ?? [])];
-  partCards[index] = number;
-  store.put("explorations", { ...now, partCards });
 }
 
 // The exploration handed off as its parts' cards, and closed: handoff.md

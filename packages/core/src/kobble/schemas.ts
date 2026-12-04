@@ -133,8 +133,10 @@ export const explorationSchema = z.strictObject({
   // The board's issue it started from (an idea in the board's Backlog);
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
-  // Handed off split: each part's card, kept as it is made, so a retry
-  // carries on with them (split.ts).
+  // The cards a hand-off made or filled in, in order (one for a hand-off
+  // as one card, each part's for a split), kept as each is made, so a
+  // retry carries on with them (hand-off-cards.ts). Set on an exploration
+  // not handed off yet, a hand-off did not finish.
   partCards: z.array(z.number().int().positive()).optional(),
   // Kept for later (status "later"): the spec written at hand-off, its
   // estimate, what was agreed on the board then, and since when it waits;

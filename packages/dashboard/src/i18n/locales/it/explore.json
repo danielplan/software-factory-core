@@ -42,6 +42,8 @@
   "drop": "Lascia",
   "dropping": "Lascio…",
   "handOff": "Consegna {{key}}",
+  "handOffAgain": "Consegna di nuovo",
+  "handOffUnfinished": "L'ultima consegna non è finita: le sue schede aspettano sulla bacheca, segnate “Consegna non finita”. Consegna di nuovo per finirla.",
   "handOffBoard": "Consegna",
   "handOffMissing": {
     "prototype": "Premi Costruisci questa sul prototipo da cui la fabbrica deve partire.",

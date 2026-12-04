@@ -23,6 +23,7 @@ import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
+import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { SplitButton, spanWords } from "./later-row";
 import { PlanButton } from "./plan-dialog";
 import { TalkPanel } from "./side-panel";
@@ -161,9 +162,7 @@ function HandOffButton({
   const missing = handOffMissing(board.things, page.unmade, page.card);
   const busy =
     pending === "hand-off" || (page.handingOff !== null && pending !== "split");
-  const handOffWords = key
-    ? t("explore.handOff", { key })
-    : t("explore.handOffBoard");
+  const words = useHandOffWords(page.exploration, key);
   return (
     <>
       {missing && !busy && (
@@ -186,7 +185,7 @@ function HandOffButton({
         }}
       >
         <Send aria-hidden />
-        {busy ? t("explore.handingOff") : handOffWords}
+        {busy ? t("explore.handingOff") : words}
       </Button>
     </>
   );
@@ -218,6 +217,7 @@ function TopBar({
       <span className="min-w-0 flex-1 text-[15px] font-semibold">
         {exploration.title}
       </span>
+      <UnfinishedHandOff exploration={exploration} />
       {exploration.status === "later" && (
         <KeptForLater page={page} press={press} pending={pending} />
       )}

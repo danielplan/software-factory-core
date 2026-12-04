@@ -101,6 +101,8 @@ and draws the one chosen; an opened card says which line it is built on.
 
 **Bolt**, the builder, works the cards in To do, up to five at once (Settings
 › AI models, "Cards at once"), each in a copy of its own next to the project.
+A card still marked `factory: hand-off not finished` waits in To do until
+its hand-off finishes ([the hand-off](explorations.md#the-hand-off)).
 Its notes on each card ("started", "review-ready", …) also tell how long it
 was at work: Explorations estimates a hand-off from the last built cards
 ([the hand-off](explorations.md#the-hand-off)).

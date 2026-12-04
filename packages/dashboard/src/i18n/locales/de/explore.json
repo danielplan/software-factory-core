@@ -42,6 +42,8 @@
   "drop": "Verwerfen",
   "dropping": "Verwerfe…",
   "handOff": "{{key}} übergeben",
+  "handOffAgain": "Erneut übergeben",
+  "handOffUnfinished": "Die letzte Übergabe ist nicht fertig: Ihre Karten warten auf dem Board, markiert mit „Übergabe nicht fertig“. Übergib erneut, um sie abzuschließen.",
   "handOffBoard": "Übergeben",
   "handOffMissing": {
     "prototype": "Drücke Das bauen auf dem Prototyp, von dem die Fabrik ausgehen soll.",

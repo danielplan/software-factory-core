@@ -63,10 +63,15 @@ export type Cards = {
     made?: (issue: { number: number; url: string }) => void,
   ) => Promise<Card>;
   // Makes sure the issue is a card on the board, adding it when it is not
-  // (and waiting for a board that adds new issues by itself).
-  bring: (number: number) => Promise<void>;
-  // Writes the agreed plan into the card (replacing an earlier one).
+  // (and waiting for a board that adds new issues by itself); its address.
+  bring: (number: number) => Promise<{ url: string }>;
+  // Writes the agreed plan into the card (replacing an earlier one), keeping
+  // the rest of its text: what a person wrote on an issue stays.
   writePlan: (number: number, plan: string) => Promise<void>;
+  // Gives the card a new title and text, in place of its own: for a card
+  // the factory made itself, written again (a hand-off tried again). Only
+  // the board's own marks on it stay (labels, comments, links).
+  rewrite?: (number: number, title: string, body: string) => Promise<void>;
   // The card is built only after the other one (where it is tracked: GitHub's
   // "blocked by").
   dependOn: (number: number, on: number) => Promise<void>;
@@ -129,6 +134,17 @@ export function exploredLabel(title: string): string {
 // a failed hand-off left behind says so until the hand-off is tried again.
 export const UNFINISHED_LABEL = "factory: hand-off not finished";
 
+// The labels a hand-off puts on its cards: its exploration's and the
+// unfinished mark.
+export function isHandOffLabel(label: string): boolean {
+  return label === UNFINISHED_LABEL || label.startsWith(EXPLORED);
+}
+
+// A hand-off has not finished with the card: the builder leaves it alone.
+export function isUnfinished(labels: string[]): boolean {
+  return labels.includes(UNFINISHED_LABEL);
+}
+
 export function isStuck(labels: string[]): boolean {
   return labels.includes(STUCK_LABEL);
 }
@@ -145,7 +161,7 @@ export function marksOf(labels: string[]) {
     labels,
     type: typeOf(labels),
     stuck: isStuck(labels),
-    unfinished: labels.includes(UNFINISHED_LABEL),
+    unfinished: isUnfinished(labels),
     held: labelledStage(labels),
   };
 }

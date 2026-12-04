@@ -363,3 +363,228 @@ test("a one-card hand-off is marked as its exploration's, and finished", async (
     factory.close();
   }
 });
+
+// The same work split into three parts, the third named apart.
+const THREE_PARTS = [
+  PARTS,
+  "",
+  "### Part 3: A receipt for the kept basket",
+  "A receipt is sent.",
+  "ESTIMATE: 20-30 minutes",
+].join("\n");
+const SPLIT_THREE = `${SPEC}\nESTIMATE: 90-150 minutes\n${THREE_PARTS}`;
+const RENAMED = SPLIT_SPEC.replace(
+  "Part 2: Paying from the kept basket",
+  "Part 2: Paying later",
+);
+
+// Answers with each text in turn, the last one from then on.
+function writing(...texts: string[]): () => Promise<string> {
+  let at = 0;
+  return () => Promise.resolve(texts[Math.min(at++, texts.length - 1)] ?? "");
+}
+
+const count = (text: string, part: RegExp) =>
+  [...text.matchAll(new RegExp(part, "g"))].length;
+
+test("a split tried again writes its cards anew: one text each, and the part's title as it is now", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const cards = failingOnce(localCards(() => factory.store));
+    const write = writing(SPLIT_SPEC, RENAMED);
+    const more = { limit: 60, split: true };
+    await assert.rejects(
+      handOff(factory.store, "X-1", () => cards, write, more),
+      /did not answer/,
+    );
+    const split = await handOff(factory.store, "X-1", () => cards, write, more);
+    assert.ok(!split.later);
+    const [first, second] = split.parts ?? [];
+    assert.ok(first && second);
+    const one = await cards.show(first.number);
+    const two = await cards.show(second.number);
+    assert.equal(count(one.body, /Part 1 of 2/), 1);
+    assert.equal(count(two.body, /Part 2 of 2/), 1);
+    assert.doesNotMatch(one.body, /The agreed plan/);
+    assert.match(two.title, /· 2: Paying later$/);
+    assert.doesNotMatch(two.body, /Paying from the kept basket/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("the Backlog issue an exploration started from keeps its title and words, the plan added once", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const cards = failingOnce(localCards(() => factory.store));
+    const own = await cards.create("Keep my basket", "As the shop asked.");
+    const now = factory.store.get("explorations", "X-1");
+    assert.ok(now);
+    factory.store.put("explorations", { ...now, issue: own.number });
+    const write = () => Promise.resolve(SPLIT_SPEC);
+    const more = { limit: 60, split: true };
+    await assert.rejects(
+      handOff(factory.store, "X-1", () => cards, write, more),
+      /did not answer/,
+    );
+    await handOff(factory.store, "X-1", () => cards, write, more);
+    const issue = await cards.show(own.number);
+    assert.equal(issue.title, "Keep my basket");
+    assert.match(issue.body, /^As the shop asked\./);
+    assert.equal(count(issue.body, /## The agreed plan/), 1);
+    assert.equal(count(issue.body, /Part 1 of 2/), 1);
+  } finally {
+    factory.close();
+  }
+});
+
+// A card as its record keeps it, also once off the board.
+function recordOf(store: KobbleStore, number: number) {
+  const record = store.get("cards", String(number));
+  assert.ok(record);
+  return record;
+}
+
+test("split into three, then tried again as two: the third card is closed as replaced, unmarked and forgotten", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const cards = failingOnce(localCards(() => factory.store));
+    const write = writing(SPLIT_THREE, SPLIT_SPEC);
+    const more = { limit: 60, split: true };
+    await assert.rejects(
+      handOff(factory.store, "X-1", () => cards, write, more),
+      /did not answer/,
+    );
+    const made = factory.store.get("explorations", "X-1")?.partCards ?? [];
+    assert.equal(made.length, 3);
+    const split = await handOff(factory.store, "X-1", () => cards, write, more);
+    const [first, second, third] = made;
+    assert.ok(first && second && third);
+    assert.ok(!split.later);
+    assert.deepEqual(
+      split.parts?.map((one) => one.number),
+      [first, second],
+    );
+    assert.deepEqual(factory.store.get("explorations", "X-1")?.partCards, [
+      first,
+      second,
+    ]);
+    const left = recordOf(factory.store, third);
+    assert.deepEqual(
+      { closed: left.closed, onBoard: left.onBoard, labels: left.labels },
+      { closed: true, onBoard: false, labels: [] },
+    );
+    assert.match(left.comments.at(-1)?.body ?? "", /Replaced by #\d+/);
+    assert.ok(!(await cards.list()).some((one) => one.number === third));
+  } finally {
+    factory.close();
+  }
+});
+
+test("a split that failed, then handed off as one card: the first card is that card, the others closed", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const cards = failingOnce(localCards(() => factory.store));
+    const write = () => Promise.resolve(SPLIT_SPEC);
+    await assert.rejects(
+      handOff(factory.store, "X-1", () => cards, write, {
+        limit: 60,
+        split: true,
+      }),
+      /did not answer/,
+    );
+    const [first, second] =
+      factory.store.get("explorations", "X-1")?.partCards ?? [];
+    assert.ok(first && second);
+    const handed = await handOff(factory.store, "X-1", () => cards, write);
+    assert.equal(handed.later ? null : handed.issue, first);
+    const card = await cards.show(first);
+    const title = factory.store.get("explorations", "X-1")?.title ?? "";
+    assert.equal(card.title, title);
+    assert.doesNotMatch(card.body, /Part 1 of/);
+    assert.equal(card.stage, "todo");
+    assert.deepEqual(card.labels, [exploredLabel(title)]);
+    assert.equal(recordOf(factory.store, second).closed, true);
+    assert.deepEqual(factory.store.get("explorations", "X-1")?.partCards, [
+      first,
+    ]);
+  } finally {
+    factory.close();
+  }
+});
+
+// The GitHub board's cards, with its labels.
+function labelled(github: ReturnType<typeof pretendGitHub>): Cards {
+  return {
+    ...githubCards(github.cli, BOARD, { looks: 1, every: 0 }),
+    addLabels: (number, labels) =>
+      addIssueLabels(github.cli, BOARD.repository, number, labels),
+    removeLabels: (number, labels) =>
+      removeIssueLabels(github.cli, BOARD.repository, number, labels),
+  };
+}
+
+test("on GitHub, split into three then tried again as two: titles written anew, the third closed and off the board", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const github = pretendGitHub();
+    const failing = failingOnce(labelled(github));
+    const write = writing(SPLIT_THREE, RENAMED);
+    const more = { limit: 60, split: true };
+    await assert.rejects(
+      handOff(factory.store, "X-1", () => failing, write, more),
+      /did not answer/,
+    );
+    const split = await handOff(
+      factory.store,
+      "X-1",
+      () => failing,
+      write,
+      more,
+    );
+    assert.ok(!split.later);
+    assert.deepEqual(
+      split.parts?.map((one) => one.number),
+      [9, 10],
+    );
+    assert.deepEqual(github.asked.issues, [9, 10, 11]);
+    assert.match(github.issues.get(10)?.title ?? "", /· 2: Paying later$/);
+    assert.equal(count(github.issues.get(9)?.body ?? "", /Part 1 of 2/), 1);
+    assert.ok(github.closed.has(11));
+    assert.ok(github.removed.has(11));
+    assert.deepEqual(github.labels.get(11), []);
+    assert.ok(
+      github.said.includes("#11: Replaced by #9, which does this now."),
+    );
+  } finally {
+    factory.close();
+  }
+});
+
+test("on GitHub, a card brought onto the board on a retry is moved by its item while the board does not list it yet", async () => {
+  const factory = await explorationsFactory();
+  try {
+    agreeChoices(factory.store);
+    const github = pretendGitHub({
+      addFails: "GitHub is down",
+      showsAfter: 50,
+    });
+    const cards = labelled(github);
+    const handed = () => handOff(factory.store, "X-1", () => cards);
+    await assert.rejects(handed(), /GitHub is down/);
+    const done = await handed();
+    assert.equal(done.later ? null : done.issue, 9);
+    assert.equal(github.asked.issues.length, 1);
+    assert.equal(github.issues.get(9)?.column, "Ready");
+    assert.deepEqual(github.labels.get(9), [
+      exploredLabel(factory.store.get("explorations", "X-1")?.title ?? ""),
+    ]);
+  } finally {
+    factory.close();
+  }
+});
