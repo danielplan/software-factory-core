@@ -19,12 +19,9 @@ import {
 import { reproSchema } from "./repro.ts";
 
 // An id that is also a file or folder name: letters, digits and dashes.
-const fileId = z
-  .string()
-  .regex(
-    /^[A-Za-z0-9][A-Za-z0-9-]*$/,
-    "only letters, digits and dashes, starting with a letter or digit",
-  );
+const fileId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]*$/, {
+  error: "only letters, digits and dashes, starting with a letter or digit",
+});
 const text = z.string().trim().min(1);
 const time = z.iso.datetime({ offset: true });
 

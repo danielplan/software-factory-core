@@ -450,7 +450,8 @@ it out.
    take is over the team's limit (Settings › AI models, Builder, "Ask before long
    cards", 60 minutes; 0 never asks), no card is made: the exploration is
    **kept for later** (status `later`) with its spec, its estimate and what
-   was agreed, and its prototypes stay. It shows under **Later** on the
+   was agreed, and its prototypes' copies stay (they stop running until
+   it is explored again or built). It shows under **Later** on the
    Explorations page and on its own page with **Build now** and **Keep
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.

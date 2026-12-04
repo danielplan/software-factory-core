@@ -28,9 +28,7 @@ const MOST_POINTS = 6;
 // most six. A cell of an option that is gone goes with it.
 export function withPoints(options: Option[], points: Point[]): Point[] {
   if (points.length > MOST_POINTS)
-    throw new Refused(
-      `A choice compares its options on at most ${String(MOST_POINTS)} points.`,
-    );
+    throw new Refused(`A choice has at most ${String(MOST_POINTS)} points.`);
   const keys = new Set(options.map((one) => one.key));
   return points.map((point) => {
     const label = point.label.trim();

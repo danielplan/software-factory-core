@@ -17,6 +17,8 @@ import { tookTest } from "./test-notes.ts";
 import { servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
+import { runningSettings } from "./running-settings.ts";
+import type { PrototypeKeeper } from "./keeper.ts";
 
 export const extension = defineExtension({
   id: "explorations",
@@ -24,6 +26,8 @@ export const extension = defineExtension({
   about: "Explore an idea before building.",
   core: true,
   needs: ["factory"],
+  // How many prototypes run at once, and how long an unused one runs.
+  settings: [runningSettings],
   // An agreed prototype is handed off as a card on the board.
   slots: ["tasks"],
   brings: {
@@ -57,6 +61,7 @@ export function serve(host: Host): Served {
       host.changed("explorations");
     },
   });
+  const resume = resumer(explorations);
   return {
     routes: keptAll(
       explorationRoutes(explorations, () =>
@@ -96,8 +101,32 @@ export function serve(host: Host): Served {
     listen: (base) => {
       explorations.talks.serveToolsAt(`${base}/kobble/explorations/mcp`);
       explorations.prototypes.serveAt(base);
+      resume.listening();
     },
-    stop: () => {
+    start: resume.started,
+    stop: resume.stopped,
+  };
+}
+
+// The open explorations' prototypes start again by themselves once the
+// server listens (their worlds answer there) and the extension runs.
+function resumer(explorations: { keeper: PrototypeKeeper; close: () => void }) {
+  const { keeper } = explorations;
+  const ready = { listening: false, started: false };
+  const resume = () => {
+    if (ready.listening && ready.started) keeper.resume();
+  };
+  return {
+    listening: () => {
+      ready.listening = true;
+      resume();
+    },
+    started: () => {
+      ready.started = true;
+      resume();
+    },
+    stopped: () => {
+      ready.started = false;
       explorations.close();
     },
   };

@@ -24,6 +24,7 @@ import { askFor } from "./making-words.ts";
 import { dropAsked, keepAsked } from "./cut-off.ts";
 import { codeMaps } from "./product-picture.ts";
 import type { Made } from "./versions.ts";
+import { startTrouble } from "./keeper.ts";
 
 type MakeOn = {
   project: string;
@@ -59,6 +60,8 @@ export async function makeOne(on: MakeOn): Promise<void> {
 async function makeWith(on: MakeOn): Promise<void> {
   const { mode, desk, exploration, made, change } = on;
   const { key } = made;
+  // Read before it starts again below.
+  const trouble = notStartingOf(on);
   const copy = versionCopy(on.project, exploration.id, key, made.branch);
   const workspace = await versionWorkspace(on.project, copy);
   // No start command yet: Tinker works one out first (once, for the whole
@@ -82,7 +85,7 @@ async function makeWith(on: MakeOn): Promise<void> {
       saveSession(savedAt, fresh);
     },
   });
-  const asked = askedOf(on);
+  const asked = askedOf(on, trouble);
   let result: Awaited<ReturnType<typeof ask>>;
   try {
     result = await ask(asked, false);
@@ -116,13 +119,23 @@ async function makeWith(on: MakeOn): Promise<void> {
 }
 
 // What the maker is asked, with where it starts when the explorer said.
-function askedOf(on: MakeOn): string {
+function askedOf(on: MakeOn, trouble: { notStarting?: string }): string {
   return askFor(on.exploration, on.board, on.made, {
     change: on.change,
     resumed: on.resumed === true,
     maps: codeMaps(on.root, on.project),
     ...(on.start ? { start: on.start } : {}),
+    ...trouble,
   });
+}
+
+// What went wrong when it last started, when it does not start now, so
+// Tinker fixes it with the change.
+function notStartingOf(on: MakeOn): { notStarting?: string } {
+  const run = on.mode.runOf(on.exploration.id, on.made.key);
+  return run.state === "failed" && run.startProblem === null && on.change
+    ? { notStarting: startTrouble(run) }
+    : {};
 }
 
 // The maker's conversation (the one it had, after a restart) and what it is

@@ -170,6 +170,11 @@
     "couldNotTitle": "{{name}} non è riuscito ad avviare la tua app.",
     "couldNotNoReason": "{{name}} ha provato diversi modi per avviare la tua app, ma nessuno ha funzionato.",
     "tryAgain": "Riprova",
+    "ready": "Pronto",
+    "doesNotStart": "Non si avvia: {{why}}",
+    "showOutput": "Mostra di più",
+    "hideOutput": "Mostra meno",
+    "outputLabel": "Le ultime righe stampate all'avvio",
     "mine": {
       "label": "Aggiungi alla lavagna",
       "pen": "Penna",
