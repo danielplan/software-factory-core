@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import { CORE_VERSION, findFactory } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
@@ -13,35 +13,13 @@ import { allKits } from "@software-factory/kits";
 import { appToken } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
+import { MISUSED, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
 import { rulesHere } from "./rules-command.ts";
 import { checkFormatHere, verifyHere, verifyPushed } from "./verify-command.ts";
 
-export const USAGE = `software-factory [folder] [--port <port>] [--no-open] [--local]
-                                             start the project's factory and open it
-                                             (your iPad on this network too, with its key; --local: only here)
-software-factory [folder] --headless [--port <port>] [--extensions <id,id>]
-                                             start it without its page, for another app that uses its API
-                                             (only here; --extensions: only these run, Factory anyway)
-software-factory --version                   the core's version
-software-factory new <name>                  a folder for a new idea, set up there
-software-factory check [folder]              the checks of Kobble's files (factory/kobble/)
-software-factory check-docs                  the knowledge base's checks (docs/)
-software-factory rules [product]             the rules of a product's kit: conventions, libraries, lessons
-software-factory verify [file…] [--pushed]   each product's verify command (with files: the products they are in;
-                                             --pushed: the ones a push changes, from git's pre-push input)
-software-factory check-format [file…]        each product's format check (with files: the products they are in)
-software-factory upgrade                     the project's factory, to this core's version
-software-factory app-token [--new]           the token another program on this computer uses for the
-                                             factory's API (--new: a new one; the old one stops working)
-software-factory help                        this help
-${CARD_USAGE}
-${PROTOTYPE_USAGE}`;
-
-type Out = (line: string) => void;
-
-// The options the factory starts with (bin/command.ts reads them).
+// What the factory starts with (bin/command.ts reads them again).
 const START_OPTIONS = {
   port: { type: "string" },
   "no-open": { type: "boolean" },
@@ -50,32 +28,136 @@ const START_OPTIONS = {
   extensions: { type: "string" },
 } as const;
 
-// The commands answered here, by their first word: the checks, and the rules.
-const ANSWERED = new Map<
-  string,
-  (
+type Out = (line: string) => void;
+type Values = Record<string, string | boolean | undefined>;
+
+// A command: its lines in the help, the options it knows and, for one that
+// answers here, how it answers (none: the factory starts, or another file
+// answers it).
+type Command = {
+  usage: string;
+  options: ParseArgsOptionsConfig;
+  answer?: (
     from: string,
     rest: string[],
     out: Out,
-    args: string[],
-  ) => number | Promise<number>
->([
-  ["check-docs", (from, _rest, out) => checkDocsHere(from, out)],
-  ["check", (from, rest, out) => checkRecordsHere(from, rest[0], out)],
-  ["rules", (from, rest, out) => rulesHere(from, rest[0], allKits, out)],
+    values: Values,
+  ) => number | Promise<number>;
+};
+
+// Starting the project's factory: in a folder, or with nothing.
+const START: Command = {
+  usage: `software-factory [folder] [--port <port>] [--no-open] [--local]
+                                             start the project's factory and open it
+                                             (your iPad on this network too, with its key; --local: only here)
+software-factory [folder] --headless [--port <port>] [--extensions <id,id>]
+                                             start it without its page, for another app that uses its API
+                                             (only here; --extensions: only these run, Factory anyway)`,
+  options: START_OPTIONS,
+};
+
+// The commands, by their first word, in the order the help lists them.
+const COMMANDS = new Map<string, Command>([
+  [
+    "version",
+    {
+      usage: `software-factory --version, -v              the core's version`,
+      options: {},
+      answer: (_from, _rest, out) => version(out),
+    },
+  ],
+  [
+    "new",
+    {
+      usage: `software-factory new <name>                  a folder for a new idea, set up there`,
+      options: START_OPTIONS,
+    },
+  ],
+  [
+    "check",
+    {
+      usage: `software-factory check [folder]              the checks of Kobble's files (factory/kobble/)`,
+      options: {},
+      answer: (from, rest, out) => checkRecordsHere(from, rest[0], out),
+    },
+  ],
+  [
+    "check-docs",
+    {
+      usage: `software-factory check-docs                  the knowledge base's checks (docs/)`,
+      options: {},
+      answer: (from, _rest, out) => checkDocsHere(from, out),
+    },
+  ],
+  [
+    "rules",
+    {
+      usage: `software-factory rules [product]             the rules of a product's kit: conventions, libraries, lessons`,
+      options: {},
+      answer: (from, rest, out) => rulesHere(from, rest[0], allKits, out),
+    },
+  ],
   [
     "verify",
-    (from, rest, out, args) =>
-      args.includes("--pushed")
-        ? verifyPushed(from, readInput(), allKits, out)
-        : verifyHere(from, rest, allKits, out),
+    {
+      usage: `software-factory verify [file…] [--pushed]   each product's verify command (with files: the products they are in;
+                                             --pushed: the ones a push changes, from git's pre-push input)`,
+      options: { pushed: { type: "boolean" } },
+      answer: (from, rest, out, values) =>
+        values.pushed === true
+          ? verifyPushed(from, readInput(), allKits, out)
+          : verifyHere(from, rest, allKits, out),
+    },
   ],
-  ["check-format", (from, rest, out) => checkFormatHere(from, rest, out)],
-  ["app-token", (from, _rest, out, args) => appTokenHere(from, args, out)],
+  [
+    "check-format",
+    {
+      usage: `software-factory check-format [file…]        each product's format check (with files: the products they are in)`,
+      options: {},
+      answer: (from, rest, out) => checkFormatHere(from, rest, out),
+    },
+  ],
+  [
+    "upgrade",
+    {
+      usage: `software-factory upgrade                     the project's factory, to this core's version`,
+      options: {},
+    },
+  ],
+  [
+    "app-token",
+    {
+      usage: `software-factory app-token [--new]           the token another program on this computer uses for the
+                                             factory's API (--new: a new one; the old one stops working)`,
+      options: { new: { type: "boolean" } },
+      answer: (from, _rest, out, values) =>
+        appTokenHere(from, values.new === true, out),
+    },
+  ],
+  [
+    "help",
+    {
+      usage: `software-factory help, --help, -h            this help`,
+      options: {},
+      answer: (_from, _rest, out) => help(out),
+    },
+  ],
 ]);
 
+// The commands another file answers, with options of their own.
+const ANSWERED_ELSEWHERE = ["card", "prototype"];
+
+export const USAGE = [
+  START.usage,
+  ...[...COMMANDS.values()].map((command) => command.usage),
+  CARD_USAGE,
+  PROTOTYPE_USAGE,
+].join("\n");
+
 // Answers a command that ends here; its exit code, or null when the server
-// should start (a folder, `new`, nothing).
+// should start (a folder, `new`, nothing) or another file answers it
+// (`card`, `prototype`, `upgrade`). A command given wrongly ends with
+// MISUSED (2), saying what is wrong and how the command is used.
 export async function topCommand(
   args: string[],
   from = process.cwd(),
@@ -83,46 +165,61 @@ export async function topCommand(
     process.stdout.write(`${line}\n`);
   },
 ): Promise<number | null> {
-  const { positionals, values } = parseArgs({
+  const [first] = parseArgs({
     args,
     allowPositionals: true,
     strict: false,
     options: START_OPTIONS,
-  });
-  const [first] = positionals;
-  if (args.includes("--help") || args.includes("-h") || first === "help") {
-    out(USAGE);
-    return 0;
-  }
-  if (args.includes("--version") || first === "version") {
-    out(CORE_VERSION);
-    return 0;
-  }
-  const answer = first === undefined ? undefined : ANSWERED.get(first);
-  if (answer) return answer(from, positionals.slice(1), out, args);
-  // The commands answered elsewhere, with options of their own.
-  if (first !== undefined && ["card", "prototype", "upgrade"].includes(first))
-    return null;
-  return startOrRefuse(first, Object.keys(values), from, out);
+  }).positionals;
+  if (first === undefined)
+    return given(START, "software-factory", args, from, out);
+  if (ANSWERED_ELSEWHERE.includes(first)) return null;
+  const named = COMMANDS.get(first);
+  // The command's own words: without its name.
+  if (named)
+    return given(
+      named,
+      `software-factory ${first}`,
+      args.toSpliced(args.indexOf(first), 1),
+      from,
+      out,
+    );
+  if (existsSync(resolve(from, first)))
+    return given(START, "software-factory", args, from, out);
+  out(`There is no command or folder “${first}”.\n\n${USAGE}`);
+  return MISUSED;
 }
 
-// Starting the factory (null), with only the options it knows, in nothing,
-// a new folder or one that is there.
-function startOrRefuse(
-  first: string | undefined,
-  options: string[],
+// A command with the words it was given: answered, or null for the server
+// (or another file) to go on; MISUSED for an option it does not know.
+async function given(
+  command: Command,
+  name: string,
+  args: string[],
   from: string,
   out: Out,
-): number | null {
-  const unknown = options.find((name) => !(name in START_OPTIONS));
-  if (unknown !== undefined) {
-    out(`There is no option “--${unknown}”.\n\n${USAGE}`);
-    return 1;
+): Promise<number | null> {
+  if (args.includes("--help") || args.includes("-h")) return help(out);
+  if (args.includes("--version") || args.includes("-v")) return version(out);
+  const read = readOptions(args, command.options, name);
+  if ("problem" in read) {
+    out(
+      `${read.problem}\n\n${command.usage}\n\nAll the commands: software-factory help`,
+    );
+    return MISUSED;
   }
-  if (first === undefined || first === "new") return null;
-  if (existsSync(resolve(from, first))) return null;
-  out(`There is no command or folder “${first}”.\n\n${USAGE}`);
-  return 1;
+  if (!command.answer) return null;
+  return command.answer(from, read.positionals, out, read.values);
+}
+
+function help(out: Out): number {
+  out(USAGE);
+  return 0;
+}
+
+function version(out: Out): number {
+  out(CORE_VERSION);
+  return 0;
 }
 
 // The checks of the project's knowledge base (its docs/).
@@ -145,14 +242,14 @@ async function checkDocsHere(from: string, out: Out): Promise<number> {
 
 // The factory's app token, for another program on this computer: kept, or
 // made anew with --new (the old one then stops working).
-function appTokenHere(from: string, args: string[], out: Out): number {
+function appTokenHere(from: string, renew: boolean, out: Out): number {
   const factory = findFactory(from);
   if (!factory) {
     out("There is no factory here: run it in a project.");
     return 1;
   }
   // Only the token, so a script can take it as it is.
-  out(appToken(factory, args.includes("--new")));
+  out(appToken(factory, renew));
   return 0;
 }
 

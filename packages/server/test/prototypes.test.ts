@@ -176,3 +176,18 @@ function inGitOrigin(project: string): void {
   git(project, "remote", "add", "origin", origin);
   git(project, "push", "--quiet", "origin", "main");
 }
+
+test("help is said anywhere; an option before the prototype asked for is a mistake", async () => {
+  const outside = mkdtempSync(join(tmpdir(), "none-"));
+  for (const args of [[], ["help"], ["--help"], ["-h"]]) {
+    const { code, said: text } = await said(args, outside);
+    assert.equal(code, 0);
+    assert.match(text, /software-factory prototype list/);
+  }
+  const early = await said(["--stop", "7"], outside);
+  assert.equal(early.code, 2);
+  assert.match(
+    early.said,
+    /^There is no option “--stop” for software-factory prototype\.\n\nsoftware-factory prototype <number>/,
+  );
+});

@@ -20,6 +20,8 @@
   its project, and what goes into git.
 - [Versions](versions.md): which number a release gets, and how a project
   pins and takes one.
+- [The software-factory command](the-command.md): its commands and options,
+  what it says when one is wrong, and its exit codes.
 
 ## The page
 

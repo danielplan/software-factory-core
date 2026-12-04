@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -34,24 +35,80 @@ test("help is printed, never taken for a folder; a folder or nothing starts the 
     assert.match(text, /software-factory card depends/);
   }
   const unknown = await said(["hlep"], here);
-  assert.equal(unknown.code, 1);
+  assert.equal(unknown.code, 2);
   assert.match(unknown.said, /no command or folder “hlep”/);
   for (const args of [
     [],
     ["shop"],
     ["new", "idea"],
     ["card", "list"],
+    ["card", "list", "--colour"],
+    ["prototype", "7", "--business", "bakery"],
     ["upgrade"],
     ["--port", "4400"],
+    ["--port=4400", "--no-open", "--local"],
     ["shop", "--headless", "--extensions", "factory,signals"],
   ])
     assert.equal((await said(args, here)).code, null);
-  const version = await said(["--version"], here);
-  assert.equal(version.code, 0);
-  assert.match(version.said, /^\d+\.\d+\.\d+/);
-  const flag = await said(["--colour"], here);
-  assert.equal(flag.code, 1);
-  assert.match(flag.said, /no option “--colour”/);
+  for (const args of [["--version"], ["-v"], ["version"], ["shop", "-v"]]) {
+    const version = await said(args, here);
+    assert.equal(version.code, 0);
+    assert.match(version.said, /^\d+\.\d+\.\d+/);
+  }
+});
+
+test("an option a command does not know is said in a line, with its usage, and ends with 2", async () => {
+  const here = mkdtempSync(join(tmpdir(), "top-"));
+  const cases: [string[], RegExp][] = [
+    [["--colour"], /^There is no option “--colour” for software-factory\./],
+    [["-x"], /^There is no option “-x” for software-factory\./],
+    [["--port"], /^The option “--port” needs a value: --port <value>\./],
+    [["--port", "--local"], /^The option “--port” needs a value/],
+    [["--no-open=yes"], /^The option “--no-open” takes no value\./],
+    [["new", "idea", "--fast"], /no option “--fast” for software-factory new/],
+    [
+      ["upgrade", "--force"],
+      /no option “--force” for software-factory upgrade/,
+    ],
+    [["check", "--all"], /no option “--all” for software-factory check\./],
+    [["check-docs", "--x"], /no option “--x” for software-factory check-docs/],
+    [["rules", "--x"], /no option “--x” for software-factory rules/],
+    [["verify", "--all"], /no option “--all” for software-factory verify/],
+    [["check-format", "--x"], /for software-factory check-format/],
+    [
+      ["app-token", "--old"],
+      /no option “--old” for software-factory app-token/,
+    ],
+  ];
+  for (const [args, problem] of cases) {
+    const { code, said: text } = await said(args, here);
+    assert.equal(code, 2, args.join(" "));
+    assert.match(text, problem);
+    // The command's own usage, not the whole help, and where the rest is.
+    assert.match(text, /\n\nsoftware-factory /);
+    assert.match(text, /All the commands: software-factory help$/);
+    assert.doesNotMatch(text, /software-factory card depends/);
+  }
+  // Help anywhere is help.
+  assert.equal((await said(["check", "--help"], here)).code, 0);
+});
+
+test("the command itself: the version, and an unknown option without a stack trace", () => {
+  const bin = join(import.meta.dirname, "..", "bin", "software-factory.ts");
+  const run = (...args: string[]) =>
+    spawnSync(process.execPath, [bin, ...args], {
+      cwd: mkdtempSync(join(tmpdir(), "bin-")),
+      encoding: "utf8",
+    });
+  const version = run("--version");
+  assert.equal(version.status, 0);
+  assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
+  for (const args of [["--colour"], ["--port"], ["card", "list", "--colour"]]) {
+    const wrong = run(...args);
+    assert.equal(wrong.status, 2, args.join(" "));
+    assert.match(wrong.stdout, /^There is no option|^The option/);
+    assert.doesNotMatch(wrong.stdout + wrong.stderr, /\n {4}at |node:internal/);
+  }
 });
 
 test("check-docs runs the knowledge base's checks of the project's docs", async () => {

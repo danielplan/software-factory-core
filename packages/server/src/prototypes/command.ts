@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { type Company, findFactory } from "@software-factory/core";
 
 import { baseBranchOf } from "../base-branch.ts";
+import { MISUSED } from "../command-line.ts";
 import { Refused } from "../refused.ts";
 import {
   cardCopy,
@@ -48,14 +49,22 @@ export async function prototypeCommand(
   stdio: StdioOptions = "inherit",
 ): Promise<number> {
   try {
-    const root = findFactory(from);
-    if (!root)
-      throw new Refused("There is no factory here: run it in a project.");
     const [first] = args;
-    if (first === undefined || first === "help") {
+    if (first === undefined || ["help", "--help", "-h"].includes(first)) {
       out(PROTOTYPE_USAGE);
       return 0;
     }
+    // Options come after the prototype asked for (they go to the project's
+    // start command): one before it is a mistake.
+    if (first.startsWith("-")) {
+      out(
+        `There is no option “${first}” for software-factory prototype.\n\n${PROTOTYPE_USAGE}`,
+      );
+      return MISUSED;
+    }
+    const root = findFactory(from);
+    if (!root)
+      throw new Refused("There is no factory here: run it in a project.");
     const project = dirname(root);
     if (first === "list") {
       list(project, out);

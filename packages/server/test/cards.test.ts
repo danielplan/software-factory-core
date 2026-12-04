@@ -153,7 +153,21 @@ test("a new card lands in the backlog; mistakes are said plainly", async () => {
   const said = async (...args: string[]) =>
     (await card(folder, github.cli, ...args)).said;
   assert.match(await said("help"), /software-factory card list/);
-  assert.match(await said("fly"), /no card command “fly”/);
+  assert.match(await said("--help"), /software-factory card list/);
+  const fly = await card(folder, github.cli, "fly");
+  assert.equal(fly.code, 2);
+  assert.match(fly.said, /no card command “fly”/);
+  // An option no card command knows, or one without its value: said in a
+  // line with the card commands, never Node's own message.
+  const colour = await card(folder, github.cli, "list", "--colour");
+  assert.equal(colour.code, 2);
+  assert.match(
+    colour.said,
+    /^There is no option “--colour” for software-factory card\.\n\nsoftware-factory card list/,
+  );
+  const bare = await card(folder, github.cli, "depends", "3", "--on");
+  assert.equal(bare.code, 2);
+  assert.match(bare.said, /The option “--on” needs a value/);
   assert.match(await said("show", "x"), /Give the card's number/);
   assert.match(await said("show", "77"), /no card #77/);
   assert.match(await said("move", "3", "later"), /not a stage/);
