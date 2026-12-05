@@ -127,6 +127,8 @@ export function askerFor(on: {
   claude: Claude;
   folder: string;
   model: string;
+  // How long it thinks before it builds (Settings, making prototypes).
+  effort?: NonNullable<RunOptions["effort"]>;
   session: MakerSession;
   mcp: RunOptions["mcp"];
   onStep: (line: string) => void;
@@ -138,6 +140,7 @@ export function askerFor(on: {
   const run = (prompt: string, resume: boolean) =>
     on.claude.run({
       model: on.model,
+      ...(on.effort ? { effort: on.effort } : {}),
       cwd: on.folder,
       prompt,
       readOnly: false,
@@ -150,11 +153,19 @@ export function askerFor(on: {
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: on.onStep,
     });
-  return async (prompt: string, resume: boolean) => {
-    const answer = await run(prompt, resume || session.resume);
+  // The prompt, or what it is once it is known whether the conversation
+  // goes on (a continued one needs less of it).
+  return async (
+    prompt: string | ((continued: boolean) => string),
+    resume: boolean,
+  ) => {
+    const words = (continued: boolean) =>
+      typeof prompt === "string" ? prompt : prompt(continued);
+    const continued = resume || session.resume;
+    const answer = await run(words(continued), continued);
     if (answer.ok || resume || !session.resume) return answer;
     session = { id: randomUUID(), resume: false };
     on.onFresh?.(session.id);
-    return await run(prompt, false);
+    return await run(words(false), false);
   };
 }

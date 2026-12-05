@@ -149,7 +149,8 @@ export {
   type RunOptions,
 } from "./agents/claude.ts";
 export { describeEvent, formatDuration } from "./agents/activity.ts";
-export { makerModel, withChosenModel } from "./agents/model-setting.ts";
+export { makerEffort, makerModel } from "./agents/model-setting.ts";
+export { withChosenModel } from "./agents/model-setting.ts";
 export {
   askOverMinutes,
   builderModel,

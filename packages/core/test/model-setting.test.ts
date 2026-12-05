@@ -7,6 +7,7 @@ import { test } from "node:test";
 import {
   checkChanges,
   type Claude,
+  makerEffort,
   makerModel,
   type RunOptions,
   withChosenModel,
@@ -87,6 +88,22 @@ test("prototypes are made with Sonnet unless someone picked another model", () =
     "FACTORY_CLAUDE_MODEL=opus\nFACTORY_MAKER_MODEL=haiku\n",
   );
   assert.equal(makerModel(root), "haiku");
+});
+
+test("the maker thinks less than the kobolds who talk: medium unless someone chose another", () => {
+  assert.equal(makerEffort(null), "medium");
+  assert.equal(makerEffort(factoryWith()), "medium");
+  const root = factoryWith();
+  writeFileSync(
+    join(root, "settings", "factory.env"),
+    "FACTORY_MAKER_EFFORT=low\n",
+  );
+  assert.equal(makerEffort(root), "low");
+  writeFileSync(
+    join(root, "settings", "factory.env"),
+    "FACTORY_MAKER_EFFORT=whatever\n",
+  );
+  assert.equal(makerEffort(root), "medium");
 });
 
 test("the chosen model keeps telling a conversation in the middle of a turn", () => {

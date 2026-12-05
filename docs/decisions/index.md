@@ -46,3 +46,4 @@ one choice each, with the options considered and the reasons.
 - [0037: The board shows ideas, not every change](0037-the-board-shows-ideas.md)
 - [0038: Phone apps show on a phone's screen](0038-phone-apps-on-a-phone-screen.md)
 - [0039: An open page follows a factory update](0039-an-open-page-follows-the-update.md)
+- [0040: A prototype is checked by opening it, and made as fast as it can be](0040-a-prototype-is-checked-by-opening-it.md)

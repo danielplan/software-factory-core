@@ -88,7 +88,14 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   about 30 seconds for a small change, a few minutes for a new screen or
   flow. Time limits stay as they were.
   Once it is done, the factory checks that the prototype starts and its page
-  answers, nothing more.
+  answers, nothing more: no code checks, tests or hooks on a prototype
+  ([decision 0040](../../decisions/0040-a-prototype-is-checked-by-opening-it.md)).
+- **Only what it needs.** Tinker gets the code maps of only the products
+  the prototype is in: the ones holding the files the explorer named, else
+  what Tinker changed (all of them when nothing says). A change in Tinker's
+  own conversation is only the change. The start command is told the
+  product's folder in `FACTORY_PRODUCT`, so the right app runs while Tinker
+  works. Tinker thinks at medium effort unless Settings says otherwise.
 - **Tinker is a member of the exploration's chat.** It posts its own message
   when it starts, which stays live while it works (what it does now, a
   clock, the changes next in line) and turns into "Changed prototype B.

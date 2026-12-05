@@ -105,4 +105,4 @@ planner ([decision 0002](../decisions/0002-no-planning-stage.md)).
 
 Settings › AI models chooses which model does which job: one for talking
 with the team, a faster one for making prototypes, and one for the builder.
-The talking kobolds think before they answer (Thinking before talking).
+The talking kobolds think before they answer (Thinking before talking). The maker thinks less (Thinking before making, medium by default).
