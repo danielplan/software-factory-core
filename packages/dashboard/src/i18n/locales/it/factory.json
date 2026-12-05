@@ -193,5 +193,22 @@
     "about": "Di' cosa cambiare. La scheda torna in «Da fare», e il costruttore la modifica sullo stesso branch e aggiorna questa pull request.",
     "placeholder": "Cosa dovrebbe essere diverso?",
     "send": "Rimandala indietro"
+  },
+  "setup": {
+    "title": "Da configurare",
+    "count_one": "{{count}} chiave",
+    "count_many": "{{count}} chiavi",
+    "count_other": "{{count}} chiavi",
+    "forCard": "per #{{n}}",
+    "start": "Configura",
+    "openPage": "Apri la pagina",
+    "paste": "Incolla la chiave ({{key}})",
+    "private": "Resta solo su questo computer, nelle impostazioni del prodotto. L'IA non la vede mai e Kobble non la mostra più.",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "change": "Cambia",
+    "set": "Impostata",
+    "notSet": "Non ancora impostata",
+    "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   }
 }

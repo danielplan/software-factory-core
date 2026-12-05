@@ -4,6 +4,8 @@ import { request } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { addProduct } from "@software-factory/core";
+
 import type { State } from "../src/api.ts";
 import { sessionOf, stage } from "./stage.ts";
 
@@ -131,6 +133,78 @@ test("only this computer, and only the factory's page, may press its buttons", a
       () => session.createCompany({ name: " ", about: "" }),
       /Give the project a name/,
     );
+  } finally {
+    session.close();
+    server.close();
+  }
+});
+
+test("a key a product asks for is saved from the page into its .env, and only shows as set", async () => {
+  const { project, session, server, post } = await stage();
+  try {
+    const root = session.createCompany({ name: "Acme Garden", about: "" });
+    const folder = join(project, "shop");
+    mkdirSync(folder);
+    addProduct(root, {
+      id: "shop",
+      name: "Shop",
+      kind: "web-app",
+      folder,
+      setup: [
+        {
+          key: "GOOGLE_CLIENT_SECRET",
+          name: "Google sign-in: client secret",
+          why: "Lets people sign in with Google.",
+          steps: ["Copy the client secret from Google Cloud."],
+        },
+      ],
+    });
+    const company = join(root, "factory.json");
+    writeFileSync(
+      company,
+      JSON.stringify({
+        ...(JSON.parse(readFileSync(company, "utf8")) as object),
+        kits: ["web-kit"],
+      }),
+    );
+    session.openFactory();
+    const before = session.state();
+    assert.ok(before.mode === "factory");
+    assert.equal(before.products[0]?.setup[0]?.set, false);
+    const refused = (await (
+      await post("/api/product-keys", {
+        product: "shop",
+        key: "OTHER_KEY",
+        value: "x",
+      })
+    ).json()) as { error: string };
+    assert.match(refused.error, /does not ask for OTHER_KEY/);
+    assert.match(
+      (
+        (await (
+          await post("/api/product-keys", {
+            product: "garden",
+            key: "GOOGLE_CLIENT_SECRET",
+            value: "x",
+          })
+        ).json()) as { error: string }
+      ).error,
+      /no such product/,
+    );
+    const saved = await post("/api/product-keys", {
+      product: "shop",
+      key: "GOOGLE_CLIENT_SECRET",
+      value: "secret-2",
+    });
+    assert.equal(saved.status, 200);
+    assert.match(
+      readFileSync(join(folder, ".env"), "utf8"),
+      /GOOGLE_CLIENT_SECRET=secret-2/,
+    );
+    const after = session.state();
+    assert.ok(after.mode === "factory");
+    assert.equal(after.products[0]?.setup[0]?.set, true);
+    assert.ok(!JSON.stringify(after).includes("secret-2"));
   } finally {
     session.close();
     server.close();

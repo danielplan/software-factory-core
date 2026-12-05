@@ -16,7 +16,8 @@
     "updates": "Updates",
     "whatsNew": "What's new in Kobble",
     "programs": "The factory's programs",
-    "computer": "This computer"
+    "computer": "This computer",
+    "productKeys": "Product keys"
   },
   "stages": {
     "about": "Work goes through these stages, one after the other. Each comes from an extension, which suggests where it sits. Move any stage to where your team wants it.",
@@ -53,5 +54,9 @@
     "restart": "Restart {{name}}",
     "set": "{{label}} (set)",
     "replace": "{{help}} Type a new one to replace it."
+  },
+  "productKeys": {
+    "about": "The keys your products need from outside, such as a sign-in with Google or a payment service. Each is kept only on this computer, in the product's own settings, and no AI ever sees it.",
+    "none": "No product needs a key yet. When the builder adds something that does, it shows here and above the Factory's board."
   }
 }

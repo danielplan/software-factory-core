@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { changeEnvText } from "@software-factory/core";
 import { z } from "zod";
 
+import { keepEnvOutOfGit } from "../../product-keys.ts";
 import { Refused } from "../../refused.ts";
 import { LiveProblem, readExport } from "./live-source.ts";
 
@@ -40,7 +41,7 @@ export async function connect(
     throw error;
   }
   writeEnv(project, { KOBBLE_LIVE_URL: url, KOBBLE_LIVE_TOKEN: token });
-  return { ignored: keepOutOfGit(project) };
+  return { ignored: keepEnvOutOfGit(project) };
 }
 
 // The two settings taken out of .env.
@@ -56,17 +57,4 @@ function writeEnv(project: string, changes: Record<string, string | null>) {
   const file = join(project, ENV);
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
   writeFileSync(file, changeEnvText(text, changes));
-}
-
-// The project's .gitignore names .env; true when it had to be added.
-function keepOutOfGit(project: string): boolean {
-  const file = join(project, ".gitignore");
-  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
-  const named = text
-    .split(/\r?\n/)
-    .some((line) => [".env", "/.env", ".env*", "*.env"].includes(line.trim()));
-  if (named) return false;
-  const before = text === "" || text.endsWith("\n") ? text : `${text}\n`;
-  writeFileSync(file, `${before}.env\n`);
-  return true;
 }

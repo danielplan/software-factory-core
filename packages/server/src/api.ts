@@ -12,6 +12,7 @@ import type {
 } from "@software-factory/core";
 
 import type { Board } from "./connect/board-file.ts";
+import type { SetupNeedView } from "./product-keys.ts";
 import type { PartView } from "@software-factory/launcher";
 
 export type KitView = {
@@ -37,6 +38,9 @@ export type ProductView = {
   port: number | null;
   commands: Record<string, string>;
   users: { who: string; does: string }[];
+  // The keys it needs from its owner, each with whether it is set; never
+  // their values.
+  setup: SetupNeedView[];
 };
 
 // Work that takes a while (making a new product with its starter): what it

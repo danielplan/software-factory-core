@@ -51,3 +51,4 @@ one choice each, with the options considered and the reasons.
 - [0044: One set of chat parts: answers as rows, a tinted confirm](0044-one-set-of-chat-parts.md)
 - [0045: Doodle aligns, the Expert checks the concept: no goal or problem frame](0045-doodle-aligns-the-expert-checks-the-concept.md)
 - [0046: Quick questions answered by voice](0046-quick-questions-by-voice.md)
+- [0047: The factory asks the owner for a product's keys after the build, and no agent sees them](0047-the-factory-asks-for-a-products-keys.md)
