@@ -355,6 +355,14 @@ asked}`, `goals.ts`). Doodle keeps it with `set_goal`: the question it
   Doodle says in one line what moved since the first version and whether
   it still serves the goal, and offers to say the goal anew or park the
   new direction as its own exploration.
+- **A conversation, one step at a time**
+  ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
+  Each answer of Doodle's does one thing: one question, or one thing
+  shown on the board with a question about it, or one prototype handed
+  to Tinker. It asks what changes what gets built before it builds, asks
+  in the chat rather than with a choice on the board (a choice is for two
+  really different ways to compare), and asks nothing in the answer that
+  hands a prototype to Tinker.
 
 ## The Expert
 

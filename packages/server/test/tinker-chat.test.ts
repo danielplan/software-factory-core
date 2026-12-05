@@ -139,6 +139,28 @@ test("Tinker's last words leave out the lines for the factory", () => {
   );
 });
 
+test("Tinker's last words in the chat say what it did, never the files for the build", () => {
+  assert.equal(
+    spokenOf(
+      [
+        "Read the code.",
+        "",
+        "The orders page now opens on the late ones; tap one to see why.",
+        "For the build:",
+        "- New: `late-list.tsx` under `web/src/orders/`.",
+        "- Edited: `orders-page.tsx`.",
+        "States: empty",
+        "Opens at: /orders",
+      ].join("\n"),
+    ),
+    "The orders page now opens on the late ones; tap one to see why.",
+  );
+  assert.equal(
+    spokenOf("Moved the button.\nFor the build: edited `bar.tsx`."),
+    "Moved the button.",
+  );
+});
+
 test("a change asked while Tinker works is next in line, never a second run on the same copy; no Doodle turn after it", async () => {
   const factory = await explorationsFactory([
     {

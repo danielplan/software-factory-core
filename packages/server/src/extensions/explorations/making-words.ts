@@ -145,7 +145,7 @@ export function commitWords(
 // the chat what it does and when it is done, so Doodle only hands it over
 // in one line, with roughly how long it takes.
 export const HANDED_OVER =
-  "Tinker has it now: its own message in the chat shows what it does, a clock, and says when it is done. Say in one line that you passed it on to Tinker and roughly how long it takes: about 30 s for a small change (a word, a colour, a button moved), a few minutes for a new screen or flow. Do not say when it is done or what it made: Tinker does.";
+  "Tinker has it now: its own message in the chat shows what it does, a clock, and says when it is done. Say in one line that you passed it on to Tinker and roughly how long it takes: about 30 s for a small change (a word, a colour, a button moved), a few minutes for a new screen or flow, and end your answer there: no question while Tinker builds. Do not say when it is done or what it made: Tinker does.";
 
 // What the kobold is told of a change it asked for.
 export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
