@@ -5,18 +5,16 @@
   "toEnd": "Go to the newest message",
   "ask": {
     "ownWords": "Own words…",
-    "send_zero": "Pick one or more",
-    "send_one": "Send this answer",
-    "send_other": "Send these {{count}} answers",
+    "send_zero": "Send",
+    "send_one": "Send {{count}}",
+    "send_other": "Send {{count}}",
     "goal": "The goal on the Goal card",
-    "yes": "Yes, that's right",
+    "yes": "Yes, that's it",
     "change": "Change it",
-    "confirmed": "Confirmed",
-    "picked": "Picked: {{picked}}",
-    "answeredOwn": "Answered in your own words",
     "isRight": "Is this right?",
     "ownPlaceholder": "Say it your way, Enter sends",
     "none": "None of these",
-    "pickAny": "Pick any"
+    "pickAny": "Pick any",
+    "answered": "Answered"
   }
 }

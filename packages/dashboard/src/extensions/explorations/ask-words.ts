@@ -18,14 +18,8 @@ export function pickedWords(
   return ask.about ? `${ask.about}: ${words}` : words;
 }
 
-// What a folded question says: what was picked, confirmed, or that they
-// said it in their own words.
-export function foldedWords(
-  ask: Ask,
-  answered: NonNullable<Ask["answered"]>,
-  t: TFunction,
-): string {
-  if ("own" in answered) return t("chat.ask.answeredOwn");
-  if (ask.kind === "confirm") return t("chat.ask.confirmed");
-  return t("chat.ask.picked", { picked: answered.picked.join(", ") });
+// What a folded question says: that it was answered; what was picked is
+// the person's own message right under it.
+export function foldedWords(t: TFunction): string {
+  return t("chat.ask.answered");
 }

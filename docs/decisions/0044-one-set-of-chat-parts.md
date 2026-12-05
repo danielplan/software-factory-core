@@ -24,19 +24,23 @@ different in each chat, and a statement to confirm looked like any card.
 ## Decision Outcome
 
 Chosen: one set of parts (`components/ai-elements/choices.tsx`,
-`confirmation.tsx`), shown in a mockup first.
+`confirmation.tsx`), copied exactly from the agreed mockup
+(kept in the maintainer's workspace).
 
-- **Answers** are rows in one quiet group: an icon when it helps (Doodle
+- **Answers** are rows in one quiet group: an icon for each (Doodle
   picks one of a short list of plain words, `ASK_ICONS`), the answer, a
   plain line under it. One is sent with a tap; with several, the ticked
   ones go together, or "None of these".
-- **Own words…** is the last row and becomes a box to write in, right
-  there; Enter sends it as a normal message.
+- With one to pick, **Own words…** is the last row and becomes a box to
+  write in, right there; Enter sends it as a normal message.
+- Answered, a question folds to a quiet "Answered"; what was picked is
+  the person's message under it.
 - In Doodle's chat, 1 to 4 pick a row while nobody is writing; the
   numbers show on hover.
 - **Confirm** sits on a light tint under "Is this right?". Once confirmed,
   the statement stays quietly in the chat, so what was agreed is still
   read.
+- The chat's button back to the newest words sits centred, round.
 - Sprocket's quick replies are the same rows. Tinker's progress stays a
   status message, never a question.
 

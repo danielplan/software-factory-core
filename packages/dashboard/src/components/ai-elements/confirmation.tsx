@@ -1,28 +1,22 @@
 // A statement to confirm with a yes or a change, after shadcn's AI
-// Elements Confirmation pattern: an Item on a light tint, with a small
-// label ("Is this right?"), the statement and its two buttons.
+// Elements Confirmation pattern, drawn as the mockup has it
+// (decision 0044): a light tint, a small label ("Is
+// this right?"), the statement, and its two buttons.
 
 import type { ComponentProps, ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@/components/ui/item";
 import { cn } from "@/lib/utils";
+
+import { QUIET_BUTTON, SEND_BUTTON } from "./chat-buttons";
 
 export function Confirmation({
   className,
   ...props
-}: Readonly<ComponentProps<typeof Item>>) {
+}: Readonly<ComponentProps<"div">>) {
   return (
-    <Item
-      size="sm"
+    <div
       className={cn(
-        "max-w-[440px] rounded-xl border-transparent bg-[#8b8ff0]/8",
+        "max-w-[440px] rounded-[12px] bg-[#8b8ff014] px-3.5 py-3",
         className,
       )}
       {...props}
@@ -36,31 +30,44 @@ export function ConfirmationTitle({
   description,
 }: Readonly<{ label?: ReactNode; title: ReactNode; description?: ReactNode }>) {
   return (
-    <ItemContent>
+    <div className="grid">
       {label !== undefined && (
-        <span className="text-[11.5px] font-medium text-[#5b5fd6]">
+        <span className="mb-[3px] text-[12px] font-medium text-[#5b5fd6]">
           {label}
         </span>
       )}
-      <ItemTitle className="w-full text-[13px] leading-snug">{title}</ItemTitle>
+      <span className="text-[14px] leading-[1.45] font-medium text-[#0a0a0a]">
+        {title}
+      </span>
       {description !== undefined && (
-        <ItemDescription className="text-xs">{description}</ItemDescription>
+        <span className="mt-0.5 text-[12px] text-[#6b7280]">{description}</span>
       )}
-    </ItemContent>
+    </div>
   );
 }
 
 export function ConfirmationActions({
   className,
   ...props
-}: Readonly<ComponentProps<typeof ItemActions>>) {
+}: Readonly<ComponentProps<"div">>) {
   return (
-    <ItemActions className={cn("basis-full flex-wrap", className)} {...props} />
+    <div
+      className={cn("mt-2.5 flex flex-wrap gap-1.5", className)}
+      {...props}
+    />
   );
 }
 
-export function ConfirmationAction(
-  props: Readonly<ComponentProps<typeof Button>>,
-) {
-  return <Button type="button" size="sm" {...props} />;
+export function ConfirmationAction({
+  kind,
+  className,
+  ...props
+}: Readonly<ComponentProps<"button"> & { kind: "send" | "quiet" }>) {
+  return (
+    <button
+      type="button"
+      className={cn(kind === "send" ? SEND_BUTTON : QUIET_BUTTON, className)}
+      {...props}
+    />
+  );
 }

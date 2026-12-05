@@ -30,7 +30,13 @@ export function Chat({
             {children}
           </MessageScrollerContent>
         </MessageScrollerViewport>
-        <MessageScrollerButton variant="outline" size="icon-sm">
+        <MessageScrollerButton
+          variant="outline"
+          size="icon-sm"
+          // Centred under the thread (the scroller's own start-inset class
+          // is not one Tailwind makes here, so it sat half off the left).
+          className="left-1/2 size-8 rounded-full border-[#e5e7eb] bg-white text-[#374151] shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:bg-[#f4f4f6] [&_svg]:size-4 [&_svg]:stroke-[1.8]"
+        >
           <ArrowDown />
           <span className="sr-only">{t("chat.toEnd")}</span>
         </MessageScrollerButton>

@@ -4,7 +4,7 @@
 import {
   Ban,
   Bell,
-  CalendarDays,
+  Calendar,
   ChartLine,
   CircleCheck,
   Clock,
@@ -38,7 +38,7 @@ export type ChoiceIcon = (typeof ASK_ICONS)[number];
 
 const ICONS: Record<ChoiceIcon, LucideIcon> = {
   time: Clock,
-  date: CalendarDays,
+  date: Calendar,
   money: Wallet,
   person: User,
   people: Users,

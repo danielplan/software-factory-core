@@ -118,7 +118,7 @@ function ConfirmAsk({
       />
       <ConfirmationActions>
         <ConfirmationAction
-          variant="blue"
+          kind="send"
           disabled={sending}
           onClick={() => {
             answer(["yes"], t("chat.ask.yes"));
@@ -128,7 +128,7 @@ function ConfirmAsk({
           {t("chat.ask.yes")}
         </ConfirmationAction>
         <ConfirmationAction
-          variant="outline"
+          kind="quiet"
           disabled={sending}
           onClick={onOwnWords}
         >
@@ -144,23 +144,22 @@ function ConfirmAsk({
   );
 }
 
-// Answered: what was picked, or that they said it in their own words; a
-// statement confirmed stays, quietly, so what was agreed is still read.
+// Answered: a quiet "Answered" (what was picked is the person's message
+// under it); a statement confirmed stays, quietly, so what was agreed is
+// still read.
 function Folded({ ask }: Readonly<{ ask: Ask }>) {
   const t = useTranslation().t;
-  const answered = ask.answered;
-  if (!answered) return null;
-  const words = foldedWords(ask, answered, t);
+  if (!ask.answered) return null;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       {ask.kind === "confirm" && (
-        <p className="border-l-2 border-border py-px pl-2.5 text-foreground-2">
+        <p className="border-l-2 border-[#e5e7eb] py-px pl-2.5 text-[13px] text-[#374151]">
           {ask.statement}
         </p>
       )}
-      <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-        <Check aria-hidden className="size-3.5 text-green-600" />
-        {words}
+      <p className="flex items-center gap-1.5 text-[12px] text-[#9ca3af]">
+        <Check aria-hidden className="size-[13px] text-[#16a34a]" />
+        {foldedWords(t)}
       </p>
     </div>
   );

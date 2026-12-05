@@ -15,7 +15,7 @@ export function addAskTool(server: McpServer, on: AskTool): void {
   server.registerTool(
     "ask",
     {
-      description: `A quick question in the chat, answered with a tap under your message, for what only moves the conversation along: a goal question, one detail ("15 or 30 minutes?"), or which of a few short readings they meant. kind answers: the question and ${String(ASK_LIMITS.chips.min)} to ${String(ASK_LIMITS.chips.max)} short answers (a few words each, at most ${String(ASK_LIMITS.label)} letters, an optional short line under each, and an optional icon when one plainly fits every answer); one is picked, unless several (only when the question asks for more than one). The person can always answer in their own words instead. kind confirm: a statement to confirm with "Yes, that's right" or change (never the goal: their answer to a goal question agrees it with set_goal, no confirm). Never write answers to pick as text in your message, and never make a choice on the board for these: choices are for decisions about the product. One per answer, asked last; then end your answer and wait.`,
+      description: `A quick question in the chat, answered with a tap under your message, for what only moves the conversation along: a goal question, one detail ("15 or 30 minutes?"), or which of a few short readings they meant. kind answers: the question and ${String(ASK_LIMITS.chips.min)} to ${String(ASK_LIMITS.chips.max)} short answers (a few words each, at most ${String(ASK_LIMITS.label)} letters, an optional short line under each, and an icon for each from the list); one is picked, unless several (only when the question asks for more than one). The person can always answer in their own words instead. kind confirm: a statement to confirm with "Yes, that's it" or change (never the goal: their answer to a goal question agrees it with set_goal, no confirm). Never write answers to pick as text in your message, and never make a choice on the board for these: choices are for decisions about the product. One per answer, asked last; then end your answer and wait.`,
       inputSchema: {
         kind: z.enum(["answers", "confirm"]),
         question: z
@@ -37,7 +37,9 @@ export function addAskTool(server: McpServer, on: AskTool): void {
               icon: z
                 .enum(ASK_ICONS)
                 .optional()
-                .describe("a small picture beside it, only when it fits."),
+                .describe(
+                  "the small picture beside it: give one for every answer.",
+                ),
             }),
           )
           .optional()

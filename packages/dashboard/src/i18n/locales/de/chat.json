@@ -5,18 +5,16 @@
   "toEnd": "Zur neuesten Nachricht",
   "ask": {
     "ownWords": "Eigene Worte…",
-    "send_zero": "Eine oder mehrere wählen",
-    "send_one": "Diese Antwort senden",
-    "send_other": "Diese {{count}} Antworten senden",
+    "send_zero": "Senden",
+    "send_one": "{{count}} senden",
+    "send_other": "{{count}} senden",
     "goal": "Das Ziel auf der Ziel-Karte",
     "yes": "Ja, so stimmt es",
     "change": "Ändern",
-    "confirmed": "Bestätigt",
-    "picked": "Gewählt: {{picked}}",
-    "answeredOwn": "In eigenen Worten beantwortet",
     "isRight": "Stimmt das so?",
     "ownPlaceholder": "In eigenen Worten, Enter sendet",
     "none": "Nichts davon",
-    "pickAny": "Beliebig viele wählen"
+    "pickAny": "Beliebig viele wählen",
+    "answered": "Beantwortet"
   }
 }

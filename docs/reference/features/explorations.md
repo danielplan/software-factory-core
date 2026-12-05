@@ -277,15 +277,15 @@ that shapes the product and should stay in view is a choice on the board
   this right as written?", one detail ("15 or 30 minutes?") or which of a
   few short readings the person meant. Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it and an optional icon from a short list of
+  optional short line under it and an icon for each from a short list of
   plain words, `ASK_ICONS`; one is picked, several only when the question
   asks for more), shown one per row in one quiet group, 1 to 4 picking a
-  row while nobody writes, always with **Own words…** as the last row,
-  written right there and sent as a message; several ticked are sent
-  together, or **None of these**; and **confirm**, a statement on a light
-  tint under "Is this right?", with **Yes, that's right** and **Change
+  row while nobody writes, with one to pick **Own words…** as the last row,
+  written right there and sent as a message; with several, the ticked
+  ones are sent together, or **None of these**; and **confirm**, a statement on a light
+  tint under "Is this right?", with **Yes, that's it** and **Change
   it** (the cursor goes to the chat's box); once confirmed, the statement
-  stays quietly above "Confirmed"
+  stays quietly above "Answered"
   ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
   or with more answers than that is refused, so Doodle says it again.
 - **On the board**: choices between ways the product could go, with
@@ -293,11 +293,11 @@ that shapes the product and should stay in view is a choice on the board
   Expert checks against; prototypes, diagrams, the plan; numbers that
   belong to the product (a slider).
 - **A tap is the person's own message** ("Who it's for: When to refill",
-  "Yes, that's right", in their language), so the chat, `conversation.md`,
+  "Yes, that's it", in their language), so the chat, `conversation.md`,
   Doodle's memory and the usage log stay plain words
-  (`POST /api/kobble/explorations/answer`). The question then folds to
-  what was picked and cannot be answered twice. When the person writes
-  something else instead, it folds as answered in their own words. A
+  (`POST /api/kobble/explorations/answer`). The question then folds to a
+  quiet "Answered" (what was picked is their message under it) and cannot
+  be answered twice, also when the person writes something else instead. A
   confirm on the goal (`goal: true`) still agrees the goal, as agreeing
   on its card does, but Doodle no longer asks one
   ([decision 0041](../../decisions/0041-the-answer-is-the-goal.md)).

@@ -5,19 +5,17 @@
   "toEnd": "Vai all'ultimo messaggio",
   "ask": {
     "ownWords": "Con parole tue…",
-    "send_zero": "Scegline una o più",
-    "send_one": "Invia questa risposta",
-    "send_other": "Invia queste {{count}} risposte",
-    "send_many": "Invia queste {{count}} risposte",
+    "send_zero": "Invia",
+    "send_one": "Invia {{count}}",
+    "send_other": "Invia {{count}}",
+    "send_many": "Invia {{count}}",
     "goal": "L'obiettivo sulla scheda Obiettivo",
     "yes": "Sì, è così",
     "change": "Cambialo",
-    "confirmed": "Confermato",
-    "picked": "Scelto: {{picked}}",
-    "answeredOwn": "Hai risposto con parole tue",
     "isRight": "È giusto così?",
     "ownPlaceholder": "Dillo a modo tuo, Invio per inviare",
     "none": "Nessuna di queste",
-    "pickAny": "Scegli quante vuoi"
+    "pickAny": "Scegli quante vuoi",
+    "answered": "Risposto"
   }
 }

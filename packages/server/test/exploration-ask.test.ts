@@ -224,7 +224,7 @@ test("writing something else folds an open question as answered in their own wor
   }
 });
 
-test("Yes, that's right on the goal agrees it, as agreeing on its card does", async () => {
+test("Yes, that's it on the goal agrees it, as agreeing on its card does", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
@@ -253,7 +253,7 @@ test("Yes, that's right on the goal agrees it, as agreeing on its card does", as
       id: "X-3",
       ask: ask.id,
       picked: ["yes"],
-      text: "Yes, that's right",
+      text: "Yes, that's it",
     });
     assert.equal(yes.status, 200);
     const agreed = await factory.settled("X-3");
@@ -261,7 +261,7 @@ test("Yes, that's right on the goal agrees it, as agreeing on its card does", as
       text: "Bruno sees at a glance when to refill",
       agreed: true,
     });
-    assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's right");
+    assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's it");
   } finally {
     factory.close();
   }
