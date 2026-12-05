@@ -32,5 +32,6 @@
   "gettingModel": "Prendo il modello vocale",
   "tryAgain": "Riprova",
   "close": "Chiudi",
-  "endCall": "Termina la chiamata"
+  "endCall": "Termina la chiamata",
+  "or": "o"
 }

@@ -50,3 +50,4 @@ one choice each, with the options considered and the reasons.
 - [0043: Ideas compared are cards of their own, in one group](0043-ideas-compared-are-cards-of-their-own.md)
 - [0044: One set of chat parts: answers as rows, a tinted confirm](0044-one-set-of-chat-parts.md)
 - [0045: Doodle aligns, the Expert checks the concept: no goal or problem frame](0045-doodle-aligns-the-expert-checks-the-concept.md)
+- [0046: Quick questions answered by voice](0046-quick-questions-by-voice.md)

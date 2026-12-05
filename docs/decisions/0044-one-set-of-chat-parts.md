@@ -57,5 +57,5 @@ what is kept changes, beyond an optional icon on an answer.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md). Next: the same parts
-in a voice call, the answer heard lighting up while the person speaks.
+[Explorations](../reference/features/explorations.md). By voice:
+[decision 0046](0046-quick-questions-by-voice.md).

@@ -11,7 +11,7 @@ an idea, with **Doodle**, the explorer. Doodle aligns with the team: it gets
 their idea out and shapes it with them into a concept; the **Expert** checks
 whether the concept makes sense. Neither asks for a goal or frames the idea
 as a problem
-([decision 0045](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
+([decision 0046](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
 (Explore), from a sentence, from Sprocket, from the starting points setup
 found, or from an open card in the board's Backlog, which waits in
 Explorations until someone explores it.
@@ -303,6 +303,15 @@ that shapes the product and should stay in view is a choice on the board
   (`POST /api/kobble/explorations/answer`). The question then folds to a
   quiet "Answered" (what was picked is their message under it) and cannot
   be answered twice, also when the person writes something else instead.
+- **In a voice call** the same question is answered by voice
+  (`lib/voice/heard-choice.ts`, `voice-answer.ts`): Doodle says its words,
+  then the answers short at the end ("Fuel soon, Next refill or Something
+  wrong?"; a statement with "Is this right?"); the numbers always show;
+  while the person speaks, the answer whose words they say lights up (else
+  the place they name, "the second", "die dritte"); when they stop, a
+  clear answer is sent as the tap, a yes confirms, and anything else goes
+  as their own words. Tapping still works during a call
+  ([decision 0046](../../decisions/0046-quick-questions-by-voice.md)).
 - **Kept with the conversation**: the question rides on Doodle's message
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that

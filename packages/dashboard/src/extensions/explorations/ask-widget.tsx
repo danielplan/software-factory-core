@@ -20,7 +20,10 @@ import {
 import { ChoiceIconOf } from "@/components/ai-elements/choice-icons";
 import { Choices } from "@/components/ai-elements/choices";
 
+import { heardChoices, heardYes } from "@/lib/voice/heard-choice";
+
 import { type Ask, foldedWords, pickedWords } from "./ask-words";
+import { useHeardInCall } from "./talk-call";
 
 type Answers = Extract<Ask, { kind: "answers" }>;
 
@@ -65,6 +68,8 @@ function useAnswer(id: string, ask: Ask) {
 function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
   const { sending, problem, answer } = useAnswer(id, ask);
   const [writing, setWriting] = useState<string | null>(null);
+  const heard = useHeardInCall();
+  const labels = ask.chips.map((chip) => chip.label);
   const own = (text: string) => {
     setWriting(null);
     post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
@@ -78,6 +83,11 @@ function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
       <Choices
         keys
         several={ask.several === true}
+        lit={
+          heard === null
+            ? null
+            : heardChoices(heard, labels, ask.several === true)
+        }
         disabled={sending}
         choices={ask.chips.map((chip) => ({
           label: chip.label,
@@ -108,6 +118,7 @@ function ConfirmAsk({
   onOwnWords: () => void;
 }>) {
   const t = useTranslation().t;
+  const heard = useHeardInCall();
   const { sending, problem, answer } = useAnswer(id, ask);
   return (
     <Confirmation>
@@ -116,6 +127,11 @@ function ConfirmAsk({
         <ConfirmationAction
           kind="send"
           disabled={sending}
+          className={
+            heard !== null && heardYes(heard)
+              ? "ring-2 ring-[#c7cbfb] ring-offset-1"
+              : undefined
+          }
           onClick={() => {
             answer(["yes"], t("chat.ask.yes"));
           }}
