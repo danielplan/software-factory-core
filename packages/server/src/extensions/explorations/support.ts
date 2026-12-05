@@ -12,9 +12,9 @@ import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 
 const idea = {
   title: z.string().min(1).describe("A few words."),
-  problem: z
+  idea: z
     .string()
-    .describe("The problem it solves and for whom, two or three sentences."),
+    .describe("The idea in the person's own words, a line or two."),
   persona: z
     .string()
     .optional()
@@ -23,7 +23,7 @@ const idea = {
 
 export const exploreAt = (id: string) => `#explore/${encodeURIComponent(id)}`;
 
-const GUIDE = `**Explorations** (\`#explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Tinker, Doodle's helper, builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A new idea or feature request (also a team's own extension, when Kobble cannot do something): say back the title and the problem, and once they agree, \`explore_with_doodle\` starts it with Doodle and takes them there. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
+const GUIDE = `**Explorations** (\`#explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Tinker, Doodle's helper, builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A new idea or feature request (also a team's own extension, when Kobble cannot do something): say back the title and the idea in their words, and once they agree, \`explore_with_doodle\` starts it with Doodle and takes them there. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
 
 type On = {
   store: () => KobbleStore;
@@ -72,7 +72,7 @@ function exploreWithDoodle(on: On) {
   return handOff({
     name: "explore_with_doodle",
     description:
-      "Hands a new idea to Doodle: a new exploration, started, where Doodle opens the conversation; takes the person there. Only once they agreed to the title and the problem.",
+      "Hands a new idea to Doodle: a new exploration, started, where Doodle opens the conversation; takes the person there. Only once they agreed to the title and the idea.",
     input: idea,
     run: (args) => {
       const made = newExploration(on.store(), args, on.personas());

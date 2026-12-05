@@ -38,11 +38,11 @@ export type BoardTools = {
   act: (act: Act) => string;
   look: () => string;
   point: (id: string) => string;
-  rename: (change: { title?: string; problem?: string }) => string;
+  rename: (change: { title?: string; idea?: string }) => string;
   // Puts a web page on the board, photographed in the background.
   addPage: (asked: PageAsked) => string;
   // Parks another idea as an exploration of its own, waiting.
-  addIdea: (idea: { title: string; problem: string }) => string;
+  addIdea: (idea: { title: string; idea: string }) => string;
   // Asks the Expert, on the team's word.
   askExpert: (asked: string) => string;
   // Starts making the prototype of a choice's option, or changing one (a
@@ -184,10 +184,10 @@ function serverFor(on: BoardTools): McpServer {
     "name_exploration",
     {
       description:
-        "The exploration's title (a few words) or its problem (two or three sentences).",
+        "The exploration's title (a few words) or its idea card: the team's idea in their own words, at most one short line.",
       inputSchema: {
         title: z.string().optional(),
-        problem: z.string().optional(),
+        idea: z.string().optional(),
       },
     },
     (args) => toolAnswer(() => on.rename(args)),

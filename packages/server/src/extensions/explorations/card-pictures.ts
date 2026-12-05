@@ -1,6 +1,6 @@
 // The pictures on the plan card, and what goes into the spec beside the
 // lines: each part of the plan (product, UI/UX, tech) can carry up to three
-// Mermaid diagrams the kobold draws (the customer's journey, how the screens
+// Mermaid diagrams the kobold draws (how the concept's pieces connect, how the screens
 // connect, which parts talk to which, what happens in order). They are drawn
 // in the spec view and go into the issue as Mermaid blocks, which GitHub
 // draws too. The choices the team decided go with them, each with its

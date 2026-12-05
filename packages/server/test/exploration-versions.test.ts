@@ -35,11 +35,11 @@ test("New exploration opens a fresh one at once, waits for the idea, and opens t
     const first = (await factory.press("/fresh")).body.exploration as {
       id: string;
       status: string;
-      problem: string;
+      idea: string;
       title: string;
     };
     assert.equal(first.status, "exploring");
-    assert.equal(first.problem, "");
+    assert.equal(first.idea, "");
     assert.equal(first.title, "New idea");
     await factory.press("/start", { id: first.id });
     assert.equal(factory.seen.length, 0);

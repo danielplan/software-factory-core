@@ -79,7 +79,7 @@ export function alreadyFor(
     if (!["waiting", "exploring"].includes(exploration.status)) continue;
     const told = [
       exploration.title,
-      exploration.problem,
+      exploration.idea,
       ...exploration.heard.map((heard) => heard.text),
     ].join(" ");
     const { score, shared } = covered(words, contentWords(told));

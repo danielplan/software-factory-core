@@ -6,8 +6,12 @@
 
 ## What it does
 
-Explorations (`#explore`) are where the team works out what to build for a
-problem, with **Doodle**, the explorer. An exploration starts from a signal
+Explorations (`#explore`) are where the team works out what to build from
+an idea, with **Doodle**, the explorer. Doodle aligns with the team: it gets
+their idea out and shapes it with them into a concept; the **Expert** checks
+whether the concept makes sense. Neither asks for a goal or frames the idea
+as a problem
+([decision 0045](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
 (Explore), from a sentence, from Sprocket, from the starting points setup
 found, or from an open card in the board's Backlog, which waits in
 Explorations until someone explores it.
@@ -15,7 +19,10 @@ Explorations until someone explores it.
 ## The whiteboard
 
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
-and zoom). On it: the problem, what was heard, choices with options A, B,
+and zoom). On it: the **Your idea** card (the team's idea in their own words: the
+exploration's title and at most one line, set by Doodle's
+`name_exploration`; a card like the others, not the board's anchor), what
+was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
 each option is a short title of a few words, at most 60 letters (a letter
@@ -142,7 +149,8 @@ Not possible yet: arrows drawn between two cards, and words inside a sketch.
 A small **Plan** button in the top bar (a dot per part for how far it is)
 opens the plan card as a **spec** over the whole page: what the builder
 will get at hand-off as its issue, written by Doodle while the team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
-It has four parts: **Product** (what it is for, for whom, what changes),
+It has four parts: **Product** (the concept: the main pieces and how they
+work together, the rules, what happens in which case, what is left out),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
 keys live, cost, limits) and **Testing** (how the builder checks it;
 Doodle writes it alone and never asks). Each line is **agreed** (the team
@@ -156,12 +164,12 @@ marks on each exploration.
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
 - Each part explains itself with up to three **pictures**, Mermaid
-  diagrams Doodle draws with `picture_card`: the customer's journey
-  (Product), how the screens connect (UI/UX), which parts talk to which,
+  diagrams Doodle draws with `picture_card`: how the pieces of the
+  concept connect (Product), how the screens connect (UI/UX), which parts talk to which,
   what happens in order and the data kept (Tech). Its instructions say
   which parts have a few lines and no picture yet.
 - The spec view (`spec-view.tsx`) has the parts on the left to jump to,
-  and the problem, the four parts with their lines and pictures, and the
+  and the idea, the four parts with their lines and pictures, and the
   **decisions**: each choice the team answered, with the answer, its
   trade-offs (the chosen option tinted) and its sources. Its bar goes back
   to the board, shows the estimate, and has **Copy for GitHub** (the spec
@@ -232,7 +240,7 @@ Doodle's answer.
 
 The chat shows what Doodle does, step by step, in the line under its
 words; the board does not repeat it. A board with nothing drawn on it yet
-(only the problem) shows one quiet line at its top, "Doodle
+(only the Your idea card) shows one quiet line at its top, "Doodle
 draws here once it understands your idea" (`board/empty-board.tsx`); a
 board with things on it shows nothing over them. Nothing is timed.
 
@@ -270,8 +278,8 @@ A question that only moves the conversation along is asked in the chat; one
 that shapes the product and should stay in view is a choice on the board
 ([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md)).
 
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): a goal question, "is
-  this right as written?", one detail ("15 or 30 minutes?") or which of a
+- **In the chat** (Doodle's `ask` tool, `asks.ts`): "is this right as
+  written?", one detail ("15 or 30 minutes?") or which of a
   few short readings the person meant. Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
   optional short line under it and an icon for each from a short list of
@@ -312,19 +320,13 @@ every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
 
-Doodle checks that the idea still matches what the person wants:
+Doodle keeps the idea in view while it changes:
 
-- **The goal behind it.** For a new app or a big change, Doodle first
-  guesses what the person wants to achieve ("I think you want this so
-  that …"), says whether an existing product could already carry it, and
-  keeps the guess as a proposed **Goal:** line in the plan card's Product
-  part until the person confirms or corrects it.
 - **Step back on a long chain.** The board Doodle reads lists what the
   team asked to change on each prototype, in order (the first two and the
   last three once there are more than six). After about five changes,
-  Doodle says in one line what moved since the first version and whether
-  the goal still looks the same, and offers to say the goal anew or park
-  the new direction as its own exploration.
+  Doodle says in one line what moved since the first version and offers to
+  park a new direction as its own exploration (`add_exploration`), once.
 - **A conversation, one step at a time**
   ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
   Each answer of Doodle's does one thing: one question, or one thing
@@ -340,8 +342,9 @@ The **Expert** is one member of the exploration's group chat, beside the
 team, Doodle and Tinker
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
 which replaced the reviewers of decision 0024). It looks at three areas
-together: **product** (does it solve the customers' problem, is it worth
-it), **screens** (does it read and work on a phone, every state,
+together: **product** (does the concept hold together and make sense:
+rules that clash, numbers that don't add up, cases it has no answer for,
+pieces that are more than the change needs), **screens** (does it read and work on a phone, every state,
 accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
 Expert can be split again later.
@@ -550,7 +553,7 @@ The page shows each step of the hand-off while it runs.
 | Part            | Where                                                                                                                                                                                  |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `card.ts`, `card-tools.ts`, `choice-modes.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
-| The board shape | `packages/core/src/kobble/board-shape.ts`                                                                                                                                              |
+| The board shape | `packages/core/src/kobble/board-shape.ts`; older records read the new way in `goal-gone.ts` and `idea-named.ts` (a `problem` read as the `idea`)                                       |
 | The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                                                              |
 | The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/expert.md` (the Expert), `packages/skills/guides/handoff-spec.md` (the card)                           |
 | The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `card.json`, `conversation.md`, `pictures/`, `handoff.md`                                                      |

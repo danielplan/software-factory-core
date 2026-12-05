@@ -50,7 +50,7 @@ function addPicture(server: McpServer, on: CardTools): void {
     "picture_card",
     {
       description:
-        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). About ten boxes at most (more than 12 is refused: split it into two pictures), top to bottom (flowchart TD) with at most four side by side, inside subgraphs too, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
+        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (how the pieces of the concept connect, a small flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). About ten boxes at most (more than 12 is refused: split it into two pictures), top to bottom (flowchart TD) with at most four side by side, inside subgraphs too, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
       inputSchema: {
         area: z.enum(ASKED_AREAS),
         title: z.string().min(1).max(80),
@@ -70,7 +70,7 @@ function addWriteCard(server: McpServer, on: CardTools): void {
     "write_card",
     {
       description:
-        "Write the plan card, one part at a time: product (what it is for, for whom, what changes in their work), uiux (what people see and do: screens, flow, words, states), tech (how it works behind the screens: data, services, where keys live, cost, limits) or testing (how the builder checks it; yours alone, never ask the team). Add lines (no id), change lines (by id) or remove them. A line is agreed when the team decided it (on the board or in the talk). Anything you fill in yourself is proposed (agreed false), with a short why. Keep lines short, plain and at the level the team talked. Update it whenever something is decided; the answer is the whole card, with what is still open.",
+        "Write the plan card, one part at a time: product (the concept: the main pieces and how they work together, the rules that hold, what happens in which case, what is left out; in the team's words, one idea per line), uiux (what people see and do: screens, flow, words, states), tech (how it works behind the screens: data, services, where keys live, cost, limits) or testing (how the builder checks it; yours alone, never ask the team). Add lines (no id), change lines (by id) or remove them. A line is agreed when the team decided it (on the board or in the talk). Anything you fill in yourself is proposed (agreed false), with a short why. Keep lines short, plain and at the level the team talked. Update it whenever something is decided; the answer is the whole card, with what is still open.",
       inputSchema: {
         area: z.enum(PLAN_AREAS),
         lines: z

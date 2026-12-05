@@ -70,12 +70,12 @@ export function explorationEvents(
   after: Exploration,
 ): UsageEvent[] {
   if (!before)
-    return [{ event: "created", title: after.title, problem: after.problem }];
+    return [{ event: "created", title: after.title, idea: after.idea }];
   const events: UsageEvent[] = [];
   if (before.title !== after.title)
     events.push({ event: "renamed", from: before.title, to: after.title });
-  if (before.problem !== after.problem)
-    events.push({ event: "problem", problem: after.problem });
+  if (before.idea !== after.idea)
+    events.push({ event: "idea", idea: after.idea });
   if (before.status !== after.status)
     events.push({ event: "status", from: before.status, to: after.status });
   if (before.work !== after.work && after.work !== null)
