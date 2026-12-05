@@ -19,28 +19,49 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import { IconTip } from "./icon-tip";
+
 export function OnYourPhone({
   run,
   title,
   variant,
+  compact = false,
 }: Readonly<{
   run: VersionRun | undefined;
   title: string;
   // One variant's box: that variant on the phone.
   variant?: string;
+  // Only the icon, its words in a tooltip (beside Choose this one).
+  compact?: boolean;
 }>) {
   const t = useTranslation().t;
   const own = variant ? run?.phones?.[variant] : undefined;
   const phone = run?.state === "running" ? (own ?? run.phone) : null;
   if (!phone) return null;
   const expoGo = /^exps?:\/\//.test(phone.url);
+  const words = t("explore.phone.open");
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="nodrag self-start">
-          <Smartphone aria-hidden /> {t("explore.phone.open")}
-        </Button>
-      </DialogTrigger>
+      {compact ? (
+        <IconTip words={words}>
+          <DialogTrigger asChild>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              className="nodrag size-[30px]"
+              aria-label={words}
+            >
+              <Smartphone aria-hidden />
+            </Button>
+          </DialogTrigger>
+        </IconTip>
+      ) : (
+        <DialogTrigger asChild>
+          <Button size="sm" variant="outline" className="nodrag self-start">
+            <Smartphone aria-hidden /> {words}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-[400px]">
         <DialogTitle>{t("explore.phone.title", { title })}</DialogTitle>
         <DialogDescription>
