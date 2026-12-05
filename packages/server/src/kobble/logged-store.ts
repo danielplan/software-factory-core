@@ -20,7 +20,7 @@ import {
 } from "./usage-log.ts";
 
 // Also to the usage log, when it is on, for records kept beside the store
-// (the Expert's decisions, Doodle's push-backs); it never stops anyone's
+// (the Expert's decisions, quick questions); it never stops anyone's
 // work.
 export function logged(
   store: KobbleStore,

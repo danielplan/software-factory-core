@@ -1,8 +1,7 @@
 // The usage log, for a study of how the factory is used: every change to an
 // exploration is written as one line of JSON to usage.jsonl in the log's
-// folder (what the team and the kobold said, each board, the status, the
-// goal asked, changed and agreed, each push-back of Doodle's, each quick
-// question shown and how it was answered, each
+// folder (what the team and the kobold said, each board, the status, each
+// quick question shown and how it was answered, each
 // prototype with its change, each concept explained, each point of the
 // Expert's and what the team did with it), and the Expert's settings and
 // house rules for the whole factory, on this computer only. Only added to, never
@@ -81,41 +80,7 @@ export function explorationEvents(
     events.push({ event: "status", from: before.status, to: after.status });
   if (before.work !== after.work && after.work !== null)
     events.push({ event: "handed-off", card: after.work });
-  events.push(...goalEvents(before.goal, after.goal));
   return events;
-}
-
-type Goal = Exploration["goal"];
-
-// The goal: a question asked about it, its words changed (said, sharpened
-// or written by a person) and agreed. Whether Doodle pushed back is logged
-// by its tool (pushbackEvent).
-export function goalEvents(before: Goal, after: Goal): UsageEvent[] {
-  if (!after) return [];
-  const was = before ?? { text: "", agreed: false };
-  const events: UsageEvent[] = [];
-  if (after.asked && after.asked !== was.asked)
-    events.push({ event: "goal-asked", question: after.asked });
-  if (after.text !== was.text)
-    events.push({
-      event: "goal-changed",
-      from: was.text,
-      to: after.text,
-      agreed: after.agreed,
-    });
-  if (after.agreed && !was.agreed)
-    events.push({ event: "goal-agreed", goal: after.text });
-  return events;
-}
-
-// Doodle told the team a request does not serve the goal, and what might
-// serve it better; the team decides.
-export function pushbackEvent(pushed: {
-  asked: string;
-  better: string;
-  goal: string;
-}): UsageEvent {
-  return { event: "pushback-given", ...pushed };
 }
 
 // What was said since the conversation was last saved, and each quick

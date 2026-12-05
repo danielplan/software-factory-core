@@ -38,6 +38,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { fromEarlier, fromVersions } from "./board-shape.ts";
+import { withoutGoal, withoutGoalCard } from "./goal-gone.ts";
 import {
   KobbleRefused,
   readJson,
@@ -201,8 +202,11 @@ export class KobbleStore {
   // An exploration's canvas; an empty one before anything is on it.
   board(id: string): Board {
     // A board in the first shape is read as it is now (board-shape.ts).
-    const now = (data: unknown) =>
-      fromEarlier(data) ?? fromVersions(data) ?? data;
+    // A Goal card from the goal-first shape is left off (goal-gone.ts).
+    const now = (raw: unknown) => {
+      const data = withoutGoalCard(raw);
+      return fromEarlier(data) ?? fromVersions(data) ?? data;
+    };
     return (
       readExplorationFile(this.root, id, BOARD_FILE, boardSchema, now) ??
       EMPTY_BOARD
@@ -338,7 +342,7 @@ export class KobbleStore {
     const name = file.slice(this.root.length + 1);
     const data = readJson(file, name);
     const parsed = SCHEMAS[kind].safeParse(
-      kind === "explorations" ? this.withHeard(data) : data,
+      kind === "explorations" ? this.withHeard(withoutGoal(data)) : data,
     );
     if (!parsed.success)
       throw new KobbleRefused(

@@ -78,7 +78,6 @@ test("the page reads a message's quick question, answered or not", () => {
         id: "ask-2",
         kind: "confirm",
         statement: "Fewer calls",
-        goal: true,
         answered: { picked: ["yes"] },
       },
     },

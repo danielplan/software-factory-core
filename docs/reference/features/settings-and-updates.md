@@ -92,14 +92,11 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   it too: each point it posted (with its area and the notes folded under
   it), what the team did with a point (fixed or kept, with why), house
   rules proposed or confirmed, the "jumps in" box, and each concept card
-  put on the board. So is the goal behind each exploration: each question
-  Doodle asked about it (`goal-asked`), its words changed (`goal-changed`)
-  and agreed (`goal-agreed`), and each time Doodle said a request does not
-  serve it (`pushback-given`). So is each variant of a prototype chosen over
-  the others, with who chose it (`variant-chosen`), and each going back to
-  an earlier version of a prototype (`version-restored`), and the newest
-  main brought into a prototype before it starts (`main-brought-in`) or
-  given up on a clash (`main-not-brought-in`).
+  put on the board. So is each variant of a prototype chosen over the
+  others, with who chose it (`variant-chosen`), and each going back to an
+  earlier version of a prototype (`version-restored`), and the newest main
+  brought into a prototype before it starts (`main-brought-in`) or given up
+  on a clash (`main-not-brought-in`).
 
 ## Where it lives
 

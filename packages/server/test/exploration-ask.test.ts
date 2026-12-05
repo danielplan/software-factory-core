@@ -3,12 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { talkFrom, talkText } from "../../core/src/kobble/conversation.ts";
 import { ASK_LIMITS, askOf } from "../src/extensions/explorations/asks.ts";
-import { setGoal } from "../src/extensions/explorations/goals.ts";
 import {
   askAnsweredEvent,
   conversationEvents,
@@ -19,13 +17,12 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // few short answers to tap, or a statement to confirm, under its message.
 // A tap is sent as the person's own message, folds the question and can't
 // be repeated; writing something else folds it as answered in their own
-// words; a confirmed goal is agreed; it all survives a reload.
+// words; it all survives a reload.
 
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 
-test("a quick question has two to four short, different answers; a goal is confirmed only once written", () => {
-  const store = {} as KobbleStore;
-  const asked = askOf(store, "X-1", {
+test("a quick question has two to four short, different answers", () => {
+  const asked = askOf({
     kind: "answers",
     question: " Who is it for? ",
     about: "Who it's for",
@@ -44,7 +41,7 @@ test("a quick question has two to four short, different answers; a goal is confi
     chips: [{ label: "Owners", line: "the shop's owner" }, { label: "Staff" }],
   });
   const refused = (more: object) => () =>
-    askOf(store, "X-1", { kind: "answers", question: "Who?", ...more });
+    askOf({ kind: "answers", question: "Who?", ...more });
   assert.throws(refused({ chips: chips("One") }), /2 to 4 short answers/);
   assert.throws(
     refused({ chips: chips("A", "B", "C", "D", "E") }),
@@ -60,37 +57,18 @@ test("a quick question has two to four short, different answers; a goal is confi
     /line at most 80/,
   );
   assert.throws(
-    () => askOf(store, "X-1", { kind: "answers", chips: chips("A", "B") }),
+    () => askOf({ kind: "answers", chips: chips("A", "B") }),
     /say the question/,
   );
 });
 
-test("a goal is confirmed only once it is written; its words are the goal's", async () => {
-  const factory = await explorationsFactory();
-  try {
-    const { store } = factory;
-    assert.throws(
-      () => askOf(store, "X-2", { kind: "confirm", goal: true }),
-      /Write the goal on the Goal card first/,
-    );
-    assert.throws(
-      () => askOf(store, "X-2", { kind: "confirm" }),
-      /say what they confirm/,
-    );
-    setGoal(store, "X-2", { text: "Bruno pays once a month" });
-    const ask = askOf(store, "X-2", { kind: "confirm", goal: true });
-    assert.deepEqual(
-      { ...ask, id: "" },
-      {
-        id: "",
-        kind: "confirm",
-        statement: "Bruno pays once a month",
-        goal: true,
-      },
-    );
-  } finally {
-    factory.close();
-  }
+test("a statement to confirm says what is confirmed", () => {
+  assert.throws(() => askOf({ kind: "confirm" }), /say what they confirm/);
+  const ask = askOf({ kind: "confirm", statement: " Bruno pays monthly " });
+  assert.deepEqual(
+    { ...ask, id: "" },
+    { id: "", kind: "confirm", statement: "Bruno pays monthly" },
+  );
 });
 
 test("Doodle asks with chips under its message; a tap is the person's message, folds it and cannot be repeated; it survives a reload", async () => {
@@ -221,14 +199,19 @@ test("writing something else folds an open question as answered in their own wor
   }
 });
 
-test("Yes, that's right on the goal agrees it, as agreeing on its card does", async () => {
+test("Yes, that's right confirms a statement; nothing else does", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
-        ["set_goal", { text: "Bruno sees at a glance when to refill" }],
-        ["ask", { kind: "confirm", goal: true }],
+        [
+          "ask",
+          {
+            kind: "confirm",
+            statement: "Bruno sees at a glance when to refill",
+          },
+        ],
       ],
-      reply: "Is this the goal?",
+      reply: "Is this right?",
     },
     { calls: [], reply: "Good: I'll draw it." },
   ]);
@@ -238,7 +221,6 @@ test("Yes, that's right on the goal agrees it, as agreeing on its card does", as
     const ask = asked.talk.messages.at(-1)?.ask;
     assert.ok(ask?.kind === "confirm");
     assert.equal(ask.statement, "Bruno sees at a glance when to refill");
-    assert.equal(asked.exploration.goal?.agreed, false);
     const no = await factory.press("/answer", {
       id: "X-3",
       ask: ask.id,
@@ -254,10 +236,8 @@ test("Yes, that's right on the goal agrees it, as agreeing on its card does", as
     });
     assert.equal(yes.status, 200);
     const agreed = await factory.settled("X-3");
-    assert.deepEqual(agreed.exploration.goal, {
-      text: "Bruno sees at a glance when to refill",
-      agreed: true,
-    });
+    const folded = agreed.talk.messages.find((one) => one.ask?.id === ask.id);
+    assert.deepEqual(folded?.ask?.answered, { picked: ["yes"] });
     assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's right");
   } finally {
     factory.close();
@@ -327,8 +307,5 @@ test("Doodle's guide: conversational questions in the chat with ask, product dec
     /Never a choice\s+on the board for a goal question or a one-detail question/,
   );
   assert.match(coach, /ask it with `ask` \(kind `answers`\)/);
-  // The answer is the goal (decision 0041): agreed at once, never confirmed.
-  assert.match(coach, /never ask them to confirm it/);
-  assert.doesNotMatch(coach, /kind\s+`confirm`, `goal: true`/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);
 });
