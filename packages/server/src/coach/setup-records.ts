@@ -39,7 +39,7 @@ function ideasFrom(ideas: IdeasPlug, cardsIn: CardsIn): number {
   let added = 0;
   for (const card of cardsIn(SETUP_AREAS.start)) {
     if (titles.has(card.title.toLowerCase())) continue;
-    ideas.take({ title: card.title, problem: card.text ?? card.title });
+    ideas.take({ title: card.title, idea: card.text ?? card.title });
     added++;
   }
   return added;

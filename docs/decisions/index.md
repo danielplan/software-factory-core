@@ -47,3 +47,4 @@ one choice each, with the options considered and the reasons.
 - [0039: An open page follows a factory update](0039-an-open-page-follows-the-update.md)
 - [0040: A prototype is checked by opening it, and made as fast as it can be](0040-a-prototype-is-checked-by-opening-it.md)
 - [0042: A conversation, one step at a time; Tinker says what it did](0042-a-conversation-one-step-at-a-time.md)
+- [0043: Doodle aligns, the Expert checks the concept: no goal or problem frame](0043-doodle-aligns-the-expert-checks-the-concept.md)

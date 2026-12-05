@@ -1,7 +1,7 @@
 // An exploration waiting in Explorations › Waiting: what it is about, its
 // personas and signals, Start, and a bin that drops it.
 
-import { CircleAlert, Play } from "lucide-react";
+import { Play, Quote } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -27,12 +27,12 @@ export function Waiting({ row }: Readonly<{ row: ExplorationRow }>) {
   return (
     <div className={cn(ROW, "transition-colors hover:bg-surface")}>
       <span className="grid size-9 flex-none place-items-center rounded-xl bg-[#fdf1d8] text-[#8a5a12]">
-        <CircleAlert aria-hidden className="size-[18px]" />
+        <Quote aria-hidden className="size-[18px]" />
       </span>
       <span className="grid min-w-0 flex-1">
         <span className="font-semibold">{row.title}</span>
         <span className="truncate text-[12.5px] text-muted-foreground">
-          <Markdown text={row.problem} inline />
+          <Markdown text={row.idea} inline />
         </span>
         {problem && (
           <span role="alert" className="text-[12.5px] text-destructive">

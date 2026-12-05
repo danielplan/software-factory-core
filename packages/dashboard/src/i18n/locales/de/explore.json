@@ -5,13 +5,13 @@
   "cannotRead": "Diese Erkundung kann nicht gelesen werden",
   "didNotWork": "Das hat nicht geklappt",
   "example": {
-    "problem": "Kunden können nicht mit Karte zahlen",
+    "idea": "Kunden zahlen mit Karte",
     "choice": "Wie zahlen sie?",
     "a": "A: In der App zahlen",
     "b": "B: Ein Zahlungslink"
   },
   "nothingYet": "Noch nichts erkundet",
-  "whatItIs": "Eine Erkundung ist ein Board, an dem du mit dem Kobold arbeitest: Was das Problem wirklich ist, ein paar Wege, es zu lösen, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik.",
+  "whatItIs": "Eine Erkundung ist ein Board, an dem du mit dem Kobold arbeitest: deine Idee, ein paar Wege, wie sie gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik.",
   "exploreSignal": "Ein Signal erkunden",
   "ownIdea": "Mit deiner eigenen Idee anfangen",
   "beingExplored": "In Erkundung",
@@ -67,10 +67,10 @@
     "toTry_one": "1 Prototyp zum Ausprobieren",
     "toTry_other": "{{count}} Prototypen zum Ausprobieren",
     "choosing": "Ein Weg wird gewählt",
-    "understanding": "Das Problem verstehen"
+    "understanding": "Die Idee verstehen"
   },
   "kinds": {
-    "problem": "Das Problem",
+    "idea": "Idee",
     "heard": "Was wir gehört haben",
     "note": "Notiz",
     "choice": "Wahl",
@@ -117,7 +117,7 @@
     "stepsAsExpected": "{{good}} von {{all}} Schritten wie erwartet",
     "testUnfinished": "Der Test wurde nicht fertig",
     "testing": "Wird getestet…",
-    "problemHere": "Der Kobold schreibt das Problem hierher.",
+    "ideaHere": "Der Kobold schreibt eure Idee hierher, in euren Worten.",
     "running": "{{title}}, läuft",
     "fileUnreadable": "Die Datei konnte nicht gelesen werden.",
     "pasted": "Eingefügtes Bild",

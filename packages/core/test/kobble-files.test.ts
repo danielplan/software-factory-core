@@ -85,7 +85,7 @@ test("each record is one pretty JSON file, read back the same", () => {
     personas: [],
     signals: ["S-0002"],
     heard: [],
-    problem: "",
+    idea: "",
     created: "2026-11-17T08:00:00.000Z",
     work: null,
   });
@@ -191,7 +191,7 @@ test("records are removed, and the sync's place is kept", () => {
     personas: [],
     signals: [],
     heard: [],
-    problem: "",
+    idea: "",
     created: "2026-11-17T08:00:00.000Z",
     work: null,
   });
@@ -366,7 +366,7 @@ test("a board in the first shape is read as things and arrows; arrows must join 
   assert.deepEqual(
     board.things.map((t) => [t.id, t.kind, t.agreed]),
     [
-      ["problem", "problem", false],
+      ["idea", "idea", false],
       ["choice", "choice", false],
       ["proto-a", "prototype", true],
       ["note-1", "note", false],
@@ -375,13 +375,13 @@ test("a board in the first shape is read as things and arrows; arrows must join 
   assert.deepEqual(
     board.links.map((l) => [l.from, l.to, l.label]),
     [
-      ["problem", "choice", ""],
+      ["idea", "choice", ""],
       ["choice", "proto-a", "A"],
     ],
   );
   store.saveBoard("X-2", {
     things: [],
-    links: [{ id: "l", from: "problem", to: "gone", label: "" }],
+    links: [{ id: "l", from: "idea", to: "gone", label: "" }],
   });
   assert.match(
     checkKobbleIn(factory).problems.join("\n"),

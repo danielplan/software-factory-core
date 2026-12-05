@@ -37,9 +37,9 @@ import { DiagramNode } from "./diagram-node";
 import {
   ConceptNode,
   HeardNode,
+  IdeaNode,
   NoteNode,
   PictureNode,
-  ProblemNode,
 } from "./things";
 import { FileNode } from "./file-node";
 import { LinkNode } from "./link-node";
@@ -55,7 +55,7 @@ import { useBoardView } from "./use-board-view";
 import { usePictureDrop } from "./use-picture-drop";
 
 const NODE_TYPES: NodeTypes = {
-  problem: ProblemNode,
+  idea: IdeaNode,
   heard: HeardNode,
   note: NoteNode,
   choice: ChoiceNode,

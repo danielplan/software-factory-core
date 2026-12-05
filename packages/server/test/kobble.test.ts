@@ -241,8 +241,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
             text: "The assistant could not repeat last Monday's order. It can only show it.",
           },
         ],
-        problem:
-          "The assistant could not repeat last Monday's order. It can only show it.",
+        idea: "The assistant could not repeat last Monday's order. It can only show it.",
         created: "",
         work: null,
       },

@@ -213,7 +213,7 @@ test("what each kobold did last, where the page knows it", () => {
       [
         {
           things: [
-            { id: "t1", kind: "problem", agreed: false, label: "x" },
+            { id: "t1", kind: "idea", agreed: false, label: "x" },
             { id: "t2", kind: "prototype", agreed: false, label: "Email" },
           ],
         },

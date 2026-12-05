@@ -304,7 +304,7 @@ test("Doodle's guide: conversational questions in the chat with ask, product dec
   assert.match(coach, /Never write answers to pick as text/);
   assert.match(
     coach,
-    /Never a choice\s+on the board for a goal question or a one-detail question/,
+    /Never a choice\s+on the board for a one-detail question/,
   );
   assert.match(coach, /ask it with `ask` \(kind `answers`\)/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);

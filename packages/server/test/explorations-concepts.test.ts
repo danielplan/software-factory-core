@@ -17,7 +17,7 @@ test("a concept card goes on the board, and other explorations hear it was expla
             title: " Hash ",
             what: "A fingerprint of the file: the same file always gives the same one.",
             here: "We can tell when a guest uploads the same receipt twice.",
-            from: "problem",
+            from: "idea",
           },
         ],
       ],
@@ -35,7 +35,7 @@ test("a concept card goes on the board, and other explorations hear it was expla
     assert.match(concept.here, /same receipt twice/);
     assert.ok(
       started.board.links.some(
-        (l) => l.from === "problem" && l.to === "concept-1",
+        (l) => l.from === "idea" && l.to === "concept-1",
       ),
     );
     await factory.press("/say", { id: "X-2", text: "How do we spot doubles?" });

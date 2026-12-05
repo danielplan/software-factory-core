@@ -4,8 +4,8 @@
       "agreed": false,
       "place": null,
       "by": "kobold",
-      "id": "problem",
-      "kind": "problem"
+      "id": "idea",
+      "kind": "idea"
     },
     {
       "agreed": false,
@@ -78,7 +78,7 @@
   "links": [
     {
       "id": "link-1",
-      "from": "problem",
+      "from": "idea",
       "to": "choice-1",
       "label": ""
     },

@@ -25,3 +25,51 @@ test("Doodle names Tinker, a member of the chat, and hands it work in one line w
   assert.match(guide, /You take\s+no turn for it/);
   assert.match(guide, /next in line/);
 });
+
+// Doodle aligns with the team and the Expert checks the concept: no goal,
+// no problem frame; the idea in the team's words; Product is the concept.
+
+const guide = (name: string) => readFileSync(join(guidesFolder, name), "utf8");
+
+test("Doodle shapes the team's idea into a concept, with no goal and no problem frame", () => {
+  const coach = guide("exploration-coach.md");
+  assert.doesNotMatch(coach, /goal/i);
+  assert.doesNotMatch(coach, /what goes wrong for whom/);
+  assert.match(
+    coach,
+    /\*\*Product\*\* \(`product`\): the concept: the main pieces/,
+  );
+  assert.match(coach, /In the team's words, one idea per line/);
+  assert.match(
+    coach,
+    /how the pieces of the\s+concept connect \(a small flowchart\)/,
+  );
+  assert.doesNotMatch(coach, /journey\s+before and after/);
+  assert.match(
+    coach,
+    /\*\*the idea\*\* \(`idea`\): the team's idea in their own words/,
+  );
+  assert.match(coach, /not the centre of the board/);
+  assert.match(coach, /\*\*Step back on a long chain\.\*\*/);
+  assert.match(
+    coach,
+    /park a new\s+direction as an exploration of its own \(`add_exploration`\)/,
+  );
+  assert.match(coach, /Say what you found missing, even when nobody asked/);
+  assert.match(coach, /does the concept hold\s+together and make sense/);
+});
+
+test("the Expert checks whether the concept holds together, against the idea", () => {
+  const expert = guide("expert.md");
+  assert.match(
+    expert,
+    /\*\*product\*\*: does the concept hold together and make sense: rules that\s+clash, numbers that don't add up, cases the concept has no answer for,\s+pieces that are more than this change needs/,
+  );
+  assert.doesNotMatch(expert, /problem/i);
+  assert.doesNotMatch(expert, /worth it/);
+  assert.doesNotMatch(expert, /needed rather than asked for/);
+  assert.match(
+    expert,
+    /the idea, the personas, what was heard, the story on the board/,
+  );
+});

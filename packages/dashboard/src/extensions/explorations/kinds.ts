@@ -4,7 +4,6 @@
 
 import type { TFunction } from "i18next";
 import {
-  CircleAlert,
   GitFork,
   Image,
   Lightbulb,
@@ -14,6 +13,7 @@ import {
   MonitorSmartphone,
   Paperclip,
   Pencil,
+  Quote,
   StickyNote,
   Workflow,
 } from "lucide-react";
@@ -23,8 +23,8 @@ import { ENGLISH } from "../../i18n/messages.ts";
 
 export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
   {
-    problem: {
-      Icon: CircleAlert,
+    idea: {
+      Icon: Quote,
       tint: "bg-[#fdf1d8] text-[#8a5a12]",
     },
     heard: {
@@ -86,5 +86,5 @@ export function whereItIs(
     };
   const choices = count("choice");
   if (choices > 0) return { text: m("explore.where.choosing"), kind: "choice" };
-  return { text: m("explore.where.understanding"), kind: "problem" };
+  return { text: m("explore.where.understanding"), kind: "idea" };
 }
