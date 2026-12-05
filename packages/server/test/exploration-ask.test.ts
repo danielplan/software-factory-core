@@ -327,8 +327,6 @@ test("Doodle's guide: conversational questions in the chat with ask, product dec
     /Never a choice\s+on the board for a goal question or a one-detail question/,
   );
   assert.match(coach, /ask it with `ask` \(kind `answers`\)/);
-  // The answer is the goal (decision 0041): agreed at once, never confirmed.
-  assert.match(coach, /never ask them to confirm it/);
-  assert.doesNotMatch(coach, /kind\s+`confirm`, `goal: true`/);
+  assert.match(coach, /kind\s+`confirm`, `goal: true`/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);
 });

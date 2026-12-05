@@ -291,9 +291,8 @@ that shapes the product and should stay in view is a choice on the board
   (`POST /api/kobble/explorations/answer`). The question then folds to
   what was picked and cannot be answered twice. When the person writes
   something else instead, it folds as answered in their own words. A
-  confirm on the goal (`goal: true`) still agrees the goal, as agreeing
-  on its card does, but Doodle no longer asks one
-  ([decision 0041](../../decisions/0041-the-answer-is-the-goal.md)).
+  confirm on the goal (`goal: true`) agrees the goal, as agreeing on its
+  card does.
 - **Kept with the conversation**: the question rides on Doodle's message
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that
@@ -324,9 +323,8 @@ is asked
   would notice. One short question at a time, in plain words; it may offer
   two or three tap answers drawn from what it knows, as a quick question
   in the chat (`ask`, below), but never writes a guessed goal as if
-  agreed. Their answer, tapped or in their own words, is the goal: Doodle
-  writes it on the Goal card as agreed at once and goes on, without asking
-  "is this right?" (they change it on the card). Each turn reminds it while the goal is open
+  agreed. Once it wrote their words on the Goal card, it asks "is this
+  right?" as a quick question to confirm; "Yes, that's right" agrees it. Each turn reminds it while the goal is open
   (`turn-prompt.ts`); the first look of a started exploration asks it too.
 - **The Goal card** sits beside the problem on every board (a `goal`
   thing, its words in the exploration's record, `goal: {text, agreed,
