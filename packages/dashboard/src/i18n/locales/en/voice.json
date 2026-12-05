@@ -32,5 +32,6 @@
   "gettingModel": "Getting the speech model",
   "tryAgain": "Try again",
   "close": "Close",
-  "endCall": "End call"
+  "endCall": "End call",
+  "or": "or"
 }

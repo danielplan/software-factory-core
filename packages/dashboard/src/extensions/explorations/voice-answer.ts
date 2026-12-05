@@ -1,0 +1,56 @@
+// A quick question in a voice call (decision 0045): what the person said,
+// read as a tap when it clearly picks an answer (or agrees), and the
+// question as the kobold says it out loud, its answers short at the end.
+
+import type { TFunction } from "i18next";
+
+import type { ExplorationPage } from "@/api/client";
+import {
+  heardChoices,
+  heardYes,
+  spokenChoices,
+} from "../../lib/voice/heard-choice.ts";
+
+import { type Ask, pickedWords } from "./ask-words.ts";
+
+type Said = ExplorationPage["talk"]["messages"][number];
+
+// The question waiting for an answer: on the kobold's last message.
+export function openAsk(messages: Said[]): Ask | null {
+  const last = messages.at(-1);
+  return last?.from === "kobold" && last.ask && !last.ask.answered
+    ? last.ask
+    : null;
+}
+
+// What was said as a tap: the answers picked and the words sent; null when
+// it picks nothing clearly, so it goes as their own words.
+export function voiceAnswer(
+  ask: Ask,
+  said: string,
+  t: TFunction,
+): { picked: string[]; text: string } | null {
+  if (ask.kind === "confirm")
+    return heardYes(said) ? { picked: ["yes"], text: t("chat.ask.yes") } : null;
+  const labels = ask.chips.map((chip) => chip.label);
+  const picked = heardChoices(said, labels, ask.several === true).map(
+    (at) => labels[at] ?? "",
+  );
+  return picked.length > 0 ? { picked, text: pickedWords(ask, picked) } : null;
+}
+
+// The kobold's message as it is said: an open question's answers follow
+// its words ("Fuel soon, Next refill or Something wrong?"), a statement to
+// confirm is said with "Is this right?".
+export function spokenWithAsk(said: Said, t: TFunction): Said {
+  const ask = said.ask;
+  if (!ask || ask.answered) return said;
+  const end =
+    ask.kind === "confirm"
+      ? `${ask.statement} ${t("chat.ask.isRight")}`
+      : spokenChoices(
+          ask.chips.map((chip) => chip.label),
+          t("voice.or"),
+        );
+  return { ...said, text: `${said.text}\n\n${end}` };
+}

@@ -20,6 +20,7 @@ export function Choices({
   choices,
   several = false,
   keys = false,
+  lit = null,
   disabled = false,
   onAnswer,
   onOwnWords,
@@ -28,6 +29,9 @@ export function Choices({
   choices: Choice[];
   several?: boolean;
   keys?: boolean;
+  // In a voice call: the answers heard so far, lit while the person
+  // speaks; the numbers then always show, to be said.
+  lit?: number[] | null;
   disabled?: boolean;
   onAnswer: (picked: string[]) => void;
   // Their own words, written in the last row; no row without it.
@@ -59,7 +63,8 @@ export function Choices({
         <ChoiceRow
           key={choice.label}
           choice={choice}
-          number={keys ? at + 1 : null}
+          number={keys || lit !== null ? at + 1 : null}
+          lit={lit === null ? null : lit.includes(at)}
           ticked={several ? ticked.includes(choice.label) : null}
           disabled={disabled}
           onPick={() => {
@@ -92,12 +97,15 @@ const ICON = "size-4 shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.8]";
 function ChoiceRow({
   choice,
   number,
+  lit,
   ticked,
   disabled,
   onPick,
 }: Readonly<{
   choice: Choice;
   number: number | null;
+  // In a call: whether this answer is the one heard (null: no call).
+  lit: boolean | null;
   ticked: boolean | null;
   disabled: boolean;
   onPick: () => void;
@@ -112,12 +120,17 @@ function ChoiceRow({
         ROW,
         "group/row hover:bg-[#8b8ff014] disabled:opacity-60",
         ticked && "bg-[#8b8ff014]",
+        lit && "bg-[#8b8ff026]",
       )}
     >
       {ticked !== null && <Tick on={ticked} />}
       {choice.icon && (
         <span
-          className={cn(ICON, "text-[#6b7280] group-hover/row:text-[#5b5fd6]")}
+          className={cn(
+            ICON,
+            "text-[#6b7280] group-hover/row:text-[#5b5fd6]",
+            lit && "text-[#5b5fd6]",
+          )}
         >
           {choice.icon}
         </span>
@@ -133,7 +146,13 @@ function ChoiceRow({
         )}
       </span>
       {number !== null && (
-        <kbd className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-[#e5e7eb] font-sans text-[11px] text-[#9ca3af] opacity-0 transition-opacity group-hover/choices:opacity-100">
+        <kbd
+          className={cn(
+            "grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-[#e5e7eb] font-sans text-[11px] text-[#9ca3af] opacity-0 transition-opacity group-hover/choices:opacity-100",
+            lit !== null && "opacity-100",
+            lit && "border-[#c7cbfb] text-[#5b5fd6]",
+          )}
+        >
           {number}
         </kbd>
       )}

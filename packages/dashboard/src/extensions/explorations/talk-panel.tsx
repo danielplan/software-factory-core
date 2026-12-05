@@ -20,11 +20,13 @@ import { Button } from "@/components/ui/button";
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
+import type { VoiceCall } from "@/lib/voice/voice-call";
 
 import { nameOf } from "./board/nodes";
 import { ExpertChip } from "./expert/expert-chip";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
+import { TalkCall } from "./talk-call";
 
 export function ChatTab({
   page,
@@ -45,8 +47,9 @@ export function ChatTab({
 }>) {
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
+  const call = useKoboldCall(page, attached, onSent);
   return (
-    <>
+    <TalkCall.Provider value={call}>
       <Messages
         page={page}
         refused={refused}
@@ -65,13 +68,14 @@ export function ChatTab({
       {open && (
         <TalkBox
           page={page}
+          call={call}
           attached={attached}
           box={box}
           onSent={onSent}
           onRefused={onRefused}
         />
       )}
-    </>
+    </TalkCall.Provider>
   );
 }
 
@@ -79,19 +83,20 @@ export function ChatTab({
 // Talk; during a call, the voice in its place.
 function TalkBox({
   page,
+  call,
   attached,
   box,
   onSent,
   onRefused,
 }: Readonly<{
   page: ExplorationPage;
+  call: VoiceCall;
   attached: string[];
   box: RefObject<HTMLTextAreaElement | null>;
   onSent: () => void;
   onRefused: (problem: string | null) => void;
 }>) {
   const [text, setText] = useState("");
-  const call = useKoboldCall(page, attached, onSent);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
   if (talking)
