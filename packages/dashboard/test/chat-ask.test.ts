@@ -37,22 +37,9 @@ test("a tap sends “about: answer” as the person's message", () => {
   );
 });
 
-test("a folded question says what was picked, confirmed, or answered in own words, in every language", () => {
+test("a folded question says it was answered, in every language", () => {
   const en = messagesIn("en");
-  assert.equal(
-    foldedWords(ask, { picked: ["When to refill"] }, en),
-    "Picked: When to refill",
-  );
-  assert.equal(
-    foldedWords(ask, { own: true }, en),
-    "Answered in your own words",
-  );
-  const confirm = {
-    id: "a",
-    kind: "confirm" as const,
-    statement: "Fewer calls",
-  };
-  assert.equal(foldedWords(confirm, { picked: ["yes"] }, en), "Confirmed");
+  assert.equal(foldedWords(en), "Answered");
   for (const locale of LOCALES) {
     const t = messagesIn(locale);
     for (const key of [

@@ -68,9 +68,41 @@ export const expertReplySchema = z.object({
 // "in own words" when the person wrote something else instead; it is never
 // answered twice.
 export const ASK_LIMITS = { chips: { min: 2, max: 4 }, label: 40, line: 80 };
+// The small pictures an answer may have, one plain word each; the chat
+// draws its icon beside the answer.
+export const ASK_ICONS = [
+  "time",
+  "date",
+  "money",
+  "person",
+  "people",
+  "place",
+  "alert",
+  "done",
+  "list",
+  "overview",
+  "chart",
+  "bell",
+  "phone",
+  "search",
+  "star",
+  "home",
+  "message",
+  "settings",
+  "lock",
+  "file",
+  "fuel",
+  "speed",
+  "truck",
+  "cart",
+  "idea",
+  "add",
+  "none",
+] as const;
 const askChipSchema = z.object({
   label: z.string().min(1).max(ASK_LIMITS.label),
   line: z.string().max(ASK_LIMITS.line).optional(),
+  icon: z.enum(ASK_ICONS).optional(),
 });
 export const askSchema = z.discriminatedUnion("kind", [
   z.object({

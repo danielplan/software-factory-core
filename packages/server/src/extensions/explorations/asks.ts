@@ -17,6 +17,7 @@ import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 
 type Ask = NonNullable<Said["ask"]>;
+type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 
 // How many answers a quick question has, and how long each may be: short
 // enough to tap and read at a glance.
@@ -27,7 +28,7 @@ export type Asked = {
   kind: "answers" | "confirm";
   question?: string;
   about?: string;
-  chips?: { label: string; line?: string }[];
+  chips?: Chip[];
   several?: boolean;
   statement?: string;
 };
@@ -42,6 +43,7 @@ export function askOf(asked: Asked): Ask {
   const chips = (asked.chips ?? []).map((chip) => ({
     label: chip.label.trim(),
     ...(chip.line?.trim() ? { line: chip.line.trim() } : {}),
+    ...(chip.icon ? { icon: chip.icon } : {}),
   }));
   refuseAny({
     ...(question ? {} : { question: "say the question you ask" }),
@@ -59,9 +61,7 @@ export function askOf(asked: Asked): Ask {
 }
 
 // Why the answers do not fit: too few or too many, too long, or the same.
-function chipsRefused(
-  chips: { label: string; line?: string }[],
-): Record<string, string> {
+function chipsRefused(chips: Chip[]): Record<string, string> {
   const { min, max } = ASK_LIMITS.chips;
   const refused: Record<string, string> = {};
   if (chips.length < min || chips.length > max)

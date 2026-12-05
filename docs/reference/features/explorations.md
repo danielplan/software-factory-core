@@ -213,8 +213,9 @@ leaves them out); the page words each step by its name (`explore.steps`). A
 turn Kobble starts itself opens with what started it, as its first step.
 
 The chat is built on shadcn's AI Elements patterns
-(`components/ai-elements/`: Chat, Message, Prompt Input, Task, Suggestion,
-Confirmation), as Sprocket's window and the setup coach's are: the thread
+(`components/ai-elements/`: Chat, Message, Prompt Input, Task, Choices,
+Confirmation), as Sprocket's window and the setup coach's are (Sprocket's
+quick replies are the same Choices rows): the thread
 follows the answer while it is written as long as the person stays at the
 newest words, with a button back to them; the steps fold as a Task.
 
@@ -273,21 +274,27 @@ that shapes the product and should stay in view is a choice on the board
   this right as written?", one detail ("15 or 30 minutes?") or which of a
   few short readings the person meant. Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it; one is picked, several only when the
-  question asks for more), always with **Own words…**, which puts the
-  cursor in the chat's box; and **confirm**, a statement with **Yes,
-  that's right** and **Change it** (the cursor again). A question longer
+  optional short line under it and an icon for each from a short list of
+  plain words, `ASK_ICONS`; one is picked, several only when the question
+  asks for more), shown one per row in one quiet group, 1 to 4 picking a
+  row while nobody writes, with one to pick **Own words…** as the last row,
+  written right there and sent as a message; with several, the ticked
+  ones are sent together, or **None of these**; and **confirm**, a statement on a light
+  tint under "Is this right?", with **Yes, that's it** and **Change
+  it** (the cursor goes to the chat's box); once confirmed, the statement
+  stays quietly above "Answered"
+  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
   or with more answers than that is refused, so Doodle says it again.
 - **On the board**: choices between ways the product could go, with
   their trade-offs; decisions worth seeing again at hand-off; what the
   Expert checks against; prototypes, diagrams, the plan; numbers that
   belong to the product (a slider).
 - **A tap is the person's own message** ("Who it's for: When to refill",
-  "Yes, that's right", in their language), so the chat, `conversation.md`,
+  "Yes, that's it", in their language), so the chat, `conversation.md`,
   Doodle's memory and the usage log stay plain words
-  (`POST /api/kobble/explorations/answer`). The question then folds to
-  what was picked and cannot be answered twice. When the person writes
-  something else instead, it folds as answered in their own words.
+  (`POST /api/kobble/explorations/answer`). The question then folds to a
+  quiet "Answered" (what was picked is their message under it) and cannot
+  be answered twice, also when the person writes something else instead.
 - **Kept with the conversation**: the question rides on Doodle's message
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that

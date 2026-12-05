@@ -27,7 +27,7 @@ test("a quick question has two to four short, different answers", () => {
     question: " Who is it for? ",
     about: "Who it's for",
     chips: [
-      { label: "Owners", line: " the shop's owner " },
+      { label: "Owners", line: " the shop's owner ", icon: "person" },
       { label: "Staff" },
     ],
   });
@@ -38,7 +38,10 @@ test("a quick question has two to four short, different answers", () => {
     kind: "answers",
     question: "Who is it for?",
     about: "Who it's for",
-    chips: [{ label: "Owners", line: "the shop's owner" }, { label: "Staff" }],
+    chips: [
+      { label: "Owners", line: "the shop's owner", icon: "person" },
+      { label: "Staff" },
+    ],
   });
   const refused = (more: object) => () =>
     askOf({ kind: "answers", question: "Who?", ...more });
@@ -199,7 +202,7 @@ test("writing something else folds an open question as answered in their own wor
   }
 });
 
-test("Yes, that's right confirms a statement; nothing else does", async () => {
+test("Yes, that's it confirms a statement; nothing else does", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
@@ -232,13 +235,13 @@ test("Yes, that's right confirms a statement; nothing else does", async () => {
       id: "X-3",
       ask: ask.id,
       picked: ["yes"],
-      text: "Yes, that's right",
+      text: "Yes, that's it",
     });
     assert.equal(yes.status, 200);
     const agreed = await factory.settled("X-3");
     const folded = agreed.talk.messages.find((one) => one.ask?.id === ask.id);
     assert.deepEqual(folded?.ask?.answered, { picked: ["yes"] });
-    assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's right");
+    assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's it");
   } finally {
     factory.close();
   }
