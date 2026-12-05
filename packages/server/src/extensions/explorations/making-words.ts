@@ -74,7 +74,9 @@ export function questionOf(board: Board, key: string): string {
 }
 
 // What the maker is asked: to make the prototype, or to change it as the
-// team asked, with the problem, the question and the products' code maps.
+// team asked, with the problem, the question and the code maps. A change in
+// the conversation the maker had for it (`continued`) is only the change:
+// the maker knows the rest, and the prompt stays short.
 export function askFor(
   exploration: Exploration,
   board: Board,
@@ -86,17 +88,20 @@ export function askFor(
     start?: string;
     // What went wrong when it last started, when it does not start now.
     notStarting?: string;
+    // The maker's own conversation goes on.
+    continued?: boolean;
   },
 ): string {
   const { key, branch } = made;
+  const known = Boolean(more.change && more.continued);
   return [
     more.resumed ? CARRY_ON : "",
     more.change
       ? `Change prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}, where it is already made). The change: ${more.change}. Keep what works; change what is asked.`
       : `Make prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}).`,
-    `The problem: ${exploration.problem}`,
-    `The question it answers: ${questionOf(board, key)}`,
-    `This prototype: ${made.name}. ${made.difference}`,
+    known ? "" : `The problem: ${exploration.problem}`,
+    known ? "" : `The question it answers: ${questionOf(board, key)}`,
+    known ? "" : `This prototype: ${made.name}. ${made.difference}`,
     variantsWords(made),
     more.start
       ? `Where to start, from the explorer who already read the code: go straight to these places, without reading around them again.\n${more.start}`
@@ -104,7 +109,7 @@ export function askFor(
     more.notStarting
       ? `It does not start now: ${more.notStarting}\nFix that too, as part of this, so it starts again.`
       : "",
-    more.maps,
+    known ? "" : more.maps,
   ]
     .filter(Boolean)
     .join("\n\n");

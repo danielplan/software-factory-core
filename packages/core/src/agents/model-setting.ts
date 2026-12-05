@@ -12,6 +12,7 @@ import type { Claude, Effort, RunOptions } from "./claude.ts";
 export const MODEL_KEY = "FACTORY_CLAUDE_MODEL";
 export const MAKER_MODEL_KEY = "FACTORY_MAKER_MODEL";
 export const TALK_EFFORT_KEY = "FACTORY_TALK_EFFORT";
+export const MAKER_EFFORT_KEY = "FACTORY_MAKER_EFFORT";
 // The kobolds who talk think a problem through before they answer: a short
 // reply is only good when the thinking behind it was not.
 const TALK_EFFORT_DEFAULT: Effort = "high";
@@ -19,6 +20,9 @@ const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh", "max"];
 // Making a prototype writes a lot of code that is thrown away or built again
 // properly: a fast model is worth more there than a careful one.
 const MAKER_DEFAULT = "sonnet";
+// And it thinks less than the kobolds who talk: the explorer already read
+// the code and said where to start, and the team reacts to what it sees.
+const MAKER_EFFORT_DEFAULT: Effort = "medium";
 
 // The models to pick from, by Claude Code's names for the newest of each.
 export const MODEL_CHOICES = [
@@ -67,6 +71,18 @@ export const modelSettings: SettingGroup = {
       default: MAKER_DEFAULT,
       choices: MODEL_CHOICES,
     },
+    {
+      key: MAKER_EFFORT_KEY,
+      label: "Thinking before making",
+      help: "How long the maker thinks before it changes a prototype. Less thinking shows the prototype sooner.",
+      kind: "choice",
+      default: MAKER_EFFORT_DEFAULT,
+      choices: [
+        { value: "low", label: "Low: the fastest" },
+        { value: "medium", label: "Medium: fast, thinks enough" },
+        { value: "high", label: "High: thinks it through, slower" },
+      ],
+    },
   ],
 };
 
@@ -80,6 +96,15 @@ export function makerModel(root: string | null): string {
   if (!root) return MAKER_DEFAULT;
   const value = readSettings(root, modelSettings.file)[MAKER_MODEL_KEY];
   return value?.trim() || MAKER_DEFAULT;
+}
+
+// How hard the maker thinks: medium unless someone chose another.
+export function makerEffort(root: string | null): Effort {
+  if (!root) return MAKER_EFFORT_DEFAULT;
+  const value = readSettings(root, modelSettings.file)[
+    MAKER_EFFORT_KEY
+  ]?.trim();
+  return EFFORTS.find((one) => one === value) ?? MAKER_EFFORT_DEFAULT;
 }
 
 // How hard the kobolds who talk think: high unless someone chose another.

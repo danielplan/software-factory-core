@@ -12,7 +12,9 @@ import {
   type Claude,
   doingOf,
   type Exploration,
+  makerEffort,
   makerModel,
+  type Product,
 } from "@software-factory/core";
 
 import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
@@ -23,6 +25,11 @@ import { askerFor, type MakerDesk } from "./maker-desk.ts";
 import { askFor } from "./making-words.ts";
 import { dropAsked, keepAsked } from "./cut-off.ts";
 import { codeMaps } from "./product-picture.ts";
+import {
+  changedIn,
+  pathsIn,
+  productsOfPrototype,
+} from "./product-of-prototype.ts";
 import type { Made } from "./versions.ts";
 import { startTrouble } from "./keeper.ts";
 
@@ -70,6 +77,9 @@ async function makeWith(on: MakeOn): Promise<void> {
   const trouble = notStartingOf(on);
   const copy = versionCopy(on.project, exploration.id, key, made.branch);
   const workspace = await versionWorkspace(on.project, copy);
+  // The products it is in, known before it starts: the start command is
+  // told which, and Tinker gets only their code maps.
+  const products = productsIn(on, copy.folder, []);
   // No start command yet: Tinker works one out first (once, for the whole
   // team), so the prototype can run while it is made.
   if (!mode.canStart()) await on.setUp();
@@ -83,6 +93,7 @@ async function makeWith(on: MakeOn): Promise<void> {
     claude: on.claude,
     folder: copy.folder,
     model: makerModel(on.root),
+    effort: makerEffort(on.root),
     session,
     mcp: desk.mcpFor(exploration.id, key),
     onStep: stepsInto(mode, exploration.id, key),
@@ -91,10 +102,12 @@ async function makeWith(on: MakeOn): Promise<void> {
       saveSession(savedAt, fresh);
     },
   });
-  const asked = askedOf(on, trouble);
   let result: Awaited<ReturnType<typeof ask>>;
   try {
-    result = await ask(asked, false);
+    result = await ask(
+      (continued) => askedOf(on, { ...trouble, continued, products }),
+      false,
+    );
     // Not started again: what still runs shows the change already (its
     // page reloads as files change); one that stopped or does not answer
     // is started again once it is made (looks.ts, runsAt).
@@ -111,6 +124,10 @@ async function makeWith(on: MakeOn): Promise<void> {
     saveSession(savedAt, desk.done(exploration.id, key));
   }
   on.mark({});
+  // A prototype nothing named the product of yet: what Tinker changed says
+  // it, before it is started again.
+  if (products.length === 0)
+    productsIn(on, copy.folder, changedIn(copy.folder));
   await finishMaking({
     mode,
     workspace,
@@ -125,14 +142,34 @@ async function makeWith(on: MakeOn): Promise<void> {
   });
 }
 
-// What the maker is asked, with where it starts when the explorer said.
-function askedOf(on: MakeOn, trouble: { notStarting?: string }): string {
+// What the maker is asked, with where it starts when the explorer said;
+// the code maps of only the products it is in, when that is known.
+function askedOf(
+  on: MakeOn,
+  more: { notStarting?: string; continued: boolean; products: Product[] },
+): string {
+  const { products, ...rest } = more;
   return askFor(on.exploration, on.board, on.made, {
     change: on.change,
     resumed: on.resumed === true,
-    maps: codeMaps(on.root, on.project),
+    maps: codeMaps(on.root, on.project, products),
     ...(on.start ? { start: on.start } : {}),
-    ...trouble,
+    ...rest,
+  });
+}
+
+// The products the prototype is in: from where Tinker starts, the change
+// and the files given, else as kept for its copy.
+function productsIn(on: MakeOn, copy: string, files: string[]): Product[] {
+  return productsOfPrototype({
+    root: on.root,
+    project: on.project,
+    copy,
+    paths: [
+      ...pathsIn(on.start ?? "", on.project),
+      ...pathsIn(on.change ?? "", on.project),
+      ...files,
+    ],
   });
 }
 

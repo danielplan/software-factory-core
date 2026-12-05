@@ -100,11 +100,15 @@ function firstComment(path: string): string {
   return words.length > MOST_WORDS ? `${words.slice(0, MOST_WORDS)}…` : words;
 }
 
-// Every product's map, for the prototype maker's prompt; with the project,
-// the pages the factory keeps first, so the maker reads how the product
-// looks (its design system) and what matters for the change before it
-// builds.
-export function codeMaps(root: string, project?: string): string {
+// The maps of the products a prototype is in (`only`), else of every
+// product, for the prototype maker's prompt; with the project, the pages
+// the factory keeps first, so the maker reads how the product looks (its
+// design system) and what matters for the change before it builds.
+export function codeMaps(
+  root: string,
+  project?: string,
+  only: Product[] = [],
+): string {
   const pages = project ? docsPages(project) : [];
   const docs =
     pages.length > 0
@@ -114,7 +118,8 @@ export function codeMaps(root: string, project?: string): string {
           ...pages.map((p) => `- ${p}`),
         ].join("\n")
       : "";
-  const maps = findProducts(root).products.map(codeMap).filter(Boolean);
+  const products = only.length > 0 ? only : findProducts(root).products;
+  const maps = products.map(codeMap).filter(Boolean);
   return [docs, ...maps].filter(Boolean).join("\n\n");
 }
 

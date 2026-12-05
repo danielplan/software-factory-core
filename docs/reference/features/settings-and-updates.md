@@ -9,14 +9,14 @@
 Settings (`#settings`) is about the factory itself. Its sections are in six
 tabs, one shown at a time, each at its own address (`#settings/<tab>`):
 
-| Tab           | What is in it                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Connections   | where work is tracked (the board, with its columns matched to the stages), the live app                                       |
-| Stages        | the order of the stages; a clash between two is asked here                                                                    |
-| AI models     | a model for talking, one for making prototypes and one for the builder; thinking before talking; the builder's cards at once  |
-| Updates       | taking the newest work from GitHub, upgrading to a newer Kobble, What's new                                                   |
-| This computer | the language Kobble speaks here; the desktop start                                                                            |
-| Advanced      | the factory's own programs, and every other settings group: the usage log, the team's own extensions, an extension's settings |
+| Tab           | What is in it                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connections   | where work is tracked (the board, with its columns matched to the stages), the live app                                                        |
+| Stages        | the order of the stages; a clash between two is asked here                                                                                     |
+| AI models     | a model for talking, one for making prototypes and one for the builder; thinking before talking and before making; the builder's cards at once |
+| Updates       | taking the newest work from GitHub, upgrading to a newer Kobble, What's new                                                                    |
+| This computer | the language Kobble speaks here; the desktop start                                                                                             |
+| Advanced      | the factory's own programs, and every other settings group: the usage log, the team's own extensions, an extension's settings                  |
 
 A settings group has a topic, its `.env` file and its fields. The team's
 settings are in `factory/team.env`, in git; each person's own, with their
