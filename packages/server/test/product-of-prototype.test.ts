@@ -120,11 +120,11 @@ test("what a copy changed and has not committed yet", () => {
   assert.deepEqual(changedIn(join(tmpdir(), "not-a-copy-at-all")), []);
 });
 
-test("a change in the maker's own conversation is only the change, no maps or problem again", () => {
+test("a change in the maker's own conversation is only the change, no maps or idea again", () => {
   const exploration = {
     id: "X-1",
     title: "Readings",
-    problem: "Old readings look fresh",
+    idea: "Old readings look fresh",
   } as never;
   const made = {
     key: "A",
@@ -142,10 +142,10 @@ test("a change in the maker's own conversation is only the change, no maps or pr
     continued: true,
   });
   assert.match(continued, /^Change prototype A .*since when/);
-  assert.doesNotMatch(continued, /A map of Shop|The problem:|This prototype:/);
+  assert.doesNotMatch(continued, /A map of Shop|The idea, in|This prototype:/);
   const fresh = askFor(exploration, board, made, more);
   assert.match(fresh, /A map of Shop/);
-  assert.match(fresh, /The problem: Old readings look fresh/);
+  assert.match(fresh, /The idea, in the team's words: Old readings look fresh/);
   // A new prototype always gets everything.
   assert.match(
     askFor(exploration, board, made, {

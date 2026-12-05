@@ -1,4 +1,4 @@
-// A quick question answered by voice (decision 0045): which of its answers
+// A quick question answered by voice (decision 0046): which of its answers
 // the person means by what they said, and how the kobold says the answers
 // out loud. Plain rules, in the call's languages, so they are checked.
 

@@ -27,7 +27,7 @@ const LEAST_SPEC = 400;
 
 export type SpecInput = {
   exploration: Exploration;
-  // The fixed summary: problem, question, agreed prototype, what was learned.
+  // The fixed summary: idea, question, agreed prototype, what was learned.
   summary: string;
   // The agreed prototype's branch; none when the idea changes no screen.
   branch?: string;

@@ -16,7 +16,7 @@ it. The models are a one-time download of about 0.8 GB.
 A quick question of Doodle's is answered by voice too: its answers are
 said, the one heard lights up while the owner speaks, and a clear answer
 counts as a tap
-([decision 0045](../../decisions/0045-quick-questions-by-voice.md)).
+([decision 0046](../../decisions/0046-quick-questions-by-voice.md)).
 
 ## Rules that must hold
 

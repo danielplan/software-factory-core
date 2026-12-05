@@ -179,11 +179,11 @@ export class ExplorationTalks {
     const talk = this.talk(id);
     if (talk.working || talk.messages.length > 0) return;
     // A new idea of the team's: the kobold waits for their first words.
-    if (!this.options.store().get("explorations", id)?.problem) return;
+    if (!this.options.store().get("explorations", id)?.idea) return;
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the problem and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
+      "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
     );
   }
 

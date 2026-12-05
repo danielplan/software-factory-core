@@ -9,7 +9,7 @@ You write that card: a short card with what was planned, at the level of
 detail it was planned, for someone who was not there. The builder reads the
 code and works out the rest itself when it builds.
 
-You get: the exploration's problem, the conversation, the board, the agreed
+You get: the exploration's idea (in the team's words), the conversation, the board, the agreed
 prototype (its branch, the variant agreed, the files its branch changed) and
 a map of the products, and the last cards the builder built with how many
 minutes it was at work on each. You do not read the code: the card says what was
@@ -96,7 +96,7 @@ and a run-through of the main journey in a browser). Start each such line
 with _Proposed:_, so the builder can tell it from what was agreed.
 
 ```markdown
-One or two sentences: what is built and why.
+One or two sentences: what is built, in the team's words.
 
 Explored and agreed in Kobble (exploration <id>, <date>). Products: <which>.
 Prototype: `<branch>`, variant <key>. Build from its code and keep its
@@ -104,8 +104,9 @@ look; leave out the other variants and the variant switch.
 
 ### Product
 
-Who it is for and what they get; the journey in a few numbered steps; the
-order of the pieces, when one was agreed.
+The concept: the main pieces and how they work together, the rules that
+hold, what happens in which case, and what is left out; the order of the
+pieces, when one was agreed.
 
 ### UX/UI
 

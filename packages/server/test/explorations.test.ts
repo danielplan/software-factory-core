@@ -35,7 +35,7 @@ test("the list: being explored with the board in small and the kobold's line, wa
     assert.deepEqual(
       x1?.things.map((t) => [t.id, t.agreed]),
       [
-        ["problem", false],
+        ["idea", false],
         ["choice-1", false],
         ["diagram-1", false],
         ["prototype-a", false],
@@ -54,7 +54,7 @@ test("the list: being explored with the board in small and the kobold's line, wa
       [["X-3", ["Noah"]]],
     );
     const page = await factory.page("X-1");
-    assert.equal(page.board.things[0]?.kind, "problem");
+    assert.equal(page.board.things[0]?.kind, "idea");
     assert.deepEqual(page.tests.B, {
       id: "T-0003",
       status: "done",
@@ -88,12 +88,9 @@ test("starting one, the kobold draws on the board with its tools and points at w
           { title: "After paying", diagram: "flowchart LR\n A --> B" },
         ],
         ["add_note", { text: "Noah checks his email first" }],
-        ["link", { from: "problem", to: "choice-1", label: "asks" }],
+        ["link", { from: "idea", to: "choice-1", label: "asks" }],
         ["point_at", { id: "choice-1" }],
-        [
-          "name_exploration",
-          { problem: "Guests are not sure the order worked." },
-        ],
+        ["name_exploration", { idea: "Guests are not sure the order worked." }],
       ],
       reply: "I put two ways on the board. What matters most to Noah?",
     },
@@ -104,10 +101,10 @@ test("starting one, the kobold draws on the board with its tools and points at w
           { id: "choice-1", options: [{ key: "B", name: "An SMS" }] },
         ],
         ["group_things", { title: " What guests see ", ids: ["note-1"] }],
-        ["unlink", { from: "problem", to: "choice-1" }],
+        ["unlink", { from: "idea", to: "choice-1" }],
         ["remove_thing", { id: "diagram-1" }],
         ["look_at_board", {}],
-        ["remove_thing", { id: "problem" }],
+        ["remove_thing", { id: "idea" }],
       ],
       reply: "Changed B.",
     },
@@ -117,12 +114,12 @@ test("starting one, the kobold draws on the board with its tools and points at w
     const started = await factory.settled("X-3");
     assert.equal(started.exploration.status, "exploring");
     assert.equal(
-      started.exploration.problem,
+      started.exploration.idea,
       "Guests are not sure the order worked.",
     );
     assert.deepEqual(
       started.board.things.map((t) => t.id),
-      ["problem", "choice-1", "diagram-1", "note-1"],
+      ["idea", "choice-1", "diagram-1", "note-1"],
     );
     assert.deepEqual(
       started.board.links.map((l) => l.label),
@@ -162,7 +159,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     assert.equal(second.session?.resume, true);
     assert.match(
       factory.answers[1]?.[5] ?? "",
-      /The problem stays on the board/,
+      /The idea card stays on the board/,
     );
     const kept = readFileSync(
       join(factory.store.root, "explorations", "X-3", "conversation.md"),
@@ -203,7 +200,7 @@ test("another idea that comes up, the kobold parks it as an exploration of its o
           "add_exploration",
           {
             title: "A shared marketplace",
-            problem: "Teams cannot share their extensions with each other.",
+            idea: "Teams cannot share their extensions with each other.",
           },
         ],
       ],
@@ -294,7 +291,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     );
     const made = await factory.press("", {
       title: "Gift notes",
-      problem: "People want a note.",
+      idea: "People want a note.",
       persona: "mia",
     });
     assert.equal((made.body.exploration as { id: string }).id, "X-4");

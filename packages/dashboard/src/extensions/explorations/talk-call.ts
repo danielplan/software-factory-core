@@ -1,5 +1,5 @@
 // The voice call of an exploration's chat, for the parts under its
-// messages that are answered by voice too (decision 0045): what the person
+// messages that are answered by voice too (decision 0046): what the person
 // is saying now, while they speak in a call.
 
 import { createContext, useContext, useSyncExternalStore } from "react";

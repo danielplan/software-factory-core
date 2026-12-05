@@ -25,7 +25,7 @@ export function useKoboldCall(
   useEffect(() => {
     call.sendTo(async (text, language) => {
       onSent();
-      // An open quick question clearly answered is a tap (decision 0045).
+      // An open quick question clearly answered is a tap (decision 0046).
       const ask = openAsk(page.talk.messages);
       const tap = ask ? voiceAnswer(ask, text, t) : null;
       if (ask && tap) {

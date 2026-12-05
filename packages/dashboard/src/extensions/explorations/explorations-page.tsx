@@ -101,16 +101,16 @@ function exampleOf(e: TFunction): ExplorationRow {
     id: "X-0",
     title: "",
     status: "exploring",
-    problem: "",
+    idea: "",
     work: null,
     personas: [],
     signals: 0,
     things: [
       {
-        id: "problem",
-        kind: "problem",
+        id: "idea",
+        kind: "idea",
         agreed: false,
-        label: e("explore.example.problem"),
+        label: e("explore.example.idea"),
       },
       {
         id: "choice",
@@ -132,7 +132,7 @@ function exampleOf(e: TFunction): ExplorationRow {
       },
     ],
     links: [
-      { from: "problem", to: "choice" },
+      { from: "idea", to: "choice" },
       { from: "choice", to: "a" },
       { from: "choice", to: "b" },
     ],

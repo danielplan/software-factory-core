@@ -1,7 +1,7 @@
 // What a person does with an exploration: start one that waits, make a new
 // one for an idea of the team's, drop it, agree to a prototype (or take it
 // back), and hand off the agreed prototype: handoff.md beside it and a
-// GitHub issue on the connected board with the problem, the agreed
+// GitHub issue on the connected board with the idea, the agreed
 // prototype's branch and what was learned.
 
 import {
@@ -59,7 +59,7 @@ export function startExploration(store: KobbleStore, id: string): boolean {
 
 const newSchema = z.object({
   title: z.string().trim().min(1, "Say what to explore."),
-  problem: z.string().trim().default(""),
+  idea: z.string().trim().default(""),
   persona: z.string().optional(),
   // A Backlog issue of the board it starts from.
   issue: z.number().int().positive().optional(),
@@ -77,7 +77,7 @@ export function newExploration(
   const parsed = newSchema.safeParse(body);
   if (!parsed.success)
     throw new Refused(parsed.error.issues.map((i) => i.message).join(" "));
-  const { title, problem, persona, issue } = parsed.data;
+  const { title, idea, persona, issue } = parsed.data;
   if (persona && !personas?.get(persona))
     throw new Refused(`There is no persona “${persona}”.`);
   const taken = issue
@@ -92,7 +92,7 @@ export function newExploration(
     personas: persona ? [persona] : [],
     signals: [],
     heard: [],
-    problem: problem || title,
+    idea: idea || title,
     created: now.toISOString(),
     work: null,
     ...(issue ? { issue } : {}),
@@ -103,7 +103,7 @@ export function newExploration(
 // exploration is; what the kobold is told.
 export function parkIdea(
   on: { store: () => KobbleStore; onChange: () => void },
-  idea: { title: string; problem: string },
+  idea: { title: string; idea: string },
 ): string {
   const parked = newExploration(on.store(), idea, null);
   on.onChange();
@@ -122,7 +122,7 @@ export function freshExploration(
     .find(
       (one) =>
         one.status === "exploring" &&
-        !one.problem &&
+        !one.idea &&
         one.signals.length === 0 &&
         !one.issue &&
         store.conversation(one.id).messages.length === 0,
@@ -135,7 +135,7 @@ export function freshExploration(
     personas: [],
     signals: [],
     heard: [],
-    problem: "",
+    idea: "",
     created: now.toISOString(),
     work: null,
   });
@@ -358,16 +358,16 @@ async function handedOffCard(
   return card;
 }
 
-// The exploration's title or problem, as the kobold renames it.
+// The exploration's title or idea, as the kobold names it.
 export function renameExploration(
   store: KobbleStore,
   id: string,
-  { title, problem }: { title?: string; problem?: string },
+  { title, idea }: { title?: string; idea?: string },
 ): void {
   const exploration = open(store, id);
   store.put("explorations", {
     ...exploration,
     title: title?.trim() || exploration.title,
-    problem: problem?.trim() || exploration.problem,
+    idea: idea?.trim() || exploration.idea,
   });
 }
