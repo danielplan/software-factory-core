@@ -14,6 +14,10 @@
     "change": "Cambialo",
     "confirmed": "Confermato",
     "picked": "Scelto: {{picked}}",
-    "answeredOwn": "Hai risposto con parole tue"
+    "answeredOwn": "Hai risposto con parole tue",
+    "isRight": "È giusto così?",
+    "ownPlaceholder": "Dillo a modo tuo, Invio per inviare",
+    "none": "Nessuna di queste",
+    "pickAny": "Scegli quante vuoi"
   }
 }

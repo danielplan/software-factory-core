@@ -13,6 +13,10 @@
     "change": "Ändern",
     "confirmed": "Bestätigt",
     "picked": "Gewählt: {{picked}}",
-    "answeredOwn": "In eigenen Worten beantwortet"
+    "answeredOwn": "In eigenen Worten beantwortet",
+    "isRight": "Stimmt das so?",
+    "ownPlaceholder": "In eigenen Worten, Enter sendet",
+    "none": "Nichts davon",
+    "pickAny": "Beliebig viele wählen"
   }
 }

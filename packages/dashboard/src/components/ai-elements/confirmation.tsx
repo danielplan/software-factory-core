@@ -1,6 +1,6 @@
 // A statement to confirm with a yes or a change, after shadcn's AI
-// Elements Confirmation pattern: an Item with the statement and its two
-// buttons.
+// Elements Confirmation pattern: an Item on a light tint, with a small
+// label ("Is this right?"), the statement and its two buttons.
 
 import type { ComponentProps, ReactNode } from "react";
 
@@ -20,21 +20,29 @@ export function Confirmation({
 }: Readonly<ComponentProps<typeof Item>>) {
   return (
     <Item
-      variant="outline"
       size="sm"
-      className={cn("bg-card", className)}
+      className={cn(
+        "max-w-[440px] rounded-xl border-transparent bg-[#8b8ff0]/8",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export function ConfirmationTitle({
+  label,
   title,
   description,
-}: Readonly<{ title: ReactNode; description?: ReactNode }>) {
+}: Readonly<{ label?: ReactNode; title: ReactNode; description?: ReactNode }>) {
   return (
     <ItemContent>
-      <ItemTitle className="w-full text-[13px]">{title}</ItemTitle>
+      {label !== undefined && (
+        <span className="text-[11.5px] font-medium text-[#5b5fd6]">
+          {label}
+        </span>
+      )}
+      <ItemTitle className="w-full text-[13px] leading-snug">{title}</ItemTitle>
       {description !== undefined && (
         <ItemDescription className="text-xs">{description}</ItemDescription>
       )}

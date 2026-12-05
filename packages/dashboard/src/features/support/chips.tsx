@@ -1,7 +1,7 @@
-// Small pieces of the chat: the quick replies as chips (shadcn AI
-// Elements' Suggestion pattern), and the kobold thinking.
+// Small pieces of the chat: the quick replies, one per row (the shared
+// Choices, decision 0044), and the kobold thinking.
 
-import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
+import { Choices } from "@/components/ai-elements/choices";
 import { KoboldHead } from "@/components/kobold-face";
 
 export function Chips({
@@ -14,20 +14,17 @@ export function Chips({
   align?: "start" | "end";
 }>) {
   return (
-    <Suggestions className={align === "end" ? "justify-end" : "justify-start"}>
-      {choices.map((choice, at) => (
-        <Suggestion
-          key={choice}
-          onClick={() => {
-            onPick(choice);
-          }}
-          style={{ animationDelay: `${String(at * 60)}ms` }}
-          className="min-h-0 px-2.5 py-1 text-[12px] font-normal text-foreground-2 hover:border-[#c7cbfb] hover:bg-[#8b8ff0]/8 motion-safe:animate-rise"
-        >
-          {choice}
-        </Suggestion>
-      ))}
-    </Suggestions>
+    <Choices
+      className={
+        align === "end"
+          ? "w-[85%] self-end motion-safe:animate-rise"
+          : "w-[85%] self-start motion-safe:animate-rise"
+      }
+      choices={choices.map((label) => ({ label }))}
+      onAnswer={([choice]) => {
+        if (choice) onPick(choice);
+      }}
+    />
   );
 }
 

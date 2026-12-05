@@ -30,7 +30,7 @@ test("a quick question has two to four short, different answers; a goal is confi
     question: " Who is it for? ",
     about: "Who it's for",
     chips: [
-      { label: "Owners", line: " the shop's owner " },
+      { label: "Owners", line: " the shop's owner ", icon: "person" },
       { label: "Staff" },
     ],
   });
@@ -41,7 +41,10 @@ test("a quick question has two to four short, different answers; a goal is confi
     kind: "answers",
     question: "Who is it for?",
     about: "Who it's for",
-    chips: [{ label: "Owners", line: "the shop's owner" }, { label: "Staff" }],
+    chips: [
+      { label: "Owners", line: "the shop's owner", icon: "person" },
+      { label: "Staff" },
+    ],
   });
   const refused = (more: object) => () =>
     askOf(store, "X-1", { kind: "answers", question: "Who?", ...more });

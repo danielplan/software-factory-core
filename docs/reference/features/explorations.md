@@ -216,8 +216,9 @@ leaves them out); the page words each step by its name (`explore.steps`). A
 turn Kobble starts itself opens with what started it, as its first step.
 
 The chat is built on shadcn's AI Elements patterns
-(`components/ai-elements/`: Chat, Message, Prompt Input, Task, Suggestion,
-Confirmation), as Sprocket's window and the setup coach's are: the thread
+(`components/ai-elements/`: Chat, Message, Prompt Input, Task, Choices,
+Confirmation), as Sprocket's window and the setup coach's are (Sprocket's
+quick replies are the same Choices rows): the thread
 follows the answer while it is written as long as the person stays at the
 newest words, with a button back to them; the steps fold as a Task.
 
@@ -276,10 +277,16 @@ that shapes the product and should stay in view is a choice on the board
   this right as written?", one detail ("15 or 30 minutes?") or which of a
   few short readings the person meant. Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it; one is picked, several only when the
-  question asks for more), always with **Own words…**, which puts the
-  cursor in the chat's box; and **confirm**, a statement with **Yes,
-  that's right** and **Change it** (the cursor again). A question longer
+  optional short line under it and an optional icon from a short list of
+  plain words, `ASK_ICONS`; one is picked, several only when the question
+  asks for more), shown one per row in one quiet group, 1 to 4 picking a
+  row while nobody writes, always with **Own words…** as the last row,
+  written right there and sent as a message; several ticked are sent
+  together, or **None of these**; and **confirm**, a statement on a light
+  tint under "Is this right?", with **Yes, that's right** and **Change
+  it** (the cursor goes to the chat's box); once confirmed, the statement
+  stays quietly above "Confirmed"
+  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
   or with more answers than that is refused, so Doodle says it again.
 - **On the board**: choices between ways the product could go, with
   their trade-offs; decisions worth seeing again at hand-off; what the

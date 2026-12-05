@@ -1,11 +1,12 @@
-// A quick question of Doodle's under its message (decision 0029): a few
-// short answers to tap (Suggestion) or a statement to confirm
-// (Confirmation), and always "Own words…", which puts the cursor in the
-// chat's box. A tap sends a normal message of the person's; then it folds
-// to what was picked, or to "answered in your own words" once they wrote
-// something else. It cannot be answered twice.
+// A quick question of Doodle's under its message (decisions 0029, 0044): a
+// few short answers to tap, one per row (Choices), or a statement to
+// confirm (Confirmation, where "Change it" puts the cursor in the chat's
+// box). "Own words…" is written in the last row and sent as a message. A
+// tap sends a normal message of the person's; then it folds to what was
+// picked, or to "answered in your own words" once they wrote something
+// else. It cannot be answered twice.
 
-import { Check, PenLine } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,8 +17,8 @@ import {
   ConfirmationActions,
   ConfirmationTitle,
 } from "@/components/ai-elements/confirmation";
-import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
-import { Button } from "@/components/ui/button";
+import { ChoiceIconOf } from "@/components/ai-elements/choice-icons";
+import { Choices } from "@/components/ai-elements/choices";
 
 import { type Ask, foldedWords, pickedWords } from "./ask-words";
 
@@ -30,7 +31,7 @@ export function AskWidget({
 }: Readonly<{ id: string; ask: Ask; onOwnWords: () => void }>) {
   if (ask.answered) return <Folded ask={ask} />;
   return ask.kind === "answers" ? (
-    <AnswersAsk id={id} ask={ask} onOwnWords={onOwnWords} />
+    <AnswersAsk id={id} ask={ask} />
   ) : (
     <ConfirmAsk id={id} ask={ask} onOwnWords={onOwnWords} />
   );
@@ -61,75 +62,36 @@ function useAnswer(id: string, ask: Ask) {
   return { sending, problem, answer };
 }
 
-function AnswersAsk({
-  id,
-  ask,
-  onOwnWords,
-}: Readonly<{ id: string; ask: Answers; onOwnWords: () => void }>) {
-  const t = useTranslation().t;
+function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
   const { sending, problem, answer } = useAnswer(id, ask);
-  const [ticked, setTicked] = useState<string[]>([]);
-  const several = ask.several === true;
-  const pick = (label: string) => {
-    if (!several) {
-      answer([label], pickedWords(ask, [label]));
-      return;
-    }
-    setTicked((was) =>
-      was.includes(label)
-        ? was.filter((one) => one !== label)
-        : [...was, label],
+  const [writing, setWriting] = useState<string | null>(null);
+  const own = (text: string) => {
+    setWriting(null);
+    post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
+      (error: unknown) => {
+        setWriting(messageOf(error));
+      },
     );
   };
   return (
     <div className="grid gap-1.5" aria-label={ask.question}>
-      <Suggestions>
-        {ask.chips.map((chip) => (
-          <Suggestion
-            key={chip.label}
-            disabled={sending}
-            aria-pressed={several ? ticked.includes(chip.label) : undefined}
-            className={
-              several && ticked.includes(chip.label)
-                ? "border-blue bg-blue/10"
-                : undefined
-            }
-            onClick={() => {
-              pick(chip.label);
-            }}
-          >
-            <span className="grid gap-0.5">
-              <span>{chip.label}</span>
-              {chip.line && (
-                <span className="text-[11px] font-normal text-muted-foreground">
-                  {chip.line}
-                </span>
-              )}
-            </span>
-          </Suggestion>
-        ))}
-        <Suggestion variant="ghost" disabled={sending} onClick={onOwnWords}>
-          <PenLine aria-hidden className="size-3.5" />
-          {t("chat.ask.ownWords")}
-        </Suggestion>
-      </Suggestions>
-      {several && (
-        <Button
-          type="button"
-          size="sm"
-          variant="blue"
-          className="justify-self-start"
-          disabled={sending || ticked.length === 0}
-          onClick={() => {
-            answer(ticked, pickedWords(ask, ticked));
-          }}
-        >
-          {t("chat.ask.send", { count: ticked.length })}
-        </Button>
-      )}
-      {problem && (
+      <Choices
+        keys
+        several={ask.several === true}
+        disabled={sending}
+        choices={ask.chips.map((chip) => ({
+          label: chip.label,
+          line: chip.line,
+          icon: chip.icon ? <ChoiceIconOf icon={chip.icon} /> : undefined,
+        }))}
+        onAnswer={(picked) => {
+          answer(picked, pickedWords(ask, picked));
+        }}
+        onOwnWords={own}
+      />
+      {(problem ?? writing) && (
         <p role="alert" className="text-xs text-destructive">
-          {problem}
+          {problem ?? writing}
         </p>
       )}
     </div>
@@ -150,6 +112,7 @@ function ConfirmAsk({
   return (
     <Confirmation>
       <ConfirmationTitle
+        label={t("chat.ask.isRight")}
         title={ask.statement}
         description={ask.goal ? t("chat.ask.goal") : undefined}
       />
@@ -181,16 +144,24 @@ function ConfirmAsk({
   );
 }
 
-// Answered: what was picked, or that they said it in their own words.
+// Answered: what was picked, or that they said it in their own words; a
+// statement confirmed stays, quietly, so what was agreed is still read.
 function Folded({ ask }: Readonly<{ ask: Ask }>) {
   const t = useTranslation().t;
   const answered = ask.answered;
   if (!answered) return null;
   const words = foldedWords(ask, answered, t);
   return (
-    <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-      <Check aria-hidden className="size-3.5" />
-      {words}
-    </p>
+    <div className="grid gap-1.5">
+      {ask.kind === "confirm" && (
+        <p className="border-l-2 border-border py-px pl-2.5 text-foreground-2">
+          {ask.statement}
+        </p>
+      )}
+      <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+        <Check aria-hidden className="size-3.5 text-green-600" />
+        {words}
+      </p>
+    </div>
   );
 }
