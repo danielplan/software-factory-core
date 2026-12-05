@@ -136,11 +136,16 @@ function jobOf(message: CoachMessage): TinkerJob {
 }
 
 // Tinker's last words for the team: without the lines for the factory (the
-// states it made, the page it opens on).
+// states it made, the page it opens on) and for the build (its files and
+// libraries, with the list under them).
 export function spokenOf(said: string): string {
-  const spoken = said
-    .split("\n")
-    .filter((line) => !/^\W*(States|Opens at):/i.test(line.trim()))
-    .join("\n");
-  return lastWords(spoken);
+  const kept: string[] = [];
+  let forBuild = false;
+  for (const line of said.split("\n")) {
+    const text = line.trim();
+    if (/^\W*For the build:/i.test(text)) forBuild = true;
+    else if (forBuild && !/^([-*]|\d+\.)\s/.test(text)) forBuild = false;
+    if (!forBuild && !/^\W*(States|Opens at):/i.test(text)) kept.push(line);
+  }
+  return lastWords(kept.join("\n"));
 }

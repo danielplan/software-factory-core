@@ -99,7 +99,10 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
 - **Tinker is a member of the exploration's chat.** It posts its own message
   when it starts, which stays live while it works (what it does now, a
   clock, the changes next in line) and turns into "Changed prototype B.
-  It's on the board." with its last words and the time it took, or says
+  It's on the board." with its last words (one or two plain sentences on
+  what the team can now see and where; the files and libraries go on a
+  `For the build:` line kept with the version, never shown in the chat)
+  and the time it took, or says
   plainly that it could not, or that it does not start. Doodle takes no
   turn for it: it hears what Tinker did with the team's next words, and
   what to change next is the team's call (`tinker-chat.ts`; the message
