@@ -13,7 +13,8 @@ import type { NewSignal } from "./signals.ts";
 
 export type Idea = {
   title: string;
-  problem: string;
+  // The idea in the team's own words.
+  idea: string;
   // A persona's id, when one fits.
   persona?: string;
 };

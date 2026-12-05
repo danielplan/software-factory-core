@@ -5,13 +5,13 @@
   "cannotRead": "This exploration cannot be read",
   "didNotWork": "That did not work",
   "example": {
-    "problem": "Customers can’t pay by card",
+    "idea": "Customers pay by card",
     "choice": "How do they pay?",
     "a": "A: Pay in the app",
     "b": "B: A payment link"
   },
   "nothingYet": "Nothing explored yet",
-  "whatItIs": "An exploration is a board you work on with the kobold: what the problem really is, a few ways to solve it, and a prototype for each. The one you agree on goes to the factory.",
+  "whatItIs": "An exploration is a board you work on with the kobold: your idea, a few ways it could work, and a prototype for each. The one you agree on goes to the factory.",
   "exploreSignal": "Explore a signal",
   "ownIdea": "Start from your own idea",
   "beingExplored": "Being explored",
@@ -67,10 +67,10 @@
     "toTry_one": "1 prototype to try",
     "toTry_other": "{{count}} prototypes to try",
     "choosing": "Choosing a way",
-    "understanding": "Understanding the problem"
+    "understanding": "Understanding the idea"
   },
   "kinds": {
-    "problem": "The problem",
+    "idea": "Your idea",
     "heard": "What we heard",
     "note": "Note",
     "choice": "Choice",
@@ -117,7 +117,7 @@
     "stepsAsExpected": "{{good}} of {{all}} steps as expected",
     "testUnfinished": "The test did not finish",
     "testing": "Testing…",
-    "problemHere": "The kobold writes the problem here.",
+    "ideaHere": "The kobold writes your idea here, in your words.",
     "running": "{{title}}, running",
     "fileUnreadable": "The file could not be read.",
     "pasted": "Pasted picture",

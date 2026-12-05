@@ -5,13 +5,13 @@
   "cannotRead": "Non riesco a leggere questa esplorazione",
   "didNotWork": "Non ha funzionato",
   "example": {
-    "problem": "I clienti non possono pagare con la carta",
+    "idea": "I clienti pagano con la carta",
     "choice": "Come pagano?",
     "a": "A: Pagare nell'app",
     "b": "B: Un link di pagamento"
   },
   "nothingYet": "Ancora niente di esplorato",
-  "whatItIs": "Un'esplorazione è una lavagna su cui lavori con il kobold: qual è davvero il problema, qualche modo per risolverlo e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica.",
+  "whatItIs": "Un'esplorazione è una lavagna su cui lavori con il kobold: la tua idea, qualche modo in cui può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica.",
   "exploreSignal": "Esplora un segnale",
   "ownIdea": "Parti da una tua idea",
   "beingExplored": "In esplorazione",
@@ -68,10 +68,10 @@
     "toTry_other": "{{count}} prototipi da provare",
     "toTry_many": "{{count}} prototipi da provare",
     "choosing": "Si sceglie una strada",
-    "understanding": "Si capisce il problema"
+    "understanding": "Si capisce l'idea"
   },
   "kinds": {
-    "problem": "Il problema",
+    "idea": "La tua idea",
     "heard": "Cosa abbiamo sentito",
     "note": "Nota",
     "choice": "Scelta",
@@ -118,7 +118,7 @@
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
     "testUnfinished": "Il test non è finito",
     "testing": "Test in corso…",
-    "problemHere": "Il kobold scrive qui il problema.",
+    "ideaHere": "Il kobold scrive qui la vostra idea, con le vostre parole.",
     "running": "{{title}}, in funzione",
     "fileUnreadable": "Non riesco a leggere il file.",
     "pasted": "Immagine incollata",

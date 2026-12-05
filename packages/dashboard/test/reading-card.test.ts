@@ -17,10 +17,10 @@ const pageWith = (
 ) =>
   ({
     exploration: { status },
-    // The problem is always on the board; the explorer draws the rest.
+    // The idea card is always on the board; the explorer draws the rest.
     board: {
       things: [
-        { kind: "problem" },
+        { kind: "idea" },
         ...Array.from({ length: things }, () => ({ kind: "note" })),
       ],
     },

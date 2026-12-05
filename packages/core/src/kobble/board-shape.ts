@@ -1,6 +1,6 @@
 // A board.json in the first shape (a question, options, prototypes and
 // notes in lists) read as the board it is now: things joined by arrows.
-// The problem comes first, then the choice with its options, a prototype
+// The idea comes first, then the choice with its options, a prototype
 // for each option that has one (an arrow from the choice, labelled with
 // its letter), and the notes beside the choice.
 
@@ -34,7 +34,7 @@ export function fromEarlier(data: unknown): unknown {
   if (!earlier.success) return null;
   const { question, options, prototypes, notes } = earlier.data;
   const fresh = { agreed: false, place: null, by };
-  const things: Thing[] = [{ id: "problem", kind: "problem", ...fresh }];
+  const things: Thing[] = [{ id: "idea", kind: "idea", ...fresh }];
   const links: Board["links"] = [];
   if (question || options.length > 0) {
     things.push({
@@ -45,7 +45,7 @@ export function fromEarlier(data: unknown): unknown {
       options,
       chosen: prototypes.find((one) => one.agreed)?.key ?? null,
     });
-    links.push({ id: "l-problem", from: "problem", to: "choice", label: "" });
+    links.push({ id: "l-idea", from: "idea", to: "choice", label: "" });
   }
   for (const made of prototypes) {
     const id = `proto-${made.key.toLowerCase()}`;

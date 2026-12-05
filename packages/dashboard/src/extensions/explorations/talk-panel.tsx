@@ -131,7 +131,7 @@ function TalkBox({
   return (
     <TypeBox
       box={box}
-      fresh={!page.exploration.problem}
+      fresh={!page.exploration.idea}
       text={text}
       onText={setText}
       busy={busy}
