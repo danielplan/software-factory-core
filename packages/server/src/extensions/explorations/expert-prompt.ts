@@ -1,5 +1,5 @@
 // What the Expert is told when it looks: the moment it looks at (or the
-// team's question), the goal the team agreed with Doodle, the board, the plan card, every prototype (its branch
+// team's question), the board, the plan card, every prototype (its branch
 // and the pictures of it running, which it must open), the chat lately,
 // its points before with what the team did, and the team's house rules.
 // And how its answer is read back: the JSON block it ends with, one point
@@ -21,7 +21,6 @@ import { z } from "zod";
 import { inLanguage } from "../../language.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
-import { goalWords } from "./goals.ts";
 import { cardText } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { productPicture } from "./product-picture.ts";
@@ -54,9 +53,6 @@ export function expertPrompt(
   return [
     `Exploration ${id}, "${exploration.title}". ${momentWords(moment)}`,
     `Today is ${new Date().toISOString().slice(0, 10)}.`,
-    "",
-    "## The goal (Doodle settles it with the team; check the plan against it, never ask about it)",
-    goalWords(exploration),
     "",
     "## The board",
     boardText(exploration, board),

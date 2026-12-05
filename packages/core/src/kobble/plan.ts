@@ -136,6 +136,3 @@ export type PlanArea = (typeof PLAN_AREAS)[number];
 // What the team decided about the Expert's points while the plan is worked
 // out, and the house rules it led to (expert-records.ts).
 export * from "./expert-records.ts";
-
-// The goal behind an exploration, on the Goal card beside its problem.
-export * from "./goal.ts";
