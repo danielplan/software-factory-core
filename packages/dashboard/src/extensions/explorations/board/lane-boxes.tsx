@@ -92,10 +92,13 @@ export function LiveTip({
       className="absolute grid content-start gap-1.5"
       style={placed(rect)}
     >
-      <div className="flex min-w-0 items-center gap-2 text-xs">
-        <span className="min-w-0 truncate font-semibold text-foreground">
-          {ideaName(box, made)}
-        </span>
+      <div className="flex min-w-0 items-center gap-2 text-xs empty:hidden">
+        {/* Compared, each idea is a card titled with its name already. */}
+        {!tip.pick && (
+          <span className="min-w-0 truncate font-semibold text-foreground">
+            {ideaName(box, made)}
+          </span>
+        )}
         <Changes idea={box.idea} acts={tip.acts} />
         <Picked idea={box.idea} />
       </div>
