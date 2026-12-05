@@ -14,6 +14,7 @@ import { Changes, ideaName, Picked, placed } from "./idea-boxes";
 import type { LaneBox } from "./lane";
 import type { LaneSize, Rect } from "./lane-size";
 import type { VersionActs } from "./prototype-history";
+import { IconTip } from "./icon-tip";
 import { OnYourPhone } from "./prototype-phone";
 import { Shown, shownOf } from "./prototype-view";
 import type { Made } from "./history-rows";
@@ -75,7 +76,6 @@ export function LiveTip({
   rect,
   tip,
 }: Readonly<{ box: LaneBox; rect: Rect; tip: Tip }>) {
-  const { t } = useTranslation();
   const { made, run } = tip;
   const about = made.variants?.find((one) => one.key === box.variant);
   const title = [made.key, box.variant, about?.name]
@@ -107,36 +107,69 @@ export function LiveTip({
         start={tip.start}
         picture={box.picture}
       />
-      <div className="flex flex-wrap items-center gap-1.5">
-        {url && (
+      <TipButtons box={box} tip={tip} url={url} title={title} />
+    </article>
+  );
+}
+
+// Under the running app, in one row: Open and the phone; while ideas are
+// compared, "Choose this one" first, with Open and the phone as icons (their
+// words in tooltips), so the row never wraps.
+function TipButtons({
+  box,
+  tip,
+  url,
+  title,
+}: Readonly<{ box: LaneBox; tip: Tip; url: string | null; title: string }>) {
+  const { t } = useTranslation();
+  const compact = tip.pick !== null;
+  const open = t("explore.board.versions.open");
+  return (
+    <div className="flex items-center gap-1.5">
+      {tip.pick && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="mr-auto"
+          disabled={tip.run?.making === true}
+          title={t("explore.board.lane.pickHint")}
+          onClick={() => {
+            tip.pick?.(box.variant);
+          }}
+        >
+          <CircleCheck aria-hidden />
+          {t("explore.board.lane.pick")}
+        </Button>
+      )}
+      {url &&
+        (compact ? (
+          <IconTip words={open}>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              className="size-[30px]"
+              aria-label={open}
+              asChild
+            >
+              <a href={url} target="_blank" rel="noreferrer">
+                <ExternalLink aria-hidden />
+              </a>
+            </Button>
+          </IconTip>
+        ) : (
           <Button size="sm" variant="outline" asChild>
             <a href={url} target="_blank" rel="noreferrer">
               <ExternalLink aria-hidden />
-              {t("explore.board.versions.open")}
+              {open}
             </a>
           </Button>
-        )}
-        <OnYourPhone
-          run={run}
-          title={title}
-          {...(box.variant ? { variant: box.variant } : {})}
-        />
-        {tip.pick && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto"
-            disabled={run?.making === true}
-            title={t("explore.board.lane.pickHint")}
-            onClick={() => {
-              tip.pick?.(box.variant);
-            }}
-          >
-            <CircleCheck aria-hidden />
-            {t("explore.board.lane.pick")}
-          </Button>
-        )}
-      </div>
-    </article>
+        ))}
+      <OnYourPhone
+        run={tip.run}
+        title={title}
+        compact={compact}
+        {...(box.variant ? { variant: box.variant } : {})}
+      />
+    </div>
   );
 }
