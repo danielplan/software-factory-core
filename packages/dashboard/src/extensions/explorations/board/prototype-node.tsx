@@ -24,6 +24,7 @@ import { Frame, useBoardDo } from "./frame";
 import { TestIt } from "./test-it";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
+import { laneOfIdea } from "./idea-cards";
 import { type Lane, laneOf } from "./lane";
 import type { Made } from "./history-rows";
 import { laneSize, laneWidth } from "./lane-size";
@@ -60,21 +61,22 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
-  const lane = laneOf(thing, page.exploration.id);
+  const card = cardOf(thing, data);
+  const { whole, lane } = card;
   const { acts, tip } = playOf(thing, act, {
     open,
     run,
     state,
     start: open && notes.reason === null ? tryStart : null,
-    variants: lane.variants,
+    variants: whole.variants,
   });
   const one =
-    lane.variants.length > 1 ? null : (thing.variants?.[0]?.key ?? "");
+    whole.variants.length > 1 ? null : (thing.variants?.[0]?.key ?? "");
   return (
     <Frame
       data={data}
-      title={thing.name}
-      tag={thing.key}
+      title={card.title}
+      tag={card.tag}
       width={laneWidth(lane, thing.screen)}
       glow={run?.making === true}
       action={one !== null && <BuildThis data={data} variant={one} />}
@@ -91,6 +93,21 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       </div>
     </Frame>
   );
+}
+
+// The card drawn: the whole prototype, or one idea compared (idea-cards.ts),
+// named after its idea.
+function cardOf(made: Made, data: ThingNode["data"]) {
+  const whole = laneOf(made, data.page.exploration.id);
+  const { idea } = data;
+  if (!idea) return { whole, lane: whole, title: made.name, tag: made.key };
+  const named = made.variants?.find((one) => one.key === idea.key);
+  return {
+    whole,
+    lane: laneOfIdea(whole, idea.key, idea.first),
+    title: named?.name ?? made.name,
+    tag: idea.key,
+  };
 }
 
 // What can be done in the lane: on an earlier version (go back, explore

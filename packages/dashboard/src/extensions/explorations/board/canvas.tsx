@@ -28,7 +28,8 @@ import type { ExplorationPage } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { useBoardDo } from "./frame";
-import { ownedByPerson, type ThingNode } from "./nodes";
+import { thingIdOf } from "./idea-cards";
+import { movedTo, ownedByPerson, type ThingNode } from "./nodes";
 import { PrototypeNode } from "./prototype-node";
 import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
@@ -88,18 +89,11 @@ function thingHandlers(
         ) as NodeChange<ThingNode>[],
       );
     },
-    onNodeDragStop: (
-      _event: unknown,
-      node: { id: string; position: { x: number; y: number } },
-    ) => {
+    onNodeDragStop: (_event: unknown, node: ThingNode | TopicNode) => {
       if (isFrame(node.id)) return;
+      // An idea's card moves its prototype (idea-cards.ts).
       void act("board", {
-        do: {
-          act: "move",
-          id: node.id,
-          x: node.position.x,
-          y: node.position.y,
-        },
+        do: { act: "move", ...movedTo(node as ThingNode) },
       });
     },
     onNodeClick: (event: React.MouseEvent, node: { id: string }) => {
@@ -108,7 +102,7 @@ function thingHandlers(
         !isFrame(node.id) &&
         !target.closest("button, a, input, textarea, iframe")
       )
-        onPick(node.id);
+        onPick(thingIdOf(node.id));
     },
   };
 }

@@ -29,10 +29,13 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   it changes the idea the team is on, whose box shows a quiet "3 changes";
   opening it lists them, newest first, each with **Go back to this**. A
   **new idea**, a different answer to compare, is made beside the one the
-  team is on: two ideas side by side, both running live, one row each, the
-  lane forking into them, each with **Choose this one** (these are the
-  prototype's variants), in one row with Open and the phone as icons whose
-  words show on hover. Keeping one keeps it as the baseline, as Doodle's
+  team is on: two ideas, both running live, each a card of its own titled
+  with its name, the cards together in one group (the prototype's topic, or
+  its name), the first card carrying the path the team came from; each has
+  **Choose this one** (these are the prototype's variants), in one row with
+  Open and the phone as icons whose words show on hover. The prototype is
+  still one thing: moving a card moves it
+  ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). Keeping one keeps it as the baseline, as Doodle's
   `keep_variant` does: the others go, with their code, in one short Tinker
   run; the choice they answer is marked with it, and what was picked over
   what sits on the idea kept. When the idea kept is the new one, the idea
@@ -43,7 +46,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   now. Only the live ideas run (**Open**, **On your phone**); the ones
   before are small pictures. Past four ideas on the path, the oldest fold
   into a stub ("3 earlier ideas") that lists their versions. The arrow from
-  the choice the ideas answer meets the lane at the fork. Under the lane a
+  the choice the ideas answer meets the first idea's card. Under the lane a
   slim footer: the made-up data shown on every screen, how it runs, its
   last persona test. With one idea, the lane is its one live screen,
   lightly framed. Keep is off while Tinker is on the prototype; kept while
