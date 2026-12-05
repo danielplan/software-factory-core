@@ -47,11 +47,9 @@ const personaTagSchema = z.object({
   face: faceSchema,
 });
 
-// The kinds of things on a board: every kind core's board knows, or one
-// unknown card makes the whole Explorations page unreadable.
-export const thingKindSchema = z.enum([
+// The kinds of things on a board.
+const thingKindSchema = z.enum([
   "problem",
-  "goal",
   "heard",
   "note",
   "choice",
@@ -60,9 +58,6 @@ export const thingKindSchema = z.enum([
   "concept",
   "picture",
   "file",
-  "link",
-  "sketch",
-  "mark",
 ]);
 
 // How far a part of the plan card is.

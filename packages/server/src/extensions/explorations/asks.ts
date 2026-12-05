@@ -15,8 +15,6 @@ import type { Talk } from "../../coach/talk.ts";
 import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
-import { explorationOf } from "./actions.ts";
-import { setGoal } from "./goals.ts";
 
 type Ask = NonNullable<Said["ask"]>;
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
@@ -33,19 +31,14 @@ export type Asked = {
   chips?: Chip[];
   several?: boolean;
   statement?: string;
-  goal?: boolean;
 };
 
 // The quick question as kept under Doodle's message, from what it gave;
-// refused with why when it does not fit (too many or too long answers, a
-// goal to confirm that is not written yet).
-export function askOf(
-  store: KobbleStore,
-  exploration: string,
-  asked: Asked,
-): Ask {
+// refused with why when it does not fit (too few, too many or too long
+// answers, nothing to confirm).
+export function askOf(asked: Asked): Ask {
   const id = `ask-${randomUUID().slice(0, 8)}`;
-  if (asked.kind === "confirm") return confirmOf(store, exploration, id, asked);
+  if (asked.kind === "confirm") return confirmOf(id, asked);
   const question = asked.question?.trim() ?? "";
   const chips = (asked.chips ?? []).map((chip) => ({
     label: chip.label.trim(),
@@ -83,28 +76,11 @@ function chipsRefused(chips: Chip[]): Record<string, string> {
   return refused;
 }
 
-// A statement to confirm; the goal on the Goal card when `goal`, in its
-// words when no other are given.
-function confirmOf(
-  store: KobbleStore,
-  exploration: string,
-  id: string,
-  asked: Asked,
-): Ask {
-  const goal = explorationOf(store, exploration).goal;
-  if (asked.goal && !goal?.text)
-    throw new Refused(
-      "Write the goal on the Goal card first (set_goal with its text), then ask them to confirm it.",
-    );
-  const statement =
-    asked.statement?.trim() || (asked.goal ? (goal?.text ?? "") : "");
+// A statement to confirm.
+function confirmOf(id: string, asked: Asked): Ask {
+  const statement = asked.statement?.trim() ?? "";
   if (!statement) throw new Refused("statement: say what they confirm");
-  return {
-    id,
-    kind: "confirm",
-    statement,
-    ...(asked.goal ? { goal: true } : {}),
-  };
+  return { id, kind: "confirm", statement };
 }
 
 // The words Doodle's message carries when it said nothing beside the
@@ -119,8 +95,7 @@ function withWords(text: string, ask: Ask): string {
   return words ? text : `${text}\n\n${askWords(ask)}`.trim();
 }
 
-// A tap on a quick question: what was picked, checked against it. The goal
-// it confirms is agreed, as when the person agrees to it on its card.
+// A tap on a quick question: what was picked, checked against it.
 export function answerAsk(
   on: { store: KobbleStore; talk: Talk; exploration: string },
   id: string,
@@ -131,8 +106,6 @@ export function answerAsk(
   if (!ask) throw new Refused("There is no such question in this chat.");
   if (ask.answered) throw new Refused("This question was answered already.");
   checkPicked(ask, picked);
-  if (ask.kind === "confirm" && ask.goal)
-    setGoal(on.store, on.exploration, { agreed: true });
   answered(on, (one) => one.id === id, { picked });
 }
 
@@ -194,7 +167,7 @@ export class Asking {
   // The `ask` tool: kept for the answer being written (a second one in the
   // same turn takes the first one's place).
   ask(id: string, asked: Asked): string {
-    const ask = askOf(this.on.store(), id, asked);
+    const ask = askOf(asked);
     this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
     return "It shows under your answer, to tap. Do not list the answers in your words; end your answer now and wait for theirs.";
   }
@@ -224,7 +197,7 @@ export class Asking {
     answeredInOwnWords(this.at(id));
   }
 
-  // A tap: checked, folded to what was picked (a goal confirmed is agreed),
+  // A tap: checked, folded to what was picked,
   // and any other open question folds as answered in their own words.
   tapped(id: string, ask: string, picked: string[]): void {
     answerAsk(this.at(id), ask, picked);

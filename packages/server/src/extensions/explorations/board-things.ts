@@ -14,7 +14,6 @@ import { Refused } from "../../refused.ts";
 import { extrasLines } from "./choice-modes.ts";
 import { differenceOf, noPickWords } from "./option-words.ts";
 import { ownLine } from "./own-lines.ts";
-import { goalWords } from "./goals.ts";
 import { prototypeWords } from "./prototype-words.ts";
 
 export type Option = { key: string; name: string; difference: string };
@@ -83,8 +82,8 @@ export function withThing(board: Board, thing: Thing): Board {
 
 export function withoutThing(board: Board, id: string): Board {
   const thing = thingOf(board, id);
-  if (thing.kind === "problem" || thing.kind === "goal")
-    throw new Refused(`The ${thing.kind} stays on the board: change it.`);
+  if (thing.kind === "problem")
+    throw new Refused("The problem stays on the board: change its words.");
   // A prototype the team did not agree on can go (a broken first version
   // is in nobody's way then); the agreed one is what is built, so it
   // stays until the agreement is taken back. Its branch stays either way.
@@ -218,21 +217,20 @@ export function agreed(board: Board, id: string, now: boolean): Board {
   };
 }
 
-// The problem, the goal right after it, and what we heard (with signals)
-// are on every board; the problem points to the first choice by default.
+// The problem, and what we heard when the exploration has signals, are on
+// every board; the problem points to the first choice when nothing else
+// does.
 export function completed(exploration: Exploration, board: Board): Board {
+  const fixed: Thing[] = [];
   const fresh = { agreed: false, place: null, by: "kobold" as const };
-  const missing = (kind: "problem" | "goal" | "heard") =>
-    board.things.some((one) => one.kind === kind)
-      ? []
-      : [{ id: kind, kind, ...fresh }];
-  const things = [
-    ...missing("problem"),
-    ...(exploration.heard.length > 0 ? missing("heard") : []),
-    ...board.things,
-  ];
-  const at = things.findIndex((one) => one.kind === "problem") + 1;
-  return { ...board, things: things.toSpliced(at, 0, ...missing("goal")) };
+  if (!board.things.some((one) => one.kind === "problem"))
+    fixed.push({ id: "problem", kind: "problem", ...fresh });
+  if (
+    exploration.heard.length > 0 &&
+    !board.things.some((one) => one.kind === "heard")
+  )
+    fixed.push({ id: "heard", kind: "heard", ...fresh });
+  return { ...board, things: [...fixed, ...board.things] };
 }
 
 function headOf(thing: Thing): string {
@@ -243,13 +241,9 @@ function headOf(thing: Thing): string {
   return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;
 }
 
-// The problem, the goal, or what we heard.
-function fixedWords(
-  kind: "problem" | "goal" | "heard",
-  exploration: Exploration,
-) {
+// The problem, or what we heard.
+function fixedWords(kind: "problem" | "heard", exploration: Exploration) {
   if (kind === "problem") return exploration.problem || "not said yet";
-  if (kind === "goal") return goalWords(exploration);
   return exploration.heard.map((one) => one.text).join(" / ");
 }
 
@@ -279,7 +273,6 @@ function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
   const head = headOf(thing);
   switch (thing.kind) {
     case "problem":
-    case "goal":
     case "heard":
       return `${head}: ${fixedWords(thing.kind, of)}`;
     case "note":

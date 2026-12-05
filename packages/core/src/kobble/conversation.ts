@@ -64,9 +64,9 @@ export const expertReplySchema = z.object({
 // A quick question of Doodle's under its message, answered in the chat
 // with a tap: a few short answers to pick from (`answers`: one, or several
 // when `several`; the person's own words always count too), or a statement
-// to confirm (`confirm`; `goal` when it is the goal on the Goal card). Once
-// answered it folds to what was picked, or to "in own words" when the
-// person wrote something else instead; it is never answered twice.
+// to confirm (`confirm`). Once answered it folds to what was picked, or to
+// "in own words" when the person wrote something else instead; it is never
+// answered twice.
 export const ASK_LIMITS = { chips: { min: 2, max: 4 }, label: 40, line: 80 };
 // The small pictures an answer may have, one plain word each; the chat
 // draws its icon beside the answer.
@@ -123,7 +123,6 @@ export const askSchema = z.discriminatedUnion("kind", [
     id: z.string(),
     kind: z.literal("confirm"),
     statement: z.string().min(1),
-    goal: z.boolean().optional(),
     answered: z
       .object({ picked: z.array(z.string()) })
       .or(z.object({ own: z.literal(true) }))

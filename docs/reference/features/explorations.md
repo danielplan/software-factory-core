@@ -15,7 +15,7 @@ Explorations until someone explores it.
 ## The whiteboard
 
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
-and zoom). On it: the problem, the **Goal card** beside it (below), what was heard, choices with options A, B,
+and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
 each option is a short title of a few words, at most 60 letters (a letter
@@ -151,11 +151,8 @@ far, or not talked about yet; the Explorations list shows the same three
 marks on each exploration.
 
 - Doodle writes it with `write_card` (a part at a time: lines added,
-  changed by id, removed). Only once the plan is done, right before it
-  offers to hand off, it reads `past_builds` and gives `estimate_card`
-  (and, over the team's limit, two to five parts); while planning it says
-  nothing about the builder's time or the team's limit, and the card it
-  reads every turn says so. Its instructions show
+  changed by id, removed), reads `past_builds` and gives `estimate_card`
+  (and, over the team's limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
 - Each part explains itself with up to three **pictures**, Mermaid
@@ -235,7 +232,7 @@ Doodle's answer.
 
 The chat shows what Doodle does, step by step, in the line under its
 words; the board does not repeat it. A board with nothing drawn on it yet
-(only the problem and the goal) shows one quiet line at its top, "Doodle
+(only the problem) shows one quiet line at its top, "Doodle
 draws here once it understands your idea" (`board/empty-board.tsx`); a
 board with things on it shows nothing over them. Nothing is timed.
 
@@ -297,10 +294,7 @@ that shapes the product and should stay in view is a choice on the board
   Doodle's memory and the usage log stay plain words
   (`POST /api/kobble/explorations/answer`). The question then folds to a
   quiet "Answered" (what was picked is their message under it) and cannot
-  be answered twice, also when the person writes something else instead. A
-  confirm on the goal (`goal: true`) still agrees the goal, as agreeing
-  on its card does, but Doodle no longer asks one
-  ([decision 0041](../../decisions/0041-the-answer-is-the-goal.md)).
+  be answered twice, also when the person writes something else instead.
 - **Kept with the conversation**: the question rides on Doodle's message
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that
@@ -318,50 +312,19 @@ every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
 
-## The goal first
+Doodle checks that the idea still matches what the person wants:
 
-Doodle's job is the point of the change, not to carry out a request as it
-is asked
-([decision 0026](../../decisions/0026-doodle-asks-the-goal-the-expert-punches-holes.md)):
-
-- **It asks first.** On a new exploration (from a sentence, a signal, the
-  Backlog or Sprocket), and when a request changes direction, Doodle's
-  first answer asks about the goal, before it reads the product's code,
-  draws or offers choices: what should be better, for whom, and how they
-  would notice. One short question at a time, in plain words; it may offer
-  two or three tap answers drawn from what it knows, as a quick question
-  in the chat (`ask`, below), but never writes a guessed goal as if
-  agreed. Their answer, tapped or in their own words, is the goal: Doodle
-  writes it on the Goal card as agreed at once and goes on, without asking
-  "is this right?" (they change it on the card). Each turn reminds it while the goal is open
-  (`turn-prompt.ts`); the first look of a started exploration asks it too.
-- **The Goal card** sits beside the problem on every board (a `goal`
-  thing, its words in the exploration's record, `goal: {text, agreed,
-asked}`, `goals.ts`). Doodle keeps it with `set_goal`: the question it
-  asked (the card shows the goal open, with the question), the person's
-  own words, and agreed once they say it is right; new words are open
-  again until agreed. The person can write the goal on the card in their
-  own words (the pencil; `POST /api/kobble/explorations/goal`), which
-  agrees to it, and Doodle hears it with their next words. It stays on the
-  board (it cannot be taken off), shows once the problem is said or Doodle
-  asked, and the spec the builder gets opens with it (`### Goal`). It
-  replaces the "Goal:" line Doodle wrote on the plan card's Product part
-  before.
-- **Weighed against it.** A choice's first point is how well each option
-  serves the goal ("Serves the goal"), and Doodle recommends the one that
-  serves it best, naming the goal.
-- **Push back.** When a request does not serve the agreed goal, Doodle
-  says so in a line, with what might serve it better (`push_back`, which
-  only notes it for the usage log); the team decides, and Doodle goes on
-  with what they choose.
-- **Light.** A small change on a clear goal (a word, a colour, the next
-  step of an agreed plan) is the short path: no goal questions again.
+- **The goal behind it.** For a new app or a big change, Doodle first
+  guesses what the person wants to achieve ("I think you want this so
+  that …"), says whether an existing product could already carry it, and
+  keeps the guess as a proposed **Goal:** line in the plan card's Product
+  part until the person confirms or corrects it.
 - **Step back on a long chain.** The board Doodle reads lists what the
   team asked to change on each prototype, in order (the first two and the
   last three once there are more than six). After about five changes,
   Doodle says in one line what moved since the first version and whether
-  it still serves the goal, and offers to say the goal anew or park the
-  new direction as its own exploration.
+  the goal still looks the same, and offers to say the goal anew or park
+  the new direction as its own exploration.
 - **A conversation, one step at a time**
   ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
   Each answer of Doodle's does one thing: one question, or one thing
@@ -376,15 +339,7 @@ asked}`, `goals.ts`). Doodle keeps it with `set_goal`: the question it
 The **Expert** is one member of the exploration's group chat, beside the
 team, Doodle and Tinker
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
-which replaced the reviewers of decision 0024). **Its job is to punch holes
-in the plan** ([decision 0026](../../decisions/0026-doodle-asks-the-goal-the-expert-punches-holes.md)):
-once there is a plan, a prototype, a tech choice or a hand-off, it tries to
-break it (what fails, forgotten cases such as empty, old or missing data,
-errors, no connection, many items or permissions, what is hard to undo,
-what the data or tech cannot do, what a real person would trip over), and
-holds it against the agreed goal on the Goal card ("this does not reach
-the goal because …"). It never asks about the goal or restates the
-problem: that is Doodle's. It looks at three areas
+which replaced the reviewers of decision 0024). It looks at three areas
 together: **product** (does it solve the customers' problem, is it worth
 it), **screens** (does it read and work on a phone, every state,
 accessibility) and **tech** (what is hard to build or undo: data, sign-in,
@@ -614,7 +569,7 @@ answer a choice (`choice-modes.test.ts`), an option's short title
 (`choice-option-names.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
-writer, the ideas plug, the Expert in the chat (`expert.test.ts`), the goal first, the Goal card, the push-back in the usage log, the Expert's holes-only guide and the estimate only at hand-off (`exploration-goal.test.ts`), a prototype's changes in the board Doodle reads
+writer, the ideas plug, the Expert in the chat (`expert.test.ts`), a prototype's changes in the board Doodle reads
 (`prototype-changes-text.test.ts`), and its current version and history
 there (`prototype-history.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.

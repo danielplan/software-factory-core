@@ -10,9 +10,8 @@ decision-makers: the maintainer
 
 ## Context and Problem Statement
 
-Since [decision 0026](0026-doodle-asks-the-goal-the-expert-punches-holes.md)
-Doodle asks for the goal first, with two or three tap answers when they
-help. It wrote those answers as plain text in its message ("A few possible
+Doodle often asks a question with two or three likely answers. It wrote
+those answers as plain text in its message ("A few possible
 answers: …"), and the person had to type one back. Some small questions
 also ended up as choice cards on the board, where they stayed in view long
 after they mattered. At the same time the chats were home-made, each a
@@ -52,8 +51,7 @@ Elements.
   The question folds to what was picked and cannot be answered twice; when
   the person writes something else it folds as answered in their own
   words. It is kept on Doodle's message in `conversation.md`, so a reload
-  shows it. A confirm on the goal agrees it, as agreeing on the Goal card
-  does; it is how Doodle asks "is this right?" once it wrote the goal.
+  shows it.
 - **Kobble's chats are built on shadcn's AI Elements patterns** (Chat with
   the Message Scroller, Message, Prompt Input, Task for the folded steps,
   Suggestion and Confirmation for the quick questions): Doodle's group
@@ -86,5 +84,4 @@ Elements.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md#quick-questions-in-the-chat),
-[decision 0026](0026-doodle-asks-the-goal-the-expert-punches-holes.md).
+[Explorations](../reference/features/explorations.md#quick-questions-in-the-chat).

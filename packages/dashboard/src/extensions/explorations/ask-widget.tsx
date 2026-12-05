@@ -111,11 +111,7 @@ function ConfirmAsk({
   const { sending, problem, answer } = useAnswer(id, ask);
   return (
     <Confirmation>
-      <ConfirmationTitle
-        label={t("chat.ask.isRight")}
-        title={ask.statement}
-        description={ask.goal ? t("chat.ask.goal") : undefined}
-      />
+      <ConfirmationTitle label={t("chat.ask.isRight")} title={ask.statement} />
       <ConfirmationActions>
         <ConfirmationAction
           kind="send"

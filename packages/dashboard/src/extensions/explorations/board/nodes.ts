@@ -8,6 +8,12 @@ import type { Edge, Node } from "@xyflow/react";
 
 import type { ExplorationPage } from "../../../api/client.ts";
 import { ENGLISH } from "../../../i18n/messages.ts";
+import {
+  ideaCardId,
+  laneOfIdea,
+  placeOfCard,
+  thingIdOf,
+} from "./idea-cards.ts";
 import { laneOf } from "./lane.ts";
 import { laneWidth } from "./lane-size.ts";
 
@@ -23,6 +29,9 @@ export type ThingData = {
   // Placed by the layout (false until then: drawn invisibly, to be
   // measured first).
   placed: boolean;
+  // A card of one idea compared (idea-cards.ts): which idea, and whether it
+  // is the first card, with the path the team came from.
+  idea?: { key: string; first: boolean };
 };
 export type ThingNode = Node<ThingData, Thing["kind"]>;
 
@@ -95,35 +104,93 @@ export function nodesOf(
   marks: { pointed: string | null; attached: string[] },
 ): ThingNode[] {
   const before = new Map(earlier.map((node) => [node.id, node]));
-  // The problem only once it is said, and the goal with it (or once Doodle
-  // asked about it): a new exploration opens on an empty canvas.
+  // The problem only once it is said: a new exploration opens on an
+  // empty canvas.
   const drawn = page.board.things.filter(
-    (thing) =>
-      !(thing.kind === "problem" && unsaid(page)) &&
-      !(thing.kind === "goal" && unsaid(page) && !goalSaid(page)) &&
-      !onLayer(thing),
+    (thing) => !(thing.kind === "problem" && unsaid(page)) && !onLayer(thing),
   );
-  return drawn.map((thing) => {
-    const was = before.get(thing.id);
-    const width = widthOf(thing);
-    return {
-      id: thing.id,
-      type: thing.kind,
-      position: thing.place ?? was?.position ?? { x: 0, y: 0 },
-      ...(width === undefined ? {} : { width }),
-      data: {
-        thing,
-        page,
-        pointed: marks.pointed === thing.id,
-        attached: marks.attached.includes(thing.id),
-        placed: thing.place !== null || (was?.data.placed ?? false),
-      },
-      // What is inside takes the mouse; a thing is dragged by its bar (a
-      // sticky note anywhere).
-      ...(thing.kind === "note" ? {} : { dragHandle: ".thing-handle" }),
-      ...(was?.measured ? { measured: was.measured } : {}),
-    };
-  });
+  return drawn.flatMap((one) =>
+    cardsOf(one, page.exploration.id).map(({ id, thing, width, idea }) => {
+      const was = before.get(id);
+      return {
+        id,
+        type: thing.kind,
+        position: thing.place ?? was?.position ?? { x: 0, y: 0 },
+        ...(width === undefined ? {} : { width }),
+        data: {
+          thing,
+          page,
+          pointed: marks.pointed === one.id,
+          attached: marks.attached.includes(one.id),
+          placed: thing.place !== null || (was?.data.placed ?? false),
+          ...(idea ? { idea } : {}),
+        },
+        // What is inside takes the mouse; a thing is dragged by its bar (a
+        // sticky note anywhere).
+        ...(thing.kind === "note" ? {} : { dragHandle: ".thing-handle" }),
+        ...(was?.measured ? { measured: was.measured } : {}),
+      };
+    }),
+  );
+}
+
+type Card = {
+  id: string;
+  thing: Thing;
+  width: number | undefined;
+  idea?: { key: string; first: boolean };
+};
+
+// The cards a thing is drawn as: itself, or a prototype comparing ideas as
+// one card per idea, together in a group named after it (idea-cards.ts).
+function cardsOf(thing: Thing, exploration: string): Card[] {
+  if (thing.kind !== "prototype")
+    return [{ id: thing.id, thing, width: widthOf(thing) }];
+  const lane = laneOf(thing, exploration);
+  if (lane.variants.length < 2)
+    return [{ id: thing.id, thing, width: widthOf(thing) }];
+  const widths = lane.variants.map((key, at) =>
+    laneWidth(laneOfIdea(lane, key, at === 0), thing.screen),
+  );
+  return lane.variants.map((key, at) => ({
+    id: ideaCardId(thing.id, key),
+    thing: {
+      ...thing,
+      group: thing.group ?? thing.name,
+      place: thing.place ? placeOfCard(thing.place, widths, at) : null,
+    },
+    width: widths[at],
+    idea: { key, first: at === 0 },
+  }));
+}
+
+// Where a dropped card puts its thing: an idea's card moves its prototype,
+// to where its first card then stands.
+export function movedTo(node: {
+  id: string;
+  position: { x: number; y: number };
+  data?: ThingData;
+}): { id: string; x: number; y: number } {
+  const id = thingIdOf(node.id);
+  const { x, y } = node.position;
+  const thing = node.data?.page.board.things.find((one) => one.id === id);
+  if (!thing || !node.data?.page || id === node.id) return { id, x, y };
+  const cards = cardsOf(thing, node.data.page.exploration.id);
+  const at = cards.findIndex((card) => card.id === node.id);
+  const widths = cards.map((card) => card.width ?? 0);
+  const before = placeOfCard({ x: 0, y: 0 }, widths, Math.max(0, at)).x;
+  return { id, x: x - before, y };
+}
+
+// The cards an arrow meets: an idea card each when its end is a prototype
+// comparing ideas, else the thing itself.
+function endsOf(id: string, page: ExplorationPage): string[] {
+  const thing = page.board.things.find((one) => one.id === id);
+  if (thing?.kind !== "prototype") return [id];
+  const { variants } = laneOf(thing, page.exploration.id);
+  return variants.length < 2
+    ? [id]
+    : variants.map((key) => ideaCardId(id, key));
 }
 
 // The problem is not said yet and nothing points to or from it.
@@ -136,30 +203,33 @@ function unsaid(page: ExplorationPage): boolean {
   );
 }
 
-// Doodle asked about the goal, or someone said it.
-function goalSaid(page: ExplorationPage): boolean {
-  const goal = page.exploration.goal;
-  return Boolean(goal?.text || goal?.asked);
-}
-
 export function edgesOf(page: ExplorationPage): Edge[] {
   const agreed = new Set(
     page.board.things
       .filter((thing) => thing.kind === "prototype" && thing.agreed)
       .map((thing) => thing.id),
   );
-  return page.board.links.map((link) => {
+  return page.board.links.flatMap((link) => {
     const colour = agreed.has(link.to) ? "#12a594" : "#b6bccb";
-    return {
-      id: link.id,
-      source: link.from,
-      target: link.to,
-      // Meets each thing on the side facing the other (floating-edge.tsx).
-      type: "floating",
-      ...(link.label ? { label: link.label } : {}),
-      style: { stroke: colour, strokeWidth: 1.5 },
-      markerEnd: { type: "arrowclosed" as const, color: colour },
-    };
+    // Ideas compared: one arrow, into the first card of their group (one
+    // into each would cross the first card and read as one idea leading to
+    // the next).
+    const source = endsOf(link.from, page)[0] ?? link.from;
+    const ends = endsOf(link.to, page);
+    const split = ends.length > 1;
+    return [
+      {
+        id: link.id,
+        source,
+        target: ends[0] ?? link.to,
+        // Meets each thing on the side facing the other (floating-edge.tsx).
+        type: "floating",
+        // Into the ideas' group, the arrow needs no label: the cards say it.
+        ...(link.label && !split ? { label: link.label } : {}),
+        style: { stroke: colour, strokeWidth: 1.5 },
+        markerEnd: { type: "arrowclosed" as const, color: colour },
+      },
+    ];
   });
 }
 
@@ -168,8 +238,6 @@ export function nameOf(thing: Thing, kinds: TFunction = ENGLISH): string {
   switch (thing.kind) {
     case "problem":
       return kinds("explore.kinds.problem");
-    case "goal":
-      return kinds("explore.kinds.goal");
     case "heard":
       return kinds("explore.kinds.heard");
     case "note":
