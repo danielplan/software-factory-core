@@ -31,13 +31,13 @@ test("the support kobold adds the persona and the exploration the team describes
           "add_exploration",
           {
             title: "Weekly flour order",
-            problem: "Ana forgets to reorder flour until she runs out.",
+            idea: "Ana forgets to reorder flour until she runs out.",
             persona: "ana",
           },
         ],
         [
           "add_exploration",
-          { title: "Nobody", problem: "None", persona: "nobody" },
+          { title: "Nobody", idea: "None", persona: "nobody" },
         ],
       ],
       reply: "Added Ana and the idea; it waits in Explorations.",
@@ -97,7 +97,7 @@ test("Sprocket hands work on to the other kobolds and takes the person there; it
           "explore_with_doodle",
           {
             title: "Flour reminders",
-            problem: "Bakers run out of flour before they reorder.",
+            idea: "Bakers run out of flour before they reorder.",
           },
         ],
         ["go_to", { place: "#releases" }],

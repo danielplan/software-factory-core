@@ -74,7 +74,7 @@ export function questionOf(board: Board, key: string): string {
 }
 
 // What the maker is asked: to make the prototype, or to change it as the
-// team asked, with the problem, the question and the code maps. A change in
+// team asked, with the idea, the question and the code maps. A change in
 // the conversation the maker had for it (`continued`) is only the change:
 // the maker knows the rest, and the prompt stays short.
 export function askFor(
@@ -99,7 +99,7 @@ export function askFor(
     more.change
       ? `Change prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}, where it is already made). The change: ${more.change}. Keep what works; change what is asked.`
       : `Make prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}).`,
-    known ? "" : `The problem: ${exploration.problem}`,
+    known ? "" : `The idea, in the team's words: ${exploration.idea}`,
     known ? "" : `The question it answers: ${questionOf(board, key)}`,
     known ? "" : `This prototype: ${made.name}. ${made.difference}`,
     variantsWords(made),

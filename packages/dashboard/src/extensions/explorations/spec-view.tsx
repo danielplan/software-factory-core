@@ -1,7 +1,7 @@
 // The plan as a spec to read, over the whole page: what the builder will
 // get as its issue, written by Doodle while the team talks. A bar on top
 // (back to the board, the estimate, Copy for GitHub, Looks right), the
-// parts on the left to jump to, and the spec itself: the problem, Product,
+// parts on the left to jump to, and the spec itself: the idea, Product,
 // UI/UX, Tech and Testing, each with its lines and Doodle's pictures, and
 // the decisions with their trade-offs. Mermaid pictures, so the issue
 // shows them the same way (GitHub draws Mermaid). Esc goes back.
@@ -58,7 +58,7 @@ export function SpecView({
               <DialogDescription asChild>
                 <div className="text-[15px] text-foreground-2">
                   <Markdown
-                    text={exploration.problem || t("explore.card.about")}
+                    text={exploration.idea || t("explore.card.about")}
                   />
                 </div>
               </DialogDescription>

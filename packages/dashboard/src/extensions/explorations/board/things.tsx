@@ -1,5 +1,5 @@
-// The things on the board, drawn in their frame (frame.tsx): the problem
-// (a yellow note with its personas), what we heard (its signals with their
+// The things on the board, drawn in their frame (frame.tsx): the idea (the
+// team's own words: its title and a line, with its personas), what we heard (its signals with their
 // persona's face), a note (a sticky), a choice (the question and its options: click
 // one to pick it; choice-node.tsx), a concept explained in a few lines and
 // a picture a person put there. A diagram is drawn in diagram-node.tsx.
@@ -15,15 +15,14 @@ import { Frame } from "./frame";
 import type { ThingNode } from "./nodes";
 import { Sticky } from "./sticky";
 
-export function ProblemNode({ data }: NodeProps<ThingNode>) {
+export function IdeaNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const { exploration, personas } = data.page;
   return (
     <Frame data={data} tone="note">
-      <div className="text-[13.5px] leading-[1.45]">
-        <Markdown
-          text={exploration.problem || t("explore.board.problemHere")}
-        />
+      <div className="grid gap-1 text-[13.5px] leading-[1.45]">
+        <span className="font-semibold">{exploration.title}</span>
+        <Markdown text={exploration.idea || t("explore.board.ideaHere")} />
       </div>
       {personas.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

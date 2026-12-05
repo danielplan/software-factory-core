@@ -19,8 +19,7 @@ const exploration = (more: Partial<Exploration>): Exploration => ({
   personas: [],
   signals: [],
   heard: [],
-  problem:
-    "People fill the basket in the morning and find it empty in the evening.",
+  idea: "People fill the basket in the morning and find it empty in the evening.",
   created: "2026-11-10T09:00:00.000Z",
   work: null,
   ...more,
@@ -82,7 +81,7 @@ test("what an exploration heard counts as what it is about", () => {
   const monthly = exploration({
     id: "X-2",
     title: "Paying once a month",
-    problem: "",
+    idea: "",
     signals: ["S-0002"],
     heard: [heardOf(heard)],
   });
@@ -122,7 +121,7 @@ test("the closest open exploration wins", () => {
   const found = alreadyFor(
     "The basket is empty in the evening after I filled it in the morning.",
     [
-      exploration({ id: "X-1", title: "Basket in the evening", problem: "" }),
+      exploration({ id: "X-1", title: "Basket in the evening", idea: "" }),
       exploration({ id: "X-2" }),
     ],
     [],

@@ -93,7 +93,7 @@ export function hearSignal(
           personas,
           signals: [signal.id],
           heard: [heardOf(signal)],
-          problem: signal.text,
+          idea: signal.text,
           created: now.toISOString(),
           work: null,
         },

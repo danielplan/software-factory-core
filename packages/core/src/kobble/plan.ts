@@ -23,7 +23,7 @@ export const handOffPartSchema = z.strictObject({
   estimate: estimateSchema,
 });
 
-// The parts of a plan: what it is for and what changes for whom (product),
+// The parts of a plan: the concept, its pieces and rules (product),
 // what people see and do (UI/UX), how it works behind the screens (tech),
 // and how it is checked (testing). The team weighs in on the first three;
 // testing the kobold writes itself.
