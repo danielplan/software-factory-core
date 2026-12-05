@@ -95,10 +95,10 @@ export function nodesOf(
   marks: { pointed: string | null; attached: string[] },
 ): ThingNode[] {
   const before = new Map(earlier.map((node) => [node.id, node]));
-  // The problem only once it is said: a new exploration opens on an
+  // The idea card only once it is said: a new exploration opens on an
   // empty canvas.
   const drawn = page.board.things.filter(
-    (thing) => !(thing.kind === "problem" && unsaid(page)) && !onLayer(thing),
+    (thing) => !(thing.kind === "idea" && unsaid(page)) && !onLayer(thing),
   );
   return drawn.map((thing) => {
     const was = before.get(thing.id);
@@ -123,13 +123,11 @@ export function nodesOf(
   });
 }
 
-// The problem is not said yet and nothing points to or from it.
+// The idea is not said yet and nothing points to or from its card.
 function unsaid(page: ExplorationPage): boolean {
   return (
-    !page.exploration.problem &&
-    !page.board.links.some(
-      (link) => link.from === "problem" || link.to === "problem",
-    )
+    !page.exploration.idea &&
+    !page.board.links.some((link) => link.from === "idea" || link.to === "idea")
   );
 }
 
@@ -157,8 +155,8 @@ export function edgesOf(page: ExplorationPage): Edge[] {
 // A thing's name in a few words, for the chips of what is attached.
 export function nameOf(thing: Thing, kinds: TFunction = ENGLISH): string {
   switch (thing.kind) {
-    case "problem":
-      return kinds("explore.kinds.problem");
+    case "idea":
+      return kinds("explore.kinds.idea");
     case "heard":
       return kinds("explore.kinds.heard");
     case "note":

@@ -49,7 +49,7 @@ const personaTagSchema = z.object({
 
 // The kinds of things on a board.
 const thingKindSchema = z.enum([
-  "problem",
+  "idea",
   "heard",
   "note",
   "choice",
@@ -67,7 +67,7 @@ const explorationRowSchema = z.object({
   id: z.string(),
   title: z.string(),
   status: explorationSchema.shape.status,
-  problem: z.string(),
+  idea: z.string(),
   work: z.number().nullable(),
   personas: z.array(personaTagSchema),
   signals: z.number(),

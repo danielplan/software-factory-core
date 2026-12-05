@@ -104,7 +104,7 @@ function situationNamed(personas: KobblePersona[], keys: string[]): string[] {
 
 // A board's arrows that join a thing not on it.
 function arrowProblems(id: string, board: Board): string[] {
-  const on = new Set(["problem", "heard", ...board.things.map((t) => t.id)]);
+  const on = new Set(["idea", "heard", ...board.things.map((t) => t.id)]);
   return board.links
     .filter((link) => !on.has(link.from) || !on.has(link.to))
     .map(

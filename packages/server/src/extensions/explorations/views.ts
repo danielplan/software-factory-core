@@ -38,7 +38,7 @@ type PersonaTag = { id: string; name: string; face: Face };
 
 export type ExplorationRow = Pick<
   Exploration,
-  "id" | "title" | "status" | "problem" | "work"
+  "id" | "title" | "status" | "idea" | "work"
 > & {
   personas: PersonaTag[];
   signals: number;
@@ -161,7 +161,7 @@ export function explorationsView(
       id: exploration.id,
       title: exploration.title,
       status: exploration.status,
-      problem: exploration.problem,
+      idea: exploration.idea,
       work: exploration.work,
       personas: tagsOf(personas, exploration.personas),
       signals: exploration.signals.length,
@@ -172,7 +172,7 @@ export function explorationsView(
           id: thing.id,
           kind: thing.kind,
           agreed: thing.agreed,
-          label: labelOf(thing, exploration.problem),
+          label: labelOf(thing, exploration.idea),
         })),
       links: board.links.map(({ from, to }) => ({ from, to })),
       line:
@@ -272,11 +272,11 @@ function resultOf(test: PersonaTest): TestResult {
 }
 
 // A thing's own words, short enough for the preview.
-function labelOf(thing: Thing, problem: string): string {
+function labelOf(thing: Thing, idea: string): string {
   const words = (() => {
     switch (thing.kind) {
-      case "problem":
-        return problem;
+      case "idea":
+        return idea;
       case "heard":
         return "What we heard";
       case "note":

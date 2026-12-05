@@ -47,7 +47,7 @@ test("an exploration with a goal and a Goal card is read without them", () => {
   const board = store.board("X-2");
   assert.deepEqual(
     board.things.map((thing) => thing.id),
-    ["problem", "note-1"],
+    ["idea", "note-1"],
   );
   assert.deepEqual(
     board.links.map((link) => link.id),
