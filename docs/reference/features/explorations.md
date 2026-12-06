@@ -393,34 +393,59 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
+- **Every point rests on established knowledge.** The Expert names one
+  principle from a published source for each point, never its taste.
+  Its rulebooks, one per area (`product-rulebook.md`, `ui-rulebook.md`,
+  `tech-rulebook.md` in the skills' guides), are examples of such
+  principles, not a limit: a rule from them is named by its id and brings
+  its words and source; any other principle it brings with its name, its
+  plain words and a page it found online where the team can read it up
+  (`expert-rules.ts`). Product checks the concept against itself (rules
+  that clash, cases it has no answer for, figures that don't add up,
+  pieces more than the change needs), never whether the idea is worth it;
+  tech raises what is costly or risky later (ISO/IEC 25010: hard to undo,
+  not reusing what exists, reliability, security, privacy, cost), and how
+  clean the code is is checked when the feature is built. Figures from a
+  prototype are said to be its sample data.
+- **It talks like a colleague.** Whole, plain sentences in the words the
+  team sees on screen and uses in its business; never a prototype's letter
+  or a variant's name ("A", "Open on the low unit": it says "the
+  prototype", or what it shows), never a label from the board, an id or a
+  developer word.
 - **Its message** is a member's message: its face on the left, "Expert"
   above, one card under it. A point comes in folded, as a raised hand
-  ("✋ Has a thought about prototype A", with **Look**), so it does not
+  ("✋ Has a thought about the prototype", with **Look**), so it does not
   interrupt. Pressing it shows the thing the point is about on the board
   (moved to and rung) and opens the same card in sections: the problem in
-  one plain sentence (at most 90 letters); **Suggested fix** with the fix
-  (at most 90); then the two answers, with **Why** at the end of the row,
-  which opens why it matters (at most 160) as its own section. A longer
-  point is sent back to the Expert to say again, shorter, once (`tooLong`
-  in `expert-prompt.ts`); an older point kept as one long text shows its
-  first sentence as the problem and the rest under Why. Its source is kept
-  with it for the record and the builder, not shown. **Change it** hands
-  the point to Tinker as a change on the prototype it is about (Tinker's
-  job message appears; a point about the plan goes to Doodle as the team's
-  words instead); **Leave it** marks it decided, with an optional reason
-  (`expert-acts.ts`). Once decided, the folded card says what was done
-  ("✓ Passed on to fix"). Asked with "@Expert", its answer is a short
-  message in the same place, quoting what it answers.
+  plain sentences (at most 140 letters); **Seen in**, the screen and sample
+  data or the plan line (at most 120); **Based on**, the principle's name,
+  its words and a **Source** link; **Suggested fix** (at most 120); then
+  the two answers, with **Why** at the end of the row, which opens the
+  reasoning (at most 160). A point too long, without a principle and link,
+  without where it was seen, or naming a prototype's letter is sent back to
+  the Expert to say again, once (`pointProblem` in `expert-prompt.ts`);
+  still wrong, it is dropped: no principle, no point. Its exact source
+  (a file and line, a picture) is kept for the record and the builder, not
+  shown. **Change it** hands the point to Tinker as a change on the
+  prototype it is about (Tinker's job message appears; a point about the
+  plan goes to Doodle as the team's words instead); **Leave it** marks it
+  decided, with an optional reason (`expert-acts.ts`). Once decided, the
+  folded card says what was done ("✓ Passed on to fix"). Asked with
+  "@Expert", its answer is a short message in the same place, quoting what
+  it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
   depends on an idea the team may not know, Doodle explains it on the board
   with a concept card (`explain_concept`), not the Expert.
 - **Looking.** Each look is a Claude Code conversation of its own,
-  read-only (no editing; git only to read the prototypes' branches), with
-  its guide `expert.md` and the rulebook for screens `ui-rulebook.md`
-  (Nielsen's usability heuristics, WCAG 2.2 AA, Apple's and Material's
-  platform guidelines, GOV.UK's patterns, each rule with an id). It reads
+  read-only (no editing; git only to read the prototypes' branches; the web
+  to look a principle up), with its guide `expert.md` and its three example
+  rulebooks (screens: Nielsen's usability heuristics, WCAG 2.2 AA, Apple's
+  and Material's platform guidelines, GOV.UK's patterns; product: the
+  Business Rules Manifesto, Specification by Example, Example Mapping,
+  YAGNI; tech: ISO/IEC 25010, Nygard, Kleppmann, OWASP, GDPR, AWS
+  Well-Architected). It reads
   the moment or the question, the board, the plan card, every prototype's
   code and the pictures of it running (it must open them), the chat lately,
   its points before with what the team did, the house rules and the

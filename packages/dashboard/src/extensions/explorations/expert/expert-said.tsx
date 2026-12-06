@@ -1,15 +1,16 @@
 // The Expert in the exploration's chat, as a member: its face on the left,
 // its name above, one card under it. A point comes in folded, as a raised
-// hand: "Has a thought about prototype A", with Look. Pressing it shows the
+// hand: "Has a thought about the prototype", with Look. Pressing it shows the
 // thing on the board (rung, as when Doodle points) and opens the same card
-// in sections: the problem in one plain sentence; the suggested fix under
-// its label; the two answers, Change it (Tinker takes it as a change) and
+// in sections: the problem in plain sentences; where it was seen; what it
+// is based on (a rule from the Expert's rulebooks, with its source); the
+// suggested fix; the two answers, Change it (Tinker takes it as a change) and
 // Leave it (with an optional reason, which may become a house rule), with
 // Why at the end of the row, opening as its own section. Once decided, the
 // folded card says what was done. Its answer when asked (@Expert) is a short
 // message quoting what it answers.
 
-import { Check, ChevronDown, Hand } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Hand } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -143,7 +144,7 @@ function useTitle(point: Point): string {
   const t = useTranslation().t;
   if (point.state !== "open") return t(`explore.expert.state.${point.state}`);
   return point.prototype
-    ? t("explore.expert.hand", { key: point.prototype })
+    ? t("explore.expert.hand")
     : t("explore.expert.handPlain");
 }
 
@@ -162,6 +163,33 @@ function Part({
   );
 }
 
+// What the point is based on: the rule's name, its words, its source.
+function Rule({ rule }: Readonly<{ rule: NonNullable<Point["rule"]> }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="grid gap-0.5">
+      <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+        {t("explore.expert.ruleLabel")}
+      </span>
+      <p className="text-[12.5px] font-medium text-foreground">{rule.name}</p>
+      <p className="text-[12px] text-muted-foreground">
+        {rule.says}{" "}
+        {rule.link && (
+          <a
+            href={rule.link}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-0.5 whitespace-nowrap underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {t("explore.expert.source")}
+            <ExternalLink aria-hidden className="size-3" />
+          </a>
+        )}
+      </p>
+    </div>
+  );
+}
+
 // The point, opened: the problem, the suggested fix, why, the answers.
 function PointBody({
   id,
@@ -175,6 +203,10 @@ function PointBody({
   return (
     <div className="grid gap-3 border-t border-[#6d4ad8]/15 px-3 pt-2.5 pb-3">
       <p className="text-[13px] leading-snug text-foreground">{hole}</p>
+      {point.seen && (
+        <Part label={t("explore.expert.seenLabel")}>{point.seen}</Part>
+      )}
+      {point.rule && <Rule rule={point.rule} />}
       <Part label={t("explore.expert.fixLabel")}>{point.todo}</Part>
       {whyOpen && why && <Part label={t("explore.expert.whyLine")}>{why}</Part>}
       {point.state === "open" && (

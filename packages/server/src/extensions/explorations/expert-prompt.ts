@@ -24,6 +24,13 @@ import { boardText } from "./board-things.ts";
 import { cardText } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { productPicture } from "./product-picture.ts";
+import {
+  allRules,
+  namesALetter,
+  type NamedRule,
+  RULEBOOKS,
+  ruleOf,
+} from "./expert-rules.ts";
 
 // When it looks: a new prototype made, a change that is a new screen,
 // layout or step (Tinker's bigger path), a tech choice drawn, the team
@@ -142,11 +149,12 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
     .map((name) => join(folder, name));
 }
 
-// Its guide: how it thinks and answers, and its rulebook for screens
-// (rules from published sources, cited by id), in the team's language.
+// Its guide: how it thinks and answers, and its rulebooks for product,
+// screens and tech (rules from published sources, named by id), in the
+// team's language.
 export function expertGuide(): string {
   return inLanguage(
-    ["expert.md", "ui-rulebook.md"]
+    ["expert.md", ...Object.values(RULEBOOKS)]
       .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
       .join("\n\n"),
   );
@@ -175,10 +183,14 @@ export const LOOK_RIGHTS = {
 const area = z.enum(EXPERT_AREAS).catch("product");
 const words = z.string().trim().min(1);
 
-// How long a point's parts may be, so the chat shows it at a glance: the
-// hole in one line, why in a short line folded under it, the fix as the
-// button's words.
-export const POINT_LIMITS = { what: 90, why: 160, todo: 90 } as const;
+// How long a point's parts may be, so the card reads at a glance: the
+// problem in a sentence or two, where it was seen, the fix, and why.
+export const POINT_LIMITS = {
+  what: 140,
+  seen: 120,
+  todo: 120,
+  why: 160,
+} as const;
 
 // The JSON block it ends with: its one point, or none, and the smaller
 // notes below the bar; `limit` refuses a point longer than POINT_LIMITS.
@@ -192,6 +204,17 @@ function answerSchemaOf(limit: boolean) {
         what: most("what"),
         todo: most("todo"),
         why: most("why"),
+        rule: z
+          .union([
+            z.string(),
+            z.object({
+              name: z.string().nullish(),
+              says: z.string().nullish(),
+              link: z.string().nullish(),
+            }),
+          ])
+          .nullish(),
+        seen: limit ? most("seen").nullish() : z.string().nullish(),
         on: z.string().nullish(),
         source: z.string().nullish(),
       })
@@ -212,18 +235,47 @@ export function readAnswer(text: string): ExpertAnswer | null {
   return parsed.success ? parsed.data : null;
 }
 
-// What to tell it when its point fits in every way but its length: which
-// parts are too long, to say them again shorter; null otherwise.
-export function tooLong(text: string): string | null {
+// What to tell it when its point fits but breaks how a point is said: a
+// part too long, no rule from the rulebooks (or one that is not there), a
+// prototype named by its letter; null when it is fine.
+export function pointProblem(text: string): string | null {
   const parsed = answerSchemaOf(false).safeParse(lastJson(text));
   const point = parsed.success ? parsed.data.point : null;
   if (!point) return null;
-  const long = (Object.keys(POINT_LIMITS) as (keyof typeof POINT_LIMITS)[])
-    .filter((key) => point[key].length > POINT_LIMITS[key])
-    .map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
-  return long.length > 0
-    ? `Your point is too long for the chat: ${long.join(", ")}. Say the same point again, shorter, ending with the same JSON block.`
+  const problems = [...tooLongParts(point), ...unfounded(point)];
+  return problems.length > 0
+    ? `Say the same point again, ending with the same JSON block, fixed: ${problems.join("; ")}.`
     : null;
+}
+
+type PointWords = {
+  what: string;
+  todo: string;
+  why: string;
+  seen?: string | null;
+  rule?: NamedRule | null;
+};
+
+function tooLongParts(point: PointWords): string[] {
+  return (Object.keys(POINT_LIMITS) as (keyof typeof POINT_LIMITS)[])
+    .filter((key) => (point[key] ?? "").length > POINT_LIMITS[key])
+    .map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
+}
+
+function unfounded(point: PointWords): string[] {
+  const problems: string[] = [];
+  if (!ruleOf(allRules(), point.rule))
+    problems.push(
+      "`rule` must name the established principle it rests on: an example rule's id, or an object with its `name`, its `says` in plain words and a `link` (look it up online) where the team can read it up; without one, post no point",
+    );
+  if (!point.seen?.trim())
+    problems.push("`seen` must say where you saw it, in the team's words");
+  const words = [point.what, point.todo, point.why, point.seen ?? ""];
+  if (words.some(namesALetter))
+    problems.push(
+      'never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows',
+    );
+  return problems;
 }
 
 // The JSON an agent ended its answer with: the last fenced block, or from
