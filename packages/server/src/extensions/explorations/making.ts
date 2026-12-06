@@ -12,11 +12,13 @@ import {
   type Claude,
   doingOf,
   type Exploration,
+  findProducts,
   makerEffort,
   makerModel,
   type KobbleStore,
   type Product,
 } from "@software-factory/core";
+import { allKits } from "@software-factory/kits";
 
 import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
@@ -29,6 +31,7 @@ import { codeMaps } from "./product-picture.ts";
 import {
   changedIn,
   pathsIn,
+  productNamedIn,
   productsOfPrototype,
 } from "./product-of-prototype.ts";
 import { keepScreenOfProduct } from "./prototype-screen.ts";
@@ -86,7 +89,8 @@ async function makeWith(on: MakeOn): Promise<void> {
   // The products it is in, known before it starts: the start command is
   // told which, and Tinker gets only their code maps.
   const products = productsIn(on, copy.folder, []);
-  if (products[0]) keepScreenOfProduct(on, exploration.id, key, products[0]);
+  const shownIn = products[0] ?? productOfWords(on);
+  if (shownIn) keepScreenOfProduct(on, exploration.id, key, shownIn);
   // No start command yet: Tinker works one out first (once, for the whole
   // team), so the prototype can run while it is made.
   if (!mode.canStart()) await on.setUp();
@@ -167,6 +171,24 @@ function askedOf(
 
 // The products the prototype is in: from where Tinker starts, the change
 // and the files given, else as kept for its copy.
+// The product the words around a new prototype name, among those with a
+// screen, when no path says which: only for the screen it shows on.
+function productOfWords(on: MakeOn): Product | null {
+  const withScreen = findProducts(on.root).products.filter(
+    (product) =>
+      product.screen ??
+      allKits.some((kit) => kit.kind === product.kind && kit.screen),
+  );
+  const words = [
+    on.exploration.title,
+    on.made.name,
+    on.made.difference,
+    on.change ?? "",
+    on.start ?? "",
+  ].join(" ");
+  return productNamedIn(words, withScreen);
+}
+
 function productsIn(on: MakeOn, copy: string, files: string[]): Product[] {
   return productsOfPrototype({
     root: on.root,

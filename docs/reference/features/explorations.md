@@ -225,7 +225,10 @@ The chat is built on shadcn's AI Elements patterns
 Confirmation), as Sprocket's window and the setup coach's are (Sprocket's
 quick replies are the same Choices rows): the thread
 follows the answer while it is written as long as the person stays at the
-newest words, with a button back to them; the steps fold as a Task.
+newest words, with a button back to them; the steps fold as a Task. Only
+the person's newest message, sent while the chat is open, settles near the
+top with the answer under it (`newest-own-turn.ts`): older ones never pull
+the thread back when something in it opens or grows.
 
 The chat is a group chat: the team, Doodle and **Tinker**, who posts its
 own messages about the prototypes it makes ([prototypes](prototypes.md)).
