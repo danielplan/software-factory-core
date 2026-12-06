@@ -14,7 +14,7 @@ import { commitTurn } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { CARRY_ON, clashPrompt } from "./prompts.ts";
+import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { pauseOn } from "./usage-limit.ts";
 
@@ -108,7 +108,8 @@ export async function builderTurn(
       };
 }
 
-// One run of Claude Code in the card's copy, in the conversation `id`.
+// One run of Claude Code in the card's copy, in the conversation `id`; a
+// new conversation hears the go-ahead first.
 function runIn(
   options: TurnOptions,
   id: string,
@@ -117,7 +118,7 @@ function runIn(
 ) {
   return options.claude.run({
     cwd: options.copy.path,
-    prompt,
+    prompt: resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
     readOnly: false,
     session: { id, resume },
     timeLimitMs: options.timeLimitMs,

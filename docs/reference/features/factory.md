@@ -121,7 +121,12 @@ label chooses), the one "How it builds" shows, step by step
 (`builder/walk.ts`, what each step does in `builder/build-line.ts`). Every
 agent step is a turn of the same Claude Code conversation, told which step
 it is on and which skill to follow, except the feature check, which keeps a
-conversation of its own (`conversation: "own"` on the step).
+conversation of its own (`conversation: "own"` on the step). Each new
+conversation hears the go-ahead first (`goAhead` in `builder/prompts.ts`):
+the card is the owner's approved request, changes it asks for to tests,
+checks or git hooks included, reviewed in its pull request; when the
+session refuses an action the card needs, the builder stops and asks on the
+card instead of looking for a way around it.
 
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
