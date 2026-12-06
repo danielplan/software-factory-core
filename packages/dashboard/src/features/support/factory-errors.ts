@@ -1,9 +1,12 @@
 // The errors the factory catches while it runs, so they are not lost: what
 // broke in this window (uncaught errors and refused promises), the last ten,
 // to send with feedback. The newest one not yet reported or put away is
-// "fresh": the sidebar offers to report it.
+// "fresh": the sidebar offers to report it. A harmless notice is not kept
+// (worth-keeping.ts).
 
 import { useSyncExternalStore } from "react";
+
+import { worthKeeping } from "./worth-keeping.ts";
 
 export type CaughtError = { id: number; at: string; text: string };
 
@@ -27,6 +30,7 @@ function keep(text: string) {
 }
 
 window.addEventListener("error", (event) => {
+  if (!worthKeeping(event.message)) return;
   keep(event.message || "An error without a message");
 });
 window.addEventListener("unhandledrejection", (event) => {
