@@ -399,6 +399,10 @@ test("the moment a persona is at is the last Step line written so far", () => {
 
 test("the browser keeps a test's pictures in its folder, in the persona's language and time zone", () => {
   assert.deepEqual(browserOptions({}), []);
+  assert.deepEqual(browserOptions({ saveIn: "/copies/build-1" }), [
+    "--output-dir",
+    "/copies/build-1",
+  ]);
   const shots = mkdtempSync(join(tmpdir(), "shots-"));
   const watch = join(shots, "watch-requests.js");
   assert.deepEqual(browserOptions({ shots }), [

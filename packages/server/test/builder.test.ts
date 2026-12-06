@@ -316,7 +316,7 @@ test("a card moved to In progress by a person is left to them; so is one whose b
   work.switch("build", false);
 });
 
-test("each of the builder's turns gets a browser of its own, its only MCP server, closed after the turn", async () => {
+test("each of the builder's turns gets a browser of its own, its only MCP server, saving in the card's copy, closed after the turn", async () => {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
     [
@@ -330,15 +330,19 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
     ],
   ]);
   const servers: (string | undefined)[] = [];
+  const turnsIn: string[] = [];
+  const savedIn: (string | undefined)[] = [];
   const { claude } = pretendClaude((options) => {
     servers.push(options.mcp?.url);
+    turnsIn.push(options.cwd);
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Added a greeting.\nSTATUS: done";
   });
   let opened = 0;
   let closed = 0;
   const { work } = setUp(kept, claude, copy, [true], 1, {
-    browser: () => {
+    browser: (wish) => {
+      savedIn.push(wish?.saveIn);
       opened++;
       return Promise.resolve({
         url: `http://localhost:9${String(opened)}/mcp`,
@@ -352,6 +356,7 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   await settled(work);
   assert.ok(servers.length > 0);
   assert.equal(servers[0], "http://localhost:91/mcp");
+  assert.equal(savedIn[0], turnsIn[0]);
   assert.equal(closed, opened);
 });
 

@@ -28,7 +28,8 @@ is: **is this what the team agreed, and does it hold up in the product?**
    Know what changed before you look at it.
 2. **Start the product** the way the factory does, on your copy's ports,
    with real-looking data. Use a browser (Playwright) to try it; keep a
-   screenshot of each situation you judge.
+   screenshot of each situation you judge, saved in the run's folder of
+   your copy (`runs/<card>-<situation>.png`), never in a temporary folder.
 3. **The bigger picture first.**
    - Does every part of what the card asks work, from where a person would
      start, not only from a direct link?

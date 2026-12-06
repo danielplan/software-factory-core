@@ -109,7 +109,7 @@ export type Host = {
   app: (product: string | null) => Promise<string>;
   browser: (wish?: BrowserWish) => Promise<Browser>;
   // The builder's browser, when it has one.
-  builderBrowser?: () => Promise<Browser>;
+  builderBrowser?: (wish?: BrowserWish) => Promise<Browser>;
   // The extensions and kits Kobble ships with.
   available: Available;
   // The factory opening (again, when its files change) and closing; the
