@@ -31,6 +31,7 @@ import { useBoardDo } from "./frame";
 import { thingIdOf } from "./idea-cards";
 import { movedTo, ownedByPerson, type ThingNode } from "./nodes";
 import { PrototypeNode } from "./prototype-node";
+import { usePointed } from "../show-on-board";
 import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
@@ -138,7 +139,7 @@ export function Board(props: BoardProps) {
 
 function Canvas({ page, attached, onPick }: BoardProps) {
   const t = useTranslation().t;
-  const pointed = page.talk.pointed;
+  const pointed = usePointed(page);
   const marks = useMemo(
     () => ({ pointed: pointed?.thing ?? null, attached }),
     [pointed, attached],

@@ -320,23 +320,23 @@
   },
   "expert": {
     "name": "Expert",
-    "area": {
-      "product": "Product",
-      "screens": "Screens",
-      "tech": "Tech"
-    },
-    "fix": "Fix it",
-    "fixThis": "Fix it: {{fix}}",
-    "keep": "Keep it",
-    "why": "Why?",
+    "hand": "Has a thought about the prototype",
+    "handPlain": "Has a thought",
+    "look": "Look",
+    "fixLabel": "Suggestion",
+    "stepsLabel": "What happens",
+    "whyHere": "Why it matters here:",
+    "ruleLabel": "Based on:",
+    "source": "Source",
+    "reasonLabel": "Your reason",
+    "change": "Change it",
+    "leave": "Leave it",
     "whyLine": "Why",
     "whyKeep": "Why keep it? (optional)",
     "state": {
       "fix": "Passed on to fix",
-      "kept": "Kept as it is"
+      "kept": "Left as it is"
     },
-    "smaller_one": "{{count}} smaller note",
-    "smaller_other": "{{count}} smaller notes",
     "thinking": "Expert is thinking…",
     "rules": {
       "title": "Your house rules",
@@ -383,8 +383,8 @@
   "tinker": {
     "making": "Making prototype {{key}}",
     "changing": "Changing prototype {{key}}",
-    "made": "Made prototype {{key}}. It's on the board.",
-    "changed": "Changed prototype {{key}}. It's on the board.",
+    "made": "made prototype {{key}}",
+    "changed": "changed prototype {{key}}",
     "down": "Prototype {{key}} is done, but it does not start. Doodle can have it looked at.",
     "failedMake": "I could not make prototype {{key}}, so there is no preview of it. Ask Doodle to try again.",
     "failedChange": "I could not finish changing prototype {{key}}. Ask Doodle to try again.",

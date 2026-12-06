@@ -1,6 +1,8 @@
 // The live ideas in a prototype's lane (lane.ts, lane-size.ts): each the
-// running app, with its changes, Open, the phone and, while ideas are
-// compared, "Choose this one"; and the lines between the ideas.
+// running app, with Open, the phone and, while ideas are compared, "Choose
+// this one"; and the lines between the ideas. No line above the app: the
+// card's title already says what it is, and its changes and what was kept
+// over what are told on the ideas the team went on from.
 // The ideas the team went on from are in idea-boxes.tsx.
 
 import { Handle, Position } from "@xyflow/react";
@@ -10,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { VersionRun } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-import { Changes, ideaName, Picked, placed } from "./idea-boxes";
+import { ideaName, placed } from "./idea-boxes";
 import type { LaneBox } from "./lane";
 import type { LaneSize, Rect } from "./lane-size";
 import type { VersionActs } from "./prototype-history";
@@ -95,16 +97,6 @@ export function LiveTip({
       className="absolute grid content-start gap-1.5"
       style={placed(rect)}
     >
-      <div className="flex min-w-0 items-center gap-2 text-xs empty:hidden">
-        {/* Compared, each idea is a card titled with its name already. */}
-        {!tip.pick && (
-          <span className="min-w-0 truncate font-semibold text-foreground">
-            {ideaName(box, made)}
-          </span>
-        )}
-        <Changes idea={box.idea} acts={tip.acts} />
-        <Picked idea={box.idea} />
-      </div>
       <Shown
         run={run}
         shown={shown}

@@ -1,74 +1,156 @@
-// The Expert's message in the exploration's chat (shadcn AI Elements'
-// Message pattern): its face and name, then the point as a card read at a
-// glance: its area, the hole in one bold line, why folded under it, and the
-// team's buttons: Fix it, with the fix as its words (Tinker takes it as a
-// change), Keep it (with an optional reason, which
-// may become a house rule) and Why? (the Expert answers as a reply quoting
-// the point); once decided, what was done. The smaller notes are folded
-// under it. Its answer to Why? quotes the point it is about.
+// The Expert in the exploration's chat, as a member: its face on the left,
+// its name above, one card under it. A point comes in folded, as a raised
+// hand: "Has a thought about the prototype", with Look. Pressing it shows the
+// thing on the board (rung, as when Doodle points) and opens the same card:
+// what goes wrong in one sentence; what happens, as numbered steps of a
+// small example from the person's side; the suggestion; "Based on: …" as one
+// folded line (the principle's words, why it matters here, its source); and
+// the two answers, Change it (Tinker takes it as a change) and Leave it
+// (with an optional reason, which may become a house rule). Once decided,
+// the folded card says what was done. Its answer when asked (@Expert) is a
+// short message quoting what it answers.
 
-import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, Hand } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Message } from "@/components/ui/message";
 import { cn } from "@/lib/utils";
 
 import { MemberAvatar } from "../member-avatar";
-import { AreaTag } from "./area-tag";
+import { prototypeThing, useShowOnBoard } from "../show-on-board";
 import { holeOf } from "./hole";
+import { BasedOn, Part, Steps } from "./point-parts";
 import { EXPERT, type Point } from "./expert-face";
 
 type Said = ExplorationPage["talk"]["messages"][number];
 
-export function ExpertSaid({ id, said }: Readonly<{ id: string; said: Said }>) {
+export function ExpertSaid({
+  page,
+  said,
+}: Readonly<{ page: ExplorationPage; said: Said }>) {
+  if (said.point)
+    return <RaisedHand page={page} said={said} point={said.point} />;
+  return <Answer said={said} />;
+}
+
+// The Expert's face and name, with what it says under the name.
+function Member({ children }: Readonly<{ children: ReactNode }>) {
   const t = useTranslation().t;
-  const { point, reply } = said;
   return (
-    <Message className="max-w-[94%] text-[12.5px]">
+    <Message className="w-full max-w-[94%] text-[12.5px]">
       <MemberAvatar>
         <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
       </MemberAvatar>
-      <div
-        className={cn(
-          "grid min-w-0 gap-1 rounded-xl rounded-tl-md bg-[#f7f4fe] px-3 py-2",
-          point?.state === "kept" && "opacity-60",
-        )}
-      >
+      <div className="grid min-w-0 flex-1 gap-1">
         <span
           className="text-[11px] font-semibold"
           style={{ color: EXPERT.color }}
         >
           {t("explore.expert.name")}
         </span>
-        {reply && (
-          <p className="border-l-2 border-border pl-2 text-[12px] text-muted-foreground">
-            {reply.quote.length > 80
-              ? `${reply.quote.slice(0, 80)}…`
-              : reply.quote}
-          </p>
-        )}
-        {point ? (
-          <PointBody id={id} text={said.text} point={point} />
-        ) : (
-          <div className="text-foreground">
-            <Markdown text={said.text} />
-          </div>
-        )}
+        {children}
       </div>
     </Message>
   );
 }
 
+// The point: a raised hand, opened on a press.
+function RaisedHand({
+  page,
+  said,
+  point,
+}: Readonly<{ page: ExplorationPage; said: Said; point: Point }>) {
+  const t = useTranslation().t;
+  const [open, setOpen] = useState(false);
+  const show = useShowOnBoard();
+  const thing =
+    point.on ??
+    (point.prototype ? prototypeThing(page, point.prototype) : null);
+  const raised = point.state === "open";
+  const title = useTitle(point);
+  return (
+    <Member>
+      <div
+        className={cn(
+          "overflow-hidden rounded-xl rounded-tl-md border",
+          raised
+            ? "border-[#6d4ad8]/30 bg-[#f7f4fe]"
+            : "border-border bg-card text-muted-foreground",
+        )}
+      >
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            if (!open && thing) show(thing);
+            setOpen((now) => !now);
+          }}
+          className={cn(
+            "flex w-full items-center gap-2 px-3 py-2 text-left",
+            raised ? "hover:bg-[#efe9fd]" : "hover:bg-wash",
+          )}
+        >
+          <HandOrDone raised={raised} />
+          <span
+            className={cn(
+              "min-w-0 flex-1",
+              raised && "font-medium text-foreground",
+            )}
+          >
+            {title}
+          </span>
+          {raised && !open && (
+            <span
+              className="flex-none text-[12px] font-semibold"
+              style={{ color: EXPERT.color }}
+            >
+              {t("explore.expert.look")}
+            </span>
+          )}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "size-3.5 flex-none text-muted-foreground transition-transform",
+              open && "rotate-180",
+            )}
+          />
+        </button>
+        {open && (
+          <PointBody id={page.exploration.id} text={said.text} point={point} />
+        )}
+      </div>
+    </Member>
+  );
+}
+
+// A raised hand, waving as it comes in; once decided, a check.
+function HandOrDone({ raised }: Readonly<{ raised: boolean }>) {
+  if (!raised) return <Check aria-hidden className="size-3.5 flex-none" />;
+  return (
+    <Hand
+      aria-hidden
+      className="size-4 flex-none origin-bottom motion-safe:animate-wave"
+      style={{ color: EXPERT.color }}
+    />
+  );
+}
+
+// The folded card's words: the raised hand, or what was done.
+function useTitle(point: Point): string {
+  const t = useTranslation().t;
+  if (point.state !== "open") return t(`explore.expert.state.${point.state}`);
+  return point.prototype
+    ? t("explore.expert.hand")
+    : t("explore.expert.handPlain");
+}
+
+// The point, opened: what goes wrong, what happens, the suggestion, what
+// it is based on, the answers.
 function PointBody({
   id,
   text,
@@ -78,51 +160,28 @@ function PointBody({
   const { hole, more } = holeOf(text);
   const why = [more, point.why].filter(Boolean).join(" ");
   return (
-    <>
-      <p className="font-semibold text-foreground">
-        <AreaTag area={point.area} />
+    <div className="grid gap-3 border-t border-[#6d4ad8]/15 px-3 pt-2.5 pb-3">
+      <p className="text-[13px] leading-snug font-medium text-foreground">
         {hole}
       </p>
-      {why && <Why why={why} />}
-      {point.state === "open" ? (
-        <Acts id={id} point={point} />
-      ) : (
-        <p className="mt-1 text-[12px] font-medium">
-          {t(`explore.expert.state.${point.state}`)}
-          {point.reason ? `: ${point.reason}` : ""}
-        </p>
+      <Steps point={point} />
+      <Part label={t("explore.expert.fixLabel")}>{point.todo}</Part>
+      <BasedOn rule={point.rule} why={why} />
+      {point.state === "open" && <Acts id={id} point={point} />}
+      {point.state !== "open" && point.reason && (
+        <Part label={t("explore.expert.reasonLabel")}>{point.reason}</Part>
       )}
-      <Smaller smaller={point.smaller} />
-    </>
+    </div>
   );
 }
 
-// Why it matters, folded by default.
-function Why({ why }: Readonly<{ why: string }>) {
-  const t = useTranslation().t;
-  return (
-    <Collapsible>
-      <CollapsibleTrigger className="group flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
-        <ChevronRight
-          aria-hidden
-          className="size-3 transition-transform group-data-[state=open]:rotate-90"
-        />
-        {t("explore.expert.whyLine")}
-      </CollapsibleTrigger>
-      <CollapsibleContent className="pt-0.5 pl-4 text-[12px] text-muted-foreground">
-        {why}
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-// Fix it, Keep it (with why, optional) and Why?.
+// Change it, and Leave it (with why, optional).
 function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
   const t = useTranslation().t;
   const [keeping, setKeeping] = useState(false);
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const act = (what: "fix" | "keep" | "why", more: object = {}) =>
+  const act = (what: "fix" | "keep", more: object = {}) =>
     post(`/api/kobble/explorations/expert/${what}`, {
       id,
       point: point.id,
@@ -136,14 +195,10 @@ function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
       },
     );
   return (
-    <div className="mt-1.5 grid gap-1.5">
-      <div className="flex flex-wrap gap-1.5">
-        <Button
-          size="xs"
-          className="h-auto min-h-6 max-w-full shrink py-1 text-left whitespace-normal"
-          onClick={() => act("fix")}
-        >
-          {t("explore.expert.fixThis", { fix: point.todo })}
+    <div className="grid gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button size="xs" onClick={() => act("fix")}>
+          {t("explore.expert.change")}
         </Button>
         <Button
           size="xs"
@@ -152,10 +207,7 @@ function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
             setKeeping((now) => !now);
           }}
         >
-          {t("explore.expert.keep")}
-        </Button>
-        <Button size="xs" variant="outline" onClick={() => act("why")}>
-          {t("explore.expert.why")}
+          {t("explore.expert.leave")}
         </Button>
       </div>
       {keeping && (
@@ -176,7 +228,7 @@ function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
             className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-[12.5px]"
           />
           <Button size="xs" type="submit">
-            {t("explore.expert.keep")}
+            {t("explore.expert.leave")}
           </Button>
         </form>
       )}
@@ -185,35 +237,21 @@ function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
   );
 }
 
-// The notes below the bar, folded: "2 smaller notes ▾".
-function Smaller({ smaller }: Readonly<{ smaller: Point["smaller"] }>) {
-  const t = useTranslation().t;
-  const [open, setOpen] = useState(false);
-  if (smaller.length === 0) return null;
+// Its answer when asked: a short message quoting what it answers.
+function Answer({ said }: Readonly<{ said: Said }>) {
+  const { reply } = said;
   return (
-    <div className="mt-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        className="text-[12px] text-blue hover:underline"
-        onClick={() => {
-          setOpen((now) => !now);
-        }}
-      >
-        {t("explore.expert.smaller", { count: smaller.length })}{" "}
-        {open ? "▴" : "▾"}
-      </button>
-      {open && (
-        <ul className="mt-1 grid gap-1 border-t border-[#e4dcf7] pt-1.5">
-          {smaller.map((one) => (
-            <li key={one.what} className="text-[12.5px] text-foreground-2">
-              <AreaTag area={one.area} />
-              {one.what}{" "}
-              <span className="text-muted-foreground">{one.todo}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Member>
+      <div className="grid gap-1 rounded-xl rounded-tl-md bg-[#f7f4fe] px-3 py-2">
+        {reply && (
+          <p className="border-l-2 border-border pl-2 text-[12px] text-muted-foreground">
+            {reply.quote}
+          </p>
+        )}
+        <div className="text-foreground">
+          <Markdown text={said.text} />
+        </div>
+      </div>
+    </Member>
   );
 }

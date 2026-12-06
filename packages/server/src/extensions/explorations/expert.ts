@@ -4,7 +4,8 @@
 // change that is a new screen, layout or step (Tinker's bigger path), a tech
 // choice drawn, the team asking to hand off; never after a small fix. Then
 // it posts at most one point, the one the team would regret not hearing,
-// with the smaller notes folded under it, or nothing when nothing clears
+// resting on a rule from its rulebooks (no rule, no point), with the
+// smaller notes kept with it, or nothing when nothing clears
 // the bar. The team asks it any time with "@Expert …", and Doodle can ask
 // it on the team's word. It waits while Doodle answers and posts once the
 // chat is quiet; Doodle takes no turn for it, hearing of it with the team's
@@ -30,8 +31,9 @@ import {
   LOOK_RIGHTS,
   type Moment,
   readAnswer,
-  tooLong,
+  pointProblem,
 } from "./expert-prompt.ts";
+import { allRules, ruleOf } from "./expert-rules.ts";
 import { pointNote } from "./expert-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
@@ -144,9 +146,10 @@ export class ExpertInChat {
         })
         .catch(() => ({ ok: false as const, text: "" }));
     let result = await run(expertPrompt(this.on, id, moment), false);
-    // A point too long for the chat is asked for again, shorter, once.
-    const shorter = result.ok ? tooLong(result.text) : null;
-    if (shorter) result = await run(shorter, true);
+    // A point said wrong (too long, no rule, a prototype's letter) is
+    // asked for again, fixed, once.
+    const fix = result.ok ? pointProblem(result.text) : null;
+    if (fix) result = await run(fix, true);
     const answer = result.ok ? readAnswer(result.text) : null;
     this.whenQuiet(id, () => {
       this.looking.delete(id);
@@ -167,6 +170,15 @@ export class ExpertInChat {
         );
       return;
     }
+    // No established principle with a page to read it up, no point.
+    const rule = ruleOf(allRules(), found.rule);
+    if (!rule) {
+      this.news.add(
+        id,
+        "the Expert had a point but nothing established to base it on; it said nothing",
+      );
+      return;
+    }
     const board = this.on.store().board(id);
     const thing = board.things.find((one) => one.id === found.on);
     const prototype = prototypeOf(thing, moment);
@@ -175,16 +187,33 @@ export class ExpertInChat {
       area: found.area,
       todo: found.todo,
       why: found.why,
-      ...(found.source?.trim() ? { source: found.source.trim() } : {}),
-      ...(thing ? { on: thing.id } : {}),
-      ...(prototype ? { prototype } : {}),
-      ...(asked ? { asked } : {}),
+      rule,
+      ...given({ source: found.source }),
+      ...steps(found.steps),
+      ...given({ on: thing?.id, prototype, asked }),
       smaller: answer.smaller,
       state: "open",
     };
     this.on.talk(id).post({ from: "expert", text: found.what, point });
     this.news.add(id, pointNote(found.what, point));
   }
+}
+
+// The example's steps that have words, when there are any.
+function steps(said: string[] | null | undefined): { steps?: string[] } {
+  const kept = (said ?? []).map((step) => step.trim()).filter(Boolean);
+  return kept.length > 0 ? { steps: kept } : {};
+}
+
+// The parts that have words, trimmed; the others left out.
+function given(
+  parts: Record<string, string | null | undefined>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(parts).flatMap(([key, words]) =>
+      words?.trim() ? [[key, words.trim()]] : [],
+    ),
+  );
 }
 
 // The prototype a point is about: the thing it names, when that is one,

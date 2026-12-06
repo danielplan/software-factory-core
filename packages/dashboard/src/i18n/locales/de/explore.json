@@ -320,23 +320,23 @@
   },
   "expert": {
     "name": "Expert",
-    "area": {
-      "product": "Produkt",
-      "screens": "Bildschirme",
-      "tech": "Technik"
-    },
-    "fix": "Beheben",
-    "fixThis": "Beheben: {{fix}}",
-    "keep": "So lassen",
-    "why": "Warum?",
+    "hand": "Hat einen Gedanken zum Prototyp",
+    "handPlain": "Hat einen Gedanken",
+    "look": "Ansehen",
+    "fixLabel": "Vorschlag",
+    "stepsLabel": "Was passiert",
+    "whyHere": "Warum es hier wichtig ist:",
+    "ruleLabel": "Beruht auf:",
+    "source": "Quelle",
+    "reasonLabel": "Euer Grund",
+    "change": "Ändern",
+    "leave": "So lassen",
     "whyLine": "Warum",
     "whyKeep": "Warum so lassen? (optional)",
     "state": {
-      "fix": "Zum Beheben weitergegeben",
+      "fix": "Zum Ändern weitergegeben",
       "kept": "So gelassen"
     },
-    "smaller_one": "{{count}} kleinere Notiz",
-    "smaller_other": "{{count}} kleinere Notizen",
     "thinking": "Expert denkt nach…",
     "rules": {
       "title": "Eure Hausregeln",
@@ -383,8 +383,8 @@
   "tinker": {
     "making": "Erstelle Prototyp {{key}}",
     "changing": "Ändere Prototyp {{key}}",
-    "made": "Prototyp {{key}} ist fertig. Er ist auf dem Board.",
-    "changed": "Prototyp {{key}} ist geändert. Er ist auf dem Board.",
+    "made": "hat Prototyp {{key}} gebaut",
+    "changed": "hat Prototyp {{key}} geändert",
     "down": "Prototyp {{key}} ist fertig, startet aber nicht. Doodle kann ihn prüfen lassen.",
     "failedMake": "Ich konnte Prototyp {{key}} nicht erstellen, darum gibt es keine Vorschau. Bitte Doodle, es noch einmal zu versuchen.",
     "failedChange": "Ich konnte die Änderung an Prototyp {{key}} nicht fertigstellen. Bitte Doodle, es noch einmal zu versuchen.",

@@ -10,21 +10,21 @@ import {
 import {
   lastJson,
   POINT_LIMITS,
+  pointProblem,
   readAnswer,
-  tooLong,
 } from "../src/extensions/explorations/expert-prompt.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The Expert in the exploration's chat: it jumps in only at the moments
-// that matter, with at most one point and the rest folded under it, never
-// after a small fix; it answers @Expert any time; Fix it hands the point
-// to Tinker, Keep it may become a house rule, Why? answers in the chat; and
-// Doodle takes no turn for it.
+// that matter, with at most one point resting on a rule from its
+// rulebooks, never after a small fix; it answers @Expert any time; Fix it
+// hands the point to Tinker, Keep it may become a house rule, Why?
+// answers in the chat; and Doodle takes no turn for it.
 
 const POINT = `I opened the pictures.
 
 \`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"},
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"},
  "smaller": [{"area": "product", "what": "Most pick-ups are for today.", "todo": "Open on today."}, {"area": "tech", "what": "Two people could book the last place.", "todo": "Hold it while paying."}]}
 \`\`\``;
 
@@ -33,7 +33,7 @@ const NOTHING = `\`\`\`json
 \`\`\``;
 
 const ANSWER = `\`\`\`json
-{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1."}, "smaller": []}
+{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": "WCAG 1.4.11"}, "smaller": []}
 \`\`\``;
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
@@ -351,15 +351,15 @@ test("its answer is read from its last JSON block, fenced or not", () => {
 });
 
 const LONG = `\`\`\`json
-{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit would show the red line all day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short."}, "smaller": []}
+{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit on the owner's Home would show the red line all day long, every day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "steps": ["The owner opens the app.", "Every unit shows the red line."], "rule": "Try it with figures"}, "smaller": []}
 \`\`\``;
 
-test("a point is short enough to read at a glance; a longer one is asked for again, shorter, once", async () => {
-  assert.deepEqual(POINT_LIMITS, { what: 90, why: 160, todo: 90 });
+test("a point is short enough to read at a glance; a longer one is asked for again, fixed, once", async () => {
+  assert.deepEqual(POINT_LIMITS, { what: 110, step: 90, todo: 120, why: 160 });
   assert.equal(readAnswer(LONG), null);
-  assert.match(tooLong(LONG) ?? "", /`what` at most 90 letters/);
-  assert.equal(tooLong(POINT), null);
-  assert.equal(tooLong("no json"), null);
+  assert.match(pointProblem(LONG) ?? "", /`what` at most 110 letters/);
+  assert.equal(pointProblem(POINT), null);
+  assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory(
     [
       changeTurn(true),
@@ -381,7 +381,7 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
       "Free and full slots differ only by colour.",
     );
     const again = factory.seen.at(-1);
-    assert.match(again?.prompt ?? "", /too long for the chat/);
+    assert.match(again?.prompt ?? "", /Say the same point again/);
     const [look, shorter] = factory.seen.slice(-2).map((one) => one.session);
     assert.deepEqual(shorter, { id: look?.id, resume: true });
   } finally {

@@ -237,6 +237,16 @@
       transform: translateY(-2px) rotate(-4deg);
     }
   }
+  /* The Expert's raised hand waves twice when it comes in. */
+  --animate-wave: wave 0.9s ease-in-out 2;
+  @keyframes wave {
+    25% {
+      transform: rotate(-16deg);
+    }
+    75% {
+      transform: rotate(12deg);
+    }
+  }
   /* Something new on the setup map arrives with a small pop. */
   --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
   @keyframes pop {

@@ -234,7 +234,13 @@ Each message says who said it (`from`: `you`, `kobold` for Doodle,
 done, does not start or failed, since when, how long it took, what is next
 in line), kept in `conversation.md` in a comment before its words. Another
 member joins the same way. What Tinker says while Doodle answers shows after
-Doodle's answer.
+Doodle's answer. Once a job is done, Tinker's message shrinks to one quiet
+line ("Tinker changed prototype A · 13 s", no bubble) that shows the
+prototype on the board when pressed: the change is there to see, so its
+last words (files, code) stay out of the chat. When it could not, it says
+so in a full message with its words. A quiet line in the chat shows its
+thing on the board the same way Doodle points at one: the board moves to
+it and rings it (`show-on-board.tsx`).
 
 ## While Doodle reads
 
@@ -352,7 +358,7 @@ team, Doodle and Tinker
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
 which replaced the reviewers of decision 0024). It looks at three areas
 together: **product** (does the concept hold together and make sense:
-rules that clash, numbers that don't add up, cases it has no answer for,
+rules that clash, numbers that don't add up, situations it doesn't cover,
 pieces that are more than the change needs), **screens** (does it read and work on a phone, every state,
 accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
@@ -377,8 +383,9 @@ Expert can be split again later.
   customers: an edge case from the exploration's own people and story
   ("Mia opens the email on her laptop: does the link find the basket?")
   clears it; a textbook case any careful build handles (a typo in an
-  address, form checks) goes among the smaller notes. What is below that bar is folded under it as "N smaller
-  notes"; when nothing clears the bar it posts nothing. It never repeats
+  address, form checks) goes among the smaller notes, kept with the point
+  for the record but not shown in the chat; when nothing clears the bar it
+  posts nothing. It never repeats
   what the team already fixed, kept or decided.
 - **Asked any time.** "@Expert …" in the chat has it answer that question
   with one point, in the same form, jumping in or not; Doodle takes no
@@ -386,29 +393,60 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
-- **Its message** is a card read at a glance: the area as a small tag,
-  the hole in one bold line (at most 90 letters), why it matters folded
-  under it (at most 160), and the fix as the first button's words ("Fix
-  it: Ask how often a real unit sends a reading", at most 90). A longer
-  point is sent back to the Expert to say again, shorter, once
-  (`tooLong` in `expert-prompt.ts`); an older point kept as one long text
-  shows its first sentence as the hole and the rest folded. Its source is
-  kept with it for the record and the builder, not shown. Three buttons:
-  **Fix it** hands the point to Tinker as a change on the
-  prototype it is about (Tinker's job message appears; a point about the
-  plan goes to Doodle as the team's words instead), **Keep it** marks it
-  decided, with an optional reason, and **Why?** has the Expert answer in
-  the chat, as a reply quoting the point (`expert-acts.ts`).
+- **Every point rests on established knowledge.** The Expert names one
+  principle from a published source for each point, never its taste.
+  Its rulebooks, one per area (`product-rulebook.md`, `ui-rulebook.md`,
+  `tech-rulebook.md` in the skills' guides), are examples of such
+  principles, not a limit: a rule from them is named by its id and brings
+  its words and source; any other principle it brings with its name, its
+  plain words and a page it found online where the team can read it up
+  (`expert-rules.ts`). Product checks the concept against itself (rules
+  that clash, situations it doesn't cover, figures that don't add up,
+  pieces more than the change needs), never whether the idea is worth it;
+  tech raises what is costly or risky later (ISO/IEC 25010: hard to undo,
+  not reusing what exists, reliability, security, privacy, cost), and how
+  clean the code is is checked when the feature is built. Figures from a
+  prototype are said to be its sample data.
+- **It talks like a colleague, and shows rather than tells.** What goes
+  wrong in one short plain sentence, then what happens as a small example
+  in two to four steps from the person's side, with names and figures from
+  the prototype's sample data (said to be made up). Screens are named by
+  what is on them ("the first screen, with the big fuel figure"), never by
+  a name only the code uses ("Home"); never a prototype's letter or a
+  variant's name ("the prototype" instead), a label from the board, an id,
+  or a developer word.
+- **Its message** is a member's message: its face on the left, "Expert"
+  above, one card under it. A point comes in folded, as a raised hand
+  ("✋ Has a thought about the prototype", with **Look**), so it does not
+  interrupt. Pressing it shows the thing the point is about on the board
+  (moved to and rung) and opens the same card: what goes wrong (at most
+  110 letters); **What happens**, the numbered steps (each at most 90);
+  **Suggestion** (at most 120); **Based on: …**, one folded line with the
+  principle's name that opens its words, why it matters here (at most 160) and a **Source** link; then **Change it** and **Leave it**. A point
+  too long, without a principle and link, without two to four steps, or
+  naming a prototype's letter is sent back to the Expert to say again,
+  once (`pointProblem` in `expert-prompt.ts`); still wrong, it is dropped:
+  no principle, no point. Its exact source (a file and line, a picture) is
+  kept for the record and the builder, not shown. **Change it** hands the
+  point to Tinker as a change on the prototype it is about (Tinker's job
+  message appears; a point about the plan goes to Doodle as the team's
+  words instead); **Leave it** marks it decided, with an optional reason
+  (`expert-acts.ts`). Once decided, the folded card says what was done
+  ("✓ Passed on to fix"). Asked with "@Expert", its answer is a short
+  message in the same place, quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
   depends on an idea the team may not know, Doodle explains it on the board
   with a concept card (`explain_concept`), not the Expert.
 - **Looking.** Each look is a Claude Code conversation of its own,
-  read-only (no editing; git only to read the prototypes' branches), with
-  its guide `expert.md` and the rulebook for screens `ui-rulebook.md`
-  (Nielsen's usability heuristics, WCAG 2.2 AA, Apple's and Material's
-  platform guidelines, GOV.UK's patterns, each rule with an id). It reads
+  read-only (no editing; git only to read the prototypes' branches; the web
+  to look a principle up), with its guide `expert.md` and its three example
+  rulebooks (screens: Nielsen's usability heuristics, WCAG 2.2 AA, Apple's
+  and Material's platform guidelines, GOV.UK's patterns; product: the
+  Business Rules Manifesto, Specification by Example, Example Mapping,
+  YAGNI; tech: ISO/IEC 25010, Nygard, Kleppmann, OWASP, GDPR, AWS
+  Well-Architected). It reads
   the moment or the question, the board, the plan card, every prototype's
   code and the pictures of it running (it must open them), the chat lately,
   its points before with what the team did, the house rules and the
@@ -418,7 +456,7 @@ Expert can be split again later.
   people use, every state, accessibility; for tech, the pre-mortem, the
   situations played through, what is hard to undo (and when the team's way
   is fine), and the trade-off.
-- **The decisions and the house rules.** Every Fix it and Keep it is
+- **The decisions and the house rules.** Every Change it and Leave it is
   logged and never rewritten (`kobble/reviewers/decisions.json`). A point
   kept with a reason has a short conversation (`house-rules.md`) read the
   log and maybe propose a **house rule**, only from a reason the team gave

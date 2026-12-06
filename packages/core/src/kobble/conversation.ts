@@ -23,9 +23,9 @@ export const tinkerJobSchema = z.object({
 // "down": made, but it does not start.
 export type TinkerJob = z.infer<typeof tinkerJobSchema>;
 
-// What a point of the Expert's is about: whether it solves the customers'
-// problem and is worth it, how the screens read and work, or what is hard
-// to build or undo. Each point is tagged, so the Expert can be split later.
+// What a point of the Expert's is about: whether the concept holds
+// together, how the screens read and work, or what is costly or risky
+// later. Each point is tagged, so the Expert can be split later.
 export const EXPERT_AREAS = ["product", "screens", "tech"] as const;
 export type ExpertArea = (typeof EXPERT_AREAS)[number];
 
@@ -35,8 +35,22 @@ const smallerSchema = z.object({
   todo: z.string(),
 });
 
+// The rule a point rests on, from the Expert's rulebooks (published
+// sources): its id, name, its words, and where it comes from. Kept with
+// the point, so the point still says what it was based on when the
+// rulebook changes.
+export const expertRuleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  says: z.string(),
+  link: z.string().optional(),
+});
+export type ExpertRule = z.infer<typeof expertRuleSchema>;
+
 // The Expert's one point in a message (what could happen is the message's
-// words): what to do, why, where it came from, the thing on the board and
+// words): what to do, why, the rule it rests on, what happens as a
+// concrete example in a few steps, where it came from exactly, the
+// thing on the board and
 // the prototype it is about, the smaller notes folded under it, and what
 // the team did with it (fix it, keep it, with why).
 export const expertPointSchema = z.object({
@@ -44,6 +58,11 @@ export const expertPointSchema = z.object({
   area: z.enum(EXPERT_AREAS),
   todo: z.string(),
   why: z.string(),
+  rule: expertRuleSchema.optional(),
+  // What happens, as a concrete example in a few steps.
+  steps: z.array(z.string()).optional(),
+  // Where it was seen (points before the example steps).
+  seen: z.string().optional(),
   source: z.string().optional(),
   on: z.string().optional(),
   prototype: z.string().optional(),
