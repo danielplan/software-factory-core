@@ -24,6 +24,7 @@ function ask(
   path: string,
   reach: Reach,
   cookie?: string,
+  ownCode = false,
 ): { in: boolean; seen: Seen } {
   const incoming = {
     headers: { host, ...(cookie ? { cookie } : {}) },
@@ -38,7 +39,7 @@ function ask(
     end: () => {},
   } as unknown as ServerResponse;
   const url = new URL(path, "http://localhost");
-  return { in: admit(incoming, response, url, reach), seen };
+  return { in: admit(incoming, response, url, reach, ownCode), seen };
 }
 
 test("this computer, by its own name, is let in; by another name not", () => {
@@ -90,4 +91,19 @@ test("the address shows as a QR code the size of its squares", () => {
   const qr = qrOf(`http://192.0.2.20:4300/?key=${KEY}`);
   assert.ok(qr.size > 20);
   assert.match(qr.path, /^M\d+ \d+h1v1h-1z/);
+});
+
+test("a device's own answer (a phone's link) checks its own code, only with --lan", () => {
+  const phone = (reach: Reach) =>
+    ask(
+      DEVICE,
+      "192.0.2.20:4300",
+      "/api/kobble/explorations/phone/c",
+      reach,
+      undefined,
+      true,
+    );
+  assert.equal(phone(lan).in, true);
+  const local = phone({ lan: false, key: KEY });
+  assert.deepEqual([local.in, local.seen.status], [false, 403]);
 });

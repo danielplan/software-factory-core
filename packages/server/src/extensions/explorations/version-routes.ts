@@ -2,7 +2,8 @@
 // on an idea compared (it becomes the prototype's baseline and the others
 // go, as Doodle's keep_variant does), Go back to an idea or to one of its
 // changes, and the pictures of its versions. Doodle hears what was done
-// with the team's next words.
+// with the team's next words. Show on your phone switches the phones that
+// follow the board to a variant (phone-links.ts); Doodle need not hear it.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -61,6 +62,14 @@ export function versionRoutes(
         `went back to version ${String(number)} of prototype ${made.key} on the board: its code then is the current version again (a commit on top, nothing lost in git); when it was an older idea, every idea after it is gone from the board, like undo`,
       );
       return { start };
+    }),
+    "POST /api/kobble/explorations/phone-shows": button((body) => {
+      const { exploration, made } = madeOf(body);
+      const variant = field(body, "variant");
+      if (!made.variants?.some((one) => one.key === variant))
+        throw new Refused(`${made.key} has no variant ${variant}.`);
+      prototypes.phones.show(exploration.id, made.key, variant);
+      return {};
     }),
     // A version's picture of a variant, taken on this computer.
     "GET /api/kobble/explorations/version-picture": (_body, url) => {

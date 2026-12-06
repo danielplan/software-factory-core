@@ -15,7 +15,7 @@ import type { LaneBox } from "./lane";
 import type { LaneSize, Rect } from "./lane-size";
 import type { VersionActs } from "./prototype-history";
 import { IconTip } from "./icon-tip";
-import { OnYourPhone } from "./prototype-phone";
+import { OnYourPhone, PhoneShows } from "./prototype-phone";
 import { Shown, shownOf } from "./prototype-view";
 import type { Made } from "./history-rows";
 
@@ -27,6 +27,9 @@ export type Tip = {
   start: (() => Promise<unknown>) | null;
   // Picks a variant: the others go (none while there is one way).
   pick: ((variant: string) => void) | null;
+  // Show on your phone: the phones that follow the board show this
+  // variant (only with variants to switch between).
+  toPhone: ((variant: string) => void) | null;
   // Going back to one of its changes.
   acts: VersionActs;
 };
@@ -111,6 +114,7 @@ export function LiveTip({
         picture={box.picture}
       />
       <TipButtons box={box} tip={tip} url={url} title={title} />
+      <PhoneShows run={tip.run} variant={box.variant} />
     </article>
   );
 }
@@ -172,6 +176,9 @@ function TipButtons({
         title={title}
         compact={compact}
         {...(box.variant ? { variant: box.variant } : {})}
+        {...(tip.toPhone && box.variant
+          ? { toPhone: () => tip.toPhone?.(box.variant) }
+          : {})}
       />
     </div>
   );

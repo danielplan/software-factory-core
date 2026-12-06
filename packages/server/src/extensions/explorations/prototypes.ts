@@ -35,12 +35,7 @@ import {
 } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 
-import {
-  prototypeOf,
-  choicePrototype,
-  runsShown,
-  markedIn,
-} from "./versions.ts";
+import { prototypeOf, choicePrototype, markedIn } from "./versions.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { cutOffAsks } from "./cut-off.ts";
 import { keepChangeAsked } from "./change-asked.ts";
@@ -50,7 +45,8 @@ import { TestHolds } from "./test-wait.ts";
 import { currentOf } from "./history.ts";
 import { VersionKeeping } from "./version-keeping.ts";
 import { catchUpIn } from "./main-catch-up.ts";
-import { withVariantPhones } from "./variant-phones.ts";
+import { runsWithPhones } from "./variant-phones.ts";
+import { PhoneLinks } from "./phone-links.ts";
 import { keepScreen } from "./prototype-screen.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
@@ -76,6 +72,8 @@ export class ExplorationPrototypes {
   readonly desk = new MakerDesk();
   private readonly options: PrototypesOptions;
   private worldUrl = "";
+  // The phones that follow the board, one link per prototype.
+  readonly phones: PhoneLinks;
   private readonly startUp: StartUp;
   // Where each maker starts, as the kobold who asked for it read the code
   // (taken by the maker it was given to).
@@ -87,6 +85,7 @@ export class ExplorationPrototypes {
 
   constructor(options: PrototypesOptions) {
     this.options = options;
+    this.phones = new PhoneLinks(options.onChange);
     this.holds = new TestHolds({
       ...options,
       start: (...asked) => this.startChange(...asked),
@@ -111,6 +110,7 @@ export class ExplorationPrototypes {
   // Where the server answers the made-up worlds (the exploration's id is
   // added).
   serveAt(base: string): void {
+    this.phones.serveAt(base);
     this.worldUrl = `${base}/kobble/world`;
     this.desk.serveAt(`${base}/kobble/explorations/maker`);
   }
@@ -119,12 +119,7 @@ export class ExplorationPrototypes {
   // made says so.
   runs(exploration: string): VersionRun[] {
     const board = this.options.store().board(exploration);
-    const runs = runsShown(
-      board,
-      (key) => this.mode.runOf(exploration, key),
-      this.mode.view(exploration),
-    );
-    return withVariantPhones(runs, board);
+    return runsWithPhones(board, exploration, this.mode, this.phones);
   }
 
   // Make: a choice's options (all of them when none are named) as the
@@ -248,6 +243,7 @@ export class ExplorationPrototypes {
   }
 
   close(): void {
+    this.phones.close();
     this.holds.close();
     this.mode.close();
   }

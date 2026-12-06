@@ -20,7 +20,9 @@ jest.mock('../../prototype/platform', () => ({
   chosenSituation: () => 'empty',
   followReloads: () => undefined,
   forgetStoredData: () => undefined,
+  phoneName: () => '',
   reportScreens: () => undefined,
+  whenOpened: () => undefined,
   startPretendBackend: () => Promise.resolve(),
 }));
 

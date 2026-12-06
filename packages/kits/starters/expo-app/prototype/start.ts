@@ -15,9 +15,12 @@ import {
   chosenSituation,
   followReloads,
   forgetStoredData,
+  phoneName,
   reportScreens,
   startPretendBackend,
+  whenOpened,
 } from './platform';
+import { followBoard } from './board-link';
 import { situations } from './situations';
 import { worldLink, type World } from './world';
 
@@ -51,21 +54,37 @@ async function joinWorld(url: string, changed: () => void) {
 }
 
 /**
+ * Shows the variant the app was opened with, and on a phone follows the
+ * factory's board (board-link.ts); opened again from another QR code, it
+ * follows that one.
+ */
+function followTheBoard(show: (variant: string) => void) {
+  let stop: () => void = () => undefined;
+  whenOpened((opened) => {
+    stop();
+    stop = followBoard({ opened, show, name: phoneName() });
+  });
+}
+
+/**
  * Starts the prototype before the app shows anything: picks the situation
  * (or joins the shared world), fills the pretend backend, starts it and
  * tells the frame around the page which situations there are. Nothing is
  * kept from a previous start. `changed` asks the app to read its data again
- * when the shared world changes. Gives back how to stop following the
- * shared world (nothing to stop without one).
+ * when the shared world changes; `show` shows a variant (the one in the
+ * address, then the one the factory's board shows on the phone). Gives back
+ * how to stop following the shared world (nothing to stop without one).
  */
 export async function startPrototype(
   changed: () => void = () => undefined,
+  show: (variant: string) => void = () => undefined,
 ): Promise<() => void> {
   const [first] = situations;
   if (!first) throw new Error('prototype/situations.ts lists no situation.');
   forgetStoredData();
   followReloads();
   reportScreens();
+  followTheBoard(show);
   const worldUrl = process.env.EXPO_PUBLIC_FACTORY_WORLD_URL;
   if (worldUrl) {
     const { current, stop } = await joinWorld(worldUrl, changed);

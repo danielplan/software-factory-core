@@ -39,7 +39,9 @@ Chosen: the screen of the product the version changes.
 - On a phone's screen the live app, the sketch, Tinker at work and the
   pictures are a phone: 390 × 844 at half size, in a phone-shaped frame,
   so the app shows its own mobile layout. **Bigger** opens it at its full
-  phone size. The lane's boxes are narrow and tall to fit it. Its pictures
+  phone size in its phone's frame, made smaller as a whole when the window
+  is not that tall (a shorter phone would lay the app out again and hide
+  what is at its bottom). The lane's boxes are narrow and tall to fit it. Its pictures
   are taken at 390 × 844.
 - A web product keeps the computer's frame. **Open** in a tab is unchanged.
 

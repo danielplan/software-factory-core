@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { setupServer } from 'msw/native';
 import { pretendHandlers, recordCall } from './pretend-backend';
 
@@ -33,3 +35,19 @@ export function followReloads(): void {}
 
 /** In Expo Go there is no factory page to tell which screen is shown. */
 export function reportScreens(): void {}
+
+/**
+ * The address the app was opened with (the factory's QR code), and each
+ * new one while it runs (another QR code scanned).
+ */
+export function whenOpened(opened: (address: string) => void): void {
+  void Linking.getInitialURL().then((address) => {
+    if (address) opened(address);
+  });
+  Linking.addEventListener('url', ({ url }) => {
+    opened(url);
+  });
+}
+
+/** The phone's own name, for the factory's board; may be empty. */
+export const phoneName = () => Constants.deviceName ?? '';
