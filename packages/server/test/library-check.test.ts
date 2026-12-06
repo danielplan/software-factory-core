@@ -8,6 +8,7 @@ import { allKits } from "@software-factory/kits";
 
 import { libraryReport } from "../src/extensions/factory/builder/checks.ts";
 import { topCommand } from "../src/top-commands.ts";
+import { git, inGit } from "./git-project.ts";
 
 // Before a pull request, each product the branch touched uses only the
 // libraries its kit's table and its blueprint name; and an agent reads its
@@ -22,21 +23,42 @@ function acmeCopy(): string {
   return copy;
 }
 
-test("a touched product with a library no table names fails, with what to do", () => {
+test("a touched product with a library no table names fails, with what to do", async () => {
   const copy = acmeCopy();
-  assert.equal(libraryReport(copy, AVAILABLE, ["shop/src/app.tsx"]), "");
+  assert.equal(await libraryReport(copy, AVAILABLE, ["shop/src/app.tsx"]), "");
+  addPackage(copy, "home-made-i18n");
+  const report = await libraryReport(copy, AVAILABLE, ["shop/package.json"]);
+  assert.match(report, /Shop: libraries no table names/);
+  assert.match(report, /`home-made-i18n`/);
+  assert.match(report, /## Libraries/);
+  assert.equal(
+    await libraryReport(copy, AVAILABLE, ["orders/src/main.ts"]),
+    "",
+  );
+});
+
+test("a library the product already had in the base branch is not the card's to settle", async () => {
+  const project = join(mkdtempSync(join(tmpdir(), "libraries-")), "acme");
+  cpSync(ACME, project, { recursive: true });
+  addPackage(project, "old-unnamed");
+  inGit(project);
+  git(project, "switch", "--quiet", "-c", "factory/issue-7");
+  const touched = ["shop/package.json"];
+  assert.equal(await libraryReport(project, AVAILABLE, touched, "main"), "");
+  addPackage(project, "home-made-i18n");
+  const report = await libraryReport(project, AVAILABLE, touched, "main");
+  assert.match(report, /`home-made-i18n`/);
+  assert.doesNotMatch(report, /old-unnamed/);
+});
+
+function addPackage(copy: string, name: string) {
   const file = join(copy, "shop", "package.json");
   const json = JSON.parse(readFileSync(file, "utf8")) as {
     dependencies: Record<string, string>;
   };
-  json.dependencies["home-made-i18n"] = "1.0.0";
+  json.dependencies[name] = "1.0.0";
   writeFileSync(file, JSON.stringify(json));
-  const report = libraryReport(copy, AVAILABLE, ["shop/package.json"]);
-  assert.match(report, /Shop: libraries no table names/);
-  assert.match(report, /`home-made-i18n`/);
-  assert.match(report, /## Libraries/);
-  assert.equal(libraryReport(copy, AVAILABLE, ["orders/src/main.ts"]), "");
-});
+}
 
 async function said(args: string[], from: string) {
   const lines: string[] = [];

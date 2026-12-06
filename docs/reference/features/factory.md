@@ -200,6 +200,9 @@ failed, such as Playwright's `--last-failed`; its `verify` when it has none),
 and in full only the products changed since the round before (the fix, or the
 newest main brought in). Products that passed and did not change are not run
 again. The library, extension, knowledge and record checks run every round.
+The library check counts only the packages the branch adds: a package a
+product already had on the base branch without a row is not the card's to
+settle.
 Browser click-throughs run in one browser (Chromium) in every kit.
 
 ## Stuck cards
