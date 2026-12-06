@@ -209,7 +209,9 @@ async function answer(
   context: Context,
 ): Promise<void> {
   const url = new URL(incoming.url ?? "/", "http://localhost");
-  if (!admit(incoming, response, url, context.reach)) return;
+  const own = context.answers.find((one) => one.matches(incoming, url));
+  if (!admit(incoming, response, url, context.reach, own?.devices === true))
+    return;
   if (url.pathname.startsWith(APP_API)) {
     await answerAppApi(
       incoming,
@@ -220,7 +222,6 @@ async function answer(
     );
     return;
   }
-  const own = context.answers.find((one) => one.matches(incoming, url));
   if (url.pathname === "/api/events") {
     stream(response, context, pageBuild(context.page));
   } else if (own) {

@@ -66,6 +66,17 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   with none changed, a phone only when every product with a screen is a
   phone app. The screen is kept on the prototype (`screen`) once a version
   is made, and when a prototype made before is opened ([decision 0038](../../decisions/0038-phone-apps-on-a-phone-screen.md)).
+- **The phone follows the board.** When the factory lets its devices in,
+  a running prototype's phone address carries its phone link (after `/--/`
+  for Expo Go: `?variant=B&factory=<link>`, `variant-phones.ts`,
+  `phone-links.ts`). Scanned once, the phone asks the link which variant to
+  show (`phone-route.ts`, a question held open until the board changes it).
+  The variant on the phone has a green phone button and says so under its
+  row ("On Anna's iPhone"); another variant's phone button switches the
+  phone there at once ("Show on your phone"). The Expo kit's prototype
+  follows the link (`prototype/board-link.ts`) and gives the variant to
+  the screens (`useShownVariant()`). The link is not stored: after the
+  factory starts again, the phone scans again ([decision 0048](../../decisions/0048-the-phone-follows-the-board.md)).
 - **Pictures of each version.** Once a version Tinker made runs, each of
   its variants is photographed in the background (Playwright, at a
   computer's width, or a phone's for a phone app, as the usage log's
@@ -271,7 +282,7 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 | Part       | Where                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                      |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`                                                                                                                                                                           |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `phone-links.ts`, `phone-route.ts`                                                                                                                                       |
 | The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                                                                                                   |
 | The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                                                   |
 | The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -288,7 +299,9 @@ crash, and a failed start's reason and last lines on the card and for
 Doodle; the history, choosing a variant, going back (a new version with
 the old code, waiting for Tinker and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
-(`variant-phones.test.ts`), the ideas in Doodle's words (`lane-words.test.ts`),
+(`variant-phones.test.ts`), the phone following the board: its address
+with the link, opened, asked, switched, an ended link
+(`phone-links.test.ts`) and let in by its code (`reach.test.ts`), the ideas in Doodle's words (`lane-words.test.ts`),
 a new idea asked with `change_prototype` (`exploration-versions.test.ts`), the newest main merged in before a
 start, waiting for Tinker, and a clash given up and said once
 (`main-catch-up.test.ts`), the history list (`history-rows.test.ts`),

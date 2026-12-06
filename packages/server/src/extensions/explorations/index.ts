@@ -70,7 +70,7 @@ export function serve(host: Host): Served {
     ),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
-      makerTools: (id, key) => explorations.prototypes.makerTools(id, key),
+      prototypes: explorations.prototypes,
       worlds: explorations.worlds,
     }),
     offers: {

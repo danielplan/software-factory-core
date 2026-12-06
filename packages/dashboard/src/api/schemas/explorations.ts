@@ -138,6 +138,10 @@ const versionRunSchema = z.object({
   url: z.string().nullable(),
   phone: phoneSchema.nullable(),
   phones: z.record(z.string(), phoneSchema).optional(),
+  // The phones that follow the board now, and the variant they show.
+  phoneLink: z
+    .object({ shows: z.string().nullable(), phones: z.array(z.string()) })
+    .optional(),
   activity: z.string().nullable(),
   doing: z.enum(DOING_KINDS).nullable(),
   since: z.string().nullable(),

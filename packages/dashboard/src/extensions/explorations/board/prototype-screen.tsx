@@ -1,9 +1,13 @@
 // A running prototype on the board, at its screen's size (screen-kind.ts: a
 // computer's 1280 × 800 shrunk to fit its card, or a phone's 390 × 844 in a
 // phone's frame), so the app shows its real layout and can be used there.
-// Bigger opens it over the board at full size.
+// Bigger opens it over the board at full size: a computer's page over the
+// whole window; a phone app at its own size in its phone's frame, made
+// smaller as a whole when the window is not tall enough, so the app keeps
+// its layout (never a shorter phone, which hid what is at the bottom).
 
 import { LoaderCircle, Maximize2 } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -15,7 +19,12 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import { frameClass, type ScreenFrame, useScreenFrame } from "./screen-kind";
+import {
+  BEZEL,
+  frameClass,
+  type ScreenFrame,
+  useScreenFrame,
+} from "./screen-kind";
 
 export function LiveScreen({
   url,
@@ -64,15 +73,15 @@ export function LiveScreen({
             </span>
           )}
         </DialogTitle>
-        <iframe
-          title={title}
-          src={url}
-          className={cn(
-            "rounded-lg border-0",
-            frame.phone ? "justify-self-center" : "size-full",
-          )}
-          style={frame.phone ? { ...frame.page, maxHeight: "80dvh" } : {}}
-        />
+        {frame.phone ? (
+          <BiggerPhone url={url} title={title} frame={frame} />
+        ) : (
+          <iframe
+            title={title}
+            src={url}
+            className="size-full rounded-lg border-0"
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -84,6 +93,50 @@ function bigger(frame: ScreenFrame): string {
   return frame.phone
     ? "w-auto max-w-[94vw] grid-rows-[auto_auto] gap-2 p-3 sm:max-w-[94vw]"
     : "h-[90dvh] w-[94vw] max-w-[94vw] grid-rows-[auto_1fr] gap-2 p-3 sm:max-w-[94vw]";
+}
+
+// The window's height, and again when it changes.
+function useWindowHeight(): number {
+  return useSyncExternalStore(
+    (changed) => {
+      window.addEventListener("resize", changed);
+      return () => {
+        window.removeEventListener("resize", changed);
+      };
+    },
+    () => window.innerHeight,
+  );
+}
+
+// What Bigger's box takes besides the phone: its title, padding and gap.
+const AROUND = 64;
+
+// A phone app at its own size in its phone's frame, smaller as a whole
+// when the window is not tall enough (at most 92% of it).
+function BiggerPhone({
+  url,
+  title,
+  frame,
+}: Readonly<{ url: string; title: string; frame: ScreenFrame }>) {
+  const { width, height } = frame.page;
+  const room = useWindowHeight() * 0.92 - AROUND - 2 * BEZEL;
+  const scale = Math.min(1, room / height);
+  return (
+    <div
+      className={cn("overflow-hidden", frameClass(frame))}
+      style={{
+        width: width * scale + 2 * BEZEL,
+        height: height * scale + 2 * BEZEL,
+      }}
+    >
+      <iframe
+        title={title}
+        src={url}
+        className="origin-top-left border-0 bg-card"
+        style={{ width, height, transform: `scale(${String(scale)})` }}
+      />
+    </div>
+  );
 }
 
 // On a prototype Tinker is changing: a small note in its corner, which lets

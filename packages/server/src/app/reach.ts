@@ -38,13 +38,16 @@ export function fromThisComputer(incoming: IncomingMessage): boolean {
   return LOOPBACK.has(from) && HOSTS.has(host);
 }
 
+// A device's own answer (a phone running a prototype) checks a code of its
+// own instead, when devices are let in (plugs/extension.ts, Answer).
 export function admit(
   incoming: IncomingMessage,
   response: ServerResponse,
   url: URL,
   reach: Reach,
+  ownCode = false,
 ): boolean {
-  if (fromThisComputer(incoming)) return true;
+  if (fromThisComputer(incoming) || (ownCode && reach.lan)) return true;
   const from = (incoming.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
   if (!reach.lan || LOOPBACK.has(from)) {
     send(response, 403, { error: "Not here." });

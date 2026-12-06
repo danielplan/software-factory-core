@@ -372,7 +372,14 @@
     "open": "Auf dem Handy",
     "title": "{{title}} auf dem Handy ausprobieren",
     "expoGo": "Scanne das mit der Kamera des Handys. Es öffnet sich in der App Expo Go (einmal aus dem App Store oder Google Play installieren). Das Handy muss im selben WLAN sein wie dieser Computer. Änderungen erscheinen auf dem Handy, sobald sie gemacht sind. Expo Go auf dem Handy und dieser Computer müssen im selben kostenlosen Expo-Konto angemeldet sein: einmal im Terminal im Projekt npx expo login ausführen und in Expo Go mit demselben Konto anmelden.",
-    "browser": "Scanne das mit der Kamera des Handys, um es im Browser des Handys zu öffnen. Das Handy muss im selben WLAN sein wie dieser Computer."
+    "browser": "Scanne das mit der Kamera des Handys, um es im Browser des Handys zu öffnen. Das Handy muss im selben WLAN sein wie dieser Computer.",
+    "show": "Auf dem Handy zeigen",
+    "showOn": "Auf {{name}} zeigen",
+    "showing": "Jetzt auf dem Handy",
+    "showingOn": "Jetzt auf {{name}}",
+    "here": "Auf dem Handy",
+    "hereOn": "Auf {{name}}",
+    "follows": "Einmal geöffnet, folgt das Handy dem Board: Auf dem Handy zeigen, bei einer anderen Idee, wechselt dorthin."
   },
   "tinker": {
     "making": "Erstelle Prototyp {{key}}",

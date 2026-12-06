@@ -111,11 +111,12 @@ function cardOf(made: Made, data: ThingNode["data"]) {
 }
 
 // What can be done in the lane: on an earlier version (go back, explore
-// from it) and on a live tip (start it, pick its variant).
+// from it) and on a live tip (start it, pick its variant, show a variant
+// on the phones that follow the board).
 function playOf(
   made: Made,
   act: ReturnType<typeof useBoardDo>,
-  on: Omit<Tip, "made" | "pick" | "acts"> & {
+  on: Omit<Tip, "made" | "pick" | "toPhone" | "acts"> & {
     open: boolean;
     variants: string[];
   },
@@ -129,9 +130,21 @@ function playOf(
       ? (variant: string) =>
           void act("choose-variant", { key: made.key, variant })
       : null;
+  const toPhone =
+    on.variants.length > 1
+      ? (variant: string) => void act("phone-shows", { key: made.key, variant })
+      : null;
   return {
     acts,
-    tip: { made, run: on.run, state: on.state, start: on.start, pick, acts },
+    tip: {
+      made,
+      run: on.run,
+      state: on.state,
+      start: on.start,
+      pick,
+      toPhone,
+      acts,
+    },
   };
 }
 

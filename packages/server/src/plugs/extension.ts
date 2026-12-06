@@ -66,6 +66,10 @@ export type Served = {
 
 // A request an extension answers itself.
 export type Answer = {
+  // Answers the owner's other devices on the local network that have not
+  // been let in (a phone running a prototype), when the factory lets its
+  // devices in: the answer checks a code of its own instead.
+  devices?: boolean;
   matches: (incoming: IncomingMessage, url: URL) => boolean;
   answer: (
     incoming: IncomingMessage,

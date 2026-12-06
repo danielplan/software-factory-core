@@ -47,6 +47,9 @@ export type VersionRun = {
   // The same for each of its variants (?variant=B), when it has several:
   // each variant has a box of its own on the board.
   phones?: Record<string, { url: string; qr: Qr }>;
+  // The phones that follow the board now (opened from one of these
+  // addresses), and the variant they show; none while no phone does.
+  phoneLink?: { shows: string | null; phones: string[] };
   // What the kobold is doing while it makes it, in a few words (for the
   // kobold who talks with the team), the kind of that action (for the page,
   // which words it), and since when it makes it.

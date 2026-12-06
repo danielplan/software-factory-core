@@ -377,7 +377,14 @@
     "open": "Sul telefono",
     "title": "Prova {{title}} sul telefono",
     "expoGo": "Inquadra il codice con la fotocamera del telefono. Si apre nell'app Expo Go (da installare una volta dall'App Store o da Google Play). Il telefono deve essere sulla stessa rete Wi-Fi di questo computer. Le modifiche appaiono sul telefono appena vengono fatte. Expo Go sul telefono e questo computer devono essere entrati nello stesso account Expo gratuito: una volta, in un terminale nel progetto, scrivi npx expo login, ed entra in Expo Go con lo stesso account.",
-    "browser": "Inquadra il codice con la fotocamera del telefono per aprirlo nel browser del telefono. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer."
+    "browser": "Inquadra il codice con la fotocamera del telefono per aprirlo nel browser del telefono. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer.",
+    "show": "Mostra sul telefono",
+    "showOn": "Mostra su {{name}}",
+    "showing": "Ora sul telefono",
+    "showingOn": "Ora su {{name}}",
+    "here": "Sul telefono",
+    "hereOn": "Su {{name}}",
+    "follows": "Una volta aperto, il telefono segue la lavagna: Mostra sul telefono, su un'altra idea, lo porta lì."
   },
   "tinker": {
     "making": "Sto creando il prototipo {{key}}",
