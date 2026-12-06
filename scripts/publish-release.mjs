@@ -71,9 +71,14 @@ execFileSync("node", [join(here, "scripts", "build-release.mjs"), copy], {
 git(["add", "-A", "-f", "."], copy);
 git(["commit", "--quiet", "-m", `Release ${version}`], copy);
 git(["tag", "-a", tag, "-m", `Release ${version}`], copy);
+// By their full names: a branch called like the tag (the pull request that
+// raised the version, say) would make a short name ambiguous.
 if (push) {
-  git(["push", "--quiet", "origin", "release"], copy);
-  git(["push", "--quiet", "origin", tag], copy);
+  git(
+    ["push", "--quiet", "origin", "refs/heads/release:refs/heads/release"],
+    copy,
+  );
+  git(["push", "--quiet", "origin", `refs/tags/${tag}:refs/tags/${tag}`], copy);
 }
 process.stdout.write(
   `Released ${version} as ${tag}${push ? ", pushed" : " (not pushed: --push)"}.\n`,
