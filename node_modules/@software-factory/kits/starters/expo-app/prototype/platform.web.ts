@@ -99,3 +99,11 @@ export function reportScreens(): void {
   window.addEventListener('popstate', tell);
   tell();
 }
+
+/** The page's address: in the browser it opens once. */
+export function whenOpened(opened: (address: string) => void): void {
+  opened(window.location.href);
+}
+
+/** A browser does not say its device's name. */
+export const phoneName = () => '';

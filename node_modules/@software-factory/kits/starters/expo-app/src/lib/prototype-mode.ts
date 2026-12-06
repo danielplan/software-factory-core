@@ -26,10 +26,37 @@ export function prototypeDataChanged() {
   for (const listener of listeners) listener();
 }
 
+const variantListeners = new Set<() => void>();
+let variant: string | null = null;
+
+/**
+ * The prototype's variant shown now (`?variant=B` in the browser; on a
+ * phone, the one the factory's board shows there); null in the real app and
+ * in a prototype without variants. Read it with useShownVariant().
+ */
+export const shownVariant = () => variant;
+
+/** Calls `listener` each time the variant shown changes; returns how to stop. */
+export function whenVariantChanges(listener: () => void) {
+  variantListeners.add(listener);
+  return () => {
+    variantListeners.delete(listener);
+  };
+}
+
+/** Shows another variant: every screen that reads it shows it at once. */
+export function showVariant(next: string) {
+  if (next === variant) return;
+  variant = next;
+  for (const listener of variantListeners) listener();
+}
+
 /** Resolves once the prototype has started; null in the real app. */
 export const prototypeStarted: Promise<void> | null =
   process.env.EXPO_PUBLIC_PROTOTYPE === '1'
     ? import('../../prototype/start')
-        .then((prototype) => prototype.startPrototype(prototypeDataChanged))
+        .then((prototype) =>
+          prototype.startPrototype(prototypeDataChanged, showVariant),
+        )
         .then(() => undefined)
     : null;

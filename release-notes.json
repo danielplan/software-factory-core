@@ -1,6 +1,510 @@
 {
   "releases": [
     {
+      "version": "0.15.8",
+      "date": "2026-12-06",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Your phone follows the board.",
+            "text": "When you compare ideas for a phone app, scan a variant's QR code once and your phone then shows whichever variant the board says. Pressing Show on your phone on another variant switches it in place, and Bigger now keeps a phone app's layout."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Expert raises its hand with a small example.",
+            "text": "The Expert's point now arrives as one quiet card in the chat; opening it shows what goes wrong, a short step-by-step example using the prototype's sample data, a suggestion and the principle it rests on, with Change it and Leave it. Tinker's message shrinks to one line once it is done."
+          },
+          {
+            "kind": "Changed",
+            "title": "Builders start from the card's go-ahead.",
+            "text": "Each builder conversation now begins by treating the card as your approved request. If something the card needs is still refused, the builder stops and asks on the card instead of working around it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ready no longer shows under a running prototype.",
+            "text": "The Ready label is gone; Starting… and Doesn't start still show when they apply."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A phone prototype looks like a phone while it is being made.",
+            "text": "While Tinker makes a phone prototype, its card now shows a phone screen instead of a computer screen. The empty band above the card's footer is gone too."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A feature check that passed is not run again after a restart.",
+            "text": "If the factory restarts in the middle of a card, a feature check that already passed is no longer repeated, saving several minutes. Work sent back for changes is always checked again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The libraries check counts only what a card adds.",
+            "text": "A card is no longer held up by packages its product already had before the card. Only the packages the card adds are checked."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builders' screenshots are saved with the card's work.",
+            "text": "Screenshots a builder takes in the browser now land in the card's own folder, where the builder can open them again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A harmless browser notice is no longer reported as an error.",
+            "text": "The page no longer offers the browser's resize notice for feedback, since nothing is broken when it appears. Real errors are still caught as before."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Il telefono segue la bacheca.",
+            "text": "Quando confronti idee per un'app per telefono, inquadra una volta il codice QR di una variante e il telefono mostrerà sempre la variante indicata dalla bacheca. Premendo Mostra sul telefono su un'altra variante, il telefono passa a quella senza ricaricare, e Più grande ora mantiene l'aspetto di un'app per telefono."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'Esperto alza la mano con un piccolo esempio.",
+            "text": "Il punto dell'Esperto ora arriva come una sola scheda discreta nella chat; aprendola vedi cosa non va, un breve esempio passo per passo con i dati di prova del prototipo, un suggerimento e il principio su cui si basa, con Cambialo e Lascialo. Il messaggio di Tinker si riduce a una riga quando ha finito."
+          },
+          {
+            "kind": "Changed",
+            "title": "I costruttori partono dal via libera della scheda.",
+            "text": "Ogni conversazione di un costruttore ora inizia considerando la scheda come la tua richiesta approvata. Se qualcosa che serve alla scheda viene ancora rifiutato, il costruttore si ferma e chiede sulla scheda invece di aggirare il rifiuto."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pronto non compare più sotto un prototipo in esecuzione.",
+            "text": "L'etichetta Pronto è stata tolta; Avvio… e Non si avvia compaiono ancora quando servono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un prototipo per telefono sembra un telefono mentre viene creato.",
+            "text": "Mentre Tinker crea un prototipo per telefono, la sua scheda ora mostra lo schermo di un telefono invece di quello di un computer. Anche la fascia vuota sopra il fondo della scheda è sparita."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un controllo della funzione superato non viene ripetuto dopo un riavvio.",
+            "text": "Se la fabbrica si riavvia a metà di una scheda, un controllo della funzione già superato non viene più ripetuto, risparmiando diversi minuti. Il lavoro rimandato indietro per modifiche viene sempre ricontrollato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo delle librerie conta solo ciò che una scheda aggiunge.",
+            "text": "Una scheda non viene più bloccata da pacchetti che il prodotto aveva già prima della scheda. Vengono controllati solo i pacchetti che la scheda aggiunge."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schermate dei costruttori vengono salvate con il lavoro della scheda.",
+            "text": "Le schermate che un costruttore cattura nel browser ora finiscono nella cartella della scheda, dove il costruttore può riaprirle."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un avviso innocuo del browser non viene più segnalato come errore.",
+            "text": "La pagina non propone più come segnalazione l'avviso di ridimensionamento del browser, perché quando compare non si rompe nulla. Gli errori veri vengono raccolti come prima."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Das Handy folgt dem Board.",
+            "text": "Wenn du Ideen für eine Handy-App vergleichst, scanne einmal den QR-Code einer Variante, und dein Handy zeigt danach immer die Variante, die das Board vorgibt. Ein Druck auf Auf dem Handy zeigen bei einer anderen Variante wechselt direkt dorthin, und Größer behält nun das Aussehen einer Handy-App."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Experte meldet sich mit einem kleinen Beispiel.",
+            "text": "Der Hinweis des Experten kommt nun als eine unauffällige Karte im Chat; geöffnet zeigt sie, was schiefgeht, ein kurzes Beispiel Schritt für Schritt mit den Beispieldaten des Prototyps, einen Vorschlag und das Prinzip, auf dem er beruht, mit Ändern und Lassen. Tinkers Nachricht schrumpft auf eine Zeile, sobald er fertig ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Builder beginnen mit der Freigabe der Karte.",
+            "text": "Jedes Gespräch eines Builders beginnt nun damit, die Karte als deinen freigegebenen Auftrag zu behandeln. Wird etwas, das die Karte braucht, trotzdem verweigert, hält der Builder an und fragt auf der Karte nach, statt es zu umgehen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bereit erscheint nicht mehr unter einem laufenden Prototyp.",
+            "text": "Die Anzeige Bereit ist weg; Startet… und Startet nicht erscheinen weiterhin, wenn sie zutreffen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Handy-Prototyp sieht schon beim Entstehen wie ein Handy aus.",
+            "text": "Während Tinker einen Handy-Prototyp baut, zeigt seine Karte nun einen Handy-Bildschirm statt eines Computer-Bildschirms. Auch der leere Streifen über dem Fuß der Karte ist verschwunden."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine bestandene Funktionsprüfung läuft nach einem Neustart nicht erneut.",
+            "text": "Startet die Fabrik mitten in einer Karte neu, wird eine bereits bestandene Funktionsprüfung nicht mehr wiederholt, was einige Minuten spart. Zur Überarbeitung zurückgeschickte Arbeit wird immer erneut geprüft."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Bibliotheken-Prüfung zählt nur, was eine Karte hinzufügt.",
+            "text": "Eine Karte wird nicht mehr von Paketen aufgehalten, die ihr Produkt schon vor der Karte hatte. Geprüft werden nur die Pakete, die die Karte hinzufügt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bildschirmfotos der Builder werden bei der Arbeit der Karte gespeichert.",
+            "text": "Bildschirmfotos, die ein Builder im Browser macht, landen nun im Ordner der Karte, wo der Builder sie wieder öffnen kann."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein harmloser Hinweis des Browsers gilt nicht mehr als Fehler.",
+            "text": "Die Seite bietet den Größenänderungs-Hinweis des Browsers nicht mehr als Rückmeldung an, da dabei nichts kaputtgeht. Echte Fehler werden wie bisher erfasst."
+          }
+        ]
+      }
+    },
+    {
+      "version": "0.15.7",
+      "date": "2026-12-06",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "The factory's problems go to Kobble unless you switch it off.",
+            "text": "Retrospectives now send the problems the factory finds about itself to Kobble by default, in general words only. A team that had switched this off finds it on again after the upgrade, and can switch it off again in Retrospectives."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Problem card is now Your idea.",
+            "text": "The board keeps your idea in your own words instead of a problem statement. Doodle helps you shape it into a concept and the Expert checks whether it makes sense; neither asks you for a goal."
+          },
+          {
+            "kind": "New",
+            "title": "Quick questions in the chat.",
+            "text": "Doodle asks small questions with answers you tap, or you write your own, while anything that shapes the product stays a choice on the board. Sprocket's quick replies look and work the same way."
+          },
+          {
+            "kind": "New",
+            "title": "Answer quick questions by voice.",
+            "text": "During a call Doodle says the possible answers; say one, or its place such as \"the second\", and it is picked as if you had tapped it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle talks one step at a time.",
+            "text": "Each answer does one thing, like asking one question or showing one thing on the board, so it feels like a conversation. Tinker now says in the chat what it did."
+          },
+          {
+            "kind": "Changed",
+            "title": "A prototype is one lane on the board.",
+            "text": "Its versions run left to right, and you can explore from an earlier one or go back to it. Small changes update the idea in place, listed so you can go back to any of them, and a new box appears only for a new idea."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ideas compared are cards side by side.",
+            "text": "When a prototype compares ideas, each one is its own live card in one group, with Choose this one and small icons to open it or try it on your phone. Choosing one drops the others and their code."
+          },
+          {
+            "kind": "New",
+            "title": "Phone apps show on a phone's screen.",
+            "text": "A prototype of a phone app now shows in a phone-shaped frame with the app's mobile layout. Web products keep the computer's frame."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes stay ready.",
+            "text": "While an exploration is open its prototypes keep running in the background, and they start again by themselves after a restart. When one cannot start, the board says why."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes are quicker to make.",
+            "text": "Tinker gets only what it needs for the product the prototype is in, so making and changing a prototype takes less time."
+          },
+          {
+            "kind": "Changed",
+            "title": "A prototype starts on the newest main.",
+            "text": "When the product has moved on since the prototype began, the newest work is brought in before it starts, so fixes made meanwhile show up in it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A persona's test is no longer disturbed.",
+            "text": "Changes asked while a persona tests a prototype wait for the test to end, then start one after another in the order asked, even after a restart. The test sees only the version it started on."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A prototype's ideas no longer mix.",
+            "text": "Each idea of a prototype stays on its own, also when the page is reloaded."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A prototype starts again when its name was taken.",
+            "text": "A prototype whose usual branch name was already used by an earlier exploration was refused every time; it now starts."
+          },
+          {
+            "kind": "Changed",
+            "title": "Diagrams on the board are readable and whole.",
+            "text": "A diagram is shown at its natural size, or shrunk only a little to fit, and never cut off. Click it to open it large, with zoom."
+          },
+          {
+            "kind": "Changed",
+            "title": "Choices are quick to read.",
+            "text": "A choice's options have short names with what they mean kept underneath, so cards no longer overflow. The slider snaps to its stops and the button is a plain Submit."
+          },
+          {
+            "kind": "New",
+            "title": "The factory asks you for a product's keys.",
+            "text": "When a product needs a key only you can get, such as a sign-in or service key, the builder carries on and the board shows it under Needs setup, with plain steps. Keys can be changed later in Settings › Connections."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Hand-offs can be tried again safely.",
+            "text": "A hand-off that failed halfway no longer makes a second set of cards when tried again; it finishes the ones it made and closes leftovers."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A board on this computer connects at once.",
+            "text": "Connecting a board no longer needs a restart, and the Factory page's words follow the board you use instead of always saying GitHub."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Releases page suggests the right number.",
+            "text": "The suggested number follows the version the code already states, the reason given fits it, and the page refreshes after Release."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The command says clearly what was wrong.",
+            "text": "A wrong or missing option is explained in one line with that command's usage, instead of a crash. -v and --help work with every command."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An open page follows a factory update.",
+            "text": "After the factory is updated, an open page reloads itself once instead of saying it cannot read things until reloaded by hand."
+          },
+          {
+            "kind": "Changed",
+            "title": "Husky makes way for Lefthook.",
+            "text": "Setup and every upgrade take husky out of a project; its own commands are kept in factory/hooks.yml, so nothing needs doing by hand."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "I problemi della fabbrica vanno a Kobble, a meno che tu non lo spenga.",
+            "text": "Le retrospettive ora mandano a Kobble i problemi che la fabbrica trova su sé stessa, in parole generali. Un team che l'aveva spento lo ritrova acceso dopo l'aggiornamento e può spegnerlo di nuovo nelle Retrospettive."
+          },
+          {
+            "kind": "Changed",
+            "title": "La scheda Problema ora è La tua idea.",
+            "text": "La lavagna tiene la tua idea con le tue parole invece di un problema. Doodle ti aiuta a darle forma e l'Expert controlla che abbia senso; nessuno dei due ti chiede un obiettivo."
+          },
+          {
+            "kind": "New",
+            "title": "Domande veloci nella chat.",
+            "text": "Doodle fa piccole domande con risposte da toccare, oppure scrivi le tue parole; ciò che dà forma al prodotto resta una scelta sulla lavagna. Le risposte rapide di Sprocket funzionano allo stesso modo."
+          },
+          {
+            "kind": "New",
+            "title": "Rispondi alle domande veloci a voce.",
+            "text": "Durante una chiamata Doodle dice le risposte possibili; dinne una, o il suo posto come \"la seconda\", ed è scelta come se l'avessi toccata."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle parla un passo alla volta.",
+            "text": "Ogni risposta fa una sola cosa, come una domanda o una cosa mostrata sulla lavagna, così sembra una conversazione. Tinker ora dice nella chat cosa ha fatto."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un prototipo è una corsia sulla lavagna.",
+            "text": "Le sue versioni vanno da sinistra a destra e puoi esplorare da una precedente o tornarci. I piccoli cambi aggiornano l'idea sul posto, elencati per poter tornare a ognuno, e un nuovo riquadro compare solo per un'idea nuova."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le idee a confronto sono schede affiancate.",
+            "text": "Quando un prototipo confronta idee, ognuna è una scheda dal vivo in un unico gruppo, con Scegli questa e piccole icone per aprirla o provarla sul telefono. Sceglierne una toglie le altre e il loro codice."
+          },
+          {
+            "kind": "New",
+            "title": "Le app per telefono si vedono su uno schermo da telefono.",
+            "text": "Il prototipo di un'app per telefono ora appare in una cornice a forma di telefono, con la disposizione mobile dell'app. I prodotti web restano nella cornice del computer."
+          },
+          {
+            "kind": "Changed",
+            "title": "I prototipi restano pronti.",
+            "text": "Mentre un'esplorazione è aperta i suoi prototipi restano accesi in sottofondo e ripartono da soli dopo un riavvio. Quando uno non parte, la lavagna dice perché."
+          },
+          {
+            "kind": "Changed",
+            "title": "I prototipi si fanno più in fretta.",
+            "text": "Tinker riceve solo ciò che serve per il prodotto in cui è il prototipo, così farlo e cambiarlo richiede meno tempo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un prototipo parte dal main più recente.",
+            "text": "Se il prodotto è andato avanti da quando il prototipo è nato, il lavoro più recente viene portato dentro prima che parta, così le correzioni fatte nel frattempo ci sono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il test di una persona non viene più disturbato.",
+            "text": "I cambi chiesti mentre una persona prova un prototipo aspettano la fine del test, poi partono uno dopo l'altro nell'ordine chiesto, anche dopo un riavvio. Il test vede solo la versione da cui è partito."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le idee di un prototipo non si mescolano più.",
+            "text": "Ogni idea di un prototipo resta separata, anche quando la pagina viene ricaricata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un prototipo riparte quando il suo nome era già preso.",
+            "text": "Un prototipo il cui nome di ramo era già usato da un'esplorazione precedente veniva sempre rifiutato; ora parte."
+          },
+          {
+            "kind": "Changed",
+            "title": "I diagrammi sulla lavagna sono leggibili e interi.",
+            "text": "Un diagramma appare alla sua grandezza naturale, o rimpicciolito di poco per starci, e mai tagliato. Cliccalo per aprirlo in grande, con lo zoom."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le scelte si leggono in fretta.",
+            "text": "Le opzioni di una scelta hanno nomi brevi, con il significato sotto, così le schede non traboccano più. Il cursore si ferma sui suoi punti e il pulsante è un semplice Invia."
+          },
+          {
+            "kind": "New",
+            "title": "La fabbrica ti chiede le chiavi di un prodotto.",
+            "text": "Quando un prodotto ha bisogno di una chiave che solo tu puoi ottenere, come quella di un accesso o di un servizio, il builder va avanti e la lavagna la mostra tra le cose da configurare, con passi semplici. Le chiavi si possono cambiare poi in Impostazioni › Connessioni."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I passaggi di consegna si possono riprovare senza rischi.",
+            "text": "Un passaggio fallito a metà non crea più una seconda serie di schede quando lo riprovi; completa quelle già fatte e chiude quelle avanzate."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una lavagna su questo computer si collega subito.",
+            "text": "Collegare una lavagna non richiede più un riavvio, e le parole della pagina Fabbrica seguono la lavagna che usi invece di dire sempre GitHub."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La pagina Rilasci propone il numero giusto.",
+            "text": "Il numero proposto segue la versione che il codice indica già, il motivo dato è coerente e la pagina si aggiorna dopo Rilascia."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il comando dice chiaramente cosa non va.",
+            "text": "Un'opzione sbagliata o mancante è spiegata in una riga con l'uso di quel comando, invece di un errore. -v e --help funzionano con ogni comando."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una pagina aperta segue l'aggiornamento della fabbrica.",
+            "text": "Dopo l'aggiornamento della fabbrica, una pagina aperta si ricarica da sola una volta invece di dire che non riesce a leggere finché non la ricarichi a mano."
+          },
+          {
+            "kind": "Changed",
+            "title": "Husky lascia il posto a Lefthook.",
+            "text": "La configurazione e ogni aggiornamento tolgono husky da un progetto; i suoi comandi vengono tenuti in factory/hooks.yml, quindi non c'è niente da fare a mano."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Die Probleme der Fabrik gehen an Kobble, außer du schaltest es aus.",
+            "text": "Retrospektiven schicken die Probleme, die die Fabrik bei sich selbst findet, jetzt standardmäßig an Kobble, nur in allgemeinen Worten. Ein Team, das es ausgeschaltet hatte, findet es nach dem Upgrade wieder an und kann es in den Retrospektiven wieder ausschalten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Problem-Karte heißt jetzt Deine Idee.",
+            "text": "Das Board hält deine Idee in deinen eigenen Worten fest statt einer Problembeschreibung. Doodle hilft dir, sie zu einem Konzept zu formen, und der Expert prüft, ob es Sinn ergibt; keiner von beiden fragt nach einem Ziel."
+          },
+          {
+            "kind": "New",
+            "title": "Kurze Fragen im Chat.",
+            "text": "Doodle stellt kleine Fragen mit Antworten zum Antippen, oder du schreibst eigene Worte; was das Produkt prägt, bleibt eine Auswahl auf dem Board. Sprockets schnelle Antworten sehen genauso aus und funktionieren gleich."
+          },
+          {
+            "kind": "New",
+            "title": "Kurze Fragen per Stimme beantworten.",
+            "text": "Während eines Anrufs sagt Doodle die möglichen Antworten; sag eine davon oder ihren Platz, etwa \"die zweite\", und sie wird gewählt, als hättest du sie angetippt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle spricht Schritt für Schritt.",
+            "text": "Jede Antwort tut nur eine Sache, etwa eine Frage stellen oder eine Sache auf dem Board zeigen, damit es sich wie ein Gespräch anfühlt. Tinker sagt jetzt im Chat, was es gemacht hat."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Prototyp ist eine Bahn auf dem Board.",
+            "text": "Seine Versionen laufen von links nach rechts, und du kannst von einer früheren aus weiter erkunden oder zu ihr zurückgehen. Kleine Änderungen aktualisieren die Idee an Ort und Stelle, aufgelistet, damit du zu jeder zurückkannst, und ein neues Feld erscheint nur für eine neue Idee."
+          },
+          {
+            "kind": "Changed",
+            "title": "Verglichene Ideen stehen als Karten nebeneinander.",
+            "text": "Vergleicht ein Prototyp Ideen, ist jede eine eigene, laufende Karte in einer Gruppe, mit Diese wählen und kleinen Symbolen zum Öffnen oder Ausprobieren auf dem Handy. Wählst du eine, gehen die anderen samt ihrem Code weg."
+          },
+          {
+            "kind": "New",
+            "title": "Handy-Apps erscheinen auf einem Handy-Bildschirm.",
+            "text": "Der Prototyp einer Handy-App erscheint jetzt in einem handyförmigen Rahmen mit dem mobilen Layout der App. Webprodukte behalten den Rahmen des Computers."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen bleiben bereit.",
+            "text": "Solange eine Erkundung offen ist, laufen ihre Prototypen im Hintergrund weiter und starten nach einem Neustart von selbst wieder. Startet einer nicht, sagt das Board warum."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen entstehen schneller.",
+            "text": "Tinker bekommt nur, was es für das Produkt braucht, in dem der Prototyp liegt, deshalb dauert das Erstellen und Ändern weniger lang."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Prototyp startet auf dem neuesten Main.",
+            "text": "Hat sich das Produkt seit Beginn des Prototyps weiterentwickelt, wird die neueste Arbeit vor dem Start übernommen, sodass zwischenzeitliche Korrekturen darin sind."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Test einer Persona wird nicht mehr gestört.",
+            "text": "Änderungen, die während des Tests einer Persona gewünscht werden, warten auf dessen Ende und starten dann nacheinander in der gewünschten Reihenfolge, auch nach einem Neustart. Der Test sieht nur die Version, mit der er begann."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Ideen eines Prototyps vermischen sich nicht mehr.",
+            "text": "Jede Idee eines Prototyps bleibt für sich, auch wenn die Seite neu geladen wird."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Prototyp startet wieder, wenn sein Name schon vergeben war.",
+            "text": "Ein Prototyp, dessen üblicher Branch-Name schon von einer früheren Erkundung belegt war, wurde jedes Mal abgelehnt; jetzt startet er."
+          },
+          {
+            "kind": "Changed",
+            "title": "Diagramme auf dem Board sind lesbar und vollständig.",
+            "text": "Ein Diagramm erscheint in seiner natürlichen Größe oder nur leicht verkleinert und wird nie abgeschnitten. Klick darauf, um es groß und mit Zoom zu öffnen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Auswahlen sind schnell zu lesen.",
+            "text": "Die Optionen einer Auswahl haben kurze Namen, ihre Bedeutung steht darunter, sodass Karten nicht mehr überlaufen. Der Schieberegler rastet an seinen Stufen ein und der Knopf ist ein einfaches Absenden."
+          },
+          {
+            "kind": "New",
+            "title": "Die Fabrik fragt dich nach den Schlüsseln eines Produkts.",
+            "text": "Braucht ein Produkt einen Schlüssel, den nur du besorgen kannst, etwa für eine Anmeldung oder einen Dienst, arbeitet der Builder weiter und das Board zeigt ihn bei dem, was eingerichtet werden muss, mit einfachen Schritten. Schlüssel lassen sich später unter Einstellungen › Verbindungen ändern."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Übergaben lassen sich gefahrlos wiederholen.",
+            "text": "Eine Übergabe, die mittendrin scheiterte, legt beim erneuten Versuch keine zweite Reihe Karten mehr an; sie vervollständigt die schon erstellten und schließt übrig gebliebene."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Board auf diesem Computer verbindet sich sofort.",
+            "text": "Ein Board zu verbinden braucht keinen Neustart mehr, und die Worte der Fabrik-Seite folgen dem Board, das du nutzt, statt immer GitHub zu sagen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Releases-Seite schlägt die richtige Nummer vor.",
+            "text": "Die vorgeschlagene Nummer folgt der Version, die der Code schon angibt, die genannte Begründung passt dazu und die Seite aktualisiert sich nach Veröffentlichen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Befehl sagt klar, was falsch war.",
+            "text": "Eine falsche oder fehlende Option wird in einer Zeile mit der Verwendung dieses Befehls erklärt, statt abzustürzen. -v und --help funktionieren mit jedem Befehl."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine offene Seite folgt einem Fabrik-Update.",
+            "text": "Nach einem Update der Fabrik lädt sich eine offene Seite einmal von selbst neu, statt zu melden, dass sie nichts lesen kann, bis man sie von Hand neu lädt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Husky macht Platz für Lefthook.",
+            "text": "Die Einrichtung und jedes Upgrade nehmen husky aus einem Projekt; seine eigenen Befehle bleiben in factory/hooks.yml erhalten, von Hand ist nichts zu tun."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.6",
       "date": "2026-12-03",
       "notes": {
