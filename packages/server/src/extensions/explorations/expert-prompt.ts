@@ -183,14 +183,16 @@ export const LOOK_RIGHTS = {
 const area = z.enum(EXPERT_AREAS).catch("product");
 const words = z.string().trim().min(1);
 
-// How long a point's parts may be, so the card reads at a glance: the
-// problem in a sentence or two, where it was seen, the fix, and why.
+// How long a point's parts may be, so the card reads at a glance: what
+// goes wrong in one sentence, the example in two to four short steps, the
+// suggestion, and why.
 export const POINT_LIMITS = {
-  what: 140,
-  seen: 120,
+  what: 110,
+  step: 90,
   todo: 120,
   why: 160,
 } as const;
+export const STEPS = { min: 2, max: 4 } as const;
 
 // The JSON block it ends with: its one point, or none, and the smaller
 // notes below the bar; `limit` refuses a point longer than POINT_LIMITS.
@@ -214,7 +216,7 @@ function answerSchemaOf(limit: boolean) {
             }),
           ])
           .nullish(),
-        seen: limit ? most("seen").nullish() : z.string().nullish(),
+        steps: z.array(z.string()).nullish(),
         on: z.string().nullish(),
         source: z.string().nullish(),
       })
@@ -252,14 +254,24 @@ type PointWords = {
   what: string;
   todo: string;
   why: string;
-  seen?: string | null;
+  steps?: string[] | null;
   rule?: NamedRule | null;
 };
 
+const LONGEST: (keyof Omit<typeof POINT_LIMITS, "step">)[] = [
+  "what",
+  "todo",
+  "why",
+];
+
 function tooLongParts(point: PointWords): string[] {
-  return (Object.keys(POINT_LIMITS) as (keyof typeof POINT_LIMITS)[])
-    .filter((key) => (point[key] ?? "").length > POINT_LIMITS[key])
-    .map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
+  const long = LONGEST.filter(
+    (key) => point[key].length > POINT_LIMITS[key],
+  ).map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
+  const steps = point.steps ?? [];
+  if (steps.some((step) => step.length > POINT_LIMITS.step))
+    long.push(`each step at most ${String(POINT_LIMITS.step)} letters`);
+  return long;
 }
 
 function unfounded(point: PointWords): string[] {
@@ -268,9 +280,12 @@ function unfounded(point: PointWords): string[] {
     problems.push(
       "`rule` must name the established principle it rests on: an example rule's id, or an object with its `name`, its `says` in plain words and a `link` (look it up online) where the team can read it up; without one, post no point",
     );
-  if (!point.seen?.trim())
-    problems.push("`seen` must say where you saw it, in the team's words");
-  const words = [point.what, point.todo, point.why, point.seen ?? ""];
+  const steps = (point.steps ?? []).filter((step) => step.trim());
+  if (steps.length < STEPS.min || steps.length > STEPS.max)
+    problems.push(
+      `\`steps\` must tell what happens as a concrete example, ${String(STEPS.min)} to ${String(STEPS.max)} short steps from the person's side`,
+    );
+  const words = [point.what, point.todo, point.why, ...steps];
   if (words.some(namesALetter))
     problems.push(
       'never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows',

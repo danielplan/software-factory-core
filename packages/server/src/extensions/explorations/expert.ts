@@ -188,7 +188,8 @@ export class ExpertInChat {
       todo: found.todo,
       why: found.why,
       rule,
-      ...given({ seen: found.seen, source: found.source }),
+      ...given({ source: found.source }),
+      ...steps(found.steps),
       ...given({ on: thing?.id, prototype, asked }),
       smaller: answer.smaller,
       state: "open",
@@ -196,6 +197,12 @@ export class ExpertInChat {
     this.on.talk(id).post({ from: "expert", text: found.what, point });
     this.news.add(id, pointNote(found.what, point));
   }
+}
+
+// The example's steps that have words, when there are any.
+function steps(said: string[] | null | undefined): { steps?: string[] } {
+  const kept = (said ?? []).map((step) => step.trim()).filter(Boolean);
+  return kept.length > 0 ? { steps: kept } : {};
 }
 
 // The parts that have words, trimmed; the others left out.

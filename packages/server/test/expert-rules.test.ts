@@ -49,7 +49,7 @@ test("every area has example rules, found by id or name in any case", () => {
   for (const id of [
     "Nielsen H5",
     "WCAG 1.4.3",
-    "Case with no answer",
+    "Situation not covered",
     "Reuse what exists",
     "One-way door",
   ])
@@ -94,19 +94,23 @@ const GOOD = {
   what: "When the earliest time is full, the booking page still opens on it.",
   todo: "Open on the earliest time still free.",
   why: "Most people want the earliest time.",
-  seen: "Home, with the sample data",
-  rule: "Case with no answer",
+  steps: [
+    "Mia opens the booking page at 8:30.",
+    "In the sample data 9:00 is full and 10:00 free.",
+    "The page opens on 9:00.",
+  ],
+  rule: "Situation not covered",
 };
 
-test("a point without a rule, without where it was seen, or with a letter is sent back", () => {
+test("a point without a principle, without its example in steps, or with a letter is sent back", () => {
   assert.equal(pointProblem(said(GOOD)), null);
   assert.match(
     pointProblem(said({ ...GOOD, rule: "taste" })) ?? "",
     /`rule` must name the established principle/,
   );
   assert.match(
-    pointProblem(said({ ...GOOD, seen: "" })) ?? "",
-    /`seen` must say/,
+    pointProblem(said({ ...GOOD, steps: ["One step."] })) ?? "",
+    /`steps` must tell what happens/,
   );
   assert.match(
     pointProblem(

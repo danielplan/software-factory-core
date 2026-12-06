@@ -48,8 +48,8 @@ export const expertRuleSchema = z.object({
 export type ExpertRule = z.infer<typeof expertRuleSchema>;
 
 // The Expert's one point in a message (what could happen is the message's
-// words): what to do, why, the rule it rests on and where it was seen (a
-// screen, the sample data, a plan line), where it came from exactly, the
+// words): what to do, why, the rule it rests on, what happens as a
+// concrete example in a few steps, where it came from exactly, the
 // thing on the board and
 // the prototype it is about, the smaller notes folded under it, and what
 // the team did with it (fix it, keep it, with why).
@@ -59,6 +59,9 @@ export const expertPointSchema = z.object({
   todo: z.string(),
   why: z.string(),
   rule: expertRuleSchema.optional(),
+  // What happens, as a concrete example in a few steps.
+  steps: z.array(z.string()).optional(),
+  // Where it was seen (points before the example steps).
   seen: z.string().optional(),
   source: z.string().optional(),
   on: z.string().optional(),

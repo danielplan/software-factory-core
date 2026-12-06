@@ -358,7 +358,7 @@ team, Doodle and Tinker
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
 which replaced the reviewers of decision 0024). It looks at three areas
 together: **product** (does the concept hold together and make sense:
-rules that clash, numbers that don't add up, cases it has no answer for,
+rules that clash, numbers that don't add up, situations it doesn't cover,
 pieces that are more than the change needs), **screens** (does it read and work on a phone, every state,
 accessibility) and **tech** (what is hard to build or undo: data, sign-in,
 payments, two people at once). Each point is tagged with its area, so the
@@ -401,38 +401,39 @@ Expert can be split again later.
   its words and source; any other principle it brings with its name, its
   plain words and a page it found online where the team can read it up
   (`expert-rules.ts`). Product checks the concept against itself (rules
-  that clash, cases it has no answer for, figures that don't add up,
+  that clash, situations it doesn't cover, figures that don't add up,
   pieces more than the change needs), never whether the idea is worth it;
   tech raises what is costly or risky later (ISO/IEC 25010: hard to undo,
   not reusing what exists, reliability, security, privacy, cost), and how
   clean the code is is checked when the feature is built. Figures from a
   prototype are said to be its sample data.
-- **It talks like a colleague.** Whole, plain sentences in the words the
-  team sees on screen and uses in its business; never a prototype's letter
-  or a variant's name ("A", "Open on the low unit": it says "the
-  prototype", or what it shows), never a label from the board, an id or a
-  developer word.
+- **It talks like a colleague, and shows rather than tells.** What goes
+  wrong in one short plain sentence, then what happens as a small example
+  in two to four steps from the person's side, with names and figures from
+  the prototype's sample data (said to be made up). Screens are named by
+  what is on them ("the first screen, with the big fuel figure"), never by
+  a name only the code uses ("Home"); never a prototype's letter or a
+  variant's name ("the prototype" instead), a label from the board, an id,
+  or a developer word.
 - **Its message** is a member's message: its face on the left, "Expert"
   above, one card under it. A point comes in folded, as a raised hand
   ("✋ Has a thought about the prototype", with **Look**), so it does not
   interrupt. Pressing it shows the thing the point is about on the board
-  (moved to and rung) and opens the same card in sections: the problem in
-  plain sentences (at most 140 letters); **Seen in**, the screen and sample
-  data or the plan line (at most 120); **Based on**, the principle's name,
-  its words and a **Source** link; **Suggested fix** (at most 120); then
-  the two answers, with **Why** at the end of the row, which opens the
-  reasoning (at most 160). A point too long, without a principle and link,
-  without where it was seen, or naming a prototype's letter is sent back to
-  the Expert to say again, once (`pointProblem` in `expert-prompt.ts`);
-  still wrong, it is dropped: no principle, no point. Its exact source
-  (a file and line, a picture) is kept for the record and the builder, not
-  shown. **Change it** hands the point to Tinker as a change on the
-  prototype it is about (Tinker's job message appears; a point about the
-  plan goes to Doodle as the team's words instead); **Leave it** marks it
-  decided, with an optional reason (`expert-acts.ts`). Once decided, the
-  folded card says what was done ("✓ Passed on to fix"). Asked with
-  "@Expert", its answer is a short message in the same place, quoting what
-  it answers.
+  (moved to and rung) and opens the same card: what goes wrong (at most
+  110 letters); **What happens**, the numbered steps (each at most 90);
+  **Suggestion** (at most 120); **Based on: …**, one folded line with the
+  principle's name that opens its words, why it matters here (at most 160) and a **Source** link; then **Change it** and **Leave it**. A point
+  too long, without a principle and link, without two to four steps, or
+  naming a prototype's letter is sent back to the Expert to say again,
+  once (`pointProblem` in `expert-prompt.ts`); still wrong, it is dropped:
+  no principle, no point. Its exact source (a file and line, a picture) is
+  kept for the record and the builder, not shown. **Change it** hands the
+  point to Tinker as a change on the prototype it is about (Tinker's job
+  message appears; a point about the plan goes to Doodle as the team's
+  words instead); **Leave it** marks it decided, with an optional reason
+  (`expert-acts.ts`). Once decided, the folded card says what was done
+  ("✓ Passed on to fix"). Asked with "@Expert", its answer is a short
+  message in the same place, quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point

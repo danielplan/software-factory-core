@@ -40,14 +40,19 @@ Chosen: established knowledge, open.
 - **Tech raises what is costly later** (ISO/IEC 25010): hard to undo, not
   reusing what exists, reliability, security, privacy, cost. How clean the
   code is is checked when the feature is built.
-- **Where it was seen** is part of every point: the screen and the
-  prototype's sample data (said to be made up), or the plan line.
+- **Shown as a small example**: every point tells what happens in two to
+  four steps from the person's side, with the prototype's sample data (said
+  to be made up), instead of squeezing the case into one abstract line.
+  Screens are named by what is on them, not by the code's names.
 - **Said like a colleague**: whole plain sentences in the team's words;
   never a prototype's letter or a variant's name, never a board label or
   an id. A point naming a letter is asked for again.
-- **In the chat** the point is a raised hand, folded; opened, one card in
-  sections: the problem, Seen in, Based on (with a Source link), Suggested
-  fix, Change it / Leave it, Why. The smaller notes are kept, not shown.
+- **In the chat** the point is a raised hand, folded; opened, one card:
+  what goes wrong, What happens (numbered steps), Suggestion, "Based on: …"
+  folded (the principle's words, why it matters here, a Source link),
+  Change it / Leave it. The smaller notes are kept, not shown.
+- **The example rulebooks are in plain words** ("A situation the plan
+  doesn't cover"), so the principle's name itself reads without jargon.
 
 ### Consequences
 

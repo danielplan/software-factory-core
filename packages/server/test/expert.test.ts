@@ -24,7 +24,7 @@ import { explorationsFactory } from "./explorations-factory.ts";
 const POINT = `I opened the pictures.
 
 \`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "seen": "The week view, with the sample bookings", "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"},
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"},
  "smaller": [{"area": "product", "what": "Most pick-ups are for today.", "todo": "Open on today."}, {"area": "tech", "what": "Two people could book the last place.", "todo": "Hold it while paying."}]}
 \`\`\``;
 
@@ -33,7 +33,7 @@ const NOTHING = `\`\`\`json
 \`\`\``;
 
 const ANSWER = `\`\`\`json
-{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "seen": "The week view, full slots", "rule": "WCAG 1.4.11"}, "smaller": []}
+{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": "WCAG 1.4.11"}, "smaller": []}
 \`\`\``;
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
@@ -351,13 +351,13 @@ test("its answer is read from its last JSON block, fenced or not", () => {
 });
 
 const LONG = `\`\`\`json
-{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit on the owner's Home would show the red line all day long, every day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "seen": "Home, sample data", "rule": "Try it with figures"}, "smaller": []}
+{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit on the owner's Home would show the red line all day long, every day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "steps": ["The owner opens the app.", "Every unit shows the red line."], "rule": "Try it with figures"}, "smaller": []}
 \`\`\``;
 
 test("a point is short enough to read at a glance; a longer one is asked for again, fixed, once", async () => {
-  assert.deepEqual(POINT_LIMITS, { what: 140, seen: 120, todo: 120, why: 160 });
+  assert.deepEqual(POINT_LIMITS, { what: 110, step: 90, todo: 120, why: 160 });
   assert.equal(readAnswer(LONG), null);
-  assert.match(pointProblem(LONG) ?? "", /`what` at most 140 letters/);
+  assert.match(pointProblem(LONG) ?? "", /`what` at most 110 letters/);
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory(

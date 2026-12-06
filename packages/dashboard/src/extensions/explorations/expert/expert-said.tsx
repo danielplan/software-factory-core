@@ -1,16 +1,16 @@
 // The Expert in the exploration's chat, as a member: its face on the left,
 // its name above, one card under it. A point comes in folded, as a raised
 // hand: "Has a thought about the prototype", with Look. Pressing it shows the
-// thing on the board (rung, as when Doodle points) and opens the same card
-// in sections: the problem in plain sentences; where it was seen; what it
-// is based on (a rule from the Expert's rulebooks, with its source); the
-// suggested fix; the two answers, Change it (Tinker takes it as a change) and
-// Leave it (with an optional reason, which may become a house rule), with
-// Why at the end of the row, opening as its own section. Once decided, the
-// folded card says what was done. Its answer when asked (@Expert) is a short
-// message quoting what it answers.
+// thing on the board (rung, as when Doodle points) and opens the same card:
+// what goes wrong in one sentence; what happens, as numbered steps of a
+// small example from the person's side; the suggestion; "Based on: …" as one
+// folded line (the principle's words, why it matters here, its source); and
+// the two answers, Change it (Tinker takes it as a change) and Leave it
+// (with an optional reason, which may become a house rule). Once decided,
+// the folded card says what was done. Its answer when asked (@Expert) is a
+// short message quoting what it answers.
 
-import { Check, ChevronDown, ExternalLink, Hand } from "lucide-react";
+import { Check, ChevronDown, Hand } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { MemberAvatar } from "../member-avatar";
 import { prototypeThing, useShowOnBoard } from "../show-on-board";
 import { holeOf } from "./hole";
+import { BasedOn, Part, Steps } from "./point-parts";
 import { EXPERT, type Point } from "./expert-face";
 
 type Said = ExplorationPage["talk"]["messages"][number];
@@ -148,49 +149,8 @@ function useTitle(point: Point): string {
     : t("explore.expert.handPlain");
 }
 
-// A labelled part of the opened point: "Suggested fix", "Why".
-function Part({
-  label,
-  children,
-}: Readonly<{ label: string; children: ReactNode }>) {
-  return (
-    <div className="grid gap-0.5">
-      <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-        {label}
-      </span>
-      <p className="text-[12.5px] text-foreground-2">{children}</p>
-    </div>
-  );
-}
-
-// What the point is based on: the rule's name, its words, its source.
-function Rule({ rule }: Readonly<{ rule: NonNullable<Point["rule"]> }>) {
-  const t = useTranslation().t;
-  return (
-    <div className="grid gap-0.5">
-      <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-        {t("explore.expert.ruleLabel")}
-      </span>
-      <p className="text-[12.5px] font-medium text-foreground">{rule.name}</p>
-      <p className="text-[12px] text-muted-foreground">
-        {rule.says}{" "}
-        {rule.link && (
-          <a
-            href={rule.link}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-0.5 whitespace-nowrap underline-offset-2 hover:text-foreground hover:underline"
-          >
-            {t("explore.expert.source")}
-            <ExternalLink aria-hidden className="size-3" />
-          </a>
-        )}
-      </p>
-    </div>
-  );
-}
-
-// The point, opened: the problem, the suggested fix, why, the answers.
+// The point, opened: what goes wrong, what happens, the suggestion, what
+// it is based on, the answers.
 function PointBody({
   id,
   text,
@@ -199,29 +159,15 @@ function PointBody({
   const t = useTranslation().t;
   const { hole, more } = holeOf(text);
   const why = [more, point.why].filter(Boolean).join(" ");
-  const [whyOpen, setWhyOpen] = useState(false);
   return (
     <div className="grid gap-3 border-t border-[#6d4ad8]/15 px-3 pt-2.5 pb-3">
-      <p className="text-[13px] leading-snug text-foreground">{hole}</p>
-      {point.seen && (
-        <Part label={t("explore.expert.seenLabel")}>{point.seen}</Part>
-      )}
-      {point.rule && <Rule rule={point.rule} />}
+      <p className="text-[13px] leading-snug font-medium text-foreground">
+        {hole}
+      </p>
+      <Steps point={point} />
       <Part label={t("explore.expert.fixLabel")}>{point.todo}</Part>
-      {whyOpen && why && <Part label={t("explore.expert.whyLine")}>{why}</Part>}
-      {point.state === "open" && (
-        <Acts
-          id={id}
-          point={point}
-          onWhy={
-            why && !whyOpen
-              ? () => {
-                  setWhyOpen(true);
-                }
-              : null
-          }
-        />
-      )}
+      <BasedOn rule={point.rule} why={why} />
+      {point.state === "open" && <Acts id={id} point={point} />}
       {point.state !== "open" && point.reason && (
         <Part label={t("explore.expert.reasonLabel")}>{point.reason}</Part>
       )}
@@ -229,12 +175,8 @@ function PointBody({
   );
 }
 
-// Change it, Leave it (with why, optional), and Why as a link.
-function Acts({
-  id,
-  point,
-  onWhy,
-}: Readonly<{ id: string; point: Point; onWhy: (() => void) | null }>) {
+// Change it, and Leave it (with why, optional).
+function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
   const t = useTranslation().t;
   const [keeping, setKeeping] = useState(false);
   const [reason, setReason] = useState("");
@@ -267,15 +209,6 @@ function Acts({
         >
           {t("explore.expert.leave")}
         </Button>
-        {onWhy && (
-          <button
-            type="button"
-            className="ml-auto text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-            onClick={onWhy}
-          >
-            {t("explore.expert.whyLine")}
-          </button>
-        )}
       </div>
       {keeping && (
         <form
