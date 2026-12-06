@@ -121,3 +121,26 @@ export function productsOfPrototype(on: {
     ? []
     : productsHolding(on.project, products, [kept === "" ? "." : kept]);
 }
+
+// The one product with a screen whose name the words say ("Shop orders" for
+// app-shop), when no path names it: so a new prototype shows on its
+// product's screen (a phone's) from the start, not a computer's until its
+// first version is made. None when no product, or more than one, is named.
+export function productNamedIn<P extends Pick<Product, "id" | "name">>(
+  words: string,
+  products: P[],
+): P | null {
+  const said = new Set(
+    words
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean),
+  );
+  const named = products.filter((product) =>
+    [product.id, product.name].some((name) => {
+      const word = name.toLowerCase().replace(/^app-/, "");
+      return word.length > 2 && said.has(word);
+    }),
+  );
+  return named.length === 1 ? (named[0] ?? null) : null;
+}

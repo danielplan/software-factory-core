@@ -10,6 +10,7 @@ import { GIT } from "@software-factory/knowledge-base";
 import { askFor } from "../src/extensions/explorations/making-words.ts";
 import {
   changedIn,
+  productNamedIn,
   keptProduct,
   pathsIn,
   productsOfPrototype,
@@ -155,4 +156,20 @@ test("a change in the maker's own conversation is only the change, no maps or id
     }),
     /A map of Shop/,
   );
+});
+
+test("the one product with a screen the words name, for a new prototype's screen", () => {
+  const products = [
+    { id: "app-shop", name: "app-shop" },
+    { id: "app-staff", name: "app-staff" },
+    { id: "app-desk", name: "Desk" },
+  ];
+  assert.equal(
+    productNamedIn("Shop dashboard: what it shows first", products)?.id,
+    "app-shop",
+  );
+  assert.equal(productNamedIn("Home for the staff", products)?.id, "app-staff");
+  // Two named, or none: it cannot tell.
+  assert.equal(productNamedIn("Shop and staff both", products), null);
+  assert.equal(productNamedIn("A shopping list", products), null);
 });

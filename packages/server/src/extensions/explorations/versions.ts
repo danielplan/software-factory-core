@@ -95,6 +95,10 @@ export function opensIn(said: string): string | undefined {
 
 // The states the maker said each variant can be shown in: its line
 // "States: empty, loading, problem" (none when it said none).
+// What a maker writes when it made no states ("States: none"): not a
+// state to switch to.
+const NO_STATES = new Set(["none", "no", "no-states", "n-a", "na"]);
+
 export function statesIn(said: string): string[] | undefined {
   const line = said.split("\n").findLast((one) => one.includes("States:"));
   if (!line) return undefined;
@@ -103,7 +107,8 @@ export function statesIn(said: string): string[] | undefined {
     .replaceAll(/[`*_.]/g, "")
     .split(",")
     .map((one) => one.trim().toLowerCase())
-    .filter((one) => /^[a-z0-9][a-z0-9-]{0,29}$/.test(one));
+    .filter((one) => /^[a-z0-9][a-z0-9-]{0,29}$/.test(one))
+    .filter((one) => !NO_STATES.has(one));
   return names.length > 0 ? [...new Set(names)].slice(0, 8) : undefined;
 }
 
