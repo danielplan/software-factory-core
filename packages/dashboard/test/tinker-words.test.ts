@@ -27,16 +27,10 @@ test("Tinker's message says what it is on, how it went, and how long it took", (
   // Still marked at work, but the prototype is not being made any more.
   assert.equal(jobNow(job, undefined), "stopped");
   assert.equal(headlineOf(job, "working", en), "Changing prototype B");
-  assert.equal(
-    headlineOf(job, "done", en),
-    "Changed prototype B. It's on the board.",
-  );
+  assert.equal(headlineOf(job, "done", en), "changed prototype B");
   const made = { ...job, act: "make" as const };
   assert.equal(headlineOf(made, "working", en), "Making prototype B");
-  assert.equal(
-    headlineOf(made, "done", en),
-    "Made prototype B. It's on the board.",
-  );
+  assert.equal(headlineOf(made, "done", en), "made prototype B");
   assert.match(headlineOf(made, "failed", en), /could not make prototype B/);
   assert.match(headlineOf(job, "failed", en), /could not finish changing/);
   assert.match(headlineOf(job, "down", en), /does not start/);

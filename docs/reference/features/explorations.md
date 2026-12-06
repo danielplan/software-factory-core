@@ -234,7 +234,13 @@ Each message says who said it (`from`: `you`, `kobold` for Doodle,
 done, does not start or failed, since when, how long it took, what is next
 in line), kept in `conversation.md` in a comment before its words. Another
 member joins the same way. What Tinker says while Doodle answers shows after
-Doodle's answer.
+Doodle's answer. Once a job is done, Tinker's message shrinks to one quiet
+line ("Tinker changed prototype A · 13 s", no bubble) that shows the
+prototype on the board when pressed: the change is there to see, so its
+last words (files, code) stay out of the chat. When it could not, it says
+so in a full message with its words. A quiet line in the chat shows its
+thing on the board the same way Doodle points at one: the board moves to
+it and rings it (`show-on-board.tsx`).
 
 ## While Doodle reads
 
@@ -377,8 +383,9 @@ Expert can be split again later.
   customers: an edge case from the exploration's own people and story
   ("Mia opens the email on her laptop: does the link find the basket?")
   clears it; a textbook case any careful build handles (a typo in an
-  address, form checks) goes among the smaller notes. What is below that bar is folded under it as "N smaller
-  notes"; when nothing clears the bar it posts nothing. It never repeats
+  address, form checks) goes among the smaller notes, kept with the point
+  for the record but not shown in the chat; when nothing clears the bar it
+  posts nothing. It never repeats
   what the team already fixed, kept or decided.
 - **Asked any time.** "@Expert …" in the chat has it answer that question
   with one point, in the same form, jumping in or not; Doodle takes no
@@ -386,19 +393,22 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
-- **Its message** is a card read at a glance: the area as a small tag,
-  the hole in one bold line (at most 90 letters), why it matters folded
-  under it (at most 160), and the fix as the first button's words ("Fix
-  it: Ask how often a real unit sends a reading", at most 90). A longer
-  point is sent back to the Expert to say again, shorter, once
+- **Its message** is a raised hand, not a full message, so it does not
+  interrupt: one quiet line, "Expert ✋ has a thought about prototype A".
+  Pressing it shows the thing the point is about on the board (moved to and
+  rung) and opens the point under the line: the hole in one plain sentence
+  (at most 90 letters), "Suggests: …" with the fix (at most 90), and two
+  answers. Why it matters (at most 160) opens in place from a **Why** link.
+  A longer point is sent back to the Expert to say again, shorter, once
   (`tooLong` in `expert-prompt.ts`); an older point kept as one long text
-  shows its first sentence as the hole and the rest folded. Its source is
-  kept with it for the record and the builder, not shown. Three buttons:
-  **Fix it** hands the point to Tinker as a change on the
-  prototype it is about (Tinker's job message appears; a point about the
-  plan goes to Doodle as the team's words instead), **Keep it** marks it
-  decided, with an optional reason, and **Why?** has the Expert answer in
-  the chat, as a reply quoting the point (`expert-acts.ts`).
+  shows its first sentence as the hole and the rest under Why. Its source
+  is kept with it for the record and the builder, not shown. **Change it**
+  hands the point to Tinker as a change on the prototype it is about
+  (Tinker's job message appears; a point about the plan goes to Doodle as
+  the team's words instead); **Leave it** marks it decided, with an
+  optional reason (`expert-acts.ts`). Once decided, the line says what was
+  done. Asked with "@Expert", its answer is a short message quoting what it
+  answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
@@ -418,7 +428,7 @@ Expert can be split again later.
   people use, every state, accessibility; for tech, the pre-mortem, the
   situations played through, what is hard to undo (and when the team's way
   is fine), and the trade-off.
-- **The decisions and the house rules.** Every Fix it and Keep it is
+- **The decisions and the house rules.** Every Change it and Leave it is
   logged and never rewritten (`kobble/reviewers/decisions.json`). A point
   kept with a reason has a short conversation (`house-rules.md`) read the
   log and maybe propose a **house rule**, only from a reason the team gave

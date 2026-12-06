@@ -323,24 +323,17 @@
   },
   "expert": {
     "name": "Expert",
-    "area": {
-      "product": "Prodotto",
-      "screens": "Schermate",
-      "tech": "Tecnica"
-    },
-    "fix": "Correggi",
-    "fixThis": "Correggi: {{fix}}",
-    "keep": "Lascia così",
-    "why": "Perché?",
+    "hand": "ha un'osservazione sul prototipo {{key}}",
+    "handPlain": "ha un'osservazione",
+    "suggests": "Suggerisce: {{fix}}",
+    "change": "Cambialo",
+    "leave": "Lascia così",
     "whyLine": "Perché",
     "whyKeep": "Perché lasciarlo così? (facoltativo)",
     "state": {
-      "fix": "Passato per la correzione",
-      "kept": "Lasciato così"
+      "fix": "passato da correggere",
+      "kept": "lasciato così"
     },
-    "smaller_one": "{{count}} nota minore",
-    "smaller_many": "{{count}} note minori",
-    "smaller_other": "{{count}} note minori",
     "thinking": "Expert sta pensando…",
     "rules": {
       "title": "Le vostre regole di casa",
@@ -388,8 +381,8 @@
   "tinker": {
     "making": "Sto creando il prototipo {{key}}",
     "changing": "Sto modificando il prototipo {{key}}",
-    "made": "Ho creato il prototipo {{key}}. È sulla lavagna.",
-    "changed": "Ho modificato il prototipo {{key}}. È sulla lavagna.",
+    "made": "ha creato il prototipo {{key}}",
+    "changed": "ha modificato il prototipo {{key}}",
     "down": "Il prototipo {{key}} è pronto, ma non si avvia. Doodle può farlo controllare.",
     "failedMake": "Non sono riuscito a creare il prototipo {{key}}, quindi non c'è un'anteprima. Chiedi a Doodle di riprovare.",
     "failedChange": "Non sono riuscito a finire la modifica al prototipo {{key}}. Chiedi a Doodle di riprovare.",

@@ -1,8 +1,10 @@
 // Tinker's message in the exploration's chat: its face and name, what it is
 // on (making or changing a prototype) with a running clock while it works,
-// what it does now and the changes next in line; once it is done, the same
-// message says so in a calm green, with its last words and the time it
-// took, or plainly, in a warm tint, that it could not.
+// what it does now and the changes next in line. Once it is done, the
+// message shrinks to one quiet line, "Tinker changed prototype A · 34 s",
+// that shows the prototype on the board: what changed is there to see, so
+// its last words (files, code) stay out of the chat. When it could not, it
+// says so plainly, in a warm tint, with its words.
 
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +17,8 @@ import { cn } from "@/lib/utils";
 
 import { useNow } from "./board/prototype-making";
 import { MemberAvatar } from "./member-avatar";
+import { QuietLine } from "./quiet-line";
+import { prototypeThing, useShowOnBoard } from "./show-on-board";
 import {
   clockOf,
   headlineOf,
@@ -27,15 +31,16 @@ type Said = ExplorationPage["talk"]["messages"][number];
 
 export function TinkerSaid({
   said,
-  runs,
-}: Readonly<{ said: Said; runs: ExplorationPage["runs"] }>) {
+  page,
+}: Readonly<{ said: Said; page: ExplorationPage }>) {
   const t = useTranslation().t;
   const member = memberOf("maker");
   const { job } = said;
   if (!job) return null;
-  const run = runs.find((one) => one.version === job.prototype);
+  const run = page.runs.find((one) => one.version === job.prototype);
   const now = jobNow(job, run);
   const working = now === "working";
+  if (now === "done") return <Done job={job} page={page} />;
   return (
     <Message className="max-w-[94%] text-[12.5px]">
       <MemberAvatar>
@@ -82,6 +87,36 @@ export function TinkerSaid({
   );
 }
 
+// Done: one quiet line that shows the prototype on the board.
+function Done({
+  job,
+  page,
+}: Readonly<{ job: NonNullable<Said["job"]>; page: ExplorationPage }>) {
+  const t = useTranslation().t;
+  const member = memberOf("maker");
+  const show = useShowOnBoard();
+  const thing = prototypeThing(page, job.prototype);
+  return (
+    <QuietLine
+      face={<KoboldHead size={18} hat={member.hat} color={member.color} />}
+      name={member.name}
+      color={member.color}
+      onPress={
+        thing
+          ? () => {
+              show(thing);
+            }
+          : undefined
+      }
+    >
+      {headlineOf(job, "done", t)}
+      {job.seconds != null && (
+        <span className="tabular-nums"> · {timeOf(job.seconds, t)}</span>
+      )}
+    </QuietLine>
+  );
+}
+
 // What Tinker does now.
 function Doing({ doing }: Readonly<{ doing: VersionRun["doing"] }>) {
   const t = useTranslation().t;
@@ -108,7 +143,7 @@ function Next({ next }: Readonly<{ next: string[] }>) {
 // warm tint when it did not (its own tint while it works).
 const TINTS: Record<JobNow, string> = {
   working: "",
-  done: "border-solved bg-solved",
+  done: "",
   down: "border-solving bg-solving",
   failed: "border-solving bg-solving",
   stopped: "border-solving bg-solving",

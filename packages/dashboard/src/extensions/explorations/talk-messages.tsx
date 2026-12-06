@@ -87,9 +87,9 @@ function Message({
   onOwnWords: () => void;
 }>) {
   if (message.from === "tinker")
-    return <TinkerSaid said={message} runs={page.runs} />;
+    return <TinkerSaid said={message} page={page} />;
   if (message.from === "expert")
-    return <ExpertSaid id={page.exploration.id} said={message} />;
+    return <ExpertSaid page={page} said={message} />;
   if (message.from === "kobold")
     return (
       <Turn className="max-w-[94%] text-[12.5px]">
