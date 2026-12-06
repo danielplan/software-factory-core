@@ -7,7 +7,7 @@
 // anything. One turn at a time; the owner sees the reply while it is
 // written and what the coach is doing.
 
-import type { Browser } from "../kobble/browser.ts";
+import type { Browser, BrowserWish } from "../kobble/browser.ts";
 import { readdirSync } from "node:fs";
 
 import type { Claude, Kit } from "@software-factory/core";
@@ -68,7 +68,7 @@ export type CoachOptions = Pick<
   ideaGuide: string;
   // The builder's own headless browser for its turns (Playwright's); the
   // builder takes its Claude Code from here too. None in the tests.
-  builderBrowser?: () => Promise<Browser>;
+  builderBrowser?: (wish?: BrowserWish) => Promise<Browser>;
 };
 
 export class SetupCoach {
