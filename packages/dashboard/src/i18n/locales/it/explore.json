@@ -323,16 +323,18 @@
   },
   "expert": {
     "name": "Expert",
-    "hand": "ha un'osservazione sul prototipo {{key}}",
-    "handPlain": "ha un'osservazione",
-    "suggests": "Suggerisce: {{fix}}",
+    "hand": "Ha un'osservazione sul prototipo {{key}}",
+    "handPlain": "Ha un'osservazione",
+    "look": "Guarda",
+    "fixLabel": "Correzione suggerita",
+    "reasonLabel": "Il vostro motivo",
     "change": "Cambialo",
     "leave": "Lascia così",
     "whyLine": "Perché",
     "whyKeep": "Perché lasciarlo così? (facoltativo)",
     "state": {
-      "fix": "passato da correggere",
-      "kept": "lasciato così"
+      "fix": "Passato da correggere",
+      "kept": "Lasciato così"
     },
     "thinking": "Expert sta pensando…",
     "rules": {

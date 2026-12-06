@@ -320,16 +320,18 @@
   },
   "expert": {
     "name": "Expert",
-    "hand": "hat einen Gedanken zu Prototyp {{key}}",
-    "handPlain": "hat einen Gedanken",
-    "suggests": "Vorschlag: {{fix}}",
+    "hand": "Hat einen Gedanken zu Prototyp {{key}}",
+    "handPlain": "Hat einen Gedanken",
+    "look": "Ansehen",
+    "fixLabel": "Vorschlag",
+    "reasonLabel": "Euer Grund",
     "change": "Ändern",
     "leave": "So lassen",
     "whyLine": "Warum",
     "whyKeep": "Warum so lassen? (optional)",
     "state": {
-      "fix": "zum Ändern weitergegeben",
-      "kept": "so gelassen"
+      "fix": "Zum Ändern weitergegeben",
+      "kept": "So gelassen"
     },
     "thinking": "Expert denkt nach…",
     "rules": {

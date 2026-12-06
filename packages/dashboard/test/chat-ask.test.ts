@@ -51,7 +51,11 @@ test("a folded question says it was answered, in every language", () => {
       "explore.expert.whyLine",
     ] as const)
       assert.notEqual(t(key), key, `${locale}: ${key}`);
-    assert.match(t("explore.expert.suggests", { fix: "X" }), /X$/, locale);
+    assert.notEqual(
+      t("explore.expert.fixLabel"),
+      "explore.expert.fixLabel",
+      locale,
+    );
   }
 });
 

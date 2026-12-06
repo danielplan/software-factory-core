@@ -25,9 +25,11 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
   a prototype is one lane, a light frame titled with its name, moved as
   one and kept where a person put it. A **small change** (a fix, a tweak,
-  Fix it from the Expert, wording, a colour, a threshold) makes no new box:
-  it changes the idea the team is on, whose box shows a quiet "3 changes";
-  opening it lists them, newest first, each with **Go back to this**. A
+  Change it from the Expert, wording, a colour, a threshold) makes no new
+  box: it changes the idea the team is on. The live idea shows only the
+  running app, with no line above it (its name, its changes, what was kept
+  over what); an idea the team went on from shows a quiet "3 changes",
+  opening a list, newest first, each with **Go back to this**. A
   **new idea**, a different answer to compare, is made beside the one the
   team is on: two ideas, both running live, each a card of its own titled
   with its name, the cards together in one group (the prototype's topic, or
@@ -38,7 +40,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). Keeping one keeps it as the baseline, as Doodle's
   `keep_variant` does: the others go, with their code, in one short Tinker
   run; the choice they answer is marked with it, and what was picked over
-  what sits on the idea kept. When the idea kept is the new one, the idea
+  what sits on the idea kept once the team goes on from it. When the idea kept is the new one, the idea
   it was compared with stays left of it on the path. **Go back to this
   idea** on an older idea is undo: every idea after it goes from the board
   (its code comes back as a commit on top, so git keeps everything). So

@@ -393,22 +393,24 @@ Expert can be split again later.
   `call_expert`.
 - **The switch** is kept in `kobble/reviewers/settings.json` (`speakUp`),
   on unless the team turns it off.
-- **Its message** is a raised hand, not a full message, so it does not
-  interrupt: one quiet line, "Expert ✋ has a thought about prototype A".
-  Pressing it shows the thing the point is about on the board (moved to and
-  rung) and opens the point under the line: the hole in one plain sentence
-  (at most 90 letters), "Suggests: …" with the fix (at most 90), and two
-  answers. Why it matters (at most 160) opens in place from a **Why** link.
-  A longer point is sent back to the Expert to say again, shorter, once
-  (`tooLong` in `expert-prompt.ts`); an older point kept as one long text
-  shows its first sentence as the hole and the rest under Why. Its source
-  is kept with it for the record and the builder, not shown. **Change it**
-  hands the point to Tinker as a change on the prototype it is about
-  (Tinker's job message appears; a point about the plan goes to Doodle as
-  the team's words instead); **Leave it** marks it decided, with an
-  optional reason (`expert-acts.ts`). Once decided, the line says what was
-  done. Asked with "@Expert", its answer is a short message quoting what it
-  answers.
+- **Its message** is a member's message: its face on the left, "Expert"
+  above, one card under it. A point comes in folded, as a raised hand
+  ("✋ Has a thought about prototype A", with **Look**), so it does not
+  interrupt. Pressing it shows the thing the point is about on the board
+  (moved to and rung) and opens the same card in sections: the problem in
+  one plain sentence (at most 90 letters); **Suggested fix** with the fix
+  (at most 90); then the two answers, with **Why** at the end of the row,
+  which opens why it matters (at most 160) as its own section. A longer
+  point is sent back to the Expert to say again, shorter, once (`tooLong`
+  in `expert-prompt.ts`); an older point kept as one long text shows its
+  first sentence as the problem and the rest under Why. Its source is kept
+  with it for the record and the builder, not shown. **Change it** hands
+  the point to Tinker as a change on the prototype it is about (Tinker's
+  job message appears; a point about the plan goes to Doodle as the team's
+  words instead); **Leave it** marks it decided, with an optional reason
+  (`expert-acts.ts`). Once decided, the folded card says what was done
+  ("✓ Passed on to fix"). Asked with "@Expert", its answer is a short
+  message in the same place, quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point

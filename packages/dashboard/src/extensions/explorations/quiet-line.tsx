@@ -1,7 +1,7 @@
 // A member's quiet line in the group chat: a small face, its name and a few
 // muted words, no bubble. Used where a full message would be too much:
-// Tinker done with a prototype, the Expert raising its hand. Pressing it
-// does what the line is for (show the thing on the board, open the point).
+// Tinker done with a prototype. Pressing it
+// does what the line is for (show the prototype on the board).
 
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";

@@ -320,16 +320,18 @@
   },
   "expert": {
     "name": "Expert",
-    "hand": "has a thought about prototype {{key}}",
-    "handPlain": "has a thought",
-    "suggests": "Suggests: {{fix}}",
+    "hand": "Has a thought about prototype {{key}}",
+    "handPlain": "Has a thought",
+    "look": "Look",
+    "fixLabel": "Suggested fix",
+    "reasonLabel": "Your reason",
     "change": "Change it",
     "leave": "Leave it",
     "whyLine": "Why",
     "whyKeep": "Why keep it? (optional)",
     "state": {
-      "fix": "passed on to fix",
-      "kept": "left as it is"
+      "fix": "Passed on to fix",
+      "kept": "Left as it is"
     },
     "thinking": "Expert is thinking…",
     "rules": {
