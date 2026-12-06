@@ -17,4 +17,7 @@ test("the maker's States line names the states, short and lowercase", () => {
 test("no States line, or none that fit: no states", () => {
   assert.equal(statesIn("Made it.\nOpens at: #build"), undefined);
   assert.equal(statesIn("States: none at all, ???"), undefined);
+  // "none" is how the maker says it made no states.
+  assert.equal(statesIn("Made it.\nStates: none\nOpens at: /"), undefined);
+  assert.equal(statesIn("States: `none`."), undefined);
 });

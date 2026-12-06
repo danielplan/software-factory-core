@@ -1,5 +1,5 @@
 // The made-up data a prototype's variant can be shown with (empty, loading,
-// a problem …), as the maker said: a labelled row of segments under the
+// a problem …), as the maker said; nothing when it made none: a labelled row of segments under the
 // variants; the one picked goes into the address (?state=<name>), so the app
 // shows it. The first segment is the data it opens with.
 
@@ -16,12 +16,14 @@ export function States({
   onPick: (state: string) => void;
 }>) {
   const t = useTranslation().t;
-  if (states.length === 0) return null;
+  // Older prototypes kept the maker's "States: none" as a state.
+  const real = states.filter((name) => name !== "none");
+  if (real.length === 0) return null;
   return (
     <SwitchRow label={t("explore.board.data")} role="group">
       {[
         ["", t("explore.board.usualState")],
-        ...states.map((name) => [name, name]),
+        ...real.map((name) => [name, name.replaceAll("-", " ")]),
       ].map(([name = "", label]) => (
         <Segment
           key={name || "usual"}

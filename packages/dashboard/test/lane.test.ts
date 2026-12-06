@@ -243,9 +243,9 @@ test("a phone app's lane: narrow, tall boxes that fit a phone's screen", () => {
   const size = laneSize(lane, made.screen);
   const phone = FRAMES.phone.shown;
   assert.deepEqual(phone, { width: 207, height: 434 });
-  // The phone and its name and buttons fit in the live box.
+  // The phone and its buttons fill the live box, no empty band under them.
   assert.ok(PHONE_TIP.width >= phone.width);
-  assert.ok(PHONE_TIP.height >= phone.height + 64);
+  assert.equal(PHONE_TIP.height, phone.height + 6 + 30);
   for (const box of lane.boxes)
     assert.deepEqual(
       {

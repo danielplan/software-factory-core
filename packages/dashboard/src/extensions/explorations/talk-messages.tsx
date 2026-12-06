@@ -22,6 +22,7 @@ import { ProposedRules } from "./expert/house-rules";
 import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
+import { useNewestOwnTurn } from "./newest-own-turn";
 
 type Spoken = ExplorationPage["talk"]["messages"][number];
 
@@ -38,10 +39,11 @@ export function Messages({
   onTryAgain: () => void;
 }>) {
   const { talk } = page;
+  const anchor = useNewestOwnTurn(talk.messages);
   return (
     <Chat className="px-4 py-4 text-[12.5px] leading-relaxed">
       {talk.messages.map((message, at) => (
-        <ChatTurn key={at} id={String(at)} mine={message.from === "you"}>
+        <ChatTurn key={at} id={String(at)} mine={at === anchor}>
           <Message message={message} page={page} onOwnWords={onOwnWords} />
         </ChatTurn>
       ))}

@@ -16,11 +16,13 @@ export type Rect = { x: number; y: number; width: number; height: number };
 
 // An earlier version, a live tip, the stub; the room between them.
 export const BOX = { width: 196, height: 212 };
-export const TIP = { width: 492, height: 372 };
-// On a phone's screen: the phone (207 × 434), its name row above and its
-// buttons below, nothing more, so no empty band opens under it.
+// A live tip: its screen (492 × 308, or the phone's 207 × 434) and its
+// row of buttons under it (30 high, 6 apart), nothing more, so no empty
+// band opens under it (the name row above the screen is gone).
+export const TIP = { width: 492, height: 344 };
+// An earlier version on a phone's screen: its picture, name and buttons.
 export const PHONE_BOX = { width: 196, height: 250 };
-export const PHONE_TIP = { width: 280, height: 498 };
+export const PHONE_TIP = { width: 280, height: 470 };
 const SIZES = {
   desktop: { box: BOX, tip: TIP },
   phone: { box: PHONE_BOX, tip: PHONE_TIP },
