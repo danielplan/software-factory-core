@@ -53,15 +53,20 @@ tags and releases.
 - **The notes** are drafted by the kobold for the people who use the
   product: one line per change they notice, `New`, `Changed` or `Fixed`, a
   short title and one or two sentences, in English, with the same notes in
-  Italian and German. The page shows them, in its language, once prepared.
+  Italian and German. The page shows them, in its language, once prepared,
+  grouped by kind (New, then Changed, then Fixed), each title on a line
+  with its text below; the pull requests merged are folded under one line
+  with their count. The number stands large at the top, its reason below.
   The release's text has the English first, then the pull requests merged,
   each linked, then a folding `<details lang="…">` section per other
   language ([the shape](../../how-to/make-a-release.md#the-shape-of-the-notes),
-  `packages/core/src/release-notes.ts`). Without the kobold's draft, each
+  `packages/core/src/release-notes.ts`; one change's line is read in
+  `release-changes.ts`, which the page uses too). Without the kobold's draft, each
   pull request is a change of its card's type (bug: Fixed, feature: New,
   otherwise Changed), in English only.
 - **Past releases** show their notes in the page's language, else in
-  English. Kobble's own release notes are made here too
+  English, grouped by kind like the coming release's when they are change
+  lines. Kobble's own release notes are made here too
   ([decision 0016](../../decisions/0016-release-notes-on-github-releases.md)).
 - With nothing merged since the last release, **Release now** is greyed out
   and the server refuses too.
