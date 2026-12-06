@@ -20,9 +20,26 @@ export function fixedNote(what: string, prototype: string): string {
 }
 
 // The team pressed Fix it on a point about the plan, not a prototype: said
-// to Doodle as their words.
-export function fixWords(what: string, point: ExpertPoint): string {
-  return `Please fix the Expert's point: ${what} What to do: ${point.todo} (A change to a prototype goes to Tinker; a change to the plan goes on the card.)`;
+// to Doodle as their words, short, as they would say it; what the point
+// was and where the change goes, Doodle hears with them.
+export function fixWords(point: ExpertPoint): string {
+  return `Let's do what the Expert suggests: ${point.todo}`;
+}
+
+export function fixNote(what: string, point: ExpertPoint): string {
+  return `the team pressed Fix it on the Expert's point "${what}" (suggestion: ${point.todo}); a change to a prototype goes to Tinker, a change to the plan goes on the card`;
+}
+
+// Tidy up: the small things, as one change for Tinker.
+export function tidyWords(
+  things: readonly ExpertPoint["smaller"][number][],
+): string {
+  const list = things.map((one) => `${one.what}: ${one.todo}`).join("; ");
+  return `Tidy up how the screens look (the Expert's small things): ${list}`;
+}
+
+export function tidiedNote(count: number, prototype: string): string {
+  return `the team pressed Tidy up on the Expert's ${String(count)} small things: Tinker is tidying prototype ${prototype}; do not pass them on again`;
 }
 
 // The team kept a point as it is.

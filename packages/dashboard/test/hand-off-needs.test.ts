@@ -12,10 +12,21 @@ const prototype = (fields: object = {}) =>
   thing({ kind: "prototype", key: "A", agreed: false, ...fields });
 const variants = [{ key: "A" }, { key: "B" }];
 
-test("a board with a prototype that nobody agreed asks for it", () => {
+test("a board with several prototypes nobody agreed asks which one", () => {
+  assert.equal(
+    handOffMissing([
+      thing({ kind: "choice", agreed: true }),
+      prototype(),
+      prototype({ key: "B" }),
+    ]),
+    "prototype",
+  );
+});
+
+test("the only prototype on the board is the one to build, agreed or not", () => {
   assert.equal(
     handOffMissing([thing({ kind: "choice", agreed: true }), prototype()]),
-    "prototype",
+    null,
   );
 });
 

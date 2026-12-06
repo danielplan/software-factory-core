@@ -29,10 +29,25 @@ export type TinkerJob = z.infer<typeof tinkerJobSchema>;
 export const EXPERT_AREAS = ["product", "screens", "tech"] as const;
 export type ExpertArea = (typeof EXPERT_AREAS)[number];
 
+// What a small thing on a prototype's screen is, to the eye: words cut off,
+// too little contrast, too small, out of line, crowded, on top of each
+// other, tappable without looking it (or the other way round), or else. The prototype's card shows it with its own picture.
+export const SMALL_LOOKS = [
+  "cut",
+  "contrast",
+  "size",
+  "align",
+  "spacing",
+  "overlap",
+  "tap",
+  "other",
+] as const;
+
 const smallerSchema = z.object({
   area: z.enum(EXPERT_AREAS),
   what: z.string(),
   todo: z.string(),
+  look: z.enum(SMALL_LOOKS).optional(),
 });
 
 // The rule a point rests on, from the Expert's rulebooks (published
@@ -71,6 +86,11 @@ export const expertPointSchema = z.object({
   smaller: z.array(smallerSchema),
   state: z.enum(["open", "fix", "kept"]),
   reason: z.string().optional(),
+  // What is being fixed, in a few words ("Moving Next Care up"), for the
+  // folded card once the team asked to fix it.
+  fixing: z.string().max(80).optional(),
+  // Its small things, once the team pressed Tidy up on the prototype.
+  tidied: z.boolean().optional(),
 });
 export type ExpertPoint = z.infer<typeof expertPointSchema>;
 
@@ -150,6 +170,15 @@ export const askSchema = z.discriminatedUnion("kind", [
 ]);
 type Ask = z.infer<typeof askSchema>;
 
+// Where things stand, under Doodle's message once all has settled (Tinker
+// done, the Expert has looked, nothing open): what is still open, from the
+// plan's unchecked points and the Expert's notes left, and what the team
+// can do next, in a line after them.
+export const wrapSchema = z.object({
+  open: z.array(z.string().min(1).max(120)).max(6),
+  next: z.string().max(200).optional(),
+});
+
 // Who said it: the team ("you"), Doodle ("kobold"), whose message may
 // carry a quick question, Tinker, whose message carries its job, or the
 // Expert, whose message carries its point or the point it answers.
@@ -160,6 +189,7 @@ export type Said = {
   point?: ExpertPoint;
   reply?: z.infer<typeof expertReplySchema>;
   ask?: Ask;
+  wrap?: z.infer<typeof wrapSchema>;
 };
 
 // The talk about an exploration: Claude Code's conversation id, to go on
@@ -167,7 +197,7 @@ export type Said = {
 export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
-const META = /^<!-- (job|point|reply|ask): (\{.*\}) -->\n?/;
+const META = /^<!-- (job|point|reply|ask|wrap): (\{.*\}) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -180,6 +210,7 @@ const METAS = {
   point: expertPointSchema,
   reply: expertReplySchema,
   ask: askSchema,
+  wrap: wrapSchema,
 } as const;
 type Meta = keyof typeof METAS;
 const META_NAMES = Object.keys(METAS) as Meta[];

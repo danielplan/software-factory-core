@@ -23,6 +23,18 @@ type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 // enough to tap and read at a glance.
 export const ASK_LIMITS = { chips: { min: 2, max: 4 }, label: 40, line: 80 };
 
+// Where things stand, as Doodle gives the `wrap_up` tool: what is still
+// open and what the team can do next.
+export const WRAP_LIMITS = { open: 6, line: 120 };
+export type Wrapped = { open: string[]; next?: string };
+type Wrap = NonNullable<Said["wrap"]>;
+
+function wrapOf(wrapped: Wrapped): Wrap {
+  const open = wrapped.open.map((one) => one.trim()).filter(Boolean);
+  const next = wrapped.next?.trim();
+  return { open, ...(next ? { next } : {}) };
+}
+
 // What Doodle gives the `ask` tool.
 export type Asked = {
   kind: "answers" | "confirm";
@@ -154,6 +166,7 @@ function answered(
 // taps and words.
 export class Asking {
   private readonly asked = new Map<string, { ask: Ask; from: number }>();
+  private readonly wrapped = new Map<string, { wrap: Wrap; from: number }>();
   private readonly on: {
     store: () => KobbleStore;
     talk: (id: string) => Talk;
@@ -172,9 +185,17 @@ export class Asking {
     return "It shows under your answer, to tap. Do not list the answers in your words; end your answer now and wait for theirs.";
   }
 
-  // A turn is over: its quick question goes under its answer; with no
-  // answer kept (it failed), it is dropped.
+  // The `wrap_up` tool: kept for the answer being written.
+  wrap(id: string, wrapped: Wrapped): string {
+    const wrap = wrapOf(wrapped);
+    this.wrapped.set(id, { wrap, from: this.on.talk(id).messages.length });
+    return "It shows under your answer, with the buttons. Do not list the open things again in your words; end your answer now.";
+  }
+
+  // A turn is over: its quick question (or where things stand) goes under
+  // its answer; with no answer kept (it failed), it is dropped.
   turnEnded(id: string, answered: boolean): void {
+    this.wrapEnded(id, answered);
     const kept = this.asked.get(id);
     this.asked.delete(id);
     if (!kept || !answered) return;
@@ -189,6 +210,21 @@ export class Asking {
         (one) => one === talk.messages[at],
         (one) => ({ ...one, text: withWords(one.text, ask), ask }),
       );
+  }
+
+  private wrapEnded(id: string, answered: boolean): void {
+    const kept = this.wrapped.get(id);
+    this.wrapped.delete(id);
+    if (!kept || !answered) return;
+    const talk = this.on.talk(id);
+    const at = talk.messages.findLastIndex(
+      (one, index) => index >= kept.from && one.from === "coach",
+    );
+    if (at < 0) return;
+    talk.rewrite(
+      (one) => one === talk.messages[at],
+      (one) => ({ ...one, wrap: kept.wrap }),
+    );
   }
 
   // The person typed or said something in the chat: an open quick

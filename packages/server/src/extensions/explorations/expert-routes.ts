@@ -1,5 +1,5 @@
 // The Expert's buttons in the chat: Fix it, Keep it (with an optional
-// reason) and Why? on a point; whether it jumps in by itself (the switch
+// reason) and Why? on a point; Tidy up on a prototype's card; whether it jumps in by itself (the switch
 // under the chat); and the team's house rules (Settings, and a proposed
 // one in the chat): reading them, confirming, turning down, changing or
 // taking one away.
@@ -13,6 +13,7 @@ import {
   fixPoint,
   keepPoint,
   type PointActs,
+  tidyPoint,
   whyPoint,
 } from "./expert-acts.ts";
 import { houseRulesOf, saveExpertSettings } from "./expert-files.ts";
@@ -27,6 +28,9 @@ export function expertRoutes(
   return {
     "POST /api/kobble/explorations/expert/fix": button((body) => {
       fixPoint(acts(), field(body, "id"), point(body));
+    }),
+    "POST /api/kobble/explorations/expert/tidy": button((body) => {
+      tidyPoint(acts(), field(body, "id"), point(body));
     }),
     "POST /api/kobble/explorations/expert/keep": button((body) => {
       keepPoint(

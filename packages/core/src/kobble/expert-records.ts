@@ -14,6 +14,7 @@ export {
   EXPERT_AREAS,
   type ExpertArea,
   type ExpertPoint,
+  SMALL_LOOKS,
 } from "./conversation.ts";
 
 const text = z.string().trim().min(1);

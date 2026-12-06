@@ -1,6 +1,8 @@
 // What the team does with a point of the Expert's, from its buttons in the
 // chat: Fix it hands it to Tinker as a change (Tinker's message shows the
-// job), or to Doodle when no prototype can take it; Keep it marks it
+// job), or to Doodle when no prototype can take it; Tidy up, on the
+// prototype's card, hands its small things on how the screens look to
+// Tinker, whatever the team does with the point; Keep it marks it
 // decided, with an optional reason that may become a house rule; Why? has
 // the Expert answer in the chat, a reply quoting the point. Each decision
 // is logged (decisions.json).
@@ -12,7 +14,14 @@ import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
 import { logDecision } from "./expert-files.ts";
-import { fixedNote, fixWords, keptNote } from "./expert-words.ts";
+import {
+  fixedNote,
+  fixNote,
+  fixWords,
+  keptNote,
+  tidiedNote,
+  tidyWords,
+} from "./expert-words.ts";
 import { proposeRules } from "./house-rules.ts";
 import { prototypeOf } from "./versions.ts";
 
@@ -37,7 +46,28 @@ export function fixPoint(on: PointActs, id: string, point: string): void {
     on.news.add(id, fixedNote(text, prototype));
     return;
   }
-  on.sayNow(id, fixWords(text, found));
+  on.news.add(id, fixNote(text, found));
+  on.sayNow(id, fixWords(found));
+}
+
+// Tidy up: the point's small things on how the prototype's screens look go
+// to Tinker as one change, and the point says they are tidied.
+export function tidyPoint(on: PointActs, id: string, point: string): void {
+  const talk = on.talk(id);
+  const { point: found } = pointIn(talk, point);
+  const things = found.smaller.filter((one) => one.area === "screens");
+  const prototype = found.prototype;
+  if (found.tidied === true) throw new Refused("These are tidied already.");
+  if (things.length === 0 || !prototype)
+    throw new Refused("There is nothing on a prototype to tidy up here.");
+  if (!prototypeOf(on.store().board(id), prototype))
+    throw new Refused(`Prototype ${prototype} is no longer on the board.`);
+  talk.rewrite(
+    (message) => message.point?.id === point,
+    (message) => ({ ...message, point: { ...found, tidied: true } }),
+  );
+  on.change(id, prototype, tidyWords(things));
+  on.news.add(id, tidiedNote(things.length, prototype));
 }
 
 export function keepPoint(

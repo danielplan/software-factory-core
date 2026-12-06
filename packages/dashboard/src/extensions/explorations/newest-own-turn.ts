@@ -3,14 +3,17 @@
 // pin it, and the scroller jumps back to any pinned turn it has not handled
 // yet; the turns already there when the page opened were never handled, so
 // opening the Expert's card (or any other change) threw the chat back up to
-// an old message.
+// an old message. A question to the Expert sent from its buttons
+// ("@Expert …") does not pin it either: the chat stays at its end, where
+// the Expert's looking shows, with no empty room under the question.
 
 import { useState } from "react";
 
 export function useNewestOwnTurn(
-  messages: readonly { from: string }[],
+  messages: readonly { from: string; text?: string }[],
 ): number {
   const [atOpen] = useState(messages.length);
   const newest = messages.findLastIndex((message) => message.from === "you");
+  if (newest >= 0 && messages[newest]?.text?.startsWith("@Expert")) return -1;
   return newest >= atOpen ? newest : -1;
 }

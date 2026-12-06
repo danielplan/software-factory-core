@@ -236,6 +236,7 @@ export class ExplorationTalks {
         return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
       },
       ask: (asked) => this.asking.ask(id, asked),
+      wrap: (wrapped) => this.asking.wrap(id, wrapped),
       ...cardTools({
         ...this.options,
         id,

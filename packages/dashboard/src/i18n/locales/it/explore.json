@@ -46,7 +46,7 @@
   "handOffUnfinished": "L'ultima consegna non è finita: le sue schede aspettano sulla bacheca, segnate “Consegna non finita”. Consegna di nuovo per finirla.",
   "handOffBoard": "Consegna",
   "handOffMissing": {
-    "prototype": "Premi Costruisci questa sul prototipo da cui la fabbrica deve partire.",
+    "prototype": "Ci sono più prototipi sulla lavagna: di' a Doodle quale costruire.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
     "something": "Non è ancora deciso niente: scegli un'opzione sulla lavagna, o parla del piano con Doodle.",
     "plan": "Al piano mancano ancora Prodotto, UI/UX e Tecnica: parlane prima con Doodle.",
@@ -109,10 +109,6 @@
   "bigger": "Più grande",
   "board": {
     "label": "La lavagna dell'esplorazione",
-    "build": "Costruisci questa",
-    "buildHint": "Decidi di costruire questo prototipo, con la variante mostrata",
-    "toBuild": "Da costruire",
-    "toBuildHint": "Il team costruisce questo: clicca per annullare",
     "remove": "Toglila",
     "stopped": "Si è fermato.",
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
@@ -281,7 +277,8 @@
     "hand_off": "L'ha passato avanti",
     "add_exploration": "Ha messo da parte un'idea come nuova esplorazione",
     "prototype_made": "Tinker ha finito il prototipo",
-    "prototype_failed": "Tinker non è riuscito a fare il prototipo"
+    "prototype_failed": "Tinker non è riuscito a fare il prototipo",
+    "wrap_up": "Ha detto a che punto siamo"
   },
   "splitIt": "Dividi in {{count}} schede",
   "card": {
@@ -369,7 +366,24 @@
     },
     "testItAnyone": "Fallo provare a una persona",
     "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca.",
-    "aPersona": "una persona"
+    "aPersona": "una persona",
+    "handChoice": "Ha un pensiero su questa scelta",
+    "ask": "Chiedi il parere dell'Esperto",
+    "askAbout": "@Expert Dai un'occhiata a \"{{title}}\".",
+    "onIt": "Tinker ci sta lavorando",
+    "fixed": "Sistemato",
+    "onOption": "L'Esperto su questa opzione",
+    "askAll": "Chiedi all'Esperto di controllare la lavagna",
+    "askBoard": "@Expert Controlla tutta la lavagna: le scelte ancora aperte e i prototipi.",
+    "looking": "Sto guardando…",
+    "lookingAt": "Guardo \"{{title}}\"",
+    "lookingBoard": "Guardo tutta la lavagna",
+    "youAsked": "Hai chiesto:",
+    "handAsked": "Ha risposto alla tua domanda",
+    "tidyUp": "Sistema",
+    "tidyThings_one": "{{count}} piccola cosa da sistemare",
+    "tidyThings_other": "{{count}} piccole cose da sistemare",
+    "tidyThings_many": "{{count}} piccole cose da sistemare"
   },
   "phone": {
     "open": "Sul telefono",
@@ -397,5 +411,10 @@
     "next": "Il prossimo:",
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min {{seconds}} s"
+  },
+  "wrap": {
+    "phone": "Mostra sul mio telefono",
+    "plan": "Controlla il piano",
+    "build": "Mandalo a costruire"
   }
 }

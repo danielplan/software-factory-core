@@ -318,7 +318,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     await agree("prototype-a", false);
     assert.equal(
       (await factory.press("/hand-off", { id: "X-1" })).body.error,
-      "Pick the prototype to build first (A, B), with its variant: the builder builds from it. If the team does not want them built (a broken first version, say), have Doodle take them off the board.",
+      "Several prototypes are on the board (A, B): tell Doodle which one to build, or have Doodle take the others off the board.",
     );
     await agree("prototype-b", true);
     assert.match(

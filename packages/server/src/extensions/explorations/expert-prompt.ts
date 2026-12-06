@@ -14,6 +14,7 @@ import {
   type Exploration,
   type KobbleStore,
   type Said,
+  SMALL_LOOKS,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
@@ -219,10 +220,29 @@ function answerSchemaOf(limit: boolean) {
         steps: z.array(z.string()).nullish(),
         on: z.string().nullish(),
         source: z.string().nullish(),
+        fixing: z.string().max(60).nullish(),
       })
       .nullable(),
+    options: z
+      .array(
+        z.object({
+          choice: z.string(),
+          option: z.string(),
+          note: z.string().trim().min(1).max(220),
+        }),
+      )
+      .max(6)
+      .optional()
+      .default([]),
     smaller: z
-      .array(z.object({ area, what: words, todo: z.string().default("") }))
+      .array(
+        z.object({
+          area,
+          what: words,
+          todo: z.string().default(""),
+          look: z.enum(SMALL_LOOKS).catch("other").optional(),
+        }),
+      )
       .max(8)
       .optional()
       .default([]),

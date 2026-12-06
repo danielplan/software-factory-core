@@ -18,6 +18,7 @@ import {
   type EdgeTypes,
   type NodeChange,
   type NodeTypes,
+  Panel,
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
@@ -47,6 +48,7 @@ import { FileNode } from "./file-node";
 import { LinkNode } from "./link-node";
 import { FloatingEdge } from "./floating-edge";
 import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
+import { AskExpert } from "../expert/ask-expert";
 import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
 import { MineProvider } from "./mine/mine-state";
@@ -200,6 +202,11 @@ function Canvas({ page, attached, onPick }: BoardProps) {
         style={COLOURS}
       >
         <Background gap={16} />
+        {!boardIsEmpty(page) && (
+          <Panel position="top-right">
+            <AskExpert id={page.exploration.id} thing="board" />
+          </Panel>
+        )}
         <Tools nodes={nodes} adding={adding} pictures={pictures} />
       </ReactFlow>
     </div>

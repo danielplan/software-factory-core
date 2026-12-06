@@ -23,6 +23,9 @@ export const optionSchema = z.strictObject({
   key: optionKey,
   name: text,
   difference: z.string(),
+  // What the Expert adds before it is picked: a consequence nobody named,
+  // a claim that does not hold, in one or two short sentences.
+  expert: z.string().max(220).optional(),
 });
 
 // Where it opens: a path ("/fuel/planner") or a page of the app ("#build").
