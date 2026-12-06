@@ -12,7 +12,9 @@ export type StepOutcome = "now" | "passed" | "failed" | "stopped";
 export type StepRun = {
   step: string;
   outcome: StepOutcome;
+  // When it started, and when it ended (none while it runs).
   at: string;
+  ended?: string;
   // What it found (a failure's report, why it stopped), short.
   note: string | null;
 };
@@ -79,6 +81,7 @@ export class BuildRun {
     const last = this.run.steps.at(-1);
     if (last?.outcome !== "now") return;
     last.outcome = outcome;
+    last.ended = this.now().toISOString();
     last.note = short(note);
     this.save();
   }
@@ -98,6 +101,17 @@ export class BuildRun {
       `${JSON.stringify({ runs: [...others, this.run].slice(-KEPT) }, null, 2)}\n`,
     );
   }
+}
+
+// The steps the card's last run passed when that run never ended (the
+// factory closed or restarted on it): what the next job on the card need
+// not do again (build-line.ts). None when its last run ended.
+export function passedBeforeStop(runs: CardRun[], card: number): string[] {
+  const last = runs.filter((one) => one.card === card).at(-1);
+  if (!last || last.ended !== null) return [];
+  return last.steps
+    .filter((one) => one.outcome === "passed")
+    .map((one) => one.step);
 }
 
 // Each card's last run, and over the last `of` runs, how many failed or
