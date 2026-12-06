@@ -23,9 +23,13 @@ export type Browser = { url: string; close: () => void };
 
 // How a test wants its browser: the folder its screenshots go to, and the
 // language and time zone of the person using it (it-IT, Europe/Rome), so
-// dates, numbers and "today" look the way they would to them.
+// dates, numbers and "today" look the way they would to them. The builder
+// wants only the folder its files are saved in (its copy), where the
+// browser writes nothing of its own: a screenshot named `runs/7-list.png`
+// lands in the copy's run folder, and a path outside it is refused.
 export type BrowserWish = {
   shots?: string;
+  saveIn?: string;
   locale?: string | null;
   timeZone?: string | null;
 };
@@ -128,7 +132,7 @@ export async function playwrightBrowser(
 // The options for the wish: the screenshots' folder, and a configuration
 // file (written in that folder) with the language and time zone.
 export function browserOptions(wish: BrowserWish): string[] {
-  if (!wish.shots) return [];
+  if (!wish.shots) return wish.saveIn ? ["--output-dir", wish.saveIn] : [];
   // The failed requests reported to the console (request-watch.ts).
   const watch = join(wish.shots, "watch-requests.js");
   writeFileSync(watch, REQUEST_WATCH);

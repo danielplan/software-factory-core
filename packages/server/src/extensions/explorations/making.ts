@@ -14,6 +14,7 @@ import {
   type Exploration,
   makerEffort,
   makerModel,
+  type KobbleStore,
   type Product,
 } from "@software-factory/core";
 
@@ -30,6 +31,7 @@ import {
   pathsIn,
   productsOfPrototype,
 } from "./product-of-prototype.ts";
+import { keepScreenOfProduct } from "./prototype-screen.ts";
 import type { Made } from "./versions.ts";
 import { startTrouble } from "./keeper.ts";
 
@@ -52,6 +54,10 @@ type MakeOn = {
   // Picked up after the factory closed on it (cut-off.ts).
   resumed?: boolean;
   mark: (now: { opens?: string; states?: string[] }) => void;
+  // Where the board is kept: the screen of the product it is made in is
+  // kept on it at once (prototype-screen.ts).
+  store: () => KobbleStore;
+  onChange: () => void;
   // Whether it starts and its page answers, once it is made.
   runs: () => Promise<Runs>;
   // The version it made, for the prototype's history.
@@ -80,6 +86,7 @@ async function makeWith(on: MakeOn): Promise<void> {
   // The products it is in, known before it starts: the start command is
   // told which, and Tinker gets only their code maps.
   const products = productsIn(on, copy.folder, []);
+  if (products[0]) keepScreenOfProduct(on, exploration.id, key, products[0]);
   // No start command yet: Tinker works one out first (once, for the whole
   // team), so the prototype can run while it is made.
   if (!mode.canStart()) await on.setUp();

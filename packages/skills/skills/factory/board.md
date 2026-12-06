@@ -120,6 +120,10 @@ own working copy; it has its own settings files, made from the examples.
   data does not have them, and take a screenshot of each state that changes.
 - Screenshots: save them in the run's folder, commit them, and show them as
   `![what it shows](path/in/the/repository.png)`; the factory links them.
+  Give the browser's screenshot a file name in the run's folder, relative
+  to your copy (`runs/<card>-<what>.png`): the browser saves it
+  there, in your copy, and you open it from the same path. A folder
+  outside your copy (a temporary folder) is refused.
   To take them, start the product with its own start command (its
   `product.json`, or its kit's) on your copy's ports, open it with your own
   browser (the `browser` tools: headless, nobody sees it), and stop what you

@@ -90,7 +90,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   };
   let checked = withReport(
     withReport(
-      withReport(ran, libraryReport(copy, available, changed)),
+      withReport(ran, await libraryReport(copy, available, changed, base)),
       extensionsReport(copy, available, changed),
     ),
     await knowledgeReport(copy),
@@ -167,26 +167,53 @@ async function changedSince(copy: string, head: string): Promise<string[]> {
 
 // The touched products that depend on a package neither their kit's
 // libraries table nor their blueprint's names, said as a failed check; ""
-// when there is none.
-export function libraryReport(
+// when there is none. With the base branch, only the packages the branch
+// adds count: one the product had before is not this card's to settle.
+export async function libraryReport(
   copy: string,
   available: Available,
   changed: string[],
-): string {
+  base?: string,
+): Promise<string> {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return "";
-  return loaded.products
-    .filter((product) => touches(copy, product.folder, changed))
-    .flatMap((product) => {
-      const kit = loaded.kits.find((one) => one.id === product.kit);
-      const missing = unlistedPackagesOf(product.folder, kit?.rules ?? []);
-      if (missing.length === 0) return [];
-      const list = missing.map((name) => "- `" + name + "`").join("\n");
-      return [
-        `### ${product.name}: libraries no table names\n\n${list}\n\nEach job has one library, named in the libraries table of the kit's conventions (\`npx software-factory rules ${product.id}\`). Use the library the table names for that job instead; when the job is not there, add a row with the job, the library and why to the product's \`BLUEPRINT.md\` under \`## Libraries\` (the same columns).`,
-      ];
-    })
-    .join("\n\n");
+  const reports = await Promise.all(
+    loaded.products
+      .filter((product) => touches(copy, product.folder, changed))
+      .map(async (product) => {
+        const kit = loaded.kits.find((one) => one.id === product.kit);
+        const unnamed = unlistedPackagesOf(product.folder, kit?.rules ?? []);
+        const had =
+          base === undefined
+            ? []
+            : await packagesAt(copy, base, product.folder);
+        const missing = unnamed.filter((name) => !had.includes(name));
+        if (missing.length === 0) return "";
+        const list = missing.map((name) => "- `" + name + "`").join("\n");
+        return `### ${product.name}: libraries no table names\n\n${list}\n\nEach job has one library, named in the libraries table of the kit's conventions (\`npx software-factory rules ${product.id}\`). Use the library the table names for that job instead; when the job is not there, add a row with the job, the library and why to the product's \`BLUEPRINT.md\` under \`## Libraries\` (the same columns).`;
+      }),
+  );
+  return reports.filter((report) => report !== "").join("\n\n");
+}
+
+// The packages a product depended on in the base branch; none when it had
+// no package file there.
+async function packagesAt(
+  copy: string,
+  base: string,
+  folder: string,
+): Promise<string[]> {
+  const file = [...relative(copy, folder).split(sep), "package.json"]
+    .filter((part) => part !== "")
+    .join("/");
+  try {
+    const read = JSON.parse(
+      await run("git", ["-C", copy, "show", `origin/${base}:${file}`]),
+    ) as { dependencies?: Record<string, string> };
+    return Object.keys(read.dependencies ?? {});
+  } catch {
+    return [];
+  }
 }
 
 // The team's extensions the factory would refuse to load, said as a failed

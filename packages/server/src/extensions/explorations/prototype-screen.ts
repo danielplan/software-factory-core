@@ -85,6 +85,23 @@ type KeptOn = {
   onChange: () => void;
 };
 
+// The screen of a new prototype from the product Tinker makes it in, kept
+// before anything changed, so the board shows it on a phone's screen while
+// it is made; what the branch changes decides again once a version is made.
+export function keepScreenOfProduct(
+  on: Pick<KeptOn, "store" | "onChange">,
+  exploration: string,
+  key: string,
+  product: Shown,
+): void {
+  const board = on.store().board(exploration);
+  const made = prototypeOf(board, key);
+  const screen = screenOfProduct(product, allKits);
+  if (!made || made.screen || !screen) return;
+  on.store().saveBoard(exploration, withThing(board, { ...made, screen }));
+  on.onChange();
+}
+
 // The screen kept on the prototype: worked out once a version is made, and
 // on opening one that does not say yet (made before phones had theirs).
 export async function keepScreen(

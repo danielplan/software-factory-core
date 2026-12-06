@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import {
   BuildRun,
+  passedBeforeStop,
   readRuns,
   runsView,
 } from "../src/extensions/factory/builder/build-runs.ts";
@@ -68,4 +69,23 @@ test("each card's last run, and how often each step failed in the last runs", ()
   ]);
   assert.deepEqual(view.last[1], [step("checks", "passed")]);
   assert.deepEqual(view.failures, { checks: 1, implement: 1 });
+});
+
+test("the steps a card's last run passed count only when the factory closed on it", () => {
+  const file = fileIn();
+  const ended = new BuildRun(file, 7, () => new Date(0));
+  ended.begin("check-feature");
+  ended.end("passed", null);
+  ended.finish();
+  assert.deepEqual(passedBeforeStop(readRuns(file), 7), []);
+  const cut = new BuildRun(file, 7, () => new Date(1000));
+  cut.begin("implement");
+  cut.end("passed", null);
+  cut.begin("check-feature");
+  cut.end("passed", null);
+  cut.begin("checks");
+  const runs = readRuns(file);
+  assert.deepEqual(passedBeforeStop(runs, 7), ["implement", "check-feature"]);
+  assert.equal(runs.at(-1)?.steps[0]?.ended, new Date(1000).toISOString());
+  assert.deepEqual(passedBeforeStop(runs, 8), []);
 });

@@ -22,12 +22,12 @@ import {
 
 import type { NewSignal } from "../../../plugs/signals.ts";
 
-import type { Browser } from "../../../kobble/browser.ts";
+import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
-import { BuildRun } from "./build-runs.ts";
+import { BuildRun, passedBeforeStop, readRuns } from "./build-runs.ts";
 import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
@@ -74,9 +74,10 @@ export type JobsOptions = {
   // Factory's own.
   flow?: (labels: string[]) => FlowLine | null;
   // A browser of its own for each turn, headless and without a saved
-  // profile (Playwright's), to look at what it built; without one it gets
-  // none, never the person's own browser.
-  browser?: () => Promise<Browser>;
+  // profile (Playwright's), to look at what it built, saving its
+  // screenshots in the card's copy; without one it gets none, never the
+  // person's own browser.
+  browser?: (wish?: BrowserWish) => Promise<Browser>;
   // The file each job's run is kept in, step by step (build-runs.ts).
   runs?: string;
   now?: () => Date;
@@ -166,6 +167,9 @@ export class Jobs {
     at: Place,
     onActivity: (line: string) => void,
   ): Promise<boolean> {
+    const passedBefore = this.options.runs
+      ? passedBeforeStop(readRuns(this.options.runs), card.number)
+      : [];
     const line = new BuildLine({
       card,
       at,
@@ -186,6 +190,7 @@ export class Jobs {
         : {}),
       ...(this.options.signals ? { signals: this.options.signals } : {}),
       now: () => this.now(),
+      passedBefore,
     });
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())
@@ -273,11 +278,11 @@ export class Jobs {
     onActivity: (line: string) => void,
     line?: { conversation: Conversation; clashes: string[] | undefined },
   ) {
+    const copy = await at.build();
     const browser = this.options.browser
-      ? await this.options.browser().catch(() => null)
+      ? await this.options.browser({ saveIn: copy.path }).catch(() => null)
       : null;
     try {
-      const copy = await at.build();
       return await builderTurn({
         claude: this.options.claude,
         copy,

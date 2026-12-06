@@ -135,7 +135,6 @@
     "couldNotTitle": "{{name}} konnte deine App nicht starten.",
     "couldNotNoReason": "{{name}} hat mehrere Wege versucht, deine App zu starten, aber keiner hat geklappt.",
     "tryAgain": "Nochmal versuchen",
-    "ready": "Bereit",
     "doesNotStart": "Startet nicht: {{why}}",
     "showOutput": "Mehr zeigen",
     "hideOutput": "Weniger zeigen",
