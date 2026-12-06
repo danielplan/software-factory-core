@@ -60,6 +60,10 @@ export type LineTools = {
   mergeOnGreen?: () => boolean;
   signals?: NonNullable<MergeTools["signals"]>;
   now?: () => Date;
+  // The steps the card's last job passed before the factory closed on it
+  // (build-runs.ts): a check in a conversation of its own that passed then
+  // is not run again when nothing was built since.
+  passedBefore?: string[];
 };
 
 const passed = (): Outcome => ({ kind: "pass" });
@@ -90,9 +94,14 @@ export class BuildLine {
   private earlier: Earlier | undefined;
   // Merged on green, then taken back out because main failed after it.
   reverted = false;
+  // The branch's head when Implement started in this job.
+  private builtFrom: string | undefined;
+  // The checks the last job passed and this one may skip, until one runs.
+  private readonly passedBefore: Set<string>;
 
   constructor(tools: LineTools) {
     this.tools = tools;
+    this.passedBefore = new Set(tools.passedBefore ?? []);
   }
 
   // The step's work, by what it is.
@@ -101,7 +110,10 @@ export class BuildLine {
     if (step.id === "take") return await this.take();
     if (step.id === "sync") return await this.sync();
     if (step.id === "resolve-conflicts") return await this.resolve();
-    if (step.id === "implement") return await this.implement(input);
+    if (step.id === "implement") {
+      this.builtFrom ??= await this.head();
+      return await this.implement(input);
+    }
     if (step.id === "fix-checks") return await this.fixChecks(input);
     if (step.id === "record-learnings") return await this.learnings(step);
     if (step.id === "checks") return await this.checks();
@@ -116,6 +128,13 @@ export class BuildLine {
   // A step in its own conversation: started on its first round, gone on in
   // on the next, so it knows what it found before.
   private async ownTurn(step: PlacedStep, input: StepInput): Promise<Outcome> {
+    if (await this.checkedBefore(step)) {
+      this.tools.onActivity(
+        `${step.name}: passed before the factory restarted, nothing built since`,
+      );
+      return passed();
+    }
+    this.passedBefore.clear();
     const conversation = this.own.get(step.id) ?? {
       id: randomUUID(),
       resume: false,
@@ -127,6 +146,19 @@ export class BuildLine {
     const answer = await this.tools.agent(prompt, { ...conversation });
     this.own.set(step.id, { ...conversation, resume: true });
     return outcomeOf(answer);
+  }
+
+  // Whether the step passed in the job the factory closed on, and this job
+  // has built nothing since (Implement and Refactor committed nothing).
+  // Only for its first round: one sent back is checked again.
+  private async checkedBefore(step: PlacedStep): Promise<boolean> {
+    if (!this.passedBefore.has(step.id) || this.builtFrom === undefined)
+      return false;
+    return (await this.head()) === this.builtFrom;
+  }
+
+  private async head(): Promise<string> {
+    return await headOf((await this.tools.at.build()).path);
   }
 
   private async turn(prompt: string, clashes?: string[]): Promise<Answer> {

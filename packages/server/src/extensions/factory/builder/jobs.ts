@@ -27,7 +27,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
-import { BuildRun } from "./build-runs.ts";
+import { BuildRun, passedBeforeStop, readRuns } from "./build-runs.ts";
 import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
@@ -167,6 +167,9 @@ export class Jobs {
     at: Place,
     onActivity: (line: string) => void,
   ): Promise<boolean> {
+    const passedBefore = this.options.runs
+      ? passedBeforeStop(readRuns(this.options.runs), card.number)
+      : [];
     const line = new BuildLine({
       card,
       at,
@@ -187,6 +190,7 @@ export class Jobs {
         : {}),
       ...(this.options.signals ? { signals: this.options.signals } : {}),
       now: () => this.now(),
+      passedBefore,
     });
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())

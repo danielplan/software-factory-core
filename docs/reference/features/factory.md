@@ -146,7 +146,10 @@ conversation of its own (`conversation: "own"` on the step).
    by its own judgement. What needs changing goes back to Implement as a
    change list (`STATUS: back`), up to two rounds; on the next round it goes
    on in its conversation and checks that each change was made. It also
-   leaves the screenshots and how to try it for the pull request.
+   leaves the screenshots and how to try it for the pull request. When the
+   factory closed on a job after its check passed (a restart), the next
+   job on the card skips the check as long as Implement and Refactor
+   commit nothing new (`build-runs.json` keeps each step's start and end).
 4. **Record learnings** (`record-learnings`), and one more round when the
    branch still owes the knowledge base (`knowledge-kept.ts`).
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
