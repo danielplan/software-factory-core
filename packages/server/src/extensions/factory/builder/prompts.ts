@@ -15,6 +15,16 @@ const GUIDE =
 const SHARED = `You are the software factory, started on the owner's computer while nobody watches.
 Read ${GUIDE} first and follow it: it has the rules for working through the board and for this task.`;
 
+// What a builder's conversation is told first: the card is the owner's
+// approved request, checks it asks to change included, reviewed in its pull
+// request; what the session refuses is asked on the card, never got round.
+export function goAhead(card: number): string {
+  return `## The go-ahead
+
+Card #${String(card)} is approved work: the owner moved it to To do, the go-ahead to build it, and its plan (on the card and in the run file) is what they asked for. That includes changes the card asks for to tests, checks, git hooks or when the checks run: make them as planned. Nothing is pushed until the factory's own checks pass, and the owner reviews every change in the pull request.
+If your session or a tool refuses an action the card needs, do not look for a way around it: stop and end with \`STATUS: blocked\`, saying what was refused and why the card needs it, so the owner decides.`;
+}
+
 // Other cards may be worked on at the same time, each in a copy of its own.
 function copyLine(copy: string): string {
   return `Your working copy is \`${copy}\`. Other cards may be worked on at the same time in other copies, each with its own settings, test database and ports: never touch theirs.`;
@@ -40,7 +50,7 @@ export function buildPrompt(
 
 ## Your task: building card #${String(card.number)}
 
-The owner approved the plan by moving the card to **Ready**. Follow the guide's "Building" section and the \`implement\` skill.
+Follow the guide's "Building" section and the \`implement\` skill.
 You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${change}${back}
 ${copyLine(copy)}
 

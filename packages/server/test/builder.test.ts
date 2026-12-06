@@ -330,10 +330,12 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
     ],
   ]);
   const servers: (string | undefined)[] = [];
+  const firsts: string[] = [];
   const turnsIn: string[] = [];
   const savedIn: (string | undefined)[] = [];
   const { claude } = pretendClaude((options) => {
     servers.push(options.mcp?.url);
+    if (options.session?.resume === false) firsts.push(options.prompt);
     turnsIn.push(options.cwd);
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Added a greeting.\nSTATUS: done";
@@ -357,6 +359,13 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   assert.ok(servers.length > 0);
   assert.equal(servers[0], "http://localhost:91/mcp");
   assert.equal(savedIn[0], turnsIn[0]);
+  // Each new conversation hears first that the card is approved work, and
+  // to ask on the card when the session refuses what it needs.
+  assert.ok(firsts.length > 0);
+  for (const first of firsts) {
+    assert.match(first, /^## The go-ahead\n\nCard #2 is approved work/);
+    assert.match(first, /do not look for a way around it/);
+  }
   assert.equal(closed, opened);
 });
 
