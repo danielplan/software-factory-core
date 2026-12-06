@@ -399,6 +399,25 @@
         0 14px 34px -14px rgb(49 86 216 / 0.5);
     }
   }
+  /* A card the Expert is looking at: a soft violet glow, and a light that
+     reads down the card, as eyes go over it. */
+  --animate-expert-glow: expert-glow 2s ease-in-out infinite;
+  @keyframes expert-glow {
+    50% {
+      box-shadow:
+        0 0 0 4px rgb(109 74 216 / 0.16),
+        0 14px 34px -14px rgb(109 74 216 / 0.55);
+    }
+  }
+  --animate-expert-read: expert-read 2.2s ease-in-out infinite;
+  @keyframes expert-read {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(400%);
+    }
+  }
   /* The coach's orb turns slowly while it thinks. */
   --animate-swirl: swirl 3s linear infinite;
   @keyframes swirl {

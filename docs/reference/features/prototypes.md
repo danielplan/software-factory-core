@@ -54,8 +54,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   slim footer: the made-up data shown on every screen, how it runs, its
   last persona test. With one idea, the lane is its one live screen,
   lightly framed. Keep is off while Tinker is on the prototype; kept while
-  a persona tests it, its code changes once the test is done. With one
-  idea left **Build this** comes back. Old histories, where every version
+  a persona tests it, its code changes once the test is done. Old histories, where every version
   was a box, read the same way: consecutive versions with the same
   variants are one idea
   ([decision 0037](../../decisions/0037-the-board-shows-ideas.md)).
@@ -280,12 +279,14 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 ## Rules that must hold
 
 - No prototype code reaches the real app.
-- A prototype is handed off only when agreed, with its variant
-  ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
+- A prototype is handed off with its variant: the only one on the board,
+  or, with several, the one the team told Doodle to mark
+  ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md),
+  [decision 0050](../../decisions/0050-the-expert-in-the-teams-flow.md)).
   A prototype the team does not want built (a broken first version, say) is
   taken off the board by Doodle, on their word: never one that is agreed
   (it is marked a sketch first) or being made. Its branch stays. A board
-  with a prototype nobody agreed on and nobody took off is not handed off.
+  with several prototypes, none agreed, is not handed off.
 
 ## Where it lives
 

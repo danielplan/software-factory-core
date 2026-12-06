@@ -82,7 +82,7 @@ card with the page's address and a short line on what to look at there
 places; the page is read and photographed in the background, as a
 person's link is (below).
 
-People move things, press **Build this** on a prototype, choose an option, add pictures
+People move things, ask the Expert from a card (**Get Expert opinion**), choose an option, add pictures
 and click things to attach them to what they type next; Doodle hears what
 they did with their next words. Words sent while it answers join that
 answer, and **Stop** ends it.
@@ -593,8 +593,9 @@ The page shows each step of the hand-off while it runs.
 
 - Only Explorations reads and writes the `explorations` records; others use
   its `ideas` plug.
-- A prototype nobody agreed on, or an agreed one with variants and none
-  chosen, is never handed off. The way out of a prototype nobody wants
+- With several prototypes and none agreed, or an agreed one with variants
+  and none chosen, nothing is handed off; the only prototype on the board
+  needs no agreeing. The way out of a prototype nobody wants
   (a broken first version, say) is to take it off the board, which Doodle
   does on the team's word; the refusal says so.
 

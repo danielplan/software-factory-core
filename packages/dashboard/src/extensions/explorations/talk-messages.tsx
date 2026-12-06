@@ -23,6 +23,7 @@ import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
+import { WrapUp } from "./wrap-up";
 
 type Spoken = ExplorationPage["talk"]["messages"][number];
 
@@ -104,6 +105,7 @@ function Message({
               onOwnWords={onOwnWords}
             />
           )}
+          {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
         </MessageContent>
       </Turn>
     );

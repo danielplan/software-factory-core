@@ -46,7 +46,7 @@
   "handOffUnfinished": "The last hand-off did not finish: its cards wait on the board, marked “Hand-off not finished”. Hand off again to finish it.",
   "handOffBoard": "Hand off",
   "handOffMissing": {
-    "prototype": "Press Build this on the prototype the factory should start from.",
+    "prototype": "Several prototypes are on the board: tell Doodle which one to build.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
     "something": "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
     "plan": "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
@@ -108,10 +108,6 @@
   "bigger": "Bigger",
   "board": {
     "label": "The exploration's board",
-    "build": "Build this",
-    "buildHint": "Agree to build this prototype, with the variant shown",
-    "toBuild": "To build",
-    "toBuildHint": "The team builds this one: click to take it back",
     "remove": "Remove it",
     "stopped": "It stopped.",
     "stepsAsExpected": "{{good}} of {{all}} steps as expected",
@@ -278,7 +274,8 @@
     "hand_off": "Handed it off",
     "add_exploration": "Parked an idea as a new exploration",
     "prototype_made": "Tinker finished the prototype",
-    "prototype_failed": "Tinker could not make the prototype"
+    "prototype_failed": "Tinker could not make the prototype",
+    "wrap_up": "Said where things stand"
   },
   "splitIt": "Split into {{count}} cards",
   "card": {
@@ -365,7 +362,23 @@
     },
     "testItAnyone": "Let a persona try it",
     "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck.",
-    "aPersona": "a persona"
+    "aPersona": "a persona",
+    "handChoice": "Has a thought about this choice",
+    "ask": "Get Expert opinion",
+    "askAbout": "@Expert Have a look at \"{{title}}\".",
+    "onIt": "Tinker is on it",
+    "fixed": "Fixed",
+    "onOption": "The Expert on this option",
+    "askAll": "Ask the Expert to check the board",
+    "askBoard": "@Expert Check the whole board: the choices still open and the prototypes.",
+    "looking": "Looking…",
+    "lookingAt": "Looking at \"{{title}}\"",
+    "lookingBoard": "Looking over the whole board",
+    "youAsked": "You asked:",
+    "handAsked": "Answered your question",
+    "tidyUp": "Tidy up",
+    "tidyThings_one": "{{count}} small thing to tidy up",
+    "tidyThings_other": "{{count}} small things to tidy up"
   },
   "phone": {
     "open": "On your phone",
@@ -393,5 +406,10 @@
     "next": "Next in line:",
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min {{seconds}} s"
+  },
+  "wrap": {
+    "phone": "Show on my phone",
+    "plan": "Check the plan",
+    "build": "Send it to be built"
   }
 }

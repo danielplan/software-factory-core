@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { AskExpert, OnOption } from "../expert/ask-expert";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
 import { MoreText } from "./more-text";
@@ -62,7 +63,19 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
   const shown = { thing, made, choose };
   const own = thing.mode !== undefined && thing.mode !== "one";
   return (
-    <Frame data={data} title={thing.title}>
+    <Frame
+      data={data}
+      title={thing.title}
+      action={
+        thing.chosen === null ? (
+          <AskExpert
+            id={page.exploration.id}
+            thing={thing.id}
+            about={thing.title}
+          />
+        ) : undefined
+      }
+    >
       {own && <ChoiceAnswer thing={thing} act={act} />}
       {!own &&
         (thing.points?.length ? (
@@ -113,6 +126,7 @@ function OptionRow({
         {made.has(option.key) && <HasPrototype className="flex-none" />}
       </span>
       <Difference option={option} className="pl-7" />
+      <OnOption text={option.expert} className="ml-7" />
     </div>
   );
 }
@@ -217,6 +231,7 @@ function OptionHead({
         {made.has(option.key) && <HasPrototype />}
       </button>
       <Difference option={option} className="px-2 pt-0.5" />
+      <OnOption text={option.expert} className="mx-2" />
     </th>
   );
 }

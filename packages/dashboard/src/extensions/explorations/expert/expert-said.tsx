@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { MemberAvatar } from "../member-avatar";
 import { prototypeThing, useShowOnBoard } from "../show-on-board";
 import { holeOf } from "./hole";
+import { AskedLine, Suggestion } from "./point-notes";
 import { BasedOn, Part, Steps } from "./point-parts";
 import { EXPERT, type Point } from "./expert-face";
 
@@ -72,7 +73,7 @@ function RaisedHand({
     point.on ??
     (point.prototype ? prototypeThing(page, point.prototype) : null);
   const raised = point.state === "open";
-  const title = useTitle(point);
+  const title = useTitle(page, point);
   return (
     <Member>
       <div
@@ -140,13 +141,34 @@ function HandOrDone({ raised }: Readonly<{ raised: boolean }>) {
   );
 }
 
-// The folded card's words: the raised hand, or what was done.
-function useTitle(point: Point): string {
+// The folded card's words: the raised hand (about the prototype, or the
+// choice it sits on), or what was done; being fixed, what is fixed and
+// whether Tinker is still on it.
+function useTitle(page: ExplorationPage, point: Point): string {
   const t = useTranslation().t;
+  if (point.state === "fix" && point.fixing) {
+    const job = point.prototype ? lastJob(page, point.prototype) : null;
+    const how =
+      job?.state === "working"
+        ? t("explore.expert.onIt")
+        : t("explore.expert.fixed");
+    return `${point.fixing} · ${how}`;
+  }
   if (point.state !== "open") return t(`explore.expert.state.${point.state}`);
-  return point.prototype
-    ? t("explore.expert.hand")
+  if (point.asked) return t("explore.expert.handAsked");
+  if (point.prototype) return t("explore.expert.hand");
+  const on = page.board.things.find((one) => one.id === point.on);
+  return on?.kind === "choice"
+    ? t("explore.expert.handChoice")
     : t("explore.expert.handPlain");
+}
+
+// Tinker's last job on a prototype, from the chat.
+function lastJob(page: ExplorationPage, prototype: string) {
+  const jobs = [...page.talk.messages, ...page.talk.after].flatMap((one) =>
+    one.job?.prototype === prototype ? [one.job] : [],
+  );
+  return jobs.at(-1) ?? null;
 }
 
 // The point, opened: what goes wrong, what happens, the suggestion, what
@@ -161,11 +183,12 @@ function PointBody({
   const why = [more, point.why].filter(Boolean).join(" ");
   return (
     <div className="grid gap-3 border-t border-[#6d4ad8]/15 px-3 pt-2.5 pb-3">
+      <AskedLine asked={point.asked} />
       <p className="text-[13px] leading-snug font-medium text-foreground">
         {hole}
       </p>
       <Steps point={point} />
-      <Part label={t("explore.expert.fixLabel")}>{point.todo}</Part>
+      <Suggestion todo={point.todo} />
       <BasedOn rule={point.rule} why={why} />
       {point.state === "open" && <Acts id={id} point={point} />}
       {point.state !== "open" && point.reason && (

@@ -21,6 +21,7 @@ import { explorationPageSchema } from "@/api/schemas/explorations";
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
+import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
@@ -28,6 +29,7 @@ import { SplitButton, spanWords } from "./later-row";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { TalkPanel } from "./side-panel";
+import { TopBarPress } from "./top-bar-press";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
@@ -56,44 +58,48 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
     <div className="flex h-dvh flex-col">
       <TopBar page={data} press={press} pending={pending} />
       <ShowOnBoardProvider>
-        <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
-          <BoardProblem value={say}>
-            {/* What did not work shows over the canvas only, not the talk. */}
-            <div className="relative flex min-h-0 min-w-0 flex-1">
-              {said && (
-                <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
-                  <ProblemBox
-                    title={t("explore.didNotWork")}
-                    text={handOffProblem(said, t)}
+        <TopBarPress value={{ press, pending }}>
+          <ExpertLookingProvider thinking={data.expert.thinking}>
+            <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
+              <BoardProblem value={say}>
+                {/* What did not work shows over the canvas only, not the talk. */}
+                <div className="relative flex min-h-0 min-w-0 flex-1">
+                  {said && (
+                    <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
+                      <ProblemBox
+                        title={t("explore.didNotWork")}
+                        text={handOffProblem(said, t)}
+                      />
+                    </div>
+                  )}
+                  <Board
+                    page={data}
+                    attached={attached}
+                    onPick={(thing) => {
+                      setAttached((now) =>
+                        now.includes(thing)
+                          ? now.filter((one) => one !== thing)
+                          : [...now, thing],
+                      );
+                    }}
                   />
                 </div>
-              )}
-              <Board
-                page={data}
-                attached={attached}
-                onPick={(thing) => {
-                  setAttached((now) =>
-                    now.includes(thing)
-                      ? now.filter((one) => one !== thing)
-                      : [...now, thing],
-                  );
-                }}
-              />
+              </BoardProblem>
+              <BoardProblem value={say}>
+                <TalkPanel
+                  page={data}
+                  attached={attached}
+                  onSent={() => {
+                    setAttached([]);
+                  }}
+                  onDetach={(thing) => {
+                    setAttached((now) => now.filter((one) => one !== thing));
+                  }}
+                />
+              </BoardProblem>
             </div>
-          </BoardProblem>
-          <BoardProblem value={say}>
-            <TalkPanel
-              page={data}
-              attached={attached}
-              onSent={() => {
-                setAttached([]);
-              }}
-              onDetach={(thing) => {
-                setAttached((now) => now.filter((one) => one !== thing));
-              }}
-            />
-          </BoardProblem>
-        </div>
+          </ExpertLookingProvider>
+        </TopBarPress>
       </ShowOnBoardProvider>
     </div>
   );

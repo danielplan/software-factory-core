@@ -24,7 +24,7 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
-import { addAskTool, type AskTool } from "./ask-tool.ts";
+import { addAskTool, type AskTool, addWrapTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -193,6 +193,7 @@ function serverFor(on: BoardTools): McpServer {
     (args) => toolAnswer(() => on.rename(args)),
   );
   addAskTool(server, on);
+  addWrapTool(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

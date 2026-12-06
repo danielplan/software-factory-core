@@ -14,10 +14,11 @@ export type Missing =
 type Card = ExplorationPage["card"];
 type Made = Extract<Thing, { kind: "prototype" }>;
 
-// A prototype on the board is handed off agreed, with its variant chosen,
-// or not at all.
+// A prototype on the board is handed off agreed (or the only one there
+// is), with its variant chosen, or not at all.
 function prototypeMissing(made: Made[]): Missing | null {
-  const agreed = made.find((one) => one.agreed);
+  const agreed =
+    made.find((one) => one.agreed) ?? (made.length === 1 ? made[0] : undefined);
   if (!agreed) return "prototype";
   const several = (agreed.variants?.length ?? 0) > 1;
   return several && !agreed.variant ? "variant" : null;

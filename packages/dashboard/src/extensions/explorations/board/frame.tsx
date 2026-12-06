@@ -12,6 +12,10 @@ import { useTranslation } from "react-i18next";
 import { messageOf, post } from "@/api/client";
 import { cn } from "@/lib/utils";
 
+import { KoboldHead } from "@/components/kobold-face";
+
+import { EXPERT } from "../expert/expert-face";
+import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
 import { TakenIn, YoursTag } from "./mine/tags";
@@ -93,19 +97,18 @@ export function Frame({
   const kindName = t(`explore.kinds.${thing.kind}`);
   // A picture or a file the team put there themselves.
   const yours = thing.by === "person" && droppedCard(thing);
+  const looked = useExpertLooksAt(thing.id, thing.kind);
   return (
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}
       style={width === undefined ? undefined : { width }}
       className={cn(
-        "group/thing grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
+        "group/thing relative grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
         outlineOf(thing.kind === "prototype" && thing.agreed, tone, yours),
-        pointed && "ring-4 ring-blue/40",
-        attached && "ring-2 ring-blue ring-offset-2",
-        !placed && "opacity-0",
-        glow && "border-blue/50 motion-safe:animate-making-glow",
+        marksOf({ pointed, attached, placed, glow, looked }),
       )}
     >
+      {looked && <ExpertReading />}
       <Handle type="target" position={Position.Left} className="opacity-0" />
       <FrameBar data={data} tag={tag} yours={yours} action={action} />
       {title && (
@@ -114,6 +117,49 @@ export function Frame({
       {children}
       <Handle type="source" position={Position.Right} className="opacity-0" />
     </article>
+  );
+}
+
+// What is going on with a card, on its outline: the kobold pointing at it,
+// a person attaching it, not laid out yet, being made, the Expert looking.
+function marksOf(on: {
+  pointed: boolean;
+  attached: boolean;
+  placed: boolean;
+  glow: boolean;
+  looked: boolean;
+}): string {
+  return cn(
+    on.pointed && "ring-4 ring-blue/40",
+    on.attached && "ring-2 ring-blue ring-offset-2",
+    !on.placed && "opacity-0",
+    on.glow && "border-blue/50 motion-safe:animate-making-glow",
+    on.looked && "border-[#6d4ad8]/50 motion-safe:animate-expert-glow",
+  );
+}
+
+// The Expert looking at the card: a soft light reads down it, and a tag
+// with its face says so.
+function ExpertReading() {
+  const t = useTranslation().t;
+  return (
+    <>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px]"
+      >
+        <span className="absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-[#6d4ad8]/10 to-transparent motion-safe:animate-expert-read" />
+      </span>
+      <span className="pointer-events-none absolute -top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full border border-[#6d4ad8]/30 bg-[#f1ecfd] py-0.5 pr-2 pl-0.5 text-[11px] font-semibold text-[#6d4ad8] shadow-[0_2px_8px_-2px_rgb(109_74_216/0.35)]">
+        <KoboldHead
+          size={16}
+          hat={EXPERT.hat}
+          color={EXPERT.color}
+          className="motion-safe:animate-bob"
+        />
+        {t("explore.expert.looking")}
+      </span>
+    </>
   );
 }
 

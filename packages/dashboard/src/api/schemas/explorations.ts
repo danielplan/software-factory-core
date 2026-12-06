@@ -13,6 +13,7 @@ import {
   askSchema,
   expertPointSchema,
   expertReplySchema,
+  wrapSchema,
   tinkerJobSchema,
 } from "../../../../core/src/kobble/conversation.ts";
 import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
@@ -168,6 +169,7 @@ const saidSchema = z.object({
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
   ask: askSchema.optional(),
+  wrap: wrapSchema.optional(),
 });
 
 // The conversation with the kobold, and Tinker.

@@ -24,6 +24,7 @@ import type {
 import type { Talk } from "../../coach/talk.ts";
 import { ChatNews } from "./chat-news.ts";
 import { expertSettingsOf } from "./expert-files.ts";
+import { withOptionNotes } from "./expert-options.ts";
 import {
   type ExpertAnswer,
   expertGuide,
@@ -161,6 +162,7 @@ export class ExpertInChat {
   // Its point in the chat, or nothing when nothing cleared the bar.
   private post(id: string, moment: Moment, answer: ExpertAnswer | null): void {
     const asked = moment.kind === "asked" ? moment.asked : undefined;
+    if (answer) this.noteOptions(id, answer.options);
     const found = answer?.point;
     if (!found) {
       if (asked)
@@ -190,12 +192,21 @@ export class ExpertInChat {
       rule,
       ...given({ source: found.source }),
       ...steps(found.steps),
-      ...given({ on: thing?.id, prototype, asked }),
+      ...given({ on: thing?.id, prototype, asked, fixing: found.fixing }),
       smaller: answer.smaller,
       state: "open",
     };
     this.on.talk(id).post({ from: "expert", text: found.what, point });
     this.news.add(id, pointNote(found.what, point));
+  }
+
+  // Its thoughts on the options of a choice not picked yet, each under its
+  // option on the board.
+  private noteOptions(id: string, notes: ExpertAnswer["options"]): void {
+    if (notes.length === 0) return;
+    const store = this.on.store();
+    const noted = withOptionNotes(store.board(id), notes);
+    if (noted) store.saveBoard(id, noted);
   }
 }
 

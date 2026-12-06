@@ -6,9 +6,11 @@
 // side fork the lane, one row each, each with "Choose this one"
 // (lane-boxes.tsx). Under the lane, a slim footer: the made-up data shown,
 // how it runs (Starting…, Ready, Doesn't start and why,
-// prototype-run-state.tsx) and its last persona test. Build this (on its
-// bar) agrees to build it; with ideas compared, one is kept first. With
-// one idea it is just its live card, lightly framed.
+// prototype-run-state.tsx) and its last persona test; the Expert's small
+// things to tidy up on it (small-things.tsx). On its bar, Get Expert
+// opinion. Handed off, the only prototype is the one built (or the one
+// Doodle agreed); with ideas compared, one is kept first. With one idea it
+// is just its live card, lightly framed.
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -19,7 +21,8 @@ import { useTranslation } from "react-i18next";
 import type { TestResult } from "@/api/client";
 import { cn } from "@/lib/utils";
 
-import { BuildThis } from "./build-this";
+import { AskExpert } from "../expert/ask-expert";
+import { SmallThings } from "./small-things";
 import { Frame, useBoardDo } from "./frame";
 import { TestIt } from "./test-it";
 import { States } from "./prototype-states";
@@ -70,8 +73,6 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
     start: open && notes.reason === null ? tryStart : null,
     variants: whole.variants,
   });
-  const one =
-    whole.variants.length > 1 ? null : (thing.variants?.[0]?.key ?? "");
   return (
     <Frame
       data={data}
@@ -79,11 +80,18 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       tag={card.tag}
       width={laneWidth(lane, thing.screen)}
       glow={run?.making === true}
-      action={one !== null && <BuildThis data={data} variant={one} />}
+      action={
+        <AskExpert
+          id={data.page.exploration.id}
+          thing={thing.id}
+          about={card.title}
+        />
+      }
     >
       <ScreenContext value={thing.screen}>
         <LaneArea lane={lane} tip={tip} acts={acts} />
       </ScreenContext>
+      <SmallThings page={page} prototype={thing.key} />
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />

@@ -39,7 +39,9 @@ the team's own blue ones; neither has a frame or badge.
 
 "Decided" is said once, in the plan: an option picked on a choice, and
 agreed lines on the plan card. The Sketch and Agreed badges are gone;
-only a prototype is agreed, the one to build (Build this, on its bar). A
+only a prototype is agreed, the one to build (Build this, on its bar, until
+[0050](0050-the-expert-in-the-teams-flow.md): now the only prototype, or
+the one the team tells Doodle). A
 plan line no longer names where it was decided. Hand-off needs the
 prototype to build with its variant, when there is one, Product, UI/UX
 and Tech each with something on the card, and no line the team asked

@@ -282,7 +282,9 @@ export function prototypeToHandOff(
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );
-  const agreed = made.find((one) => one.agreed);
+  // The one agreed, or the only one there is: no button marks it.
+  const agreed =
+    made.find((one) => one.agreed) ?? (made.length === 1 ? made[0] : undefined);
   if (made.length > 0 && !agreed) throw agreeFirst(made);
   if (agreed) return withVariant(agreed);
   if (plan === "missing")
@@ -312,9 +314,8 @@ function picked(thing: Board["things"][number]): boolean {
 
 // No prototype agreed on: which to agree, or to have Doodle take them off.
 function agreeFirst(made: Made[]): Refused {
-  const them = made.length === 1 ? "it" : "them";
   return new Refused(
-    `Pick the prototype to build first (${made.map((one) => one.key).join(", ")}), with its variant: the builder builds from it. If the team does not want ${them} built (a broken first version, say), have Doodle take ${them} off the board.`,
+    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): tell Doodle which one to build, or have Doodle take the others off the board.`,
   );
 }
 

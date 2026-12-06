@@ -76,6 +76,45 @@ Web Content Accessibility Guidelines 2.2, level AA (W3C):
 - `Material targets` **Touch targets on Android.** At least 48 by 48 dp,
   with the platform's own patterns. <https://m3.material.io/>
 
+## Seeing what can be done
+
+Don Norman's design principles (The Design of Everyday Things, revised
+2013): people should see what they can do, and what happened.
+<https://www.nngroup.com/books/design-everyday-things-revised/>
+
+- `Norman signifiers` **Tappable things look tappable.** What can be tapped
+  shows it at a glance (a button's shape, a border or fill, a link's
+  colour, an icon with a label), and what cannot be tapped does not look
+  like a button. Check: in the picture, go through everything that can be
+  tapped; would someone see it without trying?
+  <https://www.nngroup.com/articles/clickable-elements/>
+- `Norman mapping` **Controls sit by what they change.** A control is next
+  to, and laid out like, the thing it acts on (the switch by its machine,
+  arrows the way things move). <https://www.nngroup.com/articles/natural-mappings/>
+- `NNg flat cues` **Flat is fine, cueless is not.** Flat styles keep some
+  cue on what is clickable: ghost buttons, bare icons and plain text
+  that acts get missed, and people slow down unsure.
+  <https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/>
+
+## Visual design
+
+The Nielsen Norman Group's five principles of visual design:
+<https://www.nngroup.com/articles/principles-visual-design/>
+
+- `Visual scale` **Size says importance.** The most important thing is the
+  biggest; about three sizes on a screen, not more.
+- `Visual hierarchy` **The eye goes to the right thing first.** Size,
+  colour, contrast and spacing lead it in order of importance; the main
+  action stands out, the rest steps back.
+- `Visual balance` **Weight spread on purpose.** Nothing makes one side heavy
+  by accident; symmetric or not, it looks settled.
+- `Visual contrast` **Different things look different.** Elements that
+  differ in role differ clearly in size or colour; faint grey text to
+  play something down is still text people must read.
+- `Gestalt proximity` **What belongs together sits together.** Space groups
+  things: related items close, unrelated ones apart; things in a row line
+  up. <https://www.nngroup.com/topic/gestalt/>
+
 ## Proven patterns
 
 The GOV.UK Design System and Service Manual: patterns tested with many real

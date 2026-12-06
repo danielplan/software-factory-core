@@ -46,7 +46,7 @@
   "handOffUnfinished": "Die letzte Übergabe ist nicht fertig: Ihre Karten warten auf dem Board, markiert mit „Übergabe nicht fertig“. Übergib erneut, um sie abzuschließen.",
   "handOffBoard": "Übergeben",
   "handOffMissing": {
-    "prototype": "Drücke Das bauen auf dem Prototyp, von dem die Fabrik ausgehen soll.",
+    "prototype": "Auf dem Board sind mehrere Prototypen: sag Doodle, welcher gebaut wird.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
     "something": "Noch ist nichts entschieden: wähle eine Option auf dem Board oder sprich den Plan mit Doodle durch.",
     "plan": "Im Plan fehlen noch Produkt, UI/UX und Technik: sprich sie zuerst mit Doodle durch.",
@@ -108,10 +108,6 @@
   "bigger": "Größer",
   "board": {
     "label": "Das Board der Erkundung",
-    "build": "Das bauen",
-    "buildHint": "Diesen Prototyp bauen, mit der gezeigten Variante",
-    "toBuild": "Wird gebaut",
-    "toBuildHint": "Das Team baut diesen: klicken, um es zurückzunehmen",
     "remove": "Entfernen",
     "stopped": "Es hat angehalten.",
     "stepsAsExpected": "{{good}} von {{all}} Schritten wie erwartet",
@@ -278,7 +274,8 @@
     "hand_off": "Hat es übergeben",
     "add_exploration": "Hat eine Idee als neue Erkundung geparkt",
     "prototype_made": "Tinker hat den Prototyp fertig",
-    "prototype_failed": "Tinker konnte den Prototyp nicht bauen"
+    "prototype_failed": "Tinker konnte den Prototyp nicht bauen",
+    "wrap_up": "Hat gesagt, wo es steht"
   },
   "splitIt": "In {{count}} Karten teilen",
   "card": {
@@ -365,7 +362,23 @@
     },
     "testItAnyone": "Eine Persona ausprobieren lassen",
     "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt.",
-    "aPersona": "eine Persona"
+    "aPersona": "eine Persona",
+    "handChoice": "Hat einen Gedanken zu dieser Wahl",
+    "ask": "Expertenmeinung holen",
+    "askAbout": "@Expert Schau dir „{{title}}“ an.",
+    "onIt": "Tinker ist dran",
+    "fixed": "Erledigt",
+    "onOption": "Der Experte zu dieser Option",
+    "askAll": "Den Experten das Board prüfen lassen",
+    "askBoard": "@Expert Prüf das ganze Board: die offenen Entscheidungen und die Prototypen.",
+    "looking": "Schaut…",
+    "lookingAt": "Schaut sich „{{title}}“ an",
+    "lookingBoard": "Schaut sich das ganze Board an",
+    "youAsked": "Du hast gefragt:",
+    "handAsked": "Hat deine Frage beantwortet",
+    "tidyUp": "Aufräumen",
+    "tidyThings_one": "{{count}} Kleinigkeit zum Aufräumen",
+    "tidyThings_other": "{{count}} Kleinigkeiten zum Aufräumen"
   },
   "phone": {
     "open": "Auf dem Handy",
@@ -393,5 +406,10 @@
     "next": "Als Nächstes:",
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} Min. {{seconds}} s"
+  },
+  "wrap": {
+    "phone": "Auf meinem Handy zeigen",
+    "plan": "Den Plan prüfen",
+    "build": "Bauen lassen"
   }
 }
