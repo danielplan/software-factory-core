@@ -9,7 +9,10 @@ import { allKits } from "@software-factory/kits";
 
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
 import { withThing } from "../src/extensions/explorations/board-things.ts";
-import { screenOfChanges } from "../src/extensions/explorations/prototype-screen.ts";
+import {
+  keepScreenOfProduct,
+  screenOfChanges,
+} from "../src/extensions/explorations/prototype-screen.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { git, inGit } from "./git-project.ts";
 import {
@@ -115,6 +118,31 @@ test("a version of a phone app is kept and photographed on a phone's screen", as
     await until(() => made(factory, "A").screen === "phone");
   } finally {
     prototypes.close();
+    factory.close();
+  }
+});
+
+test("a new prototype in a phone app shows on a phone's screen while it is made", async () => {
+  const factory = await explorationsFactory([], SERVER);
+  try {
+    const fresh = made(factory, "A");
+    delete fresh.screen;
+    const board = factory.store.board("X-1");
+    factory.store.saveBoard("X-1", withThing(board, fresh));
+    let changed = 0;
+    const on = { store: () => factory.store, onChange: () => changed++ };
+    const pocket = { folder: "/p/pocket", kind: "expo-app" };
+    keepScreenOfProduct(on, "X-1", "A", pocket);
+    assert.equal(made(factory, "A").screen, "phone");
+    assert.equal(changed, 1);
+    // Once it says, the product does not change it; what changed does.
+    keepScreenOfProduct(on, "X-1", "A", {
+      folder: "/p/web",
+      kind: "react-web-app",
+    });
+    assert.equal(made(factory, "A").screen, "phone");
+    assert.equal(changed, 1);
+  } finally {
     factory.close();
   }
 });

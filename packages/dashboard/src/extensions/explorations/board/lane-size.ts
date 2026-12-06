@@ -17,9 +17,10 @@ export type Rect = { x: number; y: number; width: number; height: number };
 // An earlier version, a live tip, the stub; the room between them.
 export const BOX = { width: 196, height: 212 };
 export const TIP = { width: 492, height: 372 };
-// On a phone's screen: the phone (207 × 434) and the lines around it.
+// On a phone's screen: the phone (207 × 434), its name row above and its
+// buttons below, nothing more, so no empty band opens under it.
 export const PHONE_BOX = { width: 196, height: 250 };
-export const PHONE_TIP = { width: 280, height: 530 };
+export const PHONE_TIP = { width: 280, height: 498 };
 const SIZES = {
   desktop: { box: BOX, tip: TIP },
   phone: { box: PHONE_BOX, tip: PHONE_TIP },
