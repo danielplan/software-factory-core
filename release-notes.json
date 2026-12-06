@@ -1,6 +1,168 @@
 {
   "releases": [
     {
+      "version": "0.15.9",
+      "date": "2026-12-06",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Build this is gone.",
+            "text": "The Build this button has been removed. To send work to be built, use Send it to be built when Doodle wraps up."
+          },
+          {
+            "kind": "New",
+            "title": "Ask the Expert.",
+            "text": "Choice and prototype cards have Get Expert opinion, and the board has Ask the Expert to check the board at the top right. While the Expert looks, the card glows and the chat shows what it is looking at."
+          },
+          {
+            "kind": "New",
+            "title": "The Expert's notes on each option.",
+            "text": "When the Expert has notes on a choice's options, they show under each option before you pick one."
+          },
+          {
+            "kind": "New",
+            "title": "Small look issues show on the prototype, with Tidy up.",
+            "text": "Small things about how a prototype looks, such as cut-off text, contrast, size, alignment, spacing, overlap or tap areas, show on its card. Tidy up sends them all to Tinker as one change."
+          },
+          {
+            "kind": "New",
+            "title": "See what Tinker is fixing.",
+            "text": "While Tinker works on a point, the point is named in a few words."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle wraps up.",
+            "text": "Once things have settled, Doodle sums up what is still open and what to do next. From there you can send it to be built, show it on your phone or check the plan."
+          },
+          {
+            "kind": "Fixed",
+            "title": "No more empty Data switch on prototypes.",
+            "text": "Prototypes no longer show a Data switch whose options all looked the same. The row is now called Sample data."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The chat stays where you are.",
+            "text": "Opening the Expert's card no longer throws the chat far up. Only a new message you send while the chat is open moves it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Live tips without an empty band.",
+            "text": "A live tip now shows just its screen and buttons, without an empty strip under them."
+          },
+          {
+            "kind": "Fixed",
+            "title": "New prototypes show on the phone straight away.",
+            "text": "A new prototype appears on its product's screen from the start whenever the exploration, prototype or change names the product."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Build this non c'è più.",
+            "text": "Il pulsante Build this è stato tolto. Per mandare il lavoro a costruire, usa Send it to be built quando Doodle tira le somme."
+          },
+          {
+            "kind": "New",
+            "title": "Chiedi all'Expert.",
+            "text": "Le schede delle scelte e dei prototipi hanno Get Expert opinion, e la bacheca ha Ask the Expert to check the board in alto a destra. Mentre l'Expert guarda, la scheda si illumina e la chat mostra cosa sta guardando."
+          },
+          {
+            "kind": "New",
+            "title": "Le note dell'Expert su ogni opzione.",
+            "text": "Quando l'Expert ha note sulle opzioni di una scelta, compaiono sotto ogni opzione prima che tu ne scelga una."
+          },
+          {
+            "kind": "New",
+            "title": "I piccoli difetti di aspetto compaiono sul prototipo, con Tidy up.",
+            "text": "Le piccole cose sull'aspetto di un prototipo, come testo tagliato, contrasto, dimensioni, allineamento, spaziature, sovrapposizioni o aree da toccare, compaiono sulla sua scheda. Tidy up le manda tutte a Tinker come un'unica modifica."
+          },
+          {
+            "kind": "New",
+            "title": "Vedi cosa sta sistemando Tinker.",
+            "text": "Mentre Tinker lavora su un punto, il punto viene descritto in poche parole."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle tira le somme.",
+            "text": "Quando le cose si sono assestate, Doodle riassume cosa resta aperto e cosa fare dopo. Da lì puoi mandarlo a costruire, vederlo sul telefono o controllare il piano."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Niente più selettore Data vuoto sui prototipi.",
+            "text": "I prototipi non mostrano più un selettore Data con opzioni tutte uguali. La riga ora si chiama Sample data."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La chat resta dove sei.",
+            "text": "Aprire la scheda dell'Expert non fa più saltare la chat molto in alto. Solo un nuovo messaggio che mandi a chat aperta la sposta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Suggerimenti dal vivo senza fascia vuota.",
+            "text": "Un suggerimento dal vivo ora mostra solo la sua schermata e i pulsanti, senza una striscia vuota sotto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I nuovi prototipi compaiono subito sul telefono.",
+            "text": "Un nuovo prototipo compare fin dall'inizio sullo schermo del suo prodotto ogni volta che l'esplorazione, il prototipo o la modifica nomina il prodotto."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Build this gibt es nicht mehr.",
+            "text": "Die Schaltfläche Build this wurde entfernt. Um Arbeit bauen zu lassen, nutze Send it to be built, wenn Doodle zusammenfasst."
+          },
+          {
+            "kind": "New",
+            "title": "Frag den Expert.",
+            "text": "Auswahl- und Prototyp-Karten haben Get Expert opinion, und das Board hat oben rechts Ask the Expert to check the board. Während der Expert schaut, leuchtet die Karte und der Chat zeigt, was er sich ansieht."
+          },
+          {
+            "kind": "New",
+            "title": "Die Notizen des Expert zu jeder Option.",
+            "text": "Hat der Expert Notizen zu den Optionen einer Auswahl, stehen sie unter jeder Option, bevor du eine wählst."
+          },
+          {
+            "kind": "New",
+            "title": "Kleine Schönheitsfehler erscheinen am Prototyp, mit Tidy up.",
+            "text": "Kleinigkeiten am Aussehen eines Prototyps, etwa abgeschnittener Text, Kontrast, Größe, Ausrichtung, Abstände, Überlappungen oder Tippflächen, erscheinen auf seiner Karte. Tidy up schickt sie alle als eine Änderung an Tinker."
+          },
+          {
+            "kind": "New",
+            "title": "Sieh, was Tinker gerade behebt.",
+            "text": "Während Tinker an einem Punkt arbeitet, wird der Punkt in wenigen Worten genannt."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle fasst zusammen.",
+            "text": "Wenn sich alles gesetzt hat, fasst Doodle zusammen, was noch offen ist und was als Nächstes zu tun ist. Von dort kannst du es bauen lassen, auf deinem Telefon ansehen oder den Plan prüfen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kein leerer Data-Schalter mehr bei Prototypen.",
+            "text": "Prototypen zeigen keinen Data-Schalter mehr, dessen Optionen alle gleich aussahen. Die Zeile heißt jetzt Sample data."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Chat bleibt, wo du bist.",
+            "text": "Das Öffnen der Karte des Expert lässt den Chat nicht mehr weit nach oben springen. Nur eine neue Nachricht, die du bei offenem Chat schickst, bewegt ihn."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Live-Tipps ohne leeren Streifen.",
+            "text": "Ein Live-Tipp zeigt jetzt nur seinen Bildschirm und seine Schaltflächen, ohne leeren Streifen darunter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Neue Prototypen erscheinen sofort auf dem Telefon.",
+            "text": "Ein neuer Prototyp erscheint von Anfang an auf dem Bildschirm seines Produkts, sobald die Erkundung, der Prototyp oder die Änderung das Produkt nennt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.8",
       "date": "2026-12-06",
       "notes": {
