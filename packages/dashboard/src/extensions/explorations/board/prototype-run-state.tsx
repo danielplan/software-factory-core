@@ -1,4 +1,4 @@
-// How a prototype runs, said plainly under its screen: Starting…, Ready, or
+// How a prototype runs, said plainly under its screen: Starting…, or
 // Doesn't start with the line of its start's output that says what went
 // wrong, Show more (the last lines it printed) and Try again. Nothing while
 // Tinker makes it (its name tag says so), nor when Tinker could not work out
@@ -27,15 +27,8 @@ export function runSaid(run: VersionRun | undefined, t: TFunction): Said {
       why: run.problem ?? t("explore.board.stopped"),
       output: run.output,
     };
-  if (run.state === "running")
-    return {
-      kind: "line",
-      // What is odd about it, too (not shared with the team).
-      words: [t("explore.board.ready"), run.problem]
-        .filter(Boolean)
-        .join(" · "),
-      dot: "bg-success",
-    };
+  // Running needs no words: its live screen shows it. Only what is odd
+  // about it is said.
   return run.problem ? { kind: "line", words: run.problem, dot: null } : null;
 }
 

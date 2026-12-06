@@ -13,7 +13,15 @@ import { cn } from "@/lib/utils";
 
 import { frameClass, useScreenFrame } from "./screen-kind";
 
-// The pieces of the page, in the order they appear.
+// The pieces of the page, in the order they appear: a computer's page with
+// a side column, or a phone's, one column with its tab bar at the bottom.
+const PHONE_PIECES = [
+  "col-span-12 h-4 w-1/2 bg-blue/60",
+  "col-span-12 h-full bg-[#e8edff]",
+  "col-span-6 h-full bg-[#ffe9ef]",
+  "col-span-6 h-full bg-[#e3f5ee]",
+  "col-span-12 h-6 bg-surface-2",
+];
 const PIECES = [
   "col-span-12 h-4 w-1/3 bg-blue/60",
   "col-span-3 row-span-3 h-full bg-surface-2",
@@ -59,8 +67,15 @@ function Page() {
       )}
       style={frame.shown}
     >
-      <div className="grid h-full grid-cols-12 grid-rows-[auto_1fr_1fr_auto] gap-1.5 rounded-md bg-card p-2 shadow-[0_1px_4px_rgb(0_0_0/0.08)]">
-        {PIECES.map((piece, at) => (
+      <div
+        className={cn(
+          "grid h-full grid-cols-12 gap-1.5 rounded-md bg-card p-2 shadow-[0_1px_4px_rgb(0_0_0/0.08)]",
+          frame.phone
+            ? "grid-rows-[auto_2fr_1fr_auto]"
+            : "grid-rows-[auto_1fr_1fr_auto]",
+        )}
+      >
+        {(frame.phone ? PHONE_PIECES : PIECES).map((piece, at) => (
           <div
             key={piece}
             className={cn("rounded-[4px] motion-safe:animate-assemble", piece)}

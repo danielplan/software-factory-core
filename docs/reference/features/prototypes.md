@@ -64,8 +64,11 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   keeps a computer's screen (1280 × 800 shrunk to the card). Which product
   is read from what the prototype's branch changed against the base branch;
   with none changed, a phone only when every product with a screen is a
-  phone app. The screen is kept on the prototype (`screen`) once a version
-  is made, and when a prototype made before is opened ([decision 0038](../../decisions/0038-phone-apps-on-a-phone-screen.md)).
+  phone app. Before anything changed, the product Tinker starts in (named
+  where it starts or in the change) says it, so a new phone prototype shows
+  on a phone's screen while it is made. The screen is kept on the prototype
+  (`screen`) once a version is made, and when a prototype made before is
+  opened ([decision 0038](../../decisions/0038-phone-apps-on-a-phone-screen.md)).
 - **Pictures of each version.** Once a version Tinker made runs, each of
   its variants is photographed in the background (Playwright, at a
   computer's width, or a phone's for a phone app, as the usage log's
@@ -140,7 +143,8 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   wrong (an error with its name, such as `PluginError: Failed to resolve
 plugin …`, before the package manager's own lines) is its reason
   (`start-errors.ts`). The prototype's card says how it runs, plainly:
-  **Starting…**, **Ready**, or **Doesn't start:** and the reason, with
+  **Starting…** or **Doesn't start:** and the reason (nothing once it
+  runs: its live screen shows it), with
   **Show more** (the lines it printed) and **Try again**; with the phone's
   QR code when there is a phone address. Doodle reads the prototypes that
   do not start, with their reason and last lines, at each turn, says what
