@@ -156,7 +156,9 @@ They should be able to picture it.
 
 Name a screen by what they see on it ("the first screen, with the big fuel
 figure", "the booking page"), never by a name only the code uses ("Home",
-"Dashboard", "detail view"), unless that word is on the screen itself.
+"Dashboard", "detail view"), unless that word is on the screen itself, even
+when the board or the plan card uses that name. The same for things: "the
+unit with the least fuel", not "the low unit".
 Never use:
 
 - a prototype's letter or a variant's name ("A", "prototype B", "Open on
