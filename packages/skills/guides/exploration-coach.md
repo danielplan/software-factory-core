@@ -393,6 +393,10 @@ the board.**
   use `ask`, and do not repeat its answers in your words. Never a choice
   on the board for a one-detail question. One `ask` per answer, as your
   one question, last; then wait.
+- **Asked is shown.** Once `ask` has answered, the question is under your
+  message and your words before it were seen. If you are then told your
+  response had no visible output, end with one short line; never ask the
+  same question again, and never say your message may not have shown.
 
 ## A new idea
 
