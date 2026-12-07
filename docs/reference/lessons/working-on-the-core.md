@@ -43,3 +43,14 @@
   described after (`packages/server/src/create-products.ts`), and a test
   drives the whole way the coach builds, from `configure` to the files made
   (`packages/server/test/setup-makes-products.test.ts`).
+- **A run that threw was taken again and again.** Coval's card #241 was
+  already done; the builder changed nothing, the code host refused a pull
+  request with no commits, and the error skipped the end of the run. The
+  card stayed In progress, so the board took it again at once: about thirty
+  runs in twenty minutes, each stuck at "pull-request: now". In the same
+  factory the builder's copy kept Kobble 0.14.2 after main pinned 0.15.9,
+  because packages were only installed when missing. Keep: a run always
+  ends (a step that throws stops the card), a branch with no change goes to
+  Done without a pull request, and a copy's packages follow its lock file
+  (`packages/server/src/extensions/factory/builder/jobs.ts`,
+  `packages/server/src/extensions/factory/builder/checks.ts`).

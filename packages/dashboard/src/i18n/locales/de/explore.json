@@ -158,6 +158,7 @@
       "openPage": "Seite öffnen",
       "pagePhoto": "Ein Foto der Seite auf {{site}}",
       "pageLive": "Die Seite auf {{site}}, live",
+      "pageRefusesFrame": "{{site}} lässt sich nicht live in anderen Seiten zeigen, darum ist das ein Foto der Seite. Öffne sie, um sie zu benutzen.",
       "yours": "Deins",
       "yoursHint": "Du hast das hier abgelegt: du kannst es verschieben und entfernen. Doodle kann es verschieben, aber nie umschreiben oder löschen.",
       "takenIn": "Aufgenommen",

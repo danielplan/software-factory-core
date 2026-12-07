@@ -91,8 +91,9 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   assert.notEqual(kept2.ended, null);
   // The closed card is done.
   assert.equal(kept.get(4)?.stage, "done");
-  // Built: the checks failed once, the builder fixed them, they passed.
-  assert.deepEqual(checks, ["npm ci", "npm test", "npm ci", "npm test"]);
+  // Built: the checks failed once, the builder fixed them, they passed;
+  // the packages are installed once, while the lock file stays the same.
+  assert.deepEqual(checks, ["npm ci", "npm test", "npm test"]);
   assert.ok(prompts.some((p) => p.includes("1 test failed")));
   const card2 = kept.get(2);
   assert.equal(card2?.stage, "review");

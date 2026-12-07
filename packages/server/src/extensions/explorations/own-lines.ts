@@ -63,7 +63,11 @@ export function ownLine(
         thing.page,
         "the page as it looks on a computer",
       );
-      return `${head}: ${thing.title}, on ${thing.site}, ${thing.url}${look}${seen}${photo}`;
+      const live =
+        thing.framed === false
+          ? `; ${thing.site} does not let other pages show it live, so the card shows a photo of it`
+          : "";
+      return `${head}: ${thing.title}, on ${thing.site}, ${thing.url}${look}${live}${seen}${photo}`;
     }
     case "sketch":
       return `${head}: a drawing${reading(exploration, thing.image)}`;

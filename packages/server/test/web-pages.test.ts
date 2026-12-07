@@ -167,6 +167,13 @@ test("Doodle puts a web page on the board with what to look at; it is photograph
       .things.find((t) => t.id === card.id);
     assert.ok(done?.kind === "link");
     assert.equal(done.framed, false);
+    // Doodle reads why the card shows a photo, not the live page.
+    const exploration = factory.store.get("explorations", "X-1");
+    assert.ok(exploration);
+    assert.match(
+      boardText(exploration, factory.store.board("X-1")),
+      /cars\.example\.com does not let other pages show it live, so the card shows a photo of it/,
+    );
   } finally {
     factory.close();
   }

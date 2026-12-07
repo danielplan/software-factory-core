@@ -15,7 +15,14 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
+import {
+  changedFiles,
+  checkOnce,
+  type Earlier,
+  realShell,
+  type Shell,
+} from "./checks.ts";
+import { installIfStale } from "./install.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
@@ -27,6 +34,7 @@ import {
   stepPrompt,
 } from "./prompts.ts";
 import { type Note, readNote } from "./protocol.ts";
+import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { openOrUpdate } from "./pull-requests.ts";
 import { runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
@@ -182,16 +190,38 @@ export class BuildLine {
     return passed();
   }
 
-  // The newest main merged in; files that clash go to the fixer.
+  // The newest main merged in; files that clash go to the fixer. The
+  // copy's packages follow main's lock file, so the agent never works on
+  // an old install (an old Kobble, say) after main moved on.
   private async sync(): Promise<Outcome> {
     const copy = await this.tools.at.build();
     await copy.prepareSharedBranch(branchOf(this.tools.card.number));
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
     if (elsewhere) return { kind: "stop", text: elsewhere, note: "blocked" };
     const clashes = await copy.bringInMain();
-    if (clashes.length === 0) return passed();
+    if (clashes.length === 0) return await this.ready(copy.path);
     this.tools.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
     return { kind: "fail", report: clashes.join("\n") };
+  }
+
+  // On the newest main, before any work: an earlier Kobble's upgrade card
+  // main has already is done; otherwise the packages follow main's lock
+  // file (install.ts).
+  private async ready(copy: string): Promise<Outcome> {
+    const { card, cards, say, shell } = this.tools;
+    const done = upgradeDoneAlready(card.title, copy);
+    if (done !== null) {
+      await say(done, "nothing-to-change");
+      await cards.move(card.number, "done");
+      return { kind: "left", why: done };
+    }
+    const installed = await installIfStale(copy, copy, shell ?? realShell);
+    if (installed.ok) return passed();
+    return {
+      kind: "stop",
+      text: `Installing the packages of the newest main failed:\n\n${installed.output.trim().slice(-2000)}`,
+      note: "failed",
+    };
   }
 
   // The clash settled by the agent; what it left clashing stops the card
@@ -285,9 +315,26 @@ export class BuildLine {
   // Opens the pull request (or updates the one there is) with Implement's
   // description and the screenshots the branch adds, says it is ready and
   // moves the card to Review; or merges it, when the team chose merge on
-  // green.
+  // green. A branch with no change from main has nothing to open: the
+  // builder found the card done already, says so, and the card goes to
+  // Done (a pull request with no commits is refused by the code host, and
+  // the card would be taken again and again).
   private async pullRequest(): Promise<void> {
     const { card, cards, codeHost, at } = this.tools;
+    const copy = (await at.build()).path;
+    if ((await changedFiles(copy, await codeHost.baseBranch())).length === 0) {
+      await this.tools.say(
+        [
+          "Nothing to change: the builder made no change for this card, so there is no pull request.",
+          this.description.trim(),
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+        "nothing-to-change",
+      );
+      await cards.move(card.number, "done");
+      return;
+    }
     const url = await openOrUpdate(codeHost, card, this.description, at);
     if (this.tools.mergeOnGreen?.()) {
       const made = await codeHost.find(branchOf(card.number));

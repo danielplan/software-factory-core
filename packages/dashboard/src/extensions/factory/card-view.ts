@@ -85,6 +85,7 @@ type NoteKey =
   | "replied"
   | "didItWork"
   | "byHand"
+  | "nothingToChange"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   question: "question",
@@ -102,6 +103,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   replied: "replied",
   "did-it-work": "didItWork",
   "by-hand": "byHand",
+  "nothing-to-change": "nothingToChange",
 };
 
 type StatusKey =

@@ -131,7 +131,15 @@ card instead of looking for a way around it.
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
    any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
-   and what it cannot settle goes back to the team (Resolve).
+   and what it cannot settle goes back to the team (Resolve). The copy's
+   packages follow main's lock file: `npm ci` runs when they are missing or
+   were installed from another lock file (its hash is kept in
+   `node_modules/.factory-installed`; `installIfStale` in
+   `builder/checks.ts`), so the agent never works on an old install, such
+   as an old Kobble after main pinned a new one. An upgrade card from an
+   earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
+   pins, or a newer one, is said done ("nothing-to-change") and goes to Done
+   without a conversation (`builder/upgrade-card.ts`).
 2. **Implement** (`implement`), test-first. The card's text is the plan
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
    card with a prototype starts from the prototype's code and look
@@ -164,7 +172,9 @@ card instead of looking for a way around it.
    rounds. Only work whose checks pass is pushed; there are no draft pull
    requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
 6. **Open the pull request** where the code lives (the `code` slot), and the
-   card goes to Review. It never merges, unless the team chose **merge on
+   card goes to Review. A branch with no change from main has no pull
+   request: the builder found the card done already, says so with what it
+   found ("nothing-to-change"), and the card goes to Done. It never merges, unless the team chose **merge on
    green** (Settings › Builder, "When a card passes its checks"): then it
    merges its own pull request, the card goes to Done ("merged"), and it
    checks main again at the commit that merged it, with the checks of the
@@ -181,6 +191,9 @@ card instead of looking for a way around it.
    then its pull request waits for review.
 
 A step that asks, or rounds used up, stop the card (Stuck cards, below).
+So does a step that throws (the code host refuses, say): its run ends as
+failed with the error, and the card waits in Backlog, stuck, instead of
+being taken again at once.
 A card in Review changes only through **Ask for a change** in its panel:
 the owner says what to change, the card goes back to To do, and the builder
 walks the line again on the same branch (Implement starts from the ask) and

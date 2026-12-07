@@ -58,6 +58,7 @@ const ICONS: Record<string, LucideIcon> = {
   replied: MessageSquareReply,
   "did-it-work": CircleHelp,
   "by-hand": UserRound,
+  "nothing-to-change": CircleCheck,
 };
 
 // A heading with its small icon: one for each part of the panel.

@@ -99,7 +99,10 @@ function recordedOf(
   if (outcome.kind === "pass") return ["passed", null];
   if (outcome.kind === "fail") return ["failed", outcome.report];
   if (outcome.kind === "stop") return ["stopped", outcome.text];
-  return ["stopped", "Left to the person working on it by hand."];
+  return [
+    "stopped",
+    outcome.why ?? "Left to the person working on it by hand.",
+  ];
 }
 
 // Factory's own line, when no other is given.
@@ -111,6 +114,9 @@ const FACTORY_LINE = orderFlow([
     flow: FACTORY_FLOW,
   }),
 ]);
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 // How the owner lets the builder try again on a card it gave up on.
 const HAND_BACK =
@@ -195,16 +201,42 @@ export class Jobs {
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())
       : null;
-    const walked = await walkLine(this.flow(card), async (step, input) => {
-      record?.begin(step.id);
-      const outcome = await line.run(step, input);
-      record?.end(...recordedOf(outcome));
-      return outcome;
-    });
+    const walked = await this.walk(card, line, record);
+    if (walked === null) return false;
     record?.finish();
     if (walked.kind === "done" || walked.kind === "left") return line.reverted;
     await this.notBuilt(card, at, walked);
     return false;
+  }
+
+  // The card's line, each step kept in its run. A step that throws ends the
+  // run too, so its record never stays "now": Claude's usage limit pauses
+  // the card (run()); any other error stops it in Backlog, stuck, so it is
+  // not taken again at once (null).
+  private async walk(
+    card: BoardCard,
+    line: BuildLine,
+    record: BuildRun | null,
+  ): Promise<Walked | null> {
+    try {
+      return await walkLine(this.flow(card), async (step, input) => {
+        record?.begin(step.id);
+        const outcome = await line.run(step, input);
+        record?.end(...recordedOf(outcome));
+        return outcome;
+      });
+    } catch (error) {
+      const paused = error instanceof Paused;
+      record?.end(paused ? "stopped" : "failed", messageOf(error));
+      record?.finish();
+      if (paused) throw error;
+      await this.stuck(
+        card.number,
+        `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
+        "failed",
+      );
+      return null;
+    }
   }
 
   // The line stopped (a question, or a failure) or a step's rounds ran out:
