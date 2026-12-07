@@ -181,6 +181,14 @@ plugin …`, before the package manager's own lines) is its reason
   what it printed, three tries in all. Logins, passwords and outside
   services are never the reason: Tinker makes them up. No person is asked
   for anything.
+- **The board shows the page the change is on, so the start command signs
+  the prototype in and lets it be framed.** The board opens a version on its
+  `Opens at:` page, with no cookies of its own, in a frame of another
+  address. Before photographing a version, the factory asks that page
+  (`inTheWay` in `prototypes/in-the-way.ts`): when it sends to a sign-in page, or
+  says it may not be framed (`X-Frame-Options`, a `frame-ancestors` naming
+  no other address), the prototype carries one line saying so, for whoever
+  keeps the start command.
 - Kobble's own start (`scripts/kobble-prototype.mjs`) clones the packages
   from the project's folder, then runs `npm install` in the copy whenever
   they were not installed from the copy's lock file yet: the project's

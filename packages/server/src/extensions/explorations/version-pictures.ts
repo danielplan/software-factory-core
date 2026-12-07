@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import { addToGitignore, type KobbleStore } from "@software-factory/core";
 
+import { inTheWay } from "../../prototypes/in-the-way.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import {
   type Photograph,
@@ -58,6 +59,7 @@ type PicturesOn = {
   mode: PrototypeMode;
   onChange: () => void;
   photograph?: Photograph;
+  inTheWay?: (address: string) => Promise<string | null>;
 };
 
 // A version made: the screen it is seen on kept on the prototype, then,
@@ -86,6 +88,7 @@ async function photographVersion(
   const url = on.mode.runOf(exploration, key).url;
   const made = prototypeOf(on.store().board(exploration), key);
   if (!url || !made) return;
+  await sayWhatIsInTheWay(on, exploration, key, shownAddress(url, made));
   const folder = picturesFolder(on.root, exploration);
   mkdirSync(folder, { recursive: true });
   addToGitignore(on.root, "kobble/explorations/*/looks/");
@@ -108,6 +111,20 @@ async function photographVersion(
       break;
     }
   if (pictures.length > 0) pictured(on, exploration, key, { commit, pictures });
+}
+
+// The board opens a version on the page the change is on, signed out and
+// in a frame: said on the prototype when that cannot show it.
+async function sayWhatIsInTheWay(
+  on: PicturesOn,
+  exploration: string,
+  key: string,
+  address: string,
+): Promise<void> {
+  const url = on.mode.runOf(exploration, key).url;
+  const why = await (on.inTheWay ?? inTheWay)(address);
+  if (why && on.mode.runOf(exploration, key).url === url)
+    on.mode.set(exploration, key, { problem: why });
 }
 
 // The history says which variants of a version were photographed.
