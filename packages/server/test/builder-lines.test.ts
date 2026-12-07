@@ -69,7 +69,12 @@ test("a card with a line's label is built on that line", async () => {
       },
     ],
   ]);
-  const { claude, prompts } = pretendClaude(() => "Done.\nSTATUS: done");
+  // Implement adds a file: a branch with no change has no pull request.
+  const { claude, prompts } = pretendClaude((options) => {
+    if (options.prompt.includes("building card"))
+      writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    return "Done.\nSTATUS: done";
+  });
   const asked: string[][] = [];
   const { work } = setUp(kept, claude, copy, [true], 1, {
     flow: (labels) => {

@@ -28,6 +28,7 @@ const ENDS = new Set([
   "checks-failed",
   "out-of-sessions",
   "by-hand",
+  "nothing-to-change",
   "question",
 ]);
 

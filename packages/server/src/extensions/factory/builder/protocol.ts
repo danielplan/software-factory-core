@@ -33,6 +33,9 @@ export const NOTES = [
   // The card's branch is open in a copy that is not the factory's: a person
   // works on it by hand, and the builder leaves the card to them.
   "by-hand",
+  // The builder finished the card without changing anything (it was done
+  // already): there is no pull request, and the card goes to Done.
+  "nothing-to-change",
 ] as const;
 export type Note = (typeof NOTES)[number];
 

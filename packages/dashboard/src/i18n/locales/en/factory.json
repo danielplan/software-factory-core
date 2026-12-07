@@ -131,6 +131,7 @@
     "replied": "Replied",
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
+    "nothingToChange": "Nothing to change: done already",
     "other": "Update"
   },
   "flow": {

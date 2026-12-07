@@ -90,6 +90,8 @@ function steps(
       await copy.prepareSharedBranch(branch);
       return copy.path;
     },
+    // npm install puts the pinned release in place.
+    installed: () => "0.12.0",
     run: (folder, command, args) => {
       if (command === "git") {
         done.push(`git ${args[0] ?? ""}`);
@@ -219,4 +221,43 @@ test("the pull request says what the upgrade said and where Kobble's changes are
   assert.match(body, /```\nDone:\n- A thing\.\n```/);
   // Without a host that links Kobble's changes, the body has no link.
   assert.doesNotMatch(body, /What changed in Kobble/);
+});
+
+test("an install that keeps the old Kobble is asked again by name, and the upgrade stops when it still does", async () => {
+  // The lock file still names the old release: the first install keeps it,
+  // the install by name brings the new one.
+  const where = project();
+  let installs = 0;
+  const { steps: real, done } = steps(where, {
+    installed: () => (installs >= 2 ? "0.12.0" : "0.11.1"),
+  });
+  const counting: SelfUpgradeSteps = {
+    ...real,
+    run: (folder, command, args) => {
+      if (command === "npm") installs += 1;
+      return real.run(folder, command, args);
+    },
+  };
+  await upgradeKobble("0.11.1", "0.12.0", counting);
+  assert.deepEqual(done.slice(0, 3), [
+    "npm install --no-audit --no-fund",
+    "npm install --no-audit --no-fund software-factory@github:danielplan/software-factory-core#release-0.12.0",
+    "npx --no-install software-factory upgrade",
+  ]);
+
+  // It never comes: no upgrade runs with the old Kobble, nothing is pushed.
+  const stuck = project();
+  const {
+    steps: never,
+    done: tried,
+    opened,
+  } = steps(stuck, {
+    installed: () => "0.11.1",
+  });
+  await assert.rejects(
+    upgradeKobble("0.11.1", "0.12.0", never),
+    /left Kobble 0\.11\.1 in the upgrade's copy instead of 0\.12\.0/,
+  );
+  assert.ok(!tried.some((one) => one.includes("upgrade")));
+  assert.deepEqual(opened, []);
 });

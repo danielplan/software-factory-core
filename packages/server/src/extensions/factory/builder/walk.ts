@@ -15,7 +15,9 @@ export type Outcome =
   | { kind: "pass" }
   | { kind: "fail"; report: string }
   | { kind: "stop"; text: string; note: Note }
-  | { kind: "left" };
+  // Nothing more for the builder: a person works on it by hand, or the card
+  // was done already; why, for the card's run.
+  | { kind: "left"; why?: string };
 
 // What comes to a step: the report it was sent (back) with, and which
 // round of a fixer this is.
