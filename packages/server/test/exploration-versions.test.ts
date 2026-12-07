@@ -75,7 +75,9 @@ test("a choice's options are the variants of one prototype, switched outside the
       calls: [["look_at_prototype", { variant: "B" }]],
       reply: "Moved the button.\n\n**Opens at:** `#build`",
     },
-    // No turn of Doodle's after Tinker: the team's next words.
+    // Doodle follows up once Tinker is done.
+    { calls: [], reply: "Is the button where you want it?" },
+    // The team's next words.
     {
       calls: [
         [
@@ -102,7 +104,7 @@ test("a choice's options are the variants of one prototype, switched outside the
       assert.ok(thing?.kind === "prototype");
       return thing;
     };
-    // Tinker says in the chat that it is done; Doodle takes no turn.
+    // Tinker says in the chat that it is done; Doodle follows up once.
     const tinkerDone = async () =>
       (await factory.settled("X-1")).talk.messages.find(
         (one) => one.from === "tinker" && one.job?.state !== "working",
@@ -113,9 +115,11 @@ test("a choice's options are the variants of one prototype, switched outside the
     assert.equal(said?.job?.state, "down");
     assert.equal(said.job.act, "make");
     assert.equal(said.text, "Moved the button.");
-    assert.equal(factory.seen.slice().length, 2);
+    while (factory.seen.length < 3)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    await factory.settled("X-1");
     await factory.press("/say", { id: "X-1", text: "And a floating one?" });
-    while (factory.seen.length < 4 || made().variants?.length !== 3)
+    while (factory.seen.length < 5 || made().variants?.length !== 3)
       await new Promise((resolve) => setTimeout(resolve, 20));
     const prototype = made();
     assert.deepEqual(
@@ -133,12 +137,13 @@ test("a choice's options are the variants of one prototype, switched outside the
       factory.answers[1]?.[0] ?? "",
       /could not be looked at: .*no server here/,
     );
-    // Doodle hears what Tinker did with the team's next words.
+    // Doodle hears what Tinker did in its follow-up.
     assert.match(
       factory.seen[2]?.prompt ?? "",
       /Since you last spoke, Tinker finished prototype A2 .*it does not start \(.*no server here/,
     );
-    assert.match(factory.seen[3]?.prompt ?? "", /Add variant D \(“Floating”\)/);
+    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
+    assert.match(factory.seen[4]?.prompt ?? "", /Add variant D \(“Floating”\)/);
     await factory.press("/board", {
       id: "X-1",
       do: { act: "show", id: "prototype-a2", variant: "B" },

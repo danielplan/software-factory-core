@@ -9,7 +9,9 @@
 // the bar. The team asks it any time with "@Expert …", and Doodle can ask
 // it on the team's word. It waits while Doodle answers and posts once the
 // chat is quiet; Doodle takes no turn for it, hearing of it with the team's
-// next words. With "jumps in" off it only answers when asked.
+// next words. With "jumps in" off it only answers when asked. Doodle's turn
+// after Tinker waits for its look (`afterLook`) and is not taken when it
+// raised a point: the team answers that first.
 
 import { randomUUID } from "node:crypto";
 
@@ -61,6 +63,12 @@ export class ExpertInChat {
   private readonly bigger = new Set<string>();
   // What waits for the chat to be quiet, by exploration.
   private readonly waiting = new Map<string, (() => void)[]>();
+  // What waits for its look to be over, by exploration: told whether it
+  // raised a point.
+  private readonly afterLooks = new Map<
+    string,
+    ((pointed: boolean) => void)[]
+  >();
 
   constructor(on: ExpertOn) {
     this.on = on;
@@ -119,6 +127,18 @@ export class ExpertInChat {
     for (const then of waiting) then();
   }
 
+  // Once the chat is quiet and it is not looking (any more): whether it
+  // raised a point in the look that was going on.
+  afterLook(id: string, then: (pointed: boolean) => void): void {
+    this.whenQuiet(id, () => {
+      if (!this.looking.has(id)) {
+        then(false);
+        return;
+      }
+      this.afterLooks.set(id, [...(this.afterLooks.get(id) ?? []), then]);
+    });
+  }
+
   private whenQuiet(id: string, then: () => void): void {
     if (!this.on.talk(id).working) {
       then();
@@ -154,13 +174,21 @@ export class ExpertInChat {
     const answer = result.ok ? readAnswer(result.text) : null;
     this.whenQuiet(id, () => {
       this.looking.delete(id);
-      this.post(id, moment, answer);
+      const pointed = this.post(id, moment, answer);
       this.on.onChange();
+      const after = this.afterLooks.get(id) ?? [];
+      this.afterLooks.delete(id);
+      for (const then of after) then(pointed);
     });
   }
 
-  // Its point in the chat, or nothing when nothing cleared the bar.
-  private post(id: string, moment: Moment, answer: ExpertAnswer | null): void {
+  // Its point in the chat, or nothing when nothing cleared the bar; whether
+  // it posted one.
+  private post(
+    id: string,
+    moment: Moment,
+    answer: ExpertAnswer | null,
+  ): boolean {
     const asked = moment.kind === "asked" ? moment.asked : undefined;
     if (answer) this.noteOptions(id, answer.options);
     const found = answer?.point;
@@ -170,7 +198,7 @@ export class ExpertInChat {
           id,
           `the team asked the Expert "${asked}"; it had nothing to add`,
         );
-      return;
+      return false;
     }
     // No established principle with a page to read it up, no point.
     const rule = ruleOf(allRules(), found.rule);
@@ -179,7 +207,7 @@ export class ExpertInChat {
         id,
         "the Expert had a point but nothing established to base it on; it said nothing",
       );
-      return;
+      return false;
     }
     const board = this.on.store().board(id);
     const thing = board.things.find((one) => one.id === found.on);
@@ -198,6 +226,7 @@ export class ExpertInChat {
     };
     this.on.talk(id).post({ from: "expert", text: found.what, point });
     this.news.add(id, pointNote(found.what, point));
+    return true;
   }
 
   // Its thoughts on the options of a choice not picked yet, each under its

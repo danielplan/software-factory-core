@@ -13,6 +13,7 @@
 
 import type { Stage, StuckView } from "../../../api.ts";
 import { isUnfinished } from "../../../cards/cards.ts";
+import { takenByAnother } from "./claim.ts";
 import type { Message } from "../../../code-host.ts";
 import {
   AGREEMENT_NOTES,
@@ -79,6 +80,9 @@ export function decide(
   cards: BoardCard[],
   running: ReadonlySet<number>,
   now: Date = new Date(),
+  // This factory's name (claim.ts): a card another factory started is
+  // left to it.
+  me?: string,
 ): Decision {
   const found: Found = {
     moves: [],
@@ -88,7 +92,7 @@ export function decide(
     stuck: [],
     order: { resumed: [], build: [] },
   };
-  for (const card of cards) look(card, running, found, now);
+  for (const card of cards) look(card, running, found, now, me);
   const { resumed, build } = found.order;
   return {
     moves: found.moves,
@@ -117,6 +121,7 @@ function look(
   running: ReadonlySet<number>,
   found: Found,
   now: Date,
+  me: string | undefined,
 ) {
   if (asksIfItWorked(card)) found.asks.push(card.number);
   if (isFinished(card)) {
@@ -129,6 +134,7 @@ function look(
     return;
   }
   if (running.has(card.number) || pausedAt(card, now)) return;
+  if (card.stage === "doing" && takenByAnother(card.thread, me)) return;
   lookInStage(card, found);
 }
 

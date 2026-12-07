@@ -57,4 +57,5 @@ one choice each, with the options considered and the reasons.
 - [0050: The Expert in the team's flow, and no Build this](0050-the-expert-in-the-teams-flow.md)
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
 - [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
+- [0053: Doodle follows up once Tinker is done: one question, or ready to hand off](0053-doodle-follows-up-once-tinker-is-done.md)
 - [0052: The factory makes and keeps a prototype setup for each product](0052-the-factory-keeps-a-prototype-setup.md)

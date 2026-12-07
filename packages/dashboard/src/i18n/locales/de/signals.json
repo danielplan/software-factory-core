@@ -51,7 +51,7 @@
     "invite": "kann sie durchgehen und sagen, was mit jedem zu tun ist.",
     "go": "Durchgehen",
     "reading": "Sieve liest sie",
-    "found": "Ich habe {{things}} in {{signals}} gefunden. Was übergeben werden kann, hat einen Plan von Bolt.",
+    "found": "Ich habe {{things}} in {{signals}} gefunden.",
     "things_one": "{{count}} Sache",
     "things_other": "{{count}} Sachen",
     "signals_one": "{{count}} Signal",
@@ -103,12 +103,14 @@
     "addedNew_other": "{{count}} als neue Sachen",
     "quoteNew": "neu",
     "doneAt": {
-      "card": "Karte {{id}} in To do",
+      "card": "Karte {{id}}",
       "added": "Zu {{id}} hinzugefügt",
-      "exploration": "Erkundung {{id}}"
+      "exploration": "Erkundung {{id}}",
+      "cardIn": "Karte {{id}} · {{column}}"
     },
     "plusNew_one": "+{{count}} neu",
-    "plusNew_other": "+{{count}} neu"
+    "plusNew_other": "+{{count}} neu",
+    "withPlans": "Was übergeben werden kann, hat einen Plan von Bolt."
   },
   "fixPlan": {
     "title": "Das beheben",

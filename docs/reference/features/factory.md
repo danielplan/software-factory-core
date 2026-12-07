@@ -212,6 +212,16 @@ when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
 left to the person working there.
 
+Two factories may watch one board (the team's computer and the owner's).
+Each names itself in its start (`<!-- software-factory:builder <id> -->`,
+the id kept in `builder-id` beside its working copies), reads the card
+again a few seconds later, and only the first start since the card was last
+handed over builds; the other leaves the card, and never resumes a card
+another factory started (`packages/server/src/extensions/factory/builder/claim.ts`).
+The factory that has the card assigns the account it runs as, so the board
+shows who builds it; the claim itself stays the comment, since two factories
+may share one account.
+
 ## Checks after a fix
 
 When the checks are red, the builder fixes them and the factory checks again,

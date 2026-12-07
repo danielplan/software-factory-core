@@ -1,10 +1,10 @@
 // Starting a prototype in a project with no start command: Tinker works one
 // out (start-setup.ts), one at a time, and the prototype starts as usual
 // once there is one. A start Tinker worked out that stops coming up is
-// worked out again, once; a start the team wrote is never touched. The
-// prototype the start was worked out for is marked, so it carries Tinker's
-// line, once; when Tinker cannot, its reason is kept with the prototype's
-// run, for the page to say calmly.
+// worked out again, once; one the team wrote goes to the builder as a card
+// (prototype-upkeep.ts). The prototype the start was worked out for is
+// marked, so it carries Tinker's line, once; when Tinker cannot, its reason
+// is kept with the prototype's run, for the page to say calmly.
 
 import { randomUUID } from "node:crypto";
 
@@ -30,6 +30,8 @@ export class StartUp {
     claude: Claude;
     store: () => KobbleStore;
     mode: PrototypeMode;
+    // A start the team wrote that stops working goes to the builder.
+    upkeep?: (why: string) => void;
   };
   // The start being worked out now, if any (one at a time).
   private settingUp: Promise<void> | null = null;
@@ -78,11 +80,16 @@ export class StartUp {
   }
 
   // A start Tinker worked out that does not come up any more: Tinker works
-  // it out again, once, and the prototype starts again.
+  // it out again, once, and the prototype starts again. One the team wrote
+  // goes to the builder as upkeep: the factory keeps it too (decision 0052).
   private watch(exploration: string, key: string): void {
-    const { mode } = this.options;
+    const { mode, upkeep } = this.options;
     const kept = mode.startOf();
-    if (kept?.by !== "tinker") return;
+    if (!kept) return;
+    if (kept.by !== "tinker") {
+      if (upkeep) this.toUpkeep(exploration, key, upkeep);
+      return;
+    }
     void this.cameUp(exploration, key)
       .then(async (up) => {
         if (up) return;
@@ -93,6 +100,23 @@ export class StartUp {
         mode.set(exploration, key, { state: "stopped", problem: null });
         if (mode.startOf()?.command !== kept.command)
           await mode.start(exploration, key);
+      })
+      .catch(() => undefined);
+  }
+
+  // A team-written start that did not come up: what it said, to the builder.
+  private toUpkeep(
+    exploration: string,
+    key: string,
+    upkeep: (why: string) => void,
+  ): void {
+    void this.cameUp(exploration, key)
+      .then((up) => {
+        if (up) return;
+        const why =
+          this.options.mode.runOf(exploration, key).problem ??
+          "it did not come up";
+        upkeep(`the prototype start command stopped working (${why}).`);
       })
       .catch(() => undefined);
   }
