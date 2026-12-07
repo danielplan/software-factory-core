@@ -12,6 +12,7 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
+import { cardCopyIn } from "../src/prototypes/copies.ts";
 import { sweepCopies } from "../src/extensions/factory/builder/sweep.ts";
 
 const git = (...args: string[]) => run("git", args);
@@ -124,6 +125,23 @@ test("a copy not merged yet, a detached one, a locked one and the factory's own 
   assert.deepEqual(asked, ["open"]);
   for (const path of [open, detached, locked, own])
     assert.ok(existsSync(path), path);
+});
+
+test("a card's prototype among the factory's own copies goes once its pull request is merged", async () => {
+  const { folder, source, copy } = await repository();
+  const card = await copy("source-prototypes/issue-4", "factory/issue-4");
+  const idea = await copy("source-prototypes/X-1/a", "proto/X-1-a");
+
+  const swept = await sweepCopies({
+    source,
+    merged: () => Promise.resolve(true),
+    leave: [join(folder, "source-prototypes")],
+    sweptAnyway: (path) => cardCopyIn(source, path),
+    inUse: () => Promise.resolve([]),
+  });
+
+  assert.deepEqual(swept.removed, [card]);
+  assert.ok(existsSync(idea));
 });
 
 test("a branch whose merge can't be read counts as not merged", async () => {

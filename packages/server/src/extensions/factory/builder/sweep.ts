@@ -5,7 +5,8 @@
 // merged, it has no changes (not even new files), and no program runs in it.
 // A copy without a branch (a detached one, kept to run something), one that
 // is locked, and the copies the factory keeps for its own jobs (`leave`) are
-// never touched. The branch itself stays, here and on origin. The builder
+// never touched, but a card's prototype (`<project>-prototypes/issue-<n>`),
+// which goes like any other once its card's pull request is merged. The branch itself stays, here and on origin. The builder
 // sweeps when it starts reading the board, as soon as it sees a card's pull
 // request merged, and otherwise once an hour (a pull request merged without
 // a card).
@@ -16,6 +17,7 @@ import { isAbsolute, relative, sep } from "node:path";
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
+import { runningIn } from "../../../running-in.ts";
 
 export const SWEEP_EVERY_MS = 60 * 60_000;
 
@@ -26,6 +28,8 @@ export type SweepSettings = {
   merged: (branch: string) => Promise<boolean>;
   // Folders whose copies the factory keeps and manages itself.
   leave?: string[];
+  // Copies inside `leave` swept all the same (a card's prototype).
+  sweptAnyway?: (path: string) => boolean;
   // The folders programs are running in; read from the computer when not
   // given.
   inUse?: () => Promise<string[]>;
@@ -49,7 +53,8 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
       copy.branch !== null &&
       !copy.locked &&
       existsSync(copy.path) &&
-      !leave.some((outer) => within(realOf(copy.path), outer)),
+      (settings.sweptAnyway?.(copy.path) === true ||
+        !leave.some((outer) => within(realOf(copy.path), outer))),
   );
   if (candidates.length === 0) return swept;
   const busy = (await (settings.inUse ?? runningIn)()).map(realOf);
@@ -100,26 +105,6 @@ async function listed(source: string): Promise<Listed[]> {
     });
 }
 
-// The folders this user's programs run in, and the folders named in their
-// command lines. On Windows neither can be read this way: the sweep then
-// relies on Windows refusing to remove files a program holds open.
-async function runningIn(): Promise<string[]> {
-  if (process.platform === "win32") return [];
-  const found: string[] = [];
-  try {
-    const user = String(process.getuid?.() ?? "");
-    const cwd = await run("lsof", ["-a", "-d", "cwd", "-Fn", "-u", user]);
-    for (const line of cwd.split("\n"))
-      if (line.startsWith("n/")) found.push(line.slice(1));
-  } catch {
-    // lsof missing or nothing found: the command lines still say something.
-  }
-  const commands = await run("ps", ["-Ao", "command"]).catch(() => "");
-  for (const word of commands.split(/\s+/))
-    if (word.startsWith("/")) found.push(word);
-  return found;
-}
-
 const realOf = (path: string): string =>
   existsSync(path) ? realpathSync(path) : path;
 
@@ -141,6 +126,7 @@ export function sweepFor(
   project: string,
   pullRequests: PullRequests,
   leave: string[],
+  sweptAnyway?: (path: string) => boolean,
 ): () => Promise<void> {
   return async () => {
     const swept = await sweepCopies({
@@ -148,6 +134,7 @@ export function sweepFor(
       merged: async (branch) =>
         (await pullRequests.find(branch))?.state === "MERGED",
       leave,
+      ...(sweptAnyway ? { sweptAnyway } : {}),
     });
     for (const path of swept.removed)
       process.stdout.write(`Took away ${path}: its pull request is merged.\n`);

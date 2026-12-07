@@ -15,6 +15,7 @@ import type {
 } from "@software-factory/core";
 
 import { removeIdeaCopies } from "../../prototypes/copies.ts";
+import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
@@ -71,6 +72,8 @@ type PrototypesOptions = {
 
 export class ExplorationPrototypes {
   readonly mode: PrototypeMode;
+  // Copies nobody needs any more are taken away (copy-upkeep.ts).
+  readonly copyUpkeep: ReturnType<typeof copyUpkeepOf>;
   // Where the makers' own tools are served.
   readonly desk = new MakerDesk();
   private readonly options: PrototypesOptions;
@@ -101,6 +104,7 @@ export class ExplorationPrototypes {
         copyOfVersion(options, this.worldUrl, exploration, key),
       beforeStart: (...on) => this.versions.catchUp.beforeStart(...on),
     });
+    this.copyUpkeep = copyUpkeepOf(options, this.mode);
     const upkeep = upkeepOf(options.cards);
     this.startUp = new StartUp({ ...options, mode: this.mode, upkeep });
     this.versions = new VersionKeeping({
@@ -188,6 +192,7 @@ export class ExplorationPrototypes {
     change?: string,
     resumed = false,
   ): void {
+    this.copyUpkeep.due();
     this.mode.set(exploration.id, key, {
       making: true,
       activity: change ? "Starting the change" : "Starting",
@@ -221,6 +226,7 @@ export class ExplorationPrototypes {
     persona?: string,
   ): Promise<VersionRun> {
     this.options.worlds.startFor(exploration, persona);
+    this.copyUpkeep.due();
     void keepScreen(this.options, exploration, key, "unknown");
     return this.startUp.open(exploration, key);
   }
