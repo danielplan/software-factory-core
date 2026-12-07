@@ -92,7 +92,11 @@
     "talking": "Spricht mit dir",
     "outLoud": "Laut sprechen",
     "takeOff": "Abnehmen",
-    "tryAgain": "Nochmal versuchen"
+    "tryAgain": "Nochmal versuchen",
+    "addPicture": "Bild hinzufügen",
+    "removePicture": "Bild entfernen",
+    "picture": "Bild {{n}}",
+    "onlyPictures": "In den Chat passen nur Bilder: PNG, JPEG, GIF oder WebP, bis 3,7 MB."
   },
   "stopped": {
     "signedOut": "Claude Code ist nicht angemeldet",

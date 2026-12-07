@@ -179,12 +179,22 @@ export const wrapSchema = z.object({
   next: z.string().max(200).optional(),
 });
 
-// Who said it: the team ("you"), Doodle ("kobold"), whose message may
-// carry a quick question, Tinker, whose message carries its job, or the
-// Expert, whose message carries its point or the point it answers.
+// The pictures the team put in a message of theirs: the names of files in
+// the exploration's pictures/ folder.
+export const MOST_CHAT_PICTURES = 6;
+export const chatPicturesSchema = z
+  .array(z.string().regex(/^[\w-]+\.(png|jpg|gif|webp)$/))
+  .min(1)
+  .max(MOST_CHAT_PICTURES);
+
+// Who said it: the team ("you"), whose message may carry pictures, Doodle
+// ("kobold"), whose message may carry a quick question, Tinker, whose
+// message carries its job, or the Expert, whose message carries its point
+// or the point it answers.
 export type Said = {
   from: "kobold" | "you" | "tinker" | "expert";
   text: string;
+  pictures?: z.infer<typeof chatPicturesSchema>;
   job?: TinkerJob;
   point?: ExpertPoint;
   reply?: z.infer<typeof expertReplySchema>;
@@ -197,7 +207,8 @@ export type Said = {
 export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
-const META = /^<!-- (job|point|reply|ask|wrap): (\{.*\}) -->\n?/;
+const META =
+  /^<!-- (job|point|reply|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -211,6 +222,7 @@ const METAS = {
   reply: expertReplySchema,
   ask: askSchema,
   wrap: wrapSchema,
+  pictures: chatPicturesSchema,
 } as const;
 type Meta = keyof typeof METAS;
 const META_NAMES = Object.keys(METAS) as Meta[];

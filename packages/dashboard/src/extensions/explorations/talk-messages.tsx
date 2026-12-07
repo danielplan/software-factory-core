@@ -19,6 +19,7 @@ import { AskWidget } from "./ask-widget";
 import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
+import { SentPictures } from "./chat-pictures";
 import { endsWithStep, Said } from "./said";
 import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
@@ -111,12 +112,20 @@ function Message({
     );
   return (
     <Turn align="end" className="text-[12.5px]">
-      <MessageContent>
-        <Bubble align="end" variant="muted" className="max-w-[85%]">
-          <BubbleContent className="rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-[12.5px] text-foreground">
-            <Markdown text={message.text} />
-          </BubbleContent>
-        </Bubble>
+      <MessageContent className="gap-1.5">
+        {message.pictures && (
+          <SentPictures
+            exploration={page.exploration.id}
+            pictures={message.pictures}
+          />
+        )}
+        {message.text.trim() && (
+          <Bubble align="end" variant="muted" className="max-w-[85%]">
+            <BubbleContent className="rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-[12.5px] text-foreground">
+              <Markdown text={message.text} />
+            </BubbleContent>
+          </Bubble>
+        )}
       </MessageContent>
     </Turn>
   );

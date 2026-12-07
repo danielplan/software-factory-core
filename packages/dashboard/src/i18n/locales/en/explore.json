@@ -92,7 +92,11 @@
     "talking": "Talking with you",
     "outLoud": "Talk out loud",
     "takeOff": "Take it off",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "addPicture": "Add a picture",
+    "removePicture": "Take the picture off",
+    "picture": "Picture {{n}}",
+    "onlyPictures": "Only pictures go in the chat: PNG, JPEG, GIF or WebP, up to 3.7 MB."
   },
   "stopped": {
     "signedOut": "Claude Code is not signed in",
