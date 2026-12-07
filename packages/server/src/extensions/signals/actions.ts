@@ -91,6 +91,28 @@ export async function fixSignals(
   }
 }
 
+// Hand off to an open card it is the same as: the signals (each with its
+// mark) as a comment on that card, and every one goes to it.
+export async function addToCard(
+  store: KobbleStore,
+  ids: string[],
+  cards: () => Cards,
+  card: number,
+): Promise<KobbleSignal[]> {
+  const signals = ids.map((id) => fresh(store, id));
+  const body = signals
+    .map((signal) => told(signal).join("\n"))
+    .join("\n\n---\n\n");
+  await cards().comment(card, `More of the same, from Signals:\n\n${body}`);
+  return ids.map((id) =>
+    store.put("signals", {
+      ...fresh(store, id),
+      status: "fixed",
+      to: `#${String(card)}`,
+    }),
+  );
+}
+
 export function dismissSignal(store: KobbleStore, id: string): KobbleSignal {
   return store.put("signals", { ...fresh(store, id), status: "dismissed" });
 }

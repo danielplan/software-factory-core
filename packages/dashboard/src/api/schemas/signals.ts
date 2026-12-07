@@ -12,7 +12,7 @@ import {
 } from "../../../../core/src/kobble/schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
 import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
-import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sort.ts";
+import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sorter.ts";
 import type { SyncView as ServedSync } from "../../../../server/src/extensions/signals/sync.ts";
 import type {
   handledView,
@@ -49,13 +49,22 @@ export const testNowSchema = z.object({
   doing: z.string().nullable(),
 }) satisfies z.ZodType<ServedNow>;
 
-// Sieve's suggestions: groups of new signals and what to do with each,
-// whether it is sorting now, and how many new signals no sort saw yet.
+// What Sieve made of the new signals: its things, whether it is going
+// through them now, the things Bolt is planning, what was done with the
+// others, and how many new signals it has not gone through yet.
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
   groups: z.array(sortGroupSchema),
-  unsorted: z.number(),
+  planning: z.array(z.string()),
+  done: z.array(
+    z.object({
+      did: z.enum(["card", "added", "exploration", "dismissed"]),
+      id: z.string().nullable(),
+      title: z.string(),
+    }),
+  ),
+  unsorted: z.array(z.string()),
   problem: z.string().nullable(),
 }) satisfies z.ZodType<ServedSorting>;
 
@@ -77,6 +86,7 @@ export type SignalRow = z.infer<typeof signalRowSchema>;
 export type SyncView = z.infer<typeof syncViewSchema>;
 export type SortingView = z.infer<typeof sortingViewSchema>;
 export type SortGroup = SortingView["groups"][number];
+export type SortDone = SortingView["done"][number];
 
 // What the builder would do before Fix makes the card (POST
 // /api/kobble/signals/fix-plan).
