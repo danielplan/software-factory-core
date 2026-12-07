@@ -255,6 +255,26 @@
       transform: translateY(8px) scale(0.96);
     }
   }
+  /* One of Sieve's things coming in, and leaving. */
+  --animate-thing-in: thing-in 0.3s ease-out both;
+  @keyframes thing-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  /* The three dots while Sieve reads. */
+  --animate-reading: reading 1s infinite;
+  @keyframes reading {
+    0%,
+    60%,
+    100% {
+      opacity: 0.3;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
   /* A page, a card or a row coming in: up a little and into view. Only
      backwards: once in, it holds no transform, so a panel inside a page
      (fixed to the window) is not held to the page. */

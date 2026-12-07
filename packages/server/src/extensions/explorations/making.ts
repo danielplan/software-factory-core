@@ -20,7 +20,11 @@ import {
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
-import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
+import {
+  companyOf,
+  versionCopy,
+  versionWorkspace,
+} from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { heardFrom, type Runs } from "./looks.ts";
 import { type Failed, finishMaking, type Ready } from "./made.ts";
@@ -164,9 +168,16 @@ function askedOf(
     change: on.change,
     resumed: on.resumed === true,
     maps: codeMaps(on.root, on.project, products),
+    ...demoOf(on.root),
     ...(on.start ? { start: on.start } : {}),
     ...rest,
   });
+}
+
+// The demo every prototype starts from, when the project names one.
+function demoOf(root: string): { demo?: string } {
+  const demo = companyOf(root).prototype?.demo;
+  return demo ? { demo } : {};
 }
 
 // The products the prototype is in: from where Tinker starts, the change

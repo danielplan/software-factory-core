@@ -17,12 +17,15 @@ import { useLocale } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import { CARD } from "@/components/page-bits";
 
+import { changesOf } from "../../../../core/src/release-changes.ts";
+import { Changes } from "./drafted-notes";
+
 type Past = Extract<ReleasesView, { connected: true }>["past"][number];
 
 export function PastReleases({ past }: Readonly<{ past: Past[] }>) {
   const t = useTranslation().t;
   return (
-    <section className="mt-6 grid gap-3" aria-labelledby="past-releases">
+    <section className="mt-8 grid gap-3" aria-labelledby="past-releases">
       <h2 id="past-releases" className="text-[15px] font-semibold">
         {t("releases.past")}
       </h2>
@@ -49,13 +52,13 @@ function PastRelease({ release }: Readonly<{ release: Past }>) {
     <Collapsible className="group">
       <CollapsibleTrigger
         aria-label={t("releases.showNotes", { number: release.number })}
-        className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left text-[13px] hover:bg-accent/50"
+        className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3.5 text-left text-[13px] hover:bg-accent/50"
       >
         <ChevronRight
           aria-hidden
           className="size-4 flex-none transition-transform group-data-[state=open]:rotate-90"
         />
-        <span className="font-mono text-[14px] font-semibold">
+        <span className="text-[14px] font-semibold tabular-nums">
           {release.number}
         </span>
         {release.date && (
@@ -69,13 +72,19 @@ function PastRelease({ release }: Readonly<{ release: Past }>) {
           </span>
         )}
       </CollapsibleTrigger>
-      <CollapsibleContent className="px-4 pb-4 pl-11 text-[13px]">
-        {notes.trim() ? (
-          <Markdown text={notes} />
-        ) : (
-          <p className="text-muted-foreground">{t("releases.noNotes")}</p>
-        )}
+      <CollapsibleContent className="px-5 pb-4 pl-12 text-[13px]">
+        <NotesOf notes={notes} />
       </CollapsibleContent>
     </Collapsible>
   );
+}
+
+// A past release's notes: its changes grouped like the coming release's,
+// the text as written when it has no change lines, or "No notes".
+function NotesOf({ notes }: Readonly<{ notes: string }>) {
+  const t = useTranslation().t;
+  const changes = changesOf(notes);
+  if (changes.length > 0) return <Changes changes={changes} />;
+  if (notes.trim()) return <Markdown text={notes} />;
+  return <p className="text-muted-foreground">{t("releases.noNotes")}</p>;
 }

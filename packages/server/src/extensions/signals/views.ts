@@ -10,7 +10,7 @@ import {
   signalRows,
 } from "../../kobble/signal-rows.ts";
 import type { TestNow } from "../../plugs/tests.ts";
-import type { SortingView } from "./sort.ts";
+import type { SortingView } from "./sorter.ts";
 import type { SyncView } from "./sync.ts";
 
 export type SignalsView = {
