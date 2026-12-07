@@ -90,6 +90,8 @@ export function askFor(
     notStarting?: string;
     // The maker's own conversation goes on.
     continued?: boolean;
+    // Where the project keeps the demo every prototype starts from.
+    demo?: string;
   },
 ): string {
   const { key, branch } = made;
@@ -109,10 +111,19 @@ export function askFor(
     more.notStarting
       ? `It does not start now: ${more.notStarting}\nFix that too, as part of this, so it starts again.`
       : "",
+    known ? "" : demoWords(more.demo),
     known ? "" : more.maps,
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+// Where what the change needs goes: into the demo every prototype starts
+// from, when the project keeps one, so the next prototype has it too.
+function demoWords(demo: string | undefined): string {
+  return demo
+    ? `Every prototype starts from the demo kept in \`${demo}\`. When the change needs a part of the app set up or made-up rows that the demo lacks, add them there (in this copy), so this prototype shows them and the next one starts with them; the build carries them. Only what the change needs, made up and saying so.`
+    : "";
 }
 
 // A prototype's variants, all in this one copy, and how the one shown is

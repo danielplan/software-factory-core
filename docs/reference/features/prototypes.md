@@ -204,6 +204,12 @@ plugin …`, before the package manager's own lines) is its reason
 - A version's copy starts from origin's base branch, or from this
   computer's own when the project has no origin yet (a new project, a demo
   copy).
+- **The demo every prototype starts from** is named in `factory.json` as
+  `prototype.demo`, a place in the project (`examples/acme` for Kobble's
+  own factory): its parts set up, made-up data, a made-up person signed
+  in. Tinker is told where it is: what a change needs that the demo lacks
+  goes there, in the prototype's copy, so the build carries it and the next
+  prototype starts with it (decision 0052).
 - **A prototype starts on the newest main**: when the product's main moved
   on since its branch was cut, main is merged into the branch before the
   prototype starts or starts again, as the builder brings in main before

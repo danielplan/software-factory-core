@@ -21,19 +21,21 @@
 import { z } from "zod";
 
 import { type Language, LANGUAGES } from "./agents/language-settings.ts";
+import {
+  changeLine,
+  changesOf,
+  releaseChangeSchema,
+  type ReleaseChange,
+} from "./release-changes.ts";
 import { compareVersions } from "./version.ts";
 
-export const RELEASE_CHANGE_KINDS = ["New", "Changed", "Fixed"] as const;
-
-export const releaseChangeSchema = z.object({
-  kind: z.enum(RELEASE_CHANGE_KINDS),
-  // Markdown: the bold part of the line, without its stars.
-  title: z.string().trim().min(1),
-  // Markdown: what follows the title (may be empty).
-  text: z.string().trim(),
-});
-
-export type ReleaseChange = z.infer<typeof releaseChangeSchema>;
+export {
+  changeLine,
+  changesOf,
+  RELEASE_CHANGE_KINDS,
+  releaseChangeSchema,
+  type ReleaseChange,
+} from "./release-changes.ts";
 
 const changesSchema = z.array(releaseChangeSchema);
 
@@ -52,37 +54,6 @@ const OTHERS: Record<Exclude<Language, "en">, string> = {
   it: "Italiano",
   de: "Deutsch",
 };
-
-// "- New: **Title.** Text"
-export function changeLine(change: ReleaseChange): string {
-  const text = change.text ? ` ${change.text}` : "";
-  return `- ${change.kind}: **${change.title}**${text}`;
-}
-
-const CHANGE_START = /^[-*]\s+(New|Changed|Fixed):\s+\*\*/;
-
-function changeOf(line: string): ReleaseChange | null {
-  const start = CHANGE_START.exec(line);
-  const kind = start?.[1] as ReleaseChange["kind"] | undefined;
-  if (!start || !kind) return null;
-  const rest = line.slice(start[0].length);
-  const end = rest.indexOf("**");
-  if (end < 1) return null;
-  return {
-    kind,
-    title: rest.slice(0, end).trim(),
-    text: rest.slice(end + 2).trim(),
-  };
-}
-
-// The change lines of a text, in the order written; other lines are left
-// out.
-export function changesOf(markdown: string): ReleaseChange[] {
-  return markdown
-    .split(/\r?\n/)
-    .map((line) => changeOf(line.trim()))
-    .filter((change) => change !== null);
-}
 
 // A release's text: the English notes (and, after them, what is said only
 // once, such as the pull requests merged), then a section per other
