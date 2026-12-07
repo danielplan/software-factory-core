@@ -19,6 +19,7 @@ import { Refused } from "../../refused.ts";
 import { FileAnswer } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import type { PageReading } from "./web-pages.ts";
+import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import {
@@ -127,6 +128,9 @@ export function servedExplorations(options: ExplorationsOptions) {
     close: () => {
       keeper.close();
       prototypes.close();
+    },
+    checkSetup: () => {
+      checkSetup(options);
     },
   };
 }

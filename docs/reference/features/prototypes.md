@@ -177,7 +177,7 @@ plugin …`, before the package manager's own lines) is its reason
   `FACTORY_URL=…` and that address must answer. Only a start that came up is
   kept, straight away and for the whole team, in `factory.json` under
   `prototype.start`, marked `"by": "tinker"` (a start the team wrote has no
-  mark and is never changed). A start that fails goes back to Tinker with
+  mark: Tinker does not rewrite it, the builder keeps it, below). A start that fails goes back to Tinker with
   what it printed, three tries in all. Logins, passwords and outside
   services are never the reason: Tinker makes them up. No person is asked
   for anything.
@@ -202,6 +202,14 @@ plugin …`, before the package manager's own lines) is its reason
   in. Tinker is told where it is: what a change needs that the demo lacks
   goes there, in the prototype's copy, so the build carries it and the next
   prototype starts with it (decision 0052).
+- **The factory keeps the prototype setup** (decision 0052). Once the
+  factory runs, a project with a product people see but no
+  `prototype.start` or no `prototype.demo` gets one card for the builder,
+  **Keep the prototype setup working**, in To do, saying what the setup must
+  do (start, demo, signed in on every page, shown in the board). A start the
+  team wrote that stops coming up gets the same card, with what it printed.
+  One at a time: while one is open, nothing more is filed
+  (`extensions/explorations/prototype-upkeep.ts`).
 - **A prototype starts on the newest main**: when the product's main moved
   on since its branch was cut, main is merged into the branch before the
   prototype starts or starts again, as the builder brings in main before

@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { readCompany, saveCompany } from "@software-factory/core";
+
+import type { Card, Cards } from "../src/cards/cards.ts";
+import {
+  checkSetup,
+  fileUpkeep,
+  setupMissing,
+  UPKEEP_TITLE,
+  upkeepText,
+} from "../src/extensions/explorations/prototype-upkeep.ts";
+
+// The prototype setup the factory keeps (decision 0052): what it lacks or
+// what is in its way is one card for the builder, in To do, one at a time.
+
+const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
+
+function acme(prototype?: { start: string; demo?: string }) {
+  const folder = join(mkdtempSync(join(tmpdir(), "upkeep-")), "acme");
+  cpSync(ACME, folder, { recursive: true });
+  const root = join(folder, "factory");
+  const read = readCompany(join(root, "factory.json"));
+  assert.ok("company" in read);
+  const company = { ...read.company };
+  delete company.prototype;
+  saveCompany(root, prototype ? { ...company, prototype } : company);
+  return root;
+}
+
+function board(cards: Partial<Card>[] = []) {
+  const made: { title: string; body: string; stage: string | undefined }[] = [];
+  const all = cards as Card[];
+  const fake = {
+    list: () => Promise.resolve(all),
+    create: (title: string, body: string, stage?: string) => {
+      made.push({ title, body, stage });
+      return Promise.resolve({ number: 7, title } as Card);
+    },
+  } as unknown as Cards;
+  return { fake, made };
+}
+
+test("a setup without its start or its demo says what it lacks", () => {
+  assert.match(setupMissing(acme()) ?? "", /no prototype start command/);
+  assert.match(
+    setupMissing(acme({ start: "npm run proto" })) ?? "",
+    /names no demo/,
+  );
+  assert.equal(
+    setupMissing(acme({ start: "npm run proto", demo: "examples" })),
+    null,
+  );
+});
+
+test("what is in the way is one card in To do, not a second while it is open", async () => {
+  const empty = board();
+  assert.equal(await fileUpkeep(empty.fake, "it opens on a sign-in page."), 7);
+  const [card] = empty.made;
+  assert.ok(card);
+  assert.equal(card.title, UPKEEP_TITLE);
+  assert.equal(card.stage, "todo");
+  assert.match(card.body, /it opens on a sign-in page/);
+
+  const open = board([{ title: UPKEEP_TITLE, stage: "doing" }]);
+  assert.equal(await fileUpkeep(open.fake, "again"), null);
+  assert.equal(open.made.length, 0);
+
+  const done = board([{ title: UPKEEP_TITLE, stage: "done" }]);
+  assert.equal(await fileUpkeep(done.fake, "again"), 7);
+});
+
+test("once the factory runs, a setup that lacks its demo is filed", async () => {
+  const filed = board();
+  checkSetup({
+    root: acme({ start: "npm run proto" }),
+    cards: () => filed.fake,
+  });
+  await new Promise((done) => setTimeout(done, 20));
+  assert.equal(filed.made.length, 1);
+  const kept = board();
+  checkSetup({
+    root: acme({ start: "npm run proto", demo: "examples" }),
+    cards: () => kept.fake,
+  });
+  await new Promise((done) => setTimeout(done, 20));
+  assert.equal(kept.made.length, 0);
+});
+
+test("the card says what the setup must do", () => {
+  const text = upkeepText("x.");
+  for (const part of [
+    /prototype\.start/,
+    /prototype\.demo/,
+    /signed in/i,
+    /frame/,
+  ])
+    assert.match(text, part);
+});
