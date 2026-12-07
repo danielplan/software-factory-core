@@ -202,11 +202,12 @@ test("the upkeep looks at most once an hour, every five minutes when the disk is
     options(source, {
       now: () => now,
       freeBytes: () => free,
-      // Counts the looks; nothing goes.
-      days: () => {
+      // Counts the looks (once for X-1 each); nothing goes.
+      finished: () => {
         looked++;
-        return 0;
+        return false;
       },
+      days: () => 0,
     }),
   );
   const settled = () => upkeep.settled();
