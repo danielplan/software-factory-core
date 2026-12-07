@@ -1,24 +1,28 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { type KobbleSignal, KobbleStore } from "@software-factory/core";
+import { KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import {
-  dismissSignals,
-  exploreSignals,
-  fixSignals,
-} from "../src/extensions/signals/actions.ts";
-import { groupsOf, Sorter } from "../src/extensions/signals/sort.ts";
+import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
+import { groupsOf } from "../src/extensions/signals/sort.ts";
+import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { plugsOf } from "./plugs.ts";
 import { standIn } from "./pretend-claude.ts";
 import { stage } from "./stage.ts";
 
-// Sieve, the sorter: it suggests groups of new signals and what to do with
-// each; a person decides, group by group.
+// Sieve goes through the new signals when the team asks: things to hand
+// off (with Bolt's plan made first, or to an open card), to explore first,
+// or for later. A person decides, thing by thing.
 
 const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
 
@@ -31,30 +35,33 @@ function acme(): { store: KobbleStore; factory: string } {
 }
 
 const SAID = JSON.stringify({
-  groups: [
+  things: [
     {
       title: "The basket forgets what was in it",
-      why: "Something is lost; one fix.",
+      why: "Clear what to do.",
       signals: ["S-0002", "S-0404"],
-      suggest: "fix",
+      kind: "handoff",
+      card: null,
       exploration: "X-1",
     },
     {
-      title: "Guests want to know when it comes",
-      why: "A wish about the delivery.",
+      title: "Guests cannot plan around the delivery",
+      why: "Show the hour, or a window?",
       signals: ["S-0003", "S-0002"],
-      suggest: "explore",
+      kind: "explore",
+      card: 9,
       exploration: "X-9",
-    },
-    {
-      title: "Nothing left",
-      why: "Only signals placed already.",
-      signals: ["S-0002"],
-      suggest: "dismiss",
-      exploration: null,
     },
   ],
 });
+
+const PLAN: FixPlan = {
+  title: "The basket keeps its gloves",
+  happens: "The basket is empty when Mia comes back.",
+  cause: "The basket lives only in the page.",
+  change: ["Keep the basket with the customer"],
+  check: "Mia comes back and the gloves are there.",
+};
 
 function inputOf(store: KobbleStore) {
   return {
@@ -63,202 +70,240 @@ function inputOf(store: KobbleStore) {
       .filter((one) => one.status === "new")
       .map((signal) => ({ signal, test: null })),
     explorations: [{ id: "X-1", title: "The basket" }],
+    cards: [{ number: 41, title: "Basket" }],
     handled: [],
   };
 }
 
-test("Sieve's answer is checked: each signal once, only signals and explorations it was given", () => {
+test("Sieve's answer is checked: each signal once, only the signals, cards and explorations it was given", () => {
   const { store } = acme();
-  const groups = groupsOf(`Here they are. ${SAID}`, inputOf(store));
-  assert.deepEqual(groups, [
-    {
-      id: "G-1",
-      title: "The basket forgets what was in it",
-      why: "Something is lost; one fix.",
-      signals: ["S-0002"],
-      suggest: "fix",
-      exploration: null,
-    },
-    {
-      id: "G-2",
-      title: "Guests want to know when it comes",
-      why: "A wish about the delivery.",
-      signals: ["S-0003"],
-      suggest: "explore",
-      exploration: null,
-    },
-  ]);
+  const groups = groupsOf(`Here. ${SAID}`, inputOf(store));
+  assert.deepEqual(
+    groups.map((one) => [
+      one.id,
+      one.kind,
+      one.signals,
+      one.card,
+      one.exploration,
+    ]),
+    [
+      ["G-1", "handoff", ["S-0002"], null, null],
+      ["G-2", "explore", ["S-0003"], null, null],
+    ],
+  );
+  const toCard = groupsOf(
+    JSON.stringify({
+      things: [
+        {
+          title: "Basket",
+          why: "The same as #41.",
+          signals: ["S-0002"],
+          kind: "handoff",
+          card: 41,
+          exploration: null,
+        },
+      ],
+    }),
+    inputOf(store),
+  );
+  assert.equal(toCard[0]?.card, 41);
   assert.throws(
-    () => groupsOf("no groups", inputOf(store)),
-    /Sieve's suggestions could not be read/,
+    () => groupsOf("no", inputOf(store)),
+    /Sieve's answer could not be read/,
   );
 });
 
-test("one sort at a time, sorted again after; the suggestions stay beside the signals", async () => {
-  const { store, factory } = acme();
-  const { claude, seen } = standIn([SAID, SAID, null]);
+function sorterOf(
+  store: KobbleStore,
+  factory: string,
+  answers: (string | null)[],
+  plan: () => Promise<FixPlan> = () => Promise.resolve(PLAN),
+) {
+  const { claude, seen } = standIn(answers);
   let changes = 0;
+  const planned: string[][] = [];
   const sorter = new Sorter({
     claude,
     project: factory,
     store: () => store,
     explorations: () => store.all("explorations"),
+    cards: () => [{ number: 41, title: "Basket" }],
     test: () => null,
+    plan: (heard) => {
+      planned.push(heard.map(({ signal }) => signal.id));
+      return plan();
+    },
     changed: () => {
       changes += 1;
     },
-    afterMs: 5,
   });
-  assert.deepEqual(sorter.view(), {
-    sorting: false,
-    at: null,
-    groups: [],
-    unsorted: 2,
-    problem: null,
-  });
-  const first = sorter.sort();
+  return { sorter, seen, planned, changes: () => changes };
+}
+
+test("Go through them: one run, Bolt plans each hand-off before it is shown, kept beside the signals", async () => {
+  const { store, factory } = acme();
+  const { sorter, seen, planned, changes } = sorterOf(store, factory, [
+    SAID,
+    null,
+  ]);
+  assert.equal(sorter.view().unsorted, 2);
+  const run = sorter.sort();
   assert.equal(sorter.view().sorting, true);
-  void sorter.sort();
-  await first;
-  await new Promise((done) => setTimeout(done, 20));
-  assert.equal(seen.length, 2);
+  assert.equal(sorter.sort(), run);
+  await run;
+  assert.equal(seen.length, 1);
   const [asked] = seen;
   assert.ok(asked);
   assert.equal(asked.readOnly, true);
-  assert.deepEqual(asked.tools, ["Read", "Grep", "Glob"]);
-  assert.match(asked.prompt, /S-0002 \(bug, from test/);
+  assert.match(asked.prompt, /The open cards on the board:\n#41: Basket/);
   assert.match(asked.prompt, /X-1: The basket is empty/);
   assert.match(asked.prompt, /fixed \(#41\): The order confirmation/);
   assert.match(asked.instructions ?? "", /You are Sieve, the sorter/);
-  assert.ok(changes >= 4);
+  assert.deepEqual(planned, [["S-0002"]]);
   const view = sorter.view();
+  assert.equal(view.sorting, false);
   assert.equal(view.unsorted, 0);
-  assert.deepEqual(
-    view.groups.map((group) => [group.id, group.signals, group.exploration]),
-    [
-      ["G-1", ["S-0002"], null],
-      ["G-2", ["S-0003"], null],
-    ],
-  );
+  assert.deepEqual(view.groups[0]?.plan, PLAN);
+  assert.equal(view.groups[1]?.plan, null);
+  assert.ok(changes() >= 2);
   assert.ok(existsSync(join(factory, "kobble", "signals", ".sorting.json")));
   assert.match(
     readFileSync(join(factory, ".gitignore"), "utf8"),
     /kobble\/signals\//,
   );
-  // Not now: the group leaves the suggestions, its signal stays new.
-  sorter.setAside("G-2");
-  assert.deepEqual(
-    sorter.view().groups.map((group) => group.id),
-    ["G-1"],
-  );
-  assert.throws(() => {
-    sorter.setAside("G-9");
-  }, /There is no suggestion “G-9”/);
-  // A handled signal leaves its group; a group with none left goes.
-  dismissSignals(store, ["S-0002"]);
-  assert.deepEqual(sorter.view().groups, []);
-  // A sort that fails keeps what was there and says why.
+  // A run that fails keeps what there was and says why.
   await sorter.sort();
-  assert.match(sorter.view().problem ?? "", /Sieve could not sort them: spawn/);
+  assert.match(
+    sorter.view().problem ?? "",
+    /Sieve could not go through them: spawn/,
+  );
+  assert.equal(sorter.view().groups.length, 2);
 });
 
-test("new signals are sorted a little after they come in, together", async () => {
+test("a plan Bolt could not make leaves the hand-off without one; a file in an earlier shape reads as never gone through", async () => {
   const { store, factory } = acme();
-  const { claude, seen } = standIn([SAID]);
-  const sorter = new Sorter({
-    claude,
-    project: factory,
-    store: () => store,
-    explorations: () => [],
-    test: () => null,
-    changed: () => {},
-    afterMs: 10,
-  });
-  sorter.heard();
-  sorter.heard();
-  await new Promise((done) => setTimeout(done, 40));
-  assert.equal(seen.length, 1);
-  sorter.heard();
-  sorter.close();
-  await new Promise((done) => setTimeout(done, 30));
-  assert.equal(seen.length, 1);
+  writeFileSync(
+    join(factory, "kobble", "signals", ".sorting.json"),
+    JSON.stringify({ at: null, sorted: [], groups: [] }),
+  );
+  assert.equal(store.sorting().groups.length, 0);
+  const { sorter } = sorterOf(store, factory, [SAID], () =>
+    Promise.reject(new Error("no")),
+  );
+  await sorter.sort();
+  assert.equal(sorter.view().groups[0]?.plan, null);
 });
 
-test("a group: fixed with one card, explored into one exploration, or dismissed", async () => {
-  const { store } = acme();
+test("the menu moves a thing: later goes last, to Hand off Bolt plans it then", async () => {
+  const { store, factory } = acme();
+  let answer: (plan: FixPlan) => void = () => {};
+  let calls = 0;
+  const { sorter } = sorterOf(store, factory, [SAID], () => {
+    calls += 1;
+    if (calls === 1) return Promise.resolve(PLAN);
+    return new Promise<FixPlan>((resolve) => {
+      answer = resolve;
+    });
+  });
+  await sorter.sort();
+  sorter.move("G-1", "later");
+  assert.deepEqual(
+    sorter.view().groups.map((one) => [one.id, one.kind, one.moved]),
+    [
+      ["G-2", "explore", false],
+      ["G-1", "later", true],
+    ],
+  );
+  sorter.move("G-2", "handoff");
+  assert.deepEqual(sorter.view().planning, ["G-2"]);
+  answer({ ...PLAN, title: "Delivery hour" });
+  await new Promise((done) => setTimeout(done, 10));
+  assert.deepEqual(sorter.view().planning, []);
+  assert.equal(sorter.view().groups[0]?.plan?.title, "Delivery hour");
+  assert.throws(() => {
+    sorter.move("G-9", "later");
+  }, /There is no thing “G-9”/);
+});
+
+test("Hand off makes one card with Bolt's plan, Add to #N comments on the open card; Explore and Dismiss; Done says what became of each", async () => {
+  const { store, factory } = acme();
+  const toCard = JSON.stringify({
+    things: [
+      {
+        title: "The basket forgets",
+        why: "Clear.",
+        signals: ["S-0002"],
+        kind: "handoff",
+        card: null,
+        exploration: null,
+      },
+      {
+        title: "Delivery hour",
+        why: "The same as #41.",
+        signals: ["S-0003"],
+        kind: "handoff",
+        card: 41,
+        exploration: null,
+      },
+    ],
+  });
+  const { sorter, planned } = sorterOf(store, factory, [toCard]);
+  await sorter.sort();
+  assert.deepEqual(planned, [["S-0002"]]);
   const made: { title: string; body: string }[] = [];
+  const comments: { number: number; text: string }[] = [];
   const cards = {
     create: (title: string, body: string) => {
       made.push({ title, body });
-      return Promise.resolve({ number: 91, url: "https://example.com/91" });
+      return Promise.resolve({ number: 90, url: "https://example.com/90" });
+    },
+    comment: (number: number, text: string) => {
+      comments.push({ number, text });
+      return Promise.resolve();
     },
   } as unknown as Cards;
-  const fixed = await fixSignals(store, ["S-0002", "S-0003"], () => cards, {
-    title: "Basket and delivery",
-    text: "### What happens\nBoth.",
+  assert.deepEqual(await sorter.handOff("G-1", () => cards), {
+    did: "card",
+    id: "#90",
+    title: "The basket forgets",
   });
+  const card = made[0];
+  assert.ok(card);
+  assert.equal(card.title, "The basket keeps its gloves");
+  assert.match(card.body, /### Likely cause/);
+  assert.deepEqual(await sorter.handOff("G-2", () => cards), {
+    did: "added",
+    id: "#41",
+    title: "Delivery hour",
+  });
+  const comment = comments[0];
+  assert.ok(comment);
+  assert.equal(comment.number, 41);
+  assert.match(comment.text, /signal=S-0003 -->/);
+  assert.equal(store.get("signals", "S-0003")?.to, "#41");
   assert.deepEqual(
-    fixed.map((one) => [one.id, one.status, one.to]),
-    [
-      ["S-0002", "fixed", "#91"],
-      ["S-0003", "fixed", "#91"],
-    ],
+    sorter.view().done.map((one) => one.did),
+    ["card", "added"],
   );
-  assert.equal(made.length, 1);
-  assert.match(
-    made[0]?.body ?? "",
-    /signal=S-0002 -->[\s\S]*signal=S-0003 -->/,
-  );
-  await assert.rejects(
-    fixSignals(store, ["S-0002"], () => cards),
-    /handled already/,
-  );
+  assert.equal(sorter.view().groups.length, 0);
 
-  const again = acme().store;
-  const ideas = plugsOf(again).ideas;
-  const reported: KobbleSignal[] = plugsOf(again).signals.report([
-    {
-      type: "feedback",
-      source: "test",
-      sourceId: null,
-      customer: null,
-      persona: null,
-      at: "2026-12-01T10:00:00.000Z",
-      text: "I wish the delivery said the hour.",
-      status: "new",
-      to: null,
-    },
-  ]);
-  const ids = ["S-0003", ...reported.map((one) => one.id)];
-  const { signals, exploration } = exploreSignals(again, ids, ideas, {
-    title: "Guests want to know when it comes",
-    why: "Two wishes about the delivery time.",
-    exploration: null,
+  const other = acme();
+  const second = sorterOf(other.store, other.factory, [SAID]);
+  await second.sorter.sort();
+  const ideas = plugsOf(other.store).ideas;
+  const explored = second.sorter.explore("G-2", ideas);
+  assert.equal(explored.did, "exploration");
+  assert.equal(other.store.get("signals", "S-0003")?.to, explored.id);
+  assert.deepEqual(second.sorter.dismiss("G-1"), {
+    did: "dismissed",
+    id: null,
+    title: "The basket forgets what was in it",
   });
-  assert.equal(exploration.title, "Guests want to know when it comes");
-  assert.equal(exploration.status, "waiting");
-  assert.deepEqual(exploration.signals, ids);
-  assert.ok(signals.every((one) => one.to === exploration.id));
-  const added = exploreSignals(again, ["S-0002"], ideas, {
-    title: "Basket",
-    why: "The open one.",
-    exploration: "X-1",
-  });
-  assert.equal(added.exploration.id, "X-1");
-  assert.ok(added.exploration.signals.includes("S-0002"));
-  assert.throws(
-    () =>
-      exploreSignals(again, ["S-0002"], null, {
-        title: "t",
-        why: "w",
-        exploration: null,
-      }),
-    /handled already/,
-  );
+  assert.equal(other.store.get("signals", "S-0002")?.status, "dismissed");
 });
 
-test("Sort again and a group's buttons, through the page's routes", async () => {
-  const { claude } = standIn([SAID]);
+test("Go through them and a thing's buttons, through the page's routes", async () => {
+  const { claude } = standIn([SAID, JSON.stringify(PLAN)]);
   const none = () => Promise.reject(new Error("No app here."));
   const staged = await stage(
     claude,
@@ -272,34 +317,42 @@ test("Sort again and a group's buttons, through the page's routes", async () => 
   cpSync(join(ACME, "factory", "kobble"), join(root, "kobble"), {
     recursive: true,
   });
-  type View = { sorting: { sorting: boolean; groups: { id: string }[] } };
+  type View = {
+    sorting: { sorting: boolean; groups: { id: string; plan: unknown }[] };
+  };
   const read = async () =>
     (await (await fetch(`${staged.base}/api/kobble/signals`)).json()) as View;
   try {
     await staged.post("/api/kobble/signals/sort", {});
     for (let i = 0; i < 50 && (await read()).sorting.sorting; i += 1)
       await new Promise((done) => setTimeout(done, 10));
+    const { groups } = (await read()).sorting;
     assert.deepEqual(
-      (await read()).sorting.groups.map((group) => group.id),
+      groups.map((one) => one.id),
       ["G-1", "G-2"],
     );
-    const later = await staged.post("/api/kobble/signals/group/later", {
+    assert.deepEqual(groups[0]?.plan, PLAN);
+    const moved = await staged.post("/api/kobble/signals/group/move", {
       group: "G-2",
+      kind: "later",
     });
-    assert.equal(later.status, 200);
+    assert.equal(moved.status, 200);
+    const wrong = await staged.post("/api/kobble/signals/group/move", {
+      group: "G-2",
+      kind: "soon",
+    });
+    assert.deepEqual(await wrong.json(), {
+      error: "“soon” is not a kind of thing.",
+    });
     const dismissed = (await (
       await staged.post("/api/kobble/signals/group/dismiss", { group: "G-1" })
-    ).json()) as { signals: { status: string }[] };
-    assert.deepEqual(
-      dismissed.signals.map((one) => one.status),
-      ["dismissed"],
-    );
-    assert.deepEqual((await read()).sorting.groups, []);
+    ).json()) as { done: { did: string } };
+    assert.equal(dismissed.done.did, "dismissed");
     const missing = await staged.post("/api/kobble/signals/group/explore", {
       group: "G-1",
     });
     assert.deepEqual(await missing.json(), {
-      error: "There is no suggestion “G-1”.",
+      error: "There is no thing “G-1”.",
     });
   } finally {
     staged.session.close();

@@ -32,42 +32,65 @@ Each new signal goes through the **"already" check**
 that covers at least half of the signal's content words, or a fixed signal
 that says nearly the same. The row then says where it already is.
 
-**Sieve**, the sorter, then suggests what to do with them
-([decision 0051](../../decisions/0051-sieve-suggests-how-to-sort-the-signals.md);
-`packages/server/src/extensions/signals/sort.ts`, guide
-`packages/skills/guides/sorter.md`). A little after new signals come in
-(20 seconds, so one test or one sync is one sort), and on **Sort again**,
-it reads all the new signals, with where a test found each, the open
+**Sieve**, the sorter, goes through them when the team asks
+([decisions 0051](../../decisions/0051-sieve-suggests-how-to-sort-the-signals.md)
+and [0052](../../decisions/0052-sieve-goes-through-them-when-asked.md);
+`packages/server/src/extensions/signals/sort.ts` and `sorter.ts`, guide
+`packages/skills/guides/sorter.md`). It never goes through them on its own.
+
+## The page
+
+The new signals are a plain list: each with the persona's face, their
+name and the signal's type, what they said, and where it happened. The
+list's top row is Sieve: "Sieve can go through these and say what to do
+with each.", with **Go through them**. While it reads them it says
+"Sieve is reading them", with three dots.
+
+Sieve reads all the new signals, with where a test found each, the **open
+cards** on the board (as the builder last read them), the open
 explorations and the signals handled before, read-only. It puts together
-what one change answers, and suggests for each group: **fix** with one
-card, **explore** (in the open exploration it names, or a new one),
-**dismiss**, or **wait**. The groups come in the order to take them on:
-what breaks trust or loses work first. One sort runs at a time; signals
-that come in meanwhile are sorted right after. A sort that fails keeps the
-suggestions there were and says why.
+what one change answers into **things**, the most urgent first, each of
+one kind:
 
-The suggestions are kept on this computer beside the signals
-(`signals/.sorting.json`): the groups, when, and which signals that sort
-saw, so the page can say how many are not sorted yet. A signal handled
-since leaves its group, and a group with none left goes. Sieve is shown at
-work only while it sorts. It also matches the feedback board's posts to
-personas.
+- **Hand off**: clear enough to build, one good answer. Before the things
+  are shown, Bolt makes its quick plan for each (`fix-plan.ts`, three at a
+  time), kept with the thing. When an open card is the same thing, Sieve
+  names it and there is no new plan.
+- **Explore first**: more than one good answer; its line is the open
+  question to decide ("To decide: …").
+- **Later**: worth keeping, not now.
 
-## What the team does with one
+Then Sieve says "I found N things in M signals. The ones to hand off have
+a plan from Bolt.", and each thing is a card: its kind, its title, its
+line, the signals as quotes (type and step), whose test it was, the ⋯ menu
+and one button, dark on the first thing only:
 
-At the top of the page, **Sieve's suggestions**: each group with its
-title, why, its signals (each opens the signal), the suggested button dark
-and the others beside it:
+- **Hand off** makes the card in To do with Bolt's plan as its agreed
+  plan, at once, with every signal's mark. **Add to #N** (the open card
+  it is the same as) adds the signals and their marks to that card as a
+  comment instead. Either way the signals go to that card.
+- **Explore** puts them all into one exploration: the open one Sieve
+  named, else a new one named after the thing, waiting.
+- Later has no button.
+- The **⋯ menu** moves the thing to another kind (Hand off, Explore, Keep
+  for later), or **Dismiss**. Moved to Hand off, Bolt plans it then
+  ("Bolt is planning it…"); kept for later, it goes last.
 
-- **Fix**: the Fix popup below, for the whole group: one plan from Bolt
-  and one card, with every signal's mark; all of them go to it.
-- **Explore** (or **Add to X-n**): all of them into one exploration, the
-  open one Sieve named, else a new one with the group's title, waiting.
-- **Dismiss**: all of them.
-- **Not now**: the group leaves the suggestions; its signals stay in the
-  list until Sort again.
+A thing done leaves, and the **Done** line at the top lists what became of
+each, with links. **Show as a plain list** goes back to the list. Sieve's
+things stay until it goes through them again, which it does only when
+there are new signals it has not seen; a signal handled elsewhere leaves
+its thing. A run that fails keeps what there was and says why.
 
-Each signal on its own:
+What Sieve made of them is kept on this computer beside the signals
+(`signals/.sorting.json`); a file in an earlier shape reads as never gone
+through. Sieve is shown at work only while it goes through them. It also
+matches the feedback board's posts to personas.
+
+## What the team does with one signal
+
+A signal's own address (`#signals/<id>`), and the feedback board's posts
+(the filter above the list), show the list with the one picked beside it.
 
 - **Fix:** first a popup where Bolt, the builder, takes a quick read-only
   look at the code (`fix-plan.ts`, guide `packages/skills/guides/fix-plan.md`)
@@ -97,16 +120,17 @@ Sprocket can also send a signal on, to the builder or to Doodle.
 
 ## Where it lives
 
-| Part             | Where                                                                                                                                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan before Fix), `sort.ts` (Sieve's suggestions), `index.ts` (its plug) |
-| The suggestions  | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                     |
-| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                |
-| The page         | `packages/dashboard/src/extensions/signals/` (`suggestions.tsx`: Sieve's suggestions)                                                                                                                                          |
+| Part             | Where                                                                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `index.ts` (its plug) |
+| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                            |
+| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                       |
+| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                             |
 
 ## Checked and not checked
 
 Checked by tests: the sync, taking events in, the "already" check, Fix,
-Explore and Dismiss (`signals.test.ts`), and Sieve's sorting and a group's
-buttons (`sort.test.ts`). Not checked: how well Sieve groups real signals;
-that rests on its guide.
+Explore and Dismiss (`signals.test.ts`), and Sieve going through them,
+Bolt's plans, the menu and a thing's buttons (`sort.test.ts`). Not
+checked: how well Sieve groups and judges real signals; that rests on its
+guide.

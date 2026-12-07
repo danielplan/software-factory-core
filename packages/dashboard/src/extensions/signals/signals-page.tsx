@@ -1,30 +1,22 @@
 // Signals: what the live app reported, typed by where it came from (bug,
-// feature request, feedback). The new ones in a list, the one picked beside
-// it (#signals/<id>) with Fix, Explore (or Add to an exploration it is
-// already about) and Dismiss. A handled signal leaves the list; it stays on
+// feature request, feedback). The new ones as a plain list that Sieve can
+// go through (sieve-view.tsx). A signal's own address (#signals/<id>), and
+// the feedback board's posts, show the list with the one picked beside it,
+// with Fix, Explore (or Add to an exploration it is already about) and
+// Dismiss. A handled signal leaves the list; it stays on
 // its persona and, once explored, on its exploration. The header says when
 // the live app was last read, with Sync now. On a phone the list and the
 // picked signal are two screens, with a link back to the list.
 
 import { Link, useNavigate } from "react-router";
-import { ChevronLeft, FlaskConical, Wrench, X } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  messageOf,
-  post,
-  type SignalRow,
-  type SignalsView,
-} from "@/api/client";
+import type { SignalRow, SignalsView } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Markdown } from "@/components/markdown";
 
-import { Already } from "./already";
-import { FixDialog } from "./fix-dialog";
-import { FeedbackExtras } from "./feedback-extras";
 import {
   Filter,
   SentDetail,
@@ -34,23 +26,12 @@ import {
 import { isSent, type Listed, signalPath, SignalList } from "./signal-list";
 import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
-import { CARD, FaceOf, Head, Toast, TypeChip } from "@/components/page-bits";
-import { ReproOf } from "./repro";
-import { StepOf } from "./step";
-import { Suggestions } from "./suggestions";
+import { CARD, Head, Toast } from "@/components/page-bits";
+import { SieveView } from "./sieve-view";
+import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
-import {
-  type Act,
-  agoOf,
-  doneWords,
-  exploreWords,
-  nextAfter,
-  primaryOf,
-  shownOf,
-  syncLine,
-  whoOf,
-} from "@/lib/signals-view";
+import { nextAfter, shownOf, syncLine } from "@/lib/signals-view";
 
 export function SignalsPage({
   open,
@@ -59,29 +40,13 @@ export function SignalsPage({
   const { data, problem } = useSignals();
   const [said, say] = useState<string | null>(null);
   const t = useTranslation().t;
-  const now = new Date();
   return (
     <>
-      <Head
-        title={t("shell.pages.signals")}
-        right={
-          data?.sync.connected ? (
-            <>
-              <span className="text-[12.5px] text-muted-foreground">
-                {syncLine(data.sync, now, t)}
-              </span>
-              <SyncNow onSaid={say} />
-            </>
-          ) : undefined
-        }
-      />
       {problem && <ProblemBox title={t("signals.cannotRead")} text={problem} />}
       {data?.sync.problem && (
         <ProblemBox title={t("signals.syncFailed")} text={data.sync.problem} />
       )}
-      {data && (
-        <Shown data={data} app={app} open={open} now={now} onSaid={say} />
-      )}
+      {data && <Body data={data} app={app} open={open} onSaid={say} />}
       {said && (
         <Toast
           text={said}
@@ -94,7 +59,95 @@ export function SignalsPage({
   );
 }
 
-// Sieve's suggestions and the new signals; before launch, the personas in a test and, with no
+// The new signals with Sieve (sieve-view.tsx); a signal picked, or only
+// the feedback board's posts, as the list with the one picked beside it.
+function Body({
+  data,
+  app,
+  open,
+  onSaid,
+}: Readonly<{
+  data: SignalsView;
+  app: string;
+  open: string | null;
+  onSaid: (said: string) => void;
+}>) {
+  const t = useTranslation().t;
+  const now = new Date();
+  const synced = data.sync.connected && (
+    <Synced sync={data.sync} now={now} onSaid={onSaid} />
+  );
+  const { only, sent, filter } = useFeedbackFilter(data);
+  if (open === null && !only && data.signals.length > 0)
+    return (
+      <SieveView
+        data={data}
+        now={now}
+        right={synced}
+        above={filter && <div className="mb-4">{filter}</div>}
+        below={
+          !data.sync.connected && (
+            <div className="mt-4">
+              <BeforeLaunch app={app} tests={data.tests} empty={false} />
+            </div>
+          )
+        }
+        onSaid={onSaid}
+      />
+    );
+  return (
+    <>
+      <Head title={t("shell.pages.signals")} right={synced} />
+      <Shown
+        data={data}
+        app={app}
+        open={open}
+        now={now}
+        only={only}
+        sent={sent}
+        filter={filter}
+        onSaid={onSaid}
+      />
+    </>
+  );
+}
+
+// When the live app was last read, with Sync now.
+function Synced({
+  sync,
+  now,
+  onSaid,
+}: Readonly<{
+  sync: SignalsView["sync"];
+  now: Date;
+  onSaid: (said: string) => void;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <>
+      <span className="text-[12.5px] text-muted-foreground">
+        {syncLine(sync, now, t)}
+      </span>
+      <SyncNow onSaid={onSaid} />
+    </>
+  );
+}
+
+// The feedback board's posts and what this person sent, with the filter
+// that shows only them.
+function useFeedbackFilter(data: SignalsView) {
+  const [only, setOnly] = useState(false);
+  const sent = useSentSignals();
+  const feedback = data.signals.filter((one) => one.source === "feedback");
+  const count = feedback.length + sent.length;
+  const filter = count > 0 && (
+    <Filter feedback={only} count={count} onPick={setOnly} />
+  );
+  return { only, sent, filter };
+}
+
+// A signal picked, or the feedback board's posts: the list with the one
+// picked beside it; before launch, the personas in a test and, with no
 // signal yet, where the first come from; after it, with none, that all is
 // quiet.
 function Shown({
@@ -102,18 +155,21 @@ function Shown({
   app,
   open,
   now,
+  only,
+  sent,
+  filter,
   onSaid,
 }: Readonly<{
   data: SignalsView;
   app: string;
   open: string | null;
   now: Date;
+  only: boolean;
+  sent: SentSignal[];
+  filter: ReactNode;
   onSaid: (said: string) => void;
 }>) {
-  const sent = useSentSignals();
-  const [only, setOnly] = useState(false);
   const feedback = data.signals.filter((one) => one.source === "feedback");
-  const count = feedback.length + sent.length;
   const before = !data.sync.connected && (
     <BeforeLaunch
       app={app}
@@ -124,14 +180,7 @@ function Shown({
   if (data.signals.length + sent.length > 0)
     return (
       <div className="grid gap-4">
-        {!only && (
-          <Suggestions
-            sorting={data.sorting}
-            signals={data.signals}
-            onSaid={onSaid}
-          />
-        )}
-        {count > 0 && <Filter feedback={only} count={count} onPick={setOnly} />}
+        {filter}
         <Board
           signals={only ? feedback : data.signals}
           sent={sent}
@@ -208,102 +257,5 @@ function Board({
         )}
       </div>
     </div>
-  );
-}
-
-// A button pressed on a signal: busy meanwhile, then what it did, or why
-// it could not.
-function useAct(
-  signal: SignalRow,
-  onDone: (said: string) => void,
-  onFailed: (said: string) => void,
-) {
-  const [busy, setBusy] = useState<Act | null>(null);
-  const t = useTranslation().t;
-  const act = (what: Act) => {
-    setBusy(what);
-    post(`/api/kobble/signals/${what}`, { id: signal.id }).then(
-      (answer) => {
-        onDone(doneWords(what, signal, answer, t));
-      },
-      (error: unknown) => {
-        setBusy(null);
-        onFailed(messageOf(error));
-      },
-    );
-  };
-  return { busy, act };
-}
-
-function SignalDetail({
-  signal,
-  now,
-  onDone,
-  onFailed,
-}: Readonly<{
-  signal: SignalRow;
-  now: Date;
-  onDone: (said: string) => void;
-  onFailed: (said: string) => void;
-}>) {
-  const { busy, act } = useAct(signal, onDone, onFailed);
-  const [fixing, setFixing] = useState(false);
-  const t = useTranslation().t;
-  const primary = primaryOf(signal);
-  const button = (what: Act, words: string, dark: boolean) => (
-    <Button
-      variant={dark ? "default" : "ring"}
-      size="pill"
-      busy={busy === what}
-      disabled={busy !== null}
-      className={cn(what === "dismiss" && "ml-auto")}
-      onClick={() => {
-        if (what === "fix") setFixing(true);
-        else act(what);
-      }}
-    >
-      {what === "fix" && <Wrench aria-hidden />}
-      {what === "explore" && <FlaskConical aria-hidden />}
-      {what === "dismiss" && <X aria-hidden />}
-      {words}
-    </Button>
-  );
-  return (
-    <article
-      aria-label={t("signals.signal", { id: signal.id })}
-      className={cn(CARD, "px-7 py-[26px] max-sm:px-5")}
-    >
-      <header className="flex items-center gap-2.5">
-        <FaceOf face={signal.personaFace} size={36} />
-        <span className="grid min-w-0 flex-1">
-          <span className="truncate font-semibold">{whoOf(signal, t)}</span>
-          <span className="text-[12.5px] text-muted-foreground">
-            {t(`words.sources.${signal.source}`)} · {agoOf(signal.at, now, t)}
-          </span>
-        </span>
-        <TypeChip type={signal.type} />
-      </header>
-      <div className="mt-5 mb-[22px] text-base leading-normal tracking-[-0.01em]">
-        <Markdown text={signal.text} />
-        <StepOf signal={signal} link />
-        <ReproOf signal={signal} />
-      </div>
-      {signal.source === "feedback" && <FeedbackExtras signal={signal} />}
-      <Already signal={signal} />
-      {fixing && (
-        <FixDialog
-          ids={[signal.id]}
-          text={signal.text}
-          onClose={setFixing}
-          onDone={onDone}
-          onFailed={onFailed}
-        />
-      )}
-      <div className="flex flex-wrap gap-2.5">
-        {button("fix", t("signals.fix"), primary === "fix")}
-        {button("explore", exploreWords(signal, t), primary === "explore")}
-        {button("dismiss", t("signals.dismiss"), false)}
-      </div>
-    </article>
   );
 }

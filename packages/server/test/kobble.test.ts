@@ -417,6 +417,8 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           sorting: false,
           at: null,
           groups: [],
+          planning: [],
+          done: [],
           unsorted: 0,
           problem: null,
         },
