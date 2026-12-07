@@ -93,7 +93,11 @@
     "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
     "takeOff": "Toglilo",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "addPicture": "Aggiungi un'immagine",
+    "removePicture": "Togli l'immagine",
+    "picture": "Immagine {{n}}",
+    "onlyPictures": "Nella chat vanno solo immagini: PNG, JPEG, GIF o WebP, fino a 3,7 MB."
   },
   "stopped": {
     "signedOut": "Claude Code non ha effettuato l’accesso",

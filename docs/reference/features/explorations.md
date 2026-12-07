@@ -247,6 +247,19 @@ so in a full message with its words. A quiet line in the chat shows its
 thing on the board the same way Doodle points at one: the board moves to
 it and rings it (`show-on-board.tsx`).
 
+**Pictures in the chat.** The team can put pictures in a message, to show
+what they mean ("this, not that"): pasted into the box, dropped on it, or
+chosen with the picture button beside the microphone. They show small above
+the words until sent, each with a way to take it off, and in the sent
+message as small pictures that open full size (`chat-pictures.tsx`). A
+message may be pictures alone. As on the board, only PNG, JPEG, GIF or
+WebP up to 3.7 MB go, at most six a message. They are kept in the
+exploration's `pictures/` folder, their names with the message in
+`conversation.md` (`<!-- pictures: [...] -->`). Doodle is told their paths
+with the words, reads them to see them, and says in words what one shows
+when a change for Tinker comes from it, since Tinker works in its own copy
+(`chat-pictures.ts`).
+
 ## While Doodle reads
 
 The chat shows what Doodle does, step by step, in the line under its

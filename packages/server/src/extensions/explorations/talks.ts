@@ -34,6 +34,7 @@ import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
+import { picturesLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
 
@@ -153,23 +154,26 @@ export class ExplorationTalks {
     text: string,
     attached: string[] = [],
     spokenIn?: string,
+    pictures: string[] = [],
   ): Promise<void> {
     const board = this.options.store().board(id);
     const named = attached.flatMap((thing) => {
       const found = board.things.find((one) => one.id === thing);
       return found ? [`${found.kind} ${found.id}`] : [];
     });
-    const more =
+    let more =
       named.length > 0
         ? `\n\n(They attached, from the board: ${named.join(", ")}.)`
         : "";
+    more += picturesLine(this.options.store(), id, pictures);
     // "@Expert …": the Expert answers; Doodle takes no turn for it.
     if (/@expert\b/i.test(text)) {
-      this.talk(id).post({ from: "owner", text: text.trim() });
+      const kept = pictures.length > 0 ? { pictures } : {};
+      this.talk(id).post({ from: "owner", text: text.trim(), ...kept });
       this.expert.ask(id, text);
       return;
     }
-    const said = this.talk(id).heard(text, more);
+    const said = this.talk(id).heard(text, more, pictures);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
   }

@@ -50,6 +50,7 @@ export function PromptInputTextarea({
   onText,
   onSend,
   inputRef,
+  ready,
   className,
   ...props
 }: Readonly<
@@ -57,6 +58,9 @@ export function PromptInputTextarea({
     text: string;
     onText: (text: string) => void;
     onSend: () => void;
+    // Whether Enter sends: when there are words, unless said otherwise
+    // (pictures may go without words).
+    ready?: boolean;
     inputRef?: RefObject<HTMLTextAreaElement | null>;
   }
 >) {
@@ -79,7 +83,7 @@ export function PromptInputTextarea({
       onKeyDown={(event) => {
         if (event.key !== "Enter" || event.shiftKey) return;
         event.preventDefault();
-        if (text.trim()) onSend();
+        if (ready ?? text.trim() !== "") onSend();
       }}
       className={cn(
         "max-h-48 min-h-11 overflow-y-auto px-3 py-2.5 text-[13px] leading-relaxed placeholder:text-muted-foreground",

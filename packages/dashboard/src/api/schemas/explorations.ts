@@ -170,6 +170,8 @@ const saidSchema = z.object({
   reply: expertReplySchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),
+  // The pictures the team put in a message of theirs (file names).
+  pictures: z.array(z.string()).optional(),
 });
 
 // The conversation with the kobold, and Tinker.

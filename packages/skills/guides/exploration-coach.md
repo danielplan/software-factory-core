@@ -346,7 +346,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
     prototypes, the team tells you which one to build and you mark it
     (`agree`);
 - a **picture** a person pasted or dragged in, with a short title. Read its
-  file to see it; only people add or remove pictures;
+  file to see it; only people add or remove pictures. Pictures put in a
+  chat message come with their words, their paths given: read them before
+  you answer;
 - what the team draws and adds themselves, marked "the team's own" in the
   board: a one-line **note**, a **link** (its title, site and preview
   picture, and a photo of the page once taken), a **sketch** card and **pen marks** on a card. A sketch and the
