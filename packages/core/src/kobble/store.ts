@@ -16,7 +16,8 @@
 //
 // The signals stay on this computer, out of git (ignored.ts), and with them
 // signals/.sync.json, where this computer last read the live app
-// (read-position.ts). So do a local board's cards and merge requests: they
+// (read-position.ts), and signals/.sorting.json, what Sieve last suggested
+// for them (sorting.ts). So do a local board's cards and merge requests: they
 // belong to this computer.
 //
 // The files are JSON, not Markdown with front matter: the platform reads and
@@ -58,6 +59,7 @@ import {
 import * as local from "./local-work.ts";
 import { type PlanCard, planCardSchema } from "./plan.ts";
 import { readPosition, savePosition, type SyncState } from "./read-position.ts";
+import { readSorting, saveSorting } from "./sorting.ts";
 import {
   BOARD_FILE_NAME,
   type Board,
@@ -69,6 +71,7 @@ import {
   type Heard,
   type KobbleSignal,
   kobbleSignalSchema,
+  type Sorting,
 } from "./schemas.ts";
 import { type PersonaTest, personaTestSchema } from "./persona-tests.ts";
 import { type World, worldSchema } from "./world.ts";
@@ -198,6 +201,16 @@ export class KobbleStore {
   saveSync(state: SyncState): void {
     ignoreSignals(this.factory);
     savePosition(this.root, state);
+  }
+
+  // What Sieve last suggested for the new signals (sorting.ts).
+  sorting(): Sorting {
+    return readSorting(this.root);
+  }
+
+  saveSorting(sorting: Sorting): void {
+    ignoreSignals(this.factory);
+    saveSorting(this.root, sorting);
   }
 
   // An exploration's canvas; an empty one before anything is on it.

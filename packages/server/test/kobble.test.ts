@@ -413,6 +413,13 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
         personas: plugs.personas.all(),
         tests: plugs.tests.now(),
         column: (issue) => columnOf(issue, work),
+        sorting: {
+          sorting: false,
+          at: null,
+          groups: [],
+          unsorted: 0,
+          problem: null,
+        },
       },
     );
     assert.equal(

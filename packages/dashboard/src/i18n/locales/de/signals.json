@@ -45,6 +45,31 @@
     "send": "Eine Persona testen",
     "inTest": "Im Test"
   },
+  "sieve": {
+    "title": "Sieves Vorschläge",
+    "lead": "Was zusammengehört und was damit zu tun ist. Das Erste, das ihr angehen solltet, steht oben.",
+    "sorting_one": "Sieve sortiert {{count}} neues Signal",
+    "sorting_other": "Sieve sortiert {{count}} neue Signale",
+    "unsorted_one": "{{count}} neues Signal ist noch nicht sortiert.",
+    "unsorted_other": "{{count}} neue Signale sind noch nicht sortiert.",
+    "sortNow": "Sortieren",
+    "sortAgain": "Neu sortieren",
+    "failed": "Sieve konnte die Signale nicht sortieren",
+    "suggest": {
+      "fix": "Mit einer Karte beheben",
+      "explore": "Erkunden",
+      "dismiss": "Verwerfen",
+      "wait": "Warten"
+    },
+    "suggests": "Sieve schlägt vor: {{what}}",
+    "fix": "Beheben",
+    "explore": "Erkunden",
+    "addTo": "Zu {{id}} hinzufügen",
+    "dismiss": "Verwerfen",
+    "later": "Nicht jetzt",
+    "setAside": "Zurückgestellt. Die Signale bleiben in der Liste.",
+    "group": "Vorschlag: {{title}}"
+  },
   "fixPlan": {
     "title": "Das beheben",
     "looking": "Bolt schaut sich den Code an…",

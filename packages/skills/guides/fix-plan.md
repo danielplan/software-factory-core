@@ -10,7 +10,9 @@ not plan the whole change.
 You get the signal (what the person said, where it came from), where it
 happened when a test found it (what they did, what they expected, what
 they said), and, when asked again, your plan before and the team's
-correction.
+correction. Sometimes it is a group of signals Sieve put together: then
+one plan and one card answer them all, and the plan says how each is
+answered.
 
 - **What happens**: what goes wrong for the person, in one or two plain
   sentences, from their side.

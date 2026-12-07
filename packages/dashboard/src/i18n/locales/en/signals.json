@@ -45,6 +45,31 @@
     "send": "Test a persona",
     "inTest": "In a test"
   },
+  "sieve": {
+    "title": "Sieve's suggestions",
+    "lead": "What belongs together, and what to do with it. The first to take on is at the top.",
+    "sorting_one": "Sieve is sorting {{count}} new signal",
+    "sorting_other": "Sieve is sorting {{count}} new signals",
+    "unsorted_one": "{{count}} new signal is not sorted yet.",
+    "unsorted_other": "{{count}} new signals are not sorted yet.",
+    "sortNow": "Sort them",
+    "sortAgain": "Sort again",
+    "failed": "Sieve could not sort the signals",
+    "suggest": {
+      "fix": "Fix with one card",
+      "explore": "Explore",
+      "dismiss": "Dismiss",
+      "wait": "Wait"
+    },
+    "suggests": "Sieve suggests: {{what}}",
+    "fix": "Fix",
+    "explore": "Explore",
+    "addTo": "Add to {{id}}",
+    "dismiss": "Dismiss",
+    "later": "Not now",
+    "setAside": "Set aside. Its signals stay in the list.",
+    "group": "Suggestion: {{title}}"
+  },
   "fixPlan": {
     "title": "Fix this",
     "looking": "Bolt is looking at the code…",

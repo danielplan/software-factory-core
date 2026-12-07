@@ -2,13 +2,15 @@
 // code and says what it would do (what happens, the likely cause, what it
 // would change, how we will know); Looks right makes the card with that
 // plan, Change asks Bolt to change the plan, Cancel makes nothing. The card
-// is made once: the button stays busy until GitHub answers.
+// is made once: the button stays busy until GitHub answers. For one
+// signal, or for a group Sieve suggested fixing together: one plan, one
+// card.
 
 import { Wrench } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post, type SignalRow } from "@/api/client";
+import { messageOf, post } from "@/api/client";
 import { type FixPlan, fixPlanAnswerSchema } from "@/api/schemas/signals";
 import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
@@ -19,7 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { KOBOLDS } from "@/lib/kobolds";
-import { doneWords } from "@/lib/signals-view";
+import { fixedWords } from "@/lib/signals-view";
 
 const bolt = KOBOLDS.find((kobold) => kobold.id === "builder");
 
@@ -27,16 +29,17 @@ const SECTION =
   "text-[12px] font-semibold tracking-wide text-muted-foreground uppercase";
 
 // Asks Bolt for a plan (again, with a correction).
-const askPlan = (id: string, before?: FixPlan, correction?: string) =>
+const askPlan = (ids: string[], before?: FixPlan, correction?: string) =>
   post<unknown>("/api/kobble/signals/fix-plan", {
-    id,
+    ids,
     before,
     correction,
   }).then((answer) => fixPlanAnswerSchema.parse(answer).plan);
 
-// Bolt's plan for the signal: asked for once the popup opens, and again
+// Bolt's plan for the signals: asked for once the popup opens, and again
 // with a correction.
-function useFixPlan(id: string) {
+function useFixPlan(ids: string[]) {
+  const key = ids.join(" ");
   const [plan, setPlan] = useState<FixPlan | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [looking, setLooking] = useState(true);
@@ -51,9 +54,9 @@ function useFixPlan(id: string) {
         setLooking(false);
       },
     );
-  // Asked once, when the popup opens (for its signal).
+  // Asked once, when the popup opens (for its signals).
   useEffect(() => {
-    void askPlan(id).then(
+    void askPlan(key.split(" ")).then(
       (next) => {
         setPlan(next);
         setLooking(false);
@@ -63,35 +66,38 @@ function useFixPlan(id: string) {
         setLooking(false);
       },
     );
-  }, [id]);
+  }, [key]);
   const again = (correction?: string) => {
     setLooking(true);
     setProblem(null);
-    return settle(askPlan(id, plan ?? undefined, correction));
+    return settle(askPlan(ids, plan ?? undefined, correction));
   };
   return { plan, problem, looking, again };
 }
 
 export function FixDialog({
-  signal,
+  ids,
+  text,
   onClose,
   onDone,
   onFailed,
 }: Readonly<{
-  signal: SignalRow;
+  // The signal, or the group's signals, and what the popup says they are.
+  ids: string[];
+  text: string;
   // Told false when the popup closes without a card.
   onClose: (open: false) => void;
   onDone: (said: string) => void;
   onFailed: (said: string) => void;
 }>) {
   const t = useTranslation().t;
-  const fix = useFixPlan(signal.id);
+  const fix = useFixPlan(ids);
   const [making, setMaking] = useState(false);
   const make = () => {
     setMaking(true);
-    post("/api/kobble/signals/fix", { id: signal.id, plan: fix.plan }).then(
+    post("/api/kobble/signals/fix", { ids, plan: fix.plan }).then(
       (answer) => {
-        onDone(doneWords("fix", signal, answer, t));
+        onDone(fixedWords(answer, ids[0] ?? "", t));
       },
       (error: unknown) => {
         setMaking(false);
@@ -112,7 +118,7 @@ export function FixDialog({
           {t("signals.fixPlan.title")}
         </DialogTitle>
         <DialogDescription className="text-[13.5px] text-foreground-2">
-          {signal.text}
+          {text}
         </DialogDescription>
         <Looking fix={fix} />
         <Choices fix={fix} making={making} onMake={make} onClose={onClose} />

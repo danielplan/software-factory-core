@@ -37,6 +37,7 @@ import { BeforeLaunch } from "./before-launch";
 import { CARD, FaceOf, Head, Toast, TypeChip } from "@/components/page-bits";
 import { ReproOf } from "./repro";
 import { StepOf } from "./step";
+import { Suggestions } from "./suggestions";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
 import {
@@ -93,7 +94,7 @@ export function SignalsPage({
   );
 }
 
-// The new signals; before launch, the personas in a test and, with no
+// Sieve's suggestions and the new signals; before launch, the personas in a test and, with no
 // signal yet, where the first come from; after it, with none, that all is
 // quiet.
 function Shown({
@@ -123,6 +124,13 @@ function Shown({
   if (data.signals.length + sent.length > 0)
     return (
       <div className="grid gap-4">
+        {!only && (
+          <Suggestions
+            sorting={data.sorting}
+            signals={data.signals}
+            onSaid={onSaid}
+          />
+        )}
         {count > 0 && <Filter feedback={only} count={count} onPick={setOnly} />}
         <Board
           signals={only ? feedback : data.signals}
@@ -284,7 +292,8 @@ function SignalDetail({
       <Already signal={signal} />
       {fixing && (
         <FixDialog
-          signal={signal}
+          ids={[signal.id]}
+          text={signal.text}
           onClose={setFixing}
           onDone={onDone}
           onFailed={onFailed}

@@ -18,8 +18,9 @@
   never tried again on every reading. (The in-card reply was later replaced
   by Ask Sprocket.)
 - **Sieve looked stuck.** The page showed Sieve "Sorting 2 new signals"
-  for as long as new signals waited, though nothing sorts them on its own:
-  a person does (Fix, Explore, Dismiss). Meanwhile one-off runs (Bolt's
+  for as long as new signals waited, though nothing sorted them then: a
+  person did (Fix, Explore, Dismiss). Since decision 0051 Sieve sorts, and
+  is shown at work only while that run goes on. Meanwhile one-off runs (Bolt's
   quick look before Fix, the spec writer, the Expert, a test's day) kept
   their Claude Code open for 15 minutes waiting for a turn that never
   comes. Keep: a kobold is shown at work only while something of its own

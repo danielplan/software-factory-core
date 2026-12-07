@@ -10,6 +10,7 @@ import {
   signalRows,
 } from "../../kobble/signal-rows.ts";
 import type { TestNow } from "../../plugs/tests.ts";
+import type { SortingView } from "./sort.ts";
 import type { SyncView } from "./sync.ts";
 
 export type SignalsView = {
@@ -19,6 +20,8 @@ export type SignalsView = {
   sync: SyncView;
   // The tests running or waiting.
   tests: TestNow[];
+  // Sieve's suggestions for the new signals.
+  sorting: SortingView;
 };
 
 // What the page shows beside the signals, from the other extensions: none
@@ -28,6 +31,7 @@ export type Around = {
   tests: TestNow[];
   // The column of an issue ("#41") on the board, in words.
   column: (issue: string) => string | null;
+  sorting: SortingView;
 };
 
 export function signalsView(
@@ -47,6 +51,7 @@ export function signalsView(
     counts: { new: fresh.length },
     sync,
     tests: around.tests,
+    sorting: around.sorting,
   };
 }
 

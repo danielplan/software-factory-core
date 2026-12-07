@@ -96,9 +96,14 @@ export function testerNow(
     : m("meet.now.testers", { count: personas.length });
 }
 
-// Sieve does not sort on its own yet: new signals wait for a person, so they
-// are said as what waits, never as work going on (a kobold shown at work
-// with nothing running looks stuck).
+// Sieve at work only while a sort really runs (a kobold shown at work with
+// nothing running looks stuck): count is the signals it sorts, none when it
+// rests; otherwise the new signals that wait for a person to decide on its
+// suggestions.
+export function sorterNow(count: number, m: Words = ENGLISH): string | null {
+  return count > 0 ? m("meet.now.sorter", { count }) : null;
+}
+
 export function sorterLast(count: number, m: Words = ENGLISH): string | null {
   return count > 0 ? m("meet.last.sorter", { count }) : null;
 }

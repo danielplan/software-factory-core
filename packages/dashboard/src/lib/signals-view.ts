@@ -171,16 +171,19 @@ export function lookAgainWords(
 export type Act = "fix" | "explore" | "dismiss";
 
 // What a button did, in words.
+// What Fix did: the card the signal (or group) went to.
+export function fixedWords(answer: unknown, id: string, m: Words = W): string {
+  const fixed = (answer as { signal?: { to: string | null } }).signal?.to;
+  return m("words.done.fixed", { id: fixed ?? id });
+}
+
 export function doneWords(
   act: Act,
   signal: SignalRow,
   answer: unknown,
   m: Words = W,
 ): string {
-  if (act === "fix") {
-    const fixed = (answer as { signal: { to: string | null } }).signal.to;
-    return m("words.done.fixed", { id: fixed ?? signal.id });
-  }
+  if (act === "fix") return fixedWords(answer, signal.id, m);
   if (act === "dismiss") return m("words.done.dismissed");
   const { exploration } = answer as { exploration: { id: string } };
   return signal.already?.kind === "exploration"

@@ -18,7 +18,7 @@ which is the core's. Their names, hats and colours are in
 | Expert   | speaks up in an exploration's chat when it matters       | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`            | none: it reads, read-only (`packages/server/src/extensions/explorations/expert.ts`) |
 | Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                             |
 | Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                 |
-| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | —                                             | —                                                                                   |
+| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`            | none: it reads, read-only (`packages/server/src/extensions/signals/sort.ts`)        |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -32,8 +32,8 @@ People meet the team without asking who is who
   and under it, in grey, what it does and what that means for you ("Making
   variant A to try · about 2 min · nothing to do until it's ready"). Tinker's
   is on a prototype card being made, Bolt's on a Factory card being built,
-  Mimic's on a test's page. Sieve has none: the Signals page shows the
-  signals themselves, with nothing for Sieve to say there. Doodle's chat
+  Mimic's on a test's page. Sieve's is its suggestions at the top of the
+  Signals page. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
   Bolt has none on the Factory board: a card being built shows only its
   Building mark and light, and the page's header says "Building 1 card".
@@ -85,11 +85,13 @@ place in the sidebar: it lives only in the chat, its face drawn there
   merges.
 - **Mimic** uses the app only through a browser, on this computer, never the
   live app.
-- **Sieve** today only matches the feedback board's posts to personas; the
-  "already" check for new signals is a plain rule
-  (`packages/core/src/kobble/already.ts`). Sorting the new signals is left
-  to a person, so Sieve is never shown at work on them: it rests, and its
-  card says how many wait for you on Signals.
+- **Sieve** suggests how to sort the new signals: groups that one change
+  answers, each with fix, explore, dismiss or wait, the first to take on
+  first. It only suggests; a person decides, group by group
+  ([decision 0051](../decisions/0051-sieve-suggests-how-to-sort-the-signals.md)).
+  It is shown at work only while it sorts; otherwise its card says how
+  many new signals wait for you. It also matches the feedback board's
+  posts to personas.
 
 ## Without a face
 
