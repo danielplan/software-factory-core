@@ -81,6 +81,8 @@ export type JobsOptions = {
   // The file each job's run is kept in, step by step (build-runs.ts).
   runs?: string;
   now?: () => Date;
+  // This factory's name (claim.ts), written in its starts.
+  builder?: string;
 };
 
 // Where one job works: its lane's copy, and how many cards there are at once.
@@ -197,6 +199,7 @@ export class Jobs {
       ...(this.options.signals ? { signals: this.options.signals } : {}),
       now: () => this.now(),
       passedBefore,
+      ...(this.options.builder ? { me: this.options.builder } : {}),
     });
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())

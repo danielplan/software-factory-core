@@ -29,6 +29,7 @@ import { readBoard } from "../../../connect/board-file.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { runsFileIn } from "./build-runs.ts";
+import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
 import { sweepFor, sweepingAfterMerges } from "./sweep.ts";
 import {
@@ -90,7 +91,10 @@ export function workFor(
       },
       name,
     );
+  // The factory's name: two factories on one board never build one card.
+  const builder = builderIdIn(copies);
   const jobs = new Jobs({
+    builder,
     cards: found.cards,
     codeHost,
     claude,
@@ -105,6 +109,7 @@ export function workFor(
     ...(browser ? { browser } : {}),
   });
   const work = new BoardWork({
+    builder,
     cards: found.cards,
     // Worktrees beside the project whose pull request was merged go.
     pullRequests: sweepingAfterMerges(
