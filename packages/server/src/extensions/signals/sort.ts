@@ -40,6 +40,10 @@ const answerSchema = z.object({
       kind: z.enum(["handoff", "explore", "later"]),
       card: z.number().int().positive().nullable().catch(null),
       exploration: z.string().trim().min(1).nullable().catch(null),
+      // Going through new ones: the thing already there it belongs to, or
+      // the one it comes before.
+      joins: z.string().trim().min(1).nullable().catch(null).default(null),
+      before: z.string().trim().min(1).nullable().catch(null).default(null),
     }),
   ),
 });
@@ -52,6 +56,9 @@ export type SortInput = {
   explorations: Pick<Exploration, "id" | "title">[];
   cards: OpenCard[];
   handled: KobbleSignal[];
+  // The things already on the page, when it goes through new ones after
+  // the first time.
+  things: Pick<SortGroup, "id" | "title" | "kind">[];
 };
 
 function signalText(signal: KobbleSignal, test: PersonaTest | null): string {
@@ -78,8 +85,14 @@ function promptOf(input: SortInput): string {
     (one) => `#${String(one.number)}: ${one.title}`,
   );
   const open = input.explorations.map((one) => `${one.id}: ${one.title}`);
+  const things = input.things.map(
+    (one) => `${one.id} (${one.kind}): ${one.title}`,
+  );
   return [
     `The new signals:\n\n${signals.join("\n\n")}`,
+    ...(things.length
+      ? [`The things already on the page, the first first:\n${listed(things)}`]
+      : []),
     `The open cards on the board:\n${listed(cards)}`,
     `The open explorations:\n${listed(open)}`,
     `Signals handled before, the last first:\n${listed(handled)}`,
@@ -96,48 +109,82 @@ function parsed(said: string): z.infer<typeof answerSchema> {
   }
 }
 
-// Sieve's things, checked: each new signal in one thing at most, signals
-// it was not given left out, a card or exploration it was not given
-// dropped, and the things numbered in Sieve's order.
-export function groupsOf(said: string, input: SortInput): SortGroup[] {
-  const given = new Set(input.signals.map(({ signal }) => signal.id));
+// What Sieve made of the new signals: new things, the signals added to a
+// thing already there, and where each new thing goes among those.
+export type Sorted = {
+  groups: SortGroup[];
+  joins: Map<string, string[]>;
+  before: Map<string, string>;
+};
+
+const numberOf = (id: string) => Number(id.slice(2));
+
+type Said = z.infer<typeof answerSchema>["things"][number];
+
+// A new thing from what Sieve said, with only the card or exploration it
+// was given.
+function groupOf(
+  thing: Said,
+  id: string,
+  signals: string[],
+  input: SortInput,
+): SortGroup {
   const cards = new Set(input.cards.map((one) => one.number));
   const open = new Set(input.explorations.map((one) => one.id));
+  const card = thing.kind === "handoff" ? thing.card : null;
+  const exploration = thing.kind === "explore" ? thing.exploration : null;
+  return {
+    id,
+    title: thing.title,
+    why: thing.why,
+    signals,
+    kind: thing.kind,
+    card: card !== null && cards.has(card) ? card : null,
+    exploration:
+      exploration !== null && open.has(exploration) ? exploration : null,
+    plan: null,
+    moved: false,
+    fresh: input.things.length ? signals : [],
+  };
+}
+
+// Sieve's things, checked: each new signal in one thing at most, signals
+// it was not given left out, a card, exploration or thing it was not given
+// dropped, and the new things numbered after the ones there, in Sieve's
+// order.
+export function sortedOf(said: string, input: SortInput): Sorted {
+  const given = new Set(input.signals.map(({ signal }) => signal.id));
+  const there = new Set(input.things.map((one) => one.id));
+  let next = Math.max(0, ...input.things.map((one) => numberOf(one.id)));
   const taken = new Set<string>();
-  const groups: SortGroup[] = [];
+  const sorted: Sorted = { groups: [], joins: new Map(), before: new Map() };
   for (const thing of parsed(said).things) {
     const signals = thing.signals.filter(
       (id) => given.has(id) && !taken.has(id),
     );
     if (signals.length === 0) continue;
     signals.forEach((id) => taken.add(id));
-    groups.push({
-      id: `G-${String(groups.length + 1)}`,
-      title: thing.title,
-      why: thing.why,
-      signals,
-      kind: thing.kind,
-      card:
-        thing.kind === "handoff" && thing.card && cards.has(thing.card)
-          ? thing.card
-          : null,
-      exploration:
-        thing.kind === "explore" &&
-        thing.exploration &&
-        open.has(thing.exploration)
-          ? thing.exploration
-          : null,
-      plan: null,
-      moved: false,
-    });
+    if (thing.joins && there.has(thing.joins)) {
+      const joined = sorted.joins.get(thing.joins) ?? [];
+      sorted.joins.set(thing.joins, [...joined, ...signals]);
+      continue;
+    }
+    next += 1;
+    const id = `G-${String(next)}`;
+    if (thing.before && there.has(thing.before))
+      sorted.before.set(id, thing.before);
+    sorted.groups.push(groupOf(thing, id, signals, input));
   }
-  return groups;
+  return sorted;
 }
+
+export const groupsOf = (said: string, input: SortInput): SortGroup[] =>
+  sortedOf(said, input).groups;
 
 export async function askSieve(
   options: { claude: Claude; project: string },
   input: SortInput,
-): Promise<SortGroup[]> {
+): Promise<Sorted> {
   const result = await options.claude.run({
     cwd: options.project,
     prompt: promptOf(input),
@@ -154,7 +201,33 @@ export async function askSieve(
     throw new Refused(
       `Sieve could not go through them: ${result.error ?? "no reason given"}.`,
     );
-  return groupsOf(result.text, input);
+  return sortedOf(result.text, input);
+}
+
+// The new things and the joined signals put among the things there: a
+// thing with new signals gets them (and its plan made again when it had
+// one), a new thing goes before the one Sieve named, else before the
+// first one kept for later.
+export function mergedOf(things: SortGroup[], sorted: Sorted): SortGroup[] {
+  const joined = things.map((one) => {
+    const added = sorted.joins.get(one.id) ?? [];
+    return {
+      ...one,
+      signals: [...one.signals, ...added],
+      fresh: added,
+      ...(added.length && one.plan ? { plan: null } : {}),
+    };
+  });
+  for (const group of sorted.groups) {
+    const before = sorted.before.get(group.id);
+    let at = joined.findIndex((one) =>
+      before ? one.id === before : one.kind === "later",
+    );
+    if (group.kind === "later" && !before) at = -1;
+    if (at === -1) joined.push(group);
+    else joined.splice(at, 0, group);
+  }
+  return joined;
 }
 
 // The signals handled before, the last first, as Sieve is shown them.

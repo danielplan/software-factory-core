@@ -1,11 +1,12 @@
-// What Sieve made of the new signals, as the agreed sketch draws it: what
-// was done already (Done, with links), Sieve's line, and one card per
-// thing, the most urgent first: its kind, what the signals share, one line
-// (why it is clear, the question to decide, or why later), the signals as
-// quotes, whose test it was, the ⋯ menu and one button. Only the first
-// thing's button is dark.
+// What Sieve made of the new signals, as the agreed sketch draws it (v8):
+// Sieve's line, one card per thing, the most urgent first: its kind, what
+// the signals share (+N new when Sieve just added some), one line (why it
+// is clear, the question to decide, or why later), the signals as quotes,
+// whose test it was, the ⋯ menu and one button; only the first thing's
+// button is dark. Under them, Done: a row per thing, the last first, with
+// where it went.
 
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,7 @@ import type { SortDone, SortGroup, SortingView } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
 import { Icon, PersonaOf, PillButton, SieveFace } from "./sieve-bits";
+import { DoneList, SieveSaid } from "./sieve-done";
 import { type MenuAct, ThingMenu } from "./sieve-menu";
 
 const KIND_COLOUR: Record<SortGroup["kind"], string> = {
@@ -26,10 +28,13 @@ const KIND_COLOUR: Record<SortGroup["kind"], string> = {
 export function Things({
   sorting,
   byId,
+  waiting,
   onSaid,
 }: Readonly<{
   sorting: SortingView;
   byId: Map<string, SignalRow>;
+  // New signals wait above, not gone through yet.
+  waiting: boolean;
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
@@ -38,11 +43,12 @@ export function Things({
   const first = groups.findIndex((one) => one.kind !== "later");
   return (
     <>
-      <DoneLine done={sorting.done} />
       {groups.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">
-          {t("signals.sieve.allDone")}
-        </p>
+        !waiting && (
+          <p className="py-10 text-center text-muted-foreground">
+            {t("signals.sieve.allDone")}
+          </p>
+        )
       ) : (
         <>
           <div className="mb-4 flex items-start gap-3">
@@ -52,10 +58,7 @@ export function Things({
                 {t("signals.sieve.name")}
               </b>
               {" · "}
-              {t("signals.sieve.found", {
-                things: t("signals.sieve.things", { count: groups.length }),
-                signals: t("signals.sieve.signals", { count: signals }),
-              })}
+              <SieveSaid groups={groups} signals={signals} />
             </p>
           </div>
           <div className="grid gap-3">
@@ -72,54 +75,8 @@ export function Things({
           </div>
         </>
       )}
+      <DoneList done={sorting.done} />
     </>
-  );
-}
-
-// The title's first words, for the Done line.
-const short = (title: string) => `${title.split(" ").slice(0, 4).join(" ")}…`;
-
-function DoneOne({ one }: Readonly<{ one: SortDone }>) {
-  const t = useTranslation().t;
-  const id = one.id ?? "";
-  const to = one.did === "exploration" ? `/explore/${id}` : "/build";
-  const link = (
-    <Link to={to} className="text-blue no-underline">
-      {id}
-    </Link>
-  );
-  if (one.did === "added")
-    return (
-      <span>
-        {t("signals.sieve.addedTo")} {link}
-      </span>
-    );
-  if (one.did === "dismissed")
-    return (
-      <span>
-        {t("signals.sieve.dismissed")} {short(one.title)}
-      </span>
-    );
-  return (
-    <span>
-      {link} {short(one.title)}
-    </span>
-  );
-}
-
-function DoneLine({ done }: Readonly<{ done: SortDone[] }>) {
-  const t = useTranslation().t;
-  if (done.length === 0) return null;
-  return (
-    <div className="mb-[14px] flex flex-wrap items-start gap-2 rounded-[12px] border border-border bg-panel px-[14px] py-2.5 text-[13px] text-[#3a4050]">
-      <b className="font-semibold text-foreground">{t("signals.sieve.done")}</b>
-      {done.map((one, index) => (
-        <span key={`${one.did}-${one.id ?? ""}-${String(index)}`}>
-          {index > 0 && " · "}
-          <DoneOne one={one} />
-        </span>
-      ))}
-    </div>
   );
 }
 
@@ -179,11 +136,16 @@ function Thing({
       </div>
       <h2 className="m-0 text-[16px] leading-[1.35] font-semibold tracking-[-0.005em]">
         {group.title}
+        {group.fresh.length > 0 && (
+          <span className="ml-2 inline-block rounded-full bg-wash px-2 py-px align-[2px] text-[12px] font-semibold text-blue">
+            {t("signals.sieve.plusNew", { count: group.fresh.length })}
+          </span>
+        )}
       </h2>
       <p className="mt-1 mb-0 text-[13.5px] text-muted-foreground">
         {whyOf(group, planning, t)}
       </p>
-      <Quotes signals={signals} />
+      <Quotes signals={signals} fresh={group.fresh} />
       <div className="mt-[14px] flex items-center gap-2.5">
         <span className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
           <PersonaOf signal={first} small />
@@ -200,7 +162,10 @@ function Thing({
   );
 }
 
-function Quotes({ signals }: Readonly<{ signals: SignalRow[] }>) {
+function Quotes({
+  signals,
+  fresh,
+}: Readonly<{ signals: SignalRow[]; fresh: string[] }>) {
   const t = useTranslation().t;
   return (
     <div className="mt-[14px] rounded-[12px] bg-surface px-[14px] py-1">
@@ -218,6 +183,12 @@ function Quotes({ signals }: Readonly<{ signals: SignalRow[] }>) {
                     number: signal.step.number,
                   })
                 : t(`signals.sieve.types.${signal.type}`)}
+              {fresh.includes(signal.id) && (
+                <span className="font-medium text-blue">
+                  {" · "}
+                  {t("signals.sieve.quoteNew")}
+                </span>
+              )}
             </span>
           </span>
         </div>
@@ -228,16 +199,21 @@ function Quotes({ signals }: Readonly<{ signals: SignalRow[] }>) {
 
 // What a thing's button and menu do, in words for the toast when it
 // failed.
+// Explore opens the exploration right away: its page starts a waiting one,
+// so Doodle begins from the signals.
 function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
   const act = (route: string, body: Record<string, unknown> = {}) => {
     setBusy(true);
-    post(`/api/kobble/signals/group/${route}`, {
+    post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
       group: group.id,
       ...body,
     }).then(
-      () => {
+      (said) => {
         setBusy(false);
+        const to = said.done?.did === "exploration" ? said.done.id : null;
+        if (to) void navigate(`/explore/${encodeURIComponent(to)}`);
       },
       (error: unknown) => {
         setBusy(false);

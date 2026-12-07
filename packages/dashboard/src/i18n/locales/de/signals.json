@@ -51,7 +51,6 @@
     "invite": "kann sie durchgehen und sagen, was mit jedem zu tun ist.",
     "go": "Durchgehen",
     "reading": "Sieve liest sie",
-    "plainList": "Als einfache Liste zeigen",
     "found": "Ich habe {{things}} in {{signals}} gefunden. Was übergeben werden kann, hat einen Plan von Bolt.",
     "things_one": "{{count}} Sache",
     "things_other": "{{count}} Sachen",
@@ -82,8 +81,7 @@
     "test": "Test von {{name}}",
     "quoteStep": "{{type}} · Schritt {{number}}",
     "done": "Erledigt",
-    "addedTo": "hinzugefügt zu",
-    "dismissed": "verworfen",
+    "dismissed": "Verworfen",
     "allDone": "Alles durchgegangen.",
     "types": {
       "bug": "Fehler",
@@ -91,7 +89,26 @@
       "feedback": "Feedback",
       "idea": "Idee",
       "question": "Frage"
-    }
+    },
+    "since": "seit Sieve sie durchgegangen ist.",
+    "goNew_one": "Durchgehen",
+    "goNew_other": "Durchgehen",
+    "readingNew_one": "Sieve liest das neue",
+    "readingNew_other": "Sieve liest die neuen",
+    "added_one": "Ich habe das neue eingeordnet:",
+    "added_other": "Ich habe die {{count}} neuen eingeordnet:",
+    "addedInto_one": "eins zu",
+    "addedInto_other": "{{count}} zu",
+    "addedNew_one": "eins als neue Sache",
+    "addedNew_other": "{{count}} als neue Sachen",
+    "quoteNew": "neu",
+    "doneAt": {
+      "card": "Karte {{id}} in To do",
+      "added": "Zu {{id}} hinzugefügt",
+      "exploration": "Erkundung {{id}}"
+    },
+    "plusNew_one": "+{{count}} neu",
+    "plusNew_other": "+{{count}} neu"
   },
   "fixPlan": {
     "title": "Das beheben",

@@ -24,7 +24,8 @@ open card on the board became a second card.
 
 - Keep 0051's suggestions above the list.
 - A plain list, and Sieve going through it when asked, with three kinds
-  and one button each (the sketch agreed, `list-v7`).
+  and one button each (the sketch agreed, `list-v7`, then `list-v8` for
+  Done, Explore and signals that come in after).
 
 ## Decision Outcome
 
@@ -45,7 +46,17 @@ Chosen: the plain list, gone through when asked.
   the same as one, its button is **Add to #N**: the signals and their
   marks go to that card as a comment, not a new card.
 - **One button per thing**, dark on the first only; the rest in the ⋯
-  menu. What was done is listed in a **Done** line with links.
+  menu. **Explore** opens the exploration at once, and Doodle starts
+  from the signals.
+- **Done** sits under the things: a row per thing, the last first, with
+  where it went (Card #N in To do, Added to #N, Exploration X-n, or
+  Dismissed).
+- **New signals after that** wait in a box above the things ("2 new since
+  Sieve went through them", **Go through them**). Sieve reads only those
+  and is given the things on the page: it adds a signal to a thing there
+  (marked **+1 new**, its plan made again) or makes a new thing in its
+  place in the order. The things, the moves and Done stay; there is no
+  going back to the plain list.
 
 ### Consequences
 

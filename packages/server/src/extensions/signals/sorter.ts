@@ -5,12 +5,15 @@
 // each thing: hand it off (a new card with Bolt's plan, or the signals
 // added to the open card it is the same as), explore it, dismiss it, or
 // move it to another kind with the menu (to Hand off: Bolt plans it then).
-// What was done is listed under Done until Sieve goes through them again.
-// A run that fails keeps what there was and says why.
+// What was done is listed under Done. New signals after that: Sieve goes
+// through only those when asked, adding each to a thing already there or
+// making a new thing among them; what is there and Done stay. A run that
+// fails keeps what there was and says why.
 
 import type {
   Claude,
   Exploration,
+  KobbleSignal,
   KobbleStore,
   PersonaTest,
 } from "@software-factory/core";
@@ -28,13 +31,17 @@ import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
 import {
   askSieve,
   handledOf,
+  mergedOf,
   type OpenCard,
   type SortGroup,
+  type SortInput,
   type Sorting,
 } from "./sort.ts";
 
 // How many plans Bolt makes at once.
 const PLANS_AT_ONCE = 3;
+// How many done things Done keeps, the last ones.
+const DONE_KEPT = 30;
 
 type Kind = SortGroup["kind"];
 type Done = Sorting["done"][number];
@@ -49,7 +56,7 @@ export type SortingView = {
   planning: string[];
   done: Done[];
   // The new signals Sieve has not gone through yet.
-  unsorted: number;
+  unsorted: string[];
   problem: string | null;
 };
 
@@ -77,6 +84,22 @@ function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
       signals: group.signals.filter((id) => fresh.has(id)),
     }))
     .filter((group) => group.signals.length > 0);
+}
+
+// What a person did while Sieve read is kept: a thing done is gone (and
+// in Done), a thing moved keeps its kind. The new things stay.
+function keptOf(
+  planned: SortGroup[],
+  made: SortGroup[],
+  current: SortGroup[],
+): SortGroup[] {
+  const added = new Set(made.map((one) => one.id));
+  const now = new Map(current.map((one) => [one.id, one]));
+  return planned.flatMap((one) => {
+    if (added.has(one.id)) return [one];
+    const still = now.get(one.id);
+    return still ? [{ ...one, kind: still.kind, moved: still.moved }] : [];
+  });
 }
 
 // Each of the items, at most `size` at once.
@@ -123,7 +146,7 @@ export class Sorter {
       groups: sorting ? stillOpen(sorting, fresh) : [],
       planning: [...this.planning],
       done: sorting?.done ?? [],
-      unsorted: [...fresh].filter((id) => !sorted.has(id)).length,
+      unsorted: [...fresh].filter((id) => !sorted.has(id)),
       problem: this.problem,
     };
   }
@@ -204,7 +227,7 @@ export class Sorter {
     store.saveSorting({
       ...sorting,
       groups: sorting.groups.filter((one) => one.id !== group.id),
-      done: [...sorting.done, done],
+      done: [...sorting.done, done].slice(-DONE_KEPT),
     });
     return done;
   }
@@ -246,47 +269,67 @@ export class Sorter {
     );
   }
 
+  // What Sieve is given: the signals it has not seen, the open
+  // explorations and cards, the signals handled before and the things
+  // already on the page.
+  private inputOf(
+    unseen: KobbleSignal[],
+    all: KobbleSignal[],
+    things: SortGroup[],
+  ): SortInput {
+    return {
+      signals: unseen.map((signal) => ({
+        signal,
+        test: signal.step ? this.options.test(signal.step.test) : null,
+      })),
+      explorations: this.options
+        .explorations()
+        .filter((one) => ["waiting", "exploring"].includes(one.status)),
+      cards: this.options.cards(),
+      handled: handledOf(all),
+      things: things.map(({ id, title, kind }) => ({ id, title, kind })),
+    };
+  }
+
   private async once(): Promise<void> {
     const store = this.options.store();
     if (!store) return;
     const all = store.all("signals");
-    const fresh = all.filter((one) => one.status === "new");
+    const before = store.sorting();
+    const fresh = new Set(
+      all.filter((one) => one.status === "new").map((one) => one.id),
+    );
+    const seen = new Set(before.sorted);
+    const unseen = all.filter((one) => fresh.has(one.id) && !seen.has(one.id));
+    const things = stillOpen(before, fresh);
     try {
-      const groups =
-        fresh.length === 0
-          ? []
+      const sorted =
+        unseen.length === 0
+          ? { groups: [], joins: new Map(), before: new Map() }
           : await askSieve(
               { claude: this.options.claude, project: this.options.project },
-              {
-                signals: fresh.map((signal) => ({
-                  signal,
-                  test: signal.step
-                    ? this.options.test(signal.step.test)
-                    : null,
-                })),
-                explorations: this.options
-                  .explorations()
-                  .filter((one) =>
-                    ["waiting", "exploring"].includes(one.status),
-                  ),
-                cards: this.options.cards(),
-                handled: handledOf(all),
-              },
+              this.inputOf(unseen, all, things),
             );
-      const planned = [...groups];
+      const planned = mergedOf(things, sorted);
       await inBatches(
-        groups.filter((one) => one.kind === "handoff" && one.card === null),
+        planned.filter(
+          (one) =>
+            one.kind === "handoff" && one.card === null && one.plan === null,
+        ),
         PLANS_AT_ONCE,
         async (group) => {
           const index = planned.findIndex((one) => one.id === group.id);
           planned[index] = await this.planned(group);
         },
       );
+      const now = store.sorting();
       store.saveSorting({
         at: new Date().toISOString(),
-        sorted: fresh.map((one) => one.id),
-        groups: planned,
-        done: [],
+        sorted: [
+          ...new Set([...before.sorted, ...unseen.map((one) => one.id)]),
+        ],
+        groups: keptOf(planned, sorted.groups, now.groups),
+        done: now.done,
       });
       this.problem = null;
     } catch (error) {

@@ -51,7 +51,6 @@
     "invite": "can go through these and say what to do with each.",
     "go": "Go through them",
     "reading": "Sieve is reading them",
-    "plainList": "Show as a plain list",
     "found": "I found {{things}} in {{signals}}. The ones to hand off have a plan from Bolt.",
     "things_one": "{{count}} thing",
     "things_other": "{{count}} things",
@@ -82,8 +81,7 @@
     "test": "{{name}}'s test",
     "quoteStep": "{{type}} · step {{number}}",
     "done": "Done",
-    "addedTo": "added to",
-    "dismissed": "dismissed",
+    "dismissed": "Dismissed",
     "allDone": "All gone through.",
     "types": {
       "bug": "Bug",
@@ -91,7 +89,26 @@
       "feedback": "Feedback",
       "idea": "Idea",
       "question": "Question"
-    }
+    },
+    "since": "since Sieve went through them.",
+    "goNew_one": "Go through it",
+    "goNew_other": "Go through them",
+    "readingNew_one": "Sieve is reading the new one",
+    "readingNew_other": "Sieve is reading the new ones",
+    "added_one": "I added the new one:",
+    "added_other": "I added the {{count}} new ones:",
+    "addedInto_one": "one to",
+    "addedInto_other": "{{count}} to",
+    "addedNew_one": "one as a new thing",
+    "addedNew_other": "{{count}} as new things",
+    "quoteNew": "new",
+    "doneAt": {
+      "card": "Card {{id}} in To do",
+      "added": "Added to {{id}}",
+      "exploration": "Exploration {{id}}"
+    },
+    "plusNew_one": "+{{count}} new",
+    "plusNew_other": "+{{count}} new"
   },
   "fixPlan": {
     "title": "Fix this",

@@ -1,6 +1,7 @@
 // The new signals as a plain list, as the agreed sketch draws it: in its
 // top row Sieve, who can go through them, with Go through them; while it
-// reads them, it says so. Each signal: the persona's face, their name and
+// reads them, it says so. After the first time, the same box above the
+// things holds only the ones that came in since. Each signal: the persona's face, their name and
 // the signal's type, what they said, and where it happened.
 
 import { useTranslation } from "react-i18next";
@@ -17,16 +18,20 @@ export function PlainList({
   signals,
   reading,
   now,
+  since = false,
   onGo,
 }: Readonly<{
   signals: SignalRow[];
   reading: boolean;
   now: Date;
+  // Only the ones since Sieve went through them, above the things.
+  since?: boolean;
   onGo: () => unknown;
 }>) {
   const t = useTranslation().t;
+  const count = signals.length;
   return (
-    <div className={PANEL}>
+    <div className={since ? `${PANEL} mb-4` : PANEL}>
       {reading ? (
         <div
           aria-live="polite"
@@ -34,7 +39,9 @@ export function PlainList({
         >
           <SieveFace />
           <span>
-            {t("signals.sieve.reading")}
+            {since
+              ? t("signals.sieve.readingNew", { count })
+              : t("signals.sieve.reading")}
             <Dots />
           </span>
         </div>
@@ -43,12 +50,16 @@ export function PlainList({
           <SieveFace />
           <p className="m-0 flex-1 text-[13.5px] text-[#3a4050]">
             <b className="font-semibold text-foreground">
-              {t("signals.sieve.name")}
+              {since
+                ? t("signals.sieve.count", { count })
+                : t("signals.sieve.name")}
             </b>{" "}
-            {t("signals.sieve.invite")}
+            {since ? t("signals.sieve.since") : t("signals.sieve.invite")}
           </p>
           <PillButton dark onClick={onGo}>
-            {t("signals.sieve.go")}
+            {since
+              ? t("signals.sieve.goNew", { count })
+              : t("signals.sieve.go")}
           </PillButton>
         </div>
       )}

@@ -1,10 +1,10 @@
-// Signals with Sieve, as the agreed sketch draws it: the new signals as a
-// plain list, with Sieve offering to go through them; once it has, what it
-// made of them (sieve-things.tsx), with Show as a plain list to go back.
-// Sieve goes through them only when someone presses Go through them; it
-// goes through them again only when there are new signals it has not seen.
+// Signals with Sieve, as the agreed sketch draws it (v8): the new signals
+// as a plain list, with Sieve offering to go through them; once it has,
+// what it made of them (sieve-things.tsx). Signals that come in after that
+// wait in a box above the things, and Sieve goes through only those when
+// asked, adding them among the things.
 
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post, type SignalsView } from "@/api/client";
@@ -13,13 +13,10 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { PlainList } from "./sieve-list";
 import { Things } from "./sieve-things";
 
-// Whether what Sieve made of them is there to show: gone through, nothing
-// new since, and something to show.
+// Whether what Sieve made of them is there to show: gone through once,
+// and something to show.
 const hasThings = (sorting: SignalsView["sorting"]) =>
-  sorting.at !== null &&
-  !sorting.sorting &&
-  sorting.unsorted === 0 &&
-  (sorting.groups.length > 0 || sorting.done.length > 0);
+  sorting.at !== null && (sorting.groups.length > 0 || sorting.done.length > 0);
 
 export function SieveView({
   data,
@@ -40,18 +37,18 @@ export function SieveView({
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
-  const [plain, setPlain] = useState(false);
   const { sorting } = data;
-  const sorted = !plain && hasThings(sorting);
+  const sorted = hasThings(sorting);
   const go = () => {
-    setPlain(false);
-    if (hasThings(sorting)) return;
     post("/api/kobble/signals/sort", {}).catch((error: unknown) => {
       onSaid(messageOf(error));
     });
   };
+  const waiting = new Set(sorting.unsorted);
+  const since = data.signals.filter((one) => waiting.has(one.id));
   const left = sorted
-    ? sorting.groups.reduce((all, one) => all + one.signals.length, 0)
+    ? sorting.groups.reduce((all, one) => all + one.signals.length, 0) +
+      since.length
     : data.signals.length;
   return (
     <div className="mx-auto w-full max-w-[712px]">
@@ -62,29 +59,26 @@ export function SieveView({
         <span className="text-[14px] text-muted-foreground">
           {t("signals.sieve.count", { count: left })}
         </span>
-        <span className="ml-auto flex items-baseline gap-2.5">
-          {right}
-          {sorted && (
-            <button
-              type="button"
-              onClick={() => {
-                setPlain(true);
-              }}
-              className="text-[13px] text-muted-foreground hover:text-foreground"
-            >
-              {t("signals.sieve.plainList")}
-            </button>
-          )}
-        </span>
+        <span className="ml-auto flex items-baseline gap-2.5">{right}</span>
       </header>
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
       {above}
+      {sorted && since.length > 0 && (
+        <PlainList
+          signals={since}
+          reading={sorting.sorting}
+          now={now}
+          since
+          onGo={go}
+        />
+      )}
       {sorted ? (
         <Things
           sorting={sorting}
           byId={new Map(data.signals.map((one) => [one.id, one]))}
+          waiting={since.length > 0}
           onSaid={onSaid}
         />
       ) : (

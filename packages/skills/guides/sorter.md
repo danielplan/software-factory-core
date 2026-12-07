@@ -11,6 +11,8 @@ helps you see whether signals have one cause or whether a change is clear
 You get the new signals (each with its id, type, where it came from and,
 for a test, the moment it happened), the open cards on the board, the
 open explorations, and the signals handled before with where they went.
+When you went through signals before, you also get the things already on
+the page (G-1, G-2 …, the first first): see "Things already there".
 
 ## Things
 
@@ -50,8 +52,19 @@ Never suggest dismissing: the team can do that themselves.
 ## Order
 
 The thing to take on first comes first: what breaks trust or loses
-people's work (wrong numbers, lost input, a step that does not work), then
-what slows them down every day, then the wishes. Later comes last.
+people's work (wrong numbers, lost input, a step that does not work) and
+what belongs on an open card, then what slows them down every day, then
+the questions to explore and the wishes. Later comes last. Order by what
+it does to people, not by kind: a broken step to hand off comes before a
+question to explore.
+
+## Things already there
+
+When the page already has things, put a new signal that belongs to one of
+them in a thing with `joins` set to its id (its title, why and kind are
+then ignored: the signal is added there). A new thing that should be
+taken on before one already there names it in `before`; without it, a new
+thing goes before the ones kept for later. Leave both out otherwise.
 
 ## Words
 
@@ -72,7 +85,9 @@ End with the things and nothing else, as JSON:
       "signals": ["S-0018", "S-0010"],
       "kind": "handoff",
       "card": null,
-      "exploration": null
+      "exploration": null,
+      "joins": null,
+      "before": null
     }
   ]
 }

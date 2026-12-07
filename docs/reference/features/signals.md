@@ -69,18 +69,26 @@ and one button, dark on the first thing only:
   plan, at once, with every signal's mark. **Add to #N** (the open card
   it is the same as) adds the signals and their marks to that card as a
   comment instead. Either way the signals go to that card.
-- **Explore** puts them all into one exploration: the open one Sieve
-  named, else a new one named after the thing, waiting.
+- **Explore** puts them all into one exploration (the open one Sieve
+  named, else a new one named after the thing) and opens it, so Doodle
+  starts from the signals.
 - Later has no button.
 - The **⋯ menu** moves the thing to another kind (Hand off, Explore, Keep
   for later), or **Dismiss**. Moved to Hand off, Bolt plans it then
   ("Bolt is planning it…"); kept for later, it goes last.
 
-A thing done leaves, and the **Done** line at the top lists what became of
-each, with links. **Show as a plain list** goes back to the list. Sieve's
-things stay until it goes through them again, which it does only when
-there are new signals it has not seen; a signal handled elsewhere leaves
-its thing. A run that fails keeps what there was and says why.
+A thing done leaves, and **Done**, under the things, has a row for each
+(the last first): its title and where it went (Card #N in To do, Added to
+#N, Exploration X-n, or Dismissed), with links; it keeps the last 30.
+A signal handled elsewhere leaves its thing.
+
+Signals that come in after that wait in a box above the things ("2 new
+since Sieve went through them", **Go through them**). Sieve reads only
+those, given the things on the page: it adds a signal to a thing there,
+which shows **+1 new** and marks the quote new (a hand-off's plan is made
+again with it), or makes a new thing in its place in the order, and says
+where it put them. The things, what was moved and Done stay. A run that
+fails keeps what there was and says why.
 
 What Sieve made of them is kept on this computer beside the signals
 (`signals/.sorting.json`); a file in an earlier shape reads as never gone

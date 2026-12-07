@@ -72,6 +72,7 @@ function inputOf(store: KobbleStore) {
     explorations: [{ id: "X-1", title: "The basket" }],
     cards: [{ number: 41, title: "Basket" }],
     handled: [],
+    things: [],
   };
 }
 
@@ -146,7 +147,7 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
     SAID,
     null,
   ]);
-  assert.equal(sorter.view().unsorted, 2);
+  assert.equal(sorter.view().unsorted.length, 2);
   const run = sorter.sort();
   assert.equal(sorter.view().sorting, true);
   assert.equal(sorter.sort(), run);
@@ -162,7 +163,7 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
   assert.deepEqual(planned, [["S-0002"]]);
   const view = sorter.view();
   assert.equal(view.sorting, false);
-  assert.equal(view.unsorted, 0);
+  assert.deepEqual(view.unsorted, []);
   assert.deepEqual(view.groups[0]?.plan, PLAN);
   assert.equal(view.groups[1]?.plan, null);
   assert.ok(changes() >= 2);
@@ -172,6 +173,9 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
     /kobble\/signals\//,
   );
   // A run that fails keeps what there was and says why.
+  const [old] = store.all("signals").filter((one) => one.id === "S-0003");
+  assert.ok(old);
+  store.put("signals", { ...old, id: "S-0500" });
   await sorter.sort();
   assert.match(
     sorter.view().problem ?? "",
@@ -358,4 +362,61 @@ test("Go through them and a thing's buttons, through the page's routes", async (
     staged.session.close();
     staged.server.close();
   }
+});
+
+test("new signals after that: Sieve reads only those, adds them to a thing there or makes a new one among them; Done and moves stay", async () => {
+  const { store, factory } = acme();
+  const second = JSON.stringify({
+    things: [
+      {
+        title: "The basket forgets",
+        why: "Clear.",
+        signals: ["S-0500"],
+        kind: "handoff",
+        card: null,
+        exploration: null,
+        joins: "G-1",
+      },
+      {
+        title: "The order total is wrong",
+        why: "Clear what to do.",
+        signals: ["S-0501"],
+        kind: "handoff",
+        card: null,
+        exploration: null,
+        before: "G-2",
+      },
+    ],
+  });
+  const { sorter, seen, planned } = sorterOf(store, factory, [SAID, second]);
+  await sorter.sort();
+  sorter.move("G-2", "later");
+  const [old] = store.all("signals").filter((one) => one.id === "S-0003");
+  assert.ok(old);
+  for (const id of ["S-0500", "S-0501"])
+    store.put("signals", { ...old, id, status: "new" });
+  assert.deepEqual(sorter.view().unsorted, ["S-0500", "S-0501"]);
+  assert.equal(sorter.view().groups.length, 2);
+  await sorter.sort();
+  const asked = seen[1];
+  assert.ok(asked);
+  assert.doesNotMatch(asked.prompt, /S-0002 \(/);
+  assert.match(asked.prompt, /S-0500 \(/);
+  assert.match(
+    asked.prompt,
+    /The things already on the page, the first first:\nG-1 \(handoff\): The basket forgets what was in it\nG-2 \(later\)/,
+  );
+  const view = sorter.view();
+  assert.deepEqual(view.unsorted, []);
+  assert.deepEqual(
+    view.groups.map((one) => [one.id, one.kind, one.signals, one.fresh]),
+    [
+      ["G-1", "handoff", ["S-0002", "S-0500"], ["S-0500"]],
+      ["G-3", "handoff", ["S-0501"], ["S-0501"]],
+      ["G-2", "later", ["S-0003"], []],
+    ],
+  );
+  // G-1 got a new signal: Bolt planned it again, with it.
+  assert.deepEqual(planned.at(-1), ["S-0501"]);
+  assert.ok(planned.some((one) => one.join() === "S-0002,S-0500"));
 });

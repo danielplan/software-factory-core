@@ -51,7 +51,6 @@
     "invite": "può esaminarli e dire cosa fare con ciascuno.",
     "go": "Esaminali",
     "reading": "Sieve li sta leggendo",
-    "plainList": "Mostra come semplice lista",
     "found": "Ho trovato {{things}} in {{signals}}. Quelle da affidare hanno un piano di Bolt.",
     "things_one": "{{count}} cosa",
     "things_many": "{{count}} cose",
@@ -84,8 +83,7 @@
     "test": "Il test di {{name}}",
     "quoteStep": "{{type}} · passo {{number}}",
     "done": "Fatto",
-    "addedTo": "aggiunto a",
-    "dismissed": "scartato",
+    "dismissed": "Scartato",
     "allDone": "Tutto esaminato.",
     "types": {
       "bug": "Bug",
@@ -93,7 +91,32 @@
       "feedback": "Feedback",
       "idea": "Idea",
       "question": "Domanda"
-    }
+    },
+    "since": "da quando Sieve li ha esaminati.",
+    "goNew_one": "Esaminalo",
+    "goNew_other": "Esaminali",
+    "readingNew_one": "Sieve sta leggendo quello nuovo",
+    "readingNew_other": "Sieve sta leggendo quelli nuovi",
+    "added_one": "Ho aggiunto quello nuovo:",
+    "added_other": "Ho aggiunto i {{count}} nuovi:",
+    "addedInto_one": "uno a",
+    "addedInto_other": "{{count}} a",
+    "addedNew_one": "uno come cosa nuova",
+    "addedNew_other": "{{count}} come cose nuove",
+    "quoteNew": "nuovo",
+    "doneAt": {
+      "card": "Scheda {{id}} in Da fare",
+      "added": "Aggiunto a {{id}}",
+      "exploration": "Esplorazione {{id}}"
+    },
+    "plusNew_one": "+{{count}} nuovo",
+    "plusNew_other": "+{{count}} nuovi",
+    "goNew_many": "Esaminali",
+    "readingNew_many": "Sieve sta leggendo quelli nuovi",
+    "added_many": "Ho aggiunto i {{count}} nuovi:",
+    "addedInto_many": "{{count}} a",
+    "addedNew_many": "{{count}} come cose nuove",
+    "plusNew_many": "+{{count}} nuovi"
   },
   "fixPlan": {
     "title": "Sistema questo",

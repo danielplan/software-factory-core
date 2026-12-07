@@ -395,6 +395,9 @@ export const sortGroupSchema = z.strictObject({
   plan: sortPlanSchema.nullable(),
   // A person moved it to its kind (with the menu).
   moved: z.boolean(),
+  // The signals Sieve added to it the last time it went through new ones,
+  // after the first time: the page marks them new.
+  fresh: z.array(text).default([]),
 });
 
 // What a person did with a thing, as the Done line says it: a card made

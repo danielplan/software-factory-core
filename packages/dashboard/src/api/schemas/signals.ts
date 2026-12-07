@@ -64,7 +64,7 @@ const sortingViewSchema = z.object({
       title: z.string(),
     }),
   ),
-  unsorted: z.number(),
+  unsorted: z.array(z.string()),
   problem: z.string().nullable(),
 }) satisfies z.ZodType<ServedSorting>;
 
