@@ -156,6 +156,12 @@ test("a change in the maker's own conversation is only the change, no maps or id
     }),
     /A map of Shop/,
   );
+  // What the change needs goes into the demo, when the project keeps one.
+  assert.doesNotMatch(fresh, /starts from the demo/);
+  assert.match(
+    askFor(exploration, board, made, { ...more, demo: "examples/acme" }),
+    /starts from the demo kept in `examples\/acme`/,
+  );
 });
 
 test("the one product with a screen the words name, for a new prototype's screen", () => {
