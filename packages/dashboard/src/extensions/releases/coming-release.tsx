@@ -5,13 +5,12 @@
 // the notes drafted. After Prepare and after Release the page reads the
 // releases again, so it never shows a number of a release already made.
 
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post, type ReleasesView } from "@/api/client";
 import { queryClient } from "@/api/query";
-import { TypeChip } from "@/components/card-type";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { CARD } from "@/components/page-bits";
 
 import { DraftedNotes } from "./drafted-notes";
+import { Merged } from "./merged-list";
 import { bumpText, problemText, reasonText } from "./number-words";
 import { bumpOf, problemWith, whyOf } from "./view";
 
@@ -47,11 +47,27 @@ export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
       {at.said && (
         <ProblemBox title={t("releases.didNotWork")} text={at.said} />
       )}
-      <div className={cn(CARD, "grid gap-4 p-5")}>
+      <div className={cn(CARD, "grid gap-5 p-6")}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 id="coming-release" className="text-[15px] font-semibold">
-            {t("releases.coming")}
-          </h2>
+          <div className="grid min-w-0 flex-1 gap-1">
+            <h2
+              id="coming-release"
+              className="text-[13px] font-medium text-muted-foreground"
+            >
+              {t("releases.coming")}
+            </h2>
+            {!nothing && at.suggested !== null && (
+              <NumberLine
+                suggested={at.suggested}
+                typed={at.typed}
+                onType={at.setTyped}
+                number={at.number}
+                problem={at.problem}
+                last={last}
+                view={at.shownView}
+              />
+            )}
+          </div>
           <ReleaseButton at={at} nothing={nothing} />
         </div>
         {nothing && (
@@ -68,20 +84,15 @@ export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
           </p>
         )}
         {!nothing && at.suggested !== null && (
-          <NumberLine
-            suggested={at.suggested}
-            typed={at.typed}
-            onType={at.setTyped}
-            number={at.number}
-            problem={at.problem}
-            last={last}
-            view={at.shownView}
-          />
+          <div className="border-t border-border pt-5">
+            <DraftedNotes notes={at.shownView.coming.notes} />
+          </div>
         )}
-        {!nothing && at.suggested !== null && (
-          <DraftedNotes notes={at.shownView.coming.notes} />
+        {!nothing && (
+          <div className="border-t border-border pt-4">
+            <Merged merged={coming.merged} last={last} />
+          </div>
         )}
-        {!nothing && <Merged merged={coming.merged} last={last} />}
       </div>
     </section>
   );
@@ -170,7 +181,7 @@ function ReleaseButton({
         disabled={at.working || nothing}
         onClick={at.prepare}
       >
-        {at.working ? spinner : <Sparkles aria-hidden />}
+        {at.working && spinner}
         {at.working ? t("releases.preparing") : t("releases.prepare")}
       </Button>
     );
@@ -211,11 +222,10 @@ function NumberLine({
   const bump = bumpOf(number, last);
   return (
     <div className="grid gap-1.5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
-        <span className="font-medium">{t("releases.next")}</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
         {typed === null ? (
           <>
-            <span className="font-mono text-[15px] font-semibold">
+            <span className="text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
               {suggested}
             </span>
             <button
@@ -234,7 +244,7 @@ function NumberLine({
               value={typed}
               aria-label={t("releases.numberLabel")}
               aria-invalid={problem !== null}
-              className="h-8 w-28 font-mono"
+              className="h-10 w-32 text-[18px] font-semibold tabular-nums"
               autoFocus
               onChange={(event) => {
                 onType(event.target.value);
@@ -255,56 +265,17 @@ function NumberLine({
           </>
         )}
         {bump && bump !== "first" && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+          <span className="self-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
             {bumpText(bump, t)}
           </span>
         )}
-        {reason && <span className="text-muted-foreground">{reason}</span>}
       </div>
+      {reason && <p className="text-[13px] text-muted-foreground">{reason}</p>}
       {typed !== null && problem !== null && (
         <p role="alert" className="text-xs text-destructive">
           {problemText(problem, last, view.coming.declared, t)}
         </p>
       )}
-    </div>
-  );
-}
-
-function Merged({
-  merged,
-  last,
-}: Readonly<{ merged: Connected["coming"]["merged"]; last: string | null }>) {
-  const t = useTranslation().t;
-  return (
-    <div className="grid gap-2">
-      <h3 className="text-[13px] font-medium">
-        {t("releases.merged", {
-          count: merged.length,
-          last,
-          context: last ? "since" : undefined,
-        })}
-      </h3>
-      <ul className="grid gap-1.5">
-        {merged.map((one) => (
-          <li
-            key={one.number}
-            className="flex flex-wrap items-center gap-2 text-[13px]"
-          >
-            <TypeChip type={one.type} />
-            <span className="min-w-0 break-words">{one.title}</span>
-            <a
-              href={one.url}
-              target="_blank"
-              rel="noreferrer"
-              title={t("releases.openPullRequest", { number: one.number })}
-              aria-label={t("releases.openPullRequest", { number: one.number })}
-              className="font-medium text-muted-foreground underline-offset-2 hover:underline"
-            >
-              {`#${String(one.number)}`}
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
