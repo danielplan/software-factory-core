@@ -106,6 +106,9 @@
   "waysComeHere": "hier kommen die Wege hin",
   "fromBacklog": "eine Idee aus dem Backlog des Boards",
   "bigger": "Größer",
+  "prototype": "Prototyp",
+  "prototypePanel": "Prototyp: {{title}}",
+  "closePrototype": "Prototyp schließen",
   "board": {
     "label": "Das Board der Erkundung",
     "remove": "Entfernen",

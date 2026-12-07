@@ -49,7 +49,7 @@ Chosen: the plain list, gone through when asked.
   menu. **Explore** opens the exploration at once, and Doodle starts
   from the signals.
 - **Done** sits under the things: a row per thing, the last first, with
-  where it went (Card #N in To do, Added to #N, Exploration X-n, or
+  where it went (Card #N with its column now, Added to #N, Exploration X-n, or
   Dismissed).
 - **New signals after that** wait in a box above the things ("2 new since
   Sieve went through them", **Go through them**). Sieve reads only those

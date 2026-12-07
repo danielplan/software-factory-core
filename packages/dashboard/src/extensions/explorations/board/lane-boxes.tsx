@@ -82,10 +82,8 @@ export function LiveTip({
   tip,
 }: Readonly<{ box: LaneBox; rect: Rect; tip: Tip }>) {
   const { made, run } = tip;
-  const about = made.variants?.find((one) => one.key === box.variant);
-  const title = [made.key, box.variant, about?.name]
-    .filter(Boolean)
-    .join(" · ");
+  // "A · Keep it on the phone", "A · B · By email": the prototype and its idea.
+  const title = `${made.key} · ${ideaName(box, made)}`;
   const shown = shownOf(run, made.opens, {
     variant: box.variant,
     state: tip.state,

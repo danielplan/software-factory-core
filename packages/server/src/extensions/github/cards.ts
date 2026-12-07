@@ -56,6 +56,7 @@ export function githubCards(
     replace: (number, by) => cards.replace(number, by),
     setType: (number, type) => cards.setType(number, type),
     markStuck: (number, stuck) => cards.markStuck(number, stuck),
+    assign: (number) => cards.assign(number),
     remove: (number) => cards.remove(number),
   };
 }
@@ -247,6 +248,11 @@ class GitHubCards {
     const { card } = await this.find(number);
     for (const args of stuckArgs(number, card.labels, stuck, this.repo))
       await this.gh(args);
+  }
+
+  // The account gh is signed in as, added to the issue's assignees.
+  async assign(number: number): Promise<void> {
+    await this.edit(number, ["--add-assignee", "@me"]);
   }
 
   // GitHub's "blocked by": the card waits for the other one (once).

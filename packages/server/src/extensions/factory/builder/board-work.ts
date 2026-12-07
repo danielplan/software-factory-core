@@ -52,6 +52,9 @@ export type BoardWorkOptions = {
   // The builder on from the start (the factory's own board work); off
   // when not given, until it is switched on.
   building?: boolean;
+  // This factory's name (claim.ts): cards another factory started are left
+  // to it.
+  builder?: string;
 };
 
 // A job on a card, at its lane's place (its working copy).
@@ -276,7 +279,7 @@ export class BoardWork {
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
     const busy = new Set(this.running.keys());
     const decision = this.unplaced.settle(
-      decide(board, busy, this.now()),
+      decide(board, busy, this.now(), this.options.builder),
       board,
     );
     this.decided = new Set(decision.asks);

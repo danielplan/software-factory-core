@@ -106,6 +106,9 @@
   "waysComeHere": "ways come here",
   "fromBacklog": "an idea from the board's Backlog",
   "bigger": "Bigger",
+  "prototype": "Prototype",
+  "prototypePanel": "Prototype: {{title}}",
+  "closePrototype": "Close the prototype",
   "board": {
     "label": "The exploration's board",
     "remove": "Remove it",

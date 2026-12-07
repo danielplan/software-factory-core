@@ -6,7 +6,6 @@
   "prepare": "Release vorbereiten",
   "preparing": "Lese, was zusammengeführt wurde…",
   "prepareAbout": "Der Kobold liest, was zusammengeführt wurde, schlägt die Nummer vor und schreibt die Notizen, erst wenn du auf Vorbereiten drückst.",
-  "next": "Nächste:",
   "bumps": {
     "patch": "Patch: nur die letzte Zahl steigt",
     "minor": "Minor: die mittlere Zahl steigt",

@@ -6,7 +6,6 @@
   "prepare": "Prepara il rilascio",
   "preparing": "Leggo ciò che è stato unito…",
   "prepareAbout": "Il kobold legge ciò che è stato unito, suggerisce il numero e scrive le note, solo quando premi Prepara.",
-  "next": "Prossima:",
   "bumps": {
     "patch": "Patch: sale solo l'ultimo numero",
     "minor": "Minor: sale il numero di mezzo",
