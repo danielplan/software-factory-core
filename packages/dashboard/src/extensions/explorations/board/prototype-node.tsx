@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils";
 import { AskExpert } from "../expert/ask-expert";
 import { SmallThings } from "./small-things";
 import { Frame, useBoardDo } from "./frame";
-import { TestIt } from "./test-it";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
@@ -97,7 +96,6 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       <RunState run={run} retry={tryStart} />
       <div className="flex min-h-7 items-center justify-between gap-2 empty:hidden">
         <LastTest test={page.tests[thing.key] ?? null} />
-        <TestIt page={page} prototype={thing.key} />
       </div>
     </Frame>
   );
