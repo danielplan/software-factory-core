@@ -49,8 +49,10 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   and **Upgrade** starts it. In a working copy of its own next to the
   owner's checkout (like the builder's, so the owner's files are never
   touched), on that branch from the latest base branch, it pins the
-  release, runs `npm install` and the new release's
-  `npx software-factory upgrade`, commits and pushes through the project's
+  release, runs `npm install` (and checks that the release installed is
+  the one pinned: when the copy keeps the old Kobble it installs it again
+  by name, and stops if that does not help, so an old Kobble never runs the
+  upgrade) and the new release's `npx software-factory upgrade`, commits and pushes through the project's
   git hooks, and opens the pull request with what the upgrade said; what it
   leaves under "Needs you" is done on that branch. The branch is the same
   on every computer: a pull request already there is taken instead, and a

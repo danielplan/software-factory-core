@@ -132,6 +132,7 @@
     "replied": "Ha risposto",
     "didItWork": "Chiede se ha funzionato",
     "byHand": "Lavorata a mano",
+    "nothingToChange": "Niente da cambiare: già fatto",
     "other": "Aggiornamento"
   },
   "flow": {

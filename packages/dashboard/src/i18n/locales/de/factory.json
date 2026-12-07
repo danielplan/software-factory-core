@@ -131,6 +131,7 @@
     "replied": "Geantwortet",
     "didItWork": "Fragt, ob es geklappt hat",
     "byHand": "Von Hand bearbeitet",
+    "nothingToChange": "Nichts zu ändern: schon erledigt",
     "other": "Neuigkeit"
   },
   "flow": {

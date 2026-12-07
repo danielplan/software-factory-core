@@ -1,6 +1,6 @@
 // The checks before a pull request: the factory itself runs the verify
 // command of every product the branch changed, in the working copy (with
-// `npm ci` first where packages are missing), instead of taking the agent's
+// `npm ci` first where packages are missing or out of date), instead of taking the agent's
 // word for it, and checks that each such product uses only the libraries
 // its kit's rules and its blueprint name. A failure is written down for the agent's one round of
 // fixing and, if it stays, for the pull request. After a red round only what
@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import { installIfStale } from "./install.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import {
   type Available,
@@ -290,7 +291,7 @@ export async function runChecks(
   const results: CheckResult[] = [];
   for (const check of checks) {
     onStep(check);
-    const install = await installIfMissing(copy, check.folder, shell);
+    const install = await installIfStale(copy, check.folder, shell);
     results.push({
       ...check,
       ...(install.ok ? await shell(check.folder, check.command) : install),
@@ -302,17 +303,6 @@ export async function runChecks(
     report: reportOf(failed),
     failed: failed.map((r) => r.name),
   };
-}
-
-// `npm ci` in the folder with the lock file nearest to the product
-// (its own, else the copy's top), when its packages are missing.
-async function installIfMissing(copy: string, folder: string, shell: Shell) {
-  const home = [folder, copy].find((f) =>
-    existsSync(join(f, "package-lock.json")),
-  );
-  if (!home || existsSync(join(home, "node_modules")))
-    return { ok: true, output: "" };
-  return await shell(home, "npm ci");
 }
 
 function reportOf(failed: CheckResult[]): string {
