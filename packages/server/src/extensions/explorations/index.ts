@@ -19,6 +19,7 @@ import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
 import { runningSettings } from "./running-settings.ts";
 import type { PrototypeKeeper } from "./keeper.ts";
+import type { ExplorationPrototypes } from "./prototypes.ts";
 
 export const extension = defineExtension({
   id: "explorations",
@@ -110,11 +111,18 @@ export function serve(host: Host): Served {
 
 // The open explorations' prototypes start again by themselves once the
 // server listens (their worlds answer there) and the extension runs.
-function resumer(explorations: { keeper: PrototypeKeeper; close: () => void }) {
+function resumer(explorations: {
+  keeper: PrototypeKeeper;
+  prototypes: ExplorationPrototypes;
+  close: () => void;
+}) {
   const { keeper } = explorations;
   const ready = { listening: false, started: false };
   const resume = () => {
-    if (ready.listening && ready.started) keeper.resume();
+    if (!ready.listening || !ready.started) return;
+    keeper.resume();
+    // Copies nobody needs any more go once the factory runs (upkeep.ts).
+    explorations.prototypes.upkeep.due();
   };
   return {
     listening: () => {

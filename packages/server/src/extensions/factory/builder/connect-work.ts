@@ -26,7 +26,7 @@ import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
-import { homeOf } from "../../../prototypes/copies.ts";
+import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { runsFileIn } from "./build-runs.ts";
 import { copyName, Jobs } from "./jobs.ts";
@@ -109,7 +109,9 @@ export function workFor(
     // Worktrees beside the project whose pull request was merged go.
     pullRequests: sweepingAfterMerges(
       pullRequests,
-      sweepFor(project, pullRequests, [copies, homeOf(project)]),
+      sweepFor(project, pullRequests, [copies, homeOf(project)], (path) =>
+        cardCopyIn(project, path),
+      ),
     ),
     jobs,
     onChange,

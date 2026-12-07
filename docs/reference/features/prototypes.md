@@ -154,6 +154,24 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   by themselves, within that number, in the background (when each was last
   used is kept beside its copy, `<copy>.used`). One that crashed after it
   had come up is started again by itself, once.
+- **Copies nobody needs any more are taken away**
+  ([decision 0054](../../decisions/0054-unused-prototype-copies-are-taken-away.md),
+  `packages/server/src/prototypes/upkeep.ts`). Each copy is a gigabyte or
+  more with its installed packages. The factory looks when it starts and
+  before a prototype is made or opened, at most once an hour (every five
+  minutes while the disk has less than 10 GB free). A handed-off or
+  dropped exploration's copies all go, as Hand off and Drop take them. Any
+  other copy (an open exploration's, or a card's from
+  `software-factory prototype #7`) goes once nobody used it for a while
+  (Settings › Prototypes, "Take away an unused prototype's copy after", 14
+  days; 0 keeps them), or after an hour unused while the disk is nearly
+  full. A copy goes only with no changes in it (no new files either), no
+  program running in it, the factory not making or running it, and not
+  locked; its branch stays, so opening it again makes the copy again
+  (with a fresh install), and its other files beside it stay but
+  `<copy>.used`. A card's copy also goes with the builder's sweep once its
+  pull request is merged. Each copy taken away, and what was freed, is a
+  line on the server's log.
 - **A start that fails says why.** The last 40 lines its start command
   printed are kept with the run, and the first line that says what went
   wrong (an error with its name, such as `PluginError: Failed to resolve
@@ -306,7 +324,8 @@ deeper, worlds, picking up a maker after a restart; kept ready
 (`prototype-keeper.test.ts`): started once made, kept running while open,
 the most recently used within the number at once, stopped once handed off,
 dropped or unused too long, started again after a restart and after a
-crash, and a failed start's reason and last lines on the card and for
+crash; copies taken away once finished or unused, never with changes or
+while in use (`prototype-upkeep.test.ts`), and a failed start's reason and last lines on the card and for
 Doodle; the history, choosing a variant, going back (a new version with
 the old code, waiting for Tinker and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
