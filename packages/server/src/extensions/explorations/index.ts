@@ -110,7 +110,11 @@ export function serve(host: Host): Served {
 
 // The open explorations' prototypes start again by themselves once the
 // server listens (their worlds answer there) and the extension runs.
-function resumer(explorations: { keeper: PrototypeKeeper; close: () => void }) {
+function resumer(explorations: {
+  keeper: PrototypeKeeper;
+  close: () => void;
+  checkSetup: () => void;
+}) {
   const { keeper } = explorations;
   const ready = { listening: false, started: false };
   const resume = () => {
@@ -124,6 +128,7 @@ function resumer(explorations: { keeper: PrototypeKeeper; close: () => void }) {
     started: () => {
       ready.started = true;
       resume();
+      explorations.checkSetup();
     },
     stopped: () => {
       ready.started = false;

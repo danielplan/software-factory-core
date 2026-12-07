@@ -126,18 +126,35 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
   }
 });
 
-test("a small fix is no moment: the Expert stays quiet", async () => {
+test("a small fix is no moment: the Expert stays quiet, and Doodle follows up once", async () => {
   const factory = await explorationsFactory(
-    [changeTurn(false), { calls: [], reply: "Made it green." }],
+    [
+      changeTurn(false),
+      { calls: [], reply: "Made it green." },
+      { calls: [], reply: "Ready to hand off." },
+    ],
     undefined,
     true,
   );
   try {
     await factory.press("/say", { id: "X-1", text: "Make it green" });
     await until(() => said(factory), tinkerDone);
+    await until(
+      async () => factory.seen.length,
+      (seen) => seen === 3,
+    );
+    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
+    const page = await factory.settled("X-1");
+    assert.deepEqual(experts(page.talk.messages), []);
+    assert.deepEqual(
+      page.talk.messages.slice(-2).map((one) => [one.from, one.text]),
+      [
+        ["tinker", "Made it green."],
+        ["kobold", "Ready to hand off."],
+      ],
+    );
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 2);
-    assert.deepEqual(experts(await said(factory)), []);
+    assert.equal(factory.seen.length, 3);
   } finally {
     factory.close();
   }
@@ -188,6 +205,7 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     [
       changeTurn(true),
       { calls: [], reply: "Made it." },
+      { calls: [], reply: "Anything else for the week view?" },
       { calls: [], reply: ANSWER },
     ],
     undefined,
@@ -199,8 +217,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     // Off: a bigger change is no moment.
     await factory.press("/say", { id: "X-1", text: "A week view" });
     await until(() => said(factory), tinkerDone);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 2);
+    // No Expert look; Doodle follows up after Tinker.
+    await until(
+      async () => factory.seen.length,
+      (seen) => seen === 3,
+    );
+    await factory.settled("X-1");
     // Asked, it answers.
     await factory.press("/say", {
       id: "X-1",
@@ -215,12 +237,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
       answer?.point?.asked,
       "@Expert does the green work outside in the sun?",
     );
-    assert.match(factory.seen[2]?.prompt ?? "", /The team asks you/);
+    assert.match(factory.seen[3]?.prompt ?? "", /The team asks you/);
     assert.deepEqual(
       messages.slice(-2).map((one) => one.from),
       ["you", "expert"],
     );
-    assert.equal(factory.seen.length, 3);
+    assert.equal(factory.seen.length, 4);
   } finally {
     factory.close();
   }

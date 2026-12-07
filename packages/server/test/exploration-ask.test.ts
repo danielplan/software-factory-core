@@ -6,11 +6,18 @@ import { test } from "node:test";
 import { guidesFolder } from "@software-factory/skills";
 
 import { talkFrom, talkText } from "../../core/src/kobble/conversation.ts";
-import { ASK_LIMITS, askOf } from "../src/extensions/explorations/asks.ts";
+import {
+  ASK_LIMITS,
+  ASK_SHOWN,
+  ASKED_ALREADY,
+  Asking,
+  askOf,
+} from "../src/extensions/explorations/asks.ts";
 import {
   askAnsweredEvent,
   conversationEvents,
 } from "../src/kobble/usage-log.ts";
+import type { Talk } from "../src/coach/talk.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's quick questions in the chat (decision 0029): a question with a
@@ -62,6 +69,33 @@ test("a quick question has two to four short, different answers", () => {
   assert.throws(
     () => askOf({ kind: "answers", chips: chips("A", "B") }),
     /say the question/,
+  );
+});
+
+test("the same question twice in one turn is not asked again; a different one takes its place", () => {
+  const talk = { messages: [] } as unknown as Talk;
+  const asking = new Asking({
+    store: () => {
+      throw new Error("not needed");
+    },
+    talk: () => talk,
+    onChange: () => undefined,
+  });
+  const row = (question: string) => ({
+    kind: "answers" as const,
+    question,
+    chips: chips("Two names per line", "The dropdown itself"),
+  });
+  assert.equal(asking.ask("X-2", row("Which part of the row?")), ASK_SHOWN);
+  assert.match(ASK_SHOWN, /no visible output/);
+  // Reworded, same answers: still the same question (Coval X-2).
+  assert.equal(
+    asking.ask("X-2", row("Which part of the line row?")),
+    ASKED_ALREADY,
+  );
+  assert.equal(
+    asking.ask("X-2", { kind: "confirm", statement: "Rows stack on phones" }),
+    ASK_SHOWN,
   );
 });
 
@@ -311,4 +345,5 @@ test("Doodle's guide: conversational questions in the chat with ask, product dec
   );
   assert.match(coach, /ask it with `ask` \(kind `answers`\)/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);
+  assert.match(coach, /never ask the\s+same question again/);
 });

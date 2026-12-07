@@ -48,6 +48,7 @@ import { catchUpIn } from "./main-catch-up.ts";
 import { runsWithPhones } from "./variant-phones.ts";
 import { PhoneLinks } from "./phone-links.ts";
 import { keepScreen } from "./prototype-screen.ts";
+import { upkeepOf } from "./prototype-upkeep.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
 // (for the run after the one at work, or for a persona's test to end).
@@ -56,6 +57,8 @@ export type ChangeStart = "now" | "waits" | "afterTest";
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
   photograph?: Photograph;
+  // The board's cards: for what keeps the prototype setup from working.
+  cards?: NonNullable<Parameters<typeof upkeepOf>[0]>;
   project: string;
   root: string;
   claude: Claude;
@@ -98,7 +101,8 @@ export class ExplorationPrototypes {
         copyOfVersion(options, this.worldUrl, exploration, key),
       beforeStart: (...on) => this.versions.catchUp.beforeStart(...on),
     });
-    this.startUp = new StartUp({ ...options, mode: this.mode });
+    const upkeep = upkeepOf(options.cards);
+    this.startUp = new StartUp({ ...options, mode: this.mode, upkeep });
     this.versions = new VersionKeeping({
       ...options,
       mode: this.mode,
@@ -261,6 +265,11 @@ export class ExplorationPrototypes {
   // kobold who talks with the team.
   beingMade(exploration: string): string[] {
     return beingMadeIn(this.mode.view(exploration));
+  }
+
+  // Whether a change waits for Tinker in the exploration (next in line).
+  changesWaiting(exploration: string): boolean {
+    return this.desk.anyWaiting(exploration);
   }
 
   // The maker's own tool: it looks at the prototype it makes.

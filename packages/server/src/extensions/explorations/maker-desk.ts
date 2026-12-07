@@ -68,6 +68,12 @@ export class MakerDesk {
     this.asked.set(at, [...(this.asked.get(at) ?? []), request.trim()]);
   }
 
+  // Whether a change waits for any prototype of the exploration.
+  anyWaiting(exploration: string): boolean {
+    const at = keyOf(exploration, "");
+    return [...this.asked.keys()].some((one) => one.startsWith(at));
+  }
+
   // The changes that waited, as one request (taken), or none. Going back
   // to an earlier version, or the newest main brought in, is a request on
   // its own: the changes asked

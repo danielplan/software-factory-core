@@ -62,6 +62,8 @@ const sortingViewSchema = z.object({
       did: z.enum(["card", "added", "exploration", "dismissed"]),
       id: z.string().nullable(),
       title: z.string(),
+      // Missing from a factory that is not restarted yet.
+      column: z.string().nullable().default(null),
     }),
   ),
   unsorted: z.array(z.string()),

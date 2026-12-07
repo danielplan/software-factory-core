@@ -54,7 +54,8 @@ export type SortingView = {
   groups: SortGroup[];
   // The things Bolt is planning now, moved to Hand off.
   planning: string[];
-  done: Done[];
+  // What became of each; a card's column on the board now, when known.
+  done: (Done & { column: string | null })[];
   // The new signals Sieve has not gone through yet.
   unsorted: string[];
   problem: string | null;
@@ -145,7 +146,7 @@ export class Sorter {
       at: sorting?.at ?? null,
       groups: sorting ? stillOpen(sorting, fresh) : [],
       planning: [...this.planning],
-      done: sorting?.done ?? [],
+      done: (sorting?.done ?? []).map((one) => ({ ...one, column: null })),
       unsorted: [...fresh].filter((id) => !sorted.has(id)),
       problem: this.problem,
     };

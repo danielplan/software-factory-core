@@ -33,6 +33,7 @@ import {
   resolvePrompt,
   stepPrompt,
 } from "./prompts.ts";
+import { startCard } from "./claim.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { openOrUpdate } from "./pull-requests.ts";
@@ -72,6 +73,8 @@ export type LineTools = {
   // (build-runs.ts): a check in a conversation of its own that passed then
   // is not run again when nothing was built since.
   passedBefore?: string[];
+  me?: string; // this factory's name and its wait after a start (claim.ts)
+  wait?: (ms: number) => Promise<void>;
 };
 
 const passed = (): Outcome => ({ kind: "pass" });
@@ -180,14 +183,10 @@ export class BuildLine {
   }
 
   private async take(): Promise<Outcome> {
-    const { card, cards } = this.tools;
     if (await this.tools.byHand()) return { kind: "left" };
-    if (card.stage !== "doing") {
-      await cards.move(card.number, "doing");
-      await this.tools.say("The builder started on this card.", "started");
-      if (card.stuck) await cards.markStuck?.(card.number, false);
-    }
-    return passed();
+    if (this.tools.card.stage === "doing") return passed();
+    const left = await startCard(this.tools);
+    return left ? { kind: "left", why: left } : passed();
   }
 
   // The newest main merged in; files that clash go to the fixer. The

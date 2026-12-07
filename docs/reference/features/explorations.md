@@ -368,6 +368,13 @@ Doodle keeps the idea in view while it changes:
   in the chat rather than with a choice on the board (a choice is for two
   really different ways to compare), and asks nothing in the answer that
   hands a prototype to Tinker.
+- **A follow-up once Tinker is done**
+  ([decision 0053](../../decisions/0053-doodle-follows-up-once-tinker-is-done.md)).
+  When Tinker has made or changed a prototype, the Expert has looked
+  without raising a point, and nothing else is going on, Doodle takes one
+  short turn of its own (`after-tinker.ts`): the one question the build
+  still needs answered, or, when it judges nothing is missing, that it is
+  ready to hand off (`wrap_up`).
 
 ## The Expert
 

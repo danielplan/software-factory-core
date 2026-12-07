@@ -51,6 +51,8 @@ export function pretendGitHub(taking: Taking = {}) {
   // The labels of each issue, and the labels GitHub has been asked to make.
   const labels = new Map<number, string[]>();
   const made = new Set<string>();
+  // The issues an account was assigned to ("@me": the one gh is signed in as).
+  const assigned = new Map<number, string[]>();
   // Issues not on the board yet, and the reads of the board each waits for
   // before it shows; the issues made and the times adding was asked for.
   const off = new Set<number>();
@@ -190,6 +192,8 @@ export function pretendGitHub(taking: Taking = {}) {
       args.forEach((arg, at) => {
         if (arg === "--add-label") now.add(args[at + 1] ?? "");
         if (arg === "--remove-label") now.delete(args[at + 1] ?? "");
+        if (arg === "--add-assignee")
+          assigned.set(Number(number), [args[at + 1] ?? ""]);
       });
       labels.set(Number(number), [...now]);
     }
@@ -245,5 +249,15 @@ export function pretendGitHub(taking: Taking = {}) {
     run,
     start: () => ({ answer: () => {}, done: Promise.resolve(1) }),
   };
-  return { cli, issues, said, closed, removed, labels, made, asked };
+  return {
+    cli,
+    issues,
+    said,
+    closed,
+    removed,
+    labels,
+    made,
+    asked,
+    assigned,
+  };
 }

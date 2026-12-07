@@ -11,6 +11,7 @@ import {
   saveCompany,
 } from "@software-factory/core";
 
+import type { Cards } from "../src/cards/cards.ts";
 import { ExplorationPrototypes } from "../src/extensions/explorations/prototypes.ts";
 import {
   ATTEMPTS,
@@ -60,8 +61,10 @@ function project(start?: { start: string; by?: "tinker" }) {
 function prototypesOf(
   on: ReturnType<typeof project>,
   claude: Claude,
+  cards?: () => Cards,
 ): ExplorationPrototypes {
   return new ExplorationPrototypes({
+    ...(cards ? { cards } : {}),
     project: on.folder,
     root: on.root,
     claude,
@@ -290,7 +293,7 @@ test("a login nobody has never ends in the problem: Tinker is told to make one u
   }
 });
 
-test("a start Tinker worked out that stops working is worked out again; one the team wrote is left alone", async () => {
+test("a start Tinker worked out that stops working is worked out again; one the team wrote goes to the builder", async () => {
   const kept = project({ start: BROKEN, by: "tinker" });
   const claude = pretendClaude([{ calls: [], reply: `Start: ${SERVER}` }]);
   const prototypes = prototypesOf(kept, claude.claude);
@@ -308,13 +311,26 @@ test("a start Tinker worked out that stops working is worked out again; one the 
 
   const theirs = project({ start: BROKEN });
   const other = pretendClaude([]);
-  const left = prototypesOf(theirs, other.claude);
+  const filed: { title: string; body: string }[] = [];
+  const cards = {
+    list: () => Promise.resolve([]),
+    create: (title: string, body: string) => {
+      filed.push({ title, body });
+      return Promise.resolve({ number: 9, title });
+    },
+  } as unknown as Cards;
+  const left = prototypesOf(theirs, other.claude, () => cards);
   try {
     await left.open("X-1", "A");
     await until(() => left.mode.runOf("X-1", "A").state === "failed");
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await until(() => filed.length > 0);
+    // Tinker does not rewrite it; the builder gets one card to fix it.
     assert.equal(other.seen.length, 0);
     assert.deepEqual(companyStart(theirs.root), { start: BROKEN });
+    const [card] = filed;
+    assert.ok(card);
+    assert.equal(card.title, "Keep the prototype setup working");
+    assert.match(card.body, /start command stopped working/);
   } finally {
     left.close();
   }

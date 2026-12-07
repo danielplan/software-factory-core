@@ -34,9 +34,13 @@ import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
+import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { picturesLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
+
+// Where the board last moved to, and how often.
+type Pointed = { thing: string; times: number };
 
 type TalksOptions = {
   claude: Claude;
@@ -52,10 +56,7 @@ type TalksOptions = {
 
 export class ExplorationTalks {
   private readonly talks = new Map<string, Talk>();
-  private readonly pointed = new Map<
-    string,
-    { thing: string; times: number }
-  >();
+  private readonly pointed = new Map<string, Pointed>();
   // What people did on a board since the kobold last heard, by exploration.
   private readonly news = new PersonNews();
   private toolsUrl = "";
@@ -176,6 +177,13 @@ export class ExplorationTalks {
     const said = this.talk(id).heard(text, more, pictures);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
+  }
+
+  // Tinker and the Expert are done: Doodle follows up (after-tinker.ts).
+  followUp(id: string): void {
+    const talk = this.talk(id);
+    if (followUpNow(id, talk, this.maker, this.options.store()))
+      void this.answer(id, talk, AFTER_TINKER).catch(() => undefined);
   }
 
   // The kobold's first look, when the exploration starts.
