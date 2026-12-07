@@ -51,7 +51,7 @@
     "invite": "can go through these and say what to do with each.",
     "go": "Go through them",
     "reading": "Sieve is reading them",
-    "found": "I found {{things}} in {{signals}}. The ones to hand off have a plan from Bolt.",
+    "found": "I found {{things}} in {{signals}}.",
     "things_one": "{{count}} thing",
     "things_other": "{{count}} things",
     "signals_one": "{{count}} signal",
@@ -103,12 +103,14 @@
     "addedNew_other": "{{count}} as new things",
     "quoteNew": "new",
     "doneAt": {
-      "card": "Card {{id}} in To do",
+      "card": "Card {{id}}",
       "added": "Added to {{id}}",
-      "exploration": "Exploration {{id}}"
+      "exploration": "Exploration {{id}}",
+      "cardIn": "Card {{id}} · {{column}}"
     },
     "plusNew_one": "+{{count}} new",
-    "plusNew_other": "+{{count}} new"
+    "plusNew_other": "+{{count}} new",
+    "withPlans": "The ones to hand off have a plan from Bolt."
   },
   "fixPlan": {
     "title": "Fix this",

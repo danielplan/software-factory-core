@@ -60,8 +60,8 @@ one kind:
   question to decide ("To decide: …").
 - **Later**: worth keeping, not now.
 
-Then Sieve says "I found N things in M signals. The ones to hand off have
-a plan from Bolt.", and each thing is a card: its kind, its title, its
+Then Sieve says "I found N things in M signals." (adding "The ones to hand
+off have a plan from Bolt." when there is one), and each thing is a card: its kind, its title, its
 line, the signals as quotes (type and step), whose test it was, the ⋯ menu
 and one button, dark on the first thing only:
 
@@ -78,7 +78,8 @@ and one button, dark on the first thing only:
   ("Bolt is planning it…"); kept for later, it goes last.
 
 A thing done leaves, and **Done**, under the things, has a row for each
-(the last first): its title and where it went (Card #N in To do, Added to
+(the last first): its title and where it went (Card #N with its column
+on the board now, Added to
 #N, Exploration X-n, or Dismissed), with links; it keeps the last 30.
 A signal handled elsewhere leaves its thing.
 

@@ -25,6 +25,8 @@ export function SieveSaid({
           things: t("signals.sieve.things", { count: groups.length }),
           signals: t("signals.sieve.signals", { count: signals }),
         })}
+        {groups.some((one) => one.kind === "handoff" && one.card === null) &&
+          ` ${t("signals.sieve.withPlans")}`}
       </>
     );
   const added = touched.reduce((all, one) => all + one.fresh.length, 0);
@@ -78,7 +80,9 @@ function DoneWhere({ one }: Readonly<{ one: SortDone }>) {
       to={to}
       className="text-[13px] whitespace-nowrap text-blue no-underline hover:underline"
     >
-      {t(`signals.sieve.doneAt.${one.did}`, { id })}
+      {one.did === "card" && one.column
+        ? t("signals.sieve.doneAt.cardIn", { id, column: one.column })
+        : t(`signals.sieve.doneAt.${one.did}`, { id })}
     </Link>
   );
 }

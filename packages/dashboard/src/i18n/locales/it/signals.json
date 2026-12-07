@@ -51,7 +51,7 @@
     "invite": "può esaminarli e dire cosa fare con ciascuno.",
     "go": "Esaminali",
     "reading": "Sieve li sta leggendo",
-    "found": "Ho trovato {{things}} in {{signals}}. Quelle da affidare hanno un piano di Bolt.",
+    "found": "Ho trovato {{things}} in {{signals}}.",
     "things_one": "{{count}} cosa",
     "things_many": "{{count}} cose",
     "things_other": "{{count}} cose",
@@ -105,9 +105,10 @@
     "addedNew_other": "{{count}} come cose nuove",
     "quoteNew": "nuovo",
     "doneAt": {
-      "card": "Scheda {{id}} in Da fare",
+      "card": "Scheda {{id}}",
       "added": "Aggiunto a {{id}}",
-      "exploration": "Esplorazione {{id}}"
+      "exploration": "Esplorazione {{id}}",
+      "cardIn": "Scheda {{id}} · {{column}}"
     },
     "plusNew_one": "+{{count}} nuovo",
     "plusNew_other": "+{{count}} nuovi",
@@ -116,7 +117,8 @@
     "added_many": "Ho aggiunto i {{count}} nuovi:",
     "addedInto_many": "{{count}} a",
     "addedNew_many": "{{count}} come cose nuove",
-    "plusNew_many": "+{{count}} nuovi"
+    "plusNew_many": "+{{count}} nuovi",
+    "withPlans": "Quelle da affidare hanno un piano di Bolt."
   },
   "fixPlan": {
     "title": "Sistema questo",
