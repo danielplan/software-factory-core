@@ -2,8 +2,9 @@
 // and Doodle. When it starts on a prototype it says so in a message of its
 // own, which the page keeps live (what it does now, a clock, the changes
 // next in line); when it is done the same message says so, with its last
-// words and how long it took, or plainly that it could not. Doodle takes no
-// turn for it: it hears what Tinker did with the team's next words.
+// words and how long it took, or plainly that it could not. Once Tinker
+// (and the Expert) are done, Doodle follows up with one short turn: a
+// question, or that it is ready to hand off (talks.ts `afterTinker`).
 
 import { randomUUID } from "node:crypto";
 
