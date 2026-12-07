@@ -52,6 +52,9 @@
     "testerDone_other": "Ha vissuto {{count}} giorni come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto"
   },
   "now": {
+    "sorter_one": "Smista {{count}} nuovo segnale",
+    "sorter_many": "Smista {{count}} nuovi segnali",
+    "sorter_other": "Smista {{count}} nuovi segnali",
     "maker": "Versione {{version}}: {{activity}}",
     "makerAtWork": "Versione {{version}}: al lavoro",
     "tester": "Vive qualche giorno come {{persona}}",

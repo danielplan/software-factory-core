@@ -1,6 +1,7 @@
 // Signals: what the live app reports and what people say (bugs, requests,
-// feedback), kept in step with the live app, and what a person does with
-// one (Fix, Explore, Dismiss). It owns the `signals` records and offers
+// feedback), kept in step with the live app, Sieve's suggestions for the
+// new ones (sort.ts), and what a person does with one or with a group
+// (Fix, Explore, Dismiss). It owns the `signals` records and offers
 // them through its plug; the personas' names come from Personas' plug, an
 // exploration from Explorations' (`ideas`), a fix's card from the `tasks`
 // slot.
@@ -17,13 +18,17 @@ import type { Host, Served } from "../../plugs/extension.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { field } from "../../asked.ts";
+import { Refused } from "../../refused.ts";
 import {
   dismissSignal,
+  dismissSignals,
   exploreSignal,
-  fixSignal,
+  exploreSignals,
+  fixSignals,
   fresh as signalOf,
 } from "./actions.ts";
 import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
+import { Sorter } from "./sort.ts";
 import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
@@ -57,6 +62,8 @@ export const extension = defineExtension({
 export function signalsOffer(
   store: () => KobbleStore,
   ideas: () => IdeasPlug | null,
+  // New signals came in: Sieve sorts them a little later.
+  heard: () => void = () => {},
 ): SignalsPlug {
   return {
     all: () => store().all("signals"),
@@ -65,7 +72,7 @@ export function signalsOffer(
       const records = store();
       const explorations = ideas()?.all() ?? [];
       const signals = records.all("signals");
-      return reported.map((one) => {
+      const added = reported.map((one) => {
         const signal = records.put("signals", {
           ...one,
           id: records.nextId("signals"),
@@ -74,28 +81,44 @@ export function signalsOffer(
         signals.push(signal);
         return signal;
       });
+      if (added.length > 0) heard();
+      return added;
     },
     change: (signal) => store().put("signals", signal),
   };
 }
 
 export function serve(host: Host): Served {
-  const sync = new LiveSync({
+  const ideas = () => host.plug("ideas");
+  const sorter = new Sorter({
+    claude: host.claude,
+    project: host.project,
     store: host.records,
-    settings: () => liveSettings(host.project),
-    onSynced: () => {
+    explorations: () => ideas()?.all() ?? [],
+    test: (id) => host.plug("tests")?.of([id])[0] ?? null,
+    changed: () => {
       host.changed("signals");
     },
   });
-  const ideas = () => host.plug("ideas");
+  const sync = new LiveSync({
+    store: host.records,
+    settings: () => liveSettings(host.project),
+    onSynced: (added) => {
+      host.changed("signals");
+      if (added.length > 0) sorter.heard();
+    },
+  });
   return {
     routes: {
-      ...readRoutes(host, sync),
+      ...readRoutes(host, sync, sorter),
       ...liveRoutes(host, sync),
       ...buttonRoutes(host),
+      ...groupRoutes(host, sorter),
     },
     offers: {
-      signals: signalsOffer(host.store, ideas),
+      signals: signalsOffer(host.store, ideas, () => {
+        sorter.heard();
+      }),
       home: {
         blocks: () => ({
           signals: {
@@ -119,13 +142,18 @@ export function serve(host: Host): Served {
     },
     stop: () => {
       sync.close();
+      sorter.close();
     },
   };
 }
 
-// The new signals (with the personas' names and the tests going on),
-// the handled ones, and a sync now.
-function readRoutes(host: Host, sync: LiveSync): Record<string, Route> {
+// The new signals (with the personas' names, the tests going on and
+// Sieve's suggestions), the handled ones, and a sync now.
+function readRoutes(
+  host: Host,
+  sync: LiveSync,
+  sorter: Sorter,
+): Record<string, Route> {
   const personas = () => host.plug("personas")?.all() ?? [];
   return {
     "GET /api/kobble/signals": () =>
@@ -134,6 +162,7 @@ function readRoutes(host: Host, sync: LiveSync): Record<string, Route> {
           personas: personas(),
           tests: host.plug("tests")?.now() ?? [],
           column: (issue) => host.plug("work")?.column(issue) ?? null,
+          sorting: sorter.view(),
         }),
       ),
     "POST /api/kobble/sync": async () => {
@@ -163,47 +192,50 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
   };
 }
 
-// The buttons: Fix, Explore (or Add to), Dismiss. Each change is told to
-// the page; a record that does not fit is refused with why.
-function buttonRoutes(host: Host): Record<string, Route> {
-  const changing =
-    (act: Route): Route =>
+// A button's route: what it changed is told to the page; a record that does
+// not fit is refused with why.
+function changingOf(host: Host) {
+  return (act: Route): Route =>
     async (body, url) => {
       const answer = await kept(() => act(body, url));
       host.changed("signals");
       return answer;
     };
+}
+
+// The buttons: Fix, Explore (or Add to), Dismiss. Each change is told to
+// the page; a record that does not fit is refused with why.
+function buttonRoutes(host: Host): Record<string, Route> {
+  const changing = changingOf(host);
   return {
     // What the builder would do, before Fix makes the card (fix-plan.ts).
     "POST /api/kobble/signals/fix-plan": (body) =>
       kept(async () => {
-        const signal = signalOf(host.store(), field(body, "id"));
-        const test = signal.step
-          ? (host.plug("tests")?.of([signal.step.test])[0] ?? null)
-          : null;
+        const heard = idsOf(body).map((id) => {
+          const signal = signalOf(host.store(), id);
+          const test = signal.step
+            ? (host.plug("tests")?.of([signal.step.test])[0] ?? null)
+            : null;
+          return { signal, test };
+        });
         const asked = fixAskedSchema.parse(body);
         return {
           plan: await planFix(
             { claude: host.claude, project: host.project },
-            {
-              signal,
-              test,
-              before: asked.before,
-              correction: asked.correction,
-            },
+            { heard, before: asked.before, correction: asked.correction },
           ),
         };
       }),
+    // One signal (id) or a group (ids): one card.
     "POST /api/kobble/signals/fix": changing(async (body) => {
       const { plan } = fixAskedSchema.parse(body);
-      return {
-        signal: await fixSignal(
-          host.store(),
-          field(body, "id"),
-          host.cards,
-          plan ? { title: plan.title, text: planText(plan) } : null,
-        ),
-      };
+      const signals = await fixSignals(
+        host.store(),
+        idsOf(body),
+        host.cards,
+        plan ? { title: plan.title, text: planText(plan) } : null,
+      );
+      return { signal: signals[0], signals };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
       exploreSignal(host.store(), field(body, "id"), host.plug("ideas")),
@@ -211,5 +243,51 @@ function buttonRoutes(host: Host): Record<string, Route> {
     "POST /api/kobble/signals/dismiss": changing((body) => ({
       signal: dismissSignal(host.store(), field(body, "id")),
     })),
+  };
+}
+
+// The signals a button is for: a group's (ids), else the one (id).
+function idsOf(body: unknown): string[] {
+  const ids = (body as { ids?: unknown } | null)?.ids;
+  if (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.every((one): one is string => typeof one === "string")
+  )
+    return ids;
+  return [field(body, "id")];
+}
+
+// Sieve's suggestions: Sort again, and what a person does with a group
+// (Explore, Dismiss, Not now; Fix is the Fix route with the group's ids).
+function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
+  const groupOf = (body: unknown) => {
+    const id = field(body, "group");
+    const group = sorter.view().groups.find((one) => one.id === id);
+    if (!group) throw new Refused(`There is no suggestion “${id}”.`);
+    return group;
+  };
+  const changing = changingOf(host);
+  return {
+    "POST /api/kobble/signals/sort": () => {
+      void sorter.sort();
+      return { sorting: sorter.view() };
+    },
+    "POST /api/kobble/signals/group/explore": changing((body) => {
+      const group = groupOf(body);
+      return exploreSignals(
+        host.store(),
+        group.signals,
+        host.plug("ideas"),
+        group,
+      );
+    }),
+    "POST /api/kobble/signals/group/dismiss": changing((body) => ({
+      signals: dismissSignals(host.store(), groupOf(body).signals),
+    })),
+    "POST /api/kobble/signals/group/later": changing((body) => {
+      sorter.setAside(groupOf(body).id);
+      return { sorting: sorter.view() };
+    }),
   };
 }

@@ -6,9 +6,13 @@
 import { z } from "zod";
 
 import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
-import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
+import {
+  kobbleSignalSchema,
+  sortGroupSchema,
+} from "../../../../core/src/kobble/schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
 import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
+import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sort.ts";
 import type { SyncView as ServedSync } from "../../../../server/src/extensions/signals/sync.ts";
 import type {
   handledView,
@@ -45,11 +49,22 @@ export const testNowSchema = z.object({
   doing: z.string().nullable(),
 }) satisfies z.ZodType<ServedNow>;
 
+// Sieve's suggestions: groups of new signals and what to do with each,
+// whether it is sorting now, and how many new signals no sort saw yet.
+const sortingViewSchema = z.object({
+  sorting: z.boolean(),
+  at: z.string().nullable(),
+  groups: z.array(sortGroupSchema),
+  unsorted: z.number(),
+  problem: z.string().nullable(),
+}) satisfies z.ZodType<ServedSorting>;
+
 export const signalsViewSchema = z.object({
   signals: z.array(signalRowSchema),
   counts: z.object({ new: z.number() }),
   sync: syncViewSchema,
   tests: z.array(testNowSchema),
+  sorting: sortingViewSchema,
 }) satisfies z.ZodType<Served>;
 
 export const handledSchema = z.object({
@@ -60,6 +75,8 @@ export type SignalsView = z.infer<typeof signalsViewSchema>;
 export type TestNow = z.infer<typeof testNowSchema>;
 export type SignalRow = z.infer<typeof signalRowSchema>;
 export type SyncView = z.infer<typeof syncViewSchema>;
+export type SortingView = z.infer<typeof sortingViewSchema>;
+export type SortGroup = SortingView["groups"][number];
 
 // What the builder would do before Fix makes the card (POST
 // /api/kobble/signals/fix-plan).

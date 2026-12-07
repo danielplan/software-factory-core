@@ -1,6 +1,7 @@
 // Before Fix makes a card: the builder takes a quick, read-only look at the
 // code and says back what it would do (guide fix-plan.md), so the team can
-// agree or correct it. The plan goes into the card as its agreed plan, so
+// agree or correct it. One signal, or a group Sieve put together: one plan,
+// one card for all of them. The plan goes into the card as its agreed plan, so
 // the builder does not plan again. Nothing is kept until the card is made.
 
 import { randomUUID } from "node:crypto";
@@ -41,7 +42,10 @@ export const fixAskedSchema = z.object({
 // Where a test found it: how to reproduce it, when it was recorded (the
 // exact values, what the app answered); else what the persona did,
 // expected and said there.
-function momentOf(signal: KobbleSignal, test: PersonaTest | null): string {
+export function momentOf(
+  signal: KobbleSignal,
+  test: PersonaTest | null,
+): string {
   const step = signal.step;
   if (!step) return "";
   if (signal.repro) return reproText(signal.repro);
@@ -58,19 +62,42 @@ function momentOf(signal: KobbleSignal, test: PersonaTest | null): string {
   ].join("\n");
 }
 
+// A signal, and the test it came from when a test found it.
+export type Heard = { signal: KobbleSignal; test: PersonaTest | null };
+
+// What the builder is told about the signals: one, or a group to fix with
+// one card.
+function signalsText(heard: Heard[]): string[] {
+  const [only] = heard;
+  if (heard.length === 1 && only)
+    return [
+      `The signal (${only.signal.type}, from ${only.signal.source}):\n${only.signal.text}`,
+      momentOf(only.signal, only.test),
+    ];
+  return [
+    `The team fixes these ${String(heard.length)} signals with one card:`,
+    ...heard.map(({ signal, test }, index) =>
+      [
+        `${String(index + 1)}. (${signal.type}, from ${signal.source}) ${signal.text}`,
+        momentOf(signal, test),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    ),
+  ];
+}
+
 export async function planFix(
   options: { claude: Claude; project: string },
   asked: {
-    signal: KobbleSignal;
-    test: PersonaTest | null;
+    heard: Heard[];
     before?: FixPlan | null;
     correction?: string | null;
   },
 ): Promise<FixPlan> {
-  const { signal, test, before, correction } = asked;
+  const { heard, before, correction } = asked;
   const prompt = [
-    `The signal (${signal.type}, from ${signal.source}):\n${signal.text}`,
-    momentOf(signal, test),
+    ...signalsText(heard),
     before && correction
       ? `Your plan before:\n${JSON.stringify(before, null, 2)}\n\nThe team's correction:\n${correction}`
       : "",

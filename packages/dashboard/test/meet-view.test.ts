@@ -19,6 +19,7 @@ import {
   makerTag,
   minutesLeft,
   sorterLast,
+  sorterNow,
   testerNow,
   testerTag,
 } from "../src/lib/meet-view.ts";
@@ -91,7 +92,9 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(testerNow([], en), null);
   assert.equal(testerNow(["Mia"], en), "Living a few days as Mia");
   assert.equal(testerNow(["Mia", "Omar"], en), "Testing with 2 personas");
-  // New signals wait for a person: Sieve is never shown at work on them.
+  // Sieve is at work only while a sort runs; then the signals wait for you.
+  assert.equal(sorterNow(3, en), "Sorting 3 new signals");
+  assert.equal(sorterNow(0, en), null);
   assert.equal(sorterLast(0, en), null);
   assert.equal(sorterLast(1, en), "1 new signal waits for you on Signals");
   assert.equal(sorterLast(4, en), "4 new signals wait for you on Signals");

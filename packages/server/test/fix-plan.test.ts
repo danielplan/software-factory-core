@@ -54,7 +54,10 @@ test("the builder looks read-only and says its plan; a correction goes with the 
     ...signal,
     step: { test: "T-0001", number: 3, did: "Closed the shop" },
   };
-  assert.deepEqual(await planFix(options, { signal: withStep, test }), PLAN);
+  assert.deepEqual(
+    await planFix(options, { heard: [{ signal: withStep, test }] }),
+    PLAN,
+  );
   const [first] = seen;
   assert.ok(first);
   assert.equal(first.readOnly, true);
@@ -64,19 +67,18 @@ test("the builder looks read-only and says its plan; a correction goes with the 
   assert.match(first.prompt, /They expected: The gloves are still/);
   assert.match(first.prompt, /They said: The basket was empty\./);
   const again = await planFix(options, {
-    signal,
-    test: null,
+    heard: [{ signal, test: null }],
     before: PLAN,
     correction: "Call it Gloves stay",
   });
   assert.equal(again.title, "Gloves stay");
   assert.match(seen[1]?.prompt ?? "", /The team's correction:\nCall it/);
   await assert.rejects(
-    planFix(options, { signal, test: null }),
+    planFix(options, { heard: [{ signal, test: null }] }),
     /The builder's plan could not be read/,
   );
   await assert.rejects(
-    planFix(options, { signal, test: null }),
+    planFix(options, { heard: [{ signal, test: null }] }),
     /The builder could not look at it: spawn claude ENOENT/,
   );
 });

@@ -27,6 +27,19 @@ export function fresh(store: KobbleStore, id: string): KobbleSignal {
 // still making the first card is refused, so no card is made twice.
 const fixing = new Set<string>();
 
+// What a card says about one signal: its words, where it came from, how to
+// reproduce it, and its hidden mark.
+function told(signal: KobbleSignal): string[] {
+  return [
+    signal.text,
+    "",
+    `From ${[signal.source === "app" ? "the app" : signal.source, signal.persona, signal.at.slice(0, 10)].filter(Boolean).join(", ")}.`,
+    "",
+    ...(signal.repro ? [reproText(signal.repro), ""] : []),
+    `<!-- factory:kobble signal=${signal.id} -->`,
+  ];
+}
+
 // Fix: a GitHub issue on the connected board, in To do, with what the
 // signal says and where it came from, and the plan the team agreed to (the
 // card's agreed plan, so the builder does not plan again); the signal goes
@@ -37,31 +50,44 @@ export async function fixSignal(
   cards: () => Cards,
   plan: { title: string; text: string } | null = null,
 ): Promise<KobbleSignal> {
-  const signal = fresh(store, id);
-  if (fixing.has(id))
-    throw new Refused(`A card for signal ${id} is being made already.`);
-  fixing.add(id);
+  const [signal] = await fixSignals(store, [id], cards, plan);
+  if (!signal) throw new Refused(`There is no signal “${id}”.`);
+  return signal;
+}
+
+// Fix for a group Sieve put together: one card with all of them (each
+// with its own mark), and every one goes to it.
+export async function fixSignals(
+  store: KobbleStore,
+  ids: string[],
+  cards: () => Cards,
+  plan: { title: string; text: string } | null = null,
+): Promise<KobbleSignal[]> {
+  const signals = ids.map((id) => fresh(store, id));
+  const [first] = signals;
+  if (!first) throw new Refused("There is no signal to fix.");
+  const busy = ids.find((id) => fixing.has(id));
+  if (busy)
+    throw new Refused(`A card for signal ${busy} is being made already.`);
+  for (const id of ids) fixing.add(id);
   try {
-    const body = [
-      signal.text,
-      "",
-      `From ${[signal.source === "app" ? "the app" : signal.source, signal.persona, signal.at.slice(0, 10)].filter(Boolean).join(", ")}.`,
-      "",
-      ...(signal.repro ? [reproText(signal.repro), ""] : []),
-      `<!-- factory:kobble signal=${signal.id} -->`,
-    ].join("\n");
+    const body = signals
+      .map((signal) => told(signal).join("\n"))
+      .join("\n\n---\n\n");
     const card = await cards().create(
-      plan?.title ?? titleOf(signal.text),
+      plan?.title ?? titleOf(first.text),
       plan ? withPlan(body, plan.text) : body,
       "todo",
     );
-    return store.put("signals", {
-      ...fresh(store, id),
-      status: "fixed",
-      to: `#${String(card.number)}`,
-    });
+    return ids.map((id) =>
+      store.put("signals", {
+        ...fresh(store, id),
+        status: "fixed",
+        to: `#${String(card.number)}`,
+      }),
+    );
   } finally {
-    fixing.delete(id);
+    for (const id of ids) fixing.delete(id);
   }
 }
 
@@ -89,4 +115,56 @@ export function exploreSignal(
     to: exploration.id,
   });
   return { signal: explored, exploration };
+}
+
+// Explore for a group Sieve put together: all of them into one
+// exploration, the open one Sieve found for them, else a new one named
+// after the group that waits to be started.
+export function exploreSignals(
+  store: KobbleStore,
+  ids: string[],
+  ideas: IdeasPlug | null,
+  group: { title: string; why: string; exploration: string | null },
+): { signals: KobbleSignal[]; exploration: Exploration } {
+  const signals = ids.map((id) => fresh(store, id));
+  if (!ideas)
+    throw new Refused(
+      "Explorations is not installed: install it in the Marketplace (#extensions) to explore a signal.",
+    );
+  const open = ideas
+    .all()
+    .find(
+      (one) =>
+        one.id === group.exploration &&
+        ["waiting", "exploring"].includes(one.status),
+    );
+  const persona = signals.find((one) => one.persona)?.persona ?? undefined;
+  const target =
+    open ??
+    ideas.take({
+      title: group.title,
+      idea: group.why,
+      ...(persona ? { persona } : {}),
+    });
+  let exploration = target;
+  const explored = signals.map((signal) => {
+    exploration = ideas.hear({
+      ...signal,
+      already: { kind: "exploration", id: target.id, title: target.title },
+    });
+    return store.put("signals", {
+      ...signal,
+      status: "explored",
+      to: target.id,
+    });
+  });
+  return { signals: explored, exploration };
+}
+
+export function dismissSignals(
+  store: KobbleStore,
+  ids: string[],
+): KobbleSignal[] {
+  ids.forEach((id) => fresh(store, id));
+  return ids.map((id) => dismissSignal(store, id));
 }

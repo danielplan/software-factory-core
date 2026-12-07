@@ -45,6 +45,33 @@
     "send": "Metti alla prova una persona",
     "inTest": "In test"
   },
+  "sieve": {
+    "title": "I consigli di Sieve",
+    "lead": "Cosa va insieme e cosa farne. Il primo da affrontare è in alto.",
+    "sorting_one": "Sieve sta smistando {{count}} nuovo segnale",
+    "sorting_many": "Sieve sta smistando {{count}} nuovi segnali",
+    "sorting_other": "Sieve sta smistando {{count}} nuovi segnali",
+    "unsorted_one": "{{count}} nuovo segnale non è ancora smistato.",
+    "unsorted_many": "{{count}} nuovi segnali non sono ancora smistati.",
+    "unsorted_other": "{{count}} nuovi segnali non sono ancora smistati.",
+    "sortNow": "Smistali",
+    "sortAgain": "Smista di nuovo",
+    "failed": "Sieve non è riuscito a smistare i segnali",
+    "suggest": {
+      "fix": "Sistemare con una scheda",
+      "explore": "Esplorare",
+      "dismiss": "Scartare",
+      "wait": "Aspettare"
+    },
+    "suggests": "Sieve consiglia: {{what}}",
+    "fix": "Sistema",
+    "explore": "Esplora",
+    "addTo": "Aggiungi a {{id}}",
+    "dismiss": "Scarta",
+    "later": "Non ora",
+    "setAside": "Messo da parte. I suoi segnali restano nella lista.",
+    "group": "Consiglio: {{title}}"
+  },
   "fixPlan": {
     "title": "Sistema questo",
     "looking": "Bolt sta guardando il codice…",

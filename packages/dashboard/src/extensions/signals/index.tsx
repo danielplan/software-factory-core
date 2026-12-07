@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useSignals } from "@/api/use-signals";
 import { PageCount } from "@/components/layout/page-count";
 import { useReport } from "@/lib/meet";
-import { sorterLast } from "@/lib/meet-view";
+import { sorterLast, sorterNow } from "@/lib/meet-view";
 import type { PageModule, PageProps } from "@/lib/page-module";
 
 import { SignalsBlock } from "./home-block";
@@ -25,13 +25,15 @@ function Count() {
   return <PageCount n={data?.counts.new ?? 0} badge />;
 }
 
-// Sieve: resting, with the new signals that wait for a person to sort them
-// (Fix, Explore, Dismiss); nothing sorts them on its own yet.
+// Sieve: at work while it sorts the new signals; otherwise resting, with
+// the new signals that wait for a person to decide on its suggestions.
 function Watch() {
   const t = useTranslation().t;
   const { data } = useSignals();
-  const last = sorterLast(data?.counts.new ?? 0, t);
-  useReport("sorter", last ? { now: null, last } : null);
+  const count = data?.counts.new ?? 0;
+  const now = sorterNow(data?.sorting.sorting ? count : 0, t);
+  const last = sorterLast(count, t);
+  useReport("sorter", now || last ? { now, last } : null);
   return null;
 }
 

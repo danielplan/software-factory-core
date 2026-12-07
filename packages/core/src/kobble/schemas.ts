@@ -359,3 +359,30 @@ export type SignalStep = z.infer<typeof stepOfSchema>;
 export type Board = z.infer<typeof boardSchema>;
 export type Thing = z.infer<typeof thingSchema>;
 export type BoardLink = z.infer<typeof linkSchema>;
+
+// What Sieve, the sorter, last suggested for the new signals (sorting.ts
+// keeps them): groups that belong together, each with what to do with it.
+const SORT_SUGGESTIONS = ["fix", "explore", "dismiss", "wait"] as const;
+
+export const sortGroupSchema = z.strictObject({
+  // G-1, G-2 … in the order to take them on: the first first.
+  id: text.regex(/^G-\d+$/, "a group's id is G- and a number"),
+  // What the signals share, as a short claim in plain words.
+  title: text,
+  // One plain line on why they go together and why this suggestion.
+  why: text,
+  signals: z.array(text).min(1),
+  suggest: z.enum(SORT_SUGGESTIONS),
+  // The open exploration to add them to, when Sieve found one (explore).
+  exploration: text.nullable(),
+});
+
+export const sortingSchema = z.strictObject({
+  // When Sieve last sorted; none before the first time.
+  at: time.nullable(),
+  // The signals it looked at then: a new signal not among them is not
+  // sorted yet.
+  sorted: z.array(text),
+  groups: z.array(sortGroupSchema),
+});
+export type Sorting = z.infer<typeof sortingSchema>;

@@ -50,6 +50,8 @@
     "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten"
   },
   "now": {
+    "sorter_one": "Sortiert {{count}} neues Signal",
+    "sorter_other": "Sortiert {{count}} neue Signale",
     "maker": "Version {{version}}: {{activity}}",
     "makerAtWork": "Version {{version}}: bei der Arbeit",
     "tester": "Lebt ein paar Tage als {{persona}}",

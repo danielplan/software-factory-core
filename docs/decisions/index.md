@@ -55,3 +55,4 @@ one choice each, with the options considered and the reasons.
 - [0048: The phone follows the board](0048-the-phone-follows-the-board.md)
 - [0049: The Expert rests every point on established knowledge, and says it like a colleague](0049-the-expert-rests-every-point-on-known-knowledge.md)
 - [0050: The Expert in the team's flow, and no Build this](0050-the-expert-in-the-teams-flow.md)
+- [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md)
