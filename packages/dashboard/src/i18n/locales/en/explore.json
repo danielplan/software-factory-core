@@ -158,6 +158,7 @@
       "openPage": "Open the page",
       "pagePhoto": "A photo of the page on {{site}}",
       "pageLive": "The page on {{site}}, live",
+      "pageRefusesFrame": "{{site}} doesn't let other sites show it live, so this is a photo of the page. Open it to use it.",
       "yours": "Yours",
       "yoursHint": "You put this here: you can move it and take it off. Doodle can move it, never rewrite or delete it.",
       "takenIn": "Taken in",

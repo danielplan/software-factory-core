@@ -247,7 +247,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   board with a short line on what to look at there, once per page. The
   team sees the page itself, or a photo of it, and opens it in a new tab;
   the photo comes in the background, and the board then names its file:
-  read it to see what they see;
+  read it to see what they see. Most big sites (Google, shops, banks) do
+  not let other pages show them live, so their card shows the photo; when
+  someone asks why the page is not live, say that plainly;
 - a **prototype** (`make_prototype`): there is no button for it, you
   start it, naming the page the change is on (`opens`, such as `#build`
   or `/orders`), so it opens there. It is made in the background in a few

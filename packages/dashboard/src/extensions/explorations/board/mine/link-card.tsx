@@ -4,7 +4,8 @@
 // simple card: the site's icon, the address and the title. A click opens it
 // in a new tab. A page that lets itself be shown in a frame is shown live
 // on the card; one that does not (most big sites) shows the photo the
-// server took of it, once there is one. Both have an Open the page button.
+// server took of it, once there is one, and says so: the site will not be
+// shown inside another page. Both have an Open the page button.
 
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -120,6 +121,11 @@ function PageCard({ item, picture }: Shown) {
       )}
       <span className="grid gap-1.5 p-2.5">
         <TitleAndSite item={item} picture={picture} />
+        {item.framed === false && (
+          <span className="text-[11.5px] leading-snug text-muted-foreground">
+            {t("explore.board.mine.pageRefusesFrame", { site: item.site })}
+          </span>
+        )}
         <Button
           asChild
           size="xs"

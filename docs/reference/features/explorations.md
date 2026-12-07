@@ -131,7 +131,9 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   photo is kept in the exploration's `pictures/` folder and Doodle is told
   its path. A page that may be framed is shown **live** on the card (a
   sandboxed frame, scrolled without moving the board); one that refuses
-  (most big sites) shows its photo. Both have an **Open the page** button
+  (most big sites) shows its photo, with a line saying why: the site does
+  not let other sites show it live. Doodle is told the same, so it can say
+  so when asked. Both have an **Open the page** button
   that opens the real page in a new tab. A page that cannot be asked or
   photographed (too slow, it refuses, on a private network) keeps the card
   as it was; adding the link never waits for any of this.

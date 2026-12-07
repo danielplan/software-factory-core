@@ -159,6 +159,7 @@
       "openPage": "Apri la pagina",
       "pagePhoto": "Una foto della pagina su {{site}}",
       "pageLive": "La pagina su {{site}}, dal vivo",
+      "pageRefusesFrame": "{{site}} non si lascia mostrare dal vivo in altri siti, quindi questa è una foto della pagina. Aprila per usarla.",
       "yours": "Tuo",
       "yoursHint": "L'hai messo tu: puoi spostarlo e toglierlo. Doodle può spostarlo, mai riscriverlo o cancellarlo.",
       "takenIn": "Preso in carico",
