@@ -19,6 +19,7 @@ import { Refused } from "../../refused.ts";
 import { FileAnswer } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import type { PageReading } from "./web-pages.ts";
+import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import {
@@ -128,6 +129,9 @@ export function servedExplorations(options: ExplorationsOptions) {
       keeper.close();
       prototypes.close();
     },
+    checkSetup: () => {
+      checkSetup(options);
+    },
   };
 }
 
@@ -141,6 +145,7 @@ function makersFor(
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
+    waiting: (id) => prototypes.changesWaiting(id),
     notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
     make: (id, ...asked) => {
       const made = prototypes.make(explorationOf(store(), id), ...asked);

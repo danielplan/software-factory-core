@@ -20,6 +20,7 @@ import { explorationPageSchema } from "@/api/schemas/explorations";
 
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
+import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
@@ -63,7 +64,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
             <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
               <BoardProblem value={say}>
                 {/* What did not work shows over the canvas only, not the talk. */}
-                <div className="relative flex min-h-0 min-w-0 flex-1">
+                <PrototypeStage className="relative flex min-h-0 min-w-0 flex-1">
                   {said && (
                     <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
                       <ProblemBox
@@ -83,7 +84,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
                       );
                     }}
                   />
-                </div>
+                </PrototypeStage>
               </BoardProblem>
               <BoardProblem value={say}>
                 <TalkPanel

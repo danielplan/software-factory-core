@@ -248,6 +248,10 @@ test("a card not wanted any more is deleted: closed as not planned and off the b
   });
   const cards = githubCards(github.cli, BOARD);
 
+  // The factory that builds a card assigns the account gh is signed in as.
+  await cards.assign?.(4);
+  assert.deepEqual(github.assigned.get(4), ["@me"]);
+
   await cards.remove?.(3);
   assert.ok(github.closed.has(3));
   assert.ok(github.removed.has(3));

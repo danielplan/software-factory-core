@@ -1,6 +1,7 @@
 // The conversation told of its prototypes: Tinker says in the chat what it
 // starts, what waits for it, and what it made or could not make; a new
-// prototype, or a bigger change, is a moment for the Expert.
+// prototype, or a bigger change, is a moment for the Expert; once Tinker
+// and the Expert are done, Doodle follows up (talks.ts).
 
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import type { ExplorationTalks } from "./talks.ts";
@@ -19,6 +20,11 @@ export function toldOfPrototypes(
     },
     ready: (id, key, made) => {
       expert.tinkerDone(id, key, tinker.ready(id, key, made));
+      // Once the Expert has looked: Doodle follows up, unless it raised a
+      // point (the team answers that first).
+      expert.afterLook(id, (pointed) => {
+        if (!pointed) talks.followUp(id);
+      });
     },
     failed: (id, key, why) => {
       tinker.failed(id, key, why);

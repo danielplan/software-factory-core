@@ -115,6 +115,7 @@ function resumer(explorations: {
   keeper: PrototypeKeeper;
   prototypes: ExplorationPrototypes;
   close: () => void;
+  checkSetup: () => void;
 }) {
   const { keeper } = explorations;
   const ready = { listening: false, started: false };
@@ -122,7 +123,7 @@ function resumer(explorations: {
     if (!ready.listening || !ready.started) return;
     keeper.resume();
     // Copies nobody needs any more go once the factory runs (upkeep.ts).
-    explorations.prototypes.upkeep.due();
+    explorations.prototypes.copyUpkeep.due();
   };
   return {
     listening: () => {
@@ -132,6 +133,7 @@ function resumer(explorations: {
     started: () => {
       ready.started = true;
       resume();
+      explorations.checkSetup();
     },
     stopped: () => {
       ready.started = false;

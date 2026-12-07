@@ -51,7 +51,14 @@ export function signalsView(
     counts: { new: fresh.length },
     sync,
     tests: around.tests,
-    sorting: around.sorting,
+    sorting: {
+      ...around.sorting,
+      done: around.sorting.done.map((one) => ({
+        ...one,
+        column:
+          one.did === "card" && one.id !== null ? around.column(one.id) : null,
+      })),
+    },
   };
 }
 

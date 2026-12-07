@@ -418,7 +418,10 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           at: null,
           groups: [],
           planning: [],
-          done: [],
+          done: [
+            { did: "card", id: "#41", title: "Basket", column: null },
+            { did: "added", id: "#41", title: "Basket", column: null },
+          ],
           unsorted: [],
           problem: null,
         },
@@ -427,6 +430,11 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
     assert.equal(
       signals.signals.find((s) => s.id === "S-0007")?.workColumn,
       "Done",
+    );
+    // Done says the column a card it made is in now.
+    assert.deepEqual(
+      signals.sorting.done.map((one) => one.column),
+      ["Done", null],
     );
     const page = await factory.read<FactoryView>("/api/kobble/factory");
     assert.equal(page.connected, false);
