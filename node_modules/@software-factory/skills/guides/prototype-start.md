@@ -39,6 +39,15 @@ person you work for is not a developer and is never asked for anything.
   on one computer. Ask the system for a free port (a tiny `node -e` or
   `python3 -c` does it), give it to the app, and print the address with that
   port.
+- **Open signed in, on every page, and inside the board.** The board shows
+  the prototype on the page the change is on (`/orders`, not only the address
+  you print), with no cookies of its own, in a frame of another address. So
+  when the app has a sign-in, the prototype is signed in as a made-up person
+  on every page by itself (no sign-in page on the way), and a "never in a
+  frame" rule (`X-Frame-Options`, `frame-ancestors`) is left out for the
+  prototype. Only for the prototype: the app's own code keeps both. The
+  factory opens that page and says so on the prototype when either is in the
+  way.
 - **Keep running** until the factory stops it.
 - **Be self-contained.** The command is kept in `factory/factory.json` and
   runs in every prototype's copy, made from the project's code, so it may

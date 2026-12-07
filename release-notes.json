@@ -1,6 +1,228 @@
 {
   "releases": [
     {
+      "version": "0.15.10",
+      "date": "2026-12-07",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Sieve goes through the signals when asked.",
+            "text": "The Signals page is a plain list of new signals with one button, Go through them. Sieve then shows one card per thing to do: hand it off with Bolt's plan ready, add it to a card, explore it first or keep it for later. Explore opens the exploration, and signals that come in later join the things already there."
+          },
+          {
+            "kind": "New",
+            "title": "Pictures in the exploration chat.",
+            "text": "Paste a picture into the chat, drop one on it or pick files with the picture button. Doodle looks at them before it answers."
+          },
+          {
+            "kind": "New",
+            "title": "The prototype opens beside the chat.",
+            "text": "Bigger now opens the prototype in a panel over the board, so the chat stays in view while you try it. Phone apps keep their phone layout."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle follows up once Tinker is done.",
+            "text": "After a prototype is made, Doodle asks one question that is still open, or says the idea is ready to hand off."
+          },
+          {
+            "kind": "New",
+            "title": "The factory keeps the prototype setup.",
+            "text": "Each product names the demo every prototype starts from (`prototype.demo` in `factory.json`). When a product has no way to start a prototype or no demo, or its start stops working, the builder gets a card, Keep the prototype setup working."
+          },
+          {
+            "kind": "New",
+            "title": "The board checks how a prototype opens.",
+            "text": "When a prototype opens on a sign-in page or cannot be shown inside the board, a line on its card says so."
+          },
+          {
+            "kind": "New",
+            "title": "Old prototype copies are cleared away.",
+            "text": "Copies of finished explorations go, and others after 14 days unused (sooner when the disk is almost full). Copies with changes, or in use, are kept."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Releases page is easier to read.",
+            "text": "The coming version stands large at the top, the notes are grouped by New, Changed and Fixed, and the merged work is folded."
+          },
+          {
+            "kind": "Changed",
+            "title": "Let a persona try it waits for later.",
+            "text": "The button is gone from the prototype card. Tests already run still show."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Two factories on one board never build the same card.",
+            "text": "When two computers run the factory on the same board, only the first one to start a card builds it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle asks a question only once.",
+            "text": "Doodle no longer repeats the same question with an apology."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builder runs always end.",
+            "text": "A card with nothing to change goes to Done with a note instead of being taken again and again, and old upgrade cards are closed."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sieve's Done says where the card is now.",
+            "text": "Done shows the card's current column, and Bolt's plans are named only when there are some."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Link cards say why they show a photo.",
+            "text": "Sites that refuse to be shown inside another page get a line saying so, with a link to open them."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Sieve passa in rassegna i segnali quando glielo chiedi.",
+            "text": "La pagina Signals è un semplice elenco dei nuovi segnali con un solo pulsante, Go through them. Sieve mostra poi una scheda per ogni cosa da fare: passarla con il piano di Bolt già pronto, aggiungerla a una scheda, esplorarla prima o tenerla per dopo. Explore apre l'esplorazione, e i segnali che arrivano dopo si uniscono alle cose già presenti."
+          },
+          {
+            "kind": "New",
+            "title": "Immagini nella chat dell'esplorazione.",
+            "text": "Incolla un'immagine nella chat, trascinala sopra o scegli i file con il pulsante delle immagini. Doodle le guarda prima di rispondere."
+          },
+          {
+            "kind": "New",
+            "title": "Il prototipo si apre accanto alla chat.",
+            "text": "Bigger ora apre il prototipo in un pannello sopra la bacheca, così la chat resta visibile mentre lo provi. Le app per telefono mantengono il loro formato."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle riprende quando Tinker ha finito.",
+            "text": "Dopo che un prototipo è pronto, Doodle fa una domanda ancora aperta, oppure dice che l'idea è pronta da passare."
+          },
+          {
+            "kind": "New",
+            "title": "La factory mantiene la configurazione dei prototipi.",
+            "text": "Ogni prodotto indica la demo da cui parte ogni prototipo (`prototype.demo` in `factory.json`). Quando un prodotto non ha un modo per avviare un prototipo o non ha una demo, o il suo avvio smette di funzionare, il builder riceve una scheda, Keep the prototype setup working."
+          },
+          {
+            "kind": "New",
+            "title": "La bacheca controlla come si apre un prototipo.",
+            "text": "Quando un prototipo si apre su una pagina di accesso o non può essere mostrato dentro la bacheca, una riga sulla sua scheda lo dice."
+          },
+          {
+            "kind": "New",
+            "title": "Le vecchie copie dei prototipi vengono tolte.",
+            "text": "Le copie delle esplorazioni finite vengono tolte, le altre dopo 14 giorni senza uso (prima quando il disco è quasi pieno). Le copie con modifiche, o in uso, restano."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pagina Releases è più facile da leggere.",
+            "text": "La prossima versione è in grande in alto, le note sono raggruppate in New, Changed e Fixed, e il lavoro unito è richiuso."
+          },
+          {
+            "kind": "Changed",
+            "title": "Far provare a una persona aspetta più avanti.",
+            "text": "Il pulsante non è più sulla scheda del prototipo. Le prove già fatte restano visibili."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Due factory sulla stessa bacheca non costruiscono mai la stessa scheda.",
+            "text": "Quando due computer fanno girare la factory sulla stessa bacheca, solo il primo che avvia una scheda la costruisce."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle fa una domanda una volta sola.",
+            "text": "Doodle non ripete più la stessa domanda scusandosi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le esecuzioni del builder finiscono sempre.",
+            "text": "Una scheda senza nulla da cambiare va in Done con una nota invece di essere ripresa più volte, e le vecchie schede di aggiornamento vengono chiuse."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il Done di Sieve dice dove si trova ora la scheda.",
+            "text": "Done mostra la colonna attuale della scheda, e i piani di Bolt sono nominati solo quando ce ne sono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede dei link dicono perché mostrano una foto.",
+            "text": "I siti che non si lasciano mostrare dentro un'altra pagina hanno una riga che lo dice, con un link per aprirli."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Sieve geht die Signale durch, wenn du es bittest.",
+            "text": "Die Seite Signals ist eine einfache Liste der neuen Signale mit einem Knopf, Go through them. Sieve zeigt dann eine Karte pro Sache: mit Bolts fertigem Plan übergeben, zu einer Karte hinzufügen, erst erkunden oder für später aufheben. Explore öffnet die Erkundung, und später eingehende Signale kommen zu den vorhandenen Sachen dazu."
+          },
+          {
+            "kind": "New",
+            "title": "Bilder im Chat der Erkundung.",
+            "text": "Füge ein Bild in den Chat ein, zieh es darauf oder wähle Dateien mit dem Bild-Knopf. Doodle sieht sie sich an, bevor es antwortet."
+          },
+          {
+            "kind": "New",
+            "title": "Der Prototyp öffnet sich neben dem Chat.",
+            "text": "Bigger öffnet den Prototyp jetzt in einem Feld über dem Board, sodass der Chat beim Ausprobieren sichtbar bleibt. Handy-Apps behalten ihr Handy-Format."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle meldet sich, wenn Tinker fertig ist.",
+            "text": "Nachdem ein Prototyp fertig ist, stellt Doodle eine noch offene Frage oder sagt, dass die Idee bereit zur Übergabe ist."
+          },
+          {
+            "kind": "New",
+            "title": "Die Factory pflegt das Prototyp-Setup.",
+            "text": "Jedes Produkt nennt die Demo, von der jeder Prototyp ausgeht (`prototype.demo` in `factory.json`). Fehlt einem Produkt ein Start für Prototypen oder eine Demo, oder funktioniert sein Start nicht mehr, bekommt der Builder eine Karte, Keep the prototype setup working."
+          },
+          {
+            "kind": "New",
+            "title": "Das Board prüft, wie sich ein Prototyp öffnet.",
+            "text": "Öffnet sich ein Prototyp auf einer Anmeldeseite oder lässt er sich nicht im Board zeigen, sagt das eine Zeile auf seiner Karte."
+          },
+          {
+            "kind": "New",
+            "title": "Alte Prototyp-Kopien werden weggeräumt.",
+            "text": "Kopien abgeschlossener Erkundungen verschwinden, andere nach 14 Tagen ohne Nutzung (früher, wenn die Festplatte fast voll ist). Kopien mit Änderungen oder in Gebrauch bleiben."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Seite Releases ist leichter zu lesen.",
+            "text": "Die kommende Version steht groß oben, die Notizen sind nach New, Changed und Fixed gruppiert, und die zusammengeführte Arbeit ist eingeklappt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Persona ausprobieren lassen kommt später.",
+            "text": "Der Knopf ist von der Prototyp-Karte verschwunden. Bereits gelaufene Tests bleiben sichtbar."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zwei Factories auf einem Board bauen nie dieselbe Karte.",
+            "text": "Laufen zwei Computer mit der Factory auf demselben Board, baut nur der erste, der eine Karte startet, sie auch."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle stellt eine Frage nur einmal.",
+            "text": "Doodle wiederholt nicht mehr dieselbe Frage mit einer Entschuldigung."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builder-Läufe enden immer.",
+            "text": "Eine Karte ohne Änderung geht mit einer Notiz nach Done, statt immer wieder genommen zu werden, und alte Upgrade-Karten werden geschlossen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sieves Done sagt, wo die Karte jetzt ist.",
+            "text": "Done zeigt die aktuelle Spalte der Karte, und Bolts Pläne werden nur genannt, wenn es welche gibt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Link-Karten sagen, warum sie ein Foto zeigen.",
+            "text": "Seiten, die sich nicht in einer anderen Seite zeigen lassen, bekommen eine Zeile dazu, mit einem Link zum Öffnen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.9",
       "date": "2026-12-06",
       "notes": {
