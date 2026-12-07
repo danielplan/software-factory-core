@@ -218,6 +218,9 @@ the id kept in `builder-id` beside its working copies), reads the card
 again a few seconds later, and only the first start since the card was last
 handed over builds; the other leaves the card, and never resumes a card
 another factory started (`packages/server/src/extensions/factory/builder/claim.ts`).
+The factory that has the card assigns the account it runs as, so the board
+shows who builds it; the claim itself stays the comment, since two factories
+may share one account.
 
 ## Checks after a fix
 

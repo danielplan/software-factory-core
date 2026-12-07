@@ -3,7 +3,9 @@
 // at the same moment. Each takes it by saying it started, with its own name
 // hidden in that comment; the first start since the factory last let go of
 // the card (any other note: review ready, stuck, moved back …) wins, and
-// every other factory leaves the card, now and after a restart.
+// every other factory leaves the card, now and after a restart. The winner
+// also assigns its account to the card, so people see who builds it; the
+// claim itself is the comment, since two factories may share one account.
 
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -74,7 +76,7 @@ export function builderIdIn(folder: string): string {
 
 type Starting = {
   card: { number: number; stuck: boolean };
-  cards: Pick<Cards, "show" | "move" | "markStuck">;
+  cards: Pick<Cards, "show" | "move" | "markStuck" | "assign">;
   say: (text: string, note: "started") => Promise<void>;
   onActivity: (line: string) => void;
   me?: string;
@@ -91,6 +93,12 @@ export async function startCard(tools: Starting): Promise<string | null> {
   if (me !== undefined && !(await firstToStart(tools, me)))
     return "Another factory started this card first.";
   if (card.stuck) await cards.markStuck?.(card.number, false);
+  // Who builds it, shown on the board; the build goes on without it.
+  await cards.assign?.(card.number).catch((error: unknown) => {
+    tools.onActivity(
+      `Could not assign card #${String(card.number)}: ${String(error)}`,
+    );
+  });
   return null;
 }
 

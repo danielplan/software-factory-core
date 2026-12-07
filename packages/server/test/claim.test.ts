@@ -117,6 +117,7 @@ test("a card another factory started is not resumed; its own and an older factor
 function line(me: string | undefined, before: Message[]) {
   const thread: Message[] = [];
   const moves: string[] = [];
+  const assigned: number[] = [];
   const activity: string[] = [];
   const tools = {
     card: boardCard({ stage: "todo" }),
@@ -134,6 +135,9 @@ function line(me: string | undefined, before: Message[]) {
         moves.push(stage);
       },
       show: async () => ({ comments: thread }),
+      assign: async (number: number) => {
+        assigned.push(number);
+      },
     },
     onActivity: (text: string) => activity.push(text),
   } as unknown as LineTools;
@@ -143,6 +147,7 @@ function line(me: string | undefined, before: Message[]) {
     thread,
     moves,
     activity,
+    assigned,
   };
 }
 
@@ -150,6 +155,7 @@ test("taking a card: the first factory to start it builds it, the other leaves i
   const first = line("me", []);
   assert.deepEqual(await first.run(), { kind: "pass" });
   assert.equal(claimOf(first.thread), "me");
+  assert.deepEqual(first.assigned, [7]);
 
   const second = line("me", [startBy("other")]);
   assert.deepEqual(await second.run(), {
@@ -157,6 +163,7 @@ test("taking a card: the first factory to start it builds it, the other leaves i
     why: "Another factory started this card first.",
   });
   assert.equal(second.moves.length, 1);
+  assert.deepEqual(second.assigned, []);
   assert.match(second.activity.join("\n"), /Another factory started card #7/);
 
   // A factory without a name takes it as before.
