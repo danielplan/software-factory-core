@@ -26,7 +26,7 @@ import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
-import { homeOf } from "../../../prototypes/copies.ts";
+import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { runsFileIn } from "./build-runs.ts";
 import { builderIdIn } from "./claim.ts";
@@ -60,6 +60,22 @@ export type WorkSettings = {
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
 };
 
+// A builder's copy of the project, named for its job.
+function copyMaker(project: string, copies: string, pullRequests: CodeHost) {
+  return async (name: string) =>
+    new Workspace(
+      {
+        source: project,
+        workspaces: copies,
+        // The prototype copies are the factory's too: a card's branch is
+        // freed from them; anywhere else it is a person's.
+        ownCopies: [homeOf(project)],
+        baseBranch: await pullRequests.baseBranch(),
+      },
+      name,
+    );
+}
+
 export function workFor(
   settings: WorkSettings,
 ):
@@ -79,18 +95,7 @@ export function workFor(
   );
   if ("problem" in codeHost) return codeHost;
   const pullRequests = codeHost;
-  const copyOf = async (name: string) =>
-    new Workspace(
-      {
-        source: project,
-        workspaces: copies,
-        // The prototype copies are the factory's too: a card's branch is
-        // freed from them; anywhere else it is a person's.
-        ownCopies: [homeOf(project)],
-        baseBranch: await pullRequests.baseBranch(),
-      },
-      name,
-    );
+  const copyOf = copyMaker(project, copies, pullRequests);
   // The factory's name: two factories on one board never build one card.
   const builder = builderIdIn(copies);
   const jobs = new Jobs({
@@ -114,7 +119,9 @@ export function workFor(
     // Worktrees beside the project whose pull request was merged go.
     pullRequests: sweepingAfterMerges(
       pullRequests,
-      sweepFor(project, pullRequests, [copies, homeOf(project)]),
+      sweepFor(project, pullRequests, [copies, homeOf(project)], (path) =>
+        cardCopyIn(project, path),
+      ),
     ),
     jobs,
     onChange,

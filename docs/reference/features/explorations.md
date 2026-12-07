@@ -247,6 +247,19 @@ so in a full message with its words. A quiet line in the chat shows its
 thing on the board the same way Doodle points at one: the board moves to
 it and rings it (`show-on-board.tsx`).
 
+**Pictures in the chat.** The team can put pictures in a message, to show
+what they mean ("this, not that"): pasted into the box, dropped on it, or
+chosen with the picture button beside the microphone. They show small above
+the words until sent, each with a way to take it off, and in the sent
+message as small pictures that open full size (`chat-pictures.tsx`). A
+message may be pictures alone. As on the board, only PNG, JPEG, GIF or
+WebP up to 3.7 MB go, at most six a message. They are kept in the
+exploration's `pictures/` folder, their names with the message in
+`conversation.md` (`<!-- pictures: [...] -->`). Doodle is told their paths
+with the words, reads them to see them, and says in words what one shows
+when a change for Tinker comes from it, since Tinker works in its own copy
+(`chat-pictures.ts`).
+
 ## While Doodle reads
 
 The chat shows what Doodle does, step by step, in the line under its
@@ -477,12 +490,12 @@ Expert can be split again later.
   **Settings › AI models**, where the team can say one in its own words or
   remove it (`house-rules-card.tsx`). The Expert looks with the confirmed rules, which win
   over its rulebook.
-- **Let a persona try it.** With Testing installed and a persona on the
-  exploration, a prototype's card has **Let Mia try it** (the persona's face and name, and a line on what happens): the
-  exploration's first persona uses it the way they would on an ordinary
-  day, with what the prototype is for. A persona and Tinker never work on
-  the same prototype at once: it is not tested while Tinker changes it, and
-  whatever Tinker is asked meanwhile (a change, a variant added, digging
+- **A persona trying a prototype** waits for later
+  ([0056](../../decisions/0056-personas-try-prototypes-later.md)): the board
+  has no button for it. The path stays in the server: a test asked of a
+  prototype (the `test` board action) runs the exploration's first persona
+  through Testing; a persona and Tinker never work on the same prototype at
+  once: whatever Tinker is asked meanwhile (a change, a variant added, digging
   deeper, a variant kept, more options of its choice, going back to an
   earlier version) waits until the test
   is done, then starts by itself (`test-wait.ts`), in the order it was
@@ -491,8 +504,7 @@ Expert can be split again later.
   the board (its `held`), so a restart of the factory does not lose it:
   when the factory starts again it starts at once if the test is over, or
   once it is; when the prototype was taken off meanwhile, it is dropped.
-  The persona so tests one version, the one it started on, and the board
-  already shows what was asked. The test shows on the card; what the persona ran into
+  A test already run shows on the card; what the persona ran into
   is told to Doodle with the team's next words, never to Signals
   (`test-notes.ts`).
 

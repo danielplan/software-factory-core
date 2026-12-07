@@ -15,6 +15,7 @@ import type {
 } from "@software-factory/core";
 
 import { removeIdeaCopies } from "../../prototypes/copies.ts";
+import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
@@ -34,6 +35,7 @@ import {
   stopRuns,
 } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
+import { makingFailed } from "./making-failed.ts";
 
 import { prototypeOf, choicePrototype, markedIn } from "./versions.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
@@ -71,6 +73,8 @@ type PrototypesOptions = {
 
 export class ExplorationPrototypes {
   readonly mode: PrototypeMode;
+  // Copies nobody needs any more are taken away (copy-upkeep.ts).
+  readonly copyUpkeep: ReturnType<typeof copyUpkeepOf>;
   // Where the makers' own tools are served.
   readonly desk = new MakerDesk();
   private readonly options: PrototypesOptions;
@@ -101,6 +105,7 @@ export class ExplorationPrototypes {
         copyOfVersion(options, this.worldUrl, exploration, key),
       beforeStart: (...on) => this.versions.catchUp.beforeStart(...on),
     });
+    this.copyUpkeep = copyUpkeepOf(options, this.mode);
     const upkeep = upkeepOf(options.cards);
     this.startUp = new StartUp({ ...options, mode: this.mode, upkeep });
     this.versions = new VersionKeeping({
@@ -188,6 +193,7 @@ export class ExplorationPrototypes {
     change?: string,
     resumed = false,
   ): void {
+    this.copyUpkeep.due();
     this.mode.set(exploration.id, key, {
       making: true,
       activity: change ? "Starting the change" : "Starting",
@@ -199,15 +205,8 @@ export class ExplorationPrototypes {
     this.told.started?.(exploration.id, key, change);
     void this.making(exploration, board, key, change, resumed).catch(
       (error: unknown) => {
-        const problem = error instanceof Error ? error.message : String(error);
         this.mark(exploration.id, key, {});
-        this.mode.set(exploration.id, key, {
-          making: false,
-          activity: null,
-          doing: null,
-          problem,
-        });
-        this.told.failed?.(exploration.id, key, problem);
+        makingFailed(this.mode, this.told, [exploration.id, key], error);
       },
     );
   }
@@ -221,6 +220,7 @@ export class ExplorationPrototypes {
     persona?: string,
   ): Promise<VersionRun> {
     this.options.worlds.startFor(exploration, persona);
+    this.copyUpkeep.due();
     void keepScreen(this.options, exploration, key, "unknown");
     return this.startUp.open(exploration, key);
   }

@@ -81,7 +81,9 @@ The kobolds' working copies sit next to the project, not in it: the
 builder's in `<project>-factory-copies/` and the prototypes' in
 `<project>-prototypes/`, each with a `<copy>.used` file beside it saying
 when it was last used on this computer (which prototypes start again after
-a restart). A copy that lost its link to git is moved to
+a restart). A prototype's copy nobody used for a while (14 days unless set) is
+taken away when it has nothing unsaved, and remade from its branch when
+it is opened again (`packages/server/src/prototypes/upkeep.ts`). A copy that lost its link to git is moved to
 `kept/` beside the copies, never deleted. The usage log, when it is on, is
 in `<project>-usage/`.
 
@@ -93,4 +95,5 @@ as it sees a card's pull request merged, and otherwise once an hour
 pull request is merged, it has no changes (no new files either) and no
 program runs in it; the branch stays, here and on origin. A detached or
 locked copy, and the builder's and the prototypes' own copies, are never
-swept.
+swept, but a card's prototype (`<project>-prototypes/issue-<n>`), which
+goes once its card's pull request is merged.

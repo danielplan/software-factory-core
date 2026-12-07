@@ -180,11 +180,15 @@ export class Talk {
   // The owner's words, shown as said. While the coach answers they steer
   // it: they go into its turn (or, when that cannot be, are answered right
   // after it), and null says there is no new turn to start. `more` is added
-  // for the coach only (what they attached).
-  heard(text: string, more = ""): string | null {
+  // for the coach only (what they attached). Pictures stay with their
+  // message; with them, the words may be left out.
+  heard(text: string, more = "", pictures: string[] = []): string | null {
     const said = text.trim();
-    if (!said) throw new Refused("Say something first.");
-    this.messages = [...this.messages, { from: "owner", text: said }];
+    if (!said && pictures.length === 0)
+      throw new Refused("Say something first.");
+    const message: CoachMessage = { from: "owner", text: said };
+    if (pictures.length > 0) message.pictures = pictures;
+    this.messages = [...this.messages, message];
     if (!this.working) return said;
     const steer = `${said}${more}`;
     if (!this.claude.tell?.(this.conversation, steer)) this.waiting.push(steer);

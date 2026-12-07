@@ -93,7 +93,11 @@
     "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
     "takeOff": "Toglilo",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "addPicture": "Aggiungi un'immagine",
+    "removePicture": "Togli l'immagine",
+    "picture": "Immagine {{n}}",
+    "onlyPictures": "Nella chat vanno solo immagini: PNG, JPEG, GIF o WebP, fino a 3,7 MB."
   },
   "stopped": {
     "signedOut": "Claude Code non ha effettuato l’accesso",
@@ -362,15 +366,11 @@
       "change": "Ditela a parole vostre",
       "remove": "Togli questa regola"
     },
-    "testIt": "Fallo provare a {{name}}",
     "switch": {
       "label": "L'Expert interviene da solo",
       "on": "L'Expert guarda prodotto, schermate e tecnica, e interviene da solo quando qualcosa conta. Chiedigli quando vuoi con @Expert.",
       "off": "L'Expert è in silenzio: risponde solo quando scrivi @Expert. Accendilo perché intervenga da solo."
     },
-    "testItAnyone": "Fallo provare a una persona",
-    "testItHint": "{{name}} usa questo prototipo come in un giorno normale e ti dice dove si blocca.",
-    "aPersona": "una persona",
     "handChoice": "Ha un pensiero su questa scelta",
     "ask": "Chiedi il parere dell'Esperto",
     "askAbout": "@Expert Dai un'occhiata a \"{{title}}\".",

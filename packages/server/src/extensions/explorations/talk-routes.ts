@@ -5,8 +5,10 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Route } from "../../http.ts";
-import { field } from "../../asked.ts";
+import { field, text } from "../../asked.ts";
+import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
+import { savedChatPictures } from "./chat-pictures.ts";
 import { attachedIn } from "./person-acts.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
@@ -18,12 +20,17 @@ export function talkRoutes(
   const id = (body: unknown) => explorationOf(store(), field(body, "id")).id;
   return {
     "POST /api/kobble/explorations/say": button((body) => {
+      const words = text(body, "text");
+      if (!words.trim() && !hasPictures(body))
+        throw new Refused("Say something first.");
+      const pictures = savedChatPictures(store(), id(body), body);
       talks.asking.personSaid(id(body));
       void talks.say(
         id(body),
-        field(body, "text"),
+        words,
         attachedIn(body),
         spokenIn(body),
+        pictures,
       );
     }),
     // A tap on a quick question of Doodle's, with the words it sends.
@@ -43,6 +50,12 @@ export function talkRoutes(
       talks.talk(id(body)).stop();
     }),
   };
+}
+
+// Whether pictures came with the words (which may then be none).
+function hasPictures(body: unknown): boolean {
+  const given = (body as { pictures?: unknown } | null)?.pictures;
+  return Array.isArray(given) && given.length > 0;
 }
 
 // The language the person spoke in, when they talked instead of typing.

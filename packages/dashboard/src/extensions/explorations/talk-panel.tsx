@@ -16,6 +16,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
@@ -23,6 +24,12 @@ import { VoiceView } from "@/components/voice/voice-view";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
 import { nameOf } from "./board/nodes";
+import {
+  type ChatPictures,
+  PictureButton,
+  PicturesToSend,
+  useChatPictures,
+} from "./chat-pictures";
 import { ExpertChip } from "./expert/expert-chip";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
@@ -97,6 +104,7 @@ function TalkBox({
   onRefused: (problem: string | null) => void;
 }>) {
   const [text, setText] = useState("");
+  const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
   if (talking)
@@ -123,9 +131,11 @@ function TalkBox({
       id: page.exploration.id,
       text,
       attached,
+      ...(pictures.pictures.length > 0 ? { pictures: pictures.pictures } : {}),
     }).then(
       () => {
         setText("");
+        pictures.clear();
         onSent();
       },
       (error: unknown) => {
@@ -146,6 +156,7 @@ function TalkBox({
         call.start();
       }}
       expert={page.expert.jumpsIn}
+      pictures={pictures}
     />
   );
 }
@@ -164,6 +175,7 @@ function TypeBox({
   onStop,
   onTalk,
   expert,
+  pictures,
 }: Readonly<{
   box: RefObject<HTMLTextAreaElement | null>;
   // A new exploration, waiting for the team's idea.
@@ -176,10 +188,24 @@ function TypeBox({
   onTalk: () => void;
   // Whether the Expert speaks up by itself (its chip next to the microphone).
   expert: boolean;
+  // Pictures sent with the words (pasted, dropped or chosen).
+  pictures: ChatPictures;
 }>) {
   const t = useTranslation().t;
+  const ready = text.trim() !== "" || pictures.pictures.length > 0;
   return (
-    <PromptInput className="mx-4 mb-4" onSend={onSend}>
+    <PromptInput
+      className={cn(
+        "mx-4 mb-4",
+        pictures.dropping && "rounded-xl ring-2 ring-ring/50",
+      )}
+      onSend={onSend}
+      onPaste={pictures.onPaste}
+      onDragOver={pictures.onDragOver}
+      onDragLeave={pictures.onDragLeave}
+      onDrop={pictures.onDrop}
+    >
+      <PicturesToSend pictures={pictures} />
       <PromptInputTextarea
         inputRef={box}
         aria-label={t("explore.talk.talk")}
@@ -190,6 +216,7 @@ function TypeBox({
         text={text}
         onText={onText}
         onSend={onSend}
+        ready={ready}
       />
       <PromptInputFooter>
         <Button
@@ -201,10 +228,11 @@ function TypeBox({
         >
           <Mic aria-hidden className="size-4" />
         </Button>
+        <PictureButton pictures={pictures} />
         <ExpertChip on={expert} />
         <ChatSend
           busy={busy}
-          typed={text.trim() !== ""}
+          typed={ready}
           onStop={onStop}
           size="pill-sm"
           className="ml-auto"

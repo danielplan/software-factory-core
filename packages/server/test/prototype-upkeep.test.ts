@@ -15,7 +15,7 @@ import {
   upkeepText,
 } from "../src/extensions/explorations/prototype-upkeep.ts";
 
-// The prototype setup the factory keeps (decision 0052): what it lacks or
+// The prototype setup the factory keeps (decision 0055): what it lacks or
 // what is in its way is one card for the builder, in To do, one at a time.
 
 const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");

@@ -60,6 +60,13 @@ export function cardCopy(project: string, number: number): PrototypeCopy {
   };
 }
 
+// Whether a folder is a card's copy (`<project>-prototypes/issue-<n>`).
+export function cardCopyIn(project: string, path: string): boolean {
+  return (
+    dirname(path) === homeOf(project) && /^issue-\d+$/.test(basename(path))
+  );
+}
+
 // The branch of a new version: `factory/<idea>/<key>`, the key in small
 // letters (`factory/wish/b`).
 export function versionBranch(idea: string, key: string): string {
