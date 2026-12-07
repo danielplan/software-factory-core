@@ -161,7 +161,7 @@ test("Tinker's last words in the chat say what it did, never the files for the b
   );
 });
 
-test("a change asked while Tinker works is next in line, never a second run on the same copy; no Doodle turn after it", async () => {
+test("a change asked while Tinker works is next in line, never a second run on the same copy; Doodle follows up once both are done", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
@@ -172,6 +172,7 @@ test("a change asked while Tinker works is next in line, never a second run on t
     },
     { calls: [], reply: "Made the button bigger.\n\nOpens at: #build" },
     { calls: [], reply: "Made the title bold." },
+    { calls: [], reply: "Should the title be bold everywhere?" },
   ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Bigger, and bold" });
@@ -200,13 +201,17 @@ test("a change asked while Tinker works is next in line, never a second run on t
       /about 30 s for a small change/,
     );
     assert.match(factory.answers[0]?.[1] ?? "", /next in line/);
-    // No turn of Doodle's after Tinker.
-    assert.equal(factory.seen.length, 3);
+    // One turn of Doodle's, once Tinker has nothing left to do.
+    while (factory.seen.length < 4)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.match(factory.seen[3]?.prompt ?? "", /Tinker is done and nobody/);
     const page = await factory.settled("X-1");
     assert.deepEqual(
-      page.talk.messages.slice(-4).map((one) => one.from),
-      ["you", "kobold", "tinker", "tinker"],
+      page.talk.messages.slice(-5).map((one) => one.from),
+      ["you", "kobold", "tinker", "tinker", "kobold"],
     );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(factory.seen.length, 4);
     // Kept in conversation.md with its job.
     const kept = readFileSync(
       join(factory.root, "kobble", "explorations", "X-1", "conversation.md"),
@@ -214,7 +219,9 @@ test("a change asked while Tinker works is next in line, never a second run on t
     );
     assert.match(kept, /\*\*Tinker:\*\* <!-- job: \{.*"state":"down"/);
     assert.equal(
-      factory.store.conversation("X-1").messages.at(-1)?.job?.prototype,
+      factory.store
+        .conversation("X-1")
+        .messages.findLast((one) => one.from === "tinker")?.job?.prototype,
       "A",
     );
   } finally {

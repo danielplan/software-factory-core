@@ -145,6 +145,7 @@ function makersFor(
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
+    waiting: (id) => prototypes.changesWaiting(id),
     notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
     make: (id, ...asked) => {
       const made = prototypes.make(explorationOf(store(), id), ...asked);

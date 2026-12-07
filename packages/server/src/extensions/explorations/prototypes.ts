@@ -267,6 +267,11 @@ export class ExplorationPrototypes {
     return beingMadeIn(this.mode.view(exploration));
   }
 
+  // Whether a change waits for Tinker in the exploration (next in line).
+  changesWaiting(exploration: string): boolean {
+    return this.desk.anyWaiting(exploration);
+  }
+
   // The maker's own tool: it looks at the prototype it makes.
   makerTools(exploration: string, key: string): MakerTools {
     const made = prototypeOf(this.options.store().board(exploration), key);
