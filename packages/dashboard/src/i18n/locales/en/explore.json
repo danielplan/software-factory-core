@@ -355,15 +355,11 @@
       "change": "Say it in your words",
       "remove": "Remove this rule"
     },
-    "testIt": "Let {{name}} try it",
     "switch": {
       "label": "The Expert speaks up by itself",
       "on": "The Expert looks at product, screens and tech, and speaks up by itself when something matters. Ask it any time with @Expert.",
       "off": "The Expert is quiet: it only answers when you write @Expert. Switch it on to let it speak up by itself."
     },
-    "testItAnyone": "Let a persona try it",
-    "testItHint": "{{name}} uses this prototype like a normal day and tells you where it gets stuck.",
-    "aPersona": "a persona",
     "handChoice": "Has a thought about this choice",
     "ask": "Get Expert opinion",
     "askAbout": "@Expert Have a look at \"{{title}}\".",

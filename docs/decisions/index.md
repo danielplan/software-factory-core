@@ -57,3 +57,4 @@ one choice each, with the options considered and the reasons.
 - [0050: The Expert in the team's flow, and no Build this](0050-the-expert-in-the-teams-flow.md)
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
 - [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
+- [0054: Personas trying a prototype waits for later](0054-personas-try-prototypes-later.md)

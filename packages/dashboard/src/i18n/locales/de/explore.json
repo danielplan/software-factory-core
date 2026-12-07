@@ -355,15 +355,11 @@
       "change": "In euren Worten sagen",
       "remove": "Regel entfernen"
     },
-    "testIt": "{{name}} ausprobieren lassen",
     "switch": {
       "label": "Der Expert meldet sich von selbst",
       "on": "Der Expert schaut auf Produkt, Bildschirme und Technik und meldet sich von selbst, wenn etwas wichtig ist. Frag ihn jederzeit mit @Expert.",
       "off": "Der Expert ist still: Er antwortet nur, wenn du @Expert schreibst. Schalte ihn ein, damit er sich von selbst meldet."
     },
-    "testItAnyone": "Eine Persona ausprobieren lassen",
-    "testItHint": "{{name}} nutzt diesen Prototyp wie an einem normalen Tag und sagt dir, wo es hakt.",
-    "aPersona": "eine Persona",
     "handChoice": "Hat einen Gedanken zu dieser Wahl",
     "ask": "Expertenmeinung holen",
     "askAbout": "@Expert Schau dir „{{title}}“ an.",
