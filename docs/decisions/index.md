@@ -58,6 +58,6 @@ one choice each, with the options considered and the reasons.
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
 - [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
 - [0053: Doodle follows up once Tinker is done: one question, or ready to hand off](0053-doodle-follows-up-once-tinker-is-done.md)
-- [0052: The factory makes and keeps a prototype setup for each product](0052-the-factory-keeps-a-prototype-setup.md)
-- [0054: Personas trying a prototype waits for later](0054-personas-try-prototypes-later.md)
 - [0054: Unused prototype copies are taken away](0054-unused-prototype-copies-are-taken-away.md)
+- [0055: The factory makes and keeps a prototype setup for each product](0055-the-factory-keeps-a-prototype-setup.md)
+- [0056: Personas trying a prototype waits for later](0056-personas-try-prototypes-later.md)

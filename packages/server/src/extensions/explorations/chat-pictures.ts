@@ -41,3 +41,23 @@ export function picturesLine(
     paths.length === 1 ? "a picture" : `${String(paths.length)} pictures`;
   return `\n\n(They put ${which} in their message: ${paths.join(", ")}. Read each file to see it before you answer. When you pass a change on to Tinker that comes from a picture, say in the change what the picture shows, in words: Tinker does not see it.)`;
 }
+
+// What a person's words bring besides themselves: the things they attached
+// from the board and the pictures they put in the chat.
+export function broughtLine(
+  store: KobbleStore,
+  id: string,
+  attached: string[],
+  pictures: string[],
+): string {
+  const board = store.board(id);
+  const named = attached.flatMap((thing) => {
+    const found = board.things.find((one) => one.id === thing);
+    return found ? [`${found.kind} ${found.id}`] : [];
+  });
+  const things =
+    named.length > 0
+      ? `\n\n(They attached, from the board: ${named.join(", ")}.)`
+      : "";
+  return things + picturesLine(store, id, pictures);
+}

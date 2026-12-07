@@ -35,7 +35,7 @@ import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
-import { picturesLine } from "./chat-pictures.ts";
+import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
 
@@ -157,16 +157,7 @@ export class ExplorationTalks {
     spokenIn?: string,
     pictures: string[] = [],
   ): Promise<void> {
-    const board = this.options.store().board(id);
-    const named = attached.flatMap((thing) => {
-      const found = board.things.find((one) => one.id === thing);
-      return found ? [`${found.kind} ${found.id}`] : [];
-    });
-    let more =
-      named.length > 0
-        ? `\n\n(They attached, from the board: ${named.join(", ")}.)`
-        : "";
-    more += picturesLine(this.options.store(), id, pictures);
+    const more = broughtLine(this.options.store(), id, attached, pictures);
     // "@Expert …": the Expert answers; Doodle takes no turn for it.
     if (/@expert\b/i.test(text)) {
       const kept = pictures.length > 0 ? { pictures } : {};

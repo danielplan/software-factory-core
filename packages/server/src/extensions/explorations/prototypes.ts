@@ -35,6 +35,7 @@ import {
   stopRuns,
 } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
+import { makingFailed } from "./making-failed.ts";
 
 import { prototypeOf, choicePrototype, markedIn } from "./versions.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
@@ -204,15 +205,8 @@ export class ExplorationPrototypes {
     this.told.started?.(exploration.id, key, change);
     void this.making(exploration, board, key, change, resumed).catch(
       (error: unknown) => {
-        const problem = error instanceof Error ? error.message : String(error);
         this.mark(exploration.id, key, {});
-        this.mode.set(exploration.id, key, {
-          making: false,
-          activity: null,
-          doing: null,
-          problem,
-        });
-        this.told.failed?.(exploration.id, key, problem);
+        makingFailed(this.mode, this.told, [exploration.id, key], error);
       },
     );
   }

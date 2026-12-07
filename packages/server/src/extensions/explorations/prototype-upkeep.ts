@@ -1,4 +1,4 @@
-// The prototype setup the factory keeps (decision 0052): the start command,
+// The prototype setup the factory keeps (decision 0055): the start command,
 // the demo every prototype starts from, and that the board can show a
 // prototype (signed in, in its frame, on the page the change is on). What is
 // missing or in the way becomes one card for the builder, in To do: the
@@ -33,7 +33,7 @@ export function setupMissing(root: string): string | null {
 // The card's text: what the setup must do, and why it is filed now.
 export function upkeepText(why: string): string {
   return [
-    `The factory keeps a prototype setup for this project (decision 0052), and it needs work: ${why}`,
+    `The factory keeps a prototype setup for this project (decision 0055), and it needs work: ${why}`,
     "What it must do, for every product with a screen:",
     "- **Start**: `prototype.start` in `factory/factory.json` starts a prototype in its own copy, on a free port, and prints `FACTORY_URL=<address>` once the page answers (Kobble's guide: `prototype-start.md`).",
     "- **Demo**: `prototype.demo` names where the project keeps the demo every prototype starts from: every part people see set up, a few made-up rows each (saying they are made up), a made-up person signed in. The start command builds the prototype's data from it.",

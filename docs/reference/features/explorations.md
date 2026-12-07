@@ -491,7 +491,7 @@ Expert can be split again later.
   remove it (`house-rules-card.tsx`). The Expert looks with the confirmed rules, which win
   over its rulebook.
 - **A persona trying a prototype** waits for later
-  ([0054](../../decisions/0054-personas-try-prototypes-later.md)): the board
+  ([0056](../../decisions/0056-personas-try-prototypes-later.md)): the board
   has no button for it. The path stays in the server: a test asked of a
   prototype (the `test` board action) runs the exploration's first persona
   through Testing; a persona and Tinker never work on the same prototype at

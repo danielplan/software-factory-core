@@ -81,7 +81,7 @@ export class StartUp {
 
   // A start Tinker worked out that does not come up any more: Tinker works
   // it out again, once, and the prototype starts again. One the team wrote
-  // goes to the builder as upkeep: the factory keeps it too (decision 0052).
+  // goes to the builder as upkeep: the factory keeps it too (decision 0055).
   private watch(exploration: string, key: string): void {
     const { mode, upkeep } = this.options;
     const kept = mode.startOf();
