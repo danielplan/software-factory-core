@@ -47,7 +47,10 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   idea** on an older idea is undo: every idea after it goes from the board
   (its code comes back as a commit on top, so git keeps everything). So
   the board only ever shows the path the team is on and the ideas compared
-  now. Only the live ideas run (**Open**, **On your phone**); the ones
+  now. Only the live ideas run (**Open**, **On your phone**, **Bigger**:
+  the prototype over the board's part of the page, "Prototype" and its
+  name on top, closed by its X or Escape, with the chat beside it still in
+  view and in use, `prototype-stage.tsx`); the ones
   before are small pictures. Past four ideas on the path, the oldest fold
   into a stub ("3 earlier ideas") that lists their versions. The arrow from
   the choice the ideas answer meets the first idea's card. Under the lane a

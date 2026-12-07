@@ -107,6 +107,9 @@
   "waysComeHere": "qui arrivano le strade",
   "fromBacklog": "un'idea dal Backlog della bacheca",
   "bigger": "Più grande",
+  "prototype": "Prototipo",
+  "prototypePanel": "Prototipo: {{title}}",
+  "closePrototype": "Chiudi il prototipo",
   "board": {
     "label": "La lavagna dell'esplorazione",
     "remove": "Toglila",
