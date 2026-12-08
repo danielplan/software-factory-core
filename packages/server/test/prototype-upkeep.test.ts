@@ -10,6 +10,7 @@ import type { Card, Cards } from "../src/cards/cards.ts";
 import {
   checkSetup,
   fileUpkeep,
+  newUpkeepMemory,
   setupMissing,
   UPKEEP_TITLE,
   upkeepText,
@@ -59,7 +60,14 @@ test("a setup without its start or its demo says what it lacks", () => {
 
 test("what is in the way is one card in To do, not a second while it is open", async () => {
   const empty = board();
-  assert.equal(await fileUpkeep(empty.fake, "it opens on a sign-in page."), 7);
+  assert.equal(
+    await fileUpkeep(
+      empty.fake,
+      "it opens on a sign-in page.",
+      newUpkeepMemory(),
+    ),
+    7,
+  );
   const [card] = empty.made;
   assert.ok(card);
   assert.equal(card.title, UPKEEP_TITLE);
@@ -67,11 +75,27 @@ test("what is in the way is one card in To do, not a second while it is open", a
   assert.match(card.body, /it opens on a sign-in page/);
 
   const open = board([{ title: UPKEEP_TITLE, stage: "doing" }]);
-  assert.equal(await fileUpkeep(open.fake, "again"), null);
+  assert.equal(await fileUpkeep(open.fake, "again", newUpkeepMemory()), null);
   assert.equal(open.made.length, 0);
 
   const done = board([{ title: UPKEEP_TITLE, stage: "done" }]);
-  assert.equal(await fileUpkeep(done.fake, "again"), 7);
+  assert.equal(await fileUpkeep(done.fake, "again", newUpkeepMemory()), 7);
+});
+
+test("two reasons at once file one card, also while the board does not list it yet", async () => {
+  // The board lists nothing yet, as GitHub can a moment after a new card.
+  const lagging = board();
+  const memory = newUpkeepMemory();
+  const both = await Promise.all([
+    fileUpkeep(lagging.fake, "the start command stopped working.", memory),
+    fileUpkeep(lagging.fake, "the start command stopped working.", memory),
+  ]);
+  assert.deepEqual(both, [7, null]);
+  assert.equal(lagging.made.length, 1);
+  assert.equal(await fileUpkeep(lagging.fake, "later", memory), null);
+  // Once the board lists that card done, the next reason is a new card.
+  const later = board([{ number: 7, title: UPKEEP_TITLE, stage: "done" }]);
+  assert.equal(await fileUpkeep(later.fake, "again", memory), 7);
 });
 
 test("once the factory runs, a setup that lacks its demo is filed", async () => {

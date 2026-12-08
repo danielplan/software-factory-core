@@ -43,17 +43,41 @@ export function upkeepText(why: string): string {
   ].join("\n\n");
 }
 
+// What filing knows between calls: the filing under way, so two reasons
+// heard at once (two prototypes failing as the factory starts) are filed
+// one after the other, and the card it filed last, open until the board
+// lists it done (the board's list can lag a moment behind a new card).
+// Santelmo got two cards, #152 and #153, two seconds apart.
+export type UpkeepMemory = { queue: Promise<unknown>; filed: number | null };
+
+export const newUpkeepMemory = (): UpkeepMemory => ({
+  queue: Promise.resolve(),
+  filed: null,
+});
+
+const shared = newUpkeepMemory();
+
 // Files the card, unless one is open already; its number, or null.
-export async function fileUpkeep(
+export function fileUpkeep(
   cards: Cards,
   why: string,
+  memory: UpkeepMemory = shared,
 ): Promise<number | null> {
-  const open = (await cards.list()).find(
-    (card) => card.title === UPKEEP_TITLE && card.stage !== "done",
-  );
-  if (open) return null;
-  const card = await cards.create(UPKEEP_TITLE, upkeepText(why), "todo");
-  return card.number;
+  const filing = memory.queue.then(async () => {
+    const listed = await cards.list();
+    const open = listed.find(
+      (card) => card.title === UPKEEP_TITLE && card.stage !== "done",
+    );
+    if (open) return null;
+    const filed = memory.filed;
+    if (filed !== null && !listed.some((card) => card.number === filed))
+      return null;
+    const card = await cards.create(UPKEEP_TITLE, upkeepText(why), "todo");
+    memory.filed = card.number;
+    return card.number;
+  });
+  memory.queue = filing.catch(() => undefined);
+  return filing;
 }
 
 // What is in the way of the prototype setup, as a card for the builder.
