@@ -29,6 +29,7 @@ import {
   versionCopy,
   versionWorkspace,
 } from "./copies.ts";
+import { bringPackages } from "./packages.ts";
 
 export const PROTOTYPE_USAGE = `software-factory prototype <number> [options]
                                              start (or restart) the card's prototype in its own
@@ -167,9 +168,13 @@ function linesFor(home: string, name: string): string[] {
 }
 
 // Makes a card's copy when it is not there: the card's branch when it
-// exists, otherwise a new one from the project's base branch.
+// exists, otherwise a new one from the project's base branch; with the
+// project's installed packages (packages.ts).
 async function ensureCardCopy({ project, copy, out }: Context): Promise<void> {
-  if (existsSync(copy.folder)) return;
+  if (existsSync(copy.folder)) {
+    await bringPackages(project, copy.folder);
+    return;
+  }
   mkdirSync(dirname(copy.folder), { recursive: true });
   const known = git(project, ["branch", "--list", copy.branch]).trim() !== "";
   if (known) {
@@ -180,6 +185,8 @@ async function ensureCardCopy({ project, copy, out }: Context): Promise<void> {
     out(`A new branch ${copy.branch} from ${base}, copied to ${copy.folder}`);
     git(project, ["worktree", "add", "-b", copy.branch, copy.folder, base]);
   }
+  out("Bringing in the project's installed packages");
+  await bringPackages(project, copy.folder);
 }
 
 async function start(context: Context, options: string[]): Promise<number> {

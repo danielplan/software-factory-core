@@ -9,7 +9,6 @@ import { spawn, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -18,31 +17,20 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 
 const copy = process.env.FACTORY_COPY ?? process.cwd();
-const project = process.env.FACTORY_PROJECT;
 
-// The packages: cloned from the project's (instant on APFS; links stay
-// inside the copy), then brought up to the copy's own lock file when they
-// are not installed from it yet: the project's checkout can be older than
-// the copy, and a package the copy needs would be missing.
+// The packages: the factory cloned the project's into the copy already;
+// brought up to the copy's own lock file when they are not installed from
+// it yet: the project's checkout can be older than the copy, and a package
+// the copy needs would be missing.
 function packages() {
-  const pairs = [["node_modules", "node_modules"]];
-  for (const name of readdirSync(join(project, "packages")))
-    pairs.push([
-      join("packages", name, "node_modules"),
-      join("packages", name, "node_modules"),
-    ]);
-  for (const [from, to] of pairs)
-    if (existsSync(join(project, from)) && !existsSync(join(copy, to)))
-      spawnSync("cp", ["-cR", join(project, from), join(copy, to)], {
-        stdio: "inherit",
-      });
   const lock = readFileSync(join(copy, "package-lock.json"), "utf8");
   const installed = join(copy, "node_modules", ".prototype-lock.json");
   if (existsSync(installed) && readFileSync(installed, "utf8") === lock) return;
-  const done = spawnSync("npm", ["install", "--no-audit", "--no-fund"], {
-    cwd: copy,
-    stdio: "inherit",
-  });
+  const done = spawnSync(
+    "npm",
+    ["install", "--prefer-offline", "--no-audit", "--no-fund"],
+    { cwd: copy, stdio: "inherit" },
+  );
   if (done.status === 0) writeFileSync(installed, lock);
 }
 
