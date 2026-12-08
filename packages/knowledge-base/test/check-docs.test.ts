@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { checkDocs } from "../src/index.ts";
+import { checkDocs, GIT } from "../src/index.ts";
 
 // The docs check on small made-up repositories: each problem it must find,
 // and the template a new company starts with, which must pass.
@@ -205,4 +206,21 @@ test("the template's knowledge base, named inside a repository, passes every che
     await checkDocs(TEMPLATE, { knowledgeBases: ["context"] }),
     [],
   );
+});
+
+test("in a git repository, what git ignores is not checked", async () => {
+  const root = repository({
+    ".gitignore": "android/build/\n",
+    "README.md": "# Read me\n\nSee [gone](docs/gone.md).\n",
+    "android/build/notes.md": "# Built\n\nSee [nowhere](nowhere.md).\n",
+    "draft.md": "# Draft\n\nSee [also gone](gone.md).\n",
+  });
+  execFileSync(GIT, ["init", "--quiet"], { cwd: root });
+  execFileSync(GIT, ["add", "README.md", ".gitignore"], { cwd: root });
+  const found = await messages(root);
+  // The tracked page and the new one git would keep are checked.
+  assert.ok(found.some((m) => m.startsWith("README.md:")));
+  assert.ok(found.some((m) => m.startsWith("draft.md:")));
+  // The ignored build output is not.
+  assert.ok(!found.some((m) => m.startsWith("android/")));
 });
