@@ -13,6 +13,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { useRead } from "@/api/query";
 import { releasesViewSchema } from "@/api/schemas/releases";
 
+import { AfterRelease } from "./after-release";
 import { ComingRelease } from "./coming-release";
 import { PastReleases } from "./past-releases";
 import { shownOf } from "./view";
@@ -44,6 +45,7 @@ export function ReleasesPage() {
       {shown.state === "ready" && (
         <>
           <ComingRelease view={shown.view} />
+          <AfterRelease view={shown.view} />
           <PastReleases past={shown.view.past} />
         </>
       )}

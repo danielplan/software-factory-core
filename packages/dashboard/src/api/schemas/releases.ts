@@ -56,6 +56,14 @@ export const releasesViewSchema = z.discriminatedUnion("connected", [
       notes: notesSchema.nullable(),
     }),
     past: z.array(pastSchema),
+    hook: z.boolean(),
+    after: z
+      .object({
+        number: z.string(),
+        state: z.enum(["running", "done", "failed"]),
+        said: z.string().nullable(),
+      })
+      .nullable(),
   }),
 ]) satisfies z.ZodType<Served>;
 

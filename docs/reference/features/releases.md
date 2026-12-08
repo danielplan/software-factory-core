@@ -70,6 +70,14 @@ tags and releases.
   ([decision 0016](../../decisions/0016-release-notes-on-github-releases.md)).
 - With nothing merged since the last release, **Release now** is greyed out
   and the server refuses too.
+- **After the release:** a project whose `factory.json` declares
+  `release.after` has it run once the release is made, in a clean copy of
+  the code at the release's tag (`<project>-factory-copies/release`,
+  removed afterwards), told `FACTORY_VERSION`, `FACTORY_TAG` and
+  `FACTORY_PROJECT`. A line under the coming release says it runs, ran, or
+  failed with its last lines and **Run again**
+  ([decision 0061](../../decisions/0061-a-project-hooks-into-its-releases.md)).
+  Kobble's own factory publishes the core's package with it.
 
 ## Rules that must hold
 
@@ -81,18 +89,20 @@ tags and releases.
 
 | Part          | Where                                                                                                                                                       |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `judge.ts`, `notes.ts`, `product-releases.ts`, `routes.ts`                                        |
+| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `judge.ts`, `notes.ts`, `product-releases.ts`, `release-hook.ts`, `routes.ts`                     |
 | The code host | `CodeHost.releases` in `packages/server/src/code-host.ts` (`fileOnMain` reads the version); GitHub's in `packages/server/src/extensions/github/releases.ts` |
 | The notes     | `packages/core/src/release-notes.ts`                                                                                                                        |
 | The page      | `packages/dashboard/src/extensions/releases/`                                                                                                               |
 
 The routes: `GET /api/releases`, `POST /api/releases/prepare`,
-`POST /api/releases`.
+`POST /api/releases`, `POST /api/releases/after` (the hook again).
 
 ## Checked and not checked
 
 Checked by tests: the numbers, the notes and their shape
-(`release-numbers.test.ts`, `releases.test.ts`, `release-notes.test.ts`).
+(`release-numbers.test.ts`, `releases.test.ts`, `release-notes.test.ts`),
+and the release.after hook at the tag, failing and run again
+(`release-hook.test.ts`).
 Not checked: the kobold's judgement and its notes and translations on real
 merged work, and a real release on a team's repository. Releases declares
 the slots it uses, `code` and `tasks` (its repository is the one the board

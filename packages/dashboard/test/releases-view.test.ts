@@ -33,6 +33,8 @@ const ready = (over: Partial<Ready["coming"]>, last: string | null): Ready => ({
     ...over,
   },
   past: [],
+  hook: false,
+  after: null,
 });
 
 test("the page is in the menu's address list and has its words", () => {

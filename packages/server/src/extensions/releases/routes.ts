@@ -21,6 +21,7 @@ import { codeHostFor, type CodeHosts } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
 import { Judge } from "./judge.ts";
 import { bodyOf, listedNotes, type Merged } from "./notes.ts";
+import { type AfterRelease, ReleaseHook } from "./release-hook.ts";
 import {
   bumpOf,
   checkNumber,
@@ -75,6 +76,10 @@ export type ReleasesView =
         notes: ReleaseNotes | null;
       };
       past: Past[];
+      // Whether the project runs its own release.after hook once a release
+      // is made, and how the last one went (release-hook.ts); none yet.
+      hook: boolean;
+      after: AfterRelease | null;
     };
 
 export const NO_REPOSITORY =
@@ -83,6 +88,10 @@ export const NO_REPOSITORY =
 export function releasesRoutes(options: Options): Record<string, Route> {
   const factory = join(options.project, FACTORY_FOLDER);
   const judge = new Judge(options.claude, options.project);
+  const hook = new ReleaseHook({
+    project: options.project,
+    changed: options.changed,
+  });
   const kept = keptVersions();
   // `fresh`: the code's version read again, not the one read a moment ago.
   const found = (fresh: boolean) =>
@@ -115,6 +124,8 @@ export function releasesRoutes(options: Options): Record<string, Route> {
           notes: coming.notes,
         },
         past,
+        hook: hook.declared(),
+        after: hook.shown(),
       };
     },
     // Prepare the release: the kobold reads what was merged and suggests
@@ -139,7 +150,20 @@ export function releasesRoutes(options: Options): Record<string, Route> {
         field(body, "number"),
       );
       options.changed("releases");
+      hook.start(number);
       return { number };
+    },
+    // The release.after hook again, for the last release (after it failed).
+    "POST /api/releases/after": async () => {
+      const last = (await comingRelease(releasesOf(), judge, false)).last;
+      if (!last) throw new Refused("There is no release yet to run it for.");
+      if (!hook.start(last))
+        throw new Refused(
+          hook.declared()
+            ? "It is running already."
+            : "factory.json declares no release.after hook.",
+        );
+      return { number: last };
     },
   };
 }

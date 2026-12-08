@@ -46,5 +46,11 @@
     "New": "Novità",
     "Changed": "Cambiato",
     "Fixed": "Corretto"
+  },
+  "after": {
+    "running": "Eseguo l'hook di release per {{number}}…",
+    "done": "L'hook di release è stato eseguito per {{number}}",
+    "failed": "L'hook di release non è riuscito per {{number}}",
+    "again": "Esegui di nuovo"
   }
 }

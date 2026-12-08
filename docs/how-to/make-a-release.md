@@ -27,18 +27,24 @@ factory releases like any other.
    step 2 did not reach main). Press **Release**. This makes the tag `v<version>` on main and the GitHub
    release with the notes. To change a word afterwards, edit the release on
    GitHub, keeping its shape (below).
-5. **Publish.** `npm run release -- --push` checks that the GitHub release
-   `v<version>` has its notes in English, Italian and German, builds the
-   core as one package (compiled to JavaScript, its own packages bundled in
-   it, the page built, and `release-notes.json` beside the README: the
-   offline copy at the root joined with the GitHub releases' notes), commits
-   it to the `release` branch and tags it `release-<version>`, then pushes
-   the branch and the tag. Without `--push` it stops before pushing.
+5. **Publish.** Kobble's own factory does this by itself, as its
+   `release.after` hook (`factory/factory.json`,
+   [decision 0061](../decisions/0061-a-project-hooks-into-its-releases.md)):
+   in a clean copy at the tag, `npm ci` then `npm run release -- --push`.
+   The Releases page shows it running, done, or failed with **Run again**.
+   The script checks that the GitHub release `v<version>` has its notes in
+   English, Italian and German, builds the core as one package (compiled to
+   JavaScript, its own packages bundled in it, the page built, and
+   `release-notes.json` beside the README: the offline copy at the root
+   joined with the GitHub releases' notes), commits it onto the `release`
+   branch in a detached copy of its own and tags it `release-<version>`,
+   then pushes both. It runs from any copy of the repository; by hand,
+   without `--push` it stops before pushing.
 
 The build is `scripts/build-release.mjs`, the publishing
 `scripts/publish-release.mjs`, the notes for the package
 `scripts/kobble-notes.mjs`; the release branch's working copy is
-`.release/`, made the first time. Both read GitHub with the GitHub CLI of
+`.release/`, made for each run and removed after. Both read GitHub with the GitHub CLI of
 the person releasing.
 
 ## The shape of the notes

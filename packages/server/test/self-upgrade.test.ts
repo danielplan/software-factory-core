@@ -35,7 +35,7 @@ const PINNED = "github:danielplan/software-factory-core#release-0.11.1";
 
 // A project pinned at 0.11.1, its origin a bare repository; the factory's
 // copies next to it.
-function project() {
+function project(files: Record<string, string> = {}) {
   const root = mkdtempSync(join(tmpdir(), "self-upgrade-"));
   made.push(root);
   const git = (cwd: string, ...args: string[]) =>
@@ -52,6 +52,10 @@ function project() {
     join(shop, "package.json"),
     `${JSON.stringify({ name: "shop", devDependencies: { "software-factory": PINNED } }, null, 2)}\n`,
   );
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(join(shop, file, ".."), { recursive: true });
+    writeFileSync(join(shop, file), text);
+  }
   git(shop, "add", ".");
   git(shop, "commit", "--quiet", "-m", "Start");
   git(shop, "remote", "add", "origin", origin);
@@ -158,6 +162,45 @@ test("Kobble pins the release in a copy of its own, upgrades, pushes the branch 
   );
   assert.match(opened[0]?.body ?? "", /Needs you:\n- A line\./);
   assert.match(opened[0]?.body ?? "", /compare\/v0\.11\.1\.\.\.v0\.12\.0/);
+});
+
+test("the project's upgrade.after hook runs in the copy before the commit, and what it writes goes with the upgrade", async () => {
+  // A team whose git hooks ask for a change-log row writes it there.
+  const where = project({
+    "factory/factory.json": JSON.stringify({
+      name: "Shop",
+      upgrade: {
+        after:
+          "node -e \"require('fs').appendFileSync('CHANGES.md', '| Kobble ' + process.env.FACTORY_UPGRADE_FROM + ' to ' + process.env.FACTORY_UPGRADE_TO + ' |\\n'); console.log('row added')\"",
+      },
+    }),
+    "CHANGES.md": "| Change |\n",
+  });
+  const { steps: real, opened } = steps(where);
+  await upgradeKobble("0.11.1", "0.12.0", real);
+  const pushed = where.git(
+    where.origin,
+    "show",
+    `${upgradeBranch("0.12.0")}:CHANGES.md`,
+  );
+  assert.equal(pushed, "| Change |\n| Kobble 0.11.1 to 0.12.0 |\n");
+  assert.match(opened[0]?.body ?? "", /upgrade\.after hook:\nrow added/);
+});
+
+test("a failing upgrade.after hook stops the upgrade before anything is pushed", async () => {
+  const where = project({
+    "factory/factory.json": JSON.stringify({
+      name: "Shop",
+      upgrade: { after: "node -e \"console.log('no row'); process.exit(3)\"" },
+    }),
+  });
+  const { steps: real, done, opened } = steps(where);
+  await assert.rejects(
+    upgradeKobble("0.11.1", "0.12.0", real),
+    /failed \(exit 3\):\nno row/,
+  );
+  assert.equal(done.includes("git push"), false);
+  assert.equal(opened.length, 0);
 });
 
 test("a pull request already there is taken, and nothing is made again", async () => {
