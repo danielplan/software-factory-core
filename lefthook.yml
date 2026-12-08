@@ -1,13 +1,38 @@
-# Git hooks, run by lefthook (https://lefthook.dev); `npm install` sets them
-# up. Never skip them with --no-verify.
+# Written by the software factory's core: `software-factory upgrade` writes it
+# again, so do not change it here. The team's own hooks go in
+# factory/hooks.yml, which it takes in at the end.
+#
+# The project's git hooks, run by lefthook (https://lefthook.dev): `npm
+# install` at the top of the project sets them up. They check only what
+# changed, with the factory's own commands. Never skip them with --no-verify.
 
 pre-commit:
   jobs:
+    # The format check of each product with a staged file.
     - name: format
-      run: npx --no-install prettier --check --ignore-unknown {staged_files}
-      fail_text: "Formatting: run `npm run format` and stage the result."
+      run: npx --no-install software-factory check-format {staged_files}
+    # The knowledge base's checks, when a page changed.
+    - name: docs
+      glob: "**/*.md"
+      run: npx --no-install software-factory check-docs
 
 pre-push:
   jobs:
+    # The verify command of each product the pushed commits change (git
+    # says which commits on the standard input).
     - name: verify
-      run: npm run verify
+      run: npx --no-install software-factory verify --pushed
+      use_stdin: true
+
+post-merge:
+  jobs:
+    # A pull or merge that changed the project's packages (such as a new
+    # core) installs them, so what runs is what the project asks for.
+    - name: install
+      files: git diff --name-only HEAD@{1} HEAD
+      glob: "{package.json,package-lock.json}"
+      run: npm install
+
+# The team's own hooks.
+extends:
+  - factory/hooks.yml
