@@ -49,7 +49,9 @@ GitHub, and the question leaves both. The box's head is one line (number,
 title, **Open card**, which opens the panel).
 
 A card whose pull request clashes with main has **Resolve**, which sends it
-back to the builder to bring main in. The pull request's button has its
+back to the builder to bring main in. It walks only the runner's steps (take,
+sync, the checks, the pull request) with their fixers, not the whole line
+again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). The pull request's button has its
 state's colour (see [the design system](../design-system.md#pieces)).
 
 ### How it builds
@@ -131,7 +133,12 @@ card instead of looking for a way around it.
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
    any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
-   and what it cannot settle goes back to the team (Resolve). The copy's
+   and what it cannot settle goes back to the team (Resolve). A card that
+   is built already and only needs the newest main (since it was handed
+   over the owner said only Resolve's words, or merge on green sent it back)
+   walks just the runner's steps and their fixers (`catchUpFlow`,
+   `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
+   the pull request. The copy's
    packages follow main's lock file: `npm ci` runs when they are missing or
    were installed from another lock file (its hash is kept in
    `node_modules/.factory-installed`; `installIfStale` in

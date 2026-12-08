@@ -13,6 +13,7 @@
 
 import {
   type Available,
+  catchUpFlow,
   type Claude,
   defineExtension,
   type FlowLine,
@@ -37,7 +38,8 @@ import {
   FIX_ROUNDS,
   type Shell,
 } from "./checks.ts";
-import type { BoardCard, Job } from "./decide.ts";
+import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
+import { RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
@@ -268,8 +270,11 @@ export class Jobs {
     );
   }
 
+  // The card's line; a card built already that only needs the newest main
+  // walks the runner's part of it (catchUpFlow).
   private flow(card: BoardCard): FlowLine {
-    return this.options.flow?.(card.labels) ?? FACTORY_LINE;
+    const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
+    return onlyCatchesUp(card, RESOLVE_ASK) ? catchUpFlow(flow) : flow;
   }
 
   // The builder is stuck on the card (a question, or it gave up): it says

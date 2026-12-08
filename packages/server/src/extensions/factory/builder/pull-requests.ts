@@ -21,6 +21,8 @@ const MOST_PICTURES = 12;
 export const RESOLVE_ASK =
   "Please bring in the latest main and resolve the merge conflicts, keeping what both sides meant.";
 
+const CAUGHT_UP = "Brought in the newest main; every check passes on it.";
+
 // The pictures the branch adds (the screenshots of its run), at most a
 // dozen: shown in the description, since a picture only named in it is one
 // nobody opens.
@@ -65,9 +67,11 @@ export async function openOrUpdate(
   // and what this run did is said on the pull request.
   if (found?.state === "OPEN") {
     await pullRequests.update(found.number, null, false);
+    // Only main brought in, nothing clashed: no step said anything.
+    const said = text.trim() || CAUGHT_UP;
     await pullRequests.comment(
       found.number,
-      markComment(`${text}${shown}`, "fixed"),
+      markComment(`${said}${shown}`, "fixed"),
     );
     return found.url;
   }

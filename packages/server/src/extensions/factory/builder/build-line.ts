@@ -223,9 +223,13 @@ export class BuildLine {
   private async resolve(): Promise<Outcome> {
     const copy = await this.tools.at.build();
     const files = await copy.clashing();
-    return outcomeOf(
-      await this.turn(resolvePrompt(this.tools.card, files), files),
+    const answer = await this.turn(
+      resolvePrompt(this.tools.card, files),
+      files,
     );
+    // The pull request's words when nothing is built after it.
+    if (answer.status === "done") this.description = answer.text;
+    return outcomeOf(answer);
   }
 
   // A few sessions in a row while it is not finished; what it says when it
