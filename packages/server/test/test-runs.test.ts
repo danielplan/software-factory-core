@@ -12,7 +12,7 @@ import { test } from "node:test";
 
 import { type Claude, KobbleStore } from "@software-factory/core";
 
-import { browserOptions } from "../src/kobble/browser.ts";
+import { browserFolder, browserOptions } from "../src/kobble/browser.ts";
 import { testPage } from "../src/extensions/testing/views.ts";
 import { stepNow } from "../src/extensions/testing/prompts.ts";
 import { TestRuns } from "../src/extensions/testing/runs.ts";
@@ -395,6 +395,12 @@ test("the moment a persona is at is the last Step line written so far", () => {
     "Step 2: Choosing a slot",
   );
   assert.equal(stepNow("Nothing yet"), null);
+});
+
+test("the browser runs in the folder its named files are saved in (the builder's copy, a test's pictures)", () => {
+  assert.equal(browserFolder({}), undefined);
+  assert.equal(browserFolder({ saveIn: "/copies/build-1" }), "/copies/build-1");
+  assert.equal(browserFolder({ shots: "/runs/7/shots" }), "/runs/7/shots");
 });
 
 test("the browser keeps a test's pictures in its folder, in the persona's language and time zone", () => {

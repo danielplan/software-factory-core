@@ -27,6 +27,8 @@ export type Browser = { url: string; close: () => void };
 // wants only the folder its files are saved in (its copy), where the
 // browser writes nothing of its own: a screenshot named `runs/7-list.png`
 // lands in the copy's run folder, and a path outside it is refused.
+// Playwright's MCP resolves a named file against its workspace root, the
+// folder it runs in, so it runs in that folder (browserFolder).
 export type BrowserWish = {
   shots?: string;
   saveIn?: string;
@@ -105,7 +107,12 @@ export async function playwrightBrowser(
     String(port),
     ...browserOptions(wish),
   ]);
-  const child = spawn(file, args, { stdio: "ignore", windowsHide: true });
+  const cwd = browserFolder(wish);
+  const child = spawn(file, args, {
+    stdio: "ignore",
+    windowsHide: true,
+    ...(cwd ? { cwd } : {}),
+  });
   const close = () => {
     child.kill();
   };
@@ -127,6 +134,14 @@ export async function playwrightBrowser(
     );
   }
   return { url, close };
+}
+
+// The folder the browser runs in, its workspace root: a file it is asked
+// to save by name (`runs/7-list.png`) lands there, and one outside it is
+// refused. The builder's copy, or the test's screenshots folder; none: the
+// factory's own folder.
+export function browserFolder(wish: BrowserWish): string | undefined {
+  return wish.saveIn ?? wish.shots;
 }
 
 // The options for the wish: the screenshots' folder, and a configuration
