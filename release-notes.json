@@ -1,6 +1,138 @@
 {
   "releases": [
     {
+      "version": "0.15.13",
+      "date": "2026-12-08",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "The builder leaves the full check to the factory.",
+            "text": "The builder now runs only the tests near its change and the type check, and the factory runs the full check after its turn. Builder sessions are much shorter."
+          },
+          {
+            "kind": "Changed",
+            "title": "The builder works through a plan's steps in one session.",
+            "text": "The builder keeps going from one step to the next instead of stopping after each. When a session does end early, it leaves a note saying what is done and what comes next, so the next session can start right away."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An upgrade no longer interrupts the kobolds.",
+            "text": "When a new Kobble arrives while kobolds are working, the factory waits until they are done before it restarts. Until then it says \"The new Kobble starts when the kobolds are done\", and cards no longer end up stuck in the Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Re-checking after a fix no longer fails without a reason.",
+            "text": "Sometimes there was no list of failed tests to re-run, and the check stayed red anyway. The factory now runs the full check in that case and uses its result."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder no longer lists accounts as setup steps.",
+            "text": "The builder sometimes wrote an account into a product's setup, and every page then showed \"Something in the factory's files does not fit\". It now uses only the fields setup takes, and it asks you for an account instead."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The docs check is fast again on large projects.",
+            "text": "The docs check now looks only at the files the project keeps, and skips generated build output. On some computers it used to take minutes, and it sometimes reported problems in files nobody writes."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A prototype starts on a demo without its own prototype setup.",
+            "text": "A prototype could crash when it started on such a demo, so its page never opened. It now starts and opens as expected."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card's retrospective counts only that card's sessions.",
+            "text": "A retrospective could include sessions from the card worked on just before. It now counts only the sessions that worked on the card itself."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Il builder lascia il controllo completo alla factory.",
+            "text": "Il builder ora esegue solo i test vicini alla sua modifica e il controllo dei tipi, e la factory esegue il controllo completo dopo il suo turno. Le sessioni del builder sono molto più brevi."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il builder segue i passi di un piano in una sola sessione.",
+            "text": "Il builder passa da un passo al successivo invece di fermarsi dopo ognuno. Quando una sessione finisce prima, lascia una nota con ciò che è fatto e ciò che viene dopo, così la sessione successiva può iniziare subito."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un aggiornamento non interrompe più i kobold.",
+            "text": "Quando arriva un nuovo Kobble mentre i kobold lavorano, la factory aspetta che abbiano finito prima di riavviarsi. Fino ad allora mostra un messaggio che lo spiega, e le card non finiscono più bloccate nel Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il nuovo controllo dopo una correzione non fallisce più senza motivo.",
+            "text": "A volte non c'era un elenco di test falliti da rieseguire, e il controllo restava comunque rosso. In quel caso la factory ora esegue il controllo completo e usa il suo risultato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il builder non elenca più gli account tra i passi di configurazione.",
+            "text": "A volte il builder scriveva un account nella configurazione di un prodotto, e poi ogni pagina mostrava un errore sui file della factory. Ora usa solo i campi previsti dalla configurazione e per un account te lo chiede."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo dei documenti è di nuovo veloce nei progetti grandi.",
+            "text": "Il controllo dei documenti ora guarda solo i file che il progetto conserva e salta i file generati dalla build. Su alcuni computer prima impiegava minuti, e a volte segnalava problemi in file che nessuno scrive."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un prototipo parte su una demo senza una propria configurazione di prototipo.",
+            "text": "Su una demo del genere un prototipo poteva bloccarsi all'avvio, e la sua pagina non si apriva mai. Ora parte e si apre come previsto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La retrospettiva di una card conta solo le sessioni di quella card.",
+            "text": "Una retrospettiva poteva includere sessioni della card lavorata subito prima. Ora conta solo le sessioni che hanno lavorato sulla card stessa."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Der Builder überlässt die vollständige Prüfung der Factory.",
+            "text": "Der Builder führt jetzt nur die Tests rund um seine Änderung und die Typprüfung aus, und die Factory führt nach seinem Zug die vollständige Prüfung aus. Builder-Sitzungen sind dadurch viel kürzer."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Builder arbeitet die Schritte eines Plans in einer Sitzung ab.",
+            "text": "Der Builder geht von einem Schritt zum nächsten, statt nach jedem aufzuhören. Endet eine Sitzung doch früher, hinterlässt er eine Notiz, was erledigt ist und was als Nächstes kommt, damit die nächste Sitzung gleich loslegen kann."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Upgrade unterbricht die Kobolde nicht mehr.",
+            "text": "Kommt ein neues Kobble, während Kobolde arbeiten, wartet die Factory mit dem Neustart, bis sie fertig sind. Bis dahin zeigt sie eine Meldung dazu an, und Karten landen nicht mehr als hängengeblieben im Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die erneute Prüfung nach einer Korrektur schlägt nicht mehr grundlos fehl.",
+            "text": "Manchmal gab es keine Liste fehlgeschlagener Tests zum erneuten Ausführen, und die Prüfung blieb trotzdem rot. Die Factory führt in diesem Fall jetzt die vollständige Prüfung aus und nimmt deren Ergebnis."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Builder trägt keine Konten mehr als Einrichtungsschritte ein.",
+            "text": "Der Builder hat manchmal ein Konto in die Einrichtung eines Produkts geschrieben, und dann zeigte jede Seite einen Fehler zu den Dateien der Factory. Jetzt nutzt er nur die Felder, die die Einrichtung kennt, und fragt dich stattdessen nach dem Konto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Prüfung der Dokumentation ist bei großen Projekten wieder schnell.",
+            "text": "Die Prüfung der Dokumentation schaut jetzt nur auf die Dateien, die das Projekt behält, und überspringt erzeugte Build-Ausgaben. Auf manchen Rechnern dauerte sie vorher Minuten und meldete teils Probleme in Dateien, die niemand schreibt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Prototyp startet auf einer Demo ohne eigene Prototyp-Einrichtung.",
+            "text": "Auf so einer Demo konnte ein Prototyp beim Start abstürzen, sodass seine Seite nie aufging. Jetzt startet er und öffnet sich wie erwartet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Retrospektive einer Karte zählt nur die Sitzungen dieser Karte.",
+            "text": "Eine Retrospektive konnte Sitzungen der Karte enthalten, an der kurz davor gearbeitet wurde. Jetzt zählt sie nur die Sitzungen, die an der Karte selbst gearbeitet haben."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.12",
       "date": "2026-12-08",
       "notes": {
