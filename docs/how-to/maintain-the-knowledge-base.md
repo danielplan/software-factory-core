@@ -71,7 +71,9 @@ Options, Decision Outcome (with Consequences) and More Information.
 2. Remove or replace any older text that said the same thing, so the fact
    stays in one place.
 3. Run the docs check: `npm run check:docs` at the root. It checks the whole
-   repository's links and paths, and `docs/` as a knowledge base.
+   repository's links and paths, and `docs/` as a knowledge base. In a git
+   repository it checks the files git keeps or would keep: what git ignores
+   (build output, generated reports) is left out.
 
 A branch that changes code brings these pages in line in the same branch, or
 says why none need to change in a commit line `Docs: none, because …`;

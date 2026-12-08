@@ -1,9 +1,12 @@
 // The files a check looks at: every file under the root, as paths relative
 // to it with forward slashes, without the folders that are never checked
-// (installed packages, git's own folder, coverage reports).
+// (installed packages, git's own folder, coverage reports). In a git
+// repository, git lists them, leaving out what git ignores: build output
+// (an app's native builds, say) can hold tens of thousands of files, and
+// walking it took minutes on Windows (#217).
 
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { lstatSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { GIT } from "./git.ts";
@@ -11,6 +14,53 @@ import { GIT } from "./git.ts";
 export const SKIPPED_FOLDERS = ["node_modules", ".git", "coverage"];
 
 export function filesUnder(root: string, skipped = SKIPPED_FOLDERS): string[] {
+  const listed = listedByGit(root);
+  if (listed)
+    return listed
+      .filter((file) => !file.split("/").some((part) => skipped.includes(part)))
+      .filter((file) => isFileAt(join(root, file)))
+      .sort((a, b) => a.localeCompare(b));
+  return walked(root, skipped);
+}
+
+// The files git keeps or would keep under the root (tracked, and new ones it
+// does not ignore); null outside a git repository.
+function listedByGit(root: string): string[] | null {
+  try {
+    const out = execFileSync(
+      GIT,
+      [
+        "-C",
+        root,
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+      ],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        maxBuffer: 256 * 1024 * 1024,
+      },
+    );
+    return [...new Set(out.split("\0").filter(Boolean))];
+  } catch {
+    return null;
+  }
+}
+
+// A file still there (git lists a deleted one until it is committed), and
+// not a link.
+function isFileAt(path: string): boolean {
+  try {
+    return lstatSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function walked(root: string, skipped: string[]): string[] {
   const found: string[] = [];
   const walk = (folder: string): void => {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
