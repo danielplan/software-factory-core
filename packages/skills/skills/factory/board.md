@@ -40,6 +40,11 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - Other cards may be worked on at the same time in other working copies,
   each with its own settings, test database and ports. Use only your own
   copy's; never stop, reset or change another copy's servers or data.
+  Never stop programs by name (`pkill`, `killall`): that reaches every
+  copy's servers, and it is refused. Stop what you started through its own
+  job; whatever still runs in your copy when your turn ends, and before
+  the checks run, the factory stops for you, so leftovers from an earlier
+  round are not yours to hunt down.
 - End your answer with exactly one last line, `STATUS: <value>`, with one of
   the values your prompt lists. The factory reads it to move the card, so
   nothing may follow it.

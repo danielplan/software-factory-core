@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import type { Claude, Mcp } from "@software-factory/core";
 
 import { commitTurn } from "./branches.ts";
+import { stopLeftoversIn } from "./leftovers.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
@@ -85,6 +86,7 @@ export async function builderTurn(
     nudge++
   )
     result = await turn(CARRY_ON, true);
+  await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
