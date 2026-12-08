@@ -23,13 +23,14 @@ const idea = {
 
 export const exploreAt = (id: string) => `#explore/${encodeURIComponent(id)}`;
 
-const GUIDE = `**Explorations** (\`#explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Tinker, Doodle's helper, builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A new idea or feature request (also a team's own extension, when Kobble cannot do something): say back the title and the idea in their words, and once they agree, \`explore_with_doodle\` starts it with Doodle and takes them there. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
+const GUIDE = `**Explorations** (\`#explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Tinker, Doodle's helper, builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A change or new idea for the team's product, small or large (also a team's own extension, when Kobble cannot do something): \`explore_with_doodle\` right away, with a short title and the idea in their words: Doodle plans it with them in your window, where they are, and nothing is built until they hand it off, so it needs no yes. Never plan it yourself. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
 
 type On = {
   store: () => KobbleStore;
   // Personas' plug: the persona an idea is for must be there.
   personas: () => PersonasPlug | null;
   talks: {
+    window: { plan: (id: string) => void };
     begin: (id: string) => Promise<void>;
     say: (id: string, text: string) => Promise<void>;
   };
@@ -72,14 +73,15 @@ function exploreWithDoodle(on: On) {
   return handOff({
     name: "explore_with_doodle",
     description:
-      "Hands a new idea to Doodle: a new exploration, started, where Doodle opens the conversation; takes the person there. Only once they agreed to the title and the idea.",
+      "Hands a change or new idea for the product to Doodle: a new exploration, started, planned with Doodle in Sprocket's window where the person is. Needs no yes: nothing is built until they hand the plan off.",
     input: idea,
     run: (args) => {
       const made = newExploration(on.store(), args, on.personas());
       startExploration(on.store(), made.id);
+      on.talks.window.plan(made.id);
       void on.talks.begin(made.id);
       on.changed("explorations");
-      return { said: "Handed to Doodle.", to: exploreAt(made.id) };
+      return { said: "Handed to Doodle.", join: made.id };
     },
   });
 }

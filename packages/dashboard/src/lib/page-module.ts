@@ -24,6 +24,22 @@ export type PageProps = Readonly<{
 // The sidebar's groups an extension's page can sit in.
 export type SidebarGroup = "work" | "customers";
 
+// How big Sprocket's window is: the bar at the bottom of the page, the
+// window over it, or the wide one in the middle of the page.
+export type DockSize = "bar" | "window" | "wide";
+
+// What an extension shows in Sprocket's window when Sprocket brought its
+// work there (an exploration planned with Doodle): at each size, drawn by
+// the extension; the core keeps the window and its size.
+export type DockProps = Readonly<{
+  id: string;
+  size: DockSize;
+  onSize: (size: DockSize) => void;
+  // The work leaves the window (handed off, dropped, or opened on its own
+  // page): the window is Sprocket's again.
+  onDone: () => void;
+}>;
+
 // One page an extension brings, at its own address (#<id>).
 export type ExtensionPage = {
   id: Page;
@@ -43,6 +59,8 @@ export type ExtensionPage = {
   // (useReport, lib/meet.ts), for the sidebar's "Your kobolds" and the panel.
   // The frame shows it on every page, so extensions never ask each other.
   Watch?: ComponentType<Readonly<{ state: FactoryState }>>;
+  // Its work in Sprocket's window, when Sprocket brought it there.
+  Dock?: ComponentType<DockProps>;
 };
 
 // What Home has read, for the blocks to draw from.

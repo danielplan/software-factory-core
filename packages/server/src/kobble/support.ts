@@ -35,6 +35,9 @@ export type SupportView = {
   // Where it took the person last (an address in the page, #explore/X-3),
   // counted, so the page moves there once.
   went: { to: string; n: number } | null;
+  // The exploration Sprocket brought into its window, where the person
+  // plans it with Doodle (counted, so the window opens on it once).
+  joined: { exploration: string; n: number } | null;
 };
 
 type SupportOptions = {
@@ -51,6 +54,7 @@ export class SupportTalk {
   private talk: Talk;
   private toolsUrl = "";
   private went: SupportView["went"] = null;
+  private joined: SupportView["joined"] = null;
   private readonly options: SupportOptions;
 
   constructor(options: SupportOptions) {
@@ -72,6 +76,7 @@ export class SupportTalk {
       activity: this.talk.activity,
       problem: this.talk.problem,
       went: this.went,
+      joined: this.joined,
     };
   }
 
@@ -119,6 +124,10 @@ export class SupportTalk {
         this.went = { to, n: (this.went?.n ?? 0) + 1 };
         this.options.onChange();
       },
+      join: (exploration) => {
+        this.joined = { exploration, n: (this.joined?.n ?? 0) + 1 };
+        this.options.onChange();
+      },
     };
   }
 
@@ -126,6 +135,7 @@ export class SupportTalk {
   restart(): void {
     if (this.talk.working) return;
     this.talk = this.fresh();
+    this.joined = null;
     this.options.onChange();
   }
 

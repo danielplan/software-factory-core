@@ -15,5 +15,7 @@
     "added": "{{name}} ist bei den Personas",
     "open": "Öffnen",
     "notAdded": "Nicht hinzugefügt"
-  }
+  },
+  "askOrChange": "Frag etwas, oder sag, was sich ändern soll…",
+  "carryOn": "Weiter mit dem, was du mir erzählt hast"
 }

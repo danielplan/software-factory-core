@@ -12,8 +12,10 @@ import { z, type ZodRawShape } from "zod";
 import { toolAnswer } from "../mcp.ts";
 
 // What a hand-off did, and where it takes the person (an address in the
-// page, #explore/X-3), if anywhere.
-export type Done = { said: string; to?: string };
+// page, #explore/X-3), if anywhere; or the exploration it starts in
+// Sprocket's own window (`join`), where the person plans it with Doodle
+// without leaving the page they are on.
+export type Done = { said: string; to?: string; join?: string };
 
 export type HandOff = {
   name: string;
@@ -49,11 +51,13 @@ export function handOff<Shape extends ZodRawShape>(made: {
 }
 
 // The installed extensions' hand-offs, as Sprocket's tools; each that takes
-// the person somewhere moves the page there.
+// the person somewhere moves the page there, and one that starts work in
+// Sprocket's window brings its kobold into it.
 export function plugInto(
   server: McpServer,
   plugs: SupportPlug[],
   go: (to: string) => void,
+  join: (exploration: string) => void = () => undefined,
 ): void {
   for (const hand of plugs.flatMap((plug) => plug.handOffs))
     server.registerTool(
@@ -62,6 +66,10 @@ export function plugInto(
       (args: unknown) =>
         toolAnswer(async () => {
           const done = await hand.run(args);
+          if (done.join) {
+            join(done.join);
+            return `${done.said} It goes on in your window: say nothing more, Doodle talks with them now.`;
+          }
           if (!done.to) return done.said;
           go(done.to);
           return `${done.said} They are now at ${done.to}.`;

@@ -12,6 +12,7 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
+import { InWindow, IN_WINDOW, WINDOW_START } from "./in-window.ts";
 import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
@@ -66,6 +67,8 @@ export class ExplorationTalks {
   readonly expert: ExpertInChat;
   // Doodle's quick questions in the chat, asked and answered (asks.ts).
   readonly asking: Asking;
+  // The explorations planned in Sprocket's window (in-window.ts).
+  readonly window = new InWindow();
   constructor(options: TalksOptions) {
     this.options = options;
     this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
@@ -186,7 +189,9 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
+      this.window.has(id)
+        ? WINDOW_START
+        : "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
     );
   }
 
@@ -295,6 +300,7 @@ export class ExplorationTalks {
         [
           readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
           productPicture(this.options.root ?? "", this.options.project),
+          ...(this.window.has(id) ? [IN_WINDOW] : []),
         ].join("\n\n"),
       ),
     });

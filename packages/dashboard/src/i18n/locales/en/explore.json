@@ -415,5 +415,22 @@
     "phone": "Show on my phone",
     "plan": "Check the plan",
     "build": "Send it to be built"
+  },
+  "dock": {
+    "who": "Sprocket and Doodle",
+    "role": "Doodle plans the change with you",
+    "plan": "The plan",
+    "check": "Check and hand off",
+    "canvas": "Open the canvas",
+    "shrink": "Keep it in the bar",
+    "waiting": "Doodle is waiting for you",
+    "thinking": "Doodle is thinking…",
+    "ready": "The plan is ready to check",
+    "later": "Kept for later: open it on the canvas",
+    "handed": "#{{number}} is in To do.",
+    "continue": "Continue",
+    "done": "Done",
+    "onBoard_one": "Doodle drew something to look at",
+    "onBoard_other": "Doodle drew {{count}} things to look at"
   }
 }

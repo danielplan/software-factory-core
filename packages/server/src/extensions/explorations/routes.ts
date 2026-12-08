@@ -273,6 +273,11 @@ function buttonRoutes(
       const started = id(body);
       if (startExploration(store(), started)) void talks.begin(started);
     }),
+    // The exploration opened on its canvas: Doodle no longer plans it as in
+    // Sprocket's window.
+    "POST /api/kobble/explorations/on-canvas": button((body) => {
+      talks.window.canvas(id(body));
+    }),
     "POST /api/kobble/explorations/drop": button(async (body) => {
       const dropped = dropExploration(store(), field(body, "id"));
       await prototypes.removeAll(dropped.id);

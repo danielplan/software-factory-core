@@ -85,7 +85,12 @@ export function FactoryShell({
             )}
           </Sidebar>
         }
-        sprocket={<SprocketWindow page={current} />}
+        sprocket={
+          <SprocketWindow
+            page={current}
+            Dock={pages.find((page) => page.Dock)?.Dock}
+          />
+        }
       >
         {children}
       </Shell>

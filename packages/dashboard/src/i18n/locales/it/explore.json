@@ -420,5 +420,23 @@
     "phone": "Mostra sul mio telefono",
     "plan": "Controlla il piano",
     "build": "Mandalo a costruire"
+  },
+  "dock": {
+    "who": "Sprocket e Doodle",
+    "role": "Doodle pianifica la modifica con te",
+    "plan": "Il piano",
+    "check": "Controlla e consegna",
+    "canvas": "Apri sulla lavagna",
+    "shrink": "Tienilo nella barra",
+    "waiting": "Doodle ti aspetta",
+    "thinking": "Doodle sta pensando…",
+    "ready": "Il piano è pronto da controllare",
+    "later": "Per dopo: aprilo sulla lavagna",
+    "handed": "#{{number}} è in To do.",
+    "continue": "Continua",
+    "done": "Fatto",
+    "onBoard_one": "Doodle ha disegnato qualcosa da guardare",
+    "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
+    "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare"
   }
 }

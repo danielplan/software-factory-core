@@ -1,20 +1,25 @@
-// Sprocket's one window. The "Ask Sprocket anything" bar grows into it;
-// Send feedback and Report this error open it too. Its opening fits the page
+// Sprocket's one window. The bar, where people type right away, grows into
+// it; Send feedback and Report this error open it too. A change to the
+// product that Sprocket hands to Doodle stays in it: the extension draws
+// the plan there (its Dock), and the window grows wide for checking the
+// plan and handing it off. Its opening fits the page
 // you are on and offers a waiting error first; a question goes to the
 // support kobold, a wish or something wrong builds a post live
 // (kobold-chat.tsx, the script in tell-kobold.ts). What was sent lives on
 // the Signals page (Feedback). The new words are in English only for now.
 
-import { useEffect, useRef, useState } from "react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { post } from "@/api/client";
 import {
+  SprocketAsk,
   SprocketBar,
   SprocketDock,
   SprocketHead,
 } from "@/components/layout/sprocket-dock";
 
+import type { DockProps, DockSize } from "@/lib/page-module";
 import type { Page } from "@/lib/routes";
 import { onAskSupport } from "@/lib/ask-support";
 import { useSupport } from "./use-support";
@@ -26,7 +31,6 @@ import { Opening } from "./sprocket-opening";
 import {
   askMode,
   back,
-  invite,
   moved,
   onOpen,
   type Thread,
@@ -34,12 +38,13 @@ import {
 } from "./tell-kobold";
 
 // Opens on a request (Send feedback, Report this error), ⌘J and a question
-// asked from elsewhere; Escape closes. It never opens by itself.
+// asked from elsewhere; Escape shrinks it to the bar. It never opens by
+// itself, except when Sprocket brings work into it (a plan with Doodle).
 function useWindowKeys(
   page: Page,
   where: string,
   begun: boolean,
-  setOpen: (open: (was: boolean) => boolean) => void,
+  setSize: (size: (was: DockSize) => DockSize) => void,
 ) {
   const started = useRef(begun);
   useEffect(() => {
@@ -47,20 +52,24 @@ function useWindowKeys(
   }, [begun]);
   useEffect(() => {
     const opened = onOpen(() => {
-      setOpen(() => true);
+      setSize((was) => (was === "bar" ? "window" : was));
     });
     const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "j") {
+      // With nothing going on, ⌘J puts the cursor in the bar (SprocketAsk).
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key === "j" &&
+        started.current
+      ) {
         event.preventDefault();
-        if (!started.current) invite(where);
-        else setOpen((was) => !was);
+        setSize((was) => (was === "bar" ? "window" : "bar"));
       }
-      if (event.key === "Escape") setOpen(() => false);
+      if (event.key === "Escape") setSize(() => "bar");
     };
     window.addEventListener("keydown", key);
     const asked = onAskSupport((text) => {
       askMode(where, false);
-      setOpen(() => true);
+      setSize(() => "window");
       void post("/api/kobble/support", { text, page }).catch(() => undefined);
     });
     return () => {
@@ -68,41 +77,101 @@ function useWindowKeys(
       window.removeEventListener("keydown", key);
       asked();
     };
-  }, [page, where, setOpen]);
+  }, [page, where, setSize]);
 }
 
-export function SprocketWindow({ page }: Readonly<{ page: Page }>) {
+// The work Sprocket brought into its window (an exploration planned with
+// Doodle): the newest one, opening the window when it comes while the page
+// is open; one from before the page was opened waits in the bar.
+function useJoined(setSize: (size: DockSize) => void) {
+  const support = useSupport();
+  const joined = support?.joined ?? null;
+  const [id, setId] = useState<string | null>(null);
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    // Not read yet: nothing to tell new from old.
+    if (!support) return;
+    if (!joined) {
+      seen.current = seen.current ?? 0;
+      return;
+    }
+    if (seen.current !== null && joined.n <= seen.current) return;
+    const fresh = seen.current !== null;
+    seen.current = joined.n;
+    setId(joined.exploration);
+    if (fresh) setSize("window");
+  }, [support, joined, setSize]);
+  return {
+    id,
+    clear: () => {
+      setId(null);
+    },
+  };
+}
+
+// A feedback post being told, not finished: the bar offers to go back to it.
+const telling = (thread: Thread | null) =>
+  thread !== null && !["choose", "ask", "sent"].includes(thread.step);
+
+export function SprocketWindow({
+  page,
+  Dock,
+}: Readonly<{ page: Page; Dock?: ComponentType<DockProps> }>) {
   const where = useTranslation().t(`shell.pages.${page}`);
-  const [open, setOpen] = useState(false);
+  const [size, setSize] = useState<DockSize>("bar");
   const thread = useThread();
-  useWindowKeys(page, where, thread !== null, setOpen);
+  const joined = useJoined(setSize);
+  const docked = Boolean(Dock && joined.id);
+  useWindowKeys(page, where, thread !== null || docked, setSize);
   // The post the chat follows moved on the board: the kobold says so.
   const mine = useMine();
   const followed = mine.find((one) => one.number === thread?.follows);
   useEffect(() => {
     if (followed) moved(followed.number, followed.state);
   }, [followed]);
+  const shrink = () => {
+    setSize("bar");
+  };
+  if (Dock && joined.id)
+    return (
+      <SprocketDock open={size !== "bar"} size={size} onShrink={shrink}>
+        <Dock
+          id={joined.id}
+          size={size}
+          onSize={setSize}
+          onDone={() => {
+            joined.clear();
+            setSize("bar");
+            void post("/api/kobble/support/new").catch(() => undefined);
+          }}
+        />
+      </SprocketDock>
+    );
+  const open = size !== "bar";
   return (
-    <SprocketDock open={open}>
+    <SprocketDock open={open} onShrink={shrink}>
       {open && thread ? (
         <div
           className="flex min-h-0 flex-1 flex-col motion-safe:animate-rise"
           style={{ animationDelay: "120ms" }}
         >
-          <SprocketHead
-            onClose={() => {
-              setOpen(false);
-            }}
-          >
+          <SprocketHead onClose={shrink}>
             {thread.step !== "choose" && <StartOver />}
           </SprocketHead>
           <Chat thread={thread} page={page} />
         </div>
       ) : (
-        <Bar
+        <Closed
+          thread={thread}
           onOpen={() => {
-            if (thread) setOpen(true);
-            else invite(where);
+            setSize("window");
+          }}
+          onAsk={(text) => {
+            askMode(where, false);
+            setSize("window");
+            void post("/api/kobble/support", { text, page }).catch(
+              () => undefined,
+            );
           }}
         />
       )}
@@ -110,18 +179,41 @@ export function SprocketWindow({ page }: Readonly<{ page: Page }>) {
   );
 }
 
-// The closed window: the "Ask Sprocket anything" bar.
-function Bar({ onOpen }: Readonly<{ onOpen: () => void }>) {
-  const all = useTranslation().t;
+// The closed window: back to a feedback post half told, or a box to type
+// into right away.
+function Closed({
+  thread,
+  onOpen,
+  onAsk,
+}: Readonly<{
+  thread: Thread | null;
+  onOpen: () => void;
+  onAsk: (text: string) => void;
+}>) {
+  if (telling(thread)) return <Bar onOpen={onOpen} />;
+  return <Ask onSend={onAsk} />;
+}
+
+// Nothing going on: a box to type into right away.
+function Ask({ onSend }: Readonly<{ onSend: (text: string) => void }>) {
+  const t = useTranslation().t;
   const working = useSupport()?.writing != null;
   return (
-    <SprocketBar
+    <SprocketAsk
       working={working}
-      line={
-        working
-          ? all("support.answering", { name: "Sprocket" })
-          : all("support.ask", { name: "Sprocket" })
-      }
+      placeholder={t("support.askOrChange")}
+      onSend={onSend}
+    />
+  );
+}
+
+// A feedback post half told: the bar goes back to it.
+function Bar({ onOpen }: Readonly<{ onOpen: () => void }>) {
+  const all = useTranslation().t;
+  return (
+    <SprocketBar
+      working={false}
+      line={all("support.carryOn")}
       onOpen={onOpen}
     />
   );
