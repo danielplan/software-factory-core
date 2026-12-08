@@ -223,25 +223,43 @@ test("the pull request says what the upgrade said and where Kobble's changes are
   assert.doesNotMatch(body, /What changed in Kobble/);
 });
 
-test("an install that keeps the old Kobble is asked again by name, and the upgrade stops when it still does", async () => {
-  // The lock file still names the old release: the first install keeps it,
-  // the install by name brings the new one.
+test("the old release is taken out of the lock before the install, and the upgrade stops when the old Kobble stays", async () => {
+  // npm keeps the commit the lock names for a git dependency even after the
+  // pin moved, so the old Kobble would run the upgrade and pin itself back.
   const where = project();
-  let installs = 0;
-  const { steps: real, done } = steps(where, {
-    installed: () => (installs >= 2 ? "0.12.0" : "0.11.1"),
-  });
-  const counting: SelfUpgradeSteps = {
+  const { steps: real, done } = steps(where);
+  let lockedAtInstall: string[] = [];
+  const watching: SelfUpgradeSteps = {
     ...real,
+    copy: async (branch) => {
+      const folder = await real.copy(branch);
+      writeFileSync(
+        join(folder, "package-lock.json"),
+        JSON.stringify({
+          packages: {
+            "": {},
+            "node_modules/software-factory": { version: "0.11.1" },
+          },
+        }),
+      );
+      return folder;
+    },
     run: (folder, command, args) => {
-      if (command === "npm") installs += 1;
+      if (command === "npm")
+        lockedAtInstall = Object.keys(
+          (
+            JSON.parse(
+              readFileSync(join(folder, "package-lock.json"), "utf8"),
+            ) as { packages: Record<string, unknown> }
+          ).packages,
+        );
       return real.run(folder, command, args);
     },
   };
-  await upgradeKobble("0.11.1", "0.12.0", counting);
-  assert.deepEqual(done.slice(0, 3), [
+  await upgradeKobble("0.11.1", "0.12.0", watching);
+  assert.deepEqual(lockedAtInstall, [""]);
+  assert.deepEqual(done.slice(0, 2), [
     "npm install --no-audit --no-fund",
-    "npm install --no-audit --no-fund software-factory@github:danielplan/software-factory-core#release-0.12.0",
     "npx --no-install software-factory upgrade",
   ]);
 

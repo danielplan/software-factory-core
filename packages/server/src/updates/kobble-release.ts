@@ -2,9 +2,10 @@
 // is out (the core's release-<version> tags), looked at when the factory
 // starts and then every hour, with the pull request of its upgrade. Kobble
 // makes that pull request itself (self-upgrade.ts), no card and no builder:
-// by itself when the team lets updates come by themselves, else when the
-// owner presses Upgrade. Once it is merged, every computer takes it with
-// its next update (project-updates.ts).
+// by itself when the team lets updates come by themselves, and then merges
+// it too, else when the owner presses Upgrade. Once it is merged, every
+// computer takes it with its next update (project-updates.ts), installs it
+// and starts the factory again on it (served.ts).
 
 import { compareVersions } from "@software-factory/core";
 
@@ -53,8 +54,14 @@ type ReleasesOptions = {
     say: (stage: UpgradeStage) => void,
   ) => Promise<PullRequest>;
   // Whether the team lets updates come by themselves: then a newer Kobble
-  // is upgraded without a press.
+  // is upgraded without a press, and its pull request merged too.
   byItself?: () => boolean;
+  // Merges the upgrade's pull request on the code host; none where it
+  // cannot be merged (a person merges it).
+  merge?: (number: number) => Promise<void>;
+  // After Kobble merged its upgrade: the folder takes it at once (the
+  // install and the factory starting again on it follow, served.ts).
+  onMerged?: () => void;
   onChange: () => void;
 };
 
@@ -66,6 +73,7 @@ export class KobbleReleases {
   // The versions upgraded by themselves once: a failed one waits for a
   // press instead of being tried every hour.
   private readonly tried = new Set<string>();
+  private merging = false;
   private offline = false;
   private checkedAt: string | null = null;
   private timer: NodeJS.Timeout | null = null;
@@ -115,19 +123,50 @@ export class KobbleReleases {
     this.offline = offline;
     this.checkedAt = new Date().toISOString();
     if (changed) this.options.onChange();
-    if (
-      newest &&
-      !pullRequest &&
-      !this.tried.has(newest) &&
-      (this.options.byItself?.() ?? false)
-    )
-      this.start();
+    await this.byItself(newest, pullRequest);
   }
 
-  // The owner pressed Upgrade (or Try again). It answers at once; the view
-  // follows the upgrade.
+  // Where updates come by themselves: the upgrade made, or its pull request
+  // merged (made on another computer, or a merge that failed before).
+  private async byItself(
+    newest: string | null,
+    pullRequest: ReleaseView["pullRequest"],
+  ): Promise<void> {
+    if (!newest || !(this.options.byItself?.() ?? false)) return;
+    if (!pullRequest && !this.tried.has(newest)) this.start();
+    else if (pullRequest?.state === "OPEN") await this.mergeByItself();
+  }
+
+  // Where updates come by themselves, the upgrade's open pull request is
+  // merged without a press: it was made by Kobble, through the project's
+  // git hooks (its checks), and needs no judgement. The folder then takes
+  // it at once. A refusal (checks the host requires, a clash) is said in
+  // the sidebar and tried again at the next look.
+  private async mergeByItself(): Promise<void> {
+    const { merge, byItself } = this.options;
+    const open = this.pullRequest;
+    if (!merge || !(byItself?.() ?? false)) return;
+    if (this.merging || open?.state !== "OPEN") return;
+    this.merging = true;
+    try {
+      await merge(open.number);
+      this.pullRequest = { ...open, state: "MERGED" };
+      this.problem = null;
+      this.options.onChange();
+      this.options.onMerged?.();
+    } catch (error) {
+      this.problem = `Kobble could not merge its upgrade's pull request: ${error instanceof Error ? error.message : String(error)}`;
+      this.options.onChange();
+    } finally {
+      this.merging = false;
+    }
+  }
+
+  // The owner pressed Upgrade (or Try again, also after a merge that
+  // failed). It answers at once; the view follows the upgrade.
   upgrade(): void {
-    this.start();
+    if (this.pullRequest?.state === "OPEN") void this.mergeByItself();
+    else this.start();
   }
 
   // Makes the newest release's pull request in the background, one at a
@@ -152,6 +191,7 @@ export class KobbleReleases {
           state: made.state,
         };
         this.options.onChange();
+        return this.mergeByItself();
       },
       (error: unknown) => {
         this.upgrading = null;

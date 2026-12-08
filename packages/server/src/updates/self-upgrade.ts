@@ -12,12 +12,12 @@
 // as it is, and a push refused because the branch appeared meanwhile ends
 // with the pull request someone else opened.
 
-import { releaseOf, stageAllButSettings } from "@software-factory/core";
+import { stageAllButSettings } from "@software-factory/core";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Opening, PullRequest } from "../code-host.ts";
-import { CORE_PACKAGE, pinCore } from "../pin-core.ts";
+import { CORE_PACKAGE, forgetLockedCore, pinCore } from "../pin-core.ts";
 
 // The branch of a version's upgrade, the same on every computer.
 export function upgradeBranch(version: string): string {
@@ -65,25 +65,20 @@ export function installedKobble(folder: string): string | null {
   }
 }
 
-// npm install, then the Kobble it installed checked against the pin: a copy
-// kept from before (or a lock file that still names the old release) can
-// leave the old Kobble in node_modules, and its upgrade would then write the
-// old release's files and pin back. Asked once more by name; still another
-// one, the upgrade stops with what is installed.
+// npm install of the pinned release, then the Kobble it installed checked
+// against the pin. The lock file names the old release's commit and npm
+// keeps it even after the pin moved, so the core is taken out of the lock
+// first and npm fetches the release package.json names. Should another one
+// still be installed, the upgrade stops: an old Kobble's upgrade would
+// write the old release's files and pin back.
 async function installPinned(
   folder: string,
   to: string,
   steps: SelfUpgradeSteps,
 ): Promise<void> {
   const installed = steps.installed ?? installedKobble;
+  forgetLockedCore(folder);
   await steps.run(folder, "npm", ["install", "--no-audit", "--no-fund"]);
-  if (installed(folder) === to) return;
-  await steps.run(folder, "npm", [
-    "install",
-    "--no-audit",
-    "--no-fund",
-    `${CORE_PACKAGE}@${releaseOf(to)}`,
-  ]);
   const now = installed(folder);
   if (now !== to)
     throw new Error(
