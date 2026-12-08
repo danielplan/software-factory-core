@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.15.11",
+      "date": "2026-12-08",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Kobble updates itself.",
+            "text": "When a new Kobble comes out and updates come by themselves (on unless switched off), the factory makes the upgrade, merges it and restarts on the new version, with nobody doing anything."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An upgrade really takes the new Kobble.",
+            "text": "The upgrade no longer stays on the old version because of the lock file, it moves every place in `package.json` that names Kobble, and a lock file changed on this computer no longer blocks later updates."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A check that runs too long is stopped.",
+            "text": "After its hour, a check is stopped together with everything it started, and the card's checks end red instead of hanging for hours."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Kobble si aggiorna da solo.",
+            "text": "Quando esce un nuovo Kobble e gli aggiornamenti arrivano da soli (attivo se non lo spegni), la factory fa l'aggiornamento, lo unisce e riparte sulla nuova versione, senza che nessuno debba fare niente."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un aggiornamento prende davvero il nuovo Kobble.",
+            "text": "L'aggiornamento non resta più sulla vecchia versione a causa del lock file, sposta ogni punto di `package.json` che nomina Kobble, e un lock file cambiato su questo computer non blocca più gli aggiornamenti successivi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un controllo che dura troppo viene fermato.",
+            "text": "Dopo la sua ora, un controllo viene fermato insieme a tutto ciò che ha avviato, e i controlli della scheda finiscono in rosso invece di restare bloccati per ore."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Kobble aktualisiert sich selbst.",
+            "text": "Wenn ein neues Kobble erscheint und Updates von selbst kommen (an, solange nicht ausgeschaltet), macht die Factory das Upgrade, führt es zusammen und startet mit der neuen Version neu, ohne dass jemand etwas tun muss."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Upgrade nimmt wirklich das neue Kobble.",
+            "text": "Das Upgrade bleibt nicht mehr wegen der Lock-Datei auf der alten Version, es setzt jede Stelle in `package.json`, die Kobble nennt, und eine auf diesem Computer geänderte Lock-Datei blockiert spätere Updates nicht mehr."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine zu lange Prüfung wird gestoppt.",
+            "text": "Nach ihrer Stunde wird eine Prüfung samt allem, was sie gestartet hat, gestoppt, und die Prüfungen der Karte enden rot, statt stundenlang zu hängen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.10",
       "date": "2026-12-07",
       "notes": {
