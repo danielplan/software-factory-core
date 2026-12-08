@@ -168,7 +168,10 @@ card instead of looking for a way around it.
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
    each changed product's checks, the knowledge base's and a team
    extension's checks, then a commit and push through the repository's own
-   git hooks. Red goes to **Fix the checks** (`fix-checks`), up to three
+   git hooks. A check that runs longer than an hour is stopped with all it
+   started (`builder/shell.ts`) and counts as red, so a test waiting on a
+   service that no longer answers cannot hold the card in the checks.
+   Red goes to **Fix the checks** (`fix-checks`), up to three
    rounds. Only work whose checks pass is pushed; there are no draft pull
    requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
 6. **Open the pull request** where the code lives (the `code` slot), and the
