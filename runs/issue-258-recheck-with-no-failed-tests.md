@@ -28,3 +28,16 @@ Decisions (cheap to change, decided here):
   can still say it differently; it then stays red as before.
 - **No migration:** a company has nothing to change by hand; the kits'
   conventions are rules agents read, not files the core writes.
+
+## Refactor review
+
+Reviewed the diff (`checks.ts`, `recheck.test.ts`, the docs and kit rules)
+against the plan and the callers of `checksAgain` and `runChecks`. Both keep
+their signatures; `full` is optional, so other callers of `Check` are
+untouched. The fallback is a small local branch in `runChecks`, kept there
+(one caller, no reuse yet). The test helper `shellAnswering` is local to its
+test file. No library covers this (it is a match on a test tool's words).
+Nothing worth changing; no new behaviour, no new checks needed.
+
+Later: a recheck whose output says "No tests found" next to a real failure
+also runs the full check; harmless (more thorough), left as is.
