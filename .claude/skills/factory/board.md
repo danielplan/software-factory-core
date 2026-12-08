@@ -18,8 +18,10 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - A key the product needs from outside (the keys of a sign-in with Google, a
   service's API key) is not a reason to stop, and never something to ask
   for in a comment: name it in the product's `product.json` under `setup`
-  (its setting, a name, why it is needed, the owner's steps to get it, one
-  plain step each, the page where it is made, and the card's number), give
+  with exactly these fields: `key` (the setting the product reads, in
+  capitals: `GOOGLE_CLIENT_ID`), `name`, `why`, `steps` (the owner's steps
+  to get it, one plain step each), `link` (the page where it is made) and
+  `card` (the card's number); an account is never a `setup` entry. Give
   it a made-up stand-in in `.env.example`, build so the product works with
   the stand-in or says plainly that it is not set up yet, and carry on. The
   factory shows it to the owner under Needs setup after the build and keeps
@@ -34,6 +36,11 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - A command that runs past its time limit is stuck, not slow: stop it and
   find out why (a server left running, a test waiting for input) instead of
   running it again or leaving it in the background.
+- The product's full check (`verify` in its `product.json`, with its whole
+  browser suite) is the factory's: it runs it after your turn, with an hour
+  for it, and sends you what fails. Run the tests near your change and the
+  type check yourself; never run the whole suite, nor split it into chunks
+  to fit your own time limit.
 - Helpers (subagents) run in the foreground only. To split a large job,
   start several helpers in one message (they still work at the same time)
   and write your answer only after every one has reported back.
@@ -145,17 +152,25 @@ own working copy; it has its own settings files, made from the examples.
 - When the plan lists steps, they are the order to build in, not places to
   stop. Build in small pieces that each keep the product working, and commit
   each piece once its checks pass.
-- Your turn may end before the whole scope is built. When nothing is wrong
-  and the agreed scope is not finished, update the run file (what is done,
-  what is next) and end with `STATUS: continue`: the factory starts the next
-  session on the same branch, which reads the run file and carries on. Do not
+- Keep building through the steps in one session. A finished step is not a
+  reason to end the session: each new session costs one of the card's few
+  sessions and has to learn the code again. End early only when the session
+  has run long or your context is getting heavy.
+- When you do end before the whole scope is built and nothing is wrong,
+  update the run file and end with `STATUS: continue`: the factory starts the
+  next session on the same branch, as a fresh conversation that knows only
+  the guide, the card and the run file. Write the run file's handoff for that
+  session so it can start building without exploring again: what is done,
+  the next concrete action, where the work lives (the files and functions
+  that matter), and any trap you hit or decision you made. Do not
   open a pull request for part of the scope, and do not ask the owner whether
   to go on. Each session must add at least one commit, or the factory stops.
   The factory gives a card at most 3 sessions in a row: when the third still
   ends with `continue`, it stops and asks the owner how to go on; the work
-  stays on the branch in the factory's copy, not pushed. So build the most important parts first. Your answer on each
-  `continue` becomes a short note on the card, so say what is done and what
-  is next, and nothing else.
+  stays on the branch in the factory's copy, not pushed. So build the most
+  important parts first. Your answer on each `continue` becomes a short note
+  on the card: say what is done and what is next, in a sentence or two, and
+  nothing about these instructions (no "this is a progress note").
 - When the agreed scope is built and checked, write the pull request's
   description, and only that: your whole answer becomes it. It is about the
   whole card, every session and every change asked (the run file has them),
