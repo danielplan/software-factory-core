@@ -1,0 +1,12 @@
+# The team's own git hooks, taken in by the factory's lefthook.yml (which
+# the core writes). The core never changes this file. Hooks are written as
+# lefthook's settings (https://lefthook.dev), for example:
+#
+# pre-commit:
+#   jobs:
+#     - name: our check
+#       run: npm run our-check
+#
+# The project's hooks from before the core wrote lefthook.yml are kept in
+# factory/hooks-before-0.14.1.yml: bring over the ones that are the team's own. The format, docs
+# and verify hooks are the core's now.
