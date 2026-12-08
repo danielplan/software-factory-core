@@ -45,6 +45,15 @@ export type UpdatesOptions = {
   // The factory starting again on the Kobble now installed; none where the
   // factory cannot.
   restartFactory?: () => Promise<void>;
+  // True while a kobold is at work (an agent's turn, a card the builder is
+  // on): the factory starts again only once none is, so no work is cut off.
+  // None: it starts again at once.
+  working?: () => boolean;
+  // The builder takes no new card while a new Kobble waits (a reason), and
+  // takes cards again (null) if starting again fails.
+  hold?: (why: string | null) => void;
+  // How long to wait between two looks at whether the kobolds are done.
+  waitMs?: number;
   releases: KobbleNotesOptions & {
     tags: () => Promise<string[] | null>;
     // The pull request from a branch on the project's code host.
@@ -66,10 +75,20 @@ export type UpdatesOptions = {
 // The files whose change means npm install.
 const PACKAGE_FILES = /(^|\/)package(-lock)?\.json$/;
 
+// What the update row says while the new Kobble waits for the kobolds.
+export const WAITING_FOR_KOBOLDS =
+  "The new Kobble starts when the kobolds are done";
+
 export function afterUpdate(
   options: Pick<
     UpdatesOptions,
-    "install" | "newKobble" | "restartFactory" | "restartRunning"
+    | "install"
+    | "newKobble"
+    | "restartFactory"
+    | "restartRunning"
+    | "working"
+    | "hold"
+    | "waitMs"
   >,
 ): AfterUpdate {
   return async (changed, say) => {
@@ -77,14 +96,38 @@ export function afterUpdate(
       say("Installing what the changes need");
       await options.install();
       if (options.newKobble() && options.restartFactory) {
+        await untilDone(options, say);
         say("Starting the factory again on the new Kobble");
-        await options.restartFactory();
+        try {
+          await options.restartFactory();
+        } catch (error) {
+          options.hold?.(null);
+          throw error;
+        }
         return;
       }
     }
     say("Starting the products again");
     await options.restartRunning();
   };
+}
+
+// Starting again closes every agent's turn and the builder's card with it
+// (Coval, 8 Dec: two builds cut off and stuck). So while a kobold works the
+// builder takes no new card, and the factory waits until all are done.
+async function untilDone(
+  options: Pick<UpdatesOptions, "working" | "hold" | "waitMs">,
+  say: (step: string) => void,
+): Promise<void> {
+  const { working } = options;
+  options.hold?.(WAITING_FOR_KOBOLDS);
+  if (!working?.()) return;
+  say(WAITING_FOR_KOBOLDS);
+  const ms = options.waitMs ?? 10_000;
+  while (working())
+    await new Promise((done) => {
+      setTimeout(done, ms);
+    });
 }
 
 // The folder following GitHub's main, with the switch kept in the factory.

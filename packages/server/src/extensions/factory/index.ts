@@ -124,6 +124,10 @@ function workOffer(work: ConnectedWork, past: PastBuilds): WorkPlug {
     ideas: () => boardIdeas(work.view()),
     column: (issue) => columnOf(issue, work.view()),
     pastBuilds: () => past.list(),
+    hold: (why) => {
+      work.builder()?.hold(why);
+    },
+    busy: () => work.builder()?.busy() ?? false,
   };
 }
 

@@ -64,3 +64,4 @@ one choice each, with the options considered and the reasons.
 - [0057: A new Kobble reaches every computer with nobody doing anything](0057-kobble-updates-with-nobody-doing-anything.md)
 - [0058: Resolve only brings main in](0058-resolve-only-brings-main-in.md)
 - [0059: Prototype copies start with the project's packages](0059-prototype-copies-start-with-the-projects-packages.md)
+- [0060: A new Kobble waits for the kobolds](0060-a-new-kobble-waits-for-the-kobolds.md)

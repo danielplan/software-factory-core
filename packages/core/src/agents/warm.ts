@@ -125,6 +125,13 @@ export class WarmClaude {
     return true;
   }
 
+  // True while any conversation is in a turn.
+  working(): boolean {
+    return [...this.open.values()].some(
+      (open) => !open.closed && open.turn !== null,
+    );
+  }
+
   // Closes every open conversation (the factory is stopping).
   stop(): void {
     for (const id of [...this.open.keys()]) this.close(id);

@@ -12,7 +12,11 @@ import {
   newerRelease,
   pinnedRelease,
 } from "../src/updates/kobble-release.ts";
-import { afterUpdate, servedUpdates } from "../src/updates/served.ts";
+import {
+  afterUpdate,
+  servedUpdates,
+  WAITING_FOR_KOBOLDS,
+} from "../src/updates/served.ts";
 
 const made: string[] = [];
 after(() => {
@@ -69,6 +73,62 @@ test("changed package files are installed; a new Kobble starts the factory again
     restartFactory: undefined,
   })(["package.json"], three.say);
   assert.deepEqual(three.done, ["install", "products"]);
+});
+
+test("a new Kobble waits until the kobolds are done; the builder takes no new card meanwhile", async () => {
+  const { said, done, options, say } = steps();
+  let looks = 0;
+  const held: (string | null)[] = [];
+  await afterUpdate({
+    ...options,
+    newKobble: () => true,
+    // At work for the first three looks.
+    working: () => {
+      looks++;
+      if (looks <= 3) done.push("waiting");
+      return looks <= 3;
+    },
+    hold: (why) => held.push(why),
+    waitMs: 1,
+  })(["package.json"], say);
+  assert.deepEqual(done, [
+    "install",
+    "waiting",
+    "waiting",
+    "waiting",
+    "factory",
+  ]);
+  assert.deepEqual(held, [WAITING_FOR_KOBOLDS]);
+  assert.deepEqual(said, [
+    "Installing what the changes need",
+    WAITING_FOR_KOBOLDS,
+    "Starting the factory again on the new Kobble",
+  ]);
+});
+
+test("nobody at work: the factory starts again at once; a failed start lets the builder take cards again", async () => {
+  const { said, done, options, say } = steps();
+  const held: (string | null)[] = [];
+  await afterUpdate({
+    ...options,
+    newKobble: () => true,
+    working: () => false,
+    hold: (why) => held.push(why),
+  })(["package.json"], say);
+  assert.deepEqual(done, ["install", "factory"]);
+  assert.ok(!said.includes(WAITING_FOR_KOBOLDS));
+  const two = steps();
+  const heldTwo: (string | null)[] = [];
+  await assert.rejects(
+    afterUpdate({
+      ...two.options,
+      newKobble: () => true,
+      working: () => false,
+      hold: (why) => heldTwo.push(why),
+      restartFactory: () => Promise.reject(new Error("no start")),
+    })(["package.json"], two.say),
+  );
+  assert.deepEqual(heldTwo, [WAITING_FOR_KOBOLDS, null]);
 });
 
 test("the newest release counts only when it is newer than this factory's", () => {

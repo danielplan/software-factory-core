@@ -145,4 +145,7 @@ export interface Claude {
   // conversation goes on with the next turn. False when it is in no turn
   // (or this Claude Code cannot).
   interrupt?(session: string): boolean;
+  // True while any conversation is in a turn (an agent at work); none
+  // where this Claude Code cannot tell.
+  working?(): boolean;
 }

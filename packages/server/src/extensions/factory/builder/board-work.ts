@@ -90,6 +90,9 @@ export class BoardWork {
   private readonly running = new Map<number, Running>();
   // Claude's usage limit: no new job starts before then.
   private pausedUntil: Date | null = null;
+  // Why no new job starts for now (a new Kobble waits for the jobs under
+  // way to end); none: jobs start.
+  private held: string | null = null;
 
   constructor(options: BoardWorkOptions) {
     this.options = options;
@@ -105,7 +108,7 @@ export class BoardWork {
       also: alsoBuilding.map(workingOf),
       activity: building?.steps.at(-1) ?? null,
       steps: building?.steps ?? [],
-      problem: this.laneProblem ?? this.pauseWords(),
+      problem: this.laneProblem ?? this.held ?? this.pauseWords(),
     };
     const waiting = this.waiting();
     return {
@@ -182,6 +185,19 @@ export class BoardWork {
     if (on) this.laneProblem = null;
     this.options.onChange();
     if (on) void this.refresh();
+  }
+
+  // No new job starts while held (why, in words); the jobs under way go
+  // on. Null takes jobs again.
+  hold(why: string | null): void {
+    this.held = why;
+    this.options.onChange();
+    if (why === null) void this.refresh();
+  }
+
+  // True while a job is under way on a card.
+  busy(): boolean {
+    return this.running.size > 0;
   }
 
   // Reads the board now, then every minute (or as often as asked).
@@ -284,7 +300,7 @@ export class BoardWork {
     );
     this.decided = new Set(decision.asks);
     await this.apply(decision);
-    for (const next of this.paused() ? [] : decision.jobs) {
+    for (const next of this.paused() || this.held ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
       const place = this.on[next.lane] ? this.freePlace(next.lane) : null;
       if (card && place !== null && !this.running.has(next.number))
