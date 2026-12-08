@@ -20,6 +20,7 @@ import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
 import {
   boardSchema,
   explorationSchema,
+  thingSchema,
 } from "../../../../core/src/kobble/schemas.ts";
 import {
   estimateSchema,
@@ -48,18 +49,12 @@ const personaTagSchema = z.object({
   face: faceSchema,
 });
 
-// The kinds of things on a board.
-const thingKindSchema = z.enum([
-  "idea",
-  "heard",
-  "note",
-  "choice",
-  "prototype",
-  "diagram",
-  "concept",
-  "picture",
-  "file",
-]);
+// The kinds of things on a board: every kind the board keeps (core's
+// thingSchema), so a new kind there (a link, a sketch) never makes the list
+// unreadable.
+const thingKindSchema = z.enum(
+  thingSchema.options.map((one) => one.shape.kind.value),
+);
 
 // How far a part of the plan card is.
 const areaStateSchema = z.enum(["missing", "proposed", "agreed"]);
