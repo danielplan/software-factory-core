@@ -34,3 +34,13 @@ must open signed in, on a page behind the sign-in, and show in the board.
 ## Not done
 
 Nothing in the plan is left. No screen changed, so no screenshots.
+
+## Refactor review
+
+Reviewed the diff against its purpose and callers. `upkeepOf` is the only
+place that asks for the board to file the upkeep card; both its callers
+(`checkSetup` and the start-up path in `prototypes.ts`) go through it, so one
+fix covers both. No other `cards()` call in the explorations extension is
+made outside error handling for this purpose. No library covers this (a
+promise chain is the platform's own way). Nothing worth changing; no code
+touched in this step.
