@@ -68,3 +68,8 @@ factory feature page say the same thing as the code.
 this copy); the match is on the phrase the card quotes, "No tests found".
 
 **Later:** none beyond the builder's note above.
+
+## Knowledge base
+
+Added a lesson to `docs/reference/lessons/working-on-the-core.md`. The
+feature page and the kit conventions were brought in line during the build.
