@@ -45,7 +45,10 @@ All of it is on this computer, where the builder works
   JSONL file under `~/.claude/projects/` (or `$CLAUDE_CONFIG_DIR`), in a
   folder named after the copy's path with every sign other than a letter or
   digit turned into a dash. A run's sessions are those written while it
-  lasted.
+  lasted and on its card's branch (`factory/issue-<n>`, which Claude Code
+  writes on every line): the card before it in the same copy, or a card in
+  another copy at the same time, is not counted. A session that names no
+  branch goes by time alone.
 - **Sleep:** on a Mac, when the computer slept (`pmset -g log`), so a wait
   that only lines up with the lid being closed is not blamed on the app.
 

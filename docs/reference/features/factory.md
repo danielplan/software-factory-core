@@ -166,7 +166,9 @@ card instead of looking for a way around it.
    by its own judgement. What needs changing goes back to Implement as a
    change list (`STATUS: back`), up to two rounds; on the next round it goes
    on in its conversation and checks that each change was made. It also
-   leaves the screenshots and how to try it for the pull request. When the
+   leaves the screenshots and how to try it for the pull request (its
+   headless browser runs in the card's copy, so a screenshot named
+   `runs/<card>-<what>.png` lands there, `kobble/browser.ts`). When the
    factory closed on a job after its check passed (a restart), the next
    job on the card skips the check as long as Implement and Refactor
    commit nothing new (`build-runs.json` keeps each step's start and end).
@@ -220,7 +222,9 @@ needed (`packages/server/src/extensions/github/live.ts`).
 The builder keeps to its own cards: a card in In progress is its own only
 when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
-left to the person working there.
+left to the person working there; a clean copy another factory of the same
+project left in its `<project>-factory-copies` folder is not a person's, and
+is detached like the factory's own (`packages/core/src/copies/free-branch.ts`).
 
 Two factories may watch one board (the team's computer and the owner's).
 Each names itself in its start (`<!-- software-factory:builder <id> -->`,
@@ -245,6 +249,11 @@ The library check counts only the packages the branch adds: a package a
 product already had on the base branch without a row is not the card's to
 settle.
 Browser click-throughs run in one browser (Chromium) in every kit.
+What a turn left running in its copy (a server started to look at the
+product) is stopped when the turn ends and before each round of checks:
+only programs running inside that copy's folder, never another copy's or
+the owner's (`packages/server/src/extensions/factory/builder/leftovers.ts`;
+not on Windows, which has no `lsof`).
 
 ## Stuck cards
 

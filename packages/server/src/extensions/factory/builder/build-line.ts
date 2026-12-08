@@ -16,7 +16,7 @@ import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
-import { installIfStale } from "./install.ts";
+import { installIfStale, installProblem } from "./install.ts";
 import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
@@ -213,7 +213,7 @@ export class BuildLine {
     if (installed.ok) return passed();
     return {
       kind: "stop",
-      text: `Installing the packages of the newest main failed:\n\n${installed.output.trim().slice(-2000)}`,
+      text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
       note: "failed",
     };
   }

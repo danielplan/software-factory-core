@@ -88,33 +88,34 @@ export function sessionFolders(copies: string, home: string): string[] {
   );
 }
 
-// The session files written while the run lasted.
+// The session files of the run: written while it lasted, and on the card's
+// branch (cards.ts branchOf). Claude Code writes the branch on every line; a
+// session on another branch (the card before it in the copy, a card in
+// another copy at the same time) is not this run's; one naming none goes
+// by time.
 export function sessionsOf(run: Run, folders: string[], now: number): string[] {
   const from = Date.parse(run.started) - ROOM_MS;
   const to = (run.ended ? Date.parse(run.ended) : now) + ROOM_MS;
+  const branch = `factory/issue-${String(run.card)}`;
   return folders.flatMap((folder) =>
     readdirSync(folder)
       .filter((name) => name.endsWith(".jsonl"))
       .map((name) => join(folder, name))
       .filter((file) => {
-        const changed = statSync(file).mtimeMs;
-        const first = firstTime(file);
-        return changed >= from && (first === null || first <= to);
+        if (statSync(file).mtimeMs < from) return false;
+        const entries = readFileSync(file, "utf8").split("\n").map(parsed);
+        const first = entries.map(timeOf).find((at) => at !== null) ?? null;
+        const branches = new Set(entries.flatMap((e) => e?.gitBranch ?? []));
+        if (first !== null && first > to) return false;
+        return branches.size === 0 || branches.has(branch);
       }),
   );
-}
-
-function firstTime(file: string): number | null {
-  for (const line of readFileSync(file, "utf8").split("\n")) {
-    const at = timeOf(parsed(line));
-    if (at !== null) return at;
-  }
-  return null;
 }
 
 type Entry = {
   type?: string;
   timestamp?: string;
+  gitBranch?: string;
   message?: { content?: unknown };
 };
 

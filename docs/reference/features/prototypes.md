@@ -210,11 +210,19 @@ plugin …`, before the package manager's own lines) is its reason
   says it may not be framed (`X-Frame-Options`, a `frame-ancestors` naming
   no other address), the prototype carries one line saying so, for whoever
   keeps the start command.
-- Kobble's own start (`scripts/kobble-prototype.mjs`) clones the packages
-  from the project's folder, then runs `npm install` in the copy whenever
-  they were not installed from the copy's lock file yet: the project's
-  checkout can be older than the prototype's copy, and the page would fail
-  on a package only the copy needs.
+- **A new copy comes with the project's installed packages.** When the
+  factory makes a prototype's copy, it clones every `node_modules` folder of
+  the project's checkout (the root's and each package's) into it,
+  copy-on-write (`cp -c` on a Mac, `--reflink=always` on Linux): seconds,
+  and no room on the disk until a file changes
+  (`prototypes/packages.ts`). Each clone is made under a passing name and
+  renamed when whole; a start or Tinker waits for one under way. Where the
+  disk cannot clone, nothing is copied and the start installs as before. A
+  start then only brings them up to the copy's own lock file (the guide
+  says so), never installs everything from nothing, which took minutes per
+  prototype. Kobble's own start (`scripts/kobble-prototype.mjs`) runs
+  `npm install` whenever the packages were not installed from the copy's
+  lock file yet: the project's checkout can be older than the copy.
 - The prototype it was set up for carries one calm line, "Tinker set up how
   to start your app, for the whole team." (`startSetUp` on its board
   thing); later prototypes do not. When Tinker cannot get the app to start,

@@ -11,6 +11,7 @@ import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { installIfStale } from "./install.ts";
+import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import { realShell } from "./shell.ts";
 import {
@@ -72,6 +73,9 @@ type CheckOptions = {
 // one more red check.
 export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   const { copy, available, base, onActivity } = options;
+  // Servers still running in the copy (an earlier round's, a turn's) would
+  // hold the ports the checks start theirs on.
+  await stopLeftoversIn(copy, onActivity);
   const changed = await changedFiles(copy, base);
   const head = (await run("git", ["-C", copy, "rev-parse", "HEAD"])).trim();
   const all = checksFor(copy, available, changed);

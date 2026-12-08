@@ -17,10 +17,18 @@ person you work for is not a developer and is never asked for anything.
 
 ## What the command must do
 
-- **Start what is missing first.** Install the packages when they are not
-  there, or not installed from the copy's own lock file yet (`npm install`,
-  or the project's own way), then start the app. Packages taken from the
-  project's folder can be older than the copy and miss what it needs.
+- **Start what is missing first, and quickly.** The factory has already
+  cloned the project's installed packages into the copy (`node_modules`, the
+  root's and each package's), so never install everything from nothing:
+  bring them up to the copy's own lock file (`npm install --prefer-offline`,
+  a few seconds, or the project's own way), and install from scratch only
+  when there are none. Packages taken from the project's folder can be older
+  than the copy and miss what it needs.
+- **Start fast: no checks.** A prototype gets no code checks, so its start
+  leaves out what only checks the code: no type checking before a server
+  runs (TypeScript's `noCheck`, a transpile-only runner such as `tsx`, or
+  the framework's fast compiler), no production build, no lint. Start the
+  servers side by side, not one after the other.
 - **Print one line when the page answers**: `FACTORY_URL=http://localhost:<port>`.
   Until then it prints nothing like it. The factory waits for that line and
   then opens the address to check that it answers.
