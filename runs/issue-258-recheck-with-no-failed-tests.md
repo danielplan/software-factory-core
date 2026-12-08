@@ -41,3 +41,30 @@ Nothing worth changing; no new behaviour, no new checks needed.
 
 Later: a recheck whose output says "No tests found" next to a real failure
 also runs the full check; harmless (more thorough), left as is.
+
+## Result
+
+Checked by a checker that did not build it. This change has no screen, so
+there are no screenshots; it was tried by running the real check code.
+
+**What was built:** after a red round, a product's `recheck` that finds no
+tests ("No tests found") is no longer a failure: the factory runs that
+product's full `verify` at once and uses its result. A recheck that reports a
+real failing test stays red; a product without a recheck is run once.
+
+**How to try it:** `node --experimental-strip-types --test-isolation=none
+--test packages/server/test/recheck.test.ts` (8 tests pass). Or, from a
+folder whose `package.json` has a `recheck` script that prints "Error: No
+tests found" and exits 1, call `checksAgain` then `runChecks` (the real
+shell): the result is passed and `verify` ran. With a `recheck` that prints
+"1 failed: checkout" and exits 1, the result stays red and `verify` is not run.
+
+**Checked:** the unit tests; the replay above through the real shell (empty
+recheck gives a pass, a real failure stays red); the server's type check; the
+formatting of the docs and kit rules; the three kits' conventions and the
+factory feature page say the same thing as the code.
+
+**Not checked:** Playwright's own wording was not run (it is not installed in
+this copy); the match is on the phrase the card quotes, "No tests found".
+
+**Later:** none beyond the builder's note above.
