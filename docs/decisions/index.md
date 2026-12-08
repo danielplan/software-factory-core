@@ -61,3 +61,4 @@ one choice each, with the options considered and the reasons.
 - [0054: Unused prototype copies are taken away](0054-unused-prototype-copies-are-taken-away.md)
 - [0055: The factory makes and keeps a prototype setup for each product](0055-the-factory-keeps-a-prototype-setup.md)
 - [0056: Personas trying a prototype waits for later](0056-personas-try-prototypes-later.md)
+- [0058: Resolve only brings main in](0058-resolve-only-brings-main-in.md)
