@@ -15,14 +15,9 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import {
-  changedFiles,
-  checkOnce,
-  type Earlier,
-  realShell,
-  type Shell,
-} from "./checks.ts";
+import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installIfStale } from "./install.ts";
+import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";

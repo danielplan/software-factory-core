@@ -7,12 +7,12 @@
 // failed runs again (the product's recheck command, else its verify), with
 // the products the fix touched since: a fix never starts the whole suite over.
 
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { installIfStale } from "./install.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
+import { realShell } from "./shell.ts";
 import {
   type Available,
   FACTORY_FOLDER,
@@ -111,7 +111,6 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
 }
 
-const HOUR = 60 * 60_000;
 const TAIL = 30;
 const FAILED_LINES = 40;
 // A line that tells what failed, in the usual test and check tools' words.
@@ -324,39 +323,6 @@ export function shownOutput(output: string): string {
     .slice(0, FAILED_LINES);
   return [...failing, ...(failing.length > 0 ? ["…"] : []), ...tail].join("\n");
 }
-
-// A command in a folder, through the system's shell, with plain output.
-export const realShell: Shell = (cwd, command) =>
-  new Promise((resolve) => {
-    const child = spawn(command, {
-      cwd,
-      shell: true,
-      windowsHide: true,
-      env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1", CI: "1" },
-    });
-    let output = "";
-    // A time limit of its own: Node's `timeout` option keeps its timer when
-    // the command cannot even start.
-    const limit = setTimeout(() => {
-      output += "\nStopped after an hour.";
-      child.kill();
-    }, HOUR);
-    const done = (ok: boolean, more = "") => {
-      clearTimeout(limit);
-      resolve({ ok, output: output + more });
-    };
-    const collect = (chunk: Buffer) => {
-      output += chunk.toString();
-    };
-    child.stdout.on("data", collect);
-    child.stderr.on("data", collect);
-    child.on("error", (error) => {
-      done(false, `\n${error.message}`);
-    });
-    child.on("close", (code) => {
-      done(code === 0);
-    });
-  });
 
 // What fails, said on the card when the builder gives up.
 export function failedChecksSection(report: string): string {
