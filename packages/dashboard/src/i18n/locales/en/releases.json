@@ -46,5 +46,11 @@
     "New": "New",
     "Changed": "Changed",
     "Fixed": "Fixed"
+  },
+  "after": {
+    "running": "Running the release hook for {{number}}…",
+    "done": "The release hook ran for {{number}}",
+    "failed": "The release hook failed for {{number}}",
+    "again": "Run again"
   }
 }

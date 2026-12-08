@@ -3,8 +3,10 @@
 // own, on the branch kobble/upgrade-<version> from the latest base branch,
 // it pins the new release, runs npm install (checking that the new release
 // is the one installed) and the new release's
-// `software-factory upgrade`, commits and pushes through the project's git
-// hooks, and opens the pull request for the team to merge. Once merged,
+// `software-factory upgrade`, then the project's own `upgrade.after` hook
+// (factory-hooks.ts: a team whose git hooks ask for a change-log row writes
+// it there), commits and pushes through the project's git hooks, and opens
+// the pull request for the team to merge. Once merged,
 // every computer takes it with its next update (served.ts).
 //
 // The branch is the same for everyone, so the upgrade is never made twice:
@@ -17,6 +19,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Opening, PullRequest } from "../code-host.ts";
+import { hookIn, lastLines, runHook } from "../factory-hooks.ts";
 import { CORE_PACKAGE, forgetLockedCore, pinCore } from "../pin-core.ts";
 
 // The branch of a version's upgrade, the same on every computer.
@@ -41,6 +44,13 @@ export type SelfUpgradeSteps = {
   copy: (branch: string) => Promise<string>;
   // A command in a folder; it throws with what it said when it fails.
   run: (folder: string, command: string, args: string[]) => Promise<string>;
+  // The project's `upgrade.after` hook in the copy, run with the upgrade's
+  // versions; none: the copy's factory.json is read and its hook run
+  // (factory-hooks.ts).
+  hook?: (
+    folder: string,
+    env: { FACTORY_UPGRADE_FROM: string; FACTORY_UPGRADE_TO: string },
+  ) => Promise<string | null>;
   // Stages what changed, settings files left out.
   stage?: (folder: string) => Promise<void>;
   // Kobble's changes between two versions, as a link on the code host that
@@ -118,6 +128,10 @@ export async function upgradeKobble(
     "software-factory",
     "upgrade",
   ]);
+  const hooked = await (steps.hook ?? upgradeHook)(folder, {
+    FACTORY_UPGRADE_FROM: from,
+    FACTORY_UPGRADE_TO: to,
+  });
   say("push");
   await (steps.stage ?? stageAllButSettings)(folder);
   // A copy kept from a try that stopped at the push has it committed.
@@ -151,9 +165,28 @@ export async function upgradeKobble(
     branch,
     base: await steps.baseBranch(),
     title: upgradeTitle(to),
-    body: upgradeBody(from, to, said, steps.changes?.(from, to) ?? null),
+    body: upgradeBody(
+      from,
+      to,
+      hooked === null
+        ? said
+        : `${said.trimEnd()}\n\nThe project's upgrade.after hook:\n${lastLines(hooked)}`,
+      steps.changes?.(from, to) ?? null,
+    ),
     draft: false,
   });
+}
+
+// The project's `upgrade.after` hook, as the copy's factory.json (the one
+// the upgrade just wrote) declares it; what it said, or null without one.
+async function upgradeHook(
+  folder: string,
+  env: { FACTORY_UPGRADE_FROM: string; FACTORY_UPGRADE_TO: string },
+): Promise<string | null> {
+  const command = hookIn(folder, "upgrade");
+  return command
+    ? await runHook(folder, command, { ...env, FACTORY_PROJECT: folder })
+    : null;
 }
 
 export function upgradeBody(

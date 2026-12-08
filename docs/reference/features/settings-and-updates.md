@@ -64,8 +64,13 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   packages on disk npm can leave one the new Kobble needs out, and every
   `npm ci` after the merge refuses: Coval's 0.15.11 upgrade), and stops
   when Kobble installed is still not the pinned one, so an old Kobble never
-  runs the upgrade, then the new release's `npx software-factory upgrade`; it commits and pushes through the project's
-  git hooks, and opens the pull request with what the upgrade said; what it
+  runs the upgrade, then the new release's `npx software-factory upgrade`, then the
+  project's own `upgrade.after` hook when its `factory.json` declares one
+  (told `FACTORY_UPGRADE_FROM` and `FACTORY_UPGRADE_TO`; what it changes,
+  a change-log row the team's git hooks ask for, say, goes with the
+  upgrade; when it fails the upgrade stops before the push;
+  [decision 0061](../../decisions/0061-a-project-hooks-into-its-releases.md));
+  it commits and pushes through the project's git hooks, and opens the pull request with what the upgrade said; what it
   leaves under "Needs you" is done on that branch. The branch is the same
   on every computer: a pull request already there is taken instead, and a
   push refused because another computer pushed it meanwhile ends with that
