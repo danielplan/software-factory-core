@@ -54,7 +54,10 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   touched), on that branch from the latest base branch, it pins the
   release in every section of `package.json` that names it, takes the old
   release out of `package-lock.json` (npm keeps the commit a lock names for
-  a git dependency even after the pin moved), runs `npm install`, and stops
+  a git dependency even after the pin moved), runs `npm install`, then
+  `npm install --package-lock-only` so the lock file is whole (with the old
+  packages on disk npm can leave one the new Kobble needs out, and every
+  `npm ci` after the merge refuses: Coval's 0.15.11 upgrade), and stops
   when Kobble installed is still not the pinned one, so an old Kobble never
   runs the upgrade, then the new release's `npx software-factory upgrade`; it commits and pushes through the project's
   git hooks, and opens the pull request with what the upgrade said; what it

@@ -130,6 +130,7 @@ test("Kobble pins the release in a copy of its own, upgrades, pushes the branch 
   assert.deepEqual(said, ["copy", "install", "upgrade", "push", "open"]);
   assert.deepEqual(done, [
     "npm install --no-audit --no-fund",
+    "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "npx --no-install software-factory upgrade",
     "git diff",
     "git commit",
@@ -258,8 +259,9 @@ test("the old release is taken out of the lock before the install, and the upgra
   };
   await upgradeKobble("0.11.1", "0.12.0", watching);
   assert.deepEqual(lockedAtInstall, [""]);
-  assert.deepEqual(done.slice(0, 2), [
+  assert.deepEqual(done.slice(0, 3), [
     "npm install --no-audit --no-fund",
+    "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "npx --no-install software-factory upgrade",
   ]);
 
