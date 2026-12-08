@@ -54,3 +54,13 @@
   Done without a pull request, and a copy's packages follow its lock file
   (`packages/server/src/extensions/factory/builder/jobs.ts`,
   `packages/server/src/extensions/factory/builder/checks.ts`).
+- **A recheck with nothing to re-run is not a failure.** A test tool's
+  "re-run only what failed" mode (Playwright's `--last-failed`) exits with
+  "No tests found" when the saved list of failures is empty, which an earlier
+  passing run leaves behind. The round stayed red and cost a fix round. Keep:
+  the factory itself runs the product's `verify` in full when a recheck says
+  so (`runChecks` in `packages/server/src/extensions/factory/builder/checks.ts`),
+  so a kit's `recheck` script stays a plain `--last-failed` call
+  ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
+  match is on the tool's words: a recheck script that words it differently
+  stays red.

@@ -122,7 +122,10 @@ with the owner's agreement. Inline lint-disabling comments are refused.
   script, outside the factory's checks.
 - A **`recheck` script** runs the checks of `verify` again with only the
   tests that failed last time (Playwright's `--last-failed`): the factory
-  runs it after a red round instead of the whole suite.
+  runs it after a red round instead of the whole suite. Keep it a plain
+  `--last-failed` call: when the saved list is empty (an earlier run passed
+  everything) the tool says "No tests found", and the factory then runs
+  `verify` in full by itself, so the script needs no check of its own for it.
 
 ## The starter
 
