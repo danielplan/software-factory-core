@@ -36,7 +36,10 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   branch, has no saved changes of its own, and no file changed here is one
   the new changes change too; a file changed here that they leave alone
   (such as the line the factory adds to `factory/.gitignore`) stays as it
-  is. After it, what the changes need is installed when
+  is. A `package-lock.json` changed here is the exception: npm install
+  rewrites it by itself, so when the new changes change it too it is put
+  back first and the install after the update writes it again (an update
+  with a new Kobble always changes it). After it, what the changes need is installed when
   their package files changed; when that brings a new Kobble, the factory
   starts again on it with the parts that ran; otherwise the running products
   start again.
@@ -49,10 +52,11 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   and **Upgrade** starts it. In a working copy of its own next to the
   owner's checkout (like the builder's, so the owner's files are never
   touched), on that branch from the latest base branch, it pins the
-  release, runs `npm install` (and checks that the release installed is
-  the one pinned: when the copy keeps the old Kobble it installs it again
-  by name, and stops if that does not help, so an old Kobble never runs the
-  upgrade) and the new release's `npx software-factory upgrade`, commits and pushes through the project's
+  release in every section of `package.json` that names it, takes the old
+  release out of `package-lock.json` (npm keeps the commit a lock names for
+  a git dependency even after the pin moved), runs `npm install`, and stops
+  when Kobble installed is still not the pinned one, so an old Kobble never
+  runs the upgrade, then the new release's `npx software-factory upgrade`; it commits and pushes through the project's
   git hooks, and opens the pull request with what the upgrade said; what it
   leaves under "Needs you" is done on that branch. The branch is the same
   on every computer: a pull request already there is taken instead, and a

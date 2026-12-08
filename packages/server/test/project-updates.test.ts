@@ -133,6 +133,25 @@ test("a file changed by hand that the new changes leave alone stays, and the upd
   );
 });
 
+test("a lock file npm rewrote here does not stop an update that brings a new one", async () => {
+  // A new Kobble changes package-lock.json; the install after the last
+  // update had rewritten it here. The install after this one writes it
+  // again, so the update takes theirs.
+  const { folder, merge } = world();
+  merge("package-lock.json", "lock with the old Kobble");
+  const updates = new ProjectUpdates({ root: folder });
+  assert.equal((await updates.update()).kind, "updated");
+  writeFileSync(join(folder, "package-lock.json"), "rewritten by npm\n");
+  merge("package-lock.json", "lock with the new Kobble");
+  await updates.look();
+  assert.equal(updates.state.blocked, null);
+  assert.deepEqual(await updates.update(), { kind: "updated", count: 1 });
+  assert.equal(
+    readFileSync(join(folder, "package-lock.json"), "utf8").trim(),
+    "lock with the new Kobble",
+  );
+});
+
 test("another branch, or saved changes of its own, stop the update", async () => {
   const { folder, merge } = world();
   merge("notes.md", "Notes");
