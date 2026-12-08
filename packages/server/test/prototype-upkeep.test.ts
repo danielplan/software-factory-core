@@ -95,9 +95,9 @@ test("a project with no board connected does not stop the factory", async () => 
   const refused = () => {
     throw new Error("No board is connected yet.");
   };
-  assert.doesNotThrow(() =>
-    checkSetup({ root: acme({ start: "npm run proto" }), cards: refused }),
-  );
+  assert.doesNotThrow(() => {
+    checkSetup({ root: acme({ start: "npm run proto" }), cards: refused });
+  });
   await new Promise((done) => setTimeout(done, 20));
 });
 
