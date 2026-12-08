@@ -178,3 +178,37 @@ test("Claude's usage limit pauses the card where it is, and the lanes, until it 
   assert.equal(tries, 1);
   assert.match(work.view().builder.problem ?? "", /^Paused until/);
 });
+
+test("held for a new Kobble, the builder takes no new card and says why; let go, it takes it", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      8,
+      {
+        title: "Next",
+        stage: "todo",
+        body: withPlan("Next.", "Add NEXT.md."),
+        comments: [],
+      },
+    ],
+  ]);
+  const { claude, prompts } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "NEXT.md"), "x");
+    return "Built.\nSTATUS: done";
+  });
+  const { work } = setUp(kept, claude, copy, []);
+  work.hold("The new Kobble starts when the kobolds are done");
+  work.switch("build", true);
+  await settled(work);
+  assert.equal(prompts.length, 0);
+  assert.equal(work.busy(), false);
+  assert.equal(kept.get(8)?.stage, "todo");
+  assert.equal(
+    work.view().builder.problem,
+    "The new Kobble starts when the kobolds are done",
+  );
+  work.hold(null);
+  await settled(work);
+  assert.ok(prompts.length > 0);
+  assert.equal(work.view().builder.problem, null);
+});

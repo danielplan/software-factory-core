@@ -228,6 +228,30 @@ test("a stopped turn ends without an answer; the next turn goes on with the conv
   warm.stop();
 });
 
+test("it says whether any conversation is in a turn, so a new Kobble waits for it", async () => {
+  const pretend = pretendClaude();
+  const warm = new WarmClaude("claude", { start: pretend.start });
+  assert.equal(warm.working(), false);
+  const answered = await warm.run({
+    ...base,
+    prompt: "Quick",
+    session: { id: "s-1", resume: false },
+  });
+  assert.equal(answered.ok, true);
+  // Open between turns, but in none.
+  assert.equal(warm.working(), false);
+  const turn = warm.run({
+    ...base,
+    prompt: "Make it (hold)",
+    session: { id: "s-2", resume: false },
+  });
+  assert.equal(warm.working(), true);
+  warm.interrupt("s-2");
+  await turn;
+  assert.equal(warm.working(), false);
+  warm.stop();
+});
+
 test("each conversation has its own process; a stopped one starts again and continues", async () => {
   const pretend = pretendClaude();
   const warm = new WarmClaude("claude", { start: pretend.start });

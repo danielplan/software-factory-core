@@ -64,6 +64,14 @@ export function updatesOf(
       const pinned = pinnedKobble(project);
       return pinned !== null && pinned !== releaseOf(CORE_VERSION);
     },
+    // Before the factory starts again: an agent in a turn (any kobold) or
+    // the builder on a card keeps it waiting (served.ts).
+    working: () =>
+      session.options.coach.claude.working?.() === true ||
+      session.plugged.plug("work")?.busy() === true,
+    hold: (why) => {
+      session.plugged.plug("work")?.hold(why);
+    },
     ...(restartFactory
       ? {
           restartFactory: () =>

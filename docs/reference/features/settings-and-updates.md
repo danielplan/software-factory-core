@@ -41,8 +41,13 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   back first and the install after the update writes it again (an update
   with a new Kobble always changes it). After it, what the changes need is installed when
   their package files changed; when that brings a new Kobble, the factory
-  starts again on it with the parts that ran; otherwise the running products
-  start again.
+  starts again on it with the parts that ran, but only once no kobold is at
+  work: while an agent is in a turn or the builder is on a card, the
+  builder takes no new card, the update says "The new Kobble starts when
+  the kobolds are done", and the factory starts again when all are done
+  (`working` and `hold` in `packages/server/src/updates/served.ts`;
+  [decision 0060](../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md));
+  otherwise the running products start again.
 - **A newer Kobble** is upgraded by Kobble itself, as a pull request, with
   no card and no builder (the upgrade needs no judgement). Every hour the
   factory looks for a release newer than the one `package.json` pins, and

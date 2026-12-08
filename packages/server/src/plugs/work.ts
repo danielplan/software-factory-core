@@ -25,4 +25,8 @@ export type WorkPlug = {
   column: (issue: string) => string | null;
   // The last cards the builder built, newest first; none without a board.
   pastBuilds: () => Promise<PastBuild[]>;
+  // No new card is taken while held (why, in words); null takes them again.
+  hold: (why: string | null) => void;
+  // True while the builder is at work on a card.
+  busy: () => boolean;
 };

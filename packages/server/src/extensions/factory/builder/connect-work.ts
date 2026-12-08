@@ -263,6 +263,11 @@ export class ConnectedWork {
     this.board = "";
   }
 
+  // The builder on the connected board; none without one.
+  builder(): BoardWork | null {
+    return this.work;
+  }
+
   // For the Board tab's buttons.
   orRefuse(): BoardWork {
     if (!this.work)
