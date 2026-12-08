@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.15.14",
+      "date": "2026-12-08",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Run your own steps after a release or an upgrade.",
+            "text": "A project can now name a command in factory.json to run once a release is made (release.after) or once an upgrade is done (upgrade.after). The Releases page shows whether it is running, ran or failed, with its last lines and a Run again button."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Explorations page shows every exploration again.",
+            "text": "An exploration with a link, sketch or mark on its board made the whole list unreadable. The list now reads every kind of board thing."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Only one card to keep the prototype setup working.",
+            "text": "When the prototype failed to start for two reasons at once, two identical cards were filed and both were built. Now only one card is filed until it is done."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Esegui i tuoi passaggi dopo un rilascio o un aggiornamento.",
+            "text": "Un progetto può ora indicare in factory.json un comando da eseguire quando un rilascio è stato fatto (release.after) o quando un aggiornamento è terminato (upgrade.after). La pagina dei rilasci mostra se è in corso, se è stato eseguito o se non è riuscito, con le ultime righe e un pulsante Esegui di nuovo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La pagina Esplorazioni mostra di nuovo tutte le esplorazioni.",
+            "text": "Un'esplorazione con un link, uno schizzo o un segno sulla sua lavagna rendeva illeggibile l'intero elenco. Ora l'elenco legge ogni tipo di elemento della lavagna."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una sola scheda per mantenere funzionante il prototipo.",
+            "text": "Quando il prototipo non partiva per due motivi contemporaneamente, venivano create due schede identiche ed entrambe venivano realizzate. Ora viene creata una sola scheda finché non è completata."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Eigene Schritte nach einem Release oder Upgrade ausführen.",
+            "text": "Ein Projekt kann jetzt in factory.json einen Befehl angeben, der läuft, sobald ein Release erstellt ist (release.after) oder ein Upgrade abgeschlossen ist (upgrade.after). Die Seite Releases zeigt, ob er läuft, gelaufen oder fehlgeschlagen ist, mit seinen letzten Zeilen und einer Schaltfläche Erneut ausführen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Seite Erkundungen zeigt wieder alle Erkundungen.",
+            "text": "Eine Erkundung mit einem Link, einer Skizze oder einer Markierung auf ihrem Board machte die ganze Liste unlesbar. Die Liste liest jetzt jede Art von Board-Element."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nur eine Karte, damit der Prototyp startklar bleibt.",
+            "text": "Wenn der Prototyp aus zwei Gründen gleichzeitig nicht startete, wurden zwei gleiche Karten angelegt und beide gebaut. Jetzt wird nur eine Karte angelegt, bis sie erledigt ist."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.13",
       "date": "2026-12-08",
       "notes": {
