@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -142,5 +148,45 @@ test("a card's branch held by a prototype copy is freed for the build, the proto
   assert.equal(
     (await git("-C", prototype, "status", "--short")).trim(),
     "?? RUNNING.log",
+  );
+});
+
+test("a clean copy another factory of the project left holds no card: freed for the build; one with work in it stays a person's", async () => {
+  const { folder, source } = await repository();
+  // A second checkout of the project ran its own factory once (an upgrade):
+  // its copy is still on the card's branch, nothing left uncommitted.
+  const other = join(folder, "project-upgrade-factory-copies", "build");
+  mkdirSync(join(folder, "project-upgrade-factory-copies"));
+  await git(
+    "-C",
+    source,
+    "worktree",
+    "add",
+    "--quiet",
+    "-b",
+    "factory/issue-12",
+    other,
+    "origin/main",
+  );
+  writeFileSync(join(other, "DONE.md"), "built there");
+  await git("-C", other, "add", ".");
+  await commit(other, "built");
+  const built = (await git("-C", other, "rev-parse", "HEAD")).trim();
+
+  const builds = new Workspace(
+    { source, workspaces: join(folder, "copies"), baseBranch: "main" },
+    "builds",
+  );
+  // With work not committed it is a person's.
+  writeFileSync(join(other, "HALF.md"), "half done");
+  assert.equal(await builds.heldElsewhere("factory/issue-12"), other);
+  // Clean, it is freed: detached at its commit, which stays on the branch.
+  rmSync(join(other, "HALF.md"));
+  assert.equal(await builds.heldElsewhere("factory/issue-12"), null);
+  await builds.prepareSharedBranch("factory/issue-12");
+  assert.equal((await git("-C", other, "branch", "--show-current")).trim(), "");
+  assert.equal(
+    (await git("-C", builds.path, "rev-parse", "HEAD")).trim(),
+    built,
   );
 });

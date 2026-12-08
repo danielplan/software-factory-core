@@ -222,7 +222,9 @@ needed (`packages/server/src/extensions/github/live.ts`).
 The builder keeps to its own cards: a card in In progress is its own only
 when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
-left to the person working there.
+left to the person working there; a clean copy another factory of the same
+project left in its `<project>-factory-copies` folder is not a person's, and
+is detached like the factory's own (`packages/core/src/copies/free-branch.ts`).
 
 Two factories may watch one board (the team's computer and the owner's).
 Each names itself in its start (`<!-- software-factory:builder <id> -->`,
