@@ -75,3 +75,17 @@ Checked by a checker that did not build it, in the running product.
 
 - The card's "demo named" part is satisfied by `examples/acme`, which a
   company's own project will have to name for itself; nothing to do here.
+
+## Learnings
+
+- Trap: Kobble's prototype server runs on a copy of `examples/acme`, which
+  has no board and no prototype setup, so everything it does at start that
+  needs a board (the upkeep card) must fail quietly. Written in
+  `docs/reference/features/prototypes.md`.
+- To see a start problem, run `scripts/kobble-prototype.mjs` with
+  `FACTORY_PROJECT` and `FACTORY_COPY` set to the copy and read its output:
+  the server's crash is printed there, while the script only says the page
+  did not answer.
+
+Knowledge base: the trap is in the prototypes page; nothing for the core's
+lessons, since it is specific to Kobble's own prototype.

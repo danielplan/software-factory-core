@@ -239,6 +239,9 @@ plugin …`, before the package manager's own lines) is its reason
   team wrote that stops coming up gets the same card, with what it printed.
   One at a time: while one is open, nothing more is filed
   (`extensions/explorations/prototype-upkeep.ts`).
+  Kobble's own prototype runs its server on a demo project that has no
+  board, so asking for the board here must fail quietly: a server that
+  throws at start never answers, and the start command gives up.
 - **A prototype starts on the newest main**: when the product's main moved
   on since its branch was cut, main is merged into the branch before the
   prototype starts or starts again, as the builder brings in main before
