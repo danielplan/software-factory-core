@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.15.12",
+      "date": "2026-12-08",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "New prototypes open in under a minute.",
+            "text": "A new prototype's copy gets the project's installed packages at once instead of installing them all, and the start command's guide says to start without code checks. In Coval a new prototype went from almost four minutes to under one."
+          },
+          {
+            "kind": "Changed",
+            "title": "Resolve only brings main in.",
+            "text": "A card whose pull request clashes with main is brought up to date, its clash settled and its checks run again, without building the whole card again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An upgrade writes a whole lock file.",
+            "text": "A package the new Kobble needs is no longer left out of the lock file, so the builder can install the newest main after an upgrade. A card stuck on an install now says npm's reason."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder's screenshots land in the card's copy.",
+            "text": "The builder can open the pictures it takes while checking a card."
+          },
+          {
+            "kind": "Fixed",
+            "title": "What a turn left running is stopped.",
+            "text": "Test servers a builder's step started in its copy are stopped when the step ends, and never those of another copy."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A copy another factory left does not hold a card.",
+            "text": "A clean copy from another factory of the same project no longer keeps a card waiting in In progress."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A run's retrospective reads only its own work.",
+            "text": "The sessions of the card before it, or of another card building at the same time, are left out."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "I nuovi prototipi si aprono in meno di un minuto.",
+            "text": "La copia di un nuovo prototipo riceve subito i pacchetti già installati del progetto invece di installarli tutti, e la guida del comando di avvio dice di partire senza controlli del codice. In Coval un nuovo prototipo è passato da quasi quattro minuti a meno di uno."
+          },
+          {
+            "kind": "Changed",
+            "title": "Risolvi porta solo dentro main.",
+            "text": "Una scheda la cui pull request è in conflitto con main viene aggiornata, il conflitto risolto e i controlli rifatti, senza ricostruire tutta la scheda."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un aggiornamento scrive un lock file completo.",
+            "text": "Un pacchetto che serve al nuovo Kobble non manca più nel lock file, così il builder può installare il main più recente dopo un aggiornamento. Una scheda bloccata su un'installazione ora dice il motivo di npm."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli screenshot del builder finiscono nella copia della scheda.",
+            "text": "Il builder può aprire le immagini che fa mentre controlla una scheda."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ciò che un turno ha lasciato acceso viene fermato.",
+            "text": "I server di test che un passo del builder ha avviato nella sua copia vengono fermati alla fine del passo, mai quelli di un'altra copia."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una copia lasciata da un'altra factory non trattiene una scheda.",
+            "text": "Una copia pulita di un'altra factory dello stesso progetto non tiene più una scheda ferma in In corso."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La retrospettiva di un'esecuzione legge solo il proprio lavoro.",
+            "text": "Le sessioni della scheda precedente, o di un'altra scheda costruita nello stesso momento, restano fuori."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Neue Prototypen öffnen in unter einer Minute.",
+            "text": "Die Kopie eines neuen Prototyps bekommt sofort die installierten Pakete des Projekts, statt alle zu installieren, und die Anleitung für den Startbefehl sagt, ohne Code-Prüfungen zu starten. In Coval ging ein neuer Prototyp von fast vier Minuten auf unter eine."
+          },
+          {
+            "kind": "Changed",
+            "title": "Auflösen holt nur main herein.",
+            "text": "Eine Karte, deren Pull Request mit main kollidiert, wird auf den neuesten Stand gebracht, der Konflikt gelöst und die Prüfungen erneut ausgeführt, ohne die ganze Karte neu zu bauen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Upgrade schreibt eine vollständige Lock-Datei.",
+            "text": "Ein Paket, das das neue Kobble braucht, fehlt nicht mehr in der Lock-Datei, sodass der Builder nach einem Upgrade das neueste main installieren kann. Eine Karte, die bei einer Installation hängt, nennt jetzt den Grund von npm."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Screenshots des Builders landen in der Kopie der Karte.",
+            "text": "Der Builder kann die Bilder öffnen, die er beim Prüfen einer Karte macht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Was ein Schritt laufen ließ, wird gestoppt.",
+            "text": "Testserver, die ein Schritt des Builders in seiner Kopie gestartet hat, werden am Ende des Schritts gestoppt, nie die einer anderen Kopie."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Kopie einer anderen Factory hält keine Karte fest.",
+            "text": "Eine saubere Kopie einer anderen Factory desselben Projekts hält eine Karte nicht mehr in In Arbeit fest."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Retrospektive eines Laufs liest nur die eigene Arbeit.",
+            "text": "Die Sitzungen der Karte davor oder einer gleichzeitig gebauten Karte bleiben draußen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.11",
       "date": "2026-12-08",
       "notes": {
