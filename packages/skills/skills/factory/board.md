@@ -18,8 +18,10 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - A key the product needs from outside (the keys of a sign-in with Google, a
   service's API key) is not a reason to stop, and never something to ask
   for in a comment: name it in the product's `product.json` under `setup`
-  (its setting, a name, why it is needed, the owner's steps to get it, one
-  plain step each, the page where it is made, and the card's number), give
+  with exactly these fields: `key` (the setting the product reads, in
+  capitals: `GOOGLE_CLIENT_ID`), `name`, `why`, `steps` (the owner's steps
+  to get it, one plain step each), `link` (the page where it is made) and
+  `card` (the card's number); an account is never a `setup` entry. Give
   it a made-up stand-in in `.env.example`, build so the product works with
   the stand-in or says plainly that it is not set up yet, and carry on. The
   factory shows it to the owner under Needs setup after the build and keeps
