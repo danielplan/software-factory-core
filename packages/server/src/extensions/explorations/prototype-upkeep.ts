@@ -57,10 +57,15 @@ export async function fileUpkeep(
 }
 
 // What is in the way of the prototype setup, as a card for the builder.
-// Nothing, without a board.
+// Nothing, without a board, or while none is connected yet (a demo project
+// a prototype runs on has none): asking for the board must never stop the
+// factory that asks.
 export function upkeepOf(cards?: () => Cards): (why: string) => void {
   return (why) => {
-    if (cards) void fileUpkeep(cards(), why).catch(() => undefined);
+    if (cards)
+      void Promise.resolve()
+        .then(() => fileUpkeep(cards(), why))
+        .catch(() => undefined);
   };
 }
 
