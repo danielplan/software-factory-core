@@ -1,0 +1,36 @@
+# Keep the prototype setup working (card #246)
+
+## Request
+
+[Card #246](https://github.com/danielplan/software-factory-core/issues/246),
+filed by the factory itself (decision 0055): the project names no demo every
+prototype starts from (`prototype.demo`), and a prototype started from main
+must open signed in, on a page behind the sign-in, and show in the board.
+
+## What I found
+
+- `prototype.start` and `prototype.demo` (`examples/acme`) are already in
+  `factory/factory.json` since "The demo every prototype starts from is named
+  and kept": the card was filed against an older main.
+- Kobble's own page has no sign-in and sends no `X-Frame-Options` or
+  `frame-ancestors`, so "signed in on every page" and "shown in the board"
+  hold already (`inTheWay` answers null on a running prototype).
+- A real fault stopped it: started with `scripts/kobble-prototype.mjs`, the
+  prototype's server crashed at once. It runs on the demo project (a copy of
+  `examples/acme`), which has no prototype setup and no board, so
+  `checkSetup` wanted to file the upkeep card, and asking for the board
+  (`cards()`) threw "No board is connected yet" synchronously, outside the
+  `.catch`. The page never answered; the start gave up after two minutes.
+
+## Done
+
+- `prototype-upkeep.ts`: `upkeepOf` asks for the board inside the promise,
+  so a missing board is swallowed like any other failure to file the card.
+  Test: `prototype-upkeep.test.ts` ("a project with no board connected does
+  not stop the factory"), written first and seen failing.
+- Tried it for real: the start printed `FACTORY_URL=…`, the page answered 200
+  with no sign-in redirect and no frame header, and `inTheWay` found nothing.
+
+## Not done
+
+Nothing in the plan is left. No screen changed, so no screenshots.

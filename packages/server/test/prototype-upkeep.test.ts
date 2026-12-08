@@ -91,6 +91,16 @@ test("once the factory runs, a setup that lacks its demo is filed", async () => 
   assert.equal(kept.made.length, 0);
 });
 
+test("a project with no board connected does not stop the factory", async () => {
+  const refused = () => {
+    throw new Error("No board is connected yet.");
+  };
+  assert.doesNotThrow(() =>
+    checkSetup({ root: acme({ start: "npm run proto" }), cards: refused }),
+  );
+  await new Promise((done) => setTimeout(done, 20));
+});
+
 test("the card says what the setup must do", () => {
   const text = upkeepText("x.");
   for (const part of [
