@@ -34,6 +34,11 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - A command that runs past its time limit is stuck, not slow: stop it and
   find out why (a server left running, a test waiting for input) instead of
   running it again or leaving it in the background.
+- The product's full check (`verify` in its `product.json`, with its whole
+  browser suite) is the factory's: it runs it after your turn, with an hour
+  for it, and sends you what fails. Run the tests near your change and the
+  type check yourself; never run the whole suite, nor split it into chunks
+  to fit your own time limit.
 - Helpers (subagents) run in the foreground only. To split a large job,
   start several helpers in one message (they still work at the same time)
   and write your answer only after every one has reported back.
