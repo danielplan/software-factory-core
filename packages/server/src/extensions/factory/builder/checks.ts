@@ -33,6 +33,9 @@ export type Check = {
   command: string;
   // Runs only what failed last time; the command when the product has none.
   recheck?: string;
+  // Set on a check that runs its recheck command: the full command to run
+  // instead when the recheck has no tests to run.
+  full?: string;
 };
 export type CheckResult = Check & { ok: boolean; output: string };
 export type Shell = (
@@ -158,7 +161,11 @@ export function checksAgain(
 ): Check[] {
   return all.flatMap((check) => {
     if (failed.includes(check.name))
-      return [{ ...check, command: check.recheck ?? check.command }];
+      return [
+        check.recheck
+          ? { ...check, command: check.recheck, full: check.command }
+          : check,
+      ];
     return touches(copy, check.folder, since) ? [check] : [];
   });
 }
@@ -284,7 +291,12 @@ export async function changedFiles(
   return out.split("\n").filter((line) => line.trim() !== "");
 }
 
-// Runs the checks, each after its packages are there; never throws.
+// What a test tool says when it has no tests to run (Playwright's
+// `--last-failed` after a run that passed everything).
+const NO_TESTS = /\bno tests found\b/i;
+
+// Runs the checks, each after its packages are there; never throws. A
+// recheck with no tests to run is no failure: the full check runs instead.
 export async function runChecks(
   copy: string,
   checks: Check[],
@@ -295,10 +307,19 @@ export async function runChecks(
   for (const check of checks) {
     onStep(check);
     const install = await installIfStale(copy, check.folder, shell);
-    results.push({
-      ...check,
-      ...(install.ok ? await shell(check.folder, check.command) : install),
-    });
+    if (!install.ok) {
+      results.push({ ...check, ...install });
+      continue;
+    }
+    const first = await shell(check.folder, check.command);
+    if (!first.ok && check.full !== undefined && NO_TESTS.test(first.output)) {
+      const { full, ...rest } = check;
+      results.push({
+        ...rest,
+        command: full,
+        ...(await shell(check.folder, full)),
+      });
+    } else results.push({ ...check, ...first });
   }
   const failed = results.filter((r) => !r.ok);
   return {
