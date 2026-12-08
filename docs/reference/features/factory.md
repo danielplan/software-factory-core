@@ -244,7 +244,10 @@ product with its `recheck` command from `product.json` (only the tests that
 failed, such as Playwright's `--last-failed`; its `verify` when it has none),
 and in full only the products changed since the round before (the fix, or the
 newest main brought in). Products that passed and did not change are not run
-again. The library, extension, knowledge and record checks run every round.
+again. A recheck that finds no tests to run (the saved list of failed tests is
+empty, so the test tool says "No tests found") is no failure: the factory runs
+that product's `verify` in full at once and uses its result. A recheck that
+reports a failing test stays red. The library, extension, knowledge and record checks run every round.
 The library check counts only the packages the branch adds: a package a
 product already had on the base branch without a row is not the card's to
 settle.
