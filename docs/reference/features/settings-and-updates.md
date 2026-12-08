@@ -64,8 +64,14 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   one's pull request. An upgrade that stopped says why in the sidebar and
   waits for **Try again**; a pull request closed without merging is not
   made again. The row shows while the upgrade runs, when it stopped, and
-  while its pull request waits to be merged. Once merged, every computer
-  takes it with its next update, as above
+  while its pull request waits to be merged. Where updates come by
+  themselves Kobble also merges the pull request, its own or one another
+  computer made; a merge the code host refuses is said in the sidebar and
+  tried again at the next look or on **Try again**
+  ([decision 0057](../../decisions/0057-kobble-updates-with-nobody-doing-anything.md)).
+  Once merged, this computer takes it at once and every other one with its
+  next update, as above: installed, and the factory started again on it, so
+  a release reaches every factory with nobody doing anything
   (`packages/server/src/updates/self-upgrade.ts`,
   `packages/server/src/updates/kobble-release.ts`;
   [decision 0021](../../decisions/0021-kobble-upgrades-itself.md)).

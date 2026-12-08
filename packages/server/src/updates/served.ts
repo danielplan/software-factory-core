@@ -5,7 +5,9 @@
 // Kobble, the factory itself starts again on it (with the products that
 // ran); otherwise the products that run start again. Beside it, whether a
 // newer Kobble is out, and Kobble making the pull request of its upgrade
-// itself (kobble-release.ts, self-upgrade.ts). The sidebar shows it when something
+// itself and, where updates come by themselves, merging it, so a release
+// reaches every computer with nobody doing anything (kobble-release.ts,
+// self-upgrade.ts). The sidebar shows it when something
 // needs the owner; Settings › Updates has the switch.
 
 import {
@@ -47,6 +49,8 @@ export type UpdatesOptions = {
     tags: () => Promise<string[] | null>;
     // The pull request from a branch on the project's code host.
     pullRequest?: (branch: string) => Promise<PullRequest | null>;
+    // Merges the upgrade's pull request; none where it cannot be merged.
+    merge?: (number: number) => Promise<void>;
     // Makes the upgrade's pull request; none where it cannot be made.
     upgrade?: (
       from: string,
@@ -105,6 +109,8 @@ export function servedUpdates(options: UpdatesOptions) {
     ...options.releases,
     // A newer Kobble comes by itself when the team's updates do.
     byItself: () => updates.state.byItself,
+    // Merged by itself: taken, installed and started again on at once.
+    onMerged: () => void updates.update(),
     onChange: options.onChange,
   });
   updates.subscribe(() => {
