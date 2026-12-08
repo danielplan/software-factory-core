@@ -118,6 +118,12 @@ function upgradeOf(
       const host = projectHost(session, boards, hosts);
       return host ? host.find(branch) : Promise.resolve(null);
     },
+    merge: async (number: number) => {
+      const merge = projectHost(session, boards, hosts)?.merge;
+      if (!merge)
+        throw new Error("where the code lives cannot merge pull requests");
+      await merge(number);
+    },
     upgrade: (from: string, to: string, say: (stage: UpgradeStage) => void) => {
       const host = projectHost(session, boards, hosts);
       if (!host)

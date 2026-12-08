@@ -221,6 +221,52 @@ test("where updates come by themselves, Kobble makes the upgrade's pull request 
   assert.equal(made.length, 2);
 });
 
+test("where updates come by themselves, Kobble merges its upgrade's pull request and the folder takes it at once", async () => {
+  // Release → pull request → merged → taken, installed, started again on:
+  // nobody does anything.
+  let byItself = true;
+  let refuse = true;
+  const merged: number[] = [];
+  let taken = 0;
+  let found: PullRequest | null = null;
+  const releases = new KobbleReleases({
+    current: "0.11.1",
+    tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
+    pullRequest: () => Promise.resolve(found),
+    byItself: () => byItself,
+    upgrade: () => Promise.resolve(UPGRADE_PR),
+    merge: (number) => {
+      if (refuse) return Promise.reject(new Error("checks are not done"));
+      merged.push(number);
+      return Promise.resolve();
+    },
+    onMerged: () => {
+      taken += 1;
+    },
+    onChange: () => {},
+  });
+  await releases.look();
+  await settled(releases);
+  await new Promise((resolve) => setImmediate(resolve));
+  // The merge was refused: said, and tried again at the next look.
+  assert.match(
+    releases.view().problem ?? "",
+    /could not merge.*checks are not done/,
+  );
+  found = UPGRADE_PR;
+  refuse = false;
+  await releases.look();
+  assert.deepEqual(merged, [61]);
+  assert.equal(taken, 1);
+  assert.equal(releases.view().pullRequest?.state, "MERGED");
+  assert.equal(releases.view().problem, null);
+  // Without the switch an open pull request waits for a person.
+  byItself = false;
+  found = { ...UPGRADE_PR, number: 62 };
+  await releases.look();
+  assert.deepEqual(merged, [61]);
+});
+
 test("the routes show the updates with the release and its pull request", async () => {
   const project = mkdtempSync(join(tmpdir(), "updates-served-"));
   made.push(project);
