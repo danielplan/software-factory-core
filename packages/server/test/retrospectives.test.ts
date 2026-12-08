@@ -235,6 +235,55 @@ test("a run's sessions are the ones on its card's branch, not the card before it
   );
 });
 
+test("a run does not count the card before it: its sessions ended just before the run, in the same copy, and one later switched to this card's branch", () => {
+  const home = folder("claude-home-replay");
+  const copies = folder("shop-factory-copies-replay");
+  mkdirSync(join(copies, "build"));
+  const build = sessionsFolderOf(join(copies, "build"), home);
+  mkdirSync(build, { recursive: true });
+  const written = (
+    name: string,
+    branches: string[],
+    from: number,
+    to: number,
+  ) => {
+    const file = join(build, name);
+    const lines = session([
+      { tool: "Bash", input: { command: "npm run verify" }, from, to },
+    ])
+      .split("\n")
+      .filter((line) => line.trim())
+      .map((line, n) =>
+        JSON.stringify({
+          ...(JSON.parse(line) as object),
+          gitBranch: branches[Math.min(n, branches.length - 1)],
+        }),
+      );
+    writeFileSync(file, lines.join("\n"));
+    utimesSync(file, new Date(at(to)), new Date(at(to)));
+    return file;
+  };
+  // The card before: ends one minute before the run, so within the old room.
+  const unnamed = join(build, "before-no-branch.jsonl");
+  writeFileSync(
+    unnamed,
+    session([
+      { tool: "Bash", input: { command: "npm run verify" }, from: 2, to: 7 },
+    ]),
+  );
+  utimesSync(unnamed, new Date(at(8)), new Date(at(8)));
+  // It named this card's branch only at its end, after switching.
+  written(
+    "before-switched.jsonl",
+    ["factory/issue-6", "factory/issue-7"],
+    3,
+    8,
+  );
+  const mine = written("mine.jsonl", ["factory/issue-7"], 10, 11);
+  const run: Run = { card: 7, started: at(9), ended: at(30), steps: [] };
+  assert.deepEqual(sessionsOf(run, [build], Date.parse(at(59))), [mine]);
+});
+
 test("the kobold's answer is read, a finding that does not read is left out, and no answer is none", () => {
   const read = readFindings(
     'Here: {"findings": [{"key": "Verify hangs after sleep", "card": 7, "title": "Verify waits forever", "what": "It hung.", "evidence": "Long: …", "where": "factory", "why": "The runner."}, {"title": "no key"}]}',

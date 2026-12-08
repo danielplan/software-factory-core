@@ -44,11 +44,14 @@ All of it is on this computer, where the builder works
 - **The sessions:** Claude Code keeps each session it ran in a copy as a
   JSONL file under `~/.claude/projects/` (or `$CLAUDE_CONFIG_DIR`), in a
   folder named after the copy's path with every sign other than a letter or
-  digit turned into a dash. A run's sessions are those written while it
-  lasted and on its card's branch (`factory/issue-<n>`, which Claude Code
-  writes on every line): the card before it in the same copy, or a card in
-  another copy at the same time, is not counted. A session that names no
-  branch goes by time alone.
+  digit turned into a dash. A run's sessions are those that
+  began while it lasted (the first line's time, so a session of the card
+  before it in the same copy that ended just before the run began is not
+  counted) and began on its card's branch (`factory/issue-<n>`, which Claude
+  Code writes on every line; the first one that names a branch counts, so a
+  later switch to this card's branch changes nothing): a card in another
+  copy at the same time is not counted either. A session that names no
+  branch goes by the time it began alone.
 - **Sleep:** on a Mac, when the computer slept (`pmset -g log`), so a wait
   that only lines up with the lid being closed is not blamed on the app.
 

@@ -42,8 +42,8 @@ const SHORT = 160;
 const MOST_ERRORS = 8;
 const MOST_LONG = 6;
 const MOST_SESSION = 4_000;
-// A session is in a run when it was written while the run lasted, with this
-// much room on each side.
+// A session is in a run when it began while the run lasted; one may begin
+// this much after the run ended (the clocks of the builder and Claude Code).
 const ROOM_MS = 5 * 60_000;
 
 // The copies the builder works in sit beside the project.
@@ -88,13 +88,15 @@ export function sessionFolders(copies: string, home: string): string[] {
   );
 }
 
-// The session files of the run: written while it lasted, and on the card's
-// branch (cards.ts branchOf). Claude Code writes the branch on every line; a
-// session on another branch (the card before it in the copy, a card in
-// another copy at the same time) is not this run's; one naming none goes
-// by time.
+// The session files of the run: begun while it lasted, and begun on the
+// card's branch (cards.ts branchOf). A session counts by where it began: its
+// first line's time (the run opens before any of its sessions, so one that
+// began earlier is the card before it in the copy, however late it ended) and
+// the branch on its first line that names one (a later switch to this card's
+// branch does not pull it in). A session on another branch (a card in another
+// copy at the same time) is not this run's; one naming none goes by time.
 export function sessionsOf(run: Run, folders: string[], now: number): string[] {
-  const from = Date.parse(run.started) - ROOM_MS;
+  const from = Date.parse(run.started);
   const to = (run.ended ? Date.parse(run.ended) : now) + ROOM_MS;
   const branch = `factory/issue-${String(run.card)}`;
   return folders.flatMap((folder) =>
@@ -102,12 +104,13 @@ export function sessionsOf(run: Run, folders: string[], now: number): string[] {
       .filter((name) => name.endsWith(".jsonl"))
       .map((name) => join(folder, name))
       .filter((file) => {
-        if (statSync(file).mtimeMs < from) return false;
         const entries = readFileSync(file, "utf8").split("\n").map(parsed);
-        const first = entries.map(timeOf).find((at) => at !== null) ?? null;
-        const branches = new Set(entries.flatMap((e) => e?.gitBranch ?? []));
-        if (first !== null && first > to) return false;
-        return branches.size === 0 || branches.has(branch);
+        const began =
+          entries.map(timeOf).find((at) => at !== null) ??
+          statSync(file).mtimeMs;
+        if (began < from || began > to) return false;
+        const first = entries.find((e) => e?.gitBranch)?.gitBranch;
+        return first === undefined || first === branch;
       }),
   );
 }
