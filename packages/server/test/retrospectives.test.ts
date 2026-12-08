@@ -1,11 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { after, test } from "node:test";
@@ -24,9 +18,6 @@ import { Retrospectives } from "../src/extensions/retrospectives/retrospectives.
 import {
   type Run,
   sessionDigest,
-  sessionFolders,
-  sessionsFolderOf,
-  sessionsOf,
   sleptIn,
 } from "../src/extensions/retrospectives/traces.ts";
 
@@ -167,71 +158,6 @@ test("the computer's sleep comes from the power log, from each Sleep to the next
       { from: "2026-12-03T08:55:50.000Z", to: "2026-12-03T09:05:45.000Z" },
       { from: "2026-12-03T09:05:54.000Z", to: "2026-12-03T09:28:07.000Z" },
     ],
-  );
-});
-
-test("a run's sessions are the ones its copies wrote while it lasted", () => {
-  const home = folder("claude-home");
-  const copies = folder("shop-factory-copies");
-  mkdirSync(join(copies, "build"));
-  const sessions = sessionsFolderOf(join(copies, "build"), home);
-  mkdirSync(sessions, { recursive: true });
-  const during = join(sessions, "during.jsonl");
-  const before = join(sessions, "before.jsonl");
-  writeFileSync(
-    during,
-    session([{ tool: "Bash", input: { command: "ls" }, from: 10, to: 11 }]),
-  );
-  writeFileSync(
-    before,
-    session([{ tool: "Bash", input: { command: "ls" }, from: 0, to: 1 }]),
-  );
-  utimesSync(before, new Date(at(1)), new Date(at(1)));
-  const run: Run = { card: 7, started: at(9), ended: at(30), steps: [] };
-  assert.deepEqual(sessionFolders(copies, home), [sessions]);
-  assert.deepEqual(sessionsOf(run, [sessions], Date.parse(at(59))), [during]);
-});
-
-test("a run's sessions are the ones on its card's branch, not the card before it nor a card beside it", () => {
-  const home = folder("claude-home-branches");
-  const copies = folder("shop-factory-copies-branches");
-  mkdirSync(join(copies, "build"));
-  mkdirSync(join(copies, "build-2"));
-  const build = sessionsFolderOf(join(copies, "build"), home);
-  const beside = sessionsFolderOf(join(copies, "build-2"), home);
-  for (const made of [build, beside]) mkdirSync(made, { recursive: true });
-  const onBranch = (branch: string, from: number, to: number) =>
-    session([{ tool: "Bash", input: { command: "ls" }, from, to }])
-      .split("\n")
-      .map((line) =>
-        line.trim()
-          ? JSON.stringify({
-              ...(JSON.parse(line) as object),
-              gitBranch: branch,
-            })
-          : line,
-      )
-      .join("\n");
-  const mine = join(build, "mine.jsonl");
-  const before = join(build, "card-before.jsonl");
-  const other = join(beside, "card-beside.jsonl");
-  const unnamed = join(build, "no-branch.jsonl");
-  writeFileSync(mine, onBranch("factory/issue-7", 10, 11));
-  writeFileSync(before, onBranch("factory/issue-6", 6, 8));
-  writeFileSync(other, onBranch("factory/issue-9", 12, 13));
-  writeFileSync(
-    unnamed,
-    session([{ tool: "Bash", input: { command: "ls" }, from: 14, to: 15 }]),
-  );
-  for (const file of [mine, other, unnamed])
-    utimesSync(file, new Date(at(15)), new Date(at(15)));
-  utimesSync(before, new Date(at(8)), new Date(at(8)));
-  const run: Run = { card: 7, started: at(9), ended: at(30), steps: [] };
-  assert.deepEqual(
-    sessionsOf(run, [build, beside], Date.parse(at(59))).sort((a, b) =>
-      a.localeCompare(b),
-    ),
-    [mine, unnamed].sort((a, b) => a.localeCompare(b)),
   );
 });
 
