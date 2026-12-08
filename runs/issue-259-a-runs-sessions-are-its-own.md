@@ -72,3 +72,12 @@ live.
 
 **Later:** the builder noted a lint error in
 `packages/server/test/builder-lanes.test.ts:212`, from an earlier commit.
+
+## Knowledge base
+
+The rule (a run's sessions go by where they began: first line's time and
+first branch named) is in `docs/reference/features/retrospectives.md`, written
+in this card. Nothing else to change, because the run taught no further trap:
+the one lesson (match a session by when it began, never by when it was last
+saved, since a session of the card before can be saved late) is in that page's
+rule and in the test `retrospectives-sessions.test.ts`.
