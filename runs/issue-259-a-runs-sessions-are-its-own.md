@@ -23,3 +23,15 @@ branch goes by the time it began. See the card's agreed plan.
 - No room before the run's start: the builder opens the run before it starts
   any session. The room after the end stays.
 - No migration: nothing a company has to do.
+
+## Refactor review
+
+Reviewed `sessionsOf` against its one caller (`Retrospectives.digestOf`), the
+doc page and the tests. The function is short and has one job; the only
+caller passes the same arguments as before, so no change was needed in code.
+Tests already sit in their own file. No worthwhile refactor; nothing changed.
+
+## Later
+
+- `packages/server/test/builder-lanes.test.ts:212` has a lint error
+  (`no-unnecessary-condition`) from an earlier commit, not part of this card.
