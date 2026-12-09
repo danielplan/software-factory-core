@@ -29,7 +29,6 @@ import { TinkerInChat } from "./tinker-chat.ts";
 import { prototypeOf } from "./versions.ts";
 import { inTalk, keptAs, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { CHANGE_WORDS, startedWords } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
@@ -39,6 +38,8 @@ import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { type PointActs } from "./expert-acts.ts";
+import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
+import { prototypeTools } from "./prototype-tools.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -51,6 +52,8 @@ type TalksOptions = {
   store: () => KobbleStore;
   // The made-up worlds the explorations' prototypes share.
   worlds: ExplorationWorlds;
+  // A browser for the kobold to try the prototypes in; none: it only reads.
+  browser?: StartBrowser;
   onChange: () => void;
 } & CardSources &
   PageReading;
@@ -69,8 +72,11 @@ export class ExplorationTalks {
   readonly asking: Asking;
   // The explorations planned in Sprocket's window (in-window.ts).
   readonly window = new InWindow();
+  // The kobold's browser in each exploration (doodle-browser.ts).
+  private readonly browsers: DoodleBrowsers;
   constructor(options: TalksOptions) {
     this.options = options;
+    this.browsers = new DoodleBrowsers(options.browser);
     this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
     this.tinker = new TinkerInChat({
       talk: (id) => this.talk(id),
@@ -207,30 +213,11 @@ export class ExplorationTalks {
         this.point(id, thing);
         return `Pointing at ${thing}.`;
       },
-      make: (choice, options, opens, start) => {
-        const started = this.makers().make(id, choice, options, opens, start);
-        const which =
-          options.length > 0
-            ? `options ${options.join(", ")}`
-            : "all its options";
-        return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${startedWords(started.start, started.key)}\n\n${this.look(id)}`;
-      },
-      change: (prototype, change, bigger) => {
-        if (bigger) this.expert.biggerNext(id, prototype);
-        return CHANGE_WORDS[this.makers().change(id, prototype, change)](
-          prototype,
-        );
-      },
-      handOff: (split) => this.makers().handOff(id, split),
-      deeper: (prototype, keep, ways) => {
-        this.expert.biggerNext(id, prototype);
-        return this.makers().deeper(id, prototype, keep, ways);
-      },
-      another: (prototype, way) => {
-        this.expert.biggerNext(id, prototype);
-        const added = this.makers().another(id, prototype, way);
-        return `Adding variant ${added.key} to prototype ${prototype}; the team switches between its variants on the board. ${startedWords(added.start, prototype)}`;
-      },
+      ...prototypeTools(id, {
+        makers: () => this.makers(),
+        expert: this.expert,
+        look: () => this.look(id),
+      }),
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
         this.options.onChange();
@@ -296,6 +283,7 @@ export class ExplorationTalks {
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,
+      ...(await this.browsers.rights(id)),
       instructions: inLanguage(
         [
           readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
@@ -343,6 +331,11 @@ export class ExplorationTalks {
     talk.keepSteps();
     this.talks.set(id, talk);
     return talk;
+  }
+
+  // Every browser closed (the extension stops).
+  close(): void {
+    this.browsers.close();
   }
 
   private save(id: string, talk: Talk): void {

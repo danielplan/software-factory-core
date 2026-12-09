@@ -32,6 +32,7 @@ import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 import { CONCEPT_TOOL } from "./concept-tool.ts";
 import { FROM, fromOf } from "./from-input.ts";
 import { addPageTool, type PageAsked } from "./page-tool.ts";
+import { addTryTool, type TryPrototype } from "./try-tool.ts";
 
 export type BoardTools = {
   token: string;
@@ -54,6 +55,8 @@ export type BoardTools = {
     way: { name: string; difference: string },
   ) => string;
   handOff: (split: boolean) => Promise<string>;
+  // Where a prototype runs, started, for the kobold to try in its browser.
+  tryPrototype: TryPrototype;
   deeper: (prototype: string, keep: string, ways: Way[]) => Dug;
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
@@ -234,6 +237,7 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
       ),
   );
   addChangePrototype(server, on);
+  addTryTool(server, on.tryPrototype);
 }
 
 // Change a prototype: in place, or as a new idea beside it (decision 0037).

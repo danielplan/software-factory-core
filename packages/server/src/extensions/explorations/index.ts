@@ -58,17 +58,15 @@ export function serve(host: Host): Served {
     pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,
     testing: () => host.plug("tests"),
+    browser: host.browser,
     onChange: () => {
       host.changed("explorations");
     },
   });
   const resume = resumer(explorations);
+  const usage = () => usageOf(host.factory, host.project);
   return {
-    routes: keptAll(
-      explorationRoutes(explorations, () =>
-        usageOf(host.factory, host.project),
-      ),
-    ),
+    routes: keptAll(explorationRoutes(explorations, usage)),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
       prototypes: explorations.prototypes,

@@ -45,6 +45,13 @@ export type Makers = {
   // A thing taken off the board, when a prototype: refused while its maker
   // is on it; else what runs of it stops.
   release: (id: string, thing: string) => void;
+  // Where a prototype runs, started and waited for, on one variant and page
+  // when named: for Doodle to try it in its browser.
+  address: (
+    id: string,
+    key: string,
+    want: { variant?: string; page?: string },
+  ) => Promise<string>;
 };
 
 // A prototype (or its new variant), and how its making starts.

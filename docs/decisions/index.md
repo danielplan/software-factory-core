@@ -67,3 +67,4 @@ one choice each, with the options considered and the reasons.
 - [0060: A new Kobble waits for the kobolds](0060-a-new-kobble-waits-for-the-kobolds.md)
 - [0061: A project hooks into its releases](0061-a-project-hooks-into-its-releases.md)
 - [0062: A change is planned in Sprocket's window](0062-a-change-is-planned-in-sprockets-window.md)
+- [0063: Doodle tries the prototypes](0063-doodle-tries-the-prototypes.md)
