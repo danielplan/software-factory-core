@@ -2,3 +2,9 @@ kobble/explorations/*/looks/
 copies/
 settings/
 kobble/explorations/
+kobble/signals/
+!team.env
+kobble/test-shots/
+kobble/support-pictures/
+kobble/cards/
+kobble/requests/
