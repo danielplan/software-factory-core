@@ -45,7 +45,7 @@
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2",
-    "software-factory": "github:danielplan/software-factory-core#release-0.15.14"
+    "software-factory": "github:danielplan/software-factory-core#release-0.15.15"
   },
   "overrides": {
     "@mintplex-labs/piper-tts-web": {
