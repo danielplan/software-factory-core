@@ -57,14 +57,17 @@ export function SprocketDock({
           aria-hidden
           onClick={onShrink}
           className={cn(
-            "fixed inset-0 z-20 bg-foreground transition-opacity duration-300",
+            "fixed inset-0 bg-foreground transition-opacity duration-300",
+            open ? "z-40" : "z-20",
             DIM[size],
           )}
         />
       )}
       <div
         className={cn(
-          "pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4 transition-[bottom] duration-500 md:left-56",
+          "pointer-events-none fixed inset-x-0 flex justify-center px-4 transition-[bottom] duration-500 md:left-56",
+          // Open, above the sidebar (z-30), so the dim covers it too.
+          open ? "z-40" : "z-20",
           wide
             ? "bottom-[max(1rem,calc((100dvh-min(640px,82dvh))/2))]"
             : "bottom-4",
