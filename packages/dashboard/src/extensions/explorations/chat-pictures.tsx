@@ -139,8 +139,9 @@ export function PictureButton({
     <>
       <Button
         type="button"
-        size="pill-sm"
-        variant="ring"
+        size="icon-sm"
+        variant="ghost"
+        className="rounded-full text-muted-foreground"
         aria-label={t("explore.talk.addPicture")}
         title={t("explore.talk.addPicture")}
         disabled={pictures.full}

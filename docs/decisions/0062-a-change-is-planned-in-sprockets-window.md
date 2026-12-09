@@ -41,9 +41,11 @@ Chosen: the same exploration, in Sprocket's window. Sketch:
   view says which exploration `joined` it.
 - **Doodle knows where the team is.** Planned in the window, its turns get
   a part saying the team sees the chat and the plan, not the board: ask in
-  the chat with quick answers, and draw only what has to be seen or
-  compared. Opened on the canvas, that part goes.
-- **Three sizes**: the bar (how far the plan is, Continue); the window
+  the chat with quick answers, and keep the board in the background as on
+  the canvas, so the team can move there at any moment and find all of it.
+  Opened on the canvas, that part goes.
+- **Three sizes**: the bar (how far the plan is; a click opens the
+  window); the window
   (the chat, the strip, and what Doodle drew with **Open the canvas**); and
   wide, in the middle of the page (the chat beside the plan, the estimate
   and Hand off). The page behind dims a little, more when wide.

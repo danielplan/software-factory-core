@@ -163,7 +163,8 @@ function TalkBox({
 
 // The box to type in (shadcn AI Elements' Prompt Input), roomy: two lines
 // to start, growing with the words, Enter sends and Shift+Enter starts a
-// new line; Talk, the Expert's chip and Send (an arrow) below. While the
+// new line; below it, quiet round buttons: a picture and the Expert at the
+// left, Talk and Send (an arrow) at the right. While the
 // kobold answers, what is sent joins its answer, and Stop ends it.
 function TypeBox({
   box,
@@ -219,24 +220,20 @@ function TypeBox({
         ready={ready}
       />
       <PromptInputFooter>
+        <PictureButton pictures={pictures} />
+        <ExpertChip on={expert} />
         <Button
           type="button"
-          size="pill-sm"
-          variant="ring"
+          size="icon-sm"
+          variant="ghost"
           aria-label={t("explore.talk.outLoud")}
+          title={t("explore.talk.outLoud")}
+          className="ml-auto rounded-full text-muted-foreground"
           onClick={onTalk}
         >
           <Mic aria-hidden className="size-4" />
         </Button>
-        <PictureButton pictures={pictures} />
-        <ExpertChip on={expert} />
-        <ChatSend
-          busy={busy}
-          typed={ready}
-          onStop={onStop}
-          size="pill-sm"
-          className="ml-auto"
-        />
+        <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
     </PromptInput>
   );

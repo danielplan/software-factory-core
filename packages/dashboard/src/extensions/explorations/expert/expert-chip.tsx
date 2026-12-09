@@ -1,5 +1,5 @@
-// The Expert as a small chip in the box to type in, next to the
-// microphone: its face, its name and a switch; a tooltip says what it
+// The Expert in the box to type in: only its face, a quiet round button
+// that switches it on (in colour) or off (grey); a tooltip says what it
 // does now. On, it speaks up by itself when something matters; off, it only
 // answers when someone writes @Expert.
 
@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -42,27 +42,24 @@ export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="flex h-7 items-center gap-1.5 rounded-full border border-border bg-card pr-1.5 pl-1">
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t("explore.expert.switch.label")}
+          aria-pressed={shown}
+          className="rounded-full"
+          onClick={() => {
+            change(!shown);
+          }}
+        >
           <KoboldHead
-            size={18}
+            size={20}
             hat={EXPERT.hat}
             color={EXPERT.color}
-            className={shown ? undefined : "opacity-50 grayscale"}
+            className={shown ? undefined : "opacity-40 grayscale"}
           />
-          <label
-            htmlFor="expert-switch"
-            className="text-[12px] font-medium text-foreground-2"
-          >
-            {t("explore.expert.name")}
-          </label>
-          <Switch
-            id="expert-switch"
-            size="sm"
-            checked={shown}
-            onCheckedChange={change}
-            aria-label={t("explore.expert.switch.label")}
-          />
-        </span>
+        </Button>
       </TooltipTrigger>
       <TooltipContent side="top">{about}</TooltipContent>
     </Tooltip>

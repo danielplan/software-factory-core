@@ -126,19 +126,20 @@ function Buttons({
       <>
         <Button
           type="button"
-          size="pill-sm"
-          variant="ring"
+          size="icon-sm"
+          variant="ghost"
           aria-label={t("setup.coach.talk")}
           title={t("setup.coach.talkTitle")}
+          className="ml-auto rounded-full text-muted-foreground"
           onClick={onTalk}
         >
           <Mic aria-hidden className="size-4" />
         </Button>
         <Button
           type="submit"
-          size="pill-sm"
+          size="icon-sm"
           aria-label={t("setup.coach.send")}
-          className="ml-auto"
+          className="rounded-full disabled:opacity-30"
           disabled={!canSend}
         >
           <ArrowUp aria-hidden className="size-4" />

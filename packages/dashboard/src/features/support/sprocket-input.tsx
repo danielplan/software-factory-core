@@ -127,7 +127,6 @@ export function Input({
           onStop={() =>
             post("/api/kobble/support/stop", {}).catch(() => undefined)
           }
-          size="pill-sm"
           className="ml-auto"
           label={t("feedback.window.sendMessage")}
         />
