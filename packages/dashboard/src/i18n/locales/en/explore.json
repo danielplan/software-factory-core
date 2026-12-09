@@ -430,7 +430,6 @@
     "done": "Done",
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
-    "answer": "Answer Doodle…",
-    "open": "Open the window"
+    "waiting": "Doodle is waiting for you"
   }
 }

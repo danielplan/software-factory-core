@@ -1,11 +1,10 @@
 // Parts of an exploration in Sprocket's window (dock.tsx): the line it
 // shows in the bar, and the estimate with Hand off under the plan.
 
-import { ArrowUp, Maximize2, Send, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Send, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { type ExplorationPage, post } from "@/api/client";
+import type { ExplorationPage } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
 import { KOBOLDS } from "@/lib/kobolds";
@@ -81,9 +80,8 @@ export function HandOffRow({
   );
 }
 
-// In the bar: still planned, a box to answer Doodle in (how far the plan
-// is as its placeholder) and back into the window; handed off, where the
-// card is, and done.
+// In the bar: how far the plan is; a click anywhere on it opens the
+// window. Handed off, where the card is, and done.
 export function BarLine({
   page,
   onOpen,
@@ -98,144 +96,51 @@ export function BarLine({
   const open = isOpen(exploration.status);
   const ready =
     handOffMissing(page.board.things, page.unmade, page.card) === null;
-  let line = t("explore.dock.answer");
+  let line = t("explore.dock.waiting");
   if (!open && exploration.work)
     line = t("explore.dock.handed", { number: exploration.work });
   else if (exploration.status === "later") line = t("explore.dock.later");
   else if (talk.writing !== null) line = t("explore.dock.thinking");
   else if (ready) line = t("explore.dock.ready");
+  const words = (
+    <>
+      <Faces size={32} />
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate text-[13px] font-semibold">
+          {exploration.title}
+        </span>
+        <span
+          className={cn(
+            "truncate text-xs text-muted-foreground",
+            talk.writing !== null && "motion-safe:animate-pulse",
+          )}
+        >
+          {line}
+        </span>
+      </span>
+    </>
+  );
+  if (open)
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex h-full w-full flex-none cursor-pointer items-center gap-2 pr-2.5 pl-2 text-left"
+      >
+        {words}
+      </button>
+    );
   return (
     <div className="flex h-full w-full flex-none items-center gap-2 pr-2.5 pl-2">
-      <Faces size={32} />
-      {open ? (
-        <Answer
-          id={exploration.id}
-          title={exploration.title}
-          placeholder={line}
-          working={talk.writing !== null}
-          onOpen={onOpen}
-        />
-      ) : (
-        <>
-          <span className="grid min-w-0 flex-1">
-            <span className="truncate text-[13px] font-semibold">
-              {exploration.title}
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {line}
-            </span>
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("explore.dock.done")}
-            onClick={onDone}
-          >
-            <X aria-hidden className="size-4" />
-          </Button>
-        </>
-      )}
+      {words}
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t("explore.dock.done")}
+        onClick={onDone}
+      >
+        <X aria-hidden className="size-4" />
+      </Button>
     </div>
-  );
-}
-
-// ⌘J (Ctrl+J) puts the cursor in the bar's box, as in Sprocket's own bar.
-function useFocusKey() {
-  const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "j") {
-        event.preventDefault();
-        box.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", key);
-    return () => {
-      window.removeEventListener("keydown", key);
-    };
-  }, []);
-  return box;
-}
-
-// The bar of a change still being planned: the title to open the window,
-// and a box to answer Doodle in right away, as Sprocket's own bar is. What
-// is typed goes to Doodle and the window opens on its answer.
-function Answer({
-  id,
-  title,
-  placeholder,
-  working,
-  onOpen,
-}: Readonly<{
-  id: string;
-  title: string;
-  placeholder: string;
-  working: boolean;
-  onOpen: () => void;
-}>) {
-  const t = useTranslation().t;
-  const [text, setText] = useState("");
-  const box = useFocusKey();
-  const send = () => {
-    const said = text.trim();
-    if (!said) return;
-    setText("");
-    onOpen();
-    void post("/api/kobble/explorations/say", { id, text: said }).catch(
-      () => undefined,
-    );
-  };
-  return (
-    <>
-      <span className="grid min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="truncate text-left text-[13px] font-semibold hover:underline"
-        >
-          {title}
-        </button>
-        <textarea
-          ref={box}
-          rows={1}
-          value={text}
-          placeholder={placeholder}
-          aria-label={t("explore.dock.answer")}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              send();
-            }
-          }}
-          className={cn(
-            "h-5 min-w-0 resize-none bg-transparent text-[13px] leading-5 outline-none placeholder:text-muted-foreground",
-            working && "placeholder:motion-safe:animate-pulse",
-          )}
-        />
-      </span>
-      {text.trim() === "" ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("explore.dock.open")}
-          title={t("explore.dock.open")}
-          onClick={onOpen}
-        >
-          <Maximize2 aria-hidden className="size-4" />
-        </Button>
-      ) : (
-        <Button
-          size="icon-sm"
-          className="rounded-full"
-          aria-label={t("explore.dock.answer")}
-          onClick={send}
-        >
-          <ArrowUp aria-hidden className="size-4" />
-        </Button>
-      )}
-    </>
   );
 }

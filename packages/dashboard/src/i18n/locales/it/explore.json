@@ -436,7 +436,6 @@
     "onBoard_one": "Doodle ha disegnato qualcosa da guardare",
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
-    "answer": "Rispondi a Doodle…",
-    "open": "Apri la finestra"
+    "waiting": "Doodle ti aspetta"
   }
 }
