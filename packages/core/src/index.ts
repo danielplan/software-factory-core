@@ -119,6 +119,7 @@ export {
   saveCompany,
   type Templates,
 } from "./setup/factory-folder.ts";
+export * from "./setup/factory-ignored.ts";
 export {
   productSchema,
   readProduct,
@@ -258,11 +259,7 @@ export {
   worldText,
 } from "./kobble/world.ts";
 export * from "./kobble/local-work.ts";
-export {
-  addToGitignore,
-  IGNORED_SIGNALS,
-  ignoreSignals,
-} from "./kobble/ignored.ts";
+export * from "./kobble/ignored.ts";
 export * from "./kobble/conversation.ts";
 export {
   heardOf,

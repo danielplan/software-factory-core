@@ -6,15 +6,18 @@
 // › Updates). It only moves the folder forward when nothing can be lost (on
 // that branch, no changed file the new changes also change, no commits of
 // its own; a lock file npm rewrote here is given up, as the install after
-// the update writes it again); otherwise it says why in plain words. A file changed here that
-// the new changes leave alone stays as it is (the factory itself adds a
-// line to factory/.gitignore, for one). Either way, what comes after (installing, upgrading
+// the update writes it again, and so is a .gitignore whose added lines the
+// new version has); otherwise it says why in plain words. What the factory
+// itself left in the way (a run file git does not keep) is cleared first
+// (in-the-way.ts). A file changed here that the new changes leave alone
+// stays as it is. Either way, what comes after (installing, upgrading
 // the factory, restarting what runs) is part of the update, so an update by
 // itself finishes the same as a press.
 
 import { run } from "@software-factory/core";
 
 import { baseBranchFrom } from "../base-branch.ts";
+import { clearTheWay, coveredIgnores } from "./in-the-way.ts";
 
 export type UpdatesState = {
   // The owner's "Update by itself" switch, kept per computer.
@@ -56,6 +59,7 @@ const SHOWN_FILES = 10;
 
 export class ProjectUpdates {
   private readonly git: Git;
+  private readonly root: string;
   // The branch it follows: the one given, else the project's base branch
   // (base-branch.ts), found at the first look.
   private readonly given: string | null;
@@ -74,6 +78,7 @@ export class ProjectUpdates {
     after?: AfterUpdate;
   }) {
     this.git = options.git ?? gitIn(options.root);
+    this.root = options.root;
     this.given = options.branch ?? null;
     this.choice = options.choice ?? { read: () => false, write: () => {} };
     this.after = options.after ?? (() => Promise.resolve());
@@ -171,6 +176,13 @@ export class ProjectUpdates {
     if (blocked) return { kind: "not-updated", reason: blocked.reason };
     const before = (await this.git(["rev-parse", "HEAD"])).log[0] ?? "";
     await this.giveUpLockFiles();
+    const cleared = await clearTheWay(
+      this.git,
+      this.root,
+      `origin/${this.branch}`,
+    );
+    if (cleared.length > 0)
+      this.change({ step: `Cleared: ${cleared.join("; ")}` });
     const merged = await this.git([
       "merge",
       "--ff-only",
@@ -261,7 +273,14 @@ export class ProjectUpdates {
     ]);
     if (!coming.ok) return changed;
     const touched = new Set(coming.log);
-    return changed.filter((file) => touched.has(file) && !isLockFile(file));
+    const covered = new Set(await this.covered(changed));
+    return changed.filter(
+      (file) => touched.has(file) && !isLockFile(file) && !covered.has(file),
+    );
+  }
+
+  private covered(changed: string[]): Promise<string[]> {
+    return coveredIgnores(this.git, changed, `origin/${this.branch}`);
   }
 
   // The lock files changed here that the new changes change too, put back
@@ -276,9 +295,9 @@ export class ProjectUpdates {
       "--porcelain",
       "--untracked-files=no",
     ]);
-    const changed = status.log
-      .map((line) => line.slice(3).replaceAll('"', ""))
-      .filter(isLockFile);
+    const all = status.log.map((line) => line.slice(3).replaceAll('"', ""));
+    const covered = new Set(await this.covered(all));
+    const changed = all.filter((file) => isLockFile(file) || covered.has(file));
     if (changed.length === 0) return;
     const coming = await this.git([
       "diff",

@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import {
+  FACTORY_IGNORED,
   compareVersions,
   CORE_VERSION,
   readCompany,
@@ -354,6 +355,26 @@ test("0.11.1 keeps signal files out of git, and says when some are tracked alrea
   assert.deepEqual(result.left, [
     "Signal files are tracked in git; remove them from git with `git rm -r --cached factory/kobble/signals` (the files stay on this computer).",
   ]);
+});
+
+test("0.15.18 names in the factory's .gitignore everything Kobble keeps on this computer, once", async () => {
+  const { project, root } = oldFactory();
+  write(join(root, ".gitignore"), "copies/\nsettings/\nkobble/test-shots/\n");
+  const result = await upgradeFactory({
+    project,
+    root,
+    kits: allKits,
+    extensions,
+  });
+  const ignored = readFileSync(join(root, ".gitignore"), "utf8");
+  for (const line of FACTORY_IGNORED)
+    assert.ok(ignored.split("\n").includes(line), line);
+  assert.equal(ignored.match(/kobble\/test-shots\//g)?.length, 1);
+  assert.ok(
+    result.done.some((line) =>
+      line.includes("kobble/explorations/*/looks/, kobble/support-pictures/"),
+    ),
+  );
 });
 
 test("0.14.0 names runs after their card in the rules and the runs' README, and says when the words are not there", async () => {

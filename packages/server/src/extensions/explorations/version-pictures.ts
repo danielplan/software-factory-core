@@ -7,7 +7,11 @@
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { addToGitignore, type KobbleStore } from "@software-factory/core";
+import {
+  addToGitignore,
+  IGNORED_LOOKS,
+  type KobbleStore,
+} from "@software-factory/core";
 
 import { inTheWay } from "../../prototypes/in-the-way.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
@@ -91,7 +95,7 @@ async function photographVersion(
   await sayWhatIsInTheWay(on, exploration, key, shownAddress(url, made));
   const folder = picturesFolder(on.root, exploration);
   mkdirSync(folder, { recursive: true });
-  addToGitignore(on.root, "kobble/explorations/*/looks/");
+  addToGitignore(on.root, IGNORED_LOOKS);
   const take = on.photograph ?? playwrightPhotograph;
   const shown =
     (made.variants?.length ?? 0) > 1

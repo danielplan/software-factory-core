@@ -8,7 +8,11 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { addToGitignore, MOST_CHAT_PICTURES } from "@software-factory/core";
+import {
+  addToGitignore,
+  IGNORED_SUPPORT_PICTURES,
+  MOST_CHAT_PICTURES,
+} from "@software-factory/core";
 
 import { Refused } from "../refused.ts";
 
@@ -16,7 +20,7 @@ const PICTURE = /^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/=]+)$/;
 // Up to 3.75 MB, as Claude takes pictures.
 const MOST_BYTES = (5 * 1024 * 1024 * 3) / 4;
 const NAME = /^[\da-f]{8}\.(png|jpg|gif|webp)$/;
-const IGNORED = "kobble/support-pictures/";
+const IGNORED = IGNORED_SUPPORT_PICTURES;
 
 export class SupportPictures {
   private readonly factory: string;

@@ -14,6 +14,7 @@ import {
   type Extension,
   findProducts,
   IGNORED_SIGNALS,
+  ignoreAllFactoryKeeps,
   ignoreSignals,
   type Kit,
   readCompany,
@@ -150,6 +151,20 @@ export const MIGRATIONS: Migration[] = [
       "The core owns lefthook.yml and its scripts in package.json; the team's own hooks go in factory/hooks.yml",
     run: ({ project, root }) =>
       projectFilesSaid(project, companyOf(root).name, "0.14.1"),
+  },
+  {
+    version: "0.15.18",
+    about:
+      "The factory's .gitignore names everything Kobble keeps on this computer, so Kobble never changes it while it runs",
+    run: ({ root }) => {
+      const added = ignoreAllFactoryKeeps(root);
+      return added.length > 0
+        ? {
+            done: [`Added ${added.join(", ")} to the factory's .gitignore.`],
+            left: [],
+          }
+        : nothing();
+    },
   },
 ];
 
