@@ -31,6 +31,7 @@ import {
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
 import { notStartingIn, PrototypeKeeper } from "./keeper.ts";
+import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
@@ -95,6 +96,8 @@ export function servedExplorations(options: ExplorationsOptions) {
     return runner(id, asked);
   };
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
+  // The variant the team works on alone is kept after a while.
+  const worked = keepWorkedVariants(options, prototypes, talks);
   // A button: done, then the page is told.
   const button =
     (act: (body: unknown) => unknown): Route =>
@@ -131,7 +134,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       test: testPrototype(store(), options.testing(), body, making),
     })),
     close: () => {
-      for (const one of [talks, keeper, prototypes]) one.close();
+      for (const one of [talks, keeper, prototypes, worked]) one.close();
     },
     checkSetup: () => {
       checkSetup(options);
@@ -156,11 +159,12 @@ function makersFor(
       options.onChange();
       return { key: made.key, start: made.start };
     },
-    change: (id, prototype, change) => {
+    change: (id, prototype, change, variant) => {
       const made = prototypes.change(
         explorationOf(store(), id),
         prototype,
         change,
+        variant,
       );
       options.onChange();
       return made;

@@ -95,6 +95,12 @@ export const prototypeFields = {
   startSetUp: z.boolean().optional(),
   // What the team asked to change on it, in order: the handoff says it.
   changes: z.array(z.string()).optional(),
+  // The variant the team asked changes on since its variants were made
+  // (decision 0065): `only` while every change named that one, and when
+  // the last was asked. Kept on its own after a quiet while, the others go.
+  workedOn: z
+    .strictObject({ variant: optionKey, only: z.boolean(), at: z.string() })
+    .optional(),
   // What Tinker was asked while a persona tested it, oldest first: made
   // once the test is done, also after a restart of the factory.
   held: z.array(z.string()).optional(),

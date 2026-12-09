@@ -334,6 +334,12 @@ Things on the board, each with an id (`note-1`, `choice-1`):
     row of the prototype's lane with **Choose this one**: when you hear
     the team chose one there, it is done already; do not call
     `keep_variant` again.
+  - **Working on one variant.** A change for one variant alone names it
+    (`variant` on `change_prototype`). When the team asks changes on one
+    variant only and then nothing for 15 minutes, the factory keeps it and
+    the others go, as **Choose this one** does. When you hear that, say it
+    in one line, and that going back to an earlier version brings the
+    others back.
   - **Ideas and versions.** The board you read says which version of each
     prototype is current, lists its history (each Tinker change, each
     variant chosen, each going back) and its ideas: the ones the team went

@@ -52,8 +52,9 @@ type KeepingOptions = {
   heard: (exploration: string, line: string) => void;
 };
 
-// Who chose a variant: a person on the board, or Doodle on the team's word.
-export type ChosenBy = "person" | "kobold";
+// Who chose a variant: a person on the board, Doodle on the team's word,
+// or the factory, the one the team worked on alone (worked-variants.ts).
+export type ChosenBy = "person" | "kobold" | "factory";
 
 export class VersionKeeping {
   private readonly options: KeepingOptions;

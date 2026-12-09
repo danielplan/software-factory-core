@@ -30,9 +30,10 @@ export function prototypeTools(
       const started = makers().make(id, from, options, opens, start);
       return `${makingWords(from, options)}; it is on the board now. ${startedWords(started.start, started.key)}\n\n${on.look()}`;
     },
-    change: (prototype, change, bigger) => {
+    change: (prototype, change, bigger, variant) => {
       if (bigger) expert.biggerNext(id, prototype);
-      return CHANGE_WORDS[makers().change(id, prototype, change)](prototype);
+      const start = makers().change(id, prototype, change, variant);
+      return CHANGE_WORDS[start](prototype);
     },
     handOff: (split) => makers().handOff(id, split),
     tryPrototype: async (prototype, want) =>

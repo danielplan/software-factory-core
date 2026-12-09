@@ -206,5 +206,7 @@ export function chosenOn(board: Board, made: Made, keep: string): Board {
 export function fromCurrent(made: Made): Made {
   const now = { ...made };
   delete now.startsFrom;
+  // The variants change: which one was worked on starts over.
+  delete now.workedOn;
   return now;
 }

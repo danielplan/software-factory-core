@@ -69,3 +69,4 @@ one choice each, with the options considered and the reasons.
 - [0062: A change is planned in Sprocket's window](0062-a-change-is-planned-in-sprockets-window.md)
 - [0063: Doodle tries the prototypes](0063-doodle-tries-the-prototypes.md)
 - [0064: A prototype without a choice](0064-a-prototype-without-a-choice.md)
+- [0065: The variant worked on is kept](0065-the-variant-worked-on-is-kept.md)
