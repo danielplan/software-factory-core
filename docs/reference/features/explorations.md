@@ -565,7 +565,7 @@ it out.
    taken off the spec and written on the card in words ("**Estimate:**
    about 40–70 minutes of building (like #63)"). When the longest it may
    take is over the team's limit (Settings › AI models, Builder, "Ask before long
-   cards", 60 minutes; 0 never asks), no card is made: the exploration is
+   cards", 120 minutes; 0 never asks), no card is made: the exploration is
    **kept for later** (status `later`) with its spec, its estimate and what
    was agreed, and its prototypes' copies stay (they stop running until
    it is explored again or built). It shows under **Later** on the
