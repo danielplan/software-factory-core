@@ -6,10 +6,11 @@ import { z } from "zod";
 import type { Way } from "./deeper.ts";
 import type { ChangeStart } from "./prototypes.ts";
 
-// What making a choice's prototype is asked: the choice, its options (none:
-// all), the page it opens on, and where its maker starts.
+// What making a prototype is asked: a choice's id, or the one way it is
+// when there is no choice to make; the choice's options (none: all), the
+// page it opens on, and where its maker starts.
 export type MakeAsked = [
-  choice: string,
+  from: string | Way,
   options: string[],
   opens?: string,
   start?: string,

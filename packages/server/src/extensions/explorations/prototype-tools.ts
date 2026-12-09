@@ -7,6 +7,7 @@ import type { BoardTools } from "./board-tools.ts";
 import { triedWords } from "./doodle-browser.ts";
 import type { ExpertInChat } from "./expert.ts";
 import { CHANGE_WORDS, startedWords } from "./making-words.ts";
+import type { Way } from "./deeper.ts";
 import type { Makers } from "./makers.ts";
 
 type PrototypeTools = Pick<
@@ -25,13 +26,9 @@ export function prototypeTools(
 ): PrototypeTools {
   const { makers, expert } = on;
   return {
-    make: (choice, options, opens, start) => {
-      const started = makers().make(id, choice, options, opens, start);
-      const which =
-        options.length > 0
-          ? `options ${options.join(", ")}`
-          : "all its options";
-      return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${startedWords(started.start, started.key)}\n\n${on.look()}`;
+    make: (from, options, opens, start) => {
+      const started = makers().make(id, from, options, opens, start);
+      return `${makingWords(from, options)}; it is on the board now. ${startedWords(started.start, started.key)}\n\n${on.look()}`;
     },
     change: (prototype, change, bigger) => {
       if (bigger) expert.biggerNext(id, prototype);
@@ -50,4 +47,13 @@ export function prototypeTools(
       return `Adding variant ${added.key} to prototype ${prototype}; the team switches between its variants on the board. ${startedWords(added.start, prototype)}`;
     },
   };
+}
+
+// What Doodle hears it started: a choice's options as variants, or one way.
+function makingWords(from: string | Way, options: string[]): string {
+  if (typeof from !== "string")
+    return `Making the prototype of the one way “${from.name}”, without a choice`;
+  const which =
+    options.length > 0 ? `options ${options.join(", ")}` : "all its options";
+  return `Making the prototype of ${from}, ${which} as variants the team switches between`;
 }

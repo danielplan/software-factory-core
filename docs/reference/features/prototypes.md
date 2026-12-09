@@ -17,7 +17,9 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
 - **Variants:** the options, four at most, each served outside the app at
   its own page address (`?variant=B`). Several only when there is a real choice
   with really different results; when a familiar, obvious way fits, the
-  prototype has that one variant and the team can ask for another way. Each variant may show its **states**
+  prototype is that one way, made without a choice on the board (Doodle's
+  `make_prototype` with `way`, [decision 0064](../../decisions/0064-a-prototype-without-a-choice.md)),
+  and the team can ask for another way, a variant beside it. Each variant may show its **states**
   too (empty, loading, a problem, many items: `?state=<name>`). The variant
   and the state stay in the address as the app moves, so a reload comes back
   on the same ones; never in sessionStorage, which the board's frames share.
@@ -41,7 +43,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   still one thing: moving a card moves it
   ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). Keeping one keeps it as the baseline, as Doodle's
   `keep_variant` does: the others go, with their code, in one short Tinker
-  run; the choice they answer is marked with it, and what was picked over
+  run; the choice they answer is marked with it (when they answer one), and what was picked over
   what sits on the idea kept once the team goes on from it. When the idea kept is the new one, the idea
   it was compared with stays left of it on the path. **Go back to this
   idea** on an older idea is undo: every idea after it goes from the board

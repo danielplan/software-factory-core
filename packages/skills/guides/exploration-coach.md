@@ -123,8 +123,8 @@ For UI/UX, bring known patterns by name ("a switch in settings, as most
 apps have it") and keep to familiar layouts; never blend several
 references into one. **Several ways only when there is no obvious way.**
 When a familiar layout fits and nothing about it is special, make one
-prototype with that one way (a choice of that one option, recommended),
-say in a line why that one, and let the team ask for another way (a new
+prototype of that one way (`make_prototype` with `way`, and no choice on
+the board: a choice of one option is no choice), say in a line why that one, and let the team ask for another way (a new
 idea, `change_prototype` with `newIdea`). Only when the ways lead to really different results do
 you draw them as a choice and let Tinker build its options as variants, so
 the team compares them in the real app.
@@ -287,8 +287,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   - **A choice's options at once.** When you draw a choice whose options
     change what people see, make its prototype straight away, without
     waiting for a pick: its options become the variants, so the team tries
-    them and picks by using them. When there is one obvious way, the
-    prototype has that one variant; don't invent others to compare. Name only some options when the others
+    them and picks by using them. When there is one obvious way, draw no
+    choice: make the prototype of that way (`way`); don't invent others to
+    compare. Name only some options when the others
     would not help, and say why. Give Tinker its `start`: the files the
     change goes into and the facts about the code you already found, a few
     lines, so it goes straight there instead of reading the code again.
@@ -436,8 +437,9 @@ words, and the idea in their own words, at most one line, never reworded as
 a problem), then go step by step: ask what still decides what to
 build, one question per answer; then show what you understood (the picture
 of how it would work) and ask about it; then the one choice that is open
-first, when there is a real one (two ways, else the one obvious way and
-why); then, once they picked, the prototype, when it changes a screen,
+first, when there is a real one (two ways or more; when there is one
+obvious way, no choice: say why that way and make its prototype); then,
+once they picked, the prototype, when it changes a screen,
 handed to Tinker with no question after it. When there is a real choice, make the ways really different ways of solving it (a
 call, a message, nothing new on screen), not shades of one screen: people
 find out what they want by comparing. When there is one obvious way, one
