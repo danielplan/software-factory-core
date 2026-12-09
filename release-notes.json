@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.15.15",
+      "date": "2026-12-09",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Plan a change right where you are.",
+            "text": "Say what should change from any page and Doodle plans it with you in Sprocket's window. You no longer have to open the exploration's whole page or take small changes to a chat outside Kobble. Doodle keeps the canvas up to date meanwhile: Open the canvas shows all of it."
+          },
+          {
+            "kind": "Changed",
+            "title": "The bar is a small \"Ask anything\" pill.",
+            "text": "A click or ⌘J opens Sprocket's window, where you type. The \"How can I help?\" opening with three kinds is gone; Send feedback and Report this error still work as before."
+          },
+          {
+            "kind": "Changed",
+            "title": "Every chat with a kobold looks the same.",
+            "text": "Sprocket's window, the setup coach and an exploration's chat share one look: your words in a soft bubble, the kobold's as plain text, and a calmer box with quiet round buttons. The Expert keeps its switch."
+          },
+          {
+            "kind": "New",
+            "title": "Pictures and voice in Sprocket's chat.",
+            "text": "Paste, drop or choose pictures for Sprocket to look at, or talk to it out loud, as in an exploration's chat."
+          },
+          {
+            "kind": "Changed",
+            "title": "A change goes to Doodle at once.",
+            "text": "Sprocket no longer asks you to confirm before handing a change to Doodle, since nothing is built before the hand-off. Doodle asks its questions in the chat, with quick answers to pick from."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Pianifica una modifica proprio dove ti trovi.",
+            "text": "Di' cosa dovrebbe cambiare da qualsiasi pagina e Doodle lo pianifica con te nella finestra di Sprocket. Non devi più aprire l'intera pagina dell'esplorazione né portare le piccole modifiche in una chat fuori da Kobble. Intanto Doodle tiene aggiornata la lavagna: Apri sulla lavagna mostra tutto."
+          },
+          {
+            "kind": "Changed",
+            "title": "La barra è una piccola pillola \"Chiedi qualcosa\".",
+            "text": "Un clic o ⌘J apre la finestra di Sprocket, dove scrivi. L'apertura \"Come posso aiutarti?\" con tre tipi non c'è più; Invia feedback e Segnala questo errore funzionano come prima."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ogni chat con un kobold ha lo stesso aspetto.",
+            "text": "La finestra di Sprocket, il coach della configurazione e la chat di un'esplorazione hanno un solo aspetto: le tue parole in una bolla leggera, quelle del kobold come testo semplice, e una casella più calma con pulsanti rotondi discreti. L'Expert mantiene il suo interruttore."
+          },
+          {
+            "kind": "New",
+            "title": "Immagini e voce nella chat di Sprocket.",
+            "text": "Incolla, trascina o scegli immagini da far guardare a Sprocket, o parlagli a voce, come nella chat di un'esplorazione."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una modifica va subito a Doodle.",
+            "text": "Sprocket non ti chiede più conferma prima di passare una modifica a Doodle, perché nulla viene costruito prima del passaggio. Doodle fa le sue domande nella chat, con risposte rapide tra cui scegliere."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Plane eine Änderung genau dort, wo du bist.",
+            "text": "Sag auf jeder Seite, was sich ändern soll, und Doodle plant es mit dir in Sprockets Fenster. Du musst nicht mehr die ganze Seite der Erkundung öffnen oder kleine Änderungen in einen Chat außerhalb von Kobble tragen. Doodle hält die Leinwand dabei aktuell: Auf der Leinwand öffnen zeigt alles."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Leiste ist eine kleine „Frag etwas“-Pille.",
+            "text": "Ein Klick oder ⌘J öffnet Sprockets Fenster, in dem du schreibst. Der Einstieg „Wie kann ich helfen?“ mit drei Arten ist weg; Feedback senden und Diesen Fehler melden funktionieren wie bisher."
+          },
+          {
+            "kind": "Changed",
+            "title": "Jeder Chat mit einem Kobold sieht gleich aus.",
+            "text": "Sprockets Fenster, der Einrichtungs-Coach und der Chat einer Erkundung haben ein Aussehen: deine Worte in einer weichen Blase, die des Kobolds als schlichter Text, und ein ruhigeres Feld mit dezenten runden Knöpfen. Der Expert behält seinen Schalter."
+          },
+          {
+            "kind": "New",
+            "title": "Bilder und Sprache in Sprockets Chat.",
+            "text": "Füge Bilder ein, zieh sie hinein oder wähle sie aus, damit Sprocket sie ansieht, oder sprich laut mit ihm, wie im Chat einer Erkundung."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Änderung geht sofort an Doodle.",
+            "text": "Sprocket fragt nicht mehr nach einer Bestätigung, bevor es eine Änderung an Doodle übergibt, denn vor der Übergabe wird nichts gebaut. Doodle stellt seine Fragen im Chat, mit schnellen Antworten zur Auswahl."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.14",
       "date": "2026-12-08",
       "notes": {

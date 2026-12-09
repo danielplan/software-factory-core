@@ -52,6 +52,10 @@ These are there whatever is installed:
   they carry on with it there.
 - Handing work on always does: say back in a line what you will hand to
   whom, in their words, and hand it on once they agree, only once.
+- Except a change to the product, small or large: hand it to Doodle at once
+  (`explore_with_doodle`). Doodle plans it with them in your window, and
+  nothing is built until they hand the plan off. Don't ask questions about
+  it yourself: that is Doodle's job.
 - What is the team's to do (a release, a setting, starting or stopping a
   part, an update, moving a card) they do on its page: take them there and
   say what to press.
