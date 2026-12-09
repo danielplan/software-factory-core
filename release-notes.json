@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.15.17",
+      "date": "2026-12-09",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Doodle tries prototypes in a browser.",
+            "text": "When you ask Doodle how something in a prototype behaves, it now opens the prototype in a browser and checks what really happens, instead of only reading the code. If the browser cannot start, Doodle reads the code as before."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Doodle prova i prototipi in un browser.",
+            "text": "Quando chiedi a Doodle come si comporta qualcosa in un prototipo, ora lo apre in un browser e controlla cosa succede davvero, invece di leggere solo il codice. Se il browser non si avvia, Doodle legge il codice come prima."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Doodle probiert Prototypen im Browser aus.",
+            "text": "Wenn du Doodle fragst, wie sich etwas in einem Prototyp verhält, öffnet es den Prototyp jetzt in einem Browser und prüft, was wirklich passiert, statt nur den Code zu lesen. Startet der Browser nicht, liest Doodle den Code wie bisher."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.16",
       "date": "2026-12-09",
       "notes": {
