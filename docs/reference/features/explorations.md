@@ -196,6 +196,23 @@ searches with general words, never the product's name, a customer or the
 product's data. Its steps show as "Searching online". What it found goes
 on the choice as its **sources**, each with the day it was read.
 
+## Trying the prototypes
+
+Doodle has a browser (Playwright's MCP server, the one Mimic and Bolt use),
+so it checks what really happens instead of guessing from the code
+([decision 0063](../../decisions/0063-doodle-tries-the-prototypes.md)):
+`try_prototype` starts a prototype on the board (a variant and page when
+named) and gives its address, signed in, with its made-up world; Doodle
+clicks through it and says what it tried in one line. While it tries, it
+notices what is confusing or broken and brings that as an idea or a
+question. Only short looks, only prototypes, never the live app.
+
+The browser is one for each exploration (`doodle-browser.ts`): started for
+its first turn and kept between turns, closed after 15 minutes of quiet or
+when the extension stops. A turn waits at most 15 seconds for it; a browser
+that does not start leaves the turn without one, and Doodle reads the code
+as before. Its steps show as "In the browser: click".
+
 ## Ways to answer a choice
 
 A choice keeps the part of the plan it decides (`area`, for Doodle; not
@@ -622,13 +639,13 @@ The page shows each step of the hand-off while it runs.
 
 ## Where it lives
 
-| Part            | Where                                                                                                                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `card.ts`, `card-tools.ts`, `choice-modes.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
-| The board shape | `packages/core/src/kobble/board-shape.ts`; older records read the new way in `goal-gone.ts` and `idea-named.ts` (a `problem` read as the `idea`)                                       |
-| The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                                                              |
-| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/expert.md` (the Expert), `packages/skills/guides/handoff-spec.md` (the card)                           |
-| The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `card.json`, `conversation.md`, `pictures/`, `handoff.md`                                                      |
+| Part            | Where                                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `doodle-browser.ts`, `card.ts`, `card-tools.ts`, `choice-modes.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
+| The board shape | `packages/core/src/kobble/board-shape.ts`; older records read the new way in `goal-gone.ts` and `idea-named.ts` (a `problem` read as the `idea`)                                                            |
+| The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                                                                                   |
+| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/expert.md` (the Expert), `packages/skills/guides/handoff-spec.md` (the card)                                                |
+| The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `card.json`, `conversation.md`, `pictures/`, `handoff.md`                                                                           |
 
 The routes are under `/api/kobble/explorations` and
 `/api/kobble/exploration?id=…`; each change is told to the page as a
@@ -646,5 +663,6 @@ against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
 writer, the ideas plug, the Expert in the chat (`expert.test.ts`), a prototype's changes in the board Doodle reads
 (`prototype-changes-text.test.ts`), and its current version and history
-there (`prototype-history.test.ts`). Not checked by a test: what Doodle draws; that is
+there (`prototype-history.test.ts`), Doodle's browser and trying a
+prototype (`doodle-browser.test.ts`). Not checked by a test: what Doodle draws; that is
 its guide's job.

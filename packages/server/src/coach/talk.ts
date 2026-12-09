@@ -46,10 +46,11 @@ const TOOL_LINES: Record<string, string> = {
 // step is reached by a report, never by time.
 export type Step = Stage;
 
-// What a turn may do: its tools, what it may not touch, its instructions.
+// What a turn may do: its tools, what it may not touch, its instructions,
+// and more MCP servers beside its own (a browser).
 export type TurnRights = Pick<
   RunOptions,
-  "readOnly" | "tools" | "deny" | "instructions"
+  "readOnly" | "tools" | "deny" | "instructions" | "alsoMcp"
 >;
 
 export class Talk {

@@ -1,0 +1,53 @@
+// The board tools that go to Tinker, for one exploration: making a
+// prototype, changing it, adding a variant, digging deeper, handing off, and
+// trying one in Doodle's browser. Each says what it started; a bigger change
+// is a moment for the Expert.
+
+import type { BoardTools } from "./board-tools.ts";
+import { triedWords } from "./doodle-browser.ts";
+import type { ExpertInChat } from "./expert.ts";
+import { CHANGE_WORDS, startedWords } from "./making-words.ts";
+import type { Makers } from "./makers.ts";
+
+type PrototypeTools = Pick<
+  BoardTools,
+  "make" | "change" | "handOff" | "tryPrototype" | "deeper" | "another"
+>;
+
+export function prototypeTools(
+  id: string,
+  on: {
+    makers: () => Makers;
+    expert: ExpertInChat;
+    // The board now, said after a prototype is started.
+    look: () => string;
+  },
+): PrototypeTools {
+  const { makers, expert } = on;
+  return {
+    make: (choice, options, opens, start) => {
+      const started = makers().make(id, choice, options, opens, start);
+      const which =
+        options.length > 0
+          ? `options ${options.join(", ")}`
+          : "all its options";
+      return `Making the prototype of ${choice}, ${which} as variants the team switches between; it is on the board now. ${startedWords(started.start, started.key)}\n\n${on.look()}`;
+    },
+    change: (prototype, change, bigger) => {
+      if (bigger) expert.biggerNext(id, prototype);
+      return CHANGE_WORDS[makers().change(id, prototype, change)](prototype);
+    },
+    handOff: (split) => makers().handOff(id, split),
+    tryPrototype: async (prototype, want) =>
+      triedWords(await makers().address(id, prototype, want)),
+    deeper: (prototype, keep, ways) => {
+      expert.biggerNext(id, prototype);
+      return makers().deeper(id, prototype, keep, ways);
+    },
+    another: (prototype, way) => {
+      expert.biggerNext(id, prototype);
+      const added = makers().another(id, prototype, way);
+      return `Adding variant ${added.key} to prototype ${prototype}; the team switches between its variants on the board. ${startedWords(added.start, prototype)}`;
+    },
+  };
+}

@@ -46,6 +46,8 @@ import { HandOffs } from "./handing-off.ts";
 import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
 import { versionRoutes } from "./version-routes.ts";
+import type { StartBrowser } from "./doodle-browser.ts";
+import { triedAddress } from "./address.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -62,6 +64,9 @@ export type ExplorationsOptions = {
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
   testing: () => TestsPlug | null;
+  // Doodle's browser, to try the prototypes (doodle-browser.ts); none: it
+  // only reads.
+  browser?: StartBrowser;
   onChange: () => void;
   // How a link's page is read, asked about frames and photographed, and a
   // made prototype photographed (the web and Playwright, but in tests).
@@ -126,8 +131,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       test: testPrototype(store(), options.testing(), body, making),
     })),
     close: () => {
-      keeper.close();
-      prototypes.close();
+      for (const one of [talks, keeper, prototypes]) one.close();
     },
     checkSetup: () => {
       checkSetup(options);
@@ -167,6 +171,9 @@ function makersFor(
         await handOffNow(id, { split: split === true }),
         askOverMinutes(options.root),
       ),
+    // Where a prototype runs, started and waited for, for Doodle to try.
+    address: (id, key, want) =>
+      triedAddress(prototypes, store(), [id, key], want),
     release: (id, thing) => {
       const made = store()
         .board(id)
