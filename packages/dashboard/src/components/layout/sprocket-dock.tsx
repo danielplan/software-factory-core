@@ -37,6 +37,13 @@ const HEIGHT: Record<DockSize, number | string> = {
   wide: "min(640px, 82dvh)",
 };
 
+// How the window looks and how tall it is: the bar as a small pill when
+// nothing is going on.
+function shapeOf(size: DockSize, small: boolean) {
+  if (small && size === "bar") return { look: PILL, height: 44 };
+  return { look: LOOK[size], height: HEIGHT[size] };
+}
+
 // The bar and the window it grows into: as tall as what it shows, up to a
 // maximum, then what it shows scrolls inside. Wide, it stands in the
 // middle of the page, with room for a plan beside the talk. Open, the page
@@ -56,7 +63,7 @@ export function SprocketDock({
   onShrink?: () => void;
   children: ReactNode;
 }>) {
-  const pill = small && size === "bar";
+  const { look, height } = shapeOf(size, small);
   const roomy = Math.min(window.innerHeight * 0.8, 640);
   const wide = size === "wide";
   return (
@@ -89,10 +96,10 @@ export function SprocketDock({
             // Opening takes its time; closing is quick, so the bar is
             // back before the page is looked at again.
             open ? "duration-[420ms]" : "duration-[260ms]",
-            pill ? PILL : LOOK[size],
+            look,
           )}
           style={{
-            height: pill ? 44 : HEIGHT[size],
+            height,
             maxHeight: wide ? undefined : roomy,
           }}
         >

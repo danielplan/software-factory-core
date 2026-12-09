@@ -137,11 +137,8 @@ export function startWith(
 // A question for the support kobold, in the same window.
 // A new question; greeted "now", the window opens with the greeting in it.
 export function askMode(page: string, greet: boolean | "now" = true) {
-  thread = {
-    ...empty(page),
-    step: "ask",
-    lines: greet === "now" ? [kobold("startAsk")] : [],
-  };
+  const lines = greet === "now" ? [kobold("startAsk")] : [];
+  thread = { ...empty(page), step: "ask", lines };
   tell();
   if (greet === true) answer([kobold("startAsk")], {}, 450);
 }
