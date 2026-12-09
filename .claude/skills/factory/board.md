@@ -129,7 +129,9 @@ own working copy; it has its own settings files, made from the examples.
   can show (empty, loading or starting, running, stopped, a problem with its
   message, long names and long messages such as a folder's path, many
   items). Go through them in the browser, with made-up data where the real
-  data does not have them, and take a screenshot of each state that changes.
+  data does not have them, and take a screenshot of each state that changes,
+  with the browser, never inside a test (a test's pictures are never looked at
+  and slow every later run).
 - Screenshots: save them in the run's folder, commit them, and show them as
   `![what it shows](path/in/the/repository.png)`; the factory links them.
   Give the browser's screenshot a file name in the run's folder, relative

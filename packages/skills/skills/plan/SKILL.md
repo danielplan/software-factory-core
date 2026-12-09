@@ -83,7 +83,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 - The main journey with a ✓ where each check happens.
 - Two or three plain sentences, for example: "small automatic checks of the rules, an automatic run-through in a browser, and you trying it yourself."
-- Every journey gets an end-to-end check unless there is a stated reason. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified.
+- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a run-through in a browser only for what a person does in the product (makes, changes, finds). How a screen looks or moves, and a page that only shows things, is checked by eye with screenshots in the run, not by a browser test. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified.
 
 **Agreed when:** they confirm the checks. Record the check plan.
 
