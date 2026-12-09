@@ -79,7 +79,11 @@ and it is planned in the same window
 Doodle joins, its chat and a strip for the plan show, and the window grows
 wide to check the plan and hand it off. Doodle keeps the canvas in the
 background as it would on the canvas page: **Open the canvas** opens the
-exploration's page, with all of it there. An extension draws
+exploration's page, with all of it there. The window shows that button
+itself, with a row counting what Doodle drew; Doodle says what it drew but
+never names the button, and once the team is on the canvas it hears so
+with each turn (`ON_CANVAS` in `in-window.ts`), so the window's habit of
+pointing there does not carry over. An extension draws
 its work in the window through its page's `Dock` (`lib/page-module.ts`); the
 explorations one is `extensions/explorations/dock.tsx`.
 

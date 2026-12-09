@@ -12,7 +12,7 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
-import { InWindow, IN_WINDOW, WINDOW_START } from "./in-window.ts";
+import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
 import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
@@ -288,7 +288,7 @@ export class ExplorationTalks {
         [
           readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
           productPicture(this.options.root ?? "", this.options.project),
-          ...(this.window.has(id) ? [IN_WINDOW] : []),
+          this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),
       ),
     });

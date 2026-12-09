@@ -325,7 +325,8 @@ that shapes the product and should stay in view is a choice on the board
   with two to four short answers to tap (each at most 40 letters, an
   optional short line under it and an icon for each from a short list of
   plain words, `ASK_ICONS`; one is picked, several only when the question
-  asks for more), shown one per row in one quiet group, 1 to 4 picking a
+  asks for more), the question shown above them (Doodle does not repeat
+  it in its message), the answers one per row in one quiet group, 1 to 4 picking a
   row while nobody writes, with one to pick **Own words…** as the last row,
   written right there and sent as a message; with several, the ticked
   ones are sent together, or **None of these**; and **confirm**, a statement on a light

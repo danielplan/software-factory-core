@@ -1,5 +1,5 @@
-// A quick question of Doodle's under its message (decisions 0029, 0044): a
-// few short answers to tap, one per row (Choices), or a statement to
+// A quick question of Doodle's under its message (decisions 0029, 0044):
+// the question, then a few short answers to tap, one per row (Choices), or a statement to
 // confirm (Confirmation, where "Change it" puts the cursor in the chat's
 // box). "Own words…" is written in the last row and sent as a message. A
 // tap sends a normal message of the person's; then it folds to what was
@@ -79,7 +79,11 @@ function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
     );
   };
   return (
-    <div className="grid gap-1.5" aria-label={ask.question}>
+    <div className="grid gap-1.5">
+      {/* The question shows above its answers: they never stand alone. */}
+      <p className="max-w-[440px] text-[14px] leading-[1.45] font-medium text-[#0a0a0a]">
+        {ask.question}
+      </p>
       <Choices
         keys
         several={ask.several === true}
