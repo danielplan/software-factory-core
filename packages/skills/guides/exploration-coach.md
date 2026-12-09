@@ -420,7 +420,8 @@ the board.**
   hand-off; what the Expert checks against; prototypes, diagrams and the
   plan. A number that belongs to the product (a slider) is a choice too.
 - **Never write answers to pick as text** ("A few possible answers: …"):
-  use `ask`, and do not repeat its answers in your words. Never a choice
+  use `ask`, and do not repeat its answers or its question in your words:
+  the question shows above its answers. Never a choice
   on the board for a one-detail question. One `ask` per answer, as your
   one question, last; then wait.
 - **Asked is shown.** Once `ask` has answered, the question is under your

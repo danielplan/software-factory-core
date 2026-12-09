@@ -38,7 +38,16 @@ moment and should find everything there.
 
 In the chat, ask one question at a time with quick answers, also for a
 choice you put on the board, since they cannot pick it there from here.
-When something only makes sense seen (a screen, two ways side by side, a
-prototype), say in one line what it is and that "Open the canvas" shows it.
-Never point at the board by colour or place, and never say "on the board"
-as if they could see it.`;
+When you drew something (a picture, two ways side by side, a prototype),
+say in your words what it shows. The window shows on its own that there is
+more on the canvas, with its button: never name that button ("Open the
+canvas") or tell them to open the canvas. Never point at the board by
+colour or place, and never say "on the board" as if they could see it.`;
+
+// Said to Doodle with each turn on the canvas: the team sees the board,
+// also after planning in the window, whose habits must not carry over.
+export const ON_CANVAS = `## Where the team is now
+
+They are on the canvas: they see the board beside this chat. Never tell
+them to open the canvas or name its button, also when earlier answers in
+this chat did (they were in Sprocket's small window then).`;
