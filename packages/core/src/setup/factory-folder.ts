@@ -18,8 +18,7 @@ import {
   type Company,
   companySchema,
 } from "../company/company.ts";
-import { IGNORED_SIGNALS } from "../kobble/ignored.ts";
-import { KEEP_TEAM_FILE } from "../settings/team-file.ts";
+import { FACTORY_IGNORED } from "./factory-ignored.ts";
 import { PRODUCT_FILE } from "../products/find-products.ts";
 import { type ProductInput, productSchema } from "../products/product.ts";
 import { CORE_VERSION } from "../version.ts";
@@ -99,10 +98,7 @@ export function createFactoryFolder(
     join(root, "AGENTS.md"),
     readFileSync(templates.agents, "utf8").replaceAll("<company>", file.name),
   );
-  writeFileSync(
-    join(root, ".gitignore"),
-    `copies/\nsettings/\n${IGNORED_SIGNALS}\n${KEEP_TEAM_FILE}\n`,
-  );
+  writeFileSync(join(root, ".gitignore"), `${FACTORY_IGNORED.join("\n")}\n`);
   return file;
 }
 

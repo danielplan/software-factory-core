@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 
 import { chooseUpdatesByItself, updatesByItself } from "@software-factory/core";
@@ -53,6 +53,7 @@ function world(branch = "main") {
   git(folder, "config", "user.name", "Test");
   const merge = (file: string, title: string) => {
     git(elsewhere, "switch", "--quiet", "-c", "work");
+    mkdirSync(dirname(join(elsewhere, file)), { recursive: true });
     writeFileSync(join(elsewhere, file), `${title}\n`);
     git(elsewhere, "add", ".");
     git(elsewhere, "commit", "--quiet", "-m", "Work in progress");
@@ -176,6 +177,59 @@ test("a file git does not keep, in the new version's way, stops the update and i
   assert.equal(outcome.kind, "not-updated");
   assert.deepEqual(updates.state.blocked?.files, ["notes.md"]);
   assert.equal(readFileSync(join(folder, "notes.md"), "utf8"), "mine\n");
+});
+
+test("what the factory left in the way is cleared: a run file moved aside, a file the same as theirs taken away", async () => {
+  // An older builder saved a check's screenshot here as well as in its
+  // copy; the merged pull request brings it again, a little different.
+  const { folder, merge } = world();
+  merge("factory/runs/issue-9-check.png", "the check, round 2");
+  merge("notes.md", "Notes");
+  mkdirSync(join(folder, "factory", "runs"), { recursive: true });
+  writeFileSync(
+    join(folder, "factory", "runs", "issue-9-check.png"),
+    "round 1\n",
+  );
+  writeFileSync(join(folder, "notes.md"), "Notes\n");
+  const updates = new ProjectUpdates({ root: folder });
+  assert.deepEqual(await updates.update(), { kind: "updated", count: 2 });
+  assert.equal(
+    readFileSync(
+      join(folder, "factory", "runs", "issue-9-check.png"),
+      "utf8",
+    ).trim(),
+    "the check, round 2",
+  );
+  const kept = git(folder, "rev-parse", "--absolute-git-dir");
+  const aside = execFileSync(
+    "/usr/bin/find",
+    [join(kept, "kobble-leftovers"), "-name", "issue-9-check.png"],
+    { encoding: "utf8" },
+  ).trim();
+  assert.equal(readFileSync(aside, "utf8"), "round 1\n");
+});
+
+test("a .gitignore the factory added lines to here does not stop an update that brings them", async () => {
+  const { folder, merge } = world();
+  merge("factory/.gitignore", "settings/");
+  const updates = new ProjectUpdates({ root: folder });
+  assert.equal((await updates.update()).kind, "updated");
+  writeFileSync(
+    join(folder, "factory", ".gitignore"),
+    "settings/\nkobble/test-shots/\n",
+  );
+  merge(
+    "factory/.gitignore",
+    "settings/\nkobble/test-shots/\nkobble/support-pictures/",
+  );
+  await updates.look();
+  assert.equal(updates.state.blocked, null);
+  assert.deepEqual(await updates.update(), { kind: "updated", count: 1 });
+  // A line only this folder has stops it, as any change by hand.
+  writeFileSync(join(folder, "factory", ".gitignore"), "mine/\n");
+  merge("factory/.gitignore", "theirs/");
+  await updates.update();
+  assert.deepEqual(updates.state.blocked?.files, ["factory/.gitignore"]);
 });
 
 test("without GitHub it says so and changes nothing", async () => {

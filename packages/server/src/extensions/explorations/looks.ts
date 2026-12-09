@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import {
   addToGitignore,
+  IGNORED_LOOKS,
   type Board,
   type KobbleStore,
 } from "@software-factory/core";
@@ -64,7 +65,7 @@ export async function lookAt(on: {
   const folder = join(on.root, "kobble", "explorations", exploration, "looks");
   mkdirSync(folder, { recursive: true });
   // Pictures of this computer's run: not kept in git.
-  addToGitignore(on.root, "kobble/explorations/*/looks/");
+  addToGitignore(on.root, IGNORED_LOOKS);
   const take = on.photograph ?? playwrightPhotograph;
   const shown = variantsShown(made, on.only);
   const pictures: string[] = [];
