@@ -4,7 +4,7 @@
 // team arranges it (Arrange Home); one Home for everybody.
 
 import { Plus, RotateCcw } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PageHead } from "@/components/layout/page-head";
@@ -35,6 +35,7 @@ export function HomePage({
   const [arranging, setArranging] = useState(false);
   const [adding, setAdding] = useState(false);
   const [resetting, setResetting] = useState(false);
+  useEscapeEnds(arranging && !adding && !resetting, setArranging);
   // Blocks are shown once what they show is read, so none of them grows or
   // moves after it appears.
   const ready = loaded && read;
@@ -166,4 +167,19 @@ function ResetHome({
       onClose={onClose}
     />
   );
+}
+
+// Escape ends arranging, as Done does; while a dialog of it is open, Escape
+// closes the dialog first.
+function useEscapeEnds(on: boolean, set: (arranging: false) => void): void {
+  useEffect(() => {
+    if (!on) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) set(false);
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+    };
+  }, [on, set]);
 }

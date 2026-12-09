@@ -57,7 +57,7 @@ function useWindowKeys(
     const key = (event: KeyboardEvent) => {
       // ⌘J opens the window and closes it again; with nothing going on,
       // it opens on a new question, as a click on "Ask anything" does.
-      if ((event.metaKey || event.ctrlKey) && event.key === "j") {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "j") {
         event.preventDefault();
         if (!started.current) askMode(where, "now");
         setSize((was) => (was === "bar" ? "window" : "bar"));

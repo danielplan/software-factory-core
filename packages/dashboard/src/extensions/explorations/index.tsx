@@ -20,7 +20,10 @@ import { HouseRulesCard } from "./expert/house-rules-card";
 import { ExploringBlock } from "./home-block";
 
 function Page({ open }: PageProps) {
-  return open ? <ExplorationPage id={open} /> : <ExplorationsPage />;
+  // Keyed by the exploration: going from one to another starts the page
+  // afresh, so nothing of the one before (its status, what was attached)
+  // carries over; a finished one opened from an open one stays open.
+  return open ? <ExplorationPage key={open} id={open} /> : <ExplorationsPage />;
 }
 
 function Count() {
