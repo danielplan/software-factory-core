@@ -17,7 +17,7 @@ export const MERGE_ON_GREEN_KEY = "FACTORY_MERGE_ON_GREEN";
 const MERGE_ON_GREEN = "merge";
 // A hand-off the builder will likely need longer than this for is kept for
 // later, until the team says Build now.
-const ASK_OVER_DEFAULT = 60;
+const ASK_OVER_DEFAULT = 120;
 const MOST_CARDS = 5;
 // Most of a card's time goes to checks and looking at the result; Sonnet
 // writes the code about twice as fast as Opus, and the checks catch what it
@@ -94,7 +94,7 @@ export function builderModel(root: string | null): string | undefined {
 }
 
 // Minutes of building over which a hand-off is kept for later; 0 never
-// keeps one; 60 when the file says nothing usable.
+// keeps one; 120 when the file says nothing usable.
 export function askOverMinutes(root: string | null): number {
   if (!root) return ASK_OVER_DEFAULT;
   const said = readGroup(builderSettings, root)[ASK_OVER_KEY];
