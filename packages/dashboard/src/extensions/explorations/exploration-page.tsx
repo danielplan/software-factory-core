@@ -29,6 +29,7 @@ import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { SplitButton, spanWords } from "./later-row";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
+import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
 import { TopBarPress } from "./top-bar-press";
 
@@ -41,6 +42,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const [said, say] = useState<string | null>(null);
   // The things a person attached to what they type next.
   const [attached, setAttached] = useState<string[]>([]);
+  useOnOwnTurn(data?.talk.messages ?? [], setAttached);
   const { press, pending } = usePress(id, say);
   const waiting = data?.exploration.status === "waiting";
   useEffect(() => {
@@ -219,7 +221,7 @@ function TopBar({
   const { exploration } = page;
   const open = ["waiting", "exploring"].includes(exploration.status);
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-6 py-4">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border bg-card px-6 py-4 max-sm:px-4 max-sm:py-3">
       <Link
         to="/explore"
         className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue"
@@ -228,7 +230,12 @@ function TopBar({
         {t("shell.pages.explore")}
       </Link>
       <span className="text-[12.5px] text-muted-foreground">/</span>
-      <span className="min-w-0 flex-1 text-[15px] font-semibold">
+      {/* The title keeps a reading width: on a narrow screen the buttons
+          go to the next line rather than squeeze it a word per line. */}
+      <span
+        title={exploration.title}
+        className="min-w-40 flex-1 truncate text-[15px] font-semibold"
+      >
         {exploration.title}
       </span>
       <UnfinishedHandOff exploration={exploration} />

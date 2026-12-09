@@ -15,13 +15,25 @@ export function useBoardView(
 ): OnMoveStart {
   const { fitView } = useReactFlow<ThingNode>();
   const view = useRef({ count: 0, touched: false });
+  // The things' sizes: a card can change its size after it was laid out (a
+  // prototype or a diagram settling to fit its card), and a fit made before
+  // that opened the board far too small in its corner.
+  const sizes = nodes
+    .map((n) => `${String(n.measured?.width)}x${String(n.measured?.height)}`)
+    .join("|");
   useEffect(() => {
     if (arranged === 0) return;
     const more = nodes.length > view.current.count;
     view.current.count = nodes.length;
     if (view.current.touched && !more) return;
-    void fitView({ duration: 400, padding: 0.12, maxZoom: 1 });
-  }, [arranged, nodes.length, fitView]);
+    // On the next frame, once the things moved to their places.
+    const frame = requestAnimationFrame(() => {
+      void fitView({ duration: 400, padding: 0.12, maxZoom: 1 });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [arranged, nodes.length, sizes, fitView]);
 
   const thing = pointed?.thing ?? null;
   const times = pointed?.times ?? 0;
