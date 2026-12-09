@@ -423,14 +423,14 @@
     "check": "Prüfen und übergeben",
     "canvas": "Auf der Leinwand öffnen",
     "shrink": "In der Leiste lassen",
-    "waiting": "Doodle wartet auf dich",
     "thinking": "Doodle denkt nach…",
     "ready": "Der Plan ist bereit zum Prüfen",
     "later": "Für später: auf der Leinwand öffnen",
     "handed": "#{{number}} ist in To do.",
-    "continue": "Weiter",
     "done": "Fertig",
     "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
-    "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet"
+    "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
+    "answer": "Doodle antworten…",
+    "open": "Fenster öffnen"
   }
 }
