@@ -4,7 +4,6 @@
 // kobold. It changes the board while it talks. The panel it
 // sits in: side-panel.tsx.
 
-import { Mic } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +14,7 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
-import { Button } from "@/components/ui/button";
+import { TalkButton } from "@/components/talk-button";
 import { cn } from "@/lib/utils";
 
 import { showsVoice } from "@/lib/voice/call";
@@ -163,7 +162,8 @@ function TalkBox({
 
 // The box to type in (shadcn AI Elements' Prompt Input), roomy: two lines
 // to start, growing with the words, Enter sends and Shift+Enter starts a
-// new line; Talk, the Expert's chip and Send (an arrow) below. While the
+// new line; below it, quiet round buttons: a picture and the Expert at the
+// left, Talk and Send (an arrow) at the right. While the
 // kobold answers, what is sent joins its answer, and Stop ends it.
 function TypeBox({
   box,
@@ -219,24 +219,10 @@ function TypeBox({
         ready={ready}
       />
       <PromptInputFooter>
-        <Button
-          type="button"
-          size="pill-sm"
-          variant="ring"
-          aria-label={t("explore.talk.outLoud")}
-          onClick={onTalk}
-        >
-          <Mic aria-hidden className="size-4" />
-        </Button>
         <PictureButton pictures={pictures} />
         <ExpertChip on={expert} />
-        <ChatSend
-          busy={busy}
-          typed={ready}
-          onStop={onStop}
-          size="pill-sm"
-          className="ml-auto"
-        />
+        <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
+        <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
     </PromptInput>
   );

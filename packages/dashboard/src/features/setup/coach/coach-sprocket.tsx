@@ -83,7 +83,7 @@ function Box({ coach, call }: Readonly<{ coach: CoachView; call: VoiceCall }>) {
   const t = useTranslation().t;
   const { say, problem } = useSay([], () => undefined);
   return (
-    <div className="grid flex-none gap-2 px-4 pt-2 pb-4">
+    <div className="grid flex-none gap-2 px-4 pb-4">
       {problem && (
         <ProblemBox title={t("setup.coach.couldNot")} text={problem} />
       )}

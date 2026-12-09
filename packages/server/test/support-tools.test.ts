@@ -87,7 +87,7 @@ test("the support kobold adds the persona and the exploration the team describes
   }
 });
 
-test("Sprocket hands work on to the other kobolds and takes the person there; it does nothing alone", async () => {
+test("Sprocket hands work on to the other kobolds and takes the person there, or plans a change with Doodle in its window; it does nothing alone", async () => {
   const pretend = pretendClaude([
     {
       calls: [
@@ -142,10 +142,14 @@ test("Sprocket hands work on to the other kobolds and takes the person there; it
     assert.ok(idea);
     // Started with Doodle, not parked.
     assert.equal(idea.status, "exploring");
+    // A change is planned with Doodle in Sprocket's window, not on the
+    // exploration's page.
     assert.match(
       answers[2] ?? "",
-      /Handed to Doodle\. They are now at #explore\/X-/,
+      /Handed to Doodle\. It goes on in your window/,
     );
+    assert.equal(view.joined?.exploration, idea.id);
+    assert.equal(view.joined.n, 1);
     assert.match(answers[3] ?? "", /now at #releases/);
     assert.match(answers[4] ?? "", /not a place in Kobble/);
     assert.match(
@@ -156,7 +160,7 @@ test("Sprocket hands work on to the other kobolds and takes the person there; it
     // The page follows each move once: the last one, counted.
     const { went } = view;
     assert.ok(went);
-    assert.equal(went.n, 4);
+    assert.equal(went.n, 3);
     assert.match(went.to, /^#explore\/X-\d+$/);
   } finally {
     staged.session.close();

@@ -1,7 +1,8 @@
 // The box a person talks to a kobold in, after shadcn's AI Elements Prompt
 // Input pattern: an Input Group with the text, growing with the words up to
 // a few lines, and the buttons below it (or beside it, in a small window).
-// Enter sends and Shift+Enter starts a new line.
+// Enter sends and Shift+Enter starts a new line. Soft: round corners, a
+// light border that darkens a little and lifts while typing, no ring.
 
 import {
   type ComponentProps,
@@ -38,7 +39,7 @@ export function PromptInput({
         onSend();
       }}
     >
-      <InputGroup className="rounded-xl bg-card shadow-[0_1px_2px_rgb(20_24_36/0.05)]">
+      <InputGroup className="rounded-2xl border-border bg-card shadow-[0_1px_3px_rgb(20_24_36/0.06)] transition-[border-color,box-shadow] duration-200 has-[[data-slot=input-group-control]:focus-visible]:border-[#d4d4da] has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_2px_10px_-2px_rgb(20_24_36/0.12)]">
         {children}
       </InputGroup>
     </form>
@@ -104,7 +105,7 @@ export function PromptInputFooter({
   return (
     <InputGroupAddon
       align={align}
-      className={cn("cursor-default gap-2 px-2.5 pb-2.5", className)}
+      className={cn("cursor-default gap-1 px-2 pb-2", className)}
       {...props}
     />
   );

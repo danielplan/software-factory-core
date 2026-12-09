@@ -1,5 +1,5 @@
-// The Expert as a small chip in the box to type in, next to the
-// microphone: its face, its name and a switch; a tooltip says what it
+// The Expert in the box to type in, beside the picture: its face, its name
+// and a small switch, with no frame around them; a tooltip says what it
 // does now. On, it speaks up by itself when something matters; off, it only
 // answers when someone writes @Expert.
 
@@ -42,16 +42,16 @@ export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="flex h-7 items-center gap-1.5 rounded-full border border-border bg-card pr-1.5 pl-1">
+        <span className="ml-1 flex h-8 items-center gap-1.5 pr-1">
           <KoboldHead
             size={18}
             hat={EXPERT.hat}
             color={EXPERT.color}
-            className={shown ? undefined : "opacity-50 grayscale"}
+            className={shown ? undefined : "opacity-40 grayscale"}
           />
           <label
             htmlFor="expert-switch"
-            className="text-[12px] font-medium text-foreground-2"
+            className="cursor-pointer text-[12px] font-medium text-muted-foreground"
           >
             {t("explore.expert.name")}
           </label>

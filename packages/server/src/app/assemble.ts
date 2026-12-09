@@ -121,6 +121,7 @@ function supportOf(
     },
     plugs,
     guides: () => guidesFor(project, session.options.available, "support"),
+    factory: join(project, FACTORY_FOLDER),
   });
 }
 

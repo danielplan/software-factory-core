@@ -93,10 +93,7 @@
     "outLoud": "Laut sprechen",
     "takeOff": "Abnehmen",
     "tryAgain": "Nochmal versuchen",
-    "addPicture": "Bild hinzufügen",
-    "removePicture": "Bild entfernen",
-    "picture": "Bild {{n}}",
-    "onlyPictures": "In den Chat passen nur Bilder: PNG, JPEG, GIF oder WebP, bis 3,7 MB."
+    "picture": "Bild {{n}}"
   },
   "stopped": {
     "signedOut": "Claude Code ist nicht angemeldet",
@@ -415,5 +412,21 @@
     "phone": "Auf meinem Handy zeigen",
     "plan": "Den Plan prüfen",
     "build": "Bauen lassen"
+  },
+  "dock": {
+    "who": "Sprocket und Doodle",
+    "role": "Doodle plant die Änderung mit dir",
+    "plan": "Der Plan",
+    "check": "Prüfen und übergeben",
+    "canvas": "Auf der Leinwand öffnen",
+    "shrink": "In der Leiste lassen",
+    "thinking": "Doodle denkt nach…",
+    "ready": "Der Plan ist bereit zum Prüfen",
+    "later": "Für später: auf der Leinwand öffnen",
+    "handed": "#{{number}} ist in To do.",
+    "done": "Fertig",
+    "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
+    "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
+    "waiting": "Doodle wartet auf dich"
   }
 }

@@ -93,10 +93,7 @@
     "outLoud": "Talk out loud",
     "takeOff": "Take it off",
     "tryAgain": "Try again",
-    "addPicture": "Add a picture",
-    "removePicture": "Take the picture off",
-    "picture": "Picture {{n}}",
-    "onlyPictures": "Only pictures go in the chat: PNG, JPEG, GIF or WebP, up to 3.7 MB."
+    "picture": "Picture {{n}}"
   },
   "stopped": {
     "signedOut": "Claude Code is not signed in",
@@ -415,5 +412,21 @@
     "phone": "Show on my phone",
     "plan": "Check the plan",
     "build": "Send it to be built"
+  },
+  "dock": {
+    "who": "Sprocket and Doodle",
+    "role": "Doodle plans the change with you",
+    "plan": "The plan",
+    "check": "Check and hand off",
+    "canvas": "Open the canvas",
+    "shrink": "Keep it in the bar",
+    "thinking": "Doodle is thinking…",
+    "ready": "The plan is ready to check",
+    "later": "Kept for later: open it on the canvas",
+    "handed": "#{{number}} is in To do.",
+    "done": "Done",
+    "onBoard_one": "Doodle drew something to look at",
+    "onBoard_other": "Doodle drew {{count}} things to look at",
+    "waiting": "Doodle is waiting for you"
   }
 }

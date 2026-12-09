@@ -1,5 +1,6 @@
 // What the support bar reads (GET /api/kobble/support): Sprocket's
-// conversation, what it is doing now, and where it took the person last.
+// conversation, what it is doing now, where it took the person last, and
+// the exploration it brought into its window.
 
 import { z } from "zod";
 
@@ -8,6 +9,7 @@ import type { SupportView as Served } from "../../../../server/src/kobble/suppor
 const messageSchema = z.object({
   from: z.enum(["kobold", "you"]),
   text: z.string(),
+  pictures: z.array(z.string()).optional(),
 });
 
 export const supportViewSchema = z.object({
@@ -16,6 +18,7 @@ export const supportViewSchema = z.object({
   activity: z.string().nullable(),
   problem: z.string().nullable(),
   went: z.object({ to: z.string(), n: z.number() }).nullable(),
+  joined: z.object({ exploration: z.string(), n: z.number() }).nullable(),
 }) satisfies z.ZodType<Served>;
 
 export type SupportView = z.infer<typeof supportViewSchema>;

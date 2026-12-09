@@ -135,10 +135,12 @@ export function startWith(
 }
 
 // A question for the support kobold, in the same window.
-export function askMode(page: string, greet = true) {
-  thread = { ...empty(page), step: "ask" };
+// A new question; greeted "now", the window opens with the greeting in it.
+export function askMode(page: string, greet: boolean | "now" = true) {
+  const lines = greet === "now" ? [kobold("startAsk")] : [];
+  thread = { ...empty(page), step: "ask", lines };
   tell();
-  if (greet) answer([kobold("startAsk")], {}, 450);
+  if (greet === true) answer([kobold("startAsk")], {}, 450);
 }
 
 // A 👍 on a post that slid in while the person typed.

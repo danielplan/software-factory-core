@@ -6,10 +6,13 @@ import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Chat, ChatTurn } from "@/components/ai-elements/chat";
+import {
+  Chat,
+  ChatMine,
+  ChatTheirs,
+  ChatTurn,
+} from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { Message, MessageContent } from "@/components/ui/message";
 
 import { Thinking } from "./chips";
 import { useOnBoard } from "@/api/feedback-board";
@@ -125,19 +128,17 @@ function KoboldLine({
   const shown = useTyping(line, text, onDone);
   const offer = line.say === "similar" && onBoard && shown >= text.length;
   return (
-    <Message className="text-[13px]">
-      <MessageContent className="gap-2.5">
-        <div className="max-w-[92%] self-start">
-          <Markdown text={text.slice(0, shown)} />
-        </div>
-        {offer && thread.step === "similar" && (
-          <SimilarOffer post={onBoard} problem={thread.problem} />
-        )}
-        {offer && thread.step !== "similar" && (
-          <SimilarRow post={onBoard} thumbed={thread.follows === n} />
-        )}
-      </MessageContent>
-    </Message>
+    <ChatTheirs>
+      <div className="self-start">
+        <Markdown text={text.slice(0, shown)} />
+      </div>
+      {offer && thread.step === "similar" && (
+        <SimilarOffer post={onBoard} problem={thread.problem} />
+      )}
+      {offer && thread.step !== "similar" && (
+        <SimilarRow post={onBoard} thumbed={thread.follows === n} />
+      )}
+    </ChatTheirs>
   );
 }
 
@@ -146,23 +147,12 @@ export function Feed({ thread }: Readonly<{ thread: Thread }>) {
   const last = thread.lines.at(-1);
   const lastTyped = last?.from === "kobold" && typed.has(last.id);
   return (
-    <Chat className="gap-2.5 px-4 pt-3 pb-2 text-[13px] leading-relaxed">
+    <Chat>
       <div className="flex-1" />
       {thread.lines.map((line) => (
         <ChatTurn key={line.id} id={String(line.id)} mine={line.from === "you"}>
           {line.from === "you" ? (
-            <Message
-              align="end"
-              className="text-[13px] motion-safe:animate-rise"
-            >
-              <MessageContent>
-                <Bubble align="end" variant="muted" className="max-w-[85%]">
-                  <BubbleContent className="rounded-2xl rounded-br-md bg-surface px-3 py-1.5 text-[13px]">
-                    {line.text}
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
+            <ChatMine>{line.text}</ChatMine>
           ) : (
             <KoboldLine
               line={line}

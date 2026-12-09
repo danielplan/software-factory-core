@@ -9,10 +9,14 @@
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
-import { Chat, ChatTurn } from "@/components/ai-elements/chat";
+import {
+  Chat,
+  ChatMine,
+  ChatStatus,
+  ChatTheirs,
+  ChatTurn,
+} from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { Message as Turn, MessageContent } from "@/components/ui/message";
 import { stopWords } from "@/i18n/server-texts";
 
 import { AskWidget } from "./ask-widget";
@@ -43,7 +47,7 @@ export function Messages({
   const { talk } = page;
   const anchor = useNewestOwnTurn(talk.messages);
   return (
-    <Chat className="px-4 py-4 text-[12.5px] leading-relaxed">
+    <Chat>
       {talk.messages.map((message, at) => (
         <ChatTurn key={at} id={String(at)} mine={at === anchor}>
           <Message message={message} page={page} onOwnWords={onOwnWords} />
@@ -96,38 +100,31 @@ function Message({
     return <ExpertSaid page={page} said={message} />;
   if (message.from === "kobold")
     return (
-      <Turn className="max-w-[94%] text-[12.5px]">
-        <MessageContent className="gap-2">
-          <Said text={message.text} />
-          {message.ask && (
-            <AskWidget
-              id={page.exploration.id}
-              ask={message.ask}
-              onOwnWords={onOwnWords}
-            />
-          )}
-          {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
-        </MessageContent>
-      </Turn>
+      <ChatTheirs>
+        <Said text={message.text} />
+        {message.ask && (
+          <AskWidget
+            id={page.exploration.id}
+            ask={message.ask}
+            onOwnWords={onOwnWords}
+          />
+        )}
+        {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
+      </ChatTheirs>
     );
   return (
-    <Turn align="end" className="text-[12.5px]">
-      <MessageContent className="gap-1.5">
-        {message.pictures && (
+    <ChatMine
+      above={
+        message.pictures && (
           <SentPictures
             exploration={page.exploration.id}
             pictures={message.pictures}
           />
-        )}
-        {message.text.trim() && (
-          <Bubble align="end" variant="muted" className="max-w-[85%]">
-            <BubbleContent className="rounded-xl rounded-br-md bg-wash px-3 py-1.5 text-[12.5px] text-foreground">
-              <Markdown text={message.text} />
-            </BubbleContent>
-          </Bubble>
-        )}
-      </MessageContent>
-    </Turn>
+        )
+      }
+    >
+      {message.text.trim() ? <Markdown text={message.text} /> : null}
+    </ChatMine>
   );
 }
 
@@ -170,12 +167,7 @@ function Problem({
 // The kobold's answer while it writes, or what it is doing before it does.
 function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
   const doing = useDoing(talk);
-  const line = (
-    <p className="flex items-center gap-2 self-start text-[12.5px] [overflow-wrap:anywhere] text-muted-foreground">
-      <span className="size-1.5 flex-none rounded-full bg-blue motion-safe:animate-breathe" />
-      {doing.line}
-    </p>
-  );
+  const line = <ChatStatus>{doing.line}</ChatStatus>;
   if (!talk.writing) return line;
   // Its words so far, with the steps it took; after a step, what it does now.
   return (

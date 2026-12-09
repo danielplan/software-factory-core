@@ -66,3 +66,4 @@ one choice each, with the options considered and the reasons.
 - [0059: Prototype copies start with the project's packages](0059-prototype-copies-start-with-the-projects-packages.md)
 - [0060: A new Kobble waits for the kobolds](0060-a-new-kobble-waits-for-the-kobolds.md)
 - [0061: A project hooks into its releases](0061-a-project-hooks-into-its-releases.md)
+- [0062: A change is planned in Sprocket's window](0062-a-change-is-planned-in-sprockets-window.md)

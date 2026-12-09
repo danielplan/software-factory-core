@@ -15,5 +15,13 @@
     "none": "None of these",
     "pickAny": "Pick any",
     "answered": "Answered"
-  }
+  },
+  "pictures": {
+    "add": "Add a picture",
+    "remove": "Take the picture off",
+    "one": "Picture {{n}}",
+    "only": "Only pictures go in the chat: PNG, JPEG, GIF or WebP, up to 3.7 MB.",
+    "unreadable": "The file could not be read."
+  },
+  "talk": "Talk out loud"
 }

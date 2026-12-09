@@ -13,6 +13,7 @@ import { useReport } from "@/lib/meet";
 import { madeLast, makerNow } from "@/lib/meet-view";
 import type { PageModule, PageProps } from "@/lib/page-module";
 
+import { ExplorationDock } from "./dock";
 import { ExplorationPage } from "./exploration-page";
 import { ExplorationsPage } from "./explorations-page";
 import { HouseRulesCard } from "./expert/house-rules-card";
@@ -54,6 +55,8 @@ export const explorations: PageModule = {
       // and its own bar leads back.
       fills: (open) => open !== null,
       Watch,
+      // A change Sprocket hands to Doodle is planned in Sprocket's window.
+      Dock: ExplorationDock,
     },
   ],
   blocks: ({ state, input }) => ({

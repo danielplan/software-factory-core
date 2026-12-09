@@ -51,6 +51,10 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   }, [waiting, id]);
   useLivePrototype(data);
   useClosed(data?.exploration.status);
+  // On the canvas, Doodle draws again: it is no longer in Sprocket's window.
+  useEffect(() => {
+    post("/api/kobble/explorations/on-canvas", { id }).catch(() => undefined);
+  }, [id]);
   if (!data)
     return problem ? (
       <ProblemBox title={t("explore.cannotRead")} text={problem} />

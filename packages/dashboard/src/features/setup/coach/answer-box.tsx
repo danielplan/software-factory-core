@@ -8,6 +8,7 @@ import {
   PromptInputFooter,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
+import { TalkButton } from "@/components/talk-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { showsVoice } from "@/lib/voice/call";
@@ -98,26 +99,44 @@ function Reply({
         text={text}
         autoFocus
         placeholder={placeholder}
-        className={cn("text-[15px]", big && "text-base")}
+        className={cn(big && "text-base")}
         onText={setText}
         onSend={send}
       />
-      <PromptInputFooter
-        align={big ? "block-end" : "inline-end"}
-        className={cn(big && "justify-end", !big && "pb-0")}
-      >
-        <Buttons canSend={!working && text.trim() !== ""} onTalk={onTalk} />
+      <PromptInputFooter className={cn(big && "justify-end")}>
+        <Buttons
+          canSend={!working && text.trim() !== ""}
+          big={big}
+          onTalk={onTalk}
+        />
       </PromptInputFooter>
     </PromptInput>
   );
 }
 
-// Talk and Send (at the right, below a big box).
+// Talk and Send: below a big box at the right; in Sprocket's window, as in
+// every chat with a kobold (Talk at the left, Send at the right).
 function Buttons({
   canSend,
+  big,
   onTalk,
-}: Readonly<{ canSend: boolean; onTalk: () => void }>) {
+}: Readonly<{ canSend: boolean; big: boolean; onTalk: () => void }>) {
   const t = useTranslation().t;
+  if (!big)
+    return (
+      <>
+        <TalkButton onTalk={onTalk} label={t("setup.coach.talk")} />
+        <Button
+          type="submit"
+          size="icon-sm"
+          aria-label={t("setup.coach.send")}
+          className="rounded-full disabled:opacity-30"
+          disabled={!canSend}
+        >
+          <ArrowUp aria-hidden className="size-4" />
+        </Button>
+      </>
+    );
   return (
     <span className="flex items-center gap-2">
       <IconAction

@@ -19,6 +19,9 @@ export type SupportTools = {
   plugs: SupportPlug[];
   // Takes the person to a place in Kobble (#explore/X-3).
   go: (to: string) => void;
+  // Brings an exploration into Sprocket's window: the person plans it there
+  // with Doodle.
+  join: (exploration: string) => void;
 };
 
 // Kobble's own pages, there whatever is installed: Home, System, the
@@ -66,7 +69,7 @@ function serverFor(on: SupportTools): McpServer {
         return `Moved. They are now at ${place}.`;
       }),
   );
-  plugInto(server, on.plugs, on.go);
+  plugInto(server, on.plugs, on.go, on.join);
   return server;
 }
 
