@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.18",
+      "date": "2026-12-09",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Updates no longer stop over files Kobble left behind.",
+            "text": "An update could stop saying that files git does not keep would be overwritten, for example an old check screenshot. Now a leftover that matches the new version is removed and a leftover run file is set aside, so the update goes on; anything else still stops it, named as before."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The factory's .gitignore no longer changes while Kobble runs.",
+            "text": "The factory's .gitignore now comes complete, so Kobble no longer adds lines to it as it works. This was the next thing that could make an update clash."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Gli aggiornamenti non si fermano più per i file lasciati da Kobble.",
+            "text": "Un aggiornamento poteva fermarsi dicendo che sarebbero stati sovrascritti file che git non tiene, per esempio un vecchio screenshot di un controllo. Ora un file rimasto uguale a quello della nuova versione viene tolto e un file di un'esecuzione rimasto viene messo da parte, così l'aggiornamento prosegue; qualsiasi altra cosa lo ferma ancora, indicata per nome come prima."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il .gitignore della factory non cambia più mentre Kobble lavora.",
+            "text": "Il .gitignore della factory ora arriva completo, quindi Kobble non vi aggiunge più righe mentre lavora. Era la prossima cosa che poteva far scontrare un aggiornamento."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Updates halten nicht mehr wegen Dateien an, die Kobble zurückgelassen hat.",
+            "text": "Ein Update konnte mit der Meldung anhalten, dass Dateien, die git nicht verwaltet, überschrieben würden, zum Beispiel ein alter Screenshot einer Prüfung. Jetzt wird ein Überbleibsel, das der neuen Version gleicht, entfernt und eine übrig gebliebene Datei eines Laufs beiseitegelegt, sodass das Update weiterläuft; alles andere hält es weiterhin an, mit Namen genannt wie bisher."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die .gitignore der Factory ändert sich nicht mehr, während Kobble läuft.",
+            "text": "Die .gitignore der Factory kommt jetzt vollständig, daher fügt Kobble ihr beim Arbeiten keine Zeilen mehr hinzu. Das war das Nächste, woran ein Update hätte scheitern können."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.17",
       "date": "2026-12-09",
       "notes": {
