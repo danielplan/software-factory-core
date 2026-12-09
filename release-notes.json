@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.15.16",
+      "date": "2026-12-09",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Going from one exploration to another keeps it open.",
+            "text": "Opening a finished exploration right after an open one no longer sends you back to the list as if you had just handed it off."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Web app prototypes show the app's own fonts and pictures.",
+            "text": "The prototype now uses the app's own fonts and icons instead of showing a blank page in their place. Products made before this keep their own copy of the prototype script, so they get the fix when that copy is updated."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Exploration titles stay readable on narrow screens.",
+            "text": "On a phone-sized screen the title keeps one readable line, and the full title shows when you hover over it. The Plan, Drop and Hand off buttons move to the next line."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The board fits the screen when an exploration opens.",
+            "text": "The board used to open very small in its top-left corner. It now opens fitted to the screen, the same as pressing the fit button, until you move or zoom it yourself."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Attachments come off after the message they were sent with.",
+            "text": "Things attached to a message used to stay attached to every later message when you tapped an answer. They now come off as soon as a new message starts."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Passando da un'esplorazione all'altra, questa resta aperta.",
+            "text": "Aprire un'esplorazione conclusa subito dopo una ancora aperta non ti riporta più all'elenco come se l'avessi appena consegnata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I prototipi delle app web mostrano i caratteri e le immagini dell'app.",
+            "text": "Il prototipo ora usa i caratteri e le icone dell'app invece di mostrare al loro posto una pagina vuota. I prodotti creati prima hanno una propria copia dello script del prototipo e ricevono la correzione quando quella copia viene aggiornata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I titoli delle esplorazioni restano leggibili sugli schermi stretti.",
+            "text": "Su uno schermo da telefono il titolo resta su una riga leggibile e il titolo completo compare passandoci sopra. I pulsanti Pianifica, Scarta e Consegna vanno alla riga successiva."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La lavagna si adatta allo schermo quando si apre un'esplorazione.",
+            "text": "Prima la lavagna si apriva molto piccola nell'angolo in alto a sinistra. Ora si apre adattata allo schermo, come premendo il pulsante per adattarla, finché non la sposti o ingrandisci tu."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli allegati si staccano dopo il messaggio con cui sono stati inviati.",
+            "text": "Prima, toccando una risposta, gli allegati di un messaggio restavano attaccati a tutti i messaggi successivi. Ora si staccano appena inizia un nuovo messaggio."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Beim Wechsel von einer Erkundung zur nächsten bleibt sie offen.",
+            "text": "Wer direkt nach einer offenen Erkundung eine abgeschlossene öffnet, landet nicht mehr in der Liste, als hätte er sie gerade übergeben."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Prototypen von Web-Apps zeigen die eigenen Schriften und Bilder der App.",
+            "text": "Der Prototyp nutzt jetzt die Schriften und Symbole der App, statt an ihrer Stelle eine leere Seite zu zeigen. Produkte, die vorher entstanden sind, haben ihre eigene Kopie des Prototyp-Skripts und bekommen die Korrektur, sobald diese Kopie aktualisiert wird."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Titel von Erkundungen bleiben auf schmalen Bildschirmen lesbar.",
+            "text": "Auf einem Handy-Bildschirm bleibt der Titel in einer lesbaren Zeile, und der ganze Titel erscheint, wenn man darüberfährt. Die Knöpfe Planen, Verwerfen und Übergeben rutschen in die nächste Zeile."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Tafel passt sich beim Öffnen einer Erkundung dem Bildschirm an.",
+            "text": "Bisher öffnete sich die Tafel sehr klein in der oberen linken Ecke. Jetzt öffnet sie sich passend zum Bildschirm, wie mit dem Knopf zum Einpassen, bis man sie selbst verschiebt oder zoomt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Anhänge lösen sich nach der Nachricht, mit der sie gesendet wurden.",
+            "text": "Bisher blieben Anhänge nach dem Antippen einer Antwort an allen späteren Nachrichten hängen. Jetzt lösen sie sich, sobald eine neue Nachricht beginnt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.15",
       "date": "2026-12-09",
       "notes": {

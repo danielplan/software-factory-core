@@ -1,6 +1,7 @@
-import { resolve } from "node:path";
+import { createReadStream, statSync } from "node:fs";
+import { extname, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { createServer } from "vite";
+import { createServer, type Plugin } from "vite";
 
 // npm run prototype:live [-- --port <port>]
 // The app's prototype running live (Vite's development server in prototype
@@ -36,9 +37,38 @@ const server = await createServer({
   configLoader: "native",
   mode: "prototype",
   base: "/",
-  publicDir: resolve(root, "prototype", "public"),
+  plugins: [prototypePublic(resolve(root, "prototype", "public"))],
   server: { host: lan ? "0.0.0.0" : "127.0.0.1", port, strictPort: true },
 });
 await server.listen();
 process.stdout.write(`Prototype live at http://127.0.0.1:${port}/\n`);
 if (lan) process.stdout.write(`FACTORY_PHONE_URL=http://${lan}:${port}/\n`);
+
+// Serves the files of prototype/public before Vite's own public folder (the
+// app's), so the prototype has both: Vite takes only one public folder.
+function prototypePublic(dir: string): Plugin {
+  const types: Record<string, string> = {
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".json": "application/json",
+  };
+  return {
+    name: "prototype-public",
+    configureServer(dev) {
+      dev.middlewares.use((request, response, next) => {
+        const path = decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/");
+        const file = resolve(dir, `.${path}`);
+        const found = statSync(file, { throwIfNoEntry: false });
+        if (!file.startsWith(dir + sep) || !found?.isFile()) {
+          next();
+          return;
+        }
+        response.setHeader(
+          "Content-Type",
+          types[extname(file)] ?? "application/octet-stream",
+        );
+        createReadStream(file).pipe(response);
+      });
+    },
+  };
+}
