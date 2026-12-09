@@ -30,9 +30,9 @@ saying it, and still get planned?
 Chosen: the same exploration, in Sprocket's window. Sketch:
 `prototypes/kobble-quick-ask/dock.html` in the maintainer's notes.
 
-- **The bar is a box to type into**, on every page ("Ask anything, or say
-  what should change…", ⌘J). No kinds to pick first: Sprocket works out
-  what was meant. Send feedback and Report this error still open the
+- **The bar is a small "Ask anything" pill** on every page: a click (or
+  ⌘J) opens the chat at once, where the person types. No kinds to pick
+  first: Sprocket works out what was meant. Send feedback and Report this error still open the
   feedback post's talk.
 - **A change to the product goes to Doodle at once** (`explore_with_doodle`),
   with no yes asked: nothing is built until the plan is handed off. Doodle

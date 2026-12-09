@@ -4,8 +4,8 @@
 // conversation (features/support) or, while Kobble is set up, the setup
 // coach's (features/setup).
 
-import { ArrowUp, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
@@ -26,6 +26,8 @@ const LOOK: Record<DockSize, string> = {
     "w-[30rem] rounded-[20px] bg-card shadow-[0_30px_70px_-22px_rgb(20_24_36/0.36)]",
   wide: "w-[min(940px,calc(100vw-16rem))] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
 };
+const PILL =
+  "w-[15rem] rounded-full shadow-[0_8px_24px_-12px_rgb(20_24_36/0.3),0_0_0_4px_rgb(255_255_255/0.5)] hover:border-[#d4d4da]";
 const HEIGHT: Record<DockSize, number | string> = {
   bar: 56,
   window: "auto",
@@ -40,14 +42,18 @@ const HEIGHT: Record<DockSize, number | string> = {
 export function SprocketDock({
   open,
   size = open ? "window" : "bar",
+  small = false,
   onShrink,
   children,
 }: Readonly<{
   open: boolean;
   size?: DockSize;
+  // The bar as a small pill ("Ask anything"), when nothing is going on.
+  small?: boolean;
   onShrink?: () => void;
   children: ReactNode;
 }>) {
+  const pill = small && size === "bar";
   const roomy = Math.min(window.innerHeight * 0.8, 640);
   const wide = size === "wide";
   return (
@@ -77,10 +83,10 @@ export function SprocketDock({
           aria-label="Sprocket"
           className={cn(
             "pointer-events-auto flex max-w-full flex-col overflow-hidden border [interpolate-size:allow-keywords] border-border bg-card/95 backdrop-blur transition-[width,height,border-radius,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.9,0.3,1)]",
-            LOOK[size],
+            pill ? PILL : LOOK[size],
           )}
           style={{
-            height: HEIGHT[size],
+            height: pill ? 44 : HEIGHT[size],
             maxHeight: wide ? undefined : roomy,
           }}
         >
@@ -91,76 +97,29 @@ export function SprocketDock({
   );
 }
 
-// The closed window when nothing is going on: Sprocket's face and a box to
-// type into right away (a question, or what should change), sent with
-// Enter; ⌘J puts the cursor there.
+// The closed window when nothing is going on: a small pill, Sprocket's
+// face and "Ask anything"; a click (or ⌘J) opens the chat.
 export function SprocketAsk({
   working,
-  placeholder,
-  onSend,
-}: Readonly<{
-  working: boolean;
-  placeholder: string;
-  onSend: (text: string) => void;
-}>) {
-  const [text, setText] = useState("");
-  const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "j") {
-        event.preventDefault();
-        box.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", key);
-    return () => {
-      window.removeEventListener("keydown", key);
-    };
-  }, []);
-  const send = () => {
-    const said = text.trim();
-    if (!said) return;
-    setText("");
-    onSend(said);
-  };
+  line,
+  onOpen,
+}: Readonly<{ working: boolean; line: string; onOpen: () => void }>) {
   return (
-    <div className="flex h-full w-full flex-none items-center gap-2 pr-2.5 pl-2">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex h-full w-full flex-none items-center gap-2 pr-3 pl-1.5 text-left"
+    >
       <Face id="support" className="flex-none">
-        <KoboldHead size={34} className={cn(working && "animate-breathe")} />
+        <KoboldHead size={28} className={cn(working && "animate-breathe")} />
       </Face>
-      <textarea
-        ref={box}
-        id="sprocket-ask"
-        rows={1}
-        value={text}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            send();
-          }
-        }}
-        className="h-6 min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-6 outline-none placeholder:text-muted-foreground"
-      />
-      {text.trim() === "" ? (
-        <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-faint">
-          ⌘J
-        </kbd>
-      ) : (
-        <Button
-          size="icon-sm"
-          className="rounded-full"
-          aria-label={placeholder}
-          onClick={send}
-        >
-          <ArrowUp aria-hidden className="size-4" />
-        </Button>
-      )}
-    </div>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
+        {line}
+      </span>
+      <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-faint">
+        ⌘J
+      </kbd>
+    </button>
   );
 }
 

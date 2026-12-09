@@ -63,9 +63,8 @@ again.
 
 ## Sprocket's window
 
-The bar at the bottom of every page is a box to type into ("Ask anything,
-or say what should change…", ⌘J); Enter opens the window with Sprocket's
-answer. "Send feedback" in the sidebar and "Report this error" open the same
+The bar at the bottom of every page is a small "Ask anything" pill; a
+click (or ⌘J) opens the window on a new question, where the person types. "Send feedback" in the sidebar and "Report this error" open the same
 window, on the feedback post's talk: a wish or something wrong about Kobble
 goes to [the feedback board](feedback-board.md).
 

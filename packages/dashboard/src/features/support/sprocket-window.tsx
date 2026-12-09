@@ -55,13 +55,11 @@ function useWindowKeys(
       setSize((was) => (was === "bar" ? "window" : was));
     });
     const key = (event: KeyboardEvent) => {
-      // With nothing going on, ⌘J puts the cursor in the bar (SprocketAsk).
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.key === "j" &&
-        started.current
-      ) {
+      // ⌘J opens the window and closes it again; with nothing going on,
+      // it opens on a new question, as a click on "Ask anything" does.
+      if ((event.metaKey || event.ctrlKey) && event.key === "j") {
         event.preventDefault();
+        if (!started.current) askMode(where);
         setSize((was) => (was === "bar" ? "window" : "bar"));
       }
       if (event.key === "Escape") setSize(() => "bar");
@@ -149,7 +147,7 @@ export function SprocketWindow({
     );
   const open = size !== "bar";
   return (
-    <SprocketDock open={open} onShrink={shrink}>
+    <SprocketDock open={open} small={!telling(thread)} onShrink={shrink}>
       {open && thread ? (
         <div
           className="flex min-h-0 flex-1 flex-col motion-safe:animate-rise"
@@ -166,12 +164,9 @@ export function SprocketWindow({
           onOpen={() => {
             setSize("window");
           }}
-          onAsk={(text) => {
-            askMode(where, false);
+          onAsk={() => {
+            if (thread?.step !== "ask") askMode(where);
             setSize("window");
-            void post("/api/kobble/support", { text, page }).catch(
-              () => undefined,
-            );
           }}
         />
       )}
@@ -179,8 +174,8 @@ export function SprocketWindow({
   );
 }
 
-// The closed window: back to a feedback post half told, or a box to type
-// into right away.
+// The closed window: back to a feedback post half told, or the small
+// "Ask anything" pill that opens the chat.
 function Closed({
   thread,
   onOpen,
@@ -188,21 +183,25 @@ function Closed({
 }: Readonly<{
   thread: Thread | null;
   onOpen: () => void;
-  onAsk: (text: string) => void;
+  onAsk: () => void;
 }>) {
   if (telling(thread)) return <Bar onOpen={onOpen} />;
-  return <Ask onSend={onAsk} />;
+  return <Ask onOpen={onAsk} />;
 }
 
-// Nothing going on: a box to type into right away.
-function Ask({ onSend }: Readonly<{ onSend: (text: string) => void }>) {
+// Nothing going on: "Ask anything", or what Sprocket does while it answers.
+function Ask({ onOpen }: Readonly<{ onOpen: () => void }>) {
   const t = useTranslation().t;
   const working = useSupport()?.writing != null;
   return (
     <SprocketAsk
       working={working}
-      placeholder={t("support.askOrChange")}
-      onSend={onSend}
+      line={
+        working
+          ? t("support.answering", { name: "Sprocket" })
+          : t("support.askAnything")
+      }
+      onOpen={onOpen}
     />
   );
 }
