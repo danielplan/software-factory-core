@@ -110,25 +110,25 @@ export function Input({
   };
   const placeholder = t(`feedback.window.placeholders.${thread.step}`);
   return (
-    <PromptInput data-sprocket-answer className="mx-4 mt-2 mb-4" onSend={send}>
+    <PromptInput data-sprocket-answer className="mx-4 mb-4" onSend={send}>
       <PromptInputTextarea
         id="sprocket-input"
         autoFocus
-        rows={1}
+        rows={2}
         text={text}
         placeholder={placeholder}
         onText={onText}
         onSend={send}
-        className="max-h-32 min-h-8 py-2"
       />
-      <PromptInputFooter align="inline-end" className="pb-0">
+      <PromptInputFooter>
         <ChatSend
           busy={support?.writing != null}
           typed={text.trim() !== ""}
           onStop={() =>
             post("/api/kobble/support/stop", {}).catch(() => undefined)
           }
-          size="icon-sm"
+          size="pill-sm"
+          className="ml-auto"
           label={t("feedback.window.sendMessage")}
         />
       </PromptInputFooter>

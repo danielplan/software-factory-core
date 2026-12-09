@@ -42,7 +42,7 @@ export function TinkerSaid({
   const working = now === "working";
   if (now === "done") return <Done job={job} page={page} />;
   return (
-    <Message className="max-w-[94%] text-[12.5px]">
+    <Message className="max-w-[94%] text-[13px]">
       <MemberAvatar>
         <KoboldHead
           size={26}

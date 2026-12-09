@@ -8,10 +8,14 @@
 
 import { useTranslation } from "react-i18next";
 
-import { Chat, ChatTurn } from "@/components/ai-elements/chat";
+import {
+  Chat,
+  ChatMine,
+  ChatStatus,
+  ChatTheirs,
+  ChatTurn,
+} from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { Message, MessageContent } from "@/components/ui/message";
 import { partsOf, proposalsIn } from "@/lib/persona-proposal";
 
 import { PersonaCard } from "./persona-card";
@@ -46,19 +50,11 @@ export function Messages({
     (message) => !message.mine && proposalsIn(message.text).length > 0,
   );
   return (
-    <Chat className="gap-3 px-4 py-3 text-[13px] leading-relaxed">
+    <Chat>
       {messages.map((message, at) => (
         <ChatTurn key={at} id={String(at)} mine={message.mine}>
           {message.mine ? (
-            <Message align="end" className="text-[13px]">
-              <MessageContent>
-                <Bubble align="end" variant="muted" className="max-w-[85%]">
-                  <BubbleContent className="rounded-lg bg-surface px-3 py-1.5 text-[13px]">
-                    {message.text}
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
+            <ChatMine>{message.text}</ChatMine>
           ) : (
             <SprocketSaid
               text={message.text}
@@ -70,9 +66,13 @@ export function Messages({
       ))}
       {writing != null && (
         <ChatTurn id="writing">
-          <div className="grid gap-3 text-muted-foreground">
-            {writing ? <Written text={writing} /> : status}
-          </div>
+          {writing ? (
+            <div className="grid max-w-[94%] gap-2 text-muted-foreground">
+              <Written text={writing} />
+            </div>
+          ) : (
+            <ChatStatus>{status}</ChatStatus>
+          )}
         </ChatTurn>
       )}
     </Chat>
@@ -90,28 +90,26 @@ function SprocketSaid({
 }>) {
   const t = useTranslation().t;
   return (
-    <Message className="text-[13px]">
-      <MessageContent className="gap-3">
-        {partsOf(text).map((part, at) =>
-          "proposal" in part ? (
-            <PersonaCard
-              key={at}
-              proposal={part.proposal}
-              onAdd={
-                onSay &&
-                (() =>
-                  onSay(t("support.persona.yes", { name: part.proposal.name })))
-              }
-              onChange={onChange}
-            />
-          ) : (
-            <div key={at} className="self-start">
-              <Markdown text={part.text} />
-            </div>
-          ),
-        )}
-      </MessageContent>
-    </Message>
+    <ChatTheirs>
+      {partsOf(text).map((part, at) =>
+        "proposal" in part ? (
+          <PersonaCard
+            key={at}
+            proposal={part.proposal}
+            onAdd={
+              onSay &&
+              (() =>
+                onSay(t("support.persona.yes", { name: part.proposal.name })))
+            }
+            onChange={onChange}
+          />
+        ) : (
+          <div key={at} className="self-start">
+            <Markdown text={part.text} />
+          </div>
+        ),
+      )}
+    </ChatTheirs>
   );
 }
 

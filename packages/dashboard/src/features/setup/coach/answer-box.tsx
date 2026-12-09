@@ -98,26 +98,53 @@ function Reply({
         text={text}
         autoFocus
         placeholder={placeholder}
-        className={cn("text-[15px]", big && "text-base")}
+        className={cn(big && "text-base")}
         onText={setText}
         onSend={send}
       />
-      <PromptInputFooter
-        align={big ? "block-end" : "inline-end"}
-        className={cn(big && "justify-end", !big && "pb-0")}
-      >
-        <Buttons canSend={!working && text.trim() !== ""} onTalk={onTalk} />
+      <PromptInputFooter className={cn(big && "justify-end")}>
+        <Buttons
+          canSend={!working && text.trim() !== ""}
+          big={big}
+          onTalk={onTalk}
+        />
       </PromptInputFooter>
     </PromptInput>
   );
 }
 
-// Talk and Send (at the right, below a big box).
+// Talk and Send: below a big box at the right; in Sprocket's window, as in
+// every chat with a kobold (Talk at the left, Send at the right).
 function Buttons({
   canSend,
+  big,
   onTalk,
-}: Readonly<{ canSend: boolean; onTalk: () => void }>) {
+}: Readonly<{ canSend: boolean; big: boolean; onTalk: () => void }>) {
   const t = useTranslation().t;
+  if (!big)
+    return (
+      <>
+        <Button
+          type="button"
+          size="pill-sm"
+          variant="ring"
+          aria-label={t("setup.coach.talk")}
+          title={t("setup.coach.talkTitle")}
+          onClick={onTalk}
+        >
+          <Mic aria-hidden className="size-4" />
+        </Button>
+        <Button
+          type="submit"
+          size="pill-sm"
+          aria-label={t("setup.coach.send")}
+          className="ml-auto"
+          disabled={!canSend}
+        >
+          <ArrowUp aria-hidden className="size-4" />
+        </Button>
+      </>
+    );
   return (
     <span className="flex items-center gap-2">
       <IconAction

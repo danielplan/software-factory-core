@@ -1,8 +1,10 @@
 // Small pieces of the chat: the quick replies, one per row (the shared
 // Choices, decision 0044), and the kobold thinking.
 
+import { useTranslation } from "react-i18next";
+
+import { ChatStatus } from "@/components/ai-elements/chat";
 import { Choices } from "@/components/ai-elements/choices";
-import { KoboldHead } from "@/components/kobold-face";
 
 export function Chips({
   choices,
@@ -28,19 +30,8 @@ export function Chips({
   );
 }
 
+// The kobold thinking: the same line as in every chat with a kobold.
 export function Thinking() {
-  return (
-    <div className="flex items-center gap-2 self-start text-muted-foreground motion-safe:animate-rise">
-      <KoboldHead size={18} className="motion-safe:animate-bob" />
-      <span className="flex gap-1">
-        {[0, 1, 2].map((at) => (
-          <span
-            key={at}
-            className="size-1.5 rounded-full bg-current motion-safe:animate-breathe"
-            style={{ animationDelay: `${String(at * 0.2)}s` }}
-          />
-        ))}
-      </span>
-    </div>
-  );
+  const t = useTranslation().t;
+  return <ChatStatus>{t("support.thinking")}</ChatStatus>;
 }

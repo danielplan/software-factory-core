@@ -43,7 +43,7 @@ export function ExpertSaid({
 function Member({ children }: Readonly<{ children: ReactNode }>) {
   const t = useTranslation().t;
   return (
-    <Message className="w-full max-w-[94%] text-[12.5px]">
+    <Message className="w-full max-w-[94%] text-[13px]">
       <MemberAvatar>
         <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
       </MemberAvatar>
