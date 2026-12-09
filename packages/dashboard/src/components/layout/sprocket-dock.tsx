@@ -26,8 +26,11 @@ const LOOK: Record<DockSize, string> = {
     "w-[30rem] rounded-[20px] bg-card shadow-[0_30px_70px_-22px_rgb(20_24_36/0.36)]",
   wide: "w-[min(940px,calc(100vw-16rem))] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
 };
+// Its corners are as round as half its height, not rounded-full: growing
+// into the window, they shrink to the window's 20px instead of passing
+// through a circle.
 const PILL =
-  "w-[15rem] rounded-full shadow-[0_8px_24px_-12px_rgb(20_24_36/0.3),0_0_0_4px_rgb(255_255_255/0.5)] hover:border-[#d4d4da]";
+  "w-[15rem] rounded-[22px] shadow-[0_8px_24px_-12px_rgb(20_24_36/0.3),0_0_0_4px_rgb(255_255_255/0.5)] hover:border-[#d4d4da]";
 const HEIGHT: Record<DockSize, number | string> = {
   bar: 56,
   window: "auto",
@@ -82,7 +85,10 @@ export function SprocketDock({
         <section
           aria-label="Sprocket"
           className={cn(
-            "pointer-events-auto flex max-w-full flex-col overflow-hidden border [interpolate-size:allow-keywords] border-border bg-card/95 backdrop-blur transition-[width,height,border-radius,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.9,0.3,1)]",
+            "pointer-events-auto flex max-w-full flex-col overflow-hidden border [interpolate-size:allow-keywords] border-border bg-card/95 backdrop-blur transition-[width,height,border-radius,box-shadow] ease-[cubic-bezier(0.2,0.9,0.3,1)] motion-reduce:transition-none",
+            // Opening takes its time; closing is quick, so the bar is
+            // back before the page is looked at again.
+            open ? "duration-[420ms]" : "duration-[260ms]",
             pill ? PILL : LOOK[size],
           )}
           style={{
@@ -108,7 +114,9 @@ export function SprocketAsk({
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-full w-full flex-none items-center gap-2 pr-3 pl-1.5 text-left"
+      className="flex h-full w-full flex-none items-center gap-2 pr-3 pl-1.5 text-left motion-safe:animate-rise"
+      // In once the window has shrunk back to the bar.
+      style={{ animationDelay: "160ms" }}
     >
       <Face id="support" className="flex-none">
         <KoboldHead size={28} className={cn(working && "animate-breathe")} />

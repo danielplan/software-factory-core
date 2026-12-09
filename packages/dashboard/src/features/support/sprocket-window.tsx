@@ -59,7 +59,7 @@ function useWindowKeys(
       // it opens on a new question, as a click on "Ask anything" does.
       if ((event.metaKey || event.ctrlKey) && event.key === "j") {
         event.preventDefault();
-        if (!started.current) askMode(where);
+        if (!started.current) askMode(where, "now");
         setSize((was) => (was === "bar" ? "window" : "bar"));
       }
       if (event.key === "Escape") setSize(() => "bar");
@@ -165,7 +165,7 @@ export function SprocketWindow({
             setSize("window");
           }}
           onAsk={() => {
-            if (thread?.step !== "ask") askMode(where);
+            if (thread?.step !== "ask") askMode(where, "now");
             setSize("window");
           }}
         />
