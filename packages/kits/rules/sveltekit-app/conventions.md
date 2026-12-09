@@ -96,7 +96,9 @@ with the owner's agreement. Inline lint-disabling comments are refused.
 - **Vitest** for logic and load functions; **Testing Library** for Svelte
   components where a component holds behaviour.
 - **Playwright** click-throughs against the running app for whole journeys,
-  on a database of their own.
+  on a database of their own: what a person makes, changes or finds. How a
+  page looks, its animations and pages that only show things are checked by
+  eye in the run, not by a click-through, and no test takes screenshots.
 - **One browser**: click-throughs run in Chromium only, in `verify` and
   everywhere the factory runs them. No other browser or device project is
   added to `verify`; a team that wants one runs it on purpose, by its own
