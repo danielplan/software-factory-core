@@ -25,8 +25,7 @@ import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
 import { withOwnBranch } from "./own-branch.ts";
 import type { MakerTools } from "./maker-tools.ts";
-import type { Way } from "./deeper.ts";
-import type { Started } from "./makers.ts";
+import type { MakeAsked, Started } from "./makers.ts";
 import {
   beingMadeIn,
   lookNow,
@@ -42,7 +41,7 @@ import { prototypeOf, markedIn } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { cutOffAsks } from "./cut-off.ts";
-import { keepChangeAsked } from "./change-asked.ts";
+import { type ChangeAsked, keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { TestHolds } from "./test-wait.ts";
@@ -141,7 +140,7 @@ export class ExplorationPrototypes {
   // One way without a choice is a prototype of that way alone.
   make(
     exploration: Exploration,
-    from: string | Way,
+    from: MakeAsked[0],
     keys: string[],
     opens?: string,
     start?: string,
@@ -297,9 +296,11 @@ export class ExplorationPrototypes {
   // Change: the kobold changes a prototype as asked, in its copy, a new
   // commit on its branch; it keeps running, and its page reloads as the
   // kobold changes it.
-  change(exploration: Exploration, key: string, request: string): ChangeStart {
-    keepChangeAsked(this.options.store(), exploration.id, key, request);
-    return this.run(exploration, key, request);
+  // One variant's change marks it worked on (worked-variants.ts).
+  change(exploration: Exploration, key: string, ...asked: ChangeAsked) {
+    const store = this.options.store();
+    const words = keepChangeAsked(store, exploration.id, key, ...asked);
+    return this.run(exploration, key, words);
   }
 
   // A maker run on a prototype already there (a change, a variant added,

@@ -34,6 +34,7 @@ import { CONCEPT_TOOL } from "./concept-tool.ts";
 import { FROM, fromOf } from "./from-input.ts";
 import { addPageTool, type PageAsked } from "./page-tool.ts";
 import { addTryTool, type TryPrototype } from "./try-tool.ts";
+import { addChangePrototype } from "./change-tool.ts";
 
 export type BoardTools = {
   token: string;
@@ -50,7 +51,12 @@ export type BoardTools = {
   // Starts making the prototype of a choice's option, or changing one (a
   // bigger change: a new screen, layout or step).
   make: (...asked: MakeAsked) => string;
-  change: (prototype: string, change: string, bigger: boolean) => string;
+  change: (
+    prototype: string,
+    change: string,
+    bigger: boolean,
+    variant?: string,
+  ) => string;
   another: (
     prototype: string,
     way: { name: string; difference: string },
@@ -261,58 +267,6 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
   );
   addChangePrototype(server, on);
   addTryTool(server, on.tryPrototype);
-}
-
-// Change a prototype: in place, or as a new idea beside it (decision 0037).
-function addChangePrototype(server: McpServer, on: BoardTools): void {
-  server.registerTool(
-    "change_prototype",
-    {
-      description:
-        "Change a prototype that is already on the board, as the team asks; the maker changes it in its copy in a few minutes and the board shows it running again. Decide yourself whether it is a change or a new idea, by one test: would the team ever want to compare it with what is there now? No: a change (a fix, a word, a colour, a threshold, Fix it from the Expert), made in place on the idea they are on (name the variant when it is one variant's). Yes: a new idea (newIdea, with a short name), made beside the one they are on so they compare both running; four at most. Say which in one line (\"I'll try this as a new idea next to A\"). Use it whenever the team wants a prototype different; a note does not change it.",
-      inputSchema: {
-        prototype: z.string().describe("The prototype's letter (A, A2 …)."),
-        change: z
-          .string()
-          .min(1)
-          .describe(
-            "What to change, in the team's words, complete; for a new idea, how it differs, complete enough for the maker.",
-          ),
-        bigger: z
-          .boolean()
-          .optional()
-          .describe(
-            "True for a bigger change: a new screen, layout or step (a few minutes); false or none for a small one (a word, a colour, a button moved).",
-          ),
-        newIdea: z
-          .boolean()
-          .optional()
-          .describe(
-            "True when it is a new idea to compare with the one the team is on, made beside it; false or none for a change in place.",
-          ),
-        idea: z
-          .string()
-          .min(1)
-          .max(60)
-          .optional()
-          .describe("The new idea's short name, a few words (with newIdea)."),
-      },
-    },
-    (args) =>
-      toolAnswer(() =>
-        args.newIdea === true
-          ? on.another(args.prototype, {
-              name: args.idea ?? firstWords(args.change),
-              difference: args.change,
-            })
-          : on.change(args.prototype, args.change, args.bigger === true),
-      ),
-  );
-}
-
-// A new idea's name when none was given: its first few words.
-function firstWords(words: string): string {
-  return words.trim().split(/\s+/).slice(0, 5).join(" ");
 }
 
 export async function answerBoardTools(

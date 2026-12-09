@@ -2,7 +2,8 @@
 // computer's 1280 × 800 shrunk to fit its card, or a phone's 390 × 844 in a
 // phone's frame), so the app shows its real layout and can be used there.
 // Bigger opens it in the prototype panel over the board (prototype-stage.tsx),
-// the chat staying beside it: a computer's page fills the panel; a phone app
+// the chat staying beside it: a computer's page fills the panel, zoomed in a
+// little (pageZoom); a phone app
 // is at its own size in its phone's frame, made smaller as a whole when the
 // panel is not tall enough, so the app keeps its layout (never a shorter
 // phone, which hid what is at the bottom).
@@ -79,15 +80,56 @@ export function LiveScreen({
           {frame.phone ? (
             <BiggerPhone url={url} title={title} frame={frame} />
           ) : (
-            <iframe
-              title={title}
-              src={url}
-              className="size-full rounded-lg border-0 shadow-[0_0_0_1px_var(--line-soft)]"
-            />
+            <BiggerPage url={url} title={title} />
           )}
         </PrototypePanel>
       )}
     </>
+  );
+}
+
+// How much bigger a computer's page shows in the panel, so it is not tiny
+// on a wide screen; less when the panel is narrow, so the page still lays
+// out at least this wide (never smaller than its own size).
+const PAGE_ZOOM = 1.25;
+const NARROWEST_PAGE = 1024;
+
+function pageZoom(panelWidth: number): number {
+  return Math.max(1, Math.min(PAGE_ZOOM, panelWidth / NARROWEST_PAGE));
+}
+
+// A computer's page filling the panel, zoomed in a little.
+function BiggerPage({ url, title }: Readonly<{ url: string; title: string }>) {
+  const [width, setWidth] = useState(0);
+  const measured = useCallback((box: HTMLDivElement | null) => {
+    if (!box) return;
+    const watch = new ResizeObserver(() => {
+      setWidth(box.clientWidth);
+    });
+    watch.observe(box);
+    setWidth(box.clientWidth);
+    return () => {
+      watch.disconnect();
+    };
+  }, []);
+  const zoom = pageZoom(width);
+  const share = `${String(100 / zoom)}%`;
+  return (
+    <div
+      ref={measured}
+      className="size-full overflow-hidden rounded-lg shadow-[0_0_0_1px_var(--line-soft)]"
+    >
+      <iframe
+        title={title}
+        src={url}
+        className="origin-top-left border-0 bg-card"
+        style={{
+          width: share,
+          height: share,
+          transform: `scale(${String(zoom)})`,
+        }}
+      />
+    </div>
   );
 }
 

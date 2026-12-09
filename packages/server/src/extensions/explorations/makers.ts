@@ -37,7 +37,12 @@ export type Makers = {
   make: (id: string, ...asked: MakeAsked) => Started;
   // A prototype changed in its copy (now, or once its maker is done);
   // another way added as a variant (its letter).
-  change: (id: string, prototype: string, change: string) => ChangeStart;
+  change: (
+    id: string,
+    prototype: string,
+    change: string,
+    variant?: string,
+  ) => ChangeStart;
   another: (id: string, prototype: string, way: Way) => Started;
   // The kept variant as the base, new ones refining it (their letters).
   deeper: (id: string, prototype: string, keep: string, ways: Way[]) => Dug;

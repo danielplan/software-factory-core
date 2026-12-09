@@ -41,7 +41,11 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   **Choose this one** (these are the prototype's variants), in one row with
   Open and the phone as icons whose words show on hover. The prototype is
   still one thing: moving a card moves it
-  ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). Keeping one keeps it as the baseline, as Doodle's
+  ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). A variant the team worked on alone (every change asked
+  since the variants were made named it, Doodle's `variant` on
+  `change_prototype`) is kept by itself after 15 quiet minutes, the others
+  going as below; Doodle hears why (`worked-variants.ts`,
+  [decision 0065](../../decisions/0065-the-variant-worked-on-is-kept.md)). Keeping one keeps it as the baseline, as Doodle's
   `keep_variant` does: the others go, with their code, in one short Tinker
   run; the choice they answer is marked with it (when they answer one), and what was picked over
   what sits on the idea kept once the team goes on from it. When the idea kept is the new one, the idea
@@ -50,7 +54,9 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   (its code comes back as a commit on top, so git keeps everything). So
   the board only ever shows the path the team is on and the ideas compared
   now. Only the live ideas run (**Open**, **On your phone**, **Bigger**:
-  the prototype over the board's part of the page, "Prototype" and its
+  the prototype over the board's part of the page, a computer's page
+  zoomed in a little (125%, less on a narrow panel so it still lays out
+  1024 px wide), "Prototype" and its
   name on top, closed by its X or Escape, with the chat beside it still in
   view and in use, `prototype-stage.tsx`); the ones
   before are small pictures. Past four ideas on the path, the oldest fold

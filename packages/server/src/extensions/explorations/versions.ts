@@ -73,7 +73,9 @@ export function withVariant(
     name: way.name.trim(),
     difference: way.difference.trim(),
   };
-  return { made: { ...made, variants: [...now, variant] }, key };
+  const added: Made = { ...made, variants: [...now, variant] };
+  delete added.workedOn;
+  return { made: added, key };
 }
 
 // The address that shows a prototype where the change is (the page it
@@ -222,6 +224,7 @@ function newQuestion(
   const rest: Made = { ...ongoing };
   delete rest.changes;
   delete rest.states;
+  delete rest.workedOn;
   const made: Made = {
     ...rest,
     tests: [],
