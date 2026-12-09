@@ -15,12 +15,17 @@ import {
   ChatTheirs,
   ChatTurn,
 } from "@/components/ai-elements/chat";
+import { SentPictures } from "@/components/chat-pictures";
 import { Markdown } from "@/components/markdown";
 import { partsOf, proposalsIn } from "@/lib/persona-proposal";
 
 import { PersonaCard } from "./persona-card";
 
-export type Said = { mine: boolean; text: string };
+export type Said = { mine: boolean; text: string; pictures?: string[] };
+
+// Where the page gets a picture put in Sprocket's chat.
+const pictureAddress = (name: string) =>
+  `/api/kobble/support/picture?name=${encodeURIComponent(name)}`;
 
 // The box to answer in, beside the messages (sprocket-input.tsx and the
 // setup coach's box): a card's Change puts the cursor there.
@@ -54,7 +59,18 @@ export function Messages({
       {messages.map((message, at) => (
         <ChatTurn key={at} id={String(at)} mine={message.mine}>
           {message.mine ? (
-            <ChatMine>{message.text}</ChatMine>
+            <ChatMine
+              above={
+                message.pictures && (
+                  <SentPictures
+                    pictures={message.pictures}
+                    address={pictureAddress}
+                  />
+                )
+              }
+            >
+              {message.text.trim() ? message.text : null}
+            </ChatMine>
           ) : (
             <SprocketSaid
               text={message.text}

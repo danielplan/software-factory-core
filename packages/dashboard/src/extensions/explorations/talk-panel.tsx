@@ -4,7 +4,6 @@
 // kobold. It changes the board while it talks. The panel it
 // sits in: side-panel.tsx.
 
-import { Mic } from "lucide-react";
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +14,7 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
-import { Button } from "@/components/ui/button";
+import { TalkButton } from "@/components/talk-button";
 import { cn } from "@/lib/utils";
 
 import { showsVoice } from "@/lib/voice/call";
@@ -222,17 +221,7 @@ function TypeBox({
       <PromptInputFooter>
         <PictureButton pictures={pictures} />
         <ExpertChip on={expert} />
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          aria-label={t("explore.talk.outLoud")}
-          title={t("explore.talk.outLoud")}
-          className="ml-auto rounded-full text-muted-foreground"
-          onClick={onTalk}
-        >
-          <Mic aria-hidden className="size-4" />
-        </Button>
+        <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
         <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
     </PromptInput>

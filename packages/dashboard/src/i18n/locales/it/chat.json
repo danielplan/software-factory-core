@@ -16,5 +16,13 @@
     "none": "Nessuna di queste",
     "pickAny": "Scegli quante vuoi",
     "answered": "Risposto"
-  }
+  },
+  "pictures": {
+    "add": "Aggiungi un'immagine",
+    "remove": "Togli l'immagine",
+    "one": "Immagine {{n}}",
+    "only": "Nella chat vanno solo immagini: PNG, JPEG, GIF o WebP, fino a 3,7 MB.",
+    "unreadable": "Non riesco a leggere il file."
+  },
+  "talk": "Parla a voce"
 }

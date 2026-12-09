@@ -9,6 +9,7 @@ import type { SupportView as Served } from "../../../../server/src/kobble/suppor
 const messageSchema = z.object({
   from: z.enum(["kobold", "you"]),
   text: z.string(),
+  pictures: z.array(z.string()).optional(),
 });
 
 export const supportViewSchema = z.object({

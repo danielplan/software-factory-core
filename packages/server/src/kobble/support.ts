@@ -14,8 +14,13 @@ import { join } from "node:path";
 import type { Claude } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
-import type { Route } from "../http.ts";
-import { field, optionalText } from "../asked.ts";
+import { extname } from "node:path";
+
+import { FileAnswer, type Route } from "../http.ts";
+import { asked, optionalText, text } from "../asked.ts";
+import { PICTURE_TYPES } from "../coach/pictures.ts";
+import { Refused } from "../refused.ts";
+import { SupportPictures } from "./support-pictures.ts";
 import { Talk } from "../coach/talk.ts";
 import { plugsGuide, type SupportPlug } from "./support-plug.ts";
 import type { SupportTools } from "./support-tools.ts";
@@ -28,7 +33,8 @@ const RIGHTS = {
 };
 
 export type SupportView = {
-  messages: { from: "kobold" | "you"; text: string }[];
+  // A message of the person's may carry pictures (support-pictures.ts).
+  messages: { from: "kobold" | "you"; text: string; pictures?: string[] }[];
   writing: string | null;
   activity: string | null;
   problem: string | null;
@@ -48,6 +54,8 @@ type SupportOptions = {
   plugs: () => SupportPlug[];
   // The guides the team's own extensions bring Sprocket.
   guides: () => { title: string; file: string }[];
+  // The factory's folder, where pictures put in the chat are kept.
+  factory: string;
 };
 
 export class SupportTalk {
@@ -56,9 +64,11 @@ export class SupportTalk {
   private went: SupportView["went"] = null;
   private joined: SupportView["joined"] = null;
   private readonly options: SupportOptions;
+  readonly pictures: SupportPictures;
 
   constructor(options: SupportOptions) {
     this.options = options;
+    this.pictures = new SupportPictures(options.factory);
     this.talk = this.fresh();
   }
 
@@ -71,6 +81,7 @@ export class SupportTalk {
       messages: this.talk.messages.map((m) => ({
         from: m.from === "coach" ? "kobold" : "you",
         text: m.text,
+        ...(m.pictures ? { pictures: m.pictures } : {}),
       })),
       writing: this.talk.writing,
       activity: this.talk.activity,
@@ -80,13 +91,15 @@ export class SupportTalk {
     };
   }
 
-  // A question, from the page the person is on; answered in the background.
-  say(text: string, page: string | null): void {
-    const said = this.talk.heard(text);
+  // A question, from the page the person is on, with the pictures it
+  // brought (their file names); answered in the background.
+  say(text: string, page: string | null, pictures: string[] = []): void {
+    const seen = this.pictures.line(pictures);
+    const said = this.talk.heard(text, seen, pictures);
     this.options.onChange();
     if (said === null) return;
     const where = page ? `\n\n(They are on the ${page} page.)` : "";
-    void this.talk.answer(`${said}${where}`, undefined, {
+    void this.talk.answer(`${said}${seen}${where}`, undefined, {
       ...RIGHTS,
       instructions: inLanguage(this.instructions()),
     });
@@ -154,8 +167,18 @@ export function supportRoutes(support: SupportTalk): Record<string, Route> {
   return {
     "GET /api/kobble/support": () => support.view(),
     "POST /api/kobble/support": (body) => {
-      support.say(field(body, "text"), optionalText(body, "page") ?? null);
+      const pictures = support.pictures.save(body);
+      support.say(
+        text(body, "text"),
+        optionalText(body, "page") ?? null,
+        pictures,
+      );
       return support.view();
+    },
+    "GET /api/kobble/support/picture": (_body, url) => {
+      const file = support.pictures.file(asked(url, "name", "picture"));
+      if (!file) throw new Refused("There is no such picture.");
+      return new FileAnswer(file, PICTURE_TYPES[extname(file)] ?? "image/png");
     },
     "POST /api/kobble/support/stop": () => {
       support.stop();

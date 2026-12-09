@@ -15,5 +15,13 @@
     "none": "Nichts davon",
     "pickAny": "Beliebig viele wählen",
     "answered": "Beantwortet"
-  }
+  },
+  "pictures": {
+    "add": "Bild hinzufügen",
+    "remove": "Bild entfernen",
+    "one": "Bild {{n}}",
+    "only": "In den Chat passen nur Bilder: PNG, JPEG, GIF oder WebP, bis 3,7 MB.",
+    "unreadable": "Die Datei konnte nicht gelesen werden."
+  },
+  "talk": "Laut sprechen"
 }

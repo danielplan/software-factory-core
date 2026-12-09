@@ -8,6 +8,7 @@ import {
   PromptInputFooter,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
+import { TalkButton } from "@/components/talk-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { showsVoice } from "@/lib/voice/call";
@@ -124,17 +125,7 @@ function Buttons({
   if (!big)
     return (
       <>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          aria-label={t("setup.coach.talk")}
-          title={t("setup.coach.talkTitle")}
-          className="ml-auto rounded-full text-muted-foreground"
-          onClick={onTalk}
-        >
-          <Mic aria-hidden className="size-4" />
-        </Button>
+        <TalkButton onTalk={onTalk} label={t("setup.coach.talk")} />
         <Button
           type="submit"
           size="icon-sm"
