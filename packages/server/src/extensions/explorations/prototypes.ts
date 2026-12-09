@@ -25,6 +25,7 @@ import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
 import { withOwnBranch } from "./own-branch.ts";
 import type { MakerTools } from "./maker-tools.ts";
+import type { Way } from "./deeper.ts";
 import type { Started } from "./makers.ts";
 import {
   beingMadeIn,
@@ -37,7 +38,8 @@ import {
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { makingFailed } from "./making-failed.ts";
 
-import { prototypeOf, choicePrototype, markedIn } from "./versions.ts";
+import { prototypeOf, markedIn } from "./versions.ts";
+import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { cutOffAsks } from "./cut-off.ts";
 import { keepChangeAsked } from "./change-asked.ts";
@@ -136,21 +138,20 @@ export class ExplorationPrototypes {
   // It goes on the board at once, joined to the choice by an arrow, and the
   // kobold makes it in the background; when the choice has one already,
   // the options not made yet are added to it (after a test of it, too).
+  // One way without a choice is a prototype of that way alone.
   make(
     exploration: Exploration,
-    choice: string,
+    from: string | Way,
     keys: string[],
     opens?: string,
     start?: string,
   ): Started & { board: Board } {
     const store = this.options.store();
-    const planned = choicePrototype(
-      store.board(exploration.id),
-      exploration.id,
-      choice,
+    const planned = plannedFrom(store.board(exploration.id), exploration.id, {
+      from,
       keys,
-      opens,
-    );
+      ...(opens ? { opens } : {}),
+    });
     if (planned.change)
       notWhileMade(this.mode.runOf(exploration.id, planned.key));
     const saved = store.saveBoard(

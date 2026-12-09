@@ -229,7 +229,8 @@ test("a .gitignore the factory added lines to here does not stop an update that 
   writeFileSync(join(folder, "factory", ".gitignore"), "mine/\n");
   merge("factory/.gitignore", "theirs/");
   await updates.update();
-  assert.deepEqual(updates.state.blocked?.files, ["factory/.gitignore"]);
+  const { state } = updates;
+  assert.deepEqual(state.blocked?.files, ["factory/.gitignore"]);
 });
 
 test("without GitHub it says so and changes nothing", async () => {

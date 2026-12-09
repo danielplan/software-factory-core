@@ -197,7 +197,7 @@ export class ExplorationTalks {
       talk,
       this.window.has(id)
         ? WINDOW_START
-        : "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first (two ways when there is a real choice, else the one obvious way and why), and ask what matters most.",
+        : "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first when there is a real one (two ways or more; when there is one obvious way, no choice: that way and why), and ask what matters most.",
     );
   }
 

@@ -54,7 +54,7 @@ export function freeKey(board: Board, key: string): string {
   }
 }
 
-function prototypeBranch(exploration: string, key: string): string {
+export function prototypeBranch(exploration: string, key: string): string {
   return `proto/${exploration}-${key.toLowerCase()}`;
 }
 
@@ -192,7 +192,7 @@ export function choicePrototype(
 
 // The exploration's one prototype (one copy of the code): the newest with
 // variants; older boards may have prototypes without.
-function explorationPrototype(board: Board): Made | null {
+export function explorationPrototype(board: Board): Made | null {
   const all = board.things.filter(
     (one): one is Made => one.kind === "prototype" && Boolean(one.variants),
   );

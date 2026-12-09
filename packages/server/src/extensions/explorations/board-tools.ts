@@ -16,6 +16,7 @@ import { z } from "zod";
 
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
 import { answerMcp, toolAnswer } from "../../mcp.ts";
+import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import type { Option, Point } from "./board-things.ts";
 import { addWorldTools } from "./world-tools.ts";
@@ -208,15 +209,37 @@ function serverFor(on: BoardTools): McpServer {
   return server;
 }
 
-// Making a choice's option's prototype, and changing one.
+// A choice's id, or the one way: exactly one of them.
+function madeFrom(args: { choice?: string; way?: Way }): string | Way {
+  if (args.choice && args.way)
+    throw new Refused("Give a choice or one way, not both.");
+  const from = args.choice ?? args.way;
+  if (!from) throw new Refused("Give the choice, or the one way (way).");
+  return from;
+}
+
+// Making the prototype (of a choice, or of one way), and changing one.
 function addPrototypeTools(server: McpServer, on: BoardTools): void {
   server.registerTool(
     "make_prototype",
     {
       description:
-        "Start making a choice's prototype: one prototype with its options as variants (all of them unless you name some), made at once in one copy of the code in a few minutes. It appears on the board at once; the team switches between the variants on the board. Calling it again for options not made yet adds them as variants. An exploration has one prototype: for a new choice, its options replace the variants, on top of the variant shown so far. Say in one line what you started.",
+        "Start making the exploration's prototype, made in its one copy of the code in a few minutes; it appears on the board at once. Of a choice (choice): its options as variants (all of them unless you name some), the team switches between them on the board; calling it again for options not made yet adds them as variants; for a new choice, its options replace the variants, on top of the variant shown so far. When there is one obvious way, give that way instead (way) and draw no choice: the prototype is that way alone, and another idea next to it is change_prototype with newIdea. Say in one line what you started.",
       inputSchema: {
-        choice: z.string().describe("The choice's id (choice-1)."),
+        choice: z
+          .string()
+          .optional()
+          .describe("The choice's id (choice-1); or give way instead."),
+        way: z
+          .object({
+            name: z.string().min(1).describe("A short name for the way."),
+            difference: z
+              .string()
+              .min(1)
+              .describe("What it is, complete enough for the maker."),
+          })
+          .optional()
+          .describe("The one obvious way, when there is no choice to make."),
         options: z
           .array(z.string())
           .optional()
@@ -233,7 +256,7 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
     },
     (args) =>
       toolAnswer(() =>
-        on.make(args.choice, args.options ?? [], args.opens, args.start),
+        on.make(madeFrom(args), args.options ?? [], args.opens, args.start),
       ),
   );
   addChangePrototype(server, on);
