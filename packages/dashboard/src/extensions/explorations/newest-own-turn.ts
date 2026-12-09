@@ -7,7 +7,7 @@
 // ("@Expert …") does not pin it either: the chat stays at its end, where
 // the Expert's looking shows, with no empty room under the question.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function useNewestOwnTurn(
   messages: readonly { from: string; text?: string }[],
@@ -16,4 +16,20 @@ export function useNewestOwnTurn(
   const newest = messages.findLastIndex((message) => message.from === "you");
   if (newest >= 0 && messages[newest]?.text?.startsWith("@Expert")) return -1;
   return newest >= atOpen ? newest : -1;
+}
+
+// Calls back each time the person says something new, however it was said
+// (typed, a tapped answer, a voice turn): what they attached for their next
+// message is then said and comes off the box. A tapped answer used to leave
+// it attached to every turn after.
+export function useOnOwnTurn(
+  messages: readonly { from: string }[],
+  clear: (none: string[]) => void,
+): void {
+  const own = messages.filter((message) => message.from === "you").length;
+  const seen = useRef(own);
+  useEffect(() => {
+    if (own > seen.current) clear([]);
+    seen.current = own;
+  }, [own, clear]);
 }
