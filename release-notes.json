@@ -1,6 +1,108 @@
 {
   "releases": [
     {
+      "version": "0.15.19",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "The builder starts building much sooner.",
+            "text": "Before choosing what to build, the builder read the whole board again for every open card, so after a restart it could sit idle for several minutes. It now reads the board once per round."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ask before long cards at 120 minutes.",
+            "text": "A hand-off is now kept for later, and may be split into parts, only when it is estimated over 120 minutes instead of 60. A team that set its own value keeps it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tests at the cheapest level.",
+            "text": "Builders check each thing at the cheapest level that shows it works and take screenshots with the browser, never inside tests, so a factory's checks stay quick."
+          },
+          {
+            "kind": "New",
+            "title": "A prototype of one way needs no choice.",
+            "text": "When there is one obvious way, Doodle makes its prototype without putting a choice with one answer on the board."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle's quick question shows above its answers.",
+            "text": "Quick answers no longer appear without their question, and Doodle stops pointing at Open the canvas."
+          },
+          {
+            "kind": "New",
+            "title": "The variant worked on alone is kept.",
+            "text": "When the team has changed only one variant for 15 quiet minutes, it is kept like Choose this one; going back brings the others back. Bigger also shows a web prototype at 125%."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Il builder inizia a costruire molto prima.",
+            "text": "Prima di scegliere cosa costruire, il builder rileggeva tutta la board per ogni card aperta, quindi dopo un riavvio poteva restare fermo per diversi minuti. Ora legge la board una volta per giro."
+          },
+          {
+            "kind": "Changed",
+            "title": "Chiedere prima delle card lunghe a 120 minuti.",
+            "text": "Un passaggio viene tenuto per dopo, e può essere diviso in parti, solo quando è stimato oltre 120 minuti invece di 60. Un team che ha impostato un proprio valore lo mantiene."
+          },
+          {
+            "kind": "Changed",
+            "title": "Test al livello più economico.",
+            "text": "I builder controllano ogni cosa al livello più economico che mostra che funziona e fanno gli screenshot con il browser, mai dentro i test, così i controlli di una factory restano rapidi."
+          },
+          {
+            "kind": "New",
+            "title": "Un prototipo di una sola strada non ha bisogno di una scelta.",
+            "text": "Quando c'è una sola strada ovvia, Doodle fa il prototipo senza mettere sulla board una scelta con una sola risposta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La domanda rapida di Doodle appare sopra le risposte.",
+            "text": "Le risposte rapide non appaiono più senza la loro domanda, e Doodle smette di indicare Apri il canvas."
+          },
+          {
+            "kind": "New",
+            "title": "La variante su cui si lavora da sola viene tenuta.",
+            "text": "Quando il team ha cambiato solo una variante per 15 minuti di quiete, viene tenuta come con Scegli questa; tornare indietro riporta le altre. Più grande mostra anche un prototipo web al 125%."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Der Builder fängt viel früher an zu bauen.",
+            "text": "Bevor er auswählte, was er baut, las der Builder für jede offene Karte das ganze Board neu, sodass er nach einem Neustart mehrere Minuten untätig sein konnte. Jetzt liest er das Board einmal pro Runde."
+          },
+          {
+            "kind": "Changed",
+            "title": "Vor langen Karten fragen ab 120 Minuten.",
+            "text": "Eine Übergabe wird jetzt nur für später aufgehoben und kann in Teile geteilt werden, wenn sie auf über 120 statt 60 Minuten geschätzt wird. Ein Team mit eigenem Wert behält ihn."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tests auf der günstigsten Ebene.",
+            "text": "Builder prüfen alles auf der günstigsten Ebene, die zeigt, dass es funktioniert, und machen Screenshots mit dem Browser, nie in Tests, damit die Prüfungen einer Factory schnell bleiben."
+          },
+          {
+            "kind": "New",
+            "title": "Ein Prototyp für einen einzigen Weg braucht keine Wahl.",
+            "text": "Wenn es einen offensichtlichen Weg gibt, macht Doodle den Prototyp, ohne eine Wahl mit einer Antwort aufs Board zu legen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodles kurze Frage steht über den Antworten.",
+            "text": "Schnelle Antworten erscheinen nicht mehr ohne ihre Frage, und Doodle verweist nicht mehr auf Canvas öffnen."
+          },
+          {
+            "kind": "New",
+            "title": "Die allein bearbeitete Variante wird behalten.",
+            "text": "Hat das Team 15 ruhige Minuten lang nur eine Variante geändert, wird sie behalten wie mit Diese wählen; Zurückgehen bringt die anderen wieder. Größer zeigt einen Web-Prototyp außerdem mit 125 %."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.18",
       "date": "2026-12-09",
       "notes": {
