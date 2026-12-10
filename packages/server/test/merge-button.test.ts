@@ -95,11 +95,17 @@ test("Merge: a clash, or a merge GitHub refuses, goes back to To do with the mer
   await assert.rejects(mergeOne(cards, host(null).pullRequests, 4), Refused);
 });
 
-const owner = (body: string) => ({ author: "o", body, at: "" });
+const owner = (body: string) => ({
+  author: "o",
+  body,
+  at: "",
+  where: "card" as const,
+});
 const ready = {
   author: "f",
   body: "Ready.\n\n<!-- software-factory:review-ready -->",
   at: "",
+  where: "card" as const,
 };
 
 test("the merge ask: the card only catches up, and is merged once green", () => {
