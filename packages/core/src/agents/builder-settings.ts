@@ -64,12 +64,12 @@ export const builderSettings: SettingGroup = {
     {
       key: MERGE_ON_GREEN_KEY,
       label: "When a card passes its checks",
-      help: "Wait for your review: the pull request waits in Review. Merge it at once: the builder merges its own pull request, checks main again, and takes the change back out (with a new stuck card saying why) when main fails.",
+      help: "Merge it at once: the builder merges its own pull request, checks main again, and takes the change back out (with a new stuck card saying why) when main fails. Wait for your review: the pull request waits in Review until you press Merge.",
       kind: "choice",
-      default: "",
+      default: MERGE_ON_GREEN,
       choices: [
-        { value: "", label: "Wait for your review" },
         { value: MERGE_ON_GREEN, label: "Merge it at once" },
+        { value: "", label: "Wait for your review" },
       ],
     },
   ],
@@ -108,10 +108,9 @@ export function askOverMinutes(root: string | null): number {
 }
 
 // Whether the builder merges its own pull request once every check passes
-// (merge on green); off unless the team chose it.
+// (merge on green, decision 0067); on unless the team chose to wait.
 export function mergesOnGreen(root: string | null): boolean {
-  if (!root) return false;
-  return (
-    readGroup(builderSettings, root)[MERGE_ON_GREEN_KEY] === MERGE_ON_GREEN
-  );
+  if (!root) return true;
+  const said = readGroup(builderSettings, root)[MERGE_ON_GREEN_KEY];
+  return said === undefined || said === MERGE_ON_GREEN;
 }

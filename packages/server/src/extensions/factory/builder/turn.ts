@@ -86,8 +86,9 @@ export async function builderTurn(
     nudge++
   )
     result = await turn(CARRY_ON, true);
+  result = await oneMoreGo(copy, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
-  const unsettled = await leftClashing(copy, clashes);
+  const unsettled = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
   if (unsettled) return { status: "blocked", text: unsettled };
@@ -143,16 +144,39 @@ async function withMain(
   return { clashes, prompt: `${options.prompt}\n\n${clashPrompt(clashes)}` };
 }
 
+// Files left clashing get one more go in the same conversation before the
+// owner is asked.
+async function oneMoreGo<R extends { ok: boolean }>(
+  copy: BuildCopy,
+  clashes: string[],
+  result: R,
+  turn: (text: string, again: boolean) => Promise<R>,
+): Promise<R> {
+  if (!result.ok || clashes.length === 0) return result;
+  const left = await copy.clashing();
+  return left.length > 0 ? await turn(stillClashing(left), true) : result;
+}
+
+// What still clashes after the turn, for its one more go.
+function stillClashing(files: string[]): string {
+  const named = files.map((file) => "`" + file + "`").join(", ");
+  return `These files still clash with main: ${named}. Settle each one keeping what both sides meant (both sides' additions in lists, lessons and docs), \`git add\` them and commit the merge. Ask only when the two sides truly contradict each other. Then end with your status line.`;
+}
+
 // A clash the builder did not settle: the merge is given up, and the owner
-// is asked how the two sides go together.
+// is asked how the two sides go together. A run that failed (tried: false)
+// never worked on the clash: the merge is given up without a question, and
+// the run's failure says what happened.
 async function leftClashing(
   copy: BuildCopy,
   clashes: string[],
+  tried: boolean,
 ): Promise<string | null> {
   if (clashes.length === 0) return null;
   const left = await copy.clashing();
   if (left.length === 0) return null;
   await copy.abortMerge();
+  if (!tried) return null;
   const files = left.map((file) => "`" + file + "`").join(", ");
   return `Bringing the latest main into this branch clashed in ${files}, and the builder could not settle it. Say how the two sides should go together, or settle it on the branch.`;
 }

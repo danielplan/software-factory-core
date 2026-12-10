@@ -72,9 +72,9 @@
   },
   "conflict": {
     "clashes": "Konflikt mit main",
-    "resolve": "Lösen",
-    "asked": "Zurück in Zu erledigen: der Baumeister löst ihn",
-    "resolving": "Der Baumeister löst den Konflikt mit main"
+    "asked": "Zurück in Zu erledigen: der Baumeister löst ihn und führt zusammen",
+    "resolving": "Der Baumeister löst den Konflikt mit main",
+    "merge": "Zusammenführen"
   },
   "remove": {
     "ask": "#{{number}} löschen? Sie wird als nicht geplant geschlossen und verlässt das Board.",
@@ -207,5 +207,9 @@
     "set": "Gesetzt",
     "notSet": "Noch nicht gesetzt",
     "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie."
+  },
+  "mergeAll": {
+    "button": "Alle zusammenführen",
+    "done": "{{merged}} zusammengeführt, {{resolving}} zurück in Zu erledigen zum Lösen und Zusammenführen."
   }
 }

@@ -48,8 +48,14 @@ the columns (`AskForm`): the answer is posted on the card as if written on
 GitHub, and the question leaves both. The box's head is one line (number,
 title, **Open card**, which opens the panel).
 
-A card whose pull request clashes with main has **Resolve**, which sends it
-back to the builder to bring main in. It walks only the runner's steps (take,
+The builder merges its own pull request once every check passes unless the
+team chose Wait for your review
+([decision 0067](../../decisions/0067-merge-without-asking.md)). **Merge**
+(in the card panel, on a clashing card, and **Merge all** at the head of
+Review, `merge-routes.ts`) merges at once when it can; when the pull request
+clashes or the code host will not merge it as it is, the card goes back to
+the builder with the merge ask, to bring main in, settle the clash and merge
+once every check passes. It walks only the runner's steps (take,
 sync, the checks, the pull request) with their fixers, not the whole line
 again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). The pull request's button has its
 state's colour (see [the design system](../design-system.md#pieces)).
@@ -133,9 +139,11 @@ card instead of looking for a way around it.
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
    any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
-   and what it cannot settle goes back to the team (Resolve). A card that
-   is built already and only needs the newest main (since it was handed
-   over the owner said only Resolve's words, or merge on green sent it back)
+   which gets one more go at what still clashes, and what it cannot settle
+   goes back to the team (a run that failed before trying is a failure, not
+   a question). A card that is built already and only needs the newest main
+   (since it was handed over the owner said only Resolve's or Merge's
+   words, or merge on green sent it back)
    walks just the runner's steps and their fixers (`catchUpFlow`,
    `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
    the pull request. The copy's
@@ -155,7 +163,9 @@ card instead of looking for a way around it.
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
    pull request's description.
-3. **Refactor** (`refactor`), then **Check the feature**
+3. **Refactor** (`refactor`, once per card: work the check sends back
+   goes from Implement straight to the check again, `once` on the step),
+   then **Check the feature**
    (`check-feature`): every card on the default line is checked once (a
    [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
    build it, in a conversation of its own, in the running product. With a
@@ -163,8 +173,11 @@ card instead of looking for a way around it.
    what the card says the feature should do and how. It looks at the bigger
    picture first (does it fit the product, do the screens around it still
    work, is anything missing), then at the details that matter, and decides
-   by its own judgement. What needs changing goes back to Implement as a
-   change list (`STATUS: back`), up to two rounds; on the next round it goes
+   by its own judgement. Small things (a word, spacing, a missed
+   translation, a few lines in what the branch changed) it changes itself
+   and lists in the Result, since a round back costs a whole Implement and
+   check again; what needs more goes back to Implement as a change list
+   (`STATUS: back`), up to two rounds; on the next round it goes
    on in its conversation and checks that each change was made. It also
    leaves the screenshots and how to try it for the pull request (its
    headless browser runs in the card's copy, so a screenshot named

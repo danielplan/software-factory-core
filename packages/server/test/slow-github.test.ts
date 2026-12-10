@@ -7,7 +7,11 @@ import { answer, type Cli, type Ran } from "../src/github-cli.ts";
 import { githubPullRequests } from "../src/extensions/github/pull-requests.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { withPlan } from "../src/cards/cards.ts";
-import { Refused, Slow } from "../src/refused.ts";
+import { OverLimit, Refused, Slow } from "../src/refused.ts";
+import {
+  Paused,
+  pauseOf,
+} from "../src/extensions/factory/builder/usage-limit.ts";
 import {
   type Kept,
   pretendClaude,
@@ -109,7 +113,9 @@ test("one already open on the branch is the one, and a slow GitHub that made non
   assert.deepEqual(refused.asked, ["pr create", "pr list"]);
 });
 
-test("GitHub too slow while building pauses only that card, which carries on by itself, never stuck", async () => {
+// Card 4 built and ready for its pull request, which GitHub then refuses
+// with \`refusal\`: the board's card and the builder's view afterwards.
+async function openRefused(refusal: Error) {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
     [
@@ -127,13 +133,45 @@ test("GitHub too slow while building pauses only that card, which carries on by 
     return "Built.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, []);
-  prs.pullRequests.open = () =>
-    Promise.reject(new Slow("GitHub didn't answer within 60 seconds"));
+  prs.pullRequests.open = () => Promise.reject(refusal);
   work.switch("build", true);
   await settled(work);
   const last = kept.get(4)?.comments.at(-1)?.body ?? "";
+  return {
+    last,
+    stage: kept.get(4)?.stage,
+    problem: work.view().builder.problem ?? null,
+  };
+}
+
+test("GitHub too slow while building pauses only that card, which carries on by itself, never stuck", async () => {
+  const { last, stage, problem } = await openRefused(
+    new Slow("GitHub didn't answer within 60 seconds"),
+  );
   assert.equal(readNote(last), "paused");
   assert.match(last, /GitHub didn't answer in time/);
-  assert.equal(kept.get(4)?.stage, "doing");
-  assert.equal(work.view().builder.problem ?? null, null);
+  assert.equal(stage, "doing");
+  assert.equal(problem, null);
+});
+
+test("GitHub's hourly limit used up while building pauses every card until it fills up, never stuck", async () => {
+  const { last, stage, problem } = await openRefused(
+    new Error("GraphQL: API rate limit already exceeded for user ID 35629612."),
+  );
+  assert.equal(readNote(last), "paused");
+  assert.match(last, /hourly limit/);
+  assert.equal(stage, "doing");
+  assert.match(problem ?? "", /GitHub's hourly limit/);
+});
+
+test("a step's error: GitHub slow or over its limit is a pause, anything else stays", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const until = new Date("2026-12-10T12:40:00Z");
+  const over = pauseOf(new OverLimit("rate limit exceeded", until), now);
+  assert.ok(over instanceof Paused && !over.onlyThisCard);
+  assert.equal(over.until.getTime(), until.getTime());
+  const slow = pauseOf(new Slow("late"), now);
+  assert.ok(slow instanceof Paused && slow.onlyThisCard);
+  const other = new Error("no commits");
+  assert.equal(pauseOf(other, now), other);
 });

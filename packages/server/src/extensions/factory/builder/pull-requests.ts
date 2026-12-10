@@ -9,7 +9,7 @@ import { basename, extname, join } from "node:path";
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles } from "./checks.ts";
-import { markComment } from "./protocol.ts";
+import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";
 
 const PICTURE = /\.(png|jpe?g|gif|webp)$/i;
@@ -20,6 +20,18 @@ const MOST_PICTURES = 12;
 // in main and settles the clash on the same branch and pull request.
 export const RESOLVE_ASK =
   "Please bring in the latest main and resolve the merge conflicts, keeping what both sides meant.";
+
+// What the owner says on a card when they press Merge and its pull request
+// clashes (or GitHub will not merge it as it is): the builder brings in
+// main, settles the clash, and merges once every check passes.
+export const MERGE_ASK =
+  "Please bring in the latest main, resolve the merge conflicts keeping what both sides meant, and merge it once every check passes.";
+
+// The owner's last words on the card are the merge ask.
+export function askedToMerge(card: Pick<BoardCard, "thread">): boolean {
+  const said = card.thread.findLast((m) => readNote(m.body) === null);
+  return said?.body.trim() === MERGE_ASK;
+}
 
 const CAUGHT_UP = "Brought in the newest main; every check passes on it.";
 

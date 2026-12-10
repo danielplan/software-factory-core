@@ -72,9 +72,9 @@
   },
   "conflict": {
     "clashes": "Clashes with main",
-    "resolve": "Resolve",
-    "asked": "Back in To do: the builder resolves it",
-    "resolving": "The builder is resolving the clash with main"
+    "asked": "Back in To do: the builder resolves it and merges it",
+    "resolving": "The builder is resolving the clash with main",
+    "merge": "Merge"
   },
   "remove": {
     "ask": "Delete #{{number}}? It is closed as not planned and leaves the board.",
@@ -207,5 +207,9 @@
     "set": "Set",
     "notSet": "Not set yet",
     "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
+  },
+  "mergeAll": {
+    "button": "Merge all",
+    "done": "{{merged}} merged, {{resolving}} back in To do to resolve and merge."
   }
 }
