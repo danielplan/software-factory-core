@@ -1,0 +1,213 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { run } from "@software-factory/core";
+
+import { withPlan } from "../src/cards/cards.ts";
+import type { Cards } from "../src/cards/cards.ts";
+import type { PullRequest, PullRequests } from "../src/code-host.ts";
+import { onlyCatchesUp } from "../src/extensions/factory/builder/decide.ts";
+import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
+import { readNote } from "../src/extensions/factory/builder/protocol.ts";
+import {
+  askedToMerge,
+  MERGE_ASK,
+  RESOLVE_ASK,
+} from "../src/extensions/factory/builder/pull-requests.ts";
+import {
+  type BuildCopy,
+  builderTurn,
+} from "../src/extensions/factory/builder/turn.ts";
+import { mergeOne } from "../src/extensions/factory/merge-routes.ts";
+import { Refused } from "../src/refused.ts";
+import {
+  type Kept,
+  pretendClaude,
+  pretendPullRequests,
+  project,
+  settled,
+  setUp,
+} from "./builder-stage.ts";
+
+// Merge from the board: at once when it can; a clash (or a merge GitHub
+// refuses) sends the card back with the merge ask, and the builder settles
+// it and merges by itself. A clash left after the turn gets one more go
+// before the owner is asked, and a run that failed is no question.
+
+function board() {
+  const said: { number: number; text: string }[] = [];
+  const moved: { number: number; stage: string }[] = [];
+  const cards = {
+    comment: (number: number, text: string) => {
+      said.push({ number, text });
+      return Promise.resolve();
+    },
+    move: (number: number, stage: string) => {
+      moved.push({ number, stage });
+      return Promise.resolve();
+    },
+  } as unknown as Cards;
+  return { cards, said, moved };
+}
+
+function host(pr: Partial<PullRequest> | null, refuse = false) {
+  const merged: number[] = [];
+  const pullRequests = {
+    find: () =>
+      Promise.resolve(
+        pr ? { number: 9, url: "u", state: "OPEN", draft: false, ...pr } : null,
+      ),
+    merge: (number: number) => {
+      if (refuse) return Promise.reject(new Refused("not mergeable"));
+      merged.push(number);
+      return Promise.resolve("abc");
+    },
+  } as unknown as PullRequests;
+  return { pullRequests, merged };
+}
+
+test("Merge: merged at once when it can", async () => {
+  const { cards, said } = board();
+  const { pullRequests, merged } = host({});
+  assert.deepEqual(await mergeOne(cards, pullRequests, 4), { merged: 9 });
+  assert.deepEqual(merged, [9]);
+  assert.deepEqual(said, []);
+});
+
+test("Merge: a clash, or a merge GitHub refuses, goes back to To do with the merge ask", async () => {
+  for (const [pr, refuse] of [
+    [{ conflicting: true }, false],
+    [{}, true],
+  ] as const) {
+    const { cards, said, moved } = board();
+    const { pullRequests, merged } = host(pr, refuse);
+    assert.deepEqual(await mergeOne(cards, pullRequests, 4), {
+      moved: "todo",
+    });
+    assert.deepEqual(merged, []);
+    assert.deepEqual(said, [{ number: 4, text: MERGE_ASK }]);
+    assert.deepEqual(moved, [{ number: 4, stage: "todo" }]);
+  }
+  const { cards } = board();
+  await assert.rejects(mergeOne(cards, host(null).pullRequests, 4), Refused);
+});
+
+const owner = (body: string) => ({ author: "o", body, at: "" });
+const ready = {
+  author: "f",
+  body: "Ready.\n\n<!-- software-factory:review-ready -->",
+  at: "",
+};
+
+test("the merge ask: the card only catches up, and is merged once green", () => {
+  const card = { thread: [ready, owner(MERGE_ASK)] };
+  assert.equal(readNote(ready.body), "review-ready");
+  assert.equal(askedToMerge(card), true);
+  assert.equal(onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK]), true);
+  assert.equal(askedToMerge({ thread: [ready, owner("Blue.")] }), false);
+});
+
+test("a card sent back with the merge ask is merged when green, though the team waits for review", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      2,
+      {
+        title: "A greeting",
+        stage: "todo",
+        body: withPlan("Say hello.", "Add HELLO.md."),
+        comments: [owner(MERGE_ASK)],
+      },
+    ],
+  ]);
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    return "Added a greeting.\nSTATUS: done";
+  });
+  const prs = pretendPullRequests();
+  const merged: number[] = [];
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: {
+      ...prs.pullRequests,
+      merge: (number: number) => {
+        merged.push(number);
+        return Promise.resolve("abc");
+      },
+    },
+    mergeOnGreen: () => false,
+  });
+  work.switch("build", true);
+  await settled(work);
+  assert.equal(merged.length, 1);
+});
+
+const CARD: BoardCard = {
+  number: 7,
+  title: "Export",
+  url: "u",
+  body: "",
+  stage: "doing",
+  closed: false,
+  agreedInText: true,
+  waitsFor: [],
+  thread: [],
+  pullRequest: null,
+  awaitsAnswer: false,
+  labels: [],
+  stuck: false,
+};
+
+async function clashingCopy(left: string[][]) {
+  const path = mkdtempSync(join(tmpdir(), "clash-"));
+  await run("git", ["-C", path, "init", "--quiet"]);
+  const aborted: boolean[] = [];
+  const copy: BuildCopy = {
+    path,
+    prepareSharedBranch: () => Promise.resolve(),
+    heldElsewhere: () => Promise.resolve(null),
+    bringInMain: () => Promise.resolve(["a.md"]),
+    clashing: () => Promise.resolve(left.shift() ?? []),
+    abortMerge: () => {
+      aborted.push(true);
+      return Promise.resolve();
+    },
+  };
+  return { copy, aborted };
+}
+
+function turnWith(copy: BuildCopy, answers: (string | null)[]) {
+  const { claude, prompts } = pretendClaude(() => answers.shift() ?? null);
+  const done = builderTurn({
+    claude,
+    copy,
+    card: CARD,
+    prompt: "Build it.",
+    onActivity: () => {},
+    model: undefined,
+    timeLimitMs: 1000,
+    host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
+    now: new Date(),
+  });
+  return { done, prompts };
+}
+
+test("a clash left after the turn gets one more go before the owner is asked", async () => {
+  const { copy } = await clashingCopy([["a.md"], []]);
+  const { done, prompts } = turnWith(copy, [
+    "Done.\nSTATUS: done",
+    "Settled.\nSTATUS: done",
+  ]);
+  assert.equal((await done).status, "done");
+  assert.match(prompts[1] ?? "", /still clash with main: `a\.md`/);
+});
+
+test("a run that failed never tried the clash: a failure, not a question", async () => {
+  const { copy, aborted } = await clashingCopy([["a.md"], ["a.md"]]);
+  const { done } = turnWith(copy, [null]);
+  const result = await done;
+  assert.equal(result.status, "failed");
+  assert.deepEqual(aborted, [true]);
+});
