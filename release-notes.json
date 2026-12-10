@@ -1,6 +1,78 @@
 {
   "releases": [
     {
+      "version": "0.15.27",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Doodle draws first.",
+            "text": "In an exploration Doodle now sketches the idea on the board in seconds instead of waiting for a prototype: a storyboard with pictures, a timeline, rules, what people read, a screen or a few screens of the app, before and after, what it keeps, or a play-through. A prototype comes only when the team asks for one."
+          },
+          {
+            "kind": "Changed",
+            "title": "Open questions in the question box.",
+            "text": "What a drawing leaves open is marked quietly on it, and Doodle asks that question in the chat's question box, one at a time; the answer is drawn in. **Looks right** on a drawing says it fits."
+          },
+          {
+            "kind": "Changed",
+            "title": "The board is only clicked.",
+            "text": "Words go in the chat; the board keeps Pen, File and Link (Note is gone, old notes still show). Doodle's replies are one or two short sentences."
+          },
+          {
+            "kind": "New",
+            "title": "See what Doodle is doing.",
+            "text": "Each step in the chat says what it was about (the drawing, the file read), live while Doodle works; before the first step it says **Thinking it through**."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Doodle disegna per primo.",
+            "text": "In un'esplorazione Doodle ora schizza l'idea sulla lavagna in pochi secondi invece di aspettare un prototipo: uno storyboard con immagini, i tempi, le regole, cosa leggono, una schermata o qualche schermata dell'app, prima e dopo, cosa conserva, oppure provalo a parole. Un prototipo arriva solo quando il team lo chiede."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le domande aperte nel riquadro delle domande.",
+            "text": "Quello che un disegno lascia aperto è segnato con discrezione, e Doodle pone quella domanda nel riquadro delle domande della chat, una alla volta; la risposta viene disegnata. **Va bene** su un disegno dice che torna."
+          },
+          {
+            "kind": "Changed",
+            "title": "La lavagna si clicca soltanto.",
+            "text": "Le parole vanno nella chat; la lavagna tiene Penna, File e Link (Nota non c'è più, le note vecchie restano visibili). Le risposte di Doodle sono una o due frasi brevi."
+          },
+          {
+            "kind": "New",
+            "title": "Vedi cosa sta facendo Doodle.",
+            "text": "Ogni passo nella chat dice di cosa si trattava (il disegno, il file letto), dal vivo mentre Doodle lavora; prima del primo passo dice **Ci sta pensando**."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Doodle zeichnet zuerst.",
+            "text": "In einer Erkundung skizziert Doodle die Idee jetzt in Sekunden auf dem Board, statt auf einen Prototyp zu warten: ein Storyboard mit Bildern, eine Zeitleiste, Regeln, was sie lesen, ein Bildschirm oder mehrere Bildschirme der App, vorher und nachher, was es speichert, oder Durchspielen. Ein Prototyp kommt nur, wenn das Team einen will."
+          },
+          {
+            "kind": "Changed",
+            "title": "Offene Fragen im Fragefeld.",
+            "text": "Was eine Zeichnung offen lässt, ist darauf leise markiert, und Doodle stellt genau diese Frage im Fragefeld des Chats, eine nach der anderen; die Antwort wird eingezeichnet. **Passt so** auf einer Zeichnung sagt, dass sie stimmt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Das Board wird nur geklickt.",
+            "text": "Worte gehören in den Chat; das Board behält Stift, Datei und Link (Notiz ist weg, alte Notizen bleiben sichtbar). Doodles Antworten sind ein, zwei kurze Sätze."
+          },
+          {
+            "kind": "New",
+            "title": "Sehen, was Doodle tut.",
+            "text": "Jeder Schritt im Chat sagt, worum es ging (die Zeichnung, die gelesene Datei), live während Doodle arbeitet; vor dem ersten Schritt steht **Denkt darüber nach**."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.26",
       "date": "2026-12-10",
       "notes": {
