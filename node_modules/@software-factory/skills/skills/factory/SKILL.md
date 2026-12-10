@@ -42,11 +42,19 @@ When you notice something outside the current work (a bug, a missing check, a ro
 
 When the person asks to update the factory itself to a newer core, use [`upgrade-factory`](../upgrade-factory/SKILL.md) instead of a run.
 
+## What you can reach
+
+- **The web:** search it and read its pages (your web search and web fetch tools) when you are not sure how a library, an API or a platform works today, or to find an error message; trust its own docs over memory, and name the page you went by in the run.
+- **Cards, open or closed:** `npx software-factory card show <number>` reads any card of the board's repository, also one closed or merged into another. GitHub's own command line (`gh`) and `git push` are the factory's, not yours.
+- **A scratch folder:** try things (a package, a sample file, a quick script) in `factory/scratch/` in your copy; git ignores it. A folder outside your copy (`/tmp`) is refused.
+- **What you started:** stop a server or a test run you started by its process number (`kill <pid>`, which you get when you start it), never by a pattern (`pkill -f …`) that can hit another copy's.
+- **A browser:** the `browser` tools (headless); [board.md](board.md) says where its screenshots go.
+
 ## Work from the board
 
 When the factory is connected to a board, work lives there: anyone adds cards to its backlog, and the factory's builder builds the cards that are ready, on the computer where the factory is open with its builder switched on (the Board tab). The coach can plan cards in their comments there too; how both work through the board is in [board.md](board.md). In the project, the `npx software-factory card` command reads and moves them (`npx software-factory card help` lists what it does).
 
-- **Pick the work:** `npx software-factory card list` (or `list backlog`) shows the cards; `card show <number>` one card, with its comments. When the person brings a new request that belongs on the board, make it a card first: `card new "<title>" --body-file <file>`.
+- **Pick the work:** `npx software-factory card list` (or `list backlog`) shows the cards; `card show <number>` one card, with its comments, also a closed one (a card merged into another keeps its spec there). When the person brings a new request that belongs on the board, make it a card first: `card new "<title>" --body-file <file>`.
 - **Plan it here:** move the card to planning (`card move <number> planning`), open the run for it (its Request links the card), and plan it with the person with [`plan`](../plan/SKILL.md), prototypes included ([`prototype`](../prototype/SKILL.md) says how to make and run one).
 - **Relations between cards:** `card depends <number> --on <number>` when a card can only be built after another; `card replace <number> --by <number>` when another card does it now (it is closed with a note on both, so it stays findable; delete a card only when the person asks). `card show` lists a card's relations, `card list` marks the cards that wait, and the builder doesn't start a card before the cards it depends on are done.
 - **Hand it on:** once the person agrees to the plan, `plan` writes it into the card and moves the card to ready. Then stop: the builder builds it, on the computer where the factory runs with its builder on. If the person wants it built here instead, say so, move the card to in progress and carry on with `implement`.

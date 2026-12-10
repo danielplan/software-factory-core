@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.24",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "The builder reads closed cards.",
+            "text": "A card that points to the specs of other, closed cards (for example after merging several cards into one) no longer stops the builder: it reads any card of the repository, also one closed or no longer on the board."
+          },
+          {
+            "kind": "New",
+            "title": "The builder knows what it can reach.",
+            "text": "It searches and reads the web when it is not sure how a library or service works today, tries things in a scratch folder in its own copy that git ignores, and stops only the servers it started itself."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Il builder legge le card chiuse.",
+            "text": "Una card che rimanda alle specifiche di altre card chiuse (per esempio dopo averne unite diverse in una) non blocca più il builder: legge qualsiasi card del repository, anche una chiusa o non più sulla board."
+          },
+          {
+            "kind": "New",
+            "title": "Il builder sa cosa può usare.",
+            "text": "Cerca e legge il web quando non è sicuro di come funziona oggi una libreria o un servizio, prova le cose in una cartella di prova nella sua copia che git ignora, e ferma solo i server che ha avviato lui."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Der Builder liest geschlossene Karten.",
+            "text": "Eine Karte, die auf die Spezifikationen anderer, geschlossener Karten verweist (zum Beispiel nachdem mehrere Karten zu einer zusammengeführt wurden), hält den Builder nicht mehr auf: Er liest jede Karte des Repositorys, auch eine geschlossene oder nicht mehr auf dem Board."
+          },
+          {
+            "kind": "New",
+            "title": "Der Builder weiß, was er nutzen kann.",
+            "text": "Er sucht und liest im Web, wenn er nicht sicher ist, wie eine Bibliothek oder ein Dienst heute funktioniert, probiert Dinge in einem Probierordner in seiner eigenen Kopie aus, den git ignoriert, und stoppt nur die Server, die er selbst gestartet hat."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.23",
       "date": "2026-12-10",
       "notes": {
