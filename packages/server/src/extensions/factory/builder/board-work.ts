@@ -90,8 +90,8 @@ export class BoardWork {
   private readonly on: Record<Lane, boolean>;
   // The jobs under way, by card.
   private readonly running = new Map<number, Running>();
-  // Claude's usage limit: no new job starts before then.
-  private pausedUntil: Date | null = null;
+  // Claude's usage limit, or GitHub's: no new job starts before then.
+  private pause: { until: Date; why: string } | null = null;
   // Why no new job starts for now (a new Kobble waits for the jobs under
   // way to end); none: jobs start.
   private held: string | null = null;
@@ -140,12 +140,12 @@ export class BoardWork {
   }
 
   private paused(): boolean {
-    return (this.pausedUntil?.getTime() ?? 0) > this.now().getTime();
+    return (this.pause?.until.getTime() ?? 0) > this.now().getTime();
   }
 
   private pauseWords(): string | null {
-    if (!this.paused() || !this.pausedUntil) return null;
-    return `Paused until ${clockOf(this.pausedUntil)}: Claude's usage limit is reached.`;
+    if (!this.paused() || !this.pause) return null;
+    return `Paused until ${clockOf(this.pause.until)}: ${this.pause.why}.`;
   }
 
   // A lane's jobs, by place.
@@ -359,8 +359,8 @@ export class BoardWork {
         },
         place,
       )
-      .then(({ pausedUntil }) => {
-        if (pausedUntil) this.pausedUntil = pausedUntil;
+      .then(({ pause }) => {
+        if (pause) this.pause = pause;
       })
       .catch((error: unknown) => {
         this.laneProblem = `#${String(job.number)}: ${messageOf(error)}`;
