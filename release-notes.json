@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.15.21",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Checks run one at a time on a computer.",
+            "text": "When several cards ran their whole test suites at once, the computer slowed down so much that browser tests failed by their time limits at random. The factory now runs real checks one after the other, and a builder whose test passes alone settles the time limit itself instead of asking the owner."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "I controlli girano uno alla volta su un computer.",
+            "text": "Quando più card eseguivano tutti i test insieme, il computer rallentava così tanto che i test nel browser fallivano a caso per i limiti di tempo. Ora la factory esegue i controlli reali uno dopo l'altro, e un builder il cui test passa da solo sistema il limite di tempo da sé invece di chiedere al proprietario."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Prüfungen laufen auf einem Computer nacheinander.",
+            "text": "Wenn mehrere Karten ihre ganzen Tests gleichzeitig ausführten, wurde der Computer so langsam, dass Browser-Tests zufällig an ihren Zeitlimits scheiterten. Die Factory führt echte Prüfungen jetzt nacheinander aus, und ein Builder, dessen Test allein besteht, regelt das Zeitlimit selbst, statt den Besitzer zu fragen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.20",
       "date": "2026-12-10",
       "notes": {
