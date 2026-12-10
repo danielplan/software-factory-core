@@ -44,8 +44,7 @@ import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
-import { Paused, slowPause } from "./usage-limit.ts";
-import { Slow } from "../../../refused.ts";
+import { Paused, pauseOf } from "./usage-limit.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
 export type { BuildCopy } from "./turn.ts";
@@ -142,7 +141,7 @@ export class Jobs {
     card: BoardCard,
     onActivity: (line: string) => void,
     place = 1,
-  ): Promise<{ pausedUntil: Date | null }> {
+  ): Promise<{ pause: { until: Date; why: string } | null }> {
     const at: Place = {
       chat: () => this.options.copies.chat(place),
       build: () => this.options.copies.build(place),
@@ -153,13 +152,15 @@ export class Jobs {
         this.reverted.add(card.number);
     } catch (error) {
       if (!(error instanceof Paused)) throw error;
-      await this.options.cards.comment(
-        card.number,
-        pausedComment(error.text, error.until),
-      );
-      return { pausedUntil: error.onlyThisCard ? null : error.until };
+      // Over GitHub's limit the note may not get through: the card carries
+      // on all the same once the pause ends (its last note is "started").
+      await this.options.cards
+        .comment(card.number, pausedComment(error.text, error.until))
+        .catch(() => undefined);
+      if (error.onlyThisCard) return { pause: null };
+      return { pause: { until: error.until, why: error.why } };
     }
-    return { pausedUntil: null };
+    return { pause: null };
   }
 
   // Whether the card was merged on green and then taken back out, since
@@ -233,7 +234,7 @@ export class Jobs {
         return outcome;
       });
     } catch (caught) {
-      const error = caught instanceof Slow ? slowPause(this.now()) : caught;
+      const error = pauseOf(caught, this.now());
       const paused = error instanceof Paused;
       record?.end(paused ? "stopped" : "failed", messageOf(caught));
       record?.finish();

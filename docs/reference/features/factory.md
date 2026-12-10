@@ -163,7 +163,9 @@ card instead of looking for a way around it.
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
    pull request's description.
-3. **Refactor** (`refactor`), then **Check the feature**
+3. **Refactor** (`refactor`, once per card: work the check sends back
+   goes from Implement straight to the check again, `once` on the step),
+   then **Check the feature**
    (`check-feature`): every card on the default line is checked once (a
    [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
    build it, in a conversation of its own, in the running product. With a
@@ -171,8 +173,11 @@ card instead of looking for a way around it.
    what the card says the feature should do and how. It looks at the bigger
    picture first (does it fit the product, do the screens around it still
    work, is anything missing), then at the details that matter, and decides
-   by its own judgement. What needs changing goes back to Implement as a
-   change list (`STATUS: back`), up to two rounds; on the next round it goes
+   by its own judgement. Small things (a word, spacing, a missed
+   translation, a few lines in what the branch changed) it changes itself
+   and lists in the Result, since a round back costs a whole Implement and
+   check again; what needs more goes back to Implement as a change list
+   (`STATUS: back`), up to two rounds; on the next round it goes
    on in its conversation and checks that each change was made. It also
    leaves the screenshots and how to try it for the pull request (its
    headless browser runs in the card's copy, so a screenshot named

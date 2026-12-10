@@ -11,6 +11,15 @@ export class OverLimit extends Refused {
   }
 }
 
+// GitHub's words for a limit reached: the hourly one (REST or GraphQL) or
+// the one for too many questions in a short time.
+const LIMIT_WORDS =
+  /rate limit (already )?exceeded|secondary rate limit|graphql_rate_limit|abuse detection/i;
+
+export function overLimit(text: string): boolean {
+  return LIMIT_WORDS.test(text);
+}
+
 // The code host did not answer in time (a slow network, or GitHub slow
 // for a moment): asking again a little later usually works, and a change
 // asked for may have been made anyway.

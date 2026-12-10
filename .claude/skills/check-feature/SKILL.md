@@ -1,6 +1,6 @@
 ---
 name: check-feature
-description: Check a built feature once, with fresh eyes, in the running product - against the agreed prototype when the card has one, otherwise against what the card says it should do and how - looking at the bigger picture first, then at the details that matter, and send what needs changing back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
+description: Check a built feature once, with fresh eyes, in the running product - against the agreed prototype when the card has one, otherwise against what the card says it should do and how - looking at the bigger picture first, then at the details that matter, make the small changes itself, and send what needs more back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
 ---
 
 You did not build this feature. Check it the way a careful colleague would
@@ -56,12 +56,23 @@ You decide; nobody checks your list item by item.
   "Result" section of the run file: what was built, how to try it, the
   screenshots (committed with the branch), what you did not check and why,
   and the small things under "Later". Commit, and end with `STATUS: done`.
-- **It needs changes**: do not fix them yourself. Write a **change list**,
+- **It needs only small changes**: make them yourself instead of sending
+  the work back, since a round back costs the builder, a refactor and
+  another check. Small means a few lines each, in what the branch already
+  changed, with no new behaviour: a word or a missing translation, spacing,
+  alignment, a size or colour, a missed state's text, a console error with
+  a plain one-line cause. Make each, look at that spot again in the
+  product (a new screenshot), list them under "Fixed while checking" in
+  the Result, commit, and end with `STATUS: done`. The factory's checks
+  run after you.
+- **It needs changes you cannot make in a few lines** (behaviour, data, a
+  missing part, a screen that does not fit): write a **change list**,
   most important first, each with what to change, where, and the evidence
   (the steps, what happened, what the card or prototype says, a
   screenshot). Keep it to what matters; three real changes beat twelve
-  nitpicks. Add it to the run file, commit, and end with `STATUS: back`;
-  the builder makes the changes and you check again.
+  nitpicks. Make the small ones yourself as above and list only the rest.
+  Add it to the run file, commit, and end with `STATUS: back`; the builder
+  makes the changes and you check again.
 - **The card itself is unclear or contradicts the prototype**, so no build
   could be right: say what is unclear and end with `STATUS: blocked`; the
   team is asked on the card.
@@ -72,6 +83,11 @@ You keep your conversation across rounds. Check that each change you asked
 for is made, then look at the feature once more as a whole, since a change
 can break what worked. Do not raise new nitpicks you let pass the first
 time; raise only what is new or what you missed and matters.
+
+Keep the check in proportion to the card: a small card needs a few
+minutes, a large one rarely more than a quarter of an hour of trying.
+When the product will not start or a situation cannot be reached after a
+second try, stop trying and say so in the Result.
 
 Never say something was checked when it was not. When the product cannot
 start or a situation cannot be reached, say so in the Result and why.
