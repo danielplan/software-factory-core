@@ -20,6 +20,14 @@ test("the limit's reset time, in the zone Claude names, with a small margin", ()
   );
 });
 
+test("Claude's 5-hour limit is the limit too, not a failure", () => {
+  const until = usageLimitUntil(
+    "You've hit your 5-hour limit · resets 11:30pm (Europe/Rome)",
+    now,
+  );
+  assert.equal(until?.toISOString(), "2026-11-18T22:32:00.000Z");
+});
+
 test("a reset time already past today is tomorrow's", () => {
   const until = usageLimitUntil(
     "You've hit your usage limit · resets 9am (Europe/Rome)",
