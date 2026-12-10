@@ -155,7 +155,9 @@ card instead of looking for a way around it.
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
    pull request's description.
-3. **Refactor** (`refactor`), then **Check the feature**
+3. **Refactor** (`refactor`, once per card: work the check sends back
+   goes from Implement straight to the check again, `once` on the step),
+   then **Check the feature**
    (`check-feature`): every card on the default line is checked once (a
    [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
    build it, in a conversation of its own, in the running product. With a

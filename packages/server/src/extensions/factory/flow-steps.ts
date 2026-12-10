@@ -62,12 +62,13 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "refactor",
     name: "Refactor",
     about:
-      "Reviews what was built against its purpose and callers and makes the small changes that make the next one easier. No new behaviour.",
+      "Reviews what was built against its purpose and callers and makes the small changes that make the next one easier. No new behaviour. Once per card: work the feature check sends back goes straight to the check again.",
     phase: "build",
     who: "agent",
     icon: "sparkles",
     skill: "refactor",
-    limit: "1 session",
+    limit: "1 session, once",
+    once: true,
   },
   {
     id: "check-feature",
