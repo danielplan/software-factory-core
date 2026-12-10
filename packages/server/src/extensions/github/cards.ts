@@ -91,7 +91,7 @@ class GitHubCards {
   }
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
-    const card = listed ?? (await this.find(number)).card;
+    const card = listed ?? (await this.onBoardOrIssue(number));
     const read = await this.issue<{
       body: string;
       comments: {
@@ -296,6 +296,36 @@ class GitHubCards {
       "--id",
       item.id,
     ]);
+  }
+
+  // The card with that number as the board lists it, or, when the board no
+  // longer lists it (a card closed, or merged into another, whose text still
+  // holds what was agreed), the issue itself, outside every column.
+  private async onBoardOrIssue(number: number): Promise<Card> {
+    try {
+      return (await this.find(number)).card;
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+      const issue = await this.issue<{
+        title: string;
+        state: string;
+        url: string;
+        labels: { name: string }[];
+      }>(number, "title,state,url,labels").catch(() => {
+        throw error;
+      });
+      const closed = issue.state !== "OPEN";
+      return {
+        number,
+        title: issue.title,
+        stage: null,
+        column: closed ? "closed, not on the board" : "not on the board",
+        url: issue.url,
+        labels: issue.labels.map((label) => label.name),
+        closed,
+        waitsFor: [],
+      };
+    }
   }
 
   // The card with that number, when the board lists it.

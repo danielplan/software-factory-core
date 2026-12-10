@@ -166,6 +166,20 @@ export const MIGRATIONS: Migration[] = [
         : nothing();
     },
   },
+  {
+    version: "0.15.24",
+    about:
+      "The factory's .gitignore names the builders' scratch folder (factory/scratch/)",
+    run: ({ root }) => {
+      const added = ignoreAllFactoryKeeps(root);
+      return added.length > 0
+        ? {
+            done: [`Added ${added.join(", ")} to the factory's .gitignore.`],
+            left: [],
+          }
+        : nothing();
+    },
+  },
 ];
 
 function joined(...all: Migrated[]): Migrated {

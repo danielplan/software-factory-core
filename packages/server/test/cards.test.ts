@@ -265,6 +265,19 @@ test("a card not wanted any more is deleted: closed as not planned and off the b
   await assert.rejects(cards.remove?.(3) ?? Promise.resolve(), /no card #3/);
 });
 
+test("a card closed and taken off the board still shows its text, for a card that was merged into another", async () => {
+  const github = pretendGitHub();
+  const folder = project();
+  const cards = githubCards(github.cli, BOARD);
+  await cards.remove?.(3);
+
+  const shown = await card(folder, github.cli, "show", "3");
+  assert.equal(shown.code, 0);
+  assert.match(shown.said, /^#3 {2}closed, not on the board {2}Invoices in euros/);
+  assert.match(shown.said, /Euros only\?/);
+  assert.match((await card(folder, github.cli, "show", "77")).said, /no card #77/);
+});
+
 test("each card command takes only its own options; --version and --help work with all", async () => {
   const github = pretendGitHub();
   const folder = project();

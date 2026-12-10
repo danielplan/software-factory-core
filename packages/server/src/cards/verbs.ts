@@ -66,7 +66,8 @@ export const VERBS: Record<string, Verb | undefined> = {
     },
   },
   show: {
-    usage: `software-factory card show <number>          a card: its text, comments, agreed plan`,
+    usage: `software-factory card show <number>          a card: its text, comments, agreed plan
+                                             (also one closed or off the board)`,
     options: {},
     run: async (rest, _options, { cards, out }) => {
       const card = await cards.show(numberOf(rest[0]));
