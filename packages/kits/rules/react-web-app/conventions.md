@@ -116,6 +116,17 @@ with the owner's agreement. Inline lint-disabling comments are refused.
   change to a journey is handed over. They need a browser
   (`npx playwright install --only-shell chromium` once), so `npm run verify`
   leaves them out.
+- **Few click-throughs, and only the ones a change needs.** A click-through
+  is for a core journey or for what only a browser shows (keyboard, focus,
+  dragging, a layout that must not move); wording, formatting, rules and what
+  the server keeps are unit or server tests. Once a product has more than a
+  handful, `verify` runs the core journeys and the click-through files the
+  change adds or edits since it left main, and the whole suite only when the
+  change touches what every click-through stands on (the Playwright config,
+  the package's dependencies, the shared setup and helpers) or when asked
+  (one small script picks them from `git diff` against the merge base with
+  main). Without this, a suite of a few hundred click-throughs costs every
+  card a quarter of an hour.
 - **One browser**: click-throughs run in Chromium only, in `verify` and
   everywhere the factory runs them. No other browser or device project is
   added to `verify`; a team that wants one runs it on purpose, by its own
