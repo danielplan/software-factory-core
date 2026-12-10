@@ -28,7 +28,6 @@ test("a drawing goes on the board, the team answers it, and Doodle hears it at o
           "draw",
           {
             title: " When reminders go ",
-            madeUp: false,
             drawing: timeline,
             from: "idea",
           },
@@ -97,7 +96,6 @@ test("a drawing that does not fit its form is refused", async () => {
           "draw",
           {
             title: "Who gets one",
-            madeUp: false,
             drawing: { form: "rules", rows: [] },
           },
         ],
@@ -131,7 +129,6 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
           "draw",
           {
             title: "Marking an order ready",
-            madeUp: true,
             drawing: {
               form: "screens",
               screens: [
@@ -163,7 +160,7 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
     assert.match(asked, /open \[OPEN: Who presses Ready\]/);
     assert.match(
       asked,
-      /\(screens, made up\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready \| open \[OPEN: Who presses Ready\] → Tap Ready \/ Order #12/,
+      /\(screens\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready \| open \[OPEN: Who presses Ready\] → Tap Ready \/ Order #12/,
     );
   } finally {
     factory.close();
@@ -178,5 +175,4 @@ test("Doodle draws first on the board and makes a prototype only when asked", ()
   assert.match(coach, /## Draw first, on the board/);
   assert.match(coach, /\*\*Draw the open question, not the whole idea\*\*/);
   assert.match(coach, /\*\*The real app only when asked\.\*\*/);
-  assert.match(coach, /\*\*Made up is marked\*\*/);
 });

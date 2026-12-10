@@ -21,12 +21,11 @@ import { newId, thingOf, withThing } from "./board-things.ts";
 import { FROM, fromOf } from "./from-input.ts";
 
 export type DrawingAct =
-  | { act: "drawing"; title: string; madeUp: boolean; drawing: Drawing }
+  | { act: "drawing"; title: string; drawing: Drawing }
   | {
       act: "redraw";
       id: string;
       title?: string;
-      madeUp?: boolean;
       drawing?: Drawing;
     }
   | { act: "react"; id: string; reaction: DrawingReaction; words?: string };
@@ -34,24 +33,20 @@ export type DrawingAct =
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
 const FORMS_SAID =
-  "storyboard (how it fits into someone's day: panels of when and what happens), timeline (when, how often, when it stops: points, the important ones stressed), rules (what happens in which case: rows of when and then; an open on a row nobody decided yet), message (the words someone else reads: an email, a text, a notice), screen (a UI sketch of one screen, on a phone or a computer, top to bottom: header, tabs, search, heading, text, card, item, list, row, stat, banner, image, input, checkbox, toggle, button, badge, divider, nav, and open: a spot still to decide), screens (two to four screens in a row, each with what takes you to the next: a flow), before-after (what changes for the person), data (what the app has to keep, the new fields marked new) or play (you act as the app in a few steps, the team clicks through the choices)";
+  "storyboard (how it fits into someone's day: panels of when and what happens, each with a scene of 2 or 3 pictograms), timeline (when, how often, when it stops: points with an icon, the important ones stressed), rules (what happens in which case: rows of when and then; an open on a row nobody decided yet), message (the words someone else reads: an email, a text, a notice), screen (a UI sketch of one screen, on a phone or a computer, top to bottom: header, tabs, search, heading, text, card, item, list, row, stat, banner, image, input, checkbox, toggle, button, badge, divider, nav, and open: a spot still to decide), screens (two to four screens in a row, each with what takes you to the next: a flow), before-after (what changes for the person), data (what the app has to keep, the new fields marked new) or play (you act as the app in a few steps, the team clicks through the choices)";
 
 export const DRAW_TOOLS: BoardTool[] = [
   {
     name: "draw",
-    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Mark madeUp when names, amounts or figures in it are invented. Fill in your best guess; where something is really still the team's to decide, give that panel, point, rules row or screen part (type open) an open: its question in a few words, no question mark in the other words. The board marks the spot; then ask that question in the chat with the ask tool (one at a time, the same words), and redraw with their answer. The team can also press Looks right on the drawing.`,
+    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Draw it with pictures: give each storyboard panel a scene (2 or 3 pictograms: who, where or with what, what happens) and timeline points an icon. Fill in your best guess; where something is really still the team's to decide, give that panel, point, rules row or screen part (type open) an open: its question in a few words, no question mark in the other words. The board marks the spot; then ask that question in the chat with the ask tool (one at a time, the same words), and redraw with their answer. The team can also press Looks right on the drawing.`,
     input: {
       title: z.string().min(1).max(80).describe("What it shows, a few words."),
-      madeUp: z
-        .boolean()
-        .describe("Names, amounts or figures in it are invented."),
       drawing: drawingSchema,
       ...FROM,
     },
     act: (a) => ({
       act: "drawing",
       title: String(a.title),
-      madeUp: a.madeUp === true,
       drawing: drawingSchema.parse(a.drawing),
       ...fromOf(a),
     }),
@@ -59,18 +54,16 @@ export const DRAW_TOOLS: BoardTool[] = [
   {
     name: "redraw",
     description:
-      "Change a drawing by its id: its title, whether it is made up, or the whole drawing again (same or another form). Its looks-right is cleared, so the team answers the new one.",
+      "Change a drawing by its id: its title or the whole drawing again (same or another form). Its looks-right is cleared, so the team answers the new one.",
     input: {
       id: z.string(),
       title: z.string().min(1).max(80).optional(),
-      madeUp: z.boolean().optional(),
       drawing: drawingSchema.optional(),
     },
     act: (a) => ({
       act: "redraw",
       id: String(a.id),
       ...(typeof a.title === "string" ? { title: a.title } : {}),
-      ...(typeof a.madeUp === "boolean" ? { madeUp: a.madeUp } : {}),
       ...(a.drawing ? { drawing: drawingSchema.parse(a.drawing) } : {}),
     }),
   },
@@ -85,7 +78,6 @@ export function newDrawing(
     id: newId(board, "drawing"),
     kind: "drawing",
     title: act.title.trim(),
-    madeUp: act.madeUp,
     drawing: act.drawing,
   };
 }
@@ -113,7 +105,6 @@ export function drawingActed(
   const next: DrawingThing = {
     ...thing,
     ...(act.title ? { title: act.title.trim() } : {}),
-    ...(act.madeUp === undefined ? {} : { madeUp: act.madeUp }),
     ...(act.drawing ? { drawing: act.drawing } : {}),
   };
   // A new drawing is answered again.

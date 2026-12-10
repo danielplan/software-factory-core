@@ -7,9 +7,8 @@ type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
 // The drawing in a line or two, as the kobold reads the board.
 export function drawingLine(head: string, thing: DrawingThing): string {
-  const made = thing.madeUp ? ", made up" : "";
   const said = thing.reaction ? ` The team said: ${thing.reaction}.` : "";
-  return `${head}: ${thing.title} (${thing.drawing.form}${made}): ${drawingWords(thing.drawing)}${said}`;
+  return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
 }
 
 function drawingWords(drawing: Drawing): string {

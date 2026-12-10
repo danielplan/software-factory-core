@@ -33,8 +33,8 @@ Chosen: Doodle draws first, on the board.
   one of nine forms: storyboard, timeline, rules, message, screen (a UI
   sketch in a phone or browser frame), screens (a flow of two to four),
   before and after, the data kept, a play-through. Doodle sends a few short words;
-  the board draws them, sketch-like on purpose. Made-up names and figures
-  are marked.
+  the board draws them, with pictograms on storyboard panels and timeline
+  points.
 - The board is only clicked; words go in the chat. **Decisions are shown
   on the board and asked in the chat's question box**: a drawing marks
   its open spots quietly, and Doodle asks each spot's question there, one

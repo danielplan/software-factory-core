@@ -74,6 +74,35 @@ const screenFields = {
   parts: z.array(partSchema).min(1).max(16),
 };
 
+// The pictograms a storyboard panel or a timeline point is drawn with: who,
+// where or with what, what happens.
+export const SCENE_ICONS = [
+  "person",
+  "people",
+  "staff",
+  "phone",
+  "laptop",
+  "shop",
+  "home",
+  "mail",
+  "message",
+  "bell",
+  "clock",
+  "calendar",
+  "card",
+  "cart",
+  "box",
+  "truck",
+  "check",
+  "warning",
+  "search",
+  "document",
+  "chart",
+  "lock",
+] as const;
+
+const scene = z.array(z.enum(SCENE_ICONS)).min(1).max(3).optional();
+
 export const DRAWING_FORMS = [
   "storyboard",
   "timeline",
@@ -95,6 +124,7 @@ export const drawingSchema = z.discriminatedUnion("form", [
         z.strictObject({
           when: short,
           text: line,
+          scene,
           open: openSchema.optional(),
         }),
       )
@@ -110,6 +140,7 @@ export const drawingSchema = z.discriminatedUnion("form", [
           at: short,
           text: line,
           stressed: z.boolean().optional(),
+          icon: z.enum(SCENE_ICONS).optional(),
           open: openSchema.optional(),
         }),
       )

@@ -1,7 +1,7 @@
 // A drawing Doodle put on the board: the open question drawn in one of a few
 // forms (a storyboard, a timeline, rules, a message, a screen or a few,
-// before and after, the data kept, a play-through), with made-up figures
-// marked and the spots still open marked quietly in place. The board is
+// before and after, the data kept, a play-through), drawn with pictograms
+// where it helps, and the spots still open marked quietly in place. The board is
 // only clicked: "Looks right" in its bar, said to Doodle at once; Doodle
 // asks an open spot's question in the chat's question box.
 
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { ScreenSketch, ScreensFlow } from "./drawing-screen";
+import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import type { Thing, ThingNode } from "./nodes";
@@ -35,11 +36,6 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
       action={<LooksRight agreed={thing.reaction === "yes"} agree={agree} />}
     >
-      {thing.madeUp && (
-        <span className="justify-self-start rounded-full bg-[#fff3b0] px-2 py-0.5 text-[11px] font-medium text-[#5c4f12]">
-          {t("explore.drawing.madeUp")}
-        </span>
-      )}
       <DrawingBody drawing={thing.drawing} />
     </Frame>
   );
@@ -58,31 +54,27 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
           {drawing.panels.map((panel, at) => (
             <li
               key={at}
-              className="grid content-start gap-1 rounded-[10px] bg-ground px-2.5 py-2 text-[12.5px] leading-snug"
+              className="grid content-start gap-1.5 rounded-[10px] bg-ground p-1.5 pb-2 text-[12.5px] leading-snug"
             >
-              <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+              <Scene icons={panel.scene} />
+              <span className="flex items-center gap-1.5 px-1 text-[12px] font-semibold">
                 <span className="grid size-[18px] flex-none place-items-center rounded-full bg-wash text-[10.5px] text-blue">
                   {at + 1}
                 </span>
                 {panel.when}
               </span>
-              <span>{panel.text}</span>
-              <OpenSpot open={panel.open} className="mt-1" />
+              <span className="px-1">{panel.text}</span>
+              <OpenSpot open={panel.open} className="mx-1" />
             </li>
           ))}
         </ol>
       );
     case "timeline":
       return (
-        <ol className="ml-1.5 grid border-l-2 border-line-soft pl-4">
+        <ol className="ml-3 grid border-l-2 border-line-soft pl-5">
           {drawing.points.map((point, at) => (
-            <li key={at} className="relative pb-2 text-[12.5px] leading-snug">
-              <span
-                className={cn(
-                  "absolute top-1 -left-[23px] size-2.5 rounded-full",
-                  point.stressed ? "bg-blue" : "bg-line-soft",
-                )}
-              />
+            <li key={at} className="relative pb-3 text-[12.5px] leading-snug">
+              <PointIcon icon={point.icon} stressed={point.stressed === true} />
               <b className="block text-[12px]">{point.at}</b>
               {point.text}
               <OpenSpot open={point.open} className="mt-1" />

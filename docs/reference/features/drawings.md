@@ -26,8 +26,11 @@ sketch, not the finished thing.
 | data         | what the app has to keep, the new fields in blue                                                                                                                                                                                     |
 | play         | Doodle acts as the app a step at a time; the team clicks through                                                                                                                                                                     |
 
-A drawing with invented names, amounts or figures is marked **Made-up
-names and figures**.
+Drawings are pictures first: each storyboard panel has a scene, two or
+three pictograms (who, where or with what, what happens: a person, a phone,
+a tick), and timeline points have icons, from a fixed set of Kobble's icons
+(`SCENE_ICONS`). Doodle never passes an invented figure off as a fact; when
+a price, a limit or a count matters it says in the chat where it comes from.
 
 ## Answering a drawing
 

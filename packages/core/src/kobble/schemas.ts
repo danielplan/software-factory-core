@@ -266,7 +266,8 @@ export const thingSchema = z.discriminatedUnion("kind", [
     ...common,
     kind: z.literal("drawing"),
     title: text,
-    madeUp: z.boolean(),
+    // Older drawings said whether their figures were made up; no longer shown.
+    madeUp: z.boolean().optional(),
     drawing: drawingSchema,
     reaction: z.enum(DRAWING_REACTIONS).optional(),
   }),
