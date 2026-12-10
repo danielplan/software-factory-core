@@ -238,7 +238,9 @@ async function specOf(
   more: HandOffMore,
 ): Promise<Written> {
   const kept = exploration.later;
-  if (kept?.agreed === agreedOf(agreed)) return kept;
+  // Kept, unless the team now asks to split it and it has no parts yet.
+  if (kept?.agreed === agreedOf(agreed) && (!more.split || kept.parts))
+    return kept;
   const board = store.board(exploration.id);
   const tests = more.testing?.of(agreed?.tests ?? []) ?? [];
   const summary = handoffText(exploration, board, agreed, tests);
@@ -248,6 +250,7 @@ async function specOf(
       exploration,
       summary,
       limit: more.limit ?? 0,
+      split: more.split === true,
       ...(agreed ? { branch: agreed.branch } : {}),
     },
     more.past,

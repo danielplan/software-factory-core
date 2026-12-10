@@ -111,7 +111,7 @@ export function writeLines(
   return next;
 }
 
-// The estimate and, over the team's limit, the parts, as the kobold gives
+// The estimate and, when the team asked to split it, the parts, as the kobold gives
 // them; none takes them off.
 export function withEstimate(
   card: PlanCard,
@@ -250,7 +250,7 @@ function estimateWords(estimate: Estimate): string {
 }
 
 // The card as the spec the hand-off reads (spec-writer.ts' shape): the
-// four parts, the estimate line and, over the limit, the parts.
+// four parts, the estimate line and, when asked to split, the parts.
 export function cardSpec(card: PlanCard, board?: Board): string {
   const areas = PLAN_AREAS.flatMap((area) => {
     const lines = card[area].map(specLine);

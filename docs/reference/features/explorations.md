@@ -573,7 +573,9 @@ it out.
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.
    Keep exploring opens it again (to make it smaller), and drops the kept
-   spec. Over the limit, Doodle (or the spec writer) also splits it into two to five
+   spec. A card stays one card by default, also over the limit: Doodle never
+   offers splitting (decision 0066). Only when the team asks to split it,
+   Doodle (or the spec writer) writes two to five
    **parts** after its estimate (a `SPLIT` line, guide `handoff-spec.md`):
    each a thin piece that works on its own, in the order to build, with its
    own estimate under the limit. Kept with the spec, they add **Split into
@@ -586,8 +588,9 @@ it out.
    the way carries on with those cards when tried again, never making them
    twice; linking and moving them again change nothing already done. A
    card just made is linked and moved by the board item GitHub answered
-   with, since the board may not list it yet. Doodle, handing off on the team's yes, says so and asks
-   which (`hand_off` with `split`).
+   with, since the board may not list it yet. Kept for later, Doodle asks
+   only: Build now as one card, or Keep exploring; it splits (`hand_off`
+   with `split`) only when the team asks.
 4. The card goes to **To do** on the team's board, through the `tasks` slot:
    the go-ahead to build. It ends with **How to reproduce** for each bug
    from a test the exploration heard (its copy keeps the reproduction:

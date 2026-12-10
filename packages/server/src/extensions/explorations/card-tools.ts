@@ -1,6 +1,6 @@
 // The explorer's tools for the plan card (card.ts) and the choices'
 // answers: it writes the card while the team talks, a part of the plan at
-// a time; gives the estimate (and, over the team's limit, the parts) from
+// a time; gives the estimate (and, when the team asks to split, the parts) from
 // the builder's past cards; and records an answer the team gave in words
 // to a choice answered in its own way.
 
@@ -112,7 +112,7 @@ function addEstimate(server: McpServer, on: CardTools): void {
     "estimate_card",
     {
       description:
-        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it once the card takes shape and again when it grows. Over the team's limit, also give two to five parts: each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. This only writes them on the plan card: no card is made until hand_off (with split). null takes the estimate off.",
+        "How long the builder will likely be at work on the card, from the past builds most like it in size (past_builds); a wider range when less certain. Give it once the card takes shape and again when it grows. It stays one card, also over the team's limit: give parts only when the team asked to split it, then two to five, each a thin piece that works on its own, in the order to build, under the limit, with what it builds from the card. Never offer splitting yourself. This only writes them on the plan card: no card is made until hand_off (with split). null takes the estimate off.",
       inputSchema: {
         estimate: estimate.nullable(),
         parts: z
