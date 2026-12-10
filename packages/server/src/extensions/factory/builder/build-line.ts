@@ -31,7 +31,7 @@ import {
 import { startCard } from "./claim.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
-import { openOrUpdate } from "./pull-requests.ts";
+import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 import { runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
 import type { Outcome, StepInput } from "./walk.ts";
@@ -334,7 +334,7 @@ export class BuildLine {
       return;
     }
     const url = await openOrUpdate(codeHost, card, this.description, at);
-    if (this.tools.mergeOnGreen?.()) {
+    if (this.tools.mergeOnGreen?.() || askedToMerge(card)) {
       const made = await codeHost.find(branchOf(card.number));
       if (made) {
         await this.merge(made);

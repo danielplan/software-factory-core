@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
-import { OverLimit, Refused, Slow } from "./refused.ts";
+import { OverLimit, overLimit, Refused, Slow } from "./refused.ts";
 
 // One run of the GitHub CLI: its exit code and what it wrote; late when
 // it was stopped for not answering in time.
@@ -38,15 +38,6 @@ export function answer(ran: Ran): string {
   if (ran.late) throw new Slow(why);
   if (overLimit(why)) throw new OverLimit(why);
   throw new Refused(why);
-}
-
-// GitHub's words for a limit reached: the hourly one (REST or GraphQL) or
-// the one for too many questions in a short time.
-const LIMIT_WORDS =
-  /rate limit (already )?exceeded|secondary rate limit|graphql_rate_limit|abuse detection/i;
-
-export function overLimit(text: string): boolean {
-  return LIMIT_WORDS.test(text);
 }
 
 // The owner of a repository named "owner/name".

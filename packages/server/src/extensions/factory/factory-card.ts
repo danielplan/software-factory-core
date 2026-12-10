@@ -19,6 +19,7 @@ import {
 } from "../../cards/cards.ts";
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
+import { mergeRoutes } from "./merge-routes.ts";
 
 export type CardPanel = {
   number: number;
@@ -100,7 +101,7 @@ export function factoryCardRoutes(
         line: lineName(card.labels),
       });
     },
-    "POST /api/kobble/factory/merge": mergeRoute(codeHost),
+    ...mergeRoutes(connected, codeHost),
     "POST /api/kobble/factory/type": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
       const asked = field(body, "type");
@@ -136,25 +137,6 @@ export function factoryCardRoutes(
       await cards.remove(number);
       return { deleted: number };
     },
-  };
-}
-
-// Merge: where the factory merges itself (the code on this computer), the
-// card's open pull request goes into main and the card is done.
-function mergeRoute(codeHost: () => PullRequests): Route {
-  return async (body) => {
-    const number = Number((body as { number?: unknown } | null)?.number);
-    if (!Number.isInteger(number)) throw new Refused("Say which card.");
-    const host = codeHost();
-    if (!host.merge)
-      throw new Refused("Merge it where the code lives, on its own page.");
-    const pr = await host.find(branchOf(number));
-    if (pr?.state !== "OPEN" || pr.draft)
-      throw new Refused(
-        `#${String(number)} has no pull request ready to merge.`,
-      );
-    await host.merge(pr.number);
-    return { merged: pr.number };
   };
 }
 

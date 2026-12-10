@@ -2,7 +2,7 @@
 // centred at the bottom (clear of the zoom buttons bottom-left). The file
 // tool opens a picker (pictures and any other file); the link tool asks for
 // the address. No note: the board is not typed on, words go in the chat
-// (decision 0067); notes from older boards still show.
+// (decision 0068); notes from older boards still show.
 
 import { Panel } from "@xyflow/react";
 import { Link2, Paperclip, Pencil } from "lucide-react";

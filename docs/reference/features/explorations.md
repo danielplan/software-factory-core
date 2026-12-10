@@ -21,7 +21,7 @@ Explorations until someone explores it.
 Doodle draws first: the open question as a quick [drawing](drawings.md)
 (a storyboard, a timeline, rules, a message, a screen …), answered on the
 board with Looks right or a comment; a prototype only when the team asks to try
-it in the app ([decision 0067](../../decisions/0067-doodle-draws-first.md)).
+it in the app ([decision 0068](../../decisions/0068-doodle-draws-first.md)).
 
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the **Your idea** card (the team's idea in their own words: the
@@ -324,7 +324,7 @@ The chat's question box checks that the team and Doodle are on the same
 page, and asks the open question of a drawing on the board; decisions are
 drawn on the board first, the open spot marked
 ([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
-narrowed by [decision 0067](../../decisions/0067-doodle-draws-first.md)).
+narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
 
 - **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
   right?", which of two or three readings of their own words they meant,

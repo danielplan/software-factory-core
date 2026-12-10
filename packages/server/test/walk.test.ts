@@ -126,3 +126,30 @@ test("a failure with no fixer and nowhere to go back stops the walk", async () =
   const { result } = await walked({ pr: [{ kind: "fail", report: "no" }] });
   assert.equal(result.kind, "failed");
 });
+
+test("work sent back passes by a step that runs once on its way to the check again", async () => {
+  const line = orderFlow([
+    defineExtension({
+      id: "factory",
+      name: "Factory",
+      about: "x",
+      flow: [
+        step("implement"),
+        step("refactor", { once: true }),
+        step("try", { fail: { when: "bug", back: "implement", rounds: 1 } }),
+      ],
+    }),
+  ]);
+  const ran: string[] = [];
+  let tries = 0;
+  const result = await walkLine(line, (one) => {
+    ran.push(one.id);
+    if (one.id !== "try") return Promise.resolve({ kind: "pass" });
+    tries += 1;
+    return Promise.resolve(
+      tries === 1 ? { kind: "fail", report: "bug" } : { kind: "pass" },
+    );
+  });
+  assert.deepEqual(ran, ["implement", "refactor", "try", "implement", "try"]);
+  assert.deepEqual(result, { kind: "done" });
+});

@@ -1,7 +1,7 @@
 // A spot in a drawing still open for the team: marked quietly where it is
 // open, a dashed slot with its question, like an empty space still to fill.
 // The board is only clicked: Doodle asks the question in the chat's
-// question box, and redraws the drawing with the answer (decision 0067).
+// question box, and redraws the drawing with the answer (decision 0068).
 
 import { CircleDashed } from "lucide-react";
 

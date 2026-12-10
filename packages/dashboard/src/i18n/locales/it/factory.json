@@ -73,9 +73,9 @@
   },
   "conflict": {
     "clashes": "In conflitto con main",
-    "resolve": "Risolvi",
-    "asked": "Di nuovo in Da fare: il costruttore lo risolve",
-    "resolving": "Il costruttore sta risolvendo il conflitto con main"
+    "asked": "Di nuovo in Da fare: il costruttore lo risolve e unisce",
+    "resolving": "Il costruttore sta risolvendo il conflitto con main",
+    "merge": "Unisci"
   },
   "remove": {
     "ask": "Eliminare #{{number}}? Viene chiusa come non pianificata e lascia la bacheca.",
@@ -211,5 +211,9 @@
     "set": "Impostata",
     "notSet": "Non ancora impostata",
     "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
+  },
+  "mergeAll": {
+    "button": "Unisci tutte",
+    "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare da risolvere e unire."
   }
 }

@@ -71,4 +71,5 @@ one choice each, with the options considered and the reasons.
 - [0064: A prototype without a choice](0064-a-prototype-without-a-choice.md)
 - [0065: The variant worked on is kept](0065-the-variant-worked-on-is-kept.md)
 - [0066: A card is split only when asked](0066-a-card-is-split-only-when-asked.md)
-- [0067: Doodle draws first, on the board](0067-doodle-draws-first.md)
+- [0067: Merging happens without asking](0067-merge-without-asking.md)
+- [0068: Doodle draws first, on the board](0068-doodle-draws-first.md)

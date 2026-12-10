@@ -1,6 +1,7 @@
 // A card whose pull request clashes with main: one line that says so, and
-// Resolve, which puts the card back in To do with the ask; the builder takes
-// it into In progress, brings in main and settles the clash.
+// Merge, which puts the card back in To do with the merge ask; the builder
+// takes it into In progress, brings in main, settles the clash and merges
+// it once every check passes.
 
 import { GitMerge, LoaderCircle, TriangleAlert } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +16,7 @@ export function ConflictBox({ number }: Readonly<{ number: number }>) {
   const resolve = () => {
     setState("asking");
     setProblem(null);
-    post("/api/kobble/factory/resolve", { number }).then(
+    post("/api/kobble/factory/merge", { number }).then(
       () => {
         setState("asked");
         post("/api/work/refresh").catch(() => undefined);
@@ -57,7 +58,7 @@ export function ConflictBox({ number }: Readonly<{ number: number }>) {
             ) : (
               <GitMerge aria-hidden strokeWidth={2} className="size-3" />
             )}
-            {t("factory.conflict.resolve")}
+            {t("factory.conflict.merge")}
           </button>
         )}
       </span>

@@ -1,7 +1,7 @@
 // Doodle's `ask` tool: a quick question in the chat, answered with a tap
 // (asks.ts). To check the team and Doodle are on the same page, or to ask
 // the open question of a drawing on the board, where the spot is marked
-// (decision 0067). And its
+// (decision 0068). And its
 // `wrap_up` tool: where things stand once everything has settled, under
 // its message, with what the team can do next.
 

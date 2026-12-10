@@ -257,7 +257,7 @@ const HANDED_OVER: readonly Note[] = ["review-ready", "merge-again"];
 // on the whole line. (Resolve is only offered on an open pull request.)
 export function onlyCatchesUp(
   card: Pick<BoardCard, "thread">,
-  resolveAsk: string,
+  asks: readonly string[],
 ): boolean {
   const at = card.thread.findLastIndex((m) => {
     const note = readNote(m.body);
@@ -268,7 +268,7 @@ export function onlyCatchesUp(
   const said = card.thread
     .slice(at + 1)
     .filter((m) => readNote(m.body) === null);
-  if (!said.every((m) => m.body.trim() === resolveAsk)) return false;
+  if (!said.every((m) => asks.includes(m.body.trim()))) return false;
   return said.length > 0 || readNote(handed.body) === "merge-again";
 }
 

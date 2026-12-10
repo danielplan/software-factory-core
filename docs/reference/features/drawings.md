@@ -9,7 +9,7 @@
 A **drawing** is the open question drawn on the
 [exploration's](explorations.md) whiteboard in a few seconds, in the form
 that settles it, instead of a prototype of the whole idea
-([decision 0067](../../decisions/0067-doodle-draws-first.md)). Doodle adds
+([decision 0068](../../decisions/0068-doodle-draws-first.md)). Doodle adds
 one with `draw` and changes it in place with `redraw`; it sends a few short
 words and the board draws them, in calm greys and one blue, so it reads as a
 sketch, not the finished thing.
