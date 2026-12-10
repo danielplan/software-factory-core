@@ -180,6 +180,8 @@ export function pretendGitHub(taking: Taking = {}) {
     const value = (flag: string) => args[args.indexOf(flag) + 1] ?? "";
     if (verb === "view" && found)
       return says({
+        title: found.title,
+        state: closed.has(Number(number)) ? "CLOSED" : "OPEN",
         body: found.body,
         url: `https://github.com/acme/shop/issues/${String(number)}`,
         labels: (labels.get(Number(number)) ?? []).map((name) => ({ name })),
