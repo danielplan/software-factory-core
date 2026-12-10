@@ -48,7 +48,9 @@ export type CardDetail = Card & {
 
 export type Cards = {
   list: () => Promise<Card[]>;
-  show: (number: number) => Promise<CardDetail>;
+  // `listed`: the card as the board just listed it, so a tracker that
+  // finds a card by reading the whole board need not read it again.
+  show: (number: number, listed?: Card) => Promise<CardDetail>;
   move: (number: number, stage: Stage) => Promise<void>;
   comment: (number: number, text: string) => Promise<void>;
   // In the backlog unless a stage is said (To do: the go-ahead to build).

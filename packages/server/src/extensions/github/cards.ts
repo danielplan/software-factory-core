@@ -43,7 +43,7 @@ export function githubCards(
   const cards = new GitHubCards(cli, board, waiting);
   return {
     list: () => cards.list(),
-    show: (number) => cards.show(number),
+    show: (number, listed) => cards.show(number, listed),
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
     create: (title, body, stage, made) =>
@@ -86,8 +86,8 @@ class GitHubCards {
     );
   }
 
-  async show(number: number): Promise<CardDetail> {
-    const { card } = await this.find(number);
+  async show(number: number, listed?: Card): Promise<CardDetail> {
+    const card = listed ?? (await this.find(number)).card;
     const read = await this.issue<{
       body: string;
       comments: {

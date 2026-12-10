@@ -335,3 +335,27 @@ test("each card command takes only its own options; --version and --help work wi
     assert.match(help.said, /software-factory card agree/);
   }
 });
+
+test("a card shown as the board just listed it does not read the whole board again", async () => {
+  const github = pretendGitHub();
+  let boardReads = 0;
+  const cli: Cli = {
+    ...github.cli,
+    run: (args) => {
+      if (args.join(" ").includes("projectV2")) boardReads++;
+      return github.cli.run(args);
+    },
+  };
+  const cards = githubCards(cli, BOARD);
+  const listed = await cards.list();
+  const reads = boardReads;
+  const three = listed.find((one) => one.number === 3)!;
+  const shown = await cards.show(3, three);
+  assert.equal(shown.title, three.title);
+  assert.equal(boardReads, reads, "the board was not read again");
+  await cards.show(3);
+  assert.ok(
+    boardReads > reads,
+    "without it, the board is read to find the card",
+  );
+});
