@@ -2,10 +2,10 @@
 // events (issues, comments, pull requests, reviews and, for an
 // organisation's board, its cards moving) to this computer without a public
 // address, and each relevant one makes the factory read the board at once.
-// Reading the board on a timer stays as the fallback: every minute while
-// the signals are not coming, every ten minutes while they are (every minute
-// still for a personal account's board, whose card moves GitHub does not
-// forward). The Factory reaches it as the code host's live events
+// Reading the board on a timer stays as the fallback: every five minutes
+// while the signals are not coming, every fifteen while they are (a card
+// moved on a personal account's board, whose moves GitHub does not
+// forward, shows with the next reading). The Factory reaches it as the code host's live events
 // (CodeHost.live).
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -165,7 +165,7 @@ export class Signals {
     this.live = false;
     this.stopRunning = null;
     if (this.stopped) return;
-    this.problem = `GitHub's signals stopped (${reason}); the board is read every minute meanwhile.`;
+    this.problem = `GitHub's signals stopped (${reason}); the board is read every five minutes meanwhile.`;
     if (wasLive) this.options.onLost();
     this.failures++;
     const wait = Math.min(

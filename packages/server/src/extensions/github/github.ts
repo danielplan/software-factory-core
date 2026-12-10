@@ -5,6 +5,7 @@
 
 import { Refused } from "../../refused.ts";
 import type { Cli, Ran } from "../../github-cli.ts";
+import { forgetSignedIn, signedIn } from "./signed-in.ts";
 
 export type GitHubStatus = {
   // The GitHub CLI is on this computer.
@@ -28,12 +29,8 @@ export class GitHub {
   }
 
   async status(): Promise<GitHubStatus> {
-    const version = await this.cli.run(["--version"]).catch(() => null);
-    if (version?.code !== 0)
-      return { cli: false, login: null, signingIn: this.signingIn };
-    const user = await this.cli.run(["api", "user", "--jq", ".login"]);
-    const login = user.code === 0 ? user.out.trim() || null : null;
-    return { cli: true, login, signingIn: this.signingIn };
+    const { cli, login } = await signedIn(this.cli);
+    return { cli, login, signingIn: this.signingIn };
   }
 
   // Signing in in the browser, with the right to read boards; signed in
@@ -64,6 +61,7 @@ export class GitHub {
       }
     });
     void run.done.then((exit) => {
+      forgetSignedIn(this.cli);
       this.signingIn =
         exit === 0
           ? null

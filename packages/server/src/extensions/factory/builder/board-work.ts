@@ -1,5 +1,8 @@
-// The connected board, worked on this computer: its cards read every minute
-// (and when asked) and shown on the Board tab. While the coach or the
+// The connected board, worked on this computer: its cards read every few
+// minutes (EVERY_MS; less often while the code host's signals come as
+// they happen, connect-work.ts), at once when asked or when something
+// happens, and shown on the Board tab, within the tracker's limit
+// (tracker-limit.ts). While the coach or the
 // builder is on, each reading also applies the rules (decide.ts): cards
 // merged or closed go to Done, a card in Ready without an agreed plan goes
 // back to Planning, and each lane (the coach's, the builder's) starts its
@@ -31,12 +34,14 @@ import {
 import type { Jobs } from "./jobs.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
-import { snapshotOf } from "./snapshot.ts";
+import { KeptDetails, snapshotOf } from "./snapshot.ts";
+import { TrackerLimit } from "./tracker-limit.ts";
+import { type Running, workingOf } from "./running.ts";
 import { Unplaced } from "./unplaced.ts";
 import { clockOf } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 
-export const EVERY_MS = 60_000;
+export const EVERY_MS = 5 * 60_000;
 
 export type BoardWorkOptions = {
   cards: Cards;
@@ -57,12 +62,7 @@ export type BoardWorkOptions = {
   builder?: string;
 };
 
-// A job on a card, at its lane's place (its working copy).
-type Running = { job: Job; title: string; steps: string[]; place: number };
 const STEPS = 40;
-const WHAT: Record<Job["kind"], string> = {
-  build: "building",
-};
 
 export class BoardWork {
   private readonly options: BoardWorkOptions;
@@ -82,6 +82,8 @@ export class BoardWork {
   private problem: string | null = null;
   private laneProblem: string | null = null;
   private read: string | null = null;
+  private readonly limit = new TrackerLimit();
+  private readonly kept = new KeptDetails();
   private timer: NodeJS.Timeout | null = null;
   private reading: Promise<void> | null = null;
   private again = false;
@@ -138,10 +140,7 @@ export class BoardWork {
   }
 
   private paused(): boolean {
-    return (
-      this.pausedUntil !== null &&
-      this.pausedUntil.getTime() > this.now().getTime()
-    );
+    return (this.pausedUntil?.getTime() ?? 0) > this.now().getTime();
   }
 
   private pauseWords(): string | null {
@@ -200,7 +199,7 @@ export class BoardWork {
     return this.running.size > 0;
   }
 
-  // Reads the board now, then every minute (or as often as asked).
+  // Reads the board now, then every few minutes (or as often as asked).
   start(): void {
     this.stop();
     void this.refresh();
@@ -212,7 +211,7 @@ export class BoardWork {
   every(ms: number): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => {
-      void this.refresh();
+      void this.timed();
     }, ms);
     this.timer.unref();
   }
@@ -222,8 +221,17 @@ export class BoardWork {
     this.timer = null;
   }
 
+  // A timed reading: skipped while the allowance runs low and the last
+  // reading is recent.
+  async timed(): Promise<void> {
+    if (this.limit.waits(this.now())) return;
+    await this.refresh();
+  }
+
   // One reading at a time; asked again while reading, it reads once more.
+  // None while the tracker refuses for now.
   async refresh(): Promise<void> {
+    if (this.limit.resting(this.now())) return;
     if (this.reading) {
       this.again = true;
       await this.reading;
@@ -242,10 +250,11 @@ export class BoardWork {
   private async readAndWork(): Promise<void> {
     try {
       const listed = await this.options.cards.list();
+      this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
       this.show(listed);
       if (this.on.chat || this.on.build) await this.work(listed);
     } catch (error) {
-      this.problem = messageOf(error);
+      this.problem = this.limit.refused(error, this.now()) ?? messageOf(error);
       this.options.onChange();
     }
   }
@@ -281,14 +290,18 @@ export class BoardWork {
         reverted: this.options.jobs.wasReverted(number),
       }),
     );
-    this.problem = null;
-    this.read = (this.options.now?.() ?? new Date()).toISOString();
+    this.problem = this.limit.words(this.now());
+    this.read = this.now().toISOString();
     this.options.onChange();
   }
 
   private async work(listed: Card[]): Promise<void> {
-    const { cards, pullRequests } = this.options;
-    const board = await snapshotOf(listed, cards, pullRequests, this.waiting());
+    const board = await snapshotOf(
+      listed,
+      this.options,
+      this.waiting(),
+      this.kept,
+    );
     this.notePullRequests(board);
     this.asking = askingOf(board);
     this.stuck = stuckCards(board);
@@ -358,16 +371,6 @@ export class BoardWork {
         void this.refresh();
       });
   }
-}
-
-function workingOf(one: Running) {
-  return {
-    number: one.job.number,
-    title: one.title,
-    what: WHAT[one.job.kind],
-    activity: one.steps.at(-1) ?? null,
-    steps: [...one.steps],
-  };
 }
 
 const messageOf = (error: unknown): string =>

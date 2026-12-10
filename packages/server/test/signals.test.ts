@@ -79,7 +79,7 @@ test("an organisation's board: its card moves come too; lost signals fall back a
   gh.end(1);
   await wait(5);
   assert.deepEqual(said, ["live true", "lost"]);
-  assert.match(signals.view().problem ?? "", /read every minute/);
+  assert.match(signals.view().problem ?? "", /read every five minutes/);
   await wait(40);
   assert.equal(gh.started.length, 2);
   signals.stop();

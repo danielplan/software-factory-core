@@ -28,6 +28,9 @@ export type Card = {
   closed: boolean;
   // The open cards it waits for (depends on): it is built after them.
   waitsFor: number[];
+  // When its text, comments or labels last changed, where the tracker says
+  // so: a card unchanged since the last reading is not read again.
+  changedAt?: string;
 };
 
 // Another card, as a relation names it.
@@ -46,8 +49,15 @@ export type CardDetail = Card & {
   kept: Kept | null;
 };
 
+// What the tracker still lets this account ask for now, as its last
+// reading told it; the board reads less often while it runs low.
+export type Allowance = { left: number; of: number; resets: Date };
+
 export type Cards = {
   list: () => Promise<Card[]>;
+  // The tracker's allowance after the last list; none when it has no limit
+  // or did not say.
+  allowance?: () => Allowance | null;
   // `listed`: the card as the board just listed it, so a tracker that
   // finds a card by reading the whole board need not read it again.
   show: (number: number, listed?: Card) => Promise<CardDetail>;
