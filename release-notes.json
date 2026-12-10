@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.15.26",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "The factory runs on Windows.",
+            "text": "The factory no longer stops on its own npm install (updates, self-upgrade) right after starting on Windows: npm and npx now run through the computer's own Node."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "La factory funziona su Windows.",
+            "text": "Su Windows la factory non si ferma più al suo npm install (aggiornamenti, auto-aggiornamento) subito dopo l'avvio: npm e npx ora girano tramite il Node del computer."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Die Factory läuft unter Windows.",
+            "text": "Unter Windows hält die Factory nicht mehr bei ihrem eigenen npm install (Updates, Selbst-Upgrade) kurz nach dem Start an: npm und npx laufen jetzt über das Node des Computers."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.25",
       "date": "2026-12-10",
       "notes": {
