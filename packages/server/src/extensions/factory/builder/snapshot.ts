@@ -22,11 +22,21 @@ export async function snapshotOf(
   pullRequests: PullRequests,
   waiting: ReadonlySet<number>,
 ): Promise<BoardCard[]> {
-  const read: BoardCard[] = [];
-  for (const card of listed)
-    read.push(await boardCard(card, cards, pullRequests, waiting));
+  const read: BoardCard[] = new Array<BoardCard>(listed.length);
+  let next = 0;
+  const reader = async () => {
+    for (let at = next++; at < listed.length; at = next++) {
+      const card = listed[at];
+      if (card) read[at] = await boardCard(card, cards, pullRequests, waiting);
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, reader));
   return read;
 }
+
+// Cards read side by side: a board of many cards, one after the other, kept
+// the builder from starting anything for minutes after every reading.
+const AT_ONCE = 4;
 
 async function boardCard(
   card: Card,
@@ -52,7 +62,7 @@ async function boardCard(
   const read =
     READ.includes(card.stage) || (plain.stuck && card.stage === "backlog");
   if (card.closed || !read) return plain;
-  const detail = await cards.show(card.number);
+  const detail = await cards.show(card.number, card);
   const found =
     card.stage === "doing" || card.stage === "review"
       ? await pullRequests.find(branchOf(card.number))
