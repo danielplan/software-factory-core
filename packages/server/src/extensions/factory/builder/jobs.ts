@@ -39,7 +39,7 @@ import {
   type Shell,
 } from "./checks.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
-import { RESOLVE_ASK } from "./pull-requests.ts";
+import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
@@ -278,7 +278,9 @@ export class Jobs {
   // walks the runner's part of it (catchUpFlow).
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
-    return onlyCatchesUp(card, RESOLVE_ASK) ? catchUpFlow(flow) : flow;
+    return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK])
+      ? catchUpFlow(flow)
+      : flow;
   }
 
   // The builder is stuck on the card (a question, or it gave up): it says

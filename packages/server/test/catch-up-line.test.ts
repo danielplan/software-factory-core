@@ -65,14 +65,14 @@ const card = (thread: Message[]) => ({ thread });
 test("only Resolve since review: the card catches up", () => {
   const thread = [factorySays("started"), factorySays("review-ready")];
   assert.equal(
-    onlyCatchesUp(card([...thread, ownerSays(RESOLVE_ASK)]), RESOLVE_ASK),
+    onlyCatchesUp(card([...thread, ownerSays(RESOLVE_ASK)]), [RESOLVE_ASK]),
     true,
   );
   // Taken again after a restart: its own notes don't change that.
   assert.equal(
     onlyCatchesUp(
       card([...thread, ownerSays(RESOLVE_ASK), factorySays("started")]),
-      RESOLVE_ASK,
+      [RESOLVE_ASK],
     ),
     true,
   );
@@ -82,7 +82,7 @@ test("merge on green sent it back: the card catches up", () => {
   assert.equal(
     onlyCatchesUp(
       card([factorySays("review-ready"), factorySays("merge-again")]),
-      RESOLVE_ASK,
+      [RESOLVE_ASK],
     ),
     true,
   );
@@ -93,19 +93,18 @@ test("any other word from the owner walks the whole line", () => {
   assert.equal(
     onlyCatchesUp(
       card([ready, ownerSays(RESOLVE_ASK), ownerSays("Make the button blue.")]),
-      RESOLVE_ASK,
+      [RESOLVE_ASK],
     ),
     false,
   );
   // Never handed over, or moved back with nothing said: built as usual.
   assert.equal(
-    onlyCatchesUp(
-      card([factorySays("started"), ownerSays(RESOLVE_ASK)]),
+    onlyCatchesUp(card([factorySays("started"), ownerSays(RESOLVE_ASK)]), [
       RESOLVE_ASK,
-    ),
+    ]),
     false,
   );
-  assert.equal(onlyCatchesUp(card([ready]), RESOLVE_ASK), false);
+  assert.equal(onlyCatchesUp(card([ready]), [RESOLVE_ASK]), false);
 });
 
 test("Resolve on a card in Review: main brought in, the checks, the same pull request", async () => {

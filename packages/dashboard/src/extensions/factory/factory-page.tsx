@@ -30,6 +30,7 @@ import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
+import { MergeAll } from "./merge-all";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -208,6 +209,7 @@ function Column({
         <p className="pl-[23px] text-xs text-muted-foreground">
           {t(`factory.means.${column.id}`)}
         </p>
+        {column.id === "review" && column.cards.length > 0 && <MergeAll />}
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {cards.map((card, at) => (
