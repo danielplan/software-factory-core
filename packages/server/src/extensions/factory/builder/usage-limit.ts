@@ -4,7 +4,7 @@
 // ("You've hit your session limit · resets 7:50pm (Europe/Rome)") or, in
 // older versions, as a time stamp ("Claude AI usage limit reached|1763491800").
 
-const LIMIT = /hit your \w*\s?limit|usage limit reached|rate[_ ]limit/i;
+const LIMIT = /hit your [\w-]*\s?limit|usage limit reached|rate[_ ]limit/i;
 // "resets 7:50pm (Europe/Rome)", "resets 19:50", "resets 7pm".
 const RESETS = /resets (?:at )?(\d{1,2})(?::(\d\d))? ?(am|pm)?/i;
 const ZONE = /\(([\w/+-]+)\)/;
