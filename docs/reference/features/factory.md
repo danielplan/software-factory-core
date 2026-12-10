@@ -163,8 +163,11 @@ card instead of looking for a way around it.
    what the card says the feature should do and how. It looks at the bigger
    picture first (does it fit the product, do the screens around it still
    work, is anything missing), then at the details that matter, and decides
-   by its own judgement. What needs changing goes back to Implement as a
-   change list (`STATUS: back`), up to two rounds; on the next round it goes
+   by its own judgement. Small things (a word, spacing, a missed
+   translation, a few lines in what the branch changed) it changes itself
+   and lists in the Result, since a round back costs a whole Implement and
+   check again; what needs more goes back to Implement as a change list
+   (`STATUS: back`), up to two rounds; on the next round it goes
    on in its conversation and checks that each change was made. It also
    leaves the screenshots and how to try it for the pull request (its
    headless browser runs in the card's copy, so a screenshot named
