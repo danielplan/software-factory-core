@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.20",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "The factory asks GitHub far less.",
+            "text": "Cards unchanged since the last reading are not read again, one listing answers every card's pull request, and who is signed in is remembered, so several factories on one computer share one GitHub account without running out. When GitHub refuses for now, the board waits until the limit opens again and says until when."
+          },
+          {
+            "kind": "Changed",
+            "title": "The board is read every 5 minutes.",
+            "text": "Timed readings come every 5 minutes, or every 15 while GitHub's signals come, and every 30 when GitHub's limit runs low. Changes made in Kobble, comments and pull requests still show at once; moves made directly on a GitHub board show with the next reading."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "La factory chiede molto meno a GitHub.",
+            "text": "Le card non cambiate dall'ultima lettura non vengono rilette, un solo elenco risponde per la pull request di ogni card e chi ha fatto l'accesso viene ricordato, così più factory sullo stesso computer condividono un account GitHub senza esaurirlo. Quando GitHub rifiuta per ora, la board aspetta che il limite si riapra e dice fino a quando."
+          },
+          {
+            "kind": "Changed",
+            "title": "La board viene letta ogni 5 minuti.",
+            "text": "Le letture programmate arrivano ogni 5 minuti, o ogni 15 mentre arrivano i segnali di GitHub, e ogni 30 quando il limite di GitHub è basso. Le modifiche fatte in Kobble, i commenti e le pull request appaiono subito; gli spostamenti fatti direttamente su una board GitHub appaiono con la lettura successiva."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Die Factory fragt GitHub viel seltener.",
+            "text": "Karten, die sich seit dem letzten Lesen nicht geändert haben, werden nicht neu gelesen, eine einzige Liste beantwortet den Pull Request jeder Karte, und wer angemeldet ist, wird gemerkt, sodass mehrere Factories auf einem Computer sich ein GitHub-Konto teilen, ohne es aufzubrauchen. Wenn GitHub vorerst ablehnt, wartet das Board, bis das Limit wieder offen ist, und sagt bis wann."
+          },
+          {
+            "kind": "Changed",
+            "title": "Das Board wird alle 5 Minuten gelesen.",
+            "text": "Zeitgesteuerte Lesungen kommen alle 5 Minuten, alle 15, solange GitHubs Signale kommen, und alle 30, wenn GitHubs Limit knapp wird. Änderungen in Kobble, Kommentare und Pull Requests erscheinen weiter sofort; Verschiebungen direkt auf einem GitHub-Board erscheinen mit der nächsten Lesung."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.19",
       "date": "2026-12-10",
       "notes": {
