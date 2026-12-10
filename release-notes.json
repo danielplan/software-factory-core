@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.15.25",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Merging happens without asking.",
+            "text": "The builder merges its own pull request once every check passes, unless the team chose to wait for its review. **Merge** (on the card, on a clashing card, and **Merge all** at the head of Review) does whatever merging takes: when the pull request clashes with main, the card goes back to To do, the builder settles the clash and merges once green. A run that failed before trying no longer asks how two sides go together."
+          },
+          {
+            "kind": "Fixed",
+            "title": "GitHub's limits pause instead of sticking cards.",
+            "text": "When GitHub answers too late, only that card waits about 10 minutes; when the account's hourly limit is used up, every card waits until it fills up again. Then the builder carries on by itself and keeps the work done so far. A pull request GitHub made despite a slow answer is used as it is."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Claude's 5-hour limit pauses the card.",
+            "text": "Claude's newer \"You've hit your 5-hour limit\" message is now recognised as the usage limit: the card waits until it resets instead of being marked stuck."
+          },
+          {
+            "kind": "Changed",
+            "title": "The feature check makes small changes itself.",
+            "text": "A word, a missing translation, spacing or a colour is fixed by the check and listed under \"Fixed while checking\"; only what needs more goes back. The check stays in proportion to the card."
+          },
+          {
+            "kind": "Changed",
+            "title": "Refactor runs once per card.",
+            "text": "Work the check sends back goes from Implement straight to the check again, without another refactor."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "L'unione avviene senza chiedere.",
+            "text": "Il builder unisce la sua pull request appena tutti i controlli passano, a meno che il team abbia scelto di aspettare la revisione. **Unisci** (sulla card, su una card in conflitto e **Unisci tutte** in cima a Review) fa tutto ciò che serve per unire: quando la pull request è in conflitto con main, la card torna in To do, il builder risolve il conflitto e unisce quando è tutto verde. Un'esecuzione fallita prima di provare non chiede più come mettere insieme le due parti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I limiti di GitHub mettono in pausa invece di bloccare le card.",
+            "text": "Quando GitHub risponde troppo tardi, solo quella card aspetta circa 10 minuti; quando il limite orario dell'account è esaurito, tutte le card aspettano che si ricarichi. Poi il builder continua da solo e tiene il lavoro già fatto. Una pull request che GitHub ha creato nonostante la risposta lenta viene usata così com'è."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il limite di 5 ore di Claude mette in pausa la card.",
+            "text": "Il nuovo messaggio di Claude \"You've hit your 5-hour limit\" ora è riconosciuto come limite d'uso: la card aspetta che si azzeri invece di risultare bloccata."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il controllo della funzionalità fa da sé le piccole modifiche.",
+            "text": "Una parola, una traduzione mancante, una spaziatura o un colore li corregge il controllo e li elenca sotto \"Fixed while checking\"; torna indietro solo ciò che richiede di più. Il controllo resta proporzionato alla card."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il refactor si fa una volta per card.",
+            "text": "Il lavoro che il controllo rimanda indietro passa da Implement direttamente a un nuovo controllo, senza un altro refactor."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Zusammenführen ohne Nachfrage.",
+            "text": "Der Builder führt seinen Pull Request zusammen, sobald alle Prüfungen bestanden sind, außer das Team hat gewählt, auf seine Prüfung zu warten. **Zusammenführen** (auf der Karte, auf einer Karte mit Konflikt und **Alle zusammenführen** oben in Review) tut alles, was dafür nötig ist: Hat der Pull Request einen Konflikt mit main, geht die Karte zurück nach To do, der Builder löst den Konflikt und führt zusammen, sobald alles grün ist. Ein Lauf, der vor dem Versuch fehlschlug, fragt nicht mehr, wie zwei Seiten zusammengehören."
+          },
+          {
+            "kind": "Fixed",
+            "title": "GitHubs Grenzen pausieren statt Karten festzuhalten.",
+            "text": "Antwortet GitHub zu spät, wartet nur diese Karte etwa 10 Minuten; ist das stündliche Limit des Kontos aufgebraucht, warten alle Karten, bis es sich wieder füllt. Danach macht der Builder von selbst weiter und behält die bisherige Arbeit. Einen Pull Request, den GitHub trotz langsamer Antwort angelegt hat, nutzt er so, wie er ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Claudes 5-Stunden-Limit pausiert die Karte.",
+            "text": "Claudes neuere Meldung \"You've hit your 5-hour limit\" wird jetzt als Nutzungslimit erkannt: Die Karte wartet, bis es zurückgesetzt wird, statt als festgefahren zu gelten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Funktionsprüfung macht kleine Änderungen selbst.",
+            "text": "Ein Wort, eine fehlende Übersetzung, Abstände oder eine Farbe korrigiert die Prüfung selbst und listet sie unter \"Fixed while checking\"; zurück geht nur, was mehr braucht. Die Prüfung bleibt im Verhältnis zur Karte."
+          },
+          {
+            "kind": "Changed",
+            "title": "Refactor läuft einmal pro Karte.",
+            "text": "Arbeit, die die Prüfung zurückschickt, geht von Implement direkt wieder zur Prüfung, ohne weiteren Refactor."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.24",
       "date": "2026-12-10",
       "notes": {
