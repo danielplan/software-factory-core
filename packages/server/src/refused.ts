@@ -11,6 +11,11 @@ export class OverLimit extends Refused {
   }
 }
 
+// The code host did not answer in time (a slow network, or GitHub slow
+// for a moment): asking again a little later usually works, and a change
+// asked for may have been made anyway.
+export class Slow extends Refused {}
+
 // Refused when any value was, each with why.
 export function refuseAny(refused: Record<string, string>): void {
   const wrong = Object.entries(refused).map(([key, why]) => `${key}: ${why}`);

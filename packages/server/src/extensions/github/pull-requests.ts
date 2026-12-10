@@ -9,11 +9,11 @@
 
 import type {
   Message,
-  Opening,
   PullRequest,
   PullRequests,
 } from "../../code-host.ts";
 import { answer, type Cli } from "../../github-cli.ts";
+import { openOn } from "./open-pull-request.ts";
 
 type Json = <T>(args: string[]) => Promise<T>;
 type Author = { login: string } | null;
@@ -41,12 +41,7 @@ export function githubPullRequests(
   return {
     baseBranch: () => defaultBranch(gh, repository),
     find: look.find,
-    open: async (opening) => {
-      await look.changing(gh(createArgs(repo, opening)));
-      const made = await look.findOne(opening.branch);
-      if (!made) throw new Error("GitHub did not show the new pull request.");
-      return made;
-    },
+    open: (opening) => openOn(gh, look, repo, opening),
     update: async (number, body, draft) => {
       if (body !== null)
         await look.changing(
@@ -292,22 +287,6 @@ async function defaultBranch(
   return name.trim() || "main";
 }
 
-function createArgs(repo: string[], opening: Opening): string[] {
-  return [
-    "pr",
-    "create",
-    ...repo,
-    "--head",
-    opening.branch,
-    "--base",
-    opening.base,
-    "--title",
-    opening.title,
-    "--body",
-    opening.body,
-    ...(opening.draft ? ["--draft"] : []),
-  ];
-}
 
 // Everything said on a pull request, oldest first.
 async function saidOn(

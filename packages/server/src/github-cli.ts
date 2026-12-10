@@ -6,10 +6,11 @@
 import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
-import { OverLimit, Refused } from "./refused.ts";
+import { OverLimit, Refused, Slow } from "./refused.ts";
 
-// One run of the GitHub CLI: its exit code and what it wrote.
-export type Ran = { code: number; out: string; err: string };
+// One run of the GitHub CLI: its exit code and what it wrote; late when
+// it was stopped for not answering in time.
+export type Ran = { code: number; out: string; err: string; late?: boolean };
 
 // Running the CLI: to its end, or as it goes (sign-in, which waits for the
 // browser), with its lines and a way to answer it.
@@ -29,10 +30,12 @@ export type Cli = {
 // What the CLI wrote, or, when it failed, why, refused in its words. When
 // GitHub says the account used up what it may ask for now (the hourly
 // limit, or too many questions at once), it is OverLimit: asking again
-// at once only keeps the limit closed.
+// at once only keeps the limit closed. When it did not answer in time, it
+// is Slow: asking again a little later usually works.
 export function answer(ran: Ran): string {
   if (ran.code === 0) return ran.out;
   const why = ran.err.trim() || ran.out.trim() || "GitHub did not answer.";
+  if (ran.late) throw new Slow(why);
   if (overLimit(why)) throw new OverLimit(why);
   throw new Refused(why);
 }
@@ -63,7 +66,9 @@ export function realCli(within = ANSWER_WITHIN): Cli {
         const child = spawn(GH, args, { stdio: ["ignore", "pipe", "pipe"] });
         let out = "";
         let err = "";
+        let stopped = false;
         const late = setTimeout(() => {
+          stopped = true;
           child.kill();
           err = `GitHub didn't answer within ${String(within / 1000)} seconds: check the connection and try again.`;
         }, within);
@@ -75,7 +80,12 @@ export function realCli(within = ANSWER_WITHIN): Cli {
         });
         child.on("close", (code) => {
           clearTimeout(late);
-          resolve({ code: code ?? 1, out, err });
+          resolve({
+            code: stopped ? 1 : (code ?? 1),
+            out,
+            err,
+            ...(stopped ? { late: true } : {}),
+          });
         });
       }),
     start: (args, onLine) => {

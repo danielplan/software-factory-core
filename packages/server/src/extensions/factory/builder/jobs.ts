@@ -44,7 +44,8 @@ import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
-import { Paused, pausedText } from "./usage-limit.ts";
+import { Paused, slowPause } from "./usage-limit.ts";
+import { Slow } from "../../../refused.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
 export type { BuildCopy } from "./turn.ts";
@@ -154,9 +155,9 @@ export class Jobs {
       if (!(error instanceof Paused)) throw error;
       await this.options.cards.comment(
         card.number,
-        pausedComment(pausedText(error.until), error.until),
+        pausedComment(error.text, error.until),
       );
-      return { pausedUntil: error.until };
+      return { pausedUntil: error.onlyThisCard ? null : error.until };
     }
     return { pausedUntil: null };
   }
@@ -216,8 +217,9 @@ export class Jobs {
 
   // The card's line, each step kept in its run. A step that throws ends the
   // run too, so its record never stays "now": Claude's usage limit pauses
-  // the card (run()); any other error stops it in Backlog, stuck, so it is
-  // not taken again at once (null).
+  // the card (run()), and so does GitHub not answering in time (it carries
+  // on by itself a little later); any other error stops it in Backlog,
+  // stuck, so it is not taken again at once (null).
   private async walk(
     card: BoardCard,
     line: BuildLine,
@@ -230,9 +232,10 @@ export class Jobs {
         record?.end(...recordedOf(outcome));
         return outcome;
       });
-    } catch (error) {
+    } catch (caught) {
+      const error = caught instanceof Slow ? slowPause(this.now()) : caught;
       const paused = error instanceof Paused;
-      record?.end(paused ? "stopped" : "failed", messageOf(error));
+      record?.end(paused ? "stopped" : "failed", messageOf(caught));
       record?.finish();
       if (paused) throw error;
       await this.stuck(
