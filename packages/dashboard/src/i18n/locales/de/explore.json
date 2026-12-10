@@ -81,7 +81,8 @@
     "link": "Link",
     "sketch": "Zeichnung",
     "mark": "Markierung",
-    "concept": "Begriff"
+    "concept": "Begriff",
+    "drawing": "Skizze"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -428,5 +429,37 @@
     "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
     "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
     "waiting": "Doodle wartet auf dich"
+  },
+  "drawing": {
+    "forms": {
+      "storyboard": "Storyboard",
+      "timeline": "Zeitleiste",
+      "rules": "Regeln",
+      "message": "Was sie lesen",
+      "screen": "Bildschirm",
+      "before-after": "Vorher und nachher",
+      "data": "Was es speichert",
+      "play": "Durchspielen",
+      "screens": "Bildschirme"
+    },
+    "madeUp": "Erfundene Namen und Zahlen",
+    "when": "Wenn",
+    "then": "Dann",
+    "open": "Offen: deine Entscheidung",
+    "before": "Jetzt",
+    "after": "Danach",
+    "new": "neu",
+    "step": "Schritt {{at}} von {{of}}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "again": "Nochmal",
+    "yes": "Ja",
+    "change": "Ändern",
+    "no": "Nein",
+    "whatChanges": "Was soll sich ändern?",
+    "send": "Senden",
+    "from": "Von: {{who}}",
+    "to": "An: {{who}}",
+    "search": "Suchen"
   }
 }

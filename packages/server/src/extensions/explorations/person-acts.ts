@@ -6,7 +6,11 @@
 // conversation at once. The things they attach to what they say. Notes,
 // links and drawings are theirs too: own-things.ts.
 
-import type { KobbleStore, Thing } from "@software-factory/core";
+import {
+  DRAWING_REACTIONS,
+  type KobbleStore,
+  type Thing,
+} from "@software-factory/core";
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
@@ -15,6 +19,7 @@ import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
+import { reactionWords } from "./drawings.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 const actSchema = z.discriminatedUnion("act", [
@@ -36,6 +41,13 @@ const actSchema = z.discriminatedUnion("act", [
     option: z.string().nullable(),
   }),
   z.object({ act: z.literal("remove"), id: z.string() }),
+  // Yes, Change or No on a drawing, with their words for a change.
+  z.object({
+    act: z.literal("react"),
+    id: z.string(),
+    reaction: z.enum(DRAWING_REACTIONS),
+    words: z.string().max(500).optional(),
+  }),
   z.object({ act: z.literal("show"), id: z.string(), variant: z.string() }),
   z.object({
     act: z.literal("change"),
@@ -98,9 +110,10 @@ export function personActs(
   talks.act(id, act, "person");
   if (act.act === "move") return;
   const words = personWords(act, board);
-  const picked = pickedWords(act, board);
-  // Picking an option is said in the conversation, so the kobold goes on
-  // at once; while it is still answering, it hears it with the next words.
+  const picked =
+    act.act === "react" ? reactionWords(board, act) : pickedWords(act, board);
+  // Picking an option, or answering a drawing, is said in the
+  // conversation, so the kobold goes on at once; while it is still answering, it hears it with the next words.
   if (picked)
     void talks.say(id, picked).catch(() => {
       talks.personDid(id, words);

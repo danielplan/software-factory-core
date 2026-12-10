@@ -1,0 +1,176 @@
+// A drawing on an exploration's board: the open question drawn quickly, in
+// the form that settles it, instead of a prototype of the whole idea. Each
+// form holds only a few short words; the page draws it, so it takes the
+// kobold seconds. A then left empty in rules is a case nobody decided yet.
+
+import { z } from "zod";
+
+const line = z.string().trim().min(1).max(200);
+const short = z.string().trim().min(1).max(120);
+
+// A piece of a UI sketch, top to bottom: a header bar (text, an action in
+// meta), tabs (items, the active one), a search field, a heading, text, a
+// card (text, meta under it), an item of a list (text, meta, a badge in
+// label), a list (items), a row of cells (items), a figure (label, text),
+// a banner (tone), a picture (text says what), an input (label, text as
+// placeholder), a field, a checkbox, a switch, a button (tone primary or
+// secondary), a badge, a line, the bottom navigation (items, the active
+// one).
+export const SCREEN_PARTS = [
+  "header",
+  "tabs",
+  "search",
+  "heading",
+  "text",
+  "card",
+  "item",
+  "list",
+  "row",
+  "stat",
+  "banner",
+  "image",
+  "input",
+  "field",
+  "checkbox",
+  "toggle",
+  "button",
+  "badge",
+  "divider",
+  "nav",
+] as const;
+
+export const PART_TONES = [
+  "primary",
+  "secondary",
+  "info",
+  "warning",
+  "success",
+  "danger",
+] as const;
+
+const partSchema = z.strictObject({
+  type: z.enum(SCREEN_PARTS),
+  text: z.string().trim().max(160).default(""),
+  items: z.array(short).max(8).optional(),
+  label: z.string().trim().max(60).optional(),
+  meta: z.string().trim().max(80).optional(),
+  tone: z.enum(PART_TONES).optional(),
+  // The active tab or navigation item, from 0.
+  active: z.number().int().min(0).max(7).optional(),
+  checked: z.boolean().optional(),
+});
+
+// One screen: its name, on a phone (the default) or a computer.
+const screenFields = {
+  screen: short,
+  device: z.enum(["phone", "desktop"]).optional(),
+  parts: z.array(partSchema).min(1).max(16),
+};
+
+export const DRAWING_FORMS = [
+  "storyboard",
+  "timeline",
+  "rules",
+  "message",
+  "screen",
+  "screens",
+  "before-after",
+  "data",
+  "play",
+] as const;
+
+export const drawingSchema = z.discriminatedUnion("form", [
+  // How it fits into someone's day: a few moments, in order.
+  z.strictObject({
+    form: z.literal("storyboard"),
+    panels: z
+      .array(z.strictObject({ when: short, text: line }))
+      .min(2)
+      .max(6),
+  }),
+  // When things happen, how often, when it stops.
+  z.strictObject({
+    form: z.literal("timeline"),
+    points: z
+      .array(
+        z.strictObject({
+          at: short,
+          text: line,
+          stressed: z.boolean().optional(),
+        }),
+      )
+      .min(2)
+      .max(8),
+  }),
+  // What happens in which case; an empty then is still open.
+  z.strictObject({
+    form: z.literal("rules"),
+    rows: z
+      .array(z.strictObject({ when: line, then: z.string().trim().max(200) }))
+      .min(1)
+      .max(10),
+  }),
+  // The words someone else reads: an email, a text, a notice.
+  z.strictObject({
+    form: z.literal("message"),
+    channel: short,
+    to: short,
+    subject: z.string().trim().max(120).optional(),
+    body: z.string().trim().min(1).max(800),
+    from: z.string().trim().max(120).optional(),
+  }),
+  // Where it sits and what is on a screen.
+  z.strictObject({
+    form: z.literal("screen"),
+    ...screenFields,
+  }),
+  // A few screens in a row, each with what takes you to the next.
+  z.strictObject({
+    form: z.literal("screens"),
+    screens: z
+      .array(z.strictObject({ ...screenFields, then: short.optional() }))
+      .min(2)
+      .max(4),
+  }),
+  // What changes for the person.
+  z.strictObject({
+    form: z.literal("before-after"),
+    before: z.array(line).min(1).max(6),
+    after: z.array(line).min(1).max(6),
+  }),
+  // What the app has to keep, the new in its own colour.
+  z.strictObject({
+    form: z.literal("data"),
+    things: z
+      .array(
+        z.strictObject({
+          name: short,
+          fields: z
+            .array(z.strictObject({ name: short, new: z.boolean().optional() }))
+            .min(1)
+            .max(10),
+        }),
+      )
+      .min(1)
+      .max(5),
+  }),
+  // The kobold plays the app in a few steps, the team clicks through.
+  z.strictObject({
+    form: z.literal("play"),
+    steps: z
+      .array(
+        z.strictObject({
+          scene: short,
+          says: z.string().trim().min(1).max(300),
+          choices: z.array(short).max(3),
+        }),
+      )
+      .min(2)
+      .max(6),
+  }),
+]);
+
+export type Drawing = z.infer<typeof drawingSchema>;
+
+export const DRAWING_REACTIONS = ["yes", "change", "no"] as const;
+export type DrawingReaction = (typeof DRAWING_REACTIONS)[number];

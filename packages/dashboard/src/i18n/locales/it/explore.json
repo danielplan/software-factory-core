@@ -82,7 +82,8 @@
     "link": "Link",
     "sketch": "Disegno",
     "mark": "Segno",
-    "concept": "Concetto"
+    "concept": "Concetto",
+    "drawing": "Schizzo"
   },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
@@ -434,5 +435,37 @@
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
     "waiting": "Doodle ti aspetta"
+  },
+  "drawing": {
+    "forms": {
+      "storyboard": "Storyboard",
+      "timeline": "Tempi",
+      "rules": "Regole",
+      "message": "Cosa leggono",
+      "screen": "Schermata",
+      "before-after": "Prima e dopo",
+      "data": "Cosa conserva",
+      "play": "Provalo a parole",
+      "screens": "Schermate"
+    },
+    "madeUp": "Nomi e cifre inventati",
+    "when": "Quando",
+    "then": "Allora",
+    "open": "Aperto: decidi tu",
+    "before": "Ora",
+    "after": "Dopo",
+    "new": "nuovo",
+    "step": "Passo {{at}} di {{of}}",
+    "next": "Avanti",
+    "back": "Indietro",
+    "again": "Di nuovo",
+    "yes": "Sì",
+    "change": "Cambia",
+    "no": "No",
+    "whatChanges": "Cosa deve cambiare?",
+    "send": "Invia",
+    "from": "Da: {{who}}",
+    "to": "A: {{who}}",
+    "search": "Cerca"
   }
 }

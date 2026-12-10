@@ -30,6 +30,7 @@ import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
 import { recommendedOf } from "./option-words.ts";
 import { type ConceptAct, newConcept } from "./concepts.ts";
+import { type DrawingAct, drawingActed, newDrawing } from "./drawings.ts";
 
 // A new thing, arrowed from one on the board in the same step, and the
 // group it goes under.
@@ -39,6 +40,8 @@ export type Act =
   | ({ act: "note"; text: string } & From)
   | ({ act: "diagram"; title: string; diagram: string } & From)
   | (ConceptAct & From)
+  | (Extract<DrawingAct, { act: "drawing" }> & From)
+  | Exclude<DrawingAct, { act: "drawing" }>
   | ({
       act: "choice";
       title: string;
@@ -189,12 +192,16 @@ export function applyAct(board: Board, act: Act, by: By): Done {
   if (by === "kobold") theirs(board, act);
   if (act.act === "concept")
     return added(board, { ...newConcept(board, act), ...fresh(by) }, act);
+  if (act.act === "drawing")
+    return added(board, { ...newDrawing(board, act), ...fresh(by) }, act);
+  if (act.act === "redraw" || act.act === "react")
+    return drawingActed(board, act);
   return applied(board, act, by);
 }
 
 function applied(
   board: Board,
-  act: Exclude<Act, { act: "concept" }>,
+  act: Exclude<Act, { act: "concept" | "drawing" | "redraw" | "react" }>,
   by: By,
 ): Done {
   switch (act.act) {

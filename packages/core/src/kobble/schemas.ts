@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 
+import { DRAWING_REACTIONS, drawingSchema } from "./drawing.ts";
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import {
   choicePlanFields,
@@ -256,6 +257,18 @@ export const thingSchema = z.discriminatedUnion("kind", [
     title: text,
     what: text,
     here: text,
+  }),
+  // A quick drawing of the open question, drawn by the kobold in one of a
+  // few forms (drawing.ts): a storyboard, a timeline, rules, a message, a
+  // screen, before and after, the data kept, a play-through. Made-up names
+  // and figures are marked. The team answers it with Yes, Change or No.
+  z.strictObject({
+    ...common,
+    kind: z.literal("drawing"),
+    title: text,
+    madeUp: z.boolean(),
+    drawing: drawingSchema,
+    reaction: z.enum(DRAWING_REACTIONS).optional(),
   }),
   z.strictObject({
     ...common,

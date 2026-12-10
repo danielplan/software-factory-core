@@ -81,7 +81,8 @@
     "link": "Link",
     "sketch": "Drawing",
     "mark": "Mark",
-    "concept": "Concept"
+    "concept": "Concept",
+    "drawing": "Sketch"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -428,5 +429,37 @@
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
     "waiting": "Doodle is waiting for you"
+  },
+  "drawing": {
+    "forms": {
+      "storyboard": "Storyboard",
+      "timeline": "Timeline",
+      "rules": "Rules",
+      "message": "What they read",
+      "screen": "Screen",
+      "before-after": "Before and after",
+      "data": "What it keeps",
+      "play": "Play it through",
+      "screens": "Screens"
+    },
+    "madeUp": "Made-up names and figures",
+    "when": "When",
+    "then": "Then",
+    "open": "Open: your call",
+    "before": "Now",
+    "after": "After",
+    "new": "new",
+    "step": "Step {{at}} of {{of}}",
+    "next": "Next",
+    "back": "Back",
+    "again": "Again",
+    "yes": "Yes",
+    "change": "Change",
+    "no": "No",
+    "whatChanges": "What should change?",
+    "send": "Send",
+    "from": "From: {{who}}",
+    "to": "To: {{who}}",
+    "search": "Search"
   }
 }
