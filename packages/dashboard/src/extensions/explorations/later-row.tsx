@@ -1,8 +1,9 @@
 // An exploration kept for later, in Explorations › Later: agreed and its
 // spec written, but the builder would need longer than the team's limit
 // (Settings › AI models, Builder). Build now sends it to the builder as a card in To
-// do, from the spec it already has; Split it sends it as the smaller cards
-// the spec writer split it into, each waiting for the one before; Keep
+// do, from the spec it already has; Split it (only when the team asked to
+// split it and it has parts) sends it as those smaller cards, each waiting
+// for the one before; Keep
 // exploring opens it again, to make it smaller.
 
 import type { TFunction } from "i18next";
@@ -36,7 +37,7 @@ export function spanWords(estimate: Estimate, t: TFunction): string {
 
 type Press = "build" | "split" | "explore";
 
-// Split into N cards: shown when the spec writer split it into parts.
+// Split into N cards: shown only when it has parts (the team asked to split).
 export function SplitButton({
   parts,
   busy,

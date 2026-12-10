@@ -119,7 +119,10 @@ test("kept for later with parts, Split it makes their cards, each waiting for th
       estimate: { low: 90, high: 150, like: [] },
       parts: 2,
     });
-    assert.match(handOffAnswer(kept, 60), /split into 2 smaller cards/);
+    // Doodle never offers splitting: one card unless the team asks.
+    assert.match(handOffAnswer(kept, 60), /build it now as one card/);
+    assert.match(handOffAnswer(kept, 60), /Never offer splitting/);
+    assert.doesNotMatch(handOffAnswer(kept, 60), /recommended/);
     const later = factory.store.get("explorations", "X-1")?.later;
     assert.ok(later);
     assert.equal(later.parts?.length, 2);
