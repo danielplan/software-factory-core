@@ -35,16 +35,11 @@ Chosen: Doodle draws first, on the board.
   before and after, the data kept, a play-through. Doodle sends a few short words;
   the board draws them, sketch-like on purpose. Made-up names and figures
   are marked.
-- **Chat or board: does the answer end up in the plan?** Then it is a
-  decision and goes on the board, drawn as Doodle's best guess with the
-  open spot marked. The chat (`ask`) only checks alignment: did I get you
-  right, which reading did you mean, a fact only you know, go on? Two or
-  three answers, never several to tick. This narrows decision 0029.
-- The board is only clicked; words go in the chat. The team answers a
-  drawing with **Looks right** in its bar, or by clicking an answer on one
-  of its **open questions** (small dashed question cards in place, with
-  Other… starting the words in the chat). Said in the conversation at
-  once.
+- The board is only clicked; words go in the chat. **Decisions are shown
+  on the board and asked in the chat's question box**: a drawing marks
+  its open spots quietly, and Doodle asks each spot's question there, one
+  at a time. **Looks right** in the drawing's bar agrees with it as
+  drawn.
 - What Doodle does shows step by step in the chat, each step with what it
   was about (the drawing's title, the file read), open while it works.
 - A decision that is really the team's is an open row or a choice on the

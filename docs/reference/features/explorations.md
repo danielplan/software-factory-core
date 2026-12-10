@@ -320,17 +320,16 @@ no words yet it is Doodle's first look again.
 
 ## Quick questions in the chat
 
-The chat only checks that the team and Doodle are on the same page; every
-decision about the product, anything whose answer ends up in the plan, goes
-on the board, drawn with the open spot marked
+The chat's question box checks that the team and Doodle are on the same
+page, and asks the open question of a drawing on the board; decisions are
+drawn on the board first, the open spot marked
 ([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
 narrowed by [decision 0067](../../decisions/0067-doodle-draws-first.md)).
 
 - **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
   right?", which of two or three readings of their own words they meant,
-  a fact only they know, or whether to go on. Doodle offers two or three
-  answers and never several to tick; the page still shows the older
-  forms. Two kinds: **answers**, a question
+  a fact only they know, whether to go on, or a drawing's open question
+  (several to tick when more than one can go in). Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
   optional short line under it and an icon for each from a short list of
   plain words, `ASK_ICONS`; one is picked, several only when the question

@@ -39,7 +39,7 @@ const FORMS_SAID =
 export const DRAW_TOOLS: BoardTool[] = [
   {
     name: "draw",
-    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Mark madeUp when names, amounts or figures in it are invented. Fill in your best guess; where something is really still the team's to decide, give that panel, point, rules row or screen part (type open) an open: the question and 2 or 3 short answers, shown in the drawing as a small question card they answer with a click. Never mark open spots with a question mark in the words. The team answers on the drawing (Looks right, or a click on an open answer); words come in the chat.`,
+    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Mark madeUp when names, amounts or figures in it are invented. Fill in your best guess; where something is really still the team's to decide, give that panel, point, rules row or screen part (type open) an open: its question in a few words, no question mark in the other words. The board marks the spot; then ask that question in the chat with the ask tool (one at a time, the same words), and redraw with their answer. The team can also press Looks right on the drawing.`,
     input: {
       title: z.string().min(1).max(80).describe("What it shows, a few words."),
       madeUp: z

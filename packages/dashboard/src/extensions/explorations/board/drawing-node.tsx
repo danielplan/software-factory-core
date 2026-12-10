@@ -1,10 +1,9 @@
 // A drawing Doodle put on the board: the open question drawn in one of a few
 // forms (a storyboard, a timeline, rules, a message, a screen or a few,
 // before and after, the data kept, a play-through), with made-up figures
-// marked and the spots still open as small question cards in place. The
-// board is only clicked: "Looks right" in its bar, an open spot's answer,
-// said to Doodle at once; Other… or a tap on the card attaches it to the
-// chat, where the team types.
+// marked and the spots still open marked quietly in place. The board is
+// only clicked: "Looks right" in its bar, said to Doodle at once; Doodle
+// asks an open spot's question in the chat's question box.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -12,10 +11,9 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { startDraft } from "../chat-draft";
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { ScreenSketch, ScreensFlow } from "./drawing-screen";
-import { OpenContext, OpenQuestion } from "./drawing-spots";
+import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import type { Thing, ThingNode } from "./nodes";
 
@@ -30,26 +28,6 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const agree = () => {
     void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
   };
-  // An open spot answered with a click, said to Doodle at once; Other…
-  // starts the team's words in the chat.
-  const open = {
-    answer: (question: string, answer: string) => {
-      void act("board", {
-        do: {
-          act: "react",
-          id: thing.id,
-          reaction: "change",
-          words: `${question} → ${answer}`,
-        },
-      });
-    },
-    other: (question: string) => {
-      startDraft({
-        thing: thing.id,
-        text: t("explore.drawing.about", { spot: question }),
-      });
-    },
-  };
   return (
     <Frame
       data={data}
@@ -62,9 +40,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
           {t("explore.drawing.madeUp")}
         </span>
       )}
-      <OpenContext.Provider value={open}>
-        <DrawingBody drawing={thing.drawing} />
-      </OpenContext.Provider>
+      <DrawingBody drawing={thing.drawing} />
     </Frame>
   );
 }
@@ -91,7 +67,7 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
                 {panel.when}
               </span>
               <span>{panel.text}</span>
-              <OpenQuestion open={panel.open} className="mt-1" />
+              <OpenSpot open={panel.open} className="mt-1" />
             </li>
           ))}
         </ol>
@@ -109,7 +85,7 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
               />
               <b className="block text-[12px]">{point.at}</b>
               {point.text}
-              <OpenQuestion open={point.open} className="mt-1" />
+              <OpenSpot open={point.open} className="mt-1" />
             </li>
           ))}
         </ol>

@@ -49,12 +49,9 @@ export const PART_TONES = [
   "danger",
 ] as const;
 
-// A spot still open for the team: the question and two or three answers
-// to click (the team can also say another in the chat).
-export const openSchema = z.strictObject({
-  question: z.string().trim().min(1).max(100),
-  answers: z.array(z.string().trim().min(1).max(40)).min(2).max(3),
-});
+// A spot still open for the team: its question, in a few words. The board
+// marks the spot; the kobold asks the question in the chat's question box.
+export const openSchema = z.string().trim().min(1).max(100);
 
 const partSchema = z.strictObject({
   // An open part of the screen (type open): what is still to decide there.

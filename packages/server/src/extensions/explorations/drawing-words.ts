@@ -61,7 +61,7 @@ function screenWords(screen: Pick<Screen, "screen" | "parts">): string {
   return `${screen.screen}: ${parts.join(" | ")}`;
 }
 
-// A spot still open, with the answers the team can click.
-function openWords(open: { question: string; answers: string[] } | undefined) {
-  return open ? ` [OPEN: ${open.question} (${open.answers.join(" / ")})]` : "";
+// A spot still open, with its question.
+function openWords(open: string | undefined) {
+  return open ? ` [OPEN: ${open}]` : "";
 }

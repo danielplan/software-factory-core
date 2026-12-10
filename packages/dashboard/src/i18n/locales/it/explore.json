@@ -466,9 +466,7 @@
     "from": "Da: {{who}}",
     "to": "A: {{who}}",
     "search": "Cerca",
-    "about": "Su “{{spot}}”: ",
     "looksRight": "Va bene",
-    "agreed": "D’accordo",
-    "other": "Altro…"
+    "agreed": "D’accordo"
   }
 }

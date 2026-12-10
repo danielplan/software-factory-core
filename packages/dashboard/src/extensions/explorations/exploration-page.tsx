@@ -29,7 +29,6 @@ import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { SplitButton, spanWords } from "./later-row";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
-import { useAttachOnDraft } from "./chat-draft";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
 import { TopBarPress } from "./top-bar-press";
@@ -44,8 +43,6 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   // The things a person attached to what they type next.
   const [attached, setAttached] = useState<string[]>([]);
   useOnOwnTurn(data?.talk.messages ?? [], setAttached);
-  // Other... on an open spot: its thing goes with the words.
-  useAttachOnDraft(setAttached);
   const { press, pending } = usePress(id, say);
   const waiting = data?.exploration.status === "waiting";
   useEffect(() => {

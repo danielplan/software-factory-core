@@ -332,15 +332,18 @@ test("conversation.md keeps the question with Doodle's message, and the usage lo
   });
 });
 
-test("Doodle's guide: the chat only checks alignment, every decision goes on the board", () => {
+test("Doodle's guide: decisions are shown on the board and asked in the question box", () => {
   const coach = readFileSync(
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
   assert.match(coach, /## Chat or board/);
-  assert.match(coach, /does the answer end up in the plan\?/);
-  assert.match(coach, /\*\*Never a decision in the chat\*\*/);
-  assert.match(coach, /Never write\s+answers to pick as text/);
+  assert.match(
+    coach,
+    /Decisions are shown on the board and asked in the chat's question box/,
+  );
+  assert.match(coach, /\*\*Never a decision out of the blue\*\*/);
+  assert.match(coach, /Never write\s+answers\s+to\s+pick\s+as\s+text/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);
   assert.match(coach, /never ask the\s+same question again/);
 });

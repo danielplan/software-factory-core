@@ -8,7 +8,7 @@ import { Check, ChevronRight, ImageIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import { OpenQuestion } from "./drawing-spots";
+import { OpenSpot } from "./drawing-spots";
 import {
   Badge,
   InputPart,
@@ -123,7 +123,7 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
     case "search":
       return <SearchPart text={part.text} />;
     case "open":
-      return <OpenQuestion open={part.open} />;
+      return <OpenSpot open={part.open} fallback={part.text} />;
     case "heading":
       return <b className="text-[15px] leading-tight">{part.text}</b>;
     case "stat":

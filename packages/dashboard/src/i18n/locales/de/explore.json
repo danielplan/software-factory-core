@@ -460,9 +460,7 @@
     "from": "Von: {{who}}",
     "to": "An: {{who}}",
     "search": "Suchen",
-    "about": "Zu „{{spot}}“: ",
     "looksRight": "Passt so",
-    "agreed": "Abgestimmt",
-    "other": "Anderes…"
+    "agreed": "Abgestimmt"
   }
 }

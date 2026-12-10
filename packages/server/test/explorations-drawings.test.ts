@@ -121,6 +121,7 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
       { type: "header", text: screen },
       { type: "item", text: "Order #12", meta: "2 cakes", label: "New" },
       { type: "button", text: button, tone: "primary" },
+      { type: "open", open: "Who presses Ready" },
     ],
   });
   const factory = await explorationsFactory([
@@ -159,9 +160,10 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
     await factory.settled("X-3");
     const asked = factory.seen.at(-1)?.prompt ?? "";
     assert.match(asked, /“Marking an order ready” looks right\./);
+    assert.match(asked, /open \[OPEN: Who presses Ready\]/);
     assert.match(
       asked,
-      /\(screens, made up\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready → Tap Ready \/ Order #12/,
+      /\(screens, made up\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready \| open \[OPEN: Who presses Ready\] → Tap Ready \/ Order #12/,
     );
   } finally {
     factory.close();

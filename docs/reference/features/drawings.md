@@ -35,12 +35,11 @@ The board is only clicked, never typed on; words go in the chat. In the
 drawing's bar, **Looks right**: said at once ("“When reminders go” looks
 right."), then a quiet green **Agreed**. Where something is still the
 team's to decide, Doodle gives that panel, point, rules row or screen part
-an **open**: a small dashed question card in place, with two or three
-answers to click ("On “…”: When do we get her number → Asked at
-checkout") and **Other…**, which attaches the drawing to the chat and
-starts the sentence there. Doodle redraws with the answer, and the card
-goes. Diagram boxes tagged `:::open` or `:::decided` get the same dashed
-or green look. The drawings use Kobble's own colours and soft panels.
+an **open**, its question in a few words: the board marks the spot
+quietly (a dashed slot with the question), and Doodle asks the same
+question in the chat's question box, one at a time. Doodle redraws with
+the answer. Diagram boxes tagged `:::open` or `:::decided` get the same
+dashed or green look. The drawings use Kobble's own colours and soft panels.
 
 ## Where it lives
 

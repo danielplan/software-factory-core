@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { OpenQuestion } from "./drawing-spots";
+import { OpenSpot } from "./drawing-spots";
 
 import type { Thing } from "./nodes";
 
@@ -38,7 +38,7 @@ export function Rules({
             <td className="border-b border-line-soft px-1.5 py-1 align-top">
               {row.then}
               {row.open ? (
-                <OpenQuestion open={row.open} />
+                <OpenSpot open={row.open} />
               ) : (
                 !row.then && (
                   <span className="rounded-[6px] border border-dashed border-blue/40 bg-tint px-1.5 py-0.5 text-[11.5px] font-medium text-blue">
