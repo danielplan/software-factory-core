@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.22",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Browser tests only for what nothing cheaper shows.",
+            "text": "Builders write a browser test only for a core journey or for what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions get small tests or the server's tests, even when a person sees them on a screen, and a step added to an existing journey comes before a new test."
+          },
+          {
+            "kind": "Changed",
+            "title": "Only the browser tests a change needs.",
+            "text": "Once a web app has more than a handful of browser tests, its checks run the core journeys and the test files the change adds or edits, and the whole suite only when the shared test setup changes or when asked."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Test nel browser solo per ciò che niente di più economico mostra.",
+            "text": "I builder scrivono un test nel browser solo per un percorso principale o per ciò che vive solo nel browser (tastiera, focus, trascinamento, un layout che non deve muoversi). Testi, formati, regole e permessi hanno piccoli test o i test del server, anche quando una persona li vede sullo schermo, e un passo aggiunto a un percorso esistente viene prima di un nuovo test."
+          },
+          {
+            "kind": "Changed",
+            "title": "Solo i test nel browser che servono a una modifica.",
+            "text": "Quando un'app web ha più di pochi test nel browser, i suoi controlli eseguono i percorsi principali e i file di test che la modifica aggiunge o cambia, e tutta la suite solo quando cambia la preparazione comune dei test o quando viene chiesto."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Browser-Tests nur für das, was nichts Günstigeres zeigt.",
+            "text": "Builder schreiben einen Browser-Test nur für einen Kernablauf oder für das, was nur im Browser lebt (Tastatur, Fokus, Ziehen, ein Layout, das sich nicht verschieben darf). Texte, Formate, Regeln und Berechtigungen bekommen kleine Tests oder die Tests des Servers, auch wenn eine Person sie auf dem Bildschirm sieht, und ein Schritt in einem bestehenden Ablauf kommt vor einem neuen Test."
+          },
+          {
+            "kind": "Changed",
+            "title": "Nur die Browser-Tests, die eine Änderung braucht.",
+            "text": "Sobald eine Web-App mehr als eine Handvoll Browser-Tests hat, führen ihre Prüfungen die Kernabläufe und die Testdateien aus, die die Änderung hinzufügt oder ändert, und die ganze Suite nur, wenn sich die gemeinsame Testvorbereitung ändert oder wenn es gewünscht wird."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.21",
       "date": "2026-12-10",
       "notes": {
