@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.23",
+      "date": "2026-12-10",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "A card is split only when you ask.",
+            "text": "A plan longer than the team's limit stays one card: Doodle no longer writes parts or recommends splitting it. Kept for later, it asks only whether to build it now or keep exploring. Ask to split it and Doodle makes the parts' cards, each waiting for the one before."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle's browser no longer leaves pictures in the project.",
+            "text": "A browser Doodle opens in an exploration runs in a temporary folder of its own, removed when it closes, so screenshots no longer land next to the project's files."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Una card si divide solo quando lo chiedi.",
+            "text": "Un piano più lungo del limite del team resta una sola card: Doodle non scrive più le parti e non consiglia più di dividerla. Messa da parte, chiede solo se costruirla ora o continuare a esplorare. Se chiedi di dividerla, Doodle crea le card delle parti, ognuna in attesa della precedente."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il browser di Doodle non lascia più immagini nel progetto.",
+            "text": "Un browser che Doodle apre in un'esplorazione gira in una cartella temporanea tutta sua, rimossa alla chiusura, così gli screenshot non finiscono più accanto ai file del progetto."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Eine Karte wird nur geteilt, wenn du es willst.",
+            "text": "Ein Plan, der länger als das Limit des Teams ist, bleibt eine Karte: Doodle schreibt keine Teile mehr und empfiehlt nicht mehr, sie zu teilen. Für später zurückgelegt, fragt es nur, ob sie jetzt gebaut oder weiter erkundet werden soll. Bittest du darum, sie zu teilen, legt Doodle die Karten der Teile an, jede wartet auf die vorige."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodles Browser lässt keine Bilder mehr im Projekt.",
+            "text": "Ein Browser, den Doodle in einer Erkundung öffnet, läuft in einem eigenen temporären Ordner, der beim Schließen entfernt wird, sodass Screenshots nicht mehr neben den Dateien des Projekts landen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.22",
       "date": "2026-12-10",
       "notes": {
