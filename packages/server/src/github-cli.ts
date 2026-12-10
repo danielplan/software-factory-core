@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
-import { Refused } from "./refused.ts";
+import { OverLimit, Refused } from "./refused.ts";
 
 // One run of the GitHub CLI: its exit code and what it wrote.
 export type Ran = { code: number; out: string; err: string };
@@ -26,11 +26,24 @@ export type Cli = {
   };
 };
 
-// What the CLI wrote, or, when it failed, why, refused in its words.
+// What the CLI wrote, or, when it failed, why, refused in its words. When
+// GitHub says the account used up what it may ask for now (the hourly
+// limit, or too many questions at once), it is OverLimit: asking again
+// at once only keeps the limit closed.
 export function answer(ran: Ran): string {
-  if (ran.code !== 0)
-    throw new Refused(ran.err.trim() || "GitHub did not answer.");
-  return ran.out;
+  if (ran.code === 0) return ran.out;
+  const why = ran.err.trim() || ran.out.trim() || "GitHub did not answer.";
+  if (overLimit(why)) throw new OverLimit(why);
+  throw new Refused(why);
+}
+
+// GitHub's words for a limit reached: the hourly one (REST or GraphQL) or
+// the one for too many questions in a short time.
+const LIMIT_WORDS =
+  /rate limit (already )?exceeded|secondary rate limit|graphql_rate_limit|abuse detection/i;
+
+export function overLimit(text: string): boolean {
+  return LIMIT_WORDS.test(text);
 }
 
 // The owner of a repository named "owner/name".

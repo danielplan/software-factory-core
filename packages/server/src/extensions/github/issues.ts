@@ -6,6 +6,7 @@
 import type { HostIssue, HostIssues } from "../../code-host.ts";
 import type { Cli } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
+import { signedIn } from "./signed-in.ts";
 
 // An issue as GitHub's API gives it.
 type Issue = {
@@ -69,10 +70,7 @@ export function githubIssues(cli: Cli, repository: string): HostIssues {
 
 // Who is signed in to GitHub on this computer, if anyone.
 export async function githubLogin(cli: Cli): Promise<string | null> {
-  const ran = await cli
-    .run(["api", "user", "--jq", ".login"])
-    .catch(() => null);
-  return ran?.code === 0 ? ran.out.trim() || null : null;
+  return (await signedIn(cli)).login;
 }
 
 function issueOf(issue: Issue): HostIssue {

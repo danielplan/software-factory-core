@@ -17,7 +17,8 @@ import {
   WAITING,
 } from "./on-board.ts";
 import { blockedBy, relationsOf } from "./relations.ts";
-import { cardOf, type Item, type Project, readProject } from "./items.ts";
+import { type Budget, cardOf, type Item, readProject } from "./items.ts";
+import { limited } from "./limit.ts";
 import {
   heldArgs,
   labelArgs,
@@ -43,6 +44,7 @@ export function githubCards(
   const cards = new GitHubCards(cli, board, waiting);
   return {
     list: () => cards.list(),
+    allowance: () => cards.budget,
     show: (number, listed) => cards.show(number, listed),
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
@@ -71,6 +73,8 @@ class GitHubCards {
   // adding an issue may not list it yet (on-board.ts), so moving or linking
   // a card just made goes by the item GitHub answered with.
   private readonly added = new Map<number, Place>();
+  // What GitHub still allows after the last list.
+  budget: Budget | null = null;
 
   constructor(cli: Cli, board: GitHubBoard, waiting: Waiting) {
     this.cli = cli;
@@ -81,9 +85,9 @@ class GitHubCards {
   }
 
   async list(): Promise<Card[]> {
-    return (await this.project()).items.flatMap(
-      (item) => this.cardOf(item) ?? [],
-    );
+    const project = await this.project();
+    this.budget = project.budget;
+    return project.items.flatMap((item) => this.cardOf(item) ?? []);
   }
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
@@ -336,8 +340,9 @@ class GitHubCards {
   }
 
   // The board's id and its items, each with its column and issue.
-  private project(): Promise<Project> {
-    return readProject(this.gh.bind(this), this.owner, this.board.board);
+  private project() {
+    const read = readProject(this.gh.bind(this), this.owner, this.board.board);
+    return limited(this.cli, this.budget, read);
   }
 
   // Puts the item in the column of the stage, as board.json matches them.

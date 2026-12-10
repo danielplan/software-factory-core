@@ -40,8 +40,36 @@ import {
   type LiveEvents,
 } from "../../../code-host.ts";
 
-// Reading the board while the code host's events come as they happen.
-const WITH_SIGNALS_MS = 10 * 60_000;
+// Reading the board while the code host's events come as they happen: a
+// fallback only, as each relevant event reads it at once. A card moved on
+// a personal account's board (whose moves GitHub does not send) shows with
+// the next reading; moves made in Kobble read it at once.
+export const WITH_SIGNALS_MS = 15 * 60_000;
+// Events that come close together (a comment, a label and a review in one
+// go) make one reading, this long after the first.
+export const SETTLE_MS = 3_000;
+
+// Something done once, `ms` after the first of the asks that come close
+// together.
+export type Settler = { ask: () => void; cancel: () => void };
+
+export function settler(run: () => void, ms: number): Settler {
+  let waiting: NodeJS.Timeout | null = null;
+  return {
+    ask: () => {
+      if (waiting) return;
+      waiting = setTimeout(() => {
+        waiting = null;
+        run();
+      }, ms);
+      waiting.unref();
+    },
+    cancel: () => {
+      if (waiting) clearTimeout(waiting);
+      waiting = null;
+    },
+  };
+}
 
 export type WorkSettings = {
   // The factory's folder and the project around it.
@@ -169,6 +197,8 @@ export class ConnectedWork {
   // to); none when it can, or when no board is connected.
   private problem: string | null = null;
   private signals: LiveEvents | null = null;
+  // A reading waiting for the events that come with the first to settle.
+  private readonly soon: Settler;
   // The factory's own address, once it listens: where the code host sends
   // its events.
   private base: string | null = null;
@@ -178,8 +208,14 @@ export class ConnectedWork {
   // served (the board may connect before).
   private waiting: () => ReadonlySet<number> = () => new Set();
 
-  constructor(settings: Omit<WorkSettings, "root" | "waiting">) {
+  constructor(
+    settings: Omit<WorkSettings, "root" | "waiting">,
+    settleMs = SETTLE_MS,
+  ) {
     this.settings = { ...settings, waiting: () => this.waiting() };
+    this.soon = settler(() => {
+      this.refresh();
+    }, settleMs);
   }
 
   view() {
@@ -196,11 +232,12 @@ export class ConnectedWork {
   }
 
   // An event the code host sent: checked by the host, and the board read
-  // at once when it is about this board. False when it is not the host's.
+  // soon (SETTLE_MS, once for the events that come with it) when it is
+  // about this board. False when it is not the host's.
   signal(headers: IncomingHttpHeaders, body: string): boolean {
     const relevant = this.signals?.take(headers, body) ?? null;
     if (relevant === null) return false;
-    if (relevant) this.refresh();
+    if (relevant) this.soon.ask();
     return true;
   }
 
@@ -210,8 +247,8 @@ export class ConnectedWork {
     const work = this.work;
     this.signals = this.codeHost.live({
       url: `${this.base}${LIVE_PATH.replace(/^\/api/, "")}`,
-      onLive: (moves) => {
-        if (moves) work.every(WITH_SIGNALS_MS);
+      onLive: () => {
+        work.every(WITH_SIGNALS_MS);
         void work.refresh();
         this.settings.onChange();
       },
@@ -254,6 +291,7 @@ export class ConnectedWork {
   }
 
   stop(): void {
+    this.soon.cancel();
     this.signals?.stop();
     this.signals = null;
     this.work?.stop();

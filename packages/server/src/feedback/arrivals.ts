@@ -24,7 +24,7 @@ import type { FeedbackBoard, Post } from "./board.ts";
 export const READS_KEY = "FACTORY_FEEDBACK_READS";
 export const sourceIdOf = (number: number) => `feedback-${String(number)}`;
 
-const EVERY_MS = 10 * 60_000;
+const EVERY_MS = 30 * 60_000;
 const MATCH_WITHIN_MS = 3 * 60_000;
 
 const matchesSchema = z.object({

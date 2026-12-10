@@ -69,7 +69,7 @@ function postOf(issue: HostIssue): Post {
 }
 
 // How long the board's posts are kept before they are read again.
-const FRESH_MS = 60_000;
+const FRESH_MS = 5 * 60_000;
 
 // Why there is no board: no code host keeps the core's repository.
 const NO_HOST = "The feedback board cannot be reached from this factory.";
@@ -79,6 +79,7 @@ export class FeedbackBoard {
   readonly repository: string;
   private readonly file: string;
   private read: { at: number; posts: Post[] } | null = null;
+  private asking: Promise<Post[]> | null = null;
 
   // The core's repository and its code host (none: the board is empty and
   // sending is refused), and the file of what this person sent.
@@ -102,13 +103,24 @@ export class FeedbackBoard {
   }
 
   // The posts on the board, newest first (none while nobody is signed in or
-  // the board is not there), read again after a minute. Only the issues
-  // with the mark: the core's own cards and issues are not posts.
-  async posts(now = Date.now()): Promise<Post[]> {
-    if (this.read && now - this.read.at < FRESH_MS) return this.read.posts;
+  // the board is not there), read again after FRESH_MS. Only the issues
+  // with the mark: the core's own cards and issues are not posts. A search
+  // that failed is not tried again before then either, and questions that
+  // come while one is asked share its answer: GitHub allows few searches.
+  posts(now = Date.now()): Promise<Post[]> {
+    if (this.read && now - this.read.at < FRESH_MS)
+      return Promise.resolve(this.read.posts);
+    this.asking ??= this.search(now).finally(() => {
+      this.asking = null;
+    });
+    return this.asking;
+  }
+
+  private async search(now: number): Promise<Post[]> {
     const issues = await this.host?.issues?.search(MARK).catch(() => null);
-    if (!issues) return this.read?.posts ?? [];
-    const posts = issues.filter((one) => MARKED.test(one.body)).map(postOf);
+    const posts = issues
+      ? issues.filter((one) => MARKED.test(one.body)).map(postOf)
+      : (this.read?.posts ?? []);
     this.read = { at: now, posts };
     return posts;
   }

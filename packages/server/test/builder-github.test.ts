@@ -65,6 +65,8 @@ test("pull requests: found by branch, opened as a draft, updated, commented, and
         state: "OPEN",
         isDraft: true,
         mergeable: "CONFLICTING",
+        headRefName: "factory/card-7",
+        updatedAt: "2026-01-04T00:00:00Z",
       },
     ],
     "pr view": {
