@@ -9,6 +9,7 @@ import {
   TraceCollapsible,
   TraceCollapsibleContent,
   TraceCollapsibleTrigger,
+  TraceIcon,
   TraceLine,
   TraceTitle,
 } from "@/components/ui/trace";
@@ -36,10 +37,25 @@ export function Task({
   );
 }
 
-export function TaskItem({ children }: Readonly<{ children: ReactNode }>) {
+// One step: an icon for its kind, what it did, and what it was about in
+// quieter words ("Drew a sketch · The thank-you page"); the one under way
+// shimmers.
+export function TaskItem({
+  icon,
+  about,
+  running = false,
+  children,
+}: Readonly<{
+  icon?: ReactNode;
+  about?: string;
+  running?: boolean;
+  children: ReactNode;
+}>) {
   return (
-    <TraceLine className="text-[12px]">
-      <TraceTitle>{children}</TraceTitle>
+    <TraceLine className="text-[12px]" status={running ? "running" : undefined}>
+      {icon && <TraceIcon className="size-3.5">{icon}</TraceIcon>}
+      <TraceTitle className="shrink-0">{children}</TraceTitle>
+      {about && <span className="min-w-0 truncate text-faint">{about}</span>}
     </TraceLine>
   );
 }

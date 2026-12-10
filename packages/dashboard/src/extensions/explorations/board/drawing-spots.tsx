@@ -1,37 +1,74 @@
-// The open spots in a drawing: Doodle marks what is still the team's to say
-// with a "?" ("? what he needs to trust it"). They show as small tinted
-// chips; a tap starts a comment about that spot in the drawing's comment
-// box (drawing-node.tsx), so the team answers right where it is open.
+// A spot in a drawing still open for the team: a small question card right
+// where it is open, the question and two or three answers to click, and
+// Other… that starts their words in the chat (the board is only clicked).
+// Dashed, like an empty slot still to fill; once answered, the drawing is
+// redrawn with it.
 
+import { CircleDashed } from "lucide-react";
 import { createContext, useContext } from "react";
+import { useTranslation } from "react-i18next";
 
-// What a tap on an open spot does: the drawing's comment box starts with it.
-export const SpotContext = createContext<(spot: string) => void>(() => {});
+import { cn } from "@/lib/utils";
 
-// An open spot: a "?" and the words after it, up to the end of the sentence.
-const SPOT = /(\?\s*[^.;!?\n]+[.;!]?)/;
+type Open = { question: string; answers: string[] };
 
-export function Spotted({ text }: Readonly<{ text: string }>) {
-  const ask = useContext(SpotContext);
-  const pieces = text.split(SPOT);
+export type OpenAnswers = {
+  answer: (question: string, answer: string) => void;
+  other: (question: string) => void;
+};
+
+export const OpenContext = createContext<OpenAnswers>({
+  answer: () => {},
+  other: () => {},
+});
+
+const CHIP =
+  "nodrag rounded-[8px] bg-card px-2 py-1 text-left text-[11.5px] leading-snug font-medium shadow-[0_0_0_1px_var(--tint-line)] hover:bg-wash hover:text-blue";
+
+export function OpenQuestion({
+  open,
+  className,
+}: Readonly<{ open: Open | undefined; className?: string }>) {
+  const t = useTranslation().t;
+  const on = useContext(OpenContext);
+  if (!open) return null;
   return (
-    <>
-      {pieces.map((piece, at) => {
-        if (!SPOT.test(piece)) return <span key={at}>{piece}</span>;
-        const spot = piece.replace(/^\?\s*/, "").replace(/[.;!]$/, "");
-        return (
+    <div
+      className={cn(
+        "grid gap-1.5 rounded-[10px] border border-dashed border-blue/40 bg-tint px-2.5 py-2",
+        className,
+      )}
+    >
+      <span className="flex items-start gap-1.5 text-[12px] leading-snug font-semibold text-foreground">
+        <CircleDashed
+          aria-hidden
+          className="mt-px size-3.5 flex-none text-blue"
+        />
+        {open.question}
+      </span>
+      <span className="grid gap-1">
+        {open.answers.map((answer) => (
           <button
-            key={at}
+            key={answer}
             type="button"
-            className="nodrag mx-0.5 inline rounded-[6px] bg-open px-1 py-px text-left font-medium text-open-foreground hover:brightness-95"
+            className={cn(CHIP, "text-foreground")}
             onClick={() => {
-              ask(spot);
+              on.answer(open.question, answer);
             }}
           >
-            ? {spot}
+            {answer}
           </button>
-        );
-      })}
-    </>
+        ))}
+        <button
+          type="button"
+          className={cn(CHIP, "text-label")}
+          onClick={() => {
+            on.other(open.question);
+          }}
+        >
+          {t("explore.drawing.other")}
+        </button>
+      </span>
+    </div>
   );
 }

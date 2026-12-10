@@ -15,12 +15,16 @@ export function drawingLine(head: string, thing: DrawingThing): string {
 function drawingWords(drawing: Drawing): string {
   switch (drawing.form) {
     case "storyboard":
-      return drawing.panels.map((p) => `${p.when}: ${p.text}`).join(" / ");
+      return drawing.panels
+        .map((p) => `${p.when}: ${p.text}${openWords(p.open)}`)
+        .join(" / ");
     case "timeline":
-      return drawing.points.map((p) => `${p.at}: ${p.text}`).join(" / ");
+      return drawing.points
+        .map((p) => `${p.at}: ${p.text}${openWords(p.open)}`)
+        .join(" / ");
     case "rules":
       return drawing.rows
-        .map((r) => `${r.when} → ${r.then || "OPEN"}`)
+        .map((r) => `${r.when} → ${r.then || "OPEN"}${openWords(r.open)}`)
         .join(" / ");
     case "message":
       return `${drawing.channel} to ${drawing.to}${drawing.subject ? " “" + drawing.subject + "”" : ""}: ${drawing.body}`;
@@ -52,7 +56,12 @@ function screenWords(screen: Pick<Screen, "screen" | "parts">): string {
     const words = [part.label, part.text, ...(part.items ?? []), part.meta]
       .filter(Boolean)
       .join(", ");
-    return `${part.type}${words ? " " + words : ""}`;
+    return `${part.type}${words ? " " + words : ""}${openWords(part.open)}`;
   });
   return `${screen.screen}: ${parts.join(" | ")}`;
+}
+
+// A spot still open, with the answers the team can click.
+function openWords(open: { question: string; answers: string[] } | undefined) {
+  return open ? ` [OPEN: ${open.question} (${open.answers.join(" / ")})]` : "";
 }

@@ -40,6 +40,19 @@ function look() {
         token("--muted-foreground", "#667085") +
         "; }",
       ".cluster rect { rx: 10px; ry: 10px; }",
+      // A box still open (:::open): dashed, like an empty slot to fill; a
+      // decided one (:::decided) softly green, as a picked option is.
+      ".node.open rect, .node.open polygon { fill: " +
+        token("--tint", "#f3f5fc") +
+        " !important; stroke: " +
+        token("--blue", "#3156d8") +
+        " !important; stroke-dasharray: 4 3; stroke-opacity: 0.55; }",
+      ".node.open .nodeLabel, .node.open .nodeLabel p { color: " +
+        token("--blue", "#3156d8") +
+        " !important; font-weight: 600; }",
+      ".node.decided rect, .node.decided polygon { fill: " +
+        token("--solved", "#e3f6f2") +
+        " !important; stroke: #12a594 !important; }",
     ].join(" "),
   };
 }

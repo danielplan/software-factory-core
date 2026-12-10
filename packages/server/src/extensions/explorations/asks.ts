@@ -122,7 +122,7 @@ export function askWords(ask: Ask): string {
 
 // An answer that said nothing but the steps it took says the question.
 function withWords(text: string, ask: Ask): string {
-  const words = text.replaceAll(/<!-- step: [a-z_]+ -->/g, "").trim();
+  const words = text.replaceAll(/<!-- step: [^>]*? -->/g, "").trim();
   return words ? text : `${text}\n\n${askWords(ask)}`.trim();
 }
 

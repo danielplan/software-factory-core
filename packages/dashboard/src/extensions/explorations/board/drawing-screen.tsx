@@ -8,6 +8,7 @@ import { Check, ChevronRight, ImageIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import { OpenQuestion } from "./drawing-spots";
 import {
   Badge,
   InputPart,
@@ -15,7 +16,6 @@ import {
   SearchPart,
   TONES,
 } from "./drawing-screen-parts";
-import { Spotted } from "./drawing-spots";
 
 import type { Thing } from "./nodes";
 
@@ -94,9 +94,7 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
     case "header":
       return (
         <div className="-mx-3 flex items-center justify-between border-b border-line-soft px-3 pb-2">
-          <b className="text-[13.5px]">
-            <Spotted text={part.text} />
-          </b>
+          <b className="text-[13.5px]">{part.text}</b>
           {part.meta && (
             <span className="text-[11px] font-medium text-blue">
               {part.meta}
@@ -124,19 +122,15 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
       );
     case "search":
       return <SearchPart text={part.text} />;
+    case "open":
+      return <OpenQuestion open={part.open} />;
     case "heading":
-      return (
-        <b className="text-[15px] leading-tight">
-          <Spotted text={part.text} />
-        </b>
-      );
+      return <b className="text-[15px] leading-tight">{part.text}</b>;
     case "stat":
       return (
         <div className="grid">
           <span className="text-[10.5px] text-faint">{part.label}</span>
-          <b className="text-[18px] leading-tight">
-            <Spotted text={part.text} />
-          </b>
+          <b className="text-[18px] leading-tight">{part.text}</b>
         </div>
       );
     case "banner":
@@ -144,7 +138,7 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
         <div
           className={cn("rounded-lg px-2.5 py-2", TONES[part.tone ?? "info"])}
         >
-          <Spotted text={part.text} />
+          {part.text}
         </div>
       );
     case "image":
@@ -152,7 +146,7 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
         <div className="grid aspect-[16/9] place-items-center rounded-lg bg-ground text-[10.5px] text-faint">
           <span className="flex items-center gap-1">
             <ImageIcon aria-hidden className="size-3.5" />
-            <Spotted text={part.text} />
+            {part.text}
           </span>
         </div>
       );
@@ -168,9 +162,7 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
     case "card":
       return (
         <div className="grid gap-0.5 rounded-lg border border-line-soft p-2.5 shadow-[0_1px_2px_rgb(20_24_36/0.05)]">
-          <b className="text-[12px]">
-            <Spotted text={part.text} />
-          </b>
+          <b className="text-[12px]">{part.text}</b>
           {part.meta && <span className="text-faint">{part.meta}</span>}
         </div>
       );
@@ -179,11 +171,7 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
     case "list":
       return (
         <div className="grid">
-          {part.text && (
-            <b className="pb-1 text-[11px]">
-              <Spotted text={part.text} />
-            </b>
-          )}
+          {part.text && <b className="pb-1 text-[11px]">{part.text}</b>}
           {(part.items ?? []).map((item, at) => (
             <span key={at} className="border-b border-line-soft py-1">
               {item}
@@ -222,13 +210,13 @@ function PressPart({ part }: Readonly<{ part: Part }>) {
           >
             {part.checked && <Check aria-hidden className="size-2.5" />}
           </span>
-          <Spotted text={part.text} />
+          {part.text}
         </span>
       );
     case "toggle":
       return (
         <span className="flex items-center justify-between gap-2">
-          <Spotted text={part.text} />
+          {part.text}
           <span
             className={cn(
               "flex h-4 w-7 items-center rounded-full p-0.5",
@@ -247,7 +235,7 @@ function PressPart({ part }: Readonly<{ part: Part }>) {
             TONES[part.tone ?? "primary"],
           )}
         >
-          <Spotted text={part.text} />
+          {part.text}
         </span>
       );
     case "badge":
@@ -272,10 +260,6 @@ function PressPart({ part }: Readonly<{ part: Part }>) {
         </div>
       );
     default:
-      return (
-        <span className="text-label">
-          <Spotted text={part.text} />
-        </span>
-      );
+      return <span className="text-label">{part.text}</span>;
   }
 }

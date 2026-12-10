@@ -37,6 +37,7 @@ export const SCREEN_PARTS = [
   "badge",
   "divider",
   "nav",
+  "open",
 ] as const;
 
 export const PART_TONES = [
@@ -48,7 +49,16 @@ export const PART_TONES = [
   "danger",
 ] as const;
 
+// A spot still open for the team: the question and two or three answers
+// to click (the team can also say another in the chat).
+export const openSchema = z.strictObject({
+  question: z.string().trim().min(1).max(100),
+  answers: z.array(z.string().trim().min(1).max(40)).min(2).max(3),
+});
+
 const partSchema = z.strictObject({
+  // An open part of the screen (type open): what is still to decide there.
+  open: openSchema.optional(),
   type: z.enum(SCREEN_PARTS),
   text: z.string().trim().max(160).default(""),
   items: z.array(short).max(8).optional(),
@@ -84,7 +94,13 @@ export const drawingSchema = z.discriminatedUnion("form", [
   z.strictObject({
     form: z.literal("storyboard"),
     panels: z
-      .array(z.strictObject({ when: short, text: line }))
+      .array(
+        z.strictObject({
+          when: short,
+          text: line,
+          open: openSchema.optional(),
+        }),
+      )
       .min(2)
       .max(6),
   }),
@@ -97,6 +113,7 @@ export const drawingSchema = z.discriminatedUnion("form", [
           at: short,
           text: line,
           stressed: z.boolean().optional(),
+          open: openSchema.optional(),
         }),
       )
       .min(2)
@@ -106,7 +123,13 @@ export const drawingSchema = z.discriminatedUnion("form", [
   z.strictObject({
     form: z.literal("rules"),
     rows: z
-      .array(z.strictObject({ when: line, then: z.string().trim().max(200) }))
+      .array(
+        z.strictObject({
+          when: line,
+          then: z.string().trim().max(200),
+          open: openSchema.optional(),
+        }),
+      )
       .min(1)
       .max(10),
   }),

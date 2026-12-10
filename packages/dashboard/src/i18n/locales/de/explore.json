@@ -281,7 +281,11 @@
     "add_exploration": "Hat eine Idee als neue Erkundung geparkt",
     "prototype_made": "Tinker hat den Prototyp fertig",
     "prototype_failed": "Tinker konnte den Prototyp nicht bauen",
-    "wrap_up": "Hat gesagt, wo es steht"
+    "wrap_up": "Hat gesagt, wo es steht",
+    "draw": "Eine Skizze gezeichnet",
+    "redraw": "Eine Skizze geändert",
+    "write_card": "Auf den Plan geschrieben",
+    "group_things": "Dinge auf dem Board gruppiert"
   },
   "splitIt": "In {{count}} Karten teilen",
   "card": {
@@ -445,7 +449,7 @@
     "madeUp": "Erfundene Namen und Zahlen",
     "when": "Wenn",
     "then": "Dann",
-    "open": "Offen: deine Entscheidung",
+    "open": "Noch offen",
     "before": "Jetzt",
     "after": "Danach",
     "new": "neu",
@@ -453,13 +457,12 @@
     "next": "Weiter",
     "back": "Zurück",
     "again": "Nochmal",
-    "send": "Senden",
     "from": "Von: {{who}}",
     "to": "An: {{who}}",
     "search": "Suchen",
-    "comment": "Kommentieren oder eine Änderung wünschen…",
     "about": "Zu „{{spot}}“: ",
     "looksRight": "Passt so",
-    "agreed": "Abgestimmt"
+    "agreed": "Abgestimmt",
+    "other": "Anderes…"
   }
 }

@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { Spotted } from "./drawing-spots";
 import type { Thing } from "./nodes";
 
 type ScreenDrawing = Extract<
@@ -50,21 +49,13 @@ export function SearchPart({ text }: Readonly<{ text: string }>) {
   );
 }
 
-// An item of a list: a round initial, its words and what is under them,
-// and a badge on the right.
+// An item of a list: its words and what is under them, and a badge on the
+// right.
 export function ItemPart({ part }: Readonly<{ part: Part }>) {
   return (
     <div className="flex items-center gap-2 border-b border-line-soft pb-1.5">
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-wash text-[10px] font-semibold text-blue">
-        {part.text
-          .replace(/^\?\s*/, "")
-          .slice(0, 1)
-          .toUpperCase()}
-      </span>
       <span className="grid min-w-0 flex-1">
-        <span className="truncate font-medium">
-          <Spotted text={part.text} />
-        </span>
+        <span className="truncate font-medium">{part.text}</span>
         {part.meta && (
           <span className="truncate text-[10.5px] text-faint">{part.meta}</span>
         )}
@@ -83,7 +74,7 @@ export function InputPart({ part }: Readonly<{ part: Part }>) {
         </span>
       )}
       <span className="rounded-md border border-line-soft px-2 py-1.5 text-faint">
-        <Spotted text={part.text} />
+        {part.text}
       </span>
     </span>
   );

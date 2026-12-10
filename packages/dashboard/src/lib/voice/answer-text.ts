@@ -23,7 +23,7 @@ export function sayable(
 export function spoken(text: string): string {
   return (
     text
-      .replace(/<!-- step: [a-z_]+ -->/g, "")
+      .replace(/<!-- step: [^>]*? -->/g, "")
       // A link's address goes; its words stay (the bracket below).
       .replace(/\]\([^)\s]*\)/g, "")
       .replace(/[*_`#>[\]]/g, "")

@@ -40,9 +40,13 @@ Chosen: Doodle draws first, on the board.
   open spot marked. The chat (`ask`) only checks alignment: did I get you
   right, which reading did you mean, a fact only you know, go on? Two or
   three answers, never several to tick. This narrows decision 0029.
-- The team answers each drawing on the board: **Looks right** in its bar,
-  or a **comment** under it; open spots (marked `?`) are chips that start a
-  comment about that spot. Said in the conversation at once.
+- The board is only clicked; words go in the chat. The team answers a
+  drawing with **Looks right** in its bar, or by clicking an answer on one
+  of its **open questions** (small dashed question cards in place, with
+  Other… starting the words in the chat). Said in the conversation at
+  once.
+- What Doodle does shows step by step in the chat, each step with what it
+  was about (the drawing's title, the file read), open while it works.
 - A decision that is really the team's is an open row or a choice on the
   board, not only a question in the chat; the chat keeps quick questions.
 - A prototype is made only when the team asks to try it in the app, or

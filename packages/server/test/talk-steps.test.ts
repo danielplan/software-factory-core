@@ -133,6 +133,8 @@ test("the explorer's words keep the steps it took between them, in order", async
   held.write("Tinker is on it. Looking at A");
   held.report("Using look at board (setup)");
   held.report("Using look at board (setup)");
+  // What a step was about goes with it: the drawing's title, the file.
+  held.report("Using draw (setup): The thank-you page");
   held.report("Reading src/pay.ts");
   held.report("Searching for “card”");
   held.write("A works.");
@@ -145,7 +147,9 @@ test("the explorer's words keep the steps it took between them, in order", async
       "<!-- step: change_prototype -->",
       "Tinker is on it. Looking at A",
       "<!-- step: look_at_board -->",
-      "<!-- step: read -->",
+      "<!-- step: draw | The thank-you page -->",
+      "<!-- step: read | src/pay.ts -->",
+      "<!-- step: read | “card” -->",
       "A works.",
     ].join("\n\n"),
   );

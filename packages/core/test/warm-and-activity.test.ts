@@ -351,6 +351,17 @@ test("tool calls become short plain descriptions with paths relative to the work
     describeEvent(toolUse("mcp__board__add_note", {}), workspace),
     ["Using add note (board)"],
   );
+  // What a tool worked on goes with it: its title, question or text.
+  assert.deepEqual(
+    describeEvent(
+      toolUse("mcp__setup__draw", {
+        title: "The thank-you page",
+        madeUp: true,
+      }),
+      workspace,
+    ),
+    ["Using draw (setup): The thank-you page"],
+  );
   // Without a description, the kind of command and what it works on,
   // never the command itself; a "cd" in front only says where it runs.
   for (const [command, words] of [

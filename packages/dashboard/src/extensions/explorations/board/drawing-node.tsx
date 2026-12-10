@@ -1,83 +1,70 @@
 // A drawing Doodle put on the board: the open question drawn in one of a few
 // forms (a storyboard, a timeline, rules, a message, a screen or a few,
 // before and after, the data kept, a play-through), with made-up figures
-// marked and the spots still open as tinted chips. The team answers it on
-// the card: "Looks right" in its bar, or a comment under it (a tap on an
-// open spot starts one about that spot), said to Doodle at once.
+// marked and the spots still open as small question cards in place. The
+// board is only clicked: "Looks right" in its bar, an open spot's answer,
+// said to Doodle at once; Other… or a tap on the card attaches it to the
+// chat, where the team types.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
-import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { startDraft } from "../chat-draft";
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { ScreenSketch, ScreensFlow } from "./drawing-screen";
-import { SpotContext, Spotted } from "./drawing-spots";
+import { OpenContext, OpenQuestion } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import type { Thing, ThingNode } from "./nodes";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
-type Said = { reaction: "yes" } | { reaction: "change"; words: string };
 
 export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const act = useBoardDo(data.page.exploration.id);
-  const [draft, setDraft] = useState("");
-  const box = useRef<HTMLInputElement>(null);
   const { thing } = data;
   if (thing.kind !== "drawing") return null;
-  const say = (said: Said) => {
-    setDraft("");
-    void act("board", { do: { act: "react", id: thing.id, ...said } });
+  const agree = () => {
+    void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
   };
-  const aboutSpot = (spot: string) => {
-    setDraft(t("explore.drawing.about", { spot }));
-    box.current?.focus();
+  // An open spot answered with a click, said to Doodle at once; Other…
+  // starts the team's words in the chat.
+  const open = {
+    answer: (question: string, answer: string) => {
+      void act("board", {
+        do: {
+          act: "react",
+          id: thing.id,
+          reaction: "change",
+          words: `${question} → ${answer}`,
+        },
+      });
+    },
+    other: (question: string) => {
+      startDraft({
+        thing: thing.id,
+        text: t("explore.drawing.about", { spot: question }),
+      });
+    },
   };
   return (
     <Frame
       data={data}
       title={thing.title}
       tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
-      action={<LooksRight agreed={thing.reaction === "yes"} say={say} />}
+      action={<LooksRight agreed={thing.reaction === "yes"} agree={agree} />}
     >
       {thing.madeUp && (
         <span className="justify-self-start rounded-full bg-[#fff3b0] px-2 py-0.5 text-[11px] font-medium text-[#5c4f12]">
           {t("explore.drawing.madeUp")}
         </span>
       )}
-      <SpotContext.Provider value={aboutSpot}>
+      <OpenContext.Provider value={open}>
         <DrawingBody drawing={thing.drawing} />
-      </SpotContext.Provider>
-      <form
-        className="nodrag flex items-center gap-1.5 rounded-[10px] bg-ground py-1 pr-1 pl-2.5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (draft.trim()) say({ reaction: "change", words: draft.trim() });
-        }}
-      >
-        <input
-          ref={box}
-          aria-label={t("explore.drawing.comment")}
-          placeholder={t("explore.drawing.comment")}
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-          }}
-          className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-faint"
-        />
-        {draft.trim() && (
-          <button
-            type="submit"
-            className="rounded-[8px] bg-blue px-2.5 py-1 text-[12px] font-semibold text-white"
-          >
-            {t("explore.drawing.send")}
-          </button>
-        )}
-      </form>
+      </OpenContext.Provider>
     </Frame>
   );
 }
@@ -103,9 +90,8 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
                 </span>
                 {panel.when}
               </span>
-              <span>
-                <Spotted text={panel.text} />
-              </span>
+              <span>{panel.text}</span>
+              <OpenQuestion open={panel.open} className="mt-1" />
             </li>
           ))}
         </ol>
@@ -122,7 +108,8 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
                 )}
               />
               <b className="block text-[12px]">{point.at}</b>
-              <Spotted text={point.text} />
+              {point.text}
+              <OpenQuestion open={point.open} className="mt-1" />
             </li>
           ))}
         </ol>
@@ -151,11 +138,11 @@ const PANEL_COLUMNS: Record<number, string> = {
 };
 
 // In the card's bar: "Looks right" to agree with it as drawn; once agreed,
-// a quiet green "Agreed" (a tap takes nothing back: a comment changes it).
+// a quiet green "Agreed" (a tap takes nothing back: words in the chat do).
 function LooksRight({
   agreed,
-  say,
-}: Readonly<{ agreed: boolean; say: (said: Said) => void }>) {
+  agree,
+}: Readonly<{ agreed: boolean; agree: () => void }>) {
   const t = useTranslation().t;
   if (agreed)
     return (
@@ -168,9 +155,7 @@ function LooksRight({
     <button
       type="button"
       className="nodrag flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-medium text-label hover:bg-hover hover:text-foreground"
-      onClick={() => {
-        say({ reaction: "yes" });
-      }}
+      onClick={agree}
     >
       <Check aria-hidden className="size-3.5" />
       {t("explore.drawing.looksRight")}

@@ -29,6 +29,7 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "./chat-pictures";
+import { useDraftInBox } from "./chat-draft";
 import { ExpertChip } from "./expert/expert-chip";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
@@ -103,6 +104,8 @@ function TalkBox({
   onRefused: (problem: string | null) => void;
 }>) {
   const [text, setText] = useState("");
+  // The board started a sentence (Other on an open spot): carry on.
+  useDraftInBox(box, setText);
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;

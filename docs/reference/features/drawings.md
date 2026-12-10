@@ -31,14 +31,16 @@ names and figures**.
 
 ## Answering a drawing
 
-In the drawing's bar, **Looks right**: said at once ("“When reminders go”
-looks right."), then a quiet green **Agreed**. Under the drawing, a comment
-box ("On “When reminders go”: a second one after 14 days"). The spots Doodle
-left open (a `?` before their words) show as tinted chips; a tap starts a
-comment about that spot. Doodle goes on at once: looks right becomes an
-agreed line on the plan card, a comment is redrawn in place or answered. A
-redrawn drawing is answered again. The drawings use Kobble's own colours and
-soft panels, so they read as part of the board.
+The board is only clicked, never typed on; words go in the chat. In the
+drawing's bar, **Looks right**: said at once ("“When reminders go” looks
+right."), then a quiet green **Agreed**. Where something is still the
+team's to decide, Doodle gives that panel, point, rules row or screen part
+an **open**: a small dashed question card in place, with two or three
+answers to click ("On “…”: When do we get her number → Asked at
+checkout") and **Other…**, which attaches the drawing to the chat and
+starts the sentence there. Doodle redraws with the answer, and the card
+goes. Diagram boxes tagged `:::open` or `:::decided` get the same dashed
+or green look. The drawings use Kobble's own colours and soft panels.
 
 ## Where it lives
 

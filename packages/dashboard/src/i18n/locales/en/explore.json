@@ -281,7 +281,11 @@
     "add_exploration": "Parked an idea as a new exploration",
     "prototype_made": "Tinker finished the prototype",
     "prototype_failed": "Tinker could not make the prototype",
-    "wrap_up": "Said where things stand"
+    "wrap_up": "Said where things stand",
+    "draw": "Drew a sketch",
+    "redraw": "Changed a sketch",
+    "write_card": "Wrote on the plan card",
+    "group_things": "Grouped things on the board"
   },
   "splitIt": "Split into {{count}} cards",
   "card": {
@@ -445,7 +449,7 @@
     "madeUp": "Made-up names and figures",
     "when": "When",
     "then": "Then",
-    "open": "Open: your call",
+    "open": "Still open",
     "before": "Now",
     "after": "After",
     "new": "new",
@@ -453,13 +457,12 @@
     "next": "Next",
     "back": "Back",
     "again": "Again",
-    "send": "Send",
     "from": "From: {{who}}",
     "to": "To: {{who}}",
     "search": "Search",
-    "comment": "Comment or ask for a change…",
     "about": "About “{{spot}}”: ",
     "looksRight": "Looks right",
-    "agreed": "Agreed"
+    "agreed": "Agreed",
+    "other": "Other…"
   }
 }

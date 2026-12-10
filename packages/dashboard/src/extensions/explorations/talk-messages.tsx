@@ -173,7 +173,7 @@ function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
   return (
     <div className="grid max-w-[94%] gap-2 self-start">
       <div className="text-muted-foreground">
-        <Said text={talk.writing} />
+        <Said text={talk.writing} live />
       </div>
       {endsWithStep(talk.writing) && line}
     </div>

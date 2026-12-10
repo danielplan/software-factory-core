@@ -284,7 +284,11 @@
     "add_exploration": "Ha messo da parte un'idea come nuova esplorazione",
     "prototype_made": "Tinker ha finito il prototipo",
     "prototype_failed": "Tinker non è riuscito a fare il prototipo",
-    "wrap_up": "Ha detto a che punto siamo"
+    "wrap_up": "Ha detto a che punto siamo",
+    "draw": "Ha fatto uno schizzo",
+    "redraw": "Ha cambiato uno schizzo",
+    "write_card": "Ha scritto sul piano",
+    "group_things": "Ha raggruppato cose sulla lavagna"
   },
   "splitIt": "Dividi in {{count}} schede",
   "card": {
@@ -451,7 +455,7 @@
     "madeUp": "Nomi e cifre inventati",
     "when": "Quando",
     "then": "Allora",
-    "open": "Aperto: decidi tu",
+    "open": "Ancora aperto",
     "before": "Ora",
     "after": "Dopo",
     "new": "nuovo",
@@ -459,13 +463,12 @@
     "next": "Avanti",
     "back": "Indietro",
     "again": "Di nuovo",
-    "send": "Invia",
     "from": "Da: {{who}}",
     "to": "A: {{who}}",
     "search": "Cerca",
-    "comment": "Commenta o chiedi una modifica…",
     "about": "Su “{{spot}}”: ",
     "looksRight": "Va bene",
-    "agreed": "D’accordo"
+    "agreed": "D’accordo",
+    "other": "Altro…"
   }
 }

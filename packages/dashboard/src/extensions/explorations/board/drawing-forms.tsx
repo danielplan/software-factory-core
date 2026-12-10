@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { OpenQuestion } from "./drawing-spots";
+
 import type { Thing } from "./nodes";
 
 type Drawing = Extract<Thing, { kind: "drawing" }>["drawing"];
@@ -29,15 +31,20 @@ export function Rules({
       </thead>
       <tbody>
         {rows.map((row, at) => (
-          <tr key={at} className={cn(!row.then && "bg-open/50")}>
+          <tr key={at}>
             <td className="border-b border-line-soft px-1.5 py-1 align-top">
               {row.when}
             </td>
             <td className="border-b border-line-soft px-1.5 py-1 align-top">
-              {row.then || (
-                <span className="font-medium text-open-foreground">
-                  {t("explore.drawing.open")}
-                </span>
+              {row.then}
+              {row.open ? (
+                <OpenQuestion open={row.open} />
+              ) : (
+                !row.then && (
+                  <span className="rounded-[6px] border border-dashed border-blue/40 bg-tint px-1.5 py-0.5 text-[11.5px] font-medium text-blue">
+                    {t("explore.drawing.open")}
+                  </span>
+                )
               )}
             </td>
           </tr>
