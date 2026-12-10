@@ -41,7 +41,7 @@ export function turnPrompt(
     `(${cardText(store.card(id))})`,
     ...explainedLine(store, id),
     "",
-    "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then answer in at most 60 words, in short Markdown: what changed in a line, a short list when there is more than one point, then one question on its own line.)",
+    "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then draw on the board, and answer in one or two short sentences, at most 40 words, the key words in bold: no list, no summary of what is on the board or what is open. A question goes in the question box (ask), never in your words.)",
   ].join("\n");
 }
 
