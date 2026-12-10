@@ -115,13 +115,37 @@ export function clockOf(date: Date, zone?: string): string {
   }
 }
 
-// Claude's usage limit stopped a run: the job ends, and the card waits.
+// Claude's usage limit stopped a run: the job ends, and the card waits
+// until then, and so does every other card (onlyThisCard false). GitHub
+// too slow to answer pauses only its card. text says why, on the card.
 export class Paused extends Error {
   readonly until: Date;
-  constructor(until: Date) {
+  readonly text: string;
+  readonly onlyThisCard: boolean;
+  constructor(
+    until: Date,
+    text: string = pausedText(until),
+    onlyThisCard = false,
+  ) {
     super(`Paused until ${until.toISOString()}`);
     this.until = until;
+    this.text = text;
+    this.onlyThisCard = onlyThisCard;
   }
+}
+
+// How long a card waits when GitHub did not answer in time, before the
+// factory carries on with it by itself.
+export const SLOW_WAIT_MS = 10 * 60_000;
+
+// GitHub did not answer in time: a pause, not a stuck card.
+export function slowPause(now: Date): Paused {
+  const until = new Date(now.getTime() + SLOW_WAIT_MS);
+  return new Paused(
+    until,
+    `Paused: GitHub didn't answer in time. The factory carries on with this card by itself at about ${clockOf(until)}; what is done so far is kept. Nothing to do; a comment here makes it try sooner.`,
+    true,
+  );
 }
 
 // The run's error as a pause when it is Claude's usage limit.

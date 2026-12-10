@@ -2,7 +2,7 @@
 // that are issues of the connected repository (and carry the factory's label,
 // unless it takes in every card), each in the column of its Status field.
 
-import { keptIn, withKept } from "@software-factory/core";
+import { withKept } from "@software-factory/core";
 
 import type { Stage, StageMap } from "../../api.ts";
 import { answer, ownerOf } from "../../github-cli.ts";
@@ -22,11 +22,17 @@ import { limited } from "./limit.ts";
 import {
   heldArgs,
   labelArgs,
-  planOf,
   stuckArgs,
   typeEdit,
   withPlan,
 } from "../../cards/cards.ts";
+import {
+  detailOf,
+  type Issue,
+  ISSUE_FIELDS,
+  type IssueText,
+  offBoard,
+} from "./issue-card.ts";
 
 // The board as board.json keeps it.
 export type GitHubBoard = {
@@ -92,27 +98,9 @@ class GitHubCards {
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
     const card = listed ?? (await this.onBoardOrIssue(number));
-    const read = await this.issue<{
-      body: string;
-      comments: {
-        author: { login: string } | null;
-        body: string;
-        createdAt: string;
-      }[];
-    }>(number, "body,comments");
+    const read = await this.issue<IssueText>(number, "body,comments");
     const related = await relationsOf(this.cli, this.board.repository, number);
-    return {
-      ...card,
-      body: read.body,
-      agreed: planOf(read.body) !== null,
-      kept: keptIn(read.body),
-      ...related,
-      comments: read.comments.map((c) => ({
-        author: c.author?.login ?? "",
-        body: c.body,
-        at: c.createdAt,
-      })),
-    };
+    return detailOf(card, read, related);
   }
 
   async move(number: number, stage: Stage): Promise<void> {
@@ -306,25 +294,12 @@ class GitHubCards {
       return (await this.find(number)).card;
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      const issue = await this.issue<{
-        title: string;
-        state: string;
-        url: string;
-        labels: { name: string }[];
-      }>(number, "title,state,url,labels").catch(() => {
-        throw error;
-      });
-      const closed = issue.state !== "OPEN";
-      return {
+      return offBoard(
         number,
-        title: issue.title,
-        stage: null,
-        column: closed ? "closed, not on the board" : "not on the board",
-        url: issue.url,
-        labels: issue.labels.map((label) => label.name),
-        closed,
-        waitsFor: [],
-      };
+        await this.issue<Issue>(number, ISSUE_FIELDS).catch(() => {
+          throw error;
+        }),
+      );
     }
   }
 
