@@ -6,8 +6,9 @@
 // on a free port.
 
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
@@ -93,8 +94,9 @@ export async function appAddress(
 }
 
 export async function playwrightBrowser(
-  wish: BrowserWish = {},
+  asked: BrowserWish = {},
 ): Promise<Browser> {
+  const { wish, own } = withOwnFolder(asked);
   const port = await freePort();
   // Through Node's own npx script, which Windows finds too.
   const { file, args } = resolveCommand([
@@ -115,6 +117,7 @@ export async function playwrightBrowser(
   });
   const close = () => {
     child.kill();
+    if (own) rmSync(own, { recursive: true, force: true });
   };
   const url = `http://localhost:${String(port)}/mcp`;
   const failed = new Promise<never>((_, reject) => {
@@ -136,10 +139,24 @@ export async function playwrightBrowser(
   return { url, close };
 }
 
+// A browser asked for without a folder (Doodle's, in an exploration) gets
+// a temporary one of its own, outside the project, removed when it closes:
+// run in the factory's own folder, a screenshot it saved by name landed in
+// the project (`x19-entry.png` next to `package.json`).
+export function withOwnFolder(
+  wish: BrowserWish,
+  makeFolder: () => string = () =>
+    mkdtempSync(join(tmpdir(), "factory-browser-")),
+): { wish: BrowserWish; own: string | null } {
+  if (browserFolder(wish)) return { wish, own: null };
+  const own = makeFolder();
+  return { wish: { ...wish, saveIn: own }, own };
+}
+
 // The folder the browser runs in, its workspace root: a file it is asked
 // to save by name (`runs/7-list.png`) lands there, and one outside it is
-// refused. The builder's copy, or the test's screenshots folder; none: the
-// factory's own folder.
+// refused. The builder's copy, or the test's screenshots folder; none: a
+// temporary folder of its own (withOwnFolder).
 export function browserFolder(wish: BrowserWish): string | undefined {
   return wish.saveIn ?? wish.shots;
 }

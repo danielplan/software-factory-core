@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +13,11 @@ import { test } from "node:test";
 
 import { type Claude, KobbleStore } from "@software-factory/core";
 
-import { browserFolder, browserOptions } from "../src/kobble/browser.ts";
+import {
+  browserFolder,
+  browserOptions,
+  withOwnFolder,
+} from "../src/kobble/browser.ts";
 import { testPage } from "../src/extensions/testing/views.ts";
 import { stepNow } from "../src/extensions/testing/prompts.ts";
 import { TestRuns } from "../src/extensions/testing/runs.ts";
@@ -401,6 +406,21 @@ test("the browser runs in the folder its named files are saved in (the builder's
   assert.equal(browserFolder({}), undefined);
   assert.equal(browserFolder({ saveIn: "/copies/build-1" }), "/copies/build-1");
   assert.equal(browserFolder({ shots: "/runs/7/shots" }), "/runs/7/shots");
+});
+
+test("a browser asked for without a folder runs in a temporary one, never in the project", () => {
+  const made = withOwnFolder({}, () => "/made/factory-browser-1");
+  assert.deepEqual(made, {
+    wish: { saveIn: "/made/factory-browser-1" },
+    own: "/made/factory-browser-1",
+  });
+  const real = withOwnFolder({});
+  assert.ok(real.own?.startsWith(tmpdir()));
+  if (real.own) rmSync(real.own, { recursive: true, force: true });
+  const shots = { shots: "/runs/7/shots" };
+  assert.deepEqual(withOwnFolder(shots), { wish: shots, own: null });
+  const copy = { saveIn: "/copies/build-1" };
+  assert.deepEqual(withOwnFolder(copy), { wish: copy, own: null });
 });
 
 test("the browser keeps a test's pictures in its folder, in the persona's language and time zone", () => {
