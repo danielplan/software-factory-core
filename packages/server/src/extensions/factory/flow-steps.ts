@@ -73,7 +73,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "check-feature",
     name: "Check the feature",
     about:
-      "A checker that did not build it, in a conversation of its own, tries the feature in the running product once: against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. What needs changing goes back to implementing as a change list; it also leaves screenshots and how to try it for the pull request.",
+      "A checker that did not build it, in a conversation of its own, tries the feature in the running product once: against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. Small things (a word, spacing, a missed translation) it changes itself; what needs more goes back to implementing as a change list; it also leaves screenshots and how to try it for the pull request.",
     phase: "test",
     who: "agent",
     icon: "eye",
