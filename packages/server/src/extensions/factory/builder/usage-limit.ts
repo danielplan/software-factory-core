@@ -4,6 +4,8 @@
 // ("You've hit your session limit · resets 7:50pm (Europe/Rome)") or, in
 // older versions, as a time stamp ("Claude AI usage limit reached|1763491800").
 
+import { OverLimit, overLimit, Slow } from "../../../refused.ts";
+
 const LIMIT = /hit your \w*\s?limit|usage limit reached|rate[_ ]limit/i;
 // "resets 7:50pm (Europe/Rome)", "resets 19:50", "resets 7pm".
 const RESETS = /resets (?:at )?(\d{1,2})(?::(\d\d))? ?(am|pm)?/i;
@@ -117,20 +119,24 @@ export function clockOf(date: Date, zone?: string): string {
 
 // Claude's usage limit stopped a run: the job ends, and the card waits
 // until then, and so does every other card (onlyThisCard false). GitHub
-// too slow to answer pauses only its card. text says why, on the card.
+// too slow to answer pauses only its card. text says why, on the card;
+// why says it on the Factory page while every card waits.
 export class Paused extends Error {
   readonly until: Date;
   readonly text: string;
   readonly onlyThisCard: boolean;
+  readonly why: string;
   constructor(
     until: Date,
     text: string = pausedText(until),
     onlyThisCard = false,
+    why = "Claude's usage limit is reached",
   ) {
     super(`Paused until ${until.toISOString()}`);
     this.until = until;
     this.text = text;
     this.onlyThisCard = onlyThisCard;
+    this.why = why;
   }
 }
 
@@ -146,6 +152,34 @@ export function slowPause(now: Date): Paused {
     `Paused: GitHub didn't answer in time. The factory carries on with this card by itself at about ${clockOf(until)}; what is done so far is kept. Nothing to do; a comment here makes it try sooner.`,
     true,
   );
+}
+
+// How long every card waits when GitHub's hourly limit is used up and
+// GitHub did not say until when.
+export const OVER_LIMIT_WAIT_MS = 15 * 60_000;
+
+// GitHub's hourly limit for this account is used up (the factories on this
+// computer share it): every card waits until it fills up again, and the
+// work done so far is kept. Asking again at once only keeps it closed.
+export function overLimitPause(until: Date | null, now: Date): Paused {
+  const at =
+    until && until > now ? until : new Date(now.getTime() + OVER_LIMIT_WAIT_MS);
+  return new Paused(
+    at,
+    `Paused: GitHub's hourly limit for this account is used up. The factory carries on with this card by itself at about ${clockOf(at)}; what is done so far is kept. Nothing to do.`,
+    false,
+    "GitHub's hourly limit for this account is used up",
+  );
+}
+
+// A step's error as what it means for the card: GitHub too slow or over
+// its limit is a pause, never a stuck card; anything else stays as it is.
+export function pauseOf(error: unknown, now: Date): unknown {
+  if (error instanceof Slow) return slowPause(now);
+  if (error instanceof OverLimit) return overLimitPause(error.until, now);
+  if (error instanceof Error && overLimit(error.message))
+    return overLimitPause(null, now);
+  return error;
 }
 
 // The run's error as a pause when it is Claude's usage limit.
