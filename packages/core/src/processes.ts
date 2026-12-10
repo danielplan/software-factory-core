@@ -1,6 +1,23 @@
 // Runs a command-line tool (git, gh) and returns what it printed.
 
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+// "npm" and "npx" run through this computer's Node directly: on Windows they
+// are npm.cmd and npx.cmd, and a plain spawn of "npm" fails there with ENOENT
+// (the launcher's resolveCommand does the same).
+function resolved(command: string, args: string[]): [string, string[]] {
+  if (command !== "npm" && command !== "npx") return [command, args];
+  const cli = join(
+    dirname(process.execPath),
+    "node_modules",
+    "npm",
+    "bin",
+    `${command}-cli.js`,
+  );
+  return existsSync(cli) ? [process.execPath, [cli, ...args]] : [command, args];
+}
 
 export async function run(
   command: string,
@@ -8,7 +25,8 @@ export async function run(
   options: { cwd?: string; input?: string; env?: NodeJS.ProcessEnv } = {},
 ): Promise<string> {
   return await new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
+    const [file, fileArgs] = resolved(command, args);
+    const child = spawn(file, fileArgs, {
       cwd: options.cwd,
       windowsHide: true,
       env: options.env ? { ...process.env, ...options.env } : process.env,

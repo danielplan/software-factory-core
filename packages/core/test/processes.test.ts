@@ -27,3 +27,10 @@ test("a tool that fails is still a failure", async () => {
     /failed/,
   );
 });
+
+// On Windows npm is npm.cmd, which a plain spawn of "npm" cannot find
+// (ENOENT): it runs through this computer's Node on every system.
+test("npm runs on every system", async () => {
+  const out = await run("npm", ["--version"]);
+  assert.match(out.trim(), /^\d+\.\d+\.\d+/);
+});
