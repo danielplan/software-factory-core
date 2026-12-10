@@ -61,6 +61,28 @@ export const droppedCard = (thing: Thing) =>
 
 // A kind's width on the board; none for a diagram, whose card sizes itself
 // to its picture (diagram-size.ts).
+const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
+  concept: 280,
+  picture: 300,
+  file: 280,
+  link: 300,
+  // A sticky note.
+  note: 176,
+};
+
+// Forms drawn side by side are wider; a flow of screens is as wide as its
+// phones and the arrows between them; a computer screen is wide.
+const WIDE_FORMS = new Set(["storyboard", "rules", "before-after", "data"]);
+
+function drawingWidth(drawing: Extract<Thing, { kind: "drawing" }>["drawing"]) {
+  if (drawing.form === "screens")
+    return (
+      28 + drawing.screens.length * 220 + (drawing.screens.length - 1) * 72
+    );
+  if (drawing.form === "screen" && drawing.device === "desktop") return 520;
+  return WIDE_FORMS.has(drawing.form) ? 440 : 300;
+}
+
 export function widthOf(thing: Thing): number | undefined {
   switch (thing.kind) {
     case "prototype":
@@ -68,24 +90,15 @@ export function widthOf(thing: Thing): number | undefined {
       return laneWidth(laneOf(thing, ""), thing.screen);
     case "diagram":
       return undefined;
-    case "concept":
-      return 280;
-    case "picture":
-      return 300;
-    case "file":
-      return 280;
-    case "link":
-      return 300;
     case "choice":
       // With its trade-offs, a column per option beside the points' labels.
       return thing.points?.length
         ? Math.min(680, 110 + 150 * thing.options.length)
         : 260;
-    case "note":
-      // A sticky note.
-      return 176;
+    case "drawing":
+      return drawingWidth(thing.drawing);
     default:
-      return 240;
+      return FIXED_WIDTHS[thing.kind] ?? 240;
   }
 }
 

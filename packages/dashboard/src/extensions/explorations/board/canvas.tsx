@@ -37,6 +37,7 @@ import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
 import { DiagramNode } from "./diagram-node";
+import { DrawingNode } from "./drawing-node";
 import {
   ConceptNode,
   HeardNode,
@@ -66,6 +67,7 @@ const NODE_TYPES: NodeTypes = {
   prototype: PrototypeNode,
   diagram: DiagramNode,
   concept: ConceptNode,
+  drawing: DrawingNode,
   picture: PictureNode,
   file: FileNode,
   link: LinkNode,

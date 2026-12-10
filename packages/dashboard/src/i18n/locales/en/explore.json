@@ -81,7 +81,8 @@
     "link": "Link",
     "sketch": "Drawing",
     "mark": "Mark",
-    "concept": "Concept"
+    "concept": "Concept",
+    "drawing": "Sketch"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -216,7 +217,7 @@
     }
   },
   "doing": {
-    "start": "Getting ready",
+    "start": "Thinking it through",
     "read-settings": "Getting to know the product",
     "read-design": "Looking at how the product looks",
     "read-structure": "Learning how the product is put together",
@@ -280,7 +281,11 @@
     "add_exploration": "Parked an idea as a new exploration",
     "prototype_made": "Tinker finished the prototype",
     "prototype_failed": "Tinker could not make the prototype",
-    "wrap_up": "Said where things stand"
+    "wrap_up": "Said where things stand",
+    "draw": "Drew a sketch",
+    "redraw": "Changed a sketch",
+    "write_card": "Wrote on the plan card",
+    "group_things": "Grouped things on the board"
   },
   "splitIt": "Split into {{count}} cards",
   "card": {
@@ -428,5 +433,33 @@
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
     "waiting": "Doodle is waiting for you"
+  },
+  "drawing": {
+    "forms": {
+      "storyboard": "Storyboard",
+      "timeline": "Timeline",
+      "rules": "Rules",
+      "message": "What they read",
+      "screen": "Screen",
+      "before-after": "Before and after",
+      "data": "What it keeps",
+      "play": "Play it through",
+      "screens": "Screens"
+    },
+    "when": "When",
+    "then": "Then",
+    "open": "Still open",
+    "before": "Now",
+    "after": "After",
+    "new": "new",
+    "step": "Step {{at}} of {{of}}",
+    "next": "Next",
+    "back": "Back",
+    "again": "Again",
+    "from": "From: {{who}}",
+    "to": "To: {{who}}",
+    "search": "Search",
+    "looksRight": "Looks right",
+    "agreed": "Agreed"
   }
 }

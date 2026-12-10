@@ -84,7 +84,19 @@ function gitWords(command: string): string[] {
 
 // A tool of an MCP server (mcp__<server>__<tool>) in words: the browser's
 // as what it does there ("In the browser: click"), any other by its name.
-function otherTool(name: string): string {
+// What an MCP tool's input is about, in a few words: its title, question or
+// text, so a step says what it worked on ("Using draw (board): Thank-you page").
+const ABOUT = ["title", "question", "statement", "text", "name", "label"];
+
+function aboutOf(input: Record<string, unknown>): string {
+  const found = ABOUT.map((key) => input[key]).find(
+    (value): value is string =>
+      typeof value === "string" && value.trim() !== "",
+  );
+  return found ? `: ${shorten(found.trim().replace(/\s+/g, " "), 70)}` : "";
+}
+
+function otherTool(name: string, input: Record<string, unknown> = {}): string {
   if (!name.startsWith("mcp__")) return `Using ${name}`;
   const rest = name.slice(5);
   const cut = rest.lastIndexOf("__");
@@ -94,7 +106,7 @@ function otherTool(name: string): string {
   const words = tool.replace(/^browser_/, "").replaceAll("_", " ");
   return /playwright|browser/.test(server)
     ? `In the browser: ${words}`
-    : `Using ${words} (${server.replace(/^plugin_/, "")})`;
+    : `Using ${words} (${server.replace(/^plugin_/, "")})${aboutOf(input)}`;
 }
 
 function commandWords(description: string, command: string): string {
@@ -176,7 +188,7 @@ function describeTool(
     workspace,
   );
   const line = Object.hasOwn(TOOL_LINES, name) ? TOOL_LINES[name] : undefined;
-  return line ? line({ text, path }) : otherTool(name);
+  return line ? line({ text, path }) : otherTool(name, input);
 }
 
 function relative(path: string, workspace: string): string {

@@ -1,10 +1,11 @@
-// The toolbar for adding to the board: pen, note, file, link, floating
+// The toolbar for adding to the board: pen, file, link, floating
 // centred at the bottom (clear of the zoom buttons bottom-left). The file
 // tool opens a picker (pictures and any other file); the link tool asks for
-// the address.
+// the address. No note: the board is not typed on, words go in the chat
+// (decision 0068); notes from older boards still show.
 
 import { Panel } from "@xyflow/react";
-import { Link2, Paperclip, Pencil, StickyNote } from "lucide-react";
+import { Link2, Paperclip, Pencil } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -154,15 +155,6 @@ export function AddToolbar({
           label={t("explore.board.mine.pen")}
           onClick={() => {
             toggle("pen");
-          }}
-        />
-        <ToolButton
-          on={tool === "note"}
-          title={t("explore.board.mine.noteHint")}
-          icon={<StickyNote aria-hidden />}
-          label={t("explore.board.mine.note")}
-          onClick={() => {
-            toggle("note");
           }}
         />
         <FileTool

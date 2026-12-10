@@ -332,18 +332,18 @@ test("conversation.md keeps the question with Doodle's message, and the usage lo
   });
 });
 
-test("Doodle's guide: conversational questions in the chat with ask, product decisions on the board", () => {
+test("Doodle's guide: decisions are shown on the board and asked in the question box", () => {
   const coach = readFileSync(
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
-  assert.match(coach, /## Quick questions in the chat/);
-  assert.match(coach, /Never write answers to pick as text/);
+  assert.match(coach, /## Chat or board/);
   assert.match(
     coach,
-    /Never a choice\s+on the board for a one-detail question/,
+    /Decisions are shown on the board and asked in the chat's question box/,
   );
-  assert.match(coach, /ask it with `ask` \(kind `answers`\)/);
+  assert.match(coach, /\*\*Never a decision out of the blue\*\*/);
+  assert.match(coach, /Never write\s+answers\s+to\s+pick\s+as\s+text/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);
   assert.match(coach, /never ask the\s+same question again/);
 });

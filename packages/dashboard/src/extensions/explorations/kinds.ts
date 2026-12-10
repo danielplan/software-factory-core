@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   MonitorSmartphone,
   Paperclip,
+  PenLine,
   Pencil,
   Quote,
   StickyNote,
@@ -48,6 +49,11 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
     concept: {
       Icon: Lightbulb,
       tint: "bg-[#fef6dc] text-[#8a6a0c]",
+    },
+    // Doodle's quick drawing of the open question.
+    drawing: {
+      Icon: PenLine,
+      tint: "bg-[#e3f4f8] text-[#106a80]",
     },
     picture: {
       Icon: Image,

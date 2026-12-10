@@ -12,6 +12,7 @@ import type {
 
 import { Refused } from "../../refused.ts";
 import { extrasLines } from "./choice-modes.ts";
+import { drawingLine } from "./drawing-words.ts";
 import { differenceOf, noPickWords } from "./option-words.ts";
 import { ownLine } from "./own-lines.ts";
 import { prototypeWords } from "./prototype-words.ts";
@@ -286,6 +287,8 @@ function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
       return `${head}: ${thing.title}`;
     case "concept":
       return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
+    case "drawing":
+      return drawingLine(head, thing);
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
       return ownLine(head, thing, of, all);

@@ -81,7 +81,8 @@
     "link": "Link",
     "sketch": "Zeichnung",
     "mark": "Markierung",
-    "concept": "Begriff"
+    "concept": "Begriff",
+    "drawing": "Skizze"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -216,7 +217,7 @@
     }
   },
   "doing": {
-    "start": "Sich bereit machen",
+    "start": "Denkt darüber nach",
     "read-settings": "Das Produkt kennenlernen",
     "read-design": "Ansehen, wie das Produkt aussieht",
     "read-structure": "Lernen, wie das Produkt aufgebaut ist",
@@ -280,7 +281,11 @@
     "add_exploration": "Hat eine Idee als neue Erkundung geparkt",
     "prototype_made": "Tinker hat den Prototyp fertig",
     "prototype_failed": "Tinker konnte den Prototyp nicht bauen",
-    "wrap_up": "Hat gesagt, wo es steht"
+    "wrap_up": "Hat gesagt, wo es steht",
+    "draw": "Eine Skizze gezeichnet",
+    "redraw": "Eine Skizze geändert",
+    "write_card": "Auf den Plan geschrieben",
+    "group_things": "Dinge auf dem Board gruppiert"
   },
   "splitIt": "In {{count}} Karten teilen",
   "card": {
@@ -428,5 +433,33 @@
     "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
     "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
     "waiting": "Doodle wartet auf dich"
+  },
+  "drawing": {
+    "forms": {
+      "storyboard": "Storyboard",
+      "timeline": "Zeitleiste",
+      "rules": "Regeln",
+      "message": "Was sie lesen",
+      "screen": "Bildschirm",
+      "before-after": "Vorher und nachher",
+      "data": "Was es speichert",
+      "play": "Durchspielen",
+      "screens": "Bildschirme"
+    },
+    "when": "Wenn",
+    "then": "Dann",
+    "open": "Noch offen",
+    "before": "Jetzt",
+    "after": "Danach",
+    "new": "neu",
+    "step": "Schritt {{at}} von {{of}}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "again": "Nochmal",
+    "from": "Von: {{who}}",
+    "to": "An: {{who}}",
+    "search": "Suchen",
+    "looksRight": "Passt so",
+    "agreed": "Abgestimmt"
   }
 }

@@ -31,6 +31,7 @@ import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
 import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 import { CONCEPT_TOOL } from "./concept-tool.ts";
+import { DRAW_TOOLS } from "./drawings.ts";
 import { FROM, fromOf } from "./from-input.ts";
 import { addPageTool, type PageAsked } from "./page-tool.ts";
 import { addTryTool, type TryPrototype } from "./try-tool.ts";
@@ -79,6 +80,7 @@ const TOOLS: BoardTool[] = [
     act: (a) => ({ act: "note", text: String(a.text), ...fromOf(a) }),
   },
   CONCEPT_TOOL,
+  ...DRAW_TOOLS,
   {
     name: "add_diagram",
     description:

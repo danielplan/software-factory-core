@@ -1,0 +1,132 @@
+// A drawing Doodle put on the board: the open question drawn in one of a few
+// forms (a storyboard, a timeline, rules, a message, a screen or a few,
+// before and after, the data kept, a play-through), drawn with pictograms
+// where it helps, and the spots still open marked quietly in place. The board is
+// only clicked: "Looks right" in its bar, said to Doodle at once; Doodle
+// asks an open spot's question in the chat's question box.
+
+import type { NodeProps } from "@xyflow/react";
+import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { cn } from "@/lib/utils";
+
+import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
+import { ScreenSketch, ScreensFlow } from "./drawing-screen";
+import { PointIcon, Scene } from "./drawing-scene";
+import { OpenSpot } from "./drawing-spots";
+import { Frame, useBoardDo } from "./frame";
+import type { Thing, ThingNode } from "./nodes";
+
+type DrawingThing = Extract<Thing, { kind: "drawing" }>;
+type Drawing = DrawingThing["drawing"];
+
+export function DrawingNode({ data }: NodeProps<ThingNode>) {
+  const t = useTranslation().t;
+  const act = useBoardDo(data.page.exploration.id);
+  const { thing } = data;
+  if (thing.kind !== "drawing") return null;
+  const agree = () => {
+    void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
+  };
+  return (
+    <Frame
+      data={data}
+      title={thing.title}
+      tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
+      action={<LooksRight agreed={thing.reaction === "yes"} agree={agree} />}
+    >
+      <DrawingBody drawing={thing.drawing} />
+    </Frame>
+  );
+}
+
+function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
+  switch (drawing.form) {
+    case "storyboard":
+      return (
+        <ol
+          className={cn(
+            "m-0 grid list-none gap-2 p-0",
+            PANEL_COLUMNS[drawing.panels.length] ?? "grid-cols-3",
+          )}
+        >
+          {drawing.panels.map((panel, at) => (
+            <li
+              key={at}
+              className="grid content-start gap-1.5 rounded-[10px] bg-ground p-1.5 pb-2 text-[12.5px] leading-snug"
+            >
+              <Scene icons={panel.scene} />
+              <span className="flex items-center gap-1.5 px-1 text-[12px] font-semibold">
+                <span className="grid size-[18px] flex-none place-items-center rounded-full bg-wash text-[10.5px] text-blue">
+                  {at + 1}
+                </span>
+                {panel.when}
+              </span>
+              <span className="px-1">{panel.text}</span>
+              <OpenSpot open={panel.open} className="mx-1" />
+            </li>
+          ))}
+        </ol>
+      );
+    case "timeline":
+      return (
+        <ol className="ml-3 grid border-l-2 border-line-soft pl-5">
+          {drawing.points.map((point, at) => (
+            <li key={at} className="relative pb-3 text-[12.5px] leading-snug">
+              <PointIcon icon={point.icon} stressed={point.stressed === true} />
+              <b className="block text-[12px]">{point.at}</b>
+              {point.text}
+              <OpenSpot open={point.open} className="mt-1" />
+            </li>
+          ))}
+        </ol>
+      );
+    case "rules":
+      return <Rules rows={drawing.rows} />;
+    case "message":
+      return <MessageSketch drawing={drawing} />;
+    case "screen":
+      return <ScreenSketch screen={drawing} />;
+    case "screens":
+      return <ScreensFlow screens={drawing.screens} />;
+    case "before-after":
+      return <BeforeAfter drawing={drawing} />;
+    case "data":
+      return <Kept drawing={drawing} />;
+    case "play":
+      return <Play steps={drawing.steps} />;
+  }
+}
+
+// Panels in even rows: two side by side for four, three for the rest.
+const PANEL_COLUMNS: Record<number, string> = {
+  2: "grid-cols-2",
+  4: "grid-cols-2",
+};
+
+// In the card's bar: "Looks right" to agree with it as drawn; once agreed,
+// a quiet green "Agreed" (a tap takes nothing back: words in the chat do).
+function LooksRight({
+  agreed,
+  agree,
+}: Readonly<{ agreed: boolean; agree: () => void }>) {
+  const t = useTranslation().t;
+  if (agreed)
+    return (
+      <span className="flex h-6 items-center gap-1 rounded-full bg-solved px-2 text-[11.5px] font-medium text-solved-foreground">
+        <Check aria-hidden className="size-3.5" />
+        {t("explore.drawing.agreed")}
+      </span>
+    );
+  return (
+    <button
+      type="button"
+      className="nodrag flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-medium text-label hover:bg-hover hover:text-foreground"
+      onClick={agree}
+    >
+      <Check aria-hidden className="size-3.5" />
+      {t("explore.drawing.looksRight")}
+    </button>
+  );
+}
