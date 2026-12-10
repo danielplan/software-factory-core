@@ -453,13 +453,13 @@
     "next": "Next",
     "back": "Back",
     "again": "Again",
-    "yes": "Yes",
-    "change": "Change",
-    "no": "No",
-    "whatChanges": "What should change?",
     "send": "Send",
     "from": "From: {{who}}",
     "to": "To: {{who}}",
-    "search": "Search"
+    "search": "Search",
+    "comment": "Comment or ask for a change…",
+    "about": "About “{{spot}}”: ",
+    "looksRight": "Looks right",
+    "agreed": "Agreed"
   }
 }

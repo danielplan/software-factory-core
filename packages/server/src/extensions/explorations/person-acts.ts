@@ -41,7 +41,7 @@ const actSchema = z.discriminatedUnion("act", [
     option: z.string().nullable(),
   }),
   z.object({ act: z.literal("remove"), id: z.string() }),
-  // Yes, Change or No on a drawing, with their words for a change.
+  // Looks right, or a comment on a drawing (an older No still counts).
   z.object({
     act: z.literal("react"),
     id: z.string(),

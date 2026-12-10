@@ -29,13 +29,13 @@ export function Rules({
       </thead>
       <tbody>
         {rows.map((row, at) => (
-          <tr key={at} className={cn(!row.then && "bg-[#fdf3e1]")}>
+          <tr key={at} className={cn(!row.then && "bg-open/50")}>
             <td className="border-b border-line-soft px-1.5 py-1 align-top">
               {row.when}
             </td>
             <td className="border-b border-line-soft px-1.5 py-1 align-top">
               {row.then || (
-                <span className="font-medium text-[#7a4e00]">
+                <span className="font-medium text-open-foreground">
                   {t("explore.drawing.open")}
                 </span>
               )}
@@ -55,27 +55,27 @@ export function MessageSketch({
   const t = useTranslation().t;
   if (/text|sms|whatsapp|message|chat/i.test(drawing.channel))
     return (
-      <div className="mx-auto grid w-[240px] gap-2 rounded-[22px] border-[1.5px] border-[#cfcfc8] bg-[#f7f7f5] p-3 text-[12px] leading-snug">
-        <span className="text-center text-[10.5px] text-[#77776f]">
+      <div className="mx-auto grid w-[240px] gap-2 rounded-[22px] border border-foreground/12 bg-ground p-3 text-[12px] leading-snug">
+        <span className="text-center text-[10.5px] text-faint">
           {drawing.from ?? drawing.channel}
         </span>
-        <span className="max-w-[85%] justify-self-start rounded-[16px] rounded-bl-[4px] bg-white px-3 py-2 whitespace-pre-wrap shadow-[0_1px_2px_rgb(20_24_36/0.06)]">
+        <span className="max-w-[85%] justify-self-start rounded-[16px] rounded-bl-[4px] bg-card px-3 py-2 whitespace-pre-wrap shadow-[0_1px_2px_rgb(20_24_36/0.06)]">
           {drawing.body}
         </span>
-        <span className="text-center text-[10px] text-[#9a9a92]">
+        <span className="text-center text-[10px] text-faint">
           {drawing.channel} · {drawing.to}
         </span>
       </div>
     );
   return (
-    <div className="grid overflow-hidden rounded-[10px] border-[1.5px] border-[#cfcfc8] bg-white text-[12px] leading-snug">
-      <div className="grid gap-0.5 border-b border-[#efefea] bg-[#f7f7f5] px-3 py-2 text-[11px] text-[#5f5f5a]">
+    <div className="grid overflow-hidden rounded-[10px] border border-foreground/12 bg-card text-[12px] leading-snug">
+      <div className="grid gap-0.5 border-b border-line-soft bg-ground px-3 py-2 text-[11px] text-label">
         {drawing.from && (
           <span>{t("explore.drawing.from", { who: drawing.from })}</span>
         )}
         <span>{t("explore.drawing.to", { who: drawing.to })}</span>
         {drawing.subject && (
-          <b className="pt-0.5 text-[12.5px] text-[#1c1c1a]">
+          <b className="pt-0.5 text-[12.5px] text-foreground">
             {drawing.subject}
           </b>
         )}

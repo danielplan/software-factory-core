@@ -30,12 +30,19 @@ what matters in view?
 Chosen: Doodle draws first, on the board.
 
 - A new kind of thing on the board, a **drawing** (`draw`, `redraw`), in
-  one of eight forms: storyboard, timeline, rules, message, screen, before
-  and after, the data kept, a play-through. Doodle sends a few short words;
+  one of nine forms: storyboard, timeline, rules, message, screen (a UI
+  sketch in a phone or browser frame), screens (a flow of two to four),
+  before and after, the data kept, a play-through. Doodle sends a few short words;
   the board draws them, sketch-like on purpose. Made-up names and figures
   are marked.
-- The team answers each drawing on the board with **Yes**, **Change** (with
-  their words) or **No**, said in the conversation at once.
+- **Chat or board: does the answer end up in the plan?** Then it is a
+  decision and goes on the board, drawn as Doodle's best guess with the
+  open spot marked. The chat (`ask`) only checks alignment: did I get you
+  right, which reading did you mean, a fact only you know, go on? Two or
+  three answers, never several to tick. This narrows decision 0029.
+- The team answers each drawing on the board: **Looks right** in its bar,
+  or a **comment** under it; open spots (marked `?`) are chips that start a
+  comment about that spot. Said in the conversation at once.
 - A decision that is really the team's is an open row or a choice on the
   board, not only a question in the chat; the chat keeps quick questions.
 - A prototype is made only when the team asks to try it in the app, or

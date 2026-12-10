@@ -459,13 +459,13 @@
     "next": "Avanti",
     "back": "Indietro",
     "again": "Di nuovo",
-    "yes": "Sì",
-    "change": "Cambia",
-    "no": "No",
-    "whatChanges": "Cosa deve cambiare?",
     "send": "Invia",
     "from": "Da: {{who}}",
     "to": "A: {{who}}",
-    "search": "Cerca"
+    "search": "Cerca",
+    "comment": "Commenta o chiedi una modifica…",
+    "about": "Su “{{spot}}”: ",
+    "looksRight": "Va bene",
+    "agreed": "D’accordo"
   }
 }

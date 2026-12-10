@@ -1,41 +1,83 @@
 // A drawing Doodle put on the board: the open question drawn in one of a few
-// forms (a storyboard, a timeline, rules, a message, a screen, before and
-// after, the data kept, a play-through), sketch-like on purpose, with
-// made-up figures marked. Under it the team answers: Yes, Change (with a
-// few words) or No, said to Doodle at once.
+// forms (a storyboard, a timeline, rules, a message, a screen or a few,
+// before and after, the data kept, a play-through), with made-up figures
+// marked and the spots still open as tinted chips. The team answers it on
+// the card: "Looks right" in its bar, or a comment under it (a tap on an
+// open spot starts one about that spot), said to Doodle at once.
 
 import type { NodeProps } from "@xyflow/react";
-import { useState } from "react";
+import { Check } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { ScreenSketch, ScreensFlow } from "./drawing-screen";
+import { SpotContext, Spotted } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import type { Thing, ThingNode } from "./nodes";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
-type Reaction = NonNullable<DrawingThing["reaction"]>;
+type Said = { reaction: "yes" } | { reaction: "change"; words: string };
 
 export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
+  const act = useBoardDo(data.page.exploration.id);
+  const [draft, setDraft] = useState("");
+  const box = useRef<HTMLInputElement>(null);
   const { thing } = data;
   if (thing.kind !== "drawing") return null;
+  const say = (said: Said) => {
+    setDraft("");
+    void act("board", { do: { act: "react", id: thing.id, ...said } });
+  };
+  const aboutSpot = (spot: string) => {
+    setDraft(t("explore.drawing.about", { spot }));
+    box.current?.focus();
+  };
   return (
     <Frame
       data={data}
       title={thing.title}
       tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
+      action={<LooksRight agreed={thing.reaction === "yes"} say={say} />}
     >
       {thing.madeUp && (
-        <span className="justify-self-start rounded-full bg-[#fdf3e1] px-2 py-0.5 text-[11px] font-semibold text-[#7a4e00]">
+        <span className="justify-self-start rounded-full bg-[#fff3b0] px-2 py-0.5 text-[11px] font-medium text-[#5c4f12]">
           {t("explore.drawing.madeUp")}
         </span>
       )}
-      <DrawingBody drawing={thing.drawing} />
-      <Answer thing={thing} exploration={data.page.exploration.id} />
+      <SpotContext.Provider value={aboutSpot}>
+        <DrawingBody drawing={thing.drawing} />
+      </SpotContext.Provider>
+      <form
+        className="nodrag flex items-center gap-1.5 rounded-[10px] bg-ground py-1 pr-1 pl-2.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) say({ reaction: "change", words: draft.trim() });
+        }}
+      >
+        <input
+          ref={box}
+          aria-label={t("explore.drawing.comment")}
+          placeholder={t("explore.drawing.comment")}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+          className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-faint"
+        />
+        {draft.trim() && (
+          <button
+            type="submit"
+            className="rounded-[8px] bg-blue px-2.5 py-1 text-[12px] font-semibold text-white"
+          >
+            {t("explore.drawing.send")}
+          </button>
+        )}
+      </form>
     </Frame>
   );
 }
@@ -53,15 +95,17 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
           {drawing.panels.map((panel, at) => (
             <li
               key={at}
-              className="grid content-start overflow-hidden rounded-[10px] border-[1.5px] border-[#cfcfc8] bg-white text-[12px] leading-snug"
+              className="grid content-start gap-1 rounded-[10px] bg-ground px-2.5 py-2 text-[12.5px] leading-snug"
             >
-              <span className="flex items-center gap-1.5 bg-[#f7f7f5] px-2 py-1.5 text-[11px] font-semibold">
-                <span className="grid size-4 place-items-center rounded-full bg-blue text-[9.5px] text-white">
+              <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+                <span className="grid size-[18px] flex-none place-items-center rounded-full bg-wash text-[10.5px] text-blue">
                   {at + 1}
                 </span>
                 {panel.when}
               </span>
-              <span className="px-2 py-2">{panel.text}</span>
+              <span>
+                <Spotted text={panel.text} />
+              </span>
             </li>
           ))}
         </ol>
@@ -78,7 +122,7 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
                 )}
               />
               <b className="block text-[12px]">{point.at}</b>
-              {point.text}
+              <Spotted text={point.text} />
             </li>
           ))}
         </ol>
@@ -106,78 +150,30 @@ const PANEL_COLUMNS: Record<number, string> = {
   4: "grid-cols-2",
 };
 
-// Yes, Change or No: said to Doodle at once. Change asks for a few words.
-function Answer({
-  thing,
-  exploration,
-}: Readonly<{ thing: DrawingThing; exploration: string }>) {
+// In the card's bar: "Looks right" to agree with it as drawn; once agreed,
+// a quiet green "Agreed" (a tap takes nothing back: a comment changes it).
+function LooksRight({
+  agreed,
+  say,
+}: Readonly<{ agreed: boolean; say: (said: Said) => void }>) {
   const t = useTranslation().t;
-  const act = useBoardDo(exploration);
-  const [changing, setChanging] = useState(false);
-  const [words, setWords] = useState("");
-  const react = (reaction: Reaction, said?: string) => {
-    setChanging(false);
-    setWords("");
-    void act("board", {
-      do: {
-        act: "react",
-        id: thing.id,
-        reaction,
-        ...(said ? { words: said } : {}),
-      },
-    });
-  };
-  const button = (reaction: Reaction) => (
+  if (agreed)
+    return (
+      <span className="flex h-6 items-center gap-1 rounded-full bg-solved px-2 text-[11.5px] font-medium text-solved-foreground">
+        <Check aria-hidden className="size-3.5" />
+        {t("explore.drawing.agreed")}
+      </span>
+    );
+  return (
     <button
       type="button"
-      aria-pressed={thing.reaction === reaction}
-      className={cn(
-        "min-h-8 flex-1 rounded-lg border px-2 text-[12.5px]",
-        thing.reaction === reaction
-          ? "border-transparent bg-[#e8f3ec] font-semibold text-[#1f6b3a]"
-          : "border-line-soft hover:bg-wash",
-      )}
+      className="nodrag flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-medium text-label hover:bg-hover hover:text-foreground"
       onClick={() => {
-        if (reaction === "change") setChanging(!changing);
-        else react(reaction);
+        say({ reaction: "yes" });
       }}
     >
-      {t(`explore.drawing.${reaction}`)}
+      <Check aria-hidden className="size-3.5" />
+      {t("explore.drawing.looksRight")}
     </button>
-  );
-  return (
-    <div className="nodrag grid gap-2 border-t border-line-soft pt-2">
-      <div className="flex gap-1.5">
-        {button("yes")}
-        {button("change")}
-        {button("no")}
-      </div>
-      {changing && (
-        <form
-          className="flex gap-1.5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (words.trim()) react("change", words.trim());
-          }}
-        >
-          <input
-            autoFocus
-            aria-label={t("explore.drawing.whatChanges")}
-            placeholder={t("explore.drawing.whatChanges")}
-            value={words}
-            onChange={(event) => {
-              setWords(event.target.value);
-            }}
-            className="min-w-0 flex-1 rounded-lg border border-line-soft bg-card px-2 py-1 text-[12.5px]"
-          />
-          <button
-            type="submit"
-            className="rounded-lg bg-blue px-2.5 text-[12.5px] font-semibold text-white"
-          >
-            {t("explore.drawing.send")}
-          </button>
-        </form>
-      )}
-    </div>
   );
 }

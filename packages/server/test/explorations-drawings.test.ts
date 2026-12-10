@@ -9,7 +9,7 @@ import { explorationsFactory } from "./explorations-factory.ts";
 
 // Drawings: Doodle draws the open question on the board in a few seconds,
 // in the form that settles it, instead of a prototype. The team answers on
-// the drawing (Yes, Change, No), said in the conversation at once; a redraw
+// the drawing (Looks right, or a comment), said in the conversation at once; a redraw
 // is answered again.
 
 const timeline = {
@@ -72,10 +72,7 @@ test("a drawing goes on the board, the team answers it, and Doodle hears it at o
     assert.equal(answered.status, 200);
     const after = await factory.settled("X-3");
     const asked = factory.seen.at(-1)?.prompt ?? "";
-    assert.match(
-      asked,
-      /Change “When reminders go”: a second one after 14 days/,
-    );
+    assert.match(asked, /On “When reminders go”: a second one after 14 days/);
     assert.match(
       asked,
       /When reminders go \(timeline\): Day 0: Invoice sent \/ Day 7: Friendly reminder The team said: change\./,
@@ -161,7 +158,7 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
     });
     await factory.settled("X-3");
     const asked = factory.seen.at(-1)?.prompt ?? "";
-    assert.match(asked, /Yes to “Marking an order ready”\./);
+    assert.match(asked, /“Marking an order ready” looks right\./);
     assert.match(
       asked,
       /\(screens, made up\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready → Tap Ready \/ Order #12/,

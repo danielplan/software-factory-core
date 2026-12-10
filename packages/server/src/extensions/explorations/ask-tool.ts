@@ -1,6 +1,6 @@
 // Doodle's `ask` tool: a quick question in the chat, answered with a tap
-// (asks.ts). For what only moves the conversation along; what shapes the
-// product and should stay in view is a choice on the board. And its
+// (asks.ts). Only to check the team and Doodle are on the same page; every
+// decision about the product goes on the board (decision 0067). And its
 // `wrap_up` tool: where things stand once everything has settled, under
 // its message, with what the team can do next.
 
@@ -20,7 +20,7 @@ export function addAskTool(server: McpServer, on: AskTool): void {
   server.registerTool(
     "ask",
     {
-      description: `A quick question in the chat, answered with a tap under your message, for what only moves the conversation along: "is this right as written?", one detail ("15 or 30 minutes?"), or which of a few short readings they meant. kind answers: the question and ${String(ASK_LIMITS.chips.min)} to ${String(ASK_LIMITS.chips.max)} short answers (a few words each, at most ${String(ASK_LIMITS.label)} letters, an optional short line under each, and an icon for each from the list); one is picked, unless several (only when the question asks for more than one). The person can always answer in their own words instead. kind confirm: a statement to confirm with "Yes, that's it" or change. Never write answers to pick as text in your message, and never make a choice on the board for these: choices are for decisions about the product. The question shows above its answers: do not also write it in your message. One per answer, asked last; then end your answer and wait.`,
+      description: `Only to check you are on the same page, answered with one tap and no thinking: never a decision about the product. kind confirm: what you understood, in one line in their words ("Staff mark it ready, the customer gets a text"), to confirm with "Yes, that's it" or change. kind answers: which of two or three readings of their own words they meant ("pickup at the shop or at a locker?"), a fact only they know ("do you send texts today?"), or whether to go on ("look at the screens now?"); 2 or 3 short answers (a few words each, at most ${String(ASK_LIMITS.label)} letters, an icon for each from the list); one is picked, and their own words always count too. Anything whose answer ends up in the plan (what someone sees, what happens in which case, when, which way) is not asked here: draw it on the board with the open spot marked, or add a choice. Never write answers to pick as text in your message. The question shows above its answers: do not also write it in your message. At most one per answer, asked last; often none is needed.`,
       inputSchema: {
         kind: z.enum(["answers", "confirm"]),
         question: z
@@ -48,11 +48,7 @@ export function addAskTool(server: McpServer, on: AskTool): void {
             }),
           )
           .optional()
-          .describe("answers: the answers to tap."),
-        several: z
-          .boolean()
-          .optional()
-          .describe("answers: true only when more than one may be picked."),
+          .describe("answers: the 2 or 3 answers to tap."),
         statement: z
           .string()
           .optional()

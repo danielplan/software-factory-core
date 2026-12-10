@@ -31,12 +31,14 @@ names and figures**.
 
 ## Answering a drawing
 
-Under each drawing: **Yes**, **Change** and **No**. Yes and No are said in
-the conversation at once ("Yes to “When reminders go”."); Change opens a
-line for the team's words and says them ("Change “When reminders go”: a
-second one after 14 days"). Doodle goes on at once: a yes becomes an agreed
-line on the plan card, a change is redrawn in place, a no is taken off or
-drawn another way. A redrawn drawing is answered again.
+In the drawing's bar, **Looks right**: said at once ("“When reminders go”
+looks right."), then a quiet green **Agreed**. Under the drawing, a comment
+box ("On “When reminders go”: a second one after 14 days"). The spots Doodle
+left open (a `?` before their words) show as tinted chips; a tap starts a
+comment about that spot. Doodle goes on at once: looks right becomes an
+agreed line on the plan card, a comment is redrawn in place or answered. A
+redrawn drawing is answered again. The drawings use Kobble's own colours and
+soft panels, so they read as part of the board.
 
 ## Where it lives
 

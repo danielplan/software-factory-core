@@ -453,13 +453,13 @@
     "next": "Weiter",
     "back": "Zurück",
     "again": "Nochmal",
-    "yes": "Ja",
-    "change": "Ändern",
-    "no": "Nein",
-    "whatChanges": "Was soll sich ändern?",
     "send": "Senden",
     "from": "Von: {{who}}",
     "to": "An: {{who}}",
-    "search": "Suchen"
+    "search": "Suchen",
+    "comment": "Kommentieren oder eine Änderung wünschen…",
+    "about": "Zu „{{spot}}“: ",
+    "looksRight": "Passt so",
+    "agreed": "Abgestimmt"
   }
 }

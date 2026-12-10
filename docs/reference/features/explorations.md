@@ -20,7 +20,7 @@ Explorations until someone explores it.
 
 Doodle draws first: the open question as a quick [drawing](drawings.md)
 (a storyboard, a timeline, rules, a message, a screen …), answered on the
-board with Yes, Change or No; a prototype only when the team asks to try
+board with Looks right or a comment; a prototype only when the team asks to try
 it in the app ([decision 0067](../../decisions/0067-doodle-draws-first.md)).
 
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
@@ -320,13 +320,17 @@ no words yet it is Doodle's first look again.
 
 ## Quick questions in the chat
 
-A question that only moves the conversation along is asked in the chat; one
-that shapes the product and should stay in view is a choice on the board
-([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md)).
+The chat only checks that the team and Doodle are on the same page; every
+decision about the product, anything whose answer ends up in the plan, goes
+on the board, drawn with the open spot marked
+([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
+narrowed by [decision 0067](../../decisions/0067-doodle-draws-first.md)).
 
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): "is this right as
-  written?", one detail ("15 or 30 minutes?") or which of a
-  few short readings the person meant. Two kinds: **answers**, a question
+- **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
+  right?", which of two or three readings of their own words they meant,
+  a fact only they know, or whether to go on. Doodle offers two or three
+  answers and never several to tick; the page still shows the older
+  forms. Two kinds: **answers**, a question
   with two to four short answers to tap (each at most 40 letters, an
   optional short line under it and an icon for each from a short list of
   plain words, `ASK_ICONS`; one is picked, several only when the question

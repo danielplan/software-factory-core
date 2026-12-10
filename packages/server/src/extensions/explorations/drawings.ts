@@ -1,8 +1,8 @@
 // Drawings on an exploration's board: the kobold draws the open question in
 // the form that settles it (a storyboard, a timeline, rules, a message, a
 // screen, before and after, the data kept, a play-through), in seconds,
-// instead of making a prototype. The team answers each with Yes, Change or
-// No, said in the conversation at once. Its tools, its acts and its line on
+// instead of making a prototype. The team answers each with Looks right or
+// a comment, said in the conversation at once. Its tools, its acts and its line on
 // the board the kobold reads.
 
 import {
@@ -39,7 +39,7 @@ const FORMS_SAID =
 export const DRAW_TOOLS: BoardTool[] = [
   {
     name: "draw",
-    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Mark madeUp when names, amounts or figures in it are invented. The team answers it with Yes, Change or No.`,
+    description: `A drawing of the open question on the board, in the form that settles it, drawn in seconds: ${FORMS_SAID}. Draw the question, not the whole idea: one drawing, a few short words in the team's own terms. Mark madeUp when names, amounts or figures in it are invented. Mark each spot still open for the team with a "?" before its words ("? what he needs to trust it"): it shows as a chip they tap to comment on. The team answers on the drawing: Looks right, or a comment.`,
     input: {
       title: z.string().min(1).max(80).describe("What it shows, a few words."),
       madeUp: z
@@ -59,7 +59,7 @@ export const DRAW_TOOLS: BoardTool[] = [
   {
     name: "redraw",
     description:
-      "Change a drawing by its id: its title, whether it is made up, or the whole drawing again (same or another form). Its Yes, Change or No is cleared, so the team answers the new one.",
+      "Change a drawing by its id: its title, whether it is made up, or the whole drawing again (same or another form). Its looks-right is cleared, so the team answers the new one.",
     input: {
       id: z.string(),
       title: z.string().min(1).max(80).optional(),
@@ -129,9 +129,9 @@ export function reactionWords(
 ): string {
   const { title } = drawingOf(board, act.id);
   const words = act.words?.trim();
-  if (act.reaction === "yes") return `Yes to “${title}”.`;
+  if (act.reaction === "yes") return `“${title}” looks right.`;
   const after = words ? ": " + words : "";
   if (act.reaction === "no")
     return `No to “${title}”${after || ", not like this"}.`;
-  return `Change “${title}”${after || "."}`;
+  return `On “${title}”${after || "."}`;
 }
