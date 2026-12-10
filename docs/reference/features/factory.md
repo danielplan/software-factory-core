@@ -258,6 +258,17 @@ The factory that has the card assigns the account it runs as, so the board
 shows who builds it; the claim itself stays the comment, since two factories
 may share one account.
 
+## Checks one at a time
+
+Checks run one at a time on a computer: the cards of one factory and of
+factories side by side wait for each other (a turn file in the computer's
+temporary folder, taken over when the process holding it is gone; the card
+says "Waiting for another card's checks"). Several whole suites at once made
+tests fail by their time limits at random, and builders then asked the owner
+to raise them. A test that fails by its time limit is a builder's to settle
+(`fix-checks`): it runs the test alone, brings main in, and gives the suite a
+time budget for a busy computer; it never asks the owner about it.
+
 ## Checks after a fix
 
 When the checks are red, the builder fixes them and the factory checks again,

@@ -10,6 +10,7 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { installIfStale } from "./install.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -91,9 +92,17 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
       )
     : all;
   const ran = {
-    ...(await runChecks(copy, checks, options.shell, (c) => {
-      onActivity(`Checking ${c.name}: ${c.command}`);
-    })),
+    ...(await runChecks(
+      copy,
+      checks,
+      options.shell,
+      (c) => {
+        onActivity(`Checking ${c.name}: ${c.command}`);
+      },
+      () => {
+        onActivity(WAITING_TURN);
+      },
+    )),
     head,
   };
   let checked = withReport(
@@ -297,11 +306,24 @@ const NO_TESTS = /\bno tests found\b/i;
 
 // Runs the checks, each after its packages are there; never throws. A
 // recheck with no tests to run is no failure: the full check runs instead.
+// Real checks wait their turn on this computer (see checks-turn.ts).
 export async function runChecks(
   copy: string,
   checks: Check[],
   shell: Shell = realShell,
   onStep: (check: Check) => void = () => undefined,
+  onWait: () => void = () => undefined,
+): Promise<CheckOutcome> {
+  const work = () => runEach(copy, checks, shell, onStep);
+  if (shell !== realShell || checks.length === 0) return work();
+  return inChecksTurn(work, { onWait });
+}
+
+async function runEach(
+  copy: string,
+  checks: Check[],
+  shell: Shell,
+  onStep: (check: Check) => void,
 ): Promise<CheckOutcome> {
   const results: CheckResult[] = [];
   for (const check of checks) {

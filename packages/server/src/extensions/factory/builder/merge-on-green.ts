@@ -19,6 +19,7 @@ import type { CodeHost } from "../../../code-host.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { pushBranch } from "./branches.ts";
 import { checksFor, runChecks, type Shell } from "./checks.ts";
+import { WAITING_TURN } from "./checks-turn.ts";
 import type { BoardCard } from "./decide.ts";
 import { markComment, type Note, readNote } from "./protocol.ts";
 
@@ -160,6 +161,9 @@ async function checkMainAt(
     tools.shell,
     (check) => {
       tools.onActivity(`Checking ${check.name} on main: ${check.command}`);
+    },
+    () => {
+      tools.onActivity(WAITING_TURN);
     },
   );
   return ran.passed ? null : ran.report;
