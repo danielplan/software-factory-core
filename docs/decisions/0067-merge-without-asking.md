@@ -6,6 +6,10 @@ decision-makers: the maintainer
 
 # Merging happens without asking
 
+Merge on green by default was taken back in
+[decision 0070](0070-merge-only-when-asked.md); Merge doing whatever merging
+takes still holds.
+
 [Knowledge base](../index.md) · [Decisions](index.md)
 
 ## Context and Problem Statement
