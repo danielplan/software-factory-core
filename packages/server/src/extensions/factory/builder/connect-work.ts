@@ -30,6 +30,7 @@ import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { CardControls } from "./card-controls.ts";
 import { runsFileIn } from "./build-runs.ts";
+import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
 import { sweepFor, sweepingAfterMerges } from "./sweep.ts";
@@ -158,8 +159,8 @@ export function workFor(settings: WorkSettings):
     jobs,
     onChange,
     places: () => parallelCards(root),
-    // The builder works as soon as the factory starts.
-    building: true,
+    // On as the factory starts, unless switched off on this computer.
+    ...builderSwitchIn(copies),
     ...(waiting ? { waiting } : {}),
   });
   const controls = new CardControls(found.cards, jobs.holds, () => {
