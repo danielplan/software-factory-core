@@ -225,6 +225,6 @@ test("a change asked while Tinker works is next in line, never a second run on t
       "A",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

@@ -46,6 +46,6 @@ test("a concept card goes on the board, and other explorations hear it was expla
       /Concepts already explained in other explorations, not to explain again: Hash \(X-3\)\./,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

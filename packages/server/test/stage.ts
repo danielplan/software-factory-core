@@ -96,7 +96,9 @@ export async function stage(
   // has them; left out by default, so only the add-ons' stages count.
   kobble = false,
 ) {
-  const home = mkdtempSync(join(tmpdir(), "setup-"));
+  // Named after this test run, so its end can tell what it left running
+  // (scripts/test-setup.mjs).
+  const home = mkdtempSync(join(tmpdir(), `setup-${String(process.pid)}-`));
   const project = join(home, "project");
   mkdirSync(project);
   for (const [file, text] of Object.entries(code))

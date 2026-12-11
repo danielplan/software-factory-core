@@ -72,6 +72,9 @@ export type RunOptions = {
   deny?: string[];
   // Instructions added to Claude Code's own, kept for the whole conversation.
   instructions?: string;
+  // Settings for Claude Code and every command it runs, besides the
+  // server's own (which working copy it is in, for example).
+  env?: Record<string, string>;
 };
 
 // Claude Code's options for a run; `input` makes it take turns over standard

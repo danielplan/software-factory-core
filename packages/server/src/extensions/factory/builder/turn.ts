@@ -55,6 +55,8 @@ export type TurnOptions = {
   // With a prepared copy, the files its merge of main left clashing: the
   // turn settles them, and what it leaves clashing stops the card.
   clashes?: string[];
+  // What its session is told about the copy (copy-env.ts).
+  env?: Record<string, string>;
 };
 
 // Times a turn that stopped halfway is told to carry on.
@@ -128,6 +130,7 @@ function runIn(
     onActivity: options.onActivity,
     ...(options.model ? { model: options.model } : {}),
     ...(options.browser ? { mcp: options.browser } : {}),
+    ...(options.env ? { env: options.env } : {}),
   });
 }
 

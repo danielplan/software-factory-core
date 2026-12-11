@@ -14,5 +14,11 @@ Before opening or updating a pull request, the factory runs every changed produc
 - Your commits go through the repository's git hooks too: never skip them (`--no-verify`, `LEFTHOOK=0`); fix what they refuse.
 - Fix the cause. Never loosen a check, skip a test or lower a threshold.
 - A test that fails by its time limit (a timeout in a test or its setup) is first a question of load, not a bug or the owner's decision. Run that test alone: when it passes alone, the computer was busy. Bring the latest main in first (another card may already have given the suite a time budget), then give the whole suite, in its config and not one test, a time limit that holds on a busy computer, and write why in the product's lessons. Never loosen an assertion for it, and never ask the owner about a time limit. A test that also fails alone is a real failure: fix its cause.
+- A test that fails because a port is taken, or its test data is not what it set up, may meet another working copy testing at the same time.
+  Never wait for the port or stop the other copy's programs.
+  Each copy has its own place: `FACTORY_PORT` (the first of a hundred ports only it uses) and `FACTORY_COPY_NUMBER`.
+  Give the product a `checkEnv` in its `product.json` that turns them into the settings its tests read
+  (`{ "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }`),
+  and make tests that set up a database start from an empty one.
 - Run the checks that failed again yourself (the factory then runs them all), and say what you changed. `STATUS: done`.
 - Only when a check cannot pass in code (it needs an account, a setting only the owner has, a decision about the product that is theirs): say what is needed. `STATUS: blocked`. How long the checks may take is not one of these.

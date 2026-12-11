@@ -118,7 +118,7 @@ test("a version of a phone app is kept and photographed on a phone's screen", as
     await until(() => made(factory, "A").screen === "phone");
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -143,6 +143,6 @@ test("a new prototype in a phone app shows on a phone's screen while it is made"
     assert.equal(made(factory, "A").screen, "phone");
     assert.equal(changed, 1);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

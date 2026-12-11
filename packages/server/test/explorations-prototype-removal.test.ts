@@ -80,6 +80,6 @@ test("the kobold takes prototypes off the board once the team says so, after the
       /Prototype B is agreed: mark it a sketch first/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

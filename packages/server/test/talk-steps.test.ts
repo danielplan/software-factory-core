@@ -108,7 +108,7 @@ test("Try again says the last words again once, and the steps start over", async
     assert.equal(second.talk.messages.at(-1)?.text, "Where should it go?");
     assert.equal(second.talk.step, 0);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

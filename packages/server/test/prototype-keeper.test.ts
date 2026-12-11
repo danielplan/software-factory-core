@@ -243,7 +243,7 @@ test("a prototype that crashed after it came up is started again by itself, once
       return now?.state === "running" && now.url !== null;
     });
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -273,7 +273,7 @@ test("a start that fails keeps its last lines; the card and Doodle hear what wen
       /Prototypes that do not start now, each with what its start printed:\nA: no server here/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -293,7 +293,7 @@ test("opening one prototype leaves the others running", async () => {
     await factory.press("/drop", { id: "X-1" });
     assert.deepEqual(await running(), []);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -314,6 +314,6 @@ test("once Tinker made a prototype it runs, without anyone opening it, and count
       existsSync(`${versionCopy(factory.project, "X-1", "C").folder}.used`),
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

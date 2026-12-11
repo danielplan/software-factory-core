@@ -98,6 +98,8 @@ export class PrototypeMode {
   readonly options: ModeOptions;
   private readonly runs = new Map<string, VersionRun>();
   private readonly children = new Map<string, ChildProcess>();
+  // How often it was closed: a start closed on does not run its command.
+  private closings = 0;
   private readonly listeners: ModeListener[] = [];
 
   constructor(options: ModeOptions) {
@@ -192,6 +194,7 @@ export class PrototypeMode {
       startProblem: null,
       start: { step: "copy", line: null, since },
     });
+    const closings = this.closings;
     try {
       const workspace = await versionWorkspace(this.options.project, copy);
       await this.options.beforeStart?.(idea, version, workspace);
@@ -202,7 +205,9 @@ export class PrototypeMode {
       });
       return this.runOf(idea, version);
     }
-    this.launch(idea, version, copy, start);
+    // Closed while its copy was made: its command does not run.
+    if (closings === this.closings) this.launch(idea, version, copy, start);
+    else this.set(idea, version, { state: "stopped", start: null });
     return this.runOf(idea, version);
   }
 
@@ -276,6 +281,7 @@ export class PrototypeMode {
 
   // What still runs is stopped with the factory.
   close(): void {
+    this.closings += 1;
     for (const key of [...this.children.keys()]) this.end(key);
   }
 

@@ -34,6 +34,26 @@ to raise them. A test that fails by its time limit is a builder's to settle
 (`fix-checks`): it runs the test alone, brings main in, and gives the suite a
 time budget for a busy computer; it never asks the owner about it.
 
+## Each copy its own ports and test data
+
+The builder in one copy still runs tests while another copy's checks run, so
+every check and every builder session in a working copy is told which copy
+it is in: `FACTORY_COPY` (its folder), `FACTORY_COPY_NUMBER` (1, 2 …, no
+other copy on the computer has it, across factories too) and `FACTORY_PORT`
+(the first of a hundred ports only that copy uses, from 20000 up). A place is
+a file in the computer's temporary folder naming the copy, and stays the
+copy's while its folder is there. A product turns them into the settings its
+own tests read with `checkEnv` in its `product.json`: `"{port}"`,
+`"{port+1}"` …, `"{number}"` and `"{copy}"` are filled in, for example
+`{ "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }`.
+Browser tests that read `E2E_PORT` (the React web app starter's
+`playwright.config.ts`) get the copy's `{port}` without a `checkEnv`; the
+owner's own checkout gets none of these and keeps the product's defaults. Where it lives:
+`packages/server/src/extensions/factory/builder/copy-env.ts`, checked by
+`copy-env.test.ts` (and `warm-env.test.ts` in the core). A builder whose
+tests meet a taken port or another copy's test data gives the product its `checkEnv`
+(`fix-checks`) instead of waiting.
+
 ## Checks after a fix
 
 When the checks are red, the builder fixes them and the factory checks again,

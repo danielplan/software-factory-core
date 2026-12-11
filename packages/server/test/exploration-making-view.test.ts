@@ -63,6 +63,6 @@ test("the list says which version Tinker makes in an exploration, for the sideba
     });
     assert.equal(x2?.making, null);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

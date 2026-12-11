@@ -76,7 +76,9 @@ own; the SvelteKit and TypeScript package kits use the framework's
 generator. A product can give a working copy its own environment (its own
 ports and database, `copyEnv` in its `product.json`): the NestJS backend's
 starter takes a copy's own database as `DATABASE_NAME`, and gives each
-copy's tests a database of their own. Kobble itself is built with its own kits. See
+copy's tests a database of their own. A product's checks and builder get the copy's own
+test ports and test data the same way (`checkEnv`, filled from the copy's
+place on the computer). Kobble itself is built with its own kits. See
 [add a kit](../how-to/add-a-kit.md).
 
 ## A team's own extensions

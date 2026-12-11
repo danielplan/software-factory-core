@@ -11,6 +11,7 @@ import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
+import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
 import { buildShared } from "./shared-builds.ts";
@@ -39,11 +40,14 @@ export type Check = {
   // Set on a check that runs its recheck command: the full command to run
   // instead when the recheck has no tests to run.
   full?: string;
+  // What the check is told about the copy it runs in (copy-env.ts).
+  env?: Record<string, string>;
 };
 export type CheckResult = Check & { ok: boolean; output: string };
 export type Shell = (
   cwd: string,
   command: string,
+  env?: Record<string, string>,
 ) => Promise<{ ok: boolean; output: string }>;
 export type CheckOutcome = {
   passed: boolean;
@@ -136,7 +140,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
 }
 
 // The checks for what the branch changed: each product with a changed file
-// in its folder and a verify command.
+// in its folder and a verify command, told which copy they run in.
 export function checksFor(
   copy: string,
   available: Available,
@@ -152,6 +156,7 @@ export function checksFor(
             name: product.name,
             folder: product.folder,
             command,
+            env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
               ? { recheck: product.commands.recheck }
               : {}),
@@ -342,7 +347,7 @@ async function runEach(
       results.push({
         ...rest,
         command: full,
-        ...(await shell(check.folder, full)),
+        ...(await shell(check.folder, full, check.env)),
       });
     } else results.push({ ...check, ...first });
   }

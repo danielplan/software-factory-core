@@ -189,7 +189,7 @@ test("a hand-off within the limit goes to To do with its estimate on the card", 
       "handed-off",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -245,7 +245,7 @@ test("over the limit it is kept for later, then built from its spec on Build now
       { status: "handed-off", later: undefined },
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -268,6 +268,6 @@ test("Keep exploring opens an idea kept for later again, without its spec", asyn
     assert.equal(again.status, "exploring");
     assert.equal(again.later, undefined);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

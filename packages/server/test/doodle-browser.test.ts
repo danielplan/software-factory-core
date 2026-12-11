@@ -88,6 +88,6 @@ test("Doodle's turn has try_prototype, refused for a prototype not on the board;
     assert.match(factory.answers[0]?.[0] ?? "", /no prototype Z/);
     assert.equal(factory.seen[0]?.alsoMcp, undefined);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

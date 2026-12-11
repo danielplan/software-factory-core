@@ -122,7 +122,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
       "screens",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -156,7 +156,7 @@ test("a small fix is no moment: the Expert stays quiet, and Doodle follows up on
     await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(factory.seen.length, 3);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -196,7 +196,7 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
     assert.deepEqual(experts(page.talk.messages), []);
     assert.equal(page.talk.messages.at(-1)?.from, "kobold");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -244,7 +244,7 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     );
     assert.equal(factory.seen.length, 4);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -339,7 +339,7 @@ test("Fix it starts a Tinker job; Why? answers as a reply; Keep it with why prop
     const since = (await said(factory)).slice(-6).map((one) => one.from);
     assert.ok(!since.includes("kobold"));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -363,7 +363,7 @@ test("Doodle asks the Expert on the team's word; a persona's test needs no task"
     // Sent when Testing has a persona to send, refused plainly otherwise.
     assert.ok([200, 409].includes(sent.status));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -407,6 +407,6 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
     const [look, shorter] = factory.seen.slice(-2).map((one) => one.session);
     assert.deepEqual(shorter, { id: look?.id, resume: true });
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

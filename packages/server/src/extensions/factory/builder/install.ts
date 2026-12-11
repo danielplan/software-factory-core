@@ -101,8 +101,10 @@ const NOT_FOUND = /command not found|: not found\b|is not recognized as/i;
 // The check's command; when a command of its packages is missing, the
 // copy's packages are installed afresh and it runs once more (#353).
 export async function runOnce(copy: string, check: Check, shell: Shell) {
-  const first = await shell(check.folder, check.command);
+  const first = await shell(check.folder, check.command, check.env);
   if (first.ok || !NOT_FOUND.test(first.output)) return first;
   const installed = await installIfStale(copy, check.folder, shell, true);
-  return installed.ok ? await shell(check.folder, check.command) : first;
+  return installed.ok
+    ? await shell(check.folder, check.command, check.env)
+    : first;
 }
