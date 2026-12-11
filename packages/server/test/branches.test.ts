@@ -20,6 +20,7 @@ import {
   pushProblem,
 } from "../src/extensions/factory/builder/branches.ts";
 import { githubOriginProblem as originProblem } from "../src/extensions/github/code-host.ts";
+import { Slow } from "../src/refused.ts";
 
 // The builder's work goes on the card's branch: a settings file left over
 // (an untracked .env.test) is nothing to commit, so the work still goes.
@@ -188,4 +189,23 @@ test("a push the code host turned down is said as the host's refusal", () => {
   );
   assert.match(said, /^The code host refused the push, not the git hooks/);
   assert.match(said, /protected branch hook declined/);
+});
+
+test("GitHub not answering a push is Slow; a product's own error page in the hooks stays a refusal", async () => {
+  const { folder } = copy();
+  const hook = (words: string) => {
+    const path = join(folder, ".git", "hooks", "pre-push");
+    writeFileSync(path, `#!/bin/sh\necho "${words}" >&2\nexit 1\n`);
+    chmodSync(path, 0o755);
+  };
+  hook(
+    "fatal: unable to access 'https://github.com/o/r.git/': The requested URL returned error: 502",
+  );
+  await assert.rejects(pushBranch(folder, "factory/issue-10"), Slow);
+
+  hook("sign-in page shows 502 Bad Gateway: 1 test failed");
+  assert.match(
+    (await pushBranch(folder, "factory/issue-10")) ?? "",
+    /1 test failed/,
+  );
 });

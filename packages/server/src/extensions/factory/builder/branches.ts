@@ -3,6 +3,7 @@
 import { run, stageAllButSettings } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { gitHiccup, Slow } from "../../../refused.ts";
 import { CHECKED_COMMIT } from "../../../verify-command.ts";
 
 // The commit the copy is on: a session that moved it did some work.
@@ -28,7 +29,9 @@ export async function commitLeft(
 // Puts the copy's work on the card's branch where the code lives, through
 // the repository's own git hooks (a pre-push check runs here). Only work
 // whose checks pass is pushed. What the hooks said when they refused it;
-// null when it is pushed.
+// null when it is pushed. GitHub not answering the push (an error page, or
+// out of reach) is Slow, not a refusal: the card pauses and pushes again
+// a little later, instead of the builder fixing work nothing is wrong with.
 // With `checked`, the commit the factory's checks have just passed: the
 // factory's own verify in the hook skips it (the team's other hooks run).
 export async function pushBranch(
@@ -36,7 +39,7 @@ export async function pushBranch(
   branch: string,
   checked?: string,
 ): Promise<string | null> {
-  return await refusal(
+  const refused = await refusal(
     run(
       "git",
       [
@@ -51,6 +54,8 @@ export async function pushBranch(
       checked ? { env: { [CHECKED_COMMIT]: checked } } : {},
     ),
   );
+  if (refused !== null && gitHiccup(refused)) throw new Slow(refused);
+  return refused;
 }
 
 // The card's work committed and pushed, both through the git hooks; why

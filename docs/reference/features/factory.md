@@ -241,10 +241,10 @@ is, no other card starts until the limit resets (the pause holds from the
 moment the job stops, before its note is written), and the factory carries
 on by itself then. A job that ended while the board was being read is not
 taken again on that reading's word: the next reading sees its card as it
-is. When GitHub answers late, with
-an error page of its own (500, 502, 503, 504, a query it could not
-finish) or the connection drops, the card is paused for ten minutes the
-same way, never stuck (`hiccup` in `packages/server/src/refused.ts`).
+is. When GitHub answers late, with an error page (500, 502, 503, 504, an
+unfinished query), to its CLI or to git, or the connection drops, the card
+pauses ten minutes the same way, never stuck (`hiccup`, `gitHiccup` in
+`packages/server/src/refused.ts`).
 
 The board is read every five minutes, and at once after the factory's own
 actions. When the code host has live events (`live`), they come as they
