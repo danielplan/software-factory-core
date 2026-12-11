@@ -28,6 +28,7 @@ checked and what is open. Test files named without a folder are in
 | [System](system.md)                                             | The product's parts as a map, started and stopped                                              | the core       | `#system`           |
 | [The Marketplace and extensions](marketplace-and-extensions.md) | Installing extensions, the connections, kits, a team's own extensions, stages                  | the core       | `#extensions`       |
 | [Settings and updates](settings-and-updates.md)                 | The tabs of Settings, updates of the folder and of Kobble, the usage log                       | the core       | `#settings`         |
+| [After an update](after-an-update.md)                           | The factory and an open page starting again on the new Kobble                                  | the core       | `#settings`         |
 | [Setup](setup.md)                                               | Setting up a factory with the setup coach                                                      | the core       | before a factory    |
 | [Voice](voice.md)                                               | Talking instead of typing, on this computer                                                    | the core       | setup, explorations |
 | [The theme](theme.md)                                           | The company's look, in `factory/theme.css`                                                     | the core       | every page          |

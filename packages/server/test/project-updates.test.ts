@@ -89,6 +89,24 @@ test("it sees what is new on GitHub, by its pull request title, without changing
   assert.equal(existsSync(join(folder, "notes.md")), false);
 });
 
+test("an update that finds nothing new still does what it is given for that, and says its steps", async () => {
+  const { folder } = world();
+  const ran: string[] = [];
+  const updates = new ProjectUpdates({
+    root: folder,
+    whenCurrent: (say) => {
+      say("Starting the factory again on the new Kobble");
+      ran.push("current");
+      return Promise.resolve();
+    },
+  });
+  const steps: (string | null)[] = [];
+  updates.subscribe((state) => steps.push(state.step));
+  assert.deepEqual(await updates.update(), { kind: "current" });
+  assert.deepEqual(ran, ["current"]);
+  assert.ok(steps.includes("Starting the factory again on the new Kobble"));
+});
+
 test("an update moves the folder forward and says how many changes came", async () => {
   const { folder, merge } = world();
   merge("notes.md", "Notes");

@@ -60,6 +60,9 @@
   "opening": "Apro la fabbrica…",
   "misfit": "Qualcosa nei file della fabbrica non torna",
   "unexpected": "La fabbrica ha risposto qualcosa che questa pagina non sa leggere. La fabbrica è aggiornata?",
+  "olderFactory": "La fabbrica usa ancora un Kobble più vecchio di questa pagina ({{page}}): riavvia la fabbrica per finire l'aggiornamento.",
+  "olderFactoryNamed": "La fabbrica usa ancora Kobble {{factory}}, questa pagina è {{page}}: riavvia la fabbrica per finire l'aggiornamento.",
+  "olderPage": "Questa pagina è Kobble {{page}}, la fabbrica usa {{factory}}: ricarica la pagina.",
   "noAnswer": "La fabbrica non ha risposto. La sua finestra è ancora aperta?",
   "devices": {
     "row": "Apri sull'iPad",

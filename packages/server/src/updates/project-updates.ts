@@ -69,6 +69,8 @@ export class ProjectUpdates {
   private listeners = new Set<(state: UpdatesState) => void>();
   private timer: NodeJS.Timeout | null = null;
   private readonly after: AfterUpdate;
+  // What an update that finds nothing new still does.
+  private readonly whenCurrent: (say: (step: string) => void) => Promise<void>;
 
   constructor(options: {
     root: string;
@@ -76,12 +78,14 @@ export class ProjectUpdates {
     choice?: Choice;
     git?: Git;
     after?: AfterUpdate;
+    whenCurrent?: (say: (step: string) => void) => Promise<void>;
   }) {
     this.git = options.git ?? gitIn(options.root);
     this.root = options.root;
     this.given = options.branch ?? null;
     this.choice = options.choice ?? { read: () => false, write: () => {} };
     this.after = options.after ?? (() => Promise.resolve());
+    this.whenCurrent = options.whenCurrent ?? (() => Promise.resolve());
     this.current = {
       byItself: this.choice.read(),
       looking: false,
@@ -172,7 +176,10 @@ export class ProjectUpdates {
     if (!(await this.lookNow()))
       return { kind: "not-updated", reason: "GitHub could not be reached" };
     const { waiting, blocked } = this.current;
-    if (waiting.count === 0) return { kind: "current" };
+    if (waiting.count === 0) {
+      await this.whenCurrent(this.say);
+      return { kind: "current" };
+    }
     if (blocked) return { kind: "not-updated", reason: blocked.reason };
     const before = (await this.git(["rev-parse", "HEAD"])).log[0] ?? "";
     await this.giveUpLockFiles();
@@ -200,9 +207,7 @@ export class ProjectUpdates {
     const lastUpdate = { at: new Date().toISOString(), count: waiting.count };
     this.change({ waiting: { count: 0, titles: [] }, lastUpdate });
     const changed = await this.git(["diff", "--name-only", before, "HEAD"]);
-    await this.after(changed.ok ? changed.log : [], (step) => {
-      this.change({ step });
-    });
+    await this.after(changed.ok ? changed.log : [], this.say);
     return { kind: "updated", count: waiting.count };
   }
 
@@ -309,6 +314,11 @@ export class ProjectUpdates {
     const given = changed.filter((file) => touched.has(file));
     if (given.length > 0) await this.git(["checkout", "--", ...given]);
   }
+
+  // A step of what comes after, shown while it runs.
+  private readonly say = (step: string): void => {
+    this.change({ step });
+  };
 
   private change(next: Partial<UpdatesState>): void {
     this.current = { ...this.current, ...next };

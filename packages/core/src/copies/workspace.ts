@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 
 import { run } from "../processes.ts";
 import { freeBranch, heldElsewhere } from "./free-branch.ts";
-import { mergeMain } from "./main-merge.ts";
+import { mergeMain, stillClashing } from "./main-merge.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
@@ -181,10 +181,11 @@ export class Workspace {
     return await mergeMain(this.path, main, this.settings.baseBranch);
   }
 
-  // The files a merge left clashing.
+  // The files a merge left clashing, or with conflict markers the branch
+  // brought in (main-merge.ts).
   async clashing(): Promise<string[]> {
-    const out = await this.git("diff", "--name-only", "--diff-filter=U");
-    return out.split("\n").filter((line) => line.trim() !== "");
+    const main = await latestOf(this.settings.source, this.settings.baseBranch);
+    return await stillClashing(this.path, main);
   }
 
   // Gives up a merge the agent could not finish.

@@ -48,9 +48,10 @@ export type RunOptions = {
   tools?: string[];
   // Start a conversation with this id, or continue it.
   session?: { id: string; resume: boolean };
-  // A one-off run: nothing continues its conversation, so Claude Code is
-  // closed as soon as it answers instead of being kept open for a next turn
-  // (see warm.ts).
+  // Claude Code is closed as soon as it answers, with what it started,
+  // instead of being kept open for a next turn (see warm.ts): a one-off
+  // run, or a builder's step, which nothing may outlive. A next run still
+  // continues the conversation (Claude Code keeps it).
   once?: boolean;
   // The reply so far, while it is being written.
   onText?: (text: string) => void;

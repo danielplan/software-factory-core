@@ -7,6 +7,12 @@
 // lessons belong. When main comes into a card's copy, such a clash is
 // settled by keeping both sides (git's union merge), so no agent session is
 // spent on it. Any other clash stays for the agent.
+//
+// A clash counts as long as it is there: a merge left open (files git
+// still has unmerged), and conflict markers the branch brought into a file
+// (a clashing file staged as it was, by an agent or a commit of
+// everything), which git no longer calls a clash. Without that the sync
+// passed, and the checks failed on the markers later (issue #404).
 
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,14 +34,66 @@ export async function mergeMain(
       () => true,
       () => false,
     );
-  if (await ok("merge-base", "--is-ancestor", main, "HEAD")) return [];
-  if ((await git("status", "--porcelain")).trim() !== "") return [];
+  if (await ok("merge-base", "--is-ancestor", main, "HEAD"))
+    return await stillClashing(copy, main);
+  if ((await git("status", "--porcelain")).trim() !== "")
+    return await stillClashing(copy, main);
   const message = `Bring in the latest ${name}`;
-  if (await ok("merge", "--quiet", "--no-edit", "-m", message, main)) return [];
-  const clashing = (await git("diff", "--name-only", "--diff-filter=U"))
-    .split("\n")
-    .filter((line) => line.trim() !== "");
-  return await keepBothLessons(copy, clashing);
+  if (await ok("merge", "--quiet", "--no-edit", "-m", message, main))
+    return await stillClashing(copy, main);
+  const left = await keepBothLessons(copy, await unmerged(copy));
+  return left.length > 0 ? left : await stillClashing(copy, main);
+}
+
+// The files that still clash: unmerged in a merge left open, or carrying
+// conflict markers the branch added since it left `main`.
+export async function stillClashing(
+  copy: string,
+  main: string,
+): Promise<string[]> {
+  const open = await unmerged(copy);
+  if (open.length > 0) return open;
+  return await marked(copy, main);
+}
+
+async function unmerged(copy: string): Promise<string[]> {
+  const out = await run("git", [
+    "-C",
+    copy,
+    "diff",
+    "--name-only",
+    "--diff-filter=U",
+  ]);
+  return out.split("\n").filter((line) => line.trim() !== "");
+}
+
+// The files whose lines the branch added since it left `main` (committed
+// or not) include a
+// conflict marker, as git writes them: "<<<<<<< " or ">>>>>>> " at the
+// start of a line. A line of seven "=" alone is left out: it can be a
+// heading's underline.
+async function marked(copy: string, main: string): Promise<string[]> {
+  const since = await run("git", ["-C", copy, "merge-base", main, "HEAD"])
+    .then((out) => out.trim())
+    .catch(() => main);
+  const out = await run("git", [
+    "-C",
+    copy,
+    "-c",
+    "core.quotePath=false",
+    "diff",
+    "--no-ext-diff",
+    "--no-color",
+    "-U0",
+    since,
+  ]);
+  const files = new Set<string>();
+  let file = "";
+  for (const line of out.split("\n")) {
+    if (line.startsWith("+++ ")) file = line.replace(/^\+\+\+ b\//, "");
+    else if (/^\+(<{7}|>{7})( |$)/.test(line)) files.add(file);
+  }
+  return [...files];
 }
 
 // A page of lessons, in a knowledge base or a product's docs: one of a
@@ -52,11 +110,27 @@ async function keepBothLessons(
   const left: string[] = [];
   for (const file of clashing)
     if (!GROWS.test(file) || !(await keepBoth(copy, file))) left.push(file);
-  if (clashing.length > 0 && left.length === 0)
+  if (left.length === 0 && (await mergeOpen(copy)))
     await run("git", ["-C", copy, "commit", "--quiet", "--no-edit"], {
       env: { LEFTHOOK: "0" },
     });
   return left;
+}
+
+// A merge not committed yet. git can leave one open with nothing unmerged:
+// a resolution it recorded before (rerere) staged every file.
+async function mergeOpen(copy: string): Promise<boolean> {
+  return await run("git", [
+    "-C",
+    copy,
+    "rev-parse",
+    "-q",
+    "--verify",
+    "MERGE_HEAD",
+  ]).then(
+    () => true,
+    () => false,
+  );
 }
 
 // Both sides of one clashing page, base included (empty when both sides

@@ -15,12 +15,12 @@
 // with the pull request someone else opened.
 
 import { stageAllButSettings } from "@software-factory/core";
-import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Opening, PullRequest } from "../code-host.ts";
 import { hookIn, lastLines, runHook } from "../factory-hooks.ts";
 import { CORE_PACKAGE, forgetLockedCore, pinCore } from "../pin-core.ts";
+import { packageIn } from "./running-kobble.ts";
 
 // The branch of a version's upgrade, the same on every computer.
 export function upgradeBranch(version: string): string {
@@ -63,16 +63,7 @@ export type SelfUpgradeSteps = {
 
 // The version of the Kobble in a folder's node_modules, or null.
 export function installedKobble(folder: string): string | null {
-  const file = join(folder, "node_modules", CORE_PACKAGE, "package.json");
-  if (!existsSync(file)) return null;
-  try {
-    const read = JSON.parse(readFileSync(file, "utf8")) as {
-      version?: unknown;
-    };
-    return typeof read.version === "string" ? read.version : null;
-  } catch {
-    return null;
-  }
+  return packageIn(join(folder, "node_modules", CORE_PACKAGE))?.version ?? null;
 }
 
 // npm install of the pinned release, then the Kobble it installed checked

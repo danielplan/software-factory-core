@@ -112,5 +112,7 @@ export function askOverMinutes(root: string | null): number {
 // Merge, or Merge all, is what puts work into main.
 export function mergesOnGreen(root: string | null): boolean {
   if (!root) return false;
-  return readGroup(builderSettings, root)[MERGE_ON_GREEN_KEY] === MERGE_ON_GREEN;
+  return (
+    readGroup(builderSettings, root)[MERGE_ON_GREEN_KEY] === MERGE_ON_GREEN
+  );
 }

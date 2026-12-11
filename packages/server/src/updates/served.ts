@@ -2,8 +2,11 @@
 // project-updates.ts), looked at every few minutes once a factory is open.
 // After an update, by a press or by itself: what the changes need is
 // installed when their package files changed; when that brings a new
-// Kobble, the factory itself starts again on it (with the products that
-// ran); otherwise the products that run start again. Beside it, whether a
+// Kobble, or the Kobble on disk is no longer the one this factory runs
+// (installed some other way: a pull and an install by hand), the factory
+// itself starts again on it (with the products that ran); otherwise the
+// products that run start again. An update that finds nothing new still
+// looks at the Kobble on disk. Beside it, whether a
 // newer Kobble is out, and Kobble making the pull request of its upgrade
 // itself and, where updates come by themselves, merging it, so a release
 // reaches every computer with nobody doing anything (kobble-release.ts,
@@ -42,6 +45,11 @@ export type UpdatesOptions = {
   // True when the project's package.json pins another Kobble than the one
   // this factory runs.
   newKobble: () => boolean;
+  // True when the Kobble installed where this factory's code is, on disk,
+  // is another one than the one this process runs from memory: a factory
+  // left on it serves the new page with its old answers, which the page
+  // cannot read (running-kobble.ts). None: never.
+  oldKobble?: () => boolean;
   // The factory starting again on the Kobble now installed; none where the
   // factory cannot.
   restartFactory?: () => Promise<void>;
@@ -79,37 +87,62 @@ const PACKAGE_FILES = /(^|\/)package(-lock)?\.json$/;
 export const WAITING_FOR_KOBOLDS =
   "The new Kobble starts when the kobolds are done";
 
-export function afterUpdate(
-  options: Pick<
-    UpdatesOptions,
-    | "install"
-    | "newKobble"
-    | "restartFactory"
-    | "restartRunning"
-    | "working"
-    | "hold"
-    | "waitMs"
-  >,
-): AfterUpdate {
+type AfterOptions = Pick<
+  UpdatesOptions,
+  | "install"
+  | "newKobble"
+  | "oldKobble"
+  | "restartFactory"
+  | "restartRunning"
+  | "working"
+  | "hold"
+  | "waitMs"
+>;
+
+export function afterUpdate(options: AfterOptions): AfterUpdate {
   return async (changed, say) => {
-    if (changed.some((file) => PACKAGE_FILES.test(file))) {
+    const packages = changed.some((file) => PACKAGE_FILES.test(file));
+    if (packages) {
       say("Installing what the changes need");
       await options.install();
-      if (options.newKobble() && options.restartFactory) {
-        await untilDone(options, say);
-        say("Starting the factory again on the new Kobble");
-        try {
-          await options.restartFactory();
-        } catch (error) {
-          options.hold?.(null);
-          throw error;
-        }
-        return;
-      }
     }
+    if (await startedAgain(options, packages, say)) return;
     say("Starting the products again");
     await options.restartRunning();
   };
+}
+
+// An update that found nothing new: the factory still starts again when
+// the Kobble on disk changed under it (Coval, 11 Dec: the upgrade came by
+// a pull by hand, and the factory ran the old Kobble for hours).
+export function whenCurrent(
+  options: AfterOptions,
+): (say: (step: string) => void) => Promise<void> {
+  return async (say) => {
+    await startedAgain(options, false, say);
+  };
+}
+
+// The factory starting again on the Kobble now installed, when there is a
+// new one: pinned by the update's package files, or on disk.
+async function startedAgain(
+  options: AfterOptions,
+  packages: boolean,
+  say: (step: string) => void,
+): Promise<boolean> {
+  if (!options.restartFactory) return false;
+  const newer =
+    (packages && options.newKobble()) || options.oldKobble?.() === true;
+  if (!newer) return false;
+  await untilDone(options, say);
+  say("Starting the factory again on the new Kobble");
+  try {
+    await options.restartFactory();
+  } catch (error) {
+    options.hold?.(null);
+    throw error;
+  }
+  return true;
 }
 
 // Starting again closes every agent's turn and the builder's card with it
@@ -141,6 +174,7 @@ function projectUpdates(options: UpdatesOptions, factory: string) {
       },
     },
     after: afterUpdate(options),
+    whenCurrent: whenCurrent(options),
     ...(options.git ? { git: options.git } : {}),
   });
 }

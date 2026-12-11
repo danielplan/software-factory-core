@@ -78,7 +78,10 @@ The library check counts only the packages the branch adds: a package a
 product already had on the base branch without a row is not the card's to
 settle.
 Browser click-throughs run in one browser (Chromium) in every kit.
-What a turn left running in its copy (a server started to look at the
+Each turn's Claude Code ends with its answer, with everything it started
+(its process group; `packages/core/src/agents/warm.ts`), so no session works
+on in the copy while the checks run there. What a turn left running in its
+copy (a server started to look at the
 product) is stopped when the turn ends and before each round of checks:
 only programs running inside that copy's folder, never another copy's or
 the owner's (`packages/server/src/extensions/factory/builder/leftovers.ts`;

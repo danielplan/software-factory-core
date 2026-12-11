@@ -6,9 +6,7 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
 
-import { i18n } from "@/i18n/messages";
-
-import { get, messageOf, RequestProblem } from "./client";
+import { getWithCore, messageOf, RequestProblem, unreadable } from "./client";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,9 +28,10 @@ export async function getChecked<T>(
   path: string,
   schema: z.ZodType<T>,
 ): Promise<T> {
-  const checked = schema.safeParse(await get<unknown>(path));
+  const { body, core } = await getWithCore(path);
+  const checked = schema.safeParse(body);
   if (checked.success) return checked.data;
-  throw new RequestProblem(i18n.t("shell.unexpected"));
+  throw new RequestProblem(unreadable(core));
 }
 
 // What reading this path asks TanStack Query, for a hook or a read outside
