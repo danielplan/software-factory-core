@@ -274,9 +274,13 @@ the id kept in `builder-id` beside its working copies), reads the card
 again a few seconds later, and only the first start since the card was last
 handed over builds; the other leaves the card, and never resumes a card
 another factory started (`packages/server/src/extensions/factory/builder/claim.ts`).
-The factory that has the card assigns the account it runs as, so the board
-shows who builds it; the claim itself stays the comment, since two factories
-may share one account.
+The factory that has the card assigns the account it runs as, so GitHub's
+board shows who builds it, and takes it off again once the card leaves In
+progress, so the assignees never pile up. The claim itself stays the
+comment, since two factories may share one account. Kobble's own board shows
+it on each card in Building, from that claim: the account's initials and
+name, or "This computer" for this factory's own, with the whole sentence
+on hover (`builder/who-builds.ts`, `factory/built-by.tsx`).
 
 ## Checks one at a time
 

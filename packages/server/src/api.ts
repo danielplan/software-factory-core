@@ -65,6 +65,9 @@ export type CardView = {
   pullRequestState?: "open" | "draft" | "merged" | "closed" | null;
   // Its open pull request clashes with main.
   conflict?: boolean;
+  // Who builds it now, while it is in In progress: the account of the
+  // factory that took it, and whether that factory is this one.
+  builtBy?: { who: string; here: boolean } | null;
   closed: boolean;
   // It waits in Done for a person to say whether it worked (Kobble).
   asks: boolean;

@@ -196,6 +196,7 @@ export function pretendGitHub(taking: Taking = {}) {
         if (arg === "--remove-label") now.delete(args[at + 1] ?? "");
         if (arg === "--add-assignee")
           assigned.set(Number(number), [args[at + 1] ?? ""]);
+        if (arg === "--remove-assignee") assigned.set(Number(number), []);
       });
       labels.set(Number(number), [...now]);
     }

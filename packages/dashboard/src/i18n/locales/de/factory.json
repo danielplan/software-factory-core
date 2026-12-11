@@ -35,7 +35,10 @@
     "hintWithBuilder": "Dein Hinweis ist beim Baumeister",
     "fix": "Behebung",
     "unfinished": "Übergabe nicht fertig",
-    "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen."
+    "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen.",
+    "builtHere": "Dieser Computer",
+    "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
+    "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}"
   },
   "types": {
     "label": "Art",

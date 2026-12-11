@@ -3,7 +3,7 @@
 // step by step is in the card's panel); handed back from Stuck, that
 // the owner's hint is with the builder; left by a hand-off that did not
 // finish, that it is not finished; when its pull request clashes with
-// main, Resolve.
+// main, Resolve; in Building, whose factory builds it (built-by.tsx).
 
 import {
   ArrowUpRight,
@@ -20,6 +20,7 @@ import type { FactoryCard } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { TypeChip } from "@/components/card-type";
+import { BuiltBy } from "./built-by";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 
 // A card on the board: it rises in after the ones above it, lifts under the
@@ -81,6 +82,7 @@ export function Card({
         </span>
       )}
       <Origin card={card} />
+      <BuiltBy card={card} />
       <PullRequest card={card} building={building} />
     </div>
   );

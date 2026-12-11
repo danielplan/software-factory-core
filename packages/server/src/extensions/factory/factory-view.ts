@@ -45,6 +45,9 @@ export type FactoryCard = {
   hint: boolean;
   // A hand-off made it but did not finish: handing off again finishes it.
   unfinished: boolean;
+  // Who builds it, while it is building: the account of the factory that
+  // took it, and whether that is this factory (several may share a board).
+  builtBy: { who: string; here: boolean } | null;
 };
 
 export type FactoryView = {
@@ -140,6 +143,7 @@ export function factoryView(
         resolving: clashes && (column === "todo" || column === "building"),
         hint: card.hint ?? false,
         unfinished: card.unfinished ?? false,
+        builtBy: column === "building" ? (card.builtBy ?? null) : null,
       },
     };
   });

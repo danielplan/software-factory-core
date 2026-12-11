@@ -35,7 +35,10 @@
     "hintWithBuilder": "Your hint is with the builder",
     "fix": "Fix",
     "unfinished": "Hand-off not finished",
-    "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it."
+    "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it.",
+    "builtHere": "This computer",
+    "builtElsewhere": "Built on {{who}}'s computer",
+    "builtHereWhy": "Built on this computer, as {{who}}"
   },
   "types": {
     "label": "Type",
