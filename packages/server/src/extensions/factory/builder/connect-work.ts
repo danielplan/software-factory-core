@@ -28,6 +28,7 @@ import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
 import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
+import { CardControls } from "./card-controls.ts";
 import { runsFileIn } from "./build-runs.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
@@ -104,10 +105,13 @@ function copyMaker(project: string, copies: string, pullRequests: CodeHost) {
     );
 }
 
-export function workFor(
-  settings: WorkSettings,
-):
-  | { work: BoardWork; repository: string; codeHost: CodeHost }
+export function workFor(settings: WorkSettings):
+  | {
+      work: BoardWork;
+      repository: string;
+      codeHost: CodeHost;
+      controls: CardControls;
+    }
   | { problem: string }
   | null {
   const { root, project, claude, available, onChange, waiting, browser } =
@@ -158,7 +162,10 @@ export function workFor(
     building: true,
     ...(waiting ? { waiting } : {}),
   });
-  return { work, repository: found.repository, codeHost };
+  const controls = new CardControls(found.cards, jobs.holds, () => {
+    void work.refresh();
+  });
+  return { work, repository: found.repository, codeHost, controls };
 }
 
 // What the builder reads again for each job, as the factory's files are
@@ -192,6 +199,8 @@ export const copiesFolder = (project: string) =>
 export class ConnectedWork {
   private readonly settings: Omit<WorkSettings, "root">;
   private work: BoardWork | null = null;
+  // The owner's controls on one card (card-controls.ts).
+  private controls: CardControls | null = null;
   private codeHost: CodeHost | null = null;
   // Why the builder cannot work the connected board (no code host to push
   // to); none when it can, or when no board is connected.
@@ -285,6 +294,7 @@ export class ConnectedWork {
     const working = "problem" in made ? null : made;
     this.problem = "problem" in made ? made.problem : null;
     this.work = working?.work ?? null;
+    this.controls = working?.controls ?? null;
     this.codeHost = working?.codeHost ?? null;
     this.work?.start();
     this.startSignals();
@@ -296,6 +306,7 @@ export class ConnectedWork {
     this.signals = null;
     this.work?.stop();
     this.work = null;
+    this.controls = null;
     this.codeHost = null;
     this.problem = null;
     this.board = "";
@@ -313,6 +324,13 @@ export class ConnectedWork {
         this.problem ?? "Connect a board first: the builder works its cards.",
       );
     return this.work;
+  }
+
+  // Pause, Take it back … on one card.
+  controlsOrRefuse(): CardControls {
+    this.orRefuse();
+    if (!this.controls) throw new Refused("The builder cannot work here.");
+    return this.controls;
   }
 
   // Where the code lives, for the card panel and Resolve.

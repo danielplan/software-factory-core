@@ -33,6 +33,7 @@ import { type CardType, TypeMenu } from "@/components/card-type";
 import type { Waiting } from "./answer-text";
 import { Heading, History, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
+import { CardControls } from "./card-controls";
 import { DeleteCard } from "./delete-card";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
@@ -247,6 +248,7 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
+        <CardControls panel={panel} onSent={onSent} />
         <LineAndRun
           number={panel.number}
           line={panel.line}

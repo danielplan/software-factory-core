@@ -32,6 +32,7 @@ import {
   askingOf,
 } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
+import { withCleanCopies } from "./card-controls.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
@@ -301,7 +302,7 @@ export class BoardWork {
     );
     this.notePullRequests(board);
     this.asking = askingOf(board);
-    this.stuck = stuckCards(board);
+    this.stuck = await withCleanCopies(stuckCards(board));
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
     const busy = new Set([...this.running.keys(), ...this.endedWhileReading]);
     const decision = this.unplaced.settle(

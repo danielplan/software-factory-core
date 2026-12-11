@@ -17,7 +17,7 @@ import {
   WAITING,
 } from "./on-board.ts";
 import { blockedBy, relationsOf } from "./relations.ts";
-import { type Budget, cardOf, type Item, readProject } from "./items.ts";
+import { type Budget, cardOf, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
 import {
   heldArgs,
@@ -67,6 +67,7 @@ export function githubCards(
     assign: (number) => cards.assign(number),
     unassign: (number) => cards.assign(number, false),
     remove: (number) => cards.remove(number),
+    close: (number, why) => cards.close(number, why),
   };
 }
 
@@ -94,7 +95,7 @@ class GitHubCards {
   async list(): Promise<Card[]> {
     const project = await this.project();
     this.budget = project.budget;
-    return project.items.flatMap((item) => this.cardOf(item) ?? []);
+    return project.items.flatMap((item) => cardOf(item, this.board) ?? []);
   }
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
@@ -180,7 +181,7 @@ class GitHubCards {
     return addToBoard(this.cli, on, { number, url }, async () => {
       const project = await this.project();
       const item = project.items.find(
-        (one) => this.cardOf(one)?.number === number,
+        (one) => cardOf(one, this.board)?.number === number,
       );
       return { projectId: project.id, itemId: item?.id ?? null };
     });
@@ -209,8 +210,9 @@ class GitHubCards {
     await this.gh(["issue", "edit", String(number), ...this.repo, ...args]);
   }
 
-  private async close(number: number): Promise<void> {
-    const reason = ["--reason", "not planned"];
+  // Closed on GitHub: not planned, or done already (completed).
+  async close(number: number, why = "not-needed"): Promise<void> {
+    const reason = ["--reason", why === "done" ? "completed" : "not planned"];
     await this.gh(["issue", "close", String(number), ...this.repo, ...reason]);
   }
 
@@ -315,7 +317,7 @@ class GitHubCards {
   private async find(number: number) {
     const project = await this.project();
     for (const item of project.items) {
-      const card = this.cardOf(item);
+      const card = cardOf(item, this.board);
       if (card?.number === number) return { project, item, card };
     }
     throw new Refused(`There is no card #${String(number)} on the board.`);
@@ -328,10 +330,6 @@ class GitHubCards {
     if (just) return just;
     const { project, item } = await this.find(number);
     return { projectId: project.id, itemId: item.id };
-  }
-
-  private cardOf(item: Item): Card | null {
-    return cardOf(item, this.board);
   }
 
   private async issue<T>(number: number, fields: string): Promise<T> {

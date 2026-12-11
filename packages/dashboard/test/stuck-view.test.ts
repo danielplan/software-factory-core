@@ -54,6 +54,17 @@ test("a stuck card says why in one plain line", () => {
     "The builder stopped and asks you.",
   );
   assert.equal(reasonOf(stuck({ text: "x".repeat(400) })).length, 220);
+  // Its branch open by hand elsewhere: where.
+  assert.equal(
+    reasonOf(
+      stuck({
+        note: "by-hand",
+        text: "The branch is open …",
+        heldIn: { folder: "/work/shop-2", clean: true },
+      }),
+    ),
+    "Its branch is open in `/work/shop-2`.",
+  );
 });
 
 test("how long a card has been stuck, in plain words", () => {

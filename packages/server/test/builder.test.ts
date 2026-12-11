@@ -266,7 +266,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   assert.equal(work.view().builder.on, false);
 });
 
-test("a card moved to In progress by a person is left to them; so is one whose branch is open in a copy that is not the factory's", async () => {
+test("a card moved to In progress by a person is left to them; so is one whose branch is open in a copy that is not the factory's (stuck)", async () => {
   const { copy, source, folder } = await project();
   const plan = withPlan("", "The plan.");
   const kept = new Map<number, Kept>([
@@ -293,7 +293,7 @@ test("a card moved to In progress by a person is left to them; so is one whose b
   assert.deepEqual(kept.get(3)?.comments, []);
   assert.equal(kept.get(3)?.stage, "doing");
   const taken = kept.get(6);
-  assert.equal(taken?.stage, "doing");
+  assert.equal(taken?.stage, "backlog");
   assert.equal(readNote(taken.comments.at(-1)?.body ?? ""), "by-hand");
   assert.match(
     taken.comments.at(-1)?.body ?? "",
