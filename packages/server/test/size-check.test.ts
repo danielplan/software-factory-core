@@ -172,6 +172,73 @@ test("the command reads what is staged and compares it with the last commit", ()
   assert.match(said.join("\n"), /src\/new\.ts: 401 lines/);
 });
 
+test("a merge counts only growth neither side had", () => {
+  const read =
+    (merged: string, ours: string, theirs: string | undefined) => () => ({
+      now: merged,
+      before: ours,
+      merged: { theirs },
+    });
+  const project = mkdtempSync(join(tmpdir(), "size-merge-"));
+  createFactoryFolder(
+    join(project, "factory"),
+    { name: "Shop" },
+    {
+      knowledgeBase: templateFolder,
+      agents: join(templatesFolder, "AGENTS.md"),
+    },
+  );
+  const big = lines(CODE_LINES + 20);
+  const said: string[] = [];
+  const check = (versions: ReturnType<typeof read>) =>
+    checkSizeHere(project, ["src/big.ts"], (l) => said.push(l), versions);
+  // Brought in unchanged from main, new or grown there
+  assert.equal(check(read(big, lines(10), big)), 0);
+  assert.equal(check(read(big, lines(10), undefined)), 1);
+  // Grown past both sides by the merge itself
+  assert.equal(
+    check(read(big, lines(CODE_LINES + 10), lines(CODE_LINES + 5))),
+    1,
+  );
+  assert.match(said.join("\n"), /src\/big\.ts: 420 lines, 10 more/);
+});
+
+test("a real merge of main may bring in main's big files", () => {
+  const project = mkdtempSync(join(tmpdir(), "size-git-merge-"));
+  createFactoryFolder(
+    join(project, "factory"),
+    { name: "Shop" },
+    {
+      knowledgeBase: templateFolder,
+      agents: join(templatesFolder, "AGENTS.md"),
+    },
+  );
+  const git = (...args: string[]) =>
+    execFileSync(GIT, args, { cwd: project, stdio: "ignore" });
+  git("init", "-q", "-b", "main");
+  git("config", "user.email", "a@example.com");
+  git("config", "user.name", "A");
+  mkdirSync(join(project, "src"));
+  writeFileSync(join(project, "src", "small.ts"), lines(10));
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+  git("checkout", "-q", "-b", "card");
+  writeFileSync(join(project, "src", "card.ts"), lines(10));
+  git("add", "src");
+  git("commit", "-q", "-m", "card");
+  git("checkout", "-q", "main");
+  writeFileSync(join(project, "src", "big.ts"), lines(CODE_LINES + 20));
+  git("add", "src");
+  git("commit", "-q", "--no-verify", "-m", "main grew");
+  git("checkout", "-q", "card");
+  git("merge", "-q", "--no-commit", "main");
+  const said: string[] = [];
+  assert.equal(
+    checkSizeHere(project, ["src/big.ts"], (l) => said.push(l)),
+    0,
+  );
+});
+
 test("the command needs a factory", () => {
   const said: string[] = [];
   assert.equal(

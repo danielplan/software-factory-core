@@ -39,6 +39,8 @@ on the staged files before each commit.
 - A file already past a limit is not blocked, but it may not grow: the
   card that would make it bigger moves a part out first. Big files only
   shrink, without a clean-up that stops all work.
+  The commit that finishes a merge compares each file with both sides:
+  what main brought in was checked on main, so it is not the card's growth.
 - What a program writes or history keeps is left alone: generated and
   built files, migrations, `runs/`, `sources/`, data that is not words.
 - The skills say how to build to it: split by what each part does, one
