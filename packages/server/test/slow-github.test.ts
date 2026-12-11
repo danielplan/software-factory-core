@@ -195,3 +195,22 @@ test("a hiccup at GitHub is slow: the card pauses instead of failing", () => {
     (error) => error instanceof Refused && !(error instanceof Slow),
   );
 });
+
+// Seen at the start of a step: git fetching from GitHub got a 502, in
+// git's own words, and the card stopped as stuck.
+test("a hiccup at GitHub in git's words is slow too", () => {
+  const now = new Date("2026-12-11T12:00:00Z");
+  for (const said of [
+    "git -C /copies/build fetch failed: fatal: unable to access 'https://github.com/o/r.git/': The requested URL returned error: 502",
+    "git -C /copies/build push failed: error: RPC failed; HTTP 503 curl 22 The requested URL returned error: 503",
+    "git -C /copies/build fetch failed: ssh: connect to host github.com port 22: Operation timed out",
+    "git -C /copies/build fetch failed: remote: Internal Server Error",
+  ]) {
+    const paused = pauseOf(new Error(said), now);
+    assert.ok(paused instanceof Paused && paused.onlyThisCard, said);
+  }
+  const denied = new Error(
+    "git -C /copies/build fetch failed: fatal: unable to access 'https://github.com/o/r.git/': The requested URL returned error: 403",
+  );
+  assert.equal(pauseOf(denied, now), denied);
+});

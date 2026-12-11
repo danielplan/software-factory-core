@@ -230,9 +230,9 @@ updates the same pull request. Comments written on the pull request start
 nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
 is, and the factory carries on once the limit resets. When GitHub answers late, with
-an error page of its own (500, 502, 503, 504, a query it could not
-finish) or the connection drops, the card is paused for ten minutes the
-same way, never stuck (`hiccup` in `packages/server/src/refused.ts`).
+an error page (500, 502, 503, 504, an unfinished query), to its CLI or to
+git, or the connection drops, the card pauses ten minutes the same way,
+never stuck (`hiccup`, `gitHiccup` in `packages/server/src/refused.ts`).
 
 The board is read every five minutes, and at once after the factory's own
 actions. When the code host has live events (`live`), they come as they
