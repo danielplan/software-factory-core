@@ -7,6 +7,8 @@
 import { join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
+import type { BoardCard } from "./decide.ts";
+import { stepPrompt } from "./prompts.ts";
 import {
   addressOf,
   type Available,
@@ -41,11 +43,20 @@ ${lines.join("\n")}
 When an address already answers before you started its product, that server is not your copy's (the owner's or another card's): do not check the feature there; say in the Result what you could not try and why.`;
 }
 
-// The prompt of a step that tries the product, with its copy's products.
-export function withProducts(
-  prompt: string,
-  copy: string,
-  available: Available,
-): string {
-  return beforeAnswer(prompt, productsSection(copy, available));
+// The prompt of a step in a conversation of its own (the feature check),
+// with its copy's products; `resume`: it checked this card before.
+export async function ownStepPrompt(
+  tools: {
+    card: BoardCard;
+    available: Available;
+    at: { build: () => Promise<{ path: string }> };
+  },
+  step: Parameters<typeof stepPrompt>[1],
+  input: { report: string | null },
+  conversation: { resume: boolean },
+): Promise<string> {
+  const again = conversation.resume;
+  const prompt = stepPrompt(tools.card, step, input, { own: true, again });
+  const copy = (await tools.at.build()).path;
+  return beforeAnswer(prompt, productsSection(copy, tools.available));
 }

@@ -17,7 +17,7 @@ import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installIfStale, installProblem } from "./install.ts";
-import { withProducts } from "./copy-products.ts";
+import { ownStepPrompt } from "./copy-products.ts";
 import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
@@ -30,6 +30,7 @@ import {
   stepPrompt,
 } from "./prompts.ts";
 import { startCard } from "./claim.ts";
+import { beforeTaking } from "./take-guards.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
@@ -146,14 +147,7 @@ export class BuildLine {
       id: randomUUID(),
       resume: false,
     };
-    const prompt = withProducts(
-      stepPrompt(this.tools.card, step, input, {
-        own: true,
-        again: conversation.resume,
-      }),
-      (await this.tools.at.build()).path,
-      this.tools.available,
-    );
+    const prompt = await ownStepPrompt(this.tools, step, input, conversation);
     const answer = await this.tools.agent(prompt, { ...conversation });
     this.own.set(step.id, { ...conversation, resume: true });
     return outcomeOf(answer);
@@ -185,6 +179,8 @@ export class BuildLine {
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
     if (this.tools.card.stage === "doing") return passed();
+    const ends = await beforeTaking(this.tools);
+    if (ends) return ends;
     const left = await startCard(this.tools);
     return left ? { kind: "left", why: left } : passed();
   }

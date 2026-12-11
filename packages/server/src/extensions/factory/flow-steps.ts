@@ -42,8 +42,10 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     who: "agent",
     icon: "conflict",
     skill: "resolve-conflicts",
-    limit: "1 session",
-    fixes: { step: "sync", when: "conflict" },
+    // Main may move again while a clash is settled: a second clash gets
+    // a second session before the owner is asked.
+    limit: "1 session a round",
+    fixes: { step: "sync", when: "conflict", rounds: 2 },
     fail: { when: "can't resolve", ask: true },
   },
   {

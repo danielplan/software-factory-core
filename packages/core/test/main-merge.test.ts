@@ -50,3 +50,27 @@ test("a lessons page that clashes keeps both lessons; any other clash stays", as
     "src/a.ts",
   );
 });
+
+test("a single lessons.md page clashes the same way: both lessons stay", async () => {
+  const root = mkdtempSync(join(tmpdir(), "lessons-"));
+  await git(root, "init", "-q", "-b", "main");
+  await git(root, "config", "user.email", "test@example.com");
+  await git(root, "config", "user.name", "Test");
+  const page = "kit/rules/lessons.md";
+  write(root, page, "# Lessons\n\n- First.\n");
+  await git(root, "add", ".");
+  await git(root, "commit", "-qm", "start");
+  await git(root, "checkout", "-qb", "card");
+  write(root, page, "# Lessons\n\n- First.\n- From the card.\n");
+  await git(root, "commit", "-qam", "card");
+  await git(root, "checkout", "-q", "main");
+  write(root, page, "# Lessons\n\n- First.\n- From main.\n");
+  await git(root, "commit", "-qam", "main");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), []);
+  const merged = readFileSync(join(root, page), "utf8");
+  assert.match(merged, /- From the card\.\n/);
+  assert.match(merged, /- From main\.\n/);
+  assert.equal((await git(root, "status", "--porcelain")).trim(), "");
+});

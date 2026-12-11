@@ -6,7 +6,11 @@ import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
-import { productsSection } from "../src/extensions/factory/builder/copy-products.ts";
+import {
+  ownStepPrompt,
+  productsSection,
+} from "../src/extensions/factory/builder/copy-products.ts";
+import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
 import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
 
@@ -58,4 +62,25 @@ test("a copy whose factory cannot be read, or has no products, adds nothing", ()
   const empty = mkdtempSync(join(tmpdir(), "copy-products-"));
   assert.equal(productsSection(empty, available), "");
   assert.equal(beforeAnswer("Task", ""), "Task");
+});
+
+test("the feature check's own prompt carries its copy's products before its answer", async () => {
+  const copy = copyWithShop();
+  const card = {
+    number: 7,
+    title: "List",
+    url: "https://example.com/7",
+    body: "Show the list.",
+    thread: [],
+  } as unknown as BoardCard;
+  const prompt = await ownStepPrompt(
+    { card, available, at: { build: () => Promise.resolve({ path: copy }) } },
+    { name: "Check the feature", about: "Try it.", skill: "check-feature" },
+    { report: null },
+    { resume: false },
+  );
+  assert.match(prompt, /in a conversation of your own/);
+  assert.ok(
+    prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
+  );
 });
