@@ -56,9 +56,11 @@ const CODE = new Set([
 ]);
 
 // Folders whose files are written by a program or kept as history, never
-// grown by hand: they keep no limit.
+// grown by hand: they keep no limit. The skills the core copies into a
+// factory (.claude/, .agents/) and Kobble's records are the core's to
+// write, and every upgrade writes them whole.
 const LEFT_ALONE =
-  /(^|\/)(node_modules|dist|build|coverage|\.svelte-kit|\.next|vendor|runs|sources|migrations|__snapshots__|fixtures)\//;
+  /(^|\/)(node_modules|dist|build|coverage|\.svelte-kit|\.next|vendor|runs|sources|migrations|__snapshots__|fixtures|\.claude|\.agents|\.codex|factory\/kobble)\//;
 
 // A product's words for one language (locales/en.json, i18n/de/orders.json)
 // grow with every screen, so they count as code.

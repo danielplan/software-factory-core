@@ -17,7 +17,10 @@ Build the checks in the run's check plan, each at the cheapest level that shows 
 4. **Commit** with a message that says what changed and why.
 5. **Repeat** for the next check until everything in the run file's "Plan and checks" passes.
 
-**Keep files small, so parallel cards don't collide.** Two cards that add to the same long file, or change the same paragraph-long line, meet in a merge conflict. Code stays within 400 lines a file, a page within 1,200 words, and no line goes past 300 characters: a long text in code (an instruction for an AI, a message) is written one sentence per line. Things every card adds to (the product's words, a list of lessons, routes, a registry) are kept in one file per area, not one shared file that every card appends to. A file already past a limit may stay as it is, but not grow: when your change would make it bigger, first move a part that changes on its own into a file of its own. The commit check (`software-factory check-size`) refuses what breaks this.
+**Keep files small** (`software-factory check-size` refuses it otherwise), so parallel cards don't collide.
+Code stays within 400 lines a file, a page within 1,200 words, and no line goes past 300 characters: a long text in code is written one sentence per line.
+What every card adds to (words, lessons) goes in one file per area.
+A file already past a limit may not grow: move a part out first.
 
 Before writing code for a common problem, check what the framework and the product's existing libraries already provide, then widely used libraries that fit; write your own only when none fits, and note why in the run. A new library that the plan did not name goes back to `plan`.
 
