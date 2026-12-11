@@ -14,7 +14,7 @@ Two things went wrong around releases on 8 Dec. Kobble's own release was
 made on the Releases page, but publishing its package was a command run by
 hand afterwards (`npm run release -- --push`), and it failed when run from
 another copy than the one holding the `release` branch. And Kobble's own
-upgrade to 0.15.13 in Santelmo stopped at its commit: the team's own git
+upgrade to 0.15.13 in one company stopped at its commit: the team's own git
 hook (`changes row`, in `factory/hooks.yml`) asks for a row in
 `CHANGES.md` whenever the skills change, and the upgrade rewrites the
 skills the core owns. The hooks were right to run; the team had no place to

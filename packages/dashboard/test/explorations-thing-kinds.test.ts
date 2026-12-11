@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { thingSchema } from "../../core/src/kobble/schemas.ts";
 import { explorationsViewSchema } from "../src/api/schemas/explorations.ts";
 
-// The Explorations list reads every kind of thing a board keeps: Santelmo's
+// The Explorations list reads every kind of thing a board keeps: a factory's
 // list went unreadable ("The explorations cannot be read") once one board
 // had a link on it, a kind the list did not know.
 test("the explorations list reads a row with every kind of board thing", () => {
