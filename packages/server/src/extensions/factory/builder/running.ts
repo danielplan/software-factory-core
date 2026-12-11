@@ -1,6 +1,6 @@
 // A job under way on a card, and how the Factory page shows it.
 
-import type { Job } from "./decide.ts";
+import type { Job, Lane } from "./decide.ts";
 
 // A job on a card, at its lane's place (its working copy).
 export type Running = {
@@ -22,4 +22,23 @@ export function workingOf(one: Running) {
     activity: one.steps.at(-1) ?? null,
     steps: [...one.steps],
   };
+}
+
+// A lane's jobs, by place.
+export function inLane(
+  running: ReadonlyMap<number, Running>,
+  lane: Lane,
+): Running[] {
+  return [...running.values()]
+    .filter((one) => one.job.lane === lane)
+    .sort((a, b) => a.place - b.place);
+}
+
+// The lane's first free place among its places (at least one), none when
+// all are taken.
+export function freePlace(lane: Running[], places: number): number | null {
+  const taken = new Set(lane.map((one) => one.place));
+  for (let place = 1; place <= Math.max(1, places); place++)
+    if (!taken.has(place)) return place;
+  return null;
 }

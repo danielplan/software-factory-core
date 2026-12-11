@@ -37,7 +37,7 @@ import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
-import { type Running, workingOf } from "./running.ts";
+import { freePlace, inLane, type Running, workingOf } from "./running.ts";
 import { Unplaced } from "./unplaced.ts";
 import { type Pause, pauseWords } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -55,9 +55,9 @@ export type BoardWorkOptions = {
   waiting?: () => ReadonlySet<number>;
   // Cards each lane works on at once (the Builder setting); 1 when not given.
   places?: () => number;
-  // The builder on from the start (the factory's own board work); off
-  // when not given, until it is switched on.
+  // The builder on from the start (off when not given); told each switch.
   building?: boolean;
+  rememberBuilder?: (on: boolean) => void;
   // This factory's name (claim.ts): cards another factory started are left
   // to it.
   builder?: string;
@@ -145,20 +145,8 @@ export class BoardWork {
     return this.options.now?.() ?? new Date();
   }
 
-  // A lane's jobs, by place.
   private inLane(lane: Lane): Running[] {
-    return [...this.running.values()]
-      .filter((one) => one.job.lane === lane)
-      .sort((a, b) => a.place - b.place);
-  }
-
-  // The lane's first free place, none when all its places are taken.
-  private freePlace(lane: Lane): number | null {
-    const places = Math.max(1, this.options.places?.() ?? 1);
-    const taken = new Set(this.inLane(lane).map((one) => one.place));
-    for (let place = 1; place <= places; place++)
-      if (!taken.has(place)) return place;
-    return null;
+    return inLane(this.running, lane);
   }
 
   // The owner's answer to a card the factory waits on, from the Factory
@@ -178,6 +166,7 @@ export class BoardWork {
   // it is on and takes no more.
   switch(lane: Lane, on: boolean): void {
     this.on[lane] = on;
+    if (lane === "build") this.options.rememberBuilder?.(on);
     if (on) this.laneProblem = null;
     this.options.onChange();
     if (on) void this.refresh();
@@ -314,7 +303,9 @@ export class BoardWork {
     const paused = pauseWords(this.pause, this.now()) !== null;
     for (const next of paused || this.held ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
-      const place = this.on[next.lane] ? this.freePlace(next.lane) : null;
+      const place = this.on[next.lane]
+        ? freePlace(this.inLane(next.lane), this.options.places?.() ?? 1)
+        : null;
       if (card && place !== null && !this.running.has(next.number))
         this.begin(next, card, place);
     }

@@ -13,23 +13,25 @@ command keeps its lines of help and the options it knows.
 
 ## The commands
 
-| Command                                       | What it does                                                                     |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `software-factory [folder]`                   | starts the project's factory and opens it (`--port`, `--no-open`, `--local`)     |
-| `software-factory [folder] --headless`        | starts it without its page, for another app (`--port`, `--extensions <id,id>`)   |
-| `software-factory --version`, `-v`, `version` | prints the core's version                                                        |
-| `software-factory help`, `--help`, `-h`       | prints every command; `--help` after any command does the same                   |
-| `software-factory new <name>`                 | makes a folder for a new idea and sets the factory up there                      |
-| `software-factory check [folder]`             | the checks of Kobble's files (`factory/kobble/`)                                 |
-| `software-factory check-docs`                 | the knowledge base's checks (`docs/`)                                            |
-| `software-factory rules [product]`            | the rules of a product's kit                                                     |
-| `software-factory verify [file…] [--pushed]`  | each product's verify command, as the git hooks run it                           |
-| `software-factory check-format [file…]`       | each product's format check                                                      |
-| `software-factory check-size [file…]`         | files stay small: lines of code, words a page, characters a line                 |
-| `software-factory upgrade`                    | brings the project's factory to this core's version                              |
-| `software-factory app-token [--new]`          | the token another program uses for the [app API](app-api.md)                     |
-| `software-factory card …`                     | the board's cards, for planning in a coding agent (`software-factory card help`) |
-| `software-factory prototype …`                | a card's or an exploration's prototype (`software-factory prototype help`)       |
+| Command                                        | What it does                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `software-factory [folder]`                    | starts the project's factory and opens it (`--port`, `--no-open`, `--local`)                  |
+| `software-factory [folder] --headless`         | starts it without its page, for another app (`--port`, `--extensions <id,id>`)                |
+| `software-factory --version`, `-v`, `version`  | prints the core's version                                                                     |
+| `software-factory help`, `--help`, `-h`        | prints every command; `--help` after any command does the same                                |
+| `software-factory new <name>`                  | makes a folder for a new idea and sets the factory up there                                   |
+| `software-factory check [folder]`              | the checks of Kobble's files (`factory/kobble/`)                                              |
+| `software-factory check-docs`                  | the knowledge base's checks (`docs/`)                                                         |
+| `software-factory rules [product]`             | the rules of a product's kit                                                                  |
+| `software-factory verify [file…] [--pushed]`   | each product's verify command, as the git hooks run it                                        |
+| `software-factory check-format [file…]`        | each product's format check                                                                   |
+| `software-factory check-size [file…]`          | files stay small: lines of code, words a page, characters a line                              |
+| `software-factory upgrade`                     | brings the project's factory to this core's version                                           |
+| `software-factory app-token [--new]`           | the token another program uses for the [app API](app-api.md)                                  |
+| `software-factory server install [folder]`     | on a Linux server, the factory as a service ([how](../how-to/run-the-factory-on-a-server.md)) |
+| `software-factory server status\|logs\|remove` | whether the service runs, what it says, taking it away                                        |
+| `software-factory card …`                      | the board's cards, for planning in a coding agent (`software-factory card help`)              |
+| `software-factory prototype …`                 | a card's or an exploration's prototype (`software-factory prototype help`)                    |
 
 `--version` (`-v`) and `--help` (`-h`) work with every command, `card` and
 `prototype` too. Each card command takes only its own options (`card list
