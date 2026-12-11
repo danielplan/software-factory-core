@@ -1,3 +1,9 @@
+import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after } from "node:test";
+
 // Loaded before every test (`--import`). The tests make their own git
 // repositories in temporary folders. When git itself runs the tests (a hook
 // on commit or push), it sets variables that point at the real repository;
@@ -14,3 +20,59 @@ for (const name of [
   "GIT_PREFIX",
 ])
   delete process.env[name];
+
+// A test that starts programs stops them, also when it fails: programs left
+// running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)
+// pile up across runs, each holding a port. At the end of the run, any still
+// there are stopped and the run fails, naming them.
+after(async () => {
+  if (process.platform === "win32") return;
+  const left = await leftRunning();
+  if (left.length === 0) return;
+  for (const { pid } of left) {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  }
+  throw new Error(
+    `The tests left programs running in their folders:\n${left
+      .map(({ pid, folder }) => `${String(pid)} in ${folder}`)
+      .join("\n")}`,
+  );
+});
+
+// The programs whose folder is in one of this run's test factories, after
+// a moment for the ones being stopped to end.
+async function leftRunning() {
+  const mark = join(realpathSync(tmpdir()), `setup-${String(process.pid)}-`);
+  for (let tries = 0; ; tries++) {
+    const found = programsIn(mark);
+    if (found.length === 0 || tries >= 6) return found;
+    await new Promise((done) => setTimeout(done, 250));
+  }
+}
+
+function programsIn(mark) {
+  const out =
+    spawnSync(
+      "lsof",
+      ["-a", "-d", "cwd", "-Fn", "-u", String(process.getuid())],
+      {
+        encoding: "utf8",
+      },
+    ).stdout ?? "";
+  const found = [];
+  let pid = 0;
+  for (const line of out.split("\n")) {
+    if (line.startsWith("p")) pid = Number(line.slice(1));
+    else if (
+      line.startsWith("n") &&
+      line.slice(1).startsWith(mark) &&
+      pid !== process.pid
+    )
+      found.push({ pid, folder: line.slice(1) });
+  }
+  return found;
+}

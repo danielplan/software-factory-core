@@ -41,7 +41,7 @@ test("a prototype the maker is changing is not tested", async () => {
     testPrototype(factory.store, plug, body, () => false);
     assert.equal(started.length, 1);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -119,7 +119,7 @@ test("a variant added, or a variant kept, while a persona tests the prototype is
     assert.match(prototypes.desk.waiting("X-1", "B") ?? "", /Keep variant/);
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -146,7 +146,7 @@ test("what waited for a test starts in the order it was asked", async (context) 
     assert.equal(prototypeOf(factory.store.board("X-1"), "B")?.held, undefined);
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -179,7 +179,7 @@ test("what waited for a test is kept on the board and picked up after a restart"
     assert.equal(prototypeOf(factory.store.board("X-1"), "B")?.held, undefined);
   } finally {
     after.prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -215,6 +215,6 @@ test("after a restart, what waited for a test that is over starts at once; a pro
     assert.deepEqual(none, []);
   } finally {
     again.close();
-    factory.close();
+    await factory.close();
   }
 });

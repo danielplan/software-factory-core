@@ -38,7 +38,12 @@ export type Child = {
   on(event: "close", listener: (code: number | null) => void): unknown;
   on(event: "error", listener: (error: Error) => void): unknown;
 };
-export type Start = (executable: string, args: string[], cwd: string) => Child;
+export type Start = (
+  executable: string,
+  args: string[],
+  cwd: string,
+  env?: Record<string, string>,
+) => Child;
 
 // Claude Code's settings for an agent of the factory: no background tasks.
 // A command or helper left in the background woke the conversation again
@@ -50,11 +55,11 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return { ...env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" };
 }
 
-const startClaude: Start = (executable, args, cwd) =>
+const startClaude: Start = (executable, args, cwd, env = {}) =>
   spawn(executable, args, {
     cwd,
     windowsHide: true,
-    env: agentEnv(process.env),
+    env: agentEnv({ ...process.env, ...env }),
   });
 
 type Turn = {
@@ -74,7 +79,8 @@ type Turn = {
 
 type Open = {
   child: Child;
-  // What it was started with: another cwd, model or tool list needs a new one.
+  // What it was started with: another cwd, model, tool list or settings
+  // needs a new one.
   key: string;
   turn: Turn | null;
   idle: NodeJS.Timeout | null;
@@ -109,6 +115,7 @@ export class WarmClaude {
       options.readOnly,
       options.mcp,
       options.alsoMcp,
+      options.env,
     ]);
     let open = this.open.get(id);
     if (open && (open.closed || open.key !== key || open.turn)) {
@@ -156,6 +163,7 @@ export class WarmClaude {
       this.executable,
       claudeArgs({ ...options, onText: options.onText ?? (() => {}) }, true),
       options.cwd,
+      options.env,
     );
     const open: Open = {
       child,

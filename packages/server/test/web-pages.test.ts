@@ -92,7 +92,7 @@ test("a person's link gets a photo of its page at a computer's width, after its 
       /cars\.example\.com\/ev \(read factory\/kobble\/explorations\/X-1\/pictures\/[\w-]+\.png to see the page as it looks on a computer\)/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -175,7 +175,7 @@ test("Doodle puts a web page on the board with what to look at; it is photograph
       /cars\.example\.com does not let other pages show it live, so the card shows a photo of it/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -208,7 +208,7 @@ test("Doodle's add_web_page tool adds the card at once, and the board says what 
       /link-\d+ \(link\): shop\.local, on shop\.local, https:\/\/shop\.local\/prices; look at: Their delivery prices/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

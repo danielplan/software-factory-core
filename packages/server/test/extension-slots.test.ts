@@ -44,7 +44,9 @@ function listeningHost(used: Set<string>): Host {
 test("each of Kobble's extensions reaches only the slots it declares", () => {
   for (const module of KOBBLE_MODULES) {
     const used = new Set<string>();
-    module.serve?.(listeningHost(used));
+    // What it starts (a timer of its own) stops again, so nothing of it
+    // runs on after the test against the stand-in host.
+    module.serve?.(listeningHost(used))?.stop?.();
     const declared: string[] = module.extension.slots;
     assert.deepEqual(
       [...used].filter((slot) => !declared.includes(slot)),

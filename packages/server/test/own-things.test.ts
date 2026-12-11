@@ -122,7 +122,7 @@ test("drawing on empty space opens a sketch card; strokes inside it join it; one
       /place it starts at/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -174,7 +174,7 @@ test("taking a stroke off, and taking a card off with its strokes", async () => 
     );
     assert.ok(!gone.board.things.some((t) => t.kind === "mark"));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -205,7 +205,7 @@ test("a note is placed where it was typed and said to Doodle at once", async () 
       /not something a person adds/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -250,7 +250,7 @@ test("a link is the simple card at once, then gets its page's preview", async ()
     // Doodle hears of it once the preview is in.
     assert.deepEqual(did.at(0)?.things, [simple.id]);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -293,7 +293,7 @@ test("a link whose page shares nothing, is slow or fails keeps the simple card",
       /not something a person adds/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -352,7 +352,7 @@ test("the kobold may move what the team put there, never change or remove it", a
       y: 400,
     });
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -392,7 +392,7 @@ test("Doodle reads the team's things on the board, each card with its picture", 
     // The sketch's strokes are told with the card, not one by one.
     assert.equal(text.match(/\(mark,/g)?.length, 1);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -443,7 +443,7 @@ test("a note is heard at once and taken in once Doodle answered; a stroke waits 
     assert.equal(taken("mark-1"), true);
     assert.equal(taken("sketch-1"), true);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -468,6 +468,6 @@ test("a thing of the team's keeps its kind in the schema's view of the board", a
       .things.map((t) => t.kind);
     assert.ok(kinds.includes("link"));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

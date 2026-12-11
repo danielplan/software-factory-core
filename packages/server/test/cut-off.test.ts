@@ -45,7 +45,7 @@ test("a maker the factory closed on is asked again what it was making", async ()
     dropAsked(project, "X-1", made);
     assert.equal(cutOffAsks(on, () => false)[0]?.change, undefined);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -69,7 +69,7 @@ test("a maker picked up again is told to carry on from its edits", async () => {
     });
     assert.ok(!fresh.includes(CARRY_ON));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -95,6 +95,6 @@ test("the maker keeps a prototype's variant in the page address, never in the ta
     assert.match(asked, /every move inside the app carries `\?variant=`/);
     assert.match(asked, /Never keep it in sessionStorage/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

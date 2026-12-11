@@ -88,6 +88,6 @@ test("people put any other file on the board: shown when safe, else downloaded, 
       !factory.store.board("X-1").things.some((t) => t.id === "file-1"),
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

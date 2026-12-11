@@ -143,7 +143,7 @@ test("its look puts notes under the options, names the fix while Tinker works, a
       409,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -173,7 +173,7 @@ test("Tidy up needs small things on a prototype that is still on the board", asy
     assert.equal(gone.status, 409);
     assert.match(String(gone.body.error), /no longer on the board/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -206,6 +206,6 @@ test("Doodle says where things stand under its answer, once they have settled", 
       ["Who pays the delivery"],
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

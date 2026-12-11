@@ -73,7 +73,7 @@ test("a picture goes with the person's message, and Doodle is told where it is t
     assert.equal(served.status, 200);
     assert.equal(served.headers.get("content-type"), "image/png");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -96,7 +96,7 @@ test("only pictures, at most six, and words or a picture to send", async () => {
       409,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

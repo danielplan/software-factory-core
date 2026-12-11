@@ -200,7 +200,7 @@ test("the hand-off reads the card the kobold wrote", async () => {
     );
     assert.match(made[0] ?? "", /### Product\n- Pay before the basket waits/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

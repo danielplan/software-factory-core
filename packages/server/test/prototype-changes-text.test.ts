@@ -56,6 +56,6 @@ test("a prototype's changes show in the board text, a long chain shortened", asy
     );
     assert.doesNotMatch(long, /change 5/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

@@ -55,6 +55,8 @@ export class PrototypeKeeper {
   // The ones started again after a crash, until someone uses them again.
   private readonly retried = new Set<string>();
   private timer: NodeJS.Timeout | null = null;
+  // The starts again after a crash still waiting; none once it closes.
+  private readonly again = new Set<NodeJS.Timeout>();
 
   constructor(options: KeeperOptions) {
     this.options = options;
@@ -170,6 +172,8 @@ export class PrototypeKeeper {
   close(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    for (const again of this.again) clearTimeout(again);
+    this.again.clear();
   }
 
   private changed(before: VersionRun, after: VersionRun): void {
@@ -210,9 +214,11 @@ export class PrototypeKeeper {
     if (this.retried.has(at)) return;
     if (this.options.mode.runOf(exploration, key).making) return;
     this.retried.add(at);
-    setTimeout(() => {
+    const again = setTimeout(() => {
+      this.again.delete(again);
       this.keep(exploration, key);
     }, AGAIN_AFTER_MS).unref();
+    this.again.add(again);
   }
 
   private tested(run: VersionRun): boolean {

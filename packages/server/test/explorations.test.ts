@@ -65,7 +65,7 @@ test("the list: being explored with the board in small and the kobold's line, wa
     assert.equal(page.talk.messages.length, 3);
     assert.equal(page.talk.pointed, null);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -188,7 +188,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     );
     assert.equal(refused.status, 403);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -219,7 +219,7 @@ test("another idea that comes up, the kobold parks it as an exploration of its o
     );
     assert.ok(view.waiting.some((row) => row.title === "A shared marketplace"));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -355,7 +355,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
       409,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -422,7 +422,7 @@ test("Make builds the option on its branch; Open and Test need the project's sta
       "X-3 has no prototype A.",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -445,7 +445,7 @@ test("a prototype that cannot be pushed stays on this computer, and the board sa
       /^Only on this computer: it could not be shared with the team \(.*not today/s,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -491,7 +491,7 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
       /Handed off as #51\./,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

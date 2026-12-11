@@ -192,7 +192,7 @@ test("Doodle asks with chips under its message; a tap is the person's message, f
       { picked: ["When to refill"] },
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -232,7 +232,7 @@ test("writing something else folds an open question as answered in their own wor
     });
     assert.equal(late.status, 409);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -277,7 +277,7 @@ test("Yes, that's it confirms a statement; nothing else does", async () => {
     assert.deepEqual(folded?.ask?.answered, { picked: ["yes"] });
     assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's it");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -294,7 +294,7 @@ test("a turn that fails drops its question; a refused one is not shown", async (
     assert.match(factory.answers[0]?.[0] ?? "", /2 to 4 short answers/);
     assert.equal(page.talk.messages.at(-1)?.ask, undefined);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

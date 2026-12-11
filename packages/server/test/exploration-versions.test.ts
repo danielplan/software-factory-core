@@ -48,7 +48,7 @@ test("New exploration opens a fresh one at once, waits for the idea, and opens t
     };
     assert.equal(again.id, first.id);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -166,7 +166,7 @@ test("a choice's options are the variants of one prototype, switched outside the
     assert.equal(made().variant, "A");
     assert.equal(made().agreed, true);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
