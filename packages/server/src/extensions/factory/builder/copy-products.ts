@@ -65,6 +65,18 @@ Save each screenshot with the browser in the run's folder, by its full path (\`$
 The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).`;
 }
 
+// The prompt with where its screenshots go, when the turn has a browser.
+export function withScreenshots(
+  prompt: string,
+  copy: string,
+  card: number,
+  browser: unknown,
+): string {
+  return browser
+    ? beforeAnswer(prompt, screenshotsSection(copy, card))
+    : prompt;
+}
+
 // The prompt of a step in a conversation of its own (the feature check),
 // with its copy's products; `resume`: it checked this card before.
 export async function ownStepPrompt(

@@ -11,6 +11,7 @@ import {
   productsSection,
   runsFolderOf,
   screenshotsSection,
+  withScreenshots,
 } from "../src/extensions/factory/builder/copy-products.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
@@ -100,6 +101,9 @@ test("a turn's screenshots go to the run's folder in its copy, by full path", ()
   assert.match(section, /## Your screenshots/);
   assert.ok(section.includes(`\`${join(runs, "issue-7-<what>.png")}\``));
   assert.match(section, /never from the folder your shell is in/);
+  // Only a turn with a browser hears it.
+  assert.equal(withScreenshots("Task", copy, 7, null), "Task");
+  assert.match(withScreenshots("Task", copy, 7, {}), /## Your screenshots/);
 });
 
 test("a project whose factory keeps no runs folder saves in its own runs/", () => {
