@@ -13,6 +13,7 @@
 //   `context/` folder with an index.md, as the template), so skills and
 //   templates written for a company's repository are checked against its
 //   shape;
+// - the factory's branch names (`factory/issue-12`) are not paths;
 // - placeholders (`<area>`, `*`, `{a,b}`, `NNN`, `issue-N`, `…`), spaces,
 //   addresses and commands are skipped;
 // - paths git ignores (settings files, build output) are skipped;
@@ -34,6 +35,8 @@ export const HISTORY = [
   /(^|\/)context\/sources\//,
 ];
 
+const BRANCH = /^(factory\/issue-\d+|proto\/X-\d+|kobble\/upgrade-)/;
+
 export type FileIndex = {
   known: Set<string>;
   projects: string[];
@@ -50,6 +53,10 @@ export function pathIn(code: string): string | null {
     )
   )
     return null;
+  // The factory's own branch names (`factory/issue-12`, `proto/X-3-a`,
+  // `kobble/upgrade-0.15.9`) look like paths, and a project often has a
+  // `factory/` folder.
+  if (BRANCH.test(text)) return null;
   // A single capital letter is a placeholder, as in `branch/issue-N`.
   if (/(^|[/._-])[A-Z]($|[/._-])/.test(text)) return null;
   return text;

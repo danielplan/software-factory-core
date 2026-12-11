@@ -4,7 +4,7 @@
 // ("You've hit your session limit · resets 7:50pm (Europe/Rome)") or, in
 // older versions, as a time stamp ("Claude AI usage limit reached|1763491800").
 
-import { OverLimit, overLimit, Slow } from "../../../refused.ts";
+import { hiccup, OverLimit, overLimit, Slow } from "../../../refused.ts";
 
 const LIMIT = /hit your [\w-]*\s?limit|usage limit reached|rate[_ ]limit/i;
 // "resets 7:50pm (Europe/Rome)", "resets 19:50", "resets 7pm".
@@ -179,6 +179,7 @@ export function pauseOf(error: unknown, now: Date): unknown {
   if (error instanceof OverLimit) return overLimitPause(error.until, now);
   if (error instanceof Error && overLimit(error.message))
     return overLimitPause(null, now);
+  if (error instanceof Error && hiccup(error.message)) return slowPause(now);
   return error;
 }
 

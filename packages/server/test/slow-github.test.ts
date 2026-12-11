@@ -175,3 +175,23 @@ test("a step's error: GitHub slow or over its limit is a pause, anything else st
   const other = new Error("no commits");
   assert.equal(pauseOf(other, now), other);
 });
+
+// Seen on the build line: a 504 from GitHub (record-learnings), its query
+// service failing once (pull request), a dropped connection (fix-checks).
+test("a hiccup at GitHub is slow: the card pauses instead of failing", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  for (const said of [
+    "HTTP 504: Gateway Timeout (https://api.github.com/graphql)",
+    "Something went wrong while executing your query. Please include `A1B2` when reporting this issue.",
+    "error connecting to api.github.com",
+    "fatal: unable to access 'https://github.com/o/r.git/': Could not resolve host: github.com",
+  ]) {
+    assert.throws(() => answer({ code: 1, out: "", err: said }), Slow);
+    const paused = pauseOf(new Error(said), now);
+    assert.ok(paused instanceof Paused && paused.onlyThisCard, said);
+  }
+  assert.throws(
+    () => answer({ code: 1, out: "", err: "HTTP 404: Not Found" }),
+    (error) => error instanceof Refused && !(error instanceof Slow),
+  );
+});

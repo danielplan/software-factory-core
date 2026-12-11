@@ -141,7 +141,9 @@ card instead of looking for a way around it.
    any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
    which gets one more go at what still clashes, and what it cannot settle
    goes back to the team (a run that failed before trying is a failure, not
-   a question). A card that is built already and only needs the newest main
+   a question). A lessons page that clashes (two cards each added a lesson
+   at its end) keeps both sides without asking anyone: only the other files
+   go to Resolve conflicts (`packages/core/src/copies/main-merge.ts`). A card that is built already and only needs the newest main
    (since it was handed over the owner said only Resolve's or Merge's
    words, or merge on green sent it back)
    walks just the runner's steps and their fixers (`catchUpFlow`,
@@ -151,7 +153,9 @@ card instead of looking for a way around it.
    were installed from another lock file (its hash is kept in
    `node_modules/.factory-installed`; `installIfStale` in
    `builder/checks.ts`), so the agent never works on an old install, such
-   as an old Kobble after main pinned a new one. An upgrade card from an
+   as an old Kobble after main pinned a new one. An install that stops on
+   links leading round in a circle (`ELOOP`) removes the copy's
+   `node_modules` folders and installs once more. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
    pins, or a newer one, is said done ("nothing-to-change") and goes to Done
    without a conversation (`builder/upgrade-card.ts`).
@@ -225,7 +229,10 @@ walks the line again on the same branch (Implement starts from the ask) and
 updates the same pull request. Comments written on the pull request start
 nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
-is, and the factory carries on once the limit resets.
+is, and the factory carries on once the limit resets. When GitHub answers late, with
+an error page of its own (500, 502, 503, 504, a query it could not
+finish) or the connection drops, the card is paused for ten minutes the
+same way, never stuck (`hiccup` in `packages/server/src/refused.ts`).
 
 The board is read every five minutes, and at once after the factory's own
 actions. When the code host has live events (`live`), they come as they

@@ -74,7 +74,9 @@ a place of its own, never by editing the core's
   `npm install` at the top sets up:
   - **before a commit:** `software-factory check-format` on the staged
     files, which runs the `format:check` of each product they are in, and
-    `software-factory check-docs` when a page changed;
+    `software-factory check-docs` when a page changed, and a refusal of
+    copies a merge or an edit left behind (`a.md.orig`, `a.md~`,
+    `a_BACKUP_123.md`);
   - **before a push:** `software-factory verify --pushed`, which runs the
     `verify` command of each product changed by the pushed commits no
     remote has yet (a new branch counts only its own). When the builder
