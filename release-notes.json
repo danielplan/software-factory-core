@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.15.29",
+      "date": "2026-12-11",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Updates go through with the size check.",
+            "text": "The size check no longer looks at the skills and records the factory itself writes, so an update's own commit is never refused for a long skill page."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Gli aggiornamenti passano con il controllo delle dimensioni.",
+            "text": "Il controllo delle dimensioni non guarda più le skill e i record che la factory stessa scrive, così il commit di un aggiornamento non viene mai rifiutato per una pagina di skill lunga."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Updates gehen mit der Größenprüfung durch.",
+            "text": "Die Größenprüfung schaut nicht mehr auf die Skills und Einträge, die die Factory selbst schreibt, sodass der Commit eines Updates nie wegen einer langen Skill-Seite abgelehnt wird."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.28",
       "date": "2026-12-11",
       "notes": {
