@@ -38,7 +38,7 @@ import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import { type Running, workingOf } from "./running.ts";
 import { Unplaced } from "./unplaced.ts";
-import { clockOf } from "./usage-limit.ts";
+import { type Pause, pauseWords } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 
 export const EVERY_MS = 5 * 60_000;
@@ -90,8 +90,12 @@ export class BoardWork {
   private readonly on: Record<Lane, boolean>;
   // The jobs under way, by card.
   private readonly running = new Map<number, Running>();
+  // The jobs that ended while the board was being read: what that reading
+  // says of their cards is from before they ended, so they are not taken
+  // again on its word (the next reading sees them as they are).
+  private readonly endedWhileReading = new Set<number>();
   // Claude's usage limit, or GitHub's: no new job starts before then.
-  private pause: { until: Date; why: string } | null = null;
+  private pause: Pause | null = null;
   // Why no new job starts for now (a new Kobble waits for the jobs under
   // way to end); none: jobs start.
   private held: string | null = null;
@@ -110,7 +114,8 @@ export class BoardWork {
       also: alsoBuilding.map(workingOf),
       activity: building?.steps.at(-1) ?? null,
       steps: building?.steps ?? [],
-      problem: this.laneProblem ?? this.held ?? this.pauseWords(),
+      problem:
+        this.laneProblem ?? this.held ?? pauseWords(this.pause, this.now()),
     };
     const waiting = this.waiting();
     return {
@@ -137,15 +142,6 @@ export class BoardWork {
 
   private now(): Date {
     return this.options.now?.() ?? new Date();
-  }
-
-  private paused(): boolean {
-    return (this.pause?.until.getTime() ?? 0) > this.now().getTime();
-  }
-
-  private pauseWords(): string | null {
-    if (!this.paused() || !this.pause) return null;
-    return `Paused until ${clockOf(this.pause.until)}: ${this.pause.why}.`;
   }
 
   // A lane's jobs, by place.
@@ -248,6 +244,7 @@ export class BoardWork {
   }
 
   private async readAndWork(): Promise<void> {
+    this.endedWhileReading.clear();
     try {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
@@ -306,14 +303,15 @@ export class BoardWork {
     this.asking = askingOf(board);
     this.stuck = stuckCards(board);
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
-    const busy = new Set(this.running.keys());
+    const busy = new Set([...this.running.keys(), ...this.endedWhileReading]);
     const decision = this.unplaced.settle(
       decide(board, busy, this.now(), this.options.builder),
       board,
     );
     this.decided = new Set(decision.asks);
     await this.apply(decision);
-    for (const next of this.paused() || this.held ? [] : decision.jobs) {
+    const paused = pauseWords(this.pause, this.now()) !== null;
+    for (const next of paused || this.held ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
       const place = this.on[next.lane] ? this.freePlace(next.lane) : null;
       if (card && place !== null && !this.running.has(next.number))
@@ -359,15 +357,18 @@ export class BoardWork {
           this.options.onChange();
         },
         place,
+        // Set at once, before the card's note goes: a reading meanwhile
+        // starts no other card that could not run either.
+        (pause) => {
+          this.pause = pause;
+        },
       )
-      .then(({ pause }) => {
-        if (pause) this.pause = pause;
-      })
       .catch((error: unknown) => {
         this.laneProblem = `#${String(job.number)}: ${messageOf(error)}`;
       })
       .finally(() => {
         this.running.delete(job.number);
+        this.endedWhileReading.add(job.number);
         this.options.onChange();
         void this.refresh();
       });

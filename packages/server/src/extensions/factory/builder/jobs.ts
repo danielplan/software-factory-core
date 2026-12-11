@@ -32,19 +32,15 @@ import { BuildRun, passedBeforeStop, readRuns } from "./build-runs.ts";
 import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
-import {
-  changedFiles,
-  failedChecksSection,
-  FIX_ROUNDS,
-  type Shell,
-} from "./checks.ts";
+import { changedFiles, FIX_ROUNDS, type Shell } from "./checks.ts";
+import { failedChecksSection } from "./check-report.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
-import { Paused, pauseOf } from "./usage-limit.ts";
+import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
 export type { BuildCopy } from "./turn.ts";
@@ -134,14 +130,16 @@ export class Jobs {
     this.options = options;
   }
 
-  // The job on the card; when Claude's usage limit stops it, the card says
-  // so and the time it may go on is given back.
+  // The job on the card; when Claude's usage limit stops it (or GitHub's),
+  // every card waits: onPause hears it before the card's note goes, so no
+  // other card starts meanwhile, and the pause is given back too.
   async run(
     job: Job,
     card: BoardCard,
     onActivity: (line: string) => void,
     place = 1,
-  ): Promise<{ pause: { until: Date; why: string } | null }> {
+    onPause: (pause: Pause) => void = () => undefined,
+  ): Promise<{ pause: Pause | null }> {
     const at: Place = {
       chat: () => this.options.copies.chat(place),
       build: () => this.options.copies.build(place),
@@ -152,13 +150,16 @@ export class Jobs {
         this.reverted.add(card.number);
     } catch (error) {
       if (!(error instanceof Paused)) throw error;
+      const pause = error.onlyThisCard
+        ? null
+        : { until: error.until, why: error.why };
+      if (pause) onPause(pause);
       // Over GitHub's limit the note may not get through: the card carries
       // on all the same once the pause ends (its last note is "started").
       await this.options.cards
         .comment(card.number, pausedComment(error.text, error.until))
         .catch(() => undefined);
-      if (error.onlyThisCard) return { pause: null };
-      return { pause: { until: error.until, why: error.why } };
+      return { pause };
     }
     return { pause: null };
   }
@@ -263,15 +264,14 @@ export class Jobs {
     }
     const checks =
       walked.step.fixes?.step === "checks" || walked.step.id === "checks";
-    await this.giveUp(
-      card,
-      at,
-      checks
-        ? `The work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`
-        : `${walked.step.name} still finds the work does not do what the card asks, after the rounds it may send it back.`,
-      checks ? "checks-failed" : "failed",
-      walked.report,
-    );
+    const sync = walked.step.id === "sync";
+    let text = `${walked.step.name} still finds the work does not do what the card asks, after the rounds it may send it back.`;
+    if (checks)
+      text = `The work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`;
+    if (sync)
+      text = `Bringing main in still clashes after the rounds of settling it (main kept moving, or the clash needs a person):\n\n${walked.report}`;
+    const note = checks ? "checks-failed" : "failed";
+    await this.giveUp(card, at, text, note, sync ? null : walked.report);
   }
 
   // The card's line; a card built already that only needs the newest main

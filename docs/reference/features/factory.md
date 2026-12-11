@@ -141,9 +141,17 @@ card instead of looking for a way around it.
    any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
    which gets one more go at what still clashes, and what it cannot settle
    goes back to the team (a run that failed before trying is a failure, not
-   a question). A lessons page that clashes (two cards each added a lesson
-   at its end) keeps both sides without asking anyone: only the other files
-   go to Resolve conflicts (`packages/core/src/copies/main-merge.ts`). A card that is built already and only needs the newest main
+   a question). Main may move again while a clash is settled: a second
+   clash gets a second round before the card stops. A lessons page that
+   clashes (two cards each added a lesson at its end; a page of a
+   `lessons/` folder or a `lessons.md`) keeps both sides without asking
+   anyone: only the other files go to Resolve conflicts
+   (`packages/core/src/copies/main-merge.ts`). Before taking a card from
+   To do (`builder/take-guards.ts`): one whose pull request is merged
+   already, with nothing asked since, goes to Done ("nothing-to-change")
+   instead of being built again; one the owner's last comment says was
+   merged into another card ("merged into #12", "duplicate of #12") is not
+   taken, and waits in Backlog, stuck, with a question. A card that is built already and only needs the newest main
    (since it was handed over the owner said only Resolve's or Merge's
    words, or merge on green sent it back)
    walks just the runner's steps and their fixers (`catchUpFlow`,
@@ -194,7 +202,7 @@ card instead of looking for a way around it.
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
    each changed product's checks, the knowledge base's and a team
    extension's checks, then a commit and push through the repository's own
-   git hooks. A check that runs longer than an hour is stopped with all it
+   git hooks ([the builder's checks](factory-checks.md)). A check that runs longer than an hour is stopped with all it
    started (`builder/shell.ts`) and counts as red, so a test waiting on a
    service that no longer answers cannot hold the card in the checks.
    Red goes to **Fix the checks** (`fix-checks`), up to three
@@ -229,10 +237,14 @@ walks the line again on the same branch (Implement starts from the ask) and
 updates the same pull request. Comments written on the pull request start
 nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it
-is, and the factory carries on once the limit resets. When GitHub answers late, with
-an error page (500, 502, 503, 504, an unfinished query), to its CLI or to
-git, or the connection drops, the card pauses ten minutes the same way,
-never stuck (`hiccup`, `gitHiccup` in `packages/server/src/refused.ts`).
+is, no other card starts until the limit resets (the pause holds from the
+moment the job stops, before its note is written), and the factory carries
+on by itself then. A job that ended while the board was being read is not
+taken again on that reading's word: the next reading sees its card as it
+is. When GitHub answers late, with an error page (500, 502, 503, 504, an
+unfinished query), to its CLI or to git, or the connection drops, the card
+pauses ten minutes the same way, never stuck (`hiccup`, `gitHiccup` in
+`packages/server/src/refused.ts`).
 
 The board is read every five minutes, and at once after the factory's own
 actions. When the code host has live events (`live`), they come as they
@@ -282,38 +294,10 @@ it on each card in Building, from that claim: the account's initials and
 name, or "This computer" for this factory's own, with the whole sentence
 on hover (`builder/who-builds.ts`, `factory/built-by.tsx`).
 
-## Checks one at a time
+## The checks
 
-Checks run one at a time on a computer: the cards of one factory and of
-factories side by side wait for each other (a turn file in the computer's
-temporary folder, taken over when the process holding it is gone; the card
-says "Waiting for another card's checks"). Several whole suites at once made
-tests fail by their time limits at random, and builders then asked the owner
-to raise them. A test that fails by its time limit is a builder's to settle
-(`fix-checks`): it runs the test alone, brings main in, and gives the suite a
-time budget for a busy computer; it never asks the owner about it.
-
-## Checks after a fix
-
-When the checks are red, the builder fixes them and the factory checks again,
-up to three rounds. A round after a fix runs only what failed: each failed
-product with its `recheck` command from `product.json` (only the tests that
-failed, such as Playwright's `--last-failed`; its `verify` when it has none),
-and in full only the products changed since the round before (the fix, or the
-newest main brought in). Products that passed and did not change are not run
-again. A recheck that finds no tests to run (the saved list of failed tests is
-empty, so the test tool says "No tests found") is no failure: the factory runs
-that product's `verify` in full at once and uses its result. A recheck that
-reports a failing test stays red. The library, extension, knowledge and record checks run every round.
-The library check counts only the packages the branch adds: a package a
-product already had on the base branch without a row is not the card's to
-settle.
-Browser click-throughs run in one browser (Chromium) in every kit.
-What a turn left running in its copy (a server started to look at the
-product) is stopped when the turn ends and before each round of checks:
-only programs running inside that copy's folder, never another copy's or
-the owner's (`packages/server/src/extensions/factory/builder/leftovers.ts`;
-not on Windows, which has no `lsof`).
+How the checks run, one at a time and again after a fix, and what a refused
+push says: [the builder's checks](factory-checks.md).
 
 ## Stuck cards
 

@@ -32,7 +32,7 @@ test("Factory's line goes from taking the card to the pull request", () => {
   assert.deepEqual(
     view.fixers.map((step) => [step.id, step.fixes]),
     [
-      ["resolve-conflicts", { step: "sync", when: "conflict", rounds: 1 }],
+      ["resolve-conflicts", { step: "sync", when: "conflict", rounds: 2 }],
       ["fix-checks", { step: "checks", when: "red", rounds: 3 }],
     ],
   );
