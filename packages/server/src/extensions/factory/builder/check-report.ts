@@ -1,6 +1,5 @@
-// What the checks that failed said, for the builder and the pull request:
-// the lines that name what failed and the last ones, and the card's section
-// when the builder gives up.
+// What failed checks said, in words for the builder and the card: the lines
+// that name what failed, then each check's last lines.
 
 import type { CheckResult } from "./checks.ts";
 

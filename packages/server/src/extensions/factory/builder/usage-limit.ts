@@ -192,3 +192,12 @@ export function pauseOn(error: string | undefined, now: Date): void {
 export function pausedText(until: Date): string {
   return `Paused: Claude's usage limit is reached. The factory carries on with this card by itself once it resets, at about ${clockOf(until)}. Nothing to do; a comment here makes it try sooner.`;
 }
+
+// Every card waits until then, and why (board-work.ts).
+export type Pause = { until: Date; why: string };
+
+// The Factory page's words while every card waits; null once it is over.
+export function pauseWords(pause: Pause | null, now: Date): string | null {
+  if (!pause || pause.until.getTime() <= now.getTime()) return null;
+  return `Paused until ${clockOf(pause.until)}: ${pause.why}.`;
+}

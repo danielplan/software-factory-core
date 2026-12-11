@@ -17,7 +17,7 @@ import { run } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
-import { pushBranch } from "./branches.ts";
+import { pushBranch, pushProblem } from "./branches.ts";
 import { checksFor, runChecks, type Shell } from "./checks.ts";
 import { WAITING_TURN } from "./checks-turn.ts";
 import type { BoardCard } from "./decide.ts";
@@ -240,7 +240,7 @@ async function revert(
       .length - 1;
   await git("revert", "--no-edit", ...(parents > 1 ? ["-m", "1"] : []), commit);
   const refused = await pushBranch(tools.copy, branch);
-  if (refused !== null) throw new Error(`the git hooks refused it: ${refused}`);
+  if (refused !== null) throw new Error(pushProblem(refused));
   const made = await codeHost.open({
     branch,
     base: await codeHost.baseBranch(),

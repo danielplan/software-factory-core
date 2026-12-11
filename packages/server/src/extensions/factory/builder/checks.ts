@@ -12,8 +12,9 @@ import { join, relative, sep } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
-import { reportOf } from "./check-report.ts";
 import { installIfStale } from "./install.ts";
+import { reportOf } from "./check-report.ts";
+import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import { realShell } from "./shell.ts";
@@ -70,7 +71,8 @@ type CheckOptions = {
   card?: number;
   shell?: Shell;
   onActivity: (line: string) => void;
-  // What the git hooks said when they refused the work; null when it went.
+  // Why the work did not go (who refused it, in their words); null when it
+  // went.
   publish?: () => Promise<string | null>;
   // The round before, when this one checks a fix: only what failed then and
   // the products changed since run again.
@@ -96,18 +98,25 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
         await changedSince(copy, options.earlier.head),
       )
     : all;
+  // The shared packages first: the products check against their builds.
+  const shared = checks.length
+    ? await buildShared(copy, available, options.shell ?? realShell, onActivity)
+    : "";
   const ran = {
-    ...(await runChecks(
-      copy,
-      checks,
-      options.shell,
-      (c) => {
-        onActivity(`Checking ${c.name}: ${c.command}`);
-      },
-      () => {
-        onActivity(WAITING_TURN);
-      },
-    )),
+    ...withReport(
+      await runChecks(
+        copy,
+        checks,
+        options.shell,
+        (c) => {
+          onActivity(`Checking ${c.name}: ${c.command}`);
+        },
+        () => {
+          onActivity(WAITING_TURN);
+        },
+      ),
+      shared,
+    ),
     head,
   };
   let checked = withReport(
@@ -127,9 +136,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     );
   if (!checked.passed || !options.publish) return checked;
   const refused = await options.publish();
-  return refused === null
-    ? checked
-    : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
+  return refused === null ? checked : { passed: false, report: refused };
 }
 
 // The checks for what the branch changed: each product with a changed file

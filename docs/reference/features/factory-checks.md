@@ -1,0 +1,77 @@
+# The builder's checks
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
+
+**Type:** Reference · Answers: how does the builder run a card's checks, and what does it say when the work is not pushed?
+
+## Before the checks
+
+A shared package (the TypeScript package kit's products, with a build
+script) whose code changed since its last build is built first: the
+products that use it check against its build, not its source, so an old
+build would fail them for nothing after main came in
+(`packages/server/src/extensions/factory/builder/shared-builds.ts`). A
+build that fails is a red check like any other.
+
+## The push
+
+Once every check passes, the work is committed and pushed through the
+repository's own git hooks. A push that fails with no word from the hooks
+(a dropped connection, the code host) is tried once more, and what goes to
+Fix the checks says who refused it: the hooks in their own words, the code
+host, or nobody that said why, with git's words (`pushProblem` in
+`builder/branches.ts`). Only a hook's verdict is something to fix in the
+code.
+
+## Checks one at a time
+
+Checks run one at a time on a computer: the cards of one factory and of
+factories side by side wait for each other (a turn file in the computer's
+temporary folder, taken over when the process holding it is gone; the card
+says "Waiting for another card's checks"). Several whole suites at once made
+tests fail by their time limits at random, and builders then asked the owner
+to raise them. A test that fails by its time limit is a builder's to settle
+(`fix-checks`): it runs the test alone, brings main in, and gives the suite a
+time budget for a busy computer; it never asks the owner about it.
+
+## Each copy its own ports and test data
+
+The builder in one copy still runs tests while another copy's checks run, so
+every check and every builder session in a working copy is told which copy
+it is in: `FACTORY_COPY` (its folder), `FACTORY_COPY_NUMBER` (1, 2 …, no
+other copy on the computer has it, across factories too) and `FACTORY_PORT`
+(the first of a hundred ports only that copy uses, from 20000 up). A place is
+a file in the computer's temporary folder naming the copy, and stays the
+copy's while its folder is there. A product turns them into the settings its
+own tests read with `checkEnv` in its `product.json`: `"{port}"`,
+`"{port+1}"` …, `"{number}"` and `"{copy}"` are filled in, for example
+`{ "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }`.
+Browser tests that read `E2E_PORT` (the React web app starter's
+`playwright.config.ts`) get the copy's `{port}` without a `checkEnv`; the
+owner's own checkout gets none of these and keeps the product's defaults. Where it lives:
+`packages/server/src/extensions/factory/builder/copy-env.ts`, checked by
+`copy-env.test.ts` (and `warm-env.test.ts` in the core). A builder whose
+tests meet a taken port or another copy's test data gives the product its `checkEnv`
+(`fix-checks`) instead of waiting.
+
+## Checks after a fix
+
+When the checks are red, the builder fixes them and the factory checks again,
+up to three rounds. A round after a fix runs only what failed: each failed
+product with its `recheck` command from `product.json` (only the tests that
+failed, such as Playwright's `--last-failed`; its `verify` when it has none),
+and in full only the products changed since the round before (the fix, or the
+newest main brought in). Products that passed and did not change are not run
+again. A recheck that finds no tests to run (the saved list of failed tests is
+empty, so the test tool says "No tests found") is no failure: the factory runs
+that product's `verify` in full at once and uses its result. A recheck that
+reports a failing test stays red. The library, extension, knowledge and record checks run every round.
+The library check counts only the packages the branch adds: a package a
+product already had on the base branch without a row is not the card's to
+settle.
+Browser click-throughs run in one browser (Chromium) in every kit.
+What a turn left running in its copy (a server started to look at the
+product) is stopped when the turn ends and before each round of checks:
+only programs running inside that copy's folder, never another copy's or
+the owner's (`packages/server/src/extensions/factory/builder/leftovers.ts`;
+not on Windows, which has no `lsof`).

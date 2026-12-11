@@ -17,8 +17,10 @@ import {
   commitLeft,
   publishBranch,
   pushBranch,
+  pushProblem,
 } from "../src/extensions/factory/builder/branches.ts";
 import { githubOriginProblem as originProblem } from "../src/extensions/github/code-host.ts";
+import { Slow } from "../src/refused.ts";
 
 // The builder's work goes on the card's branch: a settings file left over
 // (an untracked .env.test) is nothing to commit, so the work still goes.
@@ -143,4 +145,67 @@ test("the commit the checks just passed is named to the push, so its hook does n
   writeFileSync(join(folder, "app.ts"), "export const a = 3;\n");
   assert.equal(await publishBranch(folder, { number: 10, title: "B" }), null);
   assert.equal(readFileSync(seen, "utf8").trim(), "");
+});
+
+test("a push that fails with no word from the hooks is tried again, and never called the hooks' verdict", async () => {
+  const { folder, origin } = copy();
+  const tries = join(folder, "..", "tries");
+  writeFileSync(tries, "");
+  const hook = join(folder, ".git", "hooks", "pre-push");
+  // Fails silently once (a dropped connection, a branch that moved), then
+  // lets the push through.
+  writeFileSync(
+    hook,
+    `#!/bin/sh\necho x >> "${tries}"\n[ "$(wc -l < "${tries}")" -gt 1 ]\n`,
+  );
+  chmodSync(hook, 0o755);
+  writeFileSync(join(folder, "app.ts"), "export const a = 4;\n");
+
+  assert.equal(await publishBranch(folder, { number: 11, title: "C" }), null);
+  assert.equal(
+    git(origin, "rev-parse", "factory/issue-11"),
+    git(folder, "rev-parse", "HEAD"),
+  );
+
+  // Failing every time: git's own words only, said as such.
+  writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+  writeFileSync(join(folder, "app.ts"), "export const a = 5;\n");
+  const silent =
+    (await publishBranch(folder, { number: 11, title: "D" })) ?? "";
+  assert.match(silent, /no git hook said why/);
+  assert.match(silent, /tried twice/);
+  assert.doesNotMatch(silent, /The git hooks refused it/);
+
+  writeFileSync(hook, '#!/bin/sh\necho "2 tests failed" >&2\nexit 1\n');
+  assert.match(
+    (await publishBranch(folder, { number: 11, title: "E" })) ?? "",
+    /^The git hooks refused it:[\s\S]*2 tests failed/,
+  );
+});
+
+test("a push the code host turned down is said as the host's refusal", () => {
+  const said = pushProblem(
+    "To github.com:o/r.git\n ! [remote rejected] HEAD -> factory/issue-3 (protected branch hook declined)\nerror: failed to push some refs to 'github.com:o/r.git'",
+  );
+  assert.match(said, /^The code host refused the push, not the git hooks/);
+  assert.match(said, /protected branch hook declined/);
+});
+
+test("GitHub not answering a push is Slow; a product's own error page in the hooks stays a refusal", async () => {
+  const { folder } = copy();
+  const hook = (words: string) => {
+    const path = join(folder, ".git", "hooks", "pre-push");
+    writeFileSync(path, `#!/bin/sh\necho "${words}" >&2\nexit 1\n`);
+    chmodSync(path, 0o755);
+  };
+  hook(
+    "fatal: unable to access 'https://github.com/o/r.git/': The requested URL returned error: 502",
+  );
+  await assert.rejects(pushBranch(folder, "factory/issue-10"), Slow);
+
+  hook("sign-in page shows 502 Bad Gateway: 1 test failed");
+  assert.match(
+    (await pushBranch(folder, "factory/issue-10")) ?? "",
+    /1 test failed/,
+  );
 });
