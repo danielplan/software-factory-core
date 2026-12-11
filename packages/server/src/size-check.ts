@@ -9,7 +9,10 @@
 // touches it moves a part out first, so big files only shrink.
 //
 // The pre-commit hook gives it the staged files (lefthook.yml); it reads
-// what is staged and compares it with the last commit.
+// what is staged and compares it with the last commit. A commit that finishes
+// a merge has two last commits: a file passes when it passes against either,
+// so what main brought in (already checked there) doesn't count as the
+// card's growth.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -24,10 +27,12 @@ export const CODE_LINES = 400;
 export const LINE_CHARACTERS = 300;
 
 // The versions of a file to compare: what the commit would hold, and what
-// the last commit held (undefined: a new file).
+// the last commit held (undefined: a new file); in a merge, also what the
+// branch being merged in holds.
 export type Versions = (file: string) => {
   now: string | undefined;
   before: string | undefined;
+  merged?: { theirs: string | undefined };
 };
 
 const CODE = new Set([
@@ -175,12 +180,16 @@ function gitVersions(root: string): Versions {
       return undefined;
     }
   };
+  const merging = show("MERGE_HEAD") !== undefined;
   return (file) => {
     const onDisk = resolve(root, file);
     const now =
       show(`:${file}`) ??
       (existsSync(onDisk) ? readFileSync(onDisk, "utf8") : undefined);
-    return { now, before: show(`HEAD:${file}`) };
+    const before = show(`HEAD:${file}`);
+    return merging
+      ? { now, before, merged: { theirs: show(`MERGE_HEAD:${file}`) } }
+      : { now, before };
   };
 }
 
@@ -200,8 +209,13 @@ export function checkSizeHere(
   const problems = files
     .map((file) => relative(root, resolve(from, file)).split("\\").join("/"))
     .flatMap((file) => {
-      const { now, before } = read(file);
-      return now === undefined ? [] : sizeProblems(file, now, before);
+      const { now, before, merged } = read(file);
+      if (now === undefined) return [];
+      const problems = sizeProblems(file, now, before);
+      if (problems.length === 0 || !merged) return problems;
+      return sizeProblems(file, now, merged.theirs).length === 0
+        ? []
+        : problems;
     });
   if (problems.length === 0) return 0;
   out("Files stay small, so parallel pull requests don't collide:");
