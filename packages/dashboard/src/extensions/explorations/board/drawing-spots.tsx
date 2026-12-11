@@ -1,7 +1,8 @@
 // A spot in a drawing still open for the team: marked quietly where it is
-// open, a dashed slot with its question, like an empty space still to fill.
-// The board is only clicked: Doodle asks the question in the chat's
+// open, a dashed slot naming what is open, like an empty space still to
+// fill. The board never asks: Doodle asks the question once, in the chat's
 // question box, and redraws the drawing with the answer (decision 0068).
+// An older drawing's open was the question itself: its question mark goes.
 
 import { CircleDashed } from "lucide-react";
 
@@ -17,7 +18,7 @@ export function OpenSpot({
   fallback?: string;
   className?: string;
 }>) {
-  const question = open ?? fallback;
+  const question = (open ?? fallback).trim().replace(/\?$/, "").trimEnd();
   if (!question) return null;
   return (
     <span

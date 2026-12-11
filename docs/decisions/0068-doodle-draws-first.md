@@ -35,10 +35,12 @@ Chosen: Doodle draws first, on the board.
   before and after, the data kept, a play-through. Doodle sends a few short words;
   the board draws them, with pictograms on storyboard panels and timeline
   points.
-- The board is only clicked; words go in the chat. **Decisions are shown
-  on the board and asked in the chat's question box**: a drawing marks
-  its open spots quietly, and Doodle asks each spot's question there, one
-  at a time. **Looks right** in the drawing's bar agrees with it as
+- The board is only clicked; words go in the chat. **Every question is
+  asked in one place, never both** (changed 11 Dec 2026: the team saw the
+  same question on the board and in the chat): a choice between ways is
+  picked on the board and not asked in the chat; anything else is asked in
+  the chat's question box, while its drawing only names what is still open
+  in a few words, never the question. **Looks right** in the drawing's bar agrees with it as
   drawn.
 - What Doodle does shows step by step in the chat, each step with what it
   was about (the drawing's title, the file read), open while it works.

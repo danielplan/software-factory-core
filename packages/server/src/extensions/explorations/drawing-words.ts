@@ -60,7 +60,7 @@ function screenWords(screen: Pick<Screen, "screen" | "parts">): string {
   return `${screen.screen}: ${parts.join(" | ")}`;
 }
 
-// A spot still open, with its question.
+// A spot still open, with what is open.
 function openWords(open: string | undefined) {
   return open ? ` [OPEN: ${open}]` : "";
 }
