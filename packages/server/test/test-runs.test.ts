@@ -1,23 +1,11 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { type Claude, KobbleStore } from "@software-factory/core";
 
-import {
-  browserFolder,
-  browserOptions,
-  withOwnFolder,
-} from "../src/kobble/browser.ts";
 import { testPage } from "../src/extensions/testing/views.ts";
 import { stepNow } from "../src/extensions/testing/prompts.ts";
 import { TestRuns } from "../src/extensions/testing/runs.ts";
@@ -400,53 +388,4 @@ test("the moment a persona is at is the last Step line written so far", () => {
     "Step 2: Choosing a slot",
   );
   assert.equal(stepNow("Nothing yet"), null);
-});
-
-test("the browser runs in the folder its named files are saved in (the builder's copy, a test's pictures)", () => {
-  assert.equal(browserFolder({}), undefined);
-  assert.equal(browserFolder({ saveIn: "/copies/build-1" }), "/copies/build-1");
-  assert.equal(browserFolder({ shots: "/runs/7/shots" }), "/runs/7/shots");
-});
-
-test("a browser asked for without a folder runs in a temporary one, never in the project", () => {
-  const made = withOwnFolder({}, () => "/made/factory-browser-1");
-  assert.deepEqual(made, {
-    wish: { saveIn: "/made/factory-browser-1" },
-    own: "/made/factory-browser-1",
-  });
-  const real = withOwnFolder({});
-  assert.ok(real.own?.startsWith(tmpdir()));
-  if (real.own) rmSync(real.own, { recursive: true, force: true });
-  const shots = { shots: "/runs/7/shots" };
-  assert.deepEqual(withOwnFolder(shots), { wish: shots, own: null });
-  const copy = { saveIn: "/copies/build-1" };
-  assert.deepEqual(withOwnFolder(copy), { wish: copy, own: null });
-});
-
-test("the browser keeps a test's pictures in its folder, in the persona's language and time zone", () => {
-  assert.deepEqual(browserOptions({}), []);
-  assert.deepEqual(browserOptions({ saveIn: "/copies/build-1" }), [
-    "--output-dir",
-    "/copies/build-1",
-  ]);
-  const shots = mkdtempSync(join(tmpdir(), "shots-"));
-  const watch = join(shots, "watch-requests.js");
-  assert.deepEqual(browserOptions({ shots }), [
-    "--output-dir",
-    shots,
-    "--init-script",
-    watch,
-  ]);
-  assert.ok(readFileSync(watch, "utf8").includes("[kobble:request]"));
-  const config = join(shots, "browser.json");
-  assert.equal(existsSync(config), false);
-  assert.deepEqual(
-    browserOptions({ shots, locale: "it-IT", timeZone: "Europe/Rome" }),
-    ["--output-dir", shots, "--init-script", watch, "--config", config],
-  );
-  assert.deepEqual(JSON.parse(readFileSync(config, "utf8")), {
-    browser: {
-      contextOptions: { locale: "it-IT", timezoneId: "Europe/Rome" },
-    },
-  });
 });

@@ -6,11 +6,12 @@
 // on a free port.
 
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { FACTORY_FOLDER } from "@software-factory/core";
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
 import { NPX } from "../programs.ts";
@@ -166,7 +167,8 @@ export function browserFolder(wish: BrowserWish): string | undefined {
 // The options for the wish: the screenshots' folder, and a configuration
 // file (written in that folder) with the language and time zone.
 export function browserOptions(wish: BrowserWish): string[] {
-  if (!wish.shots) return wish.saveIn ? ["--output-dir", wish.saveIn] : [];
+  if (!wish.shots)
+    return wish.saveIn ? ["--output-dir", ownFilesIn(wish.saveIn)] : [];
   // The failed requests reported to the console (request-watch.ts).
   const watch = join(wish.shots, "watch-requests.js");
   writeFileSync(watch, REQUEST_WATCH);
@@ -182,6 +184,17 @@ export function browserOptions(wish: BrowserWish): string[] {
     JSON.stringify({ browser: { contextOptions: context } }, null, 2),
   );
   return [...options, "--config", config];
+}
+
+// Where the browser writes what nobody named (its page-*.yml snapshots,
+// a screenshot without a name): in a copy with a factory folder, the
+// builders' scratch folder, which git ignores, so they do not pile up at
+// the project's top; elsewhere the folder itself. A file named by its
+// path in the copy still lands there: the copy is the browser's workspace.
+export function ownFilesIn(folder: string): string {
+  return existsSync(join(folder, FACTORY_FOLDER))
+    ? join(folder, FACTORY_FOLDER, "scratch", "browser")
+    : folder;
 }
 
 async function answering(url: string): Promise<void> {
