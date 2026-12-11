@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
@@ -20,6 +20,16 @@ for (const name of [
   "GIT_PREFIX",
 ])
   delete process.env[name];
+
+// The copies the tests make take their places (copy-env.ts) in a folder of
+// this run's own, removed at the end, never in the computer's: those copies
+// stay in the temporary folder and would hold every place a real factory
+// on this computer needs.
+const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
+process.env.KOBBLE_COPY_PLACES = places;
+after(() => {
+  rmSync(places, { recursive: true, force: true });
+});
 
 // A test that starts programs stops them, also when it fails: programs left
 // running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)
