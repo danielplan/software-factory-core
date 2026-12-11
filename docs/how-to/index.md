@@ -17,5 +17,7 @@
 - [Embed the factory in another app](embed-the-factory-in-another-app.md):
   start a project's factory headless, with kits and extensions of the app's
   own.
+- [Run the factory on a Linux server](run-the-factory-on-a-server.md): a
+  service that builds day and night while the team explores elsewhere.
 - [Maintain the knowledge base](maintain-the-knowledge-base.md): where a fact
   goes, and how a page is written.

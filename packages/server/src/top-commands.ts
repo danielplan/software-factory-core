@@ -17,6 +17,7 @@ import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
 import { rulesHere } from "./rules-command.ts";
+import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
 import { checkSizeHere } from "./size-check.ts";
 import { checkFormatHere, verifyHere, verifyPushed } from "./verify-command.ts";
 
@@ -141,6 +142,20 @@ const COMMANDS = new Map<string, Command>([
       options: { new: { type: "boolean" } },
       answer: (from, _rest, out, values) =>
         appTokenHere(from, values.new === true, out),
+    },
+  ],
+  [
+    "server",
+    {
+      usage: SERVER_USAGE,
+      options: { port: { type: "string" } },
+      answer: (from, rest, out, values) =>
+        serverCommand(
+          from,
+          rest,
+          typeof values.port === "string" ? values.port : undefined,
+          out,
+        ),
     },
   ],
   [
