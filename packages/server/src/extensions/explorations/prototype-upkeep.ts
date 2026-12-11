@@ -47,7 +47,7 @@ export function upkeepText(why: string): string {
 // heard at once (two prototypes failing as the factory starts) are filed
 // one after the other, and the card it filed last, open until the board
 // lists it done (the board's list can lag a moment behind a new card).
-// Santelmo got two cards, #152 and #153, two seconds apart.
+// One factory got two cards for one failure, two seconds apart.
 export type UpkeepMemory = { queue: Promise<unknown>; filed: number | null };
 
 export const newUpkeepMemory = (): UpkeepMemory => ({
