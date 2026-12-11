@@ -17,6 +17,7 @@ import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installIfStale, installProblem } from "./install.ts";
+import { withProducts } from "./copy-products.ts";
 import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
@@ -145,10 +146,14 @@ export class BuildLine {
       id: randomUUID(),
       resume: false,
     };
-    const prompt = stepPrompt(this.tools.card, step, input, {
-      own: true,
-      again: conversation.resume,
-    });
+    const prompt = withProducts(
+      stepPrompt(this.tools.card, step, input, {
+        own: true,
+        again: conversation.resume,
+      }),
+      (await this.tools.at.build()).path,
+      this.tools.available,
+    );
     const answer = await this.tools.agent(prompt, { ...conversation });
     this.own.set(step.id, { ...conversation, resume: true });
     return outcomeOf(answer);

@@ -38,6 +38,12 @@ export function withGuides(prompt: string, guides: Guide[]): string {
 The team's extensions add these to your instructions. Read each one before you start and follow it:
 
 ${list}`;
+  return beforeAnswer(prompt, section);
+}
+
+// The prompt with a section before its answer's; unchanged without one.
+export function beforeAnswer(prompt: string, section: string): string {
+  if (section === "") return prompt;
   const at = prompt.lastIndexOf("## Your answer");
   return at < 0
     ? `${prompt}\n\n${section}`

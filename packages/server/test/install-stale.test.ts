@@ -10,7 +10,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { Shell } from "../src/extensions/factory/builder/checks.ts";
+import {
+  runChecks,
+  type Shell,
+} from "../src/extensions/factory/builder/checks.ts";
 import { installIfStale } from "../src/extensions/factory/builder/install.ts";
 
 // A copy's packages follow its lock file: installed when missing, and again
@@ -97,4 +100,29 @@ test("an install stopped by a link loop starts afresh once, without the old pack
   assert.equal(done.ok, true);
   assert.deepEqual(seen, [true, false]);
   rmSync(copy, { recursive: true, force: true });
+});
+
+test("a check whose command is missing installs the copy's packages afresh and runs once more", async () => {
+  const copy = mkdtempSync(join(tmpdir(), "install-"));
+  writeFileSync(join(copy, "package-lock.json"), "{}");
+  const ran: string[] = [];
+  // The first install left the program out; the second brings it.
+  const shell: Shell = (cwd, command) => {
+    ran.push(command);
+    if (command === "npm ci") return Promise.resolve({ ok: true, output: "" });
+    return Promise.resolve(
+      ran.filter((one) => one === "npm ci").length < 2
+        ? { ok: false, output: "sh: run-p: command not found" }
+        : { ok: true, output: "" },
+    );
+  };
+  // Installed before (its stamp says so), yet the command is not there.
+  await installIfStale(copy, copy, shell);
+  const outcome = await runChecks(
+    copy,
+    [{ name: "Shop", folder: copy, command: "run-p check:*" }],
+    shell,
+  );
+  assert.equal(outcome.passed, true);
+  assert.deepEqual(ran, ["npm ci", "run-p check:*", "npm ci", "run-p check:*"]);
 });

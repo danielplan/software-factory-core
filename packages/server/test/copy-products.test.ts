@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { allKits } from "@software-factory/kits";
+
+import { productsSection } from "../src/extensions/factory/builder/copy-products.ts";
+import { beforeAnswer } from "../src/extension-guides.ts";
+import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
+
+// The feature check is told its copy's products, how to start them and
+// where they answer, so it never goes looking for servers (#381).
+
+const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
+
+function copyWithShop(): string {
+  const copy = mkdtempSync(join(tmpdir(), "copy-products-"));
+  const shop = join(copy, "shop");
+  mkdirSync(join(copy, "factory"), { recursive: true });
+  mkdirSync(shop, { recursive: true });
+  writeFileSync(
+    join(copy, "factory", "factory.json"),
+    JSON.stringify({
+      name: "Beta",
+      kits: ["react-web-app"],
+      products: ["shop"],
+    }),
+  );
+  writeFileSync(
+    join(shop, "product.json"),
+    JSON.stringify({
+      id: "shop",
+      name: "Shop",
+      kind: "react-web-app",
+      port: 4711,
+    }),
+  );
+  return copy;
+}
+
+test("a step that tries the product is told each product's command, folder and address", () => {
+  const section = productsSection(copyWithShop(), available);
+  assert.match(section, /## Your copy's products/);
+  assert.match(section, /\*\*Shop\*\*/);
+  assert.match(section, /npm run dev/);
+  assert.match(section, /`shop`/);
+  assert.match(section, /http:\/\/127\.0\.0\.1:4711/);
+  assert.match(section, /never read the factory's settings/);
+  const prompt = beforeAnswer("Task\n\n## Your answer\n\nEnd.", section);
+  assert.ok(
+    prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
+  );
+});
+
+test("a copy whose factory cannot be read, or has no products, adds nothing", () => {
+  const empty = mkdtempSync(join(tmpdir(), "copy-products-"));
+  assert.equal(productsSection(empty, available), "");
+  assert.equal(beforeAnswer("Task", ""), "Task");
+});

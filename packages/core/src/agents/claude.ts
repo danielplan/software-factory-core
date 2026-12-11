@@ -16,6 +16,20 @@ const DISALLOWED = [
 ];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
+// What every agent may run without Claude Code's auto mode judging it:
+// reading the board's cards, which its guides ask for. Its judge refused a
+// card read chained to reading a skill page (#348).
+const ALLOWED = [
+  "Bash(npx software-factory card show *)",
+  "Bash(npx software-factory card list)",
+  "Bash(npx software-factory card list *)",
+];
+// And an agent that changes its copy: committing there, which the build
+// line expects of it. The judge refused committing a new test as
+// "undermining oversight" (#273); the owner reviews every commit in the
+// pull request, and the factory's checks run before anything is pushed.
+const ALLOWED_WRITING = ["Bash(git add *)", "Bash(git commit *)"];
+
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 export type Mcp = {
@@ -83,7 +97,8 @@ export function claudeArgs(options: RunOptions, input = false): string[] {
     args.push(...mcpArgs([options.mcp, ...(options.alsoMcp ?? [])]));
   if (options.editFolder) args.push("--add-dir", options.editFolder);
   args.push(...conversationArgs(options));
-  // The prompt arrives on standard input, so the tool list can come last.
+  // The prompt arrives on standard input, so the tool lists can come last.
+  args.push("--allowedTools", ...allowedFor(options));
   args.push("--disallowedTools", ...disallowed);
   return args;
 }
@@ -106,7 +121,20 @@ function conversationArgs(options: RunOptions): string[] {
   return args;
 }
 
-// The one MCP server, with its tools allowed without asking.
+// What it may do without asking: its MCP servers' tools (one argument,
+// first) and the commands above.
+function allowedFor(options: RunOptions): string[] {
+  const servers = options.mcp ? [options.mcp, ...(options.alsoMcp ?? [])] : [];
+  return [
+    ...(servers.length > 0
+      ? [servers.map(({ name }) => `mcp__${name}`).join(",")]
+      : []),
+    ...ALLOWED,
+    ...(options.readOnly ? [] : ALLOWED_WRITING),
+  ];
+}
+
+// The MCP servers, and no other.
 function mcpArgs(servers: Mcp[]) {
   const mcpServers = Object.fromEntries(
     servers.map(({ name, url, headers }) => [
@@ -118,8 +146,6 @@ function mcpArgs(servers: Mcp[]) {
     "--mcp-config",
     JSON.stringify({ mcpServers }),
     "--strict-mcp-config",
-    "--allowedTools",
-    servers.map(({ name }) => `mcp__${name}`).join(","),
   ];
 }
 

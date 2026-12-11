@@ -26,8 +26,8 @@ is: **is this what the team agreed, and does it hold up in the product?**
 1. **Read first.** The card, the run file (its plan and the builder's
    notes) and the branch's changes (`git diff` against the base branch).
    Know what changed before you look at it.
-2. **Start the product** the way the factory does, on your copy's ports,
-   with real-looking data. Use a browser (Playwright) to try it; keep a
+2. **Start the product** with the command and at the address your prompt
+   lists for your copy's products, with real-looking data. Use a browser (Playwright) to try it; keep a
    screenshot of each situation you judge, saved in the run's folder of
    your copy (`runs/<card>-<situation>.png`), never in a temporary folder.
 3. **The bigger picture first.**
@@ -47,6 +47,14 @@ is: **is this what the team agreed, and does it hold up in the product?**
    product's catalogue; errors in the browser's console or failed requests.
    Weigh each one: report what a person using the product would notice or
    be slowed by, not what only a ruler would.
+5. **What needs a key your copy lacks** (an AI service's answer, a
+   payment): your copy has only the stand-ins of the examples, never the
+   owner's keys, so do not look for one. Check what the product does
+   around it: what it would send (the instructions and data it puts
+   together), how it handles an answer, through the product's tests that
+   stand in for the service where it has them, and what a person sees
+   while the key is not set. In the Result, say what was not tried live
+   and how the owner tries it with their key.
 
 ## What you decide
 

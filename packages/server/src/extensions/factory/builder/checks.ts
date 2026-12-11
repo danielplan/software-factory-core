@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
-import { installIfStale } from "./install.ts";
+import { installIfStale, runOnce } from "./install.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import { realShell } from "./shell.ts";
@@ -333,7 +333,7 @@ async function runEach(
       results.push({ ...check, ...install });
       continue;
     }
-    const first = await shell(check.folder, check.command);
+    const first = await runOnce(copy, check, shell);
     if (!first.ok && check.full !== undefined && NO_TESTS.test(first.output)) {
       const { full, ...rest } = check;
       results.push({

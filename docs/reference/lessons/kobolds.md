@@ -27,6 +27,16 @@
   off (`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`), so every command ends inside
   its turn, and a conversation that starts a turn nobody asked for is
   closed.
+- **Sessions refused what their guides asked for.** Claude Code's auto
+  mode judged a commit of a new test "undermining oversight", and refused a
+  card read chained to reading a skill page; the feature check probed the
+  factory's settings and ports to find servers and was refused (core issues
+  #273, #348, #381). Keep: what the build line expects is allowed outright
+  (`git add`, `git commit`, `card show`, `card list`; `ALLOWED` in
+  `packages/core/src/agents/claude.ts`), the feature check's prompt lists
+  its copy's products with their commands and addresses
+  (`builder/copy-products.ts`), and what a session can do is in the
+  factory skill's `session.md`. A check whose command is missing (exit 127) installs the copy's packages afresh and runs once more (#353).
 - **Sieve looked stuck.** The page showed Sieve "Sorting 2 new signals"
   for as long as new signals waited, though nothing sorted them then: a
   person did (Fix, Explore, Dismiss). Since decision 0052 Sieve goes through
