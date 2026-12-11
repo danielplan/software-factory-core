@@ -21,6 +21,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
+import { PartPhone } from "./part-phone";
+
 // One part, compact: its light, name and Open link, what it is doing, its
 // buttons, and its problem below; its frame tells how it is. A `tag`, when
 // given, sits in the header row right after the name, on the same line (the
@@ -130,7 +132,7 @@ function PartProblem({
 }
 
 // Start (or Try again after a problem), Restart and Stop, as the part
-// allows.
+// allows, and a phone app's On your phone while it runs.
 function PartButtons({
   part,
   onPress,
@@ -138,7 +140,7 @@ function PartButtons({
   const press = (action: string) => () =>
     onPress(`/api/parts/${encodeURIComponent(part.id)}/${action}`);
   const t = useTranslation().t;
-  if (!part.canStart && !part.canStop) return null;
+  if (!part.canStart && !part.canStop && !part.phone) return null;
   const look = "h-7 rounded-lg px-2.5 text-xs font-normal";
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -162,6 +164,7 @@ function PartButtons({
           </Button>
         </>
       )}
+      <PartPhone part={part} />
     </div>
   );
 }

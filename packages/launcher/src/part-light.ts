@@ -24,6 +24,9 @@ export type PartView = {
   step: string | null;
   problem: Problem | null;
   link: string | null;
+  // Where the owner's phone opens it (Expo Go), while it runs and devices
+  // on the network are let in; none otherwise.
+  phone: string | null;
   canStart: boolean;
   canStop: boolean;
   // Started outside the factory: it runs, but the factory cannot stop it.
@@ -82,6 +85,7 @@ export function viewOf(
   part: Part,
   inner: PartLight,
   link: string | null,
+  port: number | null = null,
 ): PartView {
   return {
     id: part.id,
@@ -95,6 +99,7 @@ export function viewOf(
     step: inner.step,
     problem: inner.problem,
     link,
+    phone: phoneOf(part, inner, port),
     // A part that starts with others has no buttons, but can be tried
     // again after a problem.
     canStart:
@@ -108,4 +113,18 @@ export function viewOf(
       Boolean(inner.program || inner.starting),
     outside: inner.outside,
   };
+}
+
+// The address a phone opens a running phone app at, in Expo Go: this
+// computer's address on the network, which the factory gives its programs
+// in FACTORY_LAN_HOST when it lets devices in (server/src/app/reach.ts).
+export function phoneOf(
+  part: Part,
+  inner: PartLight,
+  port: number | null,
+  host = process.env.FACTORY_LAN_HOST,
+): string | null {
+  if (part.phone !== "expo-go" || inner.light !== "running") return null;
+  if (!host || port === null) return null;
+  return `exp://${host}:${String(port)}`;
 }

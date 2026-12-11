@@ -24,6 +24,14 @@ settings may also name another part's port (`{port:<part>}`) or address
 (`{address:<part>}`), filled in as it starts
 (`packages/core/src/parts/addresses.ts`).
 
+A phone app (an Expo app, `phone: "expo-go"` on its part) also has **On
+your phone** while it runs and the factory lets devices on the network in
+(not with `--local`): a QR code of `exp://<this computer>:<port>`, which the
+phone's camera opens in Expo Go (`phoneOf` in
+`packages/launcher/src/part-light.ts`, the code in
+`packages/server/src/served-parts.ts`). The app reaches its backend from the
+phone only if its own settings name an address the phone can reach.
+
 The launcher starts a part, waits until it answers, keeps its light, and
 stops it. A part's problem is shown with its title in the team's language.
 
@@ -38,6 +46,6 @@ stops it. A part's problem is shown with its title in the team's language.
 
 ## Checked and not checked
 
-Checked by tests: the launcher and the parts, their addresses and
-`BACKEND_URL` (`packages/launcher/test/`, `packages/core/test/parts.test.ts`),
+Checked by tests: the launcher and the parts, their addresses,
+`BACKEND_URL` and a phone app's address (`packages/launcher/test/`, `packages/core/test/parts.test.ts`),
 the map's columns and lines (`packages/dashboard/test/system-map.test.ts`).

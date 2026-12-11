@@ -46,7 +46,10 @@
     "tryAgain": "Riprova",
     "start": "Avvia",
     "restart": "Riavvia",
-    "stop": "Ferma"
+    "stop": "Ferma",
+    "phone": "Sul telefono",
+    "phoneTitle": "Apri {{name}} sul telefono",
+    "phoneAbout": "Inquadra il codice con la fotocamera del telefono. L'app si apre in Expo Go (da installare una volta dall'App Store o da Google Play) e cambia lì appena cambia il suo codice. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer."
   },
   "problems": {
     "portElsewhere": "L'indirizzo {{port}} è usato da un programma di un'altra cartella",
