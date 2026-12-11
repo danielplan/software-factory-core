@@ -106,6 +106,8 @@ export type Cards = {
   // Puts the account the factory runs as on the card (an assignee where it
   // is tracked), so the board shows which factory builds it.
   assign?: (number: number) => Promise<void>;
+  // Takes that account off the card again, once its build let go of it.
+  unassign?: (number: number) => Promise<void>;
   // Puts these labels on the card as well (made where they are tracked and
   // missing), keeping the ones it has: another program's own labels, such as
   // the build line a card is built on ("line: short").

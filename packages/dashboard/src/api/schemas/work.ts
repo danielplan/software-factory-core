@@ -48,6 +48,10 @@ export const cardViewSchema = z.object({
   type: z.enum(["bug", "feature", "improvement"]).nullable().optional(),
   stuck: z.boolean().optional(),
   unfinished: z.boolean().optional(),
+  builtBy: z
+    .object({ who: z.string(), here: z.boolean() })
+    .nullable()
+    .optional(),
   held: z.string().nullable().optional(),
   hint: z.boolean().optional(),
 }) satisfies z.ZodType<ServedCard>;

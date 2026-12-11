@@ -335,9 +335,10 @@ export class BoardWork {
         await cards.comment(c.number, markComment(c.body, c.note));
   }
 
-  // The pull requests the cards have, shown on them from now on.
+  // The pull requests the cards have, shown on them from now on, and who
+  // builds the ones in In progress (seen-pull-requests.ts).
   private notePullRequests(board: BoardCard[]): void {
-    this.seen.note(board);
+    this.seen.note(board, this.options);
     this.cards = this.cards.map((c) => ({ ...c, ...this.seen.of(c.number) }));
   }
 

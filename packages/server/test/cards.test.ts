@@ -251,6 +251,9 @@ test("a card not wanted any more is deleted: closed as not planned and off the b
   // The factory that builds a card assigns the account gh is signed in as.
   await cards.assign?.(4);
   assert.deepEqual(github.assigned.get(4), ["@me"]);
+  // Once its build lets go, the account comes off again.
+  await cards.unassign?.(4);
+  assert.deepEqual(github.assigned.get(4), []);
 
   await cards.remove?.(3);
   assert.ok(github.closed.has(3));
@@ -273,9 +276,15 @@ test("a card closed and taken off the board still shows its text, for a card tha
 
   const shown = await card(folder, github.cli, "show", "3");
   assert.equal(shown.code, 0);
-  assert.match(shown.said, /^#3 {2}closed, not on the board {2}Invoices in euros/);
+  assert.match(
+    shown.said,
+    /^#3 {2}closed, not on the board {2}Invoices in euros/,
+  );
   assert.match(shown.said, /Euros only\?/);
-  assert.match((await card(folder, github.cli, "show", "77")).said, /no card #77/);
+  assert.match(
+    (await card(folder, github.cli, "show", "77")).said,
+    /no card #77/,
+  );
 });
 
 test("each card command takes only its own options; --version and --help work with all", async () => {

@@ -333,6 +333,7 @@ test("the board remembers each card's pull request, and whether an open one clas
     pullRequest: "https://x/pull/1",
     pullRequestState: "open",
     conflict: true,
+    builtBy: null,
   });
   assert.equal(seen.of(4).conflict, false);
   assert.equal(seen.of(4).pullRequestState, "merged");
@@ -340,12 +341,14 @@ test("the board remembers each card's pull request, and whether an open one clas
     pullRequest: null,
     pullRequestState: null,
     conflict: false,
+    builtBy: null,
   });
   seen.note([card(3, null)]);
   assert.deepEqual(seen.of(3), {
     pullRequest: "https://x/pull/1",
     pullRequestState: "open",
     conflict: false,
+    builtBy: null,
   });
   seen.note([card(6, { ...pr("OPEN", false), draft: true })]);
   seen.note([card(7, pr("CLOSED", false))]);

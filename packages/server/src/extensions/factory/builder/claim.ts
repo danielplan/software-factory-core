@@ -39,14 +39,21 @@ const REPORTS = new Set(["started", "progress", "paused", "replied"]);
 export function claimOf(
   thread: readonly { body: string }[],
 ): string | null | undefined {
+  const first = claimingStart(thread);
+  return first === undefined ? undefined : builderOf(first.body);
+}
+
+// The start that took the card in its current round, if any.
+export function claimingStart<M extends { body: string }>(
+  thread: readonly M[],
+): M | undefined {
   const lastOther = thread.findLastIndex((m) => {
     const note = readNote(m.body);
     return note !== null && !REPORTS.has(note);
   });
-  const first = thread
+  return thread
     .slice(lastOther + 1)
     .find((m) => readNote(m.body) === "started");
-  return first === undefined ? undefined : builderOf(first.body);
 }
 
 // Whether a card someone started is another factory's: a start naming

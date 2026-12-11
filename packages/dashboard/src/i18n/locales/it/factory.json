@@ -36,7 +36,10 @@
     "hintWithBuilder": "Il tuo suggerimento è col costruttore",
     "fix": "Correzione",
     "unfinished": "Consegna non finita",
-    "unfinishedWhy": "La consegna si è fermata prima che questa scheda fosse pronta: consegnala di nuovo per finirla."
+    "unfinishedWhy": "La consegna si è fermata prima che questa scheda fosse pronta: consegnala di nuovo per finirla.",
+    "builtHere": "Questo computer",
+    "builtElsewhere": "Costruita sul computer di {{who}}",
+    "builtHereWhy": "Costruita su questo computer, come {{who}}"
   },
   "types": {
     "label": "Tipo",
