@@ -17,6 +17,16 @@
   always has a session id, and a job that fails is said once on the card,
   never tried again on every reading. (The in-card reply was later replaced
   by Ask Sprocket.)
+- **Agents kept working after their step ended.** Builders started long
+  test runs in the background and waited with `sleep` or polling loops,
+  which were refused; when the run ended, Claude Code woke the
+  conversation again, after the factory had taken the step's answer. The
+  agent then changed the copy while the checks or the next card already
+  worked in it, and nothing recorded it (core issues #253, #256, #302,
+  #308, #310). Keep: the factory's Claude Code runs with background tasks
+  off (`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`), so every command ends inside
+  its turn, and a conversation that starts a turn nobody asked for is
+  closed.
 - **Sieve looked stuck.** The page showed Sieve "Sorting 2 new signals"
   for as long as new signals waited, though nothing sorted them then: a
   person did (Fix, Explore, Dismiss). Since decision 0052 Sieve goes through
