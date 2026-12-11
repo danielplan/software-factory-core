@@ -31,7 +31,7 @@ export function builderOf(body: string): string | null {
 }
 
 // The notes that only report, and do not hand the card over.
-const REPORTS = new Set(["started", "progress", "paused", "replied"]);
+const REPORTS = new Set(["started", "progress", "paused", "held", "replied"]);
 
 // Who took the card in its current round: the name in the first start since
 // the factory's last other note; null when that start names nobody (an

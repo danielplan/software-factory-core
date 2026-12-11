@@ -321,5 +321,5 @@ export function setUp(
     now: () => new Date(0),
     places: () => places,
   });
-  return { work, board, prs, checks, runs };
+  return { work, board, prs, checks, runs, jobs };
 }

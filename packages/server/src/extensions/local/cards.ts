@@ -93,6 +93,7 @@ export function localCards(store: () => KobbleStore): Cards {
     remove: later((number: number) => {
       cards.remove(number);
     }),
+    close: later(cards.close.bind(cards)),
   };
 }
 

@@ -115,7 +115,8 @@
     "done": "Done",
     "todo": "In To do, the builder picks it up",
     "planned": "Planned",
-    "notPlanned": "Not planned yet"
+    "notPlanned": "Not planned yet",
+    "held": "Paused: resume it, or put it back in To do"
   },
   "note": {
     "progress": "Session {{n}} of {{of}} done",
@@ -135,7 +136,8 @@
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
     "nothingToChange": "Nothing to change: done already",
-    "other": "Update"
+    "other": "Update",
+    "held": "Paused"
   },
   "flow": {
     "open": "How it builds",
@@ -214,5 +216,11 @@
   "mergeAll": {
     "button": "Merge all",
     "done": "{{merged}} merged, {{resolving}} back in To do to resolve and merge."
+  },
+  "pause": {
+    "pause": "Pause",
+    "pausing": "Pausing at the next safe point",
+    "resume": "Resume",
+    "backToTodo": "Back to To do"
   }
 }

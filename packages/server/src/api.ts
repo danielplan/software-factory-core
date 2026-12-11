@@ -13,6 +13,7 @@ import type {
 
 import type { Board } from "./connect/board-file.ts";
 import type { SetupNeedView } from "./product-keys.ts";
+import type { IconName } from "./icons.ts";
 import type { PartView } from "@software-factory/launcher";
 
 export type KitView = {
@@ -144,6 +145,9 @@ export type StuckView = Omit<Asking, "text"> & {
   text: string;
   note: string;
   since: string;
+  // Its branch is open by hand in a copy outside the factory's: where, and
+  // whether that copy has nothing uncommitted (then Take it back).
+  heldIn?: { folder: string; clean: boolean } | null;
 };
 
 export type WorkView = {
@@ -241,63 +245,8 @@ export type Draft = {
   ready?: boolean;
 };
 
-// The icons a card or an item can show: everyday things, not technology.
-export const ICONS = [
-  "person",
-  "people",
-  "company",
-  "shop",
-  "home",
-  "work",
-  "truck",
-  "car",
-  "ship",
-  "package",
-  "cart",
-  "fuel",
-  "energy",
-  "battery",
-  "sun",
-  "leaf",
-  "water",
-  "phone-app",
-  "screen",
-  "server",
-  "data",
-  "world",
-  "languages",
-  "place",
-  "route",
-  "calendar",
-  "time",
-  "payment",
-  "money",
-  "bill",
-  "alert",
-  "mail",
-  "chat",
-  "call",
-  "safe",
-  "private",
-  "warning",
-  "never",
-  "done",
-  "question",
-  "see",
-  "tool",
-  "care",
-  "health",
-  "star",
-  "goal",
-  "try",
-  "idea",
-  "learn",
-  "growth",
-  "settings",
-  "picture",
-  "document",
-] as const;
-export type IconName = (typeof ICONS)[number];
+// The icons a card or an item can show (icons.ts).
+export { ICONS, type IconName } from "./icons.ts";
 
 // One card on the map: a short title, a line of text if needed, and an
 // icon; or a picture from the project with its title as the caption; in an

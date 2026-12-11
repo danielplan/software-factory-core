@@ -86,6 +86,7 @@ type NoteKey =
   | "didItWork"
   | "byHand"
   | "nothingToChange"
+  | "held"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   question: "question",
@@ -104,6 +105,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   "did-it-work": "didItWork",
   "by-hand": "byHand",
   "nothing-to-change": "nothingToChange",
+  held: "held",
 };
 
 type StatusKey =
@@ -119,6 +121,7 @@ type StatusKey =
   | "planAgreed"
   | "movedBack"
   | "paused"
+  | "held"
   | "byHand"
   | "done"
   | "todo"
@@ -162,10 +165,20 @@ function lastNoteOf(said: Said[]): { note: string | null; answered: boolean } {
   };
 }
 
-// Building: which session of the builder's it is in.
+// Paused by the owner: the factory's last note is "held" and the owner
+// said nothing since (Resume is the owner's word).
+export function isHeld(said: Said[]): boolean {
+  const { note, answered } = lastNoteOf(said);
+  return note === "held" && !answered;
+}
+
+// Building: which session of the builder's it is in, or paused by the
+// owner while in In progress.
 function buildingOf(
   said: Said[],
-): [StatusKey, Where, { n: number; of: number }] {
+  doing: boolean,
+): [StatusKey, Where, { n: number; of: number }?] {
+  if (doing && isHeld(said)) return ["held", "other"];
   const n = Math.min(sessionAt(said, said.length), SESSIONS);
   return ["building", "building", { n, of: SESSIONS }];
 }
@@ -177,7 +190,8 @@ function choose(card: Card): [StatusKey, Where, { n: number; of: number }?] {
   const asks = note !== null && ASKS.includes(note);
   // A question nobody answered yet comes first, in whichever column.
   if (asks && !answered) return BY_NOTE[note] ?? ["asking", "asking"];
-  if (card.building || place === "building") return buildingOf(said);
+  if (card.building || place === "building")
+    return buildingOf(said, card.building);
   // The owner answered the builder's last word: the card is back in To do.
   if (asks) return ["backInTodo", "other"];
   return (

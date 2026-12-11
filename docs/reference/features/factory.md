@@ -39,7 +39,8 @@ and Talk it through; the pull request; **What it asks for** (and the agreed
 plan, folded); and **History**, a timeline by day with one short line per
 builder note and a person's words as a bubble. "See what it's doing" in the
 History's heading opens the builder's steps inside the panel, and Delete is
-at the foot. The status line and the note lines come from the factory's
+at the foot. A card in Building has **Pause** under its status line, and a
+paused one **Resume** and **Back to To do**. The status line and the note lines come from the factory's
 notes on the card (`note` on each message of the card's read) and the board's
 column (`card-view.ts`).
 
@@ -241,7 +242,8 @@ is, no other card starts until the limit resets (the pause holds from the
 moment the job stops, before its note is written), and the factory carries
 on by itself then. A job that ended while the board was being read is not
 taken again on that reading's word: the next reading sees its card as it
-is. When GitHub answers late, with an error page (500, 502, 503, 504, an
+is. A card can be paused from its panel: [stuck and paused cards](stuck-and-paused-cards.md).
+When GitHub answers late, with an error page (500, 502, 503, 504, an
 unfinished query), to its CLI or to git, or the connection drops, the card
 pauses ten minutes the same way, never stuck (`hiccup`, `gitHiccup` in
 `packages/server/src/refused.ts`).
@@ -276,7 +278,8 @@ quarter of an hour) and says until when
 The builder keeps to its own cards: a card in In progress is its own only
 when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
-left to the person working there; a clean copy another factory of the same
+left to the person working there: the builder says so once, naming the
+folder, and the card waits in Stuck; a clean copy another factory of the same
 project left in its `<project>-factory-copies` folder is not a person's, and
 is detached like the factory's own (`packages/core/src/copies/free-branch.ts`).
 
@@ -302,18 +305,9 @@ push says: [the builder's checks](factory-checks.md).
 ## Stuck cards
 
 When the builder asks a question, cannot finish, or the checks stay red after
-three rounds, it says why on the card, labels it `factory: stuck` and moves
-it to Backlog. The Factory page shows it in **Stuck**, with why in one line,
-for how long, the builder's suggested answers and a box for a hint. Sending
-posts the hint and moves the card to To do. Its unfinished work stays on the
-branch in the factory's copy.
-
-- **Out of sessions** is not a failure: it has its own note, and its button
-  is **Continue**, a hint optional; it gives three more sessions
-  ([decision 0008](../../decisions/0008-out-of-sessions-is-not-a-failure.md)).
-- **Ask Sprocket** opens Sprocket's conversation about the card: Sprocket
-  looks at the card and its branch, and sends the agreed answer on.
-- Moving the card to To do on the board hands it back the same way.
+three rounds, the card waits in **Stuck**, above the columns, until the owner
+hands it back, takes it back or closes it: [stuck and paused
+cards](stuck-and-paused-cards.md).
 
 ## Keys a product needs
 

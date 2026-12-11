@@ -116,7 +116,8 @@
     "done": "Fatta",
     "todo": "In Da fare, il costruttore la riprende",
     "planned": "Pianificata",
-    "notPlanned": "Non ancora pianificata"
+    "notPlanned": "Non ancora pianificata",
+    "held": "In pausa: riprendila o rimettila in Da fare"
   },
   "note": {
     "progress": "Sessione {{n}} di {{of}} finita",
@@ -136,7 +137,8 @@
     "didItWork": "Chiede se ha funzionato",
     "byHand": "Lavorata a mano",
     "nothingToChange": "Niente da cambiare: già fatto",
-    "other": "Aggiornamento"
+    "other": "Aggiornamento",
+    "held": "In pausa"
   },
   "flow": {
     "open": "Come costruisce",
@@ -218,5 +220,11 @@
   "mergeAll": {
     "button": "Unisci tutte",
     "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare da risolvere e unire."
+  },
+  "pause": {
+    "pause": "Metti in pausa",
+    "pausing": "Si ferma al prossimo punto sicuro",
+    "resume": "Riprendi",
+    "backToTodo": "Rimetti in Da fare"
   }
 }

@@ -14,12 +14,14 @@
 import type { Stage, StuckView } from "../../../api.ts";
 import { isUnfinished } from "../../../cards/cards.ts";
 import { takenByAnother } from "./claim.ts";
+import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
 import {
   AGREEMENT_NOTES,
   type Ask,
   NOTES,
   type Note,
+  heldInOf,
   readAsk,
   readNote,
   stripMarker,
@@ -133,7 +135,7 @@ function look(
     found.moves.push({ number: card.number, stage: "backlog" });
     return;
   }
-  if (running.has(card.number) || pausedAt(card, now)) return;
+  if (running.has(card.number) || pausedAt(card, now) || heldNow(card)) return;
   if (card.stage === "doing" && takenByAnother(card.thread, me)) return;
   lookInStage(card, found);
 }
@@ -198,7 +200,7 @@ function markStuck(card: BoardCard, found: Found): void {
 
 // The notes that say who has the card: every one but the reports.
 const OWNING_NOTES: readonly Note[] = NOTES.filter(
-  (n) => n !== "progress" && n !== "paused" && n !== "replied",
+  (n) => n !== "progress" && n !== "paused" && n !== "held" && n !== "replied",
 );
 
 // The builder gave up: the checks still red after its rounds of fixing, or
@@ -224,7 +226,7 @@ export function handedBack(
 // word on it: the question it asks, or why it gave up, and since when.
 export function stuckOf(
   card: Pick<BoardCard, "stage" | "closed" | "stuck" | "thread">,
-): { note: Note; text: string; ask: Ask | null; since: string } | null {
+): Omit<StuckView, "number" | "title" | "url"> | null {
   if (!card.stuck || card.closed || card.stage !== "backlog") return null;
   const last = card.thread.findLast((m) => {
     const note = readNote(m.body);
@@ -237,7 +239,15 @@ export function stuckOf(
     text: stripMarker(last.body),
     ask: readAsk(last.body),
     since: last.at,
+    // Whether that copy is clean is read on this computer after
+    // (card-controls.ts).
+    heldIn: heldInFolder(last.body),
   };
+}
+
+function heldInFolder(body: string): StuckView["heldIn"] {
+  const folder = heldInOf(body);
+  return folder ? { folder, clean: false } : null;
 }
 
 // Feedback comes on the card, on the pull request, or on its lines.

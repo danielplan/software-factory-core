@@ -75,3 +75,4 @@ one choice each, with the options considered and the reasons.
 - [0068: Doodle draws first, on the board](0068-doodle-draws-first.md)
 - [0069: Files stay small](0069-files-stay-small.md)
 - [0070: Work goes into main only when the owner says Merge](0070-merge-only-when-asked.md)
+- [0071: The owner pauses a building card, and takes back a stuck one, from the board](0071-the-owner-pauses-and-takes-back-cards.md)

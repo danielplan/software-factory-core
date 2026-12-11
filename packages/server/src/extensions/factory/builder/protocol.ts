@@ -30,8 +30,12 @@ export const NOTES = [
   "did-it-work",
   // Claude's usage limit: the card waits until it resets (untilOf).
   "paused",
+  // The owner paused the card while it was building: it waits, copy and
+  // branch kept, until the owner's word on it (Resume) or To do (holds.ts).
+  "held",
   // The card's branch is open in a copy that is not the factory's: a person
-  // works on it by hand, and the builder leaves the card to them.
+  // works on it by hand, and the builder leaves the card to them (stuck,
+  // with where: heldInOf).
   "by-hand",
   // The builder finished the card without changing anything (it was done
   // already): there is no pull request, and the card goes to Done.
@@ -84,6 +88,26 @@ export function untilOf(body: string): Date | null {
   const found = UNTIL.exec(body)?.[1];
   const date = found ? new Date(found) : null;
   return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+// Where a card's branch is open by hand, written in the by-hand note:
+// <!-- software-factory:held-in <folder, URI-encoded> -->.
+const HELD_IN = /<!-- software-factory:held-in (\S+) -->/;
+
+export function heldInComment(text: string, folder: string): string {
+  return markComment(
+    `${text.trimEnd()}\n\n<!-- software-factory:held-in ${encodeURIComponent(folder)} -->`,
+    "by-hand",
+  );
+}
+
+export function heldInOf(body: string): string | null {
+  const found = HELD_IN.exec(body)?.[1];
+  try {
+    return found ? decodeURIComponent(found) : null;
+  } catch {
+    return null;
+  }
 }
 
 // A question in a shape the Factory page can answer: what the card is
@@ -157,7 +181,7 @@ export function isFactory(body: string): boolean {
 export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
-  return withoutAsk(text.replace(UNTIL, "")).trimEnd();
+  return withoutAsk(text.replace(UNTIL, "").replace(HELD_IN, "")).trimEnd();
 }
 
 // The answer and its last line's status ("STATUS: done"); no status when

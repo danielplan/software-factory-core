@@ -70,6 +70,7 @@ const STATUS: Partial<Record<Note, string>> = {
   "out-of-sessions":
     "Not finished after its sessions: continue to give it more",
   paused: "Paused: Claude's usage limit; it carries on by itself",
+  held: "Paused by you: resume it, or put it back in To do",
 };
 
 export function factoryCardRoutes(

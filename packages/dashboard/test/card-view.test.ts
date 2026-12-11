@@ -141,6 +141,16 @@ test("the other places a card can be have their own words", () => {
     line([factory("paused")], "todo").words,
     "Paused, it carries on by itself",
   );
+  // Paused by the owner: until the owner's word on it (Resume).
+  const held = [factory("started"), factory("held")];
+  assert.equal(
+    line(held, "building", { building: true }).words,
+    "Paused: resume it, or put it back in To do",
+  );
+  assert.equal(
+    line([...held, person("Resume")], "building", { building: true }).words,
+    "Building, session 1 of 3",
+  );
   assert.equal(
     line([factory("by-hand")], "todo").words,
     "Someone works on it by hand",
@@ -217,6 +227,7 @@ test("every status line and note line is written in all three languages", () => 
     "replied",
     "did-it-work",
     "by-hand",
+    "held",
     "unknown",
   ];
   const wordsOf = (words: typeof en) =>
