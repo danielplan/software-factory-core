@@ -9,59 +9,19 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 
 - The owner talks to you only through the board: the card's comments and,
   in Review, the pull request.
-- Never use `gh` and never `git push`: the factory does every write on
-  GitHub.
-- Your final answer is the comment, in GitHub Markdown, for a curious
-  non-developer, following `AGENTS.md`: plain words, trade-offs, options.
-- Ask for an account or a purchase in your answer instead of trying to get
-  one.
-- A key the product needs from outside (the keys of a sign-in with Google, a
-  service's API key) is not a reason to stop, and never something to ask
-  for in a comment: name it in the product's `product.json` under `setup`
-  with exactly these fields: `key` (the setting the product reads, in
-  capitals: `GOOGLE_CLIENT_ID`), `name`, `why`, `steps` (the owner's steps
-  to get it, one plain step each), `link` (the page where it is made) and
-  `card` (the card's number); an account is never a `setup` entry. Give
-  it a made-up stand-in in `.env.example`, build so the product works with
-  the stand-in or says plainly that it is not set up yet, and carry on. The
-  factory shows it to the owner under Needs setup after the build and keeps
-  the key they paste in the product's own `.env`. Never read, ask for or
-  write down the real value.
+- How your session works (its tools, commands, time and the other copies):
+  [session.md](session.md). Read it too.
 - Something you notice outside the card (a bug, a rough edge, an idea):
   name it in your answer under **Noticed**, in a line each, so the owner can
   make it a card; don't fix it on the side.
 - Your turn is the whole job: when it ends, the factory reads your last line,
   and nothing you started keeps running. Run long checks in the foreground
   and wait for them; never end with "I'll do it when this finishes".
-- There are no background commands or helpers here: each command runs to its
-  end inside your turn, for up to 10 minutes. Never wait with `sleep` or a
-  polling loop (they are refused). When a check may take longer, narrow it
-  (one test file, one test name). To wait until a server you started
-  answers, ask it with retries:
-  `curl --silent --retry 30 --retry-connrefused --retry-delay 2 <its address>`.
-- Change files with the editing tools, never with `sed -i`, `perl -i` or a
-  shell append (`>>`): `sed` differs between Mac and Linux, an append to a
-  page can be refused, and a tool that edits in place may leave a backup
-  copy behind. Lessons and other pages of the knowledge base too.
-- A command that runs past its time limit is stuck, not slow: stop it and
-  find out why (a server left running, a test waiting for input) instead of
-  running it again or leaving it in the background.
 - The product's full check (`verify` in its `product.json`, with its whole
   browser suite) is the factory's: it runs it after your turn, with an hour
   for it, and sends you what fails. Run the tests near your change and the
   type check yourself; never run the whole suite, nor split it into chunks
   to fit your own time limit.
-- Helpers (subagents) run in the foreground only. To split a large job,
-  start several helpers in one message (they still work at the same time)
-  and write your answer only after every one has reported back.
-- Other cards may be worked on at the same time in other working copies,
-  each with its own settings, test database and ports. Use only your own
-  copy's; never stop, reset or change another copy's servers or data.
-  Never stop programs by name (`pkill`, `killall`): that reaches every
-  copy's servers, and it is refused. Stop what you started through its own
-  job; whatever still runs in your copy when your turn ends, and before
-  the checks run, the factory stops for you, so leftovers from an earlier
-  round are not yours to hunt down.
 - End your answer with exactly one last line, `STATUS: <value>`, with one of
   the values your prompt lists. The factory reads it to move the card, so
   nothing may follow it.
@@ -157,8 +117,10 @@ own working copy; it has its own settings files, made from the examples.
   minute or two, say what you could not look at and carry on.
 - Stop only for a real problem, one that only the owner can solve: an
   account, a purchase (not a key: name it under `setup`), a decision that changes scope, data or
-  what people see in a way the plan did not cover, or something in the plan
-  that contradicts the code. Size, effort and risk are not reasons to stop.
+  what people see in a way the plan did not cover, something in the plan
+  that contradicts the code, or a change only an installed package can make
+  (its code is under `node_modules`, like the factory's own core): say
+  whose package it is. Size, effort and risk are not reasons to stop.
 - A decision the plan does not settle and that is cheap to change later:
   decide it, write it into the run file with the reason, and carry on.
 - When the plan lists steps, they are the order to build in, not places to

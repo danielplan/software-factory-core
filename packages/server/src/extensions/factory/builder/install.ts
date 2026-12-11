@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-import type { Shell } from "./checks.ts";
+import type { Check, Shell } from "./checks.ts";
 
 // What was installed, kept beside the packages: the lock file's hash.
 const INSTALLED = ".factory-installed";
@@ -30,10 +30,13 @@ const lockHash = (home: string) =>
 // say) and the copy's node_modules still hold the old packages. What was
 // installed is kept beside the packages (INSTALLED), as the lock file's
 // hash.
+// With `again`, it installs whatever the stamp says: a check found a
+// command of the packages missing.
 export async function installIfStale(
   copy: string,
   folder: string,
   shell: Shell,
+  again = false,
 ) {
   const home = [folder, copy].find((f) =>
     existsSync(join(f, "package-lock.json")),
@@ -42,6 +45,7 @@ export async function installIfStale(
   const lock = lockHash(home);
   const stamp = join(home, "node_modules", INSTALLED);
   if (
+    !again &&
     existsSync(join(home, "node_modules")) &&
     existsSync(stamp) &&
     readFileSync(stamp, "utf8") === lock
@@ -88,4 +92,19 @@ export function installProblem(output: string): string {
     (line) => !/^npm warn/.test(line),
   );
   return reason.join("\n").slice(-2000);
+}
+
+// A shell's words for a command it could not find (exit 127): a package
+// whose program it is was missing from the copy.
+const NOT_FOUND = /command not found|: not found\b|is not recognized as/i;
+
+// The check's command; when a command of its packages is missing, the
+// copy's packages are installed afresh and it runs once more (#353).
+export async function runOnce(copy: string, check: Check, shell: Shell) {
+  const first = await shell(check.folder, check.command, check.env);
+  if (first.ok || !NOT_FOUND.test(first.output)) return first;
+  const installed = await installIfStale(copy, check.folder, shell, true);
+  return installed.ok
+    ? await shell(check.folder, check.command, check.env)
+    : first;
 }

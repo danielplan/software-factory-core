@@ -12,7 +12,7 @@ import { join, relative, sep } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
-import { installIfStale } from "./install.ts";
+import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
 import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -341,7 +341,7 @@ async function runEach(
       results.push({ ...check, ...install });
       continue;
     }
-    const first = await shell(check.folder, check.command, check.env);
+    const first = await runOnce(copy, check, shell);
     if (!first.ok && check.full !== undefined && NO_TESTS.test(first.output)) {
       const { full, ...rest } = check;
       results.push({
