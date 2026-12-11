@@ -62,6 +62,15 @@ test("a product's words count as code, other data and generated files don't", ()
   assert.deepEqual(sizeProblems("package-lock.json", big, undefined), []);
   assert.deepEqual(sizeProblems("app/dist/a.js", big, undefined), []);
   assert.deepEqual(sizeProblems("src/types.d.ts", big, undefined), []);
+  assert.deepEqual(
+    sizeProblems(".claude/skills/a/SKILL.md", words(5000), undefined),
+    [],
+  );
+  assert.deepEqual(sizeProblems(".agents/skills/a/x.ts", big, undefined), []);
+  assert.deepEqual(
+    sizeProblems("factory/kobble/notes/a.md", words(5000), undefined),
+    [],
+  );
   assert.deepEqual(sizeProblems("api/migrations/0001.ts", big, undefined), []);
   assert.deepEqual(
     sizeProblems("factory/runs/issue-1-a.md", words(5000), undefined),
