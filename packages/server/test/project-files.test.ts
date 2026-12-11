@@ -124,6 +124,39 @@ test("lefthook takes in the team's own hooks from factory/hooks.yml", () => {
   assert.match(readFileSync(join(project, TEAM_HOOKS), "utf8"), /our check/);
 });
 
+// Seen on the build line: a merge fix left a page's backup copy, it was
+// committed, and only the feature check found it.
+test("a commit with a copy left behind by a merge or an edit is refused", () => {
+  const project = mkdtempSync(join(tmpdir(), "stray-"));
+  execFileSync(GIT, ["init", "-q"], { cwd: project });
+  mkdirSync(join(project, "factory"));
+  writeProjectFiles(project, "Shop", CORE_VERSION);
+  const stray = (file: string) => {
+    mkdirSync(dirname(join(project, file)), { recursive: true });
+    writeFileSync(join(project, file), "x");
+    execFileSync(GIT, ["add", file], { cwd: project });
+    // lefthook fails a run whose one job had nothing to look at, so what
+    // it said tells the two apart.
+    try {
+      execFileSync(lefthook, ["run", "pre-commit", "--job", "stray copies"], {
+        cwd: project,
+        stdio: "pipe",
+      });
+      return false;
+    } catch (error) {
+      return /Left behind by a merge/.test(
+        String((error as { stdout: Buffer }).stdout),
+      );
+    } finally {
+      execFileSync(GIT, ["rm", "-q", "--cached", file], { cwd: project });
+    }
+  };
+  assert.equal(stray("docs/lessons/web.md.orig"), true);
+  assert.equal(stray("docs/lessons/web.md~"), true);
+  assert.equal(stray("docs/web_BACKUP_4211.md"), true);
+  assert.equal(stray("docs/lessons/web.md"), false);
+});
+
 test("an existing project's hooks and scripts: the core's are written again, the rest is kept, the old ones said", async () => {
   const project = mkdtempSync(join(tmpdir(), "company-"));
   const root = join(project, "factory");

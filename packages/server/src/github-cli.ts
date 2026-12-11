@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
-import { OverLimit, overLimit, Refused, Slow } from "./refused.ts";
+import { hiccup, OverLimit, overLimit, Refused, Slow } from "./refused.ts";
 
 // One run of the GitHub CLI: its exit code and what it wrote; late when
 // it was stopped for not answering in time.
@@ -35,7 +35,7 @@ export type Cli = {
 export function answer(ran: Ran): string {
   if (ran.code === 0) return ran.out;
   const why = ran.err.trim() || ran.out.trim() || "GitHub did not answer.";
-  if (ran.late) throw new Slow(why);
+  if (ran.late || hiccup(why)) throw new Slow(why);
   if (overLimit(why)) throw new OverLimit(why);
   throw new Refused(why);
 }

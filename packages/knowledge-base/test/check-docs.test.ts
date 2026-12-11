@@ -58,10 +58,14 @@ test("a path written in backticks that was moved is found; history, placeholders
       "# Read me\n\n`shop/src/orders/` and `shop/src/basket/`, `src/<area>/`, `npm run verify`.\n",
     "shop/README.md":
       "# Shop\n\n`src/orders/list.ts` and `src/orders/gone.ts`\n",
+    "factory/hooks.yml": "",
+    "factory/AGENTS.md":
+      "# Factory\n\nBranch `factory/issue-269`, `proto/X-3-a`, `kobble/upgrade-0.15.9`, `factory/gone.md`.\n",
     "runs/001-start.md": "# Run\n\n`shop/src/basket/`\n",
     "CHANGELOG.md": "# Changes\n\n`shop/src/basket/`\n",
   });
   assert.deepEqual(await messages(root), [
+    "factory/AGENTS.md: Path `factory/gone.md` does not exist",
     "README.md: Path `shop/src/basket/` does not exist",
     "shop/README.md: Path `src/orders/gone.ts` does not exist",
   ]);

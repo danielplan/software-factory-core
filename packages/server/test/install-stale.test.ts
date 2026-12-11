@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -65,4 +71,30 @@ test("a copy without a lock file installs nothing", async () => {
     output: "",
   });
   assert.deepEqual(ran, []);
+});
+
+// Seen on the build line: every copy's sync stopped on "too many symbolic
+// links" inside node_modules, and the same install failed again on retry.
+test("an install stopped by a link loop starts afresh once, without the old packages", async () => {
+  const copy = mkdtempSync(join(tmpdir(), "install-loop-"));
+  writeFileSync(join(copy, "package-lock.json"), "{}");
+  mkdirSync(join(copy, "node_modules", "a"), { recursive: true });
+  mkdirSync(join(copy, "apps", "web", "node_modules", "b"), {
+    recursive: true,
+  });
+  const seen: boolean[] = [];
+  let calls = 0;
+  const shell: Shell = () => {
+    calls += 1;
+    seen.push(existsSync(join(copy, "apps", "web", "node_modules")));
+    return Promise.resolve(
+      calls === 1
+        ? { ok: false, output: "npm error code ELOOP\nnpm error syscall mkdir" }
+        : { ok: true, output: "" },
+    );
+  };
+  const done = await installIfStale(copy, copy, shell);
+  assert.equal(done.ok, true);
+  assert.deepEqual(seen, [true, false]);
+  rmSync(copy, { recursive: true, force: true });
 });

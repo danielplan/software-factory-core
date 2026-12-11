@@ -67,6 +67,14 @@ pre-commit:
     - name: docs
       glob: "**/*.md"
       run: npx --no-install software-factory check-docs
+    # No copies left behind by a merge or an edit (a.md.orig, a.md~,
+    # a_BACKUP_123.md): they are delete-me files, never part of the work.
+    - name: stray copies
+      glob:
+        - "*.{orig,rej,bak}"
+        - "*~"
+        - "*_{BACKUP,BASE,LOCAL,REMOTE}_[0-9]*"
+      run: echo "Left behind by a merge or an edit, not part of the work - delete them, don't commit them - {staged_files}" && exit 1
 
 pre-push:
   jobs:

@@ -4,7 +4,14 @@
 // new Kobble pinned, say) and node_modules still hold the old packages.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 import type { Shell } from "./checks.ts";
@@ -40,12 +47,33 @@ export async function installIfStale(
     readFileSync(stamp, "utf8") === lock
   )
     return { ok: true, output: "" };
-  const installed = await shell(home, "npm ci");
+  let installed = await shell(home, "npm ci");
+  // A package folder that links back into itself stops every install in
+  // the copy the same way: the copy's packages go, and it installs afresh.
+  if (!installed.ok && LOOP.test(installed.output)) {
+    removePackages(home);
+    installed = await shell(home, "npm ci");
+  }
   if (installed.ok) {
     mkdirSync(join(home, "node_modules"), { recursive: true });
     writeFileSync(stamp, lock);
   }
   return installed;
+}
+
+// npm's words (and the system's) for links that lead round in a circle.
+const LOOP = /ELOOP|too many (levels of )?symbolic links/i;
+
+// Every node_modules folder of the project (its own and its workspaces'),
+// a few folders deep, never inside one.
+function removePackages(folder: string, depth = 0): void {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === ".git") continue;
+    const path = join(folder, entry.name);
+    if (entry.name === "node_modules")
+      rmSync(path, { recursive: true, force: true });
+    else if (depth < 3) removePackages(path, depth + 1);
+  }
 }
 
 // What a failed install says, for the card: npm's own reason first. npm

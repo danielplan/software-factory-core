@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 
 import { run } from "../processes.ts";
 import { freeBranch, heldElsewhere } from "./free-branch.ts";
+import { mergeMain } from "./main-merge.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
@@ -174,24 +175,10 @@ export class Workspace {
   // Brings the latest main into the card's branch before more work on it.
   // Nothing to do when the branch has main already or has uncommitted work
   // (it is merged next time). A clash leaves the merge open for the agent:
-  // the files that clash, none when it went in by itself.
+  // the files that clash, none when it went in by itself (main-merge.ts).
   async bringInMain(): Promise<string[]> {
     const main = await latestOf(this.settings.source, this.settings.baseBranch);
-    if (await this.succeeds("merge-base", "--is-ancestor", main, "HEAD"))
-      return [];
-    if ((await this.git("status", "--porcelain")).trim() !== "") return [];
-    if (
-      await this.succeedsWithoutHooks(
-        "merge",
-        "--quiet",
-        "--no-edit",
-        "-m",
-        `Bring in the latest ${this.settings.baseBranch}`,
-        main,
-      )
-    )
-      return [];
-    return await this.clashing();
+    return await mergeMain(this.path, main, this.settings.baseBranch);
   }
 
   // The files a merge left clashing.
@@ -357,15 +344,6 @@ export class Workspace {
     for (const example of settingsFiles.filter(isExample)) {
       const own = join(this.path, example.slice(0, -EXAMPLE_END.length));
       if (!existsSync(own)) copyFileSync(join(this.path, example), own);
-    }
-  }
-
-  private async succeedsWithoutHooks(...args: string[]): Promise<boolean> {
-    try {
-      await this.gitWithoutHooks(...args);
-      return true;
-    } catch {
-      return false;
     }
   }
 
