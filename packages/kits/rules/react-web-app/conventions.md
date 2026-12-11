@@ -88,6 +88,10 @@ dependency-cruiser:
   with the NestJS kit answers under `/api`.
 - **No text written into a screen** when the app has translations: every word
   a person reads is a key in the translation files.
+- **Translations in one file per area of the app and language**
+  (`locales/en/orders.json`, `locales/en/settings.json`), loaded together:
+  every card adds words, and one big file per language is where parallel
+  cards collide.
 - **Errors from codes:** the server refuses with a code; the app shows its
   translation, and each form shows its errors at their inputs.
 
