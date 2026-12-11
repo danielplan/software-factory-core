@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.15.31",
+      "date": "2026-12-11",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Phone apps open on your phone from System.",
+            "text": "A running Expo app has On your phone beside Restart and Stop: its QR code opens the app in Expo Go, on the same Wi-Fi."
+          },
+          {
+            "kind": "New",
+            "title": "Pause a building card, or take back a stuck one.",
+            "text": "A building card can be paused, resumed or sent back to To do from the board; a stuck card can be taken back or closed."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Parallel builds keep to themselves.",
+            "text": "Each working copy runs its tests on its own ports and test data, and tests stop the prototypes they start."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder takes only what still needs building.",
+            "text": "Merged cards are no longer built again, and the builder stops taking cards at once when Claude's usage limit is reached."
+          },
+          {
+            "kind": "Fixed",
+            "title": "GitHub hiccups pause a card instead of failing it.",
+            "text": "When GitHub does not answer git, the card waits and goes on by itself."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sessions do their work without being refused.",
+            "text": "Factory sessions may commit and read cards, and the feature check is told where the servers are."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshots land where they belong.",
+            "text": "Builder turns get the full path for their screenshots, the browser's snapshots stay in the scratch folder, and the size check leaves change logs alone."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Le app per telefono si aprono sul telefono da System.",
+            "text": "Un'app Expo in funzione ha Sul telefono accanto a Riavvia e Ferma: il suo codice QR apre l'app in Expo Go, sulla stessa rete Wi-Fi."
+          },
+          {
+            "kind": "New",
+            "title": "Mettere in pausa una card in costruzione, o riprendere una bloccata.",
+            "text": "Una card in costruzione si può mettere in pausa, riprendere o rimandare in To do dalla board; una card bloccata si può riprendere o chiudere."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le costruzioni in parallelo non si intralciano.",
+            "text": "Ogni copia di lavoro esegue i test su porte e dati di test propri, e i test fermano i prototipi che avviano."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il builder prende solo ciò che va ancora costruito.",
+            "text": "Le card già unite non vengono più ricostruite, e il builder smette subito di prendere card quando si raggiunge il limite di utilizzo di Claude."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli intoppi di GitHub mettono in pausa la card invece di farla fallire.",
+            "text": "Quando GitHub non risponde a git, la card aspetta e poi riparte da sola."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le sessioni fanno il loro lavoro senza essere bloccate.",
+            "text": "Le sessioni della factory possono fare commit e leggere le card, e al controllo della funzione viene detto dove sono i server."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli screenshot finiscono al posto giusto.",
+            "text": "I turni del builder ricevono il percorso completo per gli screenshot, le istantanee del browser restano nella cartella scratch, e il controllo delle dimensioni lascia stare i registri delle modifiche."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Handy-Apps öffnen sich aus System auf dem Handy.",
+            "text": "Eine laufende Expo-App hat „Auf dem Handy“ neben Neu starten und Stoppen: ihr QR-Code öffnet die App in Expo Go, im selben WLAN."
+          },
+          {
+            "kind": "New",
+            "title": "Eine Karte im Bau pausieren oder eine hängende zurücknehmen.",
+            "text": "Eine Karte im Bau lässt sich auf dem Board pausieren, fortsetzen oder zurück nach To do schicken; eine hängende Karte lässt sich zurücknehmen oder schließen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Parallele Builds kommen sich nicht in die Quere.",
+            "text": "Jede Arbeitskopie testet auf eigenen Ports mit eigenen Testdaten, und Tests stoppen die Prototypen, die sie starten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Builder nimmt nur, was noch zu bauen ist.",
+            "text": "Gemergte Karten werden nicht mehr neu gebaut, und der Builder nimmt sofort keine Karten mehr, wenn Claudes Nutzungslimit erreicht ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "GitHub-Aussetzer pausieren eine Karte, statt sie scheitern zu lassen.",
+            "text": "Wenn GitHub git nicht antwortet, wartet die Karte und macht von selbst weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sitzungen erledigen ihre Arbeit, ohne abgewiesen zu werden.",
+            "text": "Factory-Sitzungen dürfen committen und Karten lesen, und der Feature-Check erfährt, wo die Server laufen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshots landen am richtigen Ort.",
+            "text": "Builder-Durchgänge bekommen den vollen Pfad für ihre Screenshots, die Snapshots des Browsers bleiben im Scratch-Ordner, und die Größenprüfung lässt Änderungsprotokolle in Ruhe."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.30",
       "date": "2026-12-11",
       "notes": {

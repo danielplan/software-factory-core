@@ -1,0 +1,60 @@
+# How your session works
+
+Read this with [board.md](board.md) when the factory's builder started you.
+The factory starts your Claude Code session on the owner's Mac, in your
+card's copy, and sets what it may do. What follows is what the session
+allows, so you never spend a turn on a command it refuses.
+
+## Commands
+
+- Never use `gh` and never `git push`: the factory does every write on
+  GitHub. Nothing in your work needs them: a run is named after its card
+  (`runs/issue-<card number>-…`), a new decision takes the next free number
+  in `docs/decisions/` (a clash with main is settled when main is brought
+  in), and cards are read with `npx software-factory card show <number>`
+  or `card list`.
+- Run a `npx software-factory card …` command as a command of its own, not
+  chained with others (`&&`, `;`, a pipe). Read files with the reading
+  tool, not `cat` in the same command.
+- Commit in your copy as you go (`git add`, `git commit`): the build line
+  expects it, the git hooks run, and the owner reviews every commit in the
+  pull request.
+- Change files with the editing tools, never with `sed -i`, `perl -i` or a
+  shell append (`>>`): the computer is a Mac, whose `sed` differs from
+  Linux's, an append to a page can be refused, and a tool that edits in
+  place may leave a backup copy behind. Lessons and other pages of the
+  knowledge base too.
+
+## Time and waiting
+
+- There are no background commands or helpers here: each command runs to its
+  end inside your turn, for up to 10 minutes. Never wait with `sleep` or a
+  polling loop (they are refused), and there is no Monitor tool. When a
+  check may take longer, narrow it (one test file, one test name). To wait
+  until a server you started answers, ask it with retries:
+  `curl --silent --retry 30 --retry-connrefused --retry-delay 2 <its address>`.
+- A command that runs past its time limit is stuck, not slow: stop it and
+  find out why (a server left running, a test waiting for input) instead of
+  running it again or leaving it in the background.
+- Helpers (subagents) run in the foreground only. To split a large job,
+  start several helpers in one message (they still work at the same time)
+  and write your answer only after every one has reported back.
+
+## Your copy and the others
+
+- Other cards may be worked on at the same time in other working copies,
+  each with its own settings, test database and ports. Use only your own
+  copy's; never stop, reset or change another copy's servers or data.
+  Never stop programs by name (`pkill`, `killall`): that reaches every
+  copy's servers, and it is refused. Stop what you started through its own
+  job; whatever still runs in your copy when your turn ends, and before
+  the checks run, the factory stops for you, so leftovers from an earlier
+  round are not yours to hunt down.
+- A step that tries the product gets its copy's products in its prompt:
+  how to start each one and its address. Never read the factory's or the
+  owner's settings, nor list the computer's programs and ports, to find
+  servers.
+- The owner's keys (an AI service's key among them) stay in their own
+  settings and never reach your copy; its settings hold the stand-ins of
+  the examples. What needs a real key is checked without it, as
+  `check-feature` says.

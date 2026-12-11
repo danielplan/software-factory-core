@@ -22,6 +22,11 @@ answered.
 - **What I'd change**: the change, in two to four short points, at the
   level the team decides at (what the person will see and what stays the
   same), not line by line.
+  When the cause is in code the repository does not keep (an installed
+  package under `node_modules`, such as the factory's own core), the
+  builder cannot change it: say so here, with whose package it is, and
+  what the product could do itself, if anything; the rest goes to that
+  package's makers (for the factory's core, Kobble's feedback), not a card.
 - **How we'll know**: how the builder checks it is fixed: the moment
   replayed, or the steps a person takes and what they then see.
 - **Title**: the card's title, a short line in plain words.
