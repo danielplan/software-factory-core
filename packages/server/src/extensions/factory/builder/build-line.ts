@@ -29,6 +29,7 @@ import {
   stepPrompt,
 } from "./prompts.ts";
 import { startCard } from "./claim.ts";
+import { beforeTaking } from "./take-guards.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
@@ -180,6 +181,8 @@ export class BuildLine {
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
     if (this.tools.card.stage === "doing") return passed();
+    const ends = await beforeTaking(this.tools);
+    if (ends) return ends;
     const left = await startCard(this.tools);
     return left ? { kind: "left", why: left } : passed();
   }

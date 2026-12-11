@@ -127,6 +127,7 @@ function line(me: string | undefined, before: Message[]) {
       thread.unshift(...before);
     },
     byHand: async () => false,
+    codeHost: { find: async () => null },
     say: async (text: string, kind: Parameters<typeof markComment>[1]) => {
       thread.push(message(markComment(text, kind)));
     },

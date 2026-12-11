@@ -53,10 +53,12 @@ export async function pushBranch(
   );
 }
 
-// The card's work committed and pushed, both through the git hooks; what
-// they said when they refused it, null when it went. It is called right
-// after the checks passed on the copy, so the hook before the push does not
-// run them again, unless the commit hooks changed what was checked.
+// The card's work committed and pushed, both through the git hooks; why
+// it did not go (pushProblem's words), null when it went. It is called
+// right after the checks passed on the copy, so the hook before the push
+// does not run them again, unless the commit hooks changed what was
+// checked. A push that failed for another reason than the hooks (the
+// connection, the code host) is tried once more.
 export async function publishBranch(
   folder: string,
   card: { number: number; title: string },
@@ -68,13 +70,45 @@ export async function publishBranch(
     folder,
     `#${String(card.number)} ${card.title}`,
   );
-  if (refused) return refused;
+  if (refused) return `The git hooks refused the commit:\n\n${refused}`;
   const committedTree = (await git("rev-parse", "HEAD^{tree}")).trim();
-  return await pushBranch(
-    folder,
-    branchOf(card.number),
-    committedTree === checkedTree ? await headOf(folder) : undefined,
-  );
+  const push = async () =>
+    await pushBranch(
+      folder,
+      branchOf(card.number),
+      committedTree === checkedTree ? await headOf(folder) : undefined,
+    );
+  const first = await push();
+  if (first === null) return null;
+  if (byTheHooks(first)) return pushProblem(first);
+  const again = await push();
+  return again === null ? null : pushProblem(again, true);
+}
+
+// Git's own lines around a refused push: what is left are the hooks' words
+// (git shows what a hook prints with them).
+const GIT_OWN =
+  /^(error: failed to push some refs|To \S|hint:|\s*! \[|Everything up-to-date)/;
+// The code host turned the push down, whatever the hooks said.
+const HOST_REFUSED = /! \[(remote )?rejected\]/;
+
+function byTheHooks(refused: string): boolean {
+  if (HOST_REFUSED.test(refused)) return false;
+  return refused
+    .split("\n")
+    .some((line) => line.trim() !== "" && !GIT_OWN.test(line));
+}
+
+// A refused push in words that say who refused it: the git hooks (their
+// own words), the code host, or nobody that said why (git's words only),
+// so a push that failed for another reason is never taken for a hook's
+// verdict and sent to be fixed in the code.
+export function pushProblem(refused: string, tried = false): string {
+  const twice = tried ? " It was tried twice." : "";
+  if (byTheHooks(refused)) return `The git hooks refused it:\n\n${refused}`;
+  if (HOST_REFUSED.test(refused))
+    return `The code host refused the push, not the git hooks (the checks passed on this computer).${twice} What it said:\n\n${refused}`;
+  return `The push did not go through, and no git hook said why (the checks passed on this computer, so there may be nothing to fix in the code).${twice} Git said only:\n\n${refused}`;
 }
 
 // After a turn: what the builder left, committed through the git hooks;
