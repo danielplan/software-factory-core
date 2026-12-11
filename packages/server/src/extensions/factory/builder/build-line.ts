@@ -17,7 +17,7 @@ import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installIfStale, installProblem } from "./install.ts";
-import { ownStepPrompt } from "./copy-products.ts";
+import { ownStepTurn } from "./copy-products.ts";
 import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
@@ -30,7 +30,7 @@ import {
   stepPrompt,
 } from "./prompts.ts";
 import { startCard } from "./claim.ts";
-import { beforeTaking } from "./take-guards.ts";
+import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
@@ -134,7 +134,8 @@ export class BuildLine {
   }
 
   // A step in its own conversation: started on its first round, gone on in
-  // on the next, so it knows what it found before.
+  // on the next, so it knows what it found before; its copy's products with
+  // a screen run while it works (copy-servers.ts).
   private async ownTurn(step: PlacedStep, input: StepInput): Promise<Outcome> {
     if (await this.checkedBefore(step)) {
       this.tools.onActivity(
@@ -147,8 +148,7 @@ export class BuildLine {
       id: randomUUID(),
       resume: false,
     };
-    const prompt = await ownStepPrompt(this.tools, step, input, conversation);
-    const answer = await this.tools.agent(prompt, { ...conversation });
+    const answer = await ownStepTurn(this.tools, step, input, conversation);
     this.own.set(step.id, { ...conversation, resume: true });
     return outcomeOf(answer);
   }
@@ -252,6 +252,11 @@ export class BuildLine {
     });
     if (gaveUp !== null)
       return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
+    if (answer.status === ALREADY_DONE) {
+      const ended = await doneAlready(this.tools, answer.text);
+      if (ended) return ended;
+      answer.status = "done";
+    }
     if (answer.status === "done") this.description = answer.text;
     return outcomeOf(answer);
   }

@@ -40,7 +40,7 @@ import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
-import { withScreenshots } from "./copy-products.ts";
+import { turnBrowser, withScreenshots } from "./copy-products.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
@@ -338,9 +338,7 @@ export class Jobs {
     line?: { conversation: Conversation; clashes: string[] | undefined },
   ) {
     const copy = await at.build();
-    const browser = this.options.browser
-      ? await this.options.browser({ saveIn: copy.path }).catch(() => null)
-      : null;
+    const browser = await turnBrowser(this.options, copy.path, onActivity);
     // Paused meanwhile: the session ends now, and the turn commits what it
     // left before the job stops.
     const stop = () =>

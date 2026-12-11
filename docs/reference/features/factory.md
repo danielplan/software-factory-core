@@ -175,7 +175,9 @@ card instead of looking for a way around it.
    It is up to three sessions in a row: a session that ends unfinished is
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
-   pull request's description.
+   pull request's description. It first looks whether the card's problem
+   still happens; when not, it builds nothing (`STATUS: already-done`) and
+   the card goes to Done ("nothing-to-change") with what it saw.
 3. **Refactor** (`refactor`, once per card: work the check sends back
    goes from Implement straight to the check again, `once` on the step),
    then **Check the feature**
@@ -184,17 +186,14 @@ card instead of looking for a way around it.
    build it, in a conversation of its own, in the running product. With a
    prototype it compares against the agreed variant; without one, against
    what the card says the feature should do and how. It looks at the bigger
-   picture first (does it fit the product, do the screens around it still
-   work, is anything missing), then at the details that matter, and decides
-   by its own judgement. Small things (a word, spacing, a missed
+   picture first, then at the details that matter. Small things (a word, spacing, a missed
    translation, a few lines in what the branch changed) it changes itself
-   and lists in the Result, since a round back costs a whole Implement and
-   check again; what needs more goes back to Implement as a change list
+   and lists in the Result; what needs more goes back to Implement as a change list
    (`STATUS: back`), up to two rounds; on the next round it goes
-   on in its conversation and checks that each change was made. It also
-   leaves the screenshots and how to try it for the pull request (each
-   turn with a browser is told the run folder's full path in its copy,
-   `builder/copy-products.ts`). When the
+   on in its conversation and checks that each change was made. The factory
+   starts the copy's products with a screen on the copy's own ports before
+   it and stops them after (`builder/copy-servers.ts`). It leaves
+   screenshots and how to try it for the pull request. When the
    factory closed on a job after its check passed (a restart), the next
    job on the card skips the check as long as Implement and Refactor
    commit nothing new (`build-runs.json` keeps each step's start and end).

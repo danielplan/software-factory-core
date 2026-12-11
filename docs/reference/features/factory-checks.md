@@ -34,6 +34,14 @@ to raise them. A test that fails by its time limit is a builder's to settle
 (`fix-checks`): it runs the test alone, brings main in, and gives the suite a
 time budget for a busy computer; it never asks the owner about it.
 
+A red check in files the card did not change may be main's: other cards
+built at the same time meet it too (#393). The builder brings the newest
+main in first (another card's fix may be there); when it still fails, it
+fixes only that, in a commit of its own starting `Main's check:`, and says
+under **Noticed** that main is broken, so the owner fixes it on main once
+(`fix-checks`). The factory does not check main itself for such failures:
+a card's checks still have to pass before its pull request.
+
 ## Each copy its own ports and test data
 
 The builder in one copy still runs tests while another copy's checks run, so

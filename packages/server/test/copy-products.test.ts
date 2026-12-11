@@ -53,12 +53,39 @@ test("a step that tries the product is told each product's command, folder and a
   assert.match(section, /\*\*Shop\*\*/);
   assert.match(section, /npm run dev/);
   assert.match(section, /`shop`/);
-  assert.match(section, /http:\/\/127\.0\.0\.1:4711/);
+  // On the copy's own port when it has a place (copy-servers.test.ts).
+  assert.match(section, /http:\/\/127\.0\.0\.1:\d+/);
   assert.match(section, /never read the factory's settings/);
   const prompt = beforeAnswer("Task\n\n## Your answer\n\nEnd.", section);
   assert.ok(
     prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
   );
+});
+
+// The products the factory started for the step are said with where they
+// run, or why they did not start (#394).
+test("a step is told the products the factory started for it, and those it could not start", () => {
+  const copy = copyWithShop();
+  const running = productsSection(copy, available, [
+    { id: "shop", address: "http://127.0.0.1:20099/", problem: null },
+  ]);
+  assert.match(
+    running,
+    /\*\*Shop\*\* \(`shop`\): running at http:\/\/127\.0\.0\.1:20099\//,
+  );
+  assert.match(running, /Never start them yourself/);
+  const failed = productsSection(copy, available, [
+    {
+      id: "shop",
+      address: null,
+      problem: "Shop did not answer within 60 seconds",
+    },
+  ]);
+  assert.match(
+    failed,
+    /could not start it \(Shop did not answer within 60 seconds\)/,
+  );
+  assert.match(failed, /npm run dev/);
 });
 
 test("a copy whose factory cannot be read, or has no products, adds nothing", () => {
@@ -101,6 +128,9 @@ test("a turn's screenshots go to the run's folder in its copy, by full path", ()
   assert.match(section, /## Your screenshots/);
   assert.ok(section.includes(`\`${join(runs, "issue-7-<what>.png")}\``));
   assert.match(section, /never from the folder your shell is in/);
+  // A ready way to take one and look at it (#400).
+  assert.match(section, /`browser_take_screenshot` with `filename`/);
+  assert.match(section, /with Read/);
   // Only a turn with a browser hears it.
   assert.equal(withScreenshots("Task", copy, 7, null), "Task");
   assert.match(withScreenshots("Task", copy, 7, {}), /## Your screenshots/);

@@ -166,3 +166,39 @@ test("an earlier Kobble's upgrade card, for a release main already has, is answe
   // A card for a newer release than main has is left as it is.
   assert.equal(kept.get(10)?.stage, "backlog");
 });
+
+// Implement's first look: the card's problem no longer happens on the
+// newest main, so nothing is built and no later step runs (#397).
+test("a card whose problem no longer happens ends at Implement: Done, no pull request, no later step", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      6,
+      {
+        title: "The list jumps",
+        stage: "todo",
+        body: withPlan("The list jumps on save.", "Keep it still."),
+        comments: [],
+      },
+    ],
+  ]);
+  const { claude, prompts } = pretendClaude(
+    () =>
+      "Saved twice in the running product: the list stays still, fixed by #12.\nSTATUS: already-done",
+  );
+  const { work, prs, runs } = setUp(kept, claude, copy, []);
+  work.switch("build", true);
+  await settled(work);
+  work.stop();
+
+  const card = kept.get(6);
+  assert.equal(card?.stage, "done");
+  assert.equal(prs.made.length, 0);
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0] ?? "", /STATUS: already-done/);
+  const last = card.comments.at(-1)?.body ?? "";
+  assert.equal(readNote(last), "nothing-to-change");
+  assert.match(last, /the list stays still/);
+  assert.match(last, /nothing to build/);
+  assert.equal(steps(runs, 6)[0]?.steps.at(-1), "implement:stopped");
+});

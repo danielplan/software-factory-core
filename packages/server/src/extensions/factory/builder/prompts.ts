@@ -56,7 +56,9 @@ ${copyLine(copy)}
 
 ${cardText(card)}
 
-${answer("done", "blocked", "continue")}`;
+${answer("done", "blocked", "continue", "already-done")}
+
+\`already-done\`: before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main; say what you tried and what you saw. The factory then closes the card without a pull request.`;
 }
 
 // A step of the build line after Implement, in the same conversation, or
