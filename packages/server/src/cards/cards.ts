@@ -117,6 +117,9 @@ export type Cards = {
   // Not wanted any more: taken off the board and closed as not planned
   // where it is tracked, so it stays findable there.
   remove?: (number: number) => Promise<void>;
+  // Closed where it is tracked: done already (completed), or not needed
+  // (not planned); it stays on the board, in Done.
+  close?: (number: number, why: "done" | "not-needed") => Promise<void>;
 };
 
 // What kind of work a card is, kept as a label ("type: bug").

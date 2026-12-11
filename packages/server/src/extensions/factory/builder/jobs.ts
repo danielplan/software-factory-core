@@ -38,6 +38,7 @@ import { failedChecksSection } from "./check-report.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
+import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
@@ -126,6 +127,8 @@ const HAND_BACK =
 export class Jobs {
   private readonly options: JobsOptions;
   private readonly reverted = new Set<number>();
+  // The owner's Pause on the cards building here (holds.ts).
+  readonly holds = new Holds();
 
   constructor(options: JobsOptions) {
     this.options = options;
@@ -146,10 +149,15 @@ export class Jobs {
       build: () => this.options.copies.build(place),
       name: copyName(job.lane, place),
     };
+    this.holds.begin(card.number);
     try {
       if (await this.build(card, at, onActivity))
         this.reverted.add(card.number);
     } catch (error) {
+      if (error instanceof Held) {
+        await this.say(card.number, heldText(card.number, error.at), "held");
+        return { pause: null };
+      }
       if (!(error instanceof Paused)) throw error;
       const pause = error.onlyThisCard
         ? null
@@ -161,6 +169,8 @@ export class Jobs {
         .comment(card.number, pausedComment(error.text, error.until))
         .catch(() => undefined);
       return { pause };
+    } finally {
+      this.holds.end(card.number);
     }
     return { pause: null };
   }
@@ -195,10 +205,7 @@ export class Jobs {
       agent: (prompt, conversation, clashes) =>
         this.agent(card, at, prompt, onActivity, { conversation, clashes }),
       say: (text, note) => this.say(card.number, text, note),
-      byHand: () =>
-        byHand(card, at, this.options.cards, (text) =>
-          this.say(card.number, text, "by-hand"),
-        ),
+      byHand: () => byHand(card, at, this.options.cards),
       ...(this.options.mergeOnGreen
         ? { mergeOnGreen: this.options.mergeOnGreen }
         : {}),
@@ -230,6 +237,8 @@ export class Jobs {
   ): Promise<Walked | null> {
     try {
       return await walkLine(this.flow(card), async (step, input) => {
+        // Paused: before the next step, so no step is cut short.
+        this.holds.step(card.number, step.name);
         record?.begin(step.id);
         const outcome = await line.run(step, input);
         record?.end(...recordedOf(outcome));
@@ -237,9 +246,11 @@ export class Jobs {
       });
     } catch (caught) {
       const error = pauseOf(caught, this.now());
-      const paused = error instanceof Paused;
+      const paused = error instanceof Paused || error instanceof Held;
       record?.end(paused ? "stopped" : "failed", messageOf(caught));
-      record?.finish();
+      // Paused by the owner, its run stays open: Resume goes on from it
+      // like after a restart.
+      if (!(error instanceof Held)) record?.finish();
       if (paused) throw error;
       await this.stuck(
         card.number,
@@ -279,7 +290,7 @@ export class Jobs {
   // walks the runner's part of it (catchUpFlow).
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
-    return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK])
+    return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK])
       ? catchUpFlow(flow)
       : flow;
   }
@@ -329,32 +340,38 @@ export class Jobs {
     const browser = this.options.browser
       ? await this.options.browser({ saveIn: copy.path }).catch(() => null)
       : null;
+    // Paused meanwhile: the session ends now, and the turn commits what it
+    // left before the job stops.
+    const stop = () =>
+      line && this.options.claude.interrupt?.(line.conversation.id);
     try {
-      return await builderTurn({
-        claude: this.options.claude,
-        copy,
-        card,
-        prompt: withGuides(
-          prompt,
-          guidesFor(copy.path, this.options.available, "builder"),
-        ),
-        onActivity,
-        model: this.options.model?.(),
-        timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
-        host: this.options.codeHost,
-        now: this.now(),
-        browser: browser
-          ? { name: "browser", url: browser.url, headers: {} }
-          : null,
-        env: sessionEnvOf(copy.path, this.options.available),
-        ...(line
-          ? {
-              conversation: line.conversation,
-              prepared: true,
-              clashes: line.clashes ?? [],
-            }
-          : {}),
-      });
+      return await this.holds.turn(card.number, stop, () =>
+        builderTurn({
+          claude: this.options.claude,
+          copy,
+          card,
+          prompt: withGuides(
+            prompt,
+            guidesFor(copy.path, this.options.available, "builder"),
+          ),
+          onActivity,
+          model: this.options.model?.(),
+          timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
+          host: this.options.codeHost,
+          now: this.now(),
+          browser: browser
+            ? { name: "browser", url: browser.url, headers: {} }
+            : null,
+          env: sessionEnvOf(copy.path, this.options.available),
+          ...(line
+            ? {
+                conversation: line.conversation,
+                prepared: true,
+                clashes: line.clashes ?? [],
+              }
+            : {}),
+        }),
+      );
     } finally {
       browser?.close();
     }

@@ -15,6 +15,8 @@ export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");
   if (stuck.note === "failed") return m("builder.why.failed");
   if (stuck.note === "out-of-sessions") return m("builder.why.outOfSessions");
+  if (stuck.note === "by-hand" && stuck.heldIn)
+    return m("builder.why.byHand", { folder: stuck.heldIn.folder });
   if (stuck.ask) return m("builder.why.asks", { question: stuck.ask.question });
   const first =
     stuck.text

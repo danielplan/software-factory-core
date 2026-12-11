@@ -22,6 +22,7 @@ import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
 import { ConnectedWork, copiesFolder } from "./builder/connect-work.ts";
 import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
+import { cardControlRoutes } from "./card-control-routes.ts";
 import { lineNameOf } from "../../lines.ts";
 import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
 import { PastBuilds } from "./past-builds.ts";
@@ -86,6 +87,7 @@ export function serve(host: Host): Served {
         (labels) => lineNameOf(host.factory, host.available, labels),
       ),
       ...workRoutes(work),
+      ...cardControlRoutes(() => work.controlsOrRefuse()),
     },
     answers: [
       {

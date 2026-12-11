@@ -23,14 +23,20 @@
     "askAbout_asked": "La scheda #{{n}} “{{title}}” è bloccata. {{question}}",
     "hintIfAny": "Un suggerimento per le prossime sessioni, se vuoi",
     "pick": "Scegli una risposta",
-    "suggested": "Suggerita"
+    "suggested": "Suggerita",
+    "takeBack": "Riprendila",
+    "close": "Chiudi la scheda",
+    "alreadyDone": "Già fatta",
+    "notNeeded": "Non serve",
+    "cancel": "Annulla"
   },
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",
     "failed": "Il costruttore non è riuscito a finirla.",
     "outOfSessions": "Ha usato le sue tre sessioni e non ha ancora finito. Continua gliene dà altre tre.",
     "asks": "Il costruttore chiede: {{question}}",
-    "stopped": "Il costruttore si è fermato e ti chiede."
+    "stopped": "Il costruttore si è fermato e ti chiede.",
+    "byHand": "Il suo branch è aperto in `{{folder}}`."
   },
   "since": {
     "justNow": "Bloccata ora",

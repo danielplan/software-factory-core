@@ -21,14 +21,20 @@
     "askAbout_asked": "Karte #{{n}} „{{title}}“ steckt fest. {{question}}",
     "hintIfAny": "Ein Hinweis für die nächsten Sitzungen, wenn du willst",
     "pick": "Eine Antwort wählen",
-    "suggested": "Vorgeschlagen"
+    "suggested": "Vorgeschlagen",
+    "takeBack": "Zurückholen",
+    "close": "Karte schließen",
+    "alreadyDone": "Schon erledigt",
+    "notNeeded": "Nicht nötig",
+    "cancel": "Abbrechen"
   },
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",
     "failed": "Der Baumeister konnte sie nicht fertigstellen.",
     "outOfSessions": "Er hat seine drei Sitzungen gebraucht und ist noch nicht fertig. Weiter gibt ihm drei weitere.",
     "asks": "Der Baumeister fragt: {{question}}",
-    "stopped": "Der Baumeister hat angehalten und fragt dich."
+    "stopped": "Der Baumeister hat angehalten und fragt dich.",
+    "byHand": "Ihr Branch ist in `{{folder}}` geöffnet."
   },
   "since": {
     "justNow": "Gerade festgefahren",

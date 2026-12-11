@@ -58,6 +58,8 @@ const askingSchema = z.object({
 const stuckSchema = askingSchema.extend({
   note: z.string(),
   since: z.string(),
+  // Its branch is open by hand there; clean: nothing uncommitted.
+  heldIn: z.object({ folder: z.string(), clean: z.boolean() }).nullish(),
 });
 
 export const factoryViewSchema = z.object({

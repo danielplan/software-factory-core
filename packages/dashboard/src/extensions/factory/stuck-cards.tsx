@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 
 import { reasonOf, type Stuck, stuckFor } from "@/lib/stuck-view";
 
+import { StuckWaysOn } from "./stuck-close";
+
 export const STUCK_COLOUR = "#d9534f";
 
 export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
@@ -166,6 +168,7 @@ function StuckCard({
         </Button>
         <AskSprocket one={one} said={said} empty={write} />
       </div>
+      <StuckWaysOn one={one} onDone={onSent} />
     </article>
   );
 }
