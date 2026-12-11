@@ -108,6 +108,43 @@ async function installPinned(
     );
 }
 
+// Commits what the upgrade changed and pushes it to the upgrade's branch;
+// when another computer pushed the same branch meanwhile, its pull request.
+async function commitAndPush(
+  folder: string,
+  branch: string,
+  to: string,
+  steps: SelfUpgradeSteps,
+): Promise<PullRequest | null> {
+  await (steps.stage ?? stageAllButSettings)(folder);
+  // A copy kept from a try that stopped at the push has it committed.
+  const staged = await steps.run(folder, "git", [
+    "diff",
+    "--cached",
+    "--name-only",
+  ]);
+  if (staged.trim() !== "")
+    await steps.run(folder, "git", [
+      "commit",
+      "--quiet",
+      "-m",
+      upgradeTitle(to),
+    ]);
+  try {
+    await steps.run(folder, "git", [
+      "push",
+      "--quiet",
+      "origin",
+      `HEAD:refs/heads/${branch}`,
+    ]);
+    return null;
+  } catch (error) {
+    const theirs = await steps.find(branch);
+    if (theirs) return theirs;
+    throw error;
+  }
+}
+
 export async function upgradeKobble(
   from: string,
   to: string,
@@ -133,33 +170,8 @@ export async function upgradeKobble(
     FACTORY_UPGRADE_TO: to,
   });
   say("push");
-  await (steps.stage ?? stageAllButSettings)(folder);
-  // A copy kept from a try that stopped at the push has it committed.
-  const staged = await steps.run(folder, "git", [
-    "diff",
-    "--cached",
-    "--name-only",
-  ]);
-  if (staged.trim() !== "")
-    await steps.run(folder, "git", [
-      "commit",
-      "--quiet",
-      "-m",
-      upgradeTitle(to),
-    ]);
-  try {
-    await steps.run(folder, "git", [
-      "push",
-      "--quiet",
-      "origin",
-      `HEAD:refs/heads/${branch}`,
-    ]);
-  } catch (error) {
-    // Another computer pushed the same branch meanwhile: its pull request.
-    const theirs = await steps.find(branch);
-    if (theirs) return theirs;
-    throw error;
-  }
+  const theirs = await commitAndPush(folder, branch, to, steps);
+  if (theirs) return theirs;
   say("open");
   return await steps.open({
     branch,

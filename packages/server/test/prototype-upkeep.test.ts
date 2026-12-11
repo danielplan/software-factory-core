@@ -100,9 +100,11 @@ test("two reasons at once file one card, also while the board does not list it y
 
 test("once the factory runs, a setup that lacks its demo is filed", async () => {
   const filed = board();
+  // Its own memory: a card another test filed is not this board's.
   checkSetup({
     root: acme({ start: "npm run proto" }),
     cards: () => filed.fake,
+    memory: newUpkeepMemory(),
   });
   await new Promise((done) => setTimeout(done, 20));
   assert.equal(filed.made.length, 1);
@@ -110,6 +112,7 @@ test("once the factory runs, a setup that lacks its demo is filed", async () => 
   checkSetup({
     root: acme({ start: "npm run proto", demo: "examples" }),
     cards: () => kept.fake,
+    memory: newUpkeepMemory(),
   });
   await new Promise((done) => setTimeout(done, 20));
   assert.equal(kept.made.length, 0);

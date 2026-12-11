@@ -85,6 +85,36 @@ export type ReleasesView =
 export const NO_REPOSITORY =
   "No GitHub repository is connected yet, and releases need one. Connect one in [Settings](#settings), under Where work is tracked.";
 
+// What the Releases page shows: the coming release, the past ones and the
+// release.after hook.
+async function releasesView(
+  one: ReturnType<typeof releasesFor>,
+  judge: Judge,
+  hook: ReleaseHook,
+): Promise<ReleasesView> {
+  if ("problem" in one) return { connected: false, problem: one.problem };
+  const { releases } = one;
+  const [coming, past] = await Promise.all([
+    comingRelease(releases, judge, false),
+    releases.past(),
+  ]);
+  return {
+    connected: true,
+    repository: one.repository,
+    last: coming.last,
+    coming: {
+      merged: coming.merged.map(({ body: _body, ...one }) => one),
+      next: coming.next,
+      why: coming.why,
+      declared: coming.declared,
+      notes: coming.notes,
+    },
+    past,
+    hook: hook.declared(),
+    after: hook.shown(),
+  };
+}
+
 export function releasesRoutes(options: Options): Record<string, Route> {
   const factory = join(options.project, FACTORY_FOLDER);
   const judge = new Judge(options.claude, options.project);
@@ -104,30 +134,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
     return one.releases;
   };
   return {
-    "GET /api/releases": async (): Promise<ReleasesView> => {
-      const one = found(false);
-      if ("problem" in one) return { connected: false, problem: one.problem };
-      const { releases } = one;
-      const [coming, past] = await Promise.all([
-        comingRelease(releases, judge, false),
-        releases.past(),
-      ]);
-      return {
-        connected: true,
-        repository: one.repository,
-        last: coming.last,
-        coming: {
-          merged: coming.merged.map(({ body: _body, ...one }) => one),
-          next: coming.next,
-          why: coming.why,
-          declared: coming.declared,
-          notes: coming.notes,
-        },
-        past,
-        hook: hook.declared(),
-        after: hook.shown(),
-      };
-    },
+    "GET /api/releases": () => releasesView(found(false), judge, hook),
     // Prepare the release: the kobold reads what was merged and suggests
     // the number, now and only now.
     "POST /api/releases/prepare": async () => {
