@@ -26,7 +26,11 @@
   #308, #310). Keep: the factory's Claude Code runs with background tasks
   off (`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`), so every command ends inside
   its turn, and a conversation that starts a turn nobody asked for is
-  closed.
+  closed. With them off, the feature check could no longer keep its copy's
+  server running, and never saw its change on screen (#394, #400): the
+  factory starts the copy's products with a screen for that step, on the
+  copy's own ports, and stops them after (`builder/copy-servers.ts`); the
+  step's prompt and skill name the browser tools that take a screenshot.
 - **Sessions refused what their guides asked for.** Claude Code's auto
   mode judged a commit of a new test "undermining oversight", and refused a
   card read chained to reading a skill page; the feature check probed the

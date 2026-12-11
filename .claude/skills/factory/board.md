@@ -28,28 +28,9 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 
 ## Asking the owner
 
-The owner may answer on GitHub or on the factory's Factory page. Whenever
-you end with `STATUS: question` or `STATUS: blocked`, put the question in
-this shape too, as the last thing before the status line, so the page can
-show it with buttons:
-
-```
-<!-- software-factory:ask
-{"about": "What the card is about, in one line",
- "where": "Where the work is now, in one line",
- "question": "The question, in plain everyday words",
- "answers": [
-   {"key": "A", "answer": "The first answer", "means": "What it changes in practice, in one line"},
-   {"key": "B", "answer": "The second answer", "means": "…"}
- ],
- "suggested": "A"}
--->
-```
-
-Two to four answers; `suggested` is the one you recommend (or leave it
-out). The visible comment above it still says everything in words: the
-block is only for the page. An open question with no sensible answers to
-pick from leaves `answers` empty.
+Whenever you end with `STATUS: question` or `STATUS: blocked`, put the
+question in the shape [asking.md](asking.md) shows too, so the Factory page
+can show it with buttons.
 
 ## No planning here
 
@@ -71,6 +52,10 @@ own working copy; it has its own settings files, made from the examples.
   feature in its own conversation; what it sends back is a change list
   to make before anything else. When the prompt says earlier work exists, read
   the run file first and continue from it.
+- A new card: first make sure its problem still happens or its feature is
+  still missing (the `implement` skill says how, in a few minutes). When it
+  does not, build nothing, say what you tried and saw, and end with
+  `STATUS: already-done`.
 - **A card with a prototype is built from the prototype.** When the card
   names a prototype branch (`proto/…`) and its variant, the team agreed
   that screen: start from its code, not from the card's words. Fetch the
@@ -108,10 +93,13 @@ own working copy; it has its own settings files, made from the examples.
   run's folder (`…/factory/runs/issue-<card>-<what>.png`) and open it from
   that path: a short name is read from your copy's top folder, not your
   shell's, and a folder outside your copy is refused.
-  To take them, start the product with its own start command (its
-  `product.json`, or its kit's) on your copy's ports, open it with your own
-  browser (the `browser` tools: headless, nobody sees it), and stop what you
-  started.
+  In the feature check the factory has started your copy's products
+  with a screen, and your prompt gives their addresses. Elsewhere, start
+  the product with its own start command (its `product.json`, or its
+  kit's) on your copy's ports, in a command that ends within your turn.
+  Open it with your own browser (the `browser` tools: headless, nobody
+  sees it): `browser_navigate`, then `browser_take_screenshot` with
+  `filename` set to the full path, and look at it with Read.
   Never search for a browser program or write your own browser scripts; if
   the browser tools are missing or the product does not start within a
   minute or two, say what you could not look at and carry on.

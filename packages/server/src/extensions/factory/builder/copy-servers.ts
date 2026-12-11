@@ -1,0 +1,113 @@
+// The copy's products with a screen, started by the factory for a step that
+// tries them (the feature check) and stopped when the step ends. The
+// factory's agents run without background tasks (core warm.ts), so a
+// server the agent starts itself ends with its command: the feature check
+// never saw its change on screen (#394). They run from the copy, on ports
+// of the copy's own place (copy-env.ts), so they never meet the owner's
+// app or another card's.
+
+import { join } from "node:path";
+
+import {
+  type Available,
+  FACTORY_FOLDER,
+  loadFactory,
+  type Part,
+} from "@software-factory/core";
+import { Launcher } from "@software-factory/launcher";
+
+import { placeOf, PORTS_EACH } from "./copy-env.ts";
+
+// A product the factory started for the step: where it answers, or why it
+// did not start.
+export type Started = {
+  id: string;
+  address: string | null;
+  problem: string | null;
+};
+
+// The copy's parts, its products on the copy's own ports; none when its
+// factory cannot be read.
+export function copyParts(copy: string, available: Available): Part[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  const place = placeOf(copy);
+  return place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
+}
+
+// Each product with a fixed port moves to one of the copy's, counted down
+// from the last of its hundred (the first ones are its tests': E2E_PORT),
+// and the port written in its products' commands and settings with it.
+export function onOwnPorts(parts: Part[], first: number): Part[] {
+  const moved = new Map<number, number>();
+  for (const part of parts)
+    if (movable(part) && part.port && "fixed" in part.port)
+      moved.set(part.port.fixed, first + PORTS_EACH - 1 - moved.size);
+  const swap = (text: string) =>
+    text.replace(/\d+/g, (n) => String(moved.get(Number(n)) ?? n));
+  return parts.map((part) => {
+    if (!movable(part)) return part;
+    const to =
+      part.port && "fixed" in part.port ? moved.get(part.port.fixed) : null;
+    return {
+      ...part,
+      ...(to ? { port: { fixed: to } } : {}),
+      ...(part.run ? { run: part.run.map(swap) } : {}),
+      ...(part.env
+        ? {
+            env: Object.fromEntries(
+              Object.entries(part.env).map(([k, v]) => [k, swap(v)]),
+            ),
+          }
+        : {}),
+    };
+  });
+}
+
+const movable = (part: Part) => part.area === "products" && Boolean(part.run);
+
+// A product people open in a browser: one the factory starts, with a page.
+export const isScreen = (part: Part) => movable(part) && Boolean(part.open);
+
+// The work, with the copy's screens running (what they need started
+// first), stopped after it whatever happens.
+export async function withCopyProducts<T>(
+  copy: string,
+  available: Available,
+  onActivity: (line: string) => void,
+  work: (started: Started[]) => Promise<T>,
+): Promise<T> {
+  const root = join(copy, FACTORY_FOLDER);
+  const parts = copyParts(copy, available);
+  return await withScreens(root, parts, onActivity, work);
+}
+
+// The parts' screens started from the factory folder `root`, for the work.
+export async function withScreens<T>(
+  root: string,
+  parts: Part[],
+  onActivity: (line: string) => void,
+  work: (started: Started[]) => Promise<T>,
+): Promise<T> {
+  const screens = parts.filter(isScreen);
+  if (screens.length === 0) return await work([]);
+  const launcher = new Launcher({ root, parts });
+  try {
+    onActivity("Starting the copy's products to try them");
+    for (const screen of screens) await launcher.start(screen.id);
+    const state = launcher.state();
+    const started = screens.map((screen): Started => {
+      const now = state.find((part) => part.id === screen.id);
+      const running = now?.light === "running";
+      return {
+        id: screen.id,
+        address: running ? (now.link ?? null) : null,
+        problem: running ? null : (now?.problem?.title ?? "it did not start"),
+      };
+    });
+    return await work(started);
+  } finally {
+    await launcher.stopAll();
+    launcher.close();
+  }
+}

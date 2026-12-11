@@ -8,40 +8,56 @@ import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
+import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { BoardCard } from "./decide.ts";
 import { stepPrompt } from "./prompts.ts";
+import { copyParts, type Started, withCopyProducts } from "./copy-servers.ts";
 import {
   addressOf,
   type Available,
   FACTORY_FOLDER,
-  loadFactory,
 } from "@software-factory/core";
 
-// The products the factory starts, said for the copy; "" when it has none
-// or its factory cannot be read.
-export function productsSection(copy: string, available: Available): string {
+// The products the factory starts, said for the copy, on the copy's own
+// ports (copy-servers.ts); those it `started` for the step with where they
+// answer or why they did not start. "" when it has none or its factory
+// cannot be read.
+export function productsSection(
+  copy: string,
+  available: Available,
+  started: Started[] = [],
+): string {
   const root = join(copy, FACTORY_FOLDER);
-  const loaded = loadFactory(root, available);
-  if ("problem" in loaded) return "";
-  const lines = loaded.parts
+  const parts = copyParts(copy, available);
+  const lines = parts
     .filter((part) => part.area === "products" && part.run)
     .map((part) => {
+      const name = `**${part.name}** (\`${part.id}\`)`;
+      const now = started.find((one) => one.id === part.id);
+      if (now?.address)
+        return `- ${name}: running at ${now.address}, started by the factory from your copy`;
       const folder = relative(copy, resolve(root, part.folder ?? ".")) || ".";
-      const address = addressOf(part, loaded.parts, root);
-      const command = (part.run ?? []).join(" ");
+      const command = `\`${(part.run ?? []).join(" ")}\` in \`${folder}\``;
+      if (now)
+        return `- ${name}: the factory could not start it (${now.problem ?? "it did not start"}); its command is ${command}`;
+      const address = addressOf(part, parts, root);
       const at = address ? `, at ${address}` : "";
       const first = part.dependsOn.map((id) => "`" + id + "`").join(", ");
       const needs = first ? `; start ${first} first` : "";
-      return `- **${part.name}** (\`${part.id}\`): \`${command}\` in \`${folder}\`${at}${needs}`;
+      return `- ${name}: ${command}${at}${needs}`;
     });
   if (lines.length === 0) return "";
+  const intro =
+    started.length > 0
+      ? "The factory started your copy's products with a screen for this step, on your copy's own ports, and stops them when your step ends: open them in your browser at the addresses below. Never start them yourself: nothing you start keeps running after its command ends."
+      : "Nothing of your copy runs when your step starts. A command you run ends with your command: nothing keeps running in the background.";
   return `## Your copy's products
 
-Nothing of your copy runs when your step starts. Start what you need yourself, with its command in its folder, and stop it when you are done. These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
+${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
 
-When an address already answers before you started its product, that server is not your copy's (the owner's or another card's): do not check the feature there; say in the Result what you could not try and why.`;
+An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
 }
 
 // The run's folder in the copy, by its full path: the factory's own
@@ -61,7 +77,7 @@ export function screenshotsSection(copy: string, card: number): string {
   const shot = join(runsFolderOf(copy), `issue-${String(card)}-<what>.png`);
   return `## Your screenshots
 
-Save each screenshot with the browser in the run's folder, by its full path (\`${shot}\`), and open it from that same path.
+Take a screenshot with your browser's tools, never with a script or a test of the product: \`browser_navigate\` to the page, then \`browser_take_screenshot\` with \`filename\` set to its full path in the run's folder (\`${shot}\`). Look at it by opening that same path with Read.
 The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).`;
 }
 
@@ -78,7 +94,8 @@ export function withScreenshots(
 }
 
 // The prompt of a step in a conversation of its own (the feature check),
-// with its copy's products; `resume`: it checked this card before.
+// with its copy's products (those the factory `started` for it, with their
+// addresses); `resume`: it checked this card before.
 export async function ownStepPrompt(
   tools: {
     card: BoardCard;
@@ -88,9 +105,56 @@ export async function ownStepPrompt(
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
   conversation: { resume: boolean },
+  started: Started[] = [],
 ): Promise<string> {
   const again = conversation.resume;
   const prompt = stepPrompt(tools.card, step, input, { own: true, again });
   const copy = (await tools.at.build()).path;
-  return beforeAnswer(prompt, productsSection(copy, tools.available));
+  return beforeAnswer(prompt, productsSection(copy, tools.available, started));
+}
+
+// The step's turn in its own conversation, its copy's products with a
+// screen running meanwhile, started and stopped by the factory
+// (copy-servers.ts).
+export async function ownStepTurn<A>(
+  tools: Parameters<typeof ownStepPrompt>[0] & {
+    onActivity: (line: string) => void;
+    agent: (
+      prompt: string,
+      conversation: { id: string; resume: boolean },
+    ) => Promise<A>;
+  },
+  step: Parameters<typeof stepPrompt>[1],
+  input: { report: string | null },
+  conversation: { id: string; resume: boolean },
+): Promise<A> {
+  const copy = (await tools.at.build()).path;
+  return await withCopyProducts(
+    copy,
+    tools.available,
+    tools.onActivity,
+    async (started) =>
+      tools.agent(
+        await ownStepPrompt(tools, step, input, conversation, started),
+        { ...conversation },
+      ),
+  );
+}
+
+// A turn's own browser, saving in its copy; one that did not start is
+// said in the turn's activity, and the turn goes on without one.
+export async function turnBrowser(
+  options: { browser?: (wish?: BrowserWish) => Promise<Browser> },
+  copy: string,
+  onActivity: (line: string) => void,
+): Promise<Browser | null> {
+  if (!options.browser) return null;
+  try {
+    return await options.browser({ saveIn: copy });
+  } catch (error) {
+    onActivity(
+      `No browser this turn: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return null;
+  }
 }

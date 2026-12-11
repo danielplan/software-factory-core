@@ -6,6 +6,7 @@
 // card is not built here: the builder asks instead of taking it.
 
 import type { PullRequests } from "../../../code-host.ts";
+import { changedFiles } from "./checks.ts";
 import { branchOf, type Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Note } from "./protocol.ts";
@@ -64,4 +65,28 @@ export function mergedInto(words: string, self: number): number | null {
     if (found !== undefined && Number(found) !== self) return Number(found);
   }
   return null;
+}
+
+// The builder's word that the card's problem no longer happens, or its
+// feature is there already, on the newest main: the implement skill's
+// first look, before anything is built (#397).
+export const ALREADY_DONE = "already-done";
+
+// The card ends without a pull request when the builder found it done
+// already and its branch changes nothing; null when the branch has work on
+// it, which goes on as built.
+export async function doneAlready(
+  tools: Guarding & {
+    at: { build: () => Promise<{ path: string }> };
+    codeHost: Pick<PullRequests, "baseBranch">;
+  },
+  text: string,
+): Promise<Outcome | null> {
+  const base = await tools.codeHost.baseBranch();
+  const copy = (await tools.at.build()).path;
+  if ((await changedFiles(copy, base)).length > 0) return null;
+  const why = `${text.trim()}\n\nThe builder found nothing to build, so there is no pull request, and the card goes to Done. If it still happens for you, say how in a comment and move the card to **To do**.`;
+  await tools.say(why, "nothing-to-change");
+  await tools.cards.move(tools.card.number, "done");
+  return { kind: "left", why };
 }
