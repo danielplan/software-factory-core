@@ -38,7 +38,12 @@ import { failedChecksSection } from "./check-report.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
-import { guidesFor, withGuides } from "../../../extension-guides.ts";
+import {
+  beforeAnswer,
+  guidesFor,
+  withGuides,
+} from "../../../extension-guides.ts";
+import { screenshotsSection } from "./copy-products.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
@@ -335,7 +340,9 @@ export class Jobs {
         copy,
         card,
         prompt: withGuides(
-          prompt,
+          browser
+            ? beforeAnswer(prompt, screenshotsSection(copy.path, card.number))
+            : prompt,
           guidesFor(copy.path, this.options.available, "builder"),
         ),
         onActivity,

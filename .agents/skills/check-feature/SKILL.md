@@ -29,7 +29,9 @@ is: **is this what the team agreed, and does it hold up in the product?**
 2. **Start the product** with the command and at the address your prompt
    lists for your copy's products, with real-looking data. Use a browser (Playwright) to try it; keep a
    screenshot of each situation you judge, saved in the run's folder of
-   your copy (`runs/<card>-<situation>.png`), never in a temporary folder.
+   your copy by the full path your prompt gives
+   (`…/factory/runs/issue-<card>-<situation>.png`), never in a temporary
+   folder, and open it from that same path.
 3. **The bigger picture first.**
    - Does every part of what the card asks work, from where a person would
      start, not only from a direct link?

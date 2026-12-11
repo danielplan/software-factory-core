@@ -9,6 +9,8 @@ import { allKits } from "@software-factory/kits";
 import {
   ownStepPrompt,
   productsSection,
+  runsFolderOf,
+  screenshotsSection,
 } from "../src/extensions/factory/builder/copy-products.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
@@ -83,4 +85,26 @@ test("the feature check's own prompt carries its copy's products before its answ
   assert.ok(
     prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
   );
+});
+
+// A turn with a browser is told the full path its screenshots go to: the
+// browser reads a short name from the copy's top folder, not from the
+// product folder the agent's shell is in (#387).
+test("a turn's screenshots go to the run's folder in its copy, by full path", () => {
+  const copy = copyWithShop();
+  mkdirSync(join(copy, "factory", "runs"));
+  mkdirSync(join(copy, "runs"));
+  const runs = join(copy, "factory", "runs");
+  assert.equal(runsFolderOf(copy), runs);
+  const section = screenshotsSection(copy, 7);
+  assert.match(section, /## Your screenshots/);
+  assert.ok(section.includes(`\`${join(runs, "issue-7-<what>.png")}\``));
+  assert.match(section, /never from the folder your shell is in/);
+});
+
+test("a project whose factory keeps no runs folder saves in its own runs/", () => {
+  const copy = mkdtempSync(join(tmpdir(), "copy-products-"));
+  assert.equal(runsFolderOf(copy), join(copy, "factory", "runs"));
+  mkdirSync(join(copy, "runs"));
+  assert.equal(runsFolderOf(copy), join(copy, "runs"));
 });

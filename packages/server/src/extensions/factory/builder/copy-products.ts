@@ -4,6 +4,7 @@
 // through the factory's settings and the computer's programs and ports,
 // and was refused (#381).
 
+import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
@@ -41,6 +42,27 @@ Nothing of your copy runs when your step starts. Start what you need yourself, w
 ${lines.join("\n")}
 
 When an address already answers before you started its product, that server is not your copy's (the owner's or another card's): do not check the feature there; say in the Result what you could not try and why.`;
+}
+
+// The run's folder in the copy, by its full path: the factory's own
+// (`factory/runs/`), or the project's `runs/` where the factory keeps none.
+export function runsFolderOf(copy: string): string {
+  const factory = join(copy, FACTORY_FOLDER, "runs");
+  const project = join(copy, "runs");
+  return existsSync(factory) || !existsSync(project) ? factory : project;
+}
+
+// Where a turn with a browser saves its screenshots: a full path in the
+// run's folder. The browser reads a short name from the copy's top folder,
+// not from the folder the agent's shell is in, so `runs/…` from a product's
+// folder was looked for in the wrong place, and `../../factory/runs/…` left
+// the copy and was refused (#387).
+export function screenshotsSection(copy: string, card: number): string {
+  const shot = join(runsFolderOf(copy), `issue-${String(card)}-<what>.png`);
+  return `## Your screenshots
+
+Save each screenshot with the browser in the run's folder, by its full path (\`${shot}\`), and open it from that same path.
+The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).`;
 }
 
 // The prompt of a step in a conversation of its own (the feature check),

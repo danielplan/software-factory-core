@@ -26,8 +26,10 @@ export type Browser = { url: string; close: () => void };
 // language and time zone of the person using it (it-IT, Europe/Rome), so
 // dates, numbers and "today" look the way they would to them. The builder
 // wants only the folder its files are saved in (its copy), where the
-// browser writes nothing of its own: a screenshot named `runs/7-list.png`
-// lands in the copy's run folder, and a path outside it is refused.
+// browser writes nothing of its own: a screenshot named by its full path
+// in the copy's run folder (`factory/runs/issue-7-list.png`, the turn's
+// prompt says it: copy-products.ts) lands there, and a path outside the
+// copy is refused.
 // Playwright's MCP resolves a named file against its workspace root, the
 // folder it runs in, so it runs in that folder (browserFolder).
 export type BrowserWish = {
@@ -154,8 +156,8 @@ export function withOwnFolder(
 }
 
 // The folder the browser runs in, its workspace root: a file it is asked
-// to save by name (`runs/7-list.png`) lands there, and one outside it is
-// refused. The builder's copy, or the test's screenshots folder; none: a
+// to save by a short name (`factory/runs/issue-7-list.png`) lands there,
+// whatever folder the agent's shell is in, and one outside it is refused. The builder's copy, or the test's screenshots folder; none: a
 // temporary folder of its own (withOwnFolder).
 export function browserFolder(wish: BrowserWish): string | undefined {
   return wish.saveIn ?? wish.shots;
