@@ -84,18 +84,25 @@ export function fileUpkeep(
 // Nothing, without a board, or while none is connected yet (a demo project
 // a prototype runs on has none): asking for the board must never stop the
 // factory that asks.
-export function upkeepOf(cards?: () => Cards): (why: string) => void {
+export function upkeepOf(
+  cards?: () => Cards,
+  memory: UpkeepMemory = shared,
+): (why: string) => void {
   return (why) => {
     if (cards)
       void Promise.resolve()
-        .then(() => fileUpkeep(cards(), why))
+        .then(() => fileUpkeep(cards(), why, memory))
         .catch(() => undefined);
   };
 }
 
 // Once the factory runs, a setup that lacks its start or its demo is a card
 // too: made at setup, kept after.
-export function checkSetup(options: { root: string; cards: () => Cards }) {
+export function checkSetup(options: {
+  root: string;
+  cards: () => Cards;
+  memory?: UpkeepMemory;
+}) {
   const why = setupMissing(options.root);
-  if (why) upkeepOf(options.cards)(why);
+  if (why) upkeepOf(options.cards, options.memory)(why);
 }

@@ -332,16 +332,14 @@ test("conversation.md keeps the question with Doodle's message, and the usage lo
   });
 });
 
-test("Doodle's guide: decisions are shown on the board and asked in the question box", () => {
+test("Doodle's guide: every question is asked in one place, the board or the question box", () => {
   const coach = readFileSync(
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
   assert.match(coach, /## Chat or board/);
-  assert.match(
-    coach,
-    /Decisions are shown on the board and asked in the chat's question box/,
-  );
+  assert.match(coach, /Every question is asked in one place, never in both/);
+  assert.match(coach, /\*\*In the chat's question box\*\* \(`ask`\)/);
   assert.match(coach, /\*\*Never a decision out of the blue\*\*/);
   assert.match(coach, /Never write\s+answers\s+to\s+pick\s+as\s+text/);
   assert.doesNotMatch(coach, /as a short list the team can pick from/);

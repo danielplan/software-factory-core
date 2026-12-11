@@ -209,6 +209,6 @@ test("held for a new Kobble, the builder takes no new card and says why; let go,
   );
   work.hold(null);
   await settled(work);
-  assert.ok(prompts.length > 0);
+  assert.notEqual(prompts.length, 0);
   assert.equal(work.view().builder.problem, null);
 });
