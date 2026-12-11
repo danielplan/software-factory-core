@@ -18,6 +18,7 @@ function part(id: string, dependsOn: string[] = []): PartView {
     step: null,
     problem: null,
     link: null,
+    phone: null,
     canStart: true,
     canStop: false,
     outside: false,

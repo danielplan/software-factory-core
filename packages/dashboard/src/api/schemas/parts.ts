@@ -6,9 +6,9 @@ import { z } from "zod";
 import { AREAS, PART_TYPES } from "../../../../core/src/parts/part.ts";
 import type {
   Light as ServedLight,
-  PartView as ServedPart,
   Problem as ServedProblem,
 } from "../../../../launcher/src/index.ts";
+import type { ServedPart } from "../../../../server/src/served-parts.ts";
 
 export const lightSchema = z.enum([
   "running",
@@ -36,6 +36,13 @@ export const partViewSchema = z.object({
   step: z.string().nullable(),
   problem: problemSchema.nullable(),
   link: z.string().nullable(),
+  // Where the owner's phone opens it (Expo Go), with its QR code.
+  phone: z
+    .object({
+      url: z.string(),
+      qr: z.object({ size: z.number(), path: z.string() }),
+    })
+    .nullable(),
   canStart: z.boolean(),
   canStop: z.boolean(),
   outside: z.boolean(),

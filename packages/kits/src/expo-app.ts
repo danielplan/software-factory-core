@@ -57,6 +57,8 @@ export const expoApp = defineKit({
         port: { fixed: port },
         health: "/",
         open: "/",
+        // Also on the owner's phone, in Expo Go (the System tab's QR code).
+        phone: "expo-go",
         start: "auto",
         startSeconds: 240,
       },

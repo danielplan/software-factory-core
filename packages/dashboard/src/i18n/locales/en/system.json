@@ -45,7 +45,10 @@
     "tryAgain": "Try again",
     "start": "Start",
     "restart": "Restart",
-    "stop": "Stop"
+    "stop": "Stop",
+    "phone": "On your phone",
+    "phoneTitle": "Open {{name}} on your phone",
+    "phoneAbout": "Scan this with the phone's camera. The app opens in Expo Go (install it once from the App Store or Google Play) and changes there as soon as its code does. The phone has to be on the same Wi-Fi as this computer."
   },
   "problems": {
     "portElsewhere": "Address {{port}} is used by a program from another folder",

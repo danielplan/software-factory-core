@@ -56,7 +56,12 @@ export class Launcher {
 
   state(): PartView[] {
     return this.parts.map((part) =>
-      viewOf(part, this.get(part.id), linkOf(part, this.parts, this.root)),
+      viewOf(
+        part,
+        this.get(part.id),
+        linkOf(part, this.parts, this.root),
+        portOf(part, this.parts, this.root),
+      ),
     );
   }
 

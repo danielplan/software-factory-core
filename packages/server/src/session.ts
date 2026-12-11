@@ -36,6 +36,7 @@ import { install } from "./install.ts";
 import { addOns, type Installable } from "./installables.ts";
 import { Refused, refuseAny } from "./refused.ts";
 import { readBoard, saveBoard } from "./connect/board-file.ts";
+import { servedParts } from "./served-parts.ts";
 import { factoryView, kitViews } from "./views.ts";
 import { switched, trackedWith } from "./extension-switch.ts";
 import { withModelChoice } from "./model-choice.ts";
@@ -113,7 +114,7 @@ export class Session {
       mode: "factory",
       project: this.options.project,
       ...factoryView(this.factory, this.root, this.known.extensions),
-      parts: this.launcher?.state() ?? [],
+      parts: servedParts(this.launcher?.state() ?? []),
       kits,
       jobs: this.jobs,
       ideas: this.ideas?.list() ?? [],

@@ -45,7 +45,10 @@
     "tryAgain": "Nochmal versuchen",
     "start": "Starten",
     "restart": "Neu starten",
-    "stop": "Stoppen"
+    "stop": "Stoppen",
+    "phone": "Auf dem Handy",
+    "phoneTitle": "{{name}} auf dem Handy öffnen",
+    "phoneAbout": "Scanne das mit der Kamera des Handys. Die App öffnet sich in Expo Go (einmal aus dem App Store oder Google Play installieren) und ändert sich dort, sobald sich ihr Code ändert. Das Handy muss im selben WLAN sein wie dieser Computer."
   },
   "problems": {
     "portElsewhere": "Die Adresse {{port}} wird von einem Programm aus einem anderen Ordner benutzt",

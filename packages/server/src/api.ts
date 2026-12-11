@@ -14,7 +14,7 @@ import type {
 import type { Board } from "./connect/board-file.ts";
 import type { SetupNeedView } from "./product-keys.ts";
 import type { IconName } from "./icons.ts";
-import type { PartView } from "@software-factory/launcher";
+import type { ServedPart } from "./served-parts.ts";
 
 export type KitView = {
   id: string;
@@ -182,7 +182,7 @@ export type State =
       root: string;
       company: Company;
       products: ProductView[];
-      parts: PartView[];
+      parts: ServedPart[];
       settings: GroupView[];
       problems: string[];
       kits: KitView[];
