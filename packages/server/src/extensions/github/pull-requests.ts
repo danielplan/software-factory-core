@@ -7,11 +7,7 @@
 // said on one is read again only once it changed, so the factory asks
 // GitHub little (several factories share one account's hourly limit).
 
-import type {
-  Message,
-  PullRequest,
-  PullRequests,
-} from "../../code-host.ts";
+import type { Message, PullRequest, PullRequests } from "../../code-host.ts";
 import { answer, type Cli } from "../../github-cli.ts";
 import { openOn } from "./open-pull-request.ts";
 
@@ -286,7 +282,6 @@ async function defaultBranch(
   ]);
   return name.trim() || "main";
 }
-
 
 // Everything said on a pull request, oldest first.
 async function saidOn(

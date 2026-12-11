@@ -26,18 +26,15 @@ import type { NewSignal } from "../../../plugs/signals.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
+import { sessionEnvOf } from "./copy-env.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_FLOW } from "../flow-steps.ts";
 import { BuildRun, passedBeforeStop, readRuns } from "./build-runs.ts";
 import { type Outcome, type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
-import {
-  changedFiles,
-  failedChecksSection,
-  FIX_ROUNDS,
-  type Shell,
-} from "./checks.ts";
+import { changedFiles, FIX_ROUNDS, type Shell } from "./checks.ts";
+import { failedChecksSection } from "./check-report.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
@@ -345,6 +342,7 @@ export class Jobs {
         browser: browser
           ? { name: "browser", url: browser.url, headers: {} }
           : null,
+        env: sessionEnvOf(copy.path, this.options.available),
         ...(line
           ? {
               conversation: line.conversation,

@@ -11,6 +11,8 @@ import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
+import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { reportOf } from "./check-report.ts";
 import { installIfStale } from "./install.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -37,11 +39,14 @@ export type Check = {
   // Set on a check that runs its recheck command: the full command to run
   // instead when the recheck has no tests to run.
   full?: string;
+  // What the check is told about the copy it runs in (copy-env.ts).
+  env?: Record<string, string>;
 };
 export type CheckResult = Check & { ok: boolean; output: string };
 export type Shell = (
   cwd: string,
   command: string,
+  env?: Record<string, string>,
 ) => Promise<{ ok: boolean; output: string }>;
 export type CheckOutcome = {
   passed: boolean;
@@ -127,13 +132,8 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     : { passed: false, report: `The git hooks refused it:\n\n${refused}` };
 }
 
-const TAIL = 30;
-const FAILED_LINES = 40;
-// A line that tells what failed, in the usual test and check tools' words.
-const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
-
 // The checks for what the branch changed: each product with a changed file
-// in its folder and a verify command.
+// in its folder and a verify command, told which copy they run in.
 export function checksFor(
   copy: string,
   available: Available,
@@ -149,6 +149,7 @@ export function checksFor(
             name: product.name,
             folder: product.folder,
             command,
+            env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
               ? { recheck: product.commands.recheck }
               : {}),
@@ -333,13 +334,13 @@ async function runEach(
       results.push({ ...check, ...install });
       continue;
     }
-    const first = await shell(check.folder, check.command);
+    const first = await shell(check.folder, check.command, check.env);
     if (!first.ok && check.full !== undefined && NO_TESTS.test(first.output)) {
       const { full, ...rest } = check;
       results.push({
         ...rest,
         command: full,
-        ...(await shell(check.folder, full)),
+        ...(await shell(check.folder, full, check.env)),
       });
     } else results.push({ ...check, ...first });
   }
@@ -349,33 +350,4 @@ async function runEach(
     report: reportOf(failed),
     failed: failed.map((r) => r.name),
   };
-}
-
-function reportOf(failed: CheckResult[]): string {
-  return failed
-    .map((r) => {
-      return `### ${r.name}: \`${r.command}\` failed\n\n\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
-    })
-    .join("\n\n");
-}
-
-// What a failed check said: the lines that name what failed, then its last
-// lines (a test tool's summary), without saying a line twice.
-export function shownOutput(output: string): string {
-  const lines = output.trimEnd().split("\n");
-  const tail = lines.slice(-TAIL);
-  const failing = lines
-    .slice(0, -TAIL)
-    .filter((line) => FAILING.test(line))
-    .slice(0, FAILED_LINES);
-  return [...failing, ...(failing.length > 0 ? ["…"] : []), ...tail].join("\n");
-}
-
-// What fails, said on the card when the builder gives up.
-export function failedChecksSection(report: string): string {
-  return `## The checks fail
-
-The factory ran the checks on this computer and gave the failures to the builder to fix, three rounds. These still fail, so this pull request is a **draft** until they pass: do not merge it yet.
-
-${report}`;
 }

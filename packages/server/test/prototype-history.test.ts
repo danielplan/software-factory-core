@@ -112,7 +112,7 @@ test("every version Tinker makes is kept; going back is a new version with the o
     assert.equal(readFileSync(join(copy, "extra.txt"), "utf8"), "only in two");
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -171,7 +171,7 @@ test("Choose this one: the other variants go, the choice is marked, and a note s
     });
     assert.equal(wrong.status, 409);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -210,7 +210,7 @@ test("a variant chosen and a version gone back to are in the usage log", async (
     assert.equal(restored.from, first?.commit);
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -252,7 +252,7 @@ test("going back waits while a persona tests the prototype, then is made", async
     assert.throws(() => prototypes.goBack(x1, "B", "abcdef0"), /no version/);
   } finally {
     prototypes.close();
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -297,7 +297,7 @@ test("Doodle and the Expert read which version is current, and what came before"
     assert.match(text, /- 1970-01-01 00:00 chose: Chose B/);
     assert.match(text, /3\. 1970-01-01 00:00 back: Went back to 1/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -345,6 +345,6 @@ test("Go back on the history, and a version's picture", async () => {
     assert.deepEqual(now.pictures, [""]);
     assert.ok(existsSync(join(folder, pictureName("A", now.commit ?? "", ""))));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

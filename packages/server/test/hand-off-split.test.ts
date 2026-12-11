@@ -155,7 +155,7 @@ test("kept for later with parts, Split it makes their cards, each waiting for th
       { status: "handed-off", work: 71, later: undefined },
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -174,7 +174,7 @@ test("without parts, Split it is refused", async () => {
       /no parts to split it into/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -198,7 +198,7 @@ test("Split it on the first hand-off makes the parts' cards at once, not kept fo
     const closed = factory.store.get("explorations", "X-1");
     assert.equal(closed?.status, "handed-off");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -262,7 +262,7 @@ test("a split hand-off that fails after its cards are made carries on with them 
       "handed-off",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -287,7 +287,7 @@ test("on GitHub, the parts' cards are linked and moved while the board does not 
     assert.equal(github.issues.get(9)?.column, "Ready");
     assert.equal(github.issues.get(10)?.column, "Ready");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -338,7 +338,7 @@ test("on GitHub, a split hand-off tried again after a failure makes no second se
       [9],
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -363,7 +363,7 @@ test("a one-card hand-off is marked as its exploration's, and finished", async (
       exploredLabel(factory.store.get("explorations", "X-1")?.title ?? ""),
     ]);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -413,7 +413,7 @@ test("a split tried again writes its cards anew: one text each, and the part's t
     assert.match(two.title, /· 2: Paying later$/);
     assert.doesNotMatch(two.body, /Paying from the kept basket/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -439,7 +439,7 @@ test("the Backlog issue an exploration started from keeps its title and words, t
     assert.equal(count(issue.body, /## The agreed plan/), 1);
     assert.equal(count(issue.body, /Part 1 of 2/), 1);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -483,7 +483,7 @@ test("split into three, then tried again as two: the third card is closed as rep
     assert.match(left.comments.at(-1)?.body ?? "", /Replaced by #\d+/);
     assert.ok(!(await cards.list()).some((one) => one.number === third));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -516,7 +516,7 @@ test("a split that failed, then handed off as one card: the first card is that c
       first,
     ]);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -565,7 +565,7 @@ test("on GitHub, split into three then tried again as two: titles written anew, 
       github.said.includes("#11: Replaced by #9, which does this now."),
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -588,6 +588,6 @@ test("on GitHub, a card brought onto the board on a retry is moved by its item w
       exploredLabel(factory.store.get("explorations", "X-1")?.title ?? ""),
     ]);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

@@ -9,10 +9,10 @@ import type { Shell } from "./checks.ts";
 
 const HOUR = 60 * 60_000;
 
-// A command in a folder, through the system's shell, with plain output,
-// stopped after an hour.
-export const realShell: Shell = (cwd, command) =>
-  shellWithin(HOUR)(cwd, command);
+// A command in a folder, through the system's shell, with plain output and
+// the settings given (the copy's, copy-env.ts), stopped after an hour.
+export const realShell: Shell = (cwd, command, env) =>
+  shellWithin(HOUR)(cwd, command, env);
 
 // After its time is up a command gets this long to stop before it is
 // killed outright and the check ends without it.
@@ -25,7 +25,7 @@ const GRACE = 10_000;
 // running, holding the output open, so the check never ended (a test
 // waiting on a database that no longer answered hung a card for hours).
 export function shellWithin(limitMs: number): Shell {
-  return (cwd, command) =>
+  return (cwd, command, env = {}) =>
     new Promise((resolve) => {
       const child = spawn(command, {
         cwd,
@@ -33,7 +33,13 @@ export function shellWithin(limitMs: number): Shell {
         detached: process.platform !== "win32",
         windowsHide: true,
         stdio: ["ignore", "pipe", "pipe"],
-        env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1", CI: "1" },
+        env: {
+          ...process.env,
+          ...env,
+          FORCE_COLOR: "0",
+          NO_COLOR: "1",
+          CI: "1",
+        },
       });
       let output = "";
       let ended = false;

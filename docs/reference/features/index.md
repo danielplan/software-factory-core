@@ -12,6 +12,7 @@ checked and what is open. Test files named without a folder are in
 | Feature                                                         | What it is                                                                                     | Brought by     | Page                |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------------------- |
 | [The Factory](factory.md)                                       | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                   | Factory        | `#build`            |
+| [Checks on one computer](checks-on-one-computer.md)             | Checks take turns; each working copy its own test ports and data                               | Factory        | `#build`            |
 | [Explorations](explorations.md)                                 | Doodle, the whiteboard, the hand-off card                                                      | Explorations   | `#explore`          |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                               | Explorations   | `#explore/<id>`     |
 | [Prototypes and made-up worlds](prototypes.md)                  | Tinker, variants and states, the shared made-up data                                           | Explorations   | `#explore/<id>`     |

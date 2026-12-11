@@ -168,7 +168,7 @@ test("a person answers on the board and agrees to card lines; the page shows the
     });
     assert.notEqual(refused.status, 200);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

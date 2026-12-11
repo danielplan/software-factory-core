@@ -69,9 +69,13 @@ export async function explorationsFactory(
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
   };
-  const close = () => {
+  // Closed once the server is: its extensions have stopped what they
+  // started (the prototypes, app/plug-board.ts), which would otherwise run
+  // on after the tests, each holding a port.
+  const close = async () => {
     staged.session.close();
-    staged.server.close();
+    staged.server.closeAllConnections();
+    await new Promise((done) => staged.server.close(done));
   };
   return {
     ...staged,

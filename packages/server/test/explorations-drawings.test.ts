@@ -84,7 +84,7 @@ test("a drawing goes on the board, the team answers it, and Doodle hears it at o
         redrawn.drawing.points.length === 3,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -108,7 +108,7 @@ test("a drawing that does not fit its form is refused", async () => {
     const started = await factory.settled("X-3");
     assert.ok(!started.board.things.some((t) => t.kind === "drawing"));
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -163,7 +163,7 @@ test("a UI sketch of a few screens is read back with what takes you on", async (
       /\(screens\): Orders: header Orders \| item New, Order #12, 2 cakes \| button Ready \| open \[OPEN: Who presses Ready\] → Tap Ready \/ Order #12/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

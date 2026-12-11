@@ -76,12 +76,14 @@ export function servePlugged(
     listen: (base: string) => {
       for (const one of plugged) one.served.listen?.(base);
     },
+    // Every extension stops with the server, also one whose background
+    // work never started: what its routes started (a prototype opened)
+    // stops with it.
     close: () => {
-      for (const one of plugged)
-        if (one.running) {
-          one.running = false;
-          one.served.stop?.();
-        }
+      for (const one of plugged) {
+        one.running = false;
+        one.served.stop?.();
+      }
     },
   };
 }

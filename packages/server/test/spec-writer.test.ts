@@ -47,6 +47,6 @@ test("the spec writer gets the files the branch changed and the conversation, re
     assert.match(prompts[0] ?? "", /## The conversation/);
     assert.match(prompts[0] ?? "", /In short\./);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

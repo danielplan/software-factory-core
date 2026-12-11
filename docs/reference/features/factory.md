@@ -282,16 +282,11 @@ it on each card in Building, from that claim: the account's initials and
 name, or "This computer" for this factory's own, with the whole sentence
 on hover (`builder/who-builds.ts`, `factory/built-by.tsx`).
 
-## Checks one at a time
+## Checks on one computer
 
-Checks run one at a time on a computer: the cards of one factory and of
-factories side by side wait for each other (a turn file in the computer's
-temporary folder, taken over when the process holding it is gone; the card
-says "Waiting for another card's checks"). Several whole suites at once made
-tests fail by their time limits at random, and builders then asked the owner
-to raise them. A test that fails by its time limit is a builder's to settle
-(`fix-checks`): it runs the test alone, brings main in, and gives the suite a
-time budget for a busy computer; it never asks the owner about it.
+Several cards build at once, and factories run side by side: their checks
+take turns, and each working copy tests on its own ports and test data. See
+[checks on one computer](checks-on-one-computer.md).
 
 ## Checks after a fix
 

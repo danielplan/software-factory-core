@@ -111,7 +111,7 @@ test("a hand-off that fails between making the issue and adding it carries on wi
     assert.equal(factory.store.get("explorations", "X-1")?.work, 9);
     assert.deepEqual(factory.store.get("explorations", "X-1")?.partCards, [9]);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 

@@ -59,7 +59,7 @@ test("an idea that changes no screen is handed off without a prototype, from the
     assert.match(made[0] ?? "", /prototype=none/);
     assert.doesNotMatch(made[0] ?? "", /on the branch/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -81,7 +81,7 @@ test("a board with a prototype nobody agreed on is not handed off without it", a
     assert.deepEqual(made, []);
     assert.equal(factory.store.get("explorations", "X-1")?.status, "exploring");
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -113,7 +113,7 @@ test("a prototype nobody agreed on, taken off the board, no longer stands in the
       "handed-off",
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -138,7 +138,7 @@ test("an agreed prototype with variants is handed off only with the variant chos
     );
     assert.deepEqual(made, []);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -161,7 +161,7 @@ test("a board whose agreement changes while the spec is written is not handed of
     );
     assert.deepEqual(made, []);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -181,7 +181,7 @@ test("prototypes that were never made do not hold up the hand-off: the board's a
     });
     assert.match(made[0] ?? "", /prototype=none/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
@@ -209,6 +209,6 @@ test("hand off gives the card the written spec, with the mark of the agreed prot
       /<!-- factory:kobble exploration=X-1 prototype=B -->$/,
     );
   } finally {
-    factory.close();
+    await factory.close();
   }
 });

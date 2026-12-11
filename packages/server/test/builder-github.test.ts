@@ -8,10 +8,8 @@ import type { Claude } from "@software-factory/core";
 
 import type { Cli } from "../src/github-cli.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
-import {
-  runChecks,
-  shownOutput,
-} from "../src/extensions/factory/builder/checks.ts";
+import { runChecks } from "../src/extensions/factory/builder/checks.ts";
+import { shownOutput } from "../src/extensions/factory/builder/check-report.ts";
 import { realShell } from "../src/extensions/factory/builder/shell.ts";
 import {
   ConnectedWork,
