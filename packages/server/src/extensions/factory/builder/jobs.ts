@@ -40,6 +40,7 @@ import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
+import { withScreenshots } from "./copy-products.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
@@ -351,7 +352,7 @@ export class Jobs {
           copy,
           card,
           prompt: withGuides(
-            prompt,
+            withScreenshots(prompt, copy.path, card.number, browser),
             guidesFor(copy.path, this.options.available, "builder"),
           ),
           onActivity,

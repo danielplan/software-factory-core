@@ -48,8 +48,11 @@ async function worldFactory(turns: Turn[] = []) {
     JSON.stringify({
       ...company,
       products: ["orders"],
+      // It says it runs at the factory's own address, which answers: an
+      // address nothing answers at kept the check before "ready" waiting a
+      // minute, and the test ran out of time under coverage.
       prototype: {
-        start: `sh -c 'echo "$FACTORY_WORLD_URL" > world.txt; echo FACTORY_URL=http://localhost:5999'`,
+        start: `sh -c 'echo "$FACTORY_WORLD_URL" > world.txt; echo FACTORY_URL=${staged.base}'`,
       },
     }),
   );
