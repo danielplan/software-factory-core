@@ -32,7 +32,12 @@ import {
   type Product,
 } from "@software-factory/core";
 
-const PLACES = join(tmpdir(), "kobble-copy-places");
+// The tests keep their places in a folder of their own
+// (KOBBLE_COPY_PLACES, scripts/test-setup.mjs): their copies, left in the
+// temporary folder, would otherwise hold this computer's places and leave
+// a real factory without any.
+const placesFolder = () =>
+  process.env.KOBBLE_COPY_PLACES ?? join(tmpdir(), "kobble-copy-places");
 const FIRST_PORT = 20_000;
 export const PORTS_EACH = 100;
 // Up to port 32,000: above it, Linux hands ports out to programs by itself.
@@ -42,7 +47,10 @@ export type CopyPlace = { number: number; port: number };
 
 // The copy's place, taken the first time it is asked for; none when every
 // place is held.
-export function placeOf(copy: string, folder = PLACES): CopyPlace | null {
+export function placeOf(
+  copy: string,
+  folder = placesFolder(),
+): CopyPlace | null {
   mkdirSync(folder, { recursive: true });
   const held = new Map(
     readdirSync(folder).map((name) => [name, holderOf(join(folder, name))]),

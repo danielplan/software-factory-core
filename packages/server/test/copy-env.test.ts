@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -30,6 +36,14 @@ test("each copy has a place of its own, kept while its folder is there", () => {
   // A copy that is gone leaves its place to the next.
   rmSync(build, { recursive: true });
   assert.deepEqual(placeOf(folder(), places), one);
+});
+
+test("the tests' copies take places in the run's own folder, never the computer's", () => {
+  const places = process.env.KOBBLE_COPY_PLACES ?? "";
+  assert.ok(places.startsWith(join(tmpdir(), "kobble-copy-places-test-")));
+  const place = placeOf(folder());
+  assert.ok(place);
+  assert.ok(existsSync(join(places, String(place.number))));
 });
 
 test("a place being taken by another factory is left to it", () => {
