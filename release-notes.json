@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.15.28",
+      "date": "2026-12-11",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Files stay small.",
+            "text": "Before each commit the factory checks that code stays within 400 lines a file, a page within 1,200 words, and no line goes past 300 characters. A file that is already bigger may stay, but not grow: the card that would make it bigger moves a part out first. Parallel cards then rarely touch the same lines, so they collide less often."
+          },
+          {
+            "kind": "Changed",
+            "title": "Built to stay small.",
+            "text": "The builder writes long texts one sentence per line, and keeps what every card adds to (translations, lessons) in one file per area."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lessons no longer clash.",
+            "text": "Two cards that each add a lesson to the same page keep both, without a Resolve session."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The build line settles hiccups itself.",
+            "text": "An install that loops and a GitHub hiccup (a 504, a dropped connection) are tried again instead of stopping the card."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agents finish within their turn.",
+            "text": "The factory's agents no longer start work in the background and wait on it, which lost time and changed a copy after its step had ended."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "I file restano piccoli.",
+            "text": "Prima di ogni commit la factory controlla che il codice resti entro 400 righe per file, una pagina entro 1.200 parole, e che nessuna riga superi i 300 caratteri. Un file già più grande può restare com'è, ma non crescere: la card che lo farebbe crescere ne sposta prima una parte. Così le card in parallelo toccano raramente le stesse righe e si scontrano meno spesso."
+          },
+          {
+            "kind": "Changed",
+            "title": "Costruito per restare piccolo.",
+            "text": "Il builder scrive i testi lunghi una frase per riga e tiene ciò a cui ogni card aggiunge qualcosa (traduzioni, lezioni) in un file per area."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le lezioni non si scontrano più.",
+            "text": "Due card che aggiungono ciascuna una lezione alla stessa pagina le tengono entrambe, senza una sessione di Resolve."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La linea di build risolve da sola gli intoppi.",
+            "text": "Un'installazione che gira in tondo e un intoppo di GitHub (un 504, una connessione caduta) vengono riprovati invece di fermare la card."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli agenti finiscono nel loro turno.",
+            "text": "Gli agenti della factory non avviano più lavori in background aspettandoli, cosa che faceva perdere tempo e cambiava una copia dopo la fine del passo."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Dateien bleiben klein.",
+            "text": "Vor jedem Commit prüft die Factory, dass Code höchstens 400 Zeilen pro Datei hat, eine Seite höchstens 1.200 Wörter, und keine Zeile länger als 300 Zeichen ist. Eine Datei, die schon größer ist, darf bleiben, aber nicht wachsen: Die Karte, die sie größer machen würde, lagert zuerst einen Teil aus. So berühren parallele Karten selten dieselben Zeilen und kollidieren seltener."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gebaut, um klein zu bleiben.",
+            "text": "Der Builder schreibt lange Texte mit einem Satz pro Zeile und hält, was jede Karte ergänzt (Übersetzungen, Lektionen), in einer Datei pro Bereich."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lektionen kollidieren nicht mehr.",
+            "text": "Zwei Karten, die je eine Lektion auf derselben Seite ergänzen, behalten beide, ohne eine Resolve-Sitzung."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Build-Linie löst Hänger selbst.",
+            "text": "Eine Installation, die sich im Kreis dreht, und ein GitHub-Hänger (ein 504, eine abgebrochene Verbindung) werden erneut versucht, statt die Karte anzuhalten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agenten werden in ihrem Zug fertig.",
+            "text": "Die Agenten der Factory starten keine Arbeit mehr im Hintergrund, um darauf zu warten; das kostete Zeit und änderte eine Kopie nach dem Ende ihres Schritts."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.27",
       "date": "2026-12-10",
       "notes": {

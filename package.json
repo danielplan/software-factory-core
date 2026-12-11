@@ -1,6 +1,6 @@
 {
   "name": "software-factory",
-  "version": "0.15.27",
+  "version": "0.15.28",
   "description": "The software factory's core: the software-factory command, its dashboard and skills.",
   "type": "module",
   "engines": {
@@ -17,13 +17,13 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.1",
-    "@software-factory/core": "0.15.27",
-    "@software-factory/dashboard": "0.15.27",
-    "@software-factory/kits": "0.15.27",
-    "@software-factory/knowledge-base": "0.15.27",
-    "@software-factory/launcher": "0.15.27",
-    "@software-factory/server": "0.15.27",
-    "@software-factory/skills": "0.15.27",
+    "@software-factory/core": "0.15.28",
+    "@software-factory/dashboard": "0.15.28",
+    "@software-factory/kits": "0.15.28",
+    "@software-factory/knowledge-base": "0.15.28",
+    "@software-factory/launcher": "0.15.28",
+    "@software-factory/server": "0.15.28",
+    "@software-factory/skills": "0.15.28",
     "culori": "4.0.2",
     "open-graph-scraper": "6.13.0",
     "postcss": "8.5.30",
