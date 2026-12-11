@@ -40,8 +40,22 @@ export type Child = {
 };
 export type Start = (executable: string, args: string[], cwd: string) => Child;
 
+// Claude Code's settings for an agent of the factory: no background tasks.
+// A command or helper left in the background woke the conversation again
+// once it finished, after the factory had taken the turn's answer: the
+// agent kept changing the copy while the next step (or the next card)
+// already worked in it, and its waiting (sleep, polling loops) was refused.
+// Without them every command runs to its end inside the turn.
+export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return { ...env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" };
+}
+
 const startClaude: Start = (executable, args, cwd) =>
-  spawn(executable, args, { cwd, windowsHide: true });
+  spawn(executable, args, {
+    cwd,
+    windowsHide: true,
+    env: agentEnv(process.env),
+  });
 
 type Turn = {
   options: RunOptions;
@@ -214,10 +228,13 @@ export class WarmClaude {
   }
 
   private heard(open: Open, line: string): void {
-    const turn = open.turn;
-    if (!turn) return;
     const event = readEvent(line);
     if (!event) return;
+    const turn = open.turn;
+    if (!turn) {
+      this.unasked(open, event);
+      return;
+    }
     if (isStart(event)) {
       // Claude Code starts answering what was told: the turn goes on.
       if (turn.follow) clearTimeout(turn.follow);
@@ -266,6 +283,14 @@ export class WarmClaude {
     clearTimeout(turn.timer);
     if (turn.follow) clearTimeout(turn.follow);
     turn.resolve(result);
+  }
+
+  // Starting to answer with no turn asked: it woke by itself (something
+  // it left running ended). Its answer would reach no one while it works
+  // in a copy that is no longer its own, so it is closed.
+  private unasked(open: Open, event: ClaudeEvent): void {
+    if (!isStart(event)) return;
+    for (const [id, one] of this.open) if (one === open) this.close(id);
   }
 
   private close(id: string): void {

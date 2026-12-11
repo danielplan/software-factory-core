@@ -33,6 +33,16 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - Your turn is the whole job: when it ends, the factory reads your last line,
   and nothing you started keeps running. Run long checks in the foreground
   and wait for them; never end with "I'll do it when this finishes".
+- There are no background commands or helpers here: each command runs to its
+  end inside your turn, for up to 10 minutes. Never wait with `sleep` or a
+  polling loop (they are refused). When a check may take longer, narrow it
+  (one test file, one test name). To wait until a server you started
+  answers, ask it with retries:
+  `curl --silent --retry 30 --retry-connrefused --retry-delay 2 <its address>`.
+- Change files with the editing tools, never with `sed -i`, `perl -i` or a
+  shell append (`>>`): `sed` differs between Mac and Linux, an append to a
+  page can be refused, and a tool that edits in place may leave a backup
+  copy behind. Lessons and other pages of the knowledge base too.
 - A command that runs past its time limit is stuck, not slow: stop it and
   find out why (a server left running, a test waiting for input) instead of
   running it again or leaving it in the background.

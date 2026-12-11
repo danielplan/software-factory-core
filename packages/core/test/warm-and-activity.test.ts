@@ -4,7 +4,12 @@ import { readFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
 
-import { claudeArgs, describeEvent, WarmClaude } from "../src/index.ts";
+import {
+  agentEnv,
+  claudeArgs,
+  describeEvent,
+  WarmClaude,
+} from "../src/index.ts";
 
 // Claude Code kept open between turns, and its events as plain lines.
 
@@ -12,6 +17,7 @@ import { claudeArgs, describeEvent, WarmClaude } from "../src/index.ts";
 // few words streamed, then a result. "(stop)" in a turn makes it exit;
 // "(hold)" makes it wait for the next message, then answer both at once.
 function pretendClaude() {
+  const outs: PassThrough[] = [];
   const started: {
     args: string[];
     cwd: string;
@@ -34,6 +40,7 @@ function pretendClaude() {
     });
     const record = { args, cwd, turns: [] as string[], killed: false };
     started.push(record);
+    outs.push(stdout);
     let buffer = "";
     stdin.on("data", (chunk: Buffer) => {
       buffer += chunk.toString();
@@ -72,7 +79,11 @@ function pretendClaude() {
     });
     return child;
   };
-  return { started, start };
+  // Claude Code starting a turn of its own (something it left running
+  // ended), in the process started `at`.
+  const wake = (at: number) =>
+    outs[at]?.write(`${JSON.stringify({ type: "system", subtype: "init" })}\n`);
+  return { started, start, wake };
 }
 
 const base = {
@@ -480,4 +491,28 @@ test("while Claude thinks before its words, the activity says so once", async ()
   const { args } = pretend.started[0]!;
   assert.equal(args[args.indexOf("--effort") + 1], "high");
   warm.stop();
+});
+
+// A background command ending woke the conversation after its turn was
+// answered: the agent went on in a copy the next step already worked in.
+test("a conversation that starts answering with no turn asked is closed", async () => {
+  const pretend = pretendClaude();
+  const warm = new WarmClaude("claude", { start: pretend.start });
+  const done = await warm.run({
+    ...base,
+    prompt: "A",
+    session: { id: "a", resume: false },
+  });
+  assert.equal(done.ok, true);
+  assert.equal(pretend.started[0]!.killed, false);
+  pretend.wake(0);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(pretend.started[0]!.killed, true);
+  warm.stop();
+});
+
+test("factory agents run without background tasks", () => {
+  const env = agentEnv({ PATH: "/bin" });
+  assert.equal(env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS, "1");
+  assert.equal(env.PATH, "/bin");
 });
