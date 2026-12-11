@@ -82,6 +82,7 @@ test("a new project gets the core's package.json, git hooks and a place for the 
   assert.ok(data.devDependencies.lefthook);
   assert.equal(readFileSync(join(project, HOOKS_FILE), "utf8"), CORE_HOOKS);
   assert.match(CORE_HOOKS, /software-factory check-format \{staged_files\}/);
+  assert.match(CORE_HOOKS, /software-factory check-size \{staged_files\}/);
   assert.match(
     CORE_HOOKS,
     /software-factory verify --pushed\n {6}use_stdin: true/,

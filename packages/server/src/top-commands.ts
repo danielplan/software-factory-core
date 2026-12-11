@@ -17,6 +17,7 @@ import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
 import { rulesHere } from "./rules-command.ts";
+import { checkSizeHere } from "./size-check.ts";
 import { checkFormatHere, verifyHere, verifyPushed } from "./verify-command.ts";
 
 // What the factory starts with (bin/command.ts reads them again).
@@ -115,6 +116,14 @@ const COMMANDS = new Map<string, Command>([
       usage: `software-factory check-format [file…]        each product's format check (with files: the products they are in)`,
       options: {},
       answer: (from, rest, out) => checkFormatHere(from, rest, out),
+    },
+  ],
+  [
+    "check-size",
+    {
+      usage: `software-factory check-size [file…]          files stay small: code lines, line length, page words`,
+      options: {},
+      answer: (from, rest, out) => checkSizeHere(from, rest, out),
     },
   ],
   [

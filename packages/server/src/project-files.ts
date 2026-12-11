@@ -63,6 +63,11 @@ pre-commit:
     # The format check of each product with a staged file.
     - name: format
       run: npx --no-install software-factory check-format {staged_files}
+    # Files stay small, so parallel pull requests don't collide: code and
+    # pages within their limits, no long lines; one already past a limit
+    # may not grow.
+    - name: size
+      run: npx --no-install software-factory check-size {staged_files}
     # The knowledge base's checks, when a page changed.
     - name: docs
       glob: "**/*.md"

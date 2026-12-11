@@ -73,3 +73,4 @@ one choice each, with the options considered and the reasons.
 - [0066: A card is split only when asked](0066-a-card-is-split-only-when-asked.md)
 - [0067: Merging happens without asking](0067-merge-without-asking.md)
 - [0068: Doodle draws first, on the board](0068-doodle-draws-first.md)
+- [0069: Files stay small](0069-files-stay-small.md)

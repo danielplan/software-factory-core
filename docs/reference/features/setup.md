@@ -73,8 +73,10 @@ a place of its own, never by editing the core's
 - **`lefthook.yml`,** the git hooks, whole (it says so at its top), which
   `npm install` at the top sets up:
   - **before a commit:** `software-factory check-format` on the staged
-    files, which runs the `format:check` of each product they are in, and
-    `software-factory check-docs` when a page changed, and a refusal of
+    files, which runs the `format:check` of each product they are in,
+    `software-factory check-size` on them (files stay small, so parallel
+    cards don't collide: [decision 0069](../../decisions/0069-files-stay-small.md)),
+    and `software-factory check-docs` when a page changed, and a refusal of
     copies a merge or an edit left behind (`a.md.orig`, `a.md~`,
     `a_BACKUP_123.md`);
   - **before a push:** `software-factory verify --pushed`, which runs the

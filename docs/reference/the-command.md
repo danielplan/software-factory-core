@@ -25,6 +25,7 @@ command keeps its lines of help and the options it knows.
 | `software-factory rules [product]`            | the rules of a product's kit                                                     |
 | `software-factory verify [file…] [--pushed]`  | each product's verify command, as the git hooks run it                           |
 | `software-factory check-format [file…]`       | each product's format check                                                      |
+| `software-factory check-size [file…]`         | files stay small: lines of code, words a page, characters a line                 |
 | `software-factory upgrade`                    | brings the project's factory to this core's version                              |
 | `software-factory app-token [--new]`          | the token another program uses for the [app API](app-api.md)                     |
 | `software-factory card …`                     | the board's cards, for planning in a coding agent (`software-factory card help`) |
