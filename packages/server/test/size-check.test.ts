@@ -76,6 +76,11 @@ test("a product's words count as code, other data and generated files don't", ()
     sizeProblems("factory/runs/issue-1-a.md", words(5000), undefined),
     [],
   );
+  assert.deepEqual(sizeProblems("CHANGES.md", words(13000), words(12000)), []);
+  assert.deepEqual(
+    sizeProblems("app/CHANGELOG.md", words(13000), words(12000)),
+    [],
+  );
 });
 
 test("a page keeps to its words, and a long one may not grow", () => {

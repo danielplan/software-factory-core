@@ -69,12 +69,20 @@ const LEFT_ALONE =
 
 // A product's words for one language (locales/en.json, i18n/de/orders.json)
 // grow with every screen, so they count as code.
+// Change logs are history: every card and every upgrade adds a line, and
+// they are never edited by hand, so they keep no limit (like runs/).
+const HISTORY_PAGE = /(^|\/)(CHANGES|CHANGELOG)\.md$/;
+
 const WORDS_FILE = /(^|\/)(locales?|i18n|lang|messages)\/.*\.json$/;
 
 type Kind = "code" | "page";
 
 function kindOf(file: string): Kind | undefined {
-  if (LEFT_ALONE.test(file) || /\.(min|generated|gen)\./.test(file))
+  if (
+    LEFT_ALONE.test(file) ||
+    HISTORY_PAGE.test(file) ||
+    /\.(min|generated|gen)\./.test(file)
+  )
     return undefined;
   if (/\.d\.ts$/.test(file)) return undefined;
   const extension = extname(file).toLowerCase();
