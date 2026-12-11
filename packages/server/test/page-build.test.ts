@@ -3,6 +3,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { CORE_VERSION } from "@software-factory/core";
+
 import { cacheOf, pageBuild } from "../src/app/page-build.ts";
 import { stage } from "./stage.ts";
 
@@ -51,6 +53,20 @@ test("the page is served with its cache rules, and the stream says its build", a
     }
     assert.match(said, /event: page\ndata: \/assets\/index-new1.js/);
     stop.abort();
+  } finally {
+    staged.session.close();
+    staged.server.close();
+  }
+});
+
+// A page of another Kobble than the server's can then say the factory
+// needs to start again, instead of "cannot read" (issue #403).
+test("every answer of the API says which Kobble the server runs", async () => {
+  const staged = await stage();
+  try {
+    const answer = await fetch(`${staged.base}/api/state`);
+    await answer.text();
+    assert.equal(answer.headers.get("x-kobble-core"), CORE_VERSION);
   } finally {
     staged.session.close();
     staged.server.close();

@@ -166,11 +166,11 @@ export function clashPrompt(files: string[]): string {
   const list = files.map((file) => `- \`${file}\``).join("\n");
   return `## First: bringing main in
 
-The factory merged the latest main into this branch and these files clash:
+The factory merged the latest main into this branch and these files clash (or still carry conflict markers, \`<<<<<<<\` … \`>>>>>>>\`, from an earlier merge):
 
 ${list}
 
-Follow the \`resolve-conflicts\` skill: settle them before anything else, then \`git commit\` to finish the merge.`;
+Follow the \`resolve-conflicts\` skill: settle them before anything else, then \`git commit\` (it finishes the merge, when one is open).`;
 }
 
 // For a turn that ended without its status line: the job is not done.

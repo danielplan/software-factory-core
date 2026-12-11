@@ -60,6 +60,9 @@
   "opening": "Die Fabrik öffnet sich…",
   "misfit": "Etwas in den Dateien der Fabrik passt nicht",
   "unexpected": "Die Fabrik hat etwas geantwortet, das diese Seite nicht lesen kann. Ist die Fabrik auf dem neuesten Stand?",
+  "olderFactory": "Die Fabrik läuft noch mit einem älteren Kobble als diese Seite ({{page}}): Starte die Fabrik neu, um das Update abzuschließen.",
+  "olderFactoryNamed": "Die Fabrik läuft noch mit Kobble {{factory}}, diese Seite ist {{page}}: Starte die Fabrik neu, um das Update abzuschließen.",
+  "olderPage": "Diese Seite ist Kobble {{page}}, die Fabrik läuft mit {{factory}}: Lade die Seite neu.",
   "noAnswer": "Die Fabrik hat nicht geantwortet. Ist ihr Fenster noch offen?",
   "devices": {
     "row": "Auf dem iPad öffnen",

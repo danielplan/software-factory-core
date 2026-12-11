@@ -54,6 +54,7 @@ export { faceFrom } from "../../../core/src/kobble/face.ts";
 
 // The core's version, and where its releases are (for links to its docs).
 export { CORE_VERSION, RELEASE_SOURCE } from "../../../core/src/version.ts";
+import { compareVersions, CORE_VERSION } from "../../../core/src/version.ts";
 
 // The server answers buttons only from its own page, which says so.
 const PAGE_HEADER = "x-software-factory";
@@ -72,7 +73,42 @@ async function answerOf<T>(response: Response): Promise<T> {
 }
 
 export async function get<T>(path: string): Promise<T> {
-  return answerOf<T>(await fetch(path));
+  return (await getWithCore(path)).body as T;
+}
+
+// The server says with every answer which Kobble it runs (http.ts); an
+// older one never said it.
+const CORE_HEADER = "x-kobble-core";
+
+// An answer, and the Kobble of the server that gave it (null: an older
+// one, which did not say).
+export async function getWithCore(
+  path: string,
+): Promise<{ body: unknown; core: string | null }> {
+  const response = await fetch(path);
+  return {
+    body: await answerOf<unknown>(response),
+    core: response.headers.get(CORE_HEADER),
+  };
+}
+
+// What the page says when it cannot read an answer. Most often the page
+// and the factory are on different Kobbles: an update installed a new one
+// and the factory still runs the old one from memory (or the page is
+// still the old one), so it says which to start again.
+export function unreadable(
+  serverCore: string | null,
+  pageCore: string = CORE_VERSION,
+): string {
+  if (serverCore === pageCore) return i18n.t("shell.unexpected");
+  if (serverCore === null)
+    return i18n.t("shell.olderFactory", { page: pageCore });
+  return compareVersions(serverCore, pageCore) < 0
+    ? i18n.t("shell.olderFactoryNamed", {
+        page: pageCore,
+        factory: serverCore,
+      })
+    : i18n.t("shell.olderPage", { page: pageCore, factory: serverCore });
 }
 
 export async function post<T>(path: string, body: unknown = {}): Promise<T> {

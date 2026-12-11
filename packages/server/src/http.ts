@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
+import { CORE_VERSION } from "@software-factory/core";
+
 import { Refused } from "./refused.ts";
 
 // One of the server's routes: the answer to a request, by its body and
@@ -50,6 +52,9 @@ export function send(
   response.writeHead(status, {
     "content-type": "application/json",
     "cache-control": "no-store",
+    // The Kobble this server runs, so a page of another one can say that
+    // the factory needs to start again (running-kobble.ts).
+    "x-kobble-core": CORE_VERSION,
   });
   response.end(JSON.stringify(body));
 }

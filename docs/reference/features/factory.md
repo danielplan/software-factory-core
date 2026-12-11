@@ -144,10 +144,10 @@ card instead of looking for a way around it.
    goes back to the team (a run that failed before trying is a failure, not
    a question). Main may move again while a clash is settled: a second
    clash gets a second round before the card stops. A lessons page that
-   clashes (two cards each added a lesson at its end; a page of a
-   `lessons/` folder or a `lessons.md`) keeps both sides without asking
-   anyone: only the other files go to Resolve conflicts
-   (`packages/core/src/copies/main-merge.ts`). Before taking a card from
+   clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
+   sides: only the other files go to Resolve conflicts
+   (`packages/core/src/copies/main-merge.ts`). A merge left open, or
+   conflict markers the branch committed, clash too. Before taking a card from
    To do (`builder/take-guards.ts`): one whose pull request is merged
    already, with nothing asked since, goes to Done ("nothing-to-change")
    instead of being built again; one the owner's last comment says was

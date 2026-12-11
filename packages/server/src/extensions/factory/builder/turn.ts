@@ -114,7 +114,10 @@ export async function builderTurn(
 }
 
 // One run of Claude Code in the card's copy, in the conversation `id`; a
-// new conversation hears the go-ahead first.
+// new conversation hears the go-ahead first. Its Claude Code ends with its
+// answer, and what it started with it (warm.ts): kept open, it went on
+// working in the copy, running the product's verify while the checks step
+// ran it too (issue #406). The next run continues the same conversation.
 function runIn(
   options: TurnOptions,
   id: string,
@@ -126,6 +129,7 @@ function runIn(
     prompt: resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
     readOnly: false,
     session: { id, resume },
+    once: true,
     timeLimitMs: options.timeLimitMs,
     onActivity: options.onActivity,
     ...(options.model ? { model: options.model } : {}),

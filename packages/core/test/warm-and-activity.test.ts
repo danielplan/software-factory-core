@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
@@ -10,89 +11,10 @@ import {
   describeEvent,
   WarmClaude,
 } from "../src/index.ts";
+import { endGroup } from "../src/agents/warm.ts";
+import { base, pretendClaude } from "./pretend-claude.ts";
 
 // Claude Code kept open between turns, and its events as plain lines.
-
-// A pretend Claude Code process: reads turns from stdin, answers each with a
-// few words streamed, then a result. "(stop)" in a turn makes it exit;
-// "(hold)" makes it wait for the next message, then answer both at once.
-function pretendClaude() {
-  const outs: PassThrough[] = [];
-  const started: {
-    args: string[];
-    cwd: string;
-    turns: string[];
-    killed: boolean;
-  }[] = [];
-  const start = (_executable: string, args: string[], cwd: string) => {
-    const stdin = new PassThrough();
-    const stdout = new PassThrough();
-    const child = Object.assign(new EventEmitter(), {
-      stdin,
-      stdout,
-      stderr: new PassThrough(),
-      kill() {
-        record.killed = true;
-        stdout.end();
-        setImmediate(() => child.emit("close", null));
-        return true;
-      },
-    });
-    const record = { args, cwd, turns: [] as string[], killed: false };
-    started.push(record);
-    outs.push(stdout);
-    let buffer = "";
-    stdin.on("data", (chunk: Buffer) => {
-      buffer += chunk.toString();
-      for (let at; (at = buffer.indexOf("\n")) !== -1;) {
-        const turn = JSON.parse(buffer.slice(0, at)) as {
-          message: { content: string };
-        };
-        buffer = buffer.slice(at + 1);
-        record.turns.push(turn.message.content);
-        if (turn.message.content.includes("(stop)")) {
-          child.kill();
-          continue;
-        }
-        if (turn.message.content.includes("(hold)")) continue;
-        const words = ["Sure,", "number", String(record.turns.length)];
-        const send = (event: object) =>
-          stdout.write(`${JSON.stringify(event)}\n`);
-        send({ type: "stream_event", event: { type: "message_start" } });
-        if (turn.message.content.includes("(think)"))
-          for (const thought of ["What is asked?", "Two ways."])
-            send({
-              type: "stream_event",
-              event: { delta: { type: "thinking_delta", thinking: thought } },
-            });
-        for (const word of words)
-          send({
-            type: "stream_event",
-            event: { delta: { type: "text_delta", text: `${word} ` } },
-          });
-        send({
-          type: "result",
-          result: words.join(" "),
-          session_id: args[args.indexOf("--session-id") + 1] || "resumed",
-        });
-      }
-    });
-    return child;
-  };
-  // Claude Code starting a turn of its own (something it left running
-  // ended), in the process started `at`.
-  const wake = (at: number) =>
-    outs[at]?.write(`${JSON.stringify({ type: "system", subtype: "init" })}\n`);
-  return { started, start, wake };
-}
-
-const base = {
-  cwd: "/work/setup",
-  readOnly: true,
-  tools: ["Read", "Grep", "Glob"],
-  model: "sonnet",
-  onActivity: () => {},
-};
 
 test("one Claude Code process answers every turn of a conversation, streaming the words", async () => {
   const pretend = pretendClaude();
@@ -515,4 +437,37 @@ test("factory agents run without background tasks", () => {
   const env = agentEnv({ PATH: "/bin" });
   assert.equal(env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS, "1");
   assert.equal(env.PATH, "/bin");
+});
+
+// Issue #406: a builder's session went on working after its answer, while
+// the next step already ran in its copy.
+test("a conversation that goes on working after its answer, with no turn asked, is closed", async () => {
+  const pretend = pretendClaude();
+  const warm = new WarmClaude("claude", { start: pretend.start });
+  await warm.run({ ...base, prompt: "A", session: { id: "a", resume: false } });
+  assert.equal(pretend.started[0]!.killed, false);
+  pretend.work(0);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(pretend.started[0]!.killed, true);
+  warm.stop();
+});
+
+test("closing Claude Code ends what it started too: its whole process group", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("no process groups");
+    return;
+  }
+  const shell = spawn("/bin/sh", ["-c", "sleep 30 & echo $!; wait"], {
+    detached: true,
+  });
+  const sleeping = await new Promise<number>((resolve) => {
+    shell.stdout.once("data", (chunk: Buffer) => {
+      resolve(Number(chunk.toString().trim()));
+    });
+  });
+  const closed = new Promise((resolve) => shell.on("close", resolve));
+  assert.equal(endGroup(shell), true);
+  await closed;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.throws(() => process.kill(sleeping, 0));
 });

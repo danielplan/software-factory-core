@@ -60,6 +60,9 @@
   "opening": "Opening the factory…",
   "misfit": "Something in the factory's files does not fit",
   "unexpected": "The factory answered something this page cannot read. Is the factory up to date?",
+  "olderFactory": "The factory still runs an older Kobble than this page ({{page}}): start the factory again to finish the update.",
+  "olderFactoryNamed": "The factory still runs Kobble {{factory}}, this page is {{page}}: start the factory again to finish the update.",
+  "olderPage": "This page is Kobble {{page}}, the factory runs {{factory}}: reload the page.",
   "noAnswer": "The factory did not answer. Is its window still open?",
   "devices": {
     "row": "Open on your iPad",

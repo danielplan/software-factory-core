@@ -7,7 +7,7 @@
 // that stopped is started again on the next turn and continues the same
 // conversation.
 
-import { spawn } from "node:child_process";
+import { ChildProcess, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 
@@ -55,12 +55,42 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return { ...env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" };
 }
 
-const startClaude: Start = (executable, args, cwd, env = {}) =>
-  spawn(executable, args, {
+// Claude Code in a process group of its own (not on Windows), so closing
+// it ends what it started with it: a command it left running would
+// otherwise go on working in the copy while the next step (the checks)
+// already runs there (issue #406).
+const startClaude: Start = (executable, args, cwd, env = {}) => {
+  const group = process.platform !== "win32";
+  const child = spawn(executable, args, {
     cwd,
     windowsHide: true,
+    detached: group,
     env: agentEnv({ ...process.env, ...env }),
   });
+  return Object.assign(child, {
+    kill: () => (group ? endGroup(child) : child.kill()),
+  });
+};
+
+// How long what Claude Code started gets to stop before it is killed.
+const GROUP_GRACE_MS = 3_000;
+
+// Asks the whole process group to stop, then kills what is left of it.
+export function endGroup(child: ChildProcess): boolean {
+  const { pid } = child;
+  if (pid === undefined) return false;
+  const signal = (name: NodeJS.Signals) => {
+    try {
+      process.kill(-pid, name);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!signal("SIGTERM")) return ChildProcess.prototype.kill.call(child);
+  setTimeout(() => signal("SIGKILL"), GROUP_GRACE_MS).unref();
+  return true;
+}
 
 type Turn = {
   options: RunOptions;
@@ -293,11 +323,13 @@ export class WarmClaude {
     turn.resolve(result);
   }
 
-  // Starting to answer with no turn asked: it woke by itself (something
-  // it left running ended). Its answer would reach no one while it works
-  // in a copy that is no longer its own, so it is closed.
+  // Working with no turn asked: it woke by itself (something it left
+  // running ended), or went on after its answer. What it does would reach
+  // no one while it works in a copy that is no longer its own (the next
+  // step's), so it is closed: any sign of work counts, not only a new
+  // turn's start (issue #406).
   private unasked(open: Open, event: ClaudeEvent): void {
-    if (!isStart(event)) return;
+    if (!isStart(event) && !WORK.has(event.type ?? "")) return;
     for (const [id, one] of this.open) if (one === open) this.close(id);
   }
 
@@ -323,6 +355,10 @@ function userLine(content: string): string {
 }
 
 // Claude Code starting to answer a message (its "init", before each turn).
+// The events of Claude Code at work: its words, its tool calls and their
+// results.
+const WORK = new Set(["assistant", "user", "stream_event"]);
+
 function isStart(event: ClaudeEvent): boolean {
   return event.type === "system" && event.subtype === "init";
 }
