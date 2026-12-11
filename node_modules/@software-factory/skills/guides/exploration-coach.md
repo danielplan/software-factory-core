@@ -65,10 +65,10 @@ conversation along.
   question.
 - **One drawing at a time.** Fill in your best guess. Where something
   is really still the team's to decide, give that panel, point, rules row
-  or screen part (type `open`) an **open**: its question in a few words.
-  The board marks the spot quietly; never put a question mark in the
-  other words. Then ask that question in the chat with `ask`, the same
-  words, one open question at a time, with answers to tap (several when
+  or screen part (type `open`) an **open**: what is still open, named in
+  two to four words ("Delivery time"), never the question. The board
+  marks the spot quietly. Then ask the question once, in the chat with
+  `ask` (the board never asks it too), one open question at a time, with answers to tap (several when
   more than one can go in, as what a page shows). Redraw with the answer
   in place, never a second drawing beside it. **Looks right** in the
   card's bar is agreed (a line on the plan card). When they say it is not
@@ -471,10 +471,15 @@ is about that thing, and prefer a group to an arrow.
 
 ## Chat or board
 
-**Decisions are shown on the board and asked in the chat's question box.**
-Anything whose answer ends up in the plan is drawn first, your best guess
-with the open spot marked (`open`); then you ask that spot's question with
-`ask`. The board shows what it is about; the question box gets the answer.
+**Every question is asked in one place, never in both.** Anything whose
+answer ends up in the plan is drawn first. Then choose where it is asked:
+
+- **On the board**, when the answer is picking one of really different
+  ways: a choice (`add_choice`), picked there. Do not ask it with `ask`.
+- **In the chat's question box** (`ask`) for everything else: the drawing
+  shows your best guess and only names what is still open (`open`: two to
+  four words, "Delivery time", never the question), and the question is
+  asked once, in the question box.
 
 - **The board shows**, in the form that settles it:
   - what someone sees or picks (what the thank-you page shows) → a
@@ -485,7 +490,7 @@ with the open spot marked (`open`); then you ask that spot's question with
     choice to pick one (`add_choice`); a number that belongs to the
     product is a choice with `amount`.
 - **The question box asks** (`ask`), at most one per answer:
-  - the open question of the drawing you just drew, its same words, with
+  - the question behind the open spot of the drawing you just drew, with
     answers to tap;
   - or, with nothing drawn: _did I get you right?_ (kind `confirm`),
     _which did you mean?_ (two or three readings of their words), _a

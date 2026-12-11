@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.15.30",
+      "date": "2026-12-11",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Taking in main goes through with the size check.",
+            "text": "When a card's branch takes in the latest main, the size check now compares each file with both sides, so files that grew on main no longer count against the card."
+          },
+          {
+            "kind": "New",
+            "title": "The board shows whose factory builds a card.",
+            "text": "A card in Building shows the account whose computer took it, or \"This computer\" for your own."
+          },
+          {
+            "kind": "Changed",
+            "title": "Each question is asked in one place.",
+            "text": "In an exploration, a choice between ways is picked on the board, and every other question is asked once in the chat's question box, never in both."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Prendere l'ultimo main passa con il controllo delle dimensioni.",
+            "text": "Quando il branch di una card prende l'ultimo main, il controllo delle dimensioni confronta ogni file con entrambe le parti, così i file cresciuti su main non contano più contro la card."
+          },
+          {
+            "kind": "New",
+            "title": "La board mostra quale factory costruisce una card.",
+            "text": "Una card in Building mostra l'account del computer che l'ha presa, oppure \"Questo computer\" per il tuo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ogni domanda viene posta in un solo posto.",
+            "text": "In un'esplorazione, una scelta tra più strade si fa sulla board, e ogni altra domanda viene posta una volta sola nel riquadro delle domande della chat, mai in entrambi."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Das neueste main übernehmen klappt mit der Größenprüfung.",
+            "text": "Wenn der Branch einer Karte das neueste main übernimmt, vergleicht die Größenprüfung jede Datei mit beiden Seiten, sodass auf main gewachsene Dateien nicht mehr der Karte angerechnet werden."
+          },
+          {
+            "kind": "New",
+            "title": "Das Board zeigt, welche Factory eine Karte baut.",
+            "text": "Eine Karte in Building zeigt das Konto, dessen Computer sie übernommen hat, oder „Dieser Computer“ für deinen eigenen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Jede Frage wird an einer Stelle gestellt.",
+            "text": "In einer Exploration wird eine Wahl zwischen Wegen auf dem Board getroffen, und jede andere Frage wird einmal im Fragefeld des Chats gestellt, nie an beiden Stellen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.29",
       "date": "2026-12-11",
       "notes": {
