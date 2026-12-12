@@ -84,10 +84,8 @@ export type JobsOptions = {
   // This factory's name (claim.ts), written in its starts.
   builder?: string;
   // How a wait is made (the start's settling, the tries again when GitHub
-  // fails for a moment) and the clock a call's time is counted on, in ms;
-  // none: real ones. Tests give theirs.
+  // fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
-  clock?: () => number;
 };
 
 // Where one job works: its lane's copy, and how many cards there are at once.
@@ -169,14 +167,13 @@ export class Jobs {
 
   // What the build line is given as the jobs were given it, when set.
   private passedOn() {
-    const { shell, mergeOnGreen, signals, builder, wait, clock } = this.options;
+    const { shell, mergeOnGreen, signals, builder, wait } = this.options;
     return {
       ...(shell ? { shell } : {}),
       ...(mergeOnGreen ? { mergeOnGreen } : {}),
       ...(signals ? { signals } : {}),
       ...(builder ? { me: builder } : {}),
       ...(wait ? { wait } : {}),
-      ...(clock ? { clock } : {}),
     };
   }
 

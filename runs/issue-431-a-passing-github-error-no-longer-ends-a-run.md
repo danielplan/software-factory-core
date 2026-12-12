@@ -79,3 +79,28 @@ Type check, lint, `knip`, `jscpd`, the dependency check and the tests near the
 change (`passing-github-errors`, `slow-github`, `take-step`, `claim`,
 `usage-limit`, `build-runs`, `builder*`, `catch-up-line`, `branches`,
 `card-controls`, `merge-button`) pass. The full verify is the factory's.
+
+## Refactor review
+
+Reviewed the whole diff against its callers: `code-host-calls.ts`,
+`time-limit.ts`, `hand-over.ts`, `only-pull-request.ts`, the changes in
+`build-line.ts`, `jobs.ts`, `claim.ts`, `take-guards.ts`, `build-runs.ts`,
+`github-cli.ts` and `refused.ts`.
+
+- **Done:** removed the `clock` option that `JobsOptions` and `LineTools`
+  passed down and nothing set (the clock is moved in the helper's own tests).
+  No behaviour changed.
+- **Kept as it is:** `passing()` repeats part of what `pauseOf` decides, but
+  the two answer different questions (retry now, or pause the card), and
+  `pauseOf` also covers GitHub's hourly limit, which must not be retried.
+  `directly` is used by two callers that run without the helper in tests.
+  No library covers a retry with this pause behaviour better than the helper
+  (it is about 70 lines).
+
+### Later
+
+- The sync step's `git fetch` (`prepareSharedBranch`) is not retried before
+  the pause; a hiccup there still pauses the card.
+- A retried comment (`say`) can post twice when GitHub answers late.
+
+Checks: type check, lint, and the tests near the change (38) pass.

@@ -82,8 +82,6 @@ export type LineTools = {
   // Hears that GitHub did not answer while the pull request was opened:
   // the checks passed on this commit, and only the pull request is left.
   onlyPullRequestLeft?: (left: PullRequestLeft) => void;
-  // The clock a call's time is counted on, in ms (tests move it).
-  clock?: () => number;
 };
 
 const passed = (): Outcome => ({ kind: "pass" });
@@ -135,7 +133,6 @@ export class BuildLine {
     this.description = tools.description ?? "";
     const calls = {
       onActivity: tools.onActivity,
-      ...(tools.clock ? { now: tools.clock } : {}),
       ...(tools.wait ? { wait: tools.wait } : {}),
     };
     this.call = codeHostCall(calls);
