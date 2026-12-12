@@ -1,5 +1,6 @@
-// Signals' plug into Sprocket: the new signals, and one handed on to the
-// builder (a card on the board) or to Doodle (an exploration). It offers
+// Signals' plug into Sprocket: the new signals, one handed on to the
+// builder (a card on the board) or to Doodle (an exploration), and the
+// page's buttons it may press: Dismiss, and Go through them (sorting). It offers
 // only the kobolds whose extension is installed. Heard only while Signals is
 // installed.
 
@@ -7,12 +8,13 @@ import type { KobbleStore } from "@software-factory/core";
 import { z } from "zod";
 
 import type { Cards } from "../../cards/cards.ts";
+import { button } from "../../kobble/support-buttons.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { exploreSignal, fixSignal } from "./actions.ts";
 
-const GUIDE = `**Signals** (\`#signals\`): what came in from the live app and from people (bugs, feature requests, feedback). A new one they want dealt with (\`list_new_signals\`): to the builder when it is a fix, to Doodle when it needs thinking through; say which, and once they agree, \`send_signal\`.`;
+const GUIDE = `**Signals** (\`#signals\`): what came in from the live app and from people (bugs, feature requests, feedback). A new one they want dealt with (\`list_new_signals\`): to the builder when it is a fix, to Doodle when it needs thinking through; say which, and once they agree, \`send_signal\`. One that needs nothing: \`dismiss_signal\`. Many new ones: \`sort_signals\` (Go through them) groups them into things to deal with.`;
 
 export function signalsPlug(on: {
   store: () => KobbleStore;
@@ -66,8 +68,29 @@ export function signalsPlug(on: {
             }),
           ]),
     ],
+    buttons: SIGNAL_BUTTONS,
   };
 }
+
+const SIGNAL_BUTTONS = [
+  button({
+    name: "dismiss_signal",
+    description: "Puts a signal aside as needing nothing (Dismiss).",
+    route: "POST /api/kobble/signals/dismiss",
+    input: { id: z.string().describe("The signal's id.") },
+    asks: true,
+    did: (_a, { id }) => `Dismissed ${id}.`,
+  }),
+  button({
+    name: "sort_signals",
+    description:
+      "Goes through the new signals and groups them into things to deal with (Go through them).",
+    route: "POST /api/kobble/signals/sort",
+    asks: false,
+    did: () => "Going through the signals.",
+    to: "#signals",
+  }),
+];
 
 function listNewSignals(store: () => KobbleStore) {
   return handOff({

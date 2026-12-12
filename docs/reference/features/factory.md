@@ -49,17 +49,8 @@ the columns (`AskForm`): the answer is posted on the card as if written on
 GitHub, and the question leaves both. The box's head is one line (number,
 title, **Open card**, which opens the panel).
 
-The builder merges its own pull request once every check passes unless the
-team chose Wait for your review
-([decision 0067](../../decisions/0067-merge-without-asking.md)). **Merge**
-(in the card panel, on a clashing card, and **Merge all** at the head of
-Review, `merge-routes.ts`) merges at once when it can; when the pull request
-clashes or the code host will not merge it as it is, the card goes back to
-the builder with the merge ask, to bring main in, settle the clash and merge
-once every check passes. It walks only the runner's steps (take,
-sync, the checks, the pull request) with their fixers, not the whole line
-again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). The pull request's button has its
-state's colour (see [the design system](../design-system.md#pieces)).
+Merging a card's work into main, by **Merge** or by itself once its checks
+pass: [Merging](merging.md).
 
 ### How it builds
 

@@ -95,11 +95,11 @@ export function startServer(options: {
     appReach.events.look();
   });
   const reach = options.reach ?? THIS_COMPUTER;
-  const routes = {
+  const routes = app.pressable({
     ...routesFor(session),
     ...app.routes,
     ...lanRoutes(reach, options.port),
-  };
+  });
   const server = createServer((incoming, response) => {
     void answer(incoming, response, {
       routes,

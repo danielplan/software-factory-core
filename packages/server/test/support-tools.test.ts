@@ -87,7 +87,7 @@ test("the support kobold adds the persona and the exploration the team describes
   }
 });
 
-test("Sprocket hands work on to the other kobolds and takes the person there, or plans a change with Doodle in its window; it does nothing alone", async () => {
+test("Sprocket hands work on to the other kobolds and takes the person there, or plans a change with Doodle in its window", async () => {
   const pretend = pretendClaude([
     {
       calls: [
