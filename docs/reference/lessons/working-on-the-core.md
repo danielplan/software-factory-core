@@ -43,58 +43,12 @@
   described after (`packages/server/src/create-products.ts`), and a test
   drives the whole way the coach builds, from `configure` to the files made
   (`packages/server/test/setup-makes-products.test.ts`).
-- **A run that threw was taken again and again.** Coval's card #241 was
-  already done; the builder changed nothing, the code host refused a pull
-  request with no commits, and the error skipped the end of the run. The
-  card stayed In progress, so the board took it again at once: about thirty
-  runs in twenty minutes, each stuck at "pull-request: now". In the same
-  factory the builder's copy kept Kobble 0.14.2 after main pinned 0.15.9,
-  because packages were only installed when missing. Keep: a run always
-  ends (a step that throws stops the card), a branch with no change goes to
-  Done without a pull request, and a copy's packages follow its lock file
-  (`packages/server/src/extensions/factory/builder/jobs.ts`,
-  `packages/server/src/extensions/factory/builder/checks.ts`).
-- **A recheck with nothing to re-run is not a failure.** A test tool's
-  "re-run only what failed" mode (Playwright's `--last-failed`) exits with
-  "No tests found" when the saved list of failures is empty, which an earlier
-  passing run leaves behind. The round stayed red and cost a fix round. Keep:
-  the factory itself runs the product's `verify` in full when a recheck says
-  so (`runChecks` in `packages/server/src/extensions/factory/builder/checks.ts`),
-  so a kit's `recheck` script stays a plain `--last-failed` call
-  ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
-  match is on the tool's words: a recheck script that words it differently
-  stays red.
-- **A page over its size limit cannot take the new words.** The size check
-  (`software-factory check-size`, run on the staged files at commit) lets a
-  file already over a limit stay but not grow, and it counts the page's
-  words files (`explore.json`), the guides and the skills too. Card 438
-  needed a new rule for Doodle, new words for the page and a rule for the
-  builder, and each commit was refused until the new part went where there
-  was room. Keep: a new guide in a file of its own
-  (`packages/skills/guides/show-what-you-get.md`, read beside the coach's),
-  new words in an area with room (`chat.json`), and a moved part in a
-  sibling file linked from its page. Look at the sizes before writing.
 - **A tool's input drops a field it does not name.** A plan line's new
   `shapes` mark vanished on its way through `write_card` until the tool's
   schema named it, while the unit tests of `writeLines` passed. Keep: a new
   field on something a kobold writes gets one test through the pretend
   Claude calling the tool (`packages/server/test/outcome-shaping.test.ts`),
   not only the function behind it ([card 438](../../../runs/issue-438-you-decide-shows-what-will-be-built.md)).
-- **The push ran the checks again, and the owner's data hid why.** Two cards
-  on a company's factory spent 13 to 16 minutes between the checks and
-  Review. The factory's own runs show the pull-request step at 8 to 10
-  seconds and the run closed in the same moment, so the wait was in the push
-  (it is part of the checks step): a pre-push hook that is not the core's own
-  verify job (a team's, in `factory/hooks.yml`) ran the checks again, and a
-  branch changed after the checks was checked whole. This is the likely
-  cause, not a measured one: the company's run file was not available.
-  Keep: the push of the commit the checks passed on goes with the hooks
-  skipped, and a later commit is checked only for what changed since
-  (`pushBranch` in `packages/server/src/extensions/factory/builder/branches.ts`,
-  `verifyPushed` in `packages/server/src/verify-command.ts`). A test that
-  needs the push hooks to run must first make a commit hook change the work,
-  or call `pushBranch` without a checked commit
-  ([card 432](../../../runs/issue-432-push-without-rechecking.md)).
 - **A state saved as "working" outlives the work.** The Expert's point is
   saved as `doing` while its turn runs, but the run itself lives only in
   memory: after a restart nothing finished it, and the page, which shows
@@ -106,8 +60,6 @@
   `packages/server/src/extensions/explorations/expert-recover.ts`), and a
   call told of an end says whether it succeeded
   ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
-- **`check-size` reads the staged files.** Run before `git add`, it checks
-  the old files and passes; the commit hook then fails. Keep: `git add -A`,
-  then `npx software-factory check-size <staged files>`. In a server test
-  the pretend Claude (`packages/server/test/pretend-claude.ts`) fails a run
-  once its turns are used up, which is how a test makes Tinker fail.
+
+The builder's and the checks' lessons are in
+[the builder and its checks](the-builder-and-its-checks.md).

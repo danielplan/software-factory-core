@@ -34,7 +34,8 @@ tests.
 ## Products
 
 Each product describes itself next to its code: `product.json` (kind, users,
-commands, what it needs and, when its kit cannot tell, its type: screen,
+commands (among them `prepare`, run after each sync to make the copy ready:
+building a shared package, say), what it needs and, when its kit cannot tell, its type: screen,
 backend, data or outside service; and, when its kit's does not fit, the
 screen its prototypes are seen on: `phone` or `desktop`) and `BLUEPRINT.md` (its structure, promises
 and checks). A key the product needs from its owner (a sign-in's keys, a
