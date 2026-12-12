@@ -4,6 +4,8 @@
 
 import type { ExpertPoint, ExpertWork } from "@software-factory/core";
 
+import { madeOf } from "./expert-work.ts";
+
 // A point the Expert posted in the chat.
 export function pointNote(what: string, point: ExpertPoint): string {
   const asked = point.asked ? `, asked "${point.asked}",` : "";
@@ -32,7 +34,7 @@ function touched(work: readonly ExpertWork[]): ExpertWork[] {
 
 // The quiet line in the chat, as plain words (the page words it itself).
 export function changedNote(work: readonly ExpertWork[]): string {
-  const count = work.filter((one) => one.thing).length;
+  const count = madeOf(work).filter((one) => one.thing).length;
   return `The Expert changed ${String(count)} ${count === 1 ? "thing" : "things"} on the board.`;
 }
 
@@ -48,11 +50,12 @@ const DID: Record<ExpertWork["act"], string> = {
 // The team pressed Do it, and the Expert did it: what, so Doodle does not
 // do it again.
 export function doneNote(what: string, work: readonly ExpertWork[]): string {
-  const did = work.map((one) => {
+  const made = madeOf(work);
+  const did = made.map((one) => {
     const what = one.kind ? ` (${one.kind} “${one.name}”)` : "";
     return `${DID[one.act]} ${one.thing ?? one.name}${what}`;
   });
-  return `the team pressed Do it on the Expert's point "${what}", and the Expert made the change itself: ${did.join("; ")}. It labelled ${String(touched(work).length)} things on the board, which the team keeps or undoes from the label. Do not redo it or pass it on; build on it`;
+  return `the team pressed Do it on the Expert's point "${what}", and the Expert made the change itself: ${did.join("; ")}. It labelled ${String(touched(made).length)} things on the board, which the team keeps or undoes from the label. Do not redo it or pass it on; build on it`;
 }
 
 // The team undid one of the Expert's changes, or kept it.

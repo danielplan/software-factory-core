@@ -18,7 +18,7 @@ import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
-import { logDecision } from "./expert-files.ts";
+import { decisionsOf, logDecision } from "./expert-files.ts";
 import { decidedNote, keptNote } from "./expert-words.ts";
 import { keptOn, undoable, undoneOn, stateAfter } from "./expert-work.ts";
 import { proposeRules } from "./house-rules.ts";
@@ -40,7 +40,8 @@ export function doPoint(on: PointActs, id: string, point: string): void {
     throw new Refused(
       "This point is a remark: there is nothing for the Expert to do.",
     );
-  decide(on, id, point, { state: "doing", work: [] }, "do");
+  // What an earlier try already did stays (and what it was before, for Undo).
+  decide(on, id, point, { state: "doing", work: found.work ?? [] }, "do");
   on.does(id, point);
 }
 
@@ -134,15 +135,21 @@ function decide(
     (message) => message.point?.id === point,
     (message) => ({ ...message, point: decided }),
   );
-  logDecision(on.store(), {
-    exploration: id,
-    point,
-    by: decided.area,
-    what: now.text,
-    suggestion: decided.change ?? decided.todo,
-    act,
-    ...(decided.reason ? { reason: decided.reason } : {}),
-  });
+  // Trying Do it again (after the Expert asked, or Tinker could not) is the
+  // same decision.
+  const logged = decisionsOf(on.store()).decisions.some(
+    (one) => one.exploration === id && one.point === point && one.act === act,
+  );
+  if (!logged)
+    logDecision(on.store(), {
+      exploration: id,
+      point,
+      by: decided.area,
+      what: now.text,
+      suggestion: decided.change ?? decided.todo,
+      act,
+      ...(decided.reason ? { reason: decided.reason } : {}),
+    });
   return { text: now.text, point: decided };
 }
 

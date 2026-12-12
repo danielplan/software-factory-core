@@ -96,7 +96,8 @@
     },
     "prototype": {
       "done": "Tinker ha cambiato il prototipo “{{name}}”",
-      "doing": "Tinker sta cambiando il prototipo “{{name}}”…"
+      "doing": "Tinker sta cambiando il prototipo “{{name}}”…",
+      "failed": "Tinker non è riuscito a cambiare il prototipo “{{name}}”"
     }
   },
   "kindName": {

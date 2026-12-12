@@ -135,3 +135,27 @@ board, Undo.
 - Undo and the preview of a prototype change (already in "Later" above).
 - Undo pressed while the Expert is still working can set the point to
   `undone` and then `done` again when its turn ends; harmless, but odd.
+
+## Round 2: the change list, done
+
+Test first for both, red, then the fix.
+
+1. **A point on "doing" for ever.** `expert-recover.ts` (`settled`,
+   `settlePoints`): once, as the explorations start (`index.ts`, `started`), a
+   saved point on `doing` goes back to `open` keeping its done steps (a step
+   that waited is dropped), or `done` with its quiet line when all steps were
+   over. Tests: `expert-recover.test.ts` (the rule on messages, and on a
+   stored conversation read through the page). Not tested: the `started` call
+   itself (it needs a second server over the same folder).
+2. **A failed Tinker change shown as done.** `prototypeDone(id, key, made)`
+   (`told.ts` says which); a failed step is `done` + `failed` (new on the
+   step), shows "Tinker could not change the prototype …" in en/it/de, loses its
+   label, and is not in the quiet line or what Doodle hears. When nothing was
+   made the point is open again (no line in the chat) and Do it tries again:
+   a retry keeps the earlier work (and its `before`), and the same decision is
+   logged once. Whether the Expert did anything is told by `acted`, not by the step count.
+   Test: `expert-decides.test.ts`.
+
+Later: a prototype change Tinker was still making when the server stopped
+keeps its label on the prototype while its step is dropped (Tinker carries on
+by itself); the team can read the label's point as open.

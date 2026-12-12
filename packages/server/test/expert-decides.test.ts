@@ -161,3 +161,63 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
     await factory.close();
   }
 });
+
+test("when Tinker could not make the change, the step says so, nothing counts as changed, and Do it can be pressed again", async () => {
+  const factory = await explorationsFactory(
+    [
+      { calls: [], reply: POINT },
+      {
+        calls: [
+          ["change_prototype", { change: "Write Full on the full slots." }],
+        ],
+        reply: "Asked Tinker.",
+      },
+      // No turn for Tinker: its run fails.
+    ],
+    undefined,
+    true,
+  );
+  try {
+    await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
+    const [raised] = experts(
+      await until(
+        () => said(factory),
+        (now) => experts(now).length === 1,
+      ),
+    );
+    const point = raised?.point?.id ?? "";
+    await factory.press("/expert/do", { id: "X-1", point });
+    const back = await until(
+      async () =>
+        experts(await said(factory)).find((one) => one.point?.id === point)
+          ?.point,
+      (now) => now?.state === "open" && (now.work?.length ?? 0) > 0,
+    );
+    // The step is over, and says Tinker could not.
+    assert.deepEqual(
+      back?.work?.map((one) => [one.act, one.done, one.failed]),
+      [["prototype", true, true]],
+    );
+    // No quiet line, no label, and Doodle is not told it changed.
+    const after = await said(factory);
+    assert.equal(after.filter((one) => one.changed).length, 0);
+    const prototype = factory.store
+      .board("X-1")
+      .things.find((one) => one.kind === "prototype" && one.key === "A");
+    assert.equal(prototype?.expert, undefined);
+    await factory.press("/say", { id: "X-1", text: "Hm" });
+    await until(
+      async () => factory.seen.length,
+      (seen) => seen >= 4,
+    );
+    assert.doesNotMatch(
+      factory.seen.at(-1)?.prompt ?? "",
+      /made the change itself/,
+    );
+    // It can be tried again.
+    const again = await factory.press("/expert/do", { id: "X-1", point });
+    assert.equal(again.status, 200);
+  } finally {
+    await factory.close();
+  }
+});

@@ -10,7 +10,12 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
+import type {
+  Claude,
+  ExpertPoint,
+  ExpertWork,
+  KobbleStore,
+} from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
@@ -24,7 +29,14 @@ import { cardText } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
 import type { ExpertTools } from "./expert-tools.ts";
 import { changedNote, doneNote } from "./expert-words.ts";
-import { checkScope, labelled, recorded } from "./expert-work.ts";
+import {
+  changedThings,
+  checkScope,
+  labelled,
+  madeOf,
+  recorded,
+  unlabelled,
+} from "./expert-work.ts";
 
 const TIME_LIMIT_MS = 10 * 60_000;
 
@@ -41,8 +53,9 @@ export type DoesOn = {
   change: (id: string, prototype: string, change: string) => void;
 };
 
-// A point being done: its token, and whether the Expert's turn is over.
-type Doing = { token: string; over: boolean };
+// A point being done: its token, whether the Expert's turn is over, and
+// whether it did anything on the board.
+type Doing = { token: string; over: boolean; acted: boolean };
 
 export class ExpertDoes {
   private readonly on: DoesOn;
@@ -70,9 +83,10 @@ export class ExpertDoes {
     };
   }
 
-  // Tinker is done with a prototype (or could not): its steps on any point
-  // being done are over, and a point whose turn is over is done.
-  prototypeDone(id: string, key: string): void {
+  // Tinker is done with a prototype (`made`), or could not make the change:
+  // its steps on any point being done are over (the step says when Tinker
+  // could not), and a point whose turn is over is finished.
+  prototypeDone(id: string, key: string, made: boolean): void {
     for (const [at, doing] of this.doing) {
       if (!at.startsWith(`${id}/`)) continue;
       const point = at.slice(id.length + 1);
@@ -81,22 +95,37 @@ export class ExpertDoes {
         !found?.point.work?.some((one) => one.act === "prototype" && !one.done)
       )
         continue;
-      const board = this.on.store().board(id);
+      const store = this.on.store();
+      const board = store.board(id);
+      const mine = (one: ExpertWork) =>
+        one.act === "prototype" &&
+        !one.done &&
+        board.things.some(
+          (thing) =>
+            thing.id === one.thing &&
+            thing.kind === "prototype" &&
+            thing.key === key,
+        );
+      const steps = found.point.work ?? [];
       this.update(id, point, (now) => ({
         ...now,
         work: (now.work ?? []).map((one) =>
-          one.act === "prototype" &&
-          one.thing &&
-          board.things.some(
-            (thing) =>
-              thing.id === one.thing &&
-              thing.kind === "prototype" &&
-              thing.key === key,
-          )
-            ? { ...one, done: true }
+          mine(one)
+            ? { ...one, done: true, ...(made ? {} : { failed: true }) }
             : one,
         ),
       }));
+      // No label on a change that was not made.
+      if (!made)
+        store.saveBoard(
+          id,
+          steps
+            .filter(mine)
+            .reduce(
+              (now, one) => unlabelled(now, one.thing ?? "", point),
+              board,
+            ),
+        );
       if (doing.over) this.finish(id, point);
     }
   }
@@ -104,7 +133,7 @@ export class ExpertDoes {
   // The point, doing: one turn of the Expert's with the board's tools.
   async start(id: string, point: string): Promise<void> {
     const token = randomUUID();
-    const doing: Doing = { token, over: false };
+    const doing: Doing = { token, over: false, acted: false };
     const found = this.find(id, point);
     if (!found) throw new Refused(`There is no point “${point}”.`);
     this.doing.set(`${id}/${point}`, doing);
@@ -130,11 +159,11 @@ export class ExpertDoes {
       })
       .catch(() => ({ ok: false as const, text: "" }));
     doing.over = true;
-    const work = this.find(id, point)?.point.work ?? [];
-    if (work.length === 0) {
+    if (!doing.acted) {
       this.asks(id, point, result.ok ? result.text.trim() : "");
       return;
     }
+    const work = this.find(id, point)?.point.work ?? [];
     if (work.every((one) => one.done)) this.finish(id, point);
   }
 
@@ -143,7 +172,7 @@ export class ExpertDoes {
   private asks(id: string, point: string, words: string): void {
     this.doing.delete(`${id}/${point}`);
     const found = this.find(id, point);
-    this.update(id, point, (now) => ({ ...now, state: "open", work: [] }));
+    this.update(id, point, (now) => ({ ...now, state: "open" }));
     const quote = found?.text ?? "";
     this.on.talk(id).post({
       from: "expert",
@@ -160,14 +189,18 @@ export class ExpertDoes {
     const found = this.find(id, point);
     if (!found) return;
     const work = found.point.work ?? [];
-    const things = work.flatMap((one) =>
-      one.thing && one.act !== "remove" ? [one.thing] : [],
-    );
+    // Nothing made (Tinker could not): back to open, its step saying so, to
+    // try again; no line in the chat, and Doodle is not told it changed.
+    if (madeOf(work).length === 0) {
+      this.update(id, point, (now) => ({ ...now, state: "open" }));
+      this.on.onChange();
+      return;
+    }
     this.update(id, point, (now) => ({ ...now, state: "done" }));
     this.on.talk(id).post({
       from: "expert",
       text: changedNote(work),
-      changed: { point, things },
+      changed: { point, things: changedThings(work) },
     });
     this.on.news.add(id, doneNote(found.text, work));
     this.on.onChange();
@@ -185,6 +218,7 @@ export class ExpertDoes {
     const done = recorded(found.point, act, before, store.board(id));
     store.saveBoard(id, done.board);
     this.update(id, point, (now) => ({ ...now, work: done.work }));
+    this.markActed(id, point);
     this.on.onChange();
     return said;
   }
@@ -206,10 +240,14 @@ export class ExpertDoes {
       prototype.key,
       `${change} (The Expert's point: ${found.text})`,
     );
+    this.markActed(id, point);
     this.update(id, point, (now) => ({
       ...now,
       work: [
-        ...(now.work ?? []),
+        // A try before that Tinker could not make is over, this is the next.
+        ...(now.work ?? []).filter(
+          (one) => !(one.failed && one.thing === prototype.id),
+        ),
         {
           act: "prototype",
           kind: "prototype",
@@ -224,6 +262,11 @@ export class ExpertDoes {
       .saveBoard(id, labelled(board, prototype.id, found.point, "changed"));
     this.on.onChange();
     return `Asked Tinker to change prototype ${prototype.key}; it shows on the board in a few minutes.`;
+  }
+
+  private markActed(id: string, point: string): void {
+    const doing = this.doing.get(`${id}/${point}`);
+    if (doing) doing.acted = true;
   }
 
   private look(id: string): string {

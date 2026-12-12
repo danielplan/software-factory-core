@@ -83,6 +83,8 @@ export const expertWorkSchema = z.object({
   name: z.string(),
   thing: z.string().optional(),
   done: z.boolean(),
+  // A change for Tinker that Tinker could not make (done, but not made).
+  failed: z.boolean().optional(),
   // A type only: the board's things are checked where the board is read
   // (importing their schema here would make the records import each other
   // in a circle).

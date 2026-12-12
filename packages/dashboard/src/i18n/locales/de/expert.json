@@ -94,7 +94,8 @@
     },
     "prototype": {
       "done": "Tinker hat den Prototyp „{{name}}“ geändert",
-      "doing": "Tinker ändert den Prototyp „{{name}}“…"
+      "doing": "Tinker ändert den Prototyp „{{name}}“…",
+      "failed": "Tinker konnte den Prototyp „{{name}}“ nicht ändern"
     }
   },
   "kindName": {

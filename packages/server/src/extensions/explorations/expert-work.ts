@@ -113,6 +113,28 @@ export function labelled(
   });
 }
 
+// The board without the Expert's label on a thing, when it is its point's
+// (a change Tinker could not make).
+export function unlabelled(board: Board, id: string, point: string): Board {
+  const thing = board.things.find((one) => one.id === id);
+  if (thing?.expert?.point !== point) return board;
+  const without = Object.entries(thing).filter(([key]) => key !== "expert");
+  return withThing(board, Object.fromEntries(without) as Thing);
+}
+
+// The steps that made a change (not the ones Tinker could not make).
+export function madeOf(work: readonly ExpertWork[]): ExpertWork[] {
+  return work.filter((one) => !one.failed);
+}
+
+// The things the steps changed, for the quiet line (a thing taken off is
+// not there to show).
+export function changedThings(work: readonly ExpertWork[]): string[] {
+  return madeOf(work).flatMap((one) =>
+    one.thing && one.act !== "remove" ? [one.thing] : [],
+  );
+}
+
 // A thing taken off: written down with what it was, or, when the Expert
 // added it itself, as if it never was.
 function removed(

@@ -3,7 +3,7 @@
 // prototype…". While it works, a last step says it is still going.
 
 import type { TFunction } from "i18next";
-import { Check, Loader } from "lucide-react";
+import { Check, Loader, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Point } from "./expert-face";
@@ -22,13 +22,13 @@ export function Work({ point }: Readonly<{ point: Point }>) {
     >
       {work.map((one, at) => (
         <li key={`${String(at)}-${one.name}`} className="flex gap-1.5">
-          <Mark done={one.done} />
+          <Mark done={one.done} failed={one.failed === true} />
           <span className="min-w-0">{words(one, t)}</span>
         </li>
       ))}
       {working && work.every((one) => one.done) && (
         <li className="flex gap-1.5 text-muted-foreground">
-          <Mark done={false} />
+          <Mark done={false} failed={false} />
           {t("expert.steps.working")}
         </li>
       )}
@@ -36,7 +36,14 @@ export function Work({ point }: Readonly<{ point: Point }>) {
   );
 }
 
-function Mark({ done }: Readonly<{ done: boolean }>) {
+function Mark({ done, failed }: Readonly<{ done: boolean; failed: boolean }>) {
+  if (failed)
+    return (
+      <TriangleAlert
+        aria-hidden
+        className="mt-0.5 size-3.5 flex-none text-warning"
+      />
+    );
   const Icon = done ? Check : Loader;
   return (
     <Icon
@@ -55,6 +62,7 @@ function words(one: Work, t: TFunction): string {
   const kind = t(`expert.kindName.${one.kind ?? "other"}`, {
     defaultValue: t("expert.kindName.other"),
   });
+  if (one.failed) return t("expert.steps.prototype.failed", { name: one.name });
   return t(`expert.steps.${one.act}.${one.done ? "done" : "doing"}`, {
     kind,
     name: one.name,
