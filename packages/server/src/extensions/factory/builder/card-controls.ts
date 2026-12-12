@@ -21,6 +21,7 @@ import {
   type Holds,
   RESUME_ASK,
 } from "./holds.ts";
+import { withoutStatus } from "./build-status.ts";
 import { heldInOf, markComment, readNote } from "./protocol.ts";
 
 const TAKE_BACK_ASK =
@@ -55,7 +56,7 @@ export class CardControls {
     const card = await this.cards.show(number);
     if (card.stage !== "doing")
       throw new Refused(`#${String(number)} is not building.`);
-    if (!heldNow({ stage: card.stage, thread: card.comments }))
+    if (!heldNow({ stage: card.stage, thread: withoutStatus(card.comments) }))
       await this.cards.comment(
         number,
         markComment(heldText(number, null), "held"),
@@ -112,7 +113,7 @@ export class CardControls {
 
   private async pausedOrRefuse(number: number): Promise<void> {
     const card = await this.cards.show(number);
-    if (!heldNow({ stage: card.stage, thread: card.comments }))
+    if (!heldNow({ stage: card.stage, thread: withoutStatus(card.comments) }))
       throw new Refused(`#${String(number)} is not paused.`);
   }
 }

@@ -226,5 +226,26 @@
     "pausing": "Pausing at the next safe point",
     "resume": "Resume",
     "backToTodo": "Back to To do"
+  },
+  "sign": {
+    "here": "This computer",
+    "elsewhere": "Another computer",
+    "building": "Building",
+    "buildingStep": "Building · {{step}}",
+    "session": "{{step}} {{n}}/{{of}}",
+    "asks": "Asks you",
+    "paused": "Paused",
+    "pausedUntil": "Paused until {{time}}",
+    "held": "Held",
+    "stuck": "Stuck",
+    "no-sign": "No sign",
+    "why": {
+      "building": "Building on {{where}}, since {{since}}. Last sign of life at {{last}}.",
+      "asks": "A question waits for you. Built on {{where}}, last sign of life at {{last}}.",
+      "paused": "Paused, the usage limit was reached. It carries on by itself. Built on {{where}}.",
+      "held": "You paused it, since {{since}}. Resume it, or put it back in To do. Built on {{where}}.",
+      "stuck": "The builder stopped and needs you, since {{since}}. Built on {{where}}.",
+      "no-sign": "No sign of life from {{where}} since {{last}}: its computer may be off or asleep."
+    }
   }
 }

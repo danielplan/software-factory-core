@@ -3,6 +3,7 @@
 // everything that does not fit said in plain words before anything starts.
 
 import { builderSettings } from "../agents/builder-settings.ts";
+import { computerSettings } from "../agents/computer-name.ts";
 import { modelSettings } from "../agents/model-setting.ts";
 import {
   updateSettings,
@@ -70,6 +71,7 @@ export function assembleFactory(
   const settings = [
     modelSettings,
     builderSettings,
+    computerSettings,
     usageSettings,
     usageFolderSettings,
     updateSettings,

@@ -15,6 +15,8 @@ import {
 import { branchOf } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { PullRequests } from "../../../code-host.ts";
+import { type BuildStatus, readStatus } from "./build-status.ts";
+import { builderOf, claimingStart } from "./claim.ts";
 
 const READ: readonly (string | null)[] = [
   "planning",
@@ -31,9 +33,16 @@ export class KeptDetails {
     { changedAt: string; detail: CardDetail }
   >();
 
-  async of(card: Card, cards: Cards): Promise<CardDetail> {
+  // A card in In progress built on another computer is read again each
+  // time: its builder's status comment is edited in place, which the card's
+  // change time may not show.
+  async of(card: Card, cards: Cards, me?: string): Promise<CardDetail> {
     const there = this.kept.get(card.number);
-    if (card.changedAt && there?.changedAt === card.changedAt)
+    if (
+      card.changedAt &&
+      there?.changedAt === card.changedAt &&
+      !builtElsewhere(card, there.detail, me)
+    )
       return there.detail;
     const detail = await cards.show(card.number, card);
     if (card.changedAt)
@@ -49,9 +58,20 @@ export class KeptDetails {
   }
 }
 
+function builtElsewhere(card: Card, detail: CardDetail, me?: string) {
+  if (card.stage !== "doing") return false;
+  const start = claimingStart(detail.comments);
+  const claim = start ? builderOf(start.body) : null;
+  return claim !== null && claim !== me;
+}
+
 export async function snapshotOf(
   listed: Card[],
-  { cards, pullRequests }: { cards: Cards; pullRequests: PullRequests },
+  {
+    cards,
+    pullRequests,
+    builder,
+  }: { cards: Cards; pullRequests: PullRequests; builder?: string },
   waiting: ReadonlySet<number>,
   kept: KeptDetails = new KeptDetails(),
 ): Promise<BoardCard[]> {
@@ -62,7 +82,12 @@ export async function snapshotOf(
     for (let at = next++; at < listed.length; at = next++) {
       const card = listed[at];
       if (card)
-        read[at] = await boardCard(card, cards, pullRequests, waiting, kept);
+        read[at] = await boardCard(
+          card,
+          { cards, pullRequests, ...(builder ? { builder } : {}) },
+          waiting,
+          kept,
+        );
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, reader));
@@ -75,8 +100,11 @@ const AT_ONCE = 4;
 
 async function boardCard(
   card: Card,
-  cards: Cards,
-  pullRequests: PullRequests,
+  {
+    cards,
+    pullRequests,
+    builder,
+  }: { cards: Cards; pullRequests: PullRequests; builder?: string },
   waiting: ReadonlySet<number>,
   kept: KeptDetails,
 ): Promise<BoardCard> {
@@ -98,16 +126,24 @@ async function boardCard(
   const read =
     READ.includes(card.stage) || (plain.stuck && card.stage === "backlog");
   if (card.closed || !read) return plain;
-  const detail = await kept.of(card, cards);
+  const detail = await kept.of(card, cards, builder);
   const found =
     card.stage === "doing" || card.stage === "review"
       ? await pullRequests.find(branchOf(card.number))
       : null;
+  // The builders' status comments are not part of the conversation.
+  const statuses: BuildStatus[] = [];
+  const thread = detail.comments.flatMap((c) => {
+    const status = readStatus(c.body);
+    if (status) statuses.push(status);
+    return status ? [] : [{ ...c, where: "card" as const }];
+  });
   return {
     ...plain,
     body: detail.body,
     agreedInText: detail.agreed,
-    thread: detail.comments.map((c) => ({ ...c, where: "card" })),
+    thread,
+    statuses,
     pullRequest: found && {
       ...found,
       thread:

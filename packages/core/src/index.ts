@@ -168,6 +168,7 @@ export {
   type LanguageChoice,
   languageChoice,
 } from "./agents/language-settings.ts";
+export * from "./agents/computer-name.ts";
 export {
   chooseUpdatesByItself,
   updatesByItself,

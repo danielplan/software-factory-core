@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { buildSignSchema } from "./build-sign.ts";
 import { STAGES } from "../../../../server/src/api.ts";
 import type {
   Asking as ServedAsking,
@@ -52,6 +53,7 @@ export const cardViewSchema = z.object({
     .object({ who: z.string(), here: z.boolean() })
     .nullable()
     .optional(),
+  sign: buildSignSchema.nullable().optional(),
   held: z.string().nullable().optional(),
   hint: z.boolean().optional(),
 }) satisfies z.ZodType<ServedCard>;

@@ -230,5 +230,26 @@
     "pausing": "Si ferma al prossimo punto sicuro",
     "resume": "Riprendi",
     "backToTodo": "Rimetti in Da fare"
+  },
+  "sign": {
+    "here": "Questo computer",
+    "elsewhere": "Un altro computer",
+    "building": "In costruzione",
+    "buildingStep": "In costruzione · {{step}}",
+    "session": "{{step}} {{n}}/{{of}}",
+    "asks": "Ti chiede",
+    "paused": "In pausa",
+    "pausedUntil": "In pausa fino alle {{time}}",
+    "held": "Fermata",
+    "stuck": "Bloccata",
+    "no-sign": "Nessun segnale",
+    "why": {
+      "building": "In costruzione su {{where}}, dalle {{since}}. Ultimo segnale di vita alle {{last}}.",
+      "asks": "Una domanda aspetta te. Costruita su {{where}}, ultimo segnale di vita alle {{last}}.",
+      "paused": "In pausa: il limite d'uso è stato raggiunto. Riprende da sola. Costruita su {{where}}.",
+      "held": "L'hai messa in pausa tu, dalle {{since}}. Riprendila, oppure rimettila in To do. Costruita su {{where}}.",
+      "stuck": "Il costruttore si è fermato e ha bisogno di te, dalle {{since}}. Costruita su {{where}}.",
+      "no-sign": "Nessun segnale di vita da {{where}} dalle {{last}}: il computer potrebbe essere spento o in stop."
+    }
   }
 }
