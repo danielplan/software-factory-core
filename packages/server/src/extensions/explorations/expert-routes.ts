@@ -1,5 +1,6 @@
-// The Expert's buttons in the chat: Fix it, Keep it (with an optional
-// reason) and Why? on a point; Tidy up on a prototype's card; whether it jumps in by itself (the switch
+// The Expert's buttons in the chat: Do it, Leave it (with an optional
+// reason) and Why? on a point, and Keep and Undo on the label of a thing it
+// changed; whether it jumps in by itself (the switch
 // under the chat); and the team's house rules (Settings, and a proposed
 // one in the chat): reading them, confirming, turning down, changing or
 // taking one away.
@@ -10,10 +11,10 @@ import { field, optionalText } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
 import {
-  fixPoint,
+  decideChange,
+  doPoint,
   keepPoint,
   type PointActs,
-  tidyPoint,
   whyPoint,
 } from "./expert-acts.ts";
 import { houseRulesOf, saveExpertSettings } from "./expert-files.ts";
@@ -26,11 +27,26 @@ export function expertRoutes(
 ): Record<string, Route> {
   const point = (body: unknown) => field(body, "point");
   return {
-    "POST /api/kobble/explorations/expert/fix": button((body) => {
-      fixPoint(acts(), field(body, "id"), point(body));
+    "POST /api/kobble/explorations/expert/do": button((body) => {
+      doPoint(acts(), field(body, "id"), point(body));
     }),
-    "POST /api/kobble/explorations/expert/tidy": button((body) => {
-      tidyPoint(acts(), field(body, "id"), point(body));
+    "POST /api/kobble/explorations/expert/keep-change": button((body) => {
+      decideChange(
+        acts(),
+        field(body, "id"),
+        point(body),
+        field(body, "thing"),
+        "kept",
+      );
+    }),
+    "POST /api/kobble/explorations/expert/undo": button((body) => {
+      decideChange(
+        acts(),
+        field(body, "id"),
+        point(body),
+        field(body, "thing"),
+        "undone",
+      );
     }),
     "POST /api/kobble/explorations/expert/keep": button((body) => {
       keepPoint(

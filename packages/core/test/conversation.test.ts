@@ -75,3 +75,49 @@ test("the Expert's point and its answer to Why? are kept in conversation.md and 
   assert.match(text, /\*\*Expert:\*\* <!-- point: \{"id":"E-1"/);
   assert.deepEqual(talkFrom(text), talk);
 });
+
+test("the Expert's point with its change, preview and work, and its quiet line, are kept and read back", () => {
+  const talk: Conversation = {
+    session: null,
+    messages: [
+      {
+        from: "expert",
+        text: "The day has no reminder step.",
+        point: {
+          id: "E-1",
+          area: "product",
+          todo: "Add the reminder.",
+          change: "I'd add the reminder step to the day.",
+          preview: { title: "Day", diagram: "flowchart TD\n  A --> B" },
+          why: "She forgets the basket.",
+          state: "done",
+          work: [
+            {
+              act: "change",
+              kind: "diagram",
+              name: "Mia's day",
+              thing: "diagram-1",
+              done: true,
+              decided: "kept",
+            },
+          ],
+        },
+      },
+      {
+        from: "expert",
+        text: "The Expert changed 1 thing on the board.",
+        changed: { point: "E-1", things: ["diagram-1"] },
+      },
+    ],
+  };
+  const read = talkFrom(talkText(talk));
+  assert.equal(
+    read.messages[0]?.point?.change,
+    "I'd add the reminder step to the day.",
+  );
+  assert.equal(read.messages[0].point.work?.[0]?.decided, "kept");
+  assert.deepEqual(read.messages[1]?.changed, {
+    point: "E-1",
+    things: ["diagram-1"],
+  });
+});

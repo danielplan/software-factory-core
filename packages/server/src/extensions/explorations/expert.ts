@@ -4,8 +4,9 @@
 // change that is a new screen, layout or step (Tinker's bigger path), a tech
 // choice drawn, the team asking to hand off; never after a small fix. Then
 // it posts at most one point, the one the team would regret not hearing,
-// resting on a rule from its rulebooks (no rule, no point), with the
-// smaller notes kept with it, or nothing when nothing clears
+// resting on a rule from its rulebooks (no rule, no point), with what it
+// would change on the board (the team presses Do it, and it makes the
+// change itself: expert-does.ts), or nothing when nothing clears
 // the bar. The team asks it any time with "@Expert …", and Doodle can ask
 // it on the team's word. It waits while Doodle answers and posts once the
 // chat is quiet; Doodle takes no turn for it, hearing of it with the team's
@@ -220,8 +221,8 @@ export class ExpertInChat {
       rule,
       ...given({ source: found.source }),
       ...steps(found.steps),
-      ...given({ on: thing?.id, prototype, asked, fixing: found.fixing }),
-      smaller: answer.smaller,
+      ...given({ on: thing?.id, prototype, asked, change: found.change }),
+      ...(found.change && found.preview ? { preview: found.preview } : {}),
       state: "open",
     };
     this.on.talk(id).post({ from: "expert", text: found.what, point });

@@ -1,29 +1,27 @@
 // What the team does with a point of the Expert's, from its buttons in the
-// chat: Fix it hands it to Tinker as a change (Tinker's message shows the
-// job), or to Doodle when no prototype can take it; Tidy up, on the
-// prototype's card, hands its small things on how the screens look to
-// Tinker, whatever the team does with the point; Keep it marks it
-// decided, with an optional reason that may become a house rule; Why? has
-// the Expert answer in the chat, a reply quoting the point. Each decision
-// is logged (decisions.json).
+// chat: Do it has the Expert make the change itself on the board (and ask
+// Tinker for a prototype), its steps ticking off on the point; Leave it
+// marks it decided, with an optional reason that may become a house rule;
+// Why? has the Expert answer in the chat, a reply quoting the point. A
+// point with no change is a remark: it has no Do it. From the label on
+// each thing it changed, Keep marks the change kept, and Undo puts the
+// thing back. Each decision is logged (decisions.json).
 
-import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
+import type {
+  Claude,
+  ExpertPoint,
+  ExpertWork,
+  KobbleStore,
+} from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
-import { logDecision } from "./expert-files.ts";
-import {
-  fixedNote,
-  fixNote,
-  fixWords,
-  keptNote,
-  tidiedNote,
-  tidyWords,
-} from "./expert-words.ts";
+import { decisionsOf, logDecision } from "./expert-files.ts";
+import { decidedNote, keptNote } from "./expert-words.ts";
+import { keptOn, undoable, undoneOn, stateAfter } from "./expert-work.ts";
 import { proposeRules } from "./house-rules.ts";
-import { prototypeOf } from "./versions.ts";
 
 export type PointActs = {
   claude: Claude;
@@ -32,42 +30,19 @@ export type PointActs = {
   talk: (id: string) => Talk;
   onChange: () => void;
   news: ChatNews;
-  // A change for Tinker to make to a prototype.
-  change: (id: string, prototype: string, change: string) => void;
-  // Words said to Doodle as the team's.
-  sayNow: (id: string, words: string) => void;
+  // The Expert does the point (expert-does.ts): its turn runs on.
+  does: (id: string, point: string) => void;
 };
 
-export function fixPoint(on: PointActs, id: string, point: string): void {
-  const { text, point: found } = decide(on, id, point, { state: "fix" });
-  const prototype = found.prototype;
-  if (prototype && prototypeOf(on.store().board(id), prototype)) {
-    on.change(id, prototype, `${found.todo} (The Expert's point: ${text})`);
-    on.news.add(id, fixedNote(text, prototype));
-    return;
-  }
-  on.news.add(id, fixNote(text, found));
-  on.sayNow(id, fixWords(found));
-}
-
-// Tidy up: the point's small things on how the prototype's screens look go
-// to Tinker as one change, and the point says they are tidied.
-export function tidyPoint(on: PointActs, id: string, point: string): void {
-  const talk = on.talk(id);
-  const { point: found } = pointIn(talk, point);
-  const things = found.smaller.filter((one) => one.area === "screens");
-  const prototype = found.prototype;
-  if (found.tidied === true) throw new Refused("These are tidied already.");
-  if (things.length === 0 || !prototype)
-    throw new Refused("There is nothing on a prototype to tidy up here.");
-  if (!prototypeOf(on.store().board(id), prototype))
-    throw new Refused(`Prototype ${prototype} is no longer on the board.`);
-  talk.rewrite(
-    (message) => message.point?.id === point,
-    (message) => ({ ...message, point: { ...found, tidied: true } }),
-  );
-  on.change(id, prototype, tidyWords(things));
-  on.news.add(id, tidiedNote(things.length, prototype));
+export function doPoint(on: PointActs, id: string, point: string): void {
+  const { point: found } = pointIn(on.talk(id), point);
+  if (!found.change)
+    throw new Refused(
+      "This point is a remark: there is nothing for the Expert to do.",
+    );
+  // What an earlier try already did stays (and what it was before, for Undo).
+  decide(on, id, point, { state: "doing", work: found.work ?? [] }, "do");
+  on.does(id, point);
 }
 
 export function keepPoint(
@@ -77,10 +52,13 @@ export function keepPoint(
   reason?: string,
 ): void {
   const why = reason?.trim();
-  const kept = decide(on, id, point, {
-    state: "kept",
-    ...(why ? { reason: why } : {}),
-  });
+  const kept = decide(
+    on,
+    id,
+    point,
+    { state: "kept", ...(why ? { reason: why } : {}) },
+    "kept",
+  );
   on.news.add(id, keptNote(kept.text, kept.point));
   if (why)
     void proposeRules(on).then(() => {
@@ -98,13 +76,55 @@ export function whyPoint(on: PointActs, id: string, point: string): void {
   });
 }
 
-// The point marked fixed or kept, and the decision logged; refused when it
-// is decided already.
+// The label's Keep or Undo on one thing the Expert changed for a point.
+export function decideChange(
+  on: PointActs,
+  id: string,
+  point: string,
+  thing: string,
+  how: "kept" | "undone",
+): void {
+  const store = on.store();
+  if (store.get("explorations", id)?.status !== "exploring")
+    throw new Refused(
+      "The exploration moved on: what the Expert changed counts as kept.",
+    );
+  const { text, point: found } = pointIn(on.talk(id), point);
+  const work = found.work ?? [];
+  const at = work.findIndex((one) => one.thing === thing && !one.decided);
+  const entry = work[at];
+  if (!entry) throw new Refused(`There is nothing to decide on ${thing}.`);
+  if (how === "undone") {
+    if (!undoable(entry))
+      throw new Refused(
+        "A change to a prototype is gone back through its versions.",
+      );
+    store.saveBoard(id, undoneOn(store.board(id), entry));
+  } else store.saveBoard(id, keptOn(store.board(id), thing));
+  const next: ExpertWork[] = work.with(at, { ...entry, decided: how });
+  on.talk(id).rewrite(
+    (message) => message.point?.id === point,
+    (message) => ({
+      ...message,
+      point: {
+        ...found,
+        work: next,
+        state: how === "undone" ? stateAfter(next) : found.state,
+      },
+    }),
+  );
+  on.news.add(id, decidedNote(how, entry, text));
+  on.onChange();
+}
+
+// The point marked, and the decision logged; refused when it is decided
+// already.
 function decide(
   on: PointActs,
   id: string,
   point: string,
-  change: Pick<ExpertPoint, "state" | "reason">,
+  change: Pick<ExpertPoint, "state" | "reason" | "work">,
+  act: "do" | "kept",
 ): { text: string; point: ExpertPoint } {
   const talk = on.talk(id);
   const now = pointIn(talk, point);
@@ -115,15 +135,21 @@ function decide(
     (message) => message.point?.id === point,
     (message) => ({ ...message, point: decided }),
   );
-  logDecision(on.store(), {
-    exploration: id,
-    point,
-    by: decided.area,
-    what: now.text,
-    suggestion: decided.todo,
-    act: decided.state === "fix" ? "fix" : "kept",
-    ...(decided.reason ? { reason: decided.reason } : {}),
-  });
+  // Trying Do it again (after the Expert asked, or Tinker could not) is the
+  // same decision.
+  const logged = decisionsOf(on.store()).decisions.some(
+    (one) => one.exploration === id && one.point === point && one.act === act,
+  );
+  if (!logged)
+    logDecision(on.store(), {
+      exploration: id,
+      point,
+      by: decided.area,
+      what: now.text,
+      suggestion: decided.change ?? decided.todo,
+      act,
+      ...(decided.reason ? { reason: decided.reason } : {}),
+    });
   return { text: now.text, point: decided };
 }
 

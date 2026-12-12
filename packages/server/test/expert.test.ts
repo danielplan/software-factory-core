@@ -4,10 +4,6 @@ import { test } from "node:test";
 import type { Said } from "@software-factory/core";
 
 import {
-  decisionsOf,
-  houseRulesOf,
-} from "../src/extensions/explorations/expert-files.ts";
-import {
   lastJson,
   POINT_LIMITS,
   pointProblem,
@@ -17,23 +13,21 @@ import { explorationsFactory } from "./explorations-factory.ts";
 
 // The Expert in the exploration's chat: it jumps in only at the moments
 // that matter, with at most one point resting on a rule from its
-// rulebooks, never after a small fix; it answers @Expert any time; Fix it
-// hands the point to Tinker, Keep it may become a house rule, Why?
-// answers in the chat; and Doodle takes no turn for it.
+// rulebooks, never after a small fix; it answers @Expert any time, and
+// Doodle takes no turn for it.
 
 const POINT = `I opened the pictures.
 
 \`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"},
- "smaller": [{"area": "product", "what": "Most pick-ups are for today.", "todo": "Open on today."}, {"area": "tech", "what": "Two people could book the last place.", "todo": "Hold it while paying."}]}
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"}}
 \`\`\``;
 
 const NOTHING = `\`\`\`json
-{"point": null, "smaller": [{"area": "screens", "what": "The title wraps.", "todo": "Shorten it."}]}
+{"point": null}
 \`\`\``;
 
 const ANSWER = `\`\`\`json
-{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": "WCAG 1.4.11"}, "smaller": []}
+{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": "WCAG 1.4.11"}}
 \`\`\``;
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
@@ -90,10 +84,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     assert.equal(point.point.prototype, "A");
     assert.equal(point.point.on, "prototype-a");
     assert.equal(point.point.state, "open");
-    assert.deepEqual(
-      point.point.smaller.map((one) => one.area),
-      ["product", "tech"],
-    );
+    assert.equal(point.point.change, "I'd write Full on the full slots.");
     // Its own conversation, read-only, with its guide and the moment.
     const look = factory.seen[2];
     assert.equal(look?.readOnly, true);
@@ -114,7 +105,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     );
     assert.match(
       factory.seen[3]?.prompt ?? "",
-      /the Expert posted in the chat \(screens\): Free and full .* with 2 smaller notes folded under it.*explain_concept/,
+      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain_concept/,
     );
     // Kept in conversation.md with its point.
     assert.equal(
@@ -248,101 +239,6 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
   }
 });
 
-test("Fix it starts a Tinker job; Why? answers as a reply; Keep it with why proposes a house rule the team confirms", async () => {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: POINT },
-      { calls: [], reply: ANSWER },
-      { calls: [], reply: "Wrote full on the full slots." },
-      {
-        calls: [],
-        reply:
-          '```json\n{"proposals": [{"by": "screens", "text": "Shown in shops, in daylight", "from": ["D-2"]}]}\n```',
-      },
-    ],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
-    await until(
-      () => said(factory),
-      (now) => experts(now).length === 1,
-    );
-    await factory.press("/say", { id: "X-1", text: "@Expert and outside?" });
-    const both = experts(
-      await until(
-        () => said(factory),
-        (now) => experts(now).length === 2,
-      ),
-    );
-    const first = both[0]?.point?.id ?? "";
-    const second = both[1]?.point?.id ?? "";
-    // Why?: the Expert's reasons, as a reply quoting the point.
-    await factory.press("/expert/why", { id: "X-1", point: first });
-    const why = experts(await said(factory)).at(-1);
-    assert.equal(why?.reply?.point, first);
-    assert.equal(why.reply.quote, "Free and full slots differ only by colour.");
-    assert.match(why.text, /WCAG 1\.4\.1/);
-    // Fix it: Tinker's job message appears, with what to do.
-    await factory.press("/expert/fix", { id: "X-1", point: first });
-    const fixed = await until(
-      () => said(factory),
-      (now) => now.some((one) => one.from === "tinker"),
-    );
-    const job = fixed.find((one) => one.from === "tinker");
-    assert.equal(job?.job?.act, "change");
-    assert.equal(job.job.prototype, "A");
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen === 3,
-    );
-    assert.match(
-      factory.seen[2]?.prompt ?? "",
-      /Write full on the full ones\. \(The Expert's point: Free and full/,
-    );
-    assert.equal(
-      experts(fixed).find((one) => one.point?.id === first)?.point?.state,
-      "fix",
-    );
-    // Decided once only.
-    assert.equal(
-      (await factory.press("/expert/fix", { id: "X-1", point: first })).status,
-      409,
-    );
-    // Keep it, with why: logged, and a house rule proposed from it.
-    await factory.press("/expert/keep", {
-      id: "X-1",
-      point: second,
-      reason: "Our customers pick up inside the shop",
-    });
-    const rules = await until(
-      async () => houseRulesOf(factory.store).rules,
-      (now) => now.length === 1,
-    );
-    assert.deepEqual(
-      decisionsOf(factory.store).decisions.map((one) => [
-        one.point,
-        one.by,
-        one.act,
-      ]),
-      [
-        [first, "screens", "fix"],
-        [second, "screens", "kept"],
-      ],
-    );
-    assert.equal(rules[0]?.state, "proposed");
-    await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
-    assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
-    // No Doodle turn for any of it: two looks, Tinker, the house rules.
-    assert.equal(factory.seen.length, 4);
-    const since = (await said(factory)).slice(-6).map((one) => one.from);
-    assert.ok(!since.includes("kobold"));
-  } finally {
-    await factory.close();
-  }
-});
-
 test("Doodle asks the Expert on the team's word; a persona's test needs no task", async () => {
   const factory = await explorationsFactory([
     {
@@ -377,7 +273,13 @@ const LONG = `\`\`\`json
 \`\`\``;
 
 test("a point is short enough to read at a glance; a longer one is asked for again, fixed, once", async () => {
-  assert.deepEqual(POINT_LIMITS, { what: 110, step: 90, todo: 120, why: 160 });
+  assert.deepEqual(POINT_LIMITS, {
+    what: 110,
+    step: 90,
+    todo: 120,
+    change: 140,
+    why: 160,
+  });
   assert.equal(readAnswer(LONG), null);
   assert.match(pointProblem(LONG) ?? "", /`what` at most 110 letters/);
   assert.equal(pointProblem(POINT), null);

@@ -1,0 +1,108 @@
+{
+  "name": "Expert",
+  "hand": "Hat einen Gedanken zum Prototyp",
+  "handPlain": "Hat einen Gedanken",
+  "look": "Ansehen",
+  "fixLabel": "Vorschlag",
+  "stepsLabel": "Was passiert",
+  "whyHere": "Warum es hier wichtig ist:",
+  "ruleLabel": "Beruht auf:",
+  "source": "Quelle",
+  "reasonLabel": "Euer Grund",
+  "leave": "So lassen",
+  "whyLine": "Warum",
+  "whyKeep": "Warum so lassen? (optional)",
+  "state": {
+    "doing": "Arbeitet daran…",
+    "done": "Erledigt",
+    "fix": "Erledigt",
+    "kept": "So gelassen",
+    "undone": "Rückgängig gemacht"
+  },
+  "thinking": "Expert denkt nach…",
+  "rules": {
+    "title": "Eure Hausregeln",
+    "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",
+    "none": "Noch keine. Wenn ihr einen Punkt so lasst und sagt warum, kann eine vorgeschlagen werden.",
+    "proposes": "Vorschlag für eine Hausregel ({{name}})",
+    "by": {
+      "product": "Produkt",
+      "screens": "Bildschirme",
+      "tech": "Technik",
+      "ui": "Bildschirme",
+      "all": "alles"
+    },
+    "from_one": "aus {{count}} eurer Entscheidungen",
+    "from_other": "aus {{count}} eurer Entscheidungen",
+    "yes": "Ja, das ist eine Regel",
+    "no": "Stimmt nicht",
+    "change": "In euren Worten sagen",
+    "remove": "Regel entfernen"
+  },
+  "switch": {
+    "label": "Der Expert meldet sich von selbst",
+    "on": "Der Expert schaut auf Produkt, Bildschirme und Technik und meldet sich von selbst, wenn etwas wichtig ist. Frag ihn jederzeit mit @Expert.",
+    "off": "Der Expert ist still: Er antwortet nur, wenn du @Expert schreibst. Schalte ihn ein, damit er sich von selbst meldet."
+  },
+  "handChoice": "Hat einen Gedanken zu dieser Wahl",
+  "ask": "Expertenmeinung holen",
+  "askAbout": "@Expert Schau dir „{{title}}“ an.",
+  "onOption": "Der Experte zu dieser Option",
+  "askAll": "Den Experten das Board prüfen lassen",
+  "askBoard": "@Expert Prüf das ganze Board: die offenen Entscheidungen und die Prototypen.",
+  "looking": "Schaut…",
+  "lookingAt": "Schaut sich „{{title}}“ an",
+  "lookingBoard": "Schaut sich das ganze Board an",
+  "youAsked": "Du hast gefragt:",
+  "handAsked": "Hat deine Frage beantwortet",
+  "doIt": "Mach das",
+  "why": "Warum?",
+  "changeLabel": "Das würde ich ändern",
+  "undoneLine": "Du hast das rückgängig gemacht. Alles ist wie vorher.",
+  "changedLine_one": "hat {{count}} Sache auf dem Board geändert",
+  "changedLine_other": "hat {{count}} Dinge auf dem Board geändert",
+  "show": "Zeigen",
+  "label": {
+    "added": "Expert · hinzugefügt",
+    "changed": "Expert · geändert",
+    "point": "Zum Punkt",
+    "keep": "Behalten",
+    "undo": "Rückgängig"
+  },
+  "steps": {
+    "label": "Was der Expert gerade tut",
+    "working": "Arbeitet…",
+    "add": {
+      "done": "{{kind}} „{{name}}“ hinzugefügt",
+      "doing": "{{kind}} „{{name}}“ wird hinzugefügt…"
+    },
+    "change": {
+      "done": "{{kind}} „{{name}}“ geändert",
+      "doing": "{{kind}} „{{name}}“ wird geändert…"
+    },
+    "remove": {
+      "done": "{{kind}} „{{name}}“ entfernt",
+      "doing": "{{kind}} „{{name}}“ wird entfernt…"
+    },
+    "link": {
+      "done": "{{name}} verbunden",
+      "doing": "{{name}} wird verbunden…"
+    },
+    "unlink": {
+      "done": "{{name}} getrennt",
+      "doing": "{{name}} wird getrennt…"
+    },
+    "prototype": {
+      "done": "Tinker hat den Prototyp „{{name}}“ geändert",
+      "doing": "Tinker ändert den Prototyp „{{name}}“…",
+      "failed": "Tinker konnte den Prototyp „{{name}}“ nicht ändern"
+    }
+  },
+  "kindName": {
+    "note": "Notiz",
+    "diagram": "Diagramm",
+    "choice": "Auswahl",
+    "prototype": "Prototyp",
+    "other": "Ding"
+  }
+}

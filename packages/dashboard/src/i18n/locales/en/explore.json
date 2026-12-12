@@ -325,67 +325,6 @@
     "decisions": "Decisions",
     "pictureProblem": "This picture could not be drawn; here is its text."
   },
-  "expert": {
-    "name": "Expert",
-    "hand": "Has a thought about the prototype",
-    "handPlain": "Has a thought",
-    "look": "Look",
-    "fixLabel": "Suggestion",
-    "stepsLabel": "What happens",
-    "whyHere": "Why it matters here:",
-    "ruleLabel": "Based on:",
-    "source": "Source",
-    "reasonLabel": "Your reason",
-    "change": "Change it",
-    "leave": "Leave it",
-    "whyLine": "Why",
-    "whyKeep": "Why keep it? (optional)",
-    "state": {
-      "fix": "Passed on to fix",
-      "kept": "Left as it is"
-    },
-    "thinking": "Expert is thinking…",
-    "rules": {
-      "title": "Your house rules",
-      "about": "What you decided should always hold. The Expert follows these before its own rules.",
-      "none": "None yet. When you keep a point and say why, one may be suggested.",
-      "proposes": "A house rule, suggested for {{name}}",
-      "by": {
-        "product": "the product",
-        "screens": "the screens",
-        "tech": "the tech",
-        "ui": "the screens",
-        "all": "everything"
-      },
-      "from_one": "from {{count}} of your decisions",
-      "from_other": "from {{count}} of your decisions",
-      "yes": "Yes, that's a rule",
-      "no": "Not right",
-      "change": "Say it in your words",
-      "remove": "Remove this rule"
-    },
-    "switch": {
-      "label": "The Expert speaks up by itself",
-      "on": "The Expert looks at product, screens and tech, and speaks up by itself when something matters. Ask it any time with @Expert.",
-      "off": "The Expert is quiet: it only answers when you write @Expert. Switch it on to let it speak up by itself."
-    },
-    "handChoice": "Has a thought about this choice",
-    "ask": "Get Expert opinion",
-    "askAbout": "@Expert Have a look at \"{{title}}\".",
-    "onIt": "Tinker is on it",
-    "fixed": "Fixed",
-    "onOption": "The Expert on this option",
-    "askAll": "Ask the Expert to check the board",
-    "askBoard": "@Expert Check the whole board: the choices still open and the prototypes.",
-    "looking": "Looking…",
-    "lookingAt": "Looking at \"{{title}}\"",
-    "lookingBoard": "Looking over the whole board",
-    "youAsked": "You asked:",
-    "handAsked": "Answered your question",
-    "tidyUp": "Tidy up",
-    "tidyThings_one": "{{count}} small thing to tidy up",
-    "tidyThings_other": "{{count}} small things to tidy up"
-  },
   "phone": {
     "open": "On your phone",
     "title": "Try {{title}} on your phone",

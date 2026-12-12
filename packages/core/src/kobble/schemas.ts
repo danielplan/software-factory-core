@@ -1,11 +1,11 @@
 // Kobble's records as files: the signals that came in from the live app, the
 // explorations they lead to, and the personas they come from. Each record is
-// one file in the product's repository (store.ts), so the team shares them
-// through git like the code.
+// one file in the product's repository (store.ts), shared through git.
 
 import { z } from "zod";
 
 import { DRAWING_REACTIONS, drawingSchema } from "./drawing.ts";
+import { expertLabelSchema } from "./expert-label.ts";
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import {
   choicePlanFields,
@@ -13,7 +13,6 @@ import {
   handOffPartSchema,
   optionKey,
 } from "./plan.ts";
-
 import { optionSchema, prototypeFields } from "./prototype-fields.ts";
 import { reproSchema } from "./repro.ts";
 
@@ -189,8 +188,9 @@ const common = {
   id: thingId,
   agreed: z.boolean(),
   place: z.strictObject({ x: z.number(), y: z.number() }).nullable(),
-  // Who put it there: the kobold or a person.
-  by: z.enum(["kobold", "person"]),
+  // Who put it there: the kobold, a person, or the Expert (Do it).
+  by: z.enum(["kobold", "person", "expert"]),
+  expert: expertLabelSchema.optional(),
   // What a person put there, once the kobold has acted on it.
   taken: z.boolean().optional(),
   // The topic it sits under on the board, a few words the kobold chose

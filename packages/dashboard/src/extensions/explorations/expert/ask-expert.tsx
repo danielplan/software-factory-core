@@ -55,8 +55,8 @@ export function AskExpert({
         post("/api/kobble/explorations/say", {
           id,
           text: about
-            ? t("explore.expert.askAbout", { title: about })
-            : t("explore.expert.askBoard"),
+            ? t("expert.askAbout", { title: about })
+            : t("expert.askBoard"),
           attached: [],
         }).then(
           () => {
@@ -83,9 +83,8 @@ export function AskExpert({
         />
       )}
       <Face size={20} busy={looking} />
-      {looking && t("explore.expert.looking")}
-      {!looking &&
-        (about ? t("explore.expert.ask") : t("explore.expert.askAll"))}
+      {looking && t("expert.looking")}
+      {!looking && (about ? t("expert.ask") : t("expert.askAll"))}
     </button>
   );
 }
@@ -104,7 +103,7 @@ export function OnOption({
   return (
     <div
       role="note"
-      aria-label={t("explore.expert.onOption")}
+      aria-label={t("expert.onOption")}
       className={cn(
         "mt-1.5 grid gap-1 rounded-lg border border-[#6d4ad8]/20 bg-[#f7f4fe] px-2 py-1.5 text-left",
         className,
@@ -116,7 +115,7 @@ export function OnOption({
           className="text-[10.5px] font-semibold tracking-wide uppercase"
           style={{ color: EXPERT.color }}
         >
-          {t("explore.expert.name")}
+          {t("expert.name")}
         </span>
       </span>
       <p className="text-[11.5px] leading-snug font-normal text-foreground-2">

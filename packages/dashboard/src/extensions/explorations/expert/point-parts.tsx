@@ -1,6 +1,6 @@
 // The parts of an Expert's point, opened (expert-said.tsx): a labelled
-// part, what happens as numbered steps, and what it is based on as one
-// folded line.
+// part, what it is based on as one folded line (opened: the principle's
+// words, why it matters here, what happens as numbered steps, its source).
 
 import { ChevronDown, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
@@ -35,14 +35,15 @@ export function Part({
 export function BasedOn({
   rule,
   why,
-}: Readonly<{ rule: Point["rule"]; why: string }>) {
+  point,
+}: Readonly<{ rule: Point["rule"]; why: string; point: Point }>) {
   const t = useTranslation().t;
   if (!rule && !why) return null;
   return (
     <Collapsible>
       <CollapsibleTrigger className="group flex w-full items-baseline gap-1.5 text-left text-[12px] text-muted-foreground hover:text-foreground">
         <span className="flex-none font-semibold">
-          {rule ? t("explore.expert.ruleLabel") : t("explore.expert.whyLine")}
+          {rule ? t("expert.ruleLabel") : t("expert.whyLine")}
         </span>
         {rule && (
           <span className="min-w-0 font-medium text-foreground">
@@ -58,11 +59,11 @@ export function BasedOn({
         {rule && <p>{rule.says}</p>}
         {rule && why && (
           <p>
-            <span className="font-semibold">{t("explore.expert.whyHere")}</span>{" "}
-            {why}
+            <span className="font-semibold">{t("expert.whyHere")}</span> {why}
           </p>
         )}
         {!rule && <p>{why}</p>}
+        <Steps point={point} />
         {rule?.link && (
           <a
             href={rule.link}
@@ -70,7 +71,7 @@ export function BasedOn({
             rel="noreferrer"
             className="inline-flex items-center gap-0.5 justify-self-start underline-offset-2 hover:text-foreground hover:underline"
           >
-            {t("explore.expert.source")}
+            {t("expert.source")}
             <ExternalLink aria-hidden className="size-3" />
           </a>
         )}
@@ -88,7 +89,7 @@ export function Steps({ point }: Readonly<{ point: Point }>) {
   return (
     <div className="grid gap-1">
       <span className="text-[10.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-        {t("explore.expert.stepsLabel")}
+        {t("expert.stepsLabel")}
       </span>
       <ol className="grid gap-1">
         {steps.map((step, at) => (

@@ -19,6 +19,7 @@ export function toldOfPrototypes(
       tinker.queued(id, key, change);
     },
     ready: (id, key, made) => {
+      talks.does.prototypeDone(id, key, true);
       expert.tinkerDone(id, key, tinker.ready(id, key, made));
       // Once the Expert has looked: Doodle follows up, unless it raised a
       // point (the team answers that first).
@@ -27,6 +28,7 @@ export function toldOfPrototypes(
       });
     },
     failed: (id, key, why) => {
+      talks.does.prototypeDone(id, key, false);
       tinker.failed(id, key, why);
     },
     heard: (id, line) => {
