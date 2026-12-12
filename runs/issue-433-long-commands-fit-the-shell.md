@@ -58,3 +58,38 @@ test files for the change.
 
 Later: the interpreter check could be run at server start if a first-turn
 delay of up to 5 seconds ever matters.
+
+## Result
+
+Checked by a second conversation that did not build it. The card has no
+screen and no prototype, so it was checked against the card's words, in the
+running code rather than the page.
+
+- **What was built:** every Claude Code session the factory starts gets
+  `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS` of 600000
+  (`agentEnv`, the one place sessions are spawned in `agents/warm.ts`); each
+  builder turn's prompt ends with "Your shell" (`builder/shell-note.ts`,
+  added in `turn.ts`).
+- **How to try it:** run the three test files
+  (`packages/core/test/shell-limit.test.ts`,
+  `packages/server/test/shell-note.test.ts`,
+  `packages/server/test/builder-shell.test.ts`): all 10 pass. To see a stub
+  reported missing for real: put an executable `python3` that runs
+  `sleep 60` first on `PATH`, call `interpreterCheck()()` from `shell-note.ts`
+  and print `shellNote(...)`. Done here: it answered after 5 seconds with
+  only `node` found, and the note said "Python is missing or a stub that does
+  not run: use `node` for small scripts."
+- **Fits the card:** limit and maximum set next to
+  `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`; the prompt says the limit, to pass
+  a longer `timeout`, to split long chains, and names the interpreters; the
+  check is once per factory life with a 5-second limit.
+- **Not checked live:** that Claude Code itself honours the two variables in
+  a real long command (it needs a ten-minute run and the owner's Claude
+  session). The owner can try it by giving a builder a check that takes
+  over two minutes: it should end, not exit 143.
+- **No screenshots:** nothing on the page changed.
+
+### Later
+
+- The first builder turn after a start may wait up to 5 seconds for the
+  interpreter check if a stub hangs (already noted in the builder's "Later").
