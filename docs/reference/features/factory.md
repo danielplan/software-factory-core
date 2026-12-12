@@ -233,10 +233,9 @@ moment the job stops, before its note is written), and the factory carries
 on by itself then. A job that ended while the board was being read is not
 taken again on that reading's word: the next reading sees its card as it
 is. A card can be paused from its panel: [stuck and paused cards](stuck-and-paused-cards.md).
-When GitHub answers late, with an error page (500, 502, 503, 504, an
-unfinished query), to its CLI or to git, or the connection drops, the card
-pauses ten minutes the same way, never stuck (`hiccup`, `gitHiccup` in
-`packages/server/src/refused.ts`).
+When GitHub answers late or fails for a moment, the build line tries again
+and then pauses the card ten minutes, never stuck: [when GitHub
+hiccups](github-hiccups.md).
 
 The board is read every five minutes, and at once after the factory's own
 actions. When the code host has live events (`live`), they come as they

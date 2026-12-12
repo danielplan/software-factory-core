@@ -434,8 +434,7 @@ Expert can be split again later.
   customers: an edge case from the exploration's own people and story
   ("Mia opens the email on her laptop: does the link find the basket?")
   clears it; a textbook case any careful build handles (a typo in an
-  address, form checks) goes among the smaller notes, kept with the point
-  for the record but not shown in the chat; when nothing clears the bar it
+  address, form checks) is left out; when nothing clears the bar it
   posts nothing. It never repeats
   what the team already fixed, kept or decided.
 - **Asked any time.** "@Expert …" in the chat has it answer that question
@@ -471,20 +470,19 @@ Expert can be split again later.
   ("✋ Has a thought about the prototype", with **Look**), so it does not
   interrupt. Pressing it shows the thing the point is about on the board
   (moved to and rung) and opens the same card: what goes wrong (at most
-  110 letters); **What happens**, the numbered steps (each at most 90);
-  **Suggestion** (at most 120); **Based on: …**, one folded line with the
-  principle's name that opens its words, why it matters here (at most 160) and a **Source** link; then **Change it** and **Leave it**. A point
-  too long, without a principle and link, without two to four steps, or
-  naming a prototype's letter is sent back to the Expert to say again,
-  once (`pointProblem` in `expert-prompt.ts`); still wrong, it is dropped:
-  no principle, no point. Its exact source (a file and line, a picture) is
-  kept for the record and the builder, not shown. **Change it** hands the
-  point to Tinker as a change on the prototype it is about (Tinker's job
-  message appears; a point about the plan goes to Doodle as the team's
-  words instead); **Leave it** marks it decided, with an optional reason
-  (`expert-acts.ts`). Once decided, the folded card says what was done
-  ("✓ Passed on to fix"). Asked with "@Expert", its answer is a short
-  message in the same place, quoting what it answers.
+  110 letters); **What I'd change**, one sentence (at most 140), with a
+  preview when a diagram shows it; **Based on: …**, one folded line with the
+  principle's name that opens its words, why it matters here (at most 160),
+  the numbered steps of the example (each at most 90) and a **Source**
+  link; then **Do it**, **Leave it** and **Why?**. A point too long, without
+  a principle and link, without two to four steps, or naming a prototype's
+  letter is sent back to the Expert to say again, once (`pointProblem` in
+  `expert-prompt.ts`); still wrong, it is dropped: no principle, no point.
+  Its exact source is kept for the record, not shown. **Do it** has the
+  Expert make the change itself and label it
+  ([the Expert does its point](expert-does.md)); **Leave it** marks it
+  decided, with an optional reason (`expert-acts.ts`). Asked with
+  "@Expert", its answer is a short message quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
   Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
@@ -507,7 +505,7 @@ Expert can be split again later.
   people use, every state, accessibility; for tech, the pre-mortem, the
   situations played through, what is hard to undo (and when the team's way
   is fine), and the trade-off.
-- **The decisions and the house rules.** Every Change it and Leave it is
+- **The decisions and the house rules.** Every Do it and Leave it is
   logged and never rewritten (`kobble/reviewers/decisions.json`). A point
   kept with a reason has a short conversation (`house-rules.md`) read the
   log and maybe propose a **house rule**, only from a reason the team gave

@@ -235,10 +235,18 @@ export function completed(exploration: Exploration, board: Board): Board {
   return { ...board, things: [...fixed, ...board.things] };
 }
 
+// Whose it is, when it is not the kobold's.
+function whoseWords(thing: Thing): string {
+  if (thing.by === "person") return ", the team's own";
+  if (thing.by === "expert")
+    return `, ${thing.expert?.act ?? "changed"} by the Expert`;
+  return "";
+}
+
 function headOf(thing: Thing): string {
   const state =
     thing.kind === "prototype" && thing.agreed ? ", agreed to build" : "";
-  const whose = thing.by === "person" ? ", the team's own" : "";
+  const whose = whoseWords(thing);
   const group = thing.group ? `, in “${thing.group}”` : "";
   return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;
 }

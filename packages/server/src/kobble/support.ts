@@ -29,10 +29,43 @@ import type { Press } from "./support-buttons.ts";
 import type { SupportTools } from "./support-tools.ts";
 import { inLanguage } from "../language.ts";
 
+// It reads the project's files and its git history: what another branch
+// holds (a card's run, on the builder's branch), what changed and when. The
+// shell is only for reading: the commands that change files, branches or
+// the working copy are refused.
 const RIGHTS = {
   readOnly: true,
-  tools: ["Read", "Grep", "Glob"],
-  deny: ["Read(**/.env*)"],
+  tools: ["Read", "Grep", "Glob", "Bash"],
+  deny: [
+    "Read(**/.env*)",
+    "Bash(git add:*)",
+    "Bash(git am:*)",
+    "Bash(git apply:*)",
+    "Bash(git branch:*)",
+    "Bash(git checkout:*)",
+    "Bash(git cherry-pick:*)",
+    "Bash(git clean:*)",
+    "Bash(git commit:*)",
+    "Bash(git fetch:*)",
+    "Bash(git merge:*)",
+    "Bash(git mv:*)",
+    "Bash(git pull:*)",
+    "Bash(git push:*)",
+    "Bash(git rebase:*)",
+    "Bash(git reset:*)",
+    "Bash(git restore:*)",
+    "Bash(git revert:*)",
+    "Bash(git rm:*)",
+    "Bash(git stash:*)",
+    "Bash(git switch:*)",
+    "Bash(git tag:*)",
+    "Bash(git worktree:*)",
+    "Bash(rm:*)",
+    "Bash(mv:*)",
+    "Bash(cp:*)",
+    "Bash(npm:*)",
+    "Bash(sed -i:*)",
+  ],
 };
 
 export type SupportView = {

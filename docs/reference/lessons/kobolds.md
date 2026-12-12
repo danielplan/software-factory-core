@@ -31,6 +31,22 @@
   factory starts the copy's products with a screen for that step, on the
   copy's own ports, and stops them after (`builder/copy-servers.ts`); the
   step's prompt and skill name the browser tools that take a screenshot.
+- **Long checks were killed after two minutes.** Claude Code's shell stops
+  a command after two minutes by default (exit 143), and with background
+  tasks off the agent could not move a test run, a verify, the knowledge
+  base check or a package build out of the way: it ran them again and lost
+  its turn (core issues #411, #423, #430). On Windows `python3` was a stub
+  that waited instead of failing (#413). Keep: the factory's Claude Code runs
+  with a ten-minute shell limit, by default and at most
+  (`BASH_DEFAULT_TIMEOUT_MS`, `BASH_MAX_TIMEOUT_MS`, `SHELL_LIMIT_MS` in
+  `agents/warm.ts`), and each builder turn's prompt ends with a "Your shell"
+  section (`builder/shell-note.ts`): the limit, to pass a longer `timeout`
+  for a long check and to split a long chain of commands, and which of
+  `node`, `python3` and `python` really answer `--version` within five
+  seconds (checked once, on the first builder turn after the factory starts;
+  a stub that waits counts as missing, then it says to use `node` for small
+  scripts). Built in
+  [card 433](../../../runs/issue-433-long-commands-fit-the-shell.md).
 - **Sessions refused what their guides asked for.** Claude Code's auto
   mode judged a commit of a new test "undermining oversight", and refused a
   card read chained to reading a skill page; the feature check probed the
@@ -74,3 +90,19 @@
   Planning stage and a planner kobold, so an idea thought through in an
   exploration was planned again on its card. Keep: thinking happens in explorations; a card in To do is the
   go-ahead ([decision 0002](../../decisions/0002-no-planning-stage.md)).
+- **A short GitHub outage ended runs and finished work.** A TLS handshake
+  timeout while taking a card stopped three runs milliseconds after they
+  started, and a server error when the pull request was created sent a
+  built, checked card back through every check. Keep: every call of the take
+  step and of opening the pull request goes through one helper that asks a
+  few times and then pauses the card, a pause at the pull request keeps the
+  checked commit so the next job only opens it, and a limit is counted on
+  the clock from the call, never from the timer's start
+  (`packages/server/src/extensions/factory/builder/code-host-calls.ts`,
+  `packages/server/src/time-limit.ts`; [card 431](../../../runs/issue-431-a-passing-github-error-no-longer-ends-a-run.md),
+  [when GitHub hiccups](../features/github-hiccups.md)). That a stale timer
+  caused the instant timeouts is a guess: they were not reproduced. Two
+  traps in the tests: a test that pauses a card must give the jobs a
+  `wait` that returns at once, or it really waits a minute; and a clock that
+  stands still gives two runs of a card the same start, so the second
+  replaces the first in `build-runs.json` (a run is kept by card and start).

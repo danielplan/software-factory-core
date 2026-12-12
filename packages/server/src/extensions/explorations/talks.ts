@@ -37,6 +37,7 @@ import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
+import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTools } from "./prototype-tools.ts";
@@ -68,6 +69,8 @@ export class ExplorationTalks {
   // Tinker and the Expert, members of each exploration's chat.
   readonly tinker: TinkerInChat;
   readonly expert: ExpertInChat;
+  // The Expert doing a point, once the team said Do it.
+  readonly does: ExpertDoes;
   // Doodle's quick questions in the chat, asked and answered (asks.ts).
   readonly asking: Asking;
   // The explorations planned in Sprocket's window (in-window.ts).
@@ -91,6 +94,15 @@ export class ExplorationTalks {
       root: options.root ?? "",
       talk: (id) => this.talk(id),
     });
+    this.does = new ExpertDoes({
+      ...options,
+      talk: (id) => this.talk(id),
+      news: this.expert.news,
+      act: (id, act) => this.act(id, act, "expert").said,
+      change: (id, prototype, change) => {
+        this.makers().change(id, prototype, change);
+      },
+    });
   }
 
   // What the Expert's buttons need (expert-acts.ts).
@@ -99,11 +111,8 @@ export class ExplorationTalks {
       ...this.options,
       talk: (id) => this.talk(id),
       news: this.expert.news,
-      change: (id, prototype, change) => {
-        this.makers().change(id, prototype, change);
-      },
-      sayNow: (id, words) => {
-        this.sayNow(id, words, []);
+      does: (id, point) => {
+        void this.does.start(id, point).catch(() => undefined);
       },
     };
   }
@@ -242,7 +251,11 @@ export class ExplorationTalks {
 
   // A change to the board, by the kobold or a person; what it did and the
   // board now.
-  act(id: string, act: Act, by: "kobold" | "person"): { said: string } {
+  act(
+    id: string,
+    act: Act,
+    by: "kobold" | "person" | "expert",
+  ): { said: string } {
     const store = this.options.store();
     const exploration = explorationOf(store, id);
     const before = completed(exploration, store.board(id));
@@ -251,7 +264,7 @@ export class ExplorationTalks {
     store.saveBoard(id, done.board);
     this.options.onChange();
     const choice = techChoiceDrawn(before, done.board);
-    if (choice)
+    if (choice && by !== "expert")
       this.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
     return { said: `${done.said}\n\n${this.look(id)}` };
   }

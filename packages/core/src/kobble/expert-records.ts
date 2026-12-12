@@ -23,9 +23,10 @@ const text = z.string().trim().min(1);
 // before it) one of the three reviewers or the test user.
 const WHO = ["ui", "tech", "product", "test", "screens"] as const;
 
-// What the team did with a point: asked to fix it, or kept it as it is
-// (with why, when they said); "open" is in records from before.
-export const DECISION_ACTS = ["fix", "kept", "open"] as const;
+// What the team did with a point: said Do it (or, before that, Fix it), or
+// kept it as it is (with why, when they said); "open" is in records from
+// before.
+export const DECISION_ACTS = ["do", "fix", "kept", "open"] as const;
 
 export const decisionSchema = z.strictObject({
   id: z.string().regex(/^D-\d+$/),

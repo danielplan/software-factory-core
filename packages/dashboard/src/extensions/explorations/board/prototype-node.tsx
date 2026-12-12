@@ -6,8 +6,7 @@
 // side fork the lane, one row each, each with "Choose this one"
 // (lane-boxes.tsx). Under the lane, a slim footer: the made-up data shown,
 // how it runs (Starting…, Ready, Doesn't start and why,
-// prototype-run-state.tsx) and its last persona test; the Expert's small
-// things to tidy up on it (small-things.tsx). On its bar, Get Expert
+// prototype-run-state.tsx) and its last persona test. On its bar, Get Expert
 // opinion. Handed off, the only prototype is the one built (or the one
 // Doodle agreed); with ideas compared, one is kept first. With one idea it
 // is just its live card, lightly framed.
@@ -22,7 +21,6 @@ import type { TestResult } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { AskExpert } from "../expert/ask-expert";
-import { SmallThings } from "./small-things";
 import { Frame, useBoardDo } from "./frame";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
@@ -90,7 +88,6 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       <ScreenContext value={thing.screen}>
         <LaneArea lane={lane} tip={tip} acts={acts} />
       </ScreenContext>
-      <SmallThings page={page} prototype={thing.key} />
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />

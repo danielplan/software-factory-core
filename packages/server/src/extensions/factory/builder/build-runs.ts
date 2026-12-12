@@ -7,6 +7,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import type { Outcome } from "./walk.ts";
+
 export type StepOutcome = "now" | "passed" | "failed" | "stopped";
 
 export type StepRun = {
@@ -19,11 +21,17 @@ export type StepRun = {
   note: string | null;
 };
 
+// What a run that stopped at opening the pull request (GitHub did not
+// answer) leaves for the next one: the commit the checks passed on, and the
+// pull request's description. Only opening it is left to do.
+export type PullRequestLeft = { head: string; description: string };
+
 export type CardRun = {
   card: number;
   started: string;
   ended: string | null;
   steps: StepRun[];
+  pullRequestLeft?: PullRequestLeft;
 };
 
 const KEPT = 30;
@@ -86,7 +94,16 @@ export class BuildRun {
     this.save();
   }
 
+  // Only the pull request is left to open, on this commit.
+  leavePullRequest(left: PullRequestLeft): void {
+    this.run.pullRequestLeft = left;
+    this.save();
+  }
+
+  // The run is over; saying so again changes nothing, so every way out of
+  // a job may close it.
   finish(): void {
+    if (this.run.ended !== null) return;
     this.run.ended = this.now().toISOString();
     this.save();
   }
@@ -114,6 +131,17 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
     .map((one) => one.step);
 }
 
+// What the card's last run left to do when it stopped at opening the pull
+// request; none when its last run left nothing (build-line.ts).
+export function pullRequestLeftBy(
+  runs: CardRun[],
+  card: number,
+): PullRequestLeft | null {
+  return (
+    runs.filter((one) => one.card === card).at(-1)?.pullRequestLeft ?? null
+  );
+}
+
 // Each card's last run, and over the last `of` runs, how many failed or
 // stopped at each step.
 export function runsView(
@@ -132,4 +160,17 @@ export function runsView(
     for (const step of failed) failures[step] = (failures[step] ?? 0) + 1;
   }
   return { last, failures };
+}
+
+// How a step's outcome is kept in the card's run.
+export function recordedOf(
+  outcome: Outcome,
+): ["passed" | "failed" | "stopped", string | null] {
+  if (outcome.kind === "pass") return ["passed", null];
+  if (outcome.kind === "fail") return ["failed", outcome.report];
+  if (outcome.kind === "stop") return ["stopped", outcome.text];
+  return [
+    "stopped",
+    outcome.why ?? "Left to the person working on it by hand.",
+  ];
 }
