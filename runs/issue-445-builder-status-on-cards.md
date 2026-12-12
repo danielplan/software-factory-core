@@ -149,3 +149,10 @@ What holds up:
   suffers.
 - The two console errors on the Factory page ("button cannot be a
   descendant of button") come from the Sprocket dock's face, not from this card.
+
+## Knowledge base
+
+New lessons page `docs/reference/lessons/reading-the-board.md` (comments
+that are not notes, the cache and edited comments, one status per builder),
+a lint-limits lesson in `working-on-the-core.md`; the feature page and
+decision 0075 came with the build.

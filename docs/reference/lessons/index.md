@@ -14,3 +14,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [Reading the board](reading-the-board.md): comments of the factory's
+  own that are not notes, what the board read keeps in its cache.
