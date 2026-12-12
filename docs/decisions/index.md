@@ -79,4 +79,5 @@ one choice each, with the options considered and the reasons.
 - [0072: The owner's own assistant presses the page's buttons with an owner token](0072-the-owners-assistant-presses-the-buttons.md)
 - [0073: Sprocket finds out what is wrong and presses the page's buttons for the team](0073-sprocket-presses-the-buttons.md)
 - [0074: The Expert makes its own changes on Do it, and labels them](0074-the-expert-makes-its-own-changes-on-do-it.md)
-- [0075: The builder's status lives in one comment on the card, edited in place](0075-the-builders-status-is-an-edited-comment.md)
+- [0075: "You decide" still shows what will be built](0075-you-decide-still-shows-what-will-be-built.md)
+- [0076: The builder's status lives in one comment on the card, edited in place](0076-the-builders-status-is-an-edited-comment.md)

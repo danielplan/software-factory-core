@@ -11,8 +11,12 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 
 - [Working on the core](working-on-the-core.md): docs, the knowledge base's
   shape, paths that go stale, borders between features, the order setup
-  makes products in.
+  makes products in, a tool's input, saved "working" states.
+- [The builder and its checks](the-builder-and-its-checks.md): runs that
+  must end, rechecks, reused copies, size limits, the push's hooks.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [Ready cards](ready-cards.md): the check that holds a plan with an owner
+  decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's
   own that are not notes, what the board read keeps in its cache.

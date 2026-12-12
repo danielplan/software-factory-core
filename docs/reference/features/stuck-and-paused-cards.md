@@ -29,7 +29,8 @@ three rounds, it says why on the card, labels it `factory: stuck` and moves
 it to Backlog. The Factory page shows it in **Stuck**, with why in one line,
 for how long, the builder's suggested answers and a box for a hint. Sending
 posts the hint and moves the card to To do. Its unfinished work stays on the
-branch in the factory's copy.
+branch in the factory's copy. A plan that still leaves a decision to the owner
+puts its card here before the builder takes it: [ready cards](ready-cards.md).
 
 - **Out of sessions** is not a failure: it has its own note, and its button
   is **Continue**, a hint optional; it gives three more sessions

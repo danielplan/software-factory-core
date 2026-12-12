@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
-import { handOffMissing } from "./hand-off-needs";
+import { handOffMissing, missingWords } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { spanWords } from "./later-row";
 import { useHandOffWords } from "./unfinished-hand-off";
@@ -54,7 +54,7 @@ export function HandOffRow({
     <div className="grid flex-none gap-2 border-t border-line-soft bg-card px-4 py-3">
       {missing && !busy && (
         <span className="text-xs leading-snug text-muted-foreground">
-          {t(`explore.handOffMissing.${missing}`)}
+          {missingWords(t, missing)}
         </span>
       )}
       <div className="flex items-center gap-3">

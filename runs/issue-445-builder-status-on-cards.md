@@ -33,7 +33,7 @@ quiet) and where it is built, the same on every computer on the board.
   `factory.sign`); the sign replaces the "Building" badge and the built-by
   line on the card (built-by stays for a server that sends no sign).
 - **Docs**: new page `reference/features/building-status.md` (the Factory
-  page is far over its size limit), decision 0075.
+  page is far over its size limit), decision 0076.
 
 ## Decisions made on the way (cheap to change)
 
@@ -155,4 +155,14 @@ What holds up:
 New lessons page `docs/reference/lessons/reading-the-board.md` (comments
 that are not notes, the cache and edited comments, one status per builder),
 a lint-limits lesson in `working-on-the-core.md`; the feature page and
-decision 0075 came with the build.
+decision 0076 came with the build.
+
+## Bringing main in
+
+The merge clashed only in the knowledge base's lists. Both sides' rows are
+kept (features index, lessons index, decisions index). Main took decision
+0075 for another card, so this card's decision is now 0076 (file, index and
+every link). Main also moved the builder's lessons to their own page
+(`the-builder-and-its-checks.md`); the lesson this card added about the lint
+limits stays in `working-on-the-core.md`. The code merged without clashes:
+type check, lint of the builder folder and 78 tests near it pass.

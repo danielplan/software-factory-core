@@ -15,6 +15,7 @@ import type { PastBuild } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
 import { estimateLine, overLimit, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
+import type { Waiting } from "../../cards/readiness.ts";
 import { type HandOffPart, partsOf } from "./parts.ts";
 
 // Handed off as a card (or, split, as several: the first is `issue`), or
@@ -26,6 +27,9 @@ export type HandedOff =
       url: string;
       estimate: Estimate | null;
       parts?: { number: number; url: string }[];
+      // The cards whose plan still leaves a decision to the owner: they wait
+      // in the backlog with the question, not in To do (readiness.ts).
+      waits?: Waiting;
     }
   | { later: true; estimate: Estimate; parts: number };
 
@@ -107,17 +111,30 @@ export function cardText(
   return `${written.spec}${told}${repros.join("")}\n\n${mark}`;
 }
 
+// What Doodle tells the team of cards held for an answer: each waits in the
+// backlog, with its question on the card.
+function waitingWords(waits: Waiting): string {
+  if (waits.length === 0) return "";
+  const list = waits
+    .map((one) => `#${String(one.number)} asks: ${one.question}`)
+    .join(" ");
+  return ` The plan still leaves a decision to the team, so the card waits in the backlog, with the question on it, instead of going to To do: ${list} Tell the team; once they answer on the card, it goes to To do.`;
+}
+
 // What Doodle hears after handing off on the team's yes.
 export function handOffAnswer(handed: HandedOff, limit: number): string {
   if (handed.later) {
     return `Kept for later: the builder would likely need ${spanOf(handed.estimate)}, longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder. No card is made yet. Tell the team, and ask: build it now as one card (hand it off again), or keep exploring to make it smaller (the Keep exploring button on the page)? Never offer splitting; split it only when they ask. It waits in Explorations › Later until they decide.`;
   }
+  const waits = waitingWords(handed.waits ?? []);
   if (handed.parts) {
     const cards = handed.parts.map((one) => "#" + String(one.number));
-    return `Handed off split into ${String(cards.length)} cards, in To do, each waiting for the one before: ${cards.join(", ")}. The builder builds them one after another. The exploration is closed.`;
+    return `Handed off split into ${String(cards.length)} cards, in To do, each waiting for the one before: ${cards.join(", ")}. The builder builds them one after another.${waits} The exploration is closed.`;
   }
   const time = handed.estimate
     ? ` The builder will likely need ${spanOf(handed.estimate)}.`
     : "";
+  if (handed.waits?.some((one) => one.number === handed.issue))
+    return `Handed off as #${String(handed.issue)} (${handed.url}), but not in To do:${waits}${time} The exploration is closed.`;
   return `Handed off as #${String(handed.issue)} (${handed.url}), in To do: the builder takes it from there.${time} The exploration is closed.`;
 }

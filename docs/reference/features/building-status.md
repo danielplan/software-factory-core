@@ -35,7 +35,7 @@ the sign reads without the colour.
   name and the last sign (`builder/build-status.ts`). It is written when the
   step changes and every 10 minutes while the builder works, never added
   again. It is not a word on the conversation: the rules and the card's page
-  leave it out ([decision 0075](../../decisions/0075-the-builders-status-is-an-edited-comment.md)).
+  leave it out ([decision 0076](../../decisions/0076-the-builders-status-is-an-edited-comment.md)).
 - **No sign.** A card built on another computer whose last sign is older
   than 30 minutes shows **No sign**. A card taken by an older factory that
   writes no status counts its start as the last sign.

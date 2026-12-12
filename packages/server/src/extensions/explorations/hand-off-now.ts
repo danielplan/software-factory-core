@@ -7,6 +7,7 @@
 
 import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
+import { ownerCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
 import type { HandOffs } from "./handing-off.ts";
 import type { HandedOff } from "./later.ts";
@@ -58,6 +59,7 @@ export function handOffRunner(
         ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
         limit: askOverMinutes(options.root),
         split: asked.split === true,
+        ready: ownerCheck(options.claude, options.project),
       });
       if (!handed.later) {
         stage("prototypes");

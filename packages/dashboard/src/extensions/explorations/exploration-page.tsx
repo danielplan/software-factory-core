@@ -23,7 +23,7 @@ import { BoardProblem } from "./board/board-problem";
 import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
-import { handOffMissing } from "./hand-off-needs";
+import { handOffMissing, missingWords } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { SplitButton, spanWords } from "./later-row";
@@ -186,7 +186,7 @@ function HandOffButton({
           id="hand-off-missing"
           className="max-w-[320px] text-xs leading-snug text-muted-foreground"
         >
-          {t(`explore.handOffMissing.${missing}`)}
+          {missingWords(t, missing)}
         </span>
       )}
       <Button

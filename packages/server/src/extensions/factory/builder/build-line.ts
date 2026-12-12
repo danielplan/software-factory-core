@@ -16,9 +16,9 @@ import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { checkOnce, type Earlier, type Shell } from "./checks.ts";
-import { installIfStale, installProblem } from "./install.ts";
+import { installProblem } from "./install.ts";
+import { readyCopy } from "./shared-builds.ts";
 import { ownStepTurn } from "./copy-products.ts";
-import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import type { MergeTools } from "./merge-on-green.ts";
@@ -231,16 +231,16 @@ export class BuildLine {
 
   // On the newest main, before any work: an earlier Kobble's upgrade card
   // main has already is done; otherwise the packages follow main's lock
-  // file (install.ts).
+  // file (install.ts) and the products' prepare commands run (shared-builds.ts).
   private async ready(copy: string): Promise<Outcome> {
-    const { card, cards, say, shell } = this.tools;
+    const { card, cards, say } = this.tools;
     const done = upgradeDoneAlready(card.title, copy);
     if (done !== null) {
       await say(done, "nothing-to-change");
       await cards.move(card.number, "done");
       return { kind: "left", why: done };
     }
-    const installed = await installIfStale(copy, copy, shell ?? realShell);
+    const installed = await readyCopy(copy, this.tools);
     if (installed.ok) return passed();
     return {
       kind: "stop",
