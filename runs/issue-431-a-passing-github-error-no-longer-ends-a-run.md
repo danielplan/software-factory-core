@@ -104,3 +104,48 @@ Reviewed the whole diff against its callers: `code-host-calls.ts`,
 - A retried comment (`say`) can post twice when GitHub answers late.
 
 Checks: type check, lint, and the tests near the change (38) pass.
+
+## Result (check-feature)
+
+Checked by a checker that did not build it: the card, this run file and the
+branch's changes against main (`code-host-calls.ts`, `time-limit.ts`,
+`hand-over.ts`, `only-pull-request.ts`, `claim.ts`, `take-guards.ts`,
+`jobs.ts`, `build-runs.ts`, `refused.ts`, `github-cli.ts`, the docs page
+`docs/reference/features/github-hiccups.md`).
+
+**What was built:** the take step and the pull request's calls are retried
+(5, 15, 45 s) on a passing GitHub error, then pause the card ten minutes; the
+time limit is counted from the call on the clock; a pause while opening the
+pull request keeps the commit and description, and the next job only takes
+the card and opens it (no builder turn, no checks); a run is closed however
+its job ends, except the owner's Pause.
+
+**How to try it:** there is nothing on the page to see (the card's UX/UI is
+"none"), so there are no screenshots. A real outage cannot be made on this
+computer. Run
+`node --experimental-strip-types --test-isolation=none --test packages/server/test/passing-github-errors.test.ts packages/server/test/slow-github.test.ts packages/server/test/take-step.test.ts packages/server/test/usage-limit.test.ts`
+(27 tests, all pass here). Each case the card's Testing section lists has a
+test: a take that fails once and is built; the limit under a clock that
+jumps an hour; a 502 on creating the pull request, opened without the checks
+running again; a take that keeps failing, paused ten minutes with its run
+ended at once. The type check passes.
+
+**Not checked live:** a real GitHub outage, a real wake from sleep, and a
+real `gh` TLS timeout; the tests stand in for them with a fake code host and
+a moved clock. On the owner's computer: switch off the network while a card is
+taken, and watch "GitHub did not answer, trying again" on the card, then the
+pause, then the card carrying on after.
+
+**Fits the card:** every point of the plan is there. The only-the-pull-request
+path is guarded (owner wrote nothing since, branch still on the checked
+commit), so a card the owner changed is built again in full. The branch is
+already pushed by the checks step, so the next job needs no push. The docs
+follow the code and no migration is needed (nothing a company writes changes).
+
+### Later
+
+- Same two as the builder's: the sync step's `git fetch` is not retried before
+  the pause; a retried comment can post twice.
+- A call that exceeds its limit is not cancelled, only given up on, so a late
+  answer from it is dropped; harmless here since opening finds a pull request
+  GitHub made anyway.
