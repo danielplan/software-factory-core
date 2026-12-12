@@ -33,11 +33,10 @@ export function AskWidget({
   onOwnWords,
 }: Readonly<{ id: string; ask: Ask; onOwnWords: () => void }>) {
   if (ask.answered) return <Folded ask={ask} />;
-  return ask.kind === "answers" ? (
-    <AnswersAsk id={id} ask={ask} />
-  ) : (
-    <ConfirmAsk id={id} ask={ask} onOwnWords={onOwnWords} />
-  );
+  if (ask.kind === "answers") return <AnswersAsk id={id} ask={ask} />;
+  if (ask.kind === "result")
+    return <ResultAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
+  return <ConfirmAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
 }
 
 // Sends the tap: what was picked, and the words that go to the chat.
@@ -160,6 +159,103 @@ function ConfirmAsk({
   );
 }
 
+// What you'll get, before a hand-off (decision 0074): the result in a few
+// lines, Doodle's picks (each a plan line that would change it, with why),
+// and Looks right, which agrees them all at once; "Change one" puts the
+// cursor in the chat's box.
+function ResultAsk({
+  id,
+  ask,
+  onOwnWords,
+}: Readonly<{
+  id: string;
+  ask: Extract<Ask, { kind: "result" }>;
+  onOwnWords: () => void;
+}>) {
+  const t = useTranslation().t;
+  const heard = useHeardInCall();
+  const { sending, problem, answer } = useAnswer(id, ask);
+  return (
+    <Confirmation>
+      <ConfirmationTitle
+        label={t("chat.ask.whatYouGet")}
+        title={<ResultLines lines={ask.result} />}
+      />
+      {ask.picks.length > 0 && (
+        <div className="mt-2.5 grid gap-1.5">
+          <span className="text-[12px] font-medium text-[#5b5fd6]">
+            {t("chat.ask.picks")}
+          </span>
+          <Picks picks={ask.picks} />
+        </div>
+      )}
+      <ConfirmationActions>
+        <ConfirmationAction
+          kind="send"
+          disabled={sending}
+          className={
+            heard !== null && heardYes(heard)
+              ? "ring-2 ring-[#c7cbfb] ring-offset-1"
+              : undefined
+          }
+          onClick={() => {
+            answer(["yes"], t("chat.ask.looksRight"));
+          }}
+        >
+          <Check aria-hidden />
+          {t("chat.ask.looksRight")}
+        </ConfirmationAction>
+        <ConfirmationAction
+          kind="quiet"
+          disabled={sending}
+          onClick={onOwnWords}
+        >
+          {t("chat.ask.changeOne")}
+        </ConfirmationAction>
+      </ConfirmationActions>
+      {problem && (
+        <p role="alert" className="basis-full text-xs text-destructive">
+          {problem}
+        </p>
+      )}
+    </Confirmation>
+  );
+}
+
+function ResultLines({ lines }: Readonly<{ lines: string[] }>) {
+  return (
+    <ul className="grid list-disc gap-0.5 pl-4 font-medium">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+// Each pick: the choice in a short line, Doodle's reason under it.
+function Picks({
+  picks,
+}: Readonly<{ picks: Extract<Ask, { kind: "result" }>["picks"] }>) {
+  return (
+    <ul className="grid gap-1.5">
+      {picks.map((pick) => (
+        <li key={pick.id} className="flex items-start gap-1.5">
+          <Check
+            aria-hidden
+            className="mt-[3px] size-[13px] shrink-0 text-[#5b5fd6]"
+          />
+          <span className="grid text-[14px] leading-[1.4] text-[#0a0a0a]">
+            {pick.title}
+            {pick.why && (
+              <span className="text-[12px] text-[#6b7280]">{pick.why}</span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Answered: a quiet "Answered" (what was picked is the person's message
 // under it); a statement confirmed stays, quietly, so what was agreed is
 // still read.
@@ -172,6 +268,11 @@ function Folded({ ask }: Readonly<{ ask: Ask }>) {
         <p className="border-l-2 border-[#e5e7eb] py-px pl-2.5 text-[13px] text-[#374151]">
           {ask.statement}
         </p>
+      )}
+      {ask.kind === "result" && (
+        <div className="border-l-2 border-[#e5e7eb] py-px pl-2.5 text-[13px] text-[#374151]">
+          <ResultLines lines={ask.result} />
+        </div>
       )}
       <p className="flex items-center gap-1.5 text-[12px] text-[#9ca3af]">
         <Check aria-hidden className="size-[13px] text-[#16a34a]" />

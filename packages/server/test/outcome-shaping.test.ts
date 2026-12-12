@@ -119,7 +119,7 @@ test("a plan with only internal proposals hands off with no question", async () 
 });
 
 function savedCard(store: KobbleStore) {
-  return store.card("X-3");
+  return store.card("X-3") ?? EMPTY_CARD;
 }
 
 test("the hand-off waits for What you'll get; Looks right agrees the picks and the hand-off goes on", async () => {
@@ -187,7 +187,7 @@ test("the hand-off waits for What you'll get; Looks right agrees the picks and t
       factory.store.get("explorations", "X-3")?.status,
       "handed-off",
     );
-    assert.equal(savedCard(factory.store)?.uiux[0]?.agreed, false);
+    assert.equal(savedCard(factory.store).uiux[0]?.agreed, false);
     // Only Looks right (yes) answers it.
     const wrong = await factory.press("/answer", {
       id: "X-3",
@@ -205,9 +205,9 @@ test("the hand-off waits for What you'll get; Looks right agrees the picks and t
     assert.equal(tap.status, 200);
     const after = await factory.settled("X-3");
     const card = savedCard(factory.store);
-    assert.equal(card?.uiux[0]?.agreed, true);
-    assert.equal(card?.uiux[1]?.agreed, false);
-    assert.equal(planGap(card ?? null), null);
+    assert.equal(card.uiux[0]?.agreed, true);
+    assert.equal(card.uiux[1]?.agreed, false);
+    assert.equal(planGap(card), null);
     const folded = after.talk.messages.find((one) => one.ask?.id === ask.id);
     assert.deepEqual(folded?.ask?.answered, { picked: ["yes"] });
     // The hand-off now goes past the hold (this factory has no board).
@@ -245,8 +245,8 @@ test("What you'll get is only for lines that shape the outcome, two to four line
     assert.ok(ask?.kind === "result");
     // The person writes something else: folded, the line still proposed.
     await factory.press("/say", { id: "X-3", text: "Make it a text instead" });
-    assert.equal(savedCard(factory.store)?.uiux[0]?.agreed, false);
-    assert.equal(planGap(savedCard(factory.store) ?? null), "shaping");
+    assert.equal(savedCard(factory.store).uiux[0]?.agreed, false);
+    assert.equal(planGap(savedCard(factory.store)), "shaping");
   } finally {
     await factory.close();
   }
