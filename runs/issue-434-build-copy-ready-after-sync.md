@@ -46,3 +46,34 @@ library covers the stamp (a one-line file beside `node_modules`).
   prepare depends on another product's code (the app on the shared package)
   would need its dependencies in the stamp. Declare it in the product's
   `prepare` for now; revisit if a company needs it.
+
+## Result (checked by a checker that did not build it)
+
+**What was built:** a product can declare `commands.prepare` in its
+`product.json`; the factory runs it after each sync (once the packages are
+installed, before the agent's first turn) and again before the checks, but
+only when the product's committed code is not what it last ran for. With no
+`prepare`, a shared package with a build script gets `npm run build`. The
+stamp lives in `node_modules/.factory-prepared`, so a fresh copy runs it again.
+
+**How it was tried** (there is no screen, so no screenshots): the five tests
+in `shared-builds.test.ts` and `builder-prepare.test.ts` pass; type check,
+lint and `check:docs-follow` pass. Then, outside the tests' fake shell, the
+real `buildShared` on a throwaway git copy with a shared package and an app
+with a `prepare`: the first call ran both commands, the second ran neither,
+and after deleting `node_modules` (a copy made again) the commands ran again.
+
+**Seen while trying:** a product whose build output is not gitignored counts
+as "uncommitted changes" after its first build and so runs its command every
+time (as before this card, and as the run file says). Real kits ignore
+`dist`, so it holds there.
+
+**Not checked:** a real Coval-like run (the card's two incidents) and the
+full `verify`, which is the factory's.
+
+**Fixed while checking:** nothing needed.
+
+## Later (from the check)
+
+- A product whose build output is not gitignored never gets remembered; a
+  line in the `prepare` docs ("ignore what it makes") would help a company.
