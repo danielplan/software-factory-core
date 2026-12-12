@@ -64,3 +64,19 @@
   ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
   match is on the tool's words: a recheck script that words it differently
   stays red.
+- **A page over its size limit cannot take the new words.** The size check
+  (`software-factory check-size`, run on the staged files at commit) lets a
+  file already over a limit stay but not grow, and it counts the page's
+  words files (`explore.json`), the guides and the skills too. Card 438
+  needed a new rule for Doodle, new words for the page and a rule for the
+  builder, and each commit was refused until the new part went where there
+  was room. Keep: a new guide in a file of its own
+  (`packages/skills/guides/show-what-you-get.md`, read beside the coach's),
+  new words in an area with room (`chat.json`), and a moved part in a
+  sibling file linked from its page. Look at the sizes before writing.
+- **A tool's input drops a field it does not name.** A plan line's new
+  `shapes` mark vanished on its way through `write_card` until the tool's
+  schema named it, while the unit tests of `writeLines` passed. Keep: a new
+  field on something a kobold writes gets one test through the pretend
+  Claude calling the tool (`packages/server/test/outcome-shaping.test.ts`),
+  not only the function behind it ([card 438](../../../runs/issue-438-you-decide-shows-what-will-be-built.md)).

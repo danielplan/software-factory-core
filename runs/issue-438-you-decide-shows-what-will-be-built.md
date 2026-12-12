@@ -113,6 +113,13 @@ for all three), by voice, and the card with a sketch or prototype (the page
 shows only the lines and picks; the card text says "plus the picture when
 there is one", see Later).
 
+## Knowledge base
+
+Decision 0074 and `features/what-you-will-get.md` (written while building);
+two lessons in `lessons/working-on-the-core.md` (size limits cover words
+files, guides and skills; a tool's input drops an unnamed field); Doodle's
+guide files in `kobolds.md`.
+
 ## Later
 
 - The "What you'll get" card shows no picture: the card's UX line says "plus
