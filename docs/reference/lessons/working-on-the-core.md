@@ -64,3 +64,18 @@
   ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
   match is on the tool's words: a recheck script that words it differently
   stays red.
+- **A reused copy was checked against old or missing built output.** After
+  the sync brought in new code, a shared package's build was old (browser
+  tests failed on a missing export, about 7 minutes lost), or it did not
+  exist at all (a web type check failed, about 18 minutes lost). Keep: the
+  sync step runs each product's `prepare` (else a shared package's
+  `npm run build`) before the agent works, and the checks run it again only
+  when the product's code changed. What it last ran for is kept inside the
+  copy's `node_modules`, so installing the packages afresh clears it and the
+  command runs again; a stamp kept outside the copy's packages would say
+  "built" about a copy that has no build
+  (`packages/server/src/extensions/factory/builder/shared-builds.ts`,
+  [card 434](../../../runs/issue-434-build-copy-ready-after-sync.md)). The
+  stamp covers the product's own code only: a `prepare` that depends on
+  another product's code is not rerun when only that code changes (not yet
+  handled).

@@ -77,3 +77,8 @@ full `verify`, which is the factory's.
 
 - A product whose build output is not gitignored never gets remembered; a
   line in the `prepare` docs ("ignore what it makes") would help a company.
+
+## Knowledge base
+
+Lesson added to `docs/reference/lessons/working-on-the-core.md`; the feature
+page (`factory-checks.md`) and `factory-folder.md` were updated with the build.
