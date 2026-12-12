@@ -4,12 +4,14 @@
 // hand-offs (tools Sprocket may use) and a paragraph of what Sprocket should
 // know about it. Sprocket hears a plug only while its extension is
 // installed; removing the extension takes its hand-offs and its words away,
-// and nothing else breaks.
+// and nothing else breaks. An extension may also give Sprocket some of its
+// page's buttons to press for the team (support-buttons.ts).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z, type ZodRawShape } from "zod";
 
 import { toolAnswer } from "../mcp.ts";
+import { type Button, type Press, pressButtons } from "./support-buttons.ts";
 
 // What a hand-off did, and where it takes the person (an address in the
 // page, #explore/X-3), if anywhere; or the exploration it starts in
@@ -32,6 +34,8 @@ export type SupportPlug = {
   // What Sprocket knows about it: its page, its kobold, when to hand on.
   guide: string;
   handOffs: HandOff[];
+  // The page's buttons Sprocket may press for the team (decision 0073).
+  buttons?: Button[];
 };
 
 // A hand-off with its input checked and typed.
@@ -58,7 +62,15 @@ export function plugInto(
   plugs: SupportPlug[],
   go: (to: string) => void,
   join: (exploration: string) => void = () => undefined,
+  press?: Press,
 ): void {
+  if (press)
+    pressButtons(
+      server,
+      plugs.flatMap((plug) => plug.buttons ?? []),
+      press,
+      go,
+    );
   for (const hand of plugs.flatMap((plug) => plug.handOffs))
     server.registerTool(
       hand.name,

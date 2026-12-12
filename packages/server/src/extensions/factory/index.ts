@@ -106,6 +106,7 @@ export function serve(host: Host): Served {
           answer: offer.answer,
           baseBranch: () => baseBranchFor(host.project, work.hostOrNull()),
         }),
+        host.cards,
       ),
     // Where the code host's events come.
     listen: (base) => {

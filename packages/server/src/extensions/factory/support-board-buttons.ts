@@ -1,0 +1,130 @@
+// The Factory page's buttons Sprocket may press for the team: the same
+// routes the page calls (card-control-routes.ts, factory-card.ts,
+// merge-routes.ts, the builder's switch), so the same checks hold, such as
+// Take it back refusing a copy with uncommitted work (decision 0073).
+
+import { z } from "zod";
+
+import { button, card, cardNumber } from "../../kobble/support-buttons.ts";
+
+const why = z
+  .enum(["done", "not-needed"])
+  .describe("done: already done (completed); not-needed: not planned.");
+
+const merged = (answer: unknown) =>
+  typeof answer === "object" && answer !== null && "merged" in answer;
+
+export const BOARD_BUTTONS = [
+  button({
+    name: "pause_card",
+    description:
+      "Stops the builder on a card at its next safe point; the card waits in Building with its branch (Pause).",
+    route: "POST /api/work/pause",
+    input: { number: cardNumber },
+    asks: false,
+    did: (_a, { number }) => `Pausing ${card(number)}.`,
+    to: "#build",
+  }),
+  button({
+    name: "resume_card",
+    description: "The builder carries on with a paused card (Resume).",
+    route: "POST /api/work/resume",
+    input: { number: cardNumber },
+    asks: false,
+    did: (_a, { number }) => `${card(number)} goes on.`,
+    to: "#build",
+  }),
+  button({
+    name: "back_to_todo",
+    description:
+      "Puts a building or stuck card back in line in To do (Back to To do); its branch stays.",
+    route: "POST /api/work/back-to-todo",
+    input: { number: cardNumber },
+    asks: true,
+    did: (_a, { number }) => `${card(number)} is back in To do.`,
+    to: "#build",
+  }),
+  button({
+    name: "take_back_card",
+    description:
+      "Takes a card back from a copy opened by hand outside the factory, when that copy has nothing uncommitted, and puts it in To do (Take it back).",
+    route: "POST /api/work/take-back",
+    input: { number: cardNumber },
+    asks: true,
+    did: (_a, { number }) => `Took ${card(number)} back; it is in To do.`,
+    to: "#build",
+  }),
+  button({
+    name: "close_card",
+    description:
+      "Closes a card where it is tracked and moves it to Done, as already done or not needed (Close card).",
+    route: "POST /api/work/close",
+    input: { number: cardNumber, why },
+    asks: true,
+    did: (_a, args) =>
+      `Closed ${card(args.number)} as ${args.why === "done" ? "already done" : "not needed"}.`,
+    to: "#build",
+  }),
+  button({
+    name: "merge_card",
+    description:
+      "Merges a card's pull request into main (Merge). When it clashes, the card goes back to To do and the builder settles it and merges. Their yes here is their Merge click.",
+    route: "POST /api/kobble/factory/merge",
+    input: { number: cardNumber },
+    asks: true,
+    did: (answer, { number }) =>
+      merged(answer)
+        ? `Merged ${card(number)}.`
+        : `${card(number)} clashes with main: back in To do, the builder settles it and merges.`,
+    to: "#build",
+  }),
+  button({
+    name: "resolve_conflict",
+    description:
+      "Sends a card in Review whose pull request clashes with main back to the builder to settle the clash (Resolve).",
+    route: "POST /api/kobble/factory/resolve",
+    input: { number: cardNumber },
+    asks: true,
+    did: (_a, { number }) => `${card(number)} goes back to settle the clash.`,
+    to: "#build",
+  }),
+  button({
+    name: "ask_for_change",
+    description:
+      "Asks the builder for a change on a card in Review, in the team's words; it updates the same pull request (Ask for a change).",
+    route: "POST /api/kobble/factory/change",
+    input: { number: cardNumber, text: z.string().min(1) },
+    asks: true,
+    did: (_a, { number }) => `Asked for the change on ${card(number)}.`,
+    to: "#build",
+  }),
+  button({
+    name: "set_card_type",
+    description: "Says what kind of work a card is.",
+    route: "POST /api/kobble/factory/type",
+    input: {
+      number: cardNumber,
+      type: z.enum(["bug", "feature", "improvement", "none"]),
+    },
+    asks: false,
+    did: (_a, { number, type }) => `${card(number)} is now: ${type}.`,
+  }),
+  button({
+    name: "read_board_again",
+    description:
+      "Reads the board again from where it is tracked (Read it again).",
+    route: "POST /api/work/refresh",
+    asks: false,
+    did: () => "Read the board again.",
+  }),
+  button({
+    name: "switch_builder",
+    description:
+      "Turns the builder on or off: whether it takes cards from To do.",
+    route: "POST /api/builder",
+    input: { on: z.boolean() },
+    asks: false,
+    did: (_a, { on }) =>
+      on ? "The builder takes cards again." : "The builder takes no new card.",
+  }),
+];

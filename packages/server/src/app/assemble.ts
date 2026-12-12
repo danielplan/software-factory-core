@@ -17,7 +17,9 @@ import { homeLayoutRoutes } from "../home-layout.ts";
 import type { Route } from "../http.ts";
 import type { App, Browser, BrowserWish } from "../kobble/browser.ts";
 import { SupportTalk, supportRoutes } from "../kobble/support.ts";
+import type { Press } from "../kobble/support-buttons.ts";
 import type { SupportPlug } from "../kobble/support-plug.ts";
+import { Refused } from "../refused.ts";
 import type { SupportTools } from "../kobble/support-tools.ts";
 import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
 import type { Session } from "../session.ts";
@@ -75,7 +77,8 @@ export function assemble(
       ? { restartFactory: options.restartFactory }
       : {}),
   });
-  const support = supportOf(session, changed, board.support);
+  const { press, pressable } = pressOf(stateChanged);
+  const support = supportOf(session, changed, board.support, press);
   return {
     routes: {
       ...core.routes,
@@ -89,6 +92,8 @@ export function assemble(
     cards: () => connectedCards(join(project, FACTORY_FOLDER), slots.tasks),
     changed,
     supportTools: (): SupportTools => support.tools(),
+    // The server's routes, all of them: what Sprocket may press.
+    pressable,
     // Where the server answers the kobolds' tools and the webhooks.
     listen: (base: string) => {
       board.listen(base);
@@ -106,11 +111,34 @@ export function assemble(
   };
 }
 
+// Every route of the server's, once it has them all (pressable): what
+// Sprocket presses for the team, as the page's buttons do.
+function pressOf(stateChanged: () => void) {
+  let routes: Record<string, Route> = {};
+  const press: Press = async (route, body = null, path) => {
+    const handle = routes[route];
+    if (!handle)
+      throw new Refused(
+        "That button is not there now: the extension it belongs to may be off.",
+      );
+    const at = new URL(path ?? route.split(" ")[1] ?? "/", "http://localhost");
+    const answer = await handle(body, at);
+    stateChanged();
+    return answer;
+  };
+  const pressable = (all: Record<string, Route>) => {
+    routes = all;
+    return all;
+  };
+  return { press, pressable };
+}
+
 // Sprocket, the support kobold, with the installed extensions' plugs into it.
 function supportOf(
   session: Session,
   changed: (what: string) => void,
   plugs: () => SupportPlug[],
+  press: Press,
 ): SupportTalk {
   const { project } = session.options;
   return new SupportTalk({
@@ -122,6 +150,7 @@ function supportOf(
     plugs,
     guides: () => guidesFor(project, session.options.available, "support"),
     factory: join(project, FACTORY_FOLDER),
+    press,
   });
 }
 
