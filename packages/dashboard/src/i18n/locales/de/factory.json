@@ -213,6 +213,10 @@
     "notSet": "Noch nicht gesetzt",
     "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie."
   },
+  "autoMerge": {
+    "on": "Wird selbst zusammengeführt, sobald die Prüfungen bestehen",
+    "off": "Wartet, bis du zusammenführst"
+  },
   "mergeAll": {
     "button": "Alle zusammenführen",
     "done": "{{merged}} zusammengeführt, {{resolving}} zurück in Zu erledigen zum Lösen und Zusammenführen."
