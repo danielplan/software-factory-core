@@ -94,3 +94,44 @@ justified a change; the Expert tests pass.
 ## Handoff
 
 Nothing left in the plan.
+
+## Feature check (round 1): changes to make
+
+**What I could look at:** the card against the branch's diff (server turn,
+scope and label helpers, routes, the page's point card and label) and the
+nearby tests, which pass (`expert-does`, `expert-decides`, `expert`,
+`expert-in-flow`, core `conversation`: 21 of 21). Tidy up, "Passed on to fix"
+and the words said in the team's name are gone from the code and the words.
+
+**What I could not look at:** the running product. My prompt gave no address
+for the copy's products and I may not look for servers, so I tried nothing in
+the browser and took no screenshots of my own; the builder's three pictures
+above are the only ones. Do it itself needs a real Claude, so the owner tries
+it with their key: open a point, Do it, watch the steps, see the label on the
+board, Undo.
+
+### Change list
+
+1. **A point can stay on "doing" forever.** Where: `expert-does.ts` (`doing`
+   is an in-memory map) and the point's `state: "doing"` in the saved
+   conversation. Steps: press Do it, restart the server (an upgrade does this)
+   or let Claude's turn die with the process, open the point. The record still
+   says `doing`, the card shows the spinner, no Do it / Leave it / Why?
+   (`expert-said.tsx` shows the buttons only for `open`), and nothing ever
+   finishes it. Change: when the conversations are loaded at start, a point in
+   `doing` with no run behind it goes back to `open` (keeping the things it
+   already did and labelled in `work`, or finishing as `done` when all its steps
+   are done), with a test for it.
+2. **A failed Tinker change is shown as done.** Where: `prototypeDone` in
+   `expert-does.ts`, called from `told.ts`'s `failed` as well as `ready`.
+   It marks the step `done: true`, so the point shows "✓ Tinker changed the
+   prototype “…”" and the chat says the Expert changed a thing, though Tinker
+   failed. Change: tell `prototypeDone` whether Tinker made it; on a failure
+   the step says it failed (a plain line in the three languages) and the
+   chat's quiet line and the label do not count it as a change. Add a test.
+
+### Later
+
+- Undo and the preview of a prototype change (already in "Later" above).
+- Undo pressed while the Expert is still working can set the point to
+  `undone` and then `done` again when its turn ends; harmless, but odd.
