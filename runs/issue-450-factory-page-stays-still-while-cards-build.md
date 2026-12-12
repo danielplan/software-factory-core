@@ -149,3 +149,10 @@ cache shows that no state reader is told instead).
 **Fixed while checking:** nothing.
 
 **Later:** none beyond the builder's list above.
+
+## Learnings
+
+Three lessons in `docs/reference/lessons/working-on-the-core.md`: the whole
+state redraws the whole page; the page's tests have no DOM and load only `.ts`
+imports; a file past its limit may not grow. The convention is in
+`docs/reference/conventions/page.md`, the feature in `live-steps.md`.
