@@ -18,6 +18,6 @@ When the plan is for a card on the board (the `factory` skill picked it), the pe
 - **Check the board before agreeing.** Read the other cards (`card list`, `card show`): which does this plan depend on, replace or change? Propose the relations to the person and, with their yes, set them (`card depends`, `card replace`) or comment on a card the plan changes.
 - **Only the person's agreement makes it ready.** When they say they agree:
   commit the prototype on its branch ("Prototype for #<number>"), push it (`git push -u origin factory/issue-<number>`), write the plan into a file, and run `npx software-factory card agree <number> --plan-file <file> --prototype factory/issue-<number>`.
-  It writes the plan into the card, notes who agreed and when, and moves the card to ready for the builder.
+  It writes the plan into the card, notes who agreed and when, and moves the card to ready for the builder, unless it leaves a decision to the owner: the question goes on the card, which waits in the backlog.
   Without a prototype, leave out `--prototype`.
   Then commit the run file with its agreed plan.

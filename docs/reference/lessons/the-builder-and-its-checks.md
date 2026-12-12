@@ -70,3 +70,9 @@
   then `npx software-factory check-size <staged files>`. In a server test
   the pretend Claude (`packages/server/test/pretend-claude.ts`) fails a run
   once its turns are used up, which is how a test makes Tinker fail.
+- **A guide or skill page past its size limit may not grow, even by a rule it
+  needs.** The check refuses it in the commit, and a first try fails after the
+  work is done. Keep: put a new rule of the builder's in its own small file
+  next to the guide (`packages/skills/skills/factory/first-look.md`) and link
+  it with one short bullet, moving a bullet out in the same commit; check with
+  `npx software-factory check-size` before committing.

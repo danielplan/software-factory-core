@@ -52,10 +52,10 @@ own working copy; it has its own settings files, made from the examples.
   feature in its own conversation; what it sends back is a change list
   to make before anything else. When the prompt says earlier work exists, read
   the run file first and continue from it.
-- A new card: first make sure its problem still happens or its feature is
-  still missing (the `implement` skill says how, in a few minutes). When it
-  does not, build nothing, say what you tried and saw, and end with
-  `STATUS: already-done`.
+- **Look at the card itself before building** ([first-look.md](first-look.md)):
+  whether its problem still happens (`STATUS: already-done`), and whether a
+  step of its plan is still the owner's call (stop at the start, ask,
+  `STATUS: blocked`).
 - **A card with a prototype is built from the prototype.** When the card
   names a prototype branch (`proto/…`) and its variant, the team agreed
   that screen: start from its code, not from the card's words. Fetch the

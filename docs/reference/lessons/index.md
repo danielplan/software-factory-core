@@ -16,3 +16,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   must end, rechecks, reused copies, size limits, the push's hooks.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [Ready cards](ready-cards.md): the check that holds a plan with an owner
+  decision, and what happens when it cannot answer.

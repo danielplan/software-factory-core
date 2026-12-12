@@ -43,6 +43,11 @@
   described after (`packages/server/src/create-products.ts`), and a test
   drives the whole way the coach builds, from `configure` to the files made
   (`packages/server/test/setup-makes-products.test.ts`).
+- **Shared code that two extensions need writes the marks it shares again; it
+  never imports an extension's.** The readiness check (`cards/readiness.ts`)
+  writes the factory's question note in the same format as the builder's
+  (`extensions/factory/builder/protocol.ts`), and a test reads it back with
+  the builder's own parser, so the two cannot drift apart unseen.
 - **A tool's input drops a field it does not name.** A plan line's new
   `shapes` mark vanished on its way through `write_card` until the tool's
   schema named it, while the unit tests of `writeLines` passed. Keep: a new
