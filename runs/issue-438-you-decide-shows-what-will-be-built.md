@@ -44,10 +44,30 @@ Decisions (cheap to change, decided here):
   (Looks right, or Doodle writes it agreed after the team changed it), not a
   separate "shown" flag.
 
+- Doodle's rules live in a new guide, `show-what-you-get.md` (loaded beside
+  `exploration-coach.md` in `talks.ts`), and the plan skill's prototype part
+  and the builder's stopping rules moved to `with-prototypes.md` and
+  `stopping.md`: the pages over their limit may not grow.
+- "Hand off" says why it waits through `missingWords` (the words are in
+  `chat.json`: `explore.json` is over its limit and may not grow).
+
 ## Status
 
-in progress
+done
 
 ## Result
 
-_not yet_
+Built as planned: `shapes` on plan lines (cap of three, never in Testing),
+the hold in `planGap` and `prototypeToHandOff`, `show_result` and the
+`result` quick question, the chat card in the page (en/it/de, voice too),
+guides and skills, decision 0074 and `features/what-you-will-get.md`.
+Checked: `outcome-shaping.test.ts` (server, pretend Claude), the hand-off
+needs and chat words in the dashboard, lint, types, dead code.
+Not checked: the card in a browser with a real Doodle turn (it needs the
+owner's AI key).
+
+## Later
+
+- The spec writer for an exploration with no plan card
+  (`handoff-spec.md`) still hands off _Proposed_ lines unshown; those are
+  older explorations only.
