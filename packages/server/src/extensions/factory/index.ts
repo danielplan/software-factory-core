@@ -54,8 +54,10 @@ export const extension = defineExtension({
   flow: FACTORY_FLOW,
 });
 
-export function serve(host: Host): Served {
-  const work = new ConnectedWork({
+// The board work, with what it tells the page: the whole state changed, or
+// one card's line did.
+function workOf(host: Host): ConnectedWork {
+  return new ConnectedWork({
     project: host.project,
     claude: host.claude,
     available: host.available,
@@ -66,6 +68,10 @@ export function serve(host: Host): Served {
     signals: () => host.plug("signals"),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
   });
+}
+
+export function serve(host: Host): Served {
+  const work = workOf(host);
   const offer = workOffer(work, new PastBuilds(host.cards));
   const following = followed(host, work);
   return {

@@ -39,7 +39,7 @@ import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import {
-  activityOf,
+  addStep,
   freePlace,
   inLane,
   type Running,
@@ -72,8 +72,6 @@ export type BoardWorkOptions = {
   // to it.
   builder?: string;
 };
-
-const STEPS = 40;
 
 export class BoardWork {
   private readonly options: BoardWorkOptions;
@@ -355,10 +353,9 @@ export class BoardWork {
         job,
         card,
         (line) => {
-          running.steps = [...running.steps, line].slice(-STEPS);
           // Only this card's line changed: sent on its own, not as the
           // whole state.
-          this.options.onActivity?.(activityOf(running));
+          this.options.onActivity?.(addStep(running, line));
         },
         place,
         // Set at once, before the card's note goes: a reading meanwhile

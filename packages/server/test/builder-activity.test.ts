@@ -40,12 +40,20 @@ test("a build's line is an activity of its card, not a change of the whole state
     },
   };
   const activities: ActivityView[] = [];
-  const { work } = setUp(kept, claude, copy, [true], 1, {}, {
-    onChange: () => {
-      changes += 1;
+  const { work } = setUp(
+    kept,
+    claude,
+    copy,
+    [true],
+    1,
+    {},
+    {
+      onChange: () => {
+        changes += 1;
+      },
+      onActivity: (activity) => activities.push(activity),
     },
-    onActivity: (activity) => activities.push(activity),
-  });
+  );
   work.switch("build", true);
   await settled(work);
 

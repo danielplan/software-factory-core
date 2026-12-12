@@ -15,9 +15,18 @@ const WHAT: Record<Job["kind"], string> = {
   build: "building",
 };
 
+// How many of a job's last steps are kept.
+const STEPS = 40;
+
+// A job wrote a line: it joins its steps, and its card's line is as now.
+export function addStep(one: Running, line: string): ActivityView {
+  one.steps = [...one.steps, line].slice(-STEPS);
+  return activityOf(one);
+}
+
 // A job's latest step and its last steps: what the page takes on its own
 // while the job runs.
-export function activityOf(one: Running): ActivityView {
+function activityOf(one: Running): ActivityView {
   return {
     number: one.job.number,
     activity: one.steps.at(-1) ?? null,

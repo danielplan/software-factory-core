@@ -283,7 +283,7 @@ function Body({
           {panel.plan && <Plan text={panel.plan} />}
         </section>
       )}
-      <History said={panel.said} trace={trace} />
+      <History number={panel.number} said={panel.said} trace={trace} />
     </div>
   );
 }

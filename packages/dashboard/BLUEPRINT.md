@@ -35,7 +35,8 @@ src/app/                the app, the factory's frame around its pages
 src/api/                talking to the server: the requests (client.ts),
                         reading through TanStack Query (query.ts), the
                         factory's state and its stream of changes
-                        (live.ts), one zod schema per kind of record the
+                        (live.ts), a running card's line apart from the
+                        state (activity.ts), one zod schema per kind of record the
                         server answers with, the source of its type
                         (schemas/), the feedback board
 src/components/ui/      shadcn's pieces, as generated

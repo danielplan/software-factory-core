@@ -25,6 +25,7 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useActivity } from "@/api/activity";
 import { AgentTrace } from "@/components/agent-trace";
 import { Markdown } from "@/components/markdown";
 import { clockIn } from "@/i18n/format";
@@ -74,11 +75,15 @@ export function Heading({
   );
 }
 
+// What the card's builder did on it: its steps while it runs (live from the
+// stream, which sends them on their own), else the board's, as last read.
 export function History({
+  number,
   said,
-  trace,
-}: Readonly<{ said: Said[]; trace: string[] }>) {
+  trace: read,
+}: Readonly<{ number: number; said: Said[]; trace: string[] }>) {
   const t = useTranslation().t;
+  const trace = useActivity(number)?.steps ?? read;
   const locale = useLocale();
   const [steps, showSteps] = useState(false);
   const dayOf = (iso: string) =>

@@ -120,7 +120,6 @@ export function workFor(settings: WorkSettings):
   | null {
   const { root, project, claude, available, onChange, waiting, browser } =
     settings;
-  const { onActivity } = settings;
   const found = cardsFor(root, settings.boards);
   if ("problem" in found) return null;
   const copies = copiesFolder(project);
@@ -162,7 +161,7 @@ export function workFor(settings: WorkSettings):
     ),
     jobs,
     onChange,
-    ...(onActivity ? { onActivity } : {}),
+    ...(settings.onActivity ? { onActivity: settings.onActivity } : {}),
     places: () => parallelCards(root),
     // On as the factory starts, unless switched off on this computer.
     ...builderSwitchIn(copies),
