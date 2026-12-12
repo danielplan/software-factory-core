@@ -6,8 +6,11 @@ description: Fix what the factory's checks found red before a pull request, at i
 Before opening or updating a pull request, the factory runs every changed product's verify command itself, and its reports. When some fail, you get what failed, up to three rounds. Once every check passes, the factory commits and pushes through the repository's own git hooks; what they refuse comes to you like a red check, in the same rounds. The pull request is opened once all of it passes. If it is still red after that, nothing is pushed: the work stays in the factory's copy, and the card waits for the owner with what fails.
 
 - Every red check is yours to fix, also one that already failed before your change: a broken or out-of-date test is fixed like any other code.
-- When what fails is in files this card did not change (`git diff --name-only origin/main...HEAD`), look at main first: main itself may be broken.
-  `git log origin/main -- <file>` shows which merge brought it. Fix it here all the same, since main needs it, and say in your answer that main was broken and by what.
+- When what fails is in files this card did not change (`git diff --name-only origin/main...HEAD`), the factory has already run that check on main, once for every card built at the same time (cached per main commit).
+  A failure main has too in those files is not sent to you: the factory carries the card past it ("Main fails this check too; left for the main card") and files one card, "Main fails <check>", for the owner.
+  So what reaches you is this card's, even in a file it did not change: its change can break a test it never touched. Fix it at its cause.
+  Bring the newest main in first (`git fetch origin && git merge origin/main`) if you suspect main's own fix is there already; `git log origin/main -- <file>` shows which merge brought a file's last change.
+  Never patch a failure that main has too inside this card; it stays for the main card.
 - A product checks against the build of a shared package it uses, not its source: when main brought a change to that package in, build the package before you look for a bug.
 - A push that did not go through for another reason than the git hooks (the code host refused it, or git gave no reason) is not a red check in the code.
   Run the checks to confirm they pass, change nothing, and say so.

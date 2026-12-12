@@ -26,12 +26,18 @@ is: **is this what the team agreed, and does it hold up in the product?**
 1. **Read first.** The card, the run file (its plan and the builder's
    notes) and the branch's changes (`git diff` against the base branch).
    Know what changed before you look at it.
-2. **Start the product** with the command and at the address your prompt
-   lists for your copy's products, with real-looking data. Use a browser (Playwright) to try it; keep a
-   screenshot of each situation you judge, saved in the run's folder of
-   your copy by the full path your prompt gives
-   (`…/factory/runs/issue-<card>-<situation>.png`), never in a temporary
-   folder, and open it from that same path.
+2. **Open the product.** The factory has started your copy's products
+   with a screen before your step, on your copy's own ports, and stops
+   them after it: your prompt lists their addresses. Never start them
+   yourself; nothing you start keeps running after its command ends.
+   Try the feature with your browser's tools (`browser_navigate`,
+   `browser_click`, `browser_type`). Keep a screenshot of each situation
+   you judge: `browser_take_screenshot` with `filename` set to the full
+   path your prompt gives in the run's folder
+   (`…/factory/runs/issue-<card>-<situation>.png`), then open that same
+   path with Read to look at it. Never write a script or edit a test to
+   take one. When a product did not start, or you have no browser tools,
+   say in the Result what you could not look at.
 3. **The bigger picture first.**
    - Does every part of what the card asks work, from where a person would
      start, not only from a direct link?
