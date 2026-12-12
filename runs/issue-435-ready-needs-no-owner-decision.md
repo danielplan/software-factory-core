@@ -72,3 +72,42 @@ changing: the check, the holding and `readyOrHold` each have one job, no
 library covers the judgement, and the marks written again in `readiness.ts`
 are a decision above (extensions do not reach into each other). No new
 behaviour; the nearby tests pass again.
+
+## Result (feature check)
+
+**What was built.** A readiness check (`cards/readiness.ts`) reads an agreed plan
+for open owner decisions: `card agree` and every hand-off path (one card, a split's
+parts) hold such a card in the backlog, stuck, with the question as a `question`
+note carrying the ask block; other cards go to To do as before. The builder's
+`first-look.md` stops at the start, before `implement`, when a step is still the
+owner's call. Docs: `docs/reference/features/ready-cards.md`.
+
+**What I tried.** The change has no screen of its own: the held card reuses the
+note the builder's own question writes, which the board and Factory page already
+show as "Waiting for your answer". So no screenshots, and no browser session.
+- `readiness.test.ts` (pretend Claude), `card-view.test.ts`, `cards.test.ts` and
+  the skills test pass; `tsc --noEmit`, eslint on the changed folders and
+  `check:docs-follow` are clean.
+- The real judgement, once, with this computer's Claude Code, outside the repo:
+  a plan whose first step says "the owner decides which email provider and
+  whether it goes out Monday or Friday" came back with the one question
+  ("Which email service should send the weekly digest, and should it go out on
+  Monday or on Friday?"); a plan with every choice made came back with no
+  question (the card would go to Ready). So the prompt works as meant, not only
+  against the pretend answer.
+
+**Not tried.** The held card on the running board and the Factory page (no
+UI changed; covered by the existing note's tests), and the builder's stop at the
+start (a skill guide, read by the builder; the owner sees it on the first card
+that slips past the check).
+
+**How the owner tries it.** Agree a plan whose first step says "the owner
+decides …" (`card agree <n> --plan-file <file>`, or a hand-off): the card stays in
+Backlog with the question; answering on the Factory page hands it to the builder.
+
+## Later
+
+- `packages/skills/skills/plan/SKILL.md` also lost a few unrelated phrases ("give
+  them the address", "never real people's", "or a shortcut to a screen", "while
+  prototyping"); presumably to keep the file's size, but not said in this run's
+  notes. Worth a look in the pull request.
