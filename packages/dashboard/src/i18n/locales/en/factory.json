@@ -229,6 +229,7 @@
   },
   "sign": {
     "here": "This computer",
+    "hereInSentence": "this computer",
     "elsewhere": "Another computer",
     "building": "Building",
     "buildingStep": "Building · {{step}}",

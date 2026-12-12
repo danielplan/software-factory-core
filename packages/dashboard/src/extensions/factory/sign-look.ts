@@ -72,7 +72,9 @@ export function signWords(
     label: labelOf(sign, t),
     where,
     why: t(`factory.sign.why.${sign.state}`, {
-      where,
+      // In the middle of a sentence "This computer" reads as "this computer"
+      // ("auf diesem Computer" in German).
+      where: sign.here ? t("factory.sign.hereInSentence") : where,
       step: sign.step ?? "",
       since: time(sign.since),
       last: time(sign.last),

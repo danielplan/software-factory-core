@@ -233,6 +233,7 @@
   },
   "sign": {
     "here": "Questo computer",
+    "hereInSentence": "questo computer",
     "elsewhere": "Un altro computer",
     "building": "In costruzione",
     "buildingStep": "In costruzione · {{step}}",

@@ -90,6 +90,7 @@ test("the hover sentence says since when and the last sign", () => {
   const words = signWords(sign({ step: "Checks" }), en, time);
   assert.match(words.why, /since 14:02/);
   assert.match(words.why, /14:20/);
+  assert.match(words.why, /Building on this computer/);
   const quiet = signWords(
     sign({ state: "no-sign", here: false, computer: "Mac" }),
     en,

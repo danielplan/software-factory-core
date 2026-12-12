@@ -97,3 +97,55 @@ and the page's words each sit in a file of their own. Small changes made:
 Nothing else worth changing: `BuildSigns` and `StatusKeeper` each have one
 caller path; no library covers editing a GitHub comment beyond the CLI
 already used. Rechecked: type check, lint of the builder folder, 46 tests.
+
+## Result (feature check)
+
+Checked by someone who did not build it, in the running product: this copy's
+server (on a demo project) and page (Vite), with the Factory board's data
+(`/api/kobble/factory`) replaced in the browser by made-up cards, one for each
+sign, since the demo project has no GitHub board and there is no second
+computer here.
+
+What holds up:
+
+- Every card in Building starts with its sign (dot + words) and, under it,
+  where it is built; To do and Review cards have none. All six signs read in
+  words, not only in colour, in their tints.
+- Built elsewhere: "Michele's Mac · SebastianoDruda"; a very long computer
+  name and account are cut with "…" and the card keeps its shape; the whole
+  sentence is on hover.
+- A card from a server that sends no sign still shows the account line as
+  before.
+- At a phone's width the signs fit in the cards.
+- The server and page tests of the card pass (build-sign, build-status-shared,
+  github-keep-comment, computer-name, sign-look: 29 tests); type check of the
+  page is clean.
+
+![The board with every sign](factory/runs/issue-445-board-signs.png)
+![The rest of Building: held, stuck, no sign, older server](factory/runs/issue-445-board-signs-more.png)
+![At a phone's width](factory/runs/issue-445-board-signs-phone.png)
+
+### Fixed while checking
+
+- The hover sentence read "Building on This computer" (and in German "auf
+  Dieser Computer"): the label's capital and case were put into a sentence.
+  It now says "this computer" / "diesem Computer" / "questo computer"
+  (`hereInSentence` in the three catalogues, used in `sign-look.ts`, tested).
+
+### Not checked
+
+- The sign with data from a real board and a second computer, and a real
+  GitHub comment edit: only through the tests' stand-ins (the plan's two-builder
+  test passes). To try: run the factory on two computers on one board; a card
+  taken on one shows its step on the other after its next board read.
+- The Italian and German signs in the browser (their words are in the page's
+  language test).
+
+### Later
+
+- A card built on another computer is read again from GitHub on every board
+  read (one extra read per such card; the plan said no extra reads). It is
+  noted above as a decision and is cheap to change if the shared budget
+  suffers.
+- The two console errors on the Factory page ("button cannot be a
+  descendant of button") come from the Sprocket dock's face, not from this card.
