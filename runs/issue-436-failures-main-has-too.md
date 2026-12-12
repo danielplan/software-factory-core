@@ -83,3 +83,45 @@ this card adds the mechanism: the factory itself checks main once.
 
 - A real run on a real main (the worktree's `npm ci` and a 20-minute suite):
   the test fakes the run in main's copy but uses real git for it.
+
+## Result (check-feature)
+
+Checked by a checker that did not build it, against the card's plan (no
+prototype; the feature has no screen, only the card's activity line and the
+cards it files).
+
+- **Built**: when a card's checks fail in files it did not change, the same
+  check runs once on `origin/<base>`'s commit; a failure main has too, in the
+  same files, is carried past with "Main fails this check too; left for the
+  main card: <check> (card #N)", and one "Main fails <check>" card is filed
+  (or the open one gets a comment). The answer is kept per main commit and
+  check and shared by every card on the computer.
+- **Tried**:
+  - `main-fails.test.ts` (7 tests) passes: let through and one main card
+    filed; a second card at the same time reuses the result; a newer commit
+    comments on the open card; a changed file, a check main passes and a
+    different failure stay the card's.
+  - The shared answer across **two real processes**: started half a second
+    apart, only the first ran the check, the second printed the waiting line
+    and got the same answer; a claim left by a process that no longer exists
+    was taken over and the check ran once.
+  - `failingFiles` on real-looking output of the node test runner (a
+    `file://` location inside the copy) and of eslint (path on the line
+    before): both give the file from the copy's top; an error naming no file
+    (a refused connection) gives none, so it stays the card's.
+  - Type check of the server passes; recheck, library-check and builder tests
+    pass.
+- **Not tried live** (as the builder said): a real 20-minute suite on a real
+  main, with the worktree's install. The activity wording and the filed
+  card's text come from the tests' fakes of the cards and shell.
+- **Screenshots**: none; nothing the feature changes is on a screen.
+- **Fixed while checking**: nothing.
+
+### Later
+
+- Files, not single tests, decide "the same failure": a card that adds a
+  second failing test in a file main already fails in is carried past
+  together with main's. Accepted in the plan's design; naming the failing
+  tests would be the next step if it bites.
+- Answers and claims in the temporary folder are never swept (one small file
+  per main commit and check).
