@@ -20,6 +20,9 @@ import type { Cards } from "./cards.ts";
 // is left (or the check could not tell).
 export type OwnerCheck = (plan: string) => Promise<string | null>;
 
+// The cards held for an answer, each with its question.
+export type Waiting = { number: number; question: string }[];
+
 const TIME_LIMIT_MS = 2 * 60_000;
 const OWNER = "OWNER:";
 

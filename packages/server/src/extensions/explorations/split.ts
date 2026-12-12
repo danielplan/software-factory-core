@@ -22,7 +22,7 @@ import {
   startedCard,
 } from "./hand-off-cards.ts";
 import { partText } from "./parts.ts";
-import type { OwnerCheck } from "../../cards/readiness.ts";
+import type { OwnerCheck, Waiting } from "../../cards/readiness.ts";
 
 // The agreed prototype's branch, and the reading of each part's plan for
 // what the owner still has to decide (readiness.ts).
@@ -46,7 +46,7 @@ async function handOffParts(
   { prototype, ready }: SplitMore,
 ): Promise<{
   made: { number: number; url: string }[];
-  waits: { number: number; question: string }[];
+  waits: Waiting;
 }> {
   const parts = kept.parts ?? [];
   if (parts.length < 2)

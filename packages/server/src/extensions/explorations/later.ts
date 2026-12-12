@@ -15,6 +15,7 @@ import type { PastBuild } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
 import { estimateLine, overLimit, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
+import type { Waiting } from "../../cards/readiness.ts";
 import { type HandOffPart, partsOf } from "./parts.ts";
 
 // Handed off as a card (or, split, as several: the first is `issue`), or
@@ -28,7 +29,7 @@ export type HandedOff =
       parts?: { number: number; url: string }[];
       // The cards whose plan still leaves a decision to the owner: they wait
       // in the backlog with the question, not in To do (readiness.ts).
-      waits?: { number: number; question: string }[];
+      waits?: Waiting;
     }
   | { later: true; estimate: Estimate; parts: number };
 
@@ -112,7 +113,7 @@ export function cardText(
 
 // What Doodle tells the team of cards held for an answer: each waits in the
 // backlog, with its question on the card.
-function waitingWords(waits: { number: number; question: string }[]): string {
+function waitingWords(waits: Waiting): string {
   if (waits.length === 0) return "";
   const list = waits
     .map((one) => `#${String(one.number)} asks: ${one.question}`)

@@ -62,3 +62,13 @@ No migration: no file a company writes changed.
 - A dashboard test of the card's line for the held card is not added: it is the
   same `question` note the builder already writes, and
   `card-view.test.ts` covers "Waiting for your answer" for it.
+
+## Refactor review
+
+Reviewed the diff against its callers (`card agree`, the hand-off and split
+paths, Doodle's words). One change: the held cards' shape, written out in four
+files, is one type, `Waiting` (`cards/readiness.ts`). Nothing else worth
+changing: the check, the holding and `readyOrHold` each have one job, no
+library covers the judgement, and the marks written again in `readiness.ts`
+are a decision above (extensions do not reach into each other). No new
+behaviour; the nearby tests pass again.

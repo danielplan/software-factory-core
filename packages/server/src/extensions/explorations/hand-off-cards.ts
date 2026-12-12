@@ -23,7 +23,11 @@ import {
   isHandOffLabel,
   UNFINISHED_LABEL,
 } from "../../cards/cards.ts";
-import { type OwnerCheck, readyOrHold } from "../../cards/readiness.ts";
+import {
+  type OwnerCheck,
+  readyOrHold,
+  type Waiting,
+} from "../../cards/readiness.ts";
 
 type Wanted = {
   title: string;
@@ -92,7 +96,7 @@ export async function handedOffCard(
   check: OwnerCheck | undefined,
 ): Promise<{
   card: { number: number; url: string };
-  waits: { number: number; question: string }[];
+  waits: Waiting;
 }> {
   const card = await startedCard(store, cards, exploration, {
     title: exploration.title,
@@ -147,8 +151,8 @@ export async function finishedCards(
   cards: Cards,
   handed: { number: number; text: string }[],
   check?: OwnerCheck,
-): Promise<{ number: number; question: string }[]> {
-  const waits: { number: number; question: string }[] = [];
+): Promise<Waiting> {
+  const waits: Waiting = [];
   for (const { number, text } of handed) {
     const question = await readyOrHold(cards, number, text, check);
     if (question) waits.push({ number, question });
