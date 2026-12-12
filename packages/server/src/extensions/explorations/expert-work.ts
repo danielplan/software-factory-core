@@ -98,7 +98,7 @@ export function recorded(
 }
 
 // The thing with the Expert's label on it, and as its own.
-function labelled(
+export function labelled(
   board: Board,
   id: string,
   point: ExpertPoint,

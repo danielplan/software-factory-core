@@ -10,12 +10,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type {
-  Board,
-  Claude,
-  ExpertPoint,
-  KobbleStore,
-} from "@software-factory/core";
+import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
@@ -29,7 +24,7 @@ import { cardText } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
 import type { ExpertTools } from "./expert-tools.ts";
 import { changedNote, doneNote } from "./expert-words.ts";
-import { checkScope, recorded } from "./expert-work.ts";
+import { checkScope, labelled, recorded } from "./expert-work.ts";
 
 const TIME_LIMIT_MS = 10 * 60_000;
 
@@ -110,9 +105,9 @@ export class ExpertDoes {
   async start(id: string, point: string): Promise<void> {
     const token = randomUUID();
     const doing: Doing = { token, over: false };
-    this.doing.set(`${id}/${point}`, doing);
     const found = this.find(id, point);
     if (!found) throw new Refused(`There is no point “${point}”.`);
+    this.doing.set(`${id}/${point}`, doing);
     const result = await this.on.claude
       .run({
         cwd: this.on.project,
@@ -224,7 +219,9 @@ export class ExpertDoes {
         },
       ],
     }));
-    this.on.store().saveBoard(id, labelled(board, prototype.id, found.point));
+    this.on
+      .store()
+      .saveBoard(id, labelled(board, prototype.id, found.point, "changed"));
     this.on.onChange();
     return `Asked Tinker to change prototype ${prototype.key}; it shows on the board in a few minutes.`;
   }
@@ -280,23 +277,4 @@ export class ExpertDoes {
         message.point ? { ...message, point: change(message.point) } : message,
     );
   }
-}
-
-// The prototype's label: the Expert changed it (through Tinker).
-function labelled(board: Board, id: string, point: ExpertPoint): Board {
-  return {
-    ...board,
-    things: board.things.map((one) =>
-      one.id === id
-        ? {
-            ...one,
-            expert: {
-              point: point.id,
-              act: "changed" as const,
-              did: (point.change ?? point.todo).slice(0, 160),
-            },
-          }
-        : one,
-    ),
-  };
 }

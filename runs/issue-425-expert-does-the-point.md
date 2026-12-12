@@ -82,6 +82,15 @@ Undo and Keep through the real routes are covered by the server tests.
 ![An open point: what I'd change, preview, Do it](runs/issue-425-point-open.png)
 ![A label opened: what it did, See the point, Keep, Undo](runs/issue-425-label-open.png)
 
+## Refactor review
+
+Reviewed the diff against the card and its callers (server turn, work/label
+helpers, routes, page). Two small, behaviour-preserving changes: the prototype
+label in `expert-does.ts` duplicated `labelled` in `expert-work.ts`, so it now
+uses that one; and `start()` registers the point as being done only after it
+found the point, so a missing point leaves nothing behind. Nothing else
+justified a change; the Expert tests pass.
+
 ## Handoff
 
 Nothing left in the plan.
