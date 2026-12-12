@@ -10,13 +10,13 @@ import { execFile } from "node:child_process";
 
 import { SHELL_LIMIT_MS } from "@software-factory/core";
 
-export const PROGRAMS = ["node", "python3", "python"] as const;
+const PROGRAMS = ["node", "python3", "python"] as const;
 type Program = (typeof PROGRAMS)[number];
 
 // The programs that really run on this computer.
 export type Interpreters = ReadonlySet<Program>;
 
-export const PROBE_MS = 5_000;
+const PROBE_MS = 5_000;
 
 // Whether the program runs `--version` and ends well.
 export type Probe = (program: Program) => Promise<boolean>;

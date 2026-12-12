@@ -43,3 +43,18 @@ package build is no longer killed after two minutes (exit 143) and run again
   words.
 - `packages/server/test/builder-shell.test.ts`: every builder turn's prompt has
   the "Your shell" section.
+
+## Refactor review
+
+Reviewed `shell-note.ts`, its one caller (`turn.ts`, the single runner of
+every build-line step) and `agentEnv` against the plan. Responsibilities are
+clean: the core owns the env and the limit constant, the server owns the
+prompt note and the check. Made one small change: `PROGRAMS` and `PROBE_MS`
+are no longer exported (nothing outside the file uses them). Nothing else
+worth changing: the probe's own timeout and `answersWithin`'s timer look
+duplicated on purpose (the first kills the process, the second keeps a
+stubborn one from holding the prompt). Re-ran the type check, lint and the two
+test files for the change.
+
+Later: the interpreter check could be run at server start if a first-turn
+delay of up to 5 seconds ever matters.
