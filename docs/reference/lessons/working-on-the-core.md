@@ -80,3 +80,23 @@
   then `npx software-factory check-size <staged files>`. In a server test
   the pretend Claude (`packages/server/test/pretend-claude.ts`) fails a run
   once its turns are used up, which is how a test makes Tinker fail.
+- **A failure main has too is read by the files it names.** A card's red
+  check in files the card did not change is run once on main, and the card
+  goes past it when main fails in the same files. The two outputs are
+  compared by file names, not lines: lines carry counts and times that differ
+  between runs. A name inside the folder the check ran in is given from that
+  folder's top (the card's copy and main's copy have different absolute
+  paths), and a failure whose lines name no file never goes past. The answer
+  is kept per main commit and check in the temporary folder, so a test
+  must point `KOBBLE_MAIN_CHECKS` at a folder of its own
+  (`scripts/test-setup.mjs` does), and a test repository's commits must differ
+  (two made in the same second with the same files have the same hash, and
+  share one answer). Keep: the code is in
+  `packages/server/src/extensions/factory/builder/main-fails.ts` and
+  `main-result.ts`
+  ([card 436](../../../runs/issue-436-failures-main-has-too.md)).
+- **A claim file needs its holder alive and a way out.** The shared answer is
+  claimed with an exclusive file naming the process; a card in the same
+  process finds the holder alive and waits, which is right, so the claim is
+  always removed in a `finally`, and an empty claim older than 30 seconds
+  (the holder stopped between making and writing it) is taken over.

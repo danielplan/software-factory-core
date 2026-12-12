@@ -79,6 +79,12 @@ this card adds the mechanism: the factory itself checks main once.
   name no file never goes past main; test tools that print no file would need
   their own reader.
 
+## Learnings
+
+- `docs/reference/lessons/working-on-the-core.md`: two lessons (compare by file
+  names; the claim file and the test traps).
+- Suggestion for the factory core: none, this is the core.
+
 ## Not checked
 
 - A real run on a real main (the worktree's `npm ci` and a 20-minute suite):
