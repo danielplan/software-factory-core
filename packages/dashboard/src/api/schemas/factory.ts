@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { buildSignSchema } from "./build-sign.ts";
 import type { Asking as ServedAsking } from "../../../../server/src/api.ts";
 import type { CardPanel as ServedPanel } from "../../../../server/src/extensions/factory/factory-card.ts";
 import type {
@@ -33,6 +34,7 @@ const factoryCardSchema = z.object({
   hint: z.boolean(),
   unfinished: z.boolean(),
   builtBy: z.object({ who: z.string(), here: z.boolean() }).nullable(),
+  sign: buildSignSchema.nullable(),
 }) satisfies z.ZodType<ServedCard>;
 
 // A card where the factory waits for the owner, and the question it asks.

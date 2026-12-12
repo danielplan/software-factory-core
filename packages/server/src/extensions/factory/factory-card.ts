@@ -6,6 +6,7 @@
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
 import { branchOf, type Cards } from "../../cards/cards.ts";
+import { withoutStatus } from "./builder/build-status.ts";
 import { type Note, readNote, stripMarker } from "./builder/protocol.ts";
 import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
@@ -166,7 +167,8 @@ function panelOf(
 ): CardPanel {
   const plan = planOf(card.body);
   const about = aboutOf(card.body);
-  const notes = card.comments.flatMap((c) => readNote(c.body) ?? []);
+  const comments = withoutStatus(card.comments);
+  const notes = comments.flatMap((c) => readNote(c.body) ?? []);
   const last = notes.at(-1);
   return {
     number: card.number,
@@ -179,7 +181,7 @@ function panelOf(
     about,
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),
-    said: card.comments.map((c) => ({
+    said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,
       note: readNote(c.body),

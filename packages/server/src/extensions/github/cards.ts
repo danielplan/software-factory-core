@@ -5,8 +5,7 @@
 import { withKept } from "@software-factory/core";
 
 import type { Stage, StageMap } from "../../api.ts";
-import { answer, ownerOf } from "../../github-cli.ts";
-import type { Cli } from "../../github-cli.ts";
+import { answer, type Cli, ownerOf } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 import type { Card, CardDetail, Cards, CardType } from "../../cards/cards.ts";
 import {
@@ -19,6 +18,7 @@ import {
 import { blockedBy, relationsOf } from "./relations.ts";
 import { type Budget, cardOf, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
+import { KeptComments } from "./kept-comments.ts";
 import {
   heldArgs,
   labelArgs,
@@ -48,12 +48,14 @@ export function githubCards(
   waiting: Waiting = WAITING,
 ): Cards {
   const cards = new GitHubCards(cli, board, waiting);
+  const kept = new KeptComments(cli, board.repository);
   return {
     list: () => cards.list(),
     allowance: () => cards.budget,
     show: (number, listed) => cards.show(number, listed),
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
+    keepComment: (...args) => kept.keep(...args),
     create: (title, body, stage, made) =>
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),

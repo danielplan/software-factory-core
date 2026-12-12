@@ -9,6 +9,8 @@ import { type Card, type CardDetail, planOf } from "../../cards/cards.ts";
 export type IssueText = {
   body: string;
   comments: {
+    // GitHub's id of the comment, which an edit names.
+    id?: string;
     author: { login: string } | null;
     body: string;
     createdAt: string;

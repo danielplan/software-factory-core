@@ -18,3 +18,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   stage.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
+- [Reading the board](reading-the-board.md): comments of the factory's
+  own that are not notes, what the board read keeps in its cache.

@@ -13,6 +13,7 @@
 
 import type { Stage, StuckView } from "../../../api.ts";
 import { isUnfinished } from "../../../cards/cards.ts";
+import type { BuildStatus } from "./build-status.ts";
 import { takenByAnother } from "./claim.ts";
 import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
@@ -55,6 +56,9 @@ export type BoardCard = {
   labels: string[];
   // The builder got stuck on it (the stuck label where it is tracked).
   stuck: boolean;
+  // The status comments builders keep on it (build-status.ts), taken out of
+  // the thread; none where nobody keeps one.
+  statuses?: BuildStatus[];
 };
 
 // The coach answers in the cards (chat); the builder builds (build).
@@ -142,7 +146,7 @@ function look(
 
 // Paused by Claude's usage limit: the card waits until it resets, unless
 // the owner wrote since.
-function pausedAt(card: BoardCard, now: Date): boolean {
+export function pausedAt(card: BoardCard, now: Date): boolean {
   const last = card.thread.findLast((m) => readNote(m.body) === "paused");
   if (!last || ownerSpokeAfter(card.thread, ["paused"])) return false;
   const until = untilOf(last.body);
@@ -199,13 +203,17 @@ function markStuck(card: BoardCard, found: Found): void {
 }
 
 // The notes that say who has the card: every one but the reports.
-const OWNING_NOTES: readonly Note[] = NOTES.filter(
+export const OWNING_NOTES: readonly Note[] = NOTES.filter(
   (n) => n !== "progress" && n !== "paused" && n !== "held" && n !== "replied",
 );
 
 // The builder gave up: the checks still red after its rounds of fixing, or
 // it could not finish, or it used its sessions and is not finished yet.
-const GAVE_UP: readonly Note[] = ["checks-failed", "failed", "out-of-sessions"];
+export const GAVE_UP: readonly Note[] = [
+  "checks-failed",
+  "failed",
+  "out-of-sessions",
+];
 
 // A card handed back with the owner's hint: in To do, after the builder's
 // question or giving up, with a comment from the owner since.
@@ -295,7 +303,10 @@ function waitsForAnswer(card: BoardCard): boolean {
 
 // The owner wrote after the factory's last note of these kinds (or wrote
 // anything, when there is none yet).
-function ownerSpokeAfter(thread: Message[], kinds: readonly Note[]): boolean {
+export function ownerSpokeAfter(
+  thread: Message[],
+  kinds: readonly Note[],
+): boolean {
   const last = thread.findLastIndex((m) => {
     const note = readNote(m.body);
     return note !== null && kinds.includes(note);
@@ -303,7 +314,10 @@ function ownerSpokeAfter(thread: Message[], kinds: readonly Note[]): boolean {
   return thread.slice(last + 1).some((m) => readNote(m.body) === null);
 }
 
-function lastNote(thread: Message[], kinds: readonly Note[]): Note | null {
+export function lastNote(
+  thread: Message[],
+  kinds: readonly Note[],
+): Note | null {
   for (const message of thread.toReversed()) {
     const note = readNote(message.body);
     if (note && kinds.includes(note)) return note;

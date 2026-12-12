@@ -12,6 +12,7 @@ import { run } from "@software-factory/core";
 
 import type { WorkView } from "../../api.ts";
 import { branchOf } from "../../cards/cards.ts";
+import { withoutStatus } from "./builder/build-status.ts";
 import { isFactory, stripMarker } from "./builder/protocol.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
@@ -67,8 +68,9 @@ export async function cardLook(
   stuckSince: string | null,
 ): Promise<string> {
   const card = await cards.show(number);
-  const shown = card.comments.slice(-LAST_COMMENTS);
-  const earlier = card.comments.length - shown.length;
+  const comments = withoutStatus(card.comments);
+  const shown = comments.slice(-LAST_COMMENTS);
+  const earlier = comments.length - shown.length;
   const said = shown.map((c) => {
     const who = isFactory(c.body) ? "Kobble's builder" : c.author;
     return `### ${who}, ${c.at}\n\n${clip(stripMarker(c.body))}`;

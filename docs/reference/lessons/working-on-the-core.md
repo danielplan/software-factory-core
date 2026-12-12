@@ -66,5 +66,14 @@
   call told of an end says whether it succeeded
   ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
 
+- **The lint limits are stricter than `check-size`.** The size check allows
+  400 lines a file; eslint stops a file at 300 lines of code, a function at
+  60 and a complexity of 12, and `packages/core/src/index.ts` sat over its
+  limit on main. Keep: put new code in a file of its own, run
+  `npx eslint --max-warnings 0 <folders>` (about two minutes for the server)
+  before the first commit, and run prettier only on the files you changed, as
+  it reformats others
+  ([card 445](../../../runs/issue-445-builder-status-on-cards.md)).
+
 The builder's and the checks' lessons are in
 [the builder and its checks](the-builder-and-its-checks.md).
