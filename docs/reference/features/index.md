@@ -13,6 +13,7 @@ checked and what is open. Test files named without a folder are in
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------------------- |
 | [The Factory](factory.md)                                       | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                   | Factory        | `#build`            |
 | [Stuck and paused cards](stuck-and-paused-cards.md)             | Stuck, Pause, Resume, Take it back, Close card                                                 | Factory        | `#build`            |
+| [Merging](merging.md)                                           | Merge, Merge all, Merge by itself, a clash settled by the builder                              | Factory        | `#build`            |
 | [The builder's checks](factory-checks.md)                       | How a card's checks run, again after a fix, and what a refused push says                       | Factory        | `#build`            |
 | [Explorations](explorations.md)                                 | Doodle, the whiteboard, the hand-off card                                                      | Explorations   | `#explore`          |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                               | Explorations   | `#explore/<id>`     |
