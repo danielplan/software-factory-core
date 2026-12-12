@@ -34,13 +34,32 @@ to raise them. A test that fails by its time limit is a builder's to settle
 (`fix-checks`): it runs the test alone, brings main in, and gives the suite a
 time budget for a busy computer; it never asks the owner about it.
 
-A red check in files the card did not change may be main's: other cards
-built at the same time meet it too (#393). The builder brings the newest
-main in first (another card's fix may be there); when it still fails, it
-fixes only that, in a commit of its own starting `Main's check:`, and says
-under **Noticed** that main is broken, so the owner fixes it on main once
-(`fix-checks`). The factory does not check main itself for such failures:
-a card's checks still have to pass before its pull request.
+## A failure main has too
+
+A red check in files the card did not change may be main's: other cards built
+at the same time meet it too (#393). When a check fails and every file its
+failing lines name is a file the card did not change, the factory runs that
+check once on main (the newest main commit the copy knows, in a copy of main
+of its own beside the card's work, with the card's ports and test data, in
+its turn like any check). When main fails it in the same files, the card
+goes on past that check: its activity says "Main fails this check too; left
+for the main card", and the factory files one card "Main fails <check>" in
+the backlog for the owner, or comments on the open one when main fails it at
+a newer commit. Anything else stays the card's: a failure in a file it
+changed, in a file main does not fail in, or a check main passes.
+
+The answer is kept for the main commit and the check in the computer's
+temporary folder (`kobble-main-checks`), so every card built on this computer
+shares it: the first card that needs it runs the check, the others wait for
+the file instead of starting their own twenty minutes. A claim is a file
+holding the process that makes it, taken over when that process is gone. A
+check main could not be set up for (its packages did not install) is not
+kept and not taken for a failure of main. The files a failure names are read
+from its failing lines, so a failure whose lines name no file is never left
+for main. Where it lives:
+`packages/server/src/extensions/factory/builder/main-fails.ts` and
+`main-result.ts`, checked by `main-fails.test.ts`. The builder's
+`fix-checks` skill no longer fixes main's failures inside a card.
 
 ## Each copy its own ports and test data
 
