@@ -23,22 +23,22 @@ their step. The owner can talk instead of typing (see [voice](voice.md)).
 
 ## How it looks
 
-Setting up sits in Kobble's own frame, the one every page has: the same
-sidebar, with the project's name at the top and the steps as its rows (a
-step's number in its tile, a check once it is behind, the step shown lit; a
-step not reached yet cannot be opened); each step's title and one line
-under it, with its buttons on the right (Back, and Let's go, Continue, Set
-up Kobble or Open it); and Sprocket's bar at the bottom. The setup coach is
-Sprocket: while it works, the bar says what it does in plain words (Reading
-your project, Changing the cards, Setting up Kobble); opened, it holds what
-the owner and Sprocket said, with a box to answer in or Talk. The step is
-in the address (`#step-3`), so a reload stays there.
+Setting up sits in Kobble's own frame: the same sidebar, with the
+project's name at the top and the steps as its rows (a step's number in its
+tile, a check once it is behind; a step not reached yet cannot be opened);
+each step's title and one line under it, with its buttons on the right
+(Back, and Let's go, Continue, Set up Kobble or Open it); and Sprocket's
+bar at the bottom. The setup coach is Sprocket: while it works, the bar
+says what it does in plain words (Reading your project, Changing the
+cards, Setting up Kobble); opened, it holds what the owner and Sprocket
+said, with a box to answer in or Talk. The step is in the address
+(`#step-3`), so a reload stays there.
 
 When the owner presses **Set up Kobble**, the coach builds the factory with
-its other tool, `configure`: the project's factory folder, its products, the
-tracker, extensions, settings and tools to install, only as the owner
-agreed, each checked as it is saved; then the blueprints, the knowledge
-base and the theme, until the factory's checks find nothing. The people in
+its other tool, `configure`: the factory folder, products, tracker,
+extensions, settings and tools to install, only as the owner agreed, each
+checked as it is saved; then the blueprints, the knowledge base and the
+theme, until the factory's checks find nothing. The people in
 Who it's for become personas and the starting points become explorations
 waiting, each through its extension's plug. The last step offers one to
 start with (**Open it**), or **Look around first**. Right after, the page
@@ -82,10 +82,12 @@ a place of its own, never by editing the core's
   - **before a push:** `software-factory verify --pushed`, which runs the
     `verify` command of each product changed by the pushed commits no
     remote has yet (a new branch counts only its own). When the builder
-    pushes a card's work its checks have just passed, it names that
-    commit to the push (`SOFTWARE_FACTORY_CHECKED`), and this check skips
-    it rather than running the same checks twice; the team's own hooks
-    still run;
+    pushes the commit its checks have just passed, the hooks before the
+    push are skipped (`--no-verify`, the team's own included), so
+    nothing runs twice. When a commit hook changed the work after the
+    checks, they run, told the commit the checks ran on
+    (`SOFTWARE_FACTORY_CHECKED`), and this check looks only at what
+    changed since;
   - **after a pull or merge** that changed the top `package.json` or
     `package-lock.json` (such as an upgrade to a new core): `npm install`,
     so what runs is what the project asks for. A running factory needs a
@@ -99,8 +101,7 @@ a place of its own, never by editing the core's
   the core's version, and the scripts `prepare` (`lefthook install`, only in a git copy of the
   project, so an install without git, as on a server, still finishes),
   `verify` (every product's `verify`, then the knowledge base's checks),
-  `check:docs` and `check:format`. Every other key and script is the
-  team's.
+  `check:docs` and `check:format`. The rest is the team's.
 
 A `lefthook.yml` the core did not write is kept as
 `factory/hooks-before-<version>.yml` (not taken in), and the owner is told to
@@ -112,12 +113,11 @@ Lefthook is the one hook system
 ([decision 0033](../../decisions/0033-lefthook-is-the-one-hook-system.md)):
 where husky is still in the project's top or a product's folder (`.husky/`,
 the `husky` package or key, a `prepare` that runs it, git's `core.hooksPath`
-into `.husky`), setup and every upgrade remove it. The commands of its
-hooks that the core's `lefthook.yml` does not run already go into
-`factory/hooks.yml` as jobs named `<hook> (from husky)`; when that file has
-one of the same hooks already, they go in `factory/hooks-from-husky.yml`
-for the owner to bring over. `software-factory check` says where husky is
-still there.
+into `.husky`), setup and every upgrade remove it. Its hooks' commands that
+the core's `lefthook.yml` does not run go into `factory/hooks.yml` as jobs
+named `<hook> (from husky)`; when that file has the same hooks already,
+they go in `factory/hooks-from-husky.yml` for the owner to bring over.
+`software-factory check` says where husky is still there.
 
 ## How a new product is made
 
@@ -141,8 +141,8 @@ Each new product is a job the page shows while it works, in this order:
    passes from the start.
 
 Existing code is described the same way, without step 1, and nothing in
-it is changed. Making comes before describing: written first, the
-description would make the folder, and the starter would never be copied.
+it is changed. Making comes before describing: the description would
+make the folder, and the starter would never be copied.
 
 - **Bring an existing codebase:** each kit recognises its kind of product and
   the commands that already exist, and the owner confirms each product

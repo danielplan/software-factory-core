@@ -32,13 +32,17 @@ export async function commitLeft(
 // null when it is pushed. GitHub not answering the push (an error page, or
 // out of reach) is Slow, not a refusal: the card pauses and pushes again
 // a little later, instead of the builder fixing work nothing is wrong with.
-// With `checked`, the commit the factory's checks have just passed: the
-// factory's own verify in the hook skips it (the team's other hooks run).
+// With `checked`, the commit the factory's checks ran on: when the copy is
+// on that very commit, the hooks before the push are skipped (they would
+// only run the checks again); when it moved on (a commit hook changed the
+// work), they run, and the factory's own verify checks only what changed
+// since that commit.
 export async function pushBranch(
   folder: string,
   branch: string,
   checked?: string,
 ): Promise<string | null> {
+  const same = checked !== undefined && checked === (await headOf(folder));
   const refused = await refusal(
     run(
       "git",
@@ -48,6 +52,7 @@ export async function pushBranch(
         "push",
         "--quiet",
         "--force",
+        ...(same ? ["--no-verify"] : []),
         "origin",
         `HEAD:refs/heads/${branch}`,
       ],
@@ -60,9 +65,9 @@ export async function pushBranch(
 
 // The card's work committed and pushed, both through the git hooks; why
 // it did not go (pushProblem's words), null when it went. It is called
-// right after the checks passed on the copy, so the hook before the push
-// does not run them again, unless the commit hooks changed what was
-// checked. A push that failed for another reason than the hooks (the
+// right after the checks passed on the copy, so the hooks before the push
+// do not run them again, unless the commit hooks changed what was checked
+// (then only what changed since is checked). A push that failed for another reason than the hooks (the
 // connection, the code host) is tried once more.
 export async function publishBranch(
   folder: string,
@@ -71,6 +76,7 @@ export async function publishBranch(
   const git = (...args: string[]) => run("git", ["-C", folder, ...args]);
   await stageAllButSettings(folder);
   const checkedTree = (await git("write-tree")).trim();
+  const checkedOn = await headOf(folder);
   const refused = await commitLeft(
     folder,
     `#${String(card.number)} ${card.title}`,
@@ -81,7 +87,7 @@ export async function publishBranch(
     await pushBranch(
       folder,
       branchOf(card.number),
-      committedTree === checkedTree ? await headOf(folder) : undefined,
+      committedTree === checkedTree ? await headOf(folder) : checkedOn,
     );
   const first = await push();
   if (first === null) return null;
