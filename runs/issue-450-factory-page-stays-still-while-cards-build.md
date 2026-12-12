@@ -104,3 +104,48 @@ live data (no home-made store), the small helpers (`quiet`, `activityOf`,
 `addStep`) stay local, and no file grew past its limit (the pages and
 `index.css` that could not grow were left alone). Not inspected: how the page
 draws in a browser (no render test, see above).
+
+## Feature check
+
+A checker that did not build it read the card, this run file and the diff
+against the base (`155a6079`), ran the four new test files (10 tests, all
+pass), started the server from this branch on a copy of the example company
+(`examples/acme`) and tried it.
+
+**What was built:** a running card's line goes out as its own `activity`
+event; the whole state is sent only when something other than the lines
+changed; the page keeps the line under its own query key and only the card
+panel's history reads it; the steps list adds a row at its end and fades the
+oldest out.
+
+**How to try it:** start the factory, switch the builder on with two cards in
+To do, and run `curl -N "<address>/api/events?key=<key>"` for a minute: you
+see `event: activity` lines (a few hundred bytes each) and no `data:`
+messages while nothing else changes. Open a building card's panel: its steps
+gain a row at the end and the oldest fades, and the board's other cards stay
+still.
+
+**Tried live:** the page loads from the built page without console errors
+(`runs/issue-450-page-idle.png`); on an idle factory the stream sent only its
+`page` event over 20 s and no repeated state messages.
+
+**Not tried live (and why):** no build can run in this copy (no builder, no
+AI key), so I did not see an `activity` event on a real stream, the rise and
+the fade of the steps in a browser, nor the card's numbers (13 state events a
+minute, 117 KB each) measured again. The server and page logic are covered
+by the new tests (`activity-stream.test.ts` runs a real stream); the
+owner can measure with a real build as above.
+
+**Bigger picture:** nothing else on the page reads a card's line or steps
+from the state any more (the Building mark, home's status block and the shell
+read only the card's number and title), so no screen goes stale. `coach.steps`
+is no longer re-sent per line and nothing reads it. Words: no new words on
+screen. No migration is needed: the page and the server ship together.
+
+**Differences from the plan, both written down by the builder and fine:** no
+render-count test (the page's tests have no DOM setup; the test at the query
+cache shows that no state reader is told instead).
+
+**Fixed while checking:** nothing.
+
+**Later:** none beyond the builder's list above.
