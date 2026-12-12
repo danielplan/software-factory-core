@@ -5,15 +5,12 @@
 // over, with Claude Code's conversation id to go on with it.
 
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
 import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
-import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
+import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -300,8 +297,7 @@ export class ExplorationTalks {
       ...(await this.browsers.rights(id)),
       instructions: inLanguage(
         [
-          readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
-          readFileSync(join(guidesFolder, "show-what-you-get.md"), "utf8"),
+          doodleGuides(),
           productPicture(this.options.root ?? "", this.options.project),
           this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),
