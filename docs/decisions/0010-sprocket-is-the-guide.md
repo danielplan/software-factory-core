@@ -8,6 +8,9 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+Partly replaced by [0073](0073-sprocket-presses-the-buttons.md): Sprocket
+now finds out what is wrong and presses the page's buttons for the team.
+
 ## Context and Problem Statement
 
 Sprocket, at the bottom of every page, answered questions and also did some

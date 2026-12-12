@@ -56,8 +56,9 @@ story with their own material, and reports what it finds as signals. See
 **Sprocket** is at the bottom of every page. People ask it how Kobble works,
 or tell it what they want done. It finds out what they want, takes them to
 the right page, and hands the work on to the kobold whose job it is: an idea
-to Doodle, a test to Mimic, an answer on a stuck card to Bolt. It does
-nothing alone ([decision 0010](../decisions/0010-sprocket-is-the-guide.md)).
+to Doodle, a test to Mimic, an answer on a stuck card to Bolt. When
+something is stuck it finds out why, and presses the page's buttons for the
+team once they agree ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
 See [Sprocket](../reference/features/sprocket.md).
 
 ## What people decide

@@ -19,7 +19,7 @@ Undo from the label. Tidy up goes away; Leave it and Why? stay.
    `/expert/keep-change`, `/expert/undo`; `fix`/`tidy` routes and `smaller` go.
    Checks: `expert-does.test.ts`, `expert.test.ts`, `expert-in-flow.test.ts`.
 3. Expert's guide: `change` and `preview` in its answer, new
-   `guides/expert-does.md`; decision 0072 supersedes the hand-off parts of 0050.
+   `guides/expert-does.md`; decision 0074 supersedes the hand-off parts of 0050.
 4. Page: the point card (change, preview, Do it · Leave it · Why?, steps
    ticking), the quiet line with Show, the label on board things with Keep and
    Undo; words in English, Italian, German.
@@ -206,7 +206,7 @@ read the diff and ran the tests above instead.
 
 ## Knowledge base (round 2)
 
-Decision 0072 and `docs/reference/features/expert-does.md` already say the
+Decision 0074 and `docs/reference/features/expert-does.md` already say the
 behaviour (failed step, restart recovery). Two lessons added to
 `docs/reference/lessons/working-on-the-core.md`: a saved "working" state
 outlives the work (settle it at start), and `check-size` reads staged files.

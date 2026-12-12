@@ -12,7 +12,7 @@ which is the core's. Their names, hats and colours are in
 
 | Name     | Job                                                      | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                                                            |
 | -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                                                          |
+| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                           |
 | Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`) and a browser to try the prototypes |
 | Tinker   | Doodle's helper, who builds the prototype                | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`)                                   |
 | Expert   | speaks up in an exploration's chat when it matters       | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`            | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`) |
@@ -68,9 +68,10 @@ place in the sidebar: it lives only in the chat, its face drawn there
 
 ## What each may do
 
-- **Sprocket** reads the project and changes no file. It hands work on, and
-  never does a kobold's work itself
-  ([decision 0010](../decisions/0010-sprocket-is-the-guide.md)).
+- **Sprocket** reads the project and changes no file. It hands work on,
+  never does a kobold's work itself, and changes things only by pressing
+  the page's buttons, after a yes for those hard to undo
+  ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
 - **Doodle** changes only its exploration's board, and asks Tinker for the
   prototype. It thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).

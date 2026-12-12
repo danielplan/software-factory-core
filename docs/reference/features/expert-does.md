@@ -10,7 +10,7 @@ An Expert point of the [exploration's chat](explorations.md) says in one
 sentence what the Expert would change on the board. On the team's go, the
 Expert makes that change itself, with the same board tools as Doodle, and
 labels what it did
-([decision 0072](../../decisions/0072-the-expert-makes-its-own-changes-on-do-it.md),
+([decision 0074](../../decisions/0074-the-expert-makes-its-own-changes-on-do-it.md),
 which replaces the hand-off of
 [0050](../../decisions/0050-the-expert-in-the-teams-flow.md)). The team
 never reads the plan: the Expert changes board things (notes, diagrams,

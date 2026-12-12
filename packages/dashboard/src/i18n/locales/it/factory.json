@@ -217,6 +217,10 @@
     "notSet": "Non ancora impostata",
     "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   },
+  "autoMerge": {
+    "on": "Si unisce da sola quando i controlli passano",
+    "off": "Aspetta che la unisci tu"
+  },
   "mergeAll": {
     "button": "Unisci tutte",
     "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare da risolvere e unire."

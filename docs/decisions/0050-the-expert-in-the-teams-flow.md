@@ -10,7 +10,7 @@ decision-makers: the maintainer
 
 > The hand-off parts (Fix it, a point passed to Doodle in the team's words,
 > naming the fix, Tidy up) are superseded by
-> [decision 0072](0072-the-expert-makes-its-own-changes-on-do-it.md): the
+> [decision 0074](0074-the-expert-makes-its-own-changes-on-do-it.md): the
 > Expert makes the change itself on Do it.
 
 ## Context and Problem Statement

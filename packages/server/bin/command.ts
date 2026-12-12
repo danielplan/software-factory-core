@@ -11,6 +11,7 @@ import { findFactory, projectOf } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 import { cardCommand } from "../src/cards/command.ts";
+import { kobbleCommand } from "../src/owner/command.ts";
 import { prototypeCommand } from "../src/prototypes/command.ts";
 import { topCommand } from "../src/top-commands.ts";
 import { upgradeCommand } from "../src/upgrade/command.ts";
@@ -34,6 +35,10 @@ const extensions = modules.map((module) => module.extension);
 // The board's cards, for the coding agents: answered here, then done.
 if (process.argv[2] === "card")
   process.exit(await cardCommand(process.argv.slice(3), modules));
+
+// The running factory, used by the owner's own assistant: answered here.
+if (process.argv[2] === "kobble")
+  process.exit(await kobbleCommand(process.argv.slice(3)));
 
 // A card's prototype, in its own copy of the code: answered here, then done.
 if (process.argv[2] === "prototype")

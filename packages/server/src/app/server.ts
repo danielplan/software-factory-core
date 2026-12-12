@@ -1,7 +1,7 @@
 // The factory's local web server: the web interface's files, the state it
 // shows (once, and as a stream of changes), and its buttons. It answers only
 // whom reach.ts lets in, and buttons only from its own page (which sends
-// PAGE_HEADER), so another web page cannot press them. Another program on
+// PAGE_HEADER) or the owner's assistant (presser.ts). Another program on
 // this computer uses the API under /api/app/ with the factory's app token
 // instead (app-api.ts).
 
@@ -26,6 +26,7 @@ import type { Session } from "../session.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
 import { cacheOf, pageBuild } from "./page-build.ts";
+import { mayPress } from "./presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -34,7 +35,6 @@ import {
   THIS_COMPUTER,
 } from "./reach.ts";
 
-export const PAGE_HEADER = "x-software-factory";
 // A picture from the project that a setup card shows.
 const PICTURE = "/api/setup/picture";
 const TYPES: Record<string, string> = {
@@ -95,11 +95,11 @@ export function startServer(options: {
     appReach.events.look();
   });
   const reach = options.reach ?? THIS_COMPUTER;
-  const routes = {
+  const routes = app.pressable({
     ...routesFor(session),
     ...app.routes,
     ...lanRoutes(reach, options.port),
-  };
+  });
   const server = createServer((incoming, response) => {
     void answer(incoming, response, {
       routes,
@@ -235,14 +235,14 @@ async function answer(
   } else if (!url.pathname.startsWith("/api/")) {
     sendFile(response, context.page, url.pathname);
   } else {
-    await answerApi(incoming, response, context.routes, url);
+    await answerApi(incoming, response, context, url);
   }
 }
 
 async function answerApi(
   incoming: IncomingMessage,
   response: ServerResponse,
-  routes: Record<string, Route>,
+  { routes, appReach }: Pick<Context, "routes" | "appReach">,
   url: URL,
 ): Promise<void> {
   // /api/parts/<id>/start is the route "POST /api/parts/start".
@@ -252,7 +252,7 @@ async function answerApi(
     send(response, 404, { error: "There is nothing here." });
     return;
   }
-  if (incoming.method === "POST" && incoming.headers[PAGE_HEADER] !== "1") {
+  if (incoming.method === "POST" && !mayPress(incoming, url, appReach)) {
     send(response, 403, { error: "Only the factory's page may." });
     return;
   }

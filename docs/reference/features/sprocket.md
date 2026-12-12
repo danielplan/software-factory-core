@@ -11,8 +11,9 @@ anything"). People ask it how Kobble works, where something is, what the
 other kobolds are doing, or something about their own product, and they bring
 it what they want done. It is their guide: it finds out what they want,
 takes them to the right place, and hands the work on to the kobold whose job
-it is. It does nothing alone
-([decision 0010](../../decisions/0010-sprocket-is-the-guide.md)).
+it is ([decision 0010](../../decisions/0010-sprocket-is-the-guide.md)).
+When something is stuck it finds out why and presses the page's buttons
+for the team ([decision 0073](../../decisions/0073-sprocket-presses-the-buttons.md)).
 While Kobble is set up, the same bar is the setup coach's: it says what the
 coach does, and opened it holds that conversation ([setup](setup.md)).
 
@@ -21,31 +22,53 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
   works.
 - **Handing work on** always does: Sprocket says back in a line what it will
   hand to whom, and hands it on once they agree, only once.
-- **What is the team's to do** (a release, a setting, moving a card) they do
-  on its page: Sprocket takes them there and says what to press.
+- **Finding out** needs no yes: `factory_health` (the Kobble it runs
+  against the one installed, the parts, the board, the builder, stuck
+  cards, questions, updates) and `look_at_card`.
+- **Pressing a button for them**: the same route the page's button calls,
+  with its checks (`kobble/support-buttons.ts`). One easy to undo (pause,
+  resume, read the board again, start a part, look for updates) is pressed
+  as Sprocket says it; one hard to undo or seen outside Kobble (close,
+  merge, take back, back to To do, ask for a change, stop a part, update) only after a yes to the exact action, one yes per press. A yes to
+  merge is the owner's Merge click.
+- **A release and a setting** stay the team's to do on their page:
+  Sprocket takes them there and says what to press.
 - **Something Kobble cannot do**, which would be an extension, is handed on
   as an idea to explore; the builder then writes the team's own extension.
   Sprocket is the only way to ask for one.
 
-It reads the project and changes no file, card, release or setting. It
-answers in at most 60 words, in the team's language.
+It reads the project and changes no file: what it changes, it changes by
+pressing a button its tools give it. It has no shell. It answers in at most
+60 words (120 about a stuck card), in the team's language.
+
+## Kobble's own buttons
+
+| Tool               | The page's button          |
+| ------------------ | -------------------------- |
+| `restart_part`     | System › Restart           |
+| `start_part`       | System › Start             |
+| `stop_part`        | System › Stop (asks first) |
+| `start_everything` | System › Start all         |
+| `look_for_updates` | Look for updates           |
+| `update_now`       | Update now (asks first)    |
 
 ## What extensions plug in
 
 Each installed extension with a kobold plugs its hand-offs into Sprocket
-(the `support` plug), with a paragraph of what Sprocket should know about it
-and the pages it may take people to. Sprocket hears a plug only while its
+(the `support` plug), with a paragraph of what Sprocket should know about it,
+the pages it may take people to, and the buttons of its page Sprocket may
+press (`buttons`). Sprocket hears a plug only while its
 extension is installed; when the team wants what an uninstalled extension
 would do, Sprocket says so and takes them to the Marketplace.
 
-| Extension    | Hand-offs                                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Explorations | `explore_with_doodle`, `add_exploration`, `tell_doodle`, `list_explorations`                                                            |
-| Personas     | `add_persona`, `list_personas`                                                                                                          |
-| Testing      | `start_test`                                                                                                                            |
-| Signals      | `send_signal` (to the builder or Doodle), `list_new_signals`                                                                            |
-| Factory      | `look_at_card` (the card, and on its branch the commits, changed files and run file), `answer_card` (the agreed answer on a stuck card) |
-| Releases     | what Sprocket should know about releases                                                                                                |
+| Extension    | Hand-offs                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Explorations | `explore_with_doodle`, `add_exploration`, `tell_doodle`, `list_explorations`                                                                                                                                                                                                                                                                                                                                                         |
+| Personas     | `add_persona`, `list_personas`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Testing      | `start_test`                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Signals      | `send_signal` (to the builder or Doodle), `list_new_signals`; buttons `dismiss_signal`, `sort_signals`                                                                                                                                                                                                                                                                                                                               |
+| Factory      | `look_at_card` (the card, and on its branch the commits, changed files and run file), `answer_card` (the agreed answer on a stuck card); `move_card`, `clear_stuck_mark`, `comment_on_card` where the board and the tracker disagree; buttons `pause_card`, `resume_card`, `back_to_todo`, `take_back_card`, `close_card`, `merge_card`, `resolve_conflict`, `ask_for_change`, `set_card_type`, `read_board_again`, `switch_builder` |
+| Releases     | what Sprocket should know about releases                                                                                                                                                                                                                                                                                                                                                                                             |
 
 A team's own extension can bring Sprocket a guide (`"agent": "support"`).
 
@@ -91,7 +114,7 @@ explorations one is `extensions/explorations/dock.tsx`.
 
 | Part             | Where                                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprocket         | `packages/server/src/kobble/support.ts`, `packages/server/src/kobble/support-tools.ts`                                                                              |
+| Sprocket         | `packages/server/src/kobble/support.ts`, `packages/server/src/kobble/support-tools.ts`, `support-health.ts`, `support-buttons.ts`                                   |
 | Its plug         | `packages/server/src/kobble/support-plug.ts`; each extension's `support.ts`                                                                                         |
 | Its guide        | `packages/skills/guides/support-kobold.md`                                                                                                                          |
 | The window       | `packages/dashboard/src/features/support/`                                                                                                                          |
@@ -104,7 +127,8 @@ The routes: `GET /api/kobble/support`, `POST /api/kobble/support`, `/new`,
 ## Checked and not checked
 
 Checked by tests: the plug (only installed extensions are heard, removing
-one takes its hand-offs away), the tools and hand-offs, the card look, a proposed persona's block
+one takes its hand-offs and buttons away), the tools and hand-offs, a
+button pressing the page's route and saying its refusal, `factory_health`, the card look, a proposed persona's block
 (`support-plug.test.ts`, `support-tools.test.ts`, `card-look.test.ts`,
 `persona-proposal.test.ts`).
 Not checked by a test: how well Sprocket routes in a real conversation.

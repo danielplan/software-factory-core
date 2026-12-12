@@ -17,7 +17,7 @@ import type { CardView, WorkView } from "../src/api.ts";
 import { answerAppApi, type AppReach } from "../src/app/app-api.ts";
 import { APP_TOKEN_FILE, appToken } from "../src/app-token.ts";
 import { AppEvents, cardEvents } from "../src/app/app-events.ts";
-import { PAGE_HEADER } from "../src/app/server.ts";
+import { PAGE_HEADER } from "../src/app/presser.ts";
 import type { Card, Cards } from "../src/cards/cards.ts";
 import type { WorkPlug } from "../src/plugs/work.ts";
 import { localCards } from "../src/extensions/local/cards.ts";

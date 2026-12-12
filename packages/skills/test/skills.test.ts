@@ -29,6 +29,7 @@ test("every skill has a name, matching its folder, and a description", () => {
     [
       "explore",
       "factory",
+      "kobble",
       ...LOOP,
       "persona-test",
       "understand",
@@ -46,7 +47,7 @@ test("the factory skill links to every other skill", () => {
     join(skillsFolder, "factory", "SKILL.md"),
     "utf8",
   );
-  for (const name of [...LOOP, "upgrade-factory"])
+  for (const name of [...LOOP, "upgrade-factory", "kobble"])
     assert.ok(factory.includes(`(../${name}/SKILL.md)`), `links ${name}`);
 });
 
