@@ -123,7 +123,7 @@ test("commits and pushes go through the repository's own git hooks, and say what
   assert.throws(() => git(origin, "rev-parse", "--verify", "factory/issue-10"));
 });
 
-test("the commit the checks just passed is named to the push, so its hook does not check it again", async () => {
+test("the commit the checks just passed is pushed with the hooks skipped, so nothing is checked again", async () => {
   const { folder, origin } = copy();
   const seen = join(folder, "..", "seen");
   const hook = (name: string, body: string) => {
@@ -131,20 +131,46 @@ test("the commit the checks just passed is named to the push, so its hook does n
     writeFileSync(path, `#!/bin/sh\n${body}\n`);
     chmodSync(path, 0o755);
   };
+  // A pre-push hook of any kind (the core's verify, a team's own) that
+  // would run the checks again.
   hook("pre-push", `echo "$SOFTWARE_FACTORY_CHECKED" > "${seen}"`);
   writeFileSync(join(folder, "app.ts"), "export const a = 2;\n");
 
   assert.equal(await publishBranch(folder, { number: 10, title: "A" }), null);
   const head = git(folder, "rev-parse", "HEAD");
   assert.equal(git(origin, "rev-parse", "factory/issue-10"), head);
-  assert.equal(readFileSync(seen, "utf8").trim(), head);
+  assert.throws(() => readFileSync(seen, "utf8"), /ENOENT/);
 
   // A commit hook that changes the work: what is pushed is not what was
-  // checked, so the hook before the push checks it.
+  // checked, so the hooks run, told the commit the checks ran on (the one
+  // before this work was committed): only what changed since is checked.
   hook("pre-commit", `echo "// formatted" >> app.ts && git add app.ts`);
   writeFileSync(join(folder, "app.ts"), "export const a = 3;\n");
   assert.equal(await publishBranch(folder, { number: 10, title: "B" }), null);
-  assert.equal(readFileSync(seen, "utf8").trim(), "");
+  assert.equal(readFileSync(seen, "utf8").trim(), head);
+});
+
+test("a push is skipped only for the commit the checks passed on: a copy that moved on runs its hooks", async () => {
+  const { folder } = copy();
+  const seen = join(folder, "..", "seen");
+  const path = join(folder, ".git", "hooks", "pre-push");
+  writeFileSync(path, `#!/bin/sh\necho ran >> "${seen}"\n`);
+  chmodSync(path, 0o755);
+  const checked = git(folder, "rev-parse", "HEAD");
+  writeFileSync(join(folder, "app.ts"), "export const a = 9;\n");
+  git(folder, "commit", "-qam", "A later commit");
+
+  assert.equal(await pushBranch(folder, "factory/issue-12", checked), null);
+  assert.equal(readFileSync(seen, "utf8").trim(), "ran");
+  assert.equal(
+    await pushBranch(
+      folder,
+      "factory/issue-12",
+      git(folder, "rev-parse", "HEAD"),
+    ),
+    null,
+  );
+  assert.equal(readFileSync(seen, "utf8").trim(), "ran");
 });
 
 test("a push that fails with no word from the hooks is tried again, and never called the hooks' verdict", async () => {
@@ -159,6 +185,14 @@ test("a push that fails with no word from the hooks is tried again, and never ca
     `#!/bin/sh\necho x >> "${tries}"\n[ "$(wc -l < "${tries}")" -gt 1 ]\n`,
   );
   chmodSync(hook, 0o755);
+  // A commit hook that changes the work, so what is pushed was not checked
+  // and the hooks before the push run.
+  const format = join(folder, ".git", "hooks", "pre-commit");
+  writeFileSync(
+    format,
+    `#!/bin/sh\necho "// formatted" >> app.ts && git add app.ts\n`,
+  );
+  chmodSync(format, 0o755);
   writeFileSync(join(folder, "app.ts"), "export const a = 4;\n");
 
   assert.equal(await publishBranch(folder, { number: 11, title: "C" }), null);
@@ -177,6 +211,7 @@ test("a push that fails with no word from the hooks is tried again, and never ca
   assert.doesNotMatch(silent, /The git hooks refused it/);
 
   writeFileSync(hook, '#!/bin/sh\necho "2 tests failed" >&2\nexit 1\n');
+  writeFileSync(join(folder, "app.ts"), "export const a = 6;\n");
   assert.match(
     (await publishBranch(folder, { number: 11, title: "E" })) ?? "",
     /^The git hooks refused it:[\s\S]*2 tests failed/,
