@@ -282,6 +282,10 @@ export function prototypeToHandOff(
     throw new Refused(
       "Doodle has not answered what the team asked about in the plan yet.",
     );
+  if (plan === "shaping")
+    throw new Refused(
+      "Lines that change what the person gets are still only proposed: show the team what they will get and these choices first (show_result), then hand off once they pressed Looks right.",
+    );
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );

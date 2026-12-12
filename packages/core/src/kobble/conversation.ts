@@ -167,6 +167,27 @@ export const askSchema = z.discriminatedUnion("kind", [
       .or(z.object({ own: z.literal(true) }))
       .optional(),
   }),
+  // What you'll get, shown before a hand-off (decision 0074): the result
+  // in a few lines and the plan's lines that would change it, with
+  // Doodle's pick for each; pressed with yes (Looks right) agrees them.
+  z.object({
+    id: z.string(),
+    kind: z.literal("result"),
+    result: z.array(z.string().min(1)).min(2).max(4),
+    picks: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string().min(1),
+          why: z.string().optional(),
+        }),
+      )
+      .max(3),
+    answered: z
+      .object({ picked: z.array(z.string()) })
+      .or(z.object({ own: z.literal(true) }))
+      .optional(),
+  }),
 ]);
 type Ask = z.infer<typeof askSchema>;
 

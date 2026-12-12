@@ -10,10 +10,17 @@ import { ASK_ICONS } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
-import { ASK_LIMITS, type Asked, WRAP_LIMITS, type Wrapped } from "./asks.ts";
+import {
+  ASK_LIMITS,
+  type Asked,
+  RESULT_LINES,
+  WRAP_LIMITS,
+  type Wrapped,
+} from "./asks.ts";
 
 export type AskTool = {
   ask: (asked: Asked) => string;
+  result: (lines: string[]) => string;
   wrap: (wrapped: Wrapped) => string;
 };
 
@@ -84,5 +91,27 @@ export function addWrapTool(server: McpServer, on: AskTool): void {
       },
     },
     (args) => toolAnswer(() => on.wrap(args)),
+  );
+}
+
+export function addResultTool(server: McpServer, on: AskTool): void {
+  server.registerTool(
+    "show_result",
+    {
+      description: [
+        "What you'll get, before a hand-off (decision 0074): the card the team sees in the chat with the expected result and the choices that would change it.",
+        "Use it when the plan has lines that shape what the person sees or gets and are still only proposed (write_card with shapes true; at most three), before hand_off: the hand-off waits until the team pressed Looks right on it.",
+        `result is ${String(RESULT_LINES.min)} to ${String(RESULT_LINES.max)} short lines, in the product's own words: what the person will see and be able to do when it is done (not the plan, not how it is built).`,
+        "The picks under it are those lines of the plan, with your pick and why, shown for you; do not write them here.",
+        "Refused when no line shapes the outcome: then say the result in your words and hand off.",
+        "Once per hand-off, asked last; end your answer after it and wait.",
+      ].join(" "),
+      inputSchema: {
+        result: z
+          .array(z.string().min(1).max(RESULT_LINES.line))
+          .describe("What the person will see and be able to do, per line."),
+      },
+    },
+    (args) => toolAnswer(() => on.result(args.result)),
   );
 }

@@ -232,6 +232,7 @@ export class ExplorationTalks {
       },
       ask: (asked) => this.asking.ask(id, asked),
       wrap: (wrapped) => this.asking.wrap(id, wrapped),
+      result: (lines) => this.asking.result(id, lines),
       ...cardTools({
         ...this.options,
         id,

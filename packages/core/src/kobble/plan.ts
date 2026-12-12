@@ -103,6 +103,10 @@ const lineSchema = z.strictObject({
   agreed: z.boolean(),
   from: z.string().optional(),
   why: z.string().optional(),
+  // Only on a proposed line: another reasonable choice would change what
+  // the person sees or gets (decision 0074). It is held for the team to
+  // see before the hand-off, never decided by the builder.
+  shapes: z.boolean().optional(),
   questioned: z.boolean().optional(),
 });
 
