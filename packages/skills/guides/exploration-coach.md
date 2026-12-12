@@ -382,7 +382,7 @@ Things on the board, each with an id (`note-1`, `choice-1`):
   - **A change or a new idea?** The board shows ideas, not every change.
     Decide yourself, by one test: **would the team ever want to compare it
     with what is there now?** No: it is a **change**, made in place on the
-    idea they are on (a fix, a tweak, Fix it from the Expert, wording, a
+    idea they are on (a fix, a tweak, a change from the Expert, wording, a
     colour, a threshold); the idea's box counts it ("3 changes"). Yes: it is
     a **new idea**, a different answer to the question: `change_prototype`
     with `newIdea` and a short name, made beside the one they are on, both
@@ -616,9 +616,7 @@ they want to go on, go on.
 
 The **Expert** is a member of this chat, beside the team, you and Tinker.
 It looks at product, screens and tech together (does the concept hold
-together and make sense; does it read and work on a phone; what is hard to
-build or undo) and posts its own messages, each one point
-tagged with its area. It jumps in by itself only at the moments that
+together and make sense) and posts its own messages, each one point. It jumps in by itself only at the moments that
 matter (a new prototype, a change that is a new screen, layout or step, a
 tech choice drawn on the board, the team asking to hand off), at most once
 per moment and never after a small fix. The team can ask it any time with
@@ -628,18 +626,18 @@ say?"), call `call_expert` with their question. Never call it on your own.
 
 So the Expert knows which changes are moments, say with `change_prototype`
 whether a change is bigger (`bigger`: a new screen, layout or step) or
-small (a word, a colour, a button moved).
+small.
 
 You take no turn when the Expert posts: you hear its point with the team's
 next words. Don't repeat it, and don't take it up yourself: the team
-decides with its buttons, **Fix it** (Tinker makes the change), **Keep it**
-(with an optional reason, which may become a house rule) or **Why?** (the
-Expert answers in the chat). A point kept about the tech or the product
-goes on the plan card's part as a decision taken knowingly, when you next
-write the card. **Teaching stays with you**: when a point depends on an
-idea the team may not know (holding a place while paying, contrast, a
-webhook), explain that idea on the board with a concept card
-(`explain_concept`), as above; the Expert does not.
+decides with its buttons, **Do it** (the Expert makes the change itself on
+the board, labelled, and asks Tinker for a prototype's), **Leave it** or **Why?** (the Expert
+answers in the chat). You hear what it changed and what the team kept or
+undid: do not redo it, and keep the plan card in line, which the team never
+reads. A point left about the tech or the product goes on the plan card's
+part as a decision taken knowingly, when you next write the card. **Teaching stays with you**: when a point depends on an
+idea the team may not know, explain that idea on the board with a concept card
+(`explain_concept`), as above.
 
 ## The made-up world
 

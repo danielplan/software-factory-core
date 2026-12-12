@@ -25,7 +25,12 @@ import { addDeeperTool, type Way } from "./deeper.ts";
 import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
-import { addAskTool, type AskTool, addWrapTool } from "./ask-tool.ts";
+import {
+  addAskTool,
+  type AskTool,
+  addResultTool,
+  addWrapTool,
+} from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type Dug, type MakeAsked, START } from "./makers.ts";
@@ -167,14 +172,24 @@ const TOOLS: BoardTool[] = [
   ...ARRANGE_TOOLS,
 ];
 
-function serverFor(on: BoardTools): McpServer {
-  const server = new McpServer({ name: "board", version: "1.0.0" });
-  for (const tool of TOOLS)
+// The tools that put things on the board and change them (the Expert has
+// the ones it names too, expert-tools.ts), each answering with what it did.
+export function addThingTools(
+  server: McpServer,
+  act: (act: Act) => string,
+  only?: readonly string[],
+): void {
+  for (const tool of TOOLS.filter((one) => !only || only.includes(one.name)))
     server.registerTool(
       tool.name,
       { description: tool.description, inputSchema: tool.input },
-      (args) => toolAnswer(() => on.act(tool.act(args))),
+      (args) => toolAnswer(() => act(tool.act(args))),
     );
+}
+
+function serverFor(on: BoardTools): McpServer {
+  const server = new McpServer({ name: "board", version: "1.0.0" });
+  addThingTools(server, on.act);
   server.registerTool(
     "look_at_board",
     {
@@ -206,6 +221,7 @@ function serverFor(on: BoardTools): McpServer {
   );
   addAskTool(server, on);
   addWrapTool(server, on);
+  addResultTool(server, on);
   addIdeaTool(server, on.addIdea);
   addPageTool(server, on.addPage);
   addExpertTool(server, on.askExpert);

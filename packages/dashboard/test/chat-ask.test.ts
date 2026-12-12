@@ -46,14 +46,19 @@ test("a folded question says it was answered, in every language", () => {
       "chat.ask.ownWords",
       "chat.ask.yes",
       "chat.ask.change",
+      "chat.ask.whatYouGet",
+      "chat.ask.picks",
+      "chat.ask.looksRight",
+      "chat.ask.changeOne",
+      "chat.ask.shapingWaits",
       "chat.toEnd",
       "explore.talk.tryAgain",
-      "explore.expert.whyLine",
+      "expert.whyLine",
     ] as const)
       assert.notEqual(t(key), key, `${locale}: ${key}`);
     assert.notEqual(
-      t("explore.expert.fixLabel"),
-      "explore.expert.fixLabel",
+      t("expert.fixLabel"),
+      "expert.fixLabel",
       locale,
     );
   }

@@ -55,7 +55,7 @@ export function HouseRulesList({
   if (confirmed.length === 0)
     return (
       <p className="text-[13px] text-muted-foreground">
-        {t("explore.expert.rules.none")}
+        {t("expert.rules.none")}
       </p>
     );
   return (
@@ -77,22 +77,22 @@ function Proposed({ rule }: Readonly<{ rule: Rule }>) {
         className="text-[11.5px] font-semibold"
         style={{ color: EXPERT.color }}
       >
-        {t("explore.expert.rules.proposes", {
-          name: t(`explore.expert.rules.by.${rule.by}`),
+        {t("expert.rules.proposes", {
+          name: t(`expert.rules.by.${rule.by}`),
         })}
       </p>
       <p className="mt-0.5 font-medium">{rule.text}</p>
       {rule.from.length > 0 && (
         <p className="text-[11.5px] text-muted-foreground">
-          {t("explore.expert.rules.from", { count: rule.from.length })}
+          {t("expert.rules.from", { count: rule.from.length })}
         </p>
       )}
       <div className="mt-2 flex gap-1.5">
         <Button size="sm" onClick={() => act("confirm")}>
-          {t("explore.expert.rules.yes")}
+          {t("expert.rules.yes")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => act("reject")}>
-          {t("explore.expert.rules.no")}
+          {t("expert.rules.no")}
         </Button>
       </div>
       {problem && (
@@ -134,7 +134,7 @@ function Confirmed({
         <p className="min-w-0 flex-1">
           {rule.text}{" "}
           <span className="text-[11.5px] text-muted-foreground">
-            {t(`explore.expert.rules.by.${rule.by}`)}
+            {t(`expert.rules.by.${rule.by}`)}
           </span>
           {problem && (
             <span className="block text-[12px] text-destructive">
@@ -146,7 +146,7 @@ function Confirmed({
       <Button
         size="icon"
         variant="ghost"
-        aria-label={t("explore.expert.rules.change")}
+        aria-label={t("expert.rules.change")}
         className="size-7 text-muted-foreground"
         onClick={() => {
           setEditing((now) => !now);
@@ -157,7 +157,7 @@ function Confirmed({
       <Button
         size="icon"
         variant="ghost"
-        aria-label={t("explore.expert.rules.remove")}
+        aria-label={t("expert.rules.remove")}
         className="size-7 text-muted-foreground hover:text-destructive"
         onClick={() => {
           void act("remove");

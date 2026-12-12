@@ -7,6 +7,7 @@
 
 import type { PullRequests } from "../../../code-host.ts";
 import { changedFiles } from "./checks.ts";
+import { type CodeHostCall, directly } from "./code-host-calls.ts";
 import { branchOf, type Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Note } from "./protocol.ts";
@@ -19,6 +20,9 @@ type Guarding = {
   cards: Pick<Cards, "move">;
   codeHost: Pick<PullRequests, "find">;
   say: (text: string, note: Note) => Promise<void>;
+  // Each call to the code host or the board, tried again when GitHub fails
+  // for a moment.
+  call?: CodeHostCall;
 };
 
 // How the card ends before it is taken; null: it is taken.
@@ -36,11 +40,12 @@ export async function beforeTaking(tools: Guarding): Promise<Outcome | null> {
     (m) => m.body.trim() !== RESOLVE_ASK && m.body.trim() !== MERGE_ASK,
   );
   if (asked.length > 0) return null;
-  const made = await tools.codeHost.find(branchOf(card.number));
+  const call = tools.call ?? directly;
+  const made = await call(() => tools.codeHost.find(branchOf(card.number)));
   if (made?.state !== "MERGED") return null;
   const why = `Its pull request ${made.url} is merged into main already, and nothing was asked on the card since: there is nothing more to build. The card goes to Done.`;
-  await tools.say(why, "nothing-to-change");
-  await tools.cards.move(card.number, "done");
+  await call(() => tools.say(why, "nothing-to-change"));
+  await call(() => tools.cards.move(card.number, "done"));
   return { kind: "left", why };
 }
 

@@ -11,6 +11,7 @@ import { PersonaFace } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
+import { ExpertLabel } from "./expert-label";
 import { Frame } from "./frame";
 import type { ThingNode } from "./nodes";
 import { Sticky } from "./sticky";
@@ -78,6 +79,7 @@ export function NoteNode({ data }: NodeProps<ThingNode>) {
     >
       <Handle type="target" position={Position.Left} className="opacity-0" />
       <Markdown text={thing.text} inline />
+      <ExpertLabel data={data} />
       <Handle type="source" position={Position.Right} className="opacity-0" />
     </Sticky>
   );

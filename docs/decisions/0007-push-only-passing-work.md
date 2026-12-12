@@ -40,4 +40,8 @@ reads it there.
 
 `publishBranch` in `packages/server/src/extensions/factory/builder/branches.ts`;
 [the Factory](../reference/features/factory.md). Prototype versions still
-save without hooks: they are not work for the main branch.
+save without hooks: they are not work for the main branch. The push of the
+commit the checks have just passed also goes without the hooks before the
+push, which would only run the checks again; a commit made after them is
+pushed through the hooks and checked only for what changed since
+([card 432](../../runs/issue-432-push-without-rechecking.md)).

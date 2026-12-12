@@ -5,15 +5,12 @@
 // over, with Claude Code's conversation id to go on with it.
 
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
 import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
-import { RIGHTS, turnPrompt } from "./turn-prompt.ts";
+import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -37,6 +34,7 @@ import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
 import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
+import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTools } from "./prototype-tools.ts";
@@ -68,6 +66,8 @@ export class ExplorationTalks {
   // Tinker and the Expert, members of each exploration's chat.
   readonly tinker: TinkerInChat;
   readonly expert: ExpertInChat;
+  // The Expert doing a point, once the team said Do it.
+  readonly does: ExpertDoes;
   // Doodle's quick questions in the chat, asked and answered (asks.ts).
   readonly asking: Asking;
   // The explorations planned in Sprocket's window (in-window.ts).
@@ -91,6 +91,15 @@ export class ExplorationTalks {
       root: options.root ?? "",
       talk: (id) => this.talk(id),
     });
+    this.does = new ExpertDoes({
+      ...options,
+      talk: (id) => this.talk(id),
+      news: this.expert.news,
+      act: (id, act) => this.act(id, act, "expert").said,
+      change: (id, prototype, change) => {
+        this.makers().change(id, prototype, change);
+      },
+    });
   }
 
   // What the Expert's buttons need (expert-acts.ts).
@@ -99,11 +108,8 @@ export class ExplorationTalks {
       ...this.options,
       talk: (id) => this.talk(id),
       news: this.expert.news,
-      change: (id, prototype, change) => {
-        this.makers().change(id, prototype, change);
-      },
-      sayNow: (id, words) => {
-        this.sayNow(id, words, []);
+      does: (id, point) => {
+        void this.does.start(id, point).catch(() => undefined);
       },
     };
   }
@@ -232,6 +238,7 @@ export class ExplorationTalks {
       },
       ask: (asked) => this.asking.ask(id, asked),
       wrap: (wrapped) => this.asking.wrap(id, wrapped),
+      result: (lines) => this.asking.result(id, lines),
       ...cardTools({
         ...this.options,
         id,
@@ -242,7 +249,11 @@ export class ExplorationTalks {
 
   // A change to the board, by the kobold or a person; what it did and the
   // board now.
-  act(id: string, act: Act, by: "kobold" | "person"): { said: string } {
+  act(
+    id: string,
+    act: Act,
+    by: "kobold" | "person" | "expert",
+  ): { said: string } {
     const store = this.options.store();
     const exploration = explorationOf(store, id);
     const before = completed(exploration, store.board(id));
@@ -251,7 +262,7 @@ export class ExplorationTalks {
     store.saveBoard(id, done.board);
     this.options.onChange();
     const choice = techChoiceDrawn(before, done.board);
-    if (choice)
+    if (choice && by !== "expert")
       this.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
     return { said: `${done.said}\n\n${this.look(id)}` };
   }
@@ -286,7 +297,7 @@ export class ExplorationTalks {
       ...(await this.browsers.rights(id)),
       instructions: inLanguage(
         [
-          readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
+          doodleGuides(),
           productPicture(this.options.root ?? "", this.options.project),
           this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),

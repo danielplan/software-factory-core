@@ -43,39 +43,23 @@
   described after (`packages/server/src/create-products.ts`), and a test
   drives the whole way the coach builds, from `configure` to the files made
   (`packages/server/test/setup-makes-products.test.ts`).
-- **A run that threw was taken again and again.** Coval's card #241 was
-  already done; the builder changed nothing, the code host refused a pull
-  request with no commits, and the error skipped the end of the run. The
-  card stayed In progress, so the board took it again at once: about thirty
-  runs in twenty minutes, each stuck at "pull-request: now". In the same
-  factory the builder's copy kept Kobble 0.14.2 after main pinned 0.15.9,
-  because packages were only installed when missing. Keep: a run always
-  ends (a step that throws stops the card), a branch with no change goes to
-  Done without a pull request, and a copy's packages follow its lock file
-  (`packages/server/src/extensions/factory/builder/jobs.ts`,
-  `packages/server/src/extensions/factory/builder/checks.ts`).
-- **A recheck with nothing to re-run is not a failure.** A test tool's
-  "re-run only what failed" mode (Playwright's `--last-failed`) exits with
-  "No tests found" when the saved list of failures is empty, which an earlier
-  passing run leaves behind. The round stayed red and cost a fix round. Keep:
-  the factory itself runs the product's `verify` in full when a recheck says
-  so (`runChecks` in `packages/server/src/extensions/factory/builder/checks.ts`),
-  so a kit's `recheck` script stays a plain `--last-failed` call
-  ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
-  match is on the tool's words: a recheck script that words it differently
-  stays red.
-- **A reused copy was checked against old or missing built output.** After
-  the sync brought in new code, a shared package's build was old (browser
-  tests failed on a missing export, about 7 minutes lost), or it did not
-  exist at all (a web type check failed, about 18 minutes lost). Keep: the
-  sync step runs each product's `prepare` (else a shared package's
-  `npm run build`) before the agent works, and the checks run it again only
-  when the product's code changed. What it last ran for is kept inside the
-  copy's `node_modules`, so installing the packages afresh clears it and the
-  command runs again; a stamp kept outside the copy's packages would say
-  "built" about a copy that has no build
-  (`packages/server/src/extensions/factory/builder/shared-builds.ts`,
-  [card 434](../../../runs/issue-434-build-copy-ready-after-sync.md)). The
-  stamp covers the product's own code only: a `prepare` that depends on
-  another product's code is not rerun when only that code changes (not yet
-  handled).
+- **A tool's input drops a field it does not name.** A plan line's new
+  `shapes` mark vanished on its way through `write_card` until the tool's
+  schema named it, while the unit tests of `writeLines` passed. Keep: a new
+  field on something a kobold writes gets one test through the pretend
+  Claude calling the tool (`packages/server/test/outcome-shaping.test.ts`),
+  not only the function behind it ([card 438](../../../runs/issue-438-you-decide-shows-what-will-be-built.md)).
+- **A state saved as "working" outlives the work.** The Expert's point is
+  saved as `doing` while its turn runs, but the run itself lives only in
+  memory: after a restart nothing finished it, and the page, which shows
+  buttons only for an open point, showed a spinner for ever. In the same
+  feature a change Tinker could not make was ticked off as made, because one
+  call served both outcomes. Keep: a saved state that means "somebody is on
+  it" is settled once as the extension starts (`started`, not at
+  construction, where the records are not there yet; `settlePoints` in
+  `packages/server/src/extensions/explorations/expert-recover.ts`), and a
+  call told of an end says whether it succeeded
+  ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
+
+The builder's and the checks' lessons are in
+[the builder and its checks](the-builder-and-its-checks.md).

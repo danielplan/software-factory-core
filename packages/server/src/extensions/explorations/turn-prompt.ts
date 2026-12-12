@@ -4,7 +4,11 @@
 // what their start printed), the board, the plan card and the concepts
 // explained, and how to answer.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { KobbleStore } from "@software-factory/core";
+import { guidesFolder } from "@software-factory/skills";
 
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
@@ -58,3 +62,11 @@ export const RIGHTS = {
   tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
   deny: ["Read(**/.env*)"],
 };
+
+// Doodle's guides, read at every turn: the coach's own and how it shows what
+// the team will get.
+export function doodleGuides(): string {
+  return ["exploration-coach.md", "show-what-you-get.md"]
+    .map((file) => readFileSync(join(guidesFolder, file), "utf8"))
+    .join("\n\n");
+}
