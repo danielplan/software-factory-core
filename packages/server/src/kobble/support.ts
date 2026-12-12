@@ -2,9 +2,11 @@
 // of every page (the dashboard's support bar), for questions about Kobble and
 // the project, and the team's guide. The same talk as the other kobolds
 // (coach/talk.ts): it reads the project and answers, takes the person to the
-// right place, and hands work on to the kobold whose job it is, only through
-// the plugs of the extensions installed now (support-plug.ts): it does
-// nothing alone, and changes no file of the project.
+// right place, hands work on to the kobold whose job it is, and presses
+// the page's buttons for the team once they agree (decision 0073): Kobble's
+// own (support-tools.ts) and those the installed extensions' plugs give it
+// (support-plug.ts). It never writes a file of the project: what it changes,
+// it changes through the same routes the page's buttons call.
 // The conversation lives while the factory runs; New conversation starts
 // again.
 
@@ -23,6 +25,7 @@ import { Refused } from "../refused.ts";
 import { SupportPictures } from "./support-pictures.ts";
 import { Talk } from "../coach/talk.ts";
 import { plugsGuide, type SupportPlug } from "./support-plug.ts";
+import type { Press } from "./support-buttons.ts";
 import type { SupportTools } from "./support-tools.ts";
 import { inLanguage } from "../language.ts";
 
@@ -56,6 +59,8 @@ type SupportOptions = {
   guides: () => { title: string; file: string }[];
   // The factory's folder, where pictures put in the chat are kept.
   factory: string;
+  // Presses a route of the server's, as the page's button does.
+  press: Press;
 };
 
 export class SupportTalk {
@@ -141,6 +146,7 @@ export class SupportTalk {
         this.joined = { exploration, n: (this.joined?.n ?? 0) + 1 };
         this.options.onChange();
       },
+      press: this.options.press,
     };
   }
 

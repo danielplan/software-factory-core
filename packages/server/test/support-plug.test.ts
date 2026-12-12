@@ -87,6 +87,14 @@ test("Sprocket hears only the plugs of the extensions installed now", () => {
   assert.ok(!names.includes("start_test"));
   assert.ok(!names.includes("explore_with_doodle"));
   assert.ok(names.includes("send_signal"));
+  // The buttons of an extension's page go with it too.
+  const buttons = (installed: string[]) =>
+    sprocket(installed)
+      .support.tools()
+      .plugs.flatMap((plug) => (plug.buttons ?? []).map((one) => one.name));
+  assert.ok(buttons(["factory", "signals"]).includes("dismiss_signal"));
+  assert.ok(buttons(["factory"]).includes("close_card"));
+  assert.ok(!buttons(["factory"]).includes("dismiss_signal"));
   assert.doesNotMatch(
     plugsGuide(fewer),
     /Personas|Testing|Doodle, the explorer/,
