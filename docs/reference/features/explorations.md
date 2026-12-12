@@ -557,9 +557,10 @@ it out.
    proposed lines marked _Proposed_, a part nobody talked about said as
    _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
-   `card.ts`, `cardWriter` in `hand-off-now.ts`). An exploration without
-   a card (from before) has a spec writer write it from the conversation,
-   the board and the agreed prototype, without reading the code.
+   `card.ts`, `cardWriter` in `hand-off-now.ts`). Proposed lines that
+   change what the person gets are shown first
+   ([what you'll get](what-you-will-get.md)). An older exploration with
+   no card has a spec writer write it.
 2. It reads the board again before the card is made, and refuses when the
    agreement changed.
 3. **The estimate.** The card's estimate is Doodle's (the spec writer's,

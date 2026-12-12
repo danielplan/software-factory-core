@@ -78,3 +78,4 @@ one choice each, with the options considered and the reasons.
 - [0071: The owner pauses a building card, and takes back a stuck one, from the board](0071-the-owner-pauses-and-takes-back-cards.md)
 - [0072: The owner's own assistant presses the page's buttons with an owner token](0072-the-owners-assistant-presses-the-buttons.md)
 - [0073: Sprocket finds out what is wrong and presses the page's buttons for the team](0073-sprocket-presses-the-buttons.md)
+- [0074: "You decide" still shows what will be built](0074-you-decide-still-shows-what-will-be-built.md)

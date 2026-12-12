@@ -288,6 +288,7 @@ export class ExplorationTalks {
       instructions: inLanguage(
         [
           readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8"),
+          readFileSync(join(guidesFolder, "show-what-you-get.md"), "utf8"),
           productPicture(this.options.root ?? "", this.options.project),
           this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),
