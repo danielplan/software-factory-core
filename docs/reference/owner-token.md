@@ -46,6 +46,6 @@ The page's own client (`packages/dashboard/src`) shows each button's body.
 
 ## Where it is
 
-`packages/server/src/app/server.ts` (`byOwner`, `OWNER_ONLY`); the token in
+`packages/server/src/app/presser.ts`; the token in
 `packages/server/src/app-token.ts`; the command in
 `packages/server/src/top-commands.ts`.
