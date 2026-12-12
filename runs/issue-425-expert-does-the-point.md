@@ -1,0 +1,68 @@
+# The Expert works on the board like Doodle (card #425)
+
+## Request
+
+[Card #425](https://github.com/danielplan/software-factory-core/issues/425),
+agreed plan on the card. An Expert point says in one sentence what it would
+change; on the team's **Do it** the Expert makes the change itself on the
+board, with Doodle's board tools and Tinker, and labels what it did. Keep or
+Undo from the label. Tidy up goes away; Leave it and Why? stay.
+
+## Plan and checks
+
+1. Core records: the point gets `change`, `preview`, `work`, states
+   `doing | done | undone` (`fix` stays readable); board things may be
+   `by: expert` with an `expert` label; the chat gets a `changed` line.
+   Check: `packages/core/test/conversation.test.ts`.
+2. Server: `expert-does.ts` (the turn), `expert-tools.ts` (MCP), `expert-work.ts`
+   (scope, labels, Keep/Undo), `expert-acts.ts`, routes `/expert/do`,
+   `/expert/keep-change`, `/expert/undo`; `fix`/`tidy` routes and `smaller` go.
+   Checks: `expert-does.test.ts`, `expert.test.ts`, `expert-in-flow.test.ts`.
+3. Expert's guide: `change` and `preview` in its answer, new
+   `guides/expert-does.md`; decision 0072 supersedes the hand-off parts of 0050.
+4. Page: the point card (change, preview, Do it · Leave it · Why?, steps
+   ticking), the quiet line with Show, the label on board things with Keep and
+   Undo; words in English, Italian, German.
+5. Docs (explorations feature page, languages if needed), one browser journey.
+
+## Decisions the plan did not settle
+
+- **The point keeps what the Expert did** (`work`: act, kind, name, thing,
+  done, `before`, `decided`), not the things: the thing on the board only
+  carries `by: expert` and `expert: {point, act, did, kept}` (the label). The
+  previous version for Undo lives in `work[].before`, so the board's strict
+  schema stays small. `before` is typed as a board thing, not validated in
+  `conversation.ts` (importing the thing schema there makes the records import
+  each other in a circle).
+- **Scope**: the Expert may change or remove only the thing its point is on,
+  the prototype it names, and what it added for that point; arrows need one end
+  there; anything else is refused with a plain message (`expert-work.ts`).
+- **Arrows (link/unlink) are steps, not labelled things.** Undoing a thing it
+  added takes its arrows with it; an arrow alone is not undone.
+- **Prototype changes** go to Tinker (`change_prototype`, one tool for the
+  point's own prototype). The step stays open until Tinker is done (or failed),
+  then the point is done. They carry a label (Keep) but no Undo: going back
+  is the prototype's own version history.
+- **The plan is not touched by the Expert.** "It updates the plan behind the
+  scenes" is done by Doodle: it hears what the Expert changed (and what the
+  team kept or undid) with the team's next words and keeps the plan card. The
+  Expert has no plan tools and never shows a plan edit.
+- **Needs input first**: when its turn changes nothing, its words go under the
+  point as a reply and the point stays open (Do it again after answering).
+- **"Counts as kept once the exploration moves on"**: once the exploration is
+  no longer `exploring`, Undo and Keep are refused ("counts as kept") and the
+  page shows no labels.
+- **Preview** is a diagram (title + Mermaid) drawn with the board's diagram
+  renderer. A prototype screen is not previewed yet (Later).
+- Old points: `smaller`, `tidied` and `fixing` stay readable in the schema (older
+  conversations), nothing writes them any more; state `fix` shows as done.
+
+## Later
+
+- The follow-up card (what the team decides on the board settles the plan).
+- Preview of a prototype screen (a drawing's screen form).
+- Undo of a prototype change through its version history.
+
+## Handoff
+
+(Written at the end of each session.)

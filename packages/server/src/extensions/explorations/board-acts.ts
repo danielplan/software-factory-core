@@ -189,7 +189,7 @@ function theirs(board: Board, act: Act): void {
 }
 
 export function applyAct(board: Board, act: Act, by: By): Done {
-  if (by === "kobold") theirs(board, act);
+  if (by !== "person") theirs(board, act);
   if (act.act === "concept")
     return added(board, { ...newConcept(board, act), ...fresh(by) }, act);
   if (act.act === "drawing")

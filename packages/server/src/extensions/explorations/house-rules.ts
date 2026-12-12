@@ -95,7 +95,7 @@ export async function proposeRules(on: {
 }
 
 function actWords(act: string, reason?: string): string {
-  if (act === "fix") return "they fixed it";
+  if (act === "do" || act === "fix") return "they let the Expert do it";
   if (act === "open") return "they opened it again (before the Expert)";
   return reason ? `they kept it as it is (why: ${reason})` : "they kept it";
 }

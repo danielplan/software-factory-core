@@ -4,23 +4,19 @@ import { test } from "node:test";
 import type { Board, Said } from "@software-factory/core";
 
 import { withOptionNotes } from "../src/extensions/explorations/expert-options.ts";
-import { fixWords } from "../src/extensions/explorations/expert-words.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The Expert in the team's flow: its thoughts on a choice's options go
-// under the options before anything is picked; a point it fixes is named
-// in a few words while Tinker works on it; its small things on how a
-// prototype looks go on the prototype's card and Tidy up hands them to
-// Tinker as one change; and Doodle says where things stand once they have
-// settled, under its answer.
+// under the options before anything is picked; its point says in one
+// sentence what it would change, with a preview when that is visual; and
+// Doodle says where things stand once they have settled, under its answer.
 
 type Thing = Board["things"][number];
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
 const LOOK = `\`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "fixing": "Full written on full slots", "why": "About one in twelve men cannot tell red from green.", "steps": ["Tom opens the week view.", "Only their colour differs."], "rule": "WCAG 1.4.1", "on": "prototype-a"},
- "options": [{"choice": "choice-1", "option": "A", "note": "Good to know: it needs a card reader."}, {"choice": "choice-1", "option": "Z", "note": "Not there."}],
- "smaller": [{"area": "screens", "look": "cut", "what": "The title is cut off.", "todo": "Shorten it."}, {"area": "screens", "look": "nonsense", "what": "The two buttons sit apart.", "todo": "Line them up."}]}
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "preview": {"title": "Booking", "diagram": "flowchart TD\\n  A[Pick a slot] --> B[Full]"}, "why": "About one in twelve men cannot tell red from green.", "steps": ["Tom opens the week view.", "Only their colour differs."], "rule": "WCAG 1.4.1", "on": "prototype-a"},
+ "options": [{"choice": "choice-1", "option": "A", "note": "Good to know: it needs a card reader."}, {"choice": "choice-1", "option": "Z", "note": "Not there."}]}
 \`\`\``;
 
 async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
@@ -87,20 +83,9 @@ test("its notes go under a choice's options, only before anything is picked, a n
   );
 });
 
-test("a point with no prototype to fix is said to Doodle in the team's words", () => {
-  assert.equal(
-    fixWords({ todo: "Ask how often a unit sends a reading." } as never),
-    "Let's do what the Expert suggests: Ask how often a unit sends a reading.",
-  );
-});
-
-test("its look puts notes under the options, names the fix while Tinker works, and Tidy up sends the small things on the card as one change", async () => {
+test("its look puts notes under the options and says in one sentence what it would change", async () => {
   const factory = await explorationsFactory(
-    [
-      { calls: [], reply: LOOK },
-      { calls: [], reply: "Wrote full on the full slots." },
-      { calls: [], reply: "Shortened the title, lined the buttons up." },
-    ],
+    [{ calls: [], reply: LOOK }],
     undefined,
     true,
   );
@@ -113,65 +98,16 @@ test("its look puts notes under the options, names the fix while Tinker works, a
         (now) => experts(now).length === 1,
       ),
     );
-    const id = point?.point?.id ?? "";
-    assert.equal(point?.point?.fixing, "Full written on full slots");
-    assert.deepEqual(
-      point.point.smaller.map((one) => one.look),
-      ["cut", "other"],
-    );
+    assert.equal(point?.point?.change, "I'd write Full on the full slots.");
+    assert.deepEqual(point.point.preview, {
+      title: "Booking",
+      diagram: "flowchart TD\n  A[Pick a slot] --> B[Full]",
+    });
+    assert.equal(point.point.smaller, undefined);
     assert.deepEqual(
       choiceOf(factory)?.options.map((one) => one.expert),
       ["Good to know: it needs a card reader.", undefined, undefined],
     );
-    // Tidy up: one change to Tinker with both small things.
-    const tidy = await factory.press("/expert/tidy", { id: "X-1", point: id });
-    assert.equal(tidy.status, 200);
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen === 2,
-    );
-    assert.match(factory.seen[1]?.prompt ?? "", /Shorten it/);
-    assert.match(factory.seen[1]?.prompt ?? "", /Line them up/);
-    const tidied = experts(await said(factory)).find(
-      (one) => one.point?.id === id,
-    );
-    assert.equal(tidied?.point?.tidied, true);
-    // Once only, and the point itself is still open.
-    assert.equal(tidied.point.state, "open");
-    assert.equal(
-      (await factory.press("/expert/tidy", { id: "X-1", point: id })).status,
-      409,
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
-test("Tidy up needs small things on a prototype that is still on the board", async () => {
-  const factory = await explorationsFactory(
-    [{ calls: [], reply: LOOK }],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "@Expert check A" });
-    const [point] = experts(
-      await until(
-        () => said(factory),
-        (now) => experts(now).length === 1,
-      ),
-    );
-    const board = factory.store.board("X-1");
-    factory.store.saveBoard("X-1", {
-      ...board,
-      things: board.things.filter((one) => one.kind !== "prototype"),
-    });
-    const gone = await factory.press("/expert/tidy", {
-      id: "X-1",
-      point: point?.point?.id ?? "",
-    });
-    assert.equal(gone.status, 409);
-    assert.match(String(gone.body.error), /no longer on the board/);
   } finally {
     await factory.close();
   }

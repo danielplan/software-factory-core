@@ -69,6 +69,7 @@ export function serve(host: Host): Served {
     routes: keptAll(explorationRoutes(explorations, usage)),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
+      expertTools: (id, point) => explorations.talks.does.tools(id, point),
       prototypes: explorations.prototypes,
       worlds: explorations.worlds,
     }),
@@ -99,6 +100,7 @@ export function serve(host: Host): Served {
     // Where the server answers Doodle's board tools and the makers'.
     listen: (base) => {
       explorations.talks.serveToolsAt(`${base}/kobble/explorations/mcp`);
+      explorations.talks.does.serveAt(`${base}/kobble/explorations/expert-mcp`);
       explorations.prototypes.serveAt(base);
       resume.listening();
     },
