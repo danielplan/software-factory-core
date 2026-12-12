@@ -6,12 +6,21 @@
 
 ## Before the checks
 
-A shared package (the TypeScript package kit's products, with a build
-script) whose code changed since its last build is built first: the
+A product can say how its copy is made ready: a `prepare` command under
+`commands` in its `product.json` (building the shared package its other
+products use, say). Without one, a shared package (the TypeScript package
+kit's products, with a build script) is built with `npm run build`. The
 products that use it check against its build, not its source, so an old
-build would fail them for nothing after main came in
-(`packages/server/src/extensions/factory/builder/shared-builds.ts`). A
-build that fails is a red check like any other.
+build, or none, would fail them for nothing.
+
+It runs in the product's folder after the sync (once the packages are
+installed, before the agent's first turn) and again before the checks, but
+only when the product's code is not what it last ran for. What it last ran
+for is kept in the copy, beside its packages (`node_modules/.factory-prepared`),
+so a copy made again, with its packages installed afresh, runs it again
+(`packages/server/src/extensions/factory/builder/shared-builds.ts`). After
+the sync a command that fails does not stop the card; before the checks it is
+a red check like any other.
 
 ## The push
 

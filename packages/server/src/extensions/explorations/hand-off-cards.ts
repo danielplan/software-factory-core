@@ -23,6 +23,11 @@ import {
   isHandOffLabel,
   UNFINISHED_LABEL,
 } from "../../cards/cards.ts";
+import {
+  type OwnerCheck,
+  readyOrHold,
+  type Waiting,
+} from "../../cards/readiness.ts";
 
 type Wanted = {
   title: string;
@@ -76,6 +81,41 @@ async function filledIn(
   return { number: earlier, url };
 }
 
+// The card of a hand-off (hand-off-cards.ts): made in To do and marked,
+// the mark that it is not finished taken off last. The card is remembered
+// on the exploration (the first of its `partCards`) the moment it is made,
+// before it goes on the board, so a hand-off that fails in between carries
+// on with that card when tried again, never making a second one; one an
+// exploration of a Backlog issue fills in is that issue. Cards an earlier
+// try made as a split's other parts are closed as replaced by this one.
+export async function handedOffCard(
+  store: KobbleStore,
+  cards: Cards,
+  exploration: Exploration,
+  text: string,
+  check: OwnerCheck | undefined,
+): Promise<{
+  card: { number: number; url: string };
+  waits: Waiting;
+}> {
+  const card = await startedCard(store, cards, exploration, {
+    title: exploration.title,
+    text,
+    stage: "todo",
+    index: 0,
+  });
+  await replacedLeftovers(store, cards, exploration, {
+    first: card.number,
+    count: 1,
+  });
+  const waits = await finishedCards(
+    cards,
+    [{ number: card.number, text }],
+    check,
+  );
+  return { card, waits };
+}
+
 // The cards an earlier try made beyond the `count` wanted now: closed as
 // not planned, replaced by the hand-off's first card (a note on both),
 // their hand-off marks taken off, and taken off the board; then forgotten.
@@ -104,14 +144,22 @@ export async function replacedLeftovers(
   }
 }
 
-// The hand-off of these cards is finished: in To do, the mark off.
+// The hand-off of these cards is finished: each in To do, the mark off,
+// unless its plan still leaves a decision to the owner (readiness.ts): that
+// card waits in the backlog with the question, and is told here.
 export async function finishedCards(
   cards: Cards,
-  numbers: number[],
-): Promise<void> {
-  for (const number of numbers) await cards.move(number, "todo");
-  for (const number of numbers)
+  handed: { number: number; text: string }[],
+  check?: OwnerCheck,
+): Promise<Waiting> {
+  const waits: Waiting = [];
+  for (const { number, text } of handed) {
+    const question = await readyOrHold(cards, number, text, check);
+    if (question) waits.push({ number, question });
+  }
+  for (const { number } of handed)
     await cards.removeLabels?.(number, [UNFINISHED_LABEL]);
+  return waits;
 }
 
 // The hand-off's cards remembered on the exploration, read again each

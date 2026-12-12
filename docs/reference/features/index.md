@@ -13,10 +13,12 @@ checked and what is open. Test files named without a folder are in
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------- | ------------------- |
 | [The Factory](factory.md)                                       | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                   | Factory        | `#build`            |
 | [Stuck and paused cards](stuck-and-paused-cards.md)             | Stuck, Pause, Resume, Take it back, Close card                                                 | Factory        | `#build`            |
+| [Ready cards](ready-cards.md)                                   | A card is Ready only when no owner decision is left: the readiness check at agree time         | Factory        | `#build`            |
 | [When GitHub hiccups](github-hiccups.md)                        | Trying again, the ten-minute pause, opening only the pull request next time                    | Factory        | `#build`            |
 | [Merging](merging.md)                                           | Merge, Merge all, Merge by itself, a clash settled by the builder                              | Factory        | `#build`            |
 | [The builder's checks](factory-checks.md)                       | How a card's checks run, again after a fix, and what a refused push says                       | Factory        | `#build`            |
 | [Explorations](explorations.md)                                 | Doodle, the whiteboard, the hand-off card                                                      | Explorations   | `#explore`          |
+| [What you'll get](what-you-will-get.md)                         | Before a hand-off, the expected result and the few choices that change it, with one press      | Explorations   | `#explore/<id>`     |
 | [The Expert does its point](expert-does.md)                     | Do it, the Expert's own changes on the board, their label, Keep and Undo                       | Explorations   | `#explore/<id>`     |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                               | Explorations   | `#explore/<id>`     |
 | [Prototypes and made-up worlds](prototypes.md)                  | Tinker, variants and states, the shared made-up data                                           | Explorations   | `#explore/<id>`     |

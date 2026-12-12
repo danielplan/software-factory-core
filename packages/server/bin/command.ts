@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { findFactory, projectOf } from "@software-factory/core";
+import { findFactory, projectOf, WarmClaude } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 import { cardCommand } from "../src/cards/command.ts";
@@ -33,8 +33,18 @@ const modules = [...KOBBLE_MODULES, ...addOnModules()];
 const extensions = modules.map((module) => module.extension);
 
 // The board's cards, for the coding agents: answered here, then done.
-if (process.argv[2] === "card")
-  process.exit(await cardCommand(process.argv.slice(3), modules));
+if (process.argv[2] === "card") {
+  const claude = new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
+  const code = await cardCommand(
+    process.argv.slice(3),
+    modules,
+    process.cwd(),
+    (line) => process.stdout.write(`${line}\n`),
+    claude,
+  );
+  claude.stop();
+  process.exit(code);
+}
 
 // The running factory, used by the owner's own assistant: answered here.
 if (process.argv[2] === "kobble")

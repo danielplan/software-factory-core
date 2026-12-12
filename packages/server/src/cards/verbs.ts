@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import type { ParseArgsOptionsConfig } from "node:util";
 
+import type { Claude } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { Refused } from "../refused.ts";
@@ -15,6 +16,7 @@ import {
   stageNamed,
   stageWord,
 } from "./cards.ts";
+import { ownerCheck, readyOrHold } from "./readiness.ts";
 
 type Out = (line: string) => void;
 
@@ -33,6 +35,9 @@ export type Context = {
   // Who is signed in to the factory's code host here; null when nobody is
   // (or the host has no sign-in).
   signedIn: () => Promise<string | null>;
+  // Reads a plan for what is still the owner's to decide (readiness.ts);
+  // none: a plan agreed goes straight to ready.
+  claude: Claude | null;
   out: Out;
 };
 
@@ -155,7 +160,10 @@ export const VERBS: Record<string, Verb | undefined> = {
   agree: {
     usage: `software-factory card agree <number> --plan-file <file> [--prototype <branch>]
                                              the plan the owner agreed to, into the card,
-                                             which moves to ready for the factory's builder`,
+                                             which moves to ready for the factory's builder,
+                                             unless the plan still leaves a decision to
+                                             the owner: then the question goes on the card,
+                                             which waits in the backlog for the answer`,
     options: {
       "plan-file": { type: "string" },
       prototype: { type: "string" },
@@ -169,11 +177,12 @@ export const CARD_USAGE = Object.values(VERBS)
   .join("\n");
 
 // The owner agreed: the plan (with its prototype's branch, pushed, and who
-// agreed when) goes into the card, which moves to ready.
+// agreed when) goes into the card, which moves to ready, unless the plan
+// still leaves a decision to the owner (readiness.ts).
 async function agree(
   number: number,
   options: Options,
-  { cards, project, signedIn, out }: Context,
+  { cards, project, signedIn, claude, out }: Context,
 ): Promise<void> {
   const file = options["plan-file"];
   if (!file) throw new Refused("Give the agreed plan: --plan-file <file>.");
@@ -197,9 +206,16 @@ async function agree(
       `**Agreed by:** ${who ?? "the owner"}, ${date}.`,
     ].join("\n"),
   );
-  await cards.move(number, "todo");
+  const question = await readyOrHold(
+    cards,
+    number,
+    plan,
+    claude ? ownerCheck(claude, project) : undefined,
+  );
   out(
-    `#${String(number)} has its agreed plan and is ready: the factory's builder takes it from there.`,
+    question
+      ? `#${String(number)} has its agreed plan but is not ready: it leaves a decision to the owner. The question is on the card, which waits in the backlog for the answer:\n${question}`
+      : `#${String(number)} has its agreed plan and is ready: the factory's builder takes it from there.`,
   );
 }
 

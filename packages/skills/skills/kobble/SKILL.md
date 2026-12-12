@@ -45,7 +45,15 @@ Then give the owner the exploration's page link and carry on there or through th
   npx software-factory card agree <number> --plan-file <plan>
   ```
 
-  The plan is short: what to build, what not, the checks, the decisions with why. Look on the board first for a card that already covers it (`card list`).
+  The plan is short: what to build, what not, the checks, the decisions with why.
+  Before you agree it, show the owner **what they will get**:
+  two to four lines of what they will see and be able to do when it is done, in the product's own words, not the plan.
+  Then show the picks you made for them: the lines that pass one test, would another reasonable choice change what they see or get?
+  At most three, each with your pick and one plain line why; they confirm all with one answer, or change one.
+  Code structure, naming, tests and internals stay proposed in the plan and are not asked.
+  Nothing like that open: no question, just the result in a line.
+  Agree the card only after that.
+  Look on the board first for a card that already covers it (`card list`).
 
 - **From an exploration:** `npx software-factory kobble hand-off X-7`, on the owner's go.
 

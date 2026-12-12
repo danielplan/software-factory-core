@@ -19,6 +19,11 @@ import type { Check, Shell } from "./checks.ts";
 // What was installed, kept beside the packages: the lock file's hash.
 const INSTALLED = ".factory-installed";
 
+// The folder with the lock file nearest to the product: its own, else the
+// copy's top; undefined when there is none.
+export const lockHome = (copy: string, folder: string) =>
+  [folder, copy].find((f) => existsSync(join(f, "package-lock.json")));
+
 const lockHash = (home: string) =>
   createHash("sha256")
     .update(readFileSync(join(home, "package-lock.json")))
@@ -38,9 +43,7 @@ export async function installIfStale(
   shell: Shell,
   again = false,
 ) {
-  const home = [folder, copy].find((f) =>
-    existsSync(join(f, "package-lock.json")),
-  );
+  const home = lockHome(copy, folder);
   if (!home) return { ok: true, output: "" };
   const lock = lockHash(home);
   const stamp = join(home, "node_modules", INSTALLED);
