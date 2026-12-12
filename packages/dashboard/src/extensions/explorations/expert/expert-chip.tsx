@@ -37,8 +37,7 @@ export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
     );
   };
   const about =
-    problem ??
-    (shown ? t("expert.switch.on") : t("expert.switch.off"));
+    problem ?? (shown ? t("expert.switch.on") : t("expert.switch.off"));
   return (
     <Tooltip>
       <TooltipTrigger asChild>

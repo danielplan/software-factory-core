@@ -59,8 +59,7 @@ export function BasedOn({
         {rule && <p>{rule.says}</p>}
         {rule && why && (
           <p>
-            <span className="font-semibold">{t("expert.whyHere")}</span>{" "}
-            {why}
+            <span className="font-semibold">{t("expert.whyHere")}</span> {why}
           </p>
         )}
         {!rule && <p>{why}</p>}

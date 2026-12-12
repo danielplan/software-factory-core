@@ -17,8 +17,7 @@ export function ExpertThinking() {
   const { asked } = useExpertAsk();
   let what = t("expert.thinking");
   if (asked?.thing === "board") what = t("expert.lookingBoard");
-  else if (asked?.title)
-    what = t("expert.lookingAt", { title: asked.title });
+  else if (asked?.title) what = t("expert.lookingAt", { title: asked.title });
   return (
     <div
       role="status"

@@ -29,10 +29,7 @@ export function HouseRulesCard() {
   };
   useEffect(read, []);
   return (
-    <Topic
-      title={t("expert.rules.title")}
-      about={t("expert.rules.about")}
-    >
+    <Topic title={t("expert.rules.title")} about={t("expert.rules.about")}>
       {problem && <p className="text-[13px] text-destructive">{problem}</p>}
       {rules && <HouseRulesList rules={rules} onChanged={read} />}
     </Topic>

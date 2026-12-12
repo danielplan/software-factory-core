@@ -63,6 +63,25 @@ Undo from the label. Tidy up goes away; Leave it and Why? stay.
 - Preview of a prototype screen (a drawing's screen form).
 - Undo of a prototype change through its version history.
 
+## What was built and checked
+
+All five stages are built (core records, server, guides and decision, page,
+docs). Checked: `expert-does.test.ts` (7 cases with `expert-decides.test.ts`),
+`expert.test.ts`, `expert-in-flow.test.ts`, the core conversation test, the
+dashboard's i18n test, type checks, lint, knip, borders, duplicates, size.
+
+**Not done, and why:** no browser test. The page's package has no Playwright
+harness (its blueprint lists that as a difference from the kit), and adding one
+is its own card. The journey was walked by hand in the browser against a demo
+project with made-up Expert points (Do it itself needs a real Claude, which
+the factory's copy does not have): open point with preview and Do it · Leave it ·
+Why?, the steps ticking, the quiet line, the label opened with Keep and Undo.
+Undo and Keep through the real routes are covered by the server tests.
+
+![The board with labels, and the chat with points](runs/issue-425-board-and-chat.png)
+![An open point: what I'd change, preview, Do it](runs/issue-425-point-open.png)
+![A label opened: what it did, See the point, Keep, Undo](runs/issue-425-label-open.png)
+
 ## Handoff
 
-(Written at the end of each session.)
+Nothing left in the plan.

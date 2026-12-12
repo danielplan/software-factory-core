@@ -84,8 +84,7 @@ export function AskExpert({
       )}
       <Face size={20} busy={looking} />
       {looking && t("expert.looking")}
-      {!looking &&
-        (about ? t("expert.ask") : t("expert.askAll"))}
+      {!looking && (about ? t("expert.ask") : t("expert.askAll"))}
     </button>
   );
 }

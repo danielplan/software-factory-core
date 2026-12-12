@@ -10,7 +10,7 @@
 // things on the board · Show". Its answer when asked (@Expert) or to Why? is
 // a short message quoting what it answers.
 
-import { Check, ChevronDown, Hand, Undo2 } from "lucide-react";
+import { Check, ChevronDown, Hand, Loader, Undo2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -105,7 +105,7 @@ function RaisedHand({
             raised ? "hover:bg-[#efe9fd]" : "hover:bg-wash",
           )}
         >
-          <HandOrDone raised={raised} />
+          <HandOrDone raised={raised} working={working} />
           <span
             className={cn(
               "min-w-0 flex-1",
@@ -138,8 +138,19 @@ function RaisedHand({
   );
 }
 
-// A raised hand, waving as it comes in; once decided, a check.
-function HandOrDone({ raised }: Readonly<{ raised: boolean }>) {
+// A raised hand, waving as it comes in; while it works, a spinner; once
+// decided, a check.
+function HandOrDone({
+  raised,
+  working,
+}: Readonly<{ raised: boolean; working: boolean }>) {
+  if (working)
+    return (
+      <Loader
+        aria-hidden
+        className="size-3.5 flex-none text-muted-foreground motion-safe:animate-spin"
+      />
+    );
   if (!raised) return <Check aria-hidden className="size-3.5 flex-none" />;
   return (
     <Hand
@@ -159,9 +170,7 @@ function useTitle(page: ExplorationPage, point: Point): string {
   if (point.asked) return t("expert.handAsked");
   if (point.prototype) return t("expert.hand");
   const on = page.board.things.find((one) => one.id === point.on);
-  return on?.kind === "choice"
-    ? t("expert.handChoice")
-    : t("expert.handPlain");
+  return on?.kind === "choice" ? t("expert.handChoice") : t("expert.handPlain");
 }
 
 // The point, opened: the problem in one line, what the Expert would change
