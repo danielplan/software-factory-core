@@ -66,6 +66,16 @@ needs and chat words in the dashboard, lint, types, dead code.
 Not checked: the card in a browser with a real Doodle turn (it needs the
 owner's AI key).
 
+## Refactor review
+
+Reviewed the whole diff against its callers: the hold (`planGap`,
+`heldByPlan`), the `result` question (`resultOf`, `agreeShown`), the page's
+twin of `planGap` in `hand-off-needs.ts` (the same pattern the page already
+had, kept in step by `hand-off-needs.test.ts`), the three call sites of
+`missingWords`, and the size of every touched file (none grew past a limit).
+No worthwhile change: no duplicated rule beyond that existing pattern, no
+unused export (knip is clean), no new library. Nothing changed in this step.
+
 ## Later
 
 - The spec writer for an exploration with no plan card
