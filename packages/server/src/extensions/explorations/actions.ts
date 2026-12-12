@@ -28,11 +28,8 @@ import {
 } from "./later.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
-import {
-  finishedCards,
-  replacedLeftovers,
-  startedCard,
-} from "./hand-off-cards.ts";
+import { handedOffCard } from "./hand-off-cards.ts";
+import type { OwnerCheck } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
@@ -182,7 +179,10 @@ export async function handOff(
   // kept for later).
   if (more.split) {
     more.onCard?.();
-    return handOffSplit(store, connected, exploration, written, agreed?.key);
+    return handOffSplit(store, connected, exploration, written, {
+      prototype: agreed?.key,
+      ready: more.ready,
+    });
   }
   const later = keepForLater(
     store,
@@ -196,7 +196,13 @@ export async function handOff(
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
-  const card = await handedOffCard(store, connected, exploration, text);
+  const { card, waits } = await handedOffCard(
+    store,
+    connected,
+    exploration,
+    text,
+    more.ready,
+  );
   store.saveHandoff(
     id,
     `# ${exploration.title}\n\n${text}\n\nHanded off as #${String(card.number)}.\n`,
@@ -207,8 +213,13 @@ export async function handOff(
     status: "handed-off",
     work: card.number,
   });
-  const { estimate } = written;
-  return { later: false, issue: card.number, url: card.url, estimate };
+  return {
+    later: false,
+    issue: card.number,
+    url: card.url,
+    estimate: written.estimate,
+    ...(waits.length > 0 ? { waits } : {}),
+  };
 }
 
 type HandOffMore = {
@@ -226,6 +237,9 @@ type HandOffMore = {
   onCard?: () => void;
   // Kept for later with parts: handed off as their cards (split.ts).
   split?: boolean;
+  // Reads a card's plan for what the owner still has to decide: such a card
+  // waits in the backlog with the question, not in To do (readiness.ts).
+  ready?: OwnerCheck;
 };
 
 // The spec kept for later, when the board's agreement is still the same;
@@ -333,33 +347,6 @@ function madeToHandOff(
 
 function agreedOf(made: Made | undefined): string {
   return made ? `${made.key}/${chosenVariant(made)?.key ?? ""}` : "";
-}
-
-// The card of a hand-off (hand-off-cards.ts): made in To do and marked,
-// the mark that it is not finished taken off last. The card is remembered
-// on the exploration (the first of its `partCards`) the moment it is made,
-// before it goes on the board, so a hand-off that fails in between carries
-// on with that card when tried again, never making a second one; one an
-// exploration of a Backlog issue fills in is that issue. Cards an earlier
-// try made as a split's other parts are closed as replaced by this one.
-async function handedOffCard(
-  store: KobbleStore,
-  cards: Cards,
-  exploration: Exploration,
-  text: string,
-): Promise<{ number: number; url: string }> {
-  const card = await startedCard(store, cards, exploration, {
-    title: exploration.title,
-    text,
-    stage: "todo",
-    index: 0,
-  });
-  await replacedLeftovers(store, cards, exploration, {
-    first: card.number,
-    count: 1,
-  });
-  await finishedCards(cards, [card.number]);
-  return card;
 }
 
 // The exploration's title or idea, as the kobold names it.

@@ -22,6 +22,11 @@ import {
   startedCard,
 } from "./hand-off-cards.ts";
 import { partText } from "./parts.ts";
+import type { OwnerCheck } from "../../cards/readiness.ts";
+
+// The agreed prototype's branch, and the reading of each part's plan for
+// what the owner still has to decide (readiness.ts).
+type SplitMore = { prototype?: string; ready?: OwnerCheck };
 
 // Handed off split: the parts' cards, made in the backlog, each waiting
 // for the one before, then put in To do (so the builder never sees one in
@@ -38,14 +43,18 @@ async function handOffParts(
   cards: Cards,
   exploration: Exploration,
   kept: Written,
-  prototype: string | undefined,
-): Promise<{ number: number; url: string }[]> {
+  { prototype, ready }: SplitMore,
+): Promise<{
+  made: { number: number; url: string }[];
+  waits: { number: number; question: string }[];
+}> {
   const parts = kept.parts ?? [];
   if (parts.length < 2)
     throw new Refused(
       `${exploration.id} has no parts to split it into: the spec writer kept it as one card. Hand it off as one card, or keep exploring to make it smaller.`,
     );
   const made: { number: number; url: string }[] = [];
+  const texts: string[] = [];
   for (const [index, part] of parts.entries()) {
     const written: Written = {
       spec: partText(part, index, parts, kept.spec),
@@ -58,6 +67,7 @@ async function handOffParts(
       index,
     });
     made.push(card);
+    texts.push(written.spec);
   }
   for (const [index, card] of made.entries()) {
     const before = made[index - 1];
@@ -70,8 +80,12 @@ async function handOffParts(
       first,
       count: numbers.length,
     });
-  await finishedCards(cards, numbers);
-  return made;
+  const waits = await finishedCards(
+    cards,
+    made.map((card, at) => ({ number: card.number, text: texts[at] ?? "" })),
+    ready,
+  );
+  return { made, waits };
 }
 
 // The exploration handed off as its parts' cards, and closed: handoff.md
@@ -81,14 +95,14 @@ export async function handOffSplit(
   cards: Cards,
   exploration: Exploration,
   written: Written,
-  prototype: string | undefined,
+  more: SplitMore = {},
 ): Promise<HandedOff> {
-  const made = await handOffParts(
+  const { made, waits } = await handOffParts(
     store,
     cards,
     exploration,
     written,
-    prototype,
+    more,
   );
   const [first] = made;
   if (!first) throw new Refused(`${exploration.id} has no parts.`);
@@ -109,5 +123,6 @@ export async function handOffSplit(
     url: first.url,
     estimate: written.estimate,
     parts: made,
+    ...(waits.length > 0 ? { waits } : {}),
   };
 }

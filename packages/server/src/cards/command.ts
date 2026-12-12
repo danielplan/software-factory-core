@@ -8,7 +8,7 @@
 import { dirname } from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
-import { CORE_VERSION, findFactory } from "@software-factory/core";
+import { type Claude, CORE_VERSION, findFactory } from "@software-factory/core";
 
 import { codeHostFor } from "../code-host.ts";
 import { MISUSED, readOptions } from "../command-line.ts";
@@ -47,6 +47,9 @@ export async function cardCommand(
   out: Out = (line) => {
     process.stdout.write(`${line}\n`);
   },
+  // Reads a plan agreed for what the owner still has to decide (the card
+  // command in a terminal has the computer's Claude Code); none: no check.
+  claude: Claude | null = null,
 ): Promise<number> {
   if (args.includes("--version") || args.includes("-v")) {
     out(CORE_VERSION);
@@ -67,6 +70,7 @@ export async function cardCommand(
       cards,
       project,
       signedIn,
+      claude,
       out,
     });
     return 0;
