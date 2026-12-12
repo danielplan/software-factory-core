@@ -15,10 +15,8 @@ import {
   type Available,
   catchUpFlow,
   type Claude,
-  defineExtension,
   type FlowLine,
   type KobbleSignal,
-  orderFlow,
 } from "@software-factory/core";
 
 import type { NewSignal } from "../../../plugs/signals.ts";
@@ -28,9 +26,10 @@ import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
 import { sessionEnvOf } from "./copy-env.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
-import { FACTORY_FLOW } from "../flow-steps.ts";
-import { BuildRun, passedBeforeStop, readRuns } from "./build-runs.ts";
-import { type Outcome, type Walked, walkLine } from "./walk.ts";
+import { FACTORY_LINE } from "./factory-line.ts";
+import { BuildRun, recordedOf } from "./build-runs.ts";
+import { earlierRun, openingOnly } from "./only-pull-request.ts";
+import { type Walked, walkLine } from "./walk.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { changedFiles, FIX_ROUNDS, type Shell } from "./checks.ts";
@@ -84,6 +83,11 @@ export type JobsOptions = {
   now?: () => Date;
   // This factory's name (claim.ts), written in its starts.
   builder?: string;
+  // How a wait is made (the start's settling, the tries again when GitHub
+  // fails for a moment) and the clock a call's time is counted on, in ms;
+  // none: real ones. Tests give theirs.
+  wait?: (ms: number) => Promise<void>;
+  clock?: () => number;
 };
 
 // Where one job works: its lane's copy, and how many cards there are at once.
@@ -94,29 +98,6 @@ type Place = {
 };
 
 const BUILD_TIME_MS = 3 * 60 * 60_000;
-
-// How a step's outcome is kept in the card's run.
-function recordedOf(
-  outcome: Outcome,
-): ["passed" | "failed" | "stopped", string | null] {
-  if (outcome.kind === "pass") return ["passed", null];
-  if (outcome.kind === "fail") return ["failed", outcome.report];
-  if (outcome.kind === "stop") return ["stopped", outcome.text];
-  return [
-    "stopped",
-    outcome.why ?? "Left to the person working on it by hand.",
-  ];
-}
-
-// Factory's own line, when no other is given.
-const FACTORY_LINE = orderFlow([
-  defineExtension({
-    id: "factory",
-    name: "Factory",
-    about: "The board where work is built.",
-    flow: FACTORY_FLOW,
-  }),
-]);
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -186,44 +167,66 @@ export class Jobs {
     return this.options.now?.() ?? new Date();
   }
 
+  // What the build line is given as the jobs were given it, when set.
+  private passedOn() {
+    const { shell, mergeOnGreen, signals, builder, wait, clock } = this.options;
+    return {
+      ...(shell ? { shell } : {}),
+      ...(mergeOnGreen ? { mergeOnGreen } : {}),
+      ...(signals ? { signals } : {}),
+      ...(builder ? { me: builder } : {}),
+      ...(wait ? { wait } : {}),
+      ...(clock ? { clock } : {}),
+    };
+  }
+
   // The card's build line, step by step (walk.ts, build-line.ts).
   private async build(
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
   ): Promise<boolean> {
-    const passedBefore = this.options.runs
-      ? passedBeforeStop(readRuns(this.options.runs), card.number)
-      : [];
+    // The run before stopped only at opening the pull request, because
+    // GitHub did not answer: nothing but that is done now.
+    const { passedBefore, opening } = await earlierRun(
+      this.options.runs,
+      card,
+      at,
+    );
+    const record = this.options.runs
+      ? new BuildRun(this.options.runs, card.number, () => this.now())
+      : null;
     const line = new BuildLine({
       card,
       at,
       cards: this.options.cards,
       codeHost: this.options.codeHost,
       available: this.options.available,
-      ...(this.options.shell ? { shell: this.options.shell } : {}),
       onActivity,
       agent: (prompt, conversation, clashes) =>
         this.agent(card, at, prompt, onActivity, { conversation, clashes }),
       say: (text, note) => this.say(card.number, text, note),
       byHand: () => byHand(card, at, this.options.cards),
-      ...(this.options.mergeOnGreen
-        ? { mergeOnGreen: this.options.mergeOnGreen }
-        : {}),
-      ...(this.options.signals ? { signals: this.options.signals } : {}),
       now: () => this.now(),
       passedBefore,
-      ...(this.options.builder ? { me: this.options.builder } : {}),
+      ...this.passedOn(),
+      ...(opening ? { description: opening.description } : {}),
+      onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
-    const record = this.options.runs
-      ? new BuildRun(this.options.runs, card.number, () => this.now())
-      : null;
-    const walked = await this.walk(card, line, record);
-    if (walked === null) return false;
-    record?.finish();
-    if (walked.kind === "done" || walked.kind === "left") return line.reverted;
-    await this.notBuilt(card, at, walked);
-    return false;
+    try {
+      const walked = await this.walk(card, line, record, opening !== null);
+      if (walked === null) return false;
+      record?.finish();
+      if (walked.kind === "done" || walked.kind === "left")
+        return line.reverted;
+      await this.notBuilt(card, at, walked);
+      return false;
+    } catch (error) {
+      // However the job ends, its run does too (but for the owner's Pause,
+      // which goes on from the run: holds.ts).
+      if (!(error instanceof Held)) record?.finish();
+      throw error;
+    }
   }
 
   // The card's line, each step kept in its run. A step that throws ends the
@@ -235,16 +238,21 @@ export class Jobs {
     card: BoardCard,
     line: BuildLine,
     record: BuildRun | null,
+    opening: boolean,
   ): Promise<Walked | null> {
     try {
-      return await walkLine(this.flow(card), async (step, input) => {
-        // Paused: before the next step, so no step is cut short.
-        this.holds.step(card.number, step.name);
-        record?.begin(step.id);
-        const outcome = await line.run(step, input);
-        record?.end(...recordedOf(outcome));
-        return outcome;
-      });
+      const flow = this.flow(card);
+      return await walkLine(
+        opening ? openingOnly(flow) : flow,
+        async (step, input) => {
+          // Paused: before the next step, so no step is cut short.
+          this.holds.step(card.number, step.name);
+          record?.begin(step.id);
+          const outcome = await line.run(step, input);
+          record?.end(...recordedOf(outcome));
+          return outcome;
+        },
+      );
     } catch (caught) {
       const error = pauseOf(caught, this.now());
       const paused = error instanceof Paused || error instanceof Held;
