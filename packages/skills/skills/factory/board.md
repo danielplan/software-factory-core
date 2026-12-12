@@ -103,14 +103,7 @@ own working copy; it has its own settings files, made from the examples.
   Never search for a browser program or write your own browser scripts; if
   the browser tools are missing or the product does not start within a
   minute or two, say what you could not look at and carry on.
-- Stop only for a real problem, one that only the owner can solve: an
-  account, a purchase (not a key: name it under `setup`), a decision that changes scope, data or
-  what people see in a way the plan did not cover, something in the plan
-  that contradicts the code, or a change only an installed package can make
-  (its code is under `node_modules`, like the factory's own core): say
-  whose package it is. Size, effort and risk are not reasons to stop.
-- A decision the plan does not settle and that is cheap to change later:
-  decide it, write it into the run file with the reason, and carry on.
+- Stop only for a real problem that only the owner can solve, and decide the rest yourself: [stopping.md](stopping.md) says which is which.
 - When the plan lists steps, they are the order to build in, not places to
   stop. Build in small pieces that each keep the product working, and commit
   each piece once its checks pass.

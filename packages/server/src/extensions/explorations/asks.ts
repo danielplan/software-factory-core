@@ -8,15 +8,17 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { KobbleStore, Said } from "@software-factory/core";
+import type { KobbleStore, PlanCard, Said } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
+import { agreeLines, shapingLines } from "./card.ts";
 
 type Ask = NonNullable<Said["ask"]>;
+type Result = Extract<Ask, { kind: "result" }>;
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 
 // How many answers a quick question has, and how long each may be: short
@@ -33,6 +35,44 @@ function wrapOf(wrapped: Wrapped): Wrap {
   const open = wrapped.open.map((one) => one.trim()).filter(Boolean);
   const next = wrapped.next?.trim();
   return { open, ...(next ? { next } : {}) };
+}
+
+// What you'll get (decision 0075): 2 to 4 lines, in the product's own
+// words, and up to three picks.
+export const RESULT_LINES = { min: 2, max: 4, line: 160 };
+
+// The "What you'll get" card as kept under Doodle's message: the lines
+// Doodle gave, and a pick for each plan line that shapes the outcome and is
+// still only proposed (its text, Doodle's pick, and why). Refused with why
+// when it does not fit or nothing shapes the outcome (then there is nothing
+// to show: the result is said in Doodle's words).
+export function resultOf(result: string[], card: PlanCard | null): Result {
+  const lines = result.map((one) => one.trim()).filter(Boolean);
+  const picks = shapingLines(card).map((one) => ({
+    id: one.id,
+    title: one.text,
+    ...(one.why ? { why: one.why } : {}),
+  }));
+  const { min, max, line } = RESULT_LINES;
+  refuseAny({
+    ...(picks.length > 0
+      ? {}
+      : {
+          card: "Nothing shapes what the person gets: no line is marked shapes and still proposed, so there is nothing to show; say the result in your words.",
+        }),
+    ...(lines.length < min || lines.length > max
+      ? { result: `give ${String(min)} to ${String(max)} lines` }
+      : {}),
+    ...(lines.some((one) => one.length > line)
+      ? { line: `each line at most ${String(line)} letters` }
+      : {}),
+  });
+  return {
+    id: `ask-${randomUUID().slice(0, 8)}`,
+    kind: "result",
+    result: lines,
+    picks,
+  };
 }
 
 // What Doodle gives the `ask` tool.
@@ -99,6 +139,8 @@ function confirmOf(id: string, asked: Asked): Ask {
 // "no visible output" nudge after it means.
 export const ASK_SHOWN =
   "It shows under your answer, to tap. Do not list the answers in your words; end your answer now and wait for theirs. If you are then told your response had no visible output: your words and this question were shown; end with one short line, without asking again or saying it may not have shown.";
+export const RESULT_SHOWN =
+  "What you'll get shows under your answer, with the picks and Looks right. Do not list them again in your words; end your answer now and wait for the team: the hand-off waits until they pressed Looks right.";
 export const ASKED_ALREADY =
   "You asked this already in this answer: it is shown under your message, and the team saw your words. Do not ask again or apologise; end with one short line.";
 
@@ -117,6 +159,7 @@ function sameAsk(one: Ask, other: Ask): boolean {
 // The words Doodle's message carries when it said nothing beside the
 // question.
 export function askWords(ask: Ask): string {
+  if (ask.kind === "result") return ask.result.join("\n");
   return ask.kind === "answers" ? ask.question : ask.statement;
 }
 
@@ -137,11 +180,19 @@ export function answerAsk(
   if (!ask) throw new Refused("There is no such question in this chat.");
   if (ask.answered) throw new Refused("This question was answered already.");
   checkPicked(ask, picked);
+  // Looks right: the lines it showed are agreed (never any the team did not
+  // see: only those still proposed).
+  if (ask.kind === "result") agreeShown(on.store, on.exploration, ask);
   answered(on, (one) => one.id === id, { picked });
 }
 
+function agreeShown(store: KobbleStore, id: string, ask: Result): void {
+  const card = store.card(id);
+  if (card) store.saveCard(id, agreeLines(card, ask.picks));
+}
+
 function checkPicked(ask: Ask, picked: string[]): void {
-  if (ask.kind === "confirm") {
+  if (ask.kind !== "answers") {
     if (picked.length !== 1 || picked[0] !== "yes")
       throw new Refused("A statement is confirmed with yes.");
     return;
@@ -207,6 +258,15 @@ export class Asking {
     if (kept && sameAsk(kept.ask, ask)) return ASKED_ALREADY;
     this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
     return ASK_SHOWN;
+  }
+
+  // The `show_result` tool: What you'll get, kept for the answer being
+  // written, as a quick question is (a second one takes the first one's
+  // place).
+  result(id: string, result: string[]): string {
+    const ask = resultOf(result, this.on.store().card(id));
+    this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
+    return RESULT_SHOWN;
   }
 
   // The `wrap_up` tool: kept for the answer being written.

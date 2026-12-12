@@ -82,3 +82,31 @@ test("a prototype never made is left out, as the server leaves it out", () => {
     "something",
   );
 });
+
+test("a line that shapes what the person gets, still proposed, waits for Doodle to show it", () => {
+  const line = (fields: { shapes?: boolean; agreed?: boolean }) => ({
+    id: "l-1",
+    text: "A line",
+    agreed: false,
+    ...fields,
+  });
+  const card = (uiux: ReturnType<typeof line>[]) => ({
+    product: [line({ agreed: true })],
+    uiux,
+    tech: [line({})],
+    testing: [],
+  });
+  const shaping = card([line({ shapes: true })]);
+  assert.equal(handOffMissing([], [], shaping), "shaping");
+  // Also with an agreed prototype: the plan's lines are shown first.
+  assert.equal(
+    handOffMissing([prototype({ agreed: true })], [], shaping),
+    "shaping",
+  );
+  // Agreed, or only internal: no question.
+  assert.equal(
+    handOffMissing([], [], card([line({ shapes: true, agreed: true })])),
+    null,
+  );
+  assert.equal(handOffMissing([], [], card([line({})])), null);
+});

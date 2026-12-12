@@ -6,10 +6,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import {
-  addProduct,
   CORE_VERSION,
   createFactoryFolder,
-  defineKit,
   releaseOf,
   saveCompany,
 } from "@software-factory/core";
@@ -27,13 +25,9 @@ import {
 } from "../src/project-files.ts";
 import { companyOf } from "../src/upgrade/migrations.ts";
 import { upgradeFactory } from "../src/upgrade/upgrade.ts";
-import {
-  checkFormatHere,
-  type Shell,
-  verifyHere,
-  verifyPushed,
-} from "../src/verify-command.ts";
+import { checkFormatHere, verifyHere } from "../src/verify-command.ts";
 import { writeCompany } from "../src/write-factory.ts";
+import { factoryWithProducts, kit, said } from "./products-stage.ts";
 
 // The project files the core owns, written the same way in every factory:
 // lefthook.yml whole, taking in the team's own factory/hooks.yml, and the
@@ -255,49 +249,6 @@ test("a package.json that cannot be read is said, not taken for the core's", () 
   ]);
 });
 
-const kit = defineKit({
-  id: "web",
-  name: "Web",
-  about: "A stand-in.",
-  kind: "web",
-  commands: { verify: "npm run kit-verify" },
-});
-
-function factoryWithProducts() {
-  const project = mkdtempSync(join(tmpdir(), "checked-"));
-  const root = join(project, "factory");
-  createFactoryFolder(root, { name: "Shop" }, templates);
-  const product = (id: string, commands: Record<string, string>) => {
-    const folder = join(project, id);
-    mkdirSync(folder);
-    addProduct(root, { id, name: id, kind: "web", folder, commands });
-    return folder;
-  };
-  const app = product("app", { verify: "npm run verify" });
-  const server = product("server", {});
-  const plain = product("plain", {});
-  writeFileSync(
-    join(app, "package.json"),
-    JSON.stringify({ scripts: { "format:check": "prettier --check ." } }),
-  );
-  writeFileSync(join(server, "package.json"), "not json");
-  return { project, app, server, plain };
-}
-
-function said(
-  check: (out: (line: string) => void, shell: Shell) => number,
-  fails: string[] = [],
-) {
-  const ran: string[] = [];
-  const lines: string[] = [];
-  const shell = (command: string, cwd: string) => {
-    ran.push(`${cwd.split(/[\\/]/).pop() ?? ""}: ${command}`);
-    return !fails.includes(command);
-  };
-  const code = check((line) => lines.push(line), shell);
-  return { code, ran, said: lines.join("\n") };
-}
-
 test("verify runs each product's verify command, or only those of the products the files are in", () => {
   const { project, app } = factoryWithProducts();
   const all = said((out, shell) => verifyHere(project, [], [kit], out, shell));
@@ -388,60 +339,6 @@ test("the checks run for real, in the product's folder, and a failing one fails 
     1,
   );
   assert.match(lines.join("\n"), /✗ app:/);
-});
-
-test("before a push, verify checks only the products the commits no remote has yet change", () => {
-  const { project } = factoryWithProducts();
-  const git = (...args: string[]) =>
-    execFileSync(GIT, args, { cwd: project, encoding: "utf8" }).trim();
-  const remote = mkdtempSync(join(tmpdir(), "remote-"));
-  execFileSync(GIT, ["init", "-q", "--bare", remote]);
-  git("init", "-q", "-b", "main");
-  git("config", "user.email", "factory@example.com");
-  git("config", "user.name", "Factory");
-  git("add", "-A");
-  git("commit", "-qm", "The products");
-  git("remote", "add", "origin", remote);
-  git("push", "-q", "origin", "main");
-  git("switch", "-qc", "change");
-  writeFileSync(join(project, "app", "page.ts"), "export {};\n");
-  git("add", "-A");
-  git("commit", "-qm", "A page");
-  const sha = git("rev-parse", "HEAD");
-  const zeros = "0".repeat(40);
-  const pushed = said((out, shell) =>
-    verifyPushed(
-      project,
-      `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
-      [kit],
-      out,
-      { shell },
-    ),
-  );
-  assert.equal(pushed.code, 0);
-  assert.deepEqual(pushed.ran, ["app: npm run verify"]);
-  // The commit the factory has just checked is not checked again.
-  const checked = said((out, shell) =>
-    verifyPushed(
-      project,
-      `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
-      [kit],
-      out,
-      { shell, checked: sha },
-    ),
-  );
-  assert.deepEqual([checked.code, checked.ran], [0, []]);
-  // A branch deleted, or nothing pushed: nothing to check.
-  const deleted = said((out, shell) =>
-    verifyPushed(
-      project,
-      `(delete) ${zeros} refs/heads/old ${sha}\n`,
-      [kit],
-      out,
-      { shell },
-    ),
-  );
-  assert.deepEqual([deleted.code, deleted.ran], [0, []]);
 });
 
 test("the core's prepare script finishes where the project is installed without git, as on a server", () => {

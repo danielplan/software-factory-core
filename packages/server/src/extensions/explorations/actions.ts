@@ -292,10 +292,7 @@ export function prototypeToHandOff(
   unmade: string[] = [],
   plan: PlanGap | null = "empty",
 ): Made | undefined {
-  if (plan === "questioned")
-    throw new Refused(
-      "Doodle has not answered what the team asked about in the plan yet.",
-    );
+  heldByPlan(plan);
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );
@@ -313,6 +310,20 @@ export function prototypeToHandOff(
       "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
     );
   return undefined;
+}
+
+// A plan line the team asked about that Doodle has not answered, or one
+// that shapes what the person gets and the team has not agreed (decision
+// 0075): the hand-off waits, with or without a prototype.
+function heldByPlan(plan: PlanGap | null): void {
+  if (plan === "questioned")
+    throw new Refused(
+      "Doodle has not answered what the team asked about in the plan yet.",
+    );
+  if (plan === "shaping")
+    throw new Refused(
+      "Lines that change what the person gets are still only proposed: show the team what they will get and these choices first (show_result), then hand off once they pressed Looks right.",
+    );
 }
 
 // The agreed prototype, refused while its variant is still to be chosen.
