@@ -171,3 +171,35 @@ finish path, the recovery and the words, and the page reuses the one step
 component. Nothing worth changing without new behaviour; no library fits
 (plain records, no framework job). Left as it is: `prototypeDone` is the
 longest method but each part (mark, unlabel, finish) is used only there.
+
+## Result (feature check, round 2)
+
+**Both changes are made.** A point left on `doing` when the server stopped is
+settled at start (`expert-recover.ts`): open again with what it did, or done
+with its quiet line when all its steps were over. A Tinker change that failed
+now shows "Tinker could not change the prototype …" with a warning mark (in
+English, Italian and German), carries no label, is not counted in the chat's
+quiet line or in what Doodle is told, and the point goes back to open to try
+again. Tests for both pass (`expert-recover`, `expert-decides`,
+`expert-does`, `expert-in-flow`, core `conversation`: 17 of 17).
+
+**What was built:** an Expert point says in one sentence what it would change
+(with a preview for a diagram); Do it · Leave it · Why?; on Do it the Expert
+works with the board's tools and Tinker, its steps tick off on the point, one
+quiet line with Show, a label on each thing with Keep and Undo; Tidy up and
+"Passed on to fix" are gone.
+
+**How to try it (needs the owner's key):** raise or open an Expert point with a
+change, press Do it, watch the steps, open the label on the board, press Undo
+(the point then shows "Undone"); try it on a prototype point and see the label
+with Keep only.
+
+**What I did not check:** the running product, in this round either: my prompt
+gave no address for the copy's products and I may not look for servers, so I
+took no screenshots of my own (the builder's three above are the ones). I
+read the diff and ran the tests above instead.
+
+### Later
+
+- Undo and the preview of a prototype change; no browser test for the page
+  (its package has no harness yet).
