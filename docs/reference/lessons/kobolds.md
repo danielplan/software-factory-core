@@ -74,3 +74,19 @@
   Planning stage and a planner kobold, so an idea thought through in an
   exploration was planned again on its card. Keep: thinking happens in explorations; a card in To do is the
   go-ahead ([decision 0002](../../decisions/0002-no-planning-stage.md)).
+- **A short GitHub outage ended runs and finished work.** A TLS handshake
+  timeout while taking a card stopped three runs milliseconds after they
+  started, and a server error when the pull request was created sent a
+  built, checked card back through every check. Keep: every call of the take
+  step and of opening the pull request goes through one helper that asks a
+  few times and then pauses the card, a pause at the pull request keeps the
+  checked commit so the next job only opens it, and a limit is counted on
+  the clock from the call, never from the timer's start
+  (`packages/server/src/extensions/factory/builder/code-host-calls.ts`,
+  `packages/server/src/time-limit.ts`; [card 431](../../../runs/issue-431-a-passing-github-error-no-longer-ends-a-run.md),
+  [when GitHub hiccups](../features/github-hiccups.md)). That a stale timer
+  caused the instant timeouts is a guess: they were not reproduced. Two
+  traps in the tests: a test that pauses a card must give the jobs a
+  `wait` that returns at once, or it really waits a minute; and a clock that
+  stands still gives two runs of a card the same start, so the second
+  replaces the first in `build-runs.json` (a run is kept by card and start).

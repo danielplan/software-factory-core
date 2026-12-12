@@ -149,3 +149,14 @@ follow the code and no migration is needed (nothing a company writes changes).
 - A call that exceeds its limit is not cancelled, only given up on, so a late
   answer from it is dropped; harmless here since opening finds a pull request
   GitHub made anyway.
+
+## Knowledge base
+
+- New page `docs/reference/features/github-hiccups.md` (listed in the
+  features index); the hiccup paragraph left `factory.md`, which the size
+  check does not let grow.
+- Lesson in `docs/reference/lessons/kobolds.md`: the outage, what is kept,
+  and two traps in tests. Uncertain: the stale-timer cause of the three
+  instant timeouts (not reproduced).
+- Later, a suggestion for the factory core: none beyond this card, which is
+  the core's own.
