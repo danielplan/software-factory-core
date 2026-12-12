@@ -19,7 +19,8 @@ import { templatesFolder } from "@software-factory/skills";
 import type { Cli } from "../src/github-cli.ts";
 import type { Fetcher } from "../src/extensions/jira/jira.ts";
 import type { Installable } from "../src/installables.ts";
-import { PAGE_HEADER, startServer } from "../src/app/server.ts";
+import { PAGE_HEADER } from "../src/app/presser.ts";
+import { startServer } from "../src/app/server.ts";
 import { Session } from "../src/session.ts";
 import {
   addOnModules,

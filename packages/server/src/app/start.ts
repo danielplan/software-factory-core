@@ -22,6 +22,7 @@ import { templateFolder } from "@software-factory/knowledge-base";
 import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { appToken } from "../app-token.ts";
+import { forgetRunning, keepRunning } from "../owner/running.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
 import { playwrightBrowser } from "../kobble/browser.ts";
@@ -116,7 +117,10 @@ export async function startWith(
     ...standIns,
   });
   opened.follow(changed);
-  const stop = stopper(session, claude, server);
+  const factory = join(options.project, FACTORY_FOLDER);
+  const stop = stopper(session, claude, server, () => {
+    forgetRunning(factory);
+  });
   const failed = await listening(server);
   if (failed !== null) {
     await stop();
@@ -125,11 +129,12 @@ export async function startWith(
   resumeParts(session, options.resume ?? []);
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
+  keepRunning(factory, port);
   return {
     ok: true,
     address: `http://localhost:${String(port)}`,
     port,
-    token: appToken(join(options.project, FACTORY_FOLDER)),
+    token: appToken(factory),
     stop,
   };
 }
@@ -209,8 +214,10 @@ function stopper(
   session: Session,
   claude: { stop?: () => void },
   server: Server,
+  forget: () => void,
 ): () => Promise<void> {
   return () => {
+    forget();
     // Claude Code goes even when something else would not stop cleanly: a
     // kobold left running would outlive the factory.
     try {

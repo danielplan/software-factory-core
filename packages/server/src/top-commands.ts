@@ -10,8 +10,9 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { CORE_VERSION, findFactory } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
-import { appToken } from "./app-token.ts";
+import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
+import { KOBBLE_USAGE } from "./owner/command.ts";
 import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
 import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
@@ -145,6 +146,16 @@ const COMMANDS = new Map<string, Command>([
     },
   ],
   [
+    "owner-token",
+    {
+      usage: `software-factory owner-token [--new]         the token the owner's own assistant on this computer uses to
+                                             press the page's buttons for them (--new: a new one)`,
+      options: { new: { type: "boolean" } },
+      answer: (from, _rest, out, values) =>
+        appTokenHere(from, values.new === true, out, OWNER_TOKEN_FILE),
+    },
+  ],
+  [
     "server",
     {
       usage: SERVER_USAGE,
@@ -169,13 +180,14 @@ const COMMANDS = new Map<string, Command>([
 ]);
 
 // The commands another file answers, with options of their own.
-const ANSWERED_ELSEWHERE = ["card", "prototype"];
+const ANSWERED_ELSEWHERE = ["card", "prototype", "kobble"];
 
 export const USAGE = [
   START.usage,
   ...[...COMMANDS.values()].map((command) => command.usage),
   CARD_USAGE,
   PROTOTYPE_USAGE,
+  KOBBLE_USAGE,
 ].join("\n");
 
 // Answers a command that ends here; its exit code, or null when the server
@@ -276,16 +288,22 @@ async function checkDocsHere(from: string, out: Out): Promise<number> {
   return faults.length > 0 ? 1 : 0;
 }
 
-// The factory's app token, for another program on this computer: kept, or
-// made anew with --new (the old one then stops working).
-function appTokenHere(from: string, renew: boolean, out: Out): number {
+// The factory's app token (another program on this computer) or owner
+// token (the owner's own assistant): kept, or made anew with --new (the old
+// one then stops working).
+function appTokenHere(
+  from: string,
+  renew: boolean,
+  out: Out,
+  kept?: string,
+): number {
   const factory = findFactory(from);
   if (!factory) {
     out("There is no factory here: run it in a project.");
     return 1;
   }
   // Only the token, so a script can take it as it is.
-  out(appToken(factory, renew));
+  out(appToken(factory, renew, kept));
   return 0;
 }
 
