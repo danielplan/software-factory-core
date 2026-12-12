@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Said } from "@software-factory/core";
-
+import { experts, type Factory, said, until } from "./expert-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The team presses Do it on the Expert's point and the Expert makes the
@@ -30,22 +29,8 @@ const LOOK = lookAt(POINT);
 const DIAGRAM =
   "flowchart LR\n  A[Fills the basket on the tram] --> B[Reminder at 8 pm]";
 
-type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 type Call = [string, Record<string, unknown>];
 
-async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
-  for (let tries = 0; tries < 500; tries++) {
-    const value = await read();
-    if (done(value)) return value;
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error("It never got there.");
-}
-
-const said = async (factory: Factory) =>
-  (await factory.settled("X-1")).talk.messages;
-const experts = (messages: Said[]) =>
-  messages.filter((one) => one.from === "expert");
 const thing = (factory: Factory, id: string) =>
   factory.store.board("X-1").things.find((one) => one.id === id);
 

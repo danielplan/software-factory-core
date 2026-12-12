@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Said } from "@software-factory/core";
-
 import {
   decisionsOf,
   houseRulesOf,
 } from "../src/extensions/explorations/expert-files.ts";
+import { experts, said, until } from "./expert-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with the Expert's points in the chat: Do it has the
@@ -47,22 +46,6 @@ const ANSWER = lookAt({
   ],
   rule: "WCAG 1.4.11",
 });
-
-type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
-
-async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
-  for (let tries = 0; tries < 500; tries++) {
-    const value = await read();
-    if (done(value)) return value;
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error("It never got there.");
-}
-
-const said = async (factory: Factory) =>
-  (await factory.settled("X-1")).talk.messages;
-const experts = (messages: Said[]) =>
-  messages.filter((one) => one.from === "expert");
 
 test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
   const factory = await explorationsFactory(
