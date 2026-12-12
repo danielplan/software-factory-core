@@ -1,32 +1,55 @@
-// The shared packages (the TypeScript package kit's products) built again
-// before the checks, when their code is not what they were last built from:
-// the products that use one check against its build, not its source, so
-// after main brought a change to it in, an old build fails them for nothing
-// (and a fix-checks round finds nothing to fix). A package is built with
-// its own build script, only when it has one.
+// The packages other products use, made ready before the checks (and before
+// the agent's turn): a product's own `prepare` command (its `product.json`),
+// else, for a shared package (the TypeScript package kit's products), its
+// build script. The products that use one check against its build, not its
+// source, so after main brought a change to it in, an old build, or none (a
+// copy made again), fails them for nothing and a fix-checks round finds
+// nothing to fix. It runs once for each version of the product's code: what
+// it was last run for is kept beside the copy's packages, so a copy made
+// again, whose packages are installed afresh, runs it again.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import {
   type Available,
   FACTORY_FOLDER,
   loadFactory,
+  type KnownProduct,
   run,
 } from "@software-factory/core";
 
 import type { CheckResult, Shell } from "./checks.ts";
 import { reportOf } from "./check-report.ts";
-import { installIfStale } from "./install.ts";
+import { installIfStale, lockHome } from "./install.ts";
+import { realShell } from "./shell.ts";
 
 const SHARED_KIND = "typescript-package";
 
-// What each package folder was last built from (its code's git tree), so
-// it is built again only when that changed.
-const builtFrom = new Map<string, string>();
+// What is kept beside the packages: for each product, the code its command
+// last ran for.
+const STAMPS = ".factory-prepared";
 
-// The shared packages whose code changed since their last build, built;
-// what failed, as a failed check's report ("" when none did).
+// A copy on the newest main, before any work: its packages follow main's
+// lock file, then the products' commands run (what fails there is a red
+// check later, not a stop here).
+export async function readyCopy(
+  copy: string,
+  tools: {
+    available: Available;
+    shell?: Shell;
+    onActivity: (line: string) => void;
+  },
+) {
+  const shell = tools.shell ?? realShell;
+  const installed = await installIfStale(copy, copy, shell);
+  if (installed.ok)
+    await buildShared(copy, tools.available, shell, tools.onActivity);
+  return installed;
+}
+
+// The products' commands that changed code needs, run; what failed, as a
+// failed check's report ("" when none did).
 export async function buildShared(
   copy: string,
   available: Available,
@@ -37,35 +60,53 @@ export async function buildShared(
   if ("problem" in loaded) return "";
   const failed: CheckResult[] = [];
   for (const product of loaded.products) {
-    if (product.kind !== SHARED_KIND || !hasBuild(product.folder)) continue;
+    const command = commandOf(product);
+    if (command === null) continue;
     const tree = await treeOf(copy, product.folder);
-    if (tree !== null && builtFrom.get(product.folder) === tree) continue;
-    const command = "npm run build";
+    const stamp = stampOf(copy, product);
+    if (tree !== null && readStamp(stamp) === tree) continue;
     const installed = await installIfStale(copy, product.folder, shell);
-    if (!installed.ok) {
-      failed.push({
-        name: product.name,
-        folder: product.folder,
-        command,
-        ...installed,
-      });
-      continue;
-    }
-    onActivity(
-      `Building ${product.name}, which other products use: ${command}`,
-    );
-    const built = await shell(product.folder, command);
-    if (built.ok) {
-      if (tree !== null) builtFrom.set(product.folder, tree);
+    const made = installed.ok
+      ? (onActivity(`Making ${product.name} ready: ${command}`),
+        await shell(product.folder, command))
+      : installed;
+    if (made.ok) {
+      if (tree !== null) writeStamp(stamp, tree);
     } else
       failed.push({
         name: product.name,
         folder: product.folder,
         command,
-        ...built,
+        ...made,
       });
   }
   return reportOf(failed);
+}
+
+// What makes the product ready: its own command, else a shared package's
+// build; null when nothing does.
+function commandOf(product: KnownProduct): string | null {
+  if (product.commands.prepare) return product.commands.prepare;
+  return product.kind === SHARED_KIND && hasBuild(product.folder)
+    ? "npm run build"
+    : null;
+}
+
+// Where the product's stamp is kept: a file beside the packages the copy
+// installed for it, so installing them afresh clears it.
+function stampOf(copy: string, product: KnownProduct): string {
+  const home = lockHome(copy, product.folder) ?? copy;
+  const name = relative(home, product.folder).split(sep).join("_");
+  return join(home, "node_modules", STAMPS, name || "top");
+}
+
+function readStamp(file: string): string | null {
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
+function writeStamp(file: string, tree: string): void {
+  mkdirSync(join(file, ".."), { recursive: true });
+  writeFileSync(file, tree);
 }
 
 function hasBuild(folder: string): boolean {
