@@ -33,6 +33,7 @@ command keeps its lines of help and the options it knows.
 | `software-factory server status\|logs\|remove` | whether the service runs, what it says, taking it away                                              |
 | `software-factory card …`                      | the board's cards, for planning in a coding agent (`software-factory card help`)                    |
 | `software-factory prototype …`                 | a card's or an exploration's prototype (`software-factory prototype help`)                          |
+| `software-factory kobble …`                    | the running factory, used by the owner's own assistant ([owner token](owner-token.md))              |
 
 `--version` (`-v`) and `--help` (`-h`) work with every command, `card` and
 `prototype` too. Each card command takes only its own options (`card list

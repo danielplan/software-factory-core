@@ -12,6 +12,7 @@ import { allKits } from "@software-factory/kits";
 
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
+import { KOBBLE_USAGE } from "./owner/command.ts";
 import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
 import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
@@ -179,13 +180,14 @@ const COMMANDS = new Map<string, Command>([
 ]);
 
 // The commands another file answers, with options of their own.
-const ANSWERED_ELSEWHERE = ["card", "prototype"];
+const ANSWERED_ELSEWHERE = ["card", "prototype", "kobble"];
 
 export const USAGE = [
   START.usage,
   ...[...COMMANDS.values()].map((command) => command.usage),
   CARD_USAGE,
   PROTOTYPE_USAGE,
+  KOBBLE_USAGE,
 ].join("\n");
 
 // Answers a command that ends here; its exit code, or null when the server

@@ -37,6 +37,12 @@ with `Authorization: Bearer <owner token>` presses any of the page's
 buttons, except preparing or sending a release, which goes out to every
 factory and stays the owner's own press on the page.
 
+The factory ships the way to use it too: the command `software-factory
+kobble …` (explorations started, talked through, handed off; the board
+read, the builder answered) and the `kobble` skill, which tells a project's
+coding agent to send a change the owner asks for through an exploration
+and to pass the decisions back to the owner instead of making them.
+
 ### Consequences
 
 - Good, because the assistant goes through the same buttons and the same

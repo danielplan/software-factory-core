@@ -17,7 +17,7 @@ Every run belongs to a card, and only the factory writes runs. Open the run as `
 - **Result**: the result of the run, including any relevant output, logs, or artifacts. Update this section as the run progresses.
 - **Later**: any relevant notes, ideas, or follow-up work that may be useful in the future. Update this section as the run progresses.
 
-Use the following skills to create the run and manage its progress:
+The skills for the run:
 
 - **Plan the run → [`plan`](../plan/SKILL.md).** It clarifies the request, scope, plan and checks with the person. It may return to the person for decisions or to clarify the request.
 - **Implement → [`implement`](../implement/SKILL.md).** It implements the agreed scope test-first, checks correctness, and keeps the feature pages and the blueprint true to what it built.
@@ -28,7 +28,7 @@ Use the following skills to create the run and manage its progress:
 - **When main clashes → [`resolve-conflicts`](../resolve-conflicts/SKILL.md).** It settles a merge of main into the branch, keeping both sides.
 - **When the checks are red → [`fix-checks`](../fix-checks/SKILL.md).** It fixes what the factory's checks or the git hooks refused, at its cause.
 
-Read each skill when you need to use it. Each skill has its own instructions and approach.
+Read each skill when you need it.
 
 **Ending a run.** When the agreed work is complete, set the run's status to `done`, only when its checks passed or the unverified ones and their reasons are written down; when it ends unfinished, `stopped` with the reason. Mid-run updates leave the status alone.
 
@@ -39,6 +39,8 @@ Read each skill when you need to use it. Each skill has its own instructions and
 ## What you notice along the way
 
 When you notice something outside the current work (a bug, a missing check, a rough edge, an idea), don't fix it silently and don't let it go. Say it to the person in a line and propose a card. With their yes, look on the board for a card that already covers it (`npx software-factory card list`), then make one: `npx software-factory card new "<title>" --body-file <file> --found-while <number>` (the card you are working on, when there is one; it links both ways). Without a board, there is no run to put it in: tell the person and leave it there.
+
+A change the owner asks for in a chat of their own while the factory runs: [`kobble`](../kobble/SKILL.md).
 
 When the person asks to update the factory itself to a newer core, use [`upgrade-factory`](../upgrade-factory/SKILL.md) instead of a run.
 

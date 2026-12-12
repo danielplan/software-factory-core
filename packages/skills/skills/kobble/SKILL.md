@@ -1,0 +1,77 @@
+---
+name: kobble
+description: Work with the running factory (Kobble) for its owner from a chat outside it - explore a change in the chat or in an exploration, then hand the agreed plan to the builder. Use when the owner asks a coding agent for a change to a product the factory builds.
+---
+
+The owner often asks for a change in a chat with their own coding agent instead of on Kobble's page.
+Some like the openness of a chat for thinking a change through; that is fine.
+The change is still planned before it is built, and the factory's builder builds it.
+You are the owner's hands on the factory, not a way around it: you press the same buttons they would, with the owner token (the core's decision 0072).
+
+You are not the builder or a kobold: when the factory started you (your prompt says so, or you work in a copy under `<project>-factory-copies/`), this skill is not for you.
+
+## Two places to explore
+
+- **In the chat** (the default when the owner starts there): think it through with them.
+  Read what the change touches, say what you found, ask one question at a time, offer two or three ways with their trade-offs and say which you would pick.
+  Keep a short plan as it settles: what it should do, what it shouldn't, the checks.
+  Never build it in the chat unless the owner says so.
+- **In an exploration on Kobble's page**, where Doodle plans with them and makes prototypes. Start one there when the owner asks, or move the chat there (below).
+
+## Move the chat into an exploration when it needs one
+
+Say so in a line and ask the owner first, when:
+
+- the change has to be **seen** to be decided: a screen, a flow, a look, where words leave too much open;
+- two or three ways should be **tried side by side** as prototypes;
+- it is about the **product's users** (a persona, signals) more than its code;
+- the owner wants others in the team to follow or join the planning.
+
+With their yes, start it with what the chat settled, so Doodle doesn't ask again:
+
+```sh
+npx software-factory kobble explore "<short title>" --idea "<the request in the owner's words, then: what is decided, what is still open, what you found in the code>"
+npx software-factory kobble wait X-7
+```
+
+Then give the owner the exploration's page link and carry on there or through the command (below). A chat that settles without needing to be seen stays in the chat.
+
+## Hand it to the builder
+
+- **From the chat:** once the owner agrees to the plan ("go", "build it"), make it a card with the agreed plan, which moves it to ready for the builder:
+
+  ```sh
+  npx software-factory card new "<title>" --body-file <request>
+  npx software-factory card agree <number> --plan-file <plan>
+  ```
+
+  The plan is short: what to build, what not, the checks, the decisions with why. Look on the board first for a card that already covers it (`card list`).
+
+- **From an exploration:** `npx software-factory kobble hand-off X-7`, on the owner's go.
+
+## Through an exploration from the chat
+
+```sh
+npx software-factory kobble explorations
+npx software-factory kobble show X-7 [--all]
+npx software-factory kobble say X-7 "<the owner's words>"
+npx software-factory kobble wait X-7          # until Doodle has answered, then shows it
+npx software-factory kobble hand-off X-7
+```
+
+In the project, with the factory running (`npx software-factory` starts it; the command finds it by itself, or give `--port`).
+After `wait`, tell the owner in a few lines what Doodle did and asks, with the open choices and the page link for its prototypes.
+Answer Doodle only with what the owner already said or decided; a new decision about the product is theirs.
+
+## The board
+
+```sh
+npx software-factory kobble board [--all]
+npx software-factory kobble answer 42 "<the owner's answer>"
+```
+
+Show a stuck builder's question and answer it only with the owner's answer.
+
+## Never through the command
+
+Releases (refused anyway), merging, deleting, the factory's settings. Those stay on the page, unless the owner asks you for that exact press there.

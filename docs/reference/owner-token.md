@@ -28,24 +28,41 @@ token or another computer gets 403, as any page but the factory's does.
 (`/api/releases…`, `/api/updates/prepare-release`) stays the page's: 403
 even with the owner token.
 
-## What the assistant presses most
+## The command
 
-| Request                                  | Body                          | What it does                                    |
-| ---------------------------------------- | ----------------------------- | ----------------------------------------------- |
-| `GET /api/kobble/explorations`           |                               | the explorations, with their state              |
-| `POST /api/kobble/explorations`          | `title`, `idea` (optional)    | a new exploration, waiting: `{ exploration }`   |
-| `POST /api/kobble/explorations/start`    | `id`                          | Doodle begins on it                             |
-| `GET /api/kobble/exploration?id=<id>`    |                               | the exploration: its talk, board and hand-off   |
-| `POST /api/kobble/explorations/say`      | `id`, `text`                  | the owner's words to Doodle                     |
-| `POST /api/kobble/explorations/answer`   | `id`, `ask`, `picked`, `text` | a tap on one of Doodle's quick questions        |
-| `POST /api/kobble/explorations/hand-off` | `id`                          | hand it off to the builder                      |
-| `GET /api/state`                         |                               | the factory: the board, stuck cards, what is on |
-| `POST /api/work/answer`                  | `number`, `text`              | the owner's answer on a stuck card              |
+In the project, `software-factory kobble …` does the presses an assistant
+needs, with the owner token, and reads the answers out in lines
+(`software-factory kobble help`): `explorations`, `explore <title> [--idea
+<text>]` (a new exploration, and Doodle begins on it), `show <X-n> [--all]`,
+`say <X-n> <text>`, `wait <X-n> [--seconds <n>]` (until Doodle has
+answered), `hand-off <X-n>`, `board [--all]` and `answer <card> <text>` (on
+a card the builder is stuck on). It finds the running factory by
+`factory/settings/running.json`, which the factory writes once it listens
+(its port and process) and removes when it stops; `--port` overrides it.
 
-The page's own client (`packages/dashboard/src`) shows each button's body.
+The `kobble` skill, which every project gets with the others, tells the
+project's coding agent when to use it: a change the owner asks for in a
+chat goes through an exploration, the agent passes Doodle's questions on
+and hands off only on the owner's go.
+
+## The buttons underneath
+
+| Request                                  | Body                       | What it does                                  |
+| ---------------------------------------- | -------------------------- | --------------------------------------------- |
+| `POST /api/kobble/explorations`          | `title`, `idea` (optional) | a new exploration, waiting: `{ exploration }` |
+| `POST /api/kobble/explorations/start`    | `id`                       | Doodle begins on it                           |
+| `GET /api/kobble/exploration?id=<id>`    |                            | the exploration: its talk, board and hand-off |
+| `POST /api/kobble/explorations/say`      | `id`, `text`               | the owner's words to Doodle                   |
+| `POST /api/kobble/explorations/hand-off` | `id`                       | hand it off to the builder                    |
+| `GET /api/kobble/factory`                |                            | the board, the builder, stuck cards           |
+| `POST /api/work/answer`                  | `number`, `text`           | the owner's answer on a stuck card            |
+
+The page's own client (`packages/dashboard/src`) shows every other button's
+body.
 
 ## Where it is
 
-`packages/server/src/app/presser.ts`; the token in
+`packages/server/src/app/presser.ts`; the command and the running record in
+`packages/server/src/owner/`; the skill in `packages/skills/skills/kobble/`; the token in
 `packages/server/src/app-token.ts`; the command in
 `packages/server/src/top-commands.ts`.
