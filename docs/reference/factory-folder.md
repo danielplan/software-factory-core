@@ -73,7 +73,9 @@ secrets are in `factory/settings/`, which git ignores: tokens, the AI models,
 where the usage log is kept, how many prototypes this computer keeps
 running (`settings/prototypes.env`). Jira's API token is kept there too; the board
 itself is in `board.json`. So is `app-token`, the token another program on
-this computer uses for [the app API](app-api.md).
+this computer uses for [the app API](app-api.md), and `owner-token`, the
+one the owner's own assistant presses the page's buttons with
+([the owner token](owner-token.md)).
 
 ## Outside the project
 

@@ -3,7 +3,8 @@
 // whom reach.ts lets in, and buttons only from its own page (which sends
 // PAGE_HEADER), so another web page cannot press them. Another program on
 // this computer uses the API under /api/app/ with the factory's app token
-// instead (app-api.ts).
+// instead (app-api.ts). The owner's own assistant on this computer presses
+// the page's buttons with the owner token, except the releases (OWNER_ONLY).
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
@@ -17,6 +18,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { PICTURE_TYPES } from "../coach/pictures.ts";
 import { sendTheme, THEME_ROUTES } from "../theme.ts";
 import { answerAgentTools, isAgentTools } from "../agent-tools.ts";
+import { carriesToken, OWNER_TOKEN_FILE } from "../app-token.ts";
 import { readBody, type Route, send } from "../http.ts";
 import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
@@ -35,6 +37,9 @@ import {
 } from "./reach.ts";
 
 export const PAGE_HEADER = "x-software-factory";
+// The buttons only the page presses, even for the owner's assistant: a
+// release goes out to every factory, so the owner presses it themself.
+const OWNER_ONLY = /^POST \/api\/(releases|updates\/prepare-release)\b/;
 // A picture from the project that a setup card shows.
 const PICTURE = "/api/setup/picture";
 const TYPES: Record<string, string> = {
@@ -235,7 +240,9 @@ async function answer(
   } else if (!url.pathname.startsWith("/api/")) {
     sendFile(response, context.page, url.pathname);
   } else {
-    await answerApi(incoming, response, context.routes, url);
+    await answerApi(incoming, response, context.routes, url, () =>
+      byOwner(incoming, context.appReach.factory()),
+    );
   }
 }
 
@@ -244,6 +251,8 @@ async function answerApi(
   response: ServerResponse,
   routes: Record<string, Route>,
   url: URL,
+  // Whether the owner's assistant asks, with the owner token.
+  owner: () => boolean,
 ): Promise<void> {
   // /api/parts/<id>/start is the route "POST /api/parts/start".
   const path = url.pathname.replace(/^(\/api\/parts)\/[^/]+(\/\w+)$/, "$1$2");
@@ -252,7 +261,10 @@ async function answerApi(
     send(response, 404, { error: "There is nothing here." });
     return;
   }
-  if (incoming.method === "POST" && incoming.headers[PAGE_HEADER] !== "1") {
+  const asked = `${incoming.method ?? "GET"} ${url.pathname}`;
+  const pressed = incoming.method === "POST";
+  const fromPage = incoming.headers[PAGE_HEADER] === "1";
+  if (pressed && !fromPage && (OWNER_ONLY.test(asked) || !owner())) {
     send(response, 403, { error: "Only the factory's page may." });
     return;
   }
@@ -264,6 +276,14 @@ async function answerApi(
     const message = error instanceof Error ? error.message : String(error);
     send(response, refused ? 409 : 500, { error: message });
   }
+}
+
+// The owner's assistant: on this computer, with the owner token.
+function byOwner(incoming: IncomingMessage, factory: string): boolean {
+  return (
+    fromThisComputer(incoming) &&
+    carriesToken(incoming, factory, OWNER_TOKEN_FILE)
+  );
 }
 
 function stream(

@@ -35,3 +35,5 @@
   how the app offers it.
 - [The app API](app-api.md): how another program on this computer puts work
   on the board, reports signals and hears what happens.
+- [The owner token](owner-token.md): how the owner's own assistant on this
+  computer uses the factory for them.
