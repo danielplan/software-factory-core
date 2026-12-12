@@ -90,7 +90,8 @@ export const CHECKED_COMMIT = "SOFTWARE_FACTORY_CHECKED";
 // line per branch: <local ref> <local sha> <remote ref> <remote sha>). The
 // commits are the ones no remote has yet, so a new branch counts only its
 // own. Nothing pushed, or no product changed: nothing to check. A commit
-// the factory has just checked (CHECKED_COMMIT) is not checked twice.
+// the factory has just checked (CHECKED_COMMIT) is not checked twice, and a
+// commit made on top of it is checked only for what changed since.
 export function verifyPushed(
   from: string,
   input: string,
@@ -105,9 +106,23 @@ export function verifyPushed(
   const unchecked = shas.filter((sha) => sha !== checked);
   if (unchecked.length < shas.length)
     out("The factory has just checked this commit: not checking it again.");
-  const files = pushedFiles(from, unchecked);
+  const files = pushedFiles(from, unchecked, checked);
   if (files.length === 0) return 0;
   return verifyHere(from, files, kits, out, shell);
+}
+
+// Whether `ancestor` is a commit that `sha` comes after (false for anything
+// else, such as a commit this copy does not have).
+function isAncestor(from: string, ancestor: string, sha: string): boolean {
+  try {
+    execFileSync(GIT, ["merge-base", "--is-ancestor", ancestor, sha], {
+      cwd: from,
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function pushedShas(input: string): string[] {
@@ -118,11 +133,21 @@ function pushedShas(input: string): string[] {
     .map((parts) => parts[1] ?? "");
 }
 
-function pushedFiles(from: string, shas: string[]): string[] {
+// The files the commits change that no remote has; not what the commit the
+// factory checked (`since`) already holds, when the commits come after it.
+function pushedFiles(from: string, shas: string[], since?: string): string[] {
   const files = shas.flatMap((sha) =>
     execFileSync(
       GIT,
-      ["log", "--name-only", "--format=", sha, "--not", "--remotes"],
+      [
+        "log",
+        "--name-only",
+        "--format=",
+        sha,
+        "--not",
+        "--remotes",
+        ...(since && isAncestor(from, since, sha) ? [since] : []),
+      ],
       { cwd: from, encoding: "utf8" },
     ).split("\n"),
   );
