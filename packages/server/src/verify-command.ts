@@ -106,24 +106,19 @@ export function verifyPushed(
   const unchecked = shas.filter((sha) => sha !== checked);
   if (unchecked.length < shas.length)
     out("The factory has just checked this commit: not checking it again.");
-  const since = checked && isCommit(from, checked) ? checked : undefined;
-  const files = pushedFiles(from, unchecked, since);
+  const files = pushedFiles(from, unchecked, checked);
   if (files.length === 0) return 0;
   return verifyHere(from, files, kits, out, shell);
 }
 
-function isCommit(from: string, sha: string): boolean {
-  return git(from, ["cat-file", "-e", `${sha}^{commit}`]);
-}
-
+// Whether `ancestor` is a commit that `sha` comes after (false for anything
+// else, such as a commit this copy does not have).
 function isAncestor(from: string, ancestor: string, sha: string): boolean {
-  return git(from, ["merge-base", "--is-ancestor", ancestor, sha]);
-}
-
-// Whether the git command succeeds.
-function git(from: string, args: string[]): boolean {
   try {
-    execFileSync(GIT, args, { cwd: from, stdio: "ignore" });
+    execFileSync(GIT, ["merge-base", "--is-ancestor", ancestor, sha], {
+      cwd: from,
+      stdio: "ignore",
+    });
     return true;
   } catch {
     return false;

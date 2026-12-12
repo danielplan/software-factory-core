@@ -67,8 +67,8 @@ export async function pushBranch(
 // it did not go (pushProblem's words), null when it went. It is called
 // right after the checks passed on the copy, so the hooks before the push
 // do not run them again, unless the commit hooks changed what was checked
-// (then only what changed since is checked). A push that failed for another reason than the hooks (the
-// connection, the code host) is tried once more.
+// (then only what changed since is checked). A push that failed for another
+// reason than the hooks (the connection, the code host) is tried once more.
 export async function publishBranch(
   folder: string,
   card: { number: number; title: string },

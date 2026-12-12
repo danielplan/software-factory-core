@@ -47,3 +47,21 @@ Product: Kobble's server. No prototype, no screens.
   and what they check on a push is what the factory's checks just checked.
   The card asks for it.
 - No migration: nothing a company has to do by hand.
+
+## Refactor review
+
+Reviewed the diff against its callers: `publishBranch` (the checks step's
+publish) and `pushBranch` (also the revert push in merge on green, which
+passes no checked commit, so it still runs the hooks as before), and
+`verifyPushed` (the pre-push hook). Findings, both small and kept:
+
+- `verifyPushed` asked git twice whether the checked commit exists and is an
+  ancestor; `merge-base --is-ancestor` already fails for a commit the copy
+  lacks, so the first helper is gone (`verify-command.ts`).
+- A comment in `branches.ts` was wrapped badly; fixed.
+
+Nothing else worth changing: the push stays in the checks step (decision
+above), and no library covers this. Checks rerun: `verify-pushed` and
+`branches` tests, type check, lint.
+
+Later: none.
