@@ -13,9 +13,8 @@ import { join, relative, sep } from "node:path";
 import { type Available, run } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
-import { shownOutput } from "./check-report.ts";
-import type { Check, CheckOutcome, Shell } from "./checks.ts";
-import { reportOf } from "./check-report.ts";
+import { FAILING, reportOf, shownOutput } from "./check-report.ts";
+import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { realShell } from "./shell.ts";
 import { buildShared } from "./shared-builds.ts";
 import { type MainResult, mainResultOf } from "./main-result.ts";
@@ -46,30 +45,17 @@ export async function pastMainFailures(
 ): Promise<CheckOutcome> {
   const failed = (outcome.results ?? []).filter((result) => !result.ok);
   if (failed.length === 0) return outcome;
+  const named = new Map(
+    failed.map((result) => [result, failingFiles(result.output, options.copy)]),
+  );
   const candidates = failed.filter((result) => {
-    const files = failingFiles(result.output, options.copy);
+    const files = named.get(result) ?? [];
     return (
       files.length > 0 && !files.some((f) => changedByCard(options, result, f))
     );
   });
   if (candidates.length === 0) return outcome;
-  const sha = await mainCommit(options);
-  if (sha === null) return outcome;
-  const left = new Set<string>();
-  for (const result of candidates) {
-    let main: MainResult;
-    try {
-      main = await onMain(options, sha, result);
-    } catch {
-      // Main could not be checked: it is not known to fail.
-      continue;
-    }
-    const files = failingFiles(result.output, options.copy);
-    if (main.ok || !files.every((file) => main.files.includes(file))) continue;
-    left.add(result.name);
-    const card = main.card === undefined ? "" : ` (card #${String(main.card)})`;
-    options.onActivity(`${LEFT_FOR_MAIN}: ${result.name}${card}`);
-  }
+  const left = await leftForMain(options, candidates, named);
   if (left.size === 0) return outcome;
   const remaining = (outcome.results ?? []).filter(
     (result) => !result.ok && !left.has(result.name),
@@ -82,13 +68,39 @@ export async function pastMainFailures(
   };
 }
 
+// The names of the candidates that main fails too, in the same files; each is
+// said on the card's activity.
+async function leftForMain(
+  options: MainOptions,
+  candidates: CheckResult[],
+  named: Map<CheckResult, string[]>,
+): Promise<Set<string>> {
+  const left = new Set<string>();
+  const sha = await mainCommit(options);
+  if (sha === null) return left;
+  for (const result of candidates) {
+    let main: MainResult;
+    try {
+      main = await onMain(options, sha, result);
+    } catch {
+      // Main could not be checked: it is not known to fail.
+      continue;
+    }
+    const files = named.get(result) ?? [];
+    if (main.ok || !files.every((file) => main.files.includes(file))) continue;
+    left.add(result.name);
+    const card = main.card === undefined ? "" : ` (card #${String(main.card)})`;
+    options.onActivity(`${LEFT_FOR_MAIN}: ${result.name}${card}`);
+  }
+  return left;
+}
+
 // The files a failed check names in what it said: its failing lines and the
 // two after (where the test tools put the file's location), and the line
 // before when it is only a path (where the linters put it), without the
 // installed packages and the runtime's own files. The same names in the same
 // words on the card and on main, so they can be compared: a name inside the
 // folder the check ran in (`root`) is given from the folder's top.
-const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
 // A path with an extension, of a kind of source or settings file, is a word
 // of a line on its own.
 const WORDS = /[\s'"`()[\]<>,;:=]+/;

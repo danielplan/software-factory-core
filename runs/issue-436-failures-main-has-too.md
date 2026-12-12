@@ -64,6 +64,21 @@ this card adds the mechanism: the factory itself checks main once.
 - Neighbours run: recheck, library, extension-guides, knowledge-shape,
   builder, builder-lines. Not run here: the whole suite (the factory's).
 
+## Refactor review
+
+- Reviewed `main-fails.ts`, `main-result.ts` and the hook in `checkOnce`
+  against the card and their one caller. Responsibilities are split cleanly
+  (reading the failure, the shared answer, the main run, telling the owner);
+  no new abstraction was worth adding.
+- Small changes, no new behaviour: the failing-line pattern is shared with
+  `check-report.ts` (it was written twice), the failing files of each check
+  are read once instead of twice, and `pastMainFailures` lost its loop to
+  `leftForMain` (the complexity limit).
+- Later: the main card is filed in the backlog; if owners want it in To do so
+  it gets built, that is a setting for them to ask for. A failure whose lines
+  name no file never goes past main; test tools that print no file would need
+  their own reader.
+
 ## Not checked
 
 - A real run on a real main (the worktree's `npm ci` and a 20-minute suite):
