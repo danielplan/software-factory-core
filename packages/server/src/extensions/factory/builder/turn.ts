@@ -17,6 +17,7 @@ import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
+import { interpretersHere, shellNote } from "./shell-note.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -72,7 +73,10 @@ export async function builderTurn(
   // session is spent on it.
   const elsewhere = await options.host.originProblem(copy.path);
   if (elsewhere) return { status: "blocked", text: elsewhere };
-  const { clashes, prompt } = await withMain(options);
+  const main = await withMain(options);
+  const { clashes } = main;
+  // Every turn's prompt ends with what its shell allows (shell-note.ts).
+  const prompt = `${main.prompt}\n\n${shellNote(await interpretersHere())}`;
   const { id, resume } = options.conversation ?? {
     id: randomUUID(),
     resume: false,

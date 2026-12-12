@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Cards } from "../../../cards/cards.ts";
+import { type CodeHostCall, directly } from "./code-host-calls.ts";
 import { readNote } from "./protocol.ts";
 
 const BUILDER = /<!-- software-factory:builder (\S+) -->/;
@@ -88,18 +89,23 @@ type Starting = {
   onActivity: (line: string) => void;
   me?: string;
   wait?: (ms: number) => Promise<void>;
+  // Each call to the board, tried again when GitHub fails for a moment.
+  call?: CodeHostCall;
 };
 
 // The card moved to In progress with this factory's start; why it is left
 // when another factory's start came first (none: this one has it).
 export async function startCard(tools: Starting): Promise<string | null> {
   const { card, cards, me } = tools;
+  const call = tools.call ?? directly;
   const started = "The builder started on this card.";
-  await cards.move(card.number, "doing");
-  await tools.say(me ? withBuilder(started, me) : started, "started");
+  await call(() => cards.move(card.number, "doing"));
+  await call(() =>
+    tools.say(me ? withBuilder(started, me) : started, "started"),
+  );
   if (me !== undefined && !(await firstToStart(tools, me)))
     return "Another factory started this card first.";
-  if (card.stuck) await cards.markStuck?.(card.number, false);
+  if (card.stuck) await call(async () => cards.markStuck?.(card.number, false));
   // Who builds it, shown on the board; the build goes on without it.
   await cards.assign?.(card.number).catch((error: unknown) => {
     tools.onActivity(
@@ -116,7 +122,8 @@ async function firstToStart(tools: Starting, me: string): Promise<boolean> {
     tools.wait ??
     ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
   await wait(CLAIM_SETTLE_MS);
-  const { comments } = await tools.cards.show(tools.card.number);
+  const call = tools.call ?? directly;
+  const { comments } = await call(() => tools.cards.show(tools.card.number));
   const first = claimOf(comments);
   if (first === me || first === undefined) return true;
   tools.onActivity(

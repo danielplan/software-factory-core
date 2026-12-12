@@ -41,7 +41,7 @@ export type LineIn = {
   text?: string;
   agreed?: boolean;
   why?: string;
-  // The test (decision 0074): another reasonable choice would change what
+  // The test (decision 0075): another reasonable choice would change what
   // the person sees or gets.
   shapes?: boolean;
 };

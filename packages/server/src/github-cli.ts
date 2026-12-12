@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
 import { hiccup, OverLimit, overLimit, Refused, Slow } from "./refused.ts";
+import { stopAfter } from "./time-limit.ts";
 
 // One run of the GitHub CLI: its exit code and what it wrote; late when
 // it was stopped for not answering in time.
@@ -58,19 +59,19 @@ export function realCli(within = ANSWER_WITHIN): Cli {
         let out = "";
         let err = "";
         let stopped = false;
-        const late = setTimeout(() => {
+        const cancel = stopAfter(within, () => {
           stopped = true;
           child.kill();
           err = `GitHub didn't answer within ${String(within / 1000)} seconds: check the connection and try again.`;
-        }, within);
+        });
         child.stdout.on("data", (chunk: Buffer) => (out += chunk.toString()));
         child.stderr.on("data", (chunk: Buffer) => (err += chunk.toString()));
         child.on("error", (error) => {
-          clearTimeout(late);
+          cancel();
           reject(error);
         });
         child.on("close", (code) => {
-          clearTimeout(late);
+          cancel();
           resolve({
             code: stopped ? 1 : (code ?? 1),
             out,

@@ -29,7 +29,7 @@ are not asked. No prototype.
     (en/it/de).
 - **Docs and guides:** `exploration-coach.md`, the plan skill, the core
   `kobble` skill (card new + card agree) and the factory guide for the builder
-  (never decides one of these itself: it asks on the card); decision 0074;
+  (never decides one of these itself: it asks on the card); decision 0075;
   `docs/reference/features/explorations.md`.
 - Tests (server, pretend Claude): an outcome-shaping proposed line holds the
   hand-off, `show_result` shows the card and waits; Looks right agrees the
@@ -60,7 +60,7 @@ done
 Built as planned: `shapes` on plan lines (cap of three, never in Testing),
 the hold in `planGap` and `prototypeToHandOff`, `show_result` and the
 `result` quick question, the chat card in the page (en/it/de, voice too),
-guides and skills, decision 0074 and `features/what-you-will-get.md`.
+guides and skills, decision 0075 and `features/what-you-will-get.md`.
 Checked: `outcome-shaping.test.ts` (server, pretend Claude), the hand-off
 needs and chat words in the dashboard, lint, types, dead code.
 Not checked: the card in a browser with a real Doodle turn (it needs the
@@ -115,7 +115,7 @@ there is one", see Later).
 
 ## Knowledge base
 
-Decision 0074 and `features/what-you-will-get.md` (written while building);
+Decision 0075 and `features/what-you-will-get.md` (written while building);
 two lessons in `lessons/working-on-the-core.md` (size limits cover words
 files, guides and skills; a tool's input drops an unnamed field); Doodle's
 guide files in `kobolds.md`.

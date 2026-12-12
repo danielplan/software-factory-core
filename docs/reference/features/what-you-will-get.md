@@ -7,7 +7,7 @@
 ## What it does
 
 When the team leaves parts to Doodle, the result is still what they expect
-([decision 0074](../../decisions/0074-you-decide-still-shows-what-will-be-built.md)).
+([decision 0075](../../decisions/0075-you-decide-still-shows-what-will-be-built.md)).
 Before a hand-off Doodle shows one card in the chat, "What you'll get":
 
 - two to four lines of what the person will see and be able to do when it is

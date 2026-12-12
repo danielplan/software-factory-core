@@ -80,3 +80,34 @@
   field on something a kobold writes gets one test through the pretend
   Claude calling the tool (`packages/server/test/outcome-shaping.test.ts`),
   not only the function behind it ([card 438](../../../runs/issue-438-you-decide-shows-what-will-be-built.md)).
+- **The push ran the checks again, and the owner's data hid why.** Two cards
+  on a company's factory spent 13 to 16 minutes between the checks and
+  Review. The factory's own runs show the pull-request step at 8 to 10
+  seconds and the run closed in the same moment, so the wait was in the push
+  (it is part of the checks step): a pre-push hook that is not the core's own
+  verify job (a team's, in `factory/hooks.yml`) ran the checks again, and a
+  branch changed after the checks was checked whole. This is the likely
+  cause, not a measured one: the company's run file was not available.
+  Keep: the push of the commit the checks passed on goes with the hooks
+  skipped, and a later commit is checked only for what changed since
+  (`pushBranch` in `packages/server/src/extensions/factory/builder/branches.ts`,
+  `verifyPushed` in `packages/server/src/verify-command.ts`). A test that
+  needs the push hooks to run must first make a commit hook change the work,
+  or call `pushBranch` without a checked commit
+  ([card 432](../../../runs/issue-432-push-without-rechecking.md)).
+- **A state saved as "working" outlives the work.** The Expert's point is
+  saved as `doing` while its turn runs, but the run itself lives only in
+  memory: after a restart nothing finished it, and the page, which shows
+  buttons only for an open point, showed a spinner for ever. In the same
+  feature a change Tinker could not make was ticked off as made, because one
+  call served both outcomes. Keep: a saved state that means "somebody is on
+  it" is settled once as the extension starts (`started`, not at
+  construction, where the records are not there yet; `settlePoints` in
+  `packages/server/src/extensions/explorations/expert-recover.ts`), and a
+  call told of an end says whether it succeeded
+  ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
+- **`check-size` reads the staged files.** Run before `git add`, it checks
+  the old files and passes; the commit hook then fails. Keep: `git add -A`,
+  then `npx software-factory check-size <staged files>`. In a server test
+  the pretend Claude (`packages/server/test/pretend-claude.ts`) fails a run
+  once its turns are used up, which is how a test makes Tinker fail.

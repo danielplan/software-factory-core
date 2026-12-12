@@ -159,7 +159,7 @@ function ConfirmAsk({
   );
 }
 
-// What you'll get, before a hand-off (decision 0074): the result in a few
+// What you'll get, before a hand-off (decision 0075): the result in a few
 // lines, Doodle's picks (each a plan line that would change it, with why),
 // and Looks right, which agrees them all at once; "Change one" puts the
 // cursor in the chat's box.

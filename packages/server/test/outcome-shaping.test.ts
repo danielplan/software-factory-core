@@ -17,7 +17,7 @@ import {
 import { cardWriter } from "../src/extensions/explorations/hand-off-now.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// "You decide" still shows what will be built (decision 0074): the plan's
+// "You decide" still shows what will be built (decision 0075): the plan's
 // lines that would change what the person sees or gets (`shapes`), while
 // only proposed, hold the hand-off until Doodle has shown them (with what
 // the person will get) and the team pressed Looks right; the rest stays

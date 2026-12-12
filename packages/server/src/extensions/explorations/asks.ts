@@ -37,7 +37,7 @@ function wrapOf(wrapped: Wrapped): Wrap {
   return { open, ...(next ? { next } : {}) };
 }
 
-// What you'll get (decision 0074): 2 to 4 lines, in the product's own
+// What you'll get (decision 0075): 2 to 4 lines, in the product's own
 // words, and up to three picks.
 export const RESULT_LINES = { min: 2, max: 4, line: 160 };
 

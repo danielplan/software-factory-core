@@ -107,6 +107,48 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
   assert.equal(made[0]?.steps.at(-1), "pull-request:failed");
 });
 
+test("a built card's run ends the moment its pull request is open, with the card in Review", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      6,
+      {
+        title: "A greeting",
+        stage: "todo",
+        body: withPlan("Say hello.", "Add HELLO.md."),
+        comments: [],
+      },
+    ],
+  ]);
+  const { claude } = pretendClaude((options) => {
+    if (options.prompt.includes("building card"))
+      writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    return "Done.\nSTATUS: done";
+  });
+  // Every look at the clock is a second later, so a wait between the last
+  // step and the end of the run shows as more than one tick.
+  let seconds = 0;
+  const { work, runs, prs } = setUp(kept, claude, copy, [], 1, {
+    now: () => new Date(1_000 * seconds++),
+  });
+  work.switch("build", true);
+  await settled(work);
+  work.stop();
+
+  assert.equal(kept.get(6)?.stage, "review");
+  assert.equal(prs.made.length, 1);
+  const [made] = readRuns(runs).filter((one) => one.card === 6);
+  const last = made?.steps.at(-1);
+  assert.equal(last?.step, "pull-request");
+  assert.equal(last.outcome, "passed");
+  assert.ok(made?.ended);
+  assert.ok(last.ended);
+  assert.ok(
+    Date.parse(made.ended) - Date.parse(last.ended) <= 1_000,
+    `the run ended ${made.ended}, the last step ${last.ended}`,
+  );
+});
+
 test("an earlier Kobble's upgrade card, for a release main already has, is answered done without a conversation", async () => {
   const { copy, source } = await project();
   // Main pins Kobble 0.15.9; the card asks for 0.15.0.

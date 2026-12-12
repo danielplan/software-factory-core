@@ -99,7 +99,7 @@ export function addResultTool(server: McpServer, on: AskTool): void {
     "show_result",
     {
       description: [
-        "What you'll get, before a hand-off (decision 0074): the card the team sees in the chat with the expected result and the choices that would change it.",
+        "What you'll get, before a hand-off (decision 0075): the card the team sees in the chat with the expected result and the choices that would change it.",
         "Use it when the plan has lines that shape what the person sees or gets and are still only proposed (write_card with shapes true; at most three), before hand_off: the hand-off waits until the team pressed Looks right on it.",
         `result is ${String(RESULT_LINES.min)} to ${String(RESULT_LINES.max)} short lines, in the product's own words: what the person will see and be able to do when it is done (not the plan, not how it is built).`,
         "The picks under it are those lines of the plan, with your pick and why, shown for you; do not write them here.",

@@ -300,7 +300,7 @@ export function prototypeToHandOff(
 
 // A plan line the team asked about that Doodle has not answered, or one
 // that shapes what the person gets and the team has not agreed (decision
-// 0074): the hand-off waits, with or without a prototype.
+// 0075): the hand-off waits, with or without a prototype.
 function heldByPlan(plan: PlanGap | null): void {
   if (plan === "questioned")
     throw new Refused(

@@ -15,13 +15,13 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { changedFiles, checkOnce, type Earlier, type Shell } from "./checks.ts";
+import { checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installIfStale, installProblem } from "./install.ts";
 import { ownStepTurn } from "./copy-products.ts";
 import { realShell } from "./shell.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
-import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
+import type { MergeTools } from "./merge-on-green.ts";
 import { onNewestMain } from "./newest-main.ts";
 import {
   buildPrompt,
@@ -30,10 +30,13 @@ import {
   stepPrompt,
 } from "./prompts.ts";
 import { startCard } from "./claim.ts";
+import { handOver } from "./hand-over.ts";
+import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
-import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
+import { Paused, pauseOf } from "./usage-limit.ts";
+import type { PullRequestLeft } from "./build-runs.ts";
 import { runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
 import type { Outcome, StepInput } from "./walk.ts";
@@ -72,9 +75,20 @@ export type LineTools = {
   passedBefore?: string[];
   me?: string; // this factory's name and its wait after a start (claim.ts)
   wait?: (ms: number) => Promise<void>;
+  // The pull request's description when the run before built and checked
+  // everything and stopped only at opening it (build-runs.ts): the line
+  // that follows opens it and does nothing else.
+  description?: string;
+  // Hears that GitHub did not answer while the pull request was opened:
+  // the checks passed on this commit, and only the pull request is left.
+  onlyPullRequestLeft?: (left: PullRequestLeft) => void;
 };
 
 const passed = (): Outcome => ({ kind: "pass" });
+
+// How long opening the pull request may take in all: it asks GitHub a few
+// times, a minute each at most.
+const OPEN_WITHIN_MS = 4 * 60_000;
 
 // An agent's answer as the step's outcome.
 function outcomeOf(answer: Answer): Outcome {
@@ -96,7 +110,7 @@ export class BuildLine {
   // The steps that keep a conversation of their own, by step.
   private readonly own = new Map<string, Conversation>();
   // What Implement said when it finished: the pull request's description.
-  private description = "";
+  private description: string;
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -106,10 +120,23 @@ export class BuildLine {
   private builtFrom: string | undefined;
   // The checks the last job passed and this one may skip, until one runs.
   private readonly passedBefore: Set<string>;
+  // Calls to the code host or the board, each tried again when GitHub
+  // fails for a moment (code-host-calls.ts).
+  private readonly call: CodeHostCall;
+  // The same for the calls that make up opening the pull request: each
+  // of them may take a minute, so together they get longer.
+  private readonly openCall: CodeHostCall;
 
   constructor(tools: LineTools) {
     this.tools = tools;
     this.passedBefore = new Set(tools.passedBefore ?? []);
+    this.description = tools.description ?? "";
+    const calls = {
+      onActivity: tools.onActivity,
+      ...(tools.wait ? { wait: tools.wait } : {}),
+    };
+    this.call = codeHostCall(calls);
+    this.openCall = codeHostCall({ ...calls, within: OPEN_WITHIN_MS });
   }
 
   // The step's work, by what it is.
@@ -179,9 +206,10 @@ export class BuildLine {
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
     if (this.tools.card.stage === "doing") return passed();
-    const ends = await beforeTaking(this.tools);
+    const { call } = this;
+    const ends = await beforeTaking({ ...this.tools, call });
     if (ends) return ends;
-    const left = await startCard(this.tools);
+    const left = await startCard({ ...this.tools, call });
     return left ? { kind: "left", why: left } : passed();
   }
 
@@ -316,63 +344,22 @@ export class BuildLine {
     return checked.passed ? passed() : { kind: "fail", report: checked.report };
   }
 
-  // Opens the pull request (or updates the one there is) with Implement's
-  // description and the screenshots the branch adds, says it is ready and
-  // moves the card to Review; or merges it, when the team chose merge on
-  // green. A branch with no change from main has nothing to open: the
-  // builder found the card done already, says so, and the card goes to
-  // Done (a pull request with no commits is refused by the code host, and
-  // the card would be taken again and again).
+  // The pull request opened (hand-over.ts). GitHub not answering (or its
+  // hourly limit) pauses the card; what was built and checked is kept, and
+  // the next job only opens it.
   private async pullRequest(): Promise<void> {
-    const { card, cards, codeHost, at } = this.tools;
-    const copy = (await at.build()).path;
-    if ((await changedFiles(copy, await codeHost.baseBranch())).length === 0) {
-      await this.tools.say(
-        [
-          "Nothing to change: the builder made no change for this card, so there is no pull request.",
-          this.description.trim(),
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-        "nothing-to-change",
-      );
-      await cards.move(card.number, "done");
-      return;
+    try {
+      this.reverted = await handOver(this.tools, this.description, {
+        call: this.call,
+        open: this.openCall,
+      });
+    } catch (error) {
+      if (pauseOf(error, new Date()) instanceof Paused)
+        this.tools.onlyPullRequestLeft?.({
+          head: await this.head(),
+          description: this.description,
+        });
+      throw error;
     }
-    const url = await openOrUpdate(codeHost, card, this.description, at);
-    if (this.tools.mergeOnGreen?.() || askedToMerge(card)) {
-      const made = await codeHost.find(branchOf(card.number));
-      if (made) {
-        await this.merge(made);
-        return;
-      }
-    }
-    await this.tools.say(
-      `Built, and every check passes: ${url} is ready for your review.`,
-      "review-ready",
-    );
-    await cards.move(card.number, "review");
-  }
-
-  private async merge(made: { number: number; url: string }): Promise<void> {
-    const { card, codeHost, at } = this.tools;
-    const copy = (await at.build()).path;
-    const merged = await mergeOnGreen(
-      {
-        card,
-        cards: this.tools.cards,
-        codeHost,
-        available: this.tools.available,
-        copy,
-        changed: await changedFiles(copy, await codeHost.baseBranch()),
-        ...(this.tools.shell ? { shell: this.tools.shell } : {}),
-        onActivity: this.tools.onActivity,
-        say: this.tools.say,
-        ...(this.tools.signals ? { signals: this.tools.signals } : {}),
-        ...(this.tools.now ? { now: this.tools.now } : {}),
-      },
-      made,
-    );
-    this.reverted = merged === "reverted";
   }
 }

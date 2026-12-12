@@ -30,7 +30,7 @@ function prototypeMissing(made: Made[]): Missing | null {
 // a part of Product, UI/UX and Tech with nothing in it, or a line the team
 // asked about that Doodle has not taken up, or a line that shapes what the
 // person gets and is still only proposed: Doodle shows it first (What
-// you'll get, decision 0074).
+// you'll get, decision 0075).
 export function planGap(
   card: Card,
 ): "empty" | "missing" | "questioned" | "shaping" | null {

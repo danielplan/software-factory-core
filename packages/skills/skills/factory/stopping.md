@@ -13,5 +13,5 @@ Read this from [board.md](board.md) when the plan leaves something open.
   Never one that would change what the person sees or gets (another
   reasonable choice would look different or do something else for them,
   even when it looks cheap): a plan line _Proposed_ like that was never
-  shown to the team (decision 0074), so ask on the card instead
+  shown to the team (decision 0075), so ask on the card instead
   (`STATUS: blocked`, as for any owner decision).
