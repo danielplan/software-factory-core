@@ -65,3 +65,43 @@ above), and no library covers this. Checks rerun: `verify-pushed` and
 `branches` tests, type check, lint.
 
 Later: none.
+
+## Result (check-feature)
+
+Checked by a colleague who did not build it. The card has no screens and no
+prototype, so nothing was opened in a browser; the check is the code, the
+tests and how the push and the run's end behave.
+
+**Built:** the builder's push (in the checks step, `publishBranch`) skips the
+git hooks (`--no-verify`) when the copy is on the commit the checks passed on;
+when a commit hook changed the work, the hooks run and `verify --pushed`
+checks only what changed since the checked commit. The run's end is written
+right after the pull-request step; a test says so.
+
+**Checked:**
+- Read the card, the run file and the two commits (`60d8c780..HEAD`).
+- Ran `branches`, `verify-pushed` and `builder-ends` tests: 15 of 15 pass
+  (skipped push for the checked commit, hooks run for a copy that moved on,
+  run ends within a second of the pull-request step, `verify --pushed`
+  looks only at what came after the checked commit).
+- Followed the callers: the revert push in merge on green passes no checked
+  commit, so it still runs the hooks as before.
+
+**Not checked / limits:**
+- The 13 to 16 minutes on the two Coval cards are still not measured: the
+  push has always been in the checks step in the walk, and the
+  pull-request step in this code is a few GitHub calls (8 to 10 seconds in
+  Kobble's own runs). So the fix removes every way the push can run the
+  checks again (a team's own pre-push hook was the one left), which is the
+  likely cause, but it is not proven. How the owner tries it: on a product
+  with its own pre-push hook, run a card and look at `build-runs.json`:
+  the checks step should end about when the checks do, and the run's
+  `ended` within a second of the pull-request step. If a Coval card is
+  slow again, the steps' times in its `build-runs.json` say which step it is.
+- No end-to-end run against GitHub.
+
+**Later:**
+- `docs/reference/features/setup.md` has reworded paragraphs unrelated to
+  this card (the setup page's look, the husky paragraph); only the pre-push
+  bullet belongs to it. One sentence there lost its detail ("the step shown
+  lit"). Worth a look in the pull request.
