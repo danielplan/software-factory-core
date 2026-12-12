@@ -53,6 +53,7 @@ test("the example company: its products, their kits, the parts and settings they
     [
       "ai-model",
       "builder",
+      "computer",
       "usage-log",
       "usage-log-folder",
       "updates",
