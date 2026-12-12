@@ -14,3 +14,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [Ready cards](ready-cards.md): the check that holds a plan with an owner
+  decision, and what happens when it cannot answer.

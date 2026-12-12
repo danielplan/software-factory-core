@@ -75,3 +75,19 @@
   writes the factory's question note in the same format as the builder's
   (`extensions/factory/builder/protocol.ts`), and a test reads it back with
   the builder's own parser, so the two cannot drift apart unseen.
+- **A state saved as "working" outlives the work.** The Expert's point is
+  saved as `doing` while its turn runs, but the run itself lives only in
+  memory: after a restart nothing finished it, and the page, which shows
+  buttons only for an open point, showed a spinner for ever. In the same
+  feature a change Tinker could not make was ticked off as made, because one
+  call served both outcomes. Keep: a saved state that means "somebody is on
+  it" is settled once as the extension starts (`started`, not at
+  construction, where the records are not there yet; `settlePoints` in
+  `packages/server/src/extensions/explorations/expert-recover.ts`), and a
+  call told of an end says whether it succeeded
+  ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
+- **`check-size` reads the staged files.** Run before `git add`, it checks
+  the old files and passes; the commit hook then fails. Keep: `git add -A`,
+  then `npx software-factory check-size <staged files>`. In a server test
+  the pretend Claude (`packages/server/test/pretend-claude.ts`) fails a run
+  once its turns are used up, which is how a test makes Tinker fail.

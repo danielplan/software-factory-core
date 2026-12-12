@@ -182,7 +182,13 @@ export {
   PERSONAL_FILE,
   TEAM_FILE,
 } from "./settings/team-file.ts";
-export { agentEnv, WarmClaude, type Child, type Start } from "./agents/warm.ts";
+export {
+  agentEnv,
+  SHELL_LIMIT_MS,
+  WarmClaude,
+  type Child,
+  type Start,
+} from "./agents/warm.ts";
 export {
   addsText,
   readEvent,

@@ -14,6 +14,7 @@ import type { Host, Served } from "../../plugs/extension.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
+import { settlePoints } from "./expert-recover.ts";
 import { servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
@@ -63,12 +64,13 @@ export function serve(host: Host): Served {
       host.changed("explorations");
     },
   });
-  const resume = resumer(explorations);
+  const resume = resumer(explorations, host.store);
   const usage = () => usageOf(host.factory, host.project);
   return {
     routes: keptAll(explorationRoutes(explorations, usage)),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
+      expertTools: (id, point) => explorations.talks.does.tools(id, point),
       prototypes: explorations.prototypes,
       worlds: explorations.worlds,
     }),
@@ -99,6 +101,7 @@ export function serve(host: Host): Served {
     // Where the server answers Doodle's board tools and the makers'.
     listen: (base) => {
       explorations.talks.serveToolsAt(`${base}/kobble/explorations/mcp`);
+      explorations.talks.does.serveAt(`${base}/kobble/explorations/expert-mcp`);
       explorations.prototypes.serveAt(base);
       resume.listening();
     },
@@ -109,14 +112,17 @@ export function serve(host: Host): Served {
 
 // The open explorations' prototypes start again by themselves once the
 // server listens (their worlds answer there) and the extension runs.
-function resumer(explorations: {
-  keeper: PrototypeKeeper;
-  prototypes: ExplorationPrototypes;
-  close: () => void;
-  checkSetup: () => void;
-}) {
+function resumer(
+  explorations: {
+    keeper: PrototypeKeeper;
+    prototypes: ExplorationPrototypes;
+    close: () => void;
+    checkSetup: () => void;
+  },
+  records: Host["store"],
+) {
   const { keeper } = explorations;
-  const ready = { listening: false, started: false };
+  const ready = { listening: false, started: false, settled: false };
   const resume = () => {
     if (!ready.listening || !ready.started) return;
     keeper.resume();
@@ -130,6 +136,9 @@ function resumer(explorations: {
     },
     started: () => {
       ready.started = true;
+      // Once, as the server starts: nothing is doing a point of the Expert's.
+      if (!ready.settled) settlePoints(records);
+      ready.settled = true;
       resume();
       explorations.checkSetup();
     },

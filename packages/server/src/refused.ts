@@ -22,10 +22,29 @@ export function overLimit(text: string): boolean {
 
 // GitHub's words for a hiccup on its side or on the way there: an error
 // page (500, 502, 503, 504), a query it could not finish, or a connection
-// that dropped. Asking again a little later usually works, like a late
+// that dropped (a TLS handshake that timed out, a lookup that failed, a
+// wake from sleep). Asking again a little later usually works, like a late
 // answer.
-const HICCUP_WORDS =
-  /HTTP 50[0234]\b|Gateway Time-?out|Bad Gateway|Service Unavailable|Something went wrong while executing your query|error connecting to api\.github\.com|Could not resolve host: (api\.)?github\.com|Failed to connect to (api\.)?github\.com|connection reset by peer|unexpected EOF/i;
+const HICCUP_WORDS = new RegExp(
+  [
+    String.raw`HTTP 50[0234]\b`,
+    "Internal Server Error",
+    "Gateway Time-?out",
+    "Bad Gateway",
+    "Service Unavailable",
+    "Something went wrong while executing your query",
+    String.raw`error connecting to api\.github\.com`,
+    String.raw`Could not resolve host: (api\.)?github\.com`,
+    String.raw`Failed to connect to (api\.)?github\.com`,
+    "connection reset by peer",
+    "unexpected EOF",
+    "TLS handshake timeout",
+    String.raw`dial tcp [^\n]*(i/o timeout|no such host|network is unreachable)`,
+    "context deadline exceeded",
+    "net/http: request canceled",
+  ].join("|"),
+  "i",
+);
 
 export function hiccup(text: string): boolean {
   return HICCUP_WORDS.test(text) || gitHiccup(text);

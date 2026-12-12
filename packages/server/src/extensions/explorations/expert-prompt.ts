@@ -3,7 +3,7 @@
 // and the pictures of it running, which it must open), the chat lately,
 // its points before with what the team did, and the team's house rules.
 // And how its answer is read back: the JSON block it ends with, one point
-// or none, with the smaller notes folded under it.
+// or none, with what it would change on the board (when it can).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,7 +14,6 @@ import {
   type Exploration,
   type KobbleStore,
   type Said,
-  SMALL_LOOKS,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
@@ -155,7 +154,7 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
 // team's language.
 export function expertGuide(): string {
   return inLanguage(
-    ["expert.md", ...Object.values(RULEBOOKS)]
+    ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
       .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
       .join("\n\n"),
   );
@@ -191,12 +190,13 @@ export const POINT_LIMITS = {
   what: 110,
   step: 90,
   todo: 120,
+  change: 140,
   why: 160,
 } as const;
 export const STEPS = { min: 2, max: 4 } as const;
 
-// The JSON block it ends with: its one point, or none, and the smaller
-// notes below the bar; `limit` refuses a point longer than POINT_LIMITS.
+// The JSON block it ends with: its one point, or none; `limit` refuses a
+// point longer than POINT_LIMITS.
 function answerSchemaOf(limit: boolean) {
   const most = (key: keyof typeof POINT_LIMITS) =>
     limit ? words.max(POINT_LIMITS[key]) : words;
@@ -206,6 +206,8 @@ function answerSchemaOf(limit: boolean) {
         area,
         what: most("what"),
         todo: most("todo"),
+        change: most("change").nullish(),
+        preview: z.object({ title: words.max(60), diagram: words }).nullish(),
         why: most("why"),
         rule: z
           .union([
@@ -220,7 +222,6 @@ function answerSchemaOf(limit: boolean) {
         steps: z.array(z.string()).nullish(),
         on: z.string().nullish(),
         source: z.string().nullish(),
-        fixing: z.string().max(60).nullish(),
       })
       .nullable(),
     options: z
@@ -232,18 +233,6 @@ function answerSchemaOf(limit: boolean) {
         }),
       )
       .max(6)
-      .optional()
-      .default([]),
-    smaller: z
-      .array(
-        z.object({
-          area,
-          what: words,
-          todo: z.string().default(""),
-          look: z.enum(SMALL_LOOKS).catch("other").optional(),
-        }),
-      )
-      .max(8)
       .optional()
       .default([]),
   });
@@ -273,6 +262,7 @@ export function pointProblem(text: string): string | null {
 type PointWords = {
   what: string;
   todo: string;
+  change?: string | null;
   why: string;
   steps?: string[] | null;
   rule?: NamedRule | null;
@@ -281,12 +271,13 @@ type PointWords = {
 const LONGEST: (keyof Omit<typeof POINT_LIMITS, "step">)[] = [
   "what",
   "todo",
+  "change",
   "why",
 ];
 
 function tooLongParts(point: PointWords): string[] {
   const long = LONGEST.filter(
-    (key) => point[key].length > POINT_LIMITS[key],
+    (key) => (point[key]?.length ?? 0) > POINT_LIMITS[key],
   ).map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
   const steps = point.steps ?? [];
   if (steps.some((step) => step.length > POINT_LIMITS.step))
@@ -305,7 +296,13 @@ function unfounded(point: PointWords): string[] {
     problems.push(
       `\`steps\` must tell what happens as a concrete example, ${String(STEPS.min)} to ${String(STEPS.max)} short steps from the person's side`,
     );
-  const words = [point.what, point.todo, point.why, ...steps];
+  const words = [
+    point.what,
+    point.todo,
+    point.change ?? "",
+    point.why,
+    ...steps,
+  ];
   if (words.some(namesALetter))
     problems.push(
       'never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows',

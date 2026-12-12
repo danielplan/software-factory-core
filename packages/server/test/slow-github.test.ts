@@ -132,7 +132,9 @@ async function openRefused(refusal: Error) {
     writeFileSync(join(options.cwd, "app", "FOUR.md"), "x");
     return "Built.\nSTATUS: done";
   });
-  const { work, prs } = setUp(kept, claude, copy, []);
+  const { work, prs } = setUp(kept, claude, copy, [], 1, {
+    wait: () => Promise.resolve(),
+  });
   prs.pullRequests.open = () => Promise.reject(refusal);
   work.switch("build", true);
   await settled(work);
