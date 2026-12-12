@@ -12,6 +12,7 @@
 // (Stuck); the owner's hint on one hands it back to the builder (To do).
 
 import type {
+  ActivityView,
   Asking,
   BuilderView,
   CardView,
@@ -37,7 +38,13 @@ import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
-import { freePlace, inLane, type Running, workingOf } from "./running.ts";
+import {
+  addStep,
+  freePlace,
+  inLane,
+  type Running,
+  workingOf,
+} from "./running.ts";
 import { Unplaced } from "./unplaced.ts";
 import { type Pause, pauseWords } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -50,6 +57,9 @@ export type BoardWorkOptions = {
   pullRequests: PullRequests;
   jobs: Jobs;
   onChange: () => void;
+  // A job's line changed: its card's latest step and last steps. Not an
+  // onChange, which says the whole state did.
+  onActivity?: (activity: ActivityView) => void;
   everyMs?: number;
   now?: () => Date;
   // The issues Kobble waits for "did it work?" about; none without records.
@@ -66,8 +76,6 @@ export type BoardWorkOptions = {
   // sign when it is built here); none: it shows no step.
   local?: (number: number) => LocalStep | null;
 };
-
-const STEPS = 40;
 
 export class BoardWork {
   private readonly options: BoardWorkOptions;
@@ -353,8 +361,9 @@ export class BoardWork {
         job,
         card,
         (line) => {
-          running.steps = [...running.steps, line].slice(-STEPS);
-          this.options.onChange();
+          // Only this card's line changed: sent on its own, not as the
+          // whole state.
+          this.options.onActivity?.(addStep(running, line));
         },
         place,
         // Set at once, before the card's note goes: a reading meanwhile

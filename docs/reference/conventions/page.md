@@ -42,6 +42,15 @@ promises, folders, extra libraries and what still differs from the kit.
   the type check. The state's stream (`src/api/live.ts`) refreshes the
   reads when Kobble's files change; a failed read shows as a problem, never
   as an empty list.
+- **A line that changes often has a query of its own.** What a running
+  card's builder is doing (its latest step and last steps) is not in the
+  state's query: the stream sends it as an `activity` event, and it is kept
+  under `["activity", number]` (`src/api/activity.ts`, `useActivity`). Only
+  what shows those steps reads it, so the board and the other pages do not
+  draw again for each line; the server sends the whole state only when
+  something else changed (`packages/server/src/app/activity.ts`). A trace
+  that is a rolling window keeps each row under a key of its own, so a new
+  step adds a row at the end and nothing else moves (`src/lib/trace-rows.ts`).
 - **Addresses:** each page has its address after the # (`#/explore/X-1`),
   routed by React Router's hash router in `src/app/router.tsx`. A link is a
   `<Link to="/<page>">`, a move after something is done is `useNavigate()`;

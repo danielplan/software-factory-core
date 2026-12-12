@@ -21,6 +21,7 @@ import {
   Workspace,
 } from "@software-factory/core";
 
+import type { ActivityView } from "../../../api.ts";
 import type { Browser } from "../../../kobble/browser.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { cardFlow, installedFlow } from "../../../lines.ts";
@@ -81,6 +82,8 @@ export type WorkSettings = {
   claude: Claude;
   available: Available;
   onChange: () => void;
+  // A job's line changed (a card's latest step and last steps).
+  onActivity?: (activity: ActivityView) => void;
   waiting?: () => ReadonlySet<number>;
   browser?: () => Promise<Browser>;
   // The code hosts, by the extension that fills the `code` slot with one,
@@ -160,6 +163,7 @@ export function workFor(settings: WorkSettings):
     jobs,
     local: (number) => jobs.status.localOf(number),
     onChange,
+    ...(settings.onActivity ? { onActivity: settings.onActivity } : {}),
     places: () => parallelCards(root),
     // On as the factory starts, unless switched off on this computer.
     ...builderSwitchIn(copies),

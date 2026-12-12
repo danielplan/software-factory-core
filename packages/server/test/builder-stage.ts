@@ -11,7 +11,10 @@ import {
 } from "@software-factory/core";
 
 import type { Stage } from "../src/api.ts";
-import { BoardWork } from "../src/extensions/factory/builder/board-work.ts";
+import {
+  BoardWork,
+  type BoardWorkOptions,
+} from "../src/extensions/factory/builder/board-work.ts";
 import {
   copyName,
   Jobs,
@@ -304,6 +307,8 @@ export function setUp(
   shellOk: boolean[],
   places = 1,
   more: Partial<JobsOptions> = {},
+  // What the work tells, besides the board's reading.
+  told: Partial<BoardWorkOptions> = {},
 ) {
   const board = pretendBoard(kept);
   const prs = pretendPullRequests();
@@ -337,6 +342,7 @@ export function setUp(
     onChange: () => undefined,
     now: () => new Date(0),
     places: () => places,
+    ...told,
   });
   return { work, board, prs, checks, runs, jobs };
 }

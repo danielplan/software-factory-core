@@ -20,6 +20,7 @@ import type {
   KobbleStore,
 } from "@software-factory/core";
 
+import type { ActivityView } from "../api.ts";
 import type { Cards } from "../cards/cards.ts";
 import type { TaskBoards, TasksOf } from "../cards/cards-for.ts";
 import type { CodeHost, CodeHostOf, CodeHosts } from "../code-host.ts";
@@ -94,6 +95,9 @@ export type Host = {
   changed: (what: string) => void;
   // Tells the page its whole state changed.
   stateChanged: () => void;
+  // Tells the page a job's line changed (a card's latest step and last
+  // steps) without sending the whole state.
+  activity: (activity: ActivityView) => void;
   // Whether an extension is installed now.
   isOn: (id: string) => boolean;
   // Another extension's plug, or null while it is not installed.

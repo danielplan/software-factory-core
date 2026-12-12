@@ -65,6 +65,26 @@
   `packages/server/src/extensions/explorations/expert-recover.ts`), and a
   call told of an end says whether it succeeded
   ([card 425](../../../runs/issue-425-expert-does-the-point.md)).
+- **A message that carries the whole state redraws the whole page.** Every
+  line a build wrote sent the full state (about 100 KB) on the page's stream,
+  and every component that reads the state drew again. Keep: what changes
+  often goes as its own small event and its own query (`activity`,
+  `["activity", number]`), and the whole state is sent only when something
+  else changed ([a card's steps, live](../features/live-steps.md),
+  [card 450](../../../runs/issue-450-factory-page-stays-still-while-cards-build.md)).
+- **The page's tests are plain `node:test` files, with no DOM.** A card's plan
+  asked for Vitest and Testing Library, which the page does not have. A test
+  loads only modules whose imports end in `.ts` (an extensionless import,
+  as `@/…` or `./client`, does not load under node), so logic worth testing
+  lives in such a module (`packages/dashboard/src/api/activity.ts`,
+  `packages/dashboard/src/lib/trace-rows.ts`), and "not told" is shown at the
+  query cache the components read. A render test needs a DOM setup, which is
+  a decision for the owner and a row in the libraries table.
+- **A file past its limit may not grow, docs and css included.**
+  `docs/reference/features/factory.md` and `packages/dashboard/src/index.css`
+  refused even a few added lines in the commit. Keep: put a new feature in a
+  page of its own, and do what css can do with utilities (a fade as
+  `starting:opacity-100` with a transition) before adding a keyframe.
 
 - **The lint limits are stricter than `check-size`.** The size check allows
   400 lines a file; eslint stops a file at 300 lines of code, a function at

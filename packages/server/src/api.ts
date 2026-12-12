@@ -106,6 +106,15 @@ type Working = {
   steps: string[];
 };
 
+// A card's latest step and its last steps, sent on their own while a job
+// runs (the stream's `activity` event), so the page need not read the whole
+// state again for each line.
+export type ActivityView = {
+  number: number;
+  activity: string | null;
+  steps: string[];
+};
+
 export type BuilderView = {
   on: boolean;
   working: Working | null;

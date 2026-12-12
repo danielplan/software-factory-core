@@ -1,5 +1,6 @@
 // A job under way on a card, and how the Factory page shows it.
 
+import type { ActivityView } from "../../../api.ts";
 import type { Job, Lane } from "./decide.ts";
 
 // A job on a card, at its lane's place (its working copy).
@@ -14,13 +15,30 @@ const WHAT: Record<Job["kind"], string> = {
   build: "building",
 };
 
-export function workingOf(one: Running) {
+// How many of a job's last steps are kept.
+const STEPS = 40;
+
+// A job wrote a line: it joins its steps, and its card's line is as now.
+export function addStep(one: Running, line: string): ActivityView {
+  one.steps = [...one.steps, line].slice(-STEPS);
+  return activityOf(one);
+}
+
+// A job's latest step and its last steps: what the page takes on its own
+// while the job runs.
+function activityOf(one: Running): ActivityView {
   return {
     number: one.job.number,
-    title: one.title,
-    what: WHAT[one.job.kind],
     activity: one.steps.at(-1) ?? null,
     steps: [...one.steps],
+  };
+}
+
+export function workingOf(one: Running) {
+  return {
+    ...activityOf(one),
+    title: one.title,
+    what: WHAT[one.job.kind],
   };
 }
 

@@ -1,24 +1,33 @@
 // The factory's state, kept up to date from its stream of changes
 // (/api/events, the browser's EventSource): each message is the whole
-// state, checked with its schema and put in TanStack Query's cache; a
-// "kobble-changed" event reads every page's answer again (query.ts).
+// state, checked with its schema and put in TanStack Query's cache; an
+// "activity" event is one running card's line, kept apart (activity.ts), so
+// what shows the state does not draw again for it; a "kobble-changed"
+// event reads every page's answer again (query.ts).
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { seedActivity, takeActivity } from "./activity";
 import { messageOf, RequestProblem } from "./client";
 import { followBuild } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
 import { type State, stateSchema } from "./schemas/state";
 
-const readState = () => getChecked("/api/state", stateSchema);
+async function readState(): Promise<State> {
+  const state = await getChecked("/api/state", stateSchema);
+  seedActivity(queryClient, state);
+  return state;
+}
 
 // A state the stream sent, when it reads as one; else the state is read
 // again, so a problem shows.
 function took(data: string): void {
   const checked = stateSchema.safeParse(JSON.parse(data));
-  if (checked.success) queryClient.setQueryData(STATE_KEY, checked.data);
-  else void queryClient.invalidateQueries({ queryKey: STATE_KEY });
+  if (checked.success) {
+    seedActivity(queryClient, checked.data);
+    queryClient.setQueryData(STATE_KEY, checked.data);
+  } else void queryClient.invalidateQueries({ queryKey: STATE_KEY });
 }
 
 // The factory's state: null until the first answer; `connected` false while
@@ -42,6 +51,9 @@ export function useFactoryState(): {
       void queryClient.invalidateQueries({ queryKey: STATE_KEY });
       void readAgain();
     };
+    events.addEventListener("activity", (event: MessageEvent<string>) => {
+      takeActivity(queryClient, event.data);
+    });
     events.addEventListener("kobble-changed", () => {
       void readAgain();
     });

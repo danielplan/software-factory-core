@@ -1,6 +1,7 @@
 // What a kobold did, step by step: its trace, as in a terminal (dark, in a
 // fixed-width font), each step with an icon for the kind of thing it did,
-// the newest last, in view and lit while it works.
+// the newest last, in view and lit while it works. A new step adds a row at
+// the end; the oldest, once the window is full, fades out: no row moves.
 
 import {
   AppWindow,
@@ -22,9 +23,10 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { nextRows, type Row, rowsOf, startRows } from "@/lib/trace-rows";
 import { cn } from "@/lib/utils";
 
 // The kind of a step, from its first words, with its icon and colour.
@@ -60,10 +62,16 @@ export function AgentTrace({
 }: Readonly<{ steps: string[]; live: boolean }>) {
   const t = useTranslation().t;
   const end = useRef<HTMLOListElement>(null);
+  const [rows, setRows] = useState(() => startRows(steps));
+  // Rows from the first one this was shown with rise in; those it began with
+  // are simply there.
+  const [risen] = useState(steps.length);
+  if (rows.steps !== steps) setRows(nextRows(rows, steps));
   useEffect(() => {
     const list = end.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [steps.length]);
+  }, [steps]);
+  const shown = rowsOf(rows);
   return (
     <div className="overflow-hidden rounded-xl bg-[#0f1117] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]">
       <div className="flex items-center gap-1.5 border-b border-white/5 px-3 py-2">
@@ -86,28 +94,69 @@ export function AgentTrace({
         {steps.length === 0 && (
           <li className="text-[#6b7280]">{t("builder.trace.nothingYet")}</li>
         )}
-        {steps.map((step, at) => {
-          const { Icon, tint } = kindOf(step);
-          const last = live && at === steps.length - 1;
-          return (
-            <li
-              key={`${String(at)}-${step}`}
-              className={cn("flex min-w-0 gap-2", last && "text-white")}
-            >
-              <Icon
-                aria-hidden
-                className={cn("mt-[2px] size-3.5 flex-none", tint)}
-              />
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {step}
-                {last && (
-                  <span className="ml-1 inline-block h-3 w-1.5 translate-y-[1px] bg-[#d1d5db] motion-safe:animate-pulse" />
-                )}
-              </span>
-            </li>
-          );
-        })}
+        {rows.gone.map((row) => (
+          <StepRow
+            key={row.key}
+            row={row}
+            fading
+            onFaded={() => {
+              setRows((now) => ({
+                ...now,
+                gone: now.gone.filter((one) => one.key !== row.key),
+              }));
+            }}
+          />
+        ))}
+        {shown.map((row, at) => (
+          <StepRow
+            key={row.key}
+            row={row}
+            rising={row.key >= risen}
+            last={live && at === shown.length - 1}
+          />
+        ))}
       </ol>
     </div>
+  );
+}
+
+// One step: its icon and words. A new one rises in; the one that dropped off
+// the front fades out and is then taken away (`onFaded`).
+function StepRow({
+  row,
+  last = false,
+  rising = false,
+  fading = false,
+  onFaded,
+}: Readonly<{
+  row: Row;
+  last?: boolean;
+  rising?: boolean;
+  fading?: boolean;
+  onFaded?: () => void;
+}>) {
+  const { Icon, tint } = kindOf(row.step);
+  return (
+    <li
+      aria-hidden={fading || undefined}
+      onTransitionEnd={fading ? onFaded : undefined}
+      className={cn(
+        "flex min-w-0 gap-2",
+        last && "text-white",
+        rising && "motion-safe:animate-rise",
+        // It starts as it was (shown) and goes to nothing; without motion it
+        // is just not shown.
+        fading &&
+          "opacity-0 transition-opacity duration-300 starting:opacity-100 motion-reduce:hidden",
+      )}
+    >
+      <Icon aria-hidden className={cn("mt-[2px] size-3.5 flex-none", tint)} />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {row.step}
+        {last && (
+          <span className="ml-1 inline-block h-3 w-1.5 translate-y-[1px] bg-[#d1d5db] motion-safe:animate-pulse" />
+        )}
+      </span>
+    </li>
   );
 }

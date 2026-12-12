@@ -23,6 +23,7 @@ import type { ExtensionModule } from "../plugs/extension.ts";
 import { productKeyRoutes } from "../product-keys.ts";
 import { Refused } from "../refused.ts";
 import type { Session } from "../session.ts";
+import { activityTo, type Started, whenStateChanges } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
 import { cacheOf, pageBuild } from "./page-build.ts";
@@ -64,7 +65,7 @@ export function startServer(options: {
   // Starts the factory again on a new Kobble, with the parts that ran; the
   // command line gives it, the tests do not.
   restartFactory?: (resume: string[]) => Promise<void>;
-}): { server: Server; changed: () => void } {
+}): Started {
   const watchers = new Set<ServerResponse>();
   // Who else looks at every change: the app API's stream (app-api.ts).
   const lookers: (() => void)[] = [];
@@ -75,18 +76,18 @@ export function startServer(options: {
   // What is installed may have changed: each extension's background work
   // follows it.
   let reconcile = () => {};
-  // The whole state, as the page shows it.
+  // The whole state, as the page shows it; sent only when it differs from
+  // the last one, not counting the jobs' lines (they go as `activity`).
+  const send = whenStateChanges(() => options.session.state(), tell);
   const changed = () => {
     reconcile();
-    tell(`data: ${JSON.stringify(options.session.state())}\n\n`);
+    send();
   };
   const { session } = options;
   const app = assemble(
     session,
     tell,
-    () => {
-      changed();
-    },
+    { stateChanged: changed, activity: activityTo(watchers) },
     options,
   );
   reconcile = app.reconcile;
@@ -117,7 +118,7 @@ export function startServer(options: {
   });
   server.on("close", app.close);
   server.listen(options.port, reach.lan ? "0.0.0.0" : "127.0.0.1");
-  return { server, changed };
+  return { server, changed, activity: activityTo(watchers) };
 }
 
 // The server listens: the kobolds' tools at its address, then the rest begins.

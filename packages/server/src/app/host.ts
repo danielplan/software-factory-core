@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
+import type { ActivityView } from "../api.ts";
 import type { TaskBoards } from "../cards/cards-for.ts";
 import { connectedCards } from "../cards/cards-for.ts";
 import { type CodeHosts, kobbleHome } from "../code-host.ts";
@@ -21,6 +22,7 @@ export function hostOf(
   on: {
     changed: (what: string) => void;
     stateChanged: () => void;
+    activity: (activity: ActivityView) => void;
     slots: { code: CodeHosts; tasks: TaskBoards };
     testsRunOn?: TestsRunOn;
   },
@@ -47,6 +49,7 @@ export function hostOf(
     records,
     changed: on.changed,
     stateChanged: on.stateChanged,
+    activity: on.activity,
     isOn: (id) => session.isOn(id),
     plug,
     slots: on.slots,
