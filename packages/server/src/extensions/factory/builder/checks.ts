@@ -7,13 +7,19 @@
 // failed runs again (the product's recheck command, else its verify), with
 // the products the fix touched since: a fix never starts the whole suite over.
 
-import { existsSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
+import { touches } from "./touches.ts";
+import {
+  extensionsReport,
+  knowledgeReport,
+  libraryReport,
+} from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -22,14 +28,10 @@ import {
   type Available,
   FACTORY_FOLDER,
   loadFactory,
-  readTeamExtensions,
   run,
-  TEAM_EXTENSIONS_FOLDER,
-  knowledgeBaseOf,
 } from "@software-factory/core";
-import { unlistedPackagesOf } from "@software-factory/kits";
 
-import { checkKnowledge } from "../../../knowledge-check.ts";
+import type { Cards } from "../../../cards/cards.ts";
 
 export type Check = {
   name: string;
@@ -56,6 +58,8 @@ export type CheckOutcome = {
   // next round runs again.
   failed?: string[];
   head?: string;
+  // Each check that ran, with what it said.
+  results?: CheckResult[];
 };
 // The round before: what failed in it and the commit it ran on.
 export type Earlier = { failed: string[]; head: string };
@@ -69,6 +73,8 @@ type CheckOptions = {
   base: string;
   // The card's number: the records the branch adds are named after it.
   card?: number;
+  // The board's cards: a failure main has too is told to the owner on one.
+  cards?: Cards;
   shell?: Shell;
   onActivity: (line: string) => void;
   // Why the work did not go (who refused it, in their words); null when it
@@ -104,16 +110,19 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     : "";
   const ran = {
     ...withReport(
-      await runChecks(
-        copy,
-        checks,
-        options.shell,
-        (c) => {
-          onActivity(`Checking ${c.name}: ${c.command}`);
-        },
-        () => {
-          onActivity(WAITING_TURN);
-        },
+      await pastMainFailures(
+        mainOptionsOf(options, changed),
+        await runChecks(
+          copy,
+          checks,
+          options.shell,
+          (c) => {
+            onActivity(`Checking ${c.name}: ${c.command}`);
+          },
+          () => {
+            onActivity(WAITING_TURN);
+          },
+        ),
       ),
       shared,
     ),
@@ -137,6 +146,25 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   if (!checked.passed || !options.publish) return checked;
   const refused = await options.publish();
   return refused === null ? checked : { passed: false, report: refused };
+}
+
+// What a failure main has too needs (main-fails.ts).
+function mainOptionsOf(options: CheckOptions, changed: string[]): MainOptions {
+  const { copy, available, base, onActivity } = options;
+  return {
+    copy,
+    available,
+    base,
+    changed,
+    ...(options.card !== undefined ? { card: options.card } : {}),
+    ...(options.cards ? { cards: options.cards } : {}),
+    ...(options.shell ? { shell: options.shell } : {}),
+    runIn: (folder, own) =>
+      runChecks(folder, own, options.shell, undefined, () => {
+        onActivity(WAITING_TURN);
+      }),
+    onActivity,
+  };
 }
 
 // The checks for what the branch changed: each product with a changed file
@@ -193,90 +221,6 @@ async function changedSince(copy: string, head: string): Promise<string[]> {
   return out.split("\n").filter((line) => line.trim() !== "");
 }
 
-// The touched products that depend on a package neither their kit's
-// libraries table nor their blueprint's names, said as a failed check; ""
-// when there is none. With the base branch, only the packages the branch
-// adds count: one the product had before is not this card's to settle.
-export async function libraryReport(
-  copy: string,
-  available: Available,
-  changed: string[],
-  base?: string,
-): Promise<string> {
-  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
-  if ("problem" in loaded) return "";
-  const reports = await Promise.all(
-    loaded.products
-      .filter((product) => touches(copy, product.folder, changed))
-      .map(async (product) => {
-        const kit = loaded.kits.find((one) => one.id === product.kit);
-        const unnamed = unlistedPackagesOf(product.folder, kit?.rules ?? []);
-        const had =
-          base === undefined
-            ? []
-            : await packagesAt(copy, base, product.folder);
-        const missing = unnamed.filter((name) => !had.includes(name));
-        if (missing.length === 0) return "";
-        const list = missing.map((name) => "- `" + name + "`").join("\n");
-        return `### ${product.name}: libraries no table names\n\n${list}\n\nEach job has one library, named in the libraries table of the kit's conventions (\`npx software-factory rules ${product.id}\`). Use the library the table names for that job instead; when the job is not there, add a row with the job, the library and why to the product's \`BLUEPRINT.md\` under \`## Libraries\` (the same columns).`;
-      }),
-  );
-  return reports.filter((report) => report !== "").join("\n\n");
-}
-
-// The packages a product depended on in the base branch; none when it had
-// no package file there.
-async function packagesAt(
-  copy: string,
-  base: string,
-  folder: string,
-): Promise<string[]> {
-  const file = [...relative(copy, folder).split(sep), "package.json"]
-    .filter((part) => part !== "")
-    .join("/");
-  try {
-    const read = JSON.parse(
-      await run("git", ["-C", copy, "show", `origin/${base}:${file}`]),
-    ) as { dependencies?: Record<string, string> };
-    return Object.keys(read.dependencies ?? {});
-  } catch {
-    return [];
-  }
-}
-
-// The team's extensions the factory would refuse to load, said as a failed
-// check, when the branch changed any; "" when it did not or all pass. The
-// same checks run when the factory loads them, so a pull request never
-// brings an extension that is then left out.
-export function extensionsReport(
-  copy: string,
-  available: Available,
-  changed: string[],
-): string {
-  const folder = `${FACTORY_FOLDER}/${TEAM_EXTENSIONS_FOLDER}/`;
-  if (!changed.some((file) => file.startsWith(folder))) return "";
-  const { problems } = readTeamExtensions(
-    join(copy, FACTORY_FOLDER),
-    available.extensions,
-  );
-  if (problems.length === 0) return "";
-  const list = problems.map((problem) => `- ${problem}`).join("\n");
-  return `### Your team's extensions: not loaded\n\n${list}\n\nThe factory leaves out an extension that fails these checks. Fix each one in its folder, following the extension guide (\`extension-guide.md\` in the factory skill's guides).`;
-}
-
-// The knowledge base's checks (its shape, its pages, its links), said as a
-// failed check when it has faults: a pull request never leaves the team's
-// knowledge base broken or out of shape. A project with no knowledge base
-// yet gets one with the upgrade, not here.
-export async function knowledgeReport(copy: string): Promise<string> {
-  const root = join(copy, FACTORY_FOLDER);
-  if (!existsSync(knowledgeBaseOf(root))) return "";
-  const { faults } = await checkKnowledge(root);
-  if (faults.length === 0) return "";
-  const list = faults.map((fault) => `- ${fault}`).join("\n");
-  return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line with the implement and record-learnings skills and the knowledge base's own how-to (\`docs/how-to/maintain-the-knowledge-base.md\`).`;
-}
-
 // The outcome with one more failed check's report, when it has one.
 function withReport(ran: CheckOutcome, more: string): CheckOutcome {
   if (more === "") return ran;
@@ -285,11 +229,6 @@ function withReport(ran: CheckOutcome, more: string): CheckOutcome {
     passed: false,
     report: [ran.report, more].filter((part) => part !== "").join("\n\n"),
   };
-}
-
-function touches(copy: string, folder: string, changed: string[]): boolean {
-  const inside = relative(copy, folder).split(sep).join("/");
-  return changed.some((file) => inside === "" || file.startsWith(`${inside}/`));
 }
 
 export async function changedFiles(
@@ -356,5 +295,6 @@ async function runEach(
     passed: failed.length === 0,
     report: reportOf(failed),
     failed: failed.map((r) => r.name),
+    results,
   };
 }

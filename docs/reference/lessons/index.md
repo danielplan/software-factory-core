@@ -13,7 +13,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
-  must end, rechecks, reused copies, size limits, the push's hooks.
+  must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
-import { libraryReport } from "../src/extensions/factory/builder/checks.ts";
+import { libraryReport } from "../src/extensions/factory/builder/check-reports.ts";
 import { topCommand } from "../src/top-commands.ts";
 import { git, inGit } from "./git-project.ts";
 

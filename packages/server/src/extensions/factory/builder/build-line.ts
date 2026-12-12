@@ -332,6 +332,7 @@ export class BuildLine {
       available: this.tools.available,
       base: await codeHost.baseBranch(),
       card: card.number,
+      cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
       publish: () => publishBranch(copy.path, card),

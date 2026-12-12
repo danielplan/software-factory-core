@@ -6,7 +6,7 @@ import type { CheckResult } from "./checks.ts";
 const TAIL = 30;
 const FAILED_LINES = 40;
 // A line that tells what failed, in the usual test and check tools' words.
-const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
+export const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
 
 export function reportOf(failed: CheckResult[]): string {
   return failed

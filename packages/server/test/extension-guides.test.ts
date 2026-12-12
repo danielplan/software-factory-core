@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { extensionsReport } from "../src/extensions/factory/builder/checks.ts";
+import { extensionsReport } from "../src/extensions/factory/builder/check-reports.ts";
 import { guidesFor, withGuides } from "../src/extension-guides.ts";
 import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
 
