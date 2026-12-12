@@ -42,9 +42,7 @@ export function whereBuilt(sign: BuildSign, t: TFunction): string {
   const parts = [sign.computer, sign.account].filter(
     (part): part is string => part !== null && part !== "",
   );
-  return parts.length > 0
-    ? parts.join(" · ")
-    : t("factory.sign.elsewhere");
+  return parts.length > 0 ? parts.join(" · ") : t("factory.sign.elsewhere");
 }
 
 function labelOf(sign: BuildSign, t: TFunction): string {

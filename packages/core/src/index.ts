@@ -169,14 +169,7 @@ export {
   languageChoice,
 } from "./agents/language-settings.ts";
 export * from "./agents/computer-name.ts";
-export {
-  chooseUpdatesByItself,
-  updatesByItself,
-  updateSettings,
-  usageFolder,
-  usageFolderSettings,
-  usageSettings,
-} from "./agents/usage-settings.ts";
+export * from "./agents/usage-settings.ts";
 export {
   KEEP_TEAM_FILE,
   keepTeamFile,

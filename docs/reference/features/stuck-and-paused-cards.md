@@ -19,6 +19,9 @@ the builder carries on from the branch, like after the usage limit resets
 line again under Cards at once. A card in In progress with no job on it
 here is paused at once.
 
+A card in Building shows what the builder does on it (also while paused, held
+or stuck) as a sign: [the status sign](building-status.md).
+
 ## Stuck cards
 
 When the builder asks a question, cannot finish, or the checks stay red after

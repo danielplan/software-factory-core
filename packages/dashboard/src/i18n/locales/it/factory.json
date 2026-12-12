@@ -247,7 +247,7 @@
       "building": "In costruzione su {{where}}, dalle {{since}}. Ultimo segnale di vita alle {{last}}.",
       "asks": "Una domanda aspetta te. Costruita su {{where}}, ultimo segnale di vita alle {{last}}.",
       "paused": "In pausa: il limite d'uso è stato raggiunto. Riprende da sola. Costruita su {{where}}.",
-      "held": "L'hai messa in pausa tu, dalle {{since}}. Riprendila, oppure rimettila in To do. Costruita su {{where}}.",
+      "held": "L'hai messa in pausa tu, dalle {{since}}. Riprendila, oppure rimettila in Da fare. Costruita su {{where}}.",
       "stuck": "Il costruttore si è fermato e ha bisogno di te, dalle {{since}}. Costruita su {{where}}.",
       "no-sign": "Nessun segnale di vita da {{where}} dalle {{last}}: il computer potrebbe essere spento o in stop."
     }

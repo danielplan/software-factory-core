@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { TypeChip } from "@/components/card-type";
 import { BuiltBy } from "./built-by";
+import { StatusSign } from "./status-sign";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 
 // A card on the board: it rises in after the ones above it, lifts under the
@@ -58,9 +59,10 @@ export function Card({
           <span className="block h-full w-2/5 bg-blue motion-safe:animate-run-light" />
         </span>
       )}
+      <StatusSign card={card} />
       <span className="flex w-full items-center gap-2 text-xs text-muted-foreground">
         #{card.number}
-        {building && (
+        {building && !card.sign && (
           <span className="ml-auto inline-flex items-center gap-1 font-medium text-blue">
             <LoaderCircle aria-hidden className="size-3 animate-spin" />
             {t("factory.card.building")}
@@ -82,7 +84,7 @@ export function Card({
         </span>
       )}
       <Origin card={card} />
-      <BuiltBy card={card} />
+      {!card.sign && <BuiltBy card={card} />}
       <PullRequest card={card} building={building} />
     </div>
   );

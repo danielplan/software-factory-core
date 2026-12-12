@@ -185,3 +185,39 @@ test("a factory without a name writes nothing", async () => {
   keeper.end(7);
   assert.equal(keeper.localOf(7), null);
 });
+
+test("the sign shows on cards in Building and on no card in another column", async () => {
+  const { cards } = board();
+  const a = builderA(cards);
+  a.begin(7);
+  a.step(7, "Checks");
+  await a.settled();
+  const work = watcherB(cards);
+  await work.refresh();
+  const view = work.view();
+  const sign = view.cards.find((card) => card.number === 7)?.sign;
+  assert.ok(sign);
+  const others = ["todo", "review", "done"] as const;
+  const moved = {
+    ...view,
+    cards: [
+      ...view.cards,
+      ...others.map((stage, at) => ({
+        ...view.cards[0],
+        number: 20 + at,
+        stage,
+        sign,
+      })),
+    ],
+  } as unknown as Parameters<typeof factoryView>[0];
+  const columns = factoryView(moved, { ideas: null, signals: null }).columns;
+  for (const column of columns)
+    for (const one of column.cards)
+      assert.equal(
+        one.sign !== null,
+        column.id === "building",
+        `${column.id} #${String(one.number)}`,
+      );
+  assert.ok(columns.find((c) => c.id === "building")?.cards[0]?.sign);
+  a.end(7);
+});

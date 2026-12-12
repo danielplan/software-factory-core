@@ -1,0 +1,81 @@
+# Cards in Building show the builder's status, from any computer (card #445)
+
+## Request
+
+[Card #445](https://github.com/danielplan/software-factory-core/issues/445),
+agreed plan on the card. Every card in Building shows one status sign (what
+the builder is doing, whether it asks, is paused, held, stuck, or has gone
+quiet) and where it is built, the same on every computer on the board.
+
+## Plan and what was built
+
+- **Status comment** (`builder/build-status.ts`, `builder/status-keeper.ts`):
+  one comment per card, edited in place through the new optional
+  `Cards.keepComment` (GitHub: `github/kept-comments.ts`, GraphQL
+  `updateIssueComment`, the comment's id kept after the first lookup).
+  Written at each step change (`Jobs.walk`), at each further session of
+  Implement (2/3, 3/3) and every 10 minutes (`SIGN_EVERY_MS`) while a job
+  works. A failed write is reported and never stops the build.
+- **The sign** (`builder/build-sign.ts`): from the card's thread alone
+  (held, paused, asks, stuck) plus the step: this factory's own job when
+  built here, the status comment (the one whose `builder` is the claim's)
+  when built elsewhere; no sign for 30 minutes (`NO_SIGN_AFTER_MS`) shows
+  "No sign". `BuildSigns` keeps the cards in In progress as last read;
+  `BoardWork.view()` puts `sign` on each card, `factoryView` keeps it only
+  in the Building column.
+- **Status comments are not conversation**: `snapshot.ts` takes them out of
+  the thread (and keeps them as `statuses`); the card's page and the owner's
+  controls use `withoutStatus`.
+- **Computer name** (core `agents/computer-name.ts`): Settings group "This
+  computer" (`FACTORY_COMPUTER_NAME`, in `settings/factory.env`), else the
+  host name tidied.
+- **Page**: `status-sign.tsx` and `sign-look.ts` (words in en/it/de under
+  `factory.sign`); the sign replaces the "Building" badge and the built-by
+  line on the card (built-by stays for a server that sends no sign).
+- **Docs**: new page `reference/features/building-status.md` (the Factory
+  page is far over its size limit), decision 0075.
+
+## Decisions made on the way (cheap to change)
+
+- A card built on **another** computer is read again on every board read
+  (`KeptDetails`), instead of trusting its change time: an edited comment
+  may not move the issue's `updatedAt`. Cards built here and all other
+  cards keep using the cache, so the extra reads are one per such card.
+- With both lanes off, the board read still reads the cards in In progress
+  (`BuildSigns.watch`) so a computer that only watches shows the signs.
+- The status comment names its builder (the factory's id), so the card
+  shows the status of the factory that took it, also after the card was
+  built on two computers in turn.
+- A card in Building whose builder is on this computer but has no job
+  running (switched off, waiting for a place) shows "Building" without a
+  step.
+- To get under the lint limits some code moved out of big files:
+  `give-up.ts` and `why-failed.ts` from `jobs.ts`, `kept-comments.ts` from
+  the GitHub cards. `packages/core/src/index.ts` was already over the
+  300-line lint limit on main (304); the usage settings are now exported
+  with `export *` (three more constants become public: `USAGE_KEY`,
+  `USAGE_FOLDER_KEY`, `UPDATE_KEY`), which brings it under.
+- No migration: nothing in a company's files changes; the computer name is
+  optional.
+
+## Tests
+
+- `server/test/build-sign.test.ts`: every state, here and elsewhere, "No
+  sign" at 30 minutes, an older factory's start as the last sign.
+- `server/test/build-status-shared.test.ts`: two builders on one board (B
+  shows A's step after its next read), one comment edited and never
+  duplicated, 30 minutes of silence and its return, failed write, no name
+  no write, the sign only in Building.
+- `server/test/github-keep-comment.test.ts`: edit in place, one lookup.
+- `dashboard/test/sign-look.test.ts`: words, tints, where, in every language.
+- `core/test/computer-name.test.ts`.
+
+Not tried: the sign in a browser (no second computer here); a real GitHub
+edit (the CLI is a stand-in).
+
+## Later
+
+- The card's panel could show the sign too (only the board's card does).
+- "Take it over" and stopping another computer's builder (out of this card).
+- Flaky here: `builder-github.test.ts` "the checks run through the system's
+  shell" waits on the shared checks turn while other copies run their checks.

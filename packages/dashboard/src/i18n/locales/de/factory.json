@@ -243,7 +243,7 @@
       "building": "Wird auf {{where}} gebaut, seit {{since}}. Letztes Lebenszeichen um {{last}}.",
       "asks": "Eine Frage wartet auf dich. Gebaut auf {{where}}, letztes Lebenszeichen um {{last}}.",
       "paused": "Pausiert, das Nutzungslimit ist erreicht. Es geht von selbst weiter. Gebaut auf {{where}}.",
-      "held": "Du hast sie pausiert, seit {{since}}. Setze sie fort, oder stelle sie zurück nach To do. Gebaut auf {{where}}.",
+      "held": "Du hast sie pausiert, seit {{since}}. Setze sie fort, oder stelle sie zurück nach Zu erledigen. Gebaut auf {{where}}.",
       "stuck": "Der Builder ist stehen geblieben und braucht dich, seit {{since}}. Gebaut auf {{where}}.",
       "no-sign": "Kein Lebenszeichen von {{where}} seit {{last}}: der Computer ist vielleicht aus oder im Ruhezustand."
     }
