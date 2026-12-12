@@ -93,3 +93,15 @@ running code rather than the page.
 
 - The first builder turn after a start may wait up to 5 seconds for the
   interpreter check if a stub hangs (already noted in the builder's "Later").
+
+## Record learnings
+
+- The lesson "Long checks were killed after two minutes" is in
+  `docs/reference/lessons/kobolds.md`, now linking this run and saying the
+  check is made on the first builder turn, not at server start.
+- Trap met: the size check (pre-commit) refuses growth of a file already over
+  its limit (the Factory feature page, `builder.test.ts`,
+  `warm-and-activity.test.ts`) and a line over 300 characters, also in a
+  prompt text in code. New tests went into files of their own and the prompt
+  note is written one sentence per line.
+- Suggestion for the factory core: none beyond this card (it is the core).

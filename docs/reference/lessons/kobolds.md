@@ -43,8 +43,10 @@
   section (`builder/shell-note.ts`): the limit, to pass a longer `timeout`
   for a long check and to split a long chain of commands, and which of
   `node`, `python3` and `python` really answer `--version` within five
-  seconds (checked once per factory start; a stub that waits counts as
-  missing, then it says to use `node` for small scripts).
+  seconds (checked once, on the first builder turn after the factory starts;
+  a stub that waits counts as missing, then it says to use `node` for small
+  scripts). Built in
+  [card 433](../../../runs/issue-433-long-commands-fit-the-shell.md).
 - **Sessions refused what their guides asked for.** Claude Code's auto
   mode judged a commit of a new test "undermining oversight", and refused a
   card read chained to reading a skill page; the feature check probed the
