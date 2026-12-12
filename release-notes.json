@@ -1,6 +1,288 @@
 {
   "releases": [
     {
+      "version": "0.15.32",
+      "date": "2026-12-12",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Run the factory on a server.",
+            "text": "A team can leave the building to a Linux server that runs day and night: `software-factory server install` checks what the server needs and sets the factory up as a service. Each computer's builder switch is now remembered, so laptops can stay out of the building."
+          },
+          {
+            "kind": "New",
+            "title": "Your own assistant can use the factory.",
+            "text": "With an owner token and the `software-factory kobble` commands, an assistant you run yourself can start explorations, talk to Doodle, hand off and read the board for you."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket finds out what is wrong and sets it right with you.",
+            "text": "When the board looks stuck, Sprocket now checks the factory's health and, once you agree, presses the page's own buttons, such as restart, pause or take back."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket reads the project's history.",
+            "text": "Sprocket can now look at other branches and the project's history, so it can open a card's run while it is still being built and say what changed and when. It still never changes a file."
+          },
+          {
+            "kind": "New",
+            "title": "Merge by itself, from the board.",
+            "text": "A switch at the head of Review sets whether cards wait for you to merge or merge by themselves once their checks pass. It is the same setting as in Settings."
+          },
+          {
+            "kind": "New",
+            "title": "See how each card in Building is doing.",
+            "text": "Every card in Building shows a status sign, such as building, asks you, paused or stuck, and the computer it is built on. Hover over it for the whole story."
+          },
+          {
+            "kind": "Changed",
+            "title": "“You decide” shows what will be built.",
+            "text": "Before a hand-off, Doodle shows the expected result and up to three choices that would change it. The hand-off waits until the team agrees them."
+          },
+          {
+            "kind": "Changed",
+            "title": "A card is Ready only when nothing is left for you to decide.",
+            "text": "If a plan still has a decision for the owner, the question goes on the card and the card waits in Backlog."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Expert makes its changes itself.",
+            "text": "When you press Do it on an Expert point, the Expert changes the board itself instead of passing it on. Each point says in one sentence what it would change."
+          },
+          {
+            "kind": "Changed",
+            "title": "A card that is already done is not built.",
+            "text": "Before building, the factory checks that the card's problem still happens and stops if it does not, so no pull request with only notes in it is opened."
+          },
+          {
+            "kind": "Changed",
+            "title": "Failures that main also has are left to main.",
+            "text": "When a check fails only in files a card did not change, the factory tries it once on main. If main fails too, the card goes on and one card is filed for the owner, instead of every card fixing the same thing."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The feature check sees the change on screen.",
+            "text": "The factory now starts the product for the check and gives it a place for screenshots, so the check looks at the running product."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The factory takes a new Kobble right away.",
+            "text": "After an update, the factory starts again when the Kobble on disk differs from the one it runs, instead of carrying on with the old one. Leftover conflict markers are caught when syncing, and a builder's session ends with its step."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A short GitHub outage no longer ends a run.",
+            "text": "The factory tries again a few times and, if GitHub is still down, pauses the card for ten minutes and then carries on by itself."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Pull requests open sooner.",
+            "text": "Sending a card's work no longer runs the checks a second time, and the run ends as soon as the pull request is open."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Long commands are no longer cut off.",
+            "text": "Tests and builds that take more than two minutes now get up to ten minutes, instead of being stopped and run again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A build copy is ready to check.",
+            "text": "The packages other parts depend on are built right after the sync, so the first checks no longer fail on missing builds. A product can name its own prepare command."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The page stays still while cards build.",
+            "text": "The factory page no longer redraws everything every few seconds while cards are being built."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Far girare la factory su un server.",
+            "text": "Un team può lasciare la costruzione a un server Linux acceso giorno e notte: `software-factory server install` controlla ciò che serve al server e imposta la factory come servizio. L'interruttore del builder di ogni computer ora viene ricordato, così i portatili possono restare fuori dalla costruzione."
+          },
+          {
+            "kind": "New",
+            "title": "Il tuo assistente può usare la factory.",
+            "text": "Con un token del proprietario e i comandi `software-factory kobble`, un assistente che usi tu può avviare esplorazioni, parlare con Doodle, passare il lavoro e leggere la bacheca per te."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket scopre cosa non va e lo sistema con te.",
+            "text": "Quando la bacheca sembra bloccata, Sprocket ora controlla lo stato della factory e, se sei d'accordo, preme i pulsanti della pagina stessa, come riavviare, mettere in pausa o riprendere una scheda."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket legge la storia del progetto.",
+            "text": "Sprocket ora può guardare altri branch e la storia del progetto, così può aprire il lavoro di una scheda mentre è ancora in costruzione e dire cosa è cambiato e quando. Non modifica mai un file."
+          },
+          {
+            "kind": "New",
+            "title": "Unire da sola, dalla bacheca.",
+            "text": "Un interruttore in cima a Review stabilisce se le schede aspettano che sia tu a unirle o si uniscono da sole quando i controlli passano. È la stessa impostazione che trovi nelle Impostazioni."
+          },
+          {
+            "kind": "New",
+            "title": "Vedi a che punto è ogni scheda in Building.",
+            "text": "Ogni scheda in Building mostra un segno di stato, come in costruzione, ti chiede, in pausa o bloccata, e il computer su cui viene costruita. Passaci sopra con il mouse per tutti i dettagli."
+          },
+          {
+            "kind": "Changed",
+            "title": "«Decidi tu» mostra cosa verrà costruito.",
+            "text": "Prima di passare il lavoro, Doodle mostra il risultato atteso e fino a tre scelte che lo cambierebbero. Il passaggio aspetta che il team le approvi."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scheda è Ready solo quando non resta nulla da decidere.",
+            "text": "Se un piano ha ancora una decisione per il proprietario, la domanda va sulla scheda e la scheda aspetta in Backlog."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'Expert fa le modifiche da sé.",
+            "text": "Quando dai il via a un punto dell'Expert, l'Expert cambia la bacheca da sé invece di passarlo ad altri. Ogni punto dice in una frase cosa cambierebbe."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scheda già fatta non viene costruita.",
+            "text": "Prima di costruire, la factory controlla che il problema della scheda si presenti ancora e si ferma se non è così, così non si apre una pull request con sole note."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli errori che ha anche main restano a main.",
+            "text": "Quando un controllo fallisce solo in file che la scheda non ha cambiato, la factory lo prova una volta su main. Se fallisce anche lì, la scheda va avanti e viene aperta una sola scheda per il proprietario, invece che ogni scheda sistemi la stessa cosa."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo della funzione vede la modifica sullo schermo.",
+            "text": "La factory ora avvia il prodotto per il controllo e gli dà un posto per le schermate, così il controllo guarda il prodotto in funzione."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La factory prende subito il nuovo Kobble.",
+            "text": "Dopo un aggiornamento, la factory si riavvia quando il Kobble sul disco è diverso da quello in esecuzione, invece di continuare con il vecchio. I segni di conflitto rimasti vengono trovati durante la sincronizzazione, e la sessione del builder finisce con il suo passo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un breve guasto di GitHub non interrompe più un lavoro.",
+            "text": "La factory riprova alcune volte e, se GitHub non risponde ancora, mette in pausa la scheda per dieci minuti e poi riprende da sola."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le pull request si aprono prima.",
+            "text": "Inviare il lavoro di una scheda non rifà più i controlli, e il lavoro finisce appena la pull request è aperta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I comandi lunghi non vengono più interrotti.",
+            "text": "Test e build che durano più di due minuti ora hanno fino a dieci minuti, invece di essere fermati e rifatti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una copia di costruzione è pronta da controllare.",
+            "text": "I pacchetti da cui dipendono le altre parti vengono costruiti subito dopo la sincronizzazione, così i primi controlli non falliscono più per build mancanti. Un prodotto può indicare il proprio comando di preparazione."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La pagina resta ferma mentre le schede si costruiscono.",
+            "text": "La pagina della factory non ridisegna più tutto ogni pochi secondi mentre le schede sono in costruzione."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Die Factory auf einem Server laufen lassen.",
+            "text": "Ein Team kann das Bauen einem Linux-Server überlassen, der Tag und Nacht läuft: `software-factory server install` prüft, was der Server braucht, und richtet die Factory als Dienst ein. Der Builder-Schalter jedes Computers wird jetzt gemerkt, sodass Laptops nicht mitbauen müssen."
+          },
+          {
+            "kind": "New",
+            "title": "Dein eigener Assistent kann die Factory nutzen.",
+            "text": "Mit einem Owner-Token und den Befehlen `software-factory kobble` kann ein Assistent, den du selbst nutzt, für dich Erkundungen starten, mit Doodle sprechen, Arbeit übergeben und das Board lesen."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket findet heraus, was nicht stimmt, und behebt es mit dir.",
+            "text": "Wenn das Board festzustecken scheint, prüft Sprocket jetzt den Zustand der Factory und drückt, wenn du zustimmst, die Knöpfe der Seite selbst, etwa Neustarten, Pausieren oder Zurücknehmen."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket liest die Geschichte des Projekts.",
+            "text": "Sprocket kann jetzt andere Branches und die Geschichte des Projekts ansehen, also den Lauf einer Karte öffnen, während sie noch gebaut wird, und sagen, was sich wann geändert hat. Es ändert weiterhin nie eine Datei."
+          },
+          {
+            "kind": "New",
+            "title": "Selbst mergen, direkt vom Board.",
+            "text": "Ein Schalter oben in Review legt fest, ob Karten auf dein Merge warten oder sich selbst mergen, sobald ihre Prüfungen bestehen. Es ist dieselbe Einstellung wie in den Einstellungen."
+          },
+          {
+            "kind": "New",
+            "title": "Sehen, wie es jeder Karte in Building geht.",
+            "text": "Jede Karte in Building zeigt ein Statuszeichen, etwa baut, fragt dich, pausiert oder steckt fest, und den Computer, auf dem sie gebaut wird. Mit der Maus darüber siehst du alles."
+          },
+          {
+            "kind": "Changed",
+            "title": "„Du entscheidest“ zeigt, was gebaut wird.",
+            "text": "Vor einer Übergabe zeigt Doodle das erwartete Ergebnis und bis zu drei Entscheidungen, die es ändern würden. Die Übergabe wartet, bis das Team ihnen zugestimmt hat."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Karte ist erst Ready, wenn nichts mehr zu entscheiden ist.",
+            "text": "Hat ein Plan noch eine Entscheidung für den Owner, kommt die Frage auf die Karte, und die Karte wartet im Backlog."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Expert macht seine Änderungen selbst.",
+            "text": "Wenn du einen Punkt des Experts umsetzen lässt, ändert der Expert das Board selbst, statt ihn weiterzugeben. Jeder Punkt sagt in einem Satz, was er ändern würde."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine schon erledigte Karte wird nicht gebaut.",
+            "text": "Vor dem Bauen prüft die Factory, ob das Problem der Karte noch auftritt, und hält an, wenn nicht. So entsteht kein Pull Request, der nur Notizen enthält."
+          },
+          {
+            "kind": "Changed",
+            "title": "Fehler, die auch main hat, bleiben bei main.",
+            "text": "Schlägt eine Prüfung nur in Dateien fehl, die die Karte nicht geändert hat, prüft die Factory einmal main. Schlägt main auch fehl, geht die Karte weiter, und für den Owner wird eine einzige Karte angelegt, statt dass jede Karte dasselbe behebt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Funktionsprüfung sieht die Änderung auf dem Bildschirm.",
+            "text": "Die Factory startet das Produkt jetzt für die Prüfung und gibt ihr einen Ort für Screenshots, sodass sie das laufende Produkt ansieht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Factory übernimmt ein neues Kobble sofort.",
+            "text": "Nach einem Update startet die Factory neu, wenn sich das Kobble auf der Festplatte von dem laufenden unterscheidet, statt mit dem alten weiterzulaufen. Übrig gebliebene Konfliktmarker werden beim Abgleich gefunden, und die Sitzung eines Builders endet mit ihrem Schritt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein kurzer GitHub-Ausfall beendet keinen Lauf mehr.",
+            "text": "Die Factory versucht es einige Male erneut und pausiert die Karte für zehn Minuten, wenn GitHub weiter nicht antwortet; danach macht sie von selbst weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Pull Requests öffnen sich schneller.",
+            "text": "Das Hochladen der Arbeit einer Karte führt die Prüfungen nicht noch einmal aus, und der Lauf endet, sobald der Pull Request offen ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lange Befehle werden nicht mehr abgebrochen.",
+            "text": "Tests und Builds, die länger als zwei Minuten dauern, bekommen jetzt bis zu zehn Minuten, statt angehalten und neu gestartet zu werden."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Baukopie ist bereit zur Prüfung.",
+            "text": "Die Pakete, von denen andere Teile abhängen, werden direkt nach dem Abgleich gebaut, sodass die ersten Prüfungen nicht mehr an fehlenden Builds scheitern. Ein Produkt kann seinen eigenen Vorbereitungsbefehl angeben."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Seite bleibt ruhig, während Karten gebaut werden.",
+            "text": "Die Factory-Seite zeichnet nicht mehr alle paar Sekunden alles neu, während Karten gebaut werden."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.31",
       "date": "2026-12-11",
       "notes": {
