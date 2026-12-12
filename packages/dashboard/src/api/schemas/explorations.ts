@@ -11,6 +11,7 @@ import {
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import {
   askSchema,
+  expertChangedSchema,
   expertPointSchema,
   expertReplySchema,
   wrapSchema,
@@ -156,13 +157,15 @@ const versionRunSchema = z.object({
 
 // A message of the exploration's group chat: the team's, Doodle's,
 // Tinker's, which carries its job, or the Expert's, which carries its
-// point (or the point it answers); Doodle's may carry a quick question.
+// point (or the point it answers), or the line that it changed things on the
+// board; Doodle's may carry a quick question.
 const saidSchema = z.object({
   from: z.enum(["kobold", "you", "tinker", "expert"]),
   text: z.string(),
   job: tinkerJobSchema.optional(),
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
+  changed: expertChangedSchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),
   // The pictures the team put in a message of theirs (file names).

@@ -7,6 +7,8 @@
 
 import { z } from "zod";
 
+import type { Thing } from "./schemas.ts";
+
 // What Tinker is on: making or changing one prototype, since when, how it
 // went and how long it took, and the changes asked meanwhile that come
 // next, in order.
@@ -62,16 +64,61 @@ export const expertRuleSchema = z.object({
 });
 export type ExpertRule = z.infer<typeof expertRuleSchema>;
 
+// What the Expert did on the board for a point, one entry per tool it used:
+// what (an act on a kind of thing, with its name), whether it is done, and,
+// for a thing it changed or took off, the thing as it was, so Undo can put
+// it back; `decided` once the team kept or undid it from its label.
+export const EXPERT_ACTS = [
+  "add",
+  "change",
+  "remove",
+  "link",
+  "unlink",
+  "prototype",
+] as const;
+export const expertWorkSchema = z.object({
+  act: z.enum(EXPERT_ACTS),
+  // The kind of thing (note, diagram, choice, prototype) and its short name.
+  kind: z.string().optional(),
+  name: z.string(),
+  thing: z.string().optional(),
+  done: z.boolean(),
+  // A change for Tinker that Tinker could not make (done, but not made).
+  failed: z.boolean().optional(),
+  // A type only: the board's things are checked where the board is read
+  // (importing their schema here would make the records import each other
+  // in a circle).
+  before: z
+    .custom<Thing>((one) => typeof one === "object" && one !== null)
+    .optional(),
+  decided: z.enum(["kept", "undone"]).optional(),
+});
+export type ExpertWork = z.infer<typeof expertWorkSchema>;
+
+// A small picture of the result, for a visual change: a diagram (Mermaid),
+// drawn with the board's own renderer.
+export const expertPreviewSchema = z.object({
+  title: z.string(),
+  diagram: z.string(),
+});
+export type ExpertPreview = z.infer<typeof expertPreviewSchema>;
+
 // The Expert's one point in a message (what could happen is the message's
-// words): what to do, why, the rule it rests on, what happens as a
-// concrete example in a few steps, where it came from exactly, the
-// thing on the board and
-// the prototype it is about, the smaller notes folded under it, and what
-// the team did with it (fix it, keep it, with why).
+// words): what to do (`change`, one sentence: what it would change on the
+// board, said "I'd …"), why, the rule it rests on, what happens as a
+// concrete example in a few steps, where it came from exactly, the thing on
+// the board and the prototype it is about, a preview of the result when the
+// change is visual, and what the team did with it: Do it (the Expert works,
+// its steps in `work`, then it is done, or undone once all of it is undone),
+// Leave it (kept, with why). A point with no `change` is a remark: the team
+// can only leave it or ask why. "fix" is how points before Do it said they
+// were handed on.
 export const expertPointSchema = z.object({
   id: z.string(),
   area: z.enum(EXPERT_AREAS),
   todo: z.string(),
+  change: z.string().optional(),
+  preview: expertPreviewSchema.optional(),
   why: z.string(),
   rule: expertRuleSchema.optional(),
   // What happens, as a concrete example in a few steps.
@@ -83,16 +130,25 @@ export const expertPointSchema = z.object({
   prototype: z.string().optional(),
   // What the team asked, when it answers an @Expert question.
   asked: z.string().optional(),
-  smaller: z.array(smallerSchema),
-  state: z.enum(["open", "fix", "kept"]),
-  reason: z.string().optional(),
-  // What is being fixed, in a few words ("Moving Next Care up"), for the
-  // folded card once the team asked to fix it.
-  fixing: z.string().max(80).optional(),
-  // Its small things, once the team pressed Tidy up on the prototype.
+  // Older points kept small things on a prototype's looks, and said when
+  // the team tidied them up.
+  smaller: z.array(smallerSchema).optional(),
   tidied: z.boolean().optional(),
+  state: z.enum(["open", "doing", "done", "kept", "undone", "fix"]),
+  reason: z.string().optional(),
+  // What it did on the board, as it works.
+  work: z.array(expertWorkSchema).optional(),
+  // What is being fixed, in a few words, for points before Do it.
+  fixing: z.string().max(80).optional(),
 });
 export type ExpertPoint = z.infer<typeof expertPointSchema>;
+
+// The quiet line the Expert leaves in the chat once it has done a point:
+// the point, and the things it changed on the board (Show moves there).
+export const expertChangedSchema = z.object({
+  point: z.string(),
+  things: z.array(z.string()),
+});
 
 // The Expert's answer to Why?: a reply quoting its point.
 export const expertReplySchema = z.object({
@@ -198,6 +254,7 @@ export type Said = {
   job?: TinkerJob;
   point?: ExpertPoint;
   reply?: z.infer<typeof expertReplySchema>;
+  changed?: z.infer<typeof expertChangedSchema>;
   ask?: Ask;
   wrap?: z.infer<typeof wrapSchema>;
 };
@@ -208,7 +265,7 @@ export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
 const META =
-  /^<!-- (job|point|reply|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
+  /^<!-- (job|point|reply|changed|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -220,6 +277,7 @@ const METAS = {
   job: tinkerJobSchema,
   point: expertPointSchema,
   reply: expertReplySchema,
+  changed: expertChangedSchema,
   ask: askSchema,
   wrap: wrapSchema,
   pictures: chatPicturesSchema,

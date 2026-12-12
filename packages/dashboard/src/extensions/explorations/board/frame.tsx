@@ -18,6 +18,7 @@ import { EXPERT } from "../expert/expert-face";
 import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
+import { ExpertLabel } from "./expert-label";
 import { TakenIn, YoursTag } from "./mine/tags";
 import { droppedCard, type ThingData } from "./nodes";
 
@@ -114,6 +115,7 @@ export function Frame({
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
+      <ExpertLabel data={data} />
       {children}
       <Handle type="source" position={Position.Right} className="opacity-0" />
     </article>
@@ -157,7 +159,7 @@ function ExpertReading() {
           color={EXPERT.color}
           className="motion-safe:animate-bob"
         />
-        {t("explore.expert.looking")}
+        {t("expert.looking")}
       </span>
     </>
   );
