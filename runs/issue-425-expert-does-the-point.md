@@ -159,3 +159,15 @@ Test first for both, red, then the fix.
 Later: a prototype change Tinker was still making when the server stopped
 keeps its label on the prototype while its step is dropped (Tinker carries on
 by itself); the team can read the label's point as open.
+
+## Refactor review (round 2)
+
+Reviewed the round-2 diff (recovery at start, failed Tinker step, retry keeping
+work) against the card and its callers: `told.ts` → `prototypeDone`, `doPoint` →
+`start`/`finish`, `index.ts` → `settlePoints`, and the page's step list. The
+files stay under the limits (`expert-does.ts` is the longest, under 300 lines);
+recovery is its own pure module, `madeOf`/`changedThings` are shared by the
+finish path, the recovery and the words, and the page reuses the one step
+component. Nothing worth changing without new behaviour; no library fits
+(plain records, no framework job). Left as it is: `prototypeDone` is the
+longest method but each part (mark, unlabel, finish) is used only there.
