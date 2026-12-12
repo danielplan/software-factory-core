@@ -2,31 +2,35 @@
 // its name above, one card under it. A point comes in folded, as a raised
 // hand: "Has a thought about the prototype", with Look. Pressing it shows the
 // thing on the board (rung, as when Doodle points) and opens the same card:
-// what goes wrong in one sentence; what happens, as numbered steps of a
-// small example from the person's side; the suggestion; "Based on: …" as one
-// folded line (the principle's words, why it matters here, its source); and
-// the two answers, Change it (Tinker takes it as a change) and Leave it
-// (with an optional reason, which may become a house rule). Once decided,
-// the folded card says what was done. Its answer when asked (@Expert) is a
-// short message quoting what it answers.
+// the problem in one line; "I'd …", what it would change, in one sentence,
+// with a preview when that is visual; the principle as one folded line; and
+// the answers, Do it, Leave it (with an optional reason, which may become a
+// house rule) and Why?. Once Do it is pressed its steps tick off in the same
+// card; when it is done the chat gets one quiet line, "Expert changed 2
+// things on the board · Show". Its answer when asked (@Expert) or to Why? is
+// a short message quoting what it answers.
 
-import { Check, ChevronDown, Hand } from "lucide-react";
+import { Check, ChevronDown, Hand, Undo2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type ExplorationPage, messageOf, post } from "@/api/client";
+import type { ExplorationPage } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
-import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { cn } from "@/lib/utils";
 
 import { MemberAvatar } from "../member-avatar";
 import { prototypeThing, useShowOnBoard } from "../show-on-board";
+import { QuietLine } from "../quiet-line";
 import { holeOf } from "./hole";
-import { AskedLine, Suggestion } from "./point-notes";
-import { BasedOn, Part, Steps } from "./point-parts";
+import { Acts } from "./point-acts";
+import { AskedLine, Change, Suggestion } from "./point-notes";
+import { BasedOn, Part } from "./point-parts";
+import { Preview } from "./point-preview";
+import { Work } from "./point-work";
 import { EXPERT, type Point } from "./expert-face";
+import { pointAnchor } from "./points";
 
 type Said = ExplorationPage["talk"]["messages"][number];
 
@@ -36,14 +40,18 @@ export function ExpertSaid({
 }: Readonly<{ page: ExplorationPage; said: Said }>) {
   if (said.point)
     return <RaisedHand page={page} said={said} point={said.point} />;
+  if (said.changed) return <ChangedLine changed={said.changed} />;
   return <Answer said={said} />;
 }
 
 // The Expert's face and name, with what it says under the name.
-function Member({ children }: Readonly<{ children: ReactNode }>) {
+function Member({
+  anchor,
+  children,
+}: Readonly<{ anchor?: string; children: ReactNode }>) {
   const t = useTranslation().t;
   return (
-    <Message className="w-full max-w-[94%] text-[13px]">
+    <Message id={anchor} className="w-full max-w-[94%] text-[13px]">
       <MemberAvatar>
         <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
       </MemberAvatar>
@@ -52,7 +60,7 @@ function Member({ children }: Readonly<{ children: ReactNode }>) {
           className="text-[11px] font-semibold"
           style={{ color: EXPERT.color }}
         >
-          {t("explore.expert.name")}
+          {t("expert.name")}
         </span>
         {children}
       </div>
@@ -73,9 +81,10 @@ function RaisedHand({
     point.on ??
     (point.prototype ? prototypeThing(page, point.prototype) : null);
   const raised = point.state === "open";
+  const working = point.state === "doing";
   const title = useTitle(page, point);
   return (
-    <Member>
+    <Member anchor={pointAnchor(point.id)}>
       <div
         className={cn(
           "overflow-hidden rounded-xl rounded-tl-md border",
@@ -86,7 +95,7 @@ function RaisedHand({
       >
         <button
           type="button"
-          aria-expanded={open}
+          aria-expanded={open || working}
           onClick={() => {
             if (!open && thing) show(thing);
             setOpen((now) => !now);
@@ -110,7 +119,7 @@ function RaisedHand({
               className="flex-none text-[12px] font-semibold"
               style={{ color: EXPERT.color }}
             >
-              {t("explore.expert.look")}
+              {t("expert.look")}
             </span>
           )}
           <ChevronDown
@@ -121,7 +130,7 @@ function RaisedHand({
             )}
           />
         </button>
-        {open && (
+        {(open || working) && (
           <PointBody id={page.exploration.id} text={said.text} point={point} />
         )}
       </div>
@@ -142,37 +151,22 @@ function HandOrDone({ raised }: Readonly<{ raised: boolean }>) {
 }
 
 // The folded card's words: the raised hand (about the prototype, or the
-// choice it sits on), or what was done; being fixed, what is fixed and
-// whether Tinker is still on it.
+// choice it sits on), or what happened with it. Points before Do it said
+// "fix": they read as done.
 function useTitle(page: ExplorationPage, point: Point): string {
   const t = useTranslation().t;
-  if (point.state === "fix" && point.fixing) {
-    const job = point.prototype ? lastJob(page, point.prototype) : null;
-    const how =
-      job?.state === "working"
-        ? t("explore.expert.onIt")
-        : t("explore.expert.fixed");
-    return `${point.fixing} · ${how}`;
-  }
-  if (point.state !== "open") return t(`explore.expert.state.${point.state}`);
-  if (point.asked) return t("explore.expert.handAsked");
-  if (point.prototype) return t("explore.expert.hand");
+  if (point.state !== "open") return t(`expert.state.${point.state}`);
+  if (point.asked) return t("expert.handAsked");
+  if (point.prototype) return t("expert.hand");
   const on = page.board.things.find((one) => one.id === point.on);
   return on?.kind === "choice"
-    ? t("explore.expert.handChoice")
-    : t("explore.expert.handPlain");
+    ? t("expert.handChoice")
+    : t("expert.handPlain");
 }
 
-// Tinker's last job on a prototype, from the chat.
-function lastJob(page: ExplorationPage, prototype: string) {
-  const jobs = [...page.talk.messages, ...page.talk.after].flatMap((one) =>
-    one.job?.prototype === prototype ? [one.job] : [],
-  );
-  return jobs.at(-1) ?? null;
-}
-
-// The point, opened: what goes wrong, what happens, the suggestion, what
-// it is based on, the answers.
+// The point, opened: the problem in one line, what the Expert would change
+// (with a preview), what it is based on, the answers; once it is being done,
+// its steps; undone, how it stands.
 function PointBody({
   id,
   text,
@@ -187,76 +181,57 @@ function PointBody({
       <p className="text-[13px] leading-snug font-medium text-foreground">
         {hole}
       </p>
-      <Steps point={point} />
-      <Suggestion todo={point.todo} />
-      <BasedOn rule={point.rule} why={why} />
+      {point.change ? (
+        <Change change={point.change} />
+      ) : (
+        <Suggestion todo={point.todo} />
+      )}
+      {point.preview && <Preview preview={point.preview} />}
+      <Work point={point} />
+      <BasedOn rule={point.rule} why={why} point={point} />
       {point.state === "open" && <Acts id={id} point={point} />}
-      {point.state !== "open" && point.reason && (
-        <Part label={t("explore.expert.reasonLabel")}>{point.reason}</Part>
+      {point.state === "undone" && (
+        <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <Undo2 aria-hidden className="size-3.5" />
+          {t("expert.undoneLine")}
+        </p>
+      )}
+      {point.state === "kept" && point.reason && (
+        <Part label={t("expert.reasonLabel")}>{point.reason}</Part>
       )}
     </div>
   );
 }
 
-// Change it, and Leave it (with why, optional).
-function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
+// The quiet line once the Expert has done a point: what it changed, and
+// Show, which moves the board to the first thing it touched.
+function ChangedLine({
+  changed,
+}: Readonly<{ changed: NonNullable<Said["changed"]> }>) {
   const t = useTranslation().t;
-  const [keeping, setKeeping] = useState(false);
-  const [reason, setReason] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const act = (what: "fix" | "keep", more: object = {}) =>
-    post(`/api/kobble/explorations/expert/${what}`, {
-      id,
-      point: point.id,
-      ...more,
-    }).then(
-      () => {
-        setProblem(null);
-      },
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
+  const show = useShowOnBoard();
+  const [first] = changed.things;
   return (
-    <div className="grid gap-1.5">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Button size="xs" onClick={() => act("fix")}>
-          {t("explore.expert.change")}
-        </Button>
-        <Button
-          size="xs"
-          variant="outline"
-          onClick={() => {
-            setKeeping((now) => !now);
-          }}
-        >
-          {t("explore.expert.leave")}
-        </Button>
-      </div>
-      {keeping && (
-        <form
-          className="flex gap-1.5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void act("keep", reason.trim() ? { reason: reason.trim() } : {});
-          }}
-        >
-          <input
-            aria-label={t("explore.expert.whyKeep")}
-            placeholder={t("explore.expert.whyKeep")}
-            value={reason}
-            onChange={(event) => {
-              setReason(event.target.value);
-            }}
-            className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-[12.5px]"
-          />
-          <Button size="xs" type="submit">
-            {t("explore.expert.leave")}
-          </Button>
-        </form>
+    <QuietLine
+      face={<KoboldHead size={18} hat={EXPERT.hat} color={EXPERT.color} />}
+      name={t("expert.name")}
+      color={EXPERT.color}
+      onPress={
+        first
+          ? () => {
+              show(first);
+            }
+          : undefined
+      }
+    >
+      {t("expert.changedLine", { count: changed.things.length })}
+      {first && (
+        <span className="font-semibold">
+          {" · "}
+          {t("expert.show")}
+        </span>
       )}
-      {problem && <p className="text-[12px] text-destructive">{problem}</p>}
-    </div>
+    </QuietLine>
   );
 }
 

@@ -7,6 +7,7 @@ import builderEn from "./locales/en/builder.json" with { type: "json" };
 import chatEn from "./locales/en/chat.json" with { type: "json" };
 import connectEn from "./locales/en/connect.json" with { type: "json" };
 import exploreEn from "./locales/en/explore.json" with { type: "json" };
+import expertEn from "./locales/en/expert.json" with { type: "json" };
 import factoryEn from "./locales/en/factory.json" with { type: "json" };
 import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
@@ -30,6 +31,7 @@ import builderIt from "./locales/it/builder.json" with { type: "json" };
 import chatIt from "./locales/it/chat.json" with { type: "json" };
 import connectIt from "./locales/it/connect.json" with { type: "json" };
 import exploreIt from "./locales/it/explore.json" with { type: "json" };
+import expertIt from "./locales/it/expert.json" with { type: "json" };
 import factoryIt from "./locales/it/factory.json" with { type: "json" };
 import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
@@ -53,6 +55,7 @@ import builderDe from "./locales/de/builder.json" with { type: "json" };
 import chatDe from "./locales/de/chat.json" with { type: "json" };
 import connectDe from "./locales/de/connect.json" with { type: "json" };
 import exploreDe from "./locales/de/explore.json" with { type: "json" };
+import expertDe from "./locales/de/expert.json" with { type: "json" };
 import factoryDe from "./locales/de/factory.json" with { type: "json" };
 import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
@@ -78,6 +81,7 @@ const en = {
   chat: chatEn,
   connect: connectEn,
   explore: exploreEn,
+  expert: expertEn,
   factory: factoryEn,
   feedback: feedbackEn,
   home: homeEn,
@@ -103,6 +107,7 @@ const it = {
   chat: chatIt,
   connect: connectIt,
   explore: exploreIt,
+  expert: expertIt,
   factory: factoryIt,
   feedback: feedbackIt,
   home: homeIt,
@@ -128,6 +133,7 @@ const de = {
   chat: chatDe,
   connect: connectDe,
   explore: exploreDe,
+  expert: expertDe,
   factory: factoryDe,
   feedback: feedbackDe,
   home: homeDe,

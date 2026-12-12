@@ -325,67 +325,6 @@
     "decisions": "Entscheidungen",
     "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
   },
-  "expert": {
-    "name": "Expert",
-    "hand": "Hat einen Gedanken zum Prototyp",
-    "handPlain": "Hat einen Gedanken",
-    "look": "Ansehen",
-    "fixLabel": "Vorschlag",
-    "stepsLabel": "Was passiert",
-    "whyHere": "Warum es hier wichtig ist:",
-    "ruleLabel": "Beruht auf:",
-    "source": "Quelle",
-    "reasonLabel": "Euer Grund",
-    "change": "Ändern",
-    "leave": "So lassen",
-    "whyLine": "Warum",
-    "whyKeep": "Warum so lassen? (optional)",
-    "state": {
-      "fix": "Zum Ändern weitergegeben",
-      "kept": "So gelassen"
-    },
-    "thinking": "Expert denkt nach…",
-    "rules": {
-      "title": "Eure Hausregeln",
-      "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",
-      "none": "Noch keine. Wenn ihr einen Punkt so lasst und sagt warum, kann eine vorgeschlagen werden.",
-      "proposes": "Vorschlag für eine Hausregel ({{name}})",
-      "by": {
-        "product": "Produkt",
-        "screens": "Bildschirme",
-        "tech": "Technik",
-        "ui": "Bildschirme",
-        "all": "alles"
-      },
-      "from_one": "aus {{count}} eurer Entscheidungen",
-      "from_other": "aus {{count}} eurer Entscheidungen",
-      "yes": "Ja, das ist eine Regel",
-      "no": "Stimmt nicht",
-      "change": "In euren Worten sagen",
-      "remove": "Regel entfernen"
-    },
-    "switch": {
-      "label": "Der Expert meldet sich von selbst",
-      "on": "Der Expert schaut auf Produkt, Bildschirme und Technik und meldet sich von selbst, wenn etwas wichtig ist. Frag ihn jederzeit mit @Expert.",
-      "off": "Der Expert ist still: Er antwortet nur, wenn du @Expert schreibst. Schalte ihn ein, damit er sich von selbst meldet."
-    },
-    "handChoice": "Hat einen Gedanken zu dieser Wahl",
-    "ask": "Expertenmeinung holen",
-    "askAbout": "@Expert Schau dir „{{title}}“ an.",
-    "onIt": "Tinker ist dran",
-    "fixed": "Erledigt",
-    "onOption": "Der Experte zu dieser Option",
-    "askAll": "Den Experten das Board prüfen lassen",
-    "askBoard": "@Expert Prüf das ganze Board: die offenen Entscheidungen und die Prototypen.",
-    "looking": "Schaut…",
-    "lookingAt": "Schaut sich „{{title}}“ an",
-    "lookingBoard": "Schaut sich das ganze Board an",
-    "youAsked": "Du hast gefragt:",
-    "handAsked": "Hat deine Frage beantwortet",
-    "tidyUp": "Aufräumen",
-    "tidyThings_one": "{{count}} Kleinigkeit zum Aufräumen",
-    "tidyThings_other": "{{count}} Kleinigkeiten zum Aufräumen"
-  },
   "phone": {
     "open": "Auf dem Handy",
     "title": "{{title}} auf dem Handy ausprobieren",

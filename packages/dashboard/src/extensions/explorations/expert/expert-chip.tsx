@@ -38,7 +38,7 @@ export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
   };
   const about =
     problem ??
-    (shown ? t("explore.expert.switch.on") : t("explore.expert.switch.off"));
+    (shown ? t("expert.switch.on") : t("expert.switch.off"));
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -53,14 +53,14 @@ export function ExpertChip({ on }: Readonly<{ on: boolean }>) {
             htmlFor="expert-switch"
             className="cursor-pointer text-[12px] font-medium text-muted-foreground"
           >
-            {t("explore.expert.name")}
+            {t("expert.name")}
           </label>
           <Switch
             id="expert-switch"
             size="sm"
             checked={shown}
             onCheckedChange={change}
-            aria-label={t("explore.expert.switch.label")}
+            aria-label={t("expert.switch.label")}
           />
         </span>
       </TooltipTrigger>

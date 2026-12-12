@@ -15,10 +15,10 @@ const LINES = ["w-11/12", "w-9/12", "w-10/12"];
 export function ExpertThinking() {
   const t = useTranslation().t;
   const { asked } = useExpertAsk();
-  let what = t("explore.expert.thinking");
-  if (asked?.thing === "board") what = t("explore.expert.lookingBoard");
+  let what = t("expert.thinking");
+  if (asked?.thing === "board") what = t("expert.lookingBoard");
   else if (asked?.title)
-    what = t("explore.expert.lookingAt", { title: asked.title });
+    what = t("expert.lookingAt", { title: asked.title });
   return (
     <div
       role="status"

@@ -1,0 +1,109 @@
+{
+  "name": "Expert",
+  "hand": "Ha un'osservazione sul prototipo",
+  "handPlain": "Ha un'osservazione",
+  "look": "Guarda",
+  "fixLabel": "Suggerimento",
+  "stepsLabel": "Cosa succede",
+  "whyHere": "Perché conta qui:",
+  "ruleLabel": "Si basa su:",
+  "source": "Fonte",
+  "reasonLabel": "Il vostro motivo",
+  "leave": "Lascia così",
+  "whyLine": "Perché",
+  "whyKeep": "Perché lasciarlo così? (facoltativo)",
+  "state": {
+    "doing": "Ci sto lavorando…",
+    "done": "Fatto",
+    "fix": "Fatto",
+    "kept": "Lasciato così",
+    "undone": "Annullato"
+  },
+  "thinking": "Expert sta pensando…",
+  "rules": {
+    "title": "Le vostre regole di casa",
+    "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",
+    "none": "Ancora nessuna. Quando lasciate così un punto e dite perché, può esserne proposta una.",
+    "proposes": "Proposta di regola di casa ({{name}})",
+    "by": {
+      "product": "prodotto",
+      "screens": "schermate",
+      "tech": "tecnica",
+      "ui": "schermate",
+      "all": "tutto"
+    },
+    "from_one": "da {{count}} vostra decisione",
+    "from_many": "da {{count}} vostre decisioni",
+    "from_other": "da {{count}} vostre decisioni",
+    "yes": "Sì, è una regola",
+    "no": "Non è giusto",
+    "change": "Ditela a parole vostre",
+    "remove": "Togli questa regola"
+  },
+  "switch": {
+    "label": "L'Expert interviene da solo",
+    "on": "L'Expert guarda prodotto, schermate e tecnica, e interviene da solo quando qualcosa conta. Chiedigli quando vuoi con @Expert.",
+    "off": "L'Expert è in silenzio: risponde solo quando scrivi @Expert. Accendilo perché intervenga da solo."
+  },
+  "handChoice": "Ha un pensiero su questa scelta",
+  "ask": "Chiedi il parere dell'Esperto",
+  "askAbout": "@Expert Dai un'occhiata a \"{{title}}\".",
+  "onOption": "L'Esperto su questa opzione",
+  "askAll": "Chiedi all'Esperto di controllare la lavagna",
+  "askBoard": "@Expert Controlla tutta la lavagna: le scelte ancora aperte e i prototipi.",
+  "looking": "Sto guardando…",
+  "lookingAt": "Guardo \"{{title}}\"",
+  "lookingBoard": "Guardo tutta la lavagna",
+  "youAsked": "Hai chiesto:",
+  "handAsked": "Ha risposto alla tua domanda",
+  "doIt": "Fallo",
+  "why": "Perché?",
+  "changeLabel": "Cosa cambierei",
+  "undoneLine": "Hai annullato la modifica. Tutto è come prima.",
+  "changedLine_one": "ha cambiato {{count}} cosa sulla lavagna",
+  "changedLine_other": "ha cambiato {{count}} cose sulla lavagna",
+  "changedLine_many": "ha cambiato {{count}} cose sulla lavagna",
+  "show": "Mostra",
+  "label": {
+    "added": "Expert · aggiunto",
+    "changed": "Expert · cambiato",
+    "point": "Vai al punto",
+    "keep": "Tieni",
+    "undo": "Annulla"
+  },
+  "steps": {
+    "label": "Cosa sta facendo Expert",
+    "working": "Al lavoro…",
+    "add": {
+      "done": "Aggiunto {{kind}} “{{name}}”",
+      "doing": "Aggiungo {{kind}} “{{name}}”…"
+    },
+    "change": {
+      "done": "Cambiato {{kind}} “{{name}}”",
+      "doing": "Cambio {{kind}} “{{name}}”…"
+    },
+    "remove": {
+      "done": "Tolto {{kind}} “{{name}}”",
+      "doing": "Tolgo {{kind}} “{{name}}”…"
+    },
+    "link": {
+      "done": "Collegato {{name}}",
+      "doing": "Collego {{name}}…"
+    },
+    "unlink": {
+      "done": "Scollegato {{name}}",
+      "doing": "Scollego {{name}}…"
+    },
+    "prototype": {
+      "done": "Tinker ha cambiato il prototipo “{{name}}”",
+      "doing": "Tinker sta cambiando il prototipo “{{name}}”…"
+    }
+  },
+  "kindName": {
+    "note": "nota",
+    "diagram": "diagramma",
+    "choice": "scelta",
+    "prototype": "prototipo",
+    "other": "elemento"
+  }
+}

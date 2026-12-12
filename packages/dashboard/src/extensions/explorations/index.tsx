@@ -67,7 +67,7 @@ export const explorations: PageModule = {
   }),
   settings: (t) => [
     {
-      name: t("explore.expert.rules.title"),
+      name: t("expert.rules.title"),
       tab: "AI models",
       body: <HouseRulesCard />,
     },
