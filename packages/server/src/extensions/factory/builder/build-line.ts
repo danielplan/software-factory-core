@@ -37,7 +37,7 @@ import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
-import { runSessions } from "./sessions.ts";
+import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
 import type { Outcome, StepInput } from "./walk.ts";
 
@@ -62,6 +62,8 @@ export type LineTools = {
     clashes?: string[],
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
+  // A long step goes on in its next session (the second, the third).
+  onSession?: (n: number, of: number) => void;
   // Whether a person works on the card by hand (said on the card).
   byHand: () => Promise<boolean>;
   // Whether the team chose to merge on green (merge-on-green.ts), read
@@ -268,9 +270,15 @@ export class BuildLine {
     const continued =
       card.stage === "doing" ||
       card.thread.some((m) => readNote(m.body) === "started");
+    let sessions = 0;
     const { answer, gaveUp } = await runSessions(continued, {
-      session: (earlier) =>
-        this.turn(buildPrompt(card, earlier, this.tools.at.name, input.report)),
+      session: (earlier) => {
+        sessions += 1;
+        if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
+        return this.turn(
+          buildPrompt(card, earlier, this.tools.at.name, input.report),
+        );
+      },
       head: async () => headOf((await this.tools.at.build()).path),
       progress: (n, of, text) =>
         this.tools.say(
@@ -332,6 +340,7 @@ export class BuildLine {
       available: this.tools.available,
       base: await codeHost.baseBranch(),
       card: card.number,
+      cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
       publish: () => publishBranch(copy.path, card),

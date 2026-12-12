@@ -2,6 +2,7 @@
 // page shows, and the requests its buttons send. The web interface imports
 // these types only.
 
+import type { BuildSign } from "./build-sign-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
   Company,
@@ -69,6 +70,8 @@ export type CardView = {
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;
+  // What the builder is doing on it, while it is in In progress.
+  sign?: BuildSign | null;
   closed: boolean;
   // It waits in Done for a person to say whether it worked (Kobble).
   asks: boolean;

@@ -164,6 +164,21 @@ export function pretendBoard(kept: Map<number, Kept>) {
         ?.comments.push({ author: "me", body: text, at: now(), where: "card" });
       return Promise.resolve();
     },
+    // A comment kept up to date: the last matching one is rewritten.
+    keepComment: (number, text, replaces) => {
+      const c = kept.get(number);
+      const old = c?.comments.findLast((m) => replaces(m.body));
+      if (old) old.body = text;
+      else
+        c?.comments.push({
+          author: "me",
+          body: text,
+          at: now(),
+          where: "card",
+        });
+      said.push(`#${String(number)} kept`);
+      return Promise.resolve();
+    },
     // A new card, numbered after the last one.
     create: (title, body, stage) => {
       const number = Math.max(0, ...kept.keys()) + 1;

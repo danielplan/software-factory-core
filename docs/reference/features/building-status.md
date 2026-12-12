@@ -1,0 +1,76 @@
+# The status sign on a card in Building
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
+
+**Type:** Reference · Answers: what does the sign on a card in Building mean, where does it come from, and why does it look the same on every computer?
+
+## What it does
+
+Every card in **Building** starts with one status sign: a small coloured
+dot and a few words. Under it is where the card is built, **This computer**
+or the other computer's name and account ("Michele's Mac · SebastianoDruda").
+Hovering shows the whole sentence: since when, and the last sign of life.
+Cards in To do, Review and Done have no sign. The words always say it, so
+the sign reads without the colour.
+
+| Sign                      | When                                                             | Tint  |
+| ------------------------- | ---------------------------------------------------------------- | ----- |
+| **Building · \<step\>**   | the builder works (Implement 2/3 is its second session of three) | blue  |
+| **Asks you**              | a question waits for the owner                                   | amber |
+| **Paused until \<time\>** | Claude's usage limit; it carries on by itself                    | amber |
+| **Held**                  | the owner paused it (Resume, or Back to To do)                   | grey  |
+| **Stuck**                 | it stopped and needs the owner, while still in Building          | red   |
+| **No sign**               | built on another computer, no sign of life for 30 minutes        | amber |
+
+## How it works
+
+- **The thread says the state.** Held, paused, asking and stuck come from
+  the factory's notes on the card (`builder/build-sign.ts`), so every factory
+  reaches the same answer.
+- **The step comes from where it is built.** On the computer that builds the
+  card, from its own job (`status-keeper.ts`). On every other computer, from
+  the builder's **status comment**: one comment on the card, edited in
+  place, with a readable line ("Building on Michele's Mac: Checks, since
+  14:02 UTC") and a hidden part with the step, the session, the computer's
+  name and the last sign (`builder/build-status.ts`). It is written when the
+  step changes and every 10 minutes while the builder works, never added
+  again. It is not a word on the conversation: the rules and the card's page
+  leave it out ([decision 0076](../../decisions/0076-the-builders-status-is-an-edited-comment.md)).
+- **No sign.** A card built on another computer whose last sign is older
+  than 30 minutes shows **No sign**. A card taken by an older factory that
+  writes no status counts its start as the last sign.
+- **Every computer shows it**, also with its builder switched off: the
+  cards in Building are still read.
+- **The computer's name** is its own (host name, tidied) unless the owner
+  gives another in Settings, under **This computer** (`FACTORY_COMPUTER_NAME`
+  in `settings/factory.env`, never shared).
+- A write that fails never stops a build; the next one tries again.
+
+## Where it lives
+
+| Part               | Where                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| The status comment | `packages/server/src/extensions/factory/builder/build-status.ts`, `status-keeper.ts`         |
+| The sign           | `builder/build-sign.ts`; `sign` on the board's cards (`api.ts`) and the Factory page's cards |
+| Editing a comment  | `Cards.keepComment`; GitHub: `packages/server/src/extensions/github/kept-comments.ts`        |
+| The computer name  | `packages/core/src/agents/computer-name.ts`                                                  |
+| The page           | `packages/dashboard/src/extensions/factory/` (`status-sign.tsx`, `sign-look.ts`)             |
+
+## Checked and not checked
+
+Checked by tests: the sign for each state, built here and elsewhere, "No
+sign" after 30 minutes and its return with a sign of life (`build-sign.test.ts`);
+two builders on one board, where the second factory shows the first one's
+step after its next reading, one comment edited and never duplicated, a
+failed write that does not stop the build, the sign only in Building
+(`build-status-shared.test.ts`); the comment edited in place through GitHub
+(`github-keep-comment.test.ts`); the words in each language
+(`sign-look.test.ts` in the page); the computer's name (`computer-name.test.ts`
+in the core). Not tried by a test: the sign in a browser on two real
+computers.
+
+## Open
+
+- **Take it over** for a card whose computer went silent, and stopping
+  another computer's builder, are not here.
+- The card's panel does not show the sign yet, only the board's card.

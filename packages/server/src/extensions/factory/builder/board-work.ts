@@ -48,6 +48,7 @@ import {
 import { Unplaced } from "./unplaced.ts";
 import { type Pause, pauseWords } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
+import { BuildSigns, type LocalStep } from "./build-sign.ts";
 
 export const EVERY_MS = 5 * 60_000;
 
@@ -71,6 +72,9 @@ export type BoardWorkOptions = {
   // This factory's name (claim.ts): cards another factory started are left
   // to it.
   builder?: string;
+  // What this factory's own job on a card is doing now (the card's status
+  // sign when it is built here); none: it shows no step.
+  local?: (number: number) => LocalStep | null;
 };
 
 export class BoardWork {
@@ -88,6 +92,7 @@ export class BoardWork {
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
   private unplaced = new Unplaced();
+  private readonly signs = new BuildSigns();
   private problem: string | null = null;
   private laneProblem: string | null = null;
   private read: string | null = null;
@@ -127,9 +132,11 @@ export class BoardWork {
         this.laneProblem ?? this.held ?? pauseWords(this.pause, this.now()),
     };
     const waiting = this.waiting();
+    const signs = this.signs.of(this.options, this.now());
     return {
       cards: this.cards.map((card) => ({
         ...card,
+        sign: signs.get(card.number) ?? null,
         asks:
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
@@ -248,6 +255,7 @@ export class BoardWork {
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
       this.show(listed);
       if (this.on.chat || this.on.build) await this.work(listed);
+      else await this.signs.watch(listed, (cards) => this.snapshot(cards));
     } catch (error) {
       this.problem = this.limit.refused(error, this.now()) ?? messageOf(error);
       this.options.onChange();
@@ -290,13 +298,13 @@ export class BoardWork {
     this.options.onChange();
   }
 
+  private snapshot(listed: Card[]): Promise<BoardCard[]> {
+    return snapshotOf(listed, this.options, this.waiting(), this.kept);
+  }
+
   private async work(listed: Card[]): Promise<void> {
-    const board = await snapshotOf(
-      listed,
-      this.options,
-      this.waiting(),
-      this.kept,
-    );
+    const board = await this.snapshot(listed);
+    this.signs.note(board);
     this.notePullRequests(board);
     this.asking = askingOf(board);
     this.stuck = await withCleanCopies(stuckCards(board));

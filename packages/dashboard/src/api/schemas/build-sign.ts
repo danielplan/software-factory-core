@@ -1,0 +1,20 @@
+// What the builder is doing on a card in Building, as the server sends it
+// (the same on every computer that reads the board).
+
+import { z } from "zod";
+
+import type { BuildSign as Served } from "../../../../server/src/build-sign-view.ts";
+
+export const buildSignSchema = z.object({
+  state: z.enum(["building", "asks", "paused", "held", "stuck", "no-sign"]),
+  step: z.string().nullable(),
+  session: z.object({ n: z.number(), of: z.number() }).nullable(),
+  until: z.string().nullable(),
+  here: z.boolean(),
+  computer: z.string().nullable(),
+  account: z.string().nullable(),
+  since: z.string().nullable(),
+  last: z.string().nullable(),
+}) satisfies z.ZodType<Served>;
+
+export type BuildSign = z.infer<typeof buildSignSchema>;

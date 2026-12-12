@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { BuildSign } from "../src/api/schemas/build-sign.ts";
+import { LOCALES } from "../src/i18n/locale.ts";
+import { messagesIn } from "../src/i18n/messages.ts";
+import { signWords, TINTS } from "../src/extensions/factory/sign-look.ts";
+
+// The status sign on a card in Building: each state in words (not colour
+// alone), its tint, where the card is built, and the sentence on hover.
+
+const en = messagesIn("en");
+const time = (iso: string | null) => (iso ? iso.slice(11, 16) : "");
+
+const sign = (over: Partial<BuildSign> = {}): BuildSign => ({
+  state: "building",
+  step: null,
+  session: null,
+  until: null,
+  here: true,
+  computer: null,
+  account: null,
+  since: "2026-12-12T14:02:00Z",
+  last: "2026-12-12T14:20:00Z",
+  ...over,
+});
+
+test("building shows its step, and its session when a step has several", () => {
+  assert.equal(
+    signWords(sign({ step: "Checks" }), en, time).label,
+    "Building · Checks",
+  );
+  assert.equal(
+    signWords(sign({ step: "Implement", session: { n: 2, of: 3 } }), en, time)
+      .label,
+    "Building · Implement 2/3",
+  );
+  assert.equal(signWords(sign(), en, time).label, "Building");
+});
+
+test("each state says what it is in words, with its tint", () => {
+  const states: [BuildSign["state"], string, string][] = [
+    ["asks", "Asks you", "amber"],
+    ["paused", "Paused", "amber"],
+    ["held", "Held", "grey"],
+    ["stuck", "Stuck", "red"],
+    ["no-sign", "No sign", "amber"],
+    ["building", "Building", "blue"],
+  ];
+  for (const [state, label, tint] of states) {
+    const words = signWords(sign({ state }), en, time);
+    assert.equal(words.label, label);
+    assert.equal(words.tint, tint);
+    assert.equal(TINTS[state], tint);
+  }
+});
+
+test("a pause says until when", () => {
+  const words = signWords(
+    sign({ state: "paused", until: "2026-12-12T17:30:00Z" }),
+    en,
+    time,
+  );
+  assert.match(words.label, /^Paused until /);
+});
+
+test("where it is built: this computer, or the computer and the account", () => {
+  assert.equal(signWords(sign(), en, time).where, "This computer");
+  const there = sign({
+    here: false,
+    computer: "Michele's Mac",
+    account: "SebastianoDruda",
+  });
+  assert.equal(
+    signWords(there, en, time).where,
+    "Michele's Mac · SebastianoDruda",
+  );
+  assert.equal(
+    signWords(sign({ here: false, account: "SebastianoDruda" }), en, time)
+      .where,
+    "SebastianoDruda",
+  );
+  assert.equal(
+    signWords(sign({ here: false }), en, time).where,
+    "Another computer",
+  );
+});
+
+test("the hover sentence says since when and the last sign", () => {
+  const words = signWords(sign({ step: "Checks" }), en, time);
+  assert.match(words.why, /since 14:02/);
+  assert.match(words.why, /14:20/);
+  assert.match(words.why, /Building on this computer/);
+  const quiet = signWords(
+    sign({ state: "no-sign", here: false, computer: "Mac" }),
+    en,
+    time,
+  );
+  assert.match(quiet.why, /No sign of life from Mac since 14:20/);
+});
+
+test("every state has its words in every language", () => {
+  for (const locale of LOCALES) {
+    const t = messagesIn(locale);
+    for (const state of Object.keys(TINTS) as BuildSign["state"][]) {
+      const words = signWords(sign({ state, step: "x" }), t, time);
+      assert.ok(
+        words.label.trim() !== "" && !words.label.startsWith("factory."),
+      );
+      assert.ok(!words.why.startsWith("factory."), `${locale} ${state}`);
+    }
+  }
+});

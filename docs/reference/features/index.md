@@ -14,6 +14,7 @@ checked and what is open. Test files named without a folder are in
 | [The Factory](factory.md)                                       | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                   | Factory        | `#build`            |
 | [Stuck and paused cards](stuck-and-paused-cards.md)             | Stuck, Pause, Resume, Take it back, Close card                                                 | Factory        | `#build`            |
 | [Ready cards](ready-cards.md)                                   | A card is Ready only when no owner decision is left: the readiness check at agree time         | Factory        | `#build`            |
+| [The status sign on a card](building-status.md)                 | What the builder does on each Building card, from any computer                                 | Factory        | `#build`            |
 | [When GitHub hiccups](github-hiccups.md)                        | Trying again, the ten-minute pause, opening only the pull request next time                    | Factory        | `#build`            |
 | [A card's steps, live](live-steps.md)                           | A running card's line goes to the page alone; the board and the other pages do not draw again  | Factory        | `#build`            |
 | [Merging](merging.md)                                           | Merge, Merge all, Merge by itself, a clash settled by the builder                              | Factory        | `#build`            |

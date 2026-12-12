@@ -3,6 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
+import type { BuildSign } from "../../build-sign-view.ts";
 import type {
   Asking,
   CardView,
@@ -48,6 +49,9 @@ export type FactoryCard = {
   // Who builds it, while it is building: the account of the factory that
   // took it, and whether that is this factory (several may share a board).
   builtBy: { who: string; here: boolean } | null;
+  // What the builder is doing on it, while it is building (the same on
+  // every computer that reads the board): its status sign.
+  sign: BuildSign | null;
 };
 
 export type FactoryView = {
@@ -143,7 +147,7 @@ export function factoryView(
         resolving: clashes && (column === "todo" || column === "building"),
         hint: card.hint ?? false,
         unfinished: card.unfinished ?? false,
-        builtBy: column === "building" ? (card.builtBy ?? null) : null,
+        ...whileBuilding(card, column),
       },
     };
   });
@@ -162,6 +166,16 @@ export function factoryView(
         .sort((a, b) => Number(b.hint) - Number(a.hint)),
     })),
     builder: builderOf(work),
+  };
+}
+
+// Who builds a card and what the builder does on it: shown only while it
+// is in Building.
+function whileBuilding(card: CardView, column: Column | null) {
+  const building = column === "building";
+  return {
+    builtBy: building ? (card.builtBy ?? null) : null,
+    sign: building ? (card.sign ?? null) : null,
   };
 }
 

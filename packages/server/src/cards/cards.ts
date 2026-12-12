@@ -63,6 +63,14 @@ export type Cards = {
   show: (number: number, listed?: Card) => Promise<CardDetail>;
   move: (number: number, stage: Stage) => Promise<void>;
   comment: (number: number, text: string) => Promise<void>;
+  // A comment kept up to date: the last one this account wrote for which
+  // `replaces` says yes is rewritten in place; none yet: it is added. How a
+  // builder keeps its status on a card (one comment, never one per step).
+  keepComment?: (
+    number: number,
+    text: string,
+    replaces: (body: string) => boolean,
+  ) => Promise<void>;
   // In the backlog unless a stage is said (To do: the go-ahead to build).
   // `made` is told the issue as soon as it exists, before it is put on the
   // board, so a caller can remember it: a failure later on never loses the

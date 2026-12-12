@@ -31,6 +31,15 @@ after(() => {
   rmSync(places, { recursive: true, force: true });
 });
 
+// What main said to a check (builder/main-result.ts) is kept in a folder of
+// this run's own too, so a test never reads or leaves an answer in the
+// computer's.
+const mainChecks = mkdtempSync(join(tmpdir(), "kobble-main-checks-test-"));
+process.env.KOBBLE_MAIN_CHECKS = mainChecks;
+after(() => {
+  rmSync(mainChecks, { recursive: true, force: true });
+});
+
 // A test that starts programs stops them, also when it fails: programs left
 // running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)
 // pile up across runs, each holding a port. At the end of the run, any still

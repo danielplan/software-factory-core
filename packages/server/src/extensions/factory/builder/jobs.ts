@@ -30,10 +30,10 @@ import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
-import { branchOf } from "../../../cards/cards.ts";
+import { giveUpText, HAND_BACK } from "./give-up.ts";
+import { whyFailed } from "./why-failed.ts";
 import type { CodeHost } from "../../../code-host.ts";
-import { changedFiles, FIX_ROUNDS, type Shell } from "./checks.ts";
-import { failedChecksSection } from "./check-report.ts";
+import { changedFiles, type Shell } from "./checks.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
@@ -43,6 +43,7 @@ import { turnBrowser, withScreenshots } from "./copy-products.ts";
 import { markComment, type Note, pausedComment } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
+import { StatusKeeper } from "./status-keeper.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
 export type { BuildCopy } from "./turn.ts";
@@ -83,6 +84,9 @@ export type JobsOptions = {
   now?: () => Date;
   // This factory's name (claim.ts), written in its starts.
   builder?: string;
+  // This computer's name, shown on the cards it builds (the status the
+  // builder keeps on a card, status-keeper.ts); none: "This computer".
+  computer?: () => string;
   // How a wait is made (the start's settling, the tries again when GitHub
   // fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
@@ -100,18 +104,22 @@ const BUILD_TIME_MS = 3 * 60 * 60_000;
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-// How the owner lets the builder try again on a card it gave up on.
-const HAND_BACK =
-  "The card waits in **Backlog**, marked stuck: write a hint here (or on the Factory page) and move it to **To do** to let the builder try again.";
-
 export class Jobs {
   private readonly options: JobsOptions;
   private readonly reverted = new Set<number>();
   // The owner's Pause on the cards building here (holds.ts).
   readonly holds = new Holds();
+  // The status kept on each card building here, for the other computers.
+  readonly status: StatusKeeper;
 
   constructor(options: JobsOptions) {
     this.options = options;
+    this.status = new StatusKeeper({
+      cards: options.cards,
+      builder: options.builder,
+      computer: options.computer ?? (() => "This computer"),
+      now: () => this.now(),
+    });
   }
 
   // The job on the card; when Claude's usage limit stops it (or GitHub's),
@@ -130,6 +138,7 @@ export class Jobs {
       name: copyName(job.lane, place),
     };
     this.holds.begin(card.number);
+    this.status.begin(card.number);
     try {
       if (await this.build(card, at, onActivity))
         this.reverted.add(card.number);
@@ -151,6 +160,7 @@ export class Jobs {
       return { pause };
     } finally {
       this.holds.end(card.number);
+      this.status.end(card.number);
     }
     return { pause: null };
   }
@@ -203,6 +213,9 @@ export class Jobs {
       agent: (prompt, conversation, clashes) =>
         this.agent(card, at, prompt, onActivity, { conversation, clashes }),
       say: (text, note) => this.say(card.number, text, note),
+      onSession: (n, of) => {
+        this.status.session(card.number, n, of);
+      },
       byHand: () => byHand(card, at, this.options.cards),
       now: () => this.now(),
       passedBefore,
@@ -244,6 +257,7 @@ export class Jobs {
         async (step, input) => {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
+          this.status.step(card.number, step.name);
           record?.begin(step.id);
           const outcome = await line.run(step, input);
           record?.end(...recordedOf(outcome));
@@ -280,16 +294,8 @@ export class Jobs {
       else await this.giveUp(card, at, walked.text, walked.note, null);
       return;
     }
-    const checks =
-      walked.step.fixes?.step === "checks" || walked.step.id === "checks";
-    const sync = walked.step.id === "sync";
-    let text = `${walked.step.name} still finds the work does not do what the card asks, after the rounds it may send it back.`;
-    if (checks)
-      text = `The work is built, but the checks still fail after ${String(FIX_ROUNDS)} rounds of fixing.`;
-    if (sync)
-      text = `Bringing main in still clashes after the rounds of settling it (main kept moving, or the clash needs a person):\n\n${walked.report}`;
-    const note = checks ? "checks-failed" : "failed";
-    await this.giveUp(card, at, text, note, sync ? null : walked.report);
+    const failed = whyFailed(walked);
+    await this.giveUp(card, at, failed.text, failed.note, failed.report);
   }
 
   // The card's line; a card built already that only needs the newest main
@@ -323,13 +329,9 @@ export class Jobs {
     const copy = await at.build();
     const base = await this.options.codeHost.baseBranch();
     const changed = (await changedFiles(copy.path, base)).length > 0;
-    const failed = report === null ? "" : `\n\n${failedChecksSection(report)}`;
-    const kept = changed
-      ? `What it did so far stays in the factory's copy, on the branch \`${branchOf(card.number)}\`: it is not pushed while its checks do not pass.`
-      : "It changed nothing yet.";
     await this.stuck(
       card.number,
-      `${text}${failed}\n\n${kept}\n\n${HAND_BACK}`,
+      giveUpText(card.number, changed, text, report),
       note,
     );
   }

@@ -13,6 +13,7 @@ import {
   type Available,
   builderModel,
   type Claude,
+  computerName,
   type KobbleSignal,
   mergesOnGreen,
   parallelCards,
@@ -160,6 +161,7 @@ export function workFor(settings: WorkSettings):
       ),
     ),
     jobs,
+    local: (number) => jobs.status.localOf(number),
     onChange,
     ...(settings.onActivity ? { onActivity: settings.onActivity } : {}),
     places: () => parallelCards(root),
@@ -179,6 +181,7 @@ export function workFor(settings: WorkSettings):
 function readEachJob(root: string, available: Available) {
   return {
     model: () => builderModel(root),
+    computer: () => computerName(root),
     mergeOnGreen: () => mergesOnGreen(root),
     // The installed extensions' line, as the factory's files are now, or
     // the team's line the card's labels choose.
