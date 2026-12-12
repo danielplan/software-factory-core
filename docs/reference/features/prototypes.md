@@ -29,7 +29,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
   a prototype is one lane, a light frame titled with its name, moved as
   one and kept where a person put it. A **small change** (a fix, a tweak,
-  Change it from the Expert, wording, a colour, a threshold) makes no new
+  an Expert Do it, wording, a colour, a threshold) makes no new
   box: it changes the idea the team is on. The live idea shows only the
   running app, with no line above it (its name, its changes, what was kept
   over what); an idea the team went on from shows a quiet "3 changes",

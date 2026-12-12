@@ -54,7 +54,7 @@ one choice each, with the options considered and the reasons.
 - [0047: The factory asks the owner for a product's keys after the build, and no agent sees them](0047-the-factory-asks-for-a-products-keys.md)
 - [0048: The phone follows the board](0048-the-phone-follows-the-board.md)
 - [0049: The Expert rests every point on established knowledge, and says it like a colleague](0049-the-expert-rests-every-point-on-known-knowledge.md)
-- [0050: The Expert in the team's flow, and no Build this](0050-the-expert-in-the-teams-flow.md)
+- [0050: The Expert in the team's flow, and no Build this](0050-the-expert-in-the-teams-flow.md) (hand-off parts superseded by 0072)
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
 - [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
 - [0053: Doodle follows up once Tinker is done: one question, or ready to hand off](0053-doodle-follows-up-once-tinker-is-done.md)
@@ -76,3 +76,4 @@ one choice each, with the options considered and the reasons.
 - [0069: Files stay small](0069-files-stay-small.md)
 - [0070: Work goes into main only when the owner says Merge](0070-merge-only-when-asked.md)
 - [0071: The owner pauses a building card, and takes back a stuck one, from the board](0071-the-owner-pauses-and-takes-back-cards.md)
+- [0072: The Expert makes its own changes on Do it, and labels them](0072-the-expert-makes-its-own-changes-on-do-it.md)

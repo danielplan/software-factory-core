@@ -15,6 +15,7 @@ checked and what is open. Test files named without a folder are in
 | [Stuck and paused cards](stuck-and-paused-cards.md)             | Stuck, Pause, Resume, Take it back, Close card                                                 | Factory        | `#build`            |
 | [The builder's checks](factory-checks.md)                       | How a card's checks run, again after a fix, and what a refused push says                       | Factory        | `#build`            |
 | [Explorations](explorations.md)                                 | Doodle, the whiteboard, the hand-off card                                                      | Explorations   | `#explore`          |
+| [The Expert does its point](expert-does.md)                     | Do it, the Expert's own changes on the board, their label, Keep and Undo                       | Explorations   | `#explore/<id>`     |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                               | Explorations   | `#explore/<id>`     |
 | [Prototypes and made-up worlds](prototypes.md)                  | Tinker, variants and states, the shared made-up data                                           | Explorations   | `#explore/<id>`     |
 | [Signals](signals.md)                                           | The live app, tests and feedback as signals; the "already" check; Fix, Explore                 | Signals        | `#signals`          |
