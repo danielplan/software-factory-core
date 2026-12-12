@@ -16,7 +16,7 @@ import { branchOf } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { type BuildStatus, readStatus } from "./build-status.ts";
-import { builderOf, claimingStart } from "./claim.ts";
+import { takenByAnother } from "./claim.ts";
 
 const READ: readonly (string | null)[] = [
   "planning",
@@ -59,10 +59,7 @@ export class KeptDetails {
 }
 
 function builtElsewhere(card: Card, detail: CardDetail, me?: string) {
-  if (card.stage !== "doing") return false;
-  const start = claimingStart(detail.comments);
-  const claim = start ? builderOf(start.body) : null;
-  return claim !== null && claim !== me;
+  return card.stage === "doing" && takenByAnother(detail.comments, me);
 }
 
 export async function snapshotOf(

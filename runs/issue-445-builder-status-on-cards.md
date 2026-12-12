@@ -79,3 +79,21 @@ edit (the CLI is a stand-in).
 - "Take it over" and stopping another computer's builder (out of this card).
 - Flaky here: `builder-github.test.ts` "the checks run through the system's
   shell" waits on the shared checks turn while other copies run their checks.
+
+## Refactor review
+
+Reviewed the whole diff against the plan and its callers (status keeper →
+jobs → board work → sign → factory view → page). Responsibilities are
+clean: the comment's format, the keeper that writes it, the pure sign rules
+and the page's words each sit in a file of their own. Small changes made:
+
+- `snapshot.ts` decided "built elsewhere" with its own claim parsing; it now
+  uses `takenByAnother` (claim.ts), the rule the rest of the builder uses.
+- `stepWords` is no longer exported (only the comment's own line uses it).
+- Undid two unrelated formatting changes my earlier prettier runs made
+  (`chat-ask.test.ts`, and the features index table, whose row is now as wide
+  as its neighbours so the table is not re-aligned).
+
+Nothing else worth changing: `BuildSigns` and `StatusKeeper` each have one
+caller path; no library covers editing a GitHub comment beyond the CLI
+already used. Rechecked: type check, lint of the builder folder, 46 tests.
