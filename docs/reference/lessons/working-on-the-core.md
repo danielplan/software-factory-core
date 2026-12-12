@@ -64,3 +64,18 @@
   ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
   match is on the tool's words: a recheck script that words it differently
   stays red.
+- **The push ran the checks again, and the owner's data hid why.** Two cards
+  on a company's factory spent 13 to 16 minutes between the checks and
+  Review. The factory's own runs show the pull-request step at 8 to 10
+  seconds and the run closed in the same moment, so the wait was in the push
+  (it is part of the checks step): a pre-push hook that is not the core's own
+  verify job (a team's, in `factory/hooks.yml`) ran the checks again, and a
+  branch changed after the checks was checked whole. This is the likely
+  cause, not a measured one: the company's run file was not available.
+  Keep: the push of the commit the checks passed on goes with the hooks
+  skipped, and a later commit is checked only for what changed since
+  (`pushBranch` in `packages/server/src/extensions/factory/builder/branches.ts`,
+  `verifyPushed` in `packages/server/src/verify-command.ts`). A test that
+  needs the push hooks to run must first make a commit hook change the work,
+  or call `pushBranch` without a checked commit
+  ([card 432](../../../runs/issue-432-push-without-rechecking.md)).

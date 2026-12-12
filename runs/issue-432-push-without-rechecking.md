@@ -79,6 +79,7 @@ checks only what changed since the checked commit. The run's end is written
 right after the pull-request step; a test says so.
 
 **Checked:**
+
 - Read the card, the run file and the two commits (`60d8c780..HEAD`).
 - Ran `branches`, `verify-pushed` and `builder-ends` tests: 15 of 15 pass
   (skipped push for the checked commit, hooks run for a copy that moved on,
@@ -88,6 +89,7 @@ right after the pull-request step; a test says so.
   commit, so it still runs the hooks as before.
 
 **Not checked / limits:**
+
 - The 13 to 16 minutes on the two Coval cards are still not measured: the
   push has always been in the checks step in the walk, and the
   pull-request step in this code is a few GitHub calls (8 to 10 seconds in
@@ -101,7 +103,18 @@ right after the pull-request step; a test says so.
 - No end-to-end run against GitHub.
 
 **Later:**
+
 - `docs/reference/features/setup.md` has reworded paragraphs unrelated to
   this card (the setup page's look, the husky paragraph); only the pre-push
   bullet belongs to it. One sentence there lost its detail ("the step shown
   lit"). Worth a look in the pull request.
+
+## Knowledge base
+
+- Lesson added to `docs/reference/lessons/working-on-the-core.md` (the push
+  ran the checks again; likely cause, not measured). Decision 0007 says the
+  push of a just-checked commit goes without the hooks before the push.
+- Later (a suggestion for the core, already general): measure the gap by
+  logging, per step, what ran inside it; the run file records only step
+  starts and ends, so a wait inside the checks step (the push) shows as
+  "checks", and a digest read it as "pull-request".
