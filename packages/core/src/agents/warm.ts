@@ -50,9 +50,20 @@ export type Start = (
 // once it finished, after the factory had taken the turn's answer: the
 // agent kept changing the copy while the next step (or the next card)
 // already worked in it, and its waiting (sleep, polling loops) was refused.
-// Without them every command runs to its end inside the turn.
+// Without them every command runs to its end inside the turn, so a long
+// check (the tests, verify, a package build) cannot move to the background
+// either: its shell gets a longer time limit, by default and at most, instead
+// of Claude Code's two minutes, which killed such runs (exit 143) and sent
+// the agent to run them again (issues #411, #423, #430).
+export const SHELL_LIMIT_MS = 10 * 60_000;
+
 export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return { ...env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" };
+  return {
+    ...env,
+    CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1",
+    BASH_DEFAULT_TIMEOUT_MS: String(SHELL_LIMIT_MS),
+    BASH_MAX_TIMEOUT_MS: String(SHELL_LIMIT_MS),
+  };
 }
 
 // Claude Code in a process group of its own (not on Windows), so closing
