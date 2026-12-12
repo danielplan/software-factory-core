@@ -11,6 +11,7 @@ import { join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
+import type { ActivityView } from "../api.ts";
 import { connectedCards } from "../cards/cards-for.ts";
 import { guidesFor } from "../extension-guides.ts";
 import { homeLayoutRoutes } from "../home-layout.ts";
@@ -54,17 +55,23 @@ function tellerOf(tell: (event: string) => void) {
 export function assemble(
   session: Session,
   tell: (event: string) => void,
-  // The page's whole state changed.
-  stateChanged: () => void,
+  on: {
+    // The page's whole state changed.
+    stateChanged: () => void;
+    // A job's line changed.
+    activity: (activity: ActivityView) => void;
+  },
   options: Options,
 ) {
   const { project } = session.options;
   const changed = tellerOf(tell);
   const isOn = (id: string) => session.isOn(id);
   const slots = slotFillers(options.modules);
+  const { stateChanged, activity } = on;
   const host = hostOf(session, {
     changed,
     stateChanged,
+    activity,
     slots,
     ...(options.testsRunOn ? { testsRunOn: options.testsRunOn } : {}),
   });

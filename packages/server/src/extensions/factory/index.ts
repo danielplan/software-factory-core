@@ -60,6 +60,7 @@ export function serve(host: Host): Served {
     claude: host.claude,
     available: host.available,
     onChange: host.stateChanged,
+    onActivity: host.activity,
     codeHosts: host.slots.code,
     boards: host.slots.tasks,
     signals: () => host.plug("signals"),

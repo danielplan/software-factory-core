@@ -110,7 +110,7 @@ export async function stage(
   mkdirSync(page);
   writeFileSync(join(page, "index.html"), "<p>The factory</p>");
   // Port 0: the system picks a free one.
-  const { server } = startServer({
+  const { server, changed, activity } = startServer({
     session,
     page,
     port: 0,
@@ -128,7 +128,7 @@ export async function stage(
       headers: header ? { [PAGE_HEADER]: "1" } : {},
       body: JSON.stringify(body),
     });
-  return { home, project, session, server, base, post };
+  return { home, project, session, server, base, post, changed, activity };
 }
 
 // The session of a project, as the factory opens it when it starts.

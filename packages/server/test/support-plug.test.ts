@@ -38,6 +38,7 @@ function sprocket(installed: string[]) {
       records: store,
       changed: () => undefined,
       stateChanged: () => undefined,
+      activity: () => undefined,
       isOn,
       plug,
       slots: { code: {}, tasks: {} },

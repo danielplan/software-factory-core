@@ -14,6 +14,7 @@ import {
 } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 
+import type { ActivityView } from "../api.ts";
 import { PICTURE_TYPES } from "../coach/pictures.ts";
 import { sendTheme, THEME_ROUTES } from "../theme.ts";
 import { answerAgentTools, isAgentTools } from "../agent-tools.ts";
@@ -23,6 +24,7 @@ import type { ExtensionModule } from "../plugs/extension.ts";
 import { productKeyRoutes } from "../product-keys.ts";
 import { Refused } from "../refused.ts";
 import type { Session } from "../session.ts";
+import { activityMessage, withoutActivity } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
 import { cacheOf, pageBuild } from "./page-build.ts";
@@ -64,7 +66,11 @@ export function startServer(options: {
   // Starts the factory again on a new Kobble, with the parts that ran; the
   // command line gives it, the tests do not.
   restartFactory?: (resume: string[]) => Promise<void>;
-}): { server: Server; changed: () => void } {
+}): {
+  server: Server;
+  changed: () => void;
+  activity: (activity: ActivityView) => void;
+} {
   const watchers = new Set<ServerResponse>();
   // Who else looks at every change: the app API's stream (app-api.ts).
   const lookers: (() => void)[] = [];
@@ -75,17 +81,31 @@ export function startServer(options: {
   // What is installed may have changed: each extension's background work
   // follows it.
   let reconcile = () => {};
-  // The whole state, as the page shows it.
+  // The whole state, as the page shows it; sent only when it differs from
+  // the last one sent, not counting the jobs' lines (they go as `activity`).
+  let sent: string | null = null;
   const changed = () => {
     reconcile();
-    tell(`data: ${JSON.stringify(options.session.state())}\n\n`);
+    const state = options.session.state();
+    const plain = withoutActivity(state);
+    if (plain === sent) return;
+    sent = plain;
+    tell(`data: ${JSON.stringify(state)}\n\n`);
+  };
+  // One card's line: to the page only, as nothing else changed.
+  const activity = (line: ActivityView) => {
+    const message = activityMessage(line);
+    for (const response of watchers) response.write(message);
   };
   const { session } = options;
   const app = assemble(
     session,
     tell,
-    () => {
-      changed();
+    {
+      stateChanged: () => {
+        changed();
+      },
+      activity,
     },
     options,
   );
@@ -117,7 +137,7 @@ export function startServer(options: {
   });
   server.on("close", app.close);
   server.listen(options.port, reach.lan ? "0.0.0.0" : "127.0.0.1");
-  return { server, changed };
+  return { server, changed, activity };
 }
 
 // The server listens: the kobolds' tools at its address, then the rest begins.
