@@ -64,3 +64,14 @@
   ([card 258](../../../runs/issue-258-recheck-with-no-failed-tests.md)). The
   match is on the tool's words: a recheck script that words it differently
   stays red.
+- **A guide or skill page past its size limit may not grow, even by a rule it
+  needs.** The check refuses it in the commit, and a first try fails after the
+  work is done. Keep: put a new rule of the builder's in its own small file
+  next to the guide (`packages/skills/skills/factory/first-look.md`) and link
+  it with one short bullet, moving a bullet out in the same commit; check with
+  `npx software-factory check-size` before committing.
+- **Shared code that two extensions need writes the marks it shares again; it
+  never imports an extension's.** The readiness check (`cards/readiness.ts`)
+  writes the factory's question note in the same format as the builder's
+  (`extensions/factory/builder/protocol.ts`), and a test reads it back with
+  the builder's own parser, so the two cannot drift apart unseen.
