@@ -32,6 +32,10 @@ export function voiceAnswer(
 ): { picked: string[]; text: string } | null {
   if (ask.kind === "confirm")
     return heardYes(said) ? { picked: ["yes"], text: t("chat.ask.yes") } : null;
+  if (ask.kind === "result")
+    return heardYes(said)
+      ? { picked: ["yes"], text: t("chat.ask.looksRight") }
+      : null;
   const labels = ask.chips.map((chip) => chip.label);
   const picked = heardChoices(said, labels, ask.several === true).map(
     (at) => labels[at] ?? "",
@@ -45,12 +49,17 @@ export function voiceAnswer(
 export function spokenWithAsk(said: Said, t: TFunction): Said {
   const ask = said.ask;
   if (!ask || ask.answered) return said;
-  const end =
-    ask.kind === "confirm"
-      ? `${ask.statement} ${t("chat.ask.isRight")}`
-      : spokenChoices(
-          ask.chips.map((chip) => chip.label),
-          t("voice.or"),
-        );
+  const end = spokenAsk(ask, t);
   return { ...said, text: `${said.text}\n\n${end}` };
+}
+
+function spokenAsk(ask: Ask, t: TFunction) {
+  if (ask.kind === "confirm")
+    return `${ask.statement} ${t("chat.ask.isRight")}`;
+  if (ask.kind === "result")
+    return `${ask.result.join(" ")} ${t("chat.ask.looksRight")}?`;
+  return spokenChoices(
+    ask.chips.map((chip) => chip.label),
+    t("voice.or"),
+  );
 }

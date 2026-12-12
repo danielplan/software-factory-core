@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { ExplorationPage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-import { handOffMissing } from "./hand-off-needs";
+import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
 import { SpecView } from "./spec-view";
 import { TopBarPress } from "./top-bar-press";
@@ -48,7 +48,7 @@ export function WrapUp({
             size="pill-sm"
             className="px-2 text-[11.5px]"
             disabled={missing !== null || top.pending !== null}
-            title={missing ? t(`explore.handOffMissing.${missing}`) : undefined}
+            title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {
               top.press("hand-off", {});
             }}
