@@ -91,3 +91,16 @@ the rise in a browser: no build runs in this copy. The numbers of the card
 (13 state events a minute, 117 KB each) are not measured again here.
 
 Suggestion for the core: none.
+
+## Refactor review
+
+Reviewed the whole diff against its callers: the line callback in
+`BoardWork.begin` through `Host.activity` to the stream, the state's compare
+(`whenStateChanges`) and what it skips (the app API's `look`, which compares
+work itself), `seedActivity` on each state and read, `useActivity` in the
+card panel, and `AgentTrace`'s rows. No defect found and no change made:
+each piece has one job, the page's cache is the library the kit names for
+live data (no home-made store), the small helpers (`quiet`, `activityOf`,
+`addStep`) stay local, and no file grew past its limit (the pages and
+`index.css` that could not grow were left alone). Not inspected: how the page
+draws in a browser (no render test, see above).
