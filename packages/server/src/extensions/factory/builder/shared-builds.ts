@@ -65,11 +65,11 @@ export async function buildShared(
     const tree = await treeOf(copy, product.folder);
     const stamp = stampOf(copy, product);
     if (tree !== null && readStamp(stamp) === tree) continue;
-    const installed = await installIfStale(copy, product.folder, shell);
-    const made = installed.ok
-      ? (onActivity(`Making ${product.name} ready: ${command}`),
-        await shell(product.folder, command))
-      : installed;
+    let made = await installIfStale(copy, product.folder, shell);
+    if (made.ok) {
+      onActivity(`Making ${product.name} ready: ${command}`);
+      made = await shell(product.folder, command);
+    }
     if (made.ok) {
       if (tree !== null) writeStamp(stamp, tree);
     } else

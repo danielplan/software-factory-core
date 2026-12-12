@@ -29,3 +29,20 @@ old or missing; done once per sync, not again inside every check.
 - No migration: `prepare` is optional and nothing a company has must change.
 - The agent's own edits to a product with `prepare` make it run once more
   before the checks (its code changed), once, not once per check.
+
+## Refactor
+
+Reviewed `shared-builds.ts`, its two callers (`readyCopy` from the sync's
+`ready`, `buildShared` from the checks), `install.ts`'s `lockHome`, and the
+tests. One small change: the install-then-run step in `buildShared` is a
+plain `if` instead of a comma expression inside a ternary. No behaviour
+change; shared-builds and builder-prepare tests, type check and lint pass.
+Nothing else worth changing: the helpers are local and used once, and no
+library covers the stamp (a one-line file beside `node_modules`).
+
+## Later
+
+- Prepare is stamped by the product's own git tree only; a product whose
+  prepare depends on another product's code (the app on the shared package)
+  would need its dependencies in the stamp. Declare it in the product's
+  `prepare` for now; revisit if a company needs it.
