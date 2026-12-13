@@ -35,6 +35,22 @@ type On = {
   mark: (exploration: string, key: string, now: { making?: boolean }) => void;
 };
 
+// Every prototype Doodle built in this exploration's turn, finished one
+// after the other, and no longer built.
+export async function finishTurn(
+  on: On,
+  building: Map<string, Building>,
+  exploration: Exploration,
+  turn: Turn,
+): Promise<void> {
+  const prefix = `${exploration.id}/`;
+  for (const [at, built] of [...building]) {
+    if (!at.startsWith(prefix)) continue;
+    building.delete(at);
+    await finishBuilt(on, exploration, at.slice(prefix.length), built, turn);
+  }
+}
+
 // A prototype built, or why not: whatever goes wrong in finishing it is
 // said on its run and told, never thrown at Doodle's turn.
 export async function finishBuilt(

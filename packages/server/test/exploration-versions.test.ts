@@ -5,16 +5,10 @@ import { applyAct } from "../src/extensions/explorations/board-acts.ts";
 import type { Claude, RunOptions } from "@software-factory/core";
 
 import {
-  askerFor,
-  MakerDesk,
-} from "../src/extensions/explorations/maker-desk.ts";
-import { lookedWords } from "../src/extensions/explorations/maker-tools.ts";
-import {
   heardFrom,
   notWhileMade,
   runsAt,
 } from "../src/extensions/explorations/looks.ts";
-import { madeNote } from "../src/extensions/explorations/made.ts";
 import {
   cutOffIn,
   cutRun,
@@ -65,36 +59,25 @@ test("a choice's options are the variants of one prototype, switched outside the
             ],
           },
         ],
-        [
-          "make_prototype",
-          { choice: "choice-2", start: "src/build.ts: where the button is" },
-        ],
+        ["prototype", { action: "start", choice: "choice-2", opens: "#build" }],
       ],
-      reply: "Making it.",
+      reply: "Building it.",
     },
-    {
-      // The maker looks at its prototype with its own tool.
-      calls: [["look_at_prototype", { variant: "B" }]],
-      reply: "Moved the button.\n\n**Opens at:** `#build`",
-    },
-    // Doodle follows up once Tinker is done.
-    { calls: [], reply: "Is the button where you want it?" },
     // The team's next words.
     {
       calls: [
         [
-          "change_prototype",
+          "prototype",
           {
+            action: "variant",
             prototype: "A2",
-            change: "It floats",
-            newIdea: true,
-            idea: "Floating",
+            name: "Floating",
+            difference: "It floats",
           },
         ],
       ],
-      reply: "Adding another.",
+      reply: "Added D.",
     },
-    { calls: [], reply: "Added D." },
   ]);
   try {
     inGit(factory.project);
@@ -106,22 +89,23 @@ test("a choice's options are the variants of one prototype, switched outside the
       assert.ok(thing?.kind === "prototype");
       return thing;
     };
-    // Tinker says in the chat that it is done; Doodle follows up once.
-    const tinkerDone = async () =>
-      (await factory.settled("X-1")).talk.messages.find(
-        (one) => one.from === "tinker" && one.job?.state !== "working",
-      );
-    while (!(await tinkerDone()))
+    // Doodle built it in its own turn: no message of anyone else's, and the
+    // prototype is free again once the turn is over.
+    const page = await factory.settled("X-1");
+    // Its commit and its check run once the turn is over.
+    while (made().making)
       await new Promise((resolve) => setTimeout(resolve, 20));
-    const said = await tinkerDone();
-    assert.equal(said?.job?.state, "down");
-    assert.equal(said.job.act, "make");
-    assert.equal(said.text, "Moved the button.");
-    while (factory.seen.length < 3)
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    await factory.settled("X-1");
+    assert.deepEqual(
+      page.talk.messages.filter((one) => one.from === "tinker"),
+      [],
+    );
+    assert.equal(made().making, undefined);
+    assert.equal(factory.seen.length, 1);
+    // The tool told Doodle where to build, and that it is its to build.
+    assert.match(factory.answers[0]?.[1] ?? "", /build in .*, on the branch/);
     await factory.press("/say", { id: "X-1", text: "And a floating one?" });
-    while (factory.seen.length < 5 || made().variants?.length !== 3)
+    await factory.settled("X-1");
+    while (made().making)
       await new Promise((resolve) => setTimeout(resolve, 20));
     const prototype = made();
     assert.deepEqual(
@@ -130,22 +114,6 @@ test("a choice's options are the variants of one prototype, switched outside the
     );
     assert.equal(prototype.variant, "A");
     assert.equal(prototype.opens, "#build");
-    const prompt = factory.seen[1]?.prompt ?? "";
-    assert.match(prompt, /\?variant=A/);
-    // The maker starts where the explorer said, without reading again.
-    assert.match(prompt, /src\/build\.ts: where the button is/);
-    assert.equal(factory.seen[1]?.mcp?.name, "prototype");
-    assert.match(
-      factory.answers[1]?.[0] ?? "",
-      /could not be looked at: .*no server here/,
-    );
-    // Doodle hears what Tinker did in its follow-up.
-    assert.match(
-      factory.seen[2]?.prompt ?? "",
-      /Since you last spoke, Tinker finished prototype A2 .*it does not start \(.*no server here/,
-    );
-    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
-    assert.match(factory.seen[4]?.prompt ?? "", /Add variant D \(“Floating”\)/);
     await factory.press("/board", {
       id: "X-1",
       do: { act: "show", id: "prototype-a2", variant: "B" },
@@ -301,7 +269,7 @@ test("a prototype made is a short path: its last words are heard, it is only che
           ? { state, url: "http://localhost:5200/" }
           : { state, url: null, problem: "It stopped: no server here" },
     }) as never;
-  // Still running and answering once Tinker is done: not started again.
+  // Still running and answering once Doodle is done: not started again.
   const runs = await runsAt({
     mode: mode("running"),
     exploration: "X-1",
@@ -329,88 +297,7 @@ test("a prototype made is a short path: its last words are heard, it is only che
   const down = await runsAt({ mode: mode("failed"), exploration: "X-1", made });
   assert.match(down.problem ?? "", /no server here/);
   assert.deepEqual(asked, ["start"]);
-  const report = { name: "Bigger", thing: "t-1", said: "Made it." };
-  const ready = madeNote("A", { ...report, runs });
-  assert.match(ready, /starts and its page answers/);
-  assert.match(ready, /told the team in the chat/);
-  assert.match(ready, /its last words: Made it\./);
-  assert.match(
-    madeNote("A", { ...report, said: "", runs: down }),
-    /does not start \(.*no server here\); offer to have it fixed/,
-  );
   assert.throws(() => {
     notWhileMade({ version: "A", making: true } as never);
   }, /still being made/);
-});
-
-test("changes asked while the maker works wait, and come as one request once it is done", () => {
-  const desk = new MakerDesk();
-  assert.equal(desk.waiting("X-1", "A"), null);
-  desk.wait("X-1", "A", "Bigger tabs");
-  assert.equal(desk.waiting("X-1", "A"), "Bigger tabs");
-  assert.equal(desk.waiting("X-1", "A"), null);
-  desk.wait("X-1", "A", "Bigger tabs");
-  desk.wait("X-1", "A", " Bold when chosen ");
-  assert.equal(desk.waiting("X-1", "A"), "1. Bigger tabs\n2. Bold when chosen");
-  assert.equal(desk.mcpFor("X-1", "A"), undefined);
-  assert.throws(
-    () => desk.tools("X-1", "B", () => Promise.reject(new Error())),
-    /Nobody makes/,
-  );
-});
-
-test("a prototype's makers go on in one conversation", () => {
-  const desk = new MakerDesk();
-  const first = desk.sessionFor("X-1", "A");
-  assert.equal(first.resume, false);
-  desk.done("X-1", "A");
-  assert.deepEqual(desk.sessionFor("X-1", "A"), { id: first.id, resume: true });
-  desk.use("X-1", "A", "fresh");
-  desk.done("X-1", "A");
-  assert.deepEqual(desk.sessionFor("X-1", "A"), { id: "fresh", resume: true });
-});
-
-test("the maker continues its conversation with its own tool only, and starts anew when it cannot", async () => {
-  const runs: RunOptions[] = [];
-  const fresh: string[] = [];
-  const claude: Claude = {
-    run: (options) => {
-      runs.push(options);
-      return Promise.resolve(
-        options.session?.resume
-          ? { ok: false, text: "", error: "No conversation found" }
-          : { ok: true, text: "Made it." },
-      );
-    },
-  };
-  const ask = askerFor({
-    claude,
-    folder: "/copy",
-    model: "sonnet",
-    session: { id: "old", resume: true },
-    mcp: { name: "prototype", url: "https://x/mcp", headers: {} },
-    onStep: () => undefined,
-    onFresh: (session) => fresh.push(session),
-  });
-  const answer = await ask("Make it", false);
-  assert.equal(answer.text, "Made it.");
-  const [tried, again] = runs;
-  assert.ok(tried && again);
-  assert.equal(tried.session?.id, "old");
-  assert.equal(tried.model, "sonnet");
-  assert.equal(tried.mcp?.name, "prototype");
-  assert.equal(tried.alsoMcp, undefined);
-  assert.notEqual(again.session?.id, "old");
-  assert.equal(again.session?.resume, false);
-  assert.deepEqual(fresh, [again.session.id]);
-});
-
-test("what the maker is told it looked at: the pictures, never a browser to click through", () => {
-  const words = lookedWords({ pictures: ["/looks/A-A.png"], problem: null });
-  assert.match(words, /\/looks\/A-A\.png/);
-  assert.doesNotMatch(words, /browser|click/);
-  assert.match(
-    lookedWords({ pictures: [], problem: "no picture" }),
-    /could not be looked at/,
-  );
 });

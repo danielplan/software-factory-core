@@ -30,7 +30,7 @@ import {
   type Building,
   CUT_OFF,
   cutOffBuilds,
-  finishBuilt,
+  finishTurn,
 } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
 import { type Way } from "./deeper.ts";
@@ -78,6 +78,9 @@ export class ExplorationPrototypes {
   private readonly versions: VersionKeeping;
   // What Doodle builds now, by exploration/key, until its turn is over.
   private readonly building = new Map<string, Building>();
+  // What is being committed and checked once a turn is over, by exploration:
+  // Doodle's next turn starts on a prototype only after it.
+  private readonly finishing = new Map<string, Promise<void>>();
 
   constructor(options: PrototypesOptions) {
     this.options = options;
@@ -120,6 +123,7 @@ export class ExplorationPrototypes {
   // It goes on the board at once, joined to the choice by an arrow; the copy
   // is made, the app starts in it, and Doodle builds in it in its turn.
   async start(exploration: Exploration, asked: StartAsked): Promise<Started> {
+    await this.finishing.get(exploration.id);
     const store = this.options.store();
     let key: string;
     let change = asked.change?.trim() || undefined;
@@ -171,6 +175,7 @@ export class ExplorationPrototypes {
     key: string,
     way: Way,
   ): Promise<Variant> {
+    await this.finishing.get(exploration.id);
     this.workable(exploration.id, key, true);
     const added = this.versions.another(exploration, key, way);
     const started = await this.begin(
@@ -189,6 +194,7 @@ export class ExplorationPrototypes {
     key: string,
     keep: string,
   ): Promise<Kept> {
+    await this.finishing.get(exploration.id);
     this.workable(exploration.id, key, true);
     const gone = this.choose(exploration, key, keep, "kobold");
     const started = await this.begin(
@@ -220,6 +226,7 @@ export class ExplorationPrototypes {
     key: string,
     commit: string,
   ): Promise<void> {
+    await this.finishing.get(exploration.id);
     this.workable(exploration.id, key, false);
     const asked = this.versions.asked(exploration.id, key, commit);
     await this.versions.goingBack(exploration.id, key, asked);
@@ -283,17 +290,13 @@ export class ExplorationPrototypes {
   // Doodle's turn is over (answered, stopped or failed): what it built is
   // committed, shared and checked, and the prototype is free again. What
   // was made stays when the turn was stopped or failed.
-  async finish(
+  finish(
     exploration: Exploration,
     turn: { said: string; problem: string | null },
   ): Promise<void> {
-    const prefix = `${exploration.id}/`;
-    const mine = [...this.building].filter(([at]) => at.startsWith(prefix));
-    for (const [at, building] of mine) {
-      this.building.delete(at);
-      const key = at.slice(prefix.length);
-      await finishBuilt(this.finishOn(), exploration, key, building, turn);
-    }
+    const done = finishTurn(this.finishOn(), this.building, exploration, turn);
+    this.finishing.set(exploration.id, done);
+    return done;
   }
 
   // The prototypes marked as built that no turn builds now (the factory was
