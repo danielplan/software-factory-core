@@ -116,3 +116,13 @@ in the core schemas, `copyParts`/`standInsOf`/`withStandIns`, the check's prompt
 section, the flow view and the dashboard's `outcomesOf`. Callers match: stand-ins
 reach a part only through `withCopyProducts`; `asksWhen` is read in one place per
 layer. Nothing worth changing; the earlier note under Later stands.
+
+## Feature check, after the go-ahead
+
+Checked again with the owner's go-ahead. The situation is the same: the factory
+gave no address for Kobble's server, and Kobble's page was not started (5173 is
+used by a program from another folder), so no screen of this copy was reachable
+and none was opened. No journeys were walked; no screenshots. The branch goes on
+as the owner decided: the step panel was not seen in a browser (the tests cover
+its content), and the live re-run on #469's branch waits for a card that
+declares `standIns` for Kobble's server.
