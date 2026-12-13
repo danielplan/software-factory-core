@@ -1,8 +1,8 @@
 // The owner's controls on one card from the Factory page, with no terminal
 // and no GitHub: Pause, Resume and Back to To do on a card that is building
 // (holds.ts), Carry on now on one that waits for a pause to end; Take it
-// back and Close card on a stuck one. Take it back is for a card whose branch is open by hand in a copy outside the factory's
-// (by-hand.ts): that copy, when it has nothing uncommitted, is detached at
+// back and Close card on a stuck one. Take it back is for a card whose
+// branch is open by hand in a copy outside the factory's (by-hand.ts): that copy, when it has nothing uncommitted, is detached at
 // its commit, as the factory does with its own copies (core free-branch.ts),
 // so its commits stay on the branch and the builder carries on from them.
 // Nothing is pushed here: only work whose checks pass is (decision 0007).

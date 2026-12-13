@@ -49,3 +49,13 @@ every pause, and a paused card had no control of its own.
 ## Handoff
 
 Everything in the plan is built; the factory's full verify runs after this.
+
+## Refactor
+
+Reviewed the diff against its callers (sign, panel, controls, route, page).
+Two small changes, no new behaviour: the pause reason's list is one schema in
+the page (`pauseReasonSchema`) instead of two copies, and a comment in
+`card-controls.ts` that had run past the line is wrapped. Left as it is: the
+server's `BuildSign.reason` union repeats `PauseReason` (`build-sign-view.ts`
+cannot import from an extension without crossing a border). Tests, types, lint
+and `knip` pass.

@@ -5,12 +5,19 @@ import { z } from "zod";
 
 import type { BuildSign as Served } from "../../../../server/src/build-sign-view.ts";
 
+// Why a card pauses (server: builder/protocol.ts).
+export const pauseReasonSchema = z.enum([
+  "usage-limit",
+  "github-slow",
+  "github-limit",
+]);
+
 export const buildSignSchema = z.object({
   state: z.enum(["building", "asks", "paused", "held", "stuck", "no-sign"]),
   step: z.string().nullable(),
   session: z.object({ n: z.number(), of: z.number() }).nullable(),
   until: z.string().nullable(),
-  reason: z.enum(["usage-limit", "github-slow", "github-limit"]).nullable(),
+  reason: pauseReasonSchema.nullable(),
   here: z.boolean(),
   computer: z.string().nullable(),
   account: z.string().nullable(),
