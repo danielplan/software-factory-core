@@ -9,14 +9,13 @@
   `scripts/kobble-demo-server.mjs` on a fresh copy of `examples/acme`) serves
   the dashboard's `dist/`, so run `npm run build` in `packages/dashboard`
   before opening it, or the screen shows old code. The page's dev server is
-  `4301` (`packages/dashboard/vite.config.ts`), not 5173, and sends `/api` to
-  4300. The Doodle there is the demo's stand-in: it answers any message the
+  `4301` (`packages/dashboard/vite.config.ts`), not 5173, and sends `/api` to 4300. The Doodle there is the demo's stand-in: it answers any message the
   same way, so "make the button green" can only be checked for reaching the
   run, not for changing code.
 - **A server started in the background does survive between commands.** A
   check once wrote that a browser check cannot keep a server running inside
   one command. Starting it as `(node scripts/kobble-demo-server.mjs > log 2>&1
-  & echo $! > pid)`, waiting with `curl --retry-connrefused`, and stopping it
+& echo $! > pid)`, waiting with `curl --retry-connrefused`, and stopping it
   by the saved process id at the end worked. Keep: look at the screen when
   the factory named no address, and stop only what you started
   ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).
