@@ -197,3 +197,32 @@ The catalogue has the situation words in English, Italian and German; no "Tinker
 - New lessons page `docs/reference/lessons/trying-kobble-in-a-copy.md` (listed in the lessons index): the copy's server serves the last built dashboard (`npm run build` first), the page's dev server is 4301, a server started detached survives between commands (stop it by its process id), the demo's Doodle is a stand-in and its project has no app.
 - Decision 0078, the feature pages and the guide were written in session 2; nothing else to change.
 - Later, a suggestion for the factory core: the check prompts could name the server's address (4300) and say to build the dashboard first, so a check never ends "could not test" for lack of an address.
+
+## Feature check, fourth time (result)
+
+**It holds up, and its main flow was clicked through to the end.**
+
+The owner freed the page's port: it ran at http://127.0.0.1:5173/ (started by the factory) with its server behind it. Doodle there is the demo's stand-in, not a real Claude. The code did not change since the third check (only run notes and lessons were added).
+
+How to try it: open an exploration, send "Show me how it looks, build the prototype", send "make the button green" while Doodle works, pick another situation on a prototype's frame, press Stop.
+
+### Journeys
+
+1. **A person wants to see a prototype of an idea.** Steps: Home, Explorations, "One invoice a month for businesses", sent "Show me how it looks, build the prototype". Happened: Doodle started at once in the same chat ("Thinking it through"); the box stayed usable and Send became Stop. No "Passed on to Tinker", no Tinker message. ![Doodle working](factory/runs/issue-467-chat-4.png)
+2. **A person wants to steer while Doodle works.** Steps: sent "make the button green" mid-run. Happened: shown as sent in the chat (`POST /explorations/say` 200 twice); Doodle's step "Built the prototype" and "Starting a prototype" showed in its own message while both prototypes appeared on the board. ![steering](factory/runs/issue-467-steer-4.png)
+3. **A person wants the prototype in another situation.** Steps: on prototype A's frame, clicked "A first visit". Happened: `POST /explorations/situation` 200; the pick shows as chosen on both prototypes, the frame lists the product's situations by name (An everyday evening, A first visit, Monday for a bakery) and the sample data (normal, empty, busy month). ![situation](factory/runs/issue-467-situation-4.png)
+4. **A person wants to stop and come back.** Steps: pressed Stop, reloaded. Happened: `POST /explorations/stop` 200; the run ended, the step and both prototypes stayed, the chosen situation survived the reload, the box is usable; the demo project has no app, so each frame shows "Starting the prototype". ![after Stop and reload](factory/runs/issue-467-stopped-4.png)
+
+No failed requests. The console holds only the two known errors (see Noticed), nothing new from this feature.
+
+`doodle-builds.test.ts` passes (rights limited to the copy; words reach the running turn; Stop ends it). The only "tinker" names left in the code are for old stored data (`from: "tinker"`, `by: "tinker"`), kept on purpose.
+
+### Not checked
+
+- With a real Claude: "make the button green" changing real code within seconds; Claude Code's Edit/Write/Bash rules refusing the product's main checkout. The owner tries these with their key.
+- A running prototype app under the situation switch (the demo project cannot start one).
+- Italian and German on screen (the words are in all three catalogues; only English was looked at).
+
+### Noticed
+
+- Every page logs a React error: a button inside a button in the Sprocket "Ask anything" bar (the Face's "Meet Sprocket and the team" inside the ask button). Not in this card's changes.
