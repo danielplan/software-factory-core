@@ -9,52 +9,21 @@ import {
   EMPTY_CARD,
   writeLines,
 } from "../src/extensions/explorations/card.ts";
-import { withPicture } from "../src/extensions/explorations/card-pictures.ts";
 import { partsOf } from "../src/extensions/explorations/parts.ts";
 import { splitEstimate } from "../src/extensions/explorations/estimate.ts";
 
-// The plan card's pictures: Mermaid diagrams that explain a part, drawn in
-// the spec view and carried into the issue; the decided choices go with
-// them, with their trade-offs.
+// What goes into the spec beside the plan's lines: the pictures older plans
+// carry (Mermaid), the board's drawings (a diagram as Mermaid, a drawing in
+// HTML as its labels and open spots) and the decided choices, with their
+// trade-offs.
 
 const FLOW = "flowchart LR\n  A[Order] --> B[Reminder] --> C[Pickup]";
 
-test("a picture is drawn, changed by its title, and taken off", () => {
-  let card = withPicture(EMPTY_CARD, "tech", "Who talks to whom", FLOW);
-  assert.deepEqual(card.pictures, [
-    { area: "tech", title: "Who talks to whom", diagram: FLOW },
-  ]);
-  card = withPicture(
-    card,
-    "tech",
-    "Who talks to whom",
-    "flowchart TD\n  A --> B",
-  );
-  assert.equal(card.pictures?.length, 1);
-  assert.match(JSON.stringify(card.pictures), /TD/);
-  card = withPicture(card, "tech", "Who talks to whom", "  ");
-  assert.deepEqual(card.pictures, []);
-  assert.throws(
-    () => withPicture(EMPTY_CARD, "tech", "x", "boxes A to B"),
-    /Mermaid diagram/,
-  );
-  assert.throws(
-    () => withPicture(EMPTY_CARD, "tech", "x", "flowchart LR\n```"),
-    /without ```/,
-  );
-  let full = EMPTY_CARD;
-  for (const title of ["a", "b", "c"])
-    full = withPicture(full, "uiux", title, FLOW);
-  assert.throws(() => withPicture(full, "uiux", "d", FLOW), /at most 3/);
-});
-
-test("the kobold reads which parts have pictures, and which still need one", () => {
-  let card = writeLines(EMPTY_CARD, "uiux", [
-    { text: "A switch" },
-    { text: "A list" },
-  ]);
-  assert.match(cardText(card), /no picture yet/);
-  card = withPicture(card, "uiux", "The screens", FLOW);
+test("the kobold reads which parts have pictures", () => {
+  const card = {
+    ...writeLines(EMPTY_CARD, "uiux", [{ text: "A list" }]),
+    pictures: [{ area: "uiux" as const, title: "The screens", diagram: FLOW }],
+  };
   assert.match(cardText(card), /pictures: “The screens”/);
 });
 
@@ -62,7 +31,11 @@ test("the spec carries the pictures as Mermaid and the decisions with their trad
   let card = writeLines(EMPTY_CARD, "tech", [
     { text: "A check every minute", agreed: true },
   ]);
-  card = withPicture(card, "tech", "Who talks to whom", FLOW);
+  // A picture an older plan carries.
+  card = {
+    ...card,
+    pictures: [{ area: "tech", title: "Who talks to whom", diagram: FLOW }],
+  };
   card = { ...card, estimate: { low: 40, high: 70, like: [] } };
   const board = {
     things: [
@@ -109,4 +82,38 @@ test("the spec carries the pictures as Mermaid and the decisions with their trad
     like: [],
   });
   assert.deepEqual(partsOf(spec).parts, []);
+});
+
+test("the board's drawings go with the card: a diagram as Mermaid, a drawing as its labels and open spots", () => {
+  const card = writeLines(EMPTY_CARD, "uiux", [{ text: "A list" }]);
+  const fresh = { agreed: false, place: null, by: "kobold" };
+  const board = {
+    things: [
+      {
+        id: "diagram-1",
+        kind: "diagram",
+        title: "Parts",
+        diagram: FLOW,
+        ...fresh,
+      },
+      {
+        id: "drawing-1",
+        kind: "drawing",
+        title: "The order list",
+        drawing: {
+          form: "html",
+          html: '<div>Orders</div><div data-open="Delivery time">Ready at</div>',
+        },
+        ...fresh,
+      },
+    ],
+    links: [],
+  } as unknown as Board;
+  const spec = cardSpec(card, board);
+  assert.match(spec, /### Drawings on the board/);
+  assert.match(spec, /\*\*Parts\*\*\n\n```mermaid\nflowchart LR/);
+  assert.match(
+    spec,
+    /\*\*The order list\*\*: Orders \| Ready at \[OPEN: Delivery time\]/,
+  );
 });

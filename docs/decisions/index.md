@@ -81,4 +81,5 @@ one choice each, with the options considered and the reasons.
 - [0074: The Expert makes its own changes on Do it, and labels them](0074-the-expert-makes-its-own-changes-on-do-it.md)
 - [0075: "You decide" still shows what will be built](0075-you-decide-still-shows-what-will-be-built.md)
 - [0076: The builder's status lives in one comment on the card, edited in place](0076-the-builders-status-is-an-edited-comment.md)
-- [0077: The board's Backlog issues are signals, sorted by Sieve](0077-backlog-issues-are-signals.md)
+- [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md)
+- [0078: The board's Backlog issues are signals, sorted by Sieve](0078-backlog-issues-are-signals.md)

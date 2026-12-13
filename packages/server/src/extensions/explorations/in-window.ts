@@ -25,6 +25,10 @@ export class InWindow {
 export const WINDOW_START =
   "We start this exploration in Sprocket's window. Read the idea and what we heard, put what you understood into the plan and onto the board as you would on the canvas, and ask the one question that matters most, with quick answers.";
 
+// Doodle's first look at an exploration started on the canvas.
+export const CANVAS_START =
+  "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first when there is a real one (two ways or more; when there is one obvious way, no choice: that way and why), and ask what matters most.";
+
 // Said to Doodle with each turn while the team plans in Sprocket's window.
 // The board is kept in the background as on the canvas, so the team can
 // move there at any moment and find all of it.

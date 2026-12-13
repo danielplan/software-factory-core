@@ -58,6 +58,8 @@ const TOOL_PREFIX = "Using mcp__setup__";
 // the explorer's (explorations/board-tools.ts).
 const DRAWING: Record<string, DoingKind> = {
   draw: "draw",
+  choice: "draw-choice",
+  arrange: "draw-link",
   add_note: "draw-note",
   add_choice: "draw-choice",
   add_diagram: "draw-diagram",

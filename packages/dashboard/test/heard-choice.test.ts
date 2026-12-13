@@ -82,12 +82,21 @@ test("in a call: a clear answer is a tap, the rest their own words; the answers 
     text: "First: Next refill",
   });
   assert.equal(voiceAnswer(ask, "not sure", t), null);
-  const confirm = {
+  const ready = {
     id: "a",
-    kind: "confirm" as const,
-    statement: "Fewer calls",
+    kind: "ready" as const,
+    lines: ["Fewer calls", "A text at 20 %"],
   };
-  assert.deepEqual(voiceAnswer(confirm, "yes", t)?.picked, ["yes"]);
+  assert.deepEqual(voiceAnswer(ready, "yes", t)?.picked, ["yes"]);
+  assert.equal(voiceAnswer(ready, "wait", t), null);
+  assert.equal(
+    spokenWithAsk({ from: "kobold" as const, text: "Done.", ask: ready }, t)
+      .text,
+    "Done.\n\nFewer calls A text at 20 % Shall I hand it off?",
+  );
+  // Older chats' statements to confirm are read, never answered.
+  const old = { id: "b", kind: "confirm" as const, statement: "Fewer calls" };
+  assert.equal(voiceAnswer(old, "yes", t), null);
   assert.equal(
     spokenWithAsk(said, t).text,
     "What first?\n\nFuel soon or Next refill?",

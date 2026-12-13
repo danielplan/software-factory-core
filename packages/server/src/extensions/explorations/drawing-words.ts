@@ -3,6 +3,8 @@
 
 import type { Drawing, Thing } from "@software-factory/core";
 
+import { labelsOf, openSpots } from "./drawing-html.ts";
+
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
 // The drawing in a line or two, as the kobold reads the board.
@@ -11,8 +13,10 @@ export function drawingLine(head: string, thing: DrawingThing): string {
   return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
 }
 
-function drawingWords(drawing: Drawing): string {
+export function drawingWords(drawing: Drawing): string {
   switch (drawing.form) {
+    case "html":
+      return htmlWords(drawing.html);
     case "storyboard":
       return drawing.panels
         .map((p) => `${p.when}: ${p.text}${openWords(p.open)}`)
@@ -45,6 +49,12 @@ function drawingWords(drawing: Drawing): string {
     case "play":
       return drawing.steps.map((s) => `${s.scene}: ${s.says}`).join(" / ");
   }
+}
+
+// A drawing in HTML or SVG: its labels, then the spots still open.
+function htmlWords(html: string): string {
+  const open = openSpots(html).map((one) => ` [OPEN: ${one}]`);
+  return `${labelsOf(html).join(" | ")}${open.join("")}`;
 }
 
 type Screen = Extract<Drawing, { form: "screen" }>;

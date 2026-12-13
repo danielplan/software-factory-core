@@ -64,7 +64,12 @@ export function ScreenSketch({ screen }: Readonly<{ screen: OneScreen }>) {
   );
 }
 
-// A few screens in a row, the step between each pair on its arrow.
+// How wide a screen's column is in a row: a phone, or a computer screen.
+export const phoneWidth = 220;
+export const desktopWidth = 300;
+
+// A few screens in a row, the step between each pair on its arrow, each on
+// the device it says (the product's: a computer for a web app).
 export function ScreensFlow({
   screens,
 }: Readonly<{
@@ -74,8 +79,13 @@ export function ScreensFlow({
     <div className="flex items-start gap-1">
       {screens.map((screen, at) => (
         <div key={at} className="flex items-start gap-1">
-          <div className="w-[220px] shrink-0">
-            <ScreenSketch screen={{ ...screen, device: "phone" }} />
+          <div
+            className="shrink-0"
+            style={{
+              width: screen.device === "desktop" ? desktopWidth : phoneWidth,
+            }}
+          >
+            <ScreenSketch screen={screen} />
           </div>
           {at < screens.length - 1 && (
             <div className="flex w-[64px] shrink-0 flex-col items-center gap-1 pt-[150px] text-center text-[10.5px] leading-tight text-label">

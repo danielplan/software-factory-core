@@ -44,13 +44,11 @@ test("a folded question says it was answered, in every language", () => {
     const t = messagesIn(locale);
     for (const key of [
       "chat.ask.ownWords",
-      "chat.ask.yes",
-      "chat.ask.change",
       "chat.ask.whatYouGet",
-      "chat.ask.picks",
-      "chat.ask.looksRight",
-      "chat.ask.changeOne",
-      "chat.ask.shapingWaits",
+      "chat.ask.handOff",
+      "chat.ask.changeSomething",
+      "chat.ask.handItOff",
+      "chat.ask.handOffAsk",
       "chat.toEnd",
       "explore.talk.tryAgain",
       "expert.whyLine",

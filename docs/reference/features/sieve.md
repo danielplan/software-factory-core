@@ -77,7 +77,7 @@ matches the feedback board's posts to personas.
 ## Issues from the Backlog
 
 A signal from the board's Backlog is an issue
-([decision 0077](../../decisions/0077-backlog-issues-are-signals.md)): its
+([decision 0078](../../decisions/0078-backlog-issues-are-signals.md)): its
 row says "Backlog · #N" (a link to the issue), the issue's title as what
 was said and its text under it. A thing with issues in it acts on the
 issues themselves:

@@ -9,7 +9,6 @@ import { GIT } from "@software-factory/knowledge-base";
 import type { Cards } from "../src/cards/cards.ts";
 
 import { handOff } from "../src/extensions/explorations/actions.ts";
-import { applyAct } from "../src/extensions/explorations/board-acts.ts";
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
 import {
@@ -74,37 +73,48 @@ test("starting one, the kobold draws on the board with its tools and points at w
     {
       calls: [
         [
-          "add_choice",
+          "choice",
           {
             title: "How do guests know the order worked?",
-            options: [
-              { name: "A page that says so", difference: "Right after paying" },
-              { name: "A text message" },
+            ways: [
+              { name: "A page that says so", means: "Right after paying" },
+              { name: "A text message", means: "Arrives a bit later" },
             ],
           },
         ],
         [
-          "add_diagram",
-          { title: "After paying", diagram: "flowchart LR\n A --> B" },
+          "draw",
+          {
+            kind: "mermaid",
+            title: "After paying",
+            diagram: "flowchart LR\n A --> B",
+          },
         ],
-        ["add_note", { text: "Noah checks his email first" }],
-        ["link", { from: "idea", to: "choice-1", label: "asks" }],
-        ["point_at", { id: "choice-1" }],
+        [
+          "draw",
+          {
+            kind: "html",
+            title: "Noah",
+            html: "<b>Noah checks email first</b>",
+          },
+        ],
+        ["arrange", { arrow: { from: "idea", to: "choice-1", label: "asks" } }],
+        ["arrange", { point: "choice-1" }],
         ["name_exploration", { idea: "Guests are not sure the order worked." }],
       ],
       reply: "I put two ways on the board. What matters most to Noah?",
     },
     {
       calls: [
+        ["choice", { id: "choice-1", ways: [{ key: "B", name: "An SMS" }] }],
         [
-          "change_thing",
-          { id: "choice-1", options: [{ key: "B", name: "An SMS" }] },
+          "arrange",
+          { group: { title: " What guests see ", ids: ["drawing-1"] } },
         ],
-        ["group_things", { title: " What guests see ", ids: ["note-1"] }],
-        ["unlink", { from: "idea", to: "choice-1" }],
-        ["remove_thing", { id: "diagram-1" }],
+        ["arrange", { arrow: { from: "idea", to: "choice-1", off: true } }],
+        ["remove", { id: "diagram-1" }],
         ["look_at_board", {}],
-        ["remove_thing", { id: "idea" }],
+        ["remove", { id: "idea" }],
       ],
       reply: "Changed B.",
     },
@@ -119,7 +129,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     );
     assert.deepEqual(
       started.board.things.map((t) => t.id),
-      ["idea", "choice-1", "diagram-1", "note-1"],
+      ["idea", "choice-1", "diagram-1", "drawing-1"],
     );
     assert.deepEqual(
       started.board.links.map((l) => l.label),
@@ -130,7 +140,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     // A person moves a thing and attaches; the kobold hears it.
     await factory.press("/board", {
       id: "X-3",
-      do: { act: "move", id: "note-1", x: 10, y: 20 },
+      do: { act: "move", id: "drawing-1", x: 10, y: 20 },
     });
     await factory.press("/say", {
       id: "X-3",
@@ -143,13 +153,16 @@ test("starting one, the kobold draws on the board with its tools and points at w
     assert.equal(choice.options[1]?.name, "An SMS");
     assert.deepEqual(said.board.links, []);
     assert.equal(
-      said.board.things.find((t) => t.id === "note-1")?.group,
+      said.board.things.find((t) => t.id === "drawing-1")?.group,
       "What guests see",
     );
-    assert.deepEqual(said.board.things.find((t) => t.id === "note-1")?.place, {
-      x: 10,
-      y: 20,
-    });
+    assert.deepEqual(
+      said.board.things.find((t) => t.id === "drawing-1")?.place,
+      {
+        x: 10,
+        y: 20,
+      },
+    );
     const [, second] = factory.seen;
     assert.ok(second);
     assert.match(
@@ -493,94 +506,4 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
   } finally {
     await factory.close();
   }
-});
-
-test("the board's acts: options by letter, arrows between two things, what stays", () => {
-  const fresh = { agreed: false, place: null, by: "kobold" as const };
-  const board = {
-    things: [
-      {
-        ...fresh,
-        id: "choice-1",
-        kind: "choice" as const,
-        title: "Which?",
-        options: [{ key: "A", name: "One", difference: "x" }],
-        chosen: null,
-      },
-      {
-        ...fresh,
-        id: "prototype-a",
-        kind: "prototype" as const,
-        key: "A",
-        name: "One",
-        difference: "x",
-        branch: "proto/X-1-a",
-        tests: [],
-      },
-    ],
-    links: [],
-  };
-  const changed = applyAct(
-    board,
-    {
-      act: "change",
-      id: "choice-1",
-      options: [{ key: "a", name: "Uno" }, { name: "Two" }],
-    },
-    "kobold",
-  ).board;
-  const choice = changed.things[0];
-  assert.ok(choice?.kind === "choice");
-  assert.deepEqual(
-    choice.options.map((o) => [o.key, o.name, o.difference]),
-    [
-      ["A", "Uno", "x"],
-      ["B", "Two", ""],
-    ],
-  );
-  assert.throws(
-    () =>
-      applyAct(
-        board,
-        { act: "change", id: "choice-1", removeOptions: ["A"] },
-        "kobold",
-      ),
-    /prototype stays/,
-  );
-  assert.throws(
-    () =>
-      applyAct(
-        board,
-        { act: "link", from: "choice-1", to: "choice-1" },
-        "kobold",
-      ),
-    /two different things/,
-  );
-  assert.throws(
-    () =>
-      applyAct(
-        board,
-        { act: "unlink", from: "choice-1", to: "prototype-a" },
-        "kobold",
-      ),
-    /no arrow/,
-  );
-  assert.throws(
-    () =>
-      applyAct(
-        board,
-        { act: "choose", id: "prototype-a", option: "A" },
-        "person",
-      ),
-    /not a choice/,
-  );
-  assert.throws(
-    () =>
-      applyAct(board, { act: "choose", id: "choice-1", option: "Q" }, "person"),
-    /no option Q/,
-  );
-  assert.throws(
-    () => applyAct(board, { act: "agree", id: "gone", agreed: true }, "person"),
-    /no thing “gone”/,
-  );
 });

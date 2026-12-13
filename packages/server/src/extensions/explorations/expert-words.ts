@@ -17,7 +17,7 @@ export function pointNote(what: string, point: ExpertPoint): string {
     "The team decides with Do it, Leave it or Why?:",
     "do not repeat the point, and do not make its change yourself.",
     "When it depends on an idea the team may not know,",
-    "explain that idea on the board with a concept card (explain_concept)",
+    "explain that idea in a drawing on the board",
   ].join(" ");
 }
 

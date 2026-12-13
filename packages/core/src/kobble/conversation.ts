@@ -223,7 +223,19 @@ export const askSchema = z.discriminatedUnion("kind", [
       .or(z.object({ own: z.literal(true) }))
       .optional(),
   }),
-  // What you'll get, shown before a hand-off (decision 0075): the result
+  // What they'll get, when nothing open matters for the product: two to
+  // four lines, with Hand off and Change something. Answered with yes (hand
+  // it off) or in their own words.
+  z.object({
+    id: z.string(),
+    kind: z.literal("ready"),
+    lines: z.array(z.string().min(1)).min(2).max(4),
+    answered: z
+      .object({ picked: z.array(z.string()) })
+      .or(z.object({ own: z.literal(true) }))
+      .optional(),
+  }),
+  // (Older chats) What you'll get, shown before a hand-off (decision 0075): the result
   // in a few lines and the plan's lines that would change it, with
   // Doodle's pick for each; pressed with yes (Looks right) agrees them.
   z.object({

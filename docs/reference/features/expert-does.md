@@ -28,8 +28,7 @@ choices) and asks Tinker for the prototype.
 2. **Do it** (`expert/do`, `expert-acts.ts`). The point is logged as
    decided and the Expert takes a turn of its own (`expert-does.ts`): its
    guide `expert-does.md`, read-only for files, the board's tools
-   `add_note`, `add_diagram`, `add_choice`, `change_thing`, `remove_thing`,
-   `link`, `unlink` and `change_prototype` (`expert-tools.ts`, served at
+   `draw`, `choice`, `remove`, `arrange` and `change_prototype` (`expert-tools.ts`, served at
    `/api/kobble/explorations/expert-mcp/<exploration>/<point>`, one token
    per point). It acts only after the press.
 3. **Only what the point is about.** It may change or take off the thing
