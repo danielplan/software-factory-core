@@ -47,7 +47,7 @@ test("a picture goes with the person's message, and Doodle is told where it is t
     assert.match(prompt, /^This part is confusing/);
     assert.ok(prompt.includes(file));
     assert.match(prompt, /Read each file to see it/);
-    assert.match(prompt, /Tinker does not see it/);
+    assert.match(prompt, /you have read it/);
     // Kept in conversation.md with the message.
     const kept = readFileSync(
       join(factory.root, "kobble", "explorations", "X-3", "conversation.md"),

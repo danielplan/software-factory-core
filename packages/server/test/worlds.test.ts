@@ -237,13 +237,19 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
 });
 
 test("a prototype is told where its world is, and opened for a persona starts in the persona's situation", async () => {
-  const factory = await worldFactory([{ calls: [], reply: "Made it." }]);
+  const factory = await worldFactory([
+    {
+      calls: [
+        ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
+      ],
+      reply: "Built it.",
+    },
+  ]);
   try {
     inGit(factory.project);
-    await factory.post("/api/kobble/explorations/make", {
+    await factory.post("/api/kobble/explorations/say", {
       id: "X-1",
-      choice: "choice-1",
-      key: "C",
+      text: "Show me option C",
     });
     const copy = join(factory.project, "..", "project-prototypes", "X-1", "c");
     const state = async () =>

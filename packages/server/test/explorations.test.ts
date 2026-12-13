@@ -11,10 +11,7 @@ import type { Cards } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
-import {
-  explorationsFactory,
-  factoryWithoutStart,
-} from "./explorations-factory.ts";
+import { explorationsFactory } from "./explorations-factory.ts";
 import { plugsOf } from "./plugs.ts";
 
 // Explorations: the list, one exploration's canvas and the conversation
@@ -331,37 +328,12 @@ test("people agree, choose, add pictures and remove their own", async () => {
     await agree("prototype-a", false);
     assert.equal(
       (await factory.press("/hand-off", { id: "X-1" })).body.error,
-      "Several prototypes are on the board (A, B): the team says once which one to build, or none (from the plan); Doodle then agrees that one, or takes them all off the board.",
+      "Several prototypes are on the board (A, B): the team says once which one to build, or none (from the plan); they mark that one on the board, or Doodle takes the others off.",
     );
     await agree("prototype-b", true);
     assert.match(
       String((await factory.press("/hand-off", { id: "X-1" })).body.error),
       /No board is connected yet/,
-    );
-    assert.equal(
-      (
-        await factory.press("/make", {
-          id: "X-1",
-          choice: "choice-1",
-          key: "B",
-        })
-      ).body.error,
-      "Option B has a prototype already.",
-    );
-    assert.equal(
-      (
-        await factory.press("/make", {
-          id: "X-1",
-          choice: "choice-1",
-          key: "Z",
-        })
-      ).body.error,
-      "choice-1 has no option Z.",
-    );
-    assert.equal(
-      (await factory.press("/make", { id: "X-1", choice: "note-1", key: "A" }))
-        .body.error,
-      "There is no choice “note-1” on the board.",
     );
     assert.equal(
       (await fetch(`${factory.base}/api/kobble/exploration?id=X-9`)).status,
@@ -372,11 +344,36 @@ test("people agree, choose, add pictures and remove their own", async () => {
   }
 });
 
-test("Make builds the option on its branch; Open and Test need the project's start command", async () => {
-  const factory = await factoryWithoutStart([{ calls: [], reply: "Made it." }]);
+const START_C: NonNullable<Parameters<typeof explorationsFactory>[0]>[number] =
+  {
+    calls: [
+      ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
+    ],
+    reply: "Building it.",
+  };
+
+// Doodle's turn has started the prototype and its check is over.
+async function builtByDoodle(
+  factory: Awaited<ReturnType<typeof explorationsFactory>>,
+) {
+  await factory.press("/say", { id: "X-1", text: "Show me option C" });
+  await factory.settled("X-1");
+  let run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
+  while (run?.making) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
+  }
+  return run;
+}
+
+test("Doodle builds the option on its branch; Open and Test need the project's start command", async () => {
+  const factory = await explorationsFactory(
+    [START_C, { calls: [], reply: "Could not start: nothing to start." }],
+    null,
+  );
   try {
     const origin = inGit(factory.project);
-    await factory.press("/make", { id: "X-1", choice: "choice-1", key: "C" });
+    const run = await builtByDoodle(factory);
     const made = factory.store
       .board("X-1")
       .things.find((t) => t.id === "prototype-c");
@@ -390,13 +387,9 @@ test("Make builds the option on its branch; Open and Test need the project's sta
             l.from === "choice-1" && l.to === "prototype-c" && l.label === "C",
         ),
     );
-    let run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
-    while (run?.making) {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
-    }
     assert.equal(run?.state, "stopped");
-    // Pushed, so a teammate can open it.
+    // Committed and pushed once Doodle's turn was over, so a teammate can
+    // open it.
     assert.equal(run.problem, null);
     assert.match(
       execFileSync(GIT, ["-C", origin, "branch", "--list", "proto/X-1-c"], {
@@ -404,14 +397,10 @@ test("Make builds the option on its branch; Open and Test need the project's sta
       }),
       /proto\/X-1-c/,
     );
-    // Tinker's try at a start came first (it could not), then the maker.
-    const [, making] = factory.seen;
-    assert.ok(making);
-    assert.equal(making.readOnly, false);
-    assert.match(
-      making.prompt,
-      /The question it answers: How does the basket wait/,
-    );
+    // Doodle's turn came first, with the rights to build in the copy.
+    const [turn] = factory.seen;
+    assert.ok(turn);
+    assert.ok(turn.editFolder?.endsWith("project-prototypes/X-1"));
     assert.ok(
       existsSync(join(factory.project, "..", "project-prototypes", "X-1", "c")),
     );
@@ -440,18 +429,16 @@ test("Make builds the option on its branch; Open and Test need the project's sta
 });
 
 test("a prototype that cannot be pushed stays on this computer, and the board says so", async () => {
-  const factory = await factoryWithoutStart([{ calls: [], reply: "Made it." }]);
+  const factory = await explorationsFactory(
+    [START_C, { calls: [], reply: "Could not start: nothing to start." }],
+    null,
+  );
   try {
     const origin = inGit(factory.project);
     const hook = join(origin, "hooks", "pre-receive");
     writeFileSync(hook, "#!/bin/sh\necho 'not today' >&2\nexit 1\n");
     chmodSync(hook, 0o755);
-    await factory.press("/make", { id: "X-1", choice: "choice-1", key: "C" });
-    let run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
-    while (run?.making) {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
-    }
+    const run = await builtByDoodle(factory);
     assert.equal(run?.state, "stopped");
     assert.match(
       run.problem ?? "",

@@ -260,10 +260,16 @@ export async function addressWhenUp(
   within = ADDRESS_WITHIN_MS,
 ): Promise<string | null> {
   const until = Date.now() + within;
+  let starting = false;
   for (;;) {
     const run = mode.runOf(exploration, key);
     if (run.state === "running" && run.url) return shownAddress(run.url, made);
-    if (run.state === "failed" || Date.now() > until) return null;
+    starting ||= run.state === "starting";
+    // Failed, or stopped again after it started (no start command worked
+    // out): it does not come up.
+    if (run.state === "failed" || (starting && run.state === "stopped"))
+      return null;
+    if (Date.now() > until) return null;
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
 }
