@@ -45,26 +45,30 @@ const said = async (factory: Factory) =>
   (await factory.settled("X-1")).talk.messages;
 const experts = (messages: Said[]) =>
   messages.filter((one) => one.from === "expert");
-const tinkerDone = (messages: Said[]) =>
-  messages.some((one) => one.from === "tinker" && one.job?.state !== "working");
-
-// Doodle passes a change on to Tinker; `bigger` when it is a new screen,
-// layout or step.
+// Doodle changes the prototype itself; `bigger` when it is a new screen,
+// layout or step. The turn is over once the factory has checked it.
 const changeTurn = (bigger: boolean) => ({
   calls: [
     [
-      "change_prototype",
-      { prototype: "A", change: "Slots as a week", bigger },
+      "prototype",
+      { action: "start", prototype: "A", change: "Slots as a week", bigger },
     ] as [string, Record<string, unknown>],
   ],
-  reply: "Passed on to Tinker. A few minutes.",
+  reply: "Made the week view.",
 });
+
+const builtDone = async (factory: Factory) => {
+  await factory.settled("X-1");
+  await until(
+    async () => (await factory.page("X-1")).runs.some((run) => run.making),
+    (making) => !making,
+  );
+};
 
 test("a bigger change is a moment: the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
   const factory = await explorationsFactory(
     [
       changeTurn(true),
-      { calls: [], reply: "Made the week view." },
       { calls: [], reply: POINT },
       { calls: [], reply: "Good point." },
     ],
@@ -86,14 +90,14 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     assert.equal(point.point.state, "open");
     assert.equal(point.point.change, "I'd write Full on the full slots.");
     // Its own conversation, read-only, with its guide and the moment.
-    const look = factory.seen[2];
+    const look = factory.seen[1];
     assert.equal(look?.readOnly, true);
     assert.ok(look.deny?.includes("Bash(git push:*)"));
     assert.match(look.instructions ?? "", /# The Expert/);
     assert.match(look.prompt, /changed prototype A with a new screen/);
     assert.match(look.prompt, /proto\/X-1-a/);
     // No turn of Doodle's after it: the last word is the Expert's.
-    assert.equal(factory.seen.length, 3);
+    assert.equal(factory.seen.length, 2);
     assert.equal(messages.at(-1)?.from, "expert");
     assert.equal((await factory.page("X-1")).expert.thinking, false);
     // Doodle hears of it with the team's next words, and teaches with a
@@ -104,7 +108,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
       (now) => now.at(-1)?.from === "kobold",
     );
     assert.match(
-      factory.seen[3]?.prompt ?? "",
+      factory.seen[2]?.prompt ?? "",
       /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
@@ -117,35 +121,21 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
   }
 });
 
-test("a small fix is no moment: the Expert stays quiet, and Doodle follows up once", async () => {
+test("a small fix is no moment: the Expert stays quiet, and nothing else takes a turn", async () => {
   const factory = await explorationsFactory(
-    [
-      changeTurn(false),
-      { calls: [], reply: "Made it green." },
-      { calls: [], reply: "Ready to hand off." },
-    ],
+    [changeTurn(false)],
     undefined,
     true,
   );
   try {
     await factory.press("/say", { id: "X-1", text: "Make it green" });
-    await until(() => said(factory), tinkerDone);
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen === 3,
-    );
-    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
+    await builtDone(factory);
     const page = await factory.settled("X-1");
     assert.deepEqual(experts(page.talk.messages), []);
-    assert.deepEqual(
-      page.talk.messages.slice(-2).map((one) => [one.from, one.text]),
-      [
-        ["tinker", "Made it green."],
-        ["kobold", "Ready to hand off."],
-      ],
-    );
+    assert.equal(page.talk.messages.at(-1)?.from, "kobold");
+    assert.match(page.talk.messages.at(-1)?.text ?? "", /Made/);
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 3);
+    assert.equal(factory.seen.length, 1);
   } finally {
     await factory.close();
   }
@@ -196,12 +186,7 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
 
 test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", async () => {
   const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: "Made it." },
-      { calls: [], reply: "Anything else for the week view?" },
-      { calls: [], reply: ANSWER },
-    ],
+    [changeTurn(true), { calls: [], reply: ANSWER }],
     undefined,
     true,
   );
@@ -210,13 +195,10 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     assert.equal((await factory.page("X-1")).expert.jumpsIn, false);
     // Off: a bigger change is no moment.
     await factory.press("/say", { id: "X-1", text: "A week view" });
-    await until(() => said(factory), tinkerDone);
-    // No Expert look; Doodle follows up after Tinker.
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen === 3,
-    );
-    await factory.settled("X-1");
+    await builtDone(factory);
+    // No Expert look.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(factory.seen.length, 1);
     // Asked, it answers.
     await factory.press("/say", {
       id: "X-1",
@@ -231,12 +213,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
       answer?.point?.asked,
       "@Expert does the green work outside in the sun?",
     );
-    assert.match(factory.seen[3]?.prompt ?? "", /The team asks you/);
+    assert.match(factory.seen[1]?.prompt ?? "", /The team asks you/);
     assert.deepEqual(
       messages.slice(-2).map((one) => one.from),
       ["you", "expert"],
     );
-    assert.equal(factory.seen.length, 4);
+    assert.equal(factory.seen.length, 2);
   } finally {
     await factory.close();
   }
@@ -288,12 +270,7 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: "Made the week view." },
-      { calls: [], reply: LONG },
-      { calls: [], reply: POINT },
-    ],
+    [changeTurn(true), { calls: [], reply: LONG }, { calls: [], reply: POINT }],
     undefined,
     true,
   );

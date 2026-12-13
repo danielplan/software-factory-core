@@ -1,5 +1,5 @@
 // What the tests of a prototype's versions share: a factory with a real
-// git project, a Tinker that writes what it is told, and a wait.
+// git project, a Doodle that writes what it is told, and a wait.
 
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";

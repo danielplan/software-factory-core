@@ -61,7 +61,7 @@ test("one variant alone has nothing to keep", () => {
   assert.deepEqual(workedOnAfter(made, "A", AT), {});
 });
 
-test("the look keeps due variants of open explorations, not while Tinker makes them", () => {
+test("the look keeps due variants of open explorations, not while Doodle makes them", () => {
   const made = { ...twoVariants(), ...workedOnAfter(twoVariants(), "B", AT) };
   const board: Board = { things: [made], links: [] };
   const store = {

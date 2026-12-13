@@ -119,16 +119,16 @@ test("the explorer's words keep the steps it took between them, in order", async
   });
   talk.keepSteps();
   const turn = talk.answer("Make it calmer", undefined, RIGHTS);
-  held.write("I'll ask Tinker.");
-  held.report("I'll ask Tinker.");
+  held.write("I'll ask Doodle.");
+  held.report("I'll ask Doodle.");
   held.report("Using change prototype (setup)");
   assert.equal(
     talk.writing,
-    "I'll ask Tinker.\n\n<!-- step: change_prototype -->",
+    "I'll ask Doodle.\n\n<!-- step: change_prototype -->",
   );
   // A new answer after the step starts its words afresh.
-  held.write("Tinker");
-  held.write("Tinker is on it. Looking at A");
+  held.write("Doodle");
+  held.write("Doodle is on it. Looking at A");
   held.report("Using look at board (setup)");
   held.report("Using look at board (setup)");
   // What a step was about goes with it: the drawing's title, the file.
@@ -141,9 +141,9 @@ test("the explorer's words keep the steps it took between them, in order", async
   assert.equal(
     talk.messages.at(-1)?.text,
     [
-      "I'll ask Tinker.",
+      "I'll ask Doodle.",
       "<!-- step: change_prototype -->",
-      "Tinker is on it. Looking at A",
+      "Doodle is on it. Looking at A",
       "<!-- step: look_at_board -->",
       "<!-- step: draw | The thank-you page -->",
       "<!-- step: read | src/pay.ts -->",

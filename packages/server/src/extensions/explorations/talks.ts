@@ -303,6 +303,8 @@ export class ExplorationTalks {
       said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
       problem: talk.problem,
     });
+    // A change the Expert asked for that Doodle did not build is over.
+    this.does.prototypeDone(id, null, false);
     this.asking.turnEnded(id, answered);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();

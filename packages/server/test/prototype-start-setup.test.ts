@@ -25,7 +25,7 @@ import { pretendClaude } from "./pretend-claude.ts";
 import { PrototypeMode } from "../src/prototypes/mode.ts";
 import { versionCopy } from "../src/prototypes/copies.ts";
 
-// A project with no start command: Tinker works one out while it makes the
+// A project with no start command: the helper works one out while it makes the
 // first prototype, the factory checks it comes up, and it is kept for the
 // whole team.
 
@@ -123,7 +123,7 @@ const startSetUpOf = (on: ReturnType<typeof project>, key: string) => {
   return thing.startSetUp === true;
 };
 
-test("Tinker's answer is read: its start, or its reason", () => {
+test("the helper's answer is read: its start, or its reason", () => {
   assert.deepEqual(startIn("Looked.\n\nStart: npm run dev"), {
     command: "npm run dev",
     reason: undefined,
@@ -139,7 +139,7 @@ test("Tinker's answer is read: its start, or its reason", () => {
   });
 });
 
-test("the guide has Tinker make up logins and outside services, never ask", () => {
+test("the guide has the helper make up logins and outside services, never ask", () => {
   const guide = startGuide();
   assert.match(guide, /Never stop for them, and never ask/);
   assert.match(guide, /A missing login is never a reason/);
@@ -178,7 +178,7 @@ test("a start that comes up is tried, then kept for the whole team; one that doe
   }
 });
 
-test("Tinker is told what failed and tries again, up to a few times, then gives its own reason", async () => {
+test("the helper is told what failed and tries again, up to a few times, then gives its own reason", async () => {
   const on = project();
   const mode = new PrototypeMode({
     project: on.folder,
@@ -247,7 +247,7 @@ test("while the first prototype is made, a start is worked out, checked and kept
   }
 });
 
-test("when Tinker cannot, the prototype says why, and Try again runs the steps once more", async () => {
+test("when the helper cannot, the prototype says why, and Try again runs the steps once more", async () => {
   const on = project();
   const claude = pretendClaude([
     { calls: [], reply: "Could not start: it needs a licence nobody has." },
@@ -262,7 +262,7 @@ test("when Tinker cannot, the prototype says why, and Try again runs the steps o
     assert.equal(companyStart(on.root), undefined);
     assert.equal(startSetUpOf(on, "A"), false);
 
-    // Try again: Start, as always; the steps show Tinker working, then it
+    // Try again: Start, as always; the steps show the helper working, then it
     // starts like any prototype.
     const again = await prototypes.open("X-1", "A");
     assert.equal(again.state, "starting");
@@ -277,7 +277,7 @@ test("when Tinker cannot, the prototype says why, and Try again runs the steps o
   }
 });
 
-test("a login nobody has never ends in the problem: Tinker is told to make one up", async () => {
+test("a login nobody has never ends in the problem: the helper is told to make one up", async () => {
   const on = project();
   const claude = pretendClaude([{ calls: [], reply: `Start: ${SERVER}` }]);
   const prototypes = prototypesOf(on, claude.claude);
@@ -292,7 +292,7 @@ test("a login nobody has never ends in the problem: Tinker is told to make one u
   }
 });
 
-test("a start Tinker worked out that stops working is worked out again; one the team wrote goes to the builder", async () => {
+test("a start the helper worked out that stops working is worked out again; one the team wrote goes to the builder", async () => {
   const kept = project({ start: BROKEN, by: "tinker" });
   const claude = pretendClaude([{ calls: [], reply: `Start: ${SERVER}` }]);
   const prototypes = prototypesOf(kept, claude.claude);
@@ -323,7 +323,7 @@ test("a start Tinker worked out that stops working is worked out again; one the 
     await left.open("X-1", "A");
     await until(() => left.mode.runOf("X-1", "A").state === "failed");
     await until(() => filed.length > 0);
-    // Tinker does not rewrite it; the builder gets one card to fix it.
+    // the helper does not rewrite it; the builder gets one card to fix it.
     assert.equal(other.seen.length, 0);
     assert.deepEqual(companyStart(theirs.root), { start: BROKEN });
     const [card] = filed;

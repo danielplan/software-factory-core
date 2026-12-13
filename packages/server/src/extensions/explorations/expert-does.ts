@@ -85,8 +85,9 @@ export class ExpertDoes {
 
   // Doodle is done with a prototype (`made`), or could not make the change:
   // its steps on any point being done are over (the step says when Doodle
-  // could not), and a point whose turn is over is finished.
-  prototypeDone(id: string, key: string, made: boolean): void {
+  // could not), and a point whose turn is over is finished. No `key`: Doodle's
+  // turn is over and built nothing, so every step still waiting is over.
+  prototypeDone(id: string, key: string | null, made: boolean): void {
     for (const [at, doing] of this.doing) {
       if (!at.startsWith(`${id}/`)) continue;
       const point = at.slice(id.length + 1);
@@ -104,7 +105,7 @@ export class ExpertDoes {
           (thing) =>
             thing.id === one.thing &&
             thing.kind === "prototype" &&
-            thing.key === key,
+            (key === null || thing.key === key),
         );
       const steps = found.point.work ?? [];
       this.update(id, point, (now) => ({
