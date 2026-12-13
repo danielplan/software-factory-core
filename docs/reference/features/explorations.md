@@ -244,7 +244,7 @@ prototype", "Looked at the board"), three or more in a row folded into one
 line ("4 steps") that opens. They show while Doodle works and stay
 afterwards. The server keeps them in its words as `<!-- step: name -->`
 (`coach/kept-steps.ts`; Markdown shows nothing of them elsewhere, the voice
-leaves them out); the page words each step by its name (`explore.steps`). A
+leaves them out); the page words each step by its name (`steps.json`). A
 turn Kobble starts itself opens with what started it, as its first step.
 
 The chat is built on shadcn's AI Elements patterns

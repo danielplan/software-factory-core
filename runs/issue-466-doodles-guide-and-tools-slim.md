@@ -54,7 +54,18 @@ Nothing: the guide, tools and page ship together.
 
 ## Refactor review
 
-`talks.ts` kept under its size limit by moving the board act into
+Reviewed the diff against the card and the callers of each new tool: the
+tools' rules sit in `choice-rules.ts`, `drawing-html.ts` and `asks.ts` once
+each; the guide says none of them again; knip, duplicates and both border
+checks are clean; no old tool name is left in code or docs (the old step
+names stay in the page's words on purpose, for chats kept from before).
+
+Found and fixed: the steps line in the chat had no words for the new tools
+(`choice`, `decide`, `remove`, `arrange`, `plan`, `world`, `call_expert`), so
+each showed as "Used a tool"; they have words now, in English, Italian and
+German.
+
+Also kept `talks.ts` under its size limit earlier by moving the board act into
 `talk-things.ts`, the saving of a talk into `talk-view.ts` and the first
 prompt into `in-window.ts`; three test files that grew were split.
 
