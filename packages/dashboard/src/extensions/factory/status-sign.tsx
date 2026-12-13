@@ -37,19 +37,20 @@ export function StatusSign({ card }: Readonly<{ card: FactoryCard }>) {
     >
       <span
         className={cn(
-          "inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs leading-snug font-medium",
+          "inline-flex max-w-full items-start gap-1.5 rounded-md px-2 py-1 text-xs leading-snug font-medium",
           WORDS[words.tint],
         )}
       >
         <span
           aria-hidden
           className={cn(
-            "size-2 flex-none rounded-full",
+            "mt-1 size-2 flex-none rounded-full",
             DOT[words.tint],
             sign.state === "building" && "motion-safe:animate-pulse",
           )}
         />
-        <span className="truncate">{words.label}</span>
+        {/* A pause's reason and time are the point: they wrap, not cut. */}
+        <span className="min-w-0 break-words">{words.label}</span>
       </span>
       <span className="max-w-full truncate text-xs text-muted-foreground">
         {words.where}

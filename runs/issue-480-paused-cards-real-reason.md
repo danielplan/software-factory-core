@@ -59,3 +59,74 @@ the page (`pauseReasonSchema`) instead of two copies, and a comment in
 server's `BuildSign.reason` union repeats `PauseReason` (`build-sign-view.ts`
 cannot import from an extension without crossing a border). Tests, types, lint
 and `knip` pass.
+
+## Result (feature check)
+
+**Could not test the real flow: this is not "holds up".** The demo server has no
+board and no stand-in for one (`packages/server/product.json` declares no
+`standIns`), so no card could pause for real. The page was checked against
+made-up answers instead; the server was checked through its tests only.
+
+### What I did
+
+- Read the card, this run file and the branch's changes.
+- Ran the tests near the change: `usage-limit`, `build-sign`, `card-controls`,
+  `builder-lanes`, `sign-look` and `card-view`: 46 of 46 pass. `npm run
+  typecheck`, ESLint and Prettier on what I touched: clean.
+- Opened the real page (the copy's own, `/build`) in the browser with the
+  board's `/api` answers replaced by made-up ones in the browser (three cards
+  in Building, paused for Claude's usage limit, for GitHub too slow, and an old
+  pause with no reason; a `carry-on` answer that turns the card to Building).
+  This shows the page's words, tooltips and button for real, but not the
+  server: the pause note's hidden reason, `POST /api/work/carry-on` and the
+  shared wait's end were not run against a running server.
+
+### Journeys
+
+1. **A person wants to see why cards are paused.** Opened Factory with the three
+   made-up paused cards. Happened: "Paused: Claude's usage limit is reached ·
+   carries on by itself at about 09:00 PM", "Paused: GitHub didn't answer in
+   time · …" and, for the card with no reason, "Paused, carries on by itself at
+   about 09:00 PM"; the hover sentence says the same reason and time. No new
+   console errors (the two there are Sprocket's nested button, not this card's).
+   ![the paused cards, wrapped](factory/runs/issue-480-tiles-wrapped.png)
+2. **A person wants a paused card to carry on now.** Opened the card, which
+   shows the reason line and a dark "Carry on now" where Resume sits, no Pause.
+   Clicked it: one `POST /api/work/carry-on` (200), the panel re-read the card
+   and showed "Building, session 1 of 3" with Pause again; the board tile of
+   that card showed Building after a reload. The button's busy look was not
+   caught on screen (the answer came back before the screenshot).
+   ![the paused card's panel](factory/runs/issue-480-panel-usage-limit.png)
+   ![after Carry on now](factory/runs/issue-480-carry-on-busy.png)
+3. **A person wants the old pause to still make sense, on a phone.** Opened the
+   card with no reason at 390 px wide: neutral line, Carry on now, nothing
+   cut off.
+   ![a pause with no reason, phone width](factory/runs/issue-480-phone-old-pause.png)
+
+### Fixed while checking
+
+- The tile's line was cut off at the usual column width ("Paused: Claude's usage
+  li…"), so the reason and the time, the point of the card, could not be read
+  without hovering. It wraps now (`status-sign.tsx`), the dot stays on the first
+  line.
+- A comment at the top of `card-controls.ts` still ran past the line (the
+  refactor wrapped another one); wrapped.
+
+### Not checked, and why
+
+- Everything on the server against a running one: a pause note written with its
+  reason mark, the route, the owner's comment, the shared wait cleared, and the
+  limit pausing again with a new time. Covered by the tests above only.
+- The same words in Italian and German were read in the locale files, not seen
+  on screen (the translations' own test passes).
+- The busy look of the button while it is sent.
+
+### What would make it testable
+
+A stand-in board for the demo server (a made-up board with a few cards, one
+with a pause note), declared as `standIns` in `packages/server/product.json`.
+
+### Later
+
+- Sprocket's collapsed bar nests a button in a button (two console errors on
+  every page); unrelated to this card.
