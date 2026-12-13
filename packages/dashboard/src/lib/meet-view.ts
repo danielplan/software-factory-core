@@ -6,14 +6,13 @@
 import type { TFunction } from "i18next";
 
 import type { ExplorationRow, WorkView } from "../api/client.ts";
-import type { DoingKind } from "../../../core/src/kobble/doing.ts";
 import { ENGLISH } from "../i18n/messages.ts";
-import { type Member, TEAM, type TeamId } from "./kobolds.ts";
+import { type Member, TEAM, type KoboldId } from "./kobolds.ts";
 
 type Words = TFunction;
 
 // What each kobold does now, in a few words; the resting ones are left out.
-export type Now = Partial<Record<TeamId, string>>;
+export type Now = Partial<Record<KoboldId, string>>;
 
 // How long making a version typically takes. No run records how long a
 // making took, so the estimate counts down from this.
@@ -72,19 +71,6 @@ export function testerTag(
 // --- The live lines (the sidebar's group and the panel). A kobold with no
 // line rests.
 
-export function makerNow(
-  making: { version: string; doing: DoingKind | null } | null,
-  m: Words = ENGLISH,
-): string | null {
-  if (!making) return null;
-  return making.doing
-    ? m("meet.now.maker", {
-        version: making.version,
-        activity: m(`explore.doing.${making.doing}`),
-      })
-    : m("meet.now.makerAtWork", { version: making.version });
-}
-
 export function testerNow(
   personas: string[],
   m: Words = ENGLISH,
@@ -131,17 +117,6 @@ export function exploredLast(
   return row ? m("meet.last.explorer", { title: row.title }) : null;
 }
 
-export function madeLast(
-  rows: Pick<ExplorationRow, "things">[],
-  m: Words = ENGLISH,
-): string | null {
-  const made = rows
-    .flatMap((row) => row.things)
-    .filter((thing) => thing.kind === "prototype")
-    .at(-1);
-  return made ? m("meet.last.maker", { label: made.label }) : null;
-}
-
 // --- The calm status in the sidebar's row of faces.
 
 // What each working kobold does, in a few plain words that name the job and
@@ -160,7 +135,7 @@ export function calmJobs(
   return jobs;
 }
 
-function jobOf(id: TeamId, building: number | null, m: Words): string {
+function jobOf(id: KoboldId, building: number | null, m: Words): string {
   if (id !== "builder") return m(`meet.calm.${id}`);
   return building === null
     ? m("meet.calm.builderCard")
@@ -189,11 +164,11 @@ export function atWorkLine(jobs: Now, m: Words = ENGLISH): string {
 
 // --- Who is shown, working or resting, lit.
 
-export const isWorking = (now: Now, id: TeamId): boolean =>
+export const isWorking = (now: Now, id: KoboldId): boolean =>
   now[id] !== undefined;
 
 // The kobold you came from is lit.
-export const isLit = (focus: TeamId | null, id: TeamId): boolean =>
+export const isLit = (focus: KoboldId | null, id: KoboldId): boolean =>
   focus === id;
 
 // What the panel says under the card's name: what it does now, else what it
@@ -201,7 +176,7 @@ export const isLit = (focus: TeamId | null, id: TeamId): boolean =>
 export function lineOf(
   now: Now,
   last: Now,
-  id: TeamId,
+  id: KoboldId,
 ): { now: string | null; last: string | null } {
   return { now: now[id] ?? null, last: last[id] ?? null };
 }

@@ -1,6 +1,6 @@
-// A prototype while Tinker makes it, before it runs: its page drawing
-// itself piece by piece with a light sweeping over it, and Tinker hopping
-// at its work. What Tinker does is its own message in the chat. Once it
+// A prototype while Doodle makes it, before it runs: its page drawing
+// itself piece by piece with a light sweeping over it, and Doodle hopping
+// at its work. What Doodle does is its own message in the chat. Once it
 // runs, the live screen shows instead. Motion only when the computer
 // allows it.
 
@@ -88,7 +88,7 @@ function Page() {
         {/* It stops hopping under the pointer, and the area to click is big. */}
         <div className="group/tinker -m-3 p-3">
           <div className="relative motion-safe:animate-hop motion-safe:group-hover/tinker:animate-none">
-            <Face id="maker" className="-m-2 p-2">
+            <Face id="explorer" className="-m-2 p-2">
               <KoboldHead size={34} hat={MAKER.hat} color={MAKER.color} />
             </Face>
             {SPARKS.map((spark) => (
@@ -111,8 +111,8 @@ function Page() {
   );
 }
 
-// Before it runs: its page drawing itself, with Tinker at work. What
-// Tinker does, and for how long, is its own message in the chat.
+// Before it runs: its page drawing itself, with Doodle at work. What
+// Doodle does, and for how long, is its own message in the chat.
 export function Making() {
   return <Page />;
 }

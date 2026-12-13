@@ -45,7 +45,8 @@ export type SpecWriter = (input: SpecInput) => Promise<string | null>;
 const SPEAKERS = {
   kobold: "Explorer",
   you: "Team",
-  tinker: "Tinker",
+  // Doodle's own build messages (stored as "tinker").
+  tinker: "Explorer (building)",
   expert: "Expert",
 } as const;
 

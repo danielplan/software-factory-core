@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
 
+import { OPENING } from "./opening.ts";
 import { productPicture } from "./product-picture.ts";
 import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
 import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
@@ -31,7 +32,7 @@ import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
-import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
+import { AFTER_BUILD, followUpNow } from "./after-build.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
@@ -63,7 +64,8 @@ export class ExplorationTalks {
   private readonly news = new PersonNews();
   private toolsUrl = "";
   private readonly options: TalksOptions;
-  // Tinker and the Expert, members of each exploration's chat.
+  // Doodle's build messages (tinker-chat.ts; stored as "tinker", shown as
+  // Doodle's) and the Expert, in each exploration's chat.
   readonly tinker: TinkerInChat;
   readonly expert: ExpertInChat;
   // The Expert doing a point, once the team said Do it.
@@ -128,7 +130,7 @@ export class ExplorationTalks {
     );
   }
 
-  // The board moves to a thing (the kobold points at it, or Tinker made it).
+  // The board moves to a thing (the kobold points at it, or built it).
   private point(id: string, thing: string): void {
     const times = (this.pointed.get(id)?.times ?? 0) + 1;
     this.pointed.set(id, { thing, times });
@@ -185,11 +187,18 @@ export class ExplorationTalks {
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
   }
 
-  // Tinker and the Expert are done: Doodle follows up (after-tinker.ts).
+  // Doodle's build and the Expert are done: Doodle follows up
+  // (after-build.ts).
   followUp(id: string): void {
     const talk = this.talk(id);
     if (followUpNow(id, talk, this.maker, this.options.store()))
-      void this.answer(id, talk, AFTER_TINKER).catch(() => undefined);
+      void this.answer(id, talk, AFTER_BUILD).catch(() => undefined);
+  }
+
+  // Whether Doodle builds a prototype of the exploration now (or has one
+  // waiting its turn): the chat waits until it is ready.
+  building(id: string): boolean {
+    return (this.maker?.making(id) ?? []).length > 0;
   }
 
   // The kobold's first look, when the exploration starts.
@@ -198,13 +207,7 @@ export class ExplorationTalks {
     if (talk.working || talk.messages.length > 0) return;
     // A new idea of the team's: the kobold waits for their first words.
     if (!this.options.store().get("explorations", id)?.idea) return;
-    await this.answer(
-      id,
-      talk,
-      this.window.has(id)
-        ? WINDOW_START
-        : "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first when there is a real one (two ways or more; when there is one obvious way, no choice: that way and why), and ask what matters most.",
-    );
+    await this.answer(id, talk, this.window.has(id) ? WINDOW_START : OPENING);
   }
 
   tools(id: string): BoardTools {
@@ -256,6 +259,8 @@ export class ExplorationTalks {
   ): { said: string } {
     const store = this.options.store();
     const exploration = explorationOf(store, id);
+    if (by === "kobold" && act.act === "choice")
+      this.asking.noQuestionWaiting(id);
     const before = completed(exploration, store.board(id));
     const done = applyAct(before, act, by);
     if (act.act === "remove") this.maker?.release(id, act.id);

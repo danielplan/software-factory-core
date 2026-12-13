@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
-import { memberOf, type TeamId } from "@/lib/kobolds";
+import { memberOf, type KoboldId } from "@/lib/kobolds";
 import { openTeam } from "@/lib/meet";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ export function NameTag({
   line,
   className,
 }: Readonly<{
-  id: TeamId;
+  id: KoboldId;
   // The one grey line under the name: what it does and what it means for you.
   line: string;
   className?: string;

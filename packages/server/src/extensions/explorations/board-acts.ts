@@ -30,7 +30,13 @@ import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
 import { recommendedOf } from "./option-words.ts";
 import { type ConceptAct, newConcept } from "./concepts.ts";
-import { type DrawingAct, drawingActed, newDrawing } from "./drawings.ts";
+import {
+  type DrawingAct,
+  type DrawingActed,
+  drawingActed,
+  isDrawingAct,
+  newDrawing,
+} from "./drawings.ts";
 
 // A new thing, arrowed from one on the board in the same step, and the
 // group it goes under.
@@ -194,14 +200,13 @@ export function applyAct(board: Board, act: Act, by: By): Done {
     return added(board, { ...newConcept(board, act), ...fresh(by) }, act);
   if (act.act === "drawing")
     return added(board, { ...newDrawing(board, act), ...fresh(by) }, act);
-  if (act.act === "redraw" || act.act === "react")
-    return drawingActed(board, act);
+  if (isDrawingAct(act)) return drawingActed(board, act);
   return applied(board, act, by);
 }
 
 function applied(
   board: Board,
-  act: Exclude<Act, { act: "concept" | "drawing" | "redraw" | "react" }>,
+  act: Exclude<Act, { act: "concept" | "drawing" | DrawingActed["act"] }>,
   by: By,
 ): Done {
   switch (act.act) {
@@ -312,32 +317,4 @@ function shown(board: Board, thing: Thing, variant: string): Done {
     board: withThing(board, { ...thing, variant }),
     said: `Showing variant ${variant} of ${thing.id}.`,
   };
-}
-
-// What a person did, in words the kobold hears with their next message.
-export function personWords(act: Act, board: Board): string {
-  const name = (id: string) => {
-    const thing = board.things.find((one) => one.id === id);
-    return thing ? `${thing.kind} ${id}` : id;
-  };
-  switch (act.act) {
-    case "agree":
-      return act.agreed
-        ? `agreed to build ${name(act.id)}`
-        : `took back building ${name(act.id)}`;
-    case "choose":
-      return act.option
-        ? `chose ${act.option} on ${name(act.id)}`
-        : `took back the choice on ${name(act.id)}`;
-    case "move":
-      return `moved ${name(act.id)}`;
-    case "show":
-      return `looked at variant ${act.variant} of ${name(act.id)}`;
-    case "remove":
-      return `removed ${act.id}`;
-    case "answer":
-      return `answered ${name(act.id)}`;
-    default:
-      return `changed ${act.act === "change" ? name(act.id) : "the board"}`;
-  }
 }

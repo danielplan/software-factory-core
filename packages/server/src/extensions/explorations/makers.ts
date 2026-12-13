@@ -22,13 +22,13 @@ export const START = z
   .max(2000)
   .optional()
   .describe(
-    "Where the maker starts, from what you already read: the files the change goes into (paths) and the facts about the code it needs, a few lines. The maker goes straight there instead of reading the code again.",
+    "Where your build starts, from what you already read: the files the change goes into (paths) and the facts about the code it needs, a few lines. The build goes straight there instead of reading the code again.",
   );
 
 export type Makers = {
   // What the exploration's prototypes being made do now.
   making: (id: string) => string[];
-  // Whether a change waits for Tinker in the exploration.
+  // Whether a change waits for a build in the exploration.
   waiting?: (id: string) => boolean;
   // The exploration's prototypes that do not start now, and why.
   notStarting?: (id: string) => string[];

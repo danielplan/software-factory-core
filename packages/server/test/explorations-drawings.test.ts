@@ -172,7 +172,112 @@ test("Doodle draws first on the board and makes a prototype only when asked", ()
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
+  const sketches = readFileSync(join(guidesFolder, "sketches.md"), "utf8");
   assert.match(coach, /## Draw first, on the board/);
-  assert.match(coach, /\*\*Draw the open question, not the whole idea\*\*/);
-  assert.match(coach, /\*\*The real app only when asked\.\*\*/);
+  assert.match(coach, /`sketches\.md`/);
+  assert.match(sketches, /\*\*Draw the open question, not the whole idea\*\*/);
+  assert.match(sketches, /\*\*The real app only when asked\.\*\*/);
+});
+
+test("an open part's answer picked in a screen sketch is said to Doodle at once; only its own answers count", async () => {
+  const sketch = {
+    form: "screens",
+    screens: [
+      {
+        screen: "All projects",
+        parts: [
+          { type: "card", text: "Shop app", goes: 1 },
+          {
+            type: "open",
+            open: "What each card shows",
+            choices: ["Builder state", "Cards waiting"],
+          },
+        ],
+      },
+      { screen: "Shop app", parts: [{ type: "header", text: "Shop app" }] },
+    ],
+  };
+  const factory = await explorationsFactory([
+    {
+      calls: [["draw", { title: "B · Overview", drawing: sketch }]],
+      reply: "I sketched the overview.",
+    },
+    { calls: [], reply: "Builder state it is." },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    await factory.settled("X-3");
+    const pick = (part: Record<string, unknown>) =>
+      factory.press("/board", {
+        id: "X-3",
+        do: { act: "part", id: "drawing-1", ...part },
+      });
+    const picked = await pick({ screen: 0, part: 1, picked: "Builder state" });
+    assert.equal(picked.status, 200);
+    await factory.settled("X-3");
+    assert.match(
+      factory.seen.at(-1)?.prompt ?? "",
+      /On “B · Overview” \(All projects\), “What each card shows”: Builder state\./,
+    );
+    assert.notEqual(
+      (await pick({ screen: 0, part: 1, picked: "Something else" })).status,
+      200,
+    );
+    assert.notEqual(
+      (await pick({ screen: 0, part: 0, picked: "Builder state" })).status,
+      200,
+    );
+  } finally {
+    await factory.close();
+  }
+});
+
+test("ways side by side are picked on the board: the others fold away, and nothing is asked in the chat while they wait", async () => {
+  const screen = (text: string) => ({
+    form: "screen",
+    screen: "All projects",
+    parts: [{ type: "heading", text }],
+  });
+  const factory = await explorationsFactory([
+    {
+      calls: [
+        ["draw", { title: "A list", drawing: screen("List"), way: "A" }],
+        ["draw", { title: "Tiles", drawing: screen("Tiles"), way: "B" }],
+        [
+          "ask",
+          {
+            kind: "answers",
+            question: "Which way?",
+            chips: [{ label: "A" }, { label: "B" }],
+          },
+        ],
+      ],
+      reply: "Two ways.",
+    },
+    { calls: [], reply: "Going on with the tiles." },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    const started = await factory.settled("X-3");
+    assert.ok(!started.talk.messages.some((one) => one.ask));
+    const picked = await factory.press("/board", {
+      id: "X-3",
+      do: { act: "pick-way", id: "drawing-2" },
+    });
+    assert.equal(picked.status, 200);
+    const after = await factory.settled("X-3");
+    const asked = factory.seen.at(-1)?.prompt ?? "";
+    assert.match(asked, /I pick way B: Tiles\./);
+    assert.match(asked, /Tiles \(way B, picked: work on this one\)/);
+    assert.match(asked, /A list \(way A, set aside: not picked\)/);
+    const ways = after.board.things.flatMap((one) =>
+      one.kind === "drawing" ? [[one.way, one.aside === true]] : [],
+    );
+    assert.deepEqual(ways, [
+      ["A", true],
+      ["B", false],
+    ]);
+  } finally {
+    await factory.close();
+  }
 });

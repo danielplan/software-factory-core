@@ -18,14 +18,6 @@ export type Kobold = {
   page: Page | null;
 };
 
-// Doodle's helper who builds an exploration's prototypes, one at work on
-// each prototype being made: shown on its card, not in the sidebar.
-export const MAKER = {
-  name: "Tinker",
-  hat: "toque",
-  color: "#4f6bed",
-} as const;
-
 export const KOBOLDS: Kobold[] = [
   {
     id: "support",
@@ -64,12 +56,8 @@ export const KOBOLDS: Kobold[] = [
   },
 ];
 
-// Everybody the page lets you meet: the kobolds above and Doodle's helper,
-// in the order the sidebar's "Your kobolds" lists them (Tinker under Doodle).
-export type TeamId = KoboldId | "maker";
-
 export type Member = {
-  id: TeamId;
+  id: KoboldId;
   name: string;
   hat: PersonaHat | "flop";
   color: string;
@@ -83,15 +71,20 @@ const byId = (id: KoboldId): Kobold => {
   return found;
 };
 
+// Everybody the page lets you meet, in the order the sidebar's "Your
+// kobolds" lists them. Doodle builds an exploration's prototypes itself.
 export const TEAM: Member[] = [
   byId("support"),
   byId("explorer"),
-  { id: "maker", ...MAKER, page: "explore" },
   byId("builder"),
   byId("tester"),
   byId("sorter"),
 ];
 
-export function memberOf(id: TeamId): Member {
+export function memberOf(id: KoboldId): Member {
   return TEAM.find((one) => one.id === id) ?? byId("support");
 }
+
+// Who builds an exploration's prototypes, shown on their card and in the
+// chat: Doodle itself.
+export const MAKER = byId("explorer");

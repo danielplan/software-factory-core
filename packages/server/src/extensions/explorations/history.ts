@@ -1,12 +1,12 @@
 // A prototype's history on the board (its `history`, oldest first): every
-// version Tinker made or changed (a commit on its branch), every going back
+// version Doodle made or changed (a commit on its branch), every going back
 // to an earlier version (a new commit with that version's code on top, so
 // nothing later is lost), and every variant chosen over the others (a note,
 // no commit). Each version keeps what the board said of the prototype then
 // (its name, variants, page and states), so going back brings them back.
-// Going back waits in Tinker's line like a change does: it is a request of
+// Going back waits in Doodle's line like a change does: it is a request of
 // its own words there ("Go back to version 2 (1a2b3c4)."), never handed to
-// Tinker.
+// Doodle.
 
 import type { Board } from "@software-factory/core";
 
@@ -61,7 +61,7 @@ export function withVersion(
   return withThing(board, { ...made, history });
 }
 
-// A version Tinker made: the prototype made, or changed as asked.
+// A version Doodle made: the prototype made, or changed as asked.
 // On: the version it was made on (none for the first).
 export function madeVersion(
   made: Made,
@@ -78,7 +78,7 @@ export function madeVersion(
   };
 }
 
-// Tinker's own line on what it did: the first line of its last paragraph
+// Doodle's own line on what it did: the first line of its last paragraph
 // that says more than the page it opens on or its states.
 function firstLine(said: string): string {
   const meant = (paragraph: string) =>
@@ -173,7 +173,7 @@ export function asAt(made: Made, version: Version): Made {
   };
 }
 
-// Going back, as it waits in Tinker's line.
+// Going back, as it waits in Doodle's line.
 const GO_BACK = /^Go back to version (\d+) \(([0-9a-f]{7,40})\)\.$/;
 
 export function goBackAsked(number: number, commit: string): string {

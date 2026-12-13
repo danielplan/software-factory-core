@@ -5,26 +5,41 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-// What Doodle is told about Tinker: a member of the exploration's chat,
-// named "Tinker" to the team, handed work in one line with roughly how long
-// it takes, and one short follow-up of Doodle's once Tinker is done.
+// Doodle builds the prototypes itself: no helper in the chat, its builds
+// said in the first person in one line with roughly how long they take,
+// the chat waiting meanwhile, one build at a time, and one short follow-up
+// once the build is done. No guide presents Tinker, the helper who once
+// built them, as someone else.
 
-test("Doodle names Tinker, a member of the chat, and hands it work in one line with how long it takes", () => {
+test("Doodle builds the prototype itself, says so in one line with how long it takes, and the chat waits", () => {
   const guide = readFileSync(
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
-  assert.match(guide, /\*\*Tinker\*\*, your helper kobold/);
-  assert.match(guide, /\*\*Tinker is a member of\s+this chat\*\*/);
-  assert.match(guide, /name it "Tinker"/);
+  assert.match(guide, /\*\*You build it yourself\*\*/);
+  assert.match(guide, /\*\*The chat waits while you build\*\*/);
+  assert.match(guide, /\*\*one prototype is built at a\s+time\*\*/);
   assert.match(guide, /never "the maker"/);
   assert.doesNotMatch(guide, /"my helper"/);
-  assert.match(guide, /Hand it to Tinker in one line/);
+  assert.match(guide, /Say in one line what you are building/);
   assert.match(guide, /about 30 s/i);
   assert.match(guide, /a few minutes/);
-  assert.match(guide, /Follow up once Tinker is done/);
+  assert.match(guide, /Follow up once your build is done/);
   assert.match(guide, /say in one line that it is ready to hand off/);
-  assert.match(guide, /next in line/);
+  assert.match(guide, /next in\s+line/);
+  for (const name of [
+    "exploration-coach.md",
+    "sketches.md",
+    "prototype-start.md",
+    "expert.md",
+    "expert-does.md",
+    "expert-answer.md",
+  ])
+    assert.doesNotMatch(
+      readFileSync(join(guidesFolder, name), "utf8"),
+      /Tinker/,
+      name,
+    );
 });
 
 // Doodle aligns with the team and the Expert checks the concept: no goal,

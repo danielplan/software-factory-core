@@ -1,9 +1,9 @@
-// Starting a prototype in a project with no start command: Tinker works one
+// Starting a prototype in a project with no start command: Doodle works one
 // out (start-setup.ts), one at a time, and the prototype starts as usual
-// once there is one. A start Tinker worked out that stops coming up is
+// once there is one. A start Doodle worked out that stops coming up is
 // worked out again, once; one the team wrote goes to the builder as a card
 // (prototype-upkeep.ts). The prototype the start was worked out for is
-// marked, so it carries Tinker's line, once; when Tinker cannot, its reason
+// marked, so it carries Doodle's line, once; when Doodle cannot, its reason
 // is kept with the prototype's run, for the page to say calmly.
 
 import { randomUUID } from "node:crypto";
@@ -79,7 +79,7 @@ export class StartUp {
     await this.settingUp?.catch(() => undefined);
   }
 
-  // A start Tinker worked out that does not come up any more: Tinker works
+  // A start Doodle worked out that does not come up any more: Doodle works
   // it out again, once, and the prototype starts again. One the team wrote
   // goes to the builder as upkeep: the factory keeps it too (decision 0055).
   private watch(exploration: string, key: string): void {
@@ -135,7 +135,7 @@ export class StartUp {
     return true;
   }
 
-  // The project's start worked out by Tinker, one prototype at a time: what
+  // The project's start worked out by Doodle, one prototype at a time: what
   // another prototype asked for meanwhile waits for it. It is kept for the
   // whole team straight away, once the factory has seen it come up.
   async setUp(

@@ -95,9 +95,9 @@
       "doing": "Scollego {{name}}…"
     },
     "prototype": {
-      "done": "Tinker ha cambiato il prototipo “{{name}}”",
-      "doing": "Tinker sta cambiando il prototipo “{{name}}”…",
-      "failed": "Tinker non è riuscito a cambiare il prototipo “{{name}}”"
+      "done": "Doodle ha cambiato il prototipo “{{name}}”",
+      "doing": "Doodle sta cambiando il prototipo “{{name}}”…",
+      "failed": "Doodle non è riuscito a cambiare il prototipo “{{name}}”"
     }
   },
   "kindName": {

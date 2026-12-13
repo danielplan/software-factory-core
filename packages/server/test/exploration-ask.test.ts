@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import type { KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { talkFrom, talkText } from "../../core/src/kobble/conversation.ts";
@@ -73,11 +74,10 @@ test("a quick question has two to four short, different answers", () => {
 });
 
 test("the same question twice in one turn is not asked again; a different one takes its place", () => {
-  const talk = { messages: [] } as unknown as Talk;
+  const talk = { messages: [], after: [] } as unknown as Talk;
   const asking = new Asking({
-    store: () => {
-      throw new Error("not needed");
-    },
+    store: () =>
+      ({ board: () => ({ things: [], links: [] }) }) as unknown as KobbleStore,
     talk: () => talk,
     onChange: () => undefined,
   });

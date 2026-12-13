@@ -1,4 +1,4 @@
-// The "Your kobolds" panel, with all of them, Tinker too. A kobold's face
+// The "Your kobolds" panel, with all of them. A kobold's face
 // (face.tsx), a name tag or a row of the sidebar's group opens it; the one
 // clicked is lit.
 

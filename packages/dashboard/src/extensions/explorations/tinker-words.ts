@@ -1,4 +1,4 @@
-// What Tinker's message in the chat says, worked out from its job and the
+// What Doodle's message in the chat says, worked out from its job and the
 // prototype's run: its headline, the time it took (or takes so far), and
 // whether it is still at work. Kept apart from the component so it is
 // checked on its own.
@@ -9,7 +9,7 @@ import type { ExplorationPage, VersionRun } from "../../api/client.ts";
 
 type Job = NonNullable<ExplorationPage["talk"]["messages"][number]["job"]>;
 
-// Where Tinker's job stands now: a job still marked at work whose prototype
+// Where Doodle's job stands now: a job still marked at work whose prototype
 // is not being made any more stopped (the factory closed on it).
 export type JobNow = Job["state"] | "stopped";
 
@@ -51,7 +51,7 @@ export function timeOf(seconds: number, t: TFunction): string {
   });
 }
 
-// The time Tinker's job took, or takes so far while it works; none once it
+// The time Doodle's job took, or takes so far while it works; none once it
 // stopped without saying.
 export function clockOf(job: Job, now: JobNow, at: number): number | null {
   if (now === "working") return (at - Date.parse(job.since)) / 1000;

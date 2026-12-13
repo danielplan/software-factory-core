@@ -20,6 +20,7 @@ import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
 import { MakerDesk } from "./maker-desk.ts";
+import { BuildLine } from "./build-line.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import { makeOne } from "./making.ts";
@@ -35,7 +36,7 @@ import {
   stopRuns,
 } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
-import { makingFailed } from "./making-failed.ts";
+import { type BuildOn, startBuild } from "./build-start.ts";
 
 import { prototypeOf, markedIn } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
@@ -54,8 +55,10 @@ import { keepScreen } from "./prototype-screen.ts";
 import { upkeepOf } from "./prototype-upkeep.ts";
 
 // How a change asked for starts: now (a new run) or waits, next in line
-// (for the run after the one at work, or for a persona's test to end).
-export type ChangeStart = "now" | "waits" | "afterTest";
+// (for the run after the one at work on the same prototype, for another
+// prototype of the exploration being built, or for a persona's test to
+// end).
+export type ChangeStart = "now" | "waits" | "inLine" | "afterTest";
 
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
@@ -78,6 +81,8 @@ export class ExplorationPrototypes {
   readonly copyUpkeep: ReturnType<typeof copyUpkeepOf>;
   // Where the makers' own tools are served.
   readonly desk = new MakerDesk();
+  // One prototype built at a time in each exploration (build-line.ts).
+  private readonly line = new BuildLine();
   private readonly options: PrototypesOptions;
   private worldUrl = "";
   // The phones that follow the board, one link per prototype.
@@ -161,10 +166,9 @@ export class ExplorationPrototypes {
     );
     if (start?.trim())
       this.starts.set(`${exploration.id}/${planned.key}`, start.trim());
-    if (!planned.change) this.begin(exploration, saved, planned.key);
     const begun = planned.change
       ? this.run(exploration, planned.key, planned.change)
-      : "now";
+      : this.begin(exploration, saved, planned.key);
     return { board: saved, key: planned.key, start: begun };
   }
 
@@ -179,36 +183,34 @@ export class ExplorationPrototypes {
   }
 
   // Go back to an earlier version: its code again as a new version on top
-  // (nothing later is lost), once Tinker and a persona's test are done
-  // with the prototype, in line like a change.
+  // (nothing later is lost), once the kobold's build and a persona's test
+  // are done with the prototype, in line like a change.
   goBack(exploration: Exploration, key: string, commit: string): ChangeStart {
     const asked = this.versions.asked(exploration.id, key, commit);
     return this.run(exploration, key, asked);
   }
 
+  // A build of the prototype: now, or in line behind the one being built
+  // in the exploration (build-start.ts).
   private begin(
     exploration: Exploration,
     board: Board,
     key: string,
     change?: string,
     resumed = false,
-  ): void {
+  ): "now" | "inLine" {
     this.copyUpkeep.due();
-    this.mode.set(exploration.id, key, {
-      making: true,
-      activity: change ? "Starting the change" : "Starting",
-      doing: "start",
-      steps: [],
-      problem: null,
-    });
-    this.mark(exploration.id, key, { making: true });
-    this.told.started?.(exploration.id, key, change);
-    void this.making(exploration, board, key, change, resumed).catch(
-      (error: unknown) => {
-        this.mark(exploration.id, key, {});
-        makingFailed(this.mode, this.told, [exploration.id, key], error);
+    const on: BuildOn = {
+      mode: this.mode,
+      line: this.line,
+      told: this.told,
+      board: () => this.options.store().board(exploration.id),
+      mark: (now) => {
+        this.mark(exploration.id, key, now);
       },
-    );
+      making: (given) => this.making(exploration, given, key, change, resumed),
+    };
+    return startBuild(on, [exploration.id, key], board, change);
   }
 
   // Open: this prototype runs, beside the others kept running (keeper.ts
@@ -242,6 +244,7 @@ export class ExplorationPrototypes {
   // Handed off or dropped: its prototypes stop and their copies go; the
   // branches stay (the builder builds from the agreed one).
   async removeAll(exploration: string): Promise<void> {
+    this.line.drop(exploration);
     await stopRuns(this.mode, (run) => run.idea === exploration);
     removeIdeaCopies(this.options.project, exploration);
   }
@@ -252,9 +255,9 @@ export class ExplorationPrototypes {
     this.mode.close();
   }
 
-  // Who is told when Tinker starts on a prototype, of a change that waits
-  // for it, when it is made and when it could not be (the conversation,
-  // where Tinker says so).
+  // Who is told when the kobold starts building a prototype, of a change
+  // that waits for it, when it is made and when it could not be (the
+  // conversation, where the kobold says so).
   private told: Told = NOBODY_TOLD;
 
   whenDone(told: Told): void {
@@ -267,7 +270,8 @@ export class ExplorationPrototypes {
     return beingMadeIn(this.mode.view(exploration));
   }
 
-  // Whether a change waits for Tinker in the exploration (next in line).
+  // Whether a change waits for the kobold's build in the exploration (next
+  // in line).
   changesWaiting(exploration: string): boolean {
     return this.desk.anyWaiting(exploration);
   }
@@ -315,8 +319,8 @@ export class ExplorationPrototypes {
     key: string,
     request: string,
   ): ChangeStart {
-    // Asked while Tinker is on it: next in line, it starts by itself once
-    // Tinker is done (never two runs on the same copy at once).
+    // Asked while the kobold builds it: next in line, it starts by itself
+    // once that build is done (never two runs on the same copy at once).
     if (this.mode.runOf(exploration.id, key).making) {
       this.desk.wait(exploration.id, key, request);
       if (!catchUpIn(request)) this.told.queued?.(exploration.id, key, request);
@@ -332,12 +336,11 @@ export class ExplorationPrototypes {
       return "now";
     }
     const board = this.options.store().board(exploration.id);
-    this.begin(exploration, board, key, request);
-    return "now";
+    return this.begin(exploration, board, key, request);
   }
 
-  // What waited for the prototype, once it is free: a change for Tinker,
-  // or going back.
+  // What waited for the prototype, once it is free: a change to build, or
+  // going back.
   private nextInLine(exploration: Exploration, key: string): void {
     const next = this.desk.waiting(exploration.id, key);
     if (next) this.startChange(exploration, key, next);

@@ -1,6 +1,6 @@
 // What Doodle is told with the team's words at each turn: what people did
-// on the board since it last spoke, what Tinker and the Expert did in the
-// chat, the prototypes Tinker is on now and those that do not start (with
+// on the board since it last spoke, what its own builds and the Expert did
+// in the chat, the prototypes it builds now and those that do not start (with
 // what their start printed), the board, the plan card and the concepts
 // explained, and how to answer.
 
@@ -21,7 +21,7 @@ export function turnPrompt(
   id: string,
   said: string,
   since: { did: string[]; tinker: string[]; expert: string[] },
-  // The prototypes Tinker is on now, and those that do not start.
+  // The prototypes Doodle builds now, and those that do not start.
   prototypes: string[] | { making: string[]; notStarting: string[] },
 ): string {
   const { making, notStarting } = Array.isArray(prototypes)
@@ -33,7 +33,8 @@ export function turnPrompt(
   return [
     said,
     ...sinceLines(did, "they "),
-    ...sinceLines(tinker, "Tinker "),
+    // Its own builds: each line says "you …" already.
+    ...sinceLines(tinker, ""),
     ...sinceLines(expert, ""),
     ...makingNow(making),
     ...notStartingNow(notStarting),
@@ -66,7 +67,7 @@ export const RIGHTS = {
 // Doodle's guides, read at every turn: the coach's own and how it shows what
 // the team will get.
 export function doodleGuides(): string {
-  return ["exploration-coach.md", "show-what-you-get.md"]
+  return ["exploration-coach.md", "sketches.md", "show-what-you-get.md"]
     .map((file) => readFileSync(join(guidesFolder, file), "utf8"))
     .join("\n\n");
 }

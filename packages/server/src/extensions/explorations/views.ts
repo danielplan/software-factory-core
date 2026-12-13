@@ -51,8 +51,8 @@ export type ExplorationRow = Pick<
   // What the kobold is busy with here right now (making a prototype,
   // thinking), or null.
   busy: string | null;
-  // The version Tinker makes here right now, what it does and since when
-  // (the sidebar's "Your kobolds" shows Tinker while it works), or null.
+  // The version Doodle makes here right now, what it does and since when
+  // (the sidebar's "Your kobolds" shows Doodle while it works), or null.
   making: {
     version: string;
     doing: DoingKind | null;
@@ -114,6 +114,9 @@ export type ExplorationPage = {
   expert: { jumpsIn: boolean; thinking: boolean };
   rules: HouseRule[];
   canTest: boolean;
+  // The theme tokens of the product the sketches are drawn in (product-
+  // look.ts): screen sketches look like the app, not like Kobble.
+  look: Record<string, string>;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -214,6 +217,7 @@ export function explorationPage(
     testing: TestsPlug | null;
     // Whether the Expert is looking now.
     expertThinking: boolean;
+    look: Record<string, string>;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
@@ -258,6 +262,7 @@ export function explorationPage(
     },
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
+    look: more.look,
   };
 }
 
@@ -326,7 +331,7 @@ function linksAsWords(text: string): string {
   }
 }
 
-// The version being made in one exploration, as Tinker's name tag needs it.
+// The version being made in one exploration, as Doodle's name tag needs it.
 function makingOf(runs: VersionRun[]): ExplorationRow["making"] {
   const run = runs.find((one) => one.making);
   if (!run) return null;

@@ -1,6 +1,6 @@
-// The conversation told of its prototypes: Tinker says in the chat what it
+// The conversation told of its prototypes: Doodle says in the chat what it
 // starts, what waits for it, and what it made or could not make; a new
-// prototype, or a bigger change, is a moment for the Expert; once Tinker
+// prototype, or a bigger change, is a moment for the Expert; once Doodle
 // and the Expert are done, Doodle follows up (talks.ts).
 
 import type { ExplorationPrototypes } from "./prototypes.ts";

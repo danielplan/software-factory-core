@@ -12,7 +12,9 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
-import { ScreenSketch, ScreensFlow } from "./drawing-screen";
+import { PartPick, type PartPicked } from "./drawing-part";
+import { Aside, WayPick } from "./drawing-way";
+import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
@@ -29,14 +31,42 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const agree = () => {
     void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
   };
+  // An open part's answer picked in a screen sketch, said to Doodle
+  // (drawing-part.tsx).
+  const picked = (part: PartPicked) => {
+    void act("board", { do: { act: "part", id: thing.id, ...part } });
+  };
+  const pickWay = () => {
+    void act("board", { do: { act: "pick-way", id: thing.id } });
+  };
   return (
     <Frame
       data={data}
       title={thing.title}
-      tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
-      action={<LooksRight agreed={thing.reaction === "yes"} agree={agree} />}
+      tag={
+        thing.way
+          ? t("sketch.way.tag", { way: thing.way })
+          : t(`sketch.forms.${thing.drawing.form}`)
+      }
+      action={
+        thing.way ? (
+          <WayPick
+            picked={thing.reaction === "yes"}
+            aside={thing.aside === true}
+            pick={pickWay}
+          />
+        ) : (
+          <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
+        )
+      }
     >
-      <DrawingBody drawing={thing.drawing} />
+      <Aside aside={thing.aside === true}>
+        <SketchLook value={data.page.look}>
+          <PartPick value={picked}>
+            <DrawingBody drawing={thing.drawing} />
+          </PartPick>
+        </SketchLook>
+      </Aside>
     </Frame>
   );
 }
@@ -116,7 +146,7 @@ function LooksRight({
     return (
       <span className="flex h-6 items-center gap-1 rounded-full bg-solved px-2 text-[11.5px] font-medium text-solved-foreground">
         <Check aria-hidden className="size-3.5" />
-        {t("explore.drawing.agreed")}
+        {t("sketch.agreed")}
       </span>
     );
   return (
@@ -126,7 +156,7 @@ function LooksRight({
       onClick={agree}
     >
       <Check aria-hidden className="size-3.5" />
-      {t("explore.drawing.looksRight")}
+      {t("sketch.looksRight")}
     </button>
   );
 }

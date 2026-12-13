@@ -75,7 +75,7 @@ test("a choice's options are the variants of one prototype, switched outside the
       calls: [["look_at_prototype", { variant: "B" }]],
       reply: "Moved the button.\n\n**Opens at:** `#build`",
     },
-    // Doodle follows up once Tinker is done.
+    // Doodle follows up once its build is done.
     { calls: [], reply: "Is the button where you want it?" },
     // The team's next words.
     {
@@ -104,7 +104,7 @@ test("a choice's options are the variants of one prototype, switched outside the
       assert.ok(thing?.kind === "prototype");
       return thing;
     };
-    // Tinker says in the chat that it is done; Doodle follows up once.
+    // Doodle's build message says it is done; Doodle follows up once.
     const tinkerDone = async () =>
       (await factory.settled("X-1")).talk.messages.find(
         (one) => one.from === "tinker" && one.job?.state !== "working",
@@ -137,12 +137,12 @@ test("a choice's options are the variants of one prototype, switched outside the
       factory.answers[1]?.[0] ?? "",
       /could not be looked at: .*no server here/,
     );
-    // Doodle hears what Tinker did in its follow-up.
+    // Doodle hears what it built in its follow-up.
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /Since you last spoke, Tinker finished prototype A2 .*it does not start \(.*no server here/,
+      /Since you last spoke, you finished prototype A2 .*it does not start \(.*no server here/,
     );
-    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
+    assert.match(factory.seen[2]?.prompt ?? "", /build is done and nobody/);
     assert.match(factory.seen[4]?.prompt ?? "", /Add variant D \(“Floating”\)/);
     await factory.press("/board", {
       id: "X-1",
@@ -286,7 +286,7 @@ test("a prototype made is a short path: its last words are heard, it is only che
           ? { state, url: "http://localhost:5200/" }
           : { state, url: null, problem: "It stopped: no server here" },
     }) as never;
-  // Still running and answering once Tinker is done: not started again.
+  // Still running and answering once the build is done: not started again.
   const runs = await runsAt({
     mode: mode("running"),
     exploration: "X-1",
@@ -318,7 +318,7 @@ test("a prototype made is a short path: its last words are heard, it is only che
   const ready = madeNote("A", { ...report, runs });
   assert.match(ready, /starts and its page answers/);
   assert.match(ready, /told the team in the chat/);
-  assert.match(ready, /its last words: Made it\./);
+  assert.match(ready, /your last words: Made it\./);
   assert.match(
     madeNote("A", { ...report, said: "", runs: down }),
     /does not start \(.*no server here\); offer to have it fixed/,

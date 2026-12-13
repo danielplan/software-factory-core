@@ -14,13 +14,24 @@ import {
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
-import { type Act, personWords } from "./board-acts.ts";
+import type { Act } from "./board-acts.ts";
 import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
-import { reactionWords } from "./drawings.ts";
+import { pickedPartWords, reactionWords } from "./drawings.ts";
+import { personWords } from "./person-words.ts";
 import type { ExplorationTalks } from "./talks.ts";
+
+// One of an open part's answers, picked in a screen sketch: said to the
+// kobold, which redraws the sketch with it (drawings.ts, pickedPartWords).
+const partActSchema = z.object({
+  act: z.literal("part"),
+  id: z.string(),
+  screen: z.number().int().min(0).max(3).optional(),
+  part: z.number().int().min(0).max(15),
+  picked: z.string().trim().min(1).max(40),
+});
 
 const actSchema = z.discriminatedUnion("act", [
   z.object({
@@ -49,6 +60,10 @@ const actSchema = z.discriminatedUnion("act", [
     words: z.string().max(500).optional(),
   }),
   z.object({ act: z.literal("show"), id: z.string(), variant: z.string() }),
+  // One of the ways side by side, picked (drawings.ts).
+  z.object({ act: z.literal("pick-way"), id: z.string() }),
+  // A tap on a part of a screen sketch (drawings.ts, partWords).
+  partActSchema,
   z.object({
     act: z.literal("change"),
     id: z.string(),
@@ -101,6 +116,10 @@ export function personActs(
   const parsed = actSchema.safeParse(asked);
   if (!parsed.success)
     throw new Refused("That is not something the board does.");
+  if (parsed.data.act === "part") {
+    void talks.say(id, pickedPartWords(store.board(id), parsed.data));
+    return;
+  }
   const act: Act = parsed.data;
   const board = store.board(id);
   if (act.act === "remove" && thingOf(board, act.id).by !== "person")
@@ -121,8 +140,15 @@ export function personActs(
   else talks.personDid(id, words);
 }
 
-// "I pick B: Send everyone at once." for an option picked on a choice.
+// "I pick B: Send everyone at once." for an option picked on a choice;
+// "I pick way B: Overview first." for one of the ways side by side.
 function pickedWords(act: Act, board: ReturnType<KobbleStore["board"]>) {
+  if (act.act === "pick-way") {
+    const way = board.things.find((one) => one.id === act.id);
+    return way?.kind === "drawing" && way.way
+      ? `I pick way ${way.way}: ${way.title}.`
+      : null;
+  }
   if (act.act !== "choose" || !act.option) return null;
   const choice = board.things.find((one) => one.id === act.id);
   if (choice?.kind !== "choice") return null;

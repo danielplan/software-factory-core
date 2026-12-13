@@ -1,5 +1,5 @@
 // What a prototype's versions keep, beside its making (prototypes.ts): each
-// version Tinker made, with a picture of each variant once it runs; each
+// version Doodle made, with a picture of each variant once it runs; each
 // variant chosen over the others; and going back to an earlier version, in
 // its copy, with the prototype started again on it. A variant chosen and a
 // version gone back to are in the usage log too.
@@ -66,7 +66,7 @@ export class VersionKeeping {
     this.catchUp = new MainCatchUp(options);
   }
 
-  // A turn in Tinker's line that is not Tinker's: going back, or the
+  // A turn in the build line that is not a build: going back, or the
   // newest main brought in; none for a change.
   ownTurn(
     exploration: string,
@@ -78,7 +78,7 @@ export class VersionKeeping {
     return null;
   }
 
-  // A version Tinker made: kept in the history, and once it runs, each
+  // A version Doodle made: kept in the history, and once it runs, each
   // variant photographed in the background.
   private made(
     exploration: string,
@@ -139,14 +139,14 @@ export class VersionKeeping {
     return { keys: dug.keys, start };
   }
 
-  // The board and a prototype on it that Tinker is not making now.
+  // The board and a prototype on it that Doodle is not making now.
   private free(exploration: string, key: string) {
     const board = this.options.store().board(exploration);
     const run = this.options.mode.runOf(exploration, key);
     return { board, made: unbusyIn(board, key, run) };
   }
 
-  // What keeps the version Tinker makes, once it is made.
+  // What keeps the version Doodle makes, once it is made.
   // On: the version it is made on.
   whenMade(
     exploration: string,
@@ -186,7 +186,7 @@ export class VersionKeeping {
     ]);
   }
 
-  // What going back to a version waits as in Tinker's line.
+  // What going back to a version waits as in Doodle's line.
   asked(exploration: string, key: string, commit: string): string {
     const made = prototypeOf(this.options.store().board(exploration), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
@@ -194,7 +194,7 @@ export class VersionKeeping {
     return goBackAsked(number ?? 0, version.commit ?? commit);
   }
 
-  // Going back, as Tinker's work: the prototype is busy meanwhile, so
+  // Going back, as Doodle's work: the prototype is busy meanwhile, so
   // nothing else is made on its copy; why not, when it could not.
   async goingBack(exploration: string, key: string, request: string) {
     const { mode } = this.options;

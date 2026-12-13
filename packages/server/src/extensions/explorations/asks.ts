@@ -8,7 +8,12 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { KobbleStore, PlanCard, Said } from "@software-factory/core";
+import type {
+  Board,
+  KobbleStore,
+  PlanCard,
+  Said,
+} from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
@@ -16,6 +21,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { agreeLines, shapingLines } from "./card.ts";
+import { waysWaiting } from "./drawings.ts";
 
 type Ask = NonNullable<Said["ask"]>;
 type Result = Extract<Ask, { kind: "result" }>;
@@ -230,6 +236,19 @@ function answered(
   }
 }
 
+// A change with screens (a screen sketch on the board) that no prototype
+// shows yet: what the team will get is shown only once they tried one.
+function screensWithoutPrototype(board: Board): boolean {
+  const things = board.things;
+  const screens = things.some(
+    (one) =>
+      one.kind === "drawing" &&
+      !one.aside &&
+      (one.drawing.form === "screen" || one.drawing.form === "screens"),
+  );
+  return screens && !things.some((one) => one.kind === "prototype");
+}
+
 // Doodle's quick questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
 // a message of its own when the answer said nothing), and the person's
@@ -253,6 +272,12 @@ export class Asking {
   // right after the tool ("no visible output"), and Doodle then took it
   // for a lost message, apologised and asked again (X-2 in Coval).
   ask(id: string, asked: Asked): string {
+    const choice =
+      this.openChoice(id) ?? waysWaiting(this.on.store().board(id));
+    if (choice)
+      throw new Refused(
+        `“${choice}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.`,
+      );
     const ask = askOf(asked);
     const kept = this.asked.get(id);
     if (kept && sameAsk(kept.ask, ask)) return ASKED_ALREADY;
@@ -264,6 +289,10 @@ export class Asking {
   // written, as a quick question is (a second one takes the first one's
   // place).
   result(id: string, result: string[]): string {
+    if (screensWithoutPrototype(this.on.store().board(id)))
+      throw new Refused(
+        "Not yet: this change has screens and the team has not tried a prototype. Offer to make it first (one line); show what they will get once they have tried it.",
+      );
     const ask = resultOf(result, this.on.store().card(id));
     this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
     return RESULT_SHOWN;
@@ -323,6 +352,32 @@ export class Asking {
     answerAsk(this.at(id), ask, picked);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+  }
+
+  // One question waits for the team at a time: a quick question in the
+  // chat (asked in this turn, or still open) or a choice on the board.
+  waiting(id: string): boolean {
+    if (this.asked.has(id)) return true;
+    const talk = this.on.talk(id);
+    return [...talk.messages, ...talk.after].some(
+      (one) => one.ask !== undefined && !one.ask.answered,
+    );
+  }
+
+  // A new choice on the board, refused while a question waits in the chat.
+  noQuestionWaiting(id: string): void {
+    if (this.waiting(id))
+      throw new Refused(
+        "A question already waits for the team in the chat. One question at a time: add the choice once it is answered.",
+      );
+  }
+
+  private openChoice(id: string): string | null {
+    const board = this.on.store().board(id);
+    const open = board.things.find(
+      (one) => one.kind === "choice" && one.chosen === null,
+    );
+    return open && open.kind === "choice" ? open.title : null;
   }
 
   private at(id: string) {

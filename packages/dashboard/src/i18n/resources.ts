@@ -20,6 +20,7 @@ import settingsEn from "./locales/en/settings.json" with { type: "json" };
 import setupEn from "./locales/en/setup.json" with { type: "json" };
 import shellEn from "./locales/en/shell.json" with { type: "json" };
 import signalsEn from "./locales/en/signals.json" with { type: "json" };
+import sketchEn from "./locales/en/sketch.json" with { type: "json" };
 import supportEn from "./locales/en/support.json" with { type: "json" };
 import systemEn from "./locales/en/system.json" with { type: "json" };
 import testingEn from "./locales/en/testing.json" with { type: "json" };
@@ -44,6 +45,7 @@ import settingsIt from "./locales/it/settings.json" with { type: "json" };
 import setupIt from "./locales/it/setup.json" with { type: "json" };
 import shellIt from "./locales/it/shell.json" with { type: "json" };
 import signalsIt from "./locales/it/signals.json" with { type: "json" };
+import sketchIt from "./locales/it/sketch.json" with { type: "json" };
 import supportIt from "./locales/it/support.json" with { type: "json" };
 import systemIt from "./locales/it/system.json" with { type: "json" };
 import testingIt from "./locales/it/testing.json" with { type: "json" };
@@ -68,6 +70,7 @@ import settingsDe from "./locales/de/settings.json" with { type: "json" };
 import setupDe from "./locales/de/setup.json" with { type: "json" };
 import shellDe from "./locales/de/shell.json" with { type: "json" };
 import signalsDe from "./locales/de/signals.json" with { type: "json" };
+import sketchDe from "./locales/de/sketch.json" with { type: "json" };
 import supportDe from "./locales/de/support.json" with { type: "json" };
 import systemDe from "./locales/de/system.json" with { type: "json" };
 import testingDe from "./locales/de/testing.json" with { type: "json" };
@@ -94,6 +97,7 @@ const en = {
   setup: setupEn,
   shell: shellEn,
   signals: signalsEn,
+  sketch: sketchEn,
   support: supportEn,
   system: systemEn,
   testing: testingEn,
@@ -120,6 +124,7 @@ const it = {
   setup: setupIt,
   shell: shellIt,
   signals: signalsIt,
+  sketch: sketchIt,
   support: supportIt,
   system: systemIt,
   testing: testingIt,
@@ -146,6 +151,7 @@ const de = {
   setup: setupDe,
   shell: shellDe,
   signals: signalsDe,
+  sketch: sketchDe,
   support: supportDe,
   system: systemDe,
   testing: testingDe,

@@ -63,7 +63,7 @@ export function failedWith(lines: string[]): {
   };
 }
 
-// Why a start that was tried did not come up, for Tinker: what went wrong
+// Why a start that was tried did not come up, for Doodle: what went wrong
 // in a line, then what it printed last.
 export function whyOf(lines: string[]): string {
   const { problem, output } = failedWith(lines);

@@ -1,8 +1,8 @@
 // What making a version gave: committed and pushed (so a teammate opens it
 // too; the board says when it could not be), shown on the board as ready or
-// stopped, and told to the conversation, where Tinker says so in its own
+// stopped, and told to the conversation, where Doodle says so in its build
 // message. Doodle does not take a turn for it: it hears of it with the
-// team's next words (tinker-news.ts).
+// team's next words (chat-news.ts).
 
 import type { Claude, Workspace } from "@software-factory/core";
 
@@ -11,8 +11,8 @@ import { commitWords, notShared, stopped } from "./making-words.ts";
 import type { Runs } from "./looks.ts";
 import type { Made } from "./versions.ts";
 
-// A prototype Tinker finished: its name, its thing on the board, what
-// Tinker said it did, and whether it runs.
+// A prototype Doodle finished building: its name, its thing on the board,
+// what it said it did, and whether it runs.
 export type MadeReport = {
   name: string;
   thing: string;
@@ -28,7 +28,7 @@ export type Ready =
 export type Failed =
   ((exploration: string, key: string, why: string) => void) | null;
 
-// Who is told when Tinker starts on a prototype (what it was asked: the
+// Who is told when Doodle starts building a prototype (what it was asked: the
 // change, or none for a new one), and of a change that waits for it.
 export type Started =
   | ((exploration: string, key: string, change: string | undefined) => void)
@@ -109,19 +109,19 @@ export async function finishMaking(on: {
     });
 }
 
-// What Doodle hears of a prototype made, with the team's next words: what
-// Tinker said and whether it runs. Tinker told the team already; what to
-// change next is the team's call.
+// What Doodle hears of a prototype it built, with the team's next words:
+// what it said and whether it runs. Its build message told the team
+// already; what to change next is the team's call.
 export function madeNote(key: string, made: MadeReport): string {
   const { page, problem } = made.runs;
   const runs = page
     ? "it starts and its page answers"
     : `it does not start (${(problem ?? "nothing answered").slice(0, 300)}); offer to have it fixed (change_prototype) when the team wants`;
-  const said = made.said ? `; its last words: ${made.said.slice(0, 600)}` : "";
-  return `finished prototype ${key} (${made.name}) and told the team in the chat; ${runs}${said}`;
+  const said = made.said ? `; your last words: ${made.said.slice(0, 600)}` : "";
+  return `you finished prototype ${key} (${made.name}) and told the team in the chat; ${runs}${said}`;
 }
 
 // The same for a prototype that could not be made.
 export function failedNote(key: string, why: string): string {
-  return `could not finish prototype ${key}, so there is no new preview of it (${why.slice(0, 300)}); never say it is still being made`;
+  return `you could not finish prototype ${key}, so there is no new preview of it (${why.slice(0, 300)}); never say it is still being made`;
 }

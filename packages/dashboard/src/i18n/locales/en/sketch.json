@@ -1,0 +1,44 @@
+{
+  "forms": {
+    "storyboard": "Storyboard",
+    "timeline": "Timeline",
+    "rules": "Rules",
+    "message": "What they read",
+    "screen": "Screen",
+    "before-after": "Before and after",
+    "data": "What it keeps",
+    "play": "Play it through",
+    "screens": "Screens"
+  },
+  "when": "When",
+  "then": "Then",
+  "open": "Still open",
+  "before": "Now",
+  "after": "After",
+  "new": "new",
+  "step": "Step {{at}} of {{of}}",
+  "next": "Next",
+  "back": "Back",
+  "again": "Again",
+  "from": "From: {{who}}",
+  "to": "To: {{who}}",
+  "search": "Search",
+  "looksRight": "Looks right",
+  "agreed": "Agreed",
+  "part": {
+    "tryIt": "Try it",
+    "done": "Done",
+    "back": "Back",
+    "next": "Next",
+    "sent": "Sent",
+    "screenOf": "Screen {{at}} of {{of}}"
+  },
+  "way": {
+    "tag": "Way {{way}}",
+    "pick": "Pick this way",
+    "picked": "Picked",
+    "notPicked": "Not picked",
+    "show": "Show it",
+    "hide": "Hide it"
+  }
+}

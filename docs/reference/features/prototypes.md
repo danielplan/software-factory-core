@@ -2,12 +2,16 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Explorations](explorations.md)
 
-**Type:** Reference · Answers: how does Tinker make an exploration's prototype in the real app, with variants and states, how does the team compare and choose variants and go back to an earlier version, and what data does it run on?
+**Type:** Reference · Answers: how does Doodle build an exploration's prototype in the real app, with variants and states, how does the team compare and choose variants and go back to an earlier version, and what data does it run on?
 
 ## What it does
 
-**Tinker**, Doodle's helper, builds an exploration's prototype in the real
-app. Doodle starts it itself (`make_prototype`); there is no button.
+**Doodle** builds an exploration's prototype in the real app itself
+([decision 0077](../../decisions/0077-doodle-builds-the-prototypes-itself.md)).
+It starts it itself (`make_prototype`); there is no button. A build is a
+separate Claude Code run of Doodle's in the prototype's own copy of the
+code, since it needs write rights there; that run is told it is Doodle and
+writes its last words in the first person.
 
 - **One prototype per exploration**, on its branch `proto/X-<n>-<key>`, in
   its own copy of the code in `<project>-prototypes/`. A new prototype never
@@ -24,7 +28,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   and the state stay in the address as the app moves, so a reload comes back
   on the same ones; never in sessionStorage, which the board's frames share.
   The card shows a **Sample data** row (normal, then each state) only when
-  the maker named real states: its `States: none` is no state.
+  the build named real states: its `States: none` is no state.
 - **The board shows ideas, not every change** (`ideas.ts`, `lane.ts`,
   `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
   a prototype is one lane, a light frame titled with its name, moved as
@@ -46,8 +50,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   `change_prototype`) is kept by itself after 15 quiet minutes, the others
   going as below; Doodle hears why (`worked-variants.ts`,
   [decision 0065](../../decisions/0065-the-variant-worked-on-is-kept.md)). Keeping one keeps it as the baseline, as Doodle's
-  `keep_variant` does: the others go, with their code, in one short Tinker
-  run; the choice they answer is marked with it (when they answer one), and what was picked over
+  `keep_variant` does: the others go, with their code, in one short build; the choice they answer is marked with it (when they answer one), and what was picked over
   what sits on the idea kept once the team goes on from it. When the idea kept is the new one, the idea
   it was compared with stays left of it on the path. **Go back to this
   idea** on an older idea is undo: every idea after it goes from the board
@@ -64,7 +67,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   the choice the ideas answer meets the first idea's card. Under the lane a
   slim footer: the made-up data shown on every screen, how it runs, its
   last persona test. With one idea, the lane is its one live screen,
-  lightly framed. Keep is off while Tinker is on the prototype; kept while
+  lightly framed. Keep is off while Doodle builds the prototype; kept while
   a persona tests it, its code changes once the test is done. Old histories, where every version
   was a box, read the same way: consecutive versions with the same
   variants are one idea
@@ -72,13 +75,13 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
 - **A phone app on a phone's screen.** A prototype is seen on the screen of
   the product its version changes: for a product on a phone kit (an Expo
   app; a kit's `screen`, or the product's own `screen` in `product.json`)
-  the live screen, the sketch, Tinker at work and the pictures are a phone
+  the live screen, the sketch, the build at work and the pictures are a phone
   (390 × 844 at half size in a phone-shaped frame), the app in its own
   mobile layout, and the lane's boxes are narrow and tall, the ideas compared side by side in one row (the line into each past the first goes over the top of the ones before it); a web product
   keeps a computer's screen (1280 × 800 shrunk to the card). Which product
   is read from what the prototype's branch changed against the base branch;
   with none changed, a phone only when every product with a screen is a
-  phone app. Before anything changed, the product Tinker starts in (named
+  phone app. Before anything changed, the product the build starts in (named
   where it starts or in the change, by a path, else the one product with a
   screen whose name the exploration, the prototype or the change say, as
   "Shop" for app-shop) says it, so a new phone prototype shows
@@ -96,7 +99,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   follows the link (`prototype/board-link.ts`) and gives the variant to
   the screens (`useShownVariant()`). The link is not stored: after the
   factory starts again, the phone scans again ([decision 0048](../../decisions/0048-the-phone-follows-the-board.md)).
-- **Pictures of each version.** Once a version Tinker made runs, each of
+- **Pictures of each version.** Once a version Doodle made runs, each of
   its variants is photographed in the background (Playwright, at a
   computer's width, or a phone's for a phone app, as the usage log's
   pictures are), kept on this computer
@@ -111,42 +114,56 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   there, and says so in one line) or, once the team keeps one idea, new
   ones refining it (`dig_deeper`: as many as there are really different
   refinements, one is fine).
-- **A short path.** Tinker reads the product's design system, keeps one
+- **A short path.** The build reads the product's design system, keeps one
   conversation per prototype and adds the made-up data the change needs. A
   change is one run, and its size decides how long: a small one goes
   straight to the place and changes only what was asked, without clicking
   through or photographing it; a bigger one (a new screen or flow, several
   pages, data the prototype lacks) takes the time it needs, reads the code
   it needs and looks once at the result (`look_at_prototype`, one
-  variant). Doodle hands it to Tinker in one line, with roughly how long:
+  variant). Doodle says in one line that it starts, with roughly how long:
   about 30 seconds for a small change, a few minutes for a new screen or
   flow. Time limits stay as they were.
   Once it is done, the factory checks that the prototype starts and its page
   answers, nothing more: no code checks, tests or hooks on a prototype
   ([decision 0040](../../decisions/0040-a-prototype-is-checked-by-opening-it.md)).
-- **Only what it needs.** Tinker gets the code maps of only the products
+- **Only what it needs.** The build gets the code maps of only the products
   the prototype is in: the ones holding the files the explorer named, else
-  what Tinker changed (all of them when nothing says). A change in Tinker's
-  own conversation is only the change. The start command is told the
-  product's folder in `FACTORY_PRODUCT`, so the right app runs while Tinker
-  works. Tinker thinks at medium effort unless Settings says otherwise.
-- **Tinker is a member of the exploration's chat.** It posts its own message
-  when it starts, which stays live while it works (what it does now, a
-  clock, the changes next in line) and turns into "Changed prototype B.
+  what the build changed (all of them when nothing says). A change in the
+  build's own conversation is only the change. The start command is told the
+  product's folder in `FACTORY_PRODUCT`, so the right app runs while the build
+  works. The build thinks at medium effort unless Settings says otherwise.
+- **Doodle says in the chat what it builds.** The build posts its own
+  message, in Doodle's name and the first person ("I'm building the
+  prototype…"), when it starts, which stays live while it works (what it does now, a
+  clock, the changes next in line) and turns into "I changed prototype B.
   It's on the board." with its last words (one or two plain sentences on
   what the team can now see and where; the files and libraries go on a
   `For the build:` line kept with the version, never shown in the chat)
   and the time it took, or says
   plainly that it could not, or that it does not start. Doodle takes no
-  turn for it: it hears what Tinker did with the team's next words, and
+  extra turn for it: it hears what its build did with the team's next words ("Since
+  you last spoke, you finished prototype A …"), and
   what to change next is the team's call (`tinker-chat.ts`; the message
-  and its job are kept in `conversation.md`).
-- **The team keeps talking with Doodle while Tinker works.** A change
-  asked meanwhile is next in line for that prototype: it starts by itself
-  once Tinker is done, never as a second run on the same copy.
+  and its job are kept in `conversation.md`, still marked `tinker` so older
+  conversations keep reading).
+- **The chat waits while Doodle builds.** While a prototype of the
+  exploration is being made or changed, or waits its turn, a new chat
+  message is refused with "Doodle is building the prototype; you can write
+  again once it is ready.", and the page shows that line in place of the
+  chat box. The Expert, the quick-question taps and the board's actions
+  still work. A change asked meanwhile (from the Expert or the board) is
+  next in line for that prototype: it starts by itself once the build is
+  done, never as a second run on the same copy.
+- **One prototype at a time.** In one exploration, builds run one after
+  another, never side by side (`build-line.ts`, started through
+  `build-start.ts`). A build asked while another prototype is built shows
+  as "Waiting for the prototype being built" and starts by itself, in the
+  order asked; Doodle is told "you build one at a time: prototype X is next
+  in line". Explorations do not wait for each other.
 - The prototype runs while it is made and opens on the page the change is
-  on. Once Tinker is done, a prototype that still runs and whose page
-  answers is left as it is (its page reloaded as Tinker changed it); only
+  on. Once the build is done, a prototype that still runs and whose page
+  answers is left as it is (its page reloaded as the build changed it); only
   one that stopped, crashed or does not answer is started again
   (`runsAt` in `looks.ts`), in the background, without anyone opening it.
 - **The prototypes of open explorations stay ready**
@@ -158,7 +175,7 @@ app. Doodle starts it itself (`make_prototype`); there is no button.
   Prototypes, "Stop an unused prototype after", 24 hours; 0 never), and
   with the factory. At most a few run at once (Settings › Prototypes,
   "Prototypes running at once", 3): when another starts, the one used
-  longest ago stops, never one Tinker is at work on or a persona is
+  longest ago stops, never one Doodle is building or a persona is
   testing. These settings are each computer's own
   (`settings/prototypes.env`). When the factory starts again, the open
   explorations' prototypes used most recently on this computer start again
@@ -193,22 +210,23 @@ plugin …`, before the package manager's own lines) is its reason
   **Show more** (the lines it printed) and **Try again**; with the phone's
   QR code when there is a phone address. Doodle reads the prototypes that
   do not start, with their reason and last lines, at each turn, says what
-  is wrong in plain words and offers to have Tinker fix it; Tinker, asked
+  is wrong in plain words and offers to fix it; its build, asked
   to change one that does not start, gets them too.
 - Opening an exploration starts its prototype by itself (the agreed one,
   otherwise the newest) when none runs, only where the project names a
   prototype start command (`canRun` on the exploration's page); without one
   nothing is started by itself, and **Start** works as usual (below).
-- **A project with no start command needs no setup.** While Tinker makes the
-  first prototype it works out how to start the app, from its own reading of
+- **A project with no start command needs no setup.** While Doodle builds the
+  first prototype, the build works out how to start the app, from its own reading of
   the project (its guide, `packages/skills/guides/prototype-start.md`), and
   the factory tries it in the prototype's copy: it must print
   `FACTORY_URL=…` and that address must answer. Only a start that came up is
   kept, straight away and for the whole team, in `factory.json` under
   `prototype.start`, marked `"by": "tinker"` (a start the team wrote has no
-  mark: Tinker does not rewrite it, the builder keeps it, below). A start that fails goes back to Tinker with
+  mark: the build does not rewrite it, the builder keeps it, below; the
+  mark keeps its old name, `tinker`, so older projects read the same). A start that fails goes back to the build with
   what it printed, three tries in all. Logins, passwords and outside
-  services are never the reason: Tinker makes them up. No person is asked
+  services are never the reason: the build makes them up. No person is asked
   for anything.
 - **The board shows the page the change is on, so the start command signs
   the prototype in and lets it be framed.** The board opens a version on its
@@ -224,27 +242,27 @@ plugin …`, before the package manager's own lines) is its reason
   copy-on-write (`cp -c` on a Mac, `--reflink=always` on Linux): seconds,
   and no room on the disk until a file changes
   (`prototypes/packages.ts`). Each clone is made under a passing name and
-  renamed when whole; a start or Tinker waits for one under way. Where the
+  renamed when whole; a start or a build waits for one under way. Where the
   disk cannot clone, nothing is copied and the start installs as before. A
   start then only brings them up to the copy's own lock file (the guide
   says so), never installs everything from nothing, which took minutes per
   prototype. Kobble's own start (`scripts/kobble-prototype.mjs`) runs
   `npm install` whenever the packages were not installed from the copy's
   lock file yet: the project's checkout can be older than the copy.
-- The prototype it was set up for carries one calm line, "Tinker set up how
+- The prototype it was set up for carries one calm line, "Doodle set up how
   to start your app, for the whole team." (`startSetUp` on its board
-  thing); later prototypes do not. When Tinker cannot get the app to start,
-  the prototype shows a calm grey box with Tinker's reason in plain words
-  and **Try again**, which runs the starting steps once more (Tinker works
-  it out again). A kept start that stops coming up is noticed when the
-  prototype starts, and Tinker works it out again, once.
+  thing); later prototypes do not. When Doodle cannot get the app to start,
+  the prototype shows a calm grey box with Doodle's reason in plain words
+  and **Try again**, which runs the starting steps once more (the build
+  works it out again). A kept start that stops coming up is noticed when the
+  prototype starts, and the build works it out again, once.
 - A version's copy starts from origin's base branch, or from this
   computer's own when the project has no origin yet (a new project, a demo
   copy).
 - **The demo every prototype starts from** is named in `factory.json` as
   `prototype.demo`, a place in the project (`examples/acme` for Kobble's
   own factory): its parts set up, made-up data, a made-up person signed
-  in. Tinker is told where it is: what a change needs that the demo lacks
+  in. The build is told where it is: what a change needs that the demo lacks
   goes there, in the prototype's copy, so the build carries it and the next
   prototype starts with it (decision 0055).
 - **The factory keeps the prototype setup** (decision 0055). Once the
@@ -262,7 +280,7 @@ plugin …`, before the package manager's own lines) is its reason
   on since its branch was cut, main is merged into the branch before the
   prototype starts or starts again, as the builder brings in main before
   its checks. It is a merge, never a rebase, so no version already shown
-  changes its history; the merge is pushed like a version. While Tinker
+  changes its history; the merge is pushed like a version. While Doodle
   changes the prototype or a persona tests it, it waits in their line, on
   its own, and the prototype starts again on it once merged. A merge that
   clashes is given up: the prototype starts on its branch as it is, and
@@ -270,48 +288,18 @@ plugin …`, before the package manager's own lines) is its reason
   not tried again until it moves on. Both are in the usage log
   (`main-brought-in`, `main-not-brought-in`; `main-catch-up.ts`;
   [decision 0035](../../decisions/0035-prototypes-start-on-the-newest-main.md)).
-- When a prototype cannot be made, Tinker's message says so in plain
+- When a prototype cannot be made, Doodle's build message says so in plain
   words, and Doodle hears why with the team's next words: it never says
-  Tinker is still on it, and offers to make it again or hand off from the
+  it is still on it, and offers to make it again or hand off from the
   agreed picture.
-- A restart of the factory while Tinker is at work does not lose the
-  prototype: what Tinker was asked and its conversation are saved beside
-  the copy as it starts, and when the factory starts again it picks Tinker
-  up in the same copy and conversation, told to look at its uncommitted
-  edits and carry on (`cut-off.ts`); what was asked of Tinker while a
+- A restart of the factory while Doodle builds does not lose the
+  prototype: what the build was asked and its conversation are saved beside
+  the copy as it starts, and when the factory starts again it picks the
+  build up in the same copy and conversation, told to look at its uncommitted
+  edits and carry on (`cut-off.ts`); what was asked of the build while a
   persona tested the prototype is kept on the board and made then too
   (`test-wait.ts`).
-- **History.** Every version is kept with the prototype on the board (its
-  `history`, oldest first, the newest 60): each Tinker run (a commit on its
-  branch: when, what was asked, Tinker's own line), each choice of a variant
-  over the others (a note, no commit), and each going back. A version keeps
-  what the board said of the prototype then (its name, variants, page and
-  states) and the version it was made on (`on`).
-- **Go back** makes an earlier version (an older idea, or one of an
-  idea's changes) the prototype
-  again, as a new version on top: the old version's files become a new
-  commit on the branch (`git read-tree` of its commit, then committed and
-  pushed), so every later version stays and can be gone back to as well.
-  The board's record of the prototype (its variants too) is as it was
-  then, the version's pictures are the new one's, and a prototype that ran
-  is started again on it. Going back waits like any work of Tinker's: while
-  Tinker is on the prototype it is next in line, on its own (changes asked
-  before it are made first, together; those after it, after); while a
-  persona tests it, it waits for the test to end (`test-wait.ts`). It is
-  never handed to Tinker (`history.ts`, `version-keeping.ts`,
-  `going-back.ts`; [decision 0030](../../decisions/0030-variants-as-boxes-versions-go-back-on-top.md)).
-- **Doodle and the Expert know the current version and the ideas**: the
-  board they read says, for each prototype, which version is current (and
-  when the team went back to an earlier one), its history in short lines
-  (`prototype-words.ts`), and its ideas: the ones the team went on from
-  and the one or ones live now, each with its number of changes
-  (`lane-words.ts`).
-- A variant chosen and a version gone back to are in the usage log
-  (`variant-chosen`, `version-restored`).
-- The branch is pushed to origin once committed, so a teammate's computer
-  opens it too; when it cannot be, the board says it is only on this
-  computer. **Open** runs it with the product's prototype command, beside
-  the others kept running; **Test** sends a persona to try it on that branch (a test of one day, [Testing](testing.md)).
+- **Versions, history and going back:** [Prototype versions](prototype-versions.md).
 
 A kit gives the prototype mode and the starter for a brand-new app. The React
 web app and Expo app starters have the prototype mode, the shared world's
@@ -354,7 +342,7 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 
 | Part       | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tinker     | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                                                                                      |
+| The build  | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `build-start.ts`, `build-line.ts`, `making.ts`, `cut-off.ts`, `maker-tools.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                                                   |
 | History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `phone-links.ts`, `phone-route.ts`                                                                                                                                                                                                       |
 | The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                                                                                                                                                                   |
 | The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -364,20 +352,22 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
 ## Checked and not checked
 
 Checked by tests: prototypes, their copies and states, versions, digging
-deeper, worlds, picking up a maker after a restart; kept ready
+deeper, worlds, picking up a build after a restart; one build at a time in
+an exploration and the chat refused while one runs
+(`one-build-at-a-time.test.ts`; the page's chat box in `chat-wait.test.ts`); kept ready
 (`prototype-keeper.test.ts`): started once made, kept running while open,
 the most recently used within the number at once, stopped once handed off,
 dropped or unused too long, started again after a restart and after a
 crash; copies taken away once finished or unused, never with changes or
 while in use (`copy-upkeep.test.ts`), and a failed start's reason and last lines on the card and for
 Doodle; the history, choosing a variant, going back (a new version with
-the old code, waiting for Tinker and for a test) and the board text with
+the old code, waiting for a build and for a test) and the board text with
 the current version (`prototype-history.test.ts`), each variant's phone
 (`variant-phones.test.ts`), the phone following the board: its address
 with the link, opened, asked, switched, an ended link
 (`phone-links.test.ts`) and let in by its code (`reach.test.ts`), the ideas in Doodle's words (`lane-words.test.ts`),
 a new idea asked with `change_prototype` (`exploration-versions.test.ts`), the newest main merged in before a
-start, waiting for Tinker, and a clash given up and said once
+start, waiting for a build, and a clash given up and said once
 (`main-catch-up.test.ts`), the history list (`history-rows.test.ts`),
 the ideas: small changes counted on their idea, a new idea beside it,
 keeping the new one or the old one, going back to an older idea as undo,

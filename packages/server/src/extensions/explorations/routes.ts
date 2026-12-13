@@ -12,12 +12,12 @@ import {
   type KobbleStore,
 } from "@software-factory/core";
 
-import type { Route } from "../../http.ts";
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
-import { FileAnswer } from "../../http.ts";
+import { FileAnswer, type Route } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
+import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
@@ -254,6 +254,7 @@ function readRoutes(
         personas: options.personas(),
         testing: options.testing(),
         expertThinking: talks.expert.thinking(exploration.id),
+        look: productLook(options.root),
       });
     },
   };

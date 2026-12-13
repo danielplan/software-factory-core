@@ -236,7 +236,7 @@ answers.
 ## What Doodle did, in the chat
 
 Doodle's words keep the steps it took between them, where they happened:
-each a small grey line in the language shown ("Asked Tinker to change the
+each a small grey line in the language shown ("Started changing the
 prototype", "Looked at the board"), three or more in a row folded into one
 line ("4 steps") that opens. They show while Doodle works and stay
 afterwards. The server keeps them in its words as `<!-- step: name -->`
@@ -254,15 +254,18 @@ the person's newest message, sent while the chat is open, settles near the
 top with the answer under it (`newest-own-turn.ts`): older ones never pull
 the thread back when something in it opens or grows.
 
-The chat is a group chat: the team, Doodle and **Tinker**, who posts its
-own messages about the prototypes it makes ([prototypes](prototypes.md)).
-Each message says who said it (`from`: `you`, `kobold` for Doodle,
-`tinker`); Tinker's carries its job (the prototype, make or change, working,
-done, does not start or failed, since when, how long it took, what is next
-in line), kept in `conversation.md` in a comment before its words. Another
-member joins the same way. What Tinker says while Doodle answers shows after
-Doodle's answer. Once a job is done, Tinker's message shrinks to one quiet
-line ("Tinker changed prototype A · 13 s", no bubble) that shows the
+The chat is a group chat: the team, Doodle and the Expert. Doodle also
+posts its own messages about the prototypes it builds
+([prototypes](prototypes.md)), in the first person ("I'm building the
+prototype…", "I made…"). Each message says who said it (`from`: `you`,
+`kobold` for Doodle's answers, `tinker` for Doodle's build messages: the
+old name is kept so older conversations keep reading, and the page shows
+them as Doodle's). A build message carries its job (the prototype, make or
+change, working, done, does not start or failed, since when, how long it
+took, what is next in line), kept in `conversation.md` in a comment before
+its words. Another member joins the same way. A build message posted while
+Doodle answers shows after the answer. Once a job is done, the build message
+shrinks to one quiet line ("Doodle changed prototype A · 13 s", no bubble) that shows the
 prototype on the board when pressed: the change is there to see, so its
 last words (files, code) stay out of the chat. When it could not, it says
 so in a full message with its words. A quiet line in the chat shows its
@@ -279,8 +282,8 @@ WebP up to 3.7 MB go, at most six a message. They are kept in the
 exploration's `pictures/` folder, their names with the message in
 `conversation.md` (`<!-- pictures: [...] -->`). Doodle is told their paths
 with the words, reads them to see them, and says in words what one shows
-when a change for Tinker comes from it, since Tinker works in its own copy
-(`chat-pictures.ts`).
+when a change to a prototype comes from it, since the build works in its
+own copy (`chat-pictures.ts`).
 
 ## While Doodle reads
 
@@ -307,9 +310,9 @@ The Factory's step list for developers keeps its full details; only what the
 team sees while Doodle works is in everyday words, never "code", "files",
 "page" or "description".
 
-Tinker's line while it makes a prototype is sorted the same way: the run keeps
-the kind of the maker's last action (`doing`, next to the raw `activity` the
-kobold who talks with the team reads), and the board card words it.
+The build's line while Doodle makes a prototype is sorted the same way: the run keeps
+the kind of the build's last action (`doing`, next to the raw `activity`
+Doodle reads when it talks with the team), and the board card words it.
 
 When Doodle really stops (Claude Code failed or was cut off), the chat says
 why in a red line, in plain words and in the language shown (`stopWords` in
@@ -320,64 +323,29 @@ no words yet it is Doodle's first look again.
 
 ## Quick questions in the chat
 
-The chat's question box checks that the team and Doodle are on the same
-page, and asks the open question of a drawing on the board; decisions are
-drawn on the board first, the open spot marked
-([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
-narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
-
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
-  right?", which of two or three readings of their own words they meant,
-  a fact only they know, whether to go on, or a drawing's open question
-  (several to tick when more than one can go in). Two kinds: **answers**, a question
-  with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it and an icon for each from a short list of
-  plain words, `ASK_ICONS`; one is picked, several only when the question
-  asks for more), the question shown above them (Doodle does not repeat
-  it in its message), the answers one per row in one quiet group, 1 to 4 picking a
-  row while nobody writes, with one to pick **Own words…** as the last row,
-  written right there and sent as a message; with several, the ticked
-  ones are sent together, or **None of these**; and **confirm**, a statement on a light
-  tint under "Is this right?", with **Yes, that's it** and **Change
-  it** (the cursor goes to the chat's box); once confirmed, the statement
-  stays quietly above "Answered"
-  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
-  or with more answers than that is refused, so Doodle says it again.
-- **On the board**: choices between ways the product could go, with
-  their trade-offs; decisions worth seeing again at hand-off; what the
-  Expert checks against; prototypes, diagrams, the plan; numbers that
-  belong to the product (a slider).
-- **A tap is the person's own message** ("Who it's for: When to refill",
-  "Yes, that's it", in their language), so the chat, `conversation.md`,
-  Doodle's memory and the usage log stay plain words
-  (`POST /api/kobble/explorations/answer`). The question then folds to a
-  quiet "Answered" (what was picked is their message under it) and cannot
-  be answered twice, also when the person writes something else instead.
-- **In a voice call** the same question is answered by voice
-  (`lib/voice/heard-choice.ts`, `voice-answer.ts`): Doodle says its words,
-  then the answers short at the end ("Fuel soon, Next refill or Something
-  wrong?"; a statement with "Is this right?"); the numbers always show;
-  while the person speaks, the answer whose words they say lights up (else
-  the place they name, "the second", "die dritte"); when they stop, a
-  clear answer is sent as the tap, a yes confirms, and anything else goes
-  as their own words. Tapping still works during a call
-  ([decision 0046](../../decisions/0046-quick-questions-by-voice.md)).
-- **Kept with the conversation**: the question rides on Doodle's message
-  in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
-  reload, open or folded. It is put under the answer of the turn that
-  asked it once the turn is over; an answer that said nothing else says
-  the question. A turn that fails drops it.
-- **For the study**, the usage log records each question shown
-  (`ask-shown`) and how it was answered (`ask-answered`: what was picked,
-  or own words).
+Doodle's quick questions, and how one question waits at a time: [Quick questions in an exploration](exploration-questions.md).
 
 ## The prototype
 
-When the idea changes a screen, Doodle asks **Tinker**, its helper, for a
-prototype in the real app: one lane on the board that shows ideas, not
+When the idea changes a screen, Doodle builds a prototype in the real app
+([decision 0077](../../decisions/0077-doodle-builds-the-prototypes-itself.md)): one lane on the board that shows ideas, not
 every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
+
+- **The chat waits while Doodle builds.** While a prototype of the
+  exploration is being made or changed, or waits its turn, the server
+  refuses a new chat message (`POST /api/kobble/explorations/say`) with
+  "Doodle is building the prototype; you can write again once it is
+  ready.", and the page shows that line in place of the chat box, once
+  Doodle's own answer has finished being written. The Expert, the
+  quick-question taps and the board's actions are not locked.
+- **One prototype at a time.** In one exploration, builds run one after
+  another, never side by side (`build-line.ts`, started through
+  `build-start.ts`). A build asked while another runs shows as "Waiting for
+  the prototype being built" and starts by itself, in the order asked;
+  Doodle is told "you build one at a time: prototype X is next in line".
+  Explorations do not wait for each other.
 
 Doodle keeps the idea in view while it changes:
 
@@ -389,23 +357,23 @@ Doodle keeps the idea in view while it changes:
 - **A conversation, one step at a time**
   ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
   Each answer of Doodle's does one thing: one question, or one thing
-  shown on the board with a question about it, or one prototype handed
-  to Tinker. It asks what changes what gets built before it builds, asks
+  shown on the board with a question about it, or one prototype it
+  starts building. It asks what changes what gets built before it builds, asks
   in the chat rather than with a choice on the board (a choice is for two
   really different ways to compare), and asks nothing in the answer that
-  hands a prototype to Tinker.
-- **A follow-up once Tinker is done**
+  starts a build.
+- **A follow-up once a build is done**
   ([decision 0053](../../decisions/0053-doodle-follows-up-once-tinker-is-done.md)).
-  When Tinker has made or changed a prototype, the Expert has looked
+  When Doodle's build has made or changed a prototype, the Expert has looked
   without raising a point, and nothing else is going on, Doodle takes one
-  short turn of its own (`after-tinker.ts`): the one question the build
+  short turn of its own (`after-build.ts`): the one question the build
   still needs answered, or, when it judges nothing is missing, that it is
   ready to hand off (`wrap_up`).
 
 ## The Expert
 
 The **Expert** is one member of the exploration's group chat, beside the
-team, Doodle and Tinker
+team and Doodle
 ([decision 0025](../../decisions/0025-one-expert-in-the-group-chat.md),
 which replaced the reviewers of decision 0024). It looks at three areas
 together: **product** (does the concept hold together and make sense:
@@ -485,7 +453,7 @@ Expert can be split again later.
   "@Expert", its answer is a short message quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
-  Tinker (`chat-news.ts`). **Teaching stays with Doodle**: when a point
+  what its builds did (`chat-news.ts`). **Teaching stays with Doodle**: when a point
   depends on an idea the team may not know, Doodle explains it on the board
   with a concept card (`explain_concept`), not the Expert.
 - **Looking.** Each look is a Claude Code conversation of its own,
@@ -518,12 +486,12 @@ Expert can be split again later.
   ([0056](../../decisions/0056-personas-try-prototypes-later.md)): the board
   has no button for it. The path stays in the server: a test asked of a
   prototype (the `test` board action) runs the exploration's first persona
-  through Testing; a persona and Tinker never work on the same prototype at
-  once: whatever Tinker is asked meanwhile (a change, a variant added, digging
+  through Testing; a persona and a build never work on the same prototype at
+  once: whatever build is asked meanwhile (a change, a variant added, digging
   deeper, a variant kept, more options of its choice, going back to an
   earlier version) waits until the test
   is done, then starts by itself (`test-wait.ts`), in the order it was
-  asked: one watcher a prototype, so the first asked starts Tinker and the
+  asked: one watcher a prototype, so the first asked starts a build and the
   others wait in line behind it. What waits is kept with the prototype on
   the board (its `held`), so a restart of the factory does not lose it:
   when the factory starts again it starts at once if the test is over, or

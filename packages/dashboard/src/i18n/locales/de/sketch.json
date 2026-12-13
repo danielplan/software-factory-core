@@ -1,0 +1,44 @@
+{
+  "forms": {
+    "storyboard": "Storyboard",
+    "timeline": "Zeitleiste",
+    "rules": "Regeln",
+    "message": "Was sie lesen",
+    "screen": "Bildschirm",
+    "before-after": "Vorher und nachher",
+    "data": "Was es speichert",
+    "play": "Durchspielen",
+    "screens": "Bildschirme"
+  },
+  "when": "Wenn",
+  "then": "Dann",
+  "open": "Noch offen",
+  "before": "Jetzt",
+  "after": "Danach",
+  "new": "neu",
+  "step": "Schritt {{at}} von {{of}}",
+  "next": "Weiter",
+  "back": "Zurück",
+  "again": "Nochmal",
+  "from": "Von: {{who}}",
+  "to": "An: {{who}}",
+  "search": "Suchen",
+  "looksRight": "Passt so",
+  "agreed": "Abgestimmt",
+  "part": {
+    "tryIt": "Ausprobieren",
+    "done": "Fertig",
+    "back": "Zurück",
+    "next": "Weiter",
+    "sent": "Gesendet",
+    "screenOf": "Bildschirm {{at}} von {{of}}"
+  },
+  "way": {
+    "tag": "Weg {{way}}",
+    "pick": "Diesen Weg nehmen",
+    "picked": "Gewählt",
+    "notPicked": "Nicht gewählt",
+    "show": "Zeigen",
+    "hide": "Ausblenden"
+  }
+}

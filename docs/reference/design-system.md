@@ -93,7 +93,7 @@ The kobolds and the personas are drawn as kobolds
 head, two eyes, and a hat. Each of Kobble's kobolds wears the hat of its job
 (`packages/dashboard/src/lib/kobolds.ts`): Sprocket, the support kobold, its
 blue floppy cap (it carries the factory's kobold name when the team gave
-one); Doodle, the explorer, a beret; Tinker, Doodle's helper, a toque;
+one); Doodle, the explorer, a beret;
 Bolt, the builder, a trucker cap; Mimic, the tester, a cap; Sieve, the
 sorter, headphones. A persona has a hat (phones, toque, cap or beret) and a colour
 (pink, amber, blue, teal, violet, green or slate), each a tile, a skin and a

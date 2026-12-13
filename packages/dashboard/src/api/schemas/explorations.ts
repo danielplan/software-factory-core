@@ -155,8 +155,8 @@ const versionRunSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<ServedRun>;
 
-// A message of the exploration's group chat: the team's, Doodle's,
-// Tinker's, which carries its job, or the Expert's, which carries its
+// A message of the exploration's group chat: the team's, Doodle's, a build
+// message of Doodle's (kept as "tinker"), which carries its job, or the Expert's, which carries its
 // point (or the point it answers), or the line that it changed things on the
 // board; Doodle's may carry a quick question.
 const saidSchema = z.object({
@@ -172,7 +172,7 @@ const saidSchema = z.object({
   pictures: z.array(z.string()).optional(),
 });
 
-// The conversation with the kobold, and Tinker.
+// The conversation with the kobold, its builds and the Expert.
 const talkSchema = z.object({
   messages: z.array(saidSchema),
   writing: z.string().nullable(),
@@ -212,6 +212,7 @@ export const explorationPageSchema = z.object({
   expert: z.object({ jumpsIn: z.boolean(), thinking: z.boolean() }),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
+  look: z.record(z.string(), z.string()).default({}),
 }) satisfies z.ZodType<ServedPage>;
 
 export type ExplorationsView = z.infer<typeof explorationsViewSchema>;

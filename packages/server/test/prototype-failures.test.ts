@@ -17,7 +17,7 @@ test("the kobold hears that a prototype could not be made, and not to say it is 
   const words = failedNote("A", "git worktree failed: invalid reference");
   assert.match(
     words,
-    /^could not finish prototype A, so there is no new preview/,
+    /^you could not finish prototype A, so there is no new preview/,
   );
   assert.match(words, /invalid reference/);
   assert.match(words, /never say it is still being made/);

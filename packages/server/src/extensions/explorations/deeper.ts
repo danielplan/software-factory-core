@@ -78,7 +78,7 @@ export function addDeeperTool(
     "dig_deeper",
     {
       description:
-        "When the team has picked one variant and wants to go further in that direction: keep that variant as the base, take the others off, and add only as many new variants as there are really different refinements of the kept one (one is fine, at most three), each in a detail (wording, layout, what is shown first). One maker run. Say in one line what you started.",
+        "When the team has picked one variant and wants to go further in that direction: keep that variant as the base, take the others off, and add only as many new variants as there are really different refinements of the kept one (one is fine, at most three), each in a detail (wording, layout, what is shown first). One build of yours (the chat waits until it is ready). Say in one line what you are building.",
       inputSchema: {
         prototype: z.string().describe("The prototype (A, A2 …)."),
         keep: z.string().describe("The variant to keep (its letter)."),
@@ -90,7 +90,7 @@ export function addDeeperTool(
                 .string()
                 .min(1)
                 .describe(
-                  "How it refines the kept variant, complete enough for the maker.",
+                  "How it refines the kept variant, complete enough to build from.",
                 ),
             }),
           )
@@ -112,7 +112,7 @@ export function addDeeperTool(
     "keep_variant",
     {
       description:
-        "When the team has picked one option of a choice whose options are a prototype's variants: that variant becomes the prototype's new baseline and the other variants go, from the board and from its code. The choice stays on the board, marked decided. One short maker run. Say in one line what you started.",
+        "When the team has picked one option of a choice whose options are a prototype's variants: that variant becomes the prototype's new baseline and the other variants go, from the board and from its code. The choice stays on the board, marked decided. One short build of yours (the chat waits until it is ready). Say in one line what you are building.",
       inputSchema: {
         prototype: z.string().describe("The prototype (A, A2 …)."),
         keep: z.string().describe("The variant picked (its letter)."),

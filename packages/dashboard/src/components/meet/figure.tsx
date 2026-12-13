@@ -5,7 +5,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 
 import { KoboldHead } from "@/components/kobold-face";
-import type { Member, TeamId } from "@/lib/kobolds";
+import type { Member, KoboldId } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
 const INK = "#1b2236";
@@ -62,32 +62,6 @@ function ExplorerProp({ color }: Readonly<{ color: string }>) {
           strokeLinecap="round"
         />
         <path d="M37 35 l-1.8 1.8" stroke={INK} strokeWidth={1.4} />
-      </g>
-    </>
-  );
-}
-
-function MakerProp() {
-  return (
-    <>
-      <rect x={30} y={38} width={13} height={4} rx={1} fill="#c9a77d" />
-      <circle className="meet-spark" cx={32} cy={36} r={1.4} fill="#ffc94d" />
-      <g className="meet-hammer" style={{ transformOrigin: "42px 38px" }}>
-        <path
-          d="M42 38 L37 27"
-          stroke="#8a6a4a"
-          strokeWidth={2}
-          strokeLinecap="round"
-        />
-        <rect
-          x={32}
-          y={24}
-          width={9}
-          height={4.2}
-          rx={1}
-          fill="#667085"
-          transform="rotate(-20 36 26)"
-        />
       </g>
     </>
   );
@@ -163,9 +137,8 @@ function SupportProp({ color }: Readonly<{ color: string }>) {
   );
 }
 
-const PROPS: Partial<Record<TeamId, (color: string) => ReactNode>> = {
+const PROPS: Partial<Record<KoboldId, (color: string) => ReactNode>> = {
   explorer: (color) => <ExplorerProp color={color} />,
-  maker: () => <MakerProp />,
   builder: (color) => <BuilderProp color={color} />,
   sorter: (color) => <SorterProp color={color} />,
   support: (color) => <SupportProp color={color} />,

@@ -204,7 +204,10 @@ test("a change asked while Tinker works is next in line, never a second run on t
     // One turn of Doodle's, once Tinker has nothing left to do.
     while (factory.seen.length < 4)
       await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.match(factory.seen[3]?.prompt ?? "", /Tinker is done and nobody/);
+    assert.match(
+      factory.seen[3]?.prompt ?? "",
+      /Your build is done and nobody/,
+    );
     const page = await factory.settled("X-1");
     assert.deepEqual(
       page.talk.messages.slice(-5).map((one) => one.from),

@@ -60,7 +60,7 @@ targets are faster to hit.", "link": "https://…"}`, its name and words
   the word Full", "I'd split the order flow into two diagrams", "I'd change
   the prototype so full slots say Full"; at most 140 letters). It must be
   concrete and within what you can do: add or change a note, a diagram or a
-  choice on the board, or change the prototype through Tinker. When there is
+  choice on the board, or change the prototype through Doodle. When there is
   nothing like that to do (a worry, a question, something only the team can
   decide), leave `change` out: the point is then a remark, and the team can
   only leave it or ask why;

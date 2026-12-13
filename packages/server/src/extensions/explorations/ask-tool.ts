@@ -77,7 +77,7 @@ export function addWrapTool(server: McpServer, on: AskTool): void {
   server.registerTool(
     "wrap_up",
     {
-      description: `Where things stand, once everything has settled: Tinker is done, the Expert has looked, and nothing is waiting for an answer. Use it once then, not after every step. Your message says in one line that the prototype has what was agreed and how many things are still open; open lists them (at most ${String(WRAP_LIMITS.open)}, a few words each): the plan's lines still only proposed, and anything the Expert raised that is not decided. next is one line on what they can do now (look at it on the phone, send it to be built, or tell you what to change). The page shows Send it to be built, Show on my phone and Check the plan under it.`,
+      description: `Where things stand, once everything has settled: your build is done, the Expert has looked, and nothing is waiting for an answer. Use it once then, not after every step. Your message says in one line that the prototype has what was agreed and how many things are still open; open lists them (at most ${String(WRAP_LIMITS.open)}, a few words each): the plan's lines still only proposed, and anything the Expert raised that is not decided. next is one line on what they can do now (look at it on the phone, send it to be built, or tell you what to change). The page shows Send it to be built, Show on my phone and Check the plan under it.`,
       inputSchema: {
         open: z
           .array(z.string().min(1).max(WRAP_LIMITS.line))
@@ -100,7 +100,9 @@ export function addResultTool(server: McpServer, on: AskTool): void {
     {
       description: [
         "What you'll get, before a hand-off (decision 0075): the card the team sees in the chat with the expected result and the choices that would change it.",
-        "Use it when the plan has lines that shape what the person sees or gets and are still only proposed (write_card with shapes true; at most three), before hand_off: the hand-off waits until the team pressed Looks right on it.",
+        "Use it when the plan has lines that shape what the person sees or gets and are still only proposed (write_card with shapes true; at most three), as the last step before a hand-off: the hand-off waits until the team pressed Looks right on it.",
+        "When the change has screens, only once the team has tried a prototype: before that it is refused, and you offer the prototype instead.",
+        "Looks right agrees the picks, nothing more: it is not a yes to hand off. After it, say what comes next in one line and hand off only when the team says so (or presses Hand off).",
         `result is ${String(RESULT_LINES.min)} to ${String(RESULT_LINES.max)} short lines, in the product's own words: what the person will see and be able to do when it is done (not the plan, not how it is built).`,
         "The picks under it are those lines of the plan, with your pick and why, shown for you; do not write them here.",
         "Refused when no line shapes the outcome: then say the result in your words and hand off.",

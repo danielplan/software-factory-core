@@ -1,7 +1,7 @@
 // The Expert in the exploration's chat: one member who looks at product,
 // screens and tech together (guide expert.md). It jumps in by itself only at
 // the moments that matter, at most once per moment: a new prototype made, a
-// change that is a new screen, layout or step (Tinker's bigger path), a tech
+// change that is a new screen, layout or step (Doodle's bigger path), a tech
 // choice drawn, the team asking to hand off; never after a small fix. Then
 // it posts at most one point, the one the team would regret not hearing,
 // resting on a rule from its rulebooks (no rule, no point), with what it
@@ -11,7 +11,7 @@
 // it on the team's word. It waits while Doodle answers and posts once the
 // chat is quiet; Doodle takes no turn for it, hearing of it with the team's
 // next words. With "jumps in" off it only answers when asked. Doodle's turn
-// after Tinker waits for its look (`afterLook`) and is not taken when it
+// after Doodle waits for its look (`afterLook`) and is not taken when it
 // raised a point: the team answers that first.
 
 import { randomUUID } from "node:crypto";
@@ -80,12 +80,12 @@ export class ExpertInChat {
     return this.looking.has(id);
   }
 
-  // The next change Tinker makes to the prototype is a bigger one.
+  // The next change Doodle makes to the prototype is a bigger one.
   biggerNext(id: string, key: string): void {
     this.bigger.add(`${id}/${key}`);
   }
 
-  // Tinker is done with a prototype: a new one is a moment, and so is a
+  // Doodle is done with a prototype: a new one is a moment, and so is a
   // bigger change; a small change (a fix) is not.
   tinkerDone(id: string, key: string, act: TinkerJob["act"]): void {
     if (act === "make") {
@@ -103,6 +103,9 @@ export class ExpertInChat {
     const store = this.on.store();
     if (!expertSettingsOf(store).speakUp) return;
     if (store.get("explorations", id)?.status !== "exploring") return;
+    // While a question waits for the team, it does not jump in: one voice
+    // at a time. The team can still ask it (@Expert).
+    if (questionWaiting(this.on.talk(id))) return;
     const key = `${id}/${once}`;
     if (this.seen.has(key) || this.looking.has(id)) return;
     this.seen.add(key);
@@ -265,4 +268,11 @@ function prototypeOf(
 ): string | undefined {
   if (thing?.kind === "prototype") return thing.key;
   return "prototype" in moment ? moment.prototype : undefined;
+}
+
+// A quick question in the chat that the team has not answered yet.
+function questionWaiting(talk: Talk): boolean {
+  return [...talk.messages, ...talk.after].some(
+    (one) => one.ask !== undefined && !one.ask.answered,
+  );
 }
