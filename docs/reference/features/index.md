@@ -23,7 +23,7 @@ checked and what is open. Test files named without a folder are in
 | [What you'll get](what-you-will-get.md)                         | Before a hand-off, the expected result and the few choices that change it, with one press      | Explorations   | `/explore/<id>`     |
 | [The Expert does its point](expert-does.md)                     | Do it, the Expert's own changes on the board, their label, Keep and Undo                       | Explorations   | `/explore/<id>`     |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                               | Explorations   | `/explore/<id>`     |
-| [Prototypes and made-up worlds](prototypes.md)                  | Tinker, variants and states, the shared made-up data                                           | Explorations   | `/explore/<id>`     |
+| [Prototypes and made-up worlds](prototypes.md)                  | Doodle's building, variants and states, the shared made-up data                                | Explorations   | `/explore/<id>`     |
 | [Signals](signals.md)                                           | The live app, tests and feedback as signals; the "already" check; Fix, Explore                 | Signals        | `/signals`          |
 | [Personas](personas.md)                                         | The real kinds of customer the app is for                                                      | Personas       | `/personas`         |
 | [Testing](testing.md)                                           | Mimic living a few days in the app as one persona                                              | Testing        | `/testing`          |

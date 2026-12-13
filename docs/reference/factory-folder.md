@@ -54,7 +54,7 @@ project's root to the pages of the knowledge base that describe its
 components, colours, words and layouts, and to a style file whose CSS
 variables (the ones set on `:root`, not those inside a media query) are its
 design tokens. Doodle's instructions carry the pages (each with its title)
-and the tokens at every turn, and the prototype maker is told to read them
+and the tokens at every turn, and Doodle, building a prototype, is told to read them
 before it builds, so drawings and prototypes look like the product without
 searching for it. Without `design`, the usual places are looked in:
 pages of `docs/` called `design*`, and pages in a `ui/`, `brand/` or

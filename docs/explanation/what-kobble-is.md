@@ -17,7 +17,7 @@ an area of Kobble, brought by an [extension](how-kobble-is-built.md).
 
 ```mermaid
 flowchart LR
-  S[Signals<br/>what was heard] --> E[Explorations<br/>Doodle and Tinker]
+  S[Signals<br/>what was heard] --> E[Explorations<br/>Doodle]
   E -->|hand-off: a card in To do| F[Factory board<br/>Bolt builds]
   F -->|pull request| R[Review<br/>the team]
   R -->|merged| L[Releases<br/>numbers and notes]
@@ -28,7 +28,7 @@ flowchart LR
    board, and what personas find while living a few days in the app. Each signal is
    a bug, an idea or a question. See [Signals](../reference/features/signals.md).
 2. **Explorations.** The team thinks an idea through with **Doodle**, the
-   explorer, on a whiteboard. **Tinker**, Doodle's helper, builds it as a
+   explorer, on a whiteboard. Doodle builds it too, in the same chat, as a
    prototype in the real app, with variants to click through. When the team
    agrees on one, Doodle hands it off. See
    [Explorations](../reference/features/explorations.md).

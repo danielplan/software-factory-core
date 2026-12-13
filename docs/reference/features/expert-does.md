@@ -14,7 +14,7 @@ labels what it did
 which replaces the hand-off of
 [0050](../../decisions/0050-the-expert-in-the-teams-flow.md)). The team
 never reads the plan: the Expert changes board things (notes, diagrams,
-choices) and asks Tinker for the prototype.
+choices) and asks Doodle to change the prototype.
 
 ## The journey
 
@@ -37,9 +37,10 @@ choices) and asks Tinker for the prototype.
    message (`checkScope` in `expert-work.ts`).
 4. **Its steps tick off** inside the same card: the point keeps `work`, a
    step per tool use (act, kind, name, thing, done), shown as "✓ Changed
-   note “Orders”". A change to a prototype stays open ("◌") until Tinker is
-   done or fails (`told.ts`); when Tinker could not make it, the step says so
-   ("⚠ Tinker could not change the prototype “…”", `failed` on the step), its
+   note “Orders”". A change to a prototype stays open ("◌") until Doodle's
+   build is done or fails (`told.ts`; `prototypeDone` also ends it when
+   Doodle's turn is over and built nothing); when Doodle could not make it,
+   the step says so ("⚠ Doodle could not change the prototype “…”", `failed` on the step), its
    label goes, and it is not counted as a change. The Expert never shows or
    proposes a plan edit.
 5. **Done.** The point shows **Done**, the chat gets one quiet line
@@ -48,11 +49,11 @@ choices) and asks Tinker for the prototype.
    does not redo it, and keeps the plan card in line. When the Expert needs
    input first it changes nothing: its words go under the point (a reply
    quoting it), the point stays open, and Do it can be pressed again. When
-   nothing was made (Tinker could not), the point also goes back to open, with
+   nothing was made (Doodle could not), the point also goes back to open, with
    no line in the chat, and Do it tries again; what an earlier try did stays.
 6. **A restart while it works.** Nothing is doing the point any more, so as
    the explorations start a point left on `doing` goes back to open, keeping
-   the steps already done (a step that waited for Tinker is dropped), or is
+   the steps already done (a step that waited for Doodle's build is dropped), or is
    done, with its quiet line, when all its steps were over
    (`expert-recover.ts`).
 
@@ -90,7 +91,7 @@ states `doing`, `done`, `undone`; `fix` still reads in older chats) and
 
 `expert-recover.test.ts` (a point left on doing), `expert-does.test.ts` (the turn's tools, scope refusal, labels, steps, the
 quiet line, what Doodle hears, Keep, Undo, undone, asking first, remarks,
-moved on), `expert-decides.test.ts` (Do it through Tinker, Tinker failing,
+moved on), `expert-decides.test.ts` (Do it through Doodle, Doodle failing,
 Why?, Leave it),
 `expert-in-flow.test.ts` and `expert.test.ts` (the point's change and
 preview). The page was walked by hand in the browser: there is no browser
