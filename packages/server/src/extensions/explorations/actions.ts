@@ -16,7 +16,7 @@ import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { PastBuild } from "../../plugs/work.ts";
-import { type PlanGap, planGap } from "./card.ts";
+import { openChoice } from "./choice-rules.ts";
 import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
 import {
   cardText,
@@ -30,11 +30,11 @@ import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
 import { handedOffCard } from "./hand-off-cards.ts";
 import type { OwnerCheck } from "../../cards/readiness.ts";
-import { Refused } from "../../refused.ts";
+import { NotFound, Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
   const exploration = store.get("explorations", id);
-  if (!exploration) throw new Refused(`There is no exploration “${id}”.`);
+  if (!exploration) throw new NotFound(`There is no exploration “${id}”.`);
   return exploration;
 }
 
@@ -167,11 +167,7 @@ export async function handOff(
   more: HandOffMore = {},
 ): Promise<HandedOff> {
   const exploration = open(store, id);
-  const agreed = madeToHandOff(
-    store.board(id),
-    more.unmade,
-    planGap(store.card(id)),
-  );
+  const agreed = madeToHandOff(store.board(id), more.unmade);
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
   // Split it: as its parts' cards at once, from the spec just written, even
@@ -269,11 +265,7 @@ async function specOf(
     },
     more.past,
   );
-  const now = madeToHandOff(
-    store.board(exploration.id),
-    more.unmade,
-    planGap(store.card(exploration.id)),
-  );
+  const now = madeToHandOff(store.board(exploration.id), more.unmade);
   if (agreedOf(now) !== agreedOf(agreed))
     throw new Refused(
       "What is agreed on the board changed while the spec was written: hand it off again.",
@@ -283,16 +275,18 @@ async function specOf(
 
 // The prototype handed off: the agreed one, with its variant when it has
 // several; none for a board without a prototype (or only ones never made).
-// The plan goes as the kobold wrote it, once Product, UI/UX and Tech each
-// say something and no line waits on the kobold; an exploration with no
-// plan at all (an older one) needs a choice picked on its board. Anything
-// else is refused, saying what is missing.
+// The plan goes as the kobold wrote it. Refused only while a choice is open
+// on the board (the team decides it first), or with several prototypes and
+// none agreed, saying what is missing.
 export function prototypeToHandOff(
   board: Board,
   unmade: string[] = [],
-  plan: PlanGap | null = "empty",
 ): Made | undefined {
-  heldByPlan(plan);
+  const open = openChoice(board);
+  if (open)
+    throw new Refused(
+      `${open.id} is still open: the team decides it on the board first.`,
+    );
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );
@@ -300,30 +294,7 @@ export function prototypeToHandOff(
   const agreed =
     made.find((one) => one.agreed) ?? (made.length === 1 ? made[0] : undefined);
   if (made.length > 0 && !agreed) throw agreeFirst(made);
-  if (agreed) return withVariant(agreed);
-  if (plan === "missing")
-    throw new Refused(
-      "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
-    );
-  if (plan === "empty" && !board.things.some(picked))
-    throw new Refused(
-      "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
-    );
-  return undefined;
-}
-
-// A plan line the team asked about that Doodle has not answered, or one
-// that shapes what the person gets and the team has not agreed (decision
-// 0075): the hand-off waits, with or without a prototype.
-function heldByPlan(plan: PlanGap | null): void {
-  if (plan === "questioned")
-    throw new Refused(
-      "Doodle has not answered what the team asked about in the plan yet.",
-    );
-  if (plan === "shaping")
-    throw new Refused(
-      "Lines that change what the person gets are still only proposed: show the team what they will get and these choices first (show_result), then hand off once they pressed Looks right.",
-    );
+  return agreed ? withVariant(agreed) : undefined;
 }
 
 // The agreed prototype, refused while its variant is still to be chosen.
@@ -335,15 +306,10 @@ function withVariant(agreed: Made): Made {
   return agreed;
 }
 
-// A choice the team picked.
-function picked(thing: Board["things"][number]): boolean {
-  return thing.kind === "choice" && thing.chosen !== null;
-}
-
 // No prototype agreed on: which to agree, or to have Doodle take them off.
 function agreeFirst(made: Made[]): Refused {
   return new Refused(
-    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): tell Doodle which one to build, or have Doodle take the others off the board.`,
+    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): the team says once which one to build, or none (from the plan); Doodle then agrees that one, or takes them all off the board.`,
   );
 }
 
@@ -351,9 +317,8 @@ function agreeFirst(made: Made[]): Refused {
 function madeToHandOff(
   board: Board,
   unmade: ((board: Board) => string[]) | undefined,
-  plan: PlanGap | null,
 ): Made | undefined {
-  return prototypeToHandOff(board, unmade ? unmade(board) : [], plan);
+  return prototypeToHandOff(board, unmade ? unmade(board) : []);
 }
 
 function agreedOf(made: Made | undefined): string {

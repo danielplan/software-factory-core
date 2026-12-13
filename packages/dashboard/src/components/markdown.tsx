@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import type { Components } from "react-markdown";
 import Shown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Link } from "react-router";
 
 // Text written in Markdown (a card on the board, its plan, what the factory
 // and the owner said): paragraphs, headings, bold, lists, links, code and
-// small tables, styled to sit in a panel. Links open in a new tab; pictures
+// small tables, styled to sit in a panel. Links open in a new tab, but one
+// to a page of Kobble (/settings) is a router link; pictures
 // and raw HTML are not shown. `inline` keeps it in the line it sits in (a
 // row, a chip, a clamped preview): paragraphs, headings and list items
 // become words with a space after them.
@@ -27,20 +29,23 @@ export function Markdown({
   return <div className="grid gap-2">{shown}</div>;
 }
 
+const LINK =
+  "font-medium text-primary underline underline-offset-2 transition-colors hover:text-primary/80";
+
 const PARTS: Components = {
   strong: ({ children }) => (
     <strong className="font-semibold">{children}</strong>
   ),
-  a: ({ children, href }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="font-medium text-primary underline underline-offset-2 transition-colors hover:text-primary/80"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ children, href }) =>
+    href?.startsWith("/") && !href.startsWith("//") ? (
+      <Link to={href} className={LINK}>
+        {children}
+      </Link>
+    ) : (
+      <a href={href} target="_blank" rel="noreferrer" className={LINK}>
+        {children}
+      </a>
+    ),
   ul: ({ children }) => (
     <ul className="grid list-disc gap-1 pl-5 marker:text-muted-foreground">
       {children}

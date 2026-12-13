@@ -157,8 +157,7 @@ function Strip({
   onCheck,
 }: Readonly<{ page: ExplorationPage; onCheck: () => void }>) {
   const t = useTranslation().t;
-  const ready =
-    handOffMissing(page.board.things, page.unmade, page.card) === null;
+  const ready = handOffMissing(page.board.things, page.unmade) === null;
   return (
     <button
       type="button"

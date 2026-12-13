@@ -47,7 +47,7 @@
   needed a new rule for Doodle, new words for the page and a rule for the
   builder, and each commit was refused until the new part went where there
   was room. Keep: a new guide in a file of its own
-  (`packages/skills/guides/show-what-you-get.md`, read beside the coach's),
+  (a guide beside the coach's),
   new words in an area with room (`chat.json`), and a moved part in a
   sibling file linked from its page. Look at the sizes before writing.
 - **The push ran the checks again, and the owner's data hid why.** Two cards
@@ -96,3 +96,10 @@
   process finds the holder alive and waits, which is right, so the claim is
   always removed in a `finally`, and an empty claim older than 30 seconds
   (the holder stopped between making and writing it) is taken over.
+- **Undo a file from the branch's base, never from `main`.** A card's copy
+  can be behind the local `main`; `git checkout main -- <file>` then brings
+  in other cards' changes and breaks the type check far from the file. Take
+  the old version from the commit the branch started at. A file that cannot
+  grow (a migrations file at its line limit, a test file over 400 lines)
+  gets the new code in a file of its own, and the old helpers move out
+  beside it ([card 468](../../../runs/issue-468-each-factory-names-its-design-pages.md)).

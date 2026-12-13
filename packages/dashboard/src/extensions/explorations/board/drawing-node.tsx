@@ -1,9 +1,10 @@
-// A drawing Doodle put on the board: the open question drawn in one of a few
+// A drawing Doodle put on the board: HTML or SVG drawn freely, in a
+// sandboxed frame (drawing-html.tsx); older boards also have the fixed
 // forms (a storyboard, a timeline, rules, a message, a screen or a few,
-// before and after, the data kept, a play-through), drawn with pictograms
-// where it helps, and the spots still open marked quietly in place. The board is
-// only clicked: "Looks right" in its bar, said to Doodle at once; Doodle
-// asks an open spot's question in the chat's question box.
+// before and after, the data kept, a play-through), still drawn here. The
+// spots still open are marked quietly in place, an open spot's answers can
+// be tapped. The board is only clicked: "Looks right" in its bar (or Pick
+// this way, for one of a few ways), said to Doodle at once.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { PartPick, type PartPicked } from "./drawing-part";
 import { Aside, WayPick } from "./drawing-way";
+import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
@@ -73,6 +75,13 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
 
 function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
   switch (drawing.form) {
+    case "html":
+      return (
+        <>
+          <HtmlDrawing html={drawing.html} tokens={drawing.tokens} />
+          <SpotAnswers html={drawing.html} />
+        </>
+      );
     case "storyboard":
       return (
         <ol

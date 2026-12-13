@@ -45,27 +45,35 @@ test("an agreed prototype of one way only is ready", () => {
   assert.equal(handOffMissing([prototype({ agreed: true })]), null);
 });
 
-test("without a prototype, the plan needs Product, UI/UX and Tech; with no plan, a picked choice", () => {
-  const line = (text: string) => ({ id: "l-1", text, agreed: false });
-  const card = {
-    product: [line("Reminders")],
-    uiux: [],
-    tech: [],
-    testing: [],
-  };
-  assert.equal(handOffMissing([], [], null), "something");
+test("only a choice still open on the board holds the hand-off back, never the plan", () => {
+  assert.equal(handOffMissing([]), null);
   assert.equal(
-    handOffMissing([thing({ kind: "choice", chosen: "A" })], [], null),
-    null,
+    handOffMissing([thing({ kind: "choice", chosen: null })]),
+    "choice",
   );
-  assert.equal(handOffMissing([], [], card), "plan");
-  const full = { ...card, uiux: [line("A switch")], tech: [line("A check")] };
-  assert.equal(handOffMissing([], [], full), null);
-  const asked = { ...full, tech: [{ ...line("A check"), questioned: true }] };
+  assert.equal(handOffMissing([thing({ kind: "choice", chosen: "A" })]), null);
+  // Also with an agreed prototype: the team decides the choice first.
   assert.equal(
-    handOffMissing([prototype({ agreed: true })], [], asked),
-    "questioned",
+    handOffMissing([
+      prototype({ agreed: true }),
+      thing({ kind: "choice", chosen: null }),
+    ]),
+    "choice",
   );
+});
+
+test("a choice answered in its own way is open until it is answered", () => {
+  const open = (mode: string, fields: object = {}) =>
+    handOffMissing([thing({ kind: "choice", chosen: null, mode, ...fields })]);
+  assert.equal(open("several"), "choice");
+  assert.equal(open("several", { picked: [] }), null);
+  assert.equal(open("scope"), "choice");
+  assert.equal(open("scope", { scope: { A: "now" } }), null);
+  assert.equal(open("order"), "choice");
+  assert.equal(open("order", { order: ["A", "B"] }), null);
+  assert.equal(open("amount"), "choice");
+  assert.equal(open("amount", { amount: { value: null } }), "choice");
+  assert.equal(open("amount", { amount: { value: 3 } }), null);
 });
 
 test("a prototype never made is left out, as the server leaves it out", () => {
@@ -77,36 +85,5 @@ test("a prototype never made is left out, as the server leaves it out", () => {
     ),
     null,
   );
-  assert.equal(
-    handOffMissing([prototype({ agreed: false })], unmade),
-    "something",
-  );
-});
-
-test("a line that shapes what the person gets, still proposed, waits for Doodle to show it", () => {
-  const line = (fields: { shapes?: boolean; agreed?: boolean }) => ({
-    id: "l-1",
-    text: "A line",
-    agreed: false,
-    ...fields,
-  });
-  const card = (uiux: ReturnType<typeof line>[]) => ({
-    product: [line({ agreed: true })],
-    uiux,
-    tech: [line({})],
-    testing: [],
-  });
-  const shaping = card([line({ shapes: true })]);
-  assert.equal(handOffMissing([], [], shaping), "shaping");
-  // Also with an agreed prototype: the plan's lines are shown first.
-  assert.equal(
-    handOffMissing([prototype({ agreed: true })], [], shaping),
-    "shaping",
-  );
-  // Agreed, or only internal: no question.
-  assert.equal(
-    handOffMissing([], [], card([line({ shapes: true, agreed: true })])),
-    null,
-  );
-  assert.equal(handOffMissing([], [], card([line({})])), null);
+  assert.equal(handOffMissing([prototype({ agreed: false })], unmade), null);
 });

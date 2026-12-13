@@ -27,7 +27,7 @@ To see Kobble run on its own factory:
 ## 2. Find where the change goes
 
 1. The [features index](../reference/features/index.md) says Releases is
-   brought by the Releases extension, at `#releases`. Its
+   brought by the Releases extension, at `/releases`. Its
    [page](../reference/features/releases.md) names the folders: the server's
    `packages/server/src/extensions/releases/` and the page's
    `packages/dashboard/src/extensions/releases/`.

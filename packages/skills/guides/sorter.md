@@ -14,6 +14,19 @@ open explorations, and the signals handled before with where they went.
 When you went through signals before, you also get the things already on
 the page (G-1, G-2 …, the first first): see "Things already there".
 
+## Where signals come from
+
+A signal's source says where it came from: the live app (`app`, `usage`,
+`errors`), a persona's test (`test`), the feedback board (`feedback`), or
+`backlog`: an open issue the team or other people left in the board's
+Backlog (a wish, a parked idea, a finding of a retrospective), shown with
+its number (`backlog, #41`): its first line is the issue's title, the rest
+its text. An issue is a signal like any other: put it together with other
+signals about the same thing, whatever their source. Never name an open
+card that is the issue itself: the open cards you are given leave out the
+Backlog's issues. Several issues in one thing are fine: the oldest becomes
+the card when it is handed off and the others are closed as moved into it.
+
 ## Things
 
 - Put signals together when one change answers them all: the same cause,

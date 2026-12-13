@@ -14,7 +14,7 @@ import { toolAnswer } from "../mcp.ts";
 import { type Button, type Press, pressButtons } from "./support-buttons.ts";
 
 // What a hand-off did, and where it takes the person (an address in the
-// page, #explore/X-3), if anywhere; or the exploration it starts in
+// page, /explore/X-3), if anywhere; or the exploration it starts in
 // Sprocket's own window (`join`), where the person plans it with Doodle
 // without leaving the page they are on.
 export type Done = { said: string; to?: string; join?: string };

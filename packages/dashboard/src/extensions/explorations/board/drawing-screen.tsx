@@ -90,9 +90,14 @@ function styleOf(look: Record<string, string>): CSSProperties {
   };
 }
 
-// A few screens in a row, the step between each pair on its arrow; or,
-// while the team tries it, one screen at a time, the parts that lead on
-// taking them to the next.
+// How wide a screen's column is in a row: a phone, or a computer screen.
+export const phoneWidth = 220;
+export const desktopWidth = 300;
+
+// A few screens in a row, the step between each pair on its arrow, each on
+// the device it says (the product's: a computer for a web app); or, while
+// the team tries it, one screen at a time, the parts that lead on taking
+// them to the next.
 export function ScreensFlow({
   screens,
 }: Readonly<{
@@ -122,9 +127,7 @@ export function ScreensFlow({
           setTrail(null);
         }}
       >
-        {screen && (
-          <ScreenSketch screen={{ ...screen, device: "phone" }} at={at} />
-        )}
+        {screen && <ScreenSketch screen={screen} at={at} />}
       </TryFlow>
     );
   }
@@ -144,8 +147,13 @@ export function ScreensFlow({
       <div className="flex items-start gap-1">
         {screens.map((screen, at) => (
           <div key={at} className="flex items-start gap-1">
-            <div className="w-[220px] shrink-0">
-              <ScreenSketch screen={{ ...screen, device: "phone" }} at={at} />
+            <div
+              className="shrink-0"
+              style={{
+                width: screen.device === "desktop" ? desktopWidth : phoneWidth,
+              }}
+            >
+              <ScreenSketch screen={screen} at={at} />
             </div>
             {at < screens.length - 1 && (
               <div className="flex w-[64px] shrink-0 flex-col items-center gap-1 pt-[150px] text-center text-[10.5px] leading-tight text-label">

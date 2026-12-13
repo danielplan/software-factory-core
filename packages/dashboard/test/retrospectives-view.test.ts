@@ -42,7 +42,7 @@ const view = (over: Partial<RetrospectivesView> = {}): RetrospectivesView => ({
 });
 
 test("the page has its own address and its name in the sidebar", () => {
-  assert.deepEqual(placeOf("#retrospectives"), {
+  assert.deepEqual(placeOf("/retrospectives"), {
     page: "retrospectives",
     open: null,
   });

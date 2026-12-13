@@ -6,14 +6,14 @@
 
 ## What it does
 
-The Factory page (`#build`) shows the agreed work on the team's board, as the
+The Factory page (`/build`) shows the agreed work on the team's board, as the
 builder last read it, in four columns: To do, Building (the board's In
 progress), Review and Done. A card in **To do** is the go-ahead: there is no
 planning stage ([decision 0002](../../decisions/0002-no-planning-stage.md)).
-The board's Backlog is not agreed work: its open cards wait in
-Explorations, and an open card in no column goes there once two reads in a
-row find it so (a card just made is added to the board a moment before its
-column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
+The board's Backlog is not agreed work: its open cards are
+[signals](signals.md), and so is an open card in no column once two reads in
+a row find it so (a card just made is added to the board a
+moment before its column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
 above the columns, and the keys the products need from the owner in **Needs
 setup** (below). The builder's switch is at the top.
 
@@ -55,7 +55,7 @@ pass: [Merging](merging.md).
 ### How it builds
 
 **How it builds**, in the page's header, opens the build line in a large
-dialog (`#build/flow`): what the
+dialog (`/build/flow`): what the
 builder does to a card from To do to Review, step by step, left to right in
 five phases (Prepare, Build, Verify, Test, Hand over). An agent step
 (Claude Code following one skill) is a blue circle with its skill under its

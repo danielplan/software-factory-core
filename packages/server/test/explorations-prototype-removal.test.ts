@@ -59,10 +59,10 @@ test("the kobold takes prototypes off the board once the team says so, after the
   const factory = await explorationsFactory([
     {
       calls: [
-        ["remove_thing", { id: "prototype-a" }],
-        ["remove_thing", { id: "prototype-b" }],
+        ["remove", { id: "prototype-a" }],
+        ["remove", { id: "prototype-b" }],
         ["agree", { id: "prototype-b", agreed: false }],
-        ["remove_thing", { id: "prototype-b" }],
+        ["remove", { id: "prototype-b" }],
       ],
       reply: "Both are off the board.",
     },

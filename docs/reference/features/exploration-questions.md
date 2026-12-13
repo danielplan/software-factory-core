@@ -12,23 +12,26 @@ drawn on the board first, the open spot marked
 ([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
 narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
 
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
-  right?", which of two or three readings of their own words they meant,
-  a fact only they know, whether to go on, or a drawing's open question
-  (several to tick when more than one can go in). Two kinds: **answers**, a question
-  with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it and an icon for each from a short list of
-  plain words, `ASK_ICONS`; one is picked, several only when the question
-  asks for more), the question shown above them (Doodle does not repeat
-  it in its message), the answers one per row in one quiet group, 1 to 4 picking a
-  row while nobody writes, with one to pick **Own words…** as the last row,
-  written right there and sent as a message; with several, the ticked
-  ones are sent together, or **None of these**; and **confirm**, a statement on a light
-  tint under "Is this right?", with **Yes, that's it** and **Change
-  it** (the cursor goes to the chat's box); once confirmed, the statement
-  stays quietly above "Answered"
-  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
-  or with more answers than that is refused, so Doodle says it again.
+- **In the chat** (Doodle's `ask` tool, `asks.ts`): which of two or three
+  readings of their own words they meant, a fact only they know, a drawing's
+  open question, or that it is ready. One question per answer, asked last
+  in the turn (after the board and the plan). Two kinds: **answers**, two or
+  three short answers to tap (each at most 40 letters, an optional short
+  line under it and an icon from a short list of plain words, `ASK_ICONS`),
+  the question shown above them, and **Own words…** as the last row, written
+  right there and sent as a message; and **ready**, two to four lines of
+  what they will get with **Hand off** and **Change something** (refused
+  while a choice is open;
+  [what you'll get](what-you-will-get.md)). Boards from before may hold
+  **confirm** and **result** cards; they show as they were
+  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A
+  question longer or with more answers than that is refused, so Doodle says
+  it again.
+- **One question at a time**: while ways or a choice wait on the board to
+  be picked, `ask` is refused; while a question waits in the chat, a new
+  choice is refused. An open spot of a drawing whose answers are clear
+  carries them (`data-choices`), tapped under the drawing and said to
+  Doodle at once, so it is not asked in the chat too.
 - **On the board**: choices between ways the product could go, with
   their trade-offs; decisions worth seeing again at hand-off; what the
   Expert checks against; prototypes, diagrams, the plan; numbers that

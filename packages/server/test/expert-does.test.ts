@@ -61,9 +61,17 @@ const pointOf = async (factory: Factory, point: string) =>
   experts(await said(factory)).find((one) => one.point?.id === point)?.point;
 
 const DOES: Call[] = [
-  ["change_thing", { id: "diagram-1", diagram: DIAGRAM }],
-  ["add_note", { text: "Reminder at 8 pm", from: "diagram-1" }],
-  ["change_thing", { id: "choice-1", title: "Something else" }],
+  ["draw", { kind: "mermaid", id: "diagram-1", diagram: DIAGRAM }],
+  [
+    "draw",
+    {
+      kind: "html",
+      title: "Reminder",
+      html: "<b>Reminder at 8 pm</b>",
+      from: "diagram-1",
+    },
+  ],
+  ["choice", { id: "choice-1", title: "Something else" }],
 ];
 
 test("Do it: the Expert changes only what its point is about, labels each thing, and the chat gets one quiet line", async () => {
@@ -98,7 +106,7 @@ test("Do it: the Expert changes only what its point is about, labels each thing,
       act: "changed",
       did: "I'd add the reminder to Mia's day, with a note.",
     });
-    const note = thing(factory, "note-2");
+    const note = thing(factory, "drawing-1");
     assert.equal(note?.by, "expert");
     assert.equal(note.expert?.act, "added");
     assert.equal(thing(factory, "choice-1")?.expert, undefined);
@@ -106,14 +114,14 @@ test("Do it: the Expert changes only what its point is about, labels each thing,
       done?.work?.map((one) => [one.act, one.kind, one.thing, one.done]),
       [
         ["change", "diagram", "diagram-1", true],
-        ["add", "note", "note-2", true],
+        ["add", "drawing", "drawing-1", true],
       ],
     );
     // One quiet line in the chat, with the things it changed.
     const line = experts(await said(factory)).at(-1);
     assert.deepEqual(line?.changed, {
       point,
-      things: ["diagram-1", "note-2"],
+      things: ["diagram-1", "drawing-1"],
     });
     // Doodle takes no turn for it, and hears what changed with the team's
     // next words.
@@ -125,7 +133,7 @@ test("Do it: the Expert changes only what its point is about, labels each thing,
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /the team pressed Do it on the Expert's point .*changed diagram-1.*added note-2.*Do not redo it/,
+      /the team pressed Do it on the Expert's point .*changed diagram-1.*added drawing-1.*Do not redo it/,
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
@@ -146,11 +154,11 @@ test("Undo puts a changed thing back and takes an added one off; Keep drops the 
     const keep = await factory.press("/expert/keep-change", {
       id: "X-1",
       point,
-      thing: "note-2",
+      thing: "drawing-1",
     });
     assert.deepEqual(keep.body, {});
     assert.equal(keep.status, 200);
-    assert.equal(thing(factory, "note-2")?.expert?.kept, true);
+    assert.equal(thing(factory, "drawing-1")?.expert?.kept, true);
     const undo = await factory.press("/expert/undo", {
       id: "X-1",
       point,
@@ -185,13 +193,13 @@ test("undoing everything the Expert did shows the point as undone, and Doodle he
       () => pointOf(factory, point),
       (now) => now?.state === "done",
     );
-    for (const id of ["diagram-1", "note-2"])
+    for (const id of ["diagram-1", "drawing-1"])
       assert.equal(
         (await factory.press("/expert/undo", { id: "X-1", point, thing: id }))
           .status,
         200,
       );
-    assert.equal(thing(factory, "note-2"), undefined);
+    assert.equal(thing(factory, "drawing-1"), undefined);
     assert.equal((await pointOf(factory, point))?.state, "undone");
     await factory.press("/say", { id: "X-1", text: "Hm" });
     await until(
@@ -200,7 +208,7 @@ test("undoing everything the Expert did shows the point as undone, and Doodle he
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /undid the Expert's change to note note-2/,
+      /undid the Expert's change to drawing drawing-1/,
     );
   } finally {
     await factory.close();

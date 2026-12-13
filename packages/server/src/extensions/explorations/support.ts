@@ -21,9 +21,9 @@ const idea = {
     .describe("A persona's id, when one fits (list_personas)."),
 };
 
-export const exploreAt = (id: string) => `#explore/${encodeURIComponent(id)}`;
+export const exploreAt = (id: string) => `/explore/${encodeURIComponent(id)}`;
 
-const GUIDE = `**Explorations** (\`#explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Doodle also builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A change or new idea for the team's product, small or large (also a team's own extension, when Kobble cannot do something): \`explore_with_doodle\` right away, with a short title and the idea in their words: Doodle plans it with them in your window, where they are, and nothing is built until they hand it off, so it needs no yes. Never plan it yourself. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
+const GUIDE = `**Explorations** (\`/explore\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Doodle also builds prototypes of it, and the one the team agrees on is handed off to the Factory as a card. A change or new idea for the team's product, small or large (also a team's own extension, when Kobble cannot do something): \`explore_with_doodle\` right away, with a short title and the idea in their words: Doodle plans it with them in your window, where they are, and nothing is built until they hand it off, so it needs no yes. Never plan it yourself. An idea only to keep for later: \`add_exploration\` parks it in Explorations › Waiting. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
 
 type On = {
   store: () => KobbleStore;

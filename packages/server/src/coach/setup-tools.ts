@@ -149,6 +149,12 @@ const CONFIGURE_INPUT = {
       "The board the owner agreed to, for the tracker set: connected now, or made and connected.",
     ),
   addOns: z.array(z.string()).optional(),
+  design: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "The product's design pages (where its components, colours, words and layouts are described) and style files with its colour variables, as paths from the project's root; empty when there are none. Found pages are named for you.",
+    ),
   settings: z
     .record(z.string(), z.record(z.string(), z.string().nullable()))
     .optional()

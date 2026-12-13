@@ -102,9 +102,12 @@
     "addedNew_one": "one as a new thing",
     "addedNew_other": "{{count}} as new things",
     "quoteNew": "new",
+    "fromBacklog": "Backlog · #{{number}}",
+    "openIssue": "Open issue #{{number}}",
     "doneAt": {
       "card": "Card {{id}}",
       "added": "Added to {{id}}",
+      "moved": "Moved into {{id}}",
       "exploration": "Exploration {{id}}",
       "cardIn": "Card {{id}} · {{column}}"
     },

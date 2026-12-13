@@ -30,12 +30,12 @@ export function voiceAnswer(
   said: string,
   t: TFunction,
 ): { picked: string[]; text: string } | null {
-  if (ask.kind === "confirm")
-    return heardYes(said) ? { picked: ["yes"], text: t("chat.ask.yes") } : null;
-  if (ask.kind === "result")
+  if (ask.kind === "ready")
     return heardYes(said)
-      ? { picked: ["yes"], text: t("chat.ask.looksRight") }
+      ? { picked: ["yes"], text: t("chat.ask.handItOff") }
       : null;
+  // Older chats: nothing to answer any more.
+  if (ask.kind !== "answers") return null;
   const labels = ask.chips.map((chip) => chip.label);
   const picked = heardChoices(said, labels, ask.several === true).map(
     (at) => labels[at] ?? "",
@@ -54,10 +54,10 @@ export function spokenWithAsk(said: Said, t: TFunction): Said {
 }
 
 function spokenAsk(ask: Ask, t: TFunction) {
-  if (ask.kind === "confirm")
-    return `${ask.statement} ${t("chat.ask.isRight")}`;
-  if (ask.kind === "result")
-    return `${ask.result.join(" ")} ${t("chat.ask.looksRight")}?`;
+  if (ask.kind === "ready")
+    return `${ask.lines.join(" ")} ${t("chat.ask.handOffAsk")}`;
+  if (ask.kind === "confirm") return ask.statement;
+  if (ask.kind === "result") return ask.result.join(" ");
   return spokenChoices(
     ask.chips.map((chip) => chip.label),
     t("voice.or"),

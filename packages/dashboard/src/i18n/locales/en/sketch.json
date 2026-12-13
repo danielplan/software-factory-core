@@ -8,8 +8,10 @@
     "before-after": "Before and after",
     "data": "What it keeps",
     "play": "Play it through",
-    "screens": "Screens"
+    "screens": "Screens",
+    "html": "Drawing"
   },
+  "frame": "A drawing of the idea",
   "when": "When",
   "then": "Then",
   "open": "Still open",

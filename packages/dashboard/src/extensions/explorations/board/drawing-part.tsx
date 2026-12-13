@@ -55,10 +55,7 @@ export function PartChoices({
           }}
         >
           {picked === choice && (
-            <Check
-              aria-label={t("sketch.part.sent")}
-              className="size-3"
-            />
+            <Check aria-label={t("sketch.part.sent")} className="size-3" />
           )}
           {choice}
         </button>

@@ -7,7 +7,7 @@
 ## What it does
 
 **Doodle** builds an exploration's prototype in the real app itself
-([decision 0077](../../decisions/0077-doodle-builds-the-prototypes-itself.md)).
+([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)).
 It starts it itself (`make_prototype`); there is no button. A build is a
 separate Claude Code run of Doodle's in the prototype's own copy of the
 code, since it needs write rights there; that run is told it is Doodle and
@@ -335,8 +335,8 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
   [decision 0050](../../decisions/0050-the-expert-in-the-teams-flow.md)).
   A prototype the team does not want built (a broken first version, say) is
   taken off the board by Doodle, on their word: never one that is agreed
-  (it is marked a sketch first) or being made. Its branch stays. A board
-  with several prototypes, none agreed, is not handed off.
+  (it is marked a sketch first) or being made. Its branch stays. Several
+  prototypes, none agreed: the team says which, or none.
 
 ## Where it lives
 

@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { handOffProblem } from "@/i18n/server-texts";
 import { type ExplorationPage as Page, messageOf, post } from "@/api/client";
+import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { useRead } from "@/api/query";
@@ -35,7 +36,7 @@ import { TopBarPress } from "./top-bar-press";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
-  const { data, problem } = useRead(
+  const { data, problem, missing } = useRead(
     `/api/kobble/exploration?id=${encodeURIComponent(id)}`,
     explorationPageSchema,
   );
@@ -57,6 +58,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   useEffect(() => {
     post("/api/kobble/explorations/on-canvas", { id }).catch(() => undefined);
   }, [id]);
+  if (missing) return <NoPage />;
   if (!data)
     return problem ? (
       <ProblemBox title={t("explore.cannotRead")} text={problem} />
@@ -175,7 +177,7 @@ function HandOffButton({
   // What the board still lacks, said next to the button: a switched-off
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
-  const missing = handOffMissing(board.things, page.unmade, page.card);
+  const missing = handOffMissing(board.things, page.unmade);
   const busy =
     pending === "hand-off" || (page.handingOff !== null && pending !== "split");
   const words = useHandOffWords(page.exploration, key);

@@ -55,6 +55,13 @@ export const companySchema = z.object({
       demo: z.string().min(1).optional(),
     })
     .optional(),
+  // The product's design pages, from the project's root: where its
+  // components, colours, words and layouts are described, and the style
+  // files whose CSS variables are its design tokens. Doodle reads them each
+  // turn, so a drawing looks like the product. None: the usual places
+  // (docs/**/design*, ui/, brand/) are looked in; an empty list says there
+  // are none (setup/design-pages.ts).
+  design: z.array(z.string().min(1)).optional(),
   // The project's own hooks around a release, each one command run through
   // the shell (factory-hooks.ts in the server). `release.after`: once a
   // release is made on the Releases page, in a clean copy of the code at its

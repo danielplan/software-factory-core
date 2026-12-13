@@ -36,7 +36,6 @@ import type {
 } from "../../../../server/src/extensions/explorations/views.ts";
 import type { HandingOff as ServedHandingOff } from "../../../../server/src/extensions/explorations/handing-off.ts";
 import type { TalkView as ServedTalk } from "../../../../server/src/extensions/explorations/talk-view.ts";
-import type { BoardIdea as ServedIdea } from "../../../../server/src/plugs/work.ts";
 import type { VersionRun as ServedRun } from "../../../../server/src/prototypes/mode.ts";
 
 const faceSchema = z.object({
@@ -96,19 +95,11 @@ const explorationRowSchema = z.object({
   }),
 }) satisfies z.ZodType<ServedRow>;
 
-// An idea in the board's Backlog nobody explores yet.
-const boardIdeaSchema = z.object({
-  number: z.number(),
-  title: z.string(),
-  url: z.string(),
-}) satisfies z.ZodType<ServedIdea>;
-
 export const explorationsViewSchema = z.object({
   exploring: z.array(explorationRowSchema),
   waiting: z.array(explorationRowSchema),
   later: z.array(explorationRowSchema),
   done: z.array(explorationRowSchema),
-  fromBoard: z.array(boardIdeaSchema),
 }) satisfies z.ZodType<Served>;
 
 // A prototype's last persona test, in short.

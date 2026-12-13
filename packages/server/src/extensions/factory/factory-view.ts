@@ -76,7 +76,7 @@ export type FactoryView = {
 };
 
 // The Factory page shows agreed work only: an idea in the board's Backlog
-// (or in no column) waits in Explorations instead (boardIdeas).
+// (or in no column) is a signal for Sieve instead (boardIdeas).
 const OF_STAGE: Record<Stage, Column | null> = {
   backlog: null,
   todo: "todo",

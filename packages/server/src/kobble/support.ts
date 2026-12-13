@@ -74,7 +74,7 @@ export type SupportView = {
   writing: string | null;
   activity: string | null;
   problem: string | null;
-  // Where it took the person last (an address in the page, #explore/X-3),
+  // Where it took the person last (an address in the page, /explore/X-3),
   // counted, so the page moves there once.
   went: { to: string; n: number } | null;
   // The exploration Sprocket brought into its window, where the person

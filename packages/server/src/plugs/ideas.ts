@@ -17,6 +17,9 @@ export type Idea = {
   idea: string;
   // A persona's id, when one fits.
   persona?: string;
+  // The board's Backlog issue it starts from: handing the exploration off
+  // fills in that issue instead of making a new card.
+  issue?: number;
 };
 
 export type IdeasPlug = {
@@ -29,7 +32,7 @@ export type IdeasPlug = {
   // check found, or a new one, waiting. The exploration keeps its own copy
   // of what the signal says.
   hear: (signal: KobbleSignal) => Exploration;
-  // Where an exploration is on the page (#explore/X-3).
+  // Where an exploration is on the page (/explore/X-3).
   address: (id: string) => string;
   // The address of a prototype, by its branch, opened for a persona: where
   // a persona's mission on it runs.

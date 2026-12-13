@@ -3,7 +3,7 @@
 // it is written, what Doodle does, how far it got, why it could not answer,
 // and what it points at.
 
-import type { DoingKind, Said } from "@software-factory/core";
+import type { DoingKind, KobbleStore, Said } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
@@ -73,4 +73,13 @@ export function keptAs(message: CoachMessage): Said {
 
 export function inTalk(message: Said): CoachMessage {
   return { ...message, from: IN_TALK[message.from] };
+}
+
+// The talk kept in the exploration's conversation, with Claude Code's id to
+// go on with it once the kobold has spoken.
+export function talkKept(store: KobbleStore, id: string, talk: Talk): void {
+  store.saveConversation(id, {
+    session: talk.messages.some((m) => m.from === "coach") ? talk.id : null,
+    messages: talk.messages.map(keptAs),
+  });
 }

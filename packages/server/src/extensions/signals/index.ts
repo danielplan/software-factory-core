@@ -26,6 +26,7 @@ import {
   fixSignals,
   fresh as signalOf,
 } from "./actions.ts";
+import { BacklogSync } from "./backlog.ts";
 import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
 import { Sorter } from "./sorter.ts";
 import { connect, disconnect } from "./connect.ts";
@@ -83,18 +84,26 @@ export function signalsOffer(
   };
 }
 
-export function serve(host: Host): Served {
-  const ideas = () => host.plug("ideas");
-  const sorter = new Sorter({
+// Sieve, given the other extensions' plugs and the Backlog read in first.
+function sorterOf(host: Host, backlog: BacklogSync): Sorter {
+  return new Sorter({
     claude: host.claude,
     project: host.project,
     store: host.records,
-    explorations: () => ideas()?.all() ?? [],
-    // The open cards on the board, as the builder last read it.
-    cards: () =>
-      (host.plug("work")?.view()?.cards ?? [])
-        .filter((card) => !card.closed && card.stage !== "done")
-        .map(({ number, title }) => ({ number, title })),
+    explorations: () => host.plug("ideas")?.all() ?? [],
+    // The open cards on the board, as the builder last read it: not the
+    // Backlog's ideas, which are signals themselves.
+    cards: () => {
+      const work = host.plug("work");
+      const ideas = new Set((work?.ideas() ?? []).map((one) => one.number));
+      return (work?.view()?.cards ?? [])
+        .filter(
+          (card) =>
+            !card.closed && card.stage !== "done" && !ideas.has(card.number),
+        )
+        .map(({ number, title }) => ({ number, title }));
+    },
+    prepare: () => backlog.run(),
     test: (id) => host.plug("tests")?.of([id])[0] ?? null,
     plan: (heard) =>
       planFix({ claude: host.claude, project: host.project }, { heard }),
@@ -102,6 +111,20 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
+}
+
+export function serve(host: Host): Served {
+  const ideas = () => host.plug("ideas");
+  const backlog = new BacklogSync({
+    store: host.records,
+    work: () => host.plug("work"),
+    ideas,
+    cards: host.cards,
+    changed: () => {
+      host.changed("signals");
+    },
+  });
+  const sorter = sorterOf(host, backlog);
   const sync = new LiveSync({
     store: host.records,
     settings: () => liveSettings(host.project),
@@ -111,7 +134,7 @@ export function serve(host: Host): Served {
   });
   return {
     routes: {
-      ...readRoutes(host, sync, sorter),
+      ...readRoutes(host, sync, sorter, backlog),
       ...liveRoutes(host, sync),
       ...buttonRoutes(host),
       ...groupRoutes(host, sorter),
@@ -138,9 +161,11 @@ export function serve(host: Host): Served {
       }),
     start: () => {
       sync.start();
+      backlog.start();
     },
     stop: () => {
       sync.close();
+      backlog.close();
     },
   };
 }
@@ -151,18 +176,21 @@ function readRoutes(
   host: Host,
   sync: LiveSync,
   sorter: Sorter,
+  backlog: BacklogSync,
 ): Record<string, Route> {
   const personas = () => host.plug("personas")?.all() ?? [];
   return {
     "GET /api/kobble/signals": () =>
-      kept(() =>
-        signalsView(host.store(), sync.view(), {
+      kept(() => {
+        // The board's Backlog is read in as the page is read.
+        void backlog.run();
+        return signalsView(host.store(), sync.view(), {
           personas: personas(),
           tests: host.plug("tests")?.now() ?? [],
           column: (issue) => host.plug("work")?.column(issue) ?? null,
           sorting: sorter.view(),
-        }),
-      ),
+        });
+      }),
     "POST /api/kobble/sync": async () => {
       const added = await sync.sync();
       return { added: added.length, sync: sync.view() };
@@ -272,8 +300,8 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
     "POST /api/kobble/signals/group/explore": changing((body) => ({
       done: sorter.explore(id(body), host.plug("ideas")),
     })),
-    "POST /api/kobble/signals/group/dismiss": changing((body) => ({
-      done: sorter.dismiss(id(body)),
+    "POST /api/kobble/signals/group/dismiss": changing(async (body) => ({
+      done: await sorter.dismiss(id(body), host.cards),
     })),
     "POST /api/kobble/signals/group/move": changing((body) => {
       const kind = field(body, "kind");

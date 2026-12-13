@@ -8,8 +8,10 @@
     "before-after": "Prima e dopo",
     "data": "Cosa conserva",
     "play": "Provalo a parole",
-    "screens": "Schermate"
+    "screens": "Schermate",
+    "html": "Disegno"
   },
+  "frame": "Un disegno dell'idea",
   "when": "Quando",
   "then": "Allora",
   "open": "Ancora aperto",

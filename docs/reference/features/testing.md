@@ -10,7 +10,7 @@ A **test** sends **Mimic**, the tester, to live a few days in the app as one
 persona, the way a real customer would, on this computer only and never the
 live app. Bugs and ideas come out of the same days.
 
-1. **The story and the days.** On New test (`#testing/new`) the team picks
+1. **The story and the days.** On New test (`/testing/new`) the team picks
    a persona. Mimic writes the test: its name, the persona's story (who they
    are, how they work without the app, why they try it, when they would give
    up) with **what they bring** (their customers, prices, a list they would
@@ -41,11 +41,11 @@ live app. Bugs and ideas come out of the same days.
    hears it with the team's next words (`findings-go.ts`; Explorations'
    `tested`, `test-notes.ts`).
 
-The Testing page (`#testing`) lists the tests, newest first, with their
+The Testing page (`/testing`) lists the tests, newest first, with their
 persona, days, a bar per moment (went fine, not as expected with nothing
 filed, idea, question, bug) and what
 they found; with none yet, it shows the personas to pick one. A test's page
-(`#testing/<test>`) shows the story's first paragraph (the rest on request)
+(`/testing/<test>`) shows the story's first paragraph (the rest on request)
 and each day as a strip of moments, with the screenshot, the persona's words
 and what was filed there, the browser's errors, and where they got stuck. **Test again**
 starts a new test for the same persona.

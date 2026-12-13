@@ -29,7 +29,7 @@ import { STAGE_COLUMNS } from "../../connect/stages.ts";
 import { Refused } from "../../refused.ts";
 
 // The address of a card on the page: the Factory's board, the card open.
-export const cardUrl = (number: number) => `#/build?card=${String(number)}`;
+export const cardUrl = (number: number) => `/build?card=${String(number)}`;
 
 // Each answers as a promise, a refusal too.
 const later =

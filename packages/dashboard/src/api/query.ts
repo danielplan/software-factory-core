@@ -41,7 +41,13 @@ export const readOf = <T>(path: string, schema: z.ZodType<T>) => ({
   queryFn: () => getChecked(path, schema),
 });
 
-export type Read<T> = { data: T | null; problem: string | null };
+// `missing`: what was asked for is not there (a page for a thing that is
+// gone), not a problem reading it.
+export type Read<T> = {
+  data: T | null;
+  problem: string | null;
+  missing?: boolean;
+};
 
 // What a page shows from this path (nothing for null): the answer, or the
 // problem when it could not be read; never the last answer beside a
@@ -51,8 +57,16 @@ export function useRead<T>(path: string | null, schema: z.ZodType<T>): Read<T> {
     ...readOf(path ?? "", schema),
     enabled: path !== null,
   });
-  if (query.error) return { data: null, problem: messageOf(query.error) };
-  return { data: query.data ?? null, problem: null };
+  if (query.error) {
+    const missing =
+      query.error instanceof RequestProblem && query.error.missing;
+    return {
+      data: null,
+      problem: missing ? null : messageOf(query.error),
+      missing,
+    };
+  }
+  return { data: query.data ?? null, problem: null, missing: false };
 }
 
 // Kobble's files changed: every read but the state's is read again (the

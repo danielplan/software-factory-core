@@ -6,15 +6,15 @@
 
 ## What it does
 
-Explorations (`#explore`) are where the team works out what to build from
+Explorations (`/explore`) are where the team works out what to build from
 an idea, with **Doodle**, the explorer. Doodle aligns with the team: it gets
 their idea out and shapes it with them into a concept; the **Expert** checks
 whether the concept makes sense. Neither asks for a goal or frames the idea
 as a problem
 ([decision 0046](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
 (Explore), from a sentence, from Sprocket, from the starting points setup
-found, or from an open card in the board's Backlog, which waits in
-Explorations until someone explores it.
+found, or from an issue in the board's Backlog (a signal: Explore on it, see
+[Sieve](sieve.md)).
 
 ## The whiteboard
 
@@ -77,11 +77,17 @@ twice; the guide says to point at that exploration instead.
 Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
-the board's tools: look at the board, add notes, diagrams and choices,
-change and remove things, link them, group them under a topic, point at
-one, mark the prototype to build (with the variant it names, or else the
-one shown), choose an option, and park another idea as an exploration of
-its own. It also puts **web pages** on the board (`add_web_page`): a link
+a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
+`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A, B or
+C for one of a few ways side by side, picked with **Pick this way**,
+[drawings](drawings.md)), `choice` (one
+open choice at a time, two or three ways, each with what it means), `decide`,
+`remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
+`name_exploration`, `ask`, `call_expert`, `add_exploration` (park another
+idea as an exploration of its own), `plan`, `world`, `change_world` and
+`hand_off`, plus the prototype tools Doodle builds with itself
+([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)). The tools hold the limits
+and refuse in a sentence. It also puts **web pages** on the board (`add_web_page`): a link
 card with the page's address and a short line on what to look at there
 (a competitor's prices, a service's offer), drawn as a card the layout
 places; the page is read and photographed in the background, as a
@@ -165,13 +171,13 @@ decided it) or **proposed** by Doodle, with why. Each part shows how far it is: 
 far, or not talked about yet; the Explorations list shows the same three
 marks on each exploration.
 
-- Doodle writes it with `write_card` (a part at a time: lines added,
-  changed by id, removed), reads `past_builds` and gives `estimate_card`
-  (and, over the team's limit, two to five parts). Its instructions show
+- Doodle writes it with `plan` (lines as `decided` or `proposed` with why,
+  a part at a time; its answer carries the past builds and the team's
+  limit when it estimates; over the limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
-- Each part explains itself with up to three **pictures**, Mermaid
-  diagrams Doodle draws with `picture_card`: how the pieces of the
+- Each part explains itself with **pictures**, the drawings Doodle puts on
+  the board (its spec carries them): how the pieces of the
   concept connect (Product), how the screens connect (UI/UX), which parts talk to which,
   what happens in order and the data kept (Tech). Its instructions say
   which parts have a few lines and no picture yet.
@@ -230,7 +236,7 @@ and under it says what the value shown means; `amount-scale.ts`). Each
 answer is kept on the board as it is given (an `answer` act); the card's
 **Submit** says it in the conversation (it waits for an answer; a slider
 not moved gives the value it starts on). Doodle records an answer given in
-words with `answer_choice`. Changing how a choice is answered clears its
+words with `decide`. Changing how a choice is answered clears its
 answers.
 
 ## What Doodle did, in the chat
@@ -241,7 +247,7 @@ prototype", "Looked at the board"), three or more in a row folded into one
 line ("4 steps") that opens. They show while Doodle works and stay
 afterwards. The server keeps them in its words as `<!-- step: name -->`
 (`coach/kept-steps.ts`; Markdown shows nothing of them elsewhere, the voice
-leaves them out); the page words each step by its name (`explore.steps`). A
+leaves them out); the page words each step by its name (`steps.json`). A
 turn Kobble starts itself opens with what started it, as its first step.
 
 The chat is built on shadcn's AI Elements patterns
@@ -328,7 +334,7 @@ Doodle's quick questions, and how one question waits at a time: [Quick questions
 ## The prototype
 
 When the idea changes a screen, Doodle builds a prototype in the real app
-([decision 0077](../../decisions/0077-doodle-builds-the-prototypes-itself.md)): one lane on the board that shows ideas, not
+([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)): one lane on the board that shows ideas, not
 every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
@@ -368,7 +374,7 @@ Doodle keeps the idea in view while it changes:
   without raising a point, and nothing else is going on, Doodle takes one
   short turn of its own (`after-build.ts`): the one question the build
   still needs answered, or, when it judges nothing is missing, that it is
-  ready to hand off (`wrap_up`).
+  ready to hand off (`ask`, kind `ready`).
 
 ## The Expert
 
@@ -523,8 +529,7 @@ it out.
    proposed lines marked _Proposed_, a part nobody talked about said as
    _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
-   `card.ts`, `cardWriter` in `hand-off-now.ts`). Proposed lines that
-   change what the person gets are shown first
+   `card.ts`, `cardWriter` in `hand-off-now.ts`). Before a hand-off Doodle shows what they will get
    ([what you'll get](what-you-will-get.md)). An older exploration with
    no card has a spec writer write it.
 2. It reads the board again before the card is made, and refuses when the
@@ -610,11 +615,11 @@ The page shows each step of the hand-off while it runs.
 
 - Only Explorations reads and writes the `explorations` records; others use
   its `ideas` plug.
-- With several prototypes and none agreed, or an agreed one with variants
-  and none chosen, nothing is handed off; the only prototype on the board
-  needs no agreeing. The way out of a prototype nobody wants
-  (a broken first version, say) is to take it off the board, which Doodle
-  does on the team's word; the refusal says so.
+- A prototype is never a condition for a hand-off: a small screen goes
+  from the plan and the sketch. With several prototypes and none agreed,
+  or an agreed one with variants and none chosen, Doodle asks once which
+  to build, or none (from the plan); the only one needs none. A
+  prototype nobody wants is removed.
 
 ## Where it lives
 

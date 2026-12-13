@@ -39,7 +39,7 @@ export function ReleasesPage() {
       {shown.state === "no-repository" && (
         <ProblemBox
           title={t("releases.needsRepository.title")}
-          text={`${t("releases.needsRepository.text")} [${t("releases.needsRepository.link")}](#settings)`}
+          text={`${t("releases.needsRepository.text")} [${t("releases.needsRepository.link")}](/settings)`}
         />
       )}
       {shown.state === "ready" && (

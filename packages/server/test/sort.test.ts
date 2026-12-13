@@ -298,7 +298,7 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
   const explored = second.sorter.explore("G-2", ideas);
   assert.equal(explored.did, "exploration");
   assert.equal(other.store.get("signals", "S-0003")?.to, explored.id);
-  assert.deepEqual(second.sorter.dismiss("G-1"), {
+  assert.deepEqual(await second.sorter.dismiss("G-1"), {
     did: "dismissed",
     id: null,
     title: "The basket forgets what was in it",

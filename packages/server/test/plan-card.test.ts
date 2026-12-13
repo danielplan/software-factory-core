@@ -16,7 +16,6 @@ import {
   hasCard,
   lineAct,
   lineWords,
-  planGap,
   withEstimate,
   writeLines,
 } from "../src/extensions/explorations/card.ts";
@@ -204,31 +203,24 @@ test("the hand-off reads the card the kobold wrote", async () => {
   }
 });
 
-test("without a prototype, the plan needs Product, UI/UX and Tech and nothing questioned; with no plan, a picked option", () => {
-  const plain = {
+test("the plan never holds the hand-off back: only a choice still open on the board does", () => {
+  const open = {
     things: [{ ...board.things[0], chosen: null }],
     links: [],
   } as unknown as Board;
-  assert.throws(() => prototypeToHandOff(plain), /Nothing is decided yet/);
+  assert.throws(
+    () => prototypeToHandOff(open),
+    /choice-1 is still open: the team decides it on the board first/,
+  );
   assert.equal(prototypeToHandOff(board), undefined);
-  assert.throws(
-    () => prototypeToHandOff(board, [], "missing"),
-    /still needs Product, UI\/UX and Tech/,
+  assert.equal(prototypeToHandOff({ things: [], links: [] }), undefined);
+  // A line the team questioned does not hold it back either.
+  const card = lineAct(
+    writeLines(EMPTY_CARD, "product", [{ text: "Reminders" }]),
+    {
+      act: "question",
+      line: "l-1",
+    },
   );
-  assert.throws(
-    () => prototypeToHandOff(board, [], "questioned"),
-    /has not answered/,
-  );
-  assert.equal(prototypeToHandOff(plain, [], null), undefined);
-  // The plan's gaps, as the hand-off reads them.
-  let card = writeLines(EMPTY_CARD, "product", [{ text: "Reminders" }]);
-  assert.equal(planGap(null), "empty");
-  assert.equal(planGap(card), "missing");
-  card = writeLines(card, "uiux", [{ text: "A switch" }]);
-  card = writeLines(card, "tech", [{ text: "A daily check" }]);
-  assert.equal(planGap(card), null);
-  assert.equal(
-    planGap(lineAct(card, { act: "question", line: "l-1" })),
-    "questioned",
-  );
+  assert.equal(hasCard(card), true);
 });

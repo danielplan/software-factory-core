@@ -29,9 +29,7 @@ export const NO_SIGN_AFTER_MS = 30 * 60_000;
 
 const hhmm = (iso: string) => `${iso.slice(11, 16)} UTC`;
 
-function stepWords(
-  status: Pick<BuildStatus, "step" | "session">,
-): string {
+function stepWords(status: Pick<BuildStatus, "step" | "session">): string {
   if (!status.step) return "";
   const session = status.session
     ? ` ${String(status.session.n)}/${String(status.session.of)}`

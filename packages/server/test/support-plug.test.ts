@@ -114,8 +114,8 @@ test("a signal goes only to a kobold whose extension is installed; places are on
     Promise.resolve().then(() => send.run({ id: "S-0002", to: "doodle" })),
     /Explorations is not installed/,
   );
-  assert.equal(placeIn("#explore/X-1", ["explore"]), "#explore/X-1");
-  assert.equal(placeIn(" #settings ", []), "#settings");
-  assert.throws(() => placeIn("#explore/X-1", []), /not a place in Kobble now/);
+  assert.equal(placeIn("/explore/X-1", ["explore"]), "/explore/X-1");
+  assert.equal(placeIn(" /settings ", []), "/settings");
+  assert.throws(() => placeIn("/explore/X-1", []), /not a place in Kobble now/);
   assert.throws(() => placeIn("explore", ["explore"]), /not a place/);
 });

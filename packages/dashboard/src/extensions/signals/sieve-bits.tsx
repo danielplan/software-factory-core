@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
-import { FaceOf } from "@/components/page-bits";
+import { FaceOf, SourceIcon } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
 import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
@@ -33,12 +33,36 @@ export function SieveFace({ small = false }: Readonly<{ small?: boolean }>) {
   );
 }
 
-// A persona's face, the same size as Sieve's.
+// A persona's face, the same size as Sieve's; for an issue from the
+// board's Backlog, its source's icon.
 export function PersonaOf({
   signal,
   small = false,
 }: Readonly<{ signal: SignalRow | undefined; small?: boolean }>) {
-  return <FaceOf face={signal?.personaFace ?? null} size={small ? 26 : 32} />;
+  const size = small ? 26 : 32;
+  if (signal?.source === "backlog")
+    return <SourceIcon source="backlog" size={size} />;
+  return <FaceOf face={signal?.personaFace ?? null} size={size} />;
+}
+
+// "Backlog · #12", a link that opens the issue.
+export function BacklogFrom({
+  signal,
+}: Readonly<{
+  signal: SignalRow & { issue: NonNullable<SignalRow["issue"]> };
+}>) {
+  const t = useTranslation().t;
+  return (
+    <a
+      href={signal.issue.url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={t("signals.sieve.openIssue", { number: signal.issue.number })}
+      className="text-inherit no-underline hover:underline"
+    >
+      {t("signals.sieve.fromBacklog", { number: signal.issue.number })}
+    </a>
+  );
 }
 
 const ICONS: Record<string, ReactNode> = {

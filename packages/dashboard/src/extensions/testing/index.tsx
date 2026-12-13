@@ -1,4 +1,4 @@
-// Testing on the page: its page (#testing, #testing/new, #testing/<test>),
+// Testing on the page: its page (/testing, /testing/new, /testing/<test>),
 // in the sidebar's Work group after the Factory. The app mounts it only
 // while Testing is installed.
 

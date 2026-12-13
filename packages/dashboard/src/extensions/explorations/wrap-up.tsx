@@ -31,7 +31,7 @@ export function WrapUp({
   const prototype =
     things.find((one) => one.kind === "prototype" && one.agreed) ??
     things.findLast((one) => one.kind === "prototype");
-  const missing = handOffMissing(things, page.unmade, page.card);
+  const missing = handOffMissing(things, page.unmade);
   return (
     <div className="grid gap-2.5">
       {wrap.open.length > 0 && (

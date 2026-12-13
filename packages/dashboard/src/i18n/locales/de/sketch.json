@@ -8,8 +8,10 @@
     "before-after": "Vorher und nachher",
     "data": "Was es speichert",
     "play": "Durchspielen",
-    "screens": "Bildschirme"
+    "screens": "Bildschirme",
+    "html": "Zeichnung"
   },
+  "frame": "Eine Zeichnung der Idee",
   "when": "Wenn",
   "then": "Dann",
   "open": "Noch offen",

@@ -1,4 +1,4 @@
-// A new test (#testing/new, or #testing/new/<persona>): pick who, and
+// A new test (/testing/new, or /testing/new/<persona>): pick who, and
 // Mimic writes their story and their days, marked as written by Mimic; the
 // team changes anything (the name, the story, each day's kind and what
 // happens in it, one line each; a day more or less), then sends them off.

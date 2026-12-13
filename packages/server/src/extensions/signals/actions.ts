@@ -13,6 +13,12 @@ import {
 import { type Cards, withPlan } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
+import {
+  dismissedIssues,
+  handOffIssues,
+  issuesOf,
+  movedInto,
+} from "./issue-acts.ts";
 
 // A new signal, not handled yet.
 export function fresh(store: KobbleStore, id: string): KobbleSignal {
@@ -39,6 +45,10 @@ function told(signal: KobbleSignal): string[] {
     `<!-- factory:kobble signal=${signal.id} -->`,
   ];
 }
+
+// What a card says about these signals, one after the other.
+const toldAll = (signals: KobbleSignal[]): string =>
+  signals.map((signal) => told(signal).join("\n")).join("\n\n---\n\n");
 
 // Fix: a GitHub issue on the connected board, in To do, with what the
 // signal says and where it came from, and the plan the team agreed to (the
@@ -71,9 +81,7 @@ export async function fixSignals(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const body = signals
-      .map((signal) => told(signal).join("\n"))
-      .join("\n\n---\n\n");
+    const body = toldAll(signals);
     const card = await cards().create(
       plan?.title ?? titleOf(first.text),
       plan ? withPlan(body, plan.text) : body,
@@ -92,7 +100,8 @@ export async function fixSignals(
 }
 
 // Hand off to an open card it is the same as: the signals (each with its
-// mark) as a comment on that card, and every one goes to it.
+// mark) as a comment on that card, and every one goes to it; the issues
+// among them are closed as moved into it.
 export async function addToCard(
   store: KobbleStore,
   ids: string[],
@@ -100,17 +109,40 @@ export async function addToCard(
   card: number,
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => fresh(store, id));
-  const body = signals
-    .map((signal) => told(signal).join("\n"))
-    .join("\n\n---\n\n");
-  await cards().comment(card, `More of the same, from Signals:\n\n${body}`);
-  return ids.map((id) =>
+  const connected = cards();
+  await connected.comment(
+    card,
+    `More of the same, from Signals:\n\n${toldAll(signals)}`,
+  );
+  const added = ids.map((id) =>
     store.put("signals", {
       ...fresh(store, id),
       status: "fixed",
       to: `#${String(card)}`,
     }),
   );
+  await movedInto(connected, issuesOf(signals), card);
+  return added;
+}
+
+// Hand off with issues in it: the oldest issue itself becomes the card, in
+// To do with the plan as its agreed plan; no new card is made.
+export async function handOffToIssue(
+  store: KobbleStore,
+  ids: string[],
+  cards: () => Cards,
+  plan: string | null,
+): Promise<{ card: number; signals: KobbleSignal[] }> {
+  const signals = ids.map((id) => fresh(store, id));
+  const busy = ids.find((id) => fixing.has(id));
+  if (busy)
+    throw new Refused(`A card for signal ${busy} is being made already.`);
+  for (const id of ids) fixing.add(id);
+  try {
+    return await handOffIssues(store, signals, cards, plan, toldAll);
+  } finally {
+    for (const id of ids) fixing.delete(id);
+  }
 }
 
 export function dismissSignal(store: KobbleStore, id: string): KobbleSignal {
@@ -128,7 +160,7 @@ export function exploreSignal(
   const signal = fresh(store, id);
   if (!ideas)
     throw new Refused(
-      "Explorations is not installed: install it in the Marketplace (#extensions) to explore a signal.",
+      "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
     );
   const exploration = ideas.hear(signal);
   const explored = store.put("signals", {
@@ -151,7 +183,7 @@ export function exploreSignals(
   const signals = ids.map((id) => fresh(store, id));
   if (!ideas)
     throw new Refused(
-      "Explorations is not installed: install it in the Marketplace (#extensions) to explore a signal.",
+      "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
     );
   const open = ideas
     .all()
@@ -161,12 +193,15 @@ export function exploreSignals(
         ["waiting", "exploring"].includes(one.status),
     );
   const persona = signals.find((one) => one.persona)?.persona ?? undefined;
+  const [issue] = issuesOf(signals);
   const target =
     open ??
     ideas.take({
       title: group.title,
       idea: group.why,
       ...(persona ? { persona } : {}),
+      // From an issue (the oldest): handing the exploration off fills it in.
+      ...(issue ? { issue: issue.issue.number } : {}),
     });
   let exploration = target;
   const explored = signals.map((signal) => {
@@ -183,10 +218,15 @@ export function exploreSignals(
   return { signals: explored, exploration };
 }
 
-export function dismissSignals(
+// Dismiss a group: the issues in it are closed on the board first, with
+// "Dismissed by Sieve: <why>" (the signals stay as they were when that
+// fails, so it can be tried again).
+export async function dismissSignals(
   store: KobbleStore,
   ids: string[],
-): KobbleSignal[] {
-  ids.forEach((id) => fresh(store, id));
+  closing?: { cards: () => Cards; why: string },
+): Promise<KobbleSignal[]> {
+  const signals = ids.map((id) => fresh(store, id));
+  await dismissedIssues(closing?.cards, issuesOf(signals), closing?.why ?? "");
   return ids.map((id) => dismissSignal(store, id));
 }

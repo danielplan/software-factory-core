@@ -1,4 +1,4 @@
-// A test's page (#testing/<test>): the persona and the story they lived,
+// A test's page (/testing/<test>): the persona and the story they lived,
 // what the test found, then each day as a strip of moments: the time, what
 // they did, the picture of the screen then, what they said, and what was
 // filed at it (bug, idea, open question; or that it went fine), each
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import type { TestMoment, TestPage } from "@/api/client";
 import { PersonaFace } from "@/components/kobold-face";
+import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { CARD } from "@/components/page-bits";
@@ -33,10 +34,11 @@ const TITLE = "mt-7 mb-3 text-[17px] font-semibold tracking-[-0.01em]";
 
 export function TestRun({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
-  const { data, problem } = useRead(
+  const { data, problem, missing } = useRead(
     `/api/kobble/testing/test?id=${encodeURIComponent(id)}`,
     testPageSchema,
   );
+  if (missing) return <NoPage />;
   return (
     <div className="min-w-0">
       <Link

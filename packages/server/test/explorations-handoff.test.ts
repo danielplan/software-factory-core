@@ -76,7 +76,7 @@ test("a board with a prototype nobody agreed on is not handed off without it", a
     const made: string[] = [];
     await assert.rejects(
       handOff(factory.store, "X-1", cardsInto(made)),
-      /Several prototypes are on the board \(A, B\): tell Doodle which one to build/,
+      /Several prototypes are on the board \(A, B\): the team says once which one to build, or none \(from the plan\)/,
     );
     assert.deepEqual(made, []);
     assert.equal(factory.store.get("explorations", "X-1")?.status, "exploring");
@@ -99,7 +99,7 @@ test("a prototype nobody agreed on, taken off the board, no longer stands in the
     // The way out is said in the refusal itself.
     await assert.rejects(
       handOff(factory.store, "X-1", cardsInto(made)),
-      /have Doodle take the others off the board/,
+      /or takes them all off the board/,
     );
     let board = factory.store.board("X-1");
     for (const one of board.things)

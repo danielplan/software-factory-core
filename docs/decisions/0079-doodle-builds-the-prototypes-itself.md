@@ -8,6 +8,9 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+Completes [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md),
+whose prototype tools stayed Tinker's: they are Doodle's own now.
+
 ## Context and Problem Statement
 
 An exploration's chat had two kobolds in it. Doodle talked the idea through

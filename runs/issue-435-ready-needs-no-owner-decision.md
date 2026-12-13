@@ -85,6 +85,7 @@ owner's call. Docs: `docs/reference/features/ready-cards.md`.
 **What I tried.** The change has no screen of its own: the held card reuses the
 note the builder's own question writes, which the board and Factory page already
 show as "Waiting for your answer". So no screenshots, and no browser session.
+
 - `readiness.test.ts` (pretend Claude), `card-view.test.ts`, `cards.test.ts` and
   the skills test pass; `tsc --noEmit`, eslint on the changed folders and
   `check:docs-follow` are clean.

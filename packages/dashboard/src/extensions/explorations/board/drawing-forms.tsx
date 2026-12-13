@@ -77,9 +77,7 @@ export function MessageSketch({
   return (
     <div className="grid overflow-hidden rounded-[10px] border border-foreground/12 bg-card text-[12px] leading-snug">
       <div className="grid gap-0.5 border-b border-line-soft bg-ground px-3 py-2 text-[11px] text-label">
-        {drawing.from && (
-          <span>{t("sketch.from", { who: drawing.from })}</span>
-        )}
+        {drawing.from && <span>{t("sketch.from", { who: drawing.from })}</span>}
         <span>{t("sketch.to", { who: drawing.to })}</span>
         {drawing.subject && (
           <b className="pt-0.5 text-[12.5px] text-foreground">
@@ -153,29 +151,27 @@ export function Play({
   return (
     <div className="nodrag grid gap-2 text-[12.5px]">
       <span className="text-[11.5px] text-faint">
-        {t("sketch.step", { at: at + 1, of: steps.length })} ·{" "}
-        {step.scene}
+        {t("sketch.step", { at: at + 1, of: steps.length })} · {step.scene}
       </span>
       <div className="rounded-lg bg-wash px-2.5 py-2 leading-snug">
         {step.says}
       </div>
       <div className="flex flex-wrap gap-1.5">
         {!last &&
-          (step.choices.length
-            ? step.choices
-            : [t("sketch.next")]
-          ).map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              className="rounded-full border border-blue/40 px-2.5 py-1 text-blue hover:bg-blue/5"
-              onClick={() => {
-                setAt(at + 1);
-              }}
-            >
-              {choice}
-            </button>
-          ))}
+          (step.choices.length ? step.choices : [t("sketch.next")]).map(
+            (choice) => (
+              <button
+                key={choice}
+                type="button"
+                className="rounded-full border border-blue/40 px-2.5 py-1 text-blue hover:bg-blue/5"
+                onClick={() => {
+                  setAt(at + 1);
+                }}
+              >
+                {choice}
+              </button>
+            ),
+          )}
         {at > 0 && (
           <button
             type="button"

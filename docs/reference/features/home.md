@@ -6,7 +6,7 @@
 
 ## What it does
 
-Home (`#home`) is the first page: what waits for the team and the loop from
+Home (`/home`) is the first page: what waits for the team and the loop from
 what comes in to what is done. It is built from the **blocks** the installed
 extensions bring (`brings.blocks`):
 

@@ -23,7 +23,6 @@ import { expertSettingsOf, houseRulesOf } from "./expert-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { BoardIdea } from "../../plugs/work.ts";
 import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
@@ -72,9 +71,6 @@ export type ExplorationsView = {
   // explore it again.
   later: ExplorationRow[];
   done: ExplorationRow[];
-  // The board's ideas (its Backlog) nobody explores yet: they wait here,
-  // not on the Factory page.
-  fromBoard: BoardIdea[];
 };
 
 // A prototype's last persona test, in short.
@@ -149,15 +145,8 @@ export function explorationsView(
   store: KobbleStore,
   talk: (id: string) => TalkView,
   runs: (id: string) => VersionRun[] = () => [],
-  ideas: BoardIdea[] = [],
   personas: PersonasPlug | null = null,
 ): ExplorationsView {
-  const linked = new Set(
-    store
-      .all("explorations")
-      .flatMap((one) => [one.issue, one.work, ...(one.partCards ?? [])])
-      .filter((number): number is number => typeof number === "number"),
-  );
   const rows = store.all("explorations").map((exploration) => {
     const board = completed(exploration, store.board(exploration.id));
     return {
@@ -199,7 +188,6 @@ export function explorationsView(
     waiting: rows.filter((row) => row.status === "waiting"),
     later: rows.filter((row) => row.status === "later"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
-    fromBoard: ideas.filter((idea) => !linked.has(idea.number)),
   };
 }
 

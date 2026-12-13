@@ -6,13 +6,12 @@ import { useNavigate } from "react-router";
 
 import { useRead } from "@/api/query";
 import { type SupportView, supportViewSchema } from "@/api/schemas/support";
-import { pathOf } from "@/lib/routes";
 
 export function useSupport(): SupportView | null {
   return useRead("/api/kobble/support", supportViewSchema).data;
 }
 
-// Moves the page where Sprocket takes the person (#explore/X-3): each new
+// Moves the page where Sprocket takes the person (/explore/X-3): each new
 // move once, never one from before the page was opened.
 export function useSprocketMoves(): void {
   const support = useSupport();
@@ -26,6 +25,6 @@ export function useSprocketMoves(): void {
       return;
     }
     seen.current = n;
-    if (support.went) void navigate(pathOf(support.went.to));
+    if (support.went) void navigate(support.went.to);
   }, [support, navigate]);
 }

@@ -1,4 +1,4 @@
-// Personas on the page: its page (#personas and #personas/<id>), in the
+// Personas on the page: its page (/personas and /personas/<id>), in the
 // sidebar's Customers group. The app mounts it only while Personas is
 // installed.
 

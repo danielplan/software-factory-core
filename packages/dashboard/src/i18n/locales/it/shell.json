@@ -59,6 +59,12 @@
   "closed": "La finestra della fabbrica sembra chiusa. Riavviala con software-factory.",
   "opening": "Apro la fabbrica…",
   "misfit": "Qualcosa nei file della fabbrica non torna",
+  "noPage": {
+    "title": "Non c'è nessuna pagina a {{address}}",
+    "extension": "L'estensione che portava questa pagina non c'è più.",
+    "link": "Il link potrebbe essere sbagliato.",
+    "home": "Vai alla Home"
+  },
   "unexpected": "La fabbrica ha risposto qualcosa che questa pagina non sa leggere. La fabbrica è aggiornata?",
   "olderFactory": "La fabbrica usa ancora un Kobble più vecchio di questa pagina ({{page}}): riavvia la fabbrica per finire l'aggiornamento.",
   "olderFactoryNamed": "La fabbrica usa ancora Kobble {{factory}}, questa pagina è {{page}}: riavvia la fabbrica per finire l'aggiornamento.",

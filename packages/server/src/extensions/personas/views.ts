@@ -14,7 +14,7 @@ import {
   type SignalRow,
   signalRows,
 } from "../../kobble/signal-rows.ts";
-import { Refused } from "../../refused.ts";
+import { NotFound } from "../../refused.ts";
 
 // A persona always has a face here: its own, or the one from its id.
 type WithFace = KobblePersona & { face: Face };
@@ -46,7 +46,7 @@ export function personaPage(
   signals: KobbleSignal[],
 ): PersonaPage {
   const persona = store.get("personas", id);
-  if (!persona) throw new Refused(`There is no persona “${id}”.`);
+  if (!persona) throw new NotFound(`There is no persona “${id}”.`);
   const theirs = signals.filter((signal) => signal.persona === persona.id);
   return {
     persona: { ...persona, face: faceOf(persona) },

@@ -1,44 +1,54 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 
-import type { KobbleStore } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
+import type { Board } from "@software-factory/core";
 
-import { talkFrom, talkText } from "../../core/src/kobble/conversation.ts";
 import {
   ASK_LIMITS,
-  ASK_SHOWN,
-  ASKED_ALREADY,
-  Asking,
   askOf,
+  READY_SHOWN,
+  readyOf,
 } from "../src/extensions/explorations/asks.ts";
-import {
-  askAnsweredEvent,
-  conversationEvents,
-} from "../src/kobble/usage-log.ts";
-import type { Talk } from "../src/coach/talk.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// Doodle's quick questions in the chat (decision 0029): a question with a
-// few short answers to tap, or a statement to confirm, under its message.
+// Doodle's question box in the chat (decision 0029): a question with two or
+// three short answers to tap, or what they'll get (ready), under its message.
 // A tap is sent as the person's own message, folds the question and can't
 // be repeated; writing something else folds it as answered in their own
 // words; it all survives a reload.
 
+const none = { things: [], links: [] } as unknown as Board;
+const openChoice = {
+  things: [
+    {
+      id: "choice-1",
+      kind: "choice",
+      agreed: false,
+      place: null,
+      by: "kobold",
+      title: "How?",
+      options: [],
+      chosen: null,
+    },
+  ],
+  links: [],
+} as unknown as Board;
+
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 
-test("a quick question has two to four short, different answers", () => {
-  const asked = askOf({
-    kind: "answers",
-    question: " Who is it for? ",
-    about: "Who it's for",
-    chips: [
-      { label: "Owners", line: " the shop's owner ", icon: "person" },
-      { label: "Staff" },
-    ],
-  });
+test("a question has two or three short, different answers", () => {
+  const asked = askOf(
+    {
+      kind: "answers",
+      question: " Who is it for? ",
+      about: "Who it's for",
+      chips: [
+        { label: "Owners", line: " the shop's owner ", icon: "person" },
+        { label: "Staff" },
+      ],
+    },
+    none,
+  );
   assert.equal(asked.kind, "answers");
   assert.match(asked.id, /^ask-/);
   assert.deepEqual(asked, {
@@ -52,11 +62,11 @@ test("a quick question has two to four short, different answers", () => {
     ],
   });
   const refused = (more: object) => () =>
-    askOf({ kind: "answers", question: "Who?", ...more });
-  assert.throws(refused({ chips: chips("One") }), /2 to 4 short answers/);
+    askOf({ kind: "answers", question: "Who?", ...more }, none);
+  assert.throws(refused({ chips: chips("One") }), /2 to 3 short answers/);
   assert.throws(
-    refused({ chips: chips("A", "B", "C", "D", "E") }),
-    /2 to 4 short answers/,
+    refused({ chips: chips("A", "B", "C", "D") }),
+    /2 to 3 short answers/,
   );
   assert.throws(
     refused({ chips: chips("x".repeat(ASK_LIMITS.label + 1), "B") }),
@@ -68,43 +78,25 @@ test("a quick question has two to four short, different answers", () => {
     /line at most 80/,
   );
   assert.throws(
-    () => askOf({ kind: "answers", chips: chips("A", "B") }),
+    () => askOf({ kind: "answers", chips: chips("A", "B") }, none),
     /say the question/,
   );
 });
 
-test("the same question twice in one turn is not asked again; a different one takes its place", () => {
-  const talk = { messages: [], after: [] } as unknown as Talk;
-  const asking = new Asking({
-    store: () =>
-      ({ board: () => ({ things: [], links: [] }) }) as unknown as KobbleStore,
-    talk: () => talk,
-    onChange: () => undefined,
-  });
-  const row = (question: string) => ({
-    kind: "answers" as const,
-    question,
-    chips: chips("Two names per line", "The dropdown itself"),
-  });
-  assert.equal(asking.ask("X-2", row("Which part of the row?")), ASK_SHOWN);
-  assert.match(ASK_SHOWN, /no visible output/);
-  // Reworded, same answers: still the same question (Coval X-2).
-  assert.equal(
-    asking.ask("X-2", row("Which part of the line row?")),
-    ASKED_ALREADY,
+test("ready shows what they'll get in two to four lines, and is refused while a choice is open", () => {
+  const lines = ["Staff mark an order ready", "The customer gets a text"];
+  const ready = readyOf(lines, none);
+  assert.deepEqual({ ...ready, id: "" }, { id: "", kind: "ready", lines });
+  assert.match(READY_SHOWN, /Hand off and Change something/);
+  assert.throws(
+    () => readyOf(lines, openChoice),
+    /choice-1 is still open: the team decides it on the board first/,
   );
-  assert.equal(
-    asking.ask("X-2", { kind: "confirm", statement: "Rows stack on phones" }),
-    ASK_SHOWN,
-  );
-});
-
-test("a statement to confirm says what is confirmed", () => {
-  assert.throws(() => askOf({ kind: "confirm" }), /say what they confirm/);
-  const ask = askOf({ kind: "confirm", statement: " Bruno pays monthly " });
-  assert.deepEqual(
-    { ...ask, id: "" },
-    { id: "", kind: "confirm", statement: "Bruno pays monthly" },
+  assert.throws(() => readyOf(["One line"], none), /2 to 4 lines/);
+  assert.throws(() => readyOf(["a", "b", "c", "d", "e"], none), /2 to 4 lines/);
+  assert.throws(
+    () => readyOf(["a", "x".repeat(161)], none),
+    /at most 160 letters/,
   );
 });
 
@@ -236,28 +228,31 @@ test("writing something else folds an open question as answered in their own wor
   }
 });
 
-test("Yes, that's it confirms a statement; nothing else does", async () => {
+test("Hand off on a ready card is a yes; nothing else answers it", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
         [
           "ask",
           {
-            kind: "confirm",
-            statement: "Bruno sees at a glance when to refill",
+            kind: "ready",
+            lines: ["Bruno sees when to refill", "A text goes out at 20 %"],
           },
         ],
       ],
-      reply: "Is this right?",
+      reply: "That is what you get.",
     },
-    { calls: [], reply: "Good: I'll draw it." },
+    { calls: [], reply: "Handing it off." },
   ]);
   try {
     await factory.press("/say", { id: "X-3", text: "Fuel" });
     const asked = await factory.settled("X-3");
     const ask = asked.talk.messages.at(-1)?.ask;
-    assert.ok(ask?.kind === "confirm");
-    assert.equal(ask.statement, "Bruno sees at a glance when to refill");
+    assert.ok(ask?.kind === "ready");
+    assert.deepEqual(ask.lines, [
+      "Bruno sees when to refill",
+      "A text goes out at 20 %",
+    ]);
     const no = await factory.press("/answer", {
       id: "X-3",
       ask: ask.id,
@@ -269,13 +264,13 @@ test("Yes, that's it confirms a statement; nothing else does", async () => {
       id: "X-3",
       ask: ask.id,
       picked: ["yes"],
-      text: "Yes, that's it",
+      text: "Hand it off.",
     });
     assert.equal(yes.status, 200);
     const agreed = await factory.settled("X-3");
     const folded = agreed.talk.messages.find((one) => one.ask?.id === ask.id);
     assert.deepEqual(folded?.ask?.answered, { picked: ["yes"] });
-    assert.equal(agreed.talk.messages.at(-2)?.text, "Yes, that's it");
+    assert.equal(agreed.talk.messages.at(-2)?.text, "Hand it off.");
   } finally {
     await factory.close();
   }
@@ -291,57 +286,9 @@ test("a turn that fails drops its question; a refused one is not shown", async (
   try {
     await factory.press("/say", { id: "X-3", text: "An idea" });
     const page = await factory.settled("X-3");
-    assert.match(factory.answers[0]?.[0] ?? "", /2 to 4 short answers/);
+    assert.match(factory.answers[0]?.[0] ?? "", /2 to 3 short answers/);
     assert.equal(page.talk.messages.at(-1)?.ask, undefined);
   } finally {
     await factory.close();
   }
-});
-
-test("conversation.md keeps the question with Doodle's message, and the usage log what was shown and picked", () => {
-  const ask = {
-    id: "ask-1",
-    kind: "answers" as const,
-    question: "Who?",
-    chips: chips("Owners", "Staff"),
-  };
-  const talk = {
-    session: null,
-    messages: [{ from: "kobold" as const, text: "Who is it for?", ask }],
-  };
-  const text = talkText(talk);
-  assert.match(text, /^\*\*Kobold:\*\* <!-- ask: \{/);
-  assert.deepEqual(talkFrom(text).messages[0], talk.messages[0]);
-  assert.deepEqual(
-    conversationEvents({ session: null, messages: [] }, talk).map(
-      (one) => one.event,
-    ),
-    ["kobold-said", "ask-shown"],
-  );
-  assert.deepEqual(askAnsweredEvent(ask, { picked: ["Owners"] }), {
-    event: "ask-answered",
-    ask: "ask-1",
-    kind: "answers",
-    picked: ["Owners"],
-  });
-  assert.deepEqual(askAnsweredEvent(ask, { own: true }), {
-    event: "ask-answered",
-    ask: "ask-1",
-    kind: "answers",
-    own: true,
-  });
-});
-
-test("Doodle's guide: every question is asked in one place, the board or the question box", () => {
-  const coach = readFileSync(
-    join(guidesFolder, "exploration-coach.md"),
-    "utf8",
-  );
-  assert.match(coach, /## Chat or board/);
-  assert.match(coach, /Every question is asked in one place, never in both/);
-  assert.match(coach, /\*\*In the chat's question box\*\* \(`ask`\)/);
-  assert.match(coach, /\*\*Never a decision out of the blue\*\*/);
-  assert.match(coach, /Never write\s+answers\s+to\s+pick\s+as\s+text/);
-  assert.doesNotMatch(coach, /as a short list the team can pick from/);
-  assert.match(coach, /never ask the\s+same question again/);
 });

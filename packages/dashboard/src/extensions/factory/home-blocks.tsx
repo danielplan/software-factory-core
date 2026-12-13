@@ -33,6 +33,8 @@ import { nameOf } from "@/lib/market-view";
 import { overallOf } from "@/lib/shell-view";
 
 // A link that opens outside the factory, in a tab of its own.
+const ACTION =
+  "inline-flex h-7 items-center gap-1 rounded-lg border border-border px-2.5 text-xs hover:bg-hover";
 const OUTSIDE = { target: "_blank", rel: "noreferrer" } as const;
 
 const KIND_COLOUR: Record<WaitingItem["kind"], string> = {
@@ -139,6 +141,10 @@ export function ReviewsBlock({
 
 function WaitingRow({ item }: Readonly<{ item: WaitingItem }>) {
   const t = useTranslation().t;
+  const label =
+    item.kind === "Review"
+      ? t("home.openPullRequest")
+      : t(`home.kinds.${item.kind}`);
   return (
     <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line-soft px-4 py-2.5 first:border-t-0">
       <span
@@ -162,20 +168,17 @@ function WaitingRow({ item }: Readonly<{ item: WaitingItem }>) {
           </span>
         )}
       </span>
-      <a
-        href={item.href}
-        {...(item.outside ? OUTSIDE : {})}
-        className="inline-flex h-7 items-center gap-1 rounded-lg border border-border px-2.5 text-xs hover:bg-hover"
-      >
-        {item.kind === "Review"
-          ? t("home.openPullRequest")
-          : t(`home.kinds.${item.kind}`)}
-        {item.outside ? (
+      {item.outside ? (
+        <a href={item.href} {...OUTSIDE} className={ACTION}>
+          {label}
           <ExternalLink aria-hidden className="size-3" />
-        ) : (
+        </a>
+      ) : (
+        <Link to={item.href} className={ACTION}>
+          {label}
           <ArrowRight aria-hidden className="size-3" />
-        )}
-      </a>
+        </Link>
+      )}
     </div>
   );
 }
@@ -188,8 +191,8 @@ function StageCell({
     ? (STAGE_LOOK[stage.id] ?? OTHER_LOOK)
     : OTHER_LOOK;
   return (
-    <a
-      href={stage.href}
+    <Link
+      to={stage.href}
       className={
         "grid content-start gap-1.5 border-line-soft px-4 py-3.5 hover:bg-surface max-sm:border-t" +
         (first ? "" : " sm:border-l")
@@ -219,6 +222,6 @@ function StageCell({
           {title}
         </span>
       ))}
-    </a>
+    </Link>
   );
 }
