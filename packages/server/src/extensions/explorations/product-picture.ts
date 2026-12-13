@@ -9,6 +9,8 @@ import { join, relative } from "node:path";
 
 import { findProducts, type Product } from "@software-factory/core";
 
+import { designWords } from "./design-words.ts";
+
 const MOST_PAGES = 40;
 const MOST_FILES = 250;
 const MOST_WORDS = 100;
@@ -102,8 +104,8 @@ function firstComment(path: string): string {
 
 // The maps of the products a prototype is in (`only`), else of every
 // product, for the prototype maker's prompt; with the project, the pages
-// the factory keeps first, so the maker reads how the product looks (its
-// design system) and what matters for the change before it builds.
+// the factory keeps first, and how the product looks (its design pages and
+// tokens, design-words.ts), so the maker reads them before it builds.
 export function codeMaps(
   root: string,
   project?: string,
@@ -118,9 +120,10 @@ export function codeMaps(
           ...pages.map((p) => `- ${p}`),
         ].join("\n")
       : "";
+  const looks = project ? designWords(root, project) : "";
   const products = only.length > 0 ? only : findProducts(root).products;
   const maps = products.map(codeMap).filter(Boolean);
-  return [docs, ...maps].filter(Boolean).join("\n\n");
+  return [looks, docs, ...maps].filter(Boolean).join("\n\n");
 }
 
 // Every file under a folder, as paths in it, never inside installed

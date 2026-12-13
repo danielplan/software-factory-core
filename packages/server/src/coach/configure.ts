@@ -6,12 +6,14 @@
 // what was done and what the factory's checks still find, so the coach can
 // put it right with its own tools.
 
+import { statSync } from "node:fs";
 import { join } from "node:path";
 
 import {
   type Company,
   type Detected,
   type Extension,
+  findDesignPages,
   idFrom,
   type Kit,
   withFreePorts,
@@ -39,6 +41,9 @@ export type Configuration = {
   // The board the owner agreed to, for the tracker (tracker-setup.ts).
   board?: BoardAsked;
   addOns?: string[];
+  // The product's design pages and style files, paths from the project's
+  // root; none: setup fills them in from the usual places.
+  design?: string[];
   settings?: Record<string, Record<string, string | null>>;
   install?: string[];
 };
@@ -84,6 +89,7 @@ export async function configure(
   said.push(...companyChanges(shop, company, asked));
   if (asked.board) said.push(await connectBoard(shop, asked.board));
   said.push(...settingsChanges(shop, asked.settings ?? {}));
+  said.push(...designChanges(shop, asked.design));
   if (asked.products && asked.products.length > 0) {
     const failed = await shop.addProducts(productsOf(shop, asked.products));
     said.push(`Added ${asked.products.map((p) => p.name).join(", ")}.`);
@@ -139,6 +145,40 @@ function companyChanges(
     asked.tracker ? trackedWith(added, shop.extensions, asked.tracker) : added,
   );
   return ["Saved where work is tracked and the add-ons."];
+}
+
+// The design pages the owner named (each a file in the project), else, when
+// none are named yet, those found in the usual places; with none found the
+// coach is told to ask the owner once. An empty list is "there are none".
+function designChanges(shop: Workshop, named: string[] | undefined): string[] {
+  const company = shop.company();
+  if (!company) return [];
+  if (named) {
+    const gone = named.filter((path) => !isFile(shop.project, path));
+    if (gone.length > 0)
+      throw new Refused(
+        `${gone.join(", ")} ${gone.length === 1 ? "is" : "are"} not a file in the project.`,
+      );
+  } else if (company.design) return [];
+  const design = named ?? findDesignPages(shop.project);
+  if (design.length === 0 && !named)
+    return [
+      "No design pages found. When the app has a look people see, ask the owner once, as a question card, where its design is described (pages, and a style file with its colours), then configure `design` with them (an empty list when there are none).",
+    ];
+  shop.saveCompany({ ...company, design });
+  return [
+    design.length > 0
+      ? `Named the design pages: ${design.join(", ")}.`
+      : "Saved that the product has no design pages.",
+  ];
+}
+
+function isFile(project: string, path: string): boolean {
+  try {
+    return statSync(join(project, path)).isFile();
+  } catch {
+    return false;
+  }
 }
 
 // Each settings group's values, saved; the refused ones say why.
