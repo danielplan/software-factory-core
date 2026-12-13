@@ -13,8 +13,8 @@ whether the concept makes sense. Neither asks for a goal or frames the idea
 as a problem
 ([decision 0046](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
 (Explore), from a sentence, from Sprocket, from the starting points setup
-found, or from an open card in the board's Backlog, which waits in
-Explorations until someone explores it.
+found, or from an issue in the board's Backlog (a signal: Explore on it, see
+[Sieve](sieve.md)).
 
 ## The whiteboard
 

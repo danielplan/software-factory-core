@@ -21,6 +21,15 @@ Signals come from:
   [Testing](testing.md).
 - **The feedback board.** In the factory that reads it, the posts other
   teams sent: see [the feedback board](feedback-board.md).
+- **The board's Backlog.** Each open issue in the connected board's Backlog,
+  or in no column (people open issues on the code host directly), is a
+  signal from the source `backlog`, once, read from the board as the builder
+  last read it (`backlog.ts`, a minute apart and before Sieve goes through
+  them). An issue that leaves the Backlog another way takes its signal with
+  it: moved to a column, it is fixed (`#N`); closed, dismissed. A card the
+  builder got stuck on (it stays in Stuck on the Factory page), a card of an
+  unfinished hand-off and an issue an exploration started from are not
+  signals. What Sieve does with them: [Sieve](sieve.md).
 
 Before launch, the empty Signals page sends the team to Personas, where the
 first signals come from.
@@ -30,71 +39,13 @@ first signals come from.
 Each new signal goes through the **"already" check**
 (`packages/core/src/kobble/already.ts`), a plain rule: an open exploration
 that covers at least half of the signal's content words, or a fixed signal
-that says nearly the same. The row then says where it already is.
+that says nearly the same (never the signal's own issue, for one from the
+Backlog). The row then says where it already is.
 
-**Sieve**, the sorter, goes through them when the team asks
+[**Sieve**](sieve.md), the sorter, goes through them when the team asks
 ([decisions 0051](../../decisions/0051-sieve-suggests-how-to-sort-the-signals.md)
-and [0052](../../decisions/0052-sieve-goes-through-them-when-asked.md);
-`packages/server/src/extensions/signals/sort.ts` and `sorter.ts`, guide
-`packages/skills/guides/sorter.md`). It never goes through them on its own.
-
-## The page
-
-The new signals are a plain list: each with the persona's face, their
-name and the signal's type, what they said, and where it happened. The
-list's top row is Sieve: "Sieve can go through these and say what to do
-with each.", with **Go through them**. While it reads them it says
-"Sieve is reading them", with three dots.
-
-Sieve reads all the new signals, with where a test found each, the **open
-cards** on the board (as the builder last read them), the open
-explorations and the signals handled before, read-only. It puts together
-what one change answers into **things**, the most urgent first, each of
-one kind:
-
-- **Hand off**: clear enough to build, one good answer. Before the things
-  are shown, Bolt makes its quick plan for each (`fix-plan.ts`, three at a
-  time), kept with the thing. When an open card is the same thing, Sieve
-  names it and there is no new plan.
-- **Explore first**: more than one good answer; its line is the open
-  question to decide ("To decide: …").
-- **Later**: worth keeping, not now.
-
-Then Sieve says "I found N things in M signals." (adding "The ones to hand
-off have a plan from Bolt." when there is one), and each thing is a card: its kind, its title, its
-line, the signals as quotes (type and step), whose test it was, the ⋯ menu
-and one button, dark on the first thing only:
-
-- **Hand off** makes the card in To do with Bolt's plan as its agreed
-  plan, at once, with every signal's mark. **Add to #N** (the open card
-  it is the same as) adds the signals and their marks to that card as a
-  comment instead. Either way the signals go to that card.
-- **Explore** puts them all into one exploration (the open one Sieve
-  named, else a new one named after the thing) and opens it, so Doodle
-  starts from the signals.
-- Later has no button.
-- The **⋯ menu** moves the thing to another kind (Hand off, Explore, Keep
-  for later), or **Dismiss**. Moved to Hand off, Bolt plans it then
-  ("Bolt is planning it…"); kept for later, it goes last.
-
-A thing done leaves, and **Done**, under the things, has a row for each
-(the last first): its title and where it went (Card #N with its column
-on the board now, Added to
-#N, Exploration X-n, or Dismissed), with links; it keeps the last 30.
-A signal handled elsewhere leaves its thing.
-
-Signals that come in after that wait in a box above the things ("2 new
-since Sieve went through them", **Go through them**). Sieve reads only
-those, given the things on the page: it adds a signal to a thing there,
-which shows **+1 new** and marks the quote new (a hand-off's plan is made
-again with it), or makes a new thing in its place in the order, and says
-where it put them. The things, what was moved and Done stay. A run that
-fails keeps what there was and says why.
-
-What Sieve made of them is kept on this computer beside the signals
-(`signals/.sorting.json`); a file in an earlier shape reads as never gone
-through. Sieve is shown at work only while it goes through them. It also
-matches the feedback board's posts to personas.
+and [0052](../../decisions/0052-sieve-goes-through-them-when-asked.md)). It
+never goes through them on its own.
 
 ## What the team does with one signal
 
@@ -129,17 +80,16 @@ Sprocket can also send a signal on, to the builder or to Doodle.
 
 ## Where it lives
 
-| Part             | Where                                                                                                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `index.ts` (its plug) |
-| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                            |
-| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                       |
-| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                             |
+| Part             | Where                                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `index.ts` (its plug) |
+| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                        |
+| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                   |
+| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                                                         |
 
 ## Checked and not checked
 
 Checked by tests: the sync, taking events in, the "already" check, Fix,
-Explore and Dismiss (`signals.test.ts`), and Sieve going through them,
-Bolt's plans, the menu and a thing's buttons (`sort.test.ts`). Not
-checked: how well Sieve groups and judges real signals; that rests on its
-guide.
+Explore and Dismiss (`signals.test.ts`), and the Backlog's issues becoming
+signals and leaving them (`backlog-signals.test.ts`). Sieve's own tests are
+on [its page](sieve.md).
