@@ -30,18 +30,17 @@ const DESCRIPTION = [
   "With id the drawing changes in place and its Looks right is cleared.",
 ].join(" ");
 
-type Args = {
-  kind: "html" | "mermaid" | "page";
-  id?: string | undefined;
-  title?: string | undefined;
-  html?: string | undefined;
-  diagram?: string | undefined;
-  url?: string | undefined;
-  lookFor?: string | undefined;
-} & Record<string, unknown>;
+type Args = Record<string, unknown> & { kind: "html" | "mermaid" | "page" };
 
-function needed(value: string | undefined, name: string, kind: string): string {
-  if (!value?.trim()) throw new Refused(`A ${kind} drawing needs its ${name}.`);
+const text = (a: Args, name: string): string | undefined => {
+  const value = a[name];
+  return typeof value === "string" ? value : undefined;
+};
+
+function needed(a: Args, name: string): string {
+  const value = text(a, name);
+  if (!value?.trim())
+    throw new Refused(`A ${a.kind} drawing needs its ${name}.`);
   return value;
 }
 
@@ -50,33 +49,25 @@ export function drawAct(a: Args): Act {
   if (a.kind === "html") {
     const drawing = {
       form: "html" as const,
-      html: checkHtml(needed(a.html, "html", "html")),
+      html: checkHtml(needed(a, "html")),
     };
-    if (a.id)
-      return {
-        act: "redraw",
-        id: a.id,
-        ...(a.title ? { title: a.title } : {}),
-        drawing,
-      };
+    const id = text(a, "id");
+    const title = text(a, "title");
+    if (id) return { act: "redraw", id, ...(title ? { title } : {}), drawing };
     return {
       act: "drawing",
-      title: needed(a.title, "title", "html"),
+      title: needed(a, "title"),
       drawing,
       ...fromOf(a),
     };
   }
-  const diagram = needed(a.diagram, "diagram", "mermaid");
-  if (a.id)
-    return {
-      act: "change",
-      id: a.id,
-      ...(a.title ? { title: a.title } : {}),
-      diagram,
-    };
+  const diagram = needed(a, "diagram");
+  const id = text(a, "id");
+  const title = text(a, "title");
+  if (id) return { act: "change", id, ...(title ? { title } : {}), diagram };
   return {
     act: "diagram",
-    title: needed(a.title, "title", "mermaid"),
+    title: needed(a, "title"),
     diagram,
     ...fromOf(a),
   };
@@ -88,13 +79,15 @@ function pageOf(a: Args, on: DrawOn): string {
     throw new Refused(
       "A page is photographed once: take it off (remove) and add it again.",
     );
-  const url = needed(a.url, "url", "page");
+  const [from, label, group] = ["from", "label", "group"].map((name) =>
+    text(a, name),
+  );
   return on.addPage({
-    url,
-    lookFor: needed(a.lookFor, "lookFor", "page"),
-    ...(typeof a.from === "string" ? { from: a.from } : {}),
-    ...(typeof a.label === "string" ? { label: a.label } : {}),
-    ...(typeof a.group === "string" ? { group: a.group } : {}),
+    url: needed(a, "url"),
+    lookFor: needed(a, "lookFor"),
+    ...(from ? { from } : {}),
+    ...(label ? { label } : {}),
+    ...(group ? { group } : {}),
   });
 }
 

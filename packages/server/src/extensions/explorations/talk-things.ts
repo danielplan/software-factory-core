@@ -5,7 +5,11 @@
 import type { Board, KobbleStore } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { type Act, applyAct } from "./board-acts.ts";
 import { completed } from "./board-things.ts";
+import { explorationOf } from "./actions.ts";
+import type { ExpertInChat } from "./expert.ts";
+import type { Makers } from "./makers.ts";
 
 // A tech choice just drawn: one whose options differ in how it works
 // behind the screens (data, sign-in, payments, outside services); none
@@ -36,4 +40,27 @@ export function onTheBoard(
     )
   )
     throw new Refused(`There is no thing “${thing}” on the board.`);
+}
+
+// A change to the board, by the kobold, a person or the Expert, saved; what
+// it did. A tech choice drawn by the kobold or a person is a moment for the
+// Expert.
+export function boardActed(
+  on: {
+    store: KobbleStore;
+    expert: ExpertInChat;
+    maker: Makers | null;
+  },
+  id: string,
+  act: Act,
+  by: "kobold" | "person" | "expert",
+): string {
+  const before = completed(explorationOf(on.store, id), on.store.board(id));
+  const done = applyAct(before, act, by);
+  if (act.act === "remove") on.maker?.release(id, act.id);
+  on.store.saveBoard(id, done.board);
+  const choice = techChoiceDrawn(before, done.board);
+  if (choice && by !== "expert")
+    on.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
+  return done.said;
 }

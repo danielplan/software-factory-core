@@ -20,14 +20,11 @@ export function turnPrompt(
   id: string,
   said: string,
   since: { did: string[]; tinker: string[]; expert: string[] },
-  // The prototypes Tinker is on now, and those that do not start.
-  prototypes: string[] | { making: string[]; notStarting: string[] },
-  // The language the message was spoken in, when it was said out loud.
-  spokenIn?: string,
+  // The prototypes Tinker is on now, those that do not start, and the
+  // language the message was spoken in, when it was said out loud.
+  now: { making: string[]; notStarting: string[]; spokenIn?: string },
 ): string {
-  const { making, notStarting } = Array.isArray(prototypes)
-    ? { making: prototypes, notStarting: [] }
-    : prototypes;
+  const { making, notStarting, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, tinker, expert } = since;

@@ -65,7 +65,7 @@ before, the plan card and the chat say so. Build on it instead.
 
 When your point depends on an idea the team may not know (a cancellation
 window, holding a place while paying, contrast), say the point in plain
-words and stop. Doodle explains the idea on the board with a concept card;
+words and stop. Doodle explains the idea on the board in a drawing;
 you never explain it at length yourself.
 
 ## How you look

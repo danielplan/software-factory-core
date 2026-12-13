@@ -36,37 +36,39 @@ const estimate = z.object({
     .describe("The past cards most like it, by number."),
 });
 
+const PLAN_INPUT = {
+  area: z.enum(PLAN_AREAS).optional(),
+  lines: z
+    .array(
+      z.object({
+        id: z.string().optional().describe("A line to change (l-3)."),
+        text: z.string().optional().describe("One short line."),
+        decided: z.boolean().optional(),
+        why: z.string().optional().describe("Why it is proposed."),
+      }),
+    )
+    .optional(),
+  remove: z.array(z.string()).optional(),
+  estimate: estimate.nullable().optional(),
+  parts: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        spec: z.string().min(1).describe("What this part builds."),
+        estimate,
+      }),
+    )
+    .max(5)
+    .optional(),
+} as const;
+
 export function addPlanTool(server: McpServer, on: CardTools): void {
   server.registerTool(
     "plan",
     {
       description:
         "Your notes for the builder and the Expert, a part at a time (area): add lines (no id), change them (id) or remove them, in the same turn something is decided. decided is true only when the team decided it; otherwise it is proposed, with a short why. estimate: the builder's minutes, from the past builds like it, which this answer carries with the team's limit; null takes it off. parts only when the team asked to split. The answer is the whole plan.",
-      inputSchema: {
-        area: z.enum(PLAN_AREAS).optional(),
-        lines: z
-          .array(
-            z.object({
-              id: z.string().optional().describe("A line to change (l-3)."),
-              text: z.string().optional().describe("One short line."),
-              decided: z.boolean().optional(),
-              why: z.string().optional().describe("Why it is proposed."),
-            }),
-          )
-          .optional(),
-        remove: z.array(z.string()).optional(),
-        estimate: estimate.nullable().optional(),
-        parts: z
-          .array(
-            z.object({
-              title: z.string().min(1),
-              spec: z.string().min(1).describe("What this part builds."),
-              estimate,
-            }),
-          )
-          .max(5)
-          .optional(),
-      },
+      inputSchema: PLAN_INPUT,
     },
     (args) =>
       toolAnswer(() =>

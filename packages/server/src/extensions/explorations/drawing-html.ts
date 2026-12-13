@@ -16,14 +16,14 @@ const OPEN_LETTERS = 40;
 // What can run or reach out: scripts, handlers, frames, forms, outside
 // styles and anything fetched from an address.
 const NOT_ALLOWED: [RegExp, string][] = [
-  [/<\s*script\b/i, "a script"],
-  [/\son[a-z]+\s*=/i, "an event handler (onclick …)"],
-  [/javascript\s*:/i, "a javascript: address"],
+  [/<\s*script\b/i, "script"],
+  [/\son[a-z]+\s*=/i, "event handler (onclick …)"],
+  [/javascript\s*:/i, "javascript: address"],
   [
     /<\s*(iframe|object|embed|link|meta|base|form|audio|video|foreignObject)\b/i,
-    "an element that loads or runs something",
+    "element that loads or runs something",
   ],
-  [/@import\b/i, "an @import"],
+  [/@import\b/i, "@import"],
 ];
 
 // The namespace every SVG declares is not a network address.
@@ -63,13 +63,52 @@ const ENTITIES: Record<string, string> = {
   "&nbsp;": " ",
 };
 
+// The html without its comments.
+function withoutComments(html: string): string {
+  let rest = html;
+  for (;;) {
+    const start = rest.indexOf("<!--");
+    const end = rest.indexOf("-->", start);
+    if (start < 0 || end < 0) return rest;
+    rest = `${rest.slice(0, start)} ${rest.slice(end + 3)}`;
+  }
+}
+
+// The elements whose content is never read as text.
+const HIDDEN = ["style", "title", "desc", "defs"];
+
+// The html without those elements, each from its start tag to its end tag.
+function withoutElements(html: string): string {
+  let rest = html;
+  for (const name of HIDDEN)
+    for (;;) {
+      const lower = rest.toLowerCase();
+      const start = lower.indexOf(`<${name}`);
+      const close = lower.indexOf(`</${name}`, start);
+      if (start < 0 || close < 0) break;
+      const end = rest.indexOf(">", close);
+      rest = `${rest.slice(0, start)} ${end < 0 ? "" : rest.slice(end + 1)}`;
+    }
+  return rest;
+}
+
+// The pieces of text between tags.
+function textRuns(html: string): string[] {
+  const runs: string[] = [];
+  let rest = html;
+  for (;;) {
+    const open = rest.indexOf("<");
+    const close = rest.indexOf(">", open);
+    if (open < 0 || close < 0) return [...runs, rest];
+    runs.push(rest.slice(0, open));
+    rest = rest.slice(close + 1);
+  }
+}
+
 // The text a person reads in a drawing, one piece per run between tags
 // (what style, scripts, comments and the tags themselves hide is not text).
 export function labelsOf(html: string): string[] {
-  return html
-    .replaceAll(/<!--[\s\S]*?-->/g, " ")
-    .replaceAll(/<(style|title|desc|defs)\b[\s\S]*?<\/\1\s*>/gi, " ")
-    .split(/<[^>]*>/)
+  return textRuns(withoutElements(withoutComments(html)))
     .map((one) =>
       one
         .replaceAll(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (found) => {

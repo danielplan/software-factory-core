@@ -112,36 +112,3 @@ test("its look puts notes under the options and says in one sentence what it wou
     await factory.close();
   }
 });
-
-test("Doodle says where things stand under its answer, once they have settled", async () => {
-  const factory = await explorationsFactory([
-    {
-      calls: [
-        [
-          "wrap_up",
-          {
-            open: [" Who pays the delivery "],
-            next: " Send it to be built ",
-          },
-        ],
-      ],
-      reply: "That is all for now.",
-    },
-  ]);
-  try {
-    await factory.press("/say", { id: "X-1", text: "Are we done?" });
-    const doodle = (await said(factory)).at(-1);
-    assert.equal(doodle?.from, "kobold");
-    assert.deepEqual(doodle.wrap, {
-      open: ["Who pays the delivery"],
-      next: "Send it to be built",
-    });
-    // Kept with the conversation.
-    assert.deepEqual(
-      factory.store.conversation("X-1").messages.at(-1)?.wrap?.open,
-      ["Who pays the delivery"],
-    );
-  } finally {
-    await factory.close();
-  }
-});

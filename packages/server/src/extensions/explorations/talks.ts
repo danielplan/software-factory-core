@@ -9,29 +9,35 @@ import { randomUUID } from "node:crypto";
 import type { Claude, KobbleStore } from "@software-factory/core";
 
 import { productPicture } from "./product-picture.ts";
-import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
+import {
+  CANVAS_START,
+  InWindow,
+  IN_WINDOW,
+  ON_CANVAS,
+  WINDOW_START,
+} from "./in-window.ts";
 import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
 import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
-import { type Act, applyAct } from "./board-acts.ts";
-import { boardText, completed } from "./board-things.ts";
+import type { Act } from "./board-acts.ts";
+import { boardText } from "./board-things.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { addPage } from "./page-tool.ts";
-import { variantAct } from "./hand-off-tool.ts";
+import { handingOff } from "./hand-off-tool.ts";
 import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import { TinkerInChat } from "./tinker-chat.ts";
 import { prototypeOf } from "./versions.ts";
-import { inTalk, keptAs, type TalkView, viewOf } from "./talk-view.ts";
+import { inTalk, talkKept, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
-import { onTheBoard, techChoiceDrawn } from "./talk-things.ts";
+import { boardActed, onTheBoard } from "./talk-things.ts";
 import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
@@ -202,9 +208,7 @@ export class ExplorationTalks {
     await this.answer(
       id,
       talk,
-      this.window.has(id)
-        ? WINDOW_START
-        : "We start this exploration. Read the idea and what we heard, draw the picture of how it would work and the one choice that is open first when there is a real one (two ways or more; when there is one obvious way, no choice: that way and why), and ask what matters most.",
+      this.window.has(id) ? WINDOW_START : CANVAS_START,
     );
   }
 
@@ -233,15 +237,11 @@ export class ExplorationTalks {
         return `Pointing at ${thing}.`;
       },
       ...prototypes,
-      handOff: ({ split, variant }) => {
-        if (variant)
-          this.act(
-            id,
-            variantAct(this.options.store().board(id), variant),
-            "kobold",
-          );
-        return prototypes.handOff({ split });
-      },
+      handOff: handingOff(
+        () => this.options.store().board(id),
+        (act) => this.act(id, act, "kobold"),
+        prototypes.handOff,
+      ),
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
         this.options.onChange();
@@ -268,17 +268,10 @@ export class ExplorationTalks {
     act: Act,
     by: "kobold" | "person" | "expert",
   ): { said: string } {
-    const store = this.options.store();
-    const exploration = explorationOf(store, id);
-    const before = completed(exploration, store.board(id));
-    const done = applyAct(before, act, by);
-    if (act.act === "remove") this.maker?.release(id, act.id);
-    store.saveBoard(id, done.board);
+    const on = { store: this.options.store(), expert: this.expert };
+    const done = boardActed({ ...on, maker: this.maker }, id, act, by);
     this.options.onChange();
-    const choice = techChoiceDrawn(before, done.board);
-    if (choice && by !== "expert")
-      this.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
-    return { said: `${done.said}\n\n${this.look(id)}` };
+    return { said: `${done}\n\n${this.look(id)}` };
   }
 
   private look(id: string): string {
@@ -304,8 +297,7 @@ export class ExplorationTalks {
       id,
       said,
       { did: news.words, tinker, expert },
-      { making, notStarting },
-      spokenIn,
+      { making, notStarting, ...(spokenIn ? { spokenIn } : {}) },
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,
@@ -343,7 +335,7 @@ export class ExplorationTalks {
       onChange: () => {
         this.options.onChange();
         if (talk.working) return;
-        this.save(id, talk);
+        talkKept(this.options.store(), id, talk);
         this.expert.quiet(id);
       },
       kept: {
@@ -362,12 +354,5 @@ export class ExplorationTalks {
   // Every browser closed (the extension stops).
   close(): void {
     this.browsers.close();
-  }
-
-  private save(id: string, talk: Talk): void {
-    this.options.store().saveConversation(id, {
-      session: talk.messages.some((m) => m.from === "coach") ? talk.id : null,
-      messages: talk.messages.map(keptAs),
-    });
   }
 }

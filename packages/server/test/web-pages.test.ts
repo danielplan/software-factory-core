@@ -179,15 +179,16 @@ test("Doodle puts a web page on the board with what to look at; it is photograph
   }
 });
 
-test("Doodle's add_web_page tool adds the card at once, and the board says what to look at", async () => {
+test("Doodle's draw tool adds a web page: it adds the card at once, and the board says what to look at", async () => {
   // A page on a private network: neither read nor photographed, so no
   // browser and no web in the test.
   const factory = await explorationsFactory([
     {
       calls: [
         [
-          "add_web_page",
+          "draw",
           {
+            kind: "page",
             url: "https://shop.local/prices",
             lookFor: "Their delivery prices",
           },

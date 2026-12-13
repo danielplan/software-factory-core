@@ -67,29 +67,18 @@ export const ARRANGE_TOOLS: BoardTool[] = [
   },
 ];
 
-// The act an arrange call is: exactly one of an arrow, a group or a point.
+// The act an arrow or a group is.
 type Arranged = {
   arrow?: { from: string; to: string; label?: string; off?: boolean };
   group?: { title: string; ids: string[] };
   point?: string;
 };
 
-export function arrangeAct(
-  args: Arranged,
-  point?: (id: string) => string,
-): Act | string {
-  const given = [args.arrow, args.group, args.point].filter(
-    (one) => one !== undefined,
-  );
-  if (given.length !== 1)
-    throw new Refused("Give one of arrow, group or point.");
-  if (args.point !== undefined) {
-    if (!point) throw new Refused("Pointing is for talking to the team.");
-    return point(args.point);
-  }
+export function arrangeAct(args: Arranged): Act {
+  const arrow = args.arrow;
   if (args.group)
     return { act: "group", title: args.group.title, ids: args.group.ids };
-  const arrow = args.arrow as NonNullable<Arranged["arrow"]>;
+  if (!arrow) throw new Refused("Give one of arrow, group or point.");
   if (arrow.off) return { act: "unlink", from: arrow.from, to: arrow.to };
   return {
     act: "link",
@@ -97,6 +86,15 @@ export function arrangeAct(
     to: arrow.to,
     label: arrow.label ?? "",
   };
+}
+
+// Exactly one of an arrow, a group or a point.
+function refuseUnlessOne(args: Arranged): void {
+  const given = [args.arrow, args.group, args.point].filter(
+    (one) => one !== undefined,
+  );
+  if (given.length !== 1)
+    throw new Refused("Give one of arrow, group or point.");
 }
 
 export function addArrangeTool(
@@ -128,8 +126,11 @@ export function addArrangeTool(
     },
     (args) =>
       toolAnswer(() => {
-        const done = arrangeAct(args, on.point);
-        return typeof done === "string" ? done : on.act(done);
+        refuseUnlessOne(args);
+        if (args.point === undefined) return on.act(arrangeAct(args));
+        if (!on.point)
+          throw new Refused("Pointing is for talking to the team.");
+        return on.point(args.point);
       }),
   );
 }

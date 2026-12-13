@@ -28,7 +28,11 @@ import {
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
-import { refuseBadWays, refuseSecondOpen } from "./choice-rules.ts";
+import {
+  refuseBadWays,
+  refuseSecondOpen,
+  waysChanged,
+} from "./choice-rules.ts";
 import { recommendedOf } from "./option-words.ts";
 import { type DrawingAct, drawingActed, newDrawing } from "./drawings.ts";
 
@@ -95,34 +99,21 @@ function added(board: Board, thing: Thing, from: From = {}): Done {
 // The change to a thing's words, its diagram, or a choice's options.
 type Change = Extract<Act, { act: "change" }>;
 
-// A choice's options, changed: the ones to take off (not one with a
-// prototype), then the ones added or changed.
-function choiceOptions(board: Board, options: Option[], act: Change): Option[] {
-  const off = act.removeOptions ?? [];
-  if (
-    board.things.some(
-      (one) => one.kind === "prototype" && off.includes(one.key),
-    )
-  )
-    throw new Refused("An option with a prototype stays.");
-  return withOptions(
-    options.filter((one) => !off.includes(one.key)),
-    act.options ?? [],
-  );
+// What a title can be changed on.
+function titled(
+  thing: Thing,
+): thing is Extract<
+  Thing,
+  { kind: "diagram" | "choice" | "picture" | "file" }
+> {
+  return ["diagram", "choice", "picture", "file"].includes(thing.kind);
 }
 
 function changed(board: Board, act: Change): Done {
   const thing = thingOf(board, act.id);
   const next: Thing = { ...thing };
   if (next.kind === "note" && act.text) next.text = act.text.trim();
-  if (
-    (next.kind === "diagram" ||
-      next.kind === "choice" ||
-      next.kind === "picture" ||
-      next.kind === "file") &&
-    act.title
-  )
-    next.title = act.title.trim();
+  if (titled(next) && act.title) next.title = act.title.trim();
   if (act.diagram && next.kind !== "diagram")
     throw new Refused(`${act.id} is not a diagram.`);
   if (next.kind === "diagram" && act.diagram)
@@ -138,8 +129,7 @@ function changedChoice(
   next: Extract<Thing, { kind: "choice" }>,
   act: Change,
 ): Thing {
-  next.options = choiceOptions(board, next.options, act);
-  if (act.options || act.removeOptions) refuseBadWays(next.options);
+  next.options = waysChanged(board, next.options, act);
   const points = act.points
     ? withPoints(next.options, act.points)
     : pointsFor(next.options, next.points ?? []);

@@ -2,11 +2,7 @@
 // (card-tools.ts), saving the card and answering with it as the kobold
 // reads it, and what a person does to a line of it.
 
-import {
-  askOverMinutes,
-  type KobbleStore,
-  type PlanCard,
-} from "@software-factory/core";
+import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
 import type { PastBuild } from "../../plugs/work.ts";
 import {

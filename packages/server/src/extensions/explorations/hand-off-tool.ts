@@ -31,6 +31,18 @@ export function variantAct(board: Board, variant: string): Act {
   };
 }
 
+// The hand-off with the variant to build agreed first, when one is named.
+export function handingOff(
+  board: () => Board,
+  agree: (act: Act) => unknown,
+  hand: HandOff,
+): HandOff {
+  return ({ split, variant }) => {
+    if (variant) agree(variantAct(board(), variant));
+    return hand({ split });
+  };
+}
+
 export function addHandOffTool(server: McpServer, handOff: HandOff) {
   server.registerTool(
     "hand_off",

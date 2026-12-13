@@ -177,9 +177,9 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
   const factory = await worldFactory([
     {
       calls: [
-        ["look_at_world", {}],
-        ["world_rows", { table: "products" }],
-        ["world_rows", { table: "nothing" }],
+        ["world", {}],
+        ["world", { table: "products" }],
+        ["world", { table: "nothing" }],
         [
           "change_world",
           {
@@ -196,9 +196,9 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
           "change_world",
           { changes: [{ table: "orders", op: "remove", row: { id: "o-9" } }] },
         ],
-        ["use_situation", { situation: "first-visit" }],
-        ["use_situation", { situation: "holidays" }],
-        ["use_situation", {}],
+        ["change_world", { situation: "first-visit" }],
+        ["change_world", { situation: "holidays" }],
+        ["change_world", {}],
       ],
       reply: "The coffee is back.",
     },
@@ -229,7 +229,7 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
     assert.match(refused ?? "", /orders has no row with the id "o-9"/);
     assert.equal(used, "The world starts again from first-visit.");
     assert.match(unknown ?? "", /There is no situation holidays/);
-    assert.equal(again, "The world starts again from first-visit.");
+    assert.equal(again, "Give changes, or a situation to start again from.");
     assert.equal(factory.store.world("X-1")?.situation, "first-visit");
   } finally {
     factory.close();

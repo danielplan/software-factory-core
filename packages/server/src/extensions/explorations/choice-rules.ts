@@ -7,7 +7,7 @@ import type { Board, Thing } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { answerWords } from "./choice-modes.ts";
-import type { Option } from "./board-things.ts";
+import { type Option, withOptions } from "./board-things.ts";
 
 type Choice = Extract<Thing, { kind: "choice" }>;
 
@@ -41,4 +41,26 @@ export function refuseBadWays(options: Option[]): void {
     throw new Refused(
       `Way ${bare.key} (${bare.name}) needs one line of what it means for the product (means).`,
     );
+}
+
+// A choice's ways, changed: the ones to take off (not one with a prototype),
+// then the ones added or changed; a change leaves two or three.
+export function waysChanged(
+  board: Board,
+  options: Option[],
+  change: { options?: Partial<Option>[]; removeOptions?: string[] },
+): Option[] {
+  const off = change.removeOptions ?? [];
+  if (
+    board.things.some(
+      (one) => one.kind === "prototype" && off.includes(one.key),
+    )
+  )
+    throw new Refused("An option with a prototype stays.");
+  const ways = withOptions(
+    options.filter((one) => !off.includes(one.key)),
+    change.options ?? [],
+  );
+  if (change.options || change.removeOptions) refuseBadWays(ways);
+  return ways;
 }
