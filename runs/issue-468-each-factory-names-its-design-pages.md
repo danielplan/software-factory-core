@@ -117,3 +117,42 @@ written-in name. Looked at and left: the token reader stays its own few lines
 (no CSS parser among the core's packages), `designWords` stays beside the
 explorations extension (its only users), and the two lint errors in the builder
 files are not this card's. The frame hook-up is still card #466's.
+
+## Result (feature check)
+
+**It holds up.** This card changes what Doodle is told and what setup and the
+upgrade do; it has no screen of its own, so there are no screenshots. Kobble's
+page did not start in this copy (its port was used by another folder), and the
+card needs no page to be tried.
+
+What was checked:
+
+- The 18 tests of the card pass (core `design-pages`, server `design-words`,
+  `setup-design-pages`, `upgrade-design-pages`).
+- What Doodle is told for Kobble's own factory (`designWords` with this
+  repository's `factory/factory.json`): its two design pages with their titles
+  ("Kobble's design system", "The design values"), then 30 CSS variables of
+  `packages/dashboard/src/index.css` with fonts and the corner radius first,
+  then colours. The 95 variables of the file are cut to the short list, as
+  the card asks ("short").
+- Kobble's entry (`factory/factory.json`) names the three files and all exist.
+- The version, the migration (0.15.33) and the docs (`factory-folder.md`,
+  `drawings.md`) agree with each other.
+
+Not checked, and why:
+
+- "A Coval drawing uses Coval's colours and font, a Kobble one Kobble's": the
+  drawing frame is card #466's and is not on this branch, so there is nothing
+  on a screen to look at yet; the builder says so in "Not done". Until #466
+  hooks `frameDocument` to `designOf(...).tokens`, Doodle only has the values
+  in its instructions. How to try it later: open an exploration in a factory
+  with `design` set and ask Doodle to draw a screen; it should use the
+  named colours and font.
+- Coval's own entry lives in Coval's repository; the upgrade fills it in from
+  `docs/reference/ui/` and `docs/reference/brand/`.
+- Doodle's actual answer (needs the AI service's key, not in this copy).
+
+Fixed while checking: nothing.
+
+Later: when #466 lands, pass the tokens to the frame and take the on-screen
+check of the card.
