@@ -101,3 +101,10 @@ What would make it testable:
 
 Not tried live (needs the owner): nothing here needs a payment or an outside
 account; all of the above is a matter of the copy's setup.
+
+## Owner's decision on the check
+
+The owner read the "could not test" result and said to go ahead: declaring
+stand-ins for Kobble's own server and re-running the check on #469's branch is a
+later card. The step panel in "How it builds" has not been looked at in a
+browser; the tests cover its content.
