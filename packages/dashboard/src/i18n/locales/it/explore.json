@@ -378,6 +378,7 @@
     "waiting": "Doodle ti aspetta"
   },
   "drawing": {
+    "htmlFrame": "Schizzo disegnato liberamente",
     "forms": {
       "storyboard": "Storyboard",
       "timeline": "Tempi",
@@ -387,7 +388,8 @@
       "before-after": "Prima e dopo",
       "data": "Cosa conserva",
       "play": "Provalo a parole",
-      "screens": "Schermate"
+      "screens": "Schermate",
+      "html": "Schizzo libero"
     },
     "when": "Quando",
     "then": "Allora",

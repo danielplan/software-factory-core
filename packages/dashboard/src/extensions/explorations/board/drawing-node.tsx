@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
+import { HtmlSketch } from "./drawing-html";
 import { ScreenSketch, ScreensFlow } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
@@ -36,12 +37,20 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       tag={t(`explore.drawing.forms.${thing.drawing.form}`)}
       action={<LooksRight agreed={thing.reaction === "yes"} agree={agree} />}
     >
-      <DrawingBody drawing={thing.drawing} />
+      <DrawingBody
+        drawing={thing.drawing}
+        id={thing.id}
+        exploration={data.page.exploration.id}
+      />
     </Frame>
   );
 }
 
-function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
+function DrawingBody({
+  drawing,
+  id,
+  exploration,
+}: Readonly<{ drawing: Drawing; id: string; exploration: string }>) {
   switch (drawing.form) {
     case "storyboard":
       return (
@@ -96,6 +105,10 @@ function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
       return <Kept drawing={drawing} />;
     case "play":
       return <Play steps={drawing.steps} />;
+    case "html":
+      return (
+        <HtmlSketch exploration={exploration} id={id} html={drawing.html} />
+      );
   }
 }
 

@@ -72,7 +72,13 @@ const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
 
 // Forms drawn side by side are wider; a flow of screens is as wide as its
 // phones and the arrows between them; a computer screen is wide.
-const WIDE_FORMS = new Set(["storyboard", "rules", "before-after", "data"]);
+const WIDE_FORMS = new Set([
+  "storyboard",
+  "rules",
+  "before-after",
+  "data",
+  "html",
+]);
 
 function drawingWidth(drawing: Extract<Thing, { kind: "drawing" }>["drawing"]) {
   if (drawing.form === "screens")

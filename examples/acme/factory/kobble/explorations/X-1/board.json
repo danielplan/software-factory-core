@@ -64,7 +64,9 @@
       "name": "Bring it back by email",
       "difference": "One tap sends a link that opens the basket on any device",
       "branch": "proto/X-1-b",
-      "tests": ["T-0003"]
+      "tests": [
+        "T-0003"
+      ]
     },
     {
       "agreed": false,
@@ -73,6 +75,42 @@
       "id": "note-1",
       "kind": "note",
       "text": "Mia often pays on the laptop at home, not on the phone"
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "drawing-1",
+      "kind": "drawing",
+      "title": "Factory board, a card waiting",
+      "drawing": {
+        "form": "html",
+        "html": "<div class=\"border-2 border-slate-800 rounded-lg p-2 text-sm\">\n<div class=\"flex justify-between border-b-2 border-slate-800 pb-1 mb-2 font-bold\"><span>Factory</span><span>Made-up board</span></div>\n<div class=\"grid grid-cols-3 gap-2 text-xs\">\n<div><div class=\"font-bold mb-1\">To do</div><div class=\"border border-slate-800 rounded p-1 mb-1\">Basket by email</div></div>\n<div><div class=\"font-bold mb-1\">Building</div><div class=\"border border-slate-800 rounded p-1 mb-1\">Night reminder</div></div>\n<div><div class=\"font-bold mb-1\">Review</div><div class=\"border-2 border-slate-800 rounded p-1 bg-amber-100\">Pay on laptop<br><span class=\"underline\">Waiting for checks…</span></div></div>\n</div></div>"
+      }
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "drawing-2",
+      "kind": "drawing",
+      "title": "Card to gate to builder",
+      "drawing": {
+        "form": "html",
+        "html": "<div class=\"text-sm\">\n<div class=\"flex items-center gap-2 text-center\">\n<div class=\"border-2 border-slate-800 rounded-lg px-3 py-2\">Card</div><span class=\"text-xl\">→</span>\n<div class=\"border-2 border-slate-800 rounded-full px-3 py-2\">Gate</div><span class=\"text-xl\">→</span>\n<div class=\"border-2 border-slate-800 rounded-lg px-3 py-2\">Builder</div></div>\n<div data-open=\"What the gate checks first\" class=\"mt-4 p-2\">\n<div class=\"mb-1 text-xs\">What does the gate check first?</div>\n<div class=\"flex gap-2\">\n<button data-choice=\"The plan is complete\" class=\"border-2 border-slate-800 rounded px-2 py-1\">The plan is complete</button>\n<button data-choice=\"The checks are green\" class=\"border-2 border-slate-800 rounded px-2 py-1\">The checks are green</button></div></div></div>"
+      }
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "drawing-3",
+      "kind": "drawing",
+      "title": "The basket before and after",
+      "drawing": {
+        "form": "html",
+        "html": "<div class=\"grid grid-cols-2 gap-3 text-xs\">\n<div class=\"border-2 border-dashed border-slate-500 rounded-lg p-2\"><div class=\"font-bold mb-1\">Before</div>\n<div class=\"border border-slate-800 rounded p-1 mb-1\">Basket lost on phone</div><div class=\"border border-slate-800 rounded p-1\">Start again</div></div>\n<div class=\"border-2 border-slate-800 rounded-lg p-2 bg-sky-50\"><div class=\"font-bold mb-1\">After</div>\n<div class=\"border border-slate-800 rounded p-1 mb-1\">Email with a link</div><div class=\"border border-slate-800 rounded p-1\">Pay on the laptop</div></div></div>"
+      }
     }
   ],
   "links": [

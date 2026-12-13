@@ -374,6 +374,7 @@
     "waiting": "Doodle is waiting for you"
   },
   "drawing": {
+    "htmlFrame": "Sketch drawn openly",
     "forms": {
       "storyboard": "Storyboard",
       "timeline": "Timeline",
@@ -383,7 +384,8 @@
       "before-after": "Before and after",
       "data": "What it keeps",
       "play": "Play it through",
-      "screens": "Screens"
+      "screens": "Screens",
+      "html": "Open sketch"
     },
     "when": "When",
     "then": "Then",

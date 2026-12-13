@@ -44,6 +44,12 @@ function drawingWords(drawing: Drawing): string {
         .join("; ");
     case "play":
       return drawing.steps.map((s) => `${s.scene}: ${s.says}`).join(" / ");
+    case "html":
+      return drawing.html
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 300);
   }
 }
 

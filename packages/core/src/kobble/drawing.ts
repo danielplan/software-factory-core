@@ -113,6 +113,7 @@ export const DRAWING_FORMS = [
   "before-after",
   "data",
   "play",
+  "html",
 ] as const;
 
 export const drawingSchema = z.discriminatedUnion("form", [
@@ -218,6 +219,13 @@ export const drawingSchema = z.discriminatedUnion("form", [
       )
       .min(2)
       .max(6),
+  }),
+  // Drawn openly: free HTML with Tailwind classes, shown in a sandboxed
+  // frame. data-open="<what is open>" marks an open spot, data-choice on
+  // an element inside it one of its choices.
+  z.strictObject({
+    form: z.literal("html"),
+    html: z.string().trim().min(1).max(8000),
   }),
 ]);
 

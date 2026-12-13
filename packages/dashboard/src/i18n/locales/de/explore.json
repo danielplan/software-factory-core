@@ -374,6 +374,7 @@
     "waiting": "Doodle wartet auf dich"
   },
   "drawing": {
+    "htmlFrame": "Offen gezeichnete Skizze",
     "forms": {
       "storyboard": "Storyboard",
       "timeline": "Zeitleiste",
@@ -383,7 +384,8 @@
       "before-after": "Vorher und nachher",
       "data": "Was es speichert",
       "play": "Durchspielen",
-      "screens": "Bildschirme"
+      "screens": "Bildschirme",
+      "html": "Offene Skizze"
     },
     "when": "Wenn",
     "then": "Dann",
