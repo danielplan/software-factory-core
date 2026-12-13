@@ -47,6 +47,14 @@ export class ExplorationWorlds {
     return this.situations.names();
   }
 
+  // The made-up data a prototype can show, in one click: the situations by
+  // name and the one it shows now. None while no product has a world.
+  situationsOf(id: string): { names: SituationName[]; current: string | null } {
+    const names = this.names();
+    const current = this.options.store().world(id)?.situation;
+    return { names, current: current ?? names[0]?.key ?? null };
+  }
+
   // The world now; the first situation's the first time.
   world(id: string): World {
     const saved = this.options.store().world(id);

@@ -108,7 +108,7 @@ export function servedExplorations(options: ExplorationsOptions) {
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {
-    ...readRoutes(store, { talks, prototypes, handOffs }, options),
+    ...readRoutes(store, { talks, prototypes, handOffs, worlds }, options),
     ...expertRoutes(store, button, () => talks.pointActs()),
     ...buttonRoutes(store, button, {
       talks,
@@ -116,6 +116,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       keeper,
       handOffNow,
       personas: options.personas,
+      worlds,
     }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
@@ -189,12 +190,22 @@ function makersFor(
   };
 }
 
+// What the switch on the prototype's frame offers.
+function situationsShown(worlds: ExplorationWorlds, id: string) {
+  const { names, current } = worlds.situationsOf(id);
+  return {
+    names: names.map(({ key, name, about }) => ({ key, name, about })),
+    current,
+  };
+}
+
 function readRoutes(
   store: () => KobbleStore,
   on: {
     talks: ExplorationTalks;
     prototypes: ExplorationPrototypes;
     handOffs: HandOffs;
+    worlds: ExplorationWorlds;
   },
   options: ExplorationsOptions,
 ): Record<string, Route> {
@@ -231,6 +242,7 @@ function readRoutes(
       return explorationPage(store(), exploration, {
         runs: prototypes.runs(exploration.id),
         canRun: prototypes.mode.canStart(),
+        situations: situationsShown(on.worlds, exploration.id),
         talk: talks.view(exploration.id),
         handingOff: handOffs.of(exploration.id),
         unmade: unmadeIn(options.project, store().board(exploration.id)),
@@ -251,6 +263,7 @@ function buttonRoutes(
     keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
     personas: () => PersonasPlug | null;
+    worlds: ExplorationWorlds;
   },
 ): Record<string, Route> {
   const { talks, prototypes } = on;
@@ -275,6 +288,17 @@ function buttonRoutes(
     "POST /api/kobble/explorations/drop": button(async (body) => {
       const dropped = dropExploration(store(), field(body, "id"));
       await prototypes.removeAll(dropped.id);
+    }),
+    // The prototype's made-up data, started again from another situation:
+    // every open prototype shows it within seconds (world-route.ts).
+    "POST /api/kobble/explorations/situation": button((body) => {
+      try {
+        on.worlds.start(id(body), field(body, "situation"));
+      } catch (error) {
+        if (error instanceof Error && !(error instanceof Refused))
+          throw new Refused(error.message);
+        throw error;
+      }
     }),
     "POST /api/kobble/explorations/open": button(async (body) => {
       on.keeper.used(id(body), key(body));

@@ -96,6 +96,13 @@ export type ExplorationPage = {
   // Whether a prototype can run here (the project names a start command):
   // without one, the board does not start its prototype by itself.
   canRun: boolean;
+  // The other made-up data the prototype can show (ordinary day, first
+  // visit, a busy week) and the one it shows now: the switch on its frame.
+  // None while no product names a world.
+  situations: {
+    names: { key: string; name: string; about: string }[];
+    current: string | null;
+  };
   tests: Record<string, TestResult | null>;
   talk: TalkView;
   // Being handed off: since when, and what the spec writer does now.
@@ -206,6 +213,7 @@ export function explorationPage(
   more: {
     runs: VersionRun[];
     canRun: boolean;
+    situations: ExplorationPage["situations"];
     talk: TalkView;
     handingOff: HandingOff | null;
     unmade: string[];
@@ -240,6 +248,7 @@ export function explorationPage(
     board,
     runs: more.runs,
     canRun: more.canRun,
+    situations: more.situations,
     tests: Object.fromEntries(
       board.things.flatMap((made) => {
         if (made.kind !== "prototype") return [];
