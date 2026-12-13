@@ -8,6 +8,7 @@ import {
   handOff,
   prototypeToHandOff,
 } from "../src/extensions/explorations/actions.ts";
+import { resultOf } from "../src/extensions/explorations/asks.ts";
 import {
   cardText,
   EMPTY_CARD,
@@ -90,6 +91,15 @@ test("at most three lines that shape the outcome are proposed at once, and never
       .tech.length,
     2,
   );
+});
+
+test("a small screen needs no prototype: What you'll get is shown and the hand-off goes on from the plan and the sketch", () => {
+  const card = planWith(true);
+  const shown = resultOf(["A message says why.", "A button retries."], card);
+  assert.equal(shown.kind, "result");
+  assert.equal(shown.picks.length, 1);
+  const agreed = writeLines(card, "uiux", [{ id: "l-2", agreed: true }]);
+  assert.equal(prototypeToHandOff(none, [], planGap(agreed)), undefined);
 });
 
 test("a plan with only internal proposals hands off with no question", async () => {

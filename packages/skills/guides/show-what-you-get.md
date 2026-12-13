@@ -23,4 +23,6 @@ When the team changes one, take it up like a questioned line (change it on the c
 
 When no line shapes the outcome, ask nothing: say the result in one line and hand off on their yes.
 
+This never waits for a prototype: a small screen is shown from the plan and the sketch, and the hand-off goes on the same way with or without one.
+
 The builder never decides one of these lines itself, so a line that passes the test and is left proposed is a mistake of yours.

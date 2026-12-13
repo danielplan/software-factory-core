@@ -343,7 +343,7 @@ function picked(thing: Board["things"][number]): boolean {
 // No prototype agreed on: which to agree, or to have Doodle take them off.
 function agreeFirst(made: Made[]): Refused {
   return new Refused(
-    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): tell Doodle which one to build, or have Doodle take the others off the board.`,
+    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): the team says once which one to build, or none (from the plan); Doodle then agrees that one, or takes them all off the board.`,
   );
 }
 

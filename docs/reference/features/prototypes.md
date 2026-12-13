@@ -347,8 +347,8 @@ at the world and change it (`look_at_world`, `world_rows`, `change_world`,
   [decision 0050](../../decisions/0050-the-expert-in-the-teams-flow.md)).
   A prototype the team does not want built (a broken first version, say) is
   taken off the board by Doodle, on their word: never one that is agreed
-  (it is marked a sketch first) or being made. Its branch stays. A board
-  with several prototypes, none agreed, is not handed off.
+  (it is marked a sketch first) or being made. Its branch stays. Several
+  prototypes, none agreed: the team says which, or none.
 
 ## Where it lives
 
