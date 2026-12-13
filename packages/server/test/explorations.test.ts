@@ -318,7 +318,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     await agree("prototype-a", false);
     assert.equal(
       (await factory.press("/hand-off", { id: "X-1" })).body.error,
-      "Several prototypes are on the board (A, B): tell Doodle which one to build, or have Doodle take the others off the board.",
+      "Several prototypes are on the board (A, B): the team says once which one to build, or none (from the plan); Doodle then agrees that one, or takes them all off the board.",
     );
     await agree("prototype-b", true);
     assert.match(

@@ -74,3 +74,25 @@ test("the Expert checks whether the concept holds together, against the idea", (
     /the idea, the personas, what was heard, the story on the board/,
   );
 });
+
+// A prototype is never a condition for a hand-off (card #460): small
+// screens go from the plan and the sketch, a prototype is offered once for
+// a new screen whose look is really open, and several unchosen ones are
+// asked about once.
+
+test("Doodle hands off without a prototype, and asks once which one when several are unchosen", () => {
+  const coach = guide("exploration-coach.md");
+  const show = guide("show-what-you-get.md");
+  assert.match(coach, /A prototype is never a condition/);
+  assert.match(coach, /A small screen made of the product's own pieces/);
+  assert.match(coach, /goes from the\s+plan and the sketch: no offer/);
+  assert.match(coach, /offer it once, in one line, for a new screen or flow/);
+  assert.match(coach, /ask once\s+\(`ask`, one tap\)/);
+  assert.match(coach, /"None, from the plan"/);
+  for (const text of [coach, show]) {
+    assert.doesNotMatch(text, /only after they tried/i);
+    assert.doesNotMatch(text, /offer the prototype instead/i);
+    assert.doesNotMatch(text, /never offer to hand off while several/i);
+  }
+  assert.match(show, /never waits for a prototype/);
+});

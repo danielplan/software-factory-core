@@ -642,11 +642,11 @@ The page shows each step of the hand-off while it runs.
 
 - Only Explorations reads and writes the `explorations` records; others use
   its `ideas` plug.
-- With several prototypes and none agreed, or an agreed one with variants
-  and none chosen, nothing is handed off; the only prototype on the board
-  needs no agreeing. The way out of a prototype nobody wants
-  (a broken first version, say) is to take it off the board, which Doodle
-  does on the team's word; the refusal says so.
+- A prototype is never a condition for a hand-off: a small screen goes
+  from the plan and the sketch. With several prototypes and none agreed,
+  or an agreed one with variants and none chosen, Doodle asks once which
+  to build, or none (from the plan); the only one needs none. A
+  prototype nobody wants is removed.
 
 ## Where it lives
 
