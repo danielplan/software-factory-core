@@ -119,6 +119,7 @@ export {
   saveCompany,
   type Templates,
 } from "./setup/factory-folder.ts";
+export * from "./setup/design-pages.ts";
 export * from "./setup/factory-ignored.ts";
 export {
   productSchema,
