@@ -105,7 +105,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     );
     assert.match(
       factory.seen[3]?.prompt ?? "",
-      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain_concept/,
+      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
     assert.equal(
@@ -157,11 +157,14 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
       {
         calls: [
           [
-            "add_choice",
+            "choice",
             {
               title: "Where are bookings kept?",
               area: "tech",
-              options: [{ name: "Our own list" }, { name: "The shop's till" }],
+              ways: [
+                { name: "Our own list", means: "We keep it ourselves" },
+                { name: "The shop's till", means: "The till keeps it" },
+              ],
             },
           ],
         ],

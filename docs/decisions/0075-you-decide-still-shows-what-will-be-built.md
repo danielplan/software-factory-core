@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by 0077
 date: 2026-12-12
 decision-makers: the maintainer
 ---

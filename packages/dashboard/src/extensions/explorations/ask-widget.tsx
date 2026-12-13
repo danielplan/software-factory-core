@@ -1,7 +1,7 @@
-// A quick question of Doodle's under its message (decisions 0029, 0044):
-// the question, then a few short answers to tap, one per row (Choices), or a statement to
-// confirm (Confirmation, where "Change it" puts the cursor in the chat's
-// box). "Own words…" is written in the last row and sent as a message. A
+// Doodle's question box under its message (decisions 0029, 0044): the
+// question, then two or three short answers to tap, one per row (Choices),
+// or what they'll get (Confirmation, with Hand off and Change something,
+// which puts the cursor in the chat's box). "Own words…" is written in the last row and sent as a message. A
 // tap sends a normal message of the person's; then it folds to what was
 // picked, or to "answered in your own words" once they wrote something
 // else. It cannot be answered twice.
@@ -34,9 +34,11 @@ export function AskWidget({
 }: Readonly<{ id: string; ask: Ask; onOwnWords: () => void }>) {
   if (ask.answered) return <Folded ask={ask} />;
   if (ask.kind === "answers") return <AnswersAsk id={id} ask={ask} />;
-  if (ask.kind === "result")
-    return <ResultAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
-  return <ConfirmAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
+  if (ask.kind === "ready")
+    return <ReadyAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
+  // Older chats: a statement to confirm, or a result with picks, nobody
+  // answers any more.
+  return null;
 }
 
 // Sends the tap: what was picked, and the words that go to the chat.
@@ -111,65 +113,17 @@ function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
   );
 }
 
-function ConfirmAsk({
+// What they'll get, when nothing open matters for the product: the lines in
+// the product's words, Hand off (sent as their yes, so Doodle hands it off
+// and says the card's number) and Change something, which puts the cursor
+// in the chat's box.
+function ReadyAsk({
   id,
   ask,
   onOwnWords,
 }: Readonly<{
   id: string;
-  ask: Extract<Ask, { kind: "confirm" }>;
-  onOwnWords: () => void;
-}>) {
-  const t = useTranslation().t;
-  const heard = useHeardInCall();
-  const { sending, problem, answer } = useAnswer(id, ask);
-  return (
-    <Confirmation>
-      <ConfirmationTitle label={t("chat.ask.isRight")} title={ask.statement} />
-      <ConfirmationActions>
-        <ConfirmationAction
-          kind="send"
-          disabled={sending}
-          className={
-            heard !== null && heardYes(heard)
-              ? "ring-2 ring-[#c7cbfb] ring-offset-1"
-              : undefined
-          }
-          onClick={() => {
-            answer(["yes"], t("chat.ask.yes"));
-          }}
-        >
-          <Check aria-hidden />
-          {t("chat.ask.yes")}
-        </ConfirmationAction>
-        <ConfirmationAction
-          kind="quiet"
-          disabled={sending}
-          onClick={onOwnWords}
-        >
-          {t("chat.ask.change")}
-        </ConfirmationAction>
-      </ConfirmationActions>
-      {problem && (
-        <p role="alert" className="basis-full text-xs text-destructive">
-          {problem}
-        </p>
-      )}
-    </Confirmation>
-  );
-}
-
-// What you'll get, before a hand-off (decision 0075): the result in a few
-// lines, Doodle's picks (each a plan line that would change it, with why),
-// and Looks right, which agrees them all at once; "Change one" puts the
-// cursor in the chat's box.
-function ResultAsk({
-  id,
-  ask,
-  onOwnWords,
-}: Readonly<{
-  id: string;
-  ask: Extract<Ask, { kind: "result" }>;
+  ask: Extract<Ask, { kind: "ready" }>;
   onOwnWords: () => void;
 }>) {
   const t = useTranslation().t;
@@ -179,16 +133,8 @@ function ResultAsk({
     <Confirmation>
       <ConfirmationTitle
         label={t("chat.ask.whatYouGet")}
-        title={<ResultLines lines={ask.result} />}
+        title={<ResultLines lines={ask.lines} />}
       />
-      {ask.picks.length > 0 && (
-        <div className="mt-2.5 grid gap-1.5">
-          <span className="text-[12px] font-medium text-[#5b5fd6]">
-            {t("chat.ask.picks")}
-          </span>
-          <Picks picks={ask.picks} />
-        </div>
-      )}
       <ConfirmationActions>
         <ConfirmationAction
           kind="send"
@@ -199,18 +145,18 @@ function ResultAsk({
               : undefined
           }
           onClick={() => {
-            answer(["yes"], t("chat.ask.looksRight"));
+            answer(["yes"], t("chat.ask.handItOff"));
           }}
         >
           <Check aria-hidden />
-          {t("chat.ask.looksRight")}
+          {t("chat.ask.handOff")}
         </ConfirmationAction>
         <ConfirmationAction
           kind="quiet"
           disabled={sending}
           onClick={onOwnWords}
         >
-          {t("chat.ask.changeOne")}
+          {t("chat.ask.changeSomething")}
         </ConfirmationAction>
       </ConfirmationActions>
       {problem && (
@@ -232,30 +178,6 @@ function ResultLines({ lines }: Readonly<{ lines: string[] }>) {
   );
 }
 
-// Each pick: the choice in a short line, Doodle's reason under it.
-function Picks({
-  picks,
-}: Readonly<{ picks: Extract<Ask, { kind: "result" }>["picks"] }>) {
-  return (
-    <ul className="grid gap-1.5">
-      {picks.map((pick) => (
-        <li key={pick.id} className="flex items-start gap-1.5">
-          <Check
-            aria-hidden
-            className="mt-[3px] size-[13px] shrink-0 text-[#5b5fd6]"
-          />
-          <span className="grid text-[14px] leading-[1.4] text-[#0a0a0a]">
-            {pick.title}
-            {pick.why && (
-              <span className="text-[12px] text-[#6b7280]">{pick.why}</span>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 // Answered: a quiet "Answered" (what was picked is the person's message
 // under it); a statement confirmed stays, quietly, so what was agreed is
 // still read.
@@ -272,6 +194,11 @@ function Folded({ ask }: Readonly<{ ask: Ask }>) {
       {ask.kind === "result" && (
         <div className="border-l-2 border-[#e5e7eb] py-px pl-2.5 text-[13px] text-[#374151]">
           <ResultLines lines={ask.result} />
+        </div>
+      )}
+      {ask.kind === "ready" && (
+        <div className="border-l-2 border-[#e5e7eb] py-px pl-2.5 text-[13px] text-[#374151]">
+          <ResultLines lines={ask.lines} />
         </div>
       )}
       <p className="flex items-center gap-1.5 text-[12px] text-[#9ca3af]">

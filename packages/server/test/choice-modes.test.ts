@@ -17,9 +17,9 @@ const empty = { things: [], links: [] } as unknown as Board;
 type Choice = Extract<Thing, { kind: "choice" }>;
 
 const OPTIONS = [
-  { name: "Order number", difference: "" },
-  { name: "Pickup time", difference: "" },
-  { name: "Cancel link", difference: "" },
+  { name: "Order number", difference: "The number on the receipt" },
+  { name: "Pickup time", difference: "When to come by" },
+  { name: "Cancel link", difference: "A way to cancel" },
 ];
 
 function choiceOn(board: Board): Choice {

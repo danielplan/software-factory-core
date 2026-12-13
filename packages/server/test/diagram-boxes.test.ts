@@ -4,8 +4,6 @@ import { test } from "node:test";
 import type { Board } from "@software-factory/core";
 
 import { applyAct } from "../src/extensions/explorations/board-acts.ts";
-import { EMPTY_CARD } from "../src/extensions/explorations/card.ts";
-import { withPicture } from "../src/extensions/explorations/card-pictures.ts";
 import {
   boxesIn,
   MOST_DIAGRAM_BOXES,
@@ -98,13 +96,6 @@ test("a board diagram over the most is refused with what to do; one at the most 
         { act: "change", id, diagram: row(MOST_DIAGRAM_BOXES + 3) },
         "kobold",
       ),
-    /Split it/,
-  );
-});
-
-test("a plan card's picture over the most is refused too", () => {
-  assert.throws(
-    () => withPicture(EMPTY_CARD, "tech", "Parts", row(MOST_DIAGRAM_BOXES + 1)),
     /Split it/,
   );
 });

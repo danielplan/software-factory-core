@@ -47,7 +47,7 @@
   needed a new rule for Doodle, new words for the page and a rule for the
   builder, and each commit was refused until the new part went where there
   was room. Keep: a new guide in a file of its own
-  (`packages/skills/guides/show-what-you-get.md`, read beside the coach's),
+  (a guide beside the coach's),
   new words in an area with room (`chat.json`), and a moved part in a
   sibling file linked from its page. Look at the sizes before writing.
 - **The push ran the checks again, and the owner's data hid why.** Two cards

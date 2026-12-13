@@ -47,7 +47,7 @@ export function HandOffRow({
 }>) {
   const t = useTranslation().t;
   const { card, board } = page;
-  const missing = handOffMissing(board.things, page.unmade, page.card);
+  const missing = handOffMissing(board.things, page.unmade);
   const busy = pending === "hand-off" || page.handingOff !== null;
   const words = useHandOffWords(page.exploration, "");
   return (
@@ -94,8 +94,7 @@ export function BarLine({
   const t = useTranslation().t;
   const { exploration, talk } = page;
   const open = isOpen(exploration.status);
-  const ready =
-    handOffMissing(page.board.things, page.unmade, page.card) === null;
+  const ready = handOffMissing(page.board.things, page.unmade) === null;
   let line = t("explore.dock.waiting");
   if (!open && exploration.work)
     line = t("explore.dock.handed", { number: exploration.work });

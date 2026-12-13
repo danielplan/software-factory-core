@@ -17,6 +17,7 @@ import personasEn from "./locales/en/personas.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
 import retrospectivesEn from "./locales/en/retrospectives.json" with { type: "json" };
 import settingsEn from "./locales/en/settings.json" with { type: "json" };
+import stepsEn from "./locales/en/steps.json" with { type: "json" };
 import setupEn from "./locales/en/setup.json" with { type: "json" };
 import shellEn from "./locales/en/shell.json" with { type: "json" };
 import signalsEn from "./locales/en/signals.json" with { type: "json" };
@@ -41,6 +42,7 @@ import personasIt from "./locales/it/personas.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
 import retrospectivesIt from "./locales/it/retrospectives.json" with { type: "json" };
 import settingsIt from "./locales/it/settings.json" with { type: "json" };
+import stepsIt from "./locales/it/steps.json" with { type: "json" };
 import setupIt from "./locales/it/setup.json" with { type: "json" };
 import shellIt from "./locales/it/shell.json" with { type: "json" };
 import signalsIt from "./locales/it/signals.json" with { type: "json" };
@@ -65,6 +67,7 @@ import personasDe from "./locales/de/personas.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
 import retrospectivesDe from "./locales/de/retrospectives.json" with { type: "json" };
 import settingsDe from "./locales/de/settings.json" with { type: "json" };
+import stepsDe from "./locales/de/steps.json" with { type: "json" };
 import setupDe from "./locales/de/setup.json" with { type: "json" };
 import shellDe from "./locales/de/shell.json" with { type: "json" };
 import signalsDe from "./locales/de/signals.json" with { type: "json" };
@@ -91,6 +94,7 @@ const en = {
   releases: releasesEn,
   retrospectives: retrospectivesEn,
   settings: settingsEn,
+  steps: stepsEn,
   setup: setupEn,
   shell: shellEn,
   signals: signalsEn,
@@ -117,6 +121,7 @@ const it = {
   releases: releasesIt,
   retrospectives: retrospectivesIt,
   settings: settingsIt,
+  steps: stepsIt,
   setup: setupIt,
   shell: shellIt,
   signals: signalsIt,
@@ -143,6 +148,7 @@ const de = {
   releases: releasesDe,
   retrospectives: retrospectivesDe,
   settings: settingsDe,
+  steps: stepsDe,
   setup: setupDe,
   shell: shellDe,
   signals: signalsDe,

@@ -13,7 +13,6 @@ import { guidesFolder } from "@software-factory/skills";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { cardText } from "./card.ts";
-import { explainedLine } from "./concepts.ts";
 import { makingNow, notStartingNow } from "./making-words.ts";
 
 export function turnPrompt(
@@ -21,12 +20,11 @@ export function turnPrompt(
   id: string,
   said: string,
   since: { did: string[]; tinker: string[]; expert: string[] },
-  // The prototypes Tinker is on now, and those that do not start.
-  prototypes: string[] | { making: string[]; notStarting: string[] },
+  // The prototypes Tinker is on now, those that do not start, and the
+  // language the message was spoken in, when it was said out loud.
+  now: { making: string[]; notStarting: string[]; spokenIn?: string },
 ): string {
-  const { making, notStarting } = Array.isArray(prototypes)
-    ? { making: prototypes, notStarting: [] }
-    : prototypes;
+  const { making, notStarting, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, tinker, expert } = since;
@@ -43,9 +41,9 @@ export function turnPrompt(
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
     `(${cardText(store.card(id))})`,
-    ...explainedLine(store, id),
     "",
-    "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then draw on the board, and answer in one or two short sentences, at most 40 words, the key words in bold: no list, no summary of what is on the board or what is open. A question goes in the question box (ask), never in your words.)",
+    "(Think it through as your guide says, update the board and the plan, then answer in a line or two; a question goes in the question box.)",
+    ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
 
@@ -63,10 +61,19 @@ export const RIGHTS = {
   deny: ["Read(**/.env*)"],
 };
 
-// Doodle's guides, read at every turn: the coach's own and how it shows what
-// the team will get.
+// What Doodle is told when the team's words were spoken: its answer is read
+// out loud as it writes. Only then, never in the standing guide.
+export const VOICE_RULES = [
+  "(The team talked: their words end with “(Said out loud …)”, and your answer is read out loud as you write it, from its first sentence.",
+  "- Answer in the language of their last words, in one or two short sentences (about 30 words at most): what you understood or decided, and one question. The board shows the rest: do not describe what you draw.",
+  "- Speak first, then draw, then ask: your first sentence comes before any tool, your one question after the last tool, never the question twice. Before you read code, say one short sentence (“One moment, I'll check how orders are kept.”).",
+  "- Write for the ear: no lists, tables, headings, file names or links; say choices one after the other, with your recommendation. Speak of the board as a sheet on the table between you.",
+  "- A speech model wrote their words down: expect missing punctuation and the odd misheard word, read for the meaning, ask when something important is unclear.",
+  "- They can stop your voice by saying “stop”; anything else they say while you speak is not heard, so keep answers short.",
+  "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
+].join("\n");
+
+// Doodle's guide, read at every turn.
 export function doodleGuides(): string {
-  return ["exploration-coach.md", "show-what-you-get.md"]
-    .map((file) => readFileSync(join(guidesFolder, file), "utf8"))
-    .join("\n\n");
+  return readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8");
 }

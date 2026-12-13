@@ -11,10 +11,24 @@ import { applyAct } from "../src/extensions/explorations/board-acts.ts";
 const empty = { things: [], links: [] } as unknown as Board;
 type Choice = Extract<Thing, { kind: "choice" }>;
 
+// Every way says what it means (the choice tool asks for it), unless a test
+// gives its own words.
+const means = (options: Record<string, string>[]) =>
+  options.map((one) => ({ difference: "Means this", ...one }));
+
+const TWO = [
+  { name: "Always", difference: "Every day" },
+  { name: "Never", difference: "Not at all" },
+];
+
 function choiceOf(options: Record<string, string>[]): Choice {
   const board = applyAct(
     empty,
-    { act: "choice", title: "When is it there?", options },
+    {
+      act: "choice",
+      title: "When is it there?",
+      options: means(options),
+    },
     "kobold",
   ).board;
   const thing = board.things.find((one) => one.kind === "choice");
@@ -27,11 +41,14 @@ test("a letter written in front of an option's name is dropped", () => {
     { name: "A · Always on at work" },
     { name: "B: Only when asked" },
     { name: "C) Never" },
-    { name: "Plan B for later" },
   ]);
   assert.deepEqual(
     choice.options.map((one) => one.name),
-    ["Always on at work", "Only when asked", "Never", "Plan B for later"],
+    ["Always on at work", "Only when asked", "Never"],
+  );
+  assert.equal(
+    choiceOf([{ name: "Plan B for later" }, { name: "Now" }]).options[0]?.name,
+    "Plan B for later",
   );
 });
 
@@ -50,7 +67,7 @@ test("changing an option to a long name is refused, and its old name stays other
     {
       act: "choice",
       title: "When?",
-      options: [{ name: "Always", difference: "Every day" }],
+      options: TWO,
     },
     "kobold",
   ).board;
@@ -80,12 +97,17 @@ test("only one of the choice's own letters is dropped, and a name that is only a
     { name: "A · Always on" },
     { name: "Q: what is it?" },
     { name: "C — Never" },
-    { name: "A-frame tent" },
-    { name: "B.Sc. students" },
   ]);
   assert.deepEqual(
     choice.options.map((one) => one.name),
-    ["Always on", "Q: what is it?", "Never", "A-frame tent", "B.Sc. students"],
+    ["Always on", "Q: what is it?", "Never"],
+  );
+  assert.deepEqual(
+    choiceOf([
+      { name: "A-frame tent" },
+      { name: "B.Sc. students" },
+    ]).options.map((one) => one.name),
+    ["A-frame tent", "B.Sc. students"],
   );
   for (const name of ["A · ", "B:", "B )", "A —"])
     assert.throws(
@@ -98,7 +120,7 @@ test("only one of the choice's own letters is dropped, and a name that is only a
 test("changing an option keeps a letter that is not the choice's, and refuses only a letter", () => {
   const board = applyAct(
     empty,
-    { act: "choice", title: "When?", options: [{ name: "Always" }] },
+    { act: "choice", title: "When?", options: TWO },
     "kobold",
   ).board;
   const id = board.things[0]?.id ?? "";
@@ -120,7 +142,11 @@ test("an option's difference is one short line: a long one is refused, saying to
   const long =
     "Bring onto the main page what is known elsewhere: fuel in litres, running hours, next service (all in Care today)";
   assert.throws(
-    () => choiceOf([{ name: "Add missing figures", difference: long }]),
+    () =>
+      choiceOf([
+        { name: "Add missing figures", difference: long },
+        { name: "Leave it" },
+      ]),
     /one short line \(at most 90 letters\).*shorten it.*points/u,
   );
   const short = choiceOf([
@@ -128,6 +154,7 @@ test("an option's difference is one short line: a long one is refused, saying to
       name: "Add missing figures",
       difference: " Litres, hours and next service on Home ",
     },
+    { name: "Leave it" },
   ]);
   assert.equal(
     short.options[0]?.difference,
@@ -144,7 +171,10 @@ test("changing an option to a long difference is refused; a kept long one stays"
         kind: "choice",
         by: "kobold",
         title: "When?",
-        options: [{ key: "A", name: "Always", difference: long }],
+        options: [
+          { key: "A", name: "Always", difference: long },
+          { key: "B", name: "Never", difference: "Not at all" },
+        ],
       },
     ],
     links: [],

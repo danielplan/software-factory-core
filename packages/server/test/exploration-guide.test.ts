@@ -1,63 +1,68 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-// What Doodle is told about Tinker: a member of the exploration's chat,
-// named "Tinker" to the team, handed work in one line with roughly how long
-// it takes, and one short follow-up of Doodle's once Tinker is done.
+import { VOICE_RULES } from "../src/extensions/explorations/turn-prompt.ts";
+import { explorationsFactory } from "./explorations-factory.ts";
 
-test("Doodle names Tinker, a member of the chat, and hands it work in one line with how long it takes", () => {
-  const guide = readFileSync(
-    join(guidesFolder, "exploration-coach.md"),
-    "utf8",
-  );
-  assert.match(guide, /\*\*Tinker\*\*, your helper kobold/);
-  assert.match(guide, /\*\*Tinker is a member of\s+this chat\*\*/);
-  assert.match(guide, /name it "Tinker"/);
-  assert.match(guide, /never "the maker"/);
-  assert.doesNotMatch(guide, /"my helper"/);
-  assert.match(guide, /Hand it to Tinker in one line/);
-  assert.match(guide, /about 30 s/i);
-  assert.match(guide, /a few minutes/);
-  assert.match(guide, /Follow up once Tinker is done/);
-  assert.match(guide, /say in one line that it is ready to hand off/);
-  assert.match(guide, /next in line/);
-});
-
-// Doodle aligns with the team and the Expert checks the concept: no goal,
-// no problem frame; the idea in the team's words; Product is the concept.
+// Doodle's guide is one short file (card #466): how a team really thinks an
+// idea through. The rules the tools enforce are not said twice in it.
 
 const guide = (name: string) => readFileSync(join(guidesFolder, name), "utf8");
 
-test("Doodle shapes the team's idea into a concept, with no goal and no problem frame", () => {
+test("Doodle's guide is one file of under 1,500 words, read at every turn", () => {
   const coach = guide("exploration-coach.md");
-  assert.doesNotMatch(coach, /goal/i);
-  assert.doesNotMatch(coach, /what goes wrong for whom/);
-  assert.match(
-    coach,
-    /\*\*Product\*\* \(`product`\): the concept: the main pieces/,
-  );
-  assert.match(coach, /In the team's words, one idea per line/);
-  assert.match(
-    coach,
-    /how the pieces of the\s+concept connect \(a small flowchart\)/,
-  );
-  assert.doesNotMatch(coach, /journey\s+before and after/);
-  assert.match(
-    coach,
-    /\*\*the idea\*\* \(`idea`\): the team's idea in their own words/,
-  );
-  assert.match(coach, /not the centre of the board/);
-  assert.match(coach, /\*\*Step back on a long chain\.\*\*/);
-  assert.match(
-    coach,
-    /park a new\s+direction as an exploration of its own \(`add_exploration`\)/,
-  );
-  assert.match(coach, /Say what you found missing, even when nobody asked/);
-  assert.match(coach, /does the concept hold\s+together and make sense/);
+  const words = coach.split(/\s+/).filter(Boolean).length;
+  assert.ok(words < 1500, `${String(words)} words`);
+  assert.ok(!existsSync(join(guidesFolder, "show-what-you-get.md")));
+  assert.match(coach, /^# Doodle/);
+  assert.match(coach, /## The loop/);
+  assert.match(coach, /\*\*The team decides\*\* what matters for the product/);
+  assert.match(coach, /\*\*You decide\*\* the rest/);
+  assert.match(coach, /two or three with really different results/);
+  assert.match(coach, /\*\*Show it, visually\.\*\*/);
+  assert.match(coach, /The team never reads it/);
+});
+
+test("the guide names Tinker for the prototype, in one line, until Doodle builds it itself", () => {
+  const coach = guide("exploration-coach.md");
+  assert.match(coach, /hand the prototype to \*\*Tinker\*\*/);
+  assert.match(coach, /in one line of what to make/);
+  assert.doesNotMatch(coach, /the maker/);
+});
+
+// Voice rules ride on the turn prompt of a spoken message only.
+
+test("the voice rules are in the turn prompt of a spoken message, never in the standing guide", () => {
+  const coach = guide("exploration-coach.md");
+  assert.doesNotMatch(coach, /When the team talks/);
+  assert.doesNotMatch(coach, /Said out loud/);
+  assert.match(VOICE_RULES, /Speak first, then draw, then ask/);
+});
+
+test("a spoken message carries the voice rules to Doodle, a typed one does not", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: "Typed." },
+    { calls: [], reply: "Spoken." },
+  ]);
+  try {
+    await factory.press("/say", { id: "X-3", text: "Typed words" });
+    await factory.settled("X-3");
+    await factory.press("/say", {
+      id: "X-3",
+      text: "Spoken words",
+      spokenIn: "en",
+    });
+    await factory.settled("X-3");
+    const [typed, spoken] = factory.seen.slice(-2);
+    assert.doesNotMatch(typed?.prompt ?? "", /Speak first, then draw/);
+    assert.match(spoken?.prompt ?? "", /Speak first, then draw/);
+  } finally {
+    await factory.close();
+  }
 });
 
 test("the Expert checks whether the concept holds together, against the idea", () => {
@@ -76,23 +81,14 @@ test("the Expert checks whether the concept holds together, against the idea", (
 });
 
 // A prototype is never a condition for a hand-off (card #460): small
-// screens go from the plan and the sketch, a prototype is offered once for
-// a new screen whose look is really open, and several unchosen ones are
-// asked about once.
+// screens go from the plan and the sketch, several unchosen ones are asked
+// about once.
 
 test("Doodle hands off without a prototype, and asks once which one when several are unchosen", () => {
   const coach = guide("exploration-coach.md");
-  const show = guide("show-what-you-get.md");
-  assert.match(coach, /A prototype is never a condition/);
-  assert.match(coach, /A small screen made of the product's own pieces/);
-  assert.match(coach, /goes from the\s+plan and the sketch: no offer/);
-  assert.match(coach, /offer it once, in one line, for a new screen or flow/);
-  assert.match(coach, /ask once\s+\(`ask`, one tap\)/);
-  assert.match(coach, /"None, from the plan"/);
-  for (const text of [coach, show]) {
-    assert.doesNotMatch(text, /only after they tried/i);
-    assert.doesNotMatch(text, /offer the prototype instead/i);
-    assert.doesNotMatch(text, /never offer to hand off while several/i);
-  }
-  assert.match(show, /never waits for a prototype/);
+  assert.match(coach, /Never a condition for hand-off/);
+  assert.match(coach, /Several variants and\s+none picked: ask once which one/);
+  assert.match(coach, /They don't need to try a prototype first/);
+  assert.doesNotMatch(coach, /only after they tried/i);
+  assert.doesNotMatch(coach, /never offer to hand off while several/i);
 });

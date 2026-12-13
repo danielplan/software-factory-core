@@ -65,12 +65,12 @@ export function Said({
 
 function Steps({ steps, live }: Readonly<{ steps: Step[]; live: boolean }>) {
   const { t } = useTranslation();
-  const words: Record<string, string> = t("explore.steps", {
+  const words: Record<string, string> = t("steps", {
     returnObjects: true,
   });
   return (
     <Task
-      title={t("explore.steps.count", { count: steps.length })}
+      title={t("steps.count", { count: steps.length })}
       folded={!live && steps.length >= FOLDED_FROM}
     >
       {steps.map((step, at) => {

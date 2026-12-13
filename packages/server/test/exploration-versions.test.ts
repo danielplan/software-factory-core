@@ -22,7 +22,6 @@ import {
   opensIn,
   shownAddress,
 } from "../src/extensions/explorations/versions.ts";
-import { choicePrototype } from "../src/extensions/explorations/versions.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { inGit } from "./git-project.ts";
 
@@ -57,10 +56,13 @@ test("a choice's options are the variants of one prototype, switched outside the
     {
       calls: [
         [
-          "add_choice",
+          "choice",
           {
             title: "Where does the button sit?",
-            options: [{ name: "Top" }, { name: "Bottom" }],
+            ways: [
+              { name: "Top", means: "Seen first" },
+              { name: "Bottom", means: "Near the thumb" },
+            ],
           },
         ],
         [
@@ -199,7 +201,11 @@ test("a choice marks the option the kobold recommends, and only one it has", () 
     {
       act: "choice",
       title: "Where?",
-      options: [{ name: "Top" }, { name: "Bottom" }],
+      options: [
+        { name: "Top", difference: "Seen first" },
+        { name: "Bottom", difference: "Near the thumb" },
+        { name: "Floating", difference: "Always in reach" },
+      ],
       recommended: "b",
     },
     "kobold",
@@ -215,6 +221,15 @@ test("a choice marks the option the kobold recommends, and only one it has", () 
         "kobold",
       ),
     /no option Z to recommend/,
+  );
+  assert.throws(
+    () =>
+      applyAct(
+        made,
+        { act: "change", id: "choice-1", removeOptions: ["B", "C"] },
+        "kobold",
+      ),
+    /2 or 3 ways, not 1/,
   );
   const changed = applyAct(
     made,
@@ -397,61 +412,5 @@ test("what the maker is told it looked at: the pictures, never a browser to clic
   assert.match(
     lookedWords({ pictures: [], problem: "no picture" }),
     /could not be looked at/,
-  );
-});
-
-test("a new question in an exploration with a prototype becomes its variants, in the same copy, on the variant shown so far", () => {
-  const two = (title: string) => ({
-    act: "choice" as const,
-    title,
-    options: [{ name: "One way" }, { name: "Another way" }],
-  });
-  let board = applyAct(
-    { things: [], links: [] },
-    two("Where?"),
-    "kobold",
-  ).board;
-  const first = choicePrototype(board, "X-9", "choice-1", []);
-  board = first.board;
-  const made = board.things.find((t) => t.kind === "prototype");
-  assert.ok(made?.kind === "prototype");
-  board = {
-    ...board,
-    things: board.things.map((t) =>
-      t.id === made.id
-        ? {
-            ...t,
-            variant: "B",
-            changes: ["Move the button up"],
-            states: ["empty", "many"],
-            tests: ["the button is up"],
-          }
-        : t,
-    ),
-  };
-  board = applyAct(board, two("What does it say?"), "kobold").board;
-  const second = choicePrototype(board, "X-9", "choice-2", []);
-  assert.equal(second.key, first.key);
-  const prototypes = second.board.things.filter((t) => t.kind === "prototype");
-  assert.equal(prototypes.length, 1);
-  const now = prototypes[0];
-  assert.ok(now?.kind === "prototype");
-  assert.deepEqual(
-    now.variants?.map((one) => one.key),
-    ["A", "B"],
-  );
-  assert.equal(now.variant, "A");
-  assert.equal(now.name, "What does it say?");
-  // The old question's changes, data states and tests stay behind.
-  assert.equal(now.changes, undefined);
-  assert.equal(now.states, undefined);
-  assert.deepEqual(now.tests, []);
-  assert.match(second.change ?? "", /new question: “What does it say\?”/);
-  assert.match(
-    second.change ?? "",
-    /variant B \(“Another way”\) shows as the prototype's base/,
-  );
-  assert.ok(
-    second.board.links.some((l) => l.from === "choice-2" && l.to === made.id),
   );
 });

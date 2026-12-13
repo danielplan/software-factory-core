@@ -1,9 +1,9 @@
 // How a choice is answered beyond one option: several ticked, each option
 // sorted into now, later or not (scope), the options in order, or a number
 // on a scale (amount). The part of the plan it decides and the pages its
-// facts came from go with it. The kobold sets them up (add_choice,
-// change_thing); the team answers on the board, or the kobold records what
-// they said (answer_choice).
+// facts came from go with it. The kobold sets them up (`choice`);
+// the team answers on the board, or the kobold records what they said
+// (`decide`).
 
 import {
   ASKED_AREAS,
@@ -222,7 +222,7 @@ export function answered(choice: Choice, answer: Answer): Choice {
   const mode = choice.mode ?? "one";
   const next = mode === "one" ? null : ANSWERS[mode](choice, answer);
   if (next) return next;
-  const how = mode === "one" ? "with one option (choose_option)" : mode;
+  const how = mode === "one" ? "with one way (decide, way)" : mode;
   throw new Refused(`${choice.id} is answered ${how}: give that.`);
 }
 

@@ -35,7 +35,7 @@ export function prototypeTools(
       const start = makers().change(id, prototype, change, variant);
       return CHANGE_WORDS[start](prototype);
     },
-    handOff: (split) => makers().handOff(id, split),
+    handOff: ({ split }) => makers().handOff(id, split),
     tryPrototype: async (prototype, want) =>
       triedWords(await makers().address(id, prototype, want)),
     deeper: (prototype, keep, ways) => {

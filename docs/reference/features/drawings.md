@@ -10,9 +10,17 @@ A **drawing** is the open question drawn on the
 [exploration's](explorations.md) whiteboard in a few seconds, in the form
 that settles it, instead of a prototype of the whole idea
 ([decision 0068](../../decisions/0068-doodle-draws-first.md)). Doodle adds
-one with `draw` and changes it in place with `redraw`; it sends a few short
-words and the board draws them, in calm greys and one blue, so it reads as a
-sketch, not the finished thing.
+one with `draw` and changes it in place by drawing again with the same id.
+Doodle writes **HTML or SVG** (kind `html`) and the board shows it in a
+sandboxed frame sized to its content, in the product's own colours and
+type; or it writes a Mermaid diagram (`mermaid`) for how bigger parts
+connect, or a web page it reads (`page`). The older forms below still
+render on boards that have them.
+
+A drawing holds no script, event handler, network address, form or embedded
+page, at most 90 words of text and 12,000 letters; the tool refuses
+otherwise with a short sentence (`drawing-html.ts`). The frame has no script
+either and a policy that blocks the network (`drawing-frame.ts`).
 
 | Form         | Settles                                                                                                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -37,20 +45,22 @@ a price, a limit or a count matters it says in the chat where it comes from.
 The board is only clicked, never typed on; words go in the chat. In the
 drawing's bar, **Looks right**: said at once ("“When reminders go” looks
 right."), then a quiet green **Agreed**. Where something is still the
-team's to decide, Doodle gives that panel, point, rules row or screen part
-an **open**, its question in a few words: the board marks the spot
-quietly (a dashed slot with the question), and Doodle asks the same
-question in the chat's question box, one at a time. Doodle redraws with
-the answer. Diagram boxes tagged `:::open` or `:::decided` get the same
+team's to decide, Doodle marks that part `data-open="…"` (an **open**, its
+question in a few words): the board shows it quietly as a dashed outline
+with the question, and Doodle asks the same question in the chat's question
+box, one at a time. Doodle draws again with the answer. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is also told the product's design pages and tokens (colours, fonts,
 corners) at every turn, so a drawing of a screen looks like the product
 ([the factory folder](../factory-folder.md#the-design-pages)); showing the
-tokens to a drawing's frame waits for the frame itself (card #466).
+tokens are kept with each drawing in HTML (`tokens`, set by the server
+from the same design files) and the drawing's frame shows them beside its own
+(`drawing-frame.ts`; a value with a quote, a brace or an address is left
+out).
 
 ## Where it lives
 
 - The record: `drawing` in the board's things (`packages/core/src/kobble/drawing.ts`, `schemas.ts`).
-- Doodle's tools and the answers: `packages/server/src/extensions/explorations/drawings.ts`, its line on the board Doodle reads in `drawing-words.ts`.
-- The card: `packages/dashboard/src/extensions/explorations/board/drawing-node.tsx` and `drawing-forms.tsx`.
-- When Doodle draws: the guide's **Draw first, on the board** (`packages/skills/guides/exploration-coach.md`).
+- Doodle's tool and the answers: `packages/server/src/extensions/explorations/draw-tool.ts` and `drawing-html.ts` (the checks), `drawings.ts`, its line on the board Doodle reads in `drawing-words.ts`.
+- The card: `packages/dashboard/src/extensions/explorations/board/drawing-node.tsx`, `drawing-html.tsx` (the frame) and `drawing-forms.tsx`. Screens in a drawing use the product's device, in a row too.
+- When Doodle draws: the guide (`packages/skills/guides/exploration-coach.md`).

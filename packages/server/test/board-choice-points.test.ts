@@ -27,6 +27,7 @@ function withChoice(): Board {
       options: [
         { name: "Shared database", difference: "One place for all apps" },
         { name: "Its own", difference: "Kept apart" },
+        { name: "A hosted one", difference: "Someone else runs it" },
       ],
       points: [
         { label: " Cost ", cells: { a: "Free", B: "€5 a month " } },
@@ -52,7 +53,10 @@ test("a choice without points has none, as before", () => {
     {
       act: "choice",
       title: "Colour?",
-      options: [{ name: "Blue" }, { name: "Red" }],
+      options: [
+        { name: "Blue", difference: "Calm" },
+        { name: "Red", difference: "Loud" },
+      ],
     },
     "kobold",
   ).board;
@@ -60,7 +64,10 @@ test("a choice without points has none, as before", () => {
 });
 
 test("a cell for an option the choice does not have, a point without a label, or more than six are refused", () => {
-  const option = [{ name: "One" }, { name: "Two" }];
+  const option = [
+    { name: "One", difference: "The first" },
+    { name: "Two", difference: "The second" },
+  ];
   const tryPoints = (
     points: { label: string; cells: Record<string, string> }[],
   ) =>
