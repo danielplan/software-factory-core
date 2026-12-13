@@ -48,6 +48,12 @@ change. Not changed: the `ask` tool takes 2 to 4 answers, so a board with four
 prototypes plus "None" would not fit in one question (boards keep four at most,
 so it fits unless variants are listed too).
 
+## Knowledge base
+
+A lesson in `docs/reference/lessons/working-on-the-core.md`: a card can name a gate
+the core does not have, and Doodle's words (guide, refusal, tool description)
+must agree.
+
 ## What a company has to do
 
 Nothing: guides and server come in one release. No migration.

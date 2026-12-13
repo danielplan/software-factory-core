@@ -94,6 +94,17 @@
   before the first commit, and run prettier only on the files you changed, as
   it reformats others
   ([card 445](../../../runs/issue-445-builder-status-on-cards.md)).
+- **A card can name a gate the core does not have.** Card 460 asked to drop
+  a "screens without a prototype" refusal from `show_result`; the core had
+  none. What made Doodle ask for a prototype first was its words: the coach
+  guide, the hand-off refusal's text and the tools' descriptions. Keep: look
+  for the gate in the code before building, and change Doodle's behaviour
+  where it is said (`packages/skills/guides/`, `agreeFirst` in
+  `actions.ts`); a guide that sends Doodle to a tool for a new use also
+  names that use in the tool's description (`ask-tool.ts`), or the two
+  disagree. The coach guide is past its word limit, so a rule goes in by
+  replacing words
+  ([card 460](../../../runs/issue-460-no-prototype-for-small-screens.md)).
 
 The builder's and the checks' lessons are in
 [the builder and its checks](the-builder-and-its-checks.md).
