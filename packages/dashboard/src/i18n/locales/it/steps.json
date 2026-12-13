@@ -16,10 +16,10 @@
   "agree": "L'ha segnato come concordato",
   "name_exploration": "Ha rinominato l'esplorazione",
   "ask": "Ti ha fatto una domanda veloce",
-  "make_prototype": "Ha iniziato a costruire il prototipo",
-  "change_prototype": "Ha iniziato a cambiare il prototipo",
-  "another_way": "Ha iniziato un'altra variante",
-  "dig_deeper": "Ha iniziato ad approfondire una variante",
+  "make_prototype": "Ha fatto il prototipo",
+  "change_prototype": "Ha cambiato il prototipo",
+  "another_way": "Ha fatto un’altra variante",
+  "dig_deeper": "Ha approfondito una variante",
   "keep_variant": "Ha tenuto una variante come nuova base",
   "look_at_world": "Ha guardato i dati inventati",
   "world_rows": "Ha guardato i dati inventati",
@@ -40,5 +40,8 @@
   "arrange": "Ha sistemato le cose sulla lavagna",
   "plan": "Ha scritto sul piano",
   "world": "Ha guardato i dati inventati",
-  "call_expert": "Ha chiesto all'Expert"
+  "call_expert": "Ha chiesto all'Expert",
+  "prototype": "Ha costruito il prototipo",
+  "edit": "Ha cambiato il codice del prototipo",
+  "run": "Ha eseguito un comando"
 }

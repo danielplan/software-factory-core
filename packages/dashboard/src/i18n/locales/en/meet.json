@@ -34,13 +34,7 @@
     "nothingYet": "Nothing to tell yet.",
     "close": "Close card"
   },
-  "soon": {
-    "minutes_one": "about {{count}} min",
-    "minutes_other": "about {{count}} min",
-    "longer": "a little longer"
-  },
   "tag": {
-    "maker": "Making variant {{version}} to try · {{soon}} · nothing to do until it's ready",
     "testerQueued": "Waiting its turn to be {{persona}} · nothing to do, what they run into shows below",
     "testerRunning": "Living day {{day}} of {{days}} as {{persona}} · nothing to do, what they run into shows below",
     "testerDone_one": "Lived {{count}} day as {{persona}} · nothing to do, what they ran into shows below",

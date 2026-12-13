@@ -10,14 +10,14 @@ which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
 [the design system](design-system.md#faces).
 
-| Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                  | Its tools                                                                                                                                                                                                            |
-| -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprocket | the guide, at the bottom of every page                                       | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`                                      | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                                                                                                                           |
-| Doodle   | the explorer, on an exploration's whiteboard, who also builds its prototypes | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md`; for a build, the `explore` skill | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`) and a browser to try the prototypes; in a build, `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
-| Expert   | speaks up in an exploration's chat when it matters                           | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`                                              | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)                                                                                                 |
-| Bolt     | the builder, who builds the cards in To do                                   | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                                                  | the project's own, in a copy of its own                                                                                                                                                                              |
-| Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                        | a browser (Playwright's MCP server)                                                                                                                                                                                  |
-| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`                                              | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                                                                                                                       |
+| Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                                      | Its tools                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sprocket | the guide, at the bottom of every page                                       | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`                                                          | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                                                 |
+| Doodle   | the explorer, on an exploration's whiteboard, who also builds its prototypes | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` and `packages/skills/guides/exploration-prototype.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), the `prototype` tool and a browser to try the prototypes |
+| Expert   | speaks up in an exploration's chat when it matters                           | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`                                                                  | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)                       |
+| Bolt     | the builder, who builds the cards in To do                                   | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                                                                      | the project's own, in a copy of its own                                                                                                    |
+| Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                                            | a browser (Playwright's MCP server)                                                                                                        |
+| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`                                                                  | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                                             |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -27,10 +27,9 @@ kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand
 People meet the team without asking who is who
 (`packages/dashboard/src/components/meet/`):
 
-- **A name tag where a kobold works**: its face, "Doodle · Explorer"
-  and under it, in grey, what it does and what that means for you ("Making
-  variant A to try · about 2 min · nothing to do until it's ready"). Doodle's
-  is on a prototype card being made, Bolt's on a Factory card being built,
+- **A name tag where a kobold works**: its face, its name and role, and
+  under it, in grey, what it does and what that means for you. Bolt's is on
+  a Factory card being built,
   Mimic's on a test's page. Sieve's is the top row of the Signals list,
   and its line above the things it found. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
@@ -38,7 +37,7 @@ People meet the team without asking who is who
   Building mark and light, and the page's header says "Building 1 card".
 - **The kobolds' faces** at the foot of the sidebar, pinned above "Open on
   your iPad" under a thin line (on a phone too): one row of faces in the
-  team's order, nearly touching. A working face breathes with a small green dot; a resting one
+  team's order, nearly touching, always there. A working face breathes with a small green dot; a resting one
   is calm and a little faded. Pointing at a face (or focusing it) shows,
   and a screen reader hears, "Bolt · Building #9001" or "Mimic · Resting".
   Under them a quiet line says "2 at work" or "All resting". These words
@@ -70,12 +69,14 @@ place in the sidebar: it lives only in the chat, its face drawn there
   never does a kobold's work itself, and changes things only by pressing
   the page's buttons, after a yes for those hard to undo
   ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
-- **Doodle** changes only its exploration's board, and builds the prototype
-  itself. It thinks first and draws one living picture
-  ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)). A build
-  is a separate run of Doodle's, with write rights only in the prototype's
-  own copy of the code, on its branch
-  ([decision 0079](../decisions/0079-doodle-builds-the-prototypes-itself.md)).
+- **Doodle** changes its exploration's board, and builds the prototype
+  itself, in the prototype's own copy of the code on its own branch
+  ([decision 0080](../decisions/0080-doodle-builds-the-prototype-itself.md)).
+  Edit and Write work only in that copy (`editFolder`). Claude Code cannot
+  limit Bash to a folder, so Bash is not limited that way: it is refused for
+  `.env` files and the product's main checkout, and the guide has Doodle run
+  every command from the copy. It thinks first and draws one living picture
+  ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).
 - **The Expert** reads and changes nothing: it looks read-only and posts at
   most one point per moment in the chat; the team decides what happens to
   it. Teaching stays with Doodle
@@ -110,4 +111,4 @@ planner ([decision 0002](../decisions/0002-no-planning-stage.md)).
 
 Settings › AI models chooses which model does which job: one for talking
 with the team, a faster one for making prototypes, and one for the builder.
-The talking kobolds think before they answer (Thinking before talking). Doodle's builds think less (Thinking before making, medium by default).
+The talking kobolds think before they answer (Thinking before talking). Doodle building a prototype thinks less (Thinking before making, medium by default).

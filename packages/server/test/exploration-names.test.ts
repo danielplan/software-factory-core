@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  askFor,
-  commitWords,
-} from "../src/extensions/explorations/making-words.ts";
+import { commitWords } from "../src/extensions/explorations/making-words.ts";
 import { freeKey, madeFor } from "../src/extensions/explorations/versions.ts";
 import { plainWords } from "../src/extensions/explorations/views.ts";
 
@@ -38,45 +35,13 @@ test("a second choice's option A gets prototype A2, and each choice knows its ow
   assert.equal(madeFor(board, "choice-2", "A"), false);
 });
 
-test("changing a prototype asks the maker for the change, and its commit says so", () => {
-  const exploration = {
-    id: "X-1",
-    title: "Testers",
-    problem: "Empty page",
-  } as never;
+test("the version commit says what changed", () => {
   const made = {
     key: "A2",
     name: "One mission",
     difference: "Suggested",
     branch: "proto/X-1-a2",
   } as never;
-  const board = { things: [], links: [] } as never;
-  const asked = askFor(exploration, board, made, {
-    change: "the empty page sends you to Personas",
-    maps: "",
-  });
-  assert.match(
-    asked,
-    /^Change prototype A2 .*where it is already made\)\. The change: the empty page sends you to Personas\./,
-  );
-  assert.match(
-    askFor(exploration, board, made, { change: undefined, maps: "" }),
-    /^Make prototype A2/,
-  );
-  // Where the explorer found the change goes: the maker starts there.
-  const started = askFor(exploration, board, made, {
-    change: undefined,
-    maps: "",
-    start: "src/routes/invoices/+page.svelte: the issued invoice's actions",
-  });
-  assert.match(
-    started,
-    /Where to start, from what you already read of the code while planning[^\n]*\nsrc\/routes\/invoices\/\+page\.svelte: the issued invoice's actions/,
-  );
-  assert.doesNotMatch(
-    askFor(exploration, board, made, { change: undefined, maps: "" }),
-    /Where to start/,
-  );
   assert.equal(
     commitWords(
       "X-1",

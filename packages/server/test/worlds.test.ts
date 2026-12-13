@@ -237,13 +237,19 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
 });
 
 test("a prototype is told where its world is, and opened for a persona starts in the persona's situation", async () => {
-  const factory = await worldFactory([{ calls: [], reply: "Made it." }]);
+  const factory = await worldFactory([
+    {
+      calls: [
+        ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
+      ],
+      reply: "Built it.",
+    },
+  ]);
   try {
     inGit(factory.project);
-    await factory.post("/api/kobble/explorations/make", {
+    await factory.post("/api/kobble/explorations/say", {
       id: "X-1",
-      choice: "choice-1",
-      key: "C",
+      text: "Show me option C",
     });
     const copy = join(factory.project, "..", "project-prototypes", "X-1", "c");
     const state = async () =>
@@ -252,7 +258,8 @@ test("a prototype is told where its world is, and opened for a persona starts in
           await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
         ).json()) as ExplorationPage
       ).runs.find((run) => run.version === "C")?.making;
-    while (await state())
+    // Doodle's turn builds it: the run shows once started, and ends checked.
+    while ((await state()) !== false)
       await new Promise((resolve) => setTimeout(resolve, 20));
     // It names a start command: the board may start its prototype.
     const page = (await (
@@ -272,6 +279,40 @@ test("a prototype is told where its world is, and opened for a persona starts in
       `${factory.base}/api/kobble/world/X-1`,
     );
     assert.equal(factory.store.world("X-1")?.situation, "monthly-buyers");
+  } finally {
+    factory.close();
+  }
+});
+
+test("the prototype's frame offers the situations by name, and one click starts the world again from another", async () => {
+  const factory = await worldFactory();
+  try {
+    const page = async () =>
+      (await (
+        await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+      ).json()) as ExplorationPage;
+    const before = (await page()).situations;
+    assert.deepEqual(
+      before.names.map((one) => one.key).sort((a, b) => a.localeCompare(b)),
+      ["everyday", "first-visit", "monthly-buyers"],
+    );
+    assert.ok(before.names.every((one) => one.name && one.about));
+    assert.equal(before.current, before.names[0]?.key);
+    const other = before.names[1]?.key ?? "";
+    const switched = await factory.post("/api/kobble/explorations/situation", {
+      id: "X-1",
+      situation: other,
+    });
+    assert.equal(switched.status, 200);
+    assert.equal((await page()).situations.current, other);
+    assert.equal(factory.store.world("X-1")?.situation, other);
+    // A situation nobody named is refused, and the world stays.
+    const refused = await factory.post("/api/kobble/explorations/situation", {
+      id: "X-1",
+      situation: "holidays",
+    });
+    assert.equal(refused.status, 409);
+    assert.equal((await page()).situations.current, other);
   } finally {
     factory.close();
   }

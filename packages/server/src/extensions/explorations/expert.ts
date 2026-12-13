@@ -21,7 +21,6 @@ import type {
   Claude,
   ExpertPoint,
   KobbleStore,
-  TinkerJob,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
@@ -60,7 +59,7 @@ export class ExpertInChat {
   // The moments it looked at, so each is looked at once.
   private readonly seen = new Set<string>();
   // Prototypes whose next change is a bigger one (a new screen, layout or
-  // step), as Doodle said when it passed it on.
+  // step), as Doodle said when it started on it.
   private readonly bigger = new Set<string>();
   // What waits for the chat to be quiet, by exploration.
   private readonly waiting = new Map<string, (() => void)[]>();
@@ -80,14 +79,14 @@ export class ExpertInChat {
     return this.looking.has(id);
   }
 
-  // The next change Doodle makes to the prototype is a bigger one.
+  // The next change Doodle builds in the prototype is a bigger one.
   biggerNext(id: string, key: string): void {
     this.bigger.add(`${id}/${key}`);
   }
 
-  // Doodle is done with a prototype: a new one is a moment, and so is a
+  // Doodle is done building a prototype: a new one is a moment, and so is a
   // bigger change; a small change (a fix) is not.
-  tinkerDone(id: string, key: string, act: TinkerJob["act"]): void {
+  builtDone(id: string, key: string, act: "make" | "change"): void {
     if (act === "make") {
       this.moment(id, { kind: "made", prototype: key }, `made:${key}`);
       return;

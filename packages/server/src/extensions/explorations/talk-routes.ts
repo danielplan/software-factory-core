@@ -1,6 +1,5 @@
 // The conversation with the kobold about an exploration: what the person
-// says (also while it answers: it joins that answer; not while it builds a
-// prototype, when the chat waits), a tap on one of its quick questions,
+// says (also while it answers or builds: it joins that run), a tap on one of its quick questions,
 // Stop, and Try again after the explorer stopped.
 
 import type { KobbleStore } from "@software-factory/core";
@@ -24,7 +23,6 @@ export function talkRoutes(
       const words = text(body, "text");
       if (!words.trim() && !hasPictures(body))
         throw new Refused("Say something first.");
-      if (talks.building(id(body))) throw new Refused(WHILE_BUILDING);
       const pictures = savedChatPictures(store(), id(body), body);
       talks.asking.personSaid(id(body));
       void talks.say(
@@ -53,11 +51,6 @@ export function talkRoutes(
     }),
   };
 }
-
-// Why the chat waits: Doodle builds the prototype, and the team follows
-// that one build; what they say next comes once it is ready.
-const WHILE_BUILDING =
-  "Doodle is building the prototype; you can write again once it is ready.";
 
 // Whether pictures came with the words (which may then be none).
 function hasPictures(body: unknown): boolean {

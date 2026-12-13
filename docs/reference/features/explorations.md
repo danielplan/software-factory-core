@@ -212,9 +212,8 @@ on the choice as its **sources**, each with the day it was read.
 Doodle has a browser (Playwright's MCP server, the one Mimic and Bolt use),
 so it checks what really happens instead of guessing from the code
 ([decision 0063](../../decisions/0063-doodle-tries-the-prototypes.md)):
-`try_prototype` starts a prototype on the board (a variant and page when
-named) and gives its address, signed in, with its made-up world; Doodle
-clicks through it and says what it tried in one line. While it tries, it
+the `prototype` tool's `start` answer gives the prototype's address, signed
+in, with its made-up world; Doodle clicks through it and says what it tried in one line. While it tries, it
 notices what is confusing or broken and brings that as an idea or a
 question. Only short looks, only prototypes, never the live app.
 
@@ -242,13 +241,13 @@ answers.
 ## What Doodle did, in the chat
 
 Doodle's words keep the steps it took between them, where they happened:
-each a small grey line in the language shown ("Started changing the
-prototype", "Looked at the board"), three or more in a row folded into one
-line ("4 steps") that opens. They show while Doodle works and stay
-afterwards. The server keeps them in its words as `<!-- step: name -->`
-(`coach/kept-steps.ts`; Markdown shows nothing of them elsewhere, the voice
-leaves them out); the page words each step by its name (`steps.json`). A
-turn Kobble starts itself opens with what started it, as its first step.
+each a small grey line in the language shown ("Built the prototype",
+"Changed the prototype's code", "Looked at the board"), three or more in a
+row folded into one line ("4 steps") that opens. They show open while
+Doodle works, its edits and commands included, and stay afterwards. The server keeps them in its words as `<!-- step: name -->`
+(`coach/kept-steps.ts`: a tool, reading, `edit` for a file changed, `run`
+for a command; Markdown shows nothing of them elsewhere, the voice leaves
+them out); the page words each step by its name (`steps.json`).
 
 The chat is built on shadcn's AI Elements patterns
 (`components/ai-elements/`: Chat, Message, Prompt Input, Task, Choices,
@@ -260,23 +259,14 @@ the person's newest message, sent while the chat is open, settles near the
 top with the answer under it (`newest-own-turn.ts`): older ones never pull
 the thread back when something in it opens or grows.
 
-The chat is a group chat: the team, Doodle and the Expert. Doodle also
-posts its own messages about the prototypes it builds
-([prototypes](prototypes.md)), in the first person ("I'm building the
-prototype…", "I made…"). Each message says who said it (`from`: `you`,
-`kobold` for Doodle's answers, `tinker` for Doodle's build messages: the
-old name is kept so older conversations keep reading, and the page shows
-them as Doodle's). A build message carries its job (the prototype, make or
-change, working, done, does not start or failed, since when, how long it
-took, what is next in line), kept in `conversation.md` in a comment before
-its words. Another member joins the same way. A build message posted while
-Doodle answers shows after the answer. Once a job is done, the build message
-shrinks to one quiet line ("Doodle changed prototype A · 13 s", no bubble) that shows the
-prototype on the board when pressed: the change is there to see, so its
-last words (files, code) stay out of the chat. When it could not, it says
-so in a full message with its words. A quiet line in the chat shows its
-thing on the board the same way Doodle points at one: the board moves to
-it and rings it (`show-on-board.tsx`).
+The chat is a group chat: the team, Doodle and the Expert. Each message
+says who said it (`from`: `you`, `kobold` for Doodle, `expert`). Doodle
+builds the prototypes in its own message, in the same chat
+([prototypes](prototypes.md)); there is no separate message for the build.
+Conversations kept from before may hold messages from `tinker`, Doodle's
+former helper: they are still read, as plain words. A quiet line in the
+chat shows its thing on the board the same way Doodle points at one: the
+board moves to it and rings it (`show-on-board.tsx`).
 
 **Pictures in the chat.** The team can put pictures in a message, to show
 what they mean ("this, not that"): pasted into the box, dropped on it, or
@@ -288,8 +278,8 @@ WebP up to 3.7 MB go, at most six a message. They are kept in the
 exploration's `pictures/` folder, their names with the message in
 `conversation.md` (`<!-- pictures: [...] -->`). Doodle is told their paths
 with the words, reads them to see them, and says in words what one shows
-when a change to a prototype comes from it, since the build works in its
-own copy (`chat-pictures.ts`).
+when it builds from it, since it builds in its own copy
+(`chat-pictures.ts`).
 
 ## While Doodle reads
 
@@ -316,9 +306,8 @@ The Factory's step list for developers keeps its full details; only what the
 team sees while Doodle works is in everyday words, never "code", "files",
 "page" or "description".
 
-The build's line while Doodle makes a prototype is sorted the same way: the run keeps
-the kind of the build's last action (`doing`, next to the raw `activity`
-Doodle reads when it talks with the team), and the board card words it.
+Doodle's building is sorted the same way: the run keeps the kind of its last
+action (`doing`, next to the raw `activity`), and the board card words it.
 
 When Doodle really stops (Claude Code failed or was cut off), the chat says
 why in a red line, in plain words and in the language shown (`stopWords` in
@@ -334,7 +323,7 @@ Doodle's quick questions, and how one question waits at a time: [Quick questions
 ## The prototype
 
 When the idea changes a screen, Doodle builds a prototype in the real app
-([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)): one lane on the board that shows ideas, not
+itself, in the same chat, as soon as the team wants to try it: one lane on the board that shows ideas, not
 every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
@@ -363,18 +352,17 @@ Doodle keeps the idea in view while it changes:
 - **A conversation, one step at a time**
   ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
   Each answer of Doodle's does one thing: one question, or one thing
-  shown on the board with a question about it, or one prototype it
-  starts building. It asks what changes what gets built before it builds, asks
-  in the chat rather than with a choice on the board (a choice is for two
-  really different ways to compare), and asks nothing in the answer that
-  starts a build.
-- **A follow-up once a build is done**
-  ([decision 0053](../../decisions/0053-doodle-follows-up-once-tinker-is-done.md)).
-  When Doodle's build has made or changed a prototype, the Expert has looked
-  without raising a point, and nothing else is going on, Doodle takes one
-  short turn of its own (`after-build.ts`): the one question the build
-  still needs answered, or, when it judges nothing is missing, that it is
-  ready to hand off (`ask`, kind `ready`).
+  shown on the board with a question about it, or one prototype built.
+  It asks what changes what gets built before it builds, and asks in the
+  chat rather than with a choice on the board (a choice is for two really
+  different ways to compare).
+- **No separate follow-up.** Doodle builds and says what it did in the same
+  turn, so there is no turn after a build
+  ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md),
+  which replaced
+  [0053](../../decisions/0053-doodle-follows-up-once-tinker-is-done.md)).
+  It says what is still open, or that it is ready to hand off (`ask`, kind
+  `ready`), when it judges that is so.
 
 ## The Expert
 
@@ -459,7 +447,7 @@ Expert can be split again later.
   "@Expert", its answer is a short message quoting what it answers.
 - **Doodle takes no turn when the Expert posts.** It hears the point, and
   what the team did with it, with the team's next words, as it hears
-  what its builds did (`chat-news.ts`). **Teaching stays with Doodle**: when a point
+  what a build did (`chat-news.ts`). **Teaching stays with Doodle**: when a point
   depends on an idea the team may not know, Doodle explains it on the board
   with a concept card (`explain_concept`), not the Expert.
 - **Looking.** Each look is a Claude Code conversation of its own,
@@ -492,16 +480,10 @@ Expert can be split again later.
   ([0056](../../decisions/0056-personas-try-prototypes-later.md)): the board
   has no button for it. The path stays in the server: a test asked of a
   prototype (the `test` board action) runs the exploration's first persona
-  through Testing; a persona and a build never work on the same prototype at
-  once: whatever build is asked meanwhile (a change, a variant added, digging
-  deeper, a variant kept, more options of its choice, going back to an
-  earlier version) waits until the test
-  is done, then starts by itself (`test-wait.ts`), in the order it was
-  asked: one watcher a prototype, so the first asked starts a build and the
-  others wait in line behind it. What waits is kept with the prototype on
-  the board (its `held`), so a restart of the factory does not lose it:
-  when the factory starts again it starts at once if the test is over, or
-  once it is; when the prototype was taken off meanwhile, it is dropped.
+  through Testing; a persona and Doodle never work on the same prototype at
+  once: while a persona tests it, Doodle's start, variant and keep are
+  refused, with a plain message, and are asked again when the test is done
+  (`workable.ts`). Nothing waits in line, so a restart loses nothing.
   A test already run shows on the card; what the persona ran into
   is told to Doodle with the team's next words, never to Signals
   (`test-notes.ts`).

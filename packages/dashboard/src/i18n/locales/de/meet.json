@@ -34,13 +34,7 @@
     "nothingYet": "Noch nichts zu erzählen.",
     "close": "Karte schließen"
   },
-  "soon": {
-    "minutes_one": "etwa {{count}} Min.",
-    "minutes_other": "etwa {{count}} Min.",
-    "longer": "noch ein bisschen"
-  },
   "tag": {
-    "maker": "Macht Variante {{version}} zum Ausprobieren · {{soon}} · nichts zu tun, bis sie fertig ist",
     "testerQueued": "Wartet, bis es {{persona}} sein darf · nichts zu tun, worauf es stößt, steht unten",
     "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}} · nichts zu tun, worauf es stößt, steht unten",
     "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",

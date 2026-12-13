@@ -27,31 +27,17 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
-// Doodle builds the prototypes itself (decision 0079): no helper in the
-// chat, the chat waiting meanwhile, one build at a time.
-
-test("Doodle builds the prototype itself, says so in one line, and the chat waits", () => {
-  const coach = guide("exploration-coach.md");
-  assert.match(coach, /\*\*build it yourself\*\*/);
-  assert.match(coach, /say in one line what you build/);
-  assert.match(coach, /The chat waits until it is ready/);
-  assert.match(coach, /one prototype is built at a time/);
-  assert.doesNotMatch(coach, /the maker/);
-  for (const name of [
-    "exploration-coach.md",
-    "prototype-start.md",
-    "expert.md",
-    "expert-does.md",
-    "expert-answer.md",
-  ])
-    assert.doesNotMatch(guide(name), /Tinker/, name);
-});
-
-test("ways are drawn side by side and picked on the board, one question waiting at a time", () => {
-  const coach = guide("exploration-coach.md");
-  assert.match(coach, /\*\*Pick this way\*\*/);
-  assert.match(coach, /\*\*Every question in one place, one at a time\.\*\*/);
-  assert.match(coach, /`data-choices`/);
+test("the prototype page tells Doodle to build it itself, in the copy only, from its first answer", () => {
+  const prototype = guide("exploration-prototype.md");
+  assert.match(
+    prototype,
+    /You build the prototype yourself, in this same chat/,
+  );
+  assert.match(prototype, /Start at once, in that\s+answer/);
+  assert.match(prototype, /nowhere else/);
+  assert.match(prototype, /Stop ends\s+the run and what you made stays/);
+  assert.doesNotMatch(prototype, /Tinker|the maker/);
+  assert.doesNotMatch(guide("exploration-coach.md"), /Tinker/);
 });
 
 // Voice rules ride on the turn prompt of a spoken message only.
@@ -106,8 +92,12 @@ test("the Expert checks whether the concept holds together, against the idea", (
 
 test("Doodle hands off without a prototype, and asks once which one when several are unchosen", () => {
   const coach = guide("exploration-coach.md");
-  assert.match(coach, /Never a\s+condition for hand-off/);
-  assert.match(coach, /Several variants and\s+none picked: ask once which one/);
+  const prototype = guide("exploration-prototype.md");
+  assert.match(prototype, /never a condition for hand-off/i);
+  assert.match(
+    prototype,
+    /With several variants and\s+none picked, ask once which one/,
+  );
   assert.match(coach, /They don't need to try a\s+prototype first/);
   assert.doesNotMatch(coach, /only after they tried/i);
   assert.doesNotMatch(coach, /never offer to hand off while several/i);

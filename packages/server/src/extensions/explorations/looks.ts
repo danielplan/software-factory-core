@@ -1,18 +1,6 @@
-// Whether a prototype made runs, and how it looks when the maker asks. Once
-// it is made, the factory only checks that it starts and its page answers
-// (a short path: no pictures, no clicking through; the team tries it). The
-// maker may still look at it, photographed on its page, when it cannot
-// tell from the code whether it shows what was asked.
-
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-
-import {
-  addToGitignore,
-  IGNORED_LOOKS,
-  type Board,
-  type KobbleStore,
-} from "@software-factory/core";
+// Whether a prototype made runs. Once it is made, the factory only checks that
+// it starts and its page answers (a short path: no pictures, no clicking
+// through; the team tries it).
 
 import {
   answers,
@@ -20,79 +8,19 @@ import {
   type VersionRun,
 } from "../../prototypes/mode.ts";
 import { Refused } from "../../refused.ts";
-import {
-  type Photograph,
-  playwrightPhotograph,
-} from "../../kobble/usage-pictures.ts";
-import {
-  type Made,
-  opensIn,
-  prototypeOf,
-  statesIn,
-  shownAddress,
-} from "./versions.ts";
+import { type Made, opensIn, statesIn, shownAddress } from "./versions.ts";
 
 export const START_WITHIN_MS = 3 * 60_000;
 
-export type Looks = {
-  pictures: string[];
-  problem: string | null;
-};
+// How long Doodle waits for the app to answer when its copy is made: the
+// address comes with the copy when it does, else the board shows it later.
+const ADDRESS_WITHIN_MS = 45_000;
 
 // Whether it runs: the page it opens on, or why not.
 export type Runs = { page: string | null; problem: string | null };
 
 // How long its page has to answer once it says where it runs.
 const ANSWER_WITHIN_MS = 60_000;
-
-export async function lookAt(on: {
-  mode: PrototypeMode;
-  // The factory's folder: the pictures go with the exploration's files.
-  root: string;
-  exploration: string;
-  made: Made;
-  photograph?: Photograph;
-  // Only this variant; else each.
-  only?: string;
-}): Promise<Looks> {
-  const { mode, exploration, made } = on;
-  let url: string;
-  try {
-    url = await running(mode, exploration, made.key);
-  } catch (error) {
-    return { pictures: [], problem: messageOf(error) };
-  }
-  const folder = join(on.root, "kobble", "explorations", exploration, "looks");
-  mkdirSync(folder, { recursive: true });
-  // Pictures of this computer's run: not kept in git.
-  addToGitignore(on.root, IGNORED_LOOKS);
-  const take = on.photograph ?? playwrightPhotograph;
-  const shown = variantsShown(made, on.only);
-  const pictures: string[] = [];
-  for (const variant of shown) {
-    const name = [made.key, variant].filter(Boolean).join("-");
-    const file = join(folder, `${name}.png`);
-    try {
-      await take(shownAddress(url, { ...made, variant }), file, "1440,900");
-      pictures.push(file);
-    } catch (error) {
-      return {
-        pictures,
-        problem: `No picture could be taken: ${messageOf(error)}`,
-      };
-    }
-  }
-  return { pictures, problem: null };
-}
-
-// The variants looked at: the one asked for, else each; "" when the
-// prototype has no variants to switch between.
-function variantsShown(made: Made, only?: string): string[] {
-  const variants =
-    (made.variants?.length ?? 0) > 1 ? (made.variants ?? []) : [];
-  if (variants.length === 0) return [""];
-  return only ? [only] : variants.map((one) => one.key);
-}
 
 // Started and waited for, without stopping what else runs; where it runs.
 export async function running(
@@ -176,14 +104,6 @@ export function notWhileMade(run: VersionRun): void {
     );
 }
 
-// A prototype that is not being made, or why it cannot be changed now.
-export function unbusyIn(board: Board, key: string, run: VersionRun): Made {
-  const made = prototypeOf(board, key);
-  if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-  notWhileMade(run);
-  return made;
-}
-
 // What each prototype being made does now, for the kobold who talks with
 // the team.
 export function beingMadeIn(runs: VersionRun[]): string[] {
@@ -223,26 +143,25 @@ export function released(
     });
 }
 
-// How the maker's prototype looks running now, on the page it opens on (or
-// another), one picture a variant (or only one).
-export function lookNow(
-  on: {
-    mode: PrototypeMode;
-    root: string;
-    store: () => KobbleStore;
-    photograph?: Photograph;
-  },
-  exploration: string,
+// Where a prototype runs once it answers; none when it does not in time or
+// does not start.
+export async function addressWhenUp(
+  mode: PrototypeMode,
+  [exploration, key]: [string, string],
   made: Made,
-  want: { variant?: string; page?: string } = {},
-): Promise<Looks> {
-  const now = prototypeOf(on.store().board(exploration), made.key) ?? made;
-  return lookAt({
-    mode: on.mode,
-    root: on.root,
-    exploration,
-    made: want.page ? { ...now, opens: want.page } : now,
-    ...(on.photograph ? { photograph: on.photograph } : {}),
-    ...(want.variant ? { only: want.variant } : {}),
-  });
+  within = ADDRESS_WITHIN_MS,
+): Promise<string | null> {
+  const until = Date.now() + within;
+  let starting = false;
+  for (;;) {
+    const run = mode.runOf(exploration, key);
+    if (run.state === "running" && run.url) return shownAddress(run.url, made);
+    starting ||= run.state === "starting";
+    // Failed, or stopped again after it started (no start command worked
+    // out): it does not come up.
+    if (run.state === "failed" || (starting && run.state === "stopped"))
+      return null;
+    if (Date.now() > until) return null;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
 }

@@ -9,8 +9,8 @@ import { experts, said, until } from "./expert-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with the Expert's points in the chat: Do it has the
-// Expert make the change (a change to a prototype goes to Tinker, and
-// Doodle hears of it), Why? answers in the chat, Leave it may become a
+// Expert make the change (a change to a prototype goes to Doodle, who
+// builds it), Why? answers in the chat, Leave it may become a
 // house rule; a point with no change is a remark with no Do it.
 
 const lookAt = (point: object, said = "") =>
@@ -47,7 +47,7 @@ const ANSWER = lookAt({
   rule: "WCAG 1.4.11",
 });
 
-test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
+test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
   const factory = await explorationsFactory(
     [
       { calls: [], reply: POINT },
@@ -56,10 +56,21 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
         calls: [
           ["change_prototype", { change: "Write Full on the full slots." }],
         ],
-        reply: "Asked Tinker.",
+        reply: "Asked Doodle.",
       },
-      { calls: [], reply: "Wrote full on the full slots." },
-      { calls: [], reply: "Anything else?" },
+      {
+        calls: [
+          [
+            "prototype",
+            {
+              action: "start",
+              prototype: "A",
+              change: "Write Full on the full slots.",
+            },
+          ],
+        ],
+        reply: "Wrote full on the full slots.",
+      },
       {
         calls: [],
         reply:
@@ -97,8 +108,8 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
     });
     assert.equal(remark.status, 409);
     assert.match(String(remark.body.error), /remark/);
-    // Do it: the Expert's turn asks Tinker, whose job message appears with
-    // what to do; the point is done once Tinker is.
+    // Do it: the Expert's turn asks Doodle, who builds it; the point is done
+    // once Doodle's building is.
     await factory.press("/expert/do", { id: "X-1", point: first });
     const done = await until(
       () => said(factory),
@@ -106,9 +117,7 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
         experts(now).find((one) => one.point?.id === first)?.point?.state ===
         "done",
     );
-    const job = done.find((one) => one.from === "tinker");
-    assert.equal(job?.job?.act, "change");
-    assert.equal(job.job.prototype, "A");
+    assert.ok(done.some((one) => one.from === "kobold"));
     assert.match(
       factory.seen[3]?.prompt ?? "",
       /Write Full on the full slots\. \(The Expert's point: Free and full/,
@@ -142,27 +151,14 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
     assert.equal(rules[0]?.state, "proposed");
     await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
     assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
-    // Doodle took one turn for all of it, the follow-up once Tinker was
-    // done, and heard what the Expert changed so it does not redo it.
-    assert.equal(factory.seen.length, 6);
-    assert.match(factory.seen[4]?.prompt ?? "", /Your build is done/);
-    assert.match(
-      factory.seen[4]?.prompt ?? "",
-      /the team pressed Do it on the Expert's point "Free and full slots differ only by colour\."[^\n]*asked you to build a change to prototype/,
-    );
-    const later = (await said(factory)).slice(
-      (await said(factory)).findIndex((one) => one.from === "tinker"),
-    );
-    assert.deepEqual(
-      later.filter((one) => one.from === "kobold").map((one) => one.text),
-      ["Anything else?"],
-    );
+    // The Expert's turn, Doodle's building, and the rule's proposal.
+    assert.equal(factory.seen.length, 5);
   } finally {
     await factory.close();
   }
 });
 
-test("when Tinker could not make the change, the step says so, nothing counts as changed, and Do it can be pressed again", async () => {
+test("when Doodle could not make the change, the step says so, nothing counts as changed, and Do it can be pressed again", async () => {
   const factory = await explorationsFactory(
     [
       { calls: [], reply: POINT },
@@ -170,9 +166,9 @@ test("when Tinker could not make the change, the step says so, nothing counts as
         calls: [
           ["change_prototype", { change: "Write Full on the full slots." }],
         ],
-        reply: "Asked Tinker.",
+        reply: "Asked Doodle.",
       },
-      // No turn for Tinker: its run fails.
+      // No turn for Doodle: its run fails.
     ],
     undefined,
     true,
@@ -193,7 +189,7 @@ test("when Tinker could not make the change, the step says so, nothing counts as
           ?.point,
       (now) => now?.state === "open" && (now.work?.length ?? 0) > 0,
     );
-    // The step is over, and says Tinker could not.
+    // The step is over, and says Doodle could not.
     assert.deepEqual(
       back?.work?.map((one) => [one.act, one.done, one.failed]),
       [["prototype", true, true]],

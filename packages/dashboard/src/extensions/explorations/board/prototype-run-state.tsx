@@ -1,7 +1,7 @@
 // How a prototype runs, said plainly under its screen: Starting…, or
 // Doesn't start with the line of its start's output that says what went
 // wrong, Show more (the last lines it printed) and Try again. Nothing while
-// Doodle makes it (its name tag says so), nor when Doodle could not work out
+// Doodle builds it (its message in the chat says so), nor when it could not work out
 // how to start the app (start-setup.tsx says that).
 
 import type { TFunction } from "i18next";

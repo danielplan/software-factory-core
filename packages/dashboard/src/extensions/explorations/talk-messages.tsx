@@ -1,11 +1,10 @@
 // What was said in the exploration's group chat (shadcn AI Elements' Chat
 // and Message patterns), the newest in view: the
-// kobold's words as plain text, the person's in a soft bubble, Doodle's
-// build messages and the Expert's on their own (tinker-said.tsx,
-// expert-said.tsx); the
-// kobold's reply while it writes, with what it is doing, and why it could
-// not answer; "Expert is thinking…" while the Expert looks. What Doodle's
-// build said while the kobold answers comes after the reply.
+// kobold's words as plain text (with the steps it took, open while it
+// builds), the person's in a soft bubble, the Expert's as its own member
+// (expert-said.tsx); the kobold's reply while it writes, with what it is
+// doing, and why it could not answer; "Expert is thinking…" while the
+// Expert looks.
 
 import { useTranslation } from "react-i18next";
 
@@ -26,7 +25,6 @@ import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
 import { SentPictures } from "./chat-pictures";
 import { endsWithStep, Said } from "./said";
-import { TinkerSaid } from "./tinker-said";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
@@ -84,8 +82,9 @@ export function Messages({
 }
 
 // One message of the group chat: Doodle's words as plain text, with its
-// quick question under them, the person's in a soft bubble, Doodle's
-// build messages and the Expert's on their own.
+// quick question under them, the person's in a soft bubble, the Expert's as
+// its own member. A message of the helper Doodle had before it built the
+// prototypes itself (an old conversation) reads as plain words.
 function Message({
   message,
   page,
@@ -96,7 +95,11 @@ function Message({
   onOwnWords: () => void;
 }>) {
   if (message.from === "tinker")
-    return <TinkerSaid said={message} page={page} />;
+    return message.text.trim() ? (
+      <ChatTheirs>
+        <Markdown text={message.text} />
+      </ChatTheirs>
+    ) : null;
   if (message.from === "expert")
     return <ExpertSaid page={page} said={message} />;
   if (message.from === "kobold")

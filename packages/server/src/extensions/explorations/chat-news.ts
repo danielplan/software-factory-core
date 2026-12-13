@@ -1,5 +1,5 @@
-// What Doodle has not heard yet from the rest of the chat (its own
-// builds, the Expert), by exploration: taken with its next turn, as lines of its
+// What Doodle has not heard yet from another member of the chat (the
+// Expert), by exploration: taken with its next turn, as lines of its
 // prompt, and given back when that turn failed.
 
 export class ChatNews {

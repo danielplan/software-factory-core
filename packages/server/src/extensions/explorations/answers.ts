@@ -1,5 +1,5 @@
 // The requests Explorations answers itself: its kobolds' tools over MCP
-// (Doodle's board tools in each exploration, and each prototype's maker),
+// (Doodle's board tools in each exploration, and the Expert's),
 // each checking the token only its own Claude Code is given instead of the
 // page's header, the made-up world the prototypes share (world-route.ts),
 // which answers pages on any port of this computer, and the phones that
@@ -12,7 +12,6 @@ import type { Answer } from "../../plugs/extension.ts";
 import { Refused } from "../../refused.ts";
 import { answerBoardTools, type BoardTools } from "./board-tools.ts";
 import { answerExpertTools, type ExpertTools } from "./expert-tools.ts";
-import { answerMakerTools } from "./maker-tools.ts";
 import { answerWorld, isWorldRoute } from "./world-route.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import { phoneAnswer } from "./phone-route.ts";
@@ -21,7 +20,6 @@ import type { ExplorationWorlds } from "./worlds.ts";
 const BOARD_TOOLS = /^\/api\/kobble\/explorations\/mcp\/(X-\d+)$/;
 const EXPERT_TOOLS =
   /^\/api\/kobble\/explorations\/expert-mcp\/(X-\d+)\/(E-[\w-]+)$/;
-const MAKER_TOOLS = /^\/api\/kobble\/explorations\/maker\/(X-\d+)\/([A-Z]\d*)$/;
 
 export function explorationAnswers(on: {
   boardTools: (id: string) => BoardTools;
@@ -58,22 +56,6 @@ export function explorationAnswers(on: {
             incoming,
             response,
             on.expertTools(id, point),
-            body,
-          ),
-        );
-      },
-    },
-    {
-      matches: (incoming, url) =>
-        incoming.method === "POST" && MAKER_TOOLS.test(url.pathname),
-      answer: async (incoming, response, url) => {
-        const body = await readBody(incoming).catch(() => null);
-        const [, id = "", key = ""] = MAKER_TOOLS.exec(url.pathname) ?? [];
-        await saidPlainly(response, () =>
-          answerMakerTools(
-            incoming,
-            response,
-            on.prototypes.makerTools(id, key),
             body,
           ),
         );

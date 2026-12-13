@@ -1,5 +1,5 @@
 // Explorations: an idea thought through with Doodle, the explorer kobold,
-// on a whiteboard, who also builds prototypes of it; the one
+// on a whiteboard; Doodle builds prototypes of it itself, and the one
 // the team agrees on is handed off as a card (the `tasks` slot). It owns
 // the `explorations` records and offers them through its plug (`ideas`);
 // who an idea is for comes from Personas' plug, a prototype's tests from

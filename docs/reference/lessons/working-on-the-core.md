@@ -58,7 +58,7 @@
   saved as `doing` while its turn runs, but the run itself lives only in
   memory: after a restart nothing finished it, and the page, which shows
   buttons only for an open point, showed a spinner for ever. In the same
-  feature a change Doodle's build could not make was ticked off as made, because one
+  feature a change the helper could not make was ticked off as made, because one
   call served both outcomes. Keep: a saved state that means "somebody is on
   it" is settled once as the extension starts (`started`, not at
   construction, where the records are not there yet; `settlePoints` in

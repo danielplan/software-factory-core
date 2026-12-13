@@ -56,6 +56,8 @@ export const KOBOLDS: Kobold[] = [
   },
 ];
 
+// Everybody the page lets you meet, in the order the sidebar's "Your kobolds"
+// lists them.
 export type Member = {
   id: KoboldId;
   name: string;

@@ -1,8 +1,8 @@
 // Pictures the team puts in the chat with their words (pasted, dropped or
 // chosen): kept in the exploration's pictures/ folder, as the board's are,
 // with the message that carries them; Doodle is told where they are, to
-// look at them, and to say in words what one shows when a change it builds
-// comes from it (the build works in its own copy and does not see it).
+// look at them, and to say in words what one shows when a change for
+// what is built from it comes from it (the Expert, in its own session, does not see it).
 
 import { type KobbleStore, MOST_CHAT_PICTURES } from "@software-factory/core";
 
@@ -39,7 +39,7 @@ export function picturesLine(
   if (paths.length === 0) return "";
   const which =
     paths.length === 1 ? "a picture" : `${String(paths.length)} pictures`;
-  return `\n\n(They put ${which} in their message: ${paths.join(", ")}. Read each file to see it before you answer. When you build a change that comes from a picture, say in the change what the picture shows, in words: your build works in its own copy and does not see it.)`;
+  return `\n\n(They put ${which} in their message: ${paths.join(", ")}. Read each file to see it before you answer. When a change you build comes from a picture, you have read it: build exactly what it shows.)`;
 }
 
 // What a person's words bring besides themselves: the things they attached

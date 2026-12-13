@@ -1,5 +1,5 @@
-// What Doodle did about starting the app, when the project had no start
-// command: only when Doodle could not get the app to start, a calm box that says so
+// What was done about starting the app, when the project had no start
+// command: only when it could not be got to start, a calm box that says so
 // in plain words with one way on, Try again, which runs the starting steps
 // once more. No person is asked for anything.
 
@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { MAKER } from "@/lib/kobolds";
+import { memberOf } from "@/lib/kobolds";
 
 // What to say of the start: Doodle's line (on the prototype it set the
 // start up for, while it starts or runs), or its reason when it could not
@@ -50,6 +50,7 @@ export function CouldNot({
   retry,
 }: Readonly<{ reason: string; retry: () => Promise<unknown> }>) {
   const t = useTranslation().t;
+  const name = memberOf("explorer").name;
   return (
     <div
       role="status"
@@ -59,8 +60,8 @@ export function CouldNot({
       <div className="grid min-w-0 flex-1 gap-2">
         <p>
           {reason === ""
-            ? t("explore.board.couldNotNoReason", { name: MAKER.name })
-            : `${t("explore.board.couldNotTitle", { name: MAKER.name })} ${reason}`}
+            ? t("explore.board.couldNotNoReason", { name })
+            : `${t("explore.board.couldNotTitle", { name })} ${reason}`}
         </p>
         <div>
           <Button size="pill-sm" variant="ring" onClick={retry}>

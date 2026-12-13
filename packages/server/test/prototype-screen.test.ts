@@ -19,7 +19,7 @@ import {
   made,
   prototypesOf,
   SERVER,
-  tinker,
+  builds,
   until,
 } from "./prototype-helpers.ts";
 
@@ -94,17 +94,20 @@ test("a version of a phone app is kept and photographed on a phone's screen", as
   const read = readCompany(join(factory.root, "factory.json"));
   if ("problem" in read) throw new Error(read.problem);
   saveCompany(factory.root, { ...read.company, products: ["pocket"] });
-  const claude = tinker([{ "pocket/screen.txt": "one" }]);
   const sizes: string[] = [];
   const { prototypes } = prototypesOf(factory, {
-    claude,
     sizes: (size) => sizes.push(size),
   });
   try {
     inGit(factory.project);
     git(factory.project, "branch", "-f", made(factory, "A").branch);
     const x1 = explorationOf(factory.store, "X-1");
-    assert.equal(prototypes.change(x1, "A", "Say one"), "now");
+    await builds(
+      prototypes,
+      x1,
+      { prototype: "A", change: "Say one" },
+      { "pocket/screen.txt": "one" },
+    );
     await until(() => made(factory, "A").screen === "phone");
     await until(() => sizes.length > 0);
     assert.equal(sizes[0], "390,844");

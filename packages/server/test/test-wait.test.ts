@@ -55,10 +55,9 @@ test("whether a persona's test of a prototype is going on", () => {
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
-// The prototypes of the example factory, with the tests given, and every
-// change Tinker starts on, in order.
+// The prototypes of the example factory, with the tests given.
 function prototypesOf(factory: Factory, plug: TestsPlug) {
-  const prototypes = new ExplorationPrototypes({
+  return new ExplorationPrototypes({
     project: factory.project,
     root: factory.root,
     claude: factory.claude,
@@ -70,16 +69,6 @@ function prototypesOf(factory: Factory, plug: TestsPlug) {
     onChange: () => undefined,
     testing: () => plug,
   });
-  const started: string[] = [];
-  prototypes.whenDone({
-    started: (_exploration, _key, change) => {
-      started.push(change ?? "");
-    },
-    queued: null,
-    ready: null,
-    failed: null,
-  });
-  return { prototypes, started };
 }
 
 const BY_TEXT = {
@@ -87,134 +76,36 @@ const BY_TEXT = {
   difference: "The link comes by text message instead.",
 };
 
-test("a variant added, or a variant kept, while a persona tests the prototype is made once the test is done", async (context) => {
+test("Doodle does not start on a prototype a persona is testing, and may once the test is done", async () => {
   const factory = await explorationsFactory();
-  context.mock.timers.enable({ apis: ["setInterval"] });
   let status: PersonaTest["status"] = "running";
   const { plug } = testsWith(() => status);
-  const { prototypes } = prototypesOf(factory, plug);
+  const prototypes = prototypesOf(factory, plug);
   try {
     // Prototype B has a persona's test (T-0003), going on now.
     const x1 = explorationOf(factory.store, "X-1");
-    const added = prototypes.another(x1, "B", BY_TEXT);
-    assert.equal(added.start, "afterTest");
-    const kept = prototypes.deeper(x1, "B", added.key, []);
-    assert.equal(kept.start, "afterTest");
-    // The board says what was asked; the code the persona uses stays as it
-    // was: Tinker does not start.
-    assert.equal(prototypes.mode.runOf("X-1", "B").making, false);
-    assert.equal(factory.seen.length, 0);
-    assert.equal(
-      prototypeOf(factory.store.board("X-1"), "B")?.variants?.[0]?.key,
-      added.key,
+    const before = prototypeOf(factory.store.board("X-1"), "B")?.variants
+      ?.length;
+    const refused = /persona is testing prototype B/;
+    await assert.rejects(
+      prototypes.start(x1, { prototype: "B", options: [] }),
+      refused,
     );
-    context.mock.timers.tick(5000);
+    await assert.rejects(prototypes.variant(x1, "B", BY_TEXT), refused);
+    await assert.rejects(prototypes.keep(x1, "B", "A"), refused);
+    // Nothing changed: the prototype is not marked as built, no variant added.
     assert.equal(prototypes.mode.runOf("X-1", "B").making, false);
-
-    // The test is done: Tinker starts on the first, the second is next in
-    // line (never two runs on the same copy at once).
+    assert.equal(
+      prototypeOf(factory.store.board("X-1"), "B")?.variants?.length,
+      before,
+    );
     status = "done";
-    context.mock.timers.tick(5000);
+    await prototypes.variant(x1, "B", BY_TEXT);
     assert.equal(prototypes.mode.runOf("X-1", "B").making, true);
-    assert.match(prototypes.desk.waiting("X-1", "B") ?? "", /Keep variant/);
+    await prototypes.finish(x1, { said: "Added it.", problem: null });
+    assert.equal(prototypes.mode.runOf("X-1", "B").making, false);
   } finally {
     prototypes.close();
-    await factory.close();
-  }
-});
-
-test("what waited for a test starts in the order it was asked", async (context) => {
-  const factory = await explorationsFactory();
-  context.mock.timers.enable({ apis: ["setInterval"] });
-  let status: PersonaTest["status"] = "running";
-  const { plug } = testsWith(() => status);
-  const { prototypes, started } = prototypesOf(factory, plug);
-  try {
-    // Another way at 0 s, a variant kept at 2.5 s, the test done at 6 s.
-    const x1 = explorationOf(factory.store, "X-1");
-    const added = prototypes.another(x1, "B", BY_TEXT);
-    context.mock.timers.tick(2500);
-    prototypes.deeper(x1, "B", added.key, []);
-    context.mock.timers.tick(3500);
-    status = "done";
-    assert.equal(started.length, 0);
-    context.mock.timers.tick(5000);
-    // The one asked first starts first; the other waits in line behind it.
-    assert.equal(started.length, 1);
-    assert.match(started[0] ?? "", /^Add variant/);
-    assert.match(prototypes.desk.waiting("X-1", "B") ?? "", /Keep variant/);
-    assert.equal(prototypeOf(factory.store.board("X-1"), "B")?.held, undefined);
-  } finally {
-    prototypes.close();
-    await factory.close();
-  }
-});
-
-test("what waited for a test is kept on the board and picked up after a restart", async (context) => {
-  const factory = await explorationsFactory();
-  context.mock.timers.enable({ apis: ["setInterval"] });
-  let status: PersonaTest["status"] = "running";
-  const { plug } = testsWith(() => status);
-  const before = prototypesOf(factory, plug);
-  const x1 = explorationOf(factory.store, "X-1");
-  const added = before.prototypes.another(x1, "B", BY_TEXT);
-  before.prototypes.change(x1, "B", "Bigger buttons");
-  // The factory closes while the test goes on.
-  before.prototypes.close();
-  const held = prototypeOf(factory.store.board("X-1"), "B")?.held ?? [];
-  assert.equal(held.length, 2);
-  assert.match(held[0] ?? "", new RegExp(`Add variant ${added.key}`));
-  assert.equal(held[1], "Bigger buttons");
-
-  // It starts again with the test still going on: what waited waits on.
-  const after = prototypesOf(factory, plug);
-  try {
-    after.prototypes.pickUpCutOff();
-    context.mock.timers.tick(5000);
-    assert.equal(after.started.length, 0);
-    status = "done";
-    context.mock.timers.tick(5000);
-    assert.match(after.started[0] ?? "", /^Add variant/);
-    assert.equal(after.prototypes.desk.waiting("X-1", "B"), "Bigger buttons");
-    assert.equal(prototypeOf(factory.store.board("X-1"), "B")?.held, undefined);
-  } finally {
-    after.prototypes.close();
-    await factory.close();
-  }
-});
-
-test("after a restart, what waited for a test that is over starts at once; a prototype taken off is not made", async () => {
-  const factory = await explorationsFactory();
-  const { plug } = testsWith(() => "done");
-  const board = factory.store.board("X-1");
-  const b = prototypeOf(board, "B")!;
-  factory.store.saveBoard("X-1", {
-    ...board,
-    things: board.things.map((thing) =>
-      thing.id === b.id ? { ...b, held: ["Bigger buttons"] } : thing,
-    ),
-  });
-  const { prototypes, started } = prototypesOf(factory, plug);
-  try {
-    prototypes.pickUpCutOff();
-    assert.deepEqual(started, ["Bigger buttons"]);
-    assert.equal(prototypeOf(factory.store.board("X-1"), "B")?.held, undefined);
-  } finally {
-    prototypes.close();
-  }
-  // Taken off the board while it waited: nothing to make.
-  const { prototypes: again, started: none } = prototypesOf(factory, plug);
-  try {
-    const now = factory.store.board("X-1");
-    factory.store.saveBoard("X-1", {
-      ...now,
-      things: now.things.filter((thing) => thing.id !== b.id),
-      links: now.links.filter((link) => link.from !== b.id && link.to !== b.id),
-    });
-    again.pickUpCutOff();
-    assert.deepEqual(none, []);
-  } finally {
-    again.close();
     await factory.close();
   }
 });

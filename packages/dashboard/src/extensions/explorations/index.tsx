@@ -1,7 +1,6 @@
 // Explorations on the page: the list and one exploration (/explore,
 // /explore/<id>, which fills the window), the count of explorations being
-// explored in the sidebar, and its block on Home. Doodle at work on a
-// prototype shows in "Your kobolds" through the frame's own line (busy). The app mounts it only
+// explored in the sidebar, and its block on Home. The app mounts it only
 // while Explorations is installed.
 
 import { FlaskConical } from "lucide-react";

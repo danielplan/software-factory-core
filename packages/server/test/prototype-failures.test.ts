@@ -6,22 +6,10 @@ import { test } from "node:test";
 
 import type { Board } from "@software-factory/core";
 
-import { failedNote } from "../src/extensions/explorations/made.ts";
 import { unmadeIn } from "../src/extensions/explorations/unmade.ts";
 import { git } from "../src/prototypes/copies.ts";
 
-// A prototype that could not be made: the kobold hears it and must not
-// promise it, and a hand-off does not wait for it.
-
-test("the kobold hears that a prototype could not be made, and not to say it is on its way", () => {
-  const words = failedNote("A", "git worktree failed: invalid reference");
-  assert.match(
-    words,
-    /^you could not finish prototype A, so there is no new preview/,
-  );
-  assert.match(words, /invalid reference/);
-  assert.match(words, /never say it is still being made/);
-});
+// A prototype that could not be made: a hand-off does not wait for it.
 
 test("a prototype whose branch is nowhere, and not being made, was never made", () => {
   const project = mkdtempSync(join(tmpdir(), "unmade-"));

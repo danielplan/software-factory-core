@@ -8,6 +8,11 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> Partly superseded by
+> [decision 0080](0080-doodle-builds-the-prototype-itself.md): the chat no
+> longer waits while Doodle builds, and a build is no longer a run of its own
+> but Doodle's own turn. The one voice and the old stored data still hold.
+
 Completes [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md),
 whose prototype tools stayed Tinker's: they are Doodle's own now.
 

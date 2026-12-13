@@ -35,3 +35,22 @@
   search the tests for the old names first, and when a test file grows
   past its size limit, move a whole test with its own header into a file of
   its own (`exploration-ask-rules.test.ts`).
+
+- **Claude Code can limit Edit and Write to a folder, but not Bash.** When
+  Doodle began to build the prototype itself, its Edit and Write were
+  limited to the prototype's copy (`editFolder`), but a command can reach any
+  file the person can. Keep: say what is and is not limited, deny the
+  secrets (`.env`) and the product's own checkout for Bash, and tell Doodle in
+  its guide to run every command from the copy
+  ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md)).
+- **A turn ends before the work after it does.** Doodle's turn was over, but
+  its commit and its check of the prototype were still running, so the
+  team's next words started a turn that was refused ("being worked on"). Keep:
+  the next start, variant or keep waits for the last turn's finish
+  (`finishing.ts`), and a test waits for the prototype to stop being made
+  before it asks for more.
+- **A test that polls "is it still being made?" can look too early.** Before
+  Doodle's turn has started a build, no run is marked as being made, so a
+  poll that waits for "not making" returns at once and the next step is
+  refused. Keep: wait for the prototype's run to exist first, then for it to
+  stop being made ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).

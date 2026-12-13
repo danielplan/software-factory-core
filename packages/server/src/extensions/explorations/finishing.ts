@@ -1,0 +1,161 @@
+// What is done for a prototype once Doodle's turn is over: what is in its
+// copy committed and pushed, its page checked, the version kept in its
+// history, and who listens told (made.ts). And, when the factory was closed
+// on in the middle of a turn, the prototypes it left marked as being built.
+
+import type { Exploration, KobbleStore } from "@software-factory/core";
+
+import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
+import type { PrototypeMode } from "../../prototypes/mode.ts";
+import { runsAt } from "./looks.ts";
+import { finishMaking, type Told } from "./made.ts";
+import { keepScreen } from "./prototype-screen.ts";
+import { cutOffIn, prototypeOf } from "./versions.ts";
+import type { VersionKeeping } from "./version-keeping.ts";
+
+// What is kept with a version Doodle's turn was cut off on.
+export const CUT_OFF =
+  "The factory restarted while Doodle was building; what was made so far is kept.";
+
+// What Doodle was asked for a prototype it builds, and the version it is
+// built on.
+export type Building = { change?: string; on?: string };
+
+export type Turn = { said: string; problem: string | null };
+
+type On = {
+  project: string;
+  root: string;
+  store: () => KobbleStore;
+  onChange: () => void;
+  mode: PrototypeMode;
+  versions: VersionKeeping;
+  told: Told;
+  // Kept with the prototype: being built, or done.
+  mark: (exploration: string, key: string, now: { making?: boolean }) => void;
+};
+
+// Every prototype Doodle built in this exploration's turn, finished one
+// after the other, and no longer built.
+export async function finishTurn(
+  on: On,
+  building: Map<string, Building>,
+  exploration: Exploration,
+  turn: Turn,
+): Promise<void> {
+  const prefix = `${exploration.id}/`;
+  for (const [at, built] of [...building]) {
+    if (!at.startsWith(prefix)) continue;
+    building.delete(at);
+    await finishBuilt(on, exploration, at.slice(prefix.length), built, turn);
+  }
+}
+
+// A prototype built, or why not: whatever goes wrong in finishing it is
+// said on its run and told, never thrown at Doodle's turn.
+export async function finishBuilt(
+  on: On,
+  exploration: Exploration,
+  key: string,
+  building: Building,
+  turn: Turn,
+): Promise<void> {
+  try {
+    await finishOne(on, exploration, key, building, turn);
+  } catch (error) {
+    const problem = error instanceof Error ? error.message : String(error);
+    on.mark(exploration.id, key, {});
+    on.mode.set(exploration.id, key, {
+      making: false,
+      activity: null,
+      doing: null,
+      problem,
+    });
+    on.told.failed?.(exploration.id, key, problem);
+  }
+}
+
+async function finishOne(
+  on: On,
+  exploration: Exploration,
+  key: string,
+  building: Building,
+  turn: Turn,
+): Promise<void> {
+  const { project, store, mode } = on;
+  const made = prototypeOf(store().board(exploration.id), key);
+  if (!made) {
+    mode.set(exploration.id, key, { making: false, activity: null });
+    return;
+  }
+  const workspace = await versionWorkspace(
+    project,
+    versionCopy(project, exploration.id, key, made.branch),
+  );
+  on.mark(exploration.id, key, {});
+  await finishMaking({
+    mode,
+    workspace,
+    exploration: exploration.id,
+    made,
+    change: building.change,
+    result: {
+      text: turn.said,
+      ...(turn.problem ? { error: turn.problem } : {}),
+    },
+    ready: on.told.ready,
+    failed: on.told.failed,
+    runs: () =>
+      runsAt({
+        mode,
+        exploration: exploration.id,
+        made: prototypeOf(store().board(exploration.id), key) ?? made,
+      }),
+    versioned: on.versions.whenMade(exploration.id, key, {
+      change: building.change,
+      on: building.on,
+    }),
+  });
+  void keepScreen(on, exploration.id, key);
+}
+
+// What was made so far of the prototypes marked as being built that no turn
+// builds now (the factory was closed on meanwhile) is kept, as when a turn
+// is stopped: they are taken as being built, and finished.
+export function pickUpCutOff(
+  store: () => KobbleStore,
+  building: Map<string, Building>,
+  finish: (exploration: Exploration, turn: Turn) => unknown,
+): void {
+  for (const { exploration, keys } of cutOffBuilds(store, (id, key) =>
+    building.has(`${id}/${key}`),
+  )) {
+    for (const key of keys) building.set(`${exploration.id}/${key}`, {});
+    void finish(exploration, { said: CUT_OFF, problem: null });
+  }
+}
+
+// The open explorations' prototypes marked as being built that no turn
+// builds now; none when the records cannot be read: the factory starts all
+// the same.
+function cutOffBuilds(
+  store: () => KobbleStore,
+  building: (exploration: string, key: string) => boolean,
+): { exploration: Exploration; keys: string[] }[] {
+  try {
+    return store()
+      .all("explorations")
+      .filter((one) => one.status === "waiting" || one.status === "exploring")
+      .map((exploration) => ({
+        exploration,
+        keys: [
+          ...cutOffIn(store().board(exploration.id), (key) =>
+            building(exploration.id, key),
+          ),
+        ],
+      }))
+      .filter(({ keys }) => keys.length > 0);
+  } catch {
+    return [];
+  }
+}

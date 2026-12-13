@@ -61,23 +61,32 @@ test("the kobold takes prototypes off the board once the team says so, after the
       calls: [
         ["remove", { id: "prototype-a" }],
         ["remove", { id: "prototype-b" }],
-        ["agree", { id: "prototype-b", agreed: false }],
-        ["remove", { id: "prototype-b" }],
       ],
+      reply: "One is off the board.",
+    },
+    {
+      calls: [["remove", { id: "prototype-b" }]],
       reply: "Both are off the board.",
     },
   ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Drop both, please." });
-    const page = await factory.settled("X-1");
-    assert.deepEqual(
-      page.board.things.filter((one) => one.kind === "prototype"),
-      [],
-    );
+    await factory.settled("X-1");
     // The agreed one was refused first, with what to do.
     assert.match(
       factory.answers.flat().join("\n"),
       /Prototype B is agreed: mark it a sketch first/,
+    );
+    // The team takes the agreement back on the board; then it can go.
+    await factory.press("/board", {
+      id: "X-1",
+      do: { act: "agree", id: "prototype-b", agreed: false },
+    });
+    await factory.press("/say", { id: "X-1", text: "Now the other one." });
+    const page = await factory.settled("X-1");
+    assert.deepEqual(
+      page.board.things.filter((one) => one.kind === "prototype"),
+      [],
     );
   } finally {
     await factory.close();

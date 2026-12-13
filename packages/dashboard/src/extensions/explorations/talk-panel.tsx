@@ -1,8 +1,7 @@
 // The conversation beside the canvas, a group chat of the team, the kobold
-// and the Expert, roomy as a chat: what was said (talk-messages.tsx), with
+// and Doodle, roomy as a chat: what was said (talk-messages.tsx), with
 // Doodle's quick questions (ask-widget.tsx), and a box to talk to the
-// kobold, which waits while the kobold builds a prototype (chat-wait.ts).
-// It changes the board while it talks. The panel it sits in: side-panel.tsx.
+// kobold. It changes the board while it talks. The panel it sits in: side-panel.tsx.
 
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +22,6 @@ import { VoiceView } from "@/components/voice/voice-view";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
 import { nameOf } from "./board/nodes";
-import { buildingNow } from "./chat-wait";
 import {
   type ChatPictures,
   PictureButton,
@@ -87,9 +85,7 @@ export function ChatTab({
 }
 
 // Where the person talks to the kobold: a box to type in with Send and
-// Talk; during a call, the voice in its place; while the kobold builds a
-// prototype, one line saying the chat waits until it is ready (what was
-// typed stays).
+// Talk; during a call, the voice in its place.
 function TalkBox({
   page,
   call,
@@ -110,7 +106,6 @@ function TalkBox({
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
   // While its answer is still being written, Stop stays at hand.
-  if (buildingNow(page.runs) && !busy) return <WhileBuilding />;
   if (talking)
     return (
       <div className="border-t border-border-soft p-4">
@@ -230,19 +225,6 @@ function TypeBox({
         <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
     </PromptInput>
-  );
-}
-
-// In the box's place while the kobold builds a prototype.
-function WhileBuilding() {
-  const t = useTranslation().t;
-  return (
-    <p
-      role="status"
-      className="mx-4 mb-4 rounded-xl border border-border-soft bg-surface-2 px-4 py-3 text-[13px] text-muted-foreground"
-    >
-      {t("explore.talk.building")}
-    </p>
   );
 }
 
