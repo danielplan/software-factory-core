@@ -59,6 +59,16 @@ an unfinished hand-off are not signals. The Backlog list in Explorations goes.
   against a real GitHub board: the board calls (`writePlan`, `move`,
   `comment`, `close`) are the existing ones, called through fakes in the tests.
 
+## Refactor review
+
+Read the diff against its callers: `BacklogSync` (reads the board's view and
+the `work` plug only), `issue-acts.ts` (called by `actions.ts` and the sorter,
+which hand it `told` so the modules do not import each other), the sorter's
+Hand off / Dismiss, the dashboard rows. No worthwhile change: no duplicated
+rule, no file near a limit, nothing a library covers. Later (optional): a
+single-signal Dismiss (`POST /api/kobble/signals/dismiss`) on a Backlog signal
+does not close the issue; the page offers it only for other signals.
+
 ## Handoff
 
 Everything in the plan is built and committed. Left for the feature check:
