@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
 
-import { productPicture } from "./product-picture.ts";
+import { doodleSeesProduct } from "./product-picture.ts";
 import {
   CANVAS_START,
   InWindow,
@@ -305,7 +305,7 @@ export class ExplorationTalks {
       instructions: inLanguage(
         [
           doodleGuides(),
-          productPicture(this.options.root ?? "", this.options.project),
+          doodleSeesProduct(this.options.root ?? "", this.options.project),
           this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),
       ),

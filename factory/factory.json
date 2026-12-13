@@ -10,6 +10,11 @@
     "react-web-app",
     "other-code"
   ],
+  "design": [
+    "docs/reference/design-system.md",
+    "docs/reference/design-values.md",
+    "packages/dashboard/src/index.css"
+  ],
   "core": "0.15.32",
   "products": [
     "packages/dashboard",

@@ -50,6 +50,10 @@ question in a few words): the board shows it quietly as a dashed outline
 with the question, and Doodle asks the same question in the chat's question
 box, one at a time. Doodle draws again with the answer. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
+Doodle is also told the product's design pages and tokens (colours, fonts,
+corners) at every turn, so a drawing of a screen looks like the product
+([the factory folder](../factory-folder.md#the-design-pages)); showing the
+tokens to a drawing's frame waits for the frame itself (card #466).
 
 ## Where it lives
 

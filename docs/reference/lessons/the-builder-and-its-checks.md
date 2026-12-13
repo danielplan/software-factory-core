@@ -96,3 +96,10 @@
   process finds the holder alive and waits, which is right, so the claim is
   always removed in a `finally`, and an empty claim older than 30 seconds
   (the holder stopped between making and writing it) is taken over.
+- **Undo a file from the branch's base, never from `main`.** A card's copy
+  can be behind the local `main`; `git checkout main -- <file>` then brings
+  in other cards' changes and breaks the type check far from the file. Take
+  the old version from the commit the branch started at. A file that cannot
+  grow (a migrations file at its line limit, a test file over 400 lines)
+  gets the new code in a file of its own, and the old helpers move out
+  beside it ([card 468](../../../runs/issue-468-each-factory-names-its-design-pages.md)).
