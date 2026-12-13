@@ -108,3 +108,11 @@ The owner read the "could not test" result and said to go ahead: declaring
 stand-ins for Kobble's own server and re-running the check on #469's branch is a
 later card. The step panel in "How it builds" has not been looked at in a
 browser; the tests cover its content.
+
+## Refactor review, second look
+
+Read the whole diff again after the owner's go-ahead: `standIns` and `asksWhen`
+in the core schemas, `copyParts`/`standInsOf`/`withStandIns`, the check's prompt
+section, the flow view and the dashboard's `outcomesOf`. Callers match: stand-ins
+reach a part only through `withCopyProducts`; `asksWhen` is read in one place per
+layer. Nothing worth changing; the earlier note under Later stands.
