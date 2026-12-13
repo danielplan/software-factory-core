@@ -73,11 +73,12 @@ What Kobble's page needs beyond its kit's libraries. A row here is for a
 job only Kobble has; a job other products would have too goes into the
 kit's table instead.
 
-| Job                      | Library                                                                                   | Why                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Speaking aloud           | **Piper**, in the browser (`@mintplex-labs/piper-tts-web`, `@diffusionstudio/piper-wasm`) | natural voices without sending words to a server |
-| Hearing speech           | **Whisper** through **Transformers.js** (`@huggingface/transformers`)                     | speech to text on the team's own computer        |
-| Running the voice models | **ONNX Runtime Web** (`onnxruntime-web`)                                                  | the engine both voice libraries run on           |
+| Job                      | Library                                                                                   | Why                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Speaking aloud           | **Piper**, in the browser (`@mintplex-labs/piper-tts-web`, `@diffusionstudio/piper-wasm`) | natural voices without sending words to a server                            |
+| Hearing speech           | **Whisper** through **Transformers.js** (`@huggingface/transformers`)                     | speech to text on the team's own computer                                   |
+| Doodle's sketches        | **Tailwind's in-browser build** (`@tailwindcss/browser`)                                  | styles Doodle's sketches inside their sealed frame, from Kobble's own files |
+| Running the voice models | **ONNX Runtime Web** (`onnxruntime-web`)                                                  | the engine both voice libraries run on                                      |
 
 ## Where it still differs from its kit
 
