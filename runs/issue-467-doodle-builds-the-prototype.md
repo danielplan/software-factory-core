@@ -191,3 +191,9 @@ The catalogue has the situation words in English, Italian and German; no "Tinker
 ### Noticed
 
 - The browser console shows a React error on every page: a button inside a button in the Sprocket "Ask anything" bar (the Face's "Meet Sprocket and the team" button inside the ask button). It is not in this card's changes.
+
+## Learnings recorded (last step)
+
+- New lessons page `docs/reference/lessons/trying-kobble-in-a-copy.md` (listed in the lessons index): the copy's server serves the last built dashboard (`npm run build` first), the page's dev server is 4301, a server started detached survives between commands (stop it by its process id), the demo's Doodle is a stand-in and its project has no app.
+- Decision 0078, the feature pages and the guide were written in session 2; nothing else to change.
+- Later, a suggestion for the factory core: the check prompts could name the server's address (4300) and say to build the dashboard first, so a check never ends "could not test" for lack of an address.
