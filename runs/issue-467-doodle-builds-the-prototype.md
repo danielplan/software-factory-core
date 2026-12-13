@@ -120,3 +120,20 @@ Not tried live (the demo has no real Claude): that words typed mid-run really ch
 ### Later
 
 - Old conversations keep `from: "tinker"` messages and `TinkerJob` on purpose (so they still read); remove when no exploration has them.
+
+## Feature check, after the newest main came in
+
+**Could not test: no screen of this copy was reachable, so this check did not click the feature through.**
+
+What I could not do and why:
+
+- My prompt lists Kobble's server with its command but no address, and Kobble's page was not started by the factory (port 5173 is used by a program from another folder). Any address I might guess (the earlier check used the demo server on port 4300) is not named as this copy's, so I opened none. No journeys were walked and there are no new screenshots.
+- Still never tried live, as in the first check: "show me" with a real Claude, "make the button green" mid-run changing the real prototype, Claude Code's Edit/Write/Bash rules refusing the product's own checkout, the three languages on screen, a running prototype under the situation switch.
+
+What I did instead (not a substitute for the screen):
+
+- Tests near the change pass on the merged branch: `doodle-builds` (rights limited to the copy; words reach the running turn; Stop ends it), `exploration-versions`, `handing-off`, `prototype-screen`, `talk-steps`, `test-wait`.
+- `npm run typecheck` (server and dashboard) is clean.
+- The first check (before main came in, commit 212b85f2, with screenshots `issue-467-*.png`) clicked the main flow against the demo's stand-in Doodle and found it holds up. The merge since then touched the coach guide, the check skill and other cards' files, not Doodle's building code (`git diff 212b85f2 HEAD --stat`).
+
+What would make it testable: the prompt listing an address for the server and a page that starts (port 5173 free, or the factory picking another one).
