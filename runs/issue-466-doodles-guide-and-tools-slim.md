@@ -78,3 +78,53 @@ the factory's builder are over the lint limits on main; not touched here.
 
 - Measuring three exploration starts before and after needs a real Claude
   key, which does not reach this copy; see the pull request.
+
+## Result (feature check)
+
+It holds up. Tried in this copy's server (port 4300) with the page built from
+this branch (the page's dev server could not start, and the page the server
+served was an older build, so I ran `vite build` in `packages/dashboard`; the
+`dist` folder is not committed).
+
+**Tried live**
+
+- A board with two HTML drawings (one an invoice with a `data-open="Due date"`
+  spot, one an SVG flow), put on a demo exploration's board: both show in a
+  frame, sized to their content, the open spot marked quietly with its name;
+  Looks right turns the drawing to Agreed and the chat gets
+  "“The month” looks right."
+- The header says "A choice is still open on the board: decide it first." with
+  Hand off greyed while the choice is open; on the older exploration with a
+  chosen choice it reads "Hand off B" and is active.
+- An older board (a choice, prototypes, a Mermaid diagram, notes) renders as
+  before. No console errors.
+- Tests near the change pass: `doodle-tools`, `exploration-ask-rules`,
+  `exploration-guide`, `explorations-drawings`, `exploration-ask`,
+  `board-acts`, `drawing-frame`, `hand-off-needs`, `chat-ask` (44 tests).
+- The guide is 1,351 words, `show-what-you-get.md` is gone.
+
+![An HTML drawing and an SVG flow on the board, the open spot marked](factory/runs/issue-466-board-html.png)
+![Looks right on a drawing: Agreed, and the chat has it](factory/runs/issue-466-looks-right.png)
+![An older board still renders](factory/runs/issue-466-older-board.png)
+
+**Not tried, and why**
+
+- The question box's two kinds (answers, ready with Hand off / Change something)
+  in the browser: a question lives in the server's memory while Doodle's turn
+  runs, and Doodle's turn needs the owner's AI key, which this copy lacks. Their
+  rules are covered by the tests above; the owner sees the box when trying a
+  real exploration.
+- The three before/after exploration starts (choices offered, words on the
+  board and in the chat): they need the real AI service. The owner runs the
+  three starts (a rule change, a prototype-in-chat idea, a Coval screen change)
+  with their key and writes the numbers in the pull request.
+- A screens row on the computer device: covered by the code change only.
+
+## Fixed while checking
+
+Nothing needed changing.
+
+## Later
+
+- A product's own design tokens are not wired into the drawing frame yet (the
+  page's defaults are used), as the decisions above say.
