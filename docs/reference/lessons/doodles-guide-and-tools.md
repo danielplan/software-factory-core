@@ -49,3 +49,8 @@
   the next start, variant or keep waits for the last turn's finish
   (`finishing.ts`), and a test waits for the prototype to stop being made
   before it asks for more.
+- **A test that polls "is it still being made?" can look too early.** Before
+  Doodle's turn has started a build, no run is marked as being made, so a
+  poll that waits for "not making" returns at once and the next step is
+  refused. Keep: wait for the prototype's run to exist first, then for it to
+  stop being made ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).
