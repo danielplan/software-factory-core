@@ -14,31 +14,35 @@ export type HandOff = (asked: {
   variant?: string;
 }) => Promise<string>;
 
-// Agreeing the variant to build: the prototype the team agreed, or the only
-// one there is.
-export function variantAct(board: Board, variant: string): Act {
+// The prototype on the board is the one built: agreed as the hand-off goes,
+// with the variant named when it has several (the newest prototype when
+// there are several prototypes). None when the board has no prototype: a
+// prototype is never a condition for the hand-off.
+export function builtAct(board: Board, variant?: string): Act | null {
   const made = board.things.filter((one) => one.kind === "prototype");
-  const one = made.find((thing) => thing.agreed) ?? made[0];
-  if (!one || (made.length > 1 && !one.agreed))
-    throw new Refused(
-      "Several prototypes and none agreed: ask the team once which one, then agree it (agree).",
-    );
+  const one = made.find((thing) => thing.agreed) ?? made.at(-1);
+  if (!one) return null;
+  const several = (one.variants?.length ?? 0) > 1;
+  if (several && !variant && !one.variant)
+    throw new Refused("Name the variant to build (variant).");
   return {
     act: "agree",
     id: one.id,
     agreed: true,
-    variant: variant.toUpperCase(),
+    ...(variant ? { variant: variant.toUpperCase() } : {}),
   };
 }
 
-// The hand-off with the variant to build agreed first, when one is named.
+// The hand-off with the prototype on the board agreed first, the variant
+// named when one is.
 export function handingOff(
   board: () => Board,
   agree: (act: Act) => unknown,
   hand: HandOff,
 ): HandOff {
   return ({ split, variant }) => {
-    if (variant) agree(variantAct(board(), variant));
+    const act = builtAct(board(), variant);
+    if (act) agree(act);
     return hand({ split });
   };
 }

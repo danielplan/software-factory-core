@@ -14,8 +14,6 @@ import {
   isLit,
   isWorking,
   lineOf,
-  makerTag,
-  minutesLeft,
   sorterLast,
   sorterNow,
   testerNow,
@@ -27,31 +25,6 @@ import { koboldsLast } from "../src/lib/shell-view.ts";
 // for each state, who is shown, who is lit, who works or rests.
 
 const en = messagesIn("en");
-const START = "2026-11-23T10:00:00Z";
-const at = (seconds: number) => Date.parse(START) + seconds * 1000;
-
-test("the making tag says what is made, about how long and that there is nothing to do", () => {
-  assert.equal(
-    makerTag({ version: "A", since: START }, at(10), en),
-    "Making variant A to try · about 3 min · nothing to do until it's ready",
-  );
-  assert.equal(
-    makerTag({ version: "B", since: START }, at(65), en),
-    "Making variant B to try · about 2 min · nothing to do until it's ready",
-  );
-});
-
-test("the estimate counts down from a typical three minutes and then says a little longer", () => {
-  assert.equal(minutesLeft(START, at(0)), 3);
-  assert.equal(minutesLeft(START, at(125)), 1);
-  assert.equal(minutesLeft(START, at(181)), 0);
-  assert.match(
-    makerTag({ version: "A", since: START }, at(400), en),
-    /a little longer/,
-  );
-  // Nobody knows when it began: the typical time.
-  assert.equal(minutesLeft(null, at(0)), 3);
-});
 
 test("Mimic's tag follows its test: waiting, living a day, lived", () => {
   assert.match(
@@ -89,7 +62,7 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(sorterLast(4, en), "4 new signals wait for you on Signals");
 });
 
-test("the row of faces has everybody, and no helper beside Doodle: it builds the prototypes itself", () => {
+test("the row of faces has everybody", () => {
   assert.deepEqual(
     TEAM.map((one) => one.id),
     ["support", "explorer", "builder", "tester", "sorter"],
@@ -210,7 +183,6 @@ test("what each kobold did last, where the page knows it", () => {
 
 test("every line is written in all three languages", () => {
   const tags = [
-    (m: typeof en) => makerTag({ version: "A", since: START }, at(0), m),
     (m: typeof en) => calmJobs({ builder: "x" }, 5, m).builder ?? "",
     (m: typeof en) => calmJobs({ builder: "x" }, null, m).builder ?? "",
     (m: typeof en) => faceSays({ id: "tester", name: "Mimic" }, {}, m),
@@ -249,7 +221,7 @@ test("every line is written in all three languages", () => {
     for (const member of TEAM)
       for (const part of ["roles", "jobs", "where"])
         assert.notEqual(
-          words(`meet.${part}.${member.id}` as "meet.roles.explorer"),
+          words(`meet.${part}.${member.id}` as "meet.roles.tester"),
           `meet.${part}.${member.id}`,
           `${locale} ${part} ${member.id}`,
         );

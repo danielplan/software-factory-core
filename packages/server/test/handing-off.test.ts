@@ -5,7 +5,6 @@ import type { KobbleStore } from "@software-factory/core";
 
 import type { CardView, WorkView } from "../src/api.ts";
 import { HandOffs } from "../src/extensions/explorations/handing-off.ts";
-import { MakerDesk } from "../src/extensions/explorations/maker-desk.ts";
 import { factoryView } from "../src/extensions/factory/factory-view.ts";
 import { plugsOf } from "./plugs.ts";
 
@@ -74,17 +73,4 @@ test("a clash with main asks for Resolve in Review; back in To do or Building th
       [3, false, true],
     ],
   );
-});
-
-test("a maker goes on in the conversation saved with its prototype, and hands it back when done", () => {
-  const desk = new MakerDesk();
-  assert.deepEqual(desk.sessionFor("X-1", "A", "saved-1"), {
-    id: "saved-1",
-    resume: true,
-  });
-  assert.equal(desk.done("X-1", "A"), "saved-1");
-  assert.equal(desk.done("X-1", "B"), null);
-  const fresh = desk.sessionFor("X-1", "B", null);
-  assert.equal(fresh.resume, false);
-  assert.equal(desk.done("X-1", "B"), fresh.id);
 });

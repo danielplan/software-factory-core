@@ -33,7 +33,7 @@ import {
 } from "./expert-rules.ts";
 
 // When it looks: a new prototype made, a change that is a new screen,
-// layout or step (a bigger build), a tech choice drawn, the team
+// layout or step (Doodle's bigger changes), a tech choice drawn, the team
 // asking to hand off; or asked, any time, by the team (@Expert) or by
 // Doodle on the team's word.
 export type Moment =

@@ -91,8 +91,7 @@
     "outLoud": "Talk out loud",
     "takeOff": "Take it off",
     "tryAgain": "Try again",
-    "picture": "Picture {{n}}",
-    "building": "Doodle is building the prototype; you can write again once it is ready."
+    "picture": "Picture {{n}}"
   },
   "stopped": {
     "signedOut": "Claude Code is not signed in",
@@ -125,6 +124,7 @@
     "recommendsThis": "The kobold recommends this one",
     "data": "Sample data",
     "usualState": "normal",
+    "situation": "Situation",
     "stillMade": "Doodle is changing it",
     "startingTitle": "Starting the prototype",
     "preparingCopy": "Preparing its copy of the code",
@@ -297,20 +297,6 @@
     "here": "On your phone",
     "hereOn": "On {{name}}",
     "follows": "Once it is open, the phone follows the board: Show on your phone, on another idea, switches it there."
-  },
-  "tinker": {
-    "making": "Making prototype {{key}}",
-    "changing": "Changing prototype {{key}}",
-    "made": "made prototype {{key}}",
-    "changed": "changed prototype {{key}}",
-    "down": "Prototype {{key}} is done, but it does not start. I can have it looked at.",
-    "failedMake": "I could not make prototype {{key}}, so there is no preview of it. Ask me to try again.",
-    "failedChange": "I could not finish changing prototype {{key}}. Ask me to try again.",
-    "stopped": "I stopped before prototype {{key}} was done.",
-    "starting": "Getting started",
-    "next": "Next in line:",
-    "seconds": "{{seconds}} s",
-    "minutes": "{{minutes}} min {{seconds}} s"
   },
   "wrap": {
     "phone": "Show on my phone",

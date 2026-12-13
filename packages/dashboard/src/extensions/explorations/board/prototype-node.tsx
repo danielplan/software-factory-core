@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
+import { Situations } from "./prototype-situations";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
@@ -88,6 +89,12 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       <ScreenContext value={thing.screen}>
         <LaneArea lane={lane} tip={tip} acts={acts} />
       </ScreenContext>
+      <Situations
+        situations={page.situations}
+        onPick={(situation) => {
+          void act("situation", { situation });
+        }}
+      />
       <States states={thing.states ?? []} shown={state} onPick={setState} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />

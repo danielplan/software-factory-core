@@ -12,6 +12,7 @@ import {
   MessageCircleQuestion,
   PenLine,
   Pencil,
+  SquareTerminal,
   StickyNote,
   Trash2,
   Workflow,
@@ -46,6 +47,9 @@ const ICONS: Record<string, LucideIcon> = {
   change_prototype: Hammer,
   another_way: Hammer,
   dig_deeper: Hammer,
+  prototype: Hammer,
+  edit: Pencil,
+  run: SquareTerminal,
 };
 
 export function stepIcon(step: string): LucideIcon {

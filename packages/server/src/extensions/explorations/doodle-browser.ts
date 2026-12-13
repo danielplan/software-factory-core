@@ -105,8 +105,3 @@ export class DoodleBrowsers {
     kept.browser?.close();
   }
 }
-
-// Where a prototype runs, for the kobold to try in its browser.
-export function triedWords(address: string): string {
-  return `It runs at ${address}, signed in, with its made-up world. Open it in your browser (browser_navigate) and try what you want to check; take a snapshot to read the page, a screenshot to see it.`;
-}

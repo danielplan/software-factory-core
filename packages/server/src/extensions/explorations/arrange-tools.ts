@@ -43,27 +43,9 @@ export const ARRANGE_TOOLS: BoardTool[] = [
   {
     name: "remove",
     description:
-      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built; not the agreed one (take that back with agree first).",
+      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built.",
     input: { id: z.string() },
     act: (a) => ({ act: "remove", id: String(a.id) }),
-  },
-  {
-    name: "agree",
-    description:
-      "Mark the prototype the team will build (agreed: true), or take that back. One at most, with one variant (its letter) when it has several.",
-    input: {
-      id: z.string(),
-      agreed: z.boolean(),
-      variant: z.string().optional(),
-    },
-    act: (a) => ({
-      act: "agree",
-      id: String(a.id),
-      agreed: a.agreed === true,
-      ...(typeof a.variant === "string" && a.variant
-        ? { variant: a.variant.toUpperCase() }
-        : {}),
-    }),
   },
 ];
 

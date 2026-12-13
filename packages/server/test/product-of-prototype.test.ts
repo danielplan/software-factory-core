@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { GIT } from "@software-factory/knowledge-base";
 
-import { askFor } from "../src/extensions/explorations/making-words.ts";
+import { readyWords } from "../src/extensions/explorations/building.ts";
 import {
   changedIn,
   productNamedIn,
@@ -121,47 +121,34 @@ test("what a copy changed and has not committed yet", () => {
   assert.deepEqual(changedIn(join(tmpdir(), "not-a-copy-at-all")), []);
 });
 
-test("a change in the maker's own conversation is only the change, no maps or idea again", () => {
-  const exploration = {
-    id: "X-1",
-    title: "Readings",
-    idea: "Old readings look fresh",
-  } as never;
-  const made = {
+test("what Doodle is told when the copy is ready: where to build, where it runs, and the demo", () => {
+  const started = {
     key: "A",
-    name: "Marked old",
-    difference: "Greyed",
+    folder: "/work/shop-prototypes/X-1/a",
     branch: "proto/X-1-a",
-  } as never;
-  const board = { things: [], links: [] } as never;
-  const more = {
-    change: "the line says since when",
-    maps: "## A map of Shop",
+    address: "http://localhost:5301/orders",
+    fresh: true,
   };
-  const continued = askFor(exploration, board, made, {
-    ...more,
-    continued: true,
-  });
-  assert.match(continued, /^Change prototype A .*since when/);
-  assert.doesNotMatch(continued, /A map of Shop|The idea, in|This prototype:/);
-  const fresh = askFor(exploration, board, made, more);
-  assert.match(fresh, /A map of Shop/);
-  assert.match(fresh, /The idea, in the team's words: Old readings look fresh/);
-  // A new prototype always gets everything.
+  const words = readyWords(started, started.branch);
   assert.match(
-    askFor(exploration, board, made, {
-      change: undefined,
-      maps: "## A map of Shop",
-      continued: true,
-    }),
-    /A map of Shop/,
+    words,
+    /build in \/work\/shop-prototypes\/X-1\/a, on the branch proto\/X-1-a/,
   );
-  // What the change needs goes into the demo, when the project keeps one.
-  assert.doesNotMatch(fresh, /starts from the demo/);
+  assert.match(words, /runs at http:\/\/localhost:5301\/orders/);
+  assert.match(words, /do not commit or push yourself/);
+  assert.doesNotMatch(words, /starts from the demo/);
+  // The demo every prototype starts from, when the project keeps one.
   assert.match(
-    askFor(exploration, board, made, { ...more, demo: "examples/acme" }),
+    readyWords({ ...started, demo: "examples/acme" }, started.branch),
     /starts from the demo kept in `examples\/acme`/,
   );
+  // Worked on again, and not up yet.
+  const again = readyWords(
+    { ...started, address: null, fresh: false },
+    started.branch,
+  );
+  assert.match(again, /Working on the prototype again/);
+  assert.match(again, /It is starting/);
 });
 
 test("the one product with a screen the words name, for a new prototype's screen", () => {

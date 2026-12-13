@@ -48,7 +48,6 @@ import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
 import { versionRoutes } from "./version-routes.ts";
 import type { StartBrowser } from "./doodle-browser.ts";
-import { triedAddress } from "./address.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -70,6 +69,16 @@ export type ExplorationsOptions = {
   // How a link's page is read, asked about frames and photographed, and a
   // made prototype photographed (the web and Playwright, but in tests).
 } & PageReading;
+
+// A button: done, then the page is told.
+const buttonOf =
+  (onChange: () => void) =>
+  (act: (body: unknown) => unknown): Route =>
+  async (body) => {
+    const answer = await act(body);
+    onChange();
+    return answer ?? {};
+  };
 
 export function servedExplorations(options: ExplorationsOptions) {
   const { store } = options;
@@ -96,18 +105,11 @@ export function servedExplorations(options: ExplorationsOptions) {
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // The variant the team works on alone is kept after a while.
   const worked = keepWorkedVariants(options, prototypes, talks);
-  // A button: done, then the page is told.
-  const button =
-    (act: (body: unknown) => unknown): Route =>
-    async (body) => {
-      const answer = await act(body);
-      options.onChange();
-      return answer ?? {};
-    };
+  const button = buttonOf(options.onChange);
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {
-    ...readRoutes(store, { talks, prototypes, handOffs }, options),
+    ...readRoutes(store, { talks, prototypes, handOffs, worlds }, options),
     ...expertRoutes(store, button, () => talks.pointActs()),
     ...buttonRoutes(store, button, {
       talks,
@@ -115,6 +117,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       keeper,
       handOffNow,
       personas: options.personas,
+      worlds,
     }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
@@ -140,67 +143,60 @@ export function servedExplorations(options: ExplorationsOptions) {
   };
 }
 
-// What the kobold who talks with the team can have made and done: making
-// and changing prototypes, and handing the exploration off.
+// What the kobold who talks with the team can have done: the prototype's
+// copy to build in (start, variant, keep), what is done when its turn is over,
+// and handing the exploration off.
 function makersFor(
   store: () => KobbleStore,
   prototypes: ExplorationPrototypes,
   options: ExplorationsOptions,
   handOffNow: HandOffNow,
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
+  const explorationIn = (id: string) => explorationOf(store(), id);
+  const done = <T>(made: T): T => {
+    options.onChange();
+    return made;
+  };
   return {
     making: (id) => prototypes.beingMade(id),
-    waiting: (id) => prototypes.changesWaiting(id),
     notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
-    make: (id, ...asked) => {
-      const made = prototypes.make(explorationOf(store(), id), ...asked);
+    start: async (id, asked) =>
+      done(await prototypes.start(explorationIn(id), asked)),
+    variant: async (id, prototype, way) =>
+      done(await prototypes.variant(explorationIn(id), prototype, way)),
+    keep: async (id, prototype, keep) =>
+      done(await prototypes.keep(explorationIn(id), prototype, keep)),
+    finish: async (id, turn) => {
+      await prototypes.finish(explorationIn(id), turn);
       options.onChange();
-      return { key: made.key, start: made.start };
     },
-    change: (id, prototype, change, variant) => {
-      const made = prototypes.change(
-        explorationOf(store(), id),
-        prototype,
-        change,
-        variant,
-      );
-      options.onChange();
-      return made;
-    },
-    // Handed off by the kobold, on the team's yes: as the button does.
-    handOff: async (id, split) =>
-      handOffAnswer(
+    // Handed off by the kobold, on the team's yes: as the button does; not
+    // while it builds a prototype (its copy goes with the hand-off).
+    handOff: async (id, split) => {
+      if (prototypes.beingMade(id).length > 0)
+        throw new Refused(
+          "A prototype is being built: hand off once your answer is done.",
+        );
+      return handOffAnswer(
         await handOffNow(id, { split: split === true }),
         askOverMinutes(options.root),
-      ),
-    // Where a prototype runs, started and waited for, for Doodle to try.
-    address: (id, key, want) =>
-      triedAddress(prototypes, store(), [id, key], want),
+      );
+    },
     release: (id, thing) => {
       const made = store()
         .board(id)
         .things.find((one) => one.id === thing);
       if (made?.kind === "prototype") prototypes.release(id, made.key);
     },
-    deeper: (id, prototype, keep, ways) => {
-      const dug = prototypes.deeper(
-        explorationOf(store(), id),
-        prototype,
-        keep,
-        ways,
-      );
-      options.onChange();
-      return dug;
-    },
-    another: (id, prototype, way) => {
-      const made = prototypes.another(
-        explorationOf(store(), id),
-        prototype,
-        way,
-      );
-      options.onChange();
-      return made;
-    },
+  };
+}
+
+// What the switch on the prototype's frame offers.
+function situationsShown(worlds: ExplorationWorlds, id: string) {
+  const { names, current } = worlds.situationsOf(id);
+  return {
+    names: names.map(({ key, name, about }) => ({ key, name, about })),
+    current,
   };
 }
 
@@ -210,6 +206,7 @@ function readRoutes(
     talks: ExplorationTalks;
     prototypes: ExplorationPrototypes;
     handOffs: HandOffs;
+    worlds: ExplorationWorlds;
   },
   options: ExplorationsOptions,
 ): Record<string, Route> {
@@ -245,6 +242,7 @@ function readRoutes(
       return explorationPage(store(), exploration, {
         runs: prototypes.runs(exploration.id),
         canRun: prototypes.mode.canStart(),
+        situations: situationsShown(on.worlds, exploration.id),
         talk: talks.view(exploration.id),
         handingOff: handOffs.of(exploration.id),
         unmade: unmadeIn(options.project, store().board(exploration.id)),
@@ -266,6 +264,7 @@ function buttonRoutes(
     keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
     personas: () => PersonasPlug | null;
+    worlds: ExplorationWorlds;
   },
 ): Record<string, Route> {
   const { talks, prototypes } = on;
@@ -291,13 +290,17 @@ function buttonRoutes(
       const dropped = dropExploration(store(), field(body, "id"));
       await prototypes.removeAll(dropped.id);
     }),
-    "POST /api/kobble/explorations/make": button((body) => ({
-      board: prototypes.make(
-        explorationOf(store(), id(body)),
-        field(body, "choice"),
-        [key(body)],
-      ).board,
-    })),
+    // The prototype's made-up data, started again from another situation:
+    // every open prototype shows it within seconds (world-route.ts).
+    "POST /api/kobble/explorations/situation": button((body) => {
+      try {
+        on.worlds.start(id(body), field(body, "situation"));
+      } catch (error) {
+        if (error instanceof Error && !(error instanceof Refused))
+          throw new Refused(error.message);
+        throw error;
+      }
+    }),
     "POST /api/kobble/explorations/open": button(async (body) => {
       on.keeper.used(id(body), key(body));
       return {

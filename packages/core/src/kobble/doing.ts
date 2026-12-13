@@ -65,7 +65,7 @@ const DRAWING: Record<string, DoingKind> = {
   add_diagram: "draw-diagram",
   change_thing: "draw-change",
   link: "draw-link",
-  make_prototype: "draw-prototype",
+  prototype: "draw-prototype",
 };
 
 // The tool a line names: "Using add choice (setup)", as Claude Code's events
@@ -109,7 +109,7 @@ const RULES: [RegExp, (named: string) => DoingKind][] = [
   [/^Looking up/, () => "look-up"],
   [/^Asking a helper/, () => "helper"],
   [/^(Getting started|Starting|Working out)/, () => "start"],
-  // What a prototype's maker does.
+  // What Doodle does as it builds a prototype.
   [/^Editing /, () => "edit"],
   [/^Writing /, () => "write"],
   [/^Running the tests/, () => "test"],

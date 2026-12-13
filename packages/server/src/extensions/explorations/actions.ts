@@ -309,7 +309,7 @@ function withVariant(agreed: Made): Made {
 // No prototype agreed on: which to agree, or to have Doodle take them off.
 function agreeFirst(made: Made[]): Refused {
   return new Refused(
-    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): the team says once which one to build, or none (from the plan); Doodle then agrees that one, or takes them all off the board.`,
+    `Several prototypes are on the board (${made.map((one) => one.key).join(", ")}): the team says once which one to build, or none (from the plan); they mark that one on the board, or Doodle takes the others off.`,
   );
 }
 

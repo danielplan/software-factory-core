@@ -41,7 +41,7 @@ function serverFor(on: ExpertTools): McpServer {
     "change_prototype",
     {
       description:
-        "Ask Doodle to change the prototype your point is about: Doodle builds the change in the prototype's own copy of the code (a few minutes; the board shows it running again). Say what to change, complete: the build knows nothing else of your point.",
+        "Ask Doodle to change the prototype your point is about, in its own copy of the code (a few minutes; the board shows it running again). Say what to change, complete: Doodle knows nothing else of your point.",
       inputSchema: {
         change: z.string().min(1).describe("What to change, complete."),
       },

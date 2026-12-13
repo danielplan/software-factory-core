@@ -1,5 +1,5 @@
-// A member's face beside its message in the group chat (Doodle's
-// build messages, the Expert): shadcn's MessageAvatar, at the top of the message.
+// A member's face beside its message in the group chat (the
+// Expert): shadcn's MessageAvatar, at the top of the message.
 
 import type { ReactNode } from "react";
 

@@ -110,7 +110,7 @@ function madeBranches(project: string, store: KobbleStore): void {
       if (thing.kind === "prototype") git(project, ["branch", thing.branch]);
 }
 
-// The same, in a project with no start command where Tinker, asked first to
+// The same, in a project with no start command where the helper, asked first to
 // work one out, could not (the turns given are for the makers after it).
 export function factoryWithoutStart(turns: Turn[] = []) {
   return explorationsFactory(

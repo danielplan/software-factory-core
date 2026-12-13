@@ -8,7 +8,7 @@
 
 - **History.** Every version is kept with the prototype on the board (its
   `history`, oldest first, the newest 60): each build (a commit on its
-  branch: when, what was asked, the build's own line), each choice of a variant
+  branch: when, what was asked, Doodle's own line), each choice of a variant
   over the others (a note, no commit), and each going back. A version keeps
   what the board said of the prototype then (its name, variants, page and
   states) and the version it was made on (`on`).
@@ -19,11 +19,10 @@
   pushed), so every later version stays and can be gone back to as well.
   The board's record of the prototype (its variants too) is as it was
   then, the version's pictures are the new one's, and a prototype that ran
-  is started again on it. Going back waits like any build: while
-  Doodle builds the prototype it is next in line, on its own (changes asked
-  before it are made first, together; those after it, after); while a
-  persona tests it, it waits for the test to end (`test-wait.ts`). It is
-  never handed to a build (`history.ts`, `version-keeping.ts`,
+  is started again on it. Going back waits for what is under way: the next turn of Doodle's
+  starts after the last build's check is over, and while a persona tests the
+  prototype it is refused until the test ends (`workable.ts`). It is never a
+  build (`history.ts`, `version-keeping.ts`,
   `going-back.ts`; [decision 0030](../../decisions/0030-variants-as-boxes-versions-go-back-on-top.md)).
 - **Doodle and the Expert know the current version and the ideas**: the
   board they read says, for each prototype, which version is current (and

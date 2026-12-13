@@ -6,8 +6,6 @@
 // marked, so it carries Doodle's line, once; when Doodle cannot, its reason
 // is kept with the prototype's run, for the page to say calmly.
 
-import { randomUUID } from "node:crypto";
-
 import {
   type Claude,
   type KobbleStore,
@@ -17,7 +15,7 @@ import {
 import { versionWorkspace } from "../../prototypes/copies.ts";
 import type { PrototypeMode, VersionRun } from "../../prototypes/mode.ts";
 import { START_WITHIN_MS } from "./looks.ts";
-import { askerFor } from "./maker-desk.ts";
+import { startAsker } from "./start-asker.ts";
 import { setUpStart, startGuide } from "./start-setup.ts";
 import { withStartSetUp } from "./versions.ts";
 
@@ -178,13 +176,10 @@ export class StartUp {
           exploration,
           key,
           failed,
-          ask: askerFor({
+          ask: startAsker({
             claude,
             folder: copy.folder,
             model: makerModel(root),
-            session: { id: randomUUID(), resume: false },
-            mcp: undefined,
-            onStep: () => undefined,
             instructions: startGuide(),
           }),
         }),

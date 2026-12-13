@@ -92,8 +92,7 @@
     "outLoud": "Parla a voce",
     "takeOff": "Toglilo",
     "tryAgain": "Riprova",
-    "picture": "Immagine {{n}}",
-    "building": "Doodle sta costruendo il prototipo; potrai scrivere di nuovo appena è pronto."
+    "picture": "Immagine {{n}}"
   },
   "stopped": {
     "signedOut": "Claude Code non ha effettuato l’accesso",
@@ -126,6 +125,7 @@
     "recommendsThis": "Il kobold consiglia questa",
     "data": "Dati di esempio",
     "usualState": "normali",
+    "situation": "Situazione",
     "stillMade": "Doodle lo sta cambiando",
     "startingTitle": "Avvio del prototipo",
     "preparingCopy": "Preparo la sua copia del codice",
@@ -300,20 +300,6 @@
     "here": "Sul telefono",
     "hereOn": "Su {{name}}",
     "follows": "Una volta aperto, il telefono segue la lavagna: Mostra sul telefono, su un'altra idea, lo porta lì."
-  },
-  "tinker": {
-    "making": "Sto creando il prototipo {{key}}",
-    "changing": "Sto modificando il prototipo {{key}}",
-    "made": "ha creato il prototipo {{key}}",
-    "changed": "ha modificato il prototipo {{key}}",
-    "down": "Il prototipo {{key}} è pronto, ma non si avvia. Posso farlo controllare.",
-    "failedMake": "Non sono riuscito a creare il prototipo {{key}}, quindi non c'è un'anteprima. Chiedimi di riprovare.",
-    "failedChange": "Non sono riuscito a finire la modifica al prototipo {{key}}. Chiedimi di riprovare.",
-    "stopped": "Mi sono fermato prima di finire il prototipo {{key}}.",
-    "starting": "Sto iniziando",
-    "next": "Il prossimo:",
-    "seconds": "{{seconds}} s",
-    "minutes": "{{minutes}} min {{seconds}} s"
   },
   "wrap": {
     "phone": "Mostra sul mio telefono",

@@ -16,10 +16,10 @@
   "agree": "Hat es als vereinbart markiert",
   "name_exploration": "Hat die Erkundung umbenannt",
   "ask": "Hat dir eine kurze Frage gestellt",
-  "make_prototype": "Hat angefangen, den Prototyp zu bauen",
-  "change_prototype": "Hat angefangen, den Prototyp zu ändern",
-  "another_way": "Hat eine weitere Variante angefangen",
-  "dig_deeper": "Hat angefangen, eine Variante weiterzuführen",
+  "make_prototype": "Hat den Prototyp gebaut",
+  "change_prototype": "Hat den Prototyp geändert",
+  "another_way": "Hat eine weitere Variante gebaut",
+  "dig_deeper": "Hat eine Variante weitergeführt",
   "keep_variant": "Hat eine Variante als neue Grundlage behalten",
   "look_at_world": "Hat sich die ausgedachten Daten angesehen",
   "world_rows": "Hat sich die ausgedachten Daten angesehen",
@@ -40,5 +40,8 @@
   "arrange": "Dinge auf dem Board angeordnet",
   "plan": "Auf den Plan geschrieben",
   "world": "Die ausgedachten Daten angesehen",
-  "call_expert": "Den Expert gefragt"
+  "call_expert": "Den Expert gefragt",
+  "prototype": "Hat den Prototyp gebaut",
+  "edit": "Hat den Code des Prototyps geändert",
+  "run": "Hat einen Befehl ausgeführt"
 }

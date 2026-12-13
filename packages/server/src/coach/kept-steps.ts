@@ -3,11 +3,16 @@
 // while it talked. A step is a comment (STEP_MARK): the page shows it as a
 // small line of its own, in the person's language, from its name; Markdown
 // shows nothing of it anywhere else. Reading and searching is one step,
-// "read"; the same step twice in a row is kept once.
+// "read"; changing a file is "edit" and a command "run" (Doodle building a
+// prototype); the same step twice in a row is kept once.
 
 export const TOOL_PREFIX = "Using mcp__setup__";
 // Claude Code reading or searching, as core's activity.ts puts it.
 export const SHOWN = /^(Reading|Searching|Looking)/;
+// Claude Code changing a file, or running a command, in plain words.
+const EDITING = /^(?:Editing|Writing) (.*)$/;
+const RUNNING =
+  /^(?:Running|Checking the|Installing packages|Building|Working with git)/;
 // A step, and what it was about when it says ("draw" about "Thank-you page").
 export const STEP_MARK = /<!-- step: ([a-z_]+)(?: \| ((?:(?!-->).)*?))? -->/;
 
@@ -37,13 +42,36 @@ function aboutOf(line: string): string {
     .trim();
 }
 
+function kindOf(line: string): "edit" | "run" | "read" | null {
+  if (EDITING.test(line)) return "edit";
+  if (RUNNING.test(line)) return "run";
+  return SHOWN.test(line) ? "read" : null;
+}
+
 function stepOf(line: string, words: string): string | null {
   const tool = toolOf(line);
   if (tool) return withAbout(tool, line);
-  if (!SHOWN.test(line)) return null;
+  const kind = kindOf(line);
+  if (!kind) return null;
   // Its own words are reported too: "Looking at…" said is not a step.
   const said = words.replace(/\s+/g, " ");
-  return said.includes(line.replace(/…$/, "")) ? null : withAbout("read", line);
+  if (said.includes(line.replace(/…$/, ""))) return null;
+  return kind === "read" ? withAbout(kind, line) : aboutChanged(kind, line);
+}
+
+// A file changed (its last two folders and name), a command (what it is for).
+function aboutChanged(step: string, line: string): string {
+  const file = EDITING.exec(line)?.[1];
+  const about = (
+    file
+      ? file.split("/").slice(-3).join("/")
+      : line.slice(line.indexOf(":") + 1 || line.length)
+  )
+    .replaceAll("-->", "")
+    .replaceAll("|", "/")
+    .replace(/\s+/g, " ")
+    .trim();
+  return about && (file || line.includes(":")) ? `${step} | ${about}` : step;
 }
 
 function withAbout(step: string, line: string): string {
@@ -65,17 +93,8 @@ export class KeptSteps {
   private said = "";
   private seen = "";
   private live = "";
-  // What starts the next turn's words, when not the person (a prototype
-  // made): shown as its first step.
-  private opening = "";
-
-  opensWith(step: string): void {
-    this.opening = step;
-  }
-
   start(): void {
-    this.said = this.opening ? mark(this.opening) : "";
-    this.opening = "";
+    this.said = "";
     this.seen = "";
     this.live = "";
   }

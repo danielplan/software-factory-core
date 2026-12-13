@@ -35,7 +35,7 @@ const SORTED: [string, DoingKind][] = [
   ["Using add diagram (setup)", "draw-diagram"],
   ["Using change thing (setup)", "draw-change"],
   ["Using link (setup)", "draw-link"],
-  ["Using make prototype (setup)", "draw-prototype"],
+  ["Using prototype (setup)", "draw-prototype"],
   ["Using mcp__setup__draw", "draw"],
   ["Editing src/pay.tsx", "edit"],
   ["Writing src/pay.tsx", "write"],

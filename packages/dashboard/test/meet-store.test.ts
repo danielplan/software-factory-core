@@ -12,14 +12,14 @@ import {
 // What the extensions report of their kobolds, and the panel's state.
 
 test("a kobold's words are kept until its extension takes them away", () => {
-  report("tester", { now: "Living a few days as Mia", last: null });
+  report("tester", { now: "Version A: at work", last: null });
   assert.deepEqual(reportsNow().tester, {
-    now: "Living a few days as Mia",
+    now: "Version A: at work",
     last: null,
   });
   // The same words again change nothing (the same object stays).
   const before = reportsNow();
-  report("tester", { now: "Living a few days as Mia", last: null });
+  report("tester", { now: "Version A: at work", last: null });
   assert.equal(reportsNow(), before);
   report("tester", null);
   assert.equal(reportsNow().tester, undefined);

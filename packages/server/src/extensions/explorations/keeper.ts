@@ -208,7 +208,7 @@ export class PrototypeKeeper {
   }
 
   // A crash after it came up: started again once, while its exploration is
-  // open, unless Doodle builds it (it is started again when done).
+  // open, unless Doodle is on it (the factory starts it again when it is done).
   private crashed(exploration: string, key: string): void {
     const at = keyOf(exploration, key);
     if (this.retried.has(at)) return;
@@ -248,8 +248,7 @@ export class PrototypeKeeper {
 }
 
 // The prototypes of an exploration that do not start now, each with what
-// went wrong and what its start printed last, for Doodle (and for its build,
-// asked to change one).
+// went wrong and what its start printed last, for Doodle, who offers to fix it.
 export function notStartingIn(runs: VersionRun[]): string[] {
   return runs
     .filter(

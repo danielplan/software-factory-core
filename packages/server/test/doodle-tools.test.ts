@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { Board } from "@software-factory/core";
 
 import { drawnLikeTheProduct } from "../src/extensions/explorations/talk-things.ts";
-import { variantAct } from "../src/extensions/explorations/hand-off-tool.ts";
+import { builtAct } from "../src/extensions/explorations/hand-off-tool.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's tools enforce the rules, so its guide does not have to say them:
@@ -345,7 +345,7 @@ test("arrange: an arrow, a group or a point, exactly one at a time", async () =>
   }
 });
 
-test("hand_off with a variant agrees the prototype's variant first; with several prototypes and none agreed it asks", () => {
+test("hand_off agrees the prototype on the board first, with its variant when one is named", () => {
   const fresh = { agreed: false, place: null, by: "kobold" as const };
   const proto = (key: string, agreed = false) => ({
     ...fresh,
@@ -360,23 +360,26 @@ test("hand_off with a variant agrees the prototype's variant first; with several
   });
   const board = (...things: ReturnType<typeof proto>[]) =>
     ({ things, links: [] }) as unknown as Board;
-  assert.deepEqual(variantAct(board(proto("A")), "b"), {
+  assert.deepEqual(builtAct(board(proto("A")), "b"), {
     act: "agree",
     id: "prototype-a",
     agreed: true,
     variant: "B",
   });
-  assert.deepEqual(variantAct(board(proto("A"), proto("B", true)), "c"), {
+  assert.deepEqual(builtAct(board(proto("A"), proto("B", true)), "c"), {
     act: "agree",
     id: "prototype-b",
     agreed: true,
     variant: "C",
   });
-  assert.throws(
-    () => variantAct(board(proto("A"), proto("B")), "A"),
-    /Several prototypes and none agreed/,
-  );
-  assert.throws(() => variantAct(board(), "A"), /Several prototypes/);
+  // Without a variant named, the one shown is built; the newest prototype
+  // when none is agreed; no prototype is no condition.
+  assert.deepEqual(builtAct(board(proto("A"), proto("B"))), {
+    act: "agree",
+    id: "prototype-b",
+    agreed: true,
+  });
+  assert.equal(builtAct(board()), null);
 });
 
 test("a drawing in HTML keeps the product's look with it; other acts and a product with none stay as they are", () => {

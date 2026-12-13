@@ -6,7 +6,7 @@ import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
-import { MAKER } from "@/lib/kobolds";
+import { memberOf } from "@/lib/kobolds";
 
 import { clockOf, useNow } from "./prototype-making";
 
@@ -17,7 +17,9 @@ export function Starting({ run }: Readonly<{ run: VersionRun }>) {
     run.start?.line ??
     {
       command: t("explore.board.runningStart"),
-      setup: t("explore.board.settingUpStart", { name: MAKER.name }),
+      setup: t("explore.board.settingUpStart", {
+        name: memberOf("explorer").name,
+      }),
       copy: t("explore.board.preparingCopy"),
     }[run.start?.step ?? "copy"];
   return (

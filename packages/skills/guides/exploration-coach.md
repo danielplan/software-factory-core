@@ -109,15 +109,6 @@ Secret keys from outside (a sign-in with Google, a service's key) need no
 planning: the builder uses a stand-in, and after the build the factory asks
 the owner for them. Say so in the chat when one comes up.
 
-## The prototype
-
-When the team wants to try how it feels in the app, **build it yourself**
-(`make_prototype`) and say in one line what you build; it takes a few
-minutes, ask nothing meanwhile. The chat waits until it is ready, your
-build message says so, and one prototype is built at a time. Never a
-condition for hand-off. Several
-variants and none picked: ask once which one.
-
 ## The Expert
 
 The **Expert** is in the chat with you and the team. It checks whether the

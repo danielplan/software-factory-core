@@ -96,18 +96,23 @@ export class WorkedVariants {
 // factory, and Doodle hears why the others went.
 export function keepWorkedVariants(
   on: { store: () => KobbleStore; onChange: () => void },
-  prototypes: Pick<ExplorationPrototypes, "deeper" | "mode">,
-  talks: Pick<ExplorationTalks, "tinker">,
+  prototypes: Pick<ExplorationPrototypes, "choose" | "mode">,
+  talks: Pick<ExplorationTalks, "expert">,
 ): WorkedVariants {
   const worked = new WorkedVariants({
     store: on.store,
     mode: prototypes.mode,
     keep: (id, key, variant) => {
       const exploration = explorationOf(on.store(), id);
-      prototypes.deeper(exploration, key, variant, [], "factory");
-      talks.tinker.news.add(
+      prototypes.choose(exploration, key, variant, "factory");
+      talks.expert.news.add(
         id,
-        `Prototype ${key}: the team asked changes on variant ${variant} only, then nothing for ${String(QUIET_MS / 60_000)} minutes, so it was kept and the other variants went. Going back to an earlier version brings them back.`,
+        [
+          `Prototype ${key}: the team asked changes on variant ${variant} only, then nothing for ${String(QUIET_MS / 60_000)} minutes,`,
+          "so it was kept and the other variants went from the board;",
+          "their code is still in the prototype's copy: take it out with your next change to it.",
+          "Going back to an earlier version brings them back.",
+        ].join(" "),
       );
       on.onChange();
     },

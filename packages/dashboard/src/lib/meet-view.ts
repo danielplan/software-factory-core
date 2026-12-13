@@ -14,41 +14,7 @@ type Words = TFunction;
 // What each kobold does now, in a few words; the resting ones are left out.
 export type Now = Partial<Record<KoboldId, string>>;
 
-// How long making a version typically takes. No run records how long a
-// making took, so the estimate counts down from this.
-export const TYPICAL_MAKING_MINUTES = 3;
-
-// The minutes left of a version being made, never below one; 0 once it
-// takes longer than usual (or when nobody knows when it began).
-export function minutesLeft(since: string | null, now: number): number {
-  if (!since) return TYPICAL_MAKING_MINUTES;
-  const elapsed = Math.floor((now - Date.parse(since)) / 60_000);
-  return Math.max(0, TYPICAL_MAKING_MINUTES - Math.max(0, elapsed));
-}
-
-export function soonWords(
-  since: string | null,
-  now: number,
-  m: Words = ENGLISH,
-): string {
-  const left = minutesLeft(since, now);
-  return left > 0
-    ? m("meet.soon.minutes", { count: left })
-    : m("meet.soon.longer");
-}
-
 // --- The name tags' grey line (the second line under "Name · role").
-
-export function makerTag(
-  making: { version: string; since: string | null },
-  now: number,
-  m: Words = ENGLISH,
-): string {
-  return m("meet.tag.maker", {
-    version: making.version,
-    soon: soonWords(making.since, now, m),
-  });
-}
 
 export function testerTag(
   test: { status: string; day: number; days: number },

@@ -5,10 +5,10 @@ import { explorationsView } from "../src/extensions/explorations/views.ts";
 import type { VersionRun } from "../src/prototypes/mode.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// The list of explorations tells which version Tinker is making where, so
-// the sidebar's "Your kobolds" can show Tinker on every page.
+// The list of explorations tells which version Doodle is making where, so
+// the sidebar's "Your kobolds" can show Doodle on every page.
 
-test("the list says which version Tinker makes in an exploration, for the sidebar's Your kobolds", async () => {
+test("the list says which version Doodle makes in an exploration, for the sidebar's Your kobolds", async () => {
   const factory = await explorationsFactory();
   try {
     const run = (over: Partial<VersionRun>): VersionRun => ({

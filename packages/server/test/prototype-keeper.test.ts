@@ -150,7 +150,7 @@ test("at most so many run at once: the one used longest ago stops, never one bei
   await until(() => state("X-1", "A") === "stopped");
   assert.equal(state("X-1", "B"), "running");
   assert.equal(state("X-2", "A"), "running");
-  // Tinker is at work on B: it stays, the next oldest stops.
+  // Doodle is at work on B: it stays, the next oldest stops.
   mode.set("X-1", "B", { making: true });
   // Being made counts as used.
   assert.equal(keeper.lastUsed("X-1", "B"), on.clock.now);
@@ -297,13 +297,24 @@ test("opening one prototype leaves the others running", async () => {
   }
 });
 
-test("once Tinker made a prototype it runs, without anyone opening it, and counts as used", async () => {
+test("once Doodle built a prototype it runs, without anyone opening it, and counts as used", async () => {
   const factory = await explorationsFactory(
-    [{ calls: [], reply: "Made it." }],
+    [
+      {
+        calls: [
+          [
+            "prototype",
+            { action: "start", choice: "choice-1", options: ["C"] },
+          ],
+        ],
+        reply: "Built it.",
+      },
+    ],
     SERVER,
   );
   try {
-    await factory.press("/make", { id: "X-1", choice: "choice-1", key: "C" });
+    await factory.press("/say", { id: "X-1", text: "Show me option C" });
+    await factory.settled("X-1");
     await until(async () => {
       const run = (await factory.page("X-1")).runs.find(
         (one) => one.version === "C",

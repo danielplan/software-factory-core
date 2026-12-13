@@ -4,9 +4,7 @@ import { test } from "node:test";
 import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
 
 import { Talk } from "../src/coach/talk.ts";
-import { stepsInto } from "../src/extensions/explorations/making.ts";
 import { viewOf } from "../src/extensions/explorations/talk-view.ts";
-import type { PrototypeMode } from "../src/prototypes/mode.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The explorer's steps follow what Claude Code reports, never the clock; a
@@ -121,35 +119,44 @@ test("the explorer's words keep the steps it took between them, in order", async
   });
   talk.keepSteps();
   const turn = talk.answer("Make it calmer", undefined, RIGHTS);
-  held.write("I'll ask Tinker.");
-  held.report("I'll ask Tinker.");
+  held.write("I'll ask Doodle.");
+  held.report("I'll ask Doodle.");
   held.report("Using change prototype (setup)");
   assert.equal(
     talk.writing,
-    "I'll ask Tinker.\n\n<!-- step: change_prototype -->",
+    "I'll ask Doodle.\n\n<!-- step: change_prototype -->",
   );
   // A new answer after the step starts its words afresh.
-  held.write("Tinker");
-  held.write("Tinker is on it. Looking at A");
+  held.write("Doodle");
+  held.write("Doodle is on it. Looking at A");
   held.report("Using look at board (setup)");
   held.report("Using look at board (setup)");
   // What a step was about goes with it: the drawing's title, the file.
   held.report("Using draw (setup): The thank-you page");
   held.report("Reading src/pay.ts");
   held.report("Searching for “card”");
+  // Doodle building: a file changed, a command run.
+  held.report("Editing /Users/me/shop-prototypes/X-1/a/src/pay.tsx");
+  held.report("Running: Start the app");
+  held.report("Running the tests: pay.test.ts");
+  held.report("Running a command");
   held.write("A works.");
   held.end({ ok: true, text: "A works." });
   await turn;
   assert.equal(
     talk.messages.at(-1)?.text,
     [
-      "I'll ask Tinker.",
+      "I'll ask Doodle.",
       "<!-- step: change_prototype -->",
-      "Tinker is on it. Looking at A",
+      "Doodle is on it. Looking at A",
       "<!-- step: look_at_board -->",
       "<!-- step: draw | The thank-you page -->",
       "<!-- step: read | src/pay.ts -->",
       "<!-- step: read | “card” -->",
+      "<!-- step: edit | a/src/pay.tsx -->",
+      "<!-- step: run | Start the app -->",
+      "<!-- step: run | pay.test.ts -->",
+      "<!-- step: run -->",
       "A works.",
     ].join("\n\n"),
   );
@@ -165,25 +172,6 @@ test("without kept steps, the answer is Claude Code's result as before", async (
   held.end({ ok: true, text: "Hello there." });
   await turn;
   assert.equal(talk.messages.at(-1)?.text, "Hello there.");
-});
-
-test("a turn the person did not start opens with what started it", async () => {
-  const held = reporting();
-  const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });
-  talk.keepSteps();
-  talk.opensWith("prototype_made");
-  const turn = talk.answer(
-    "(Not from the team: A is made.)",
-    undefined,
-    RIGHTS,
-  );
-  held.write("A is ready to try.");
-  held.end({ ok: true, text: "A is ready to try." });
-  await turn;
-  assert.equal(
-    talk.messages.at(-1)?.text,
-    "<!-- step: prototype_made -->\n\nA is ready to try.",
-  );
 });
 
 test("what the explorer does is sorted into a kind, drawing included, and never turned into words", async () => {
@@ -208,20 +196,4 @@ test("what the explorer does is sorted into a kind, drawing included, and never 
   held.end({ ok: true, text: "Done." });
   await turn;
   assert.equal(viewOf(talk, [], null).doing, null);
-});
-
-test("the maker's run keeps the kind of its last action and leaves it for its own words", () => {
-  const sets: Record<string, unknown>[] = [];
-  const mode = {
-    runOf: () => ({ steps: [] as string[] }),
-    set: (_: string, __: string, change: Record<string, unknown>) => {
-      sets.push(change);
-    },
-  } as unknown as PrototypeMode;
-  const step = stepsInto(mode, "X-1", "A");
-  step("Editing src/pay.tsx");
-  step("Let me try the other way");
-  assert.equal(sets[0]?.doing, "edit");
-  assert.equal(sets[1] && "doing" in sets[1], false);
-  assert.equal(sets[1]?.activity, "Let me try the other way");
 });
