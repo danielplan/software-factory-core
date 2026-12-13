@@ -165,3 +165,14 @@ The demo server now has a stand-in board, so a paused card can be tried for real
 - Not covered by the stand-in: the shared wait (Claude's or GitHub's limit),
   which only a running builder job sets; Carry on now clearing it is in
   `card-controls.test.ts` and `builder-lanes.test.ts`.
+
+## Refactor (after the stand-in board)
+
+Reviewed the stand-in board's seeder (`scripts/kobble-demo-board.ts`) against
+the add-on it fills in. One small change, no new behaviour: the seeder reads
+the demo company's `factory.json` and only sets the tracker, and takes the
+stage names from `STAGE_COLUMNS`, instead of copying both (they would have
+drifted from the example company and the add-on). The seeded cards and the
+real server's answers are the same as before (test, type check and the curl
+run repeated). Nothing else worth changing: the rest of the card's code was
+reviewed in the first Refactor.

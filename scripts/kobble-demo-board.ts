@@ -12,11 +12,12 @@
 // page is opened.
 
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { KobbleStore } from "@software-factory/core";
 
+import { STAGE_COLUMNS } from "../packages/server/src/connect/stages.ts";
 import { withBuilder } from "../packages/server/src/extensions/factory/builder/claim.ts";
 import {
   markComment,
@@ -45,28 +46,22 @@ git("remote", "set-head", "origin", "main");
 git("branch", "--quiet", "--set-upstream-to=origin/main");
 
 const factory = join(project, "factory");
-const STAGES = {
-  backlog: "Backlog",
-  todo: "To do",
-  doing: "In progress",
-  review: "Review",
-  done: "Done",
-};
+// The demo company as it is, with its tracker now on this computer.
+const company = join(factory, "factory.json");
 writeFileSync(
-  join(factory, "factory.json"),
+  company,
   `${JSON.stringify(
     {
-      name: "Acme",
-      about: "Sells garden tools online.",
+      ...(JSON.parse(readFileSync(company, "utf8")) as object),
       tracker: "local",
-      extensions: [],
-      without: [],
-      kits: ["react-web-app", "nestjs-backend"],
-      products: ["orders", "shop"],
     },
     null,
     2,
   )}\n`,
+);
+// The factory's stages as the add-on names its columns (local/index.ts).
+const STAGES = Object.fromEntries(
+  Object.entries(STAGE_COLUMNS).map(([stage, { title }]) => [stage, title]),
 );
 writeFileSync(
   join(factory, "board.json"),
