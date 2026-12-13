@@ -174,5 +174,8 @@ test("Doodle draws first on the board and makes a prototype only when asked", ()
   );
   assert.match(coach, /## Draw first, on the board/);
   assert.match(coach, /\*\*Draw the open question, not the whole idea\*\*/);
-  assert.match(coach, /\*\*The real app only when asked, and never a step\.\*\*/);
+  assert.match(
+    coach,
+    /\*\*The real app only when asked, and never a step\.\*\*/,
+  );
 });

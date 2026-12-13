@@ -62,7 +62,12 @@ export type SortInput = {
 };
 
 function signalText(signal: KobbleSignal, test: PersonaTest | null): string {
-  const from = [signal.source, signal.persona].filter(Boolean).join(", ");
+  const from = [
+    signal.source,
+    signal.issue ? `#${String(signal.issue.number)}` : signal.persona,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return [
     `${signal.id} (${signal.type}, from ${from}): ${signal.text}`,
     momentOf(signal, test),

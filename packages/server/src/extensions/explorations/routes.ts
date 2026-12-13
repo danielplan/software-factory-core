@@ -40,7 +40,7 @@ import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { BoardIdea, PastBuild } from "../../plugs/work.ts";
+import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
@@ -56,8 +56,6 @@ export type ExplorationsOptions = {
   claude: Claude;
   store: () => KobbleStore;
   cards: () => Cards;
-  // The board's ideas (its Backlog), as the builder last read them.
-  ideas?: () => BoardIdea[];
   // The last cards the builder built (the Factory's plug), to estimate a
   // hand-off by.
   pastBuilds?: () => Promise<PastBuild[]>;
@@ -237,7 +235,6 @@ function readRoutes(
         store(),
         (one) => talks.view(one),
         (one) => prototypes.runs(one),
-        options.ideas?.() ?? [],
         options.personas(),
       ),
     "GET /api/kobble/exploration": (_body, url) => {

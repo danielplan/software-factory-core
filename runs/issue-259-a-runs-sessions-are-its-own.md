@@ -52,6 +52,7 @@ or open a finished run's look back and see that its sessions all began after
 the run did.
 
 **What I checked**
+
 - Read the card, this file and `git diff main...HEAD`: the change matches the
   four points of the agreed plan.
 - Replayed the report against the real `sessionsOf`, in a scratch folder

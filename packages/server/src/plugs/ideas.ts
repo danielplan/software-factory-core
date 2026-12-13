@@ -17,6 +17,9 @@ export type Idea = {
   idea: string;
   // A persona's id, when one fits.
   persona?: string;
+  // The board's Backlog issue it starts from: handing the exploration off
+  // fills in that issue instead of making a new card.
+  issue?: number;
 };
 
 export type IdeasPlug = {
