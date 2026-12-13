@@ -19,6 +19,7 @@ checked and what is open. Test files named without a folder are in
 | [A card's steps, live](live-steps.md)                           | A running card's line goes to the page alone; the board and the other pages do not draw again      | Factory        | `/build`            |
 | [Merging](merging.md)                                           | Merge, Merge all, Merge by itself, a clash settled by the builder                                  | Factory        | `/build`            |
 | [The builder's checks](factory-checks.md)                       | How a card's checks run, again after a fix, and what a refused push says                           | Factory        | `/build`            |
+| [The feature check](feature-check.md)                           | A checker uses the product like a person: journeys, errors, stand-ins, couldn't test               | Factory        | `/build`            |
 | [Explorations](explorations.md)                                 | Doodle, the whiteboard, the hand-off card                                                          | Explorations   | `/explore`          |
 | [What you'll get](what-you-will-get.md)                         | Before a hand-off, the expected result and the few choices that change it, with one press          | Explorations   | `/explore/<id>`     |
 | [The Expert does its point](expert-does.md)                     | Do it, the Expert's own changes on the board, their label, Keep and Undo                           | Explorations   | `/explore/<id>`     |

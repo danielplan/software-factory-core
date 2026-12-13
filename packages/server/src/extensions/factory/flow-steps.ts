@@ -84,6 +84,8 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     limit: "1 session a round",
     conversation: "own",
     fail: { when: "needs changes", back: "implement", rounds: 2 },
+    // Blocked: it could not click the main flow through to the end.
+    asksWhen: "couldn't test",
   },
   {
     id: "record-learnings",

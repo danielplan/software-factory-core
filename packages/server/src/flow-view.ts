@@ -28,6 +28,8 @@ export type FlowStepView = {
   limit: string | null;
   // What a failure does: back to a step (up to `rounds` times), or ask.
   fail: { when: string; back: string | null; rounds: number | null } | null;
+  // Another way it ends that stops the card and asks the owner.
+  asksWhen: string | null;
   // For a fixer: the step it fixes, when, and how many rounds.
   fixes: { step: string; when: string; rounds: number } | null;
   // The name of the step it takes the place of.
@@ -71,6 +73,7 @@ function stepView(step: PlacedStep, all: PlacedStep[]): FlowStepView {
     does: step.does,
     limit: step.limit ?? null,
     fail: failOf(step),
+    asksWhen: step.asksWhen ?? null,
     fixes: step.fixes ?? null,
     replaces: all.find((one) => one.id === step.replaces)?.name ?? null,
   };

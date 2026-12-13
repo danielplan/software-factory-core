@@ -1,0 +1,63 @@
+# Journeys: how to walk them and what the Result lists
+
+Read this with [check-feature](SKILL.md).
+
+## Writing them
+
+From the card, 3 to 6 paths, each "a person wants to …": the main path of
+every flow the card adds, then wrong or empty input, cancel and back, a
+reload in the middle, and the screens around it (the list it adds to, the
+page that links to it, the step after it). A small card has three; a large
+one up to six. Say them in one line each before you start.
+
+## Walking them
+
+- Start where a person would start, not from a direct link.
+- Try each journey with different data where it matters: nothing, one,
+  many, long text. Make the data through the product's own screens and
+  buttons; write demo files only for what no screen can make.
+- After **every** action, not once at the end:
+  - read the console (`browser_console_messages`) and the failed requests
+    (`browser_network_requests`): an error, a new warning, a request that
+    failed or answered with an error;
+  - look at the screen: error text, a layout that jumps, text overlapping,
+    cut off or shown twice, a control that does nothing when clicked, a
+    wrong state after the action (a count, a list, a button still enabled,
+    a message that stays).
+- A problem is written down at once with its steps to reproduce and a
+  screenshot.
+- Screenshots: `browser_take_screenshot` with `filename` set to the full path
+  your prompt gives in the run's folder
+  (`…/factory/runs/issue-<card>-<situation>.png`), then open that same path
+  with Read to look at it. Never write a script or edit a test to take one.
+
+## Stand-ins
+
+The factory runs your copy's products with **stand-ins** for what needs a
+key or an account (an AI service's answer, the code host) when the product
+declares some (`standIns` in its `product.json`); your prompt lists them
+under your copy's products. Click the flows behind them through to the end
+against those answers, and say in the Result that the answers were
+stand-ins. Never look for a real key. With no stand-ins, check what the
+product does around the service (what it would send, how it handles an
+answer through its tests, what a person sees while the key is not set) and
+say that the main flow was not clicked through: that is "Could not test".
+"Not tried live" holds only what truly needs the owner (a real payment, a
+real outside account), with how they try it.
+
+## The Result's Journeys
+
+One entry per journey you walked:
+
+```
+### Journeys
+
+1. **A person wants to hand a signal off.** Steps: open Signals, pick the
+   first, click Hand off, confirm. Happened: the card appeared on the board
+   and the signal showed "Handed off". No console errors.
+   ![the signal after hand-off](factory/runs/issue-<card>-hand-off.png)
+```
+
+Each has its steps, what happened (with what you saw in the console and the
+network), and a screenshot of its end, and of any problem. Problems found are
+listed with steps to reproduce and a screenshot, as in a change list.

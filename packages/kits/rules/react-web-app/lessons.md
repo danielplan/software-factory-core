@@ -52,3 +52,10 @@ Traps met in React web apps, and what to do about them.
 - Some embedded browsers (inside desktop apps) block service workers, so the
   prototype's pretend backend (MSW) cannot start there: open the prototype in
   a full browser.
+- **Give the product stand-ins the feature check can switch on.** The check
+  runs in a copy without the owner's keys, and a flow behind an AI service
+  or the code host cannot be clicked through without an answer. Where the
+  product talks to one, let it read one setting that swaps the real client
+  for a pretend one (the same pretend answers its tests use), and declare it
+  in `product.json`: `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
+  Never switch it on by default or by anything but that setting.
