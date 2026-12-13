@@ -54,3 +54,20 @@ every link the factory writes uses the normal address.
 - Prototype "Opens at: #page" (for other apps that keep pages after a `#`)
   is unchanged: it is for the made product's own pages, not Kobble's.
 - Migration: none; nothing a company writes held a `#` address of Kobble.
+
+## Refactor review
+
+Reviewed the diff against the card: `routes.ts` (one place for "which page, is
+it there, why not"), `router.tsx` (the frame decides no-page; the team page's
+own fallback is defensive and cannot be reached, kept for the types),
+`NoPage`, the 404 path (`NotFound`/`statusOf` in `refused.ts` → `RequestProblem.missing`
+→ `useRead`), and the link writers. No home-made code replaced by a library
+(React Router's standard browser mode is used). No change made: nothing found
+that is a defect or worth its risk here.
+
+### Later
+
+- `server/src/app/app-api.ts` has its own small `NotFound`/`statusOf` (with a
+  400 for `Asked`) beside the core's `refused.ts`; they could share one when
+  that surface is next changed.
+- `reach.test.ts` still writes a phone link with a `#` (harmless).
