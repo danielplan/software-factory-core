@@ -59,76 +59,33 @@ Tinker messages, `after-tinker.ts` follows up.
 4. Guide: "The prototype" section; docs and BLUEPRINT follow the code.
 5. Screens with the browser.
 
-## Handoff (end of session 1)
+## Result (session 2)
 
-Done and committed (server source compiles: `npx tsc --noEmit` is clean for
-`packages/server/src` and core; the tests and the dashboard are not yet):
+All of the scope is built and committed:
 
-- Rights: `turn-prompt.ts` `rightsFor` (Edit/Write only in the idea's copies
-  folder via `editFolder`, Bash with denies for the main checkout path and
-  `.env`, maker model/effort, 1 h limit); warm key now includes `editFolder`
-  and `deny` (core `warm.ts`). `doodleGuides()` reads `exploration-coach.md`
-  and the new `exploration-prototype.md` ("The prototype").
-- `prototype` tool: `prototype-tool.ts` (schema), `prototype-acts.ts` (words),
-  `makers.ts` (types), `prototypes.ts` (`start`, `variant`, `keep`, `choose`
-  for a person/the factory, `goBack`, `finish`, `pickUpCutOff`), `building.ts`
-  (screen + ready words), `finishing.ts` (commit/check at turn end, cut-off),
-  `workable.ts`, `looks.ts` `addressWhenUp`, `talks.ts` calls
-  `maker.finish(...)` after every Doodle turn, `told.ts` (Expert moments via
-  `expert.builtDone`), `routes.ts` `makersFor`.
-- Removed: Tinker's making/maker desk/maker tools/chat/after-tinker/cut-off,
-  `TestHolds` (a change while a persona tests is refused), the queue, the
-  `make` route, tools make_prototype/change_prototype/try_prototype/dig_deeper/
-  keep_variant/agree. `start-asker.ts` keeps the start-setup helper.
-- `hand_off` agrees the prototype on the board itself (`builtAct`).
+- Server: Doodle builds in its own turn through the `prototype` tool
+  (`start`, `variant`, `keep`) with Edit/Write only in the prototype's copy
+  (`rightsFor`, `editFolder`), Bash denied for `.env` and the product's own
+  checkout (Claude Code cannot limit Bash to a folder; the guide tells Doodle
+  to run every command from the copy). Words typed while it builds reach the
+  running turn (`Talk.heard` -> `claude.tell`), Stop ends it and what was made
+  is committed and checked (`finishing.ts`). The next start waits for the last
+  turn's finish. A change the Expert asked for that Doodle did not build is
+  over when Doodle's turn ends (`ExpertDoes.prototypeDone(id, null, false)`).
+  `edit` and `run` steps show in Doodle's message (`coach/kept-steps.ts`).
+- Situation switch: `situations` on the exploration page and
+  `POST /api/kobble/explorations/situation`; the dashboard row on the
+  prototype's frame (`board/prototype-situations.tsx`).
+- Dashboard: Tinker is gone (chat message, sidebar, meet panel, locales);
+  old `from: "tinker"` messages read as plain words.
+- Docs: decision 0078, the feature pages, kobolds, README, the prototype skill.
 
-Next, in order:
+Checked: server tests (all 201 files), dashboard tests, core/launcher/kits/
+skills/knowledge-base tests, `tsc` (both), eslint on the changed packages,
+knip, depcruise (both), jscpd, `check:docs`, `check:docs-follow`.
 
-1. Server tests. Fixed and passing: deeper (-> `keptIn`), doodle-tools
-   (`builtAct`), exploration-names, product-of-prototype (`readyWords`),
-   exploration-guide (the new `exploration-prototype.md`), and the new
-   `doodle-builds.test.ts` (rights limited to the copy via `rightsFor` +
-   `claudeArgs`; steering reaches the running turn; Stop keeps what was
-   written). tinker-chat and cut-off tests deleted. Still to fix (they do not
-   compile: `npx tsc --noEmit | grep packages/server/test`):
-   exploration-versions (maker-desk/maker-tools/`madeNote` gone), handing-off,
-   main-catch-up (no queue, no `inLine`, no `CATCH_UP`), prototype-failures
-   (`failedNote` gone), prototype-history (`change`/`deeper` gone; going back
-   is `prototypes.goBack`, no `held` queue), prototype-screen,
-   prototype-start-setup (`change` gone), talk-steps (`making.ts` gone),
-   test-wait (rewrite: a start/variant on a prototype a persona tests is
-   refused, see `workable.ts`). `prototype-helpers.ts` `tinker()` fake -> a
-   helper that calls `prototypes.start(...)`, writes files into the returned
-   folder and calls `prototypes.finish(exploration, {said, problem: null})`.
-   Still to write: Stop keeps what was made (`finish` with `problem: null`
-   commits the copy and the prototype is free again), with the real git
-   fixture of those tests. Then run the explorations tests one file at a time
-   (`node --experimental-strip-types --disable-warning=ExperimentalWarning
---test-isolation=none --test-force-exit --import ./scripts/test-setup.mjs
---test <file>`), mind worlds.test (the `make` route is gone) and every test
-   that calls the old tools or Tinker's messages (`grep -il tinker
-packages/server/test`).
-2. Situation switch: server route (`GET/POST /api/kobble/explorations/situation`
-   from `ExplorationWorlds.names()/world()/start()`), the exploration view
-   carries situations + current, dashboard switch on the prototype frame
-   (`board/prototype-states.tsx` and `prototype-switches.tsx` are the models).
-3. Dashboard: remove Tinker (`tinker-said.tsx`, `tinker-words.ts`,
-   `talk-messages.tsx`, `explorer-header`, kobold lists `lib/kobolds.ts`,
-   `components/meet/*`, `board/start-setup.tsx` wording, locales en/it/de
-   `explore.json`/`steps.json`/`expert.json`); Doodle's steps open while it
-   works; message box usable (sent shows "sent while working"); tests
-   `tinker-words.test.ts`, `meet-view.test.ts`. Old `from: "tinker"` messages
-   stay readable (core `conversation.ts`, `api.ts`, `talk-view.ts`).
-4. Docs follow: `docs/reference/features/explorations.md`, `prototypes.md`,
-   `docs/explanation/what-kobble-is.md`, a new decision (next free number in
-   `docs/decisions/`, index entry) for "Doodle builds the prototype itself",
-   `packages/server/BLUEPRINT`/dashboard blueprint if they name Tinker;
-   `npm run check:docs-follow`. Lessons via `record-learnings`.
-5. Screens with the browser (show me; mid-run steering; situation switch).
-6. Refactor pass, then `verify` once.
-
-Traps: `check-size` reads staged files (`git add -A` first); a file over its
-limit may not grow (prototypes.ts is at 396 of 397 lines). `.claude/skills/explore`
-and `.agents/skills/explore` are copies of `packages/skills/skills/explore`
-(copy after editing). Persisted data keeps `by: "tinker"` (company start) and
-`from: "tinker"` (old chat messages); nothing new writes them.
+Not checked: the screens with a running Kobble and a real Claude (the browser
+check cannot keep a server running inside one command here): "show me" starting
+a build, "make the button green" mid-run, the situation switch on a prototype.
+Eslint still names two files of the Factory extension that are not part of this
+card (`board-work.ts` over 300 lines, `connect-work.ts` `workFor` over 60).

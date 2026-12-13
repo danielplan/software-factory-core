@@ -26,11 +26,7 @@ import { withOwnBranch } from "./own-branch.ts";
 import type { Kept, StartAsked, Started, Variant } from "./makers.ts";
 import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
-import {
-  type Building,
-  pickUpCutOff,
-  finishTurn,
-} from "./finishing.ts";
+import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
 import { type Way } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
