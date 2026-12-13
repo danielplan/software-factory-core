@@ -168,6 +168,29 @@ test("products are found from their descriptions in products/; one that cannot b
   assert.deepEqual(one.product.dependsOn, []);
   assert.equal(one.product.folder, join(root, "code", "a"));
   assert.equal(one.product.home, join(root, "products", "a"));
+  assert.equal(one.product.standIns, undefined);
+});
+
+test("a product may declare the stand-ins the feature check switches on", () => {
+  const root = mkdtempSync(join(tmpdir(), "stand-ins-"));
+  const file = join(root, "product.json");
+  const base = { id: "a", name: "A", kind: "react-web-app" };
+  writeFileSync(
+    file,
+    JSON.stringify({
+      ...base,
+      standIns: { about: "Pretend AI answers.", env: { PRETEND_AI: "1" } },
+    }),
+  );
+  const read = readProduct(file);
+  assert.ok("product" in read);
+  assert.deepEqual(read.product.standIns, {
+    about: "Pretend AI answers.",
+    env: { PRETEND_AI: "1" },
+  });
+  // Without a sentence on what they stand in for, they are refused.
+  writeFileSync(file, JSON.stringify({ ...base, standIns: { env: {} } }));
+  assert.ok("problem" in readProduct(file));
 });
 
 test("a company file that cannot be read stops the factory, with why", () => {

@@ -13,6 +13,7 @@ import {
   FACTORY_FOLDER,
   loadFactory,
   type Part,
+  type Product,
 } from "@software-factory/core";
 import { Launcher } from "@software-factory/launcher";
 
@@ -27,12 +28,59 @@ export type Started = {
 };
 
 // The copy's parts, its products on the copy's own ports; none when its
-// factory cannot be read.
-export function copyParts(copy: string, available: Available): Part[] {
+// factory cannot be read. With `standIns`, the settings that switch each
+// product's stand-ins on are added (the feature check's products only).
+export function copyParts(
+  copy: string,
+  available: Available,
+  options: { standIns?: boolean } = {},
+): Part[] {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
   const place = placeOf(copy);
-  return place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
+  const parts = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
+  return options.standIns ? withStandIns(parts, loaded.products, copy) : parts;
+}
+
+// What each product's stand-ins are, for the step that tries them: the
+// products that declare some, with what they stand in for.
+export function standInsOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.standIns
+      ? [
+          {
+            id: product.id,
+            name: product.name,
+            about: product.standIns.about,
+          },
+        ]
+      : [],
+  );
+}
+
+// The products' stand-in settings added to their parts' own ("{copy}" is
+// the copy's folder).
+export function withStandIns(
+  parts: Part[],
+  products: Pick<Product, "id" | "standIns">[],
+  copy: string,
+): Part[] {
+  return parts.map((part) => {
+    const env = products.find((one) => one.id === part.id)?.standIns?.env;
+    if (!env || Object.keys(env).length === 0) return part;
+    const filled = Object.fromEntries(
+      Object.entries(env).map(([key, value]) => [
+        key,
+        value.replaceAll("{copy}", copy),
+      ]),
+    );
+    return { ...part, env: { ...part.env, ...filled } };
+  });
 }
 
 // Each product with a fixed port moves to one of the copy's, counted down
@@ -78,7 +126,8 @@ export async function withCopyProducts<T>(
   work: (started: Started[]) => Promise<T>,
 ): Promise<T> {
   const root = join(copy, FACTORY_FOLDER);
-  const parts = copyParts(copy, available);
+  // The stand-ins are on here and nowhere else: this is the feature check.
+  const parts = copyParts(copy, available, { standIns: true });
   return await withScreens(root, parts, onActivity, work);
 }
 

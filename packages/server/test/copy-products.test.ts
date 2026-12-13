@@ -6,6 +6,8 @@ import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
+import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
+
 import {
   ownStepPrompt,
   productsSection,
@@ -86,6 +88,58 @@ test("a step is told the products the factory started for it, and those it could
     /could not start it \(Shop did not answer within 60 seconds\)/,
   );
   assert.match(failed, /npm run dev/);
+});
+
+// A product declares how its stand-ins are switched on; the factory turns
+// them on for the feature check's copy only.
+function copyWithStandIns(): string {
+  const copy = copyWithShop();
+  writeFileSync(
+    join(copy, "shop", "product.json"),
+    JSON.stringify({
+      id: "shop",
+      name: "Shop",
+      kind: "react-web-app",
+      port: 4711,
+      standIns: {
+        about: "The AI answers are pretend; the code host is a fake board.",
+        env: { PRETEND_AI: "1", FAKE_BOARD: "{copy}/fake" },
+      },
+    }),
+  );
+  return copy;
+}
+
+test("stand-ins are on in the feature check's products and off everywhere else", () => {
+  const copy = copyWithStandIns();
+  const shop = (parts: ReturnType<typeof copyParts>) =>
+    parts.find((part) => part.id === "shop");
+  assert.equal(shop(copyParts(copy, available))?.env?.PRETEND_AI, undefined);
+  const on = shop(copyParts(copy, available, { standIns: true }));
+  assert.equal(on?.env?.PRETEND_AI, "1");
+  assert.equal(on.env.FAKE_BOARD, `${copy}/fake`);
+  // A product without any is left as it is.
+  const plain = copyWithShop();
+  assert.equal(
+    shop(copyParts(plain, available, { standIns: true }))?.env?.PRETEND_AI,
+    undefined,
+  );
+});
+
+test("the check is told which stand-ins run, and only for products it started", () => {
+  const copy = copyWithStandIns();
+  const running = productsSection(copy, available, [
+    { id: "shop", address: "http://127.0.0.1:20099/", problem: null },
+  ]);
+  assert.match(running, /Stand-ins are switched on/);
+  assert.match(running, /the code host is a fake board/);
+  assert.doesNotMatch(productsSection(copy, available), /Stand-ins/);
+  assert.doesNotMatch(
+    productsSection(copy, available, [
+      { id: "shop", address: null, problem: "did not start" },
+    ]),
+    /Stand-ins/,
+  );
 });
 
 test("a copy whose factory cannot be read, or has no products, adds nothing", () => {

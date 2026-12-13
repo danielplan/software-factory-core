@@ -144,7 +144,8 @@ export function flowLayout(view: FlowView): FlowLayout {
 
 // Whether the builder can stop on this step and ask the owner: at once, or
 // once the rounds back are used up.
-export const asksOwner = (step: FlowStep) => step.fail !== null;
+export const asksOwner = (step: FlowStep) =>
+  step.fail !== null || step.asksWhen !== null;
 
 // What a step's failure does, in the order the panel says it.
 export function outcomesOf(
@@ -169,7 +170,10 @@ export function outcomesOf(
         },
       ]
     : [];
-  return [...fixers, ...fail];
+  const asks = step.asksWhen
+    ? [{ when: step.asksWhen, to: null, rounds: null }]
+    : [];
+  return [...fixers, ...fail, ...asks];
 }
 
 // The default line without the steps a team's line leaves out, and without
