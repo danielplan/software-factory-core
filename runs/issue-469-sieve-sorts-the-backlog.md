@@ -74,3 +74,49 @@ does not close the issue; the page offers it only for other signals.
 Everything in the plan is built and committed. Left for the feature check:
 look at Signals with Backlog issues on a connected board, and at Explorations
 without the Backlog list.
+
+## Result (feature check)
+
+It holds up. Checked in the running copy (server :4300 with the page built
+from this branch; the dev page on :5173 did not start for this copy, so the
+server served the built page instead).
+
+**What was built:** open issues in the Backlog are signals from the source
+`backlog`; a row says "Backlog · #N" with the issue's title, its text and a
+link to the issue; the Backlog list is gone from Explorations; Sieve's
+buttons act on the issues (tests); Done says what happened to the issue.
+
+**How to try it:** open Signals on a factory whose board is connected to a
+code host with open issues in Backlog: each shows as "Backlog · #N". Go
+through them, then Hand off / Add to #N / Explore / Later / Dismiss.
+
+![Signals with Backlog issues](factory/runs/issue-469-signals.png)
+![The same at a phone's width](factory/runs/issue-469-signals-phone.png)
+![Explorations without the Backlog list](factory/runs/issue-469-explorations.png)
+
+**Checked:**
+- Signals page: three made-up Backlog signals (written into the throwaway
+  demo project's signal files, as a bug, a request and an idea, one with a
+  long title and long text) show beside the other signals: source "Backlog ·
+  #N", type tag, title in bold, text under it clamped, link "Open issue #N".
+  Wide and at 390 px: nothing cut off or running over.
+- Explorations page: no Backlog list; the rest as before. Console: no
+  errors.
+- The card's unit tests (`backlog-signals`, `backlog-buttons`, `sort`,
+  `signals-view`): 26 pass.
+
+**Not tried live, and why:**
+- The demo project has no code host, so the board read (issues becoming
+  signals, leaving when moved or closed, issues in no column, stuck cards
+  left out) and the buttons' effect on a real board were only seen through
+  the tests with a made-up board.
+- Go through them needs Sieve's AI service (no key in this copy), so Hand
+  off / Add to / Explore / Dismiss and Done's rows were not clicked. The
+  owner tries them with their key on Kobble's own factory (:4330), which is
+  not reachable from this copy, as the card's Testing says.
+
+**Fixed while checking:** nothing.
+
+**Later:** a single-signal Dismiss on a Backlog signal does not close the
+issue (the page offers it only for other signals), as the refactor review
+noted.
