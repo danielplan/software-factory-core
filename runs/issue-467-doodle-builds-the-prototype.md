@@ -59,6 +59,68 @@ Tinker messages, `after-tinker.ts` follows up.
 4. Guide: "The prototype" section; docs and BLUEPRINT follow the code.
 5. Screens with the browser.
 
-## Handoff
+## Handoff (end of session 1)
 
-Nothing built yet (session 1 in progress).
+Done and committed (server source compiles: `npx tsc --noEmit` is clean for
+`packages/server/src` and core; the tests and the dashboard are not yet):
+
+- Rights: `turn-prompt.ts` `rightsFor` (Edit/Write only in the idea's copies
+  folder via `editFolder`, Bash with denies for the main checkout path and
+  `.env`, maker model/effort, 1 h limit); warm key now includes `editFolder`
+  and `deny` (core `warm.ts`). `doodleGuides()` reads `exploration-coach.md`
+  and the new `exploration-prototype.md` ("The prototype").
+- `prototype` tool: `prototype-tool.ts` (schema), `prototype-acts.ts` (words),
+  `makers.ts` (types), `prototypes.ts` (`start`, `variant`, `keep`, `choose`
+  for a person/the factory, `goBack`, `finish`, `pickUpCutOff`), `building.ts`
+  (screen + ready words), `finishing.ts` (commit/check at turn end, cut-off),
+  `workable.ts`, `looks.ts` `addressWhenUp`, `talks.ts` calls
+  `maker.finish(...)` after every Doodle turn, `told.ts` (Expert moments via
+  `expert.builtDone`), `routes.ts` `makersFor`.
+- Removed: Tinker's making/maker desk/maker tools/chat/after-tinker/cut-off,
+  `TestHolds` (a change while a persona tests is refused), the queue, the
+  `make` route, tools make_prototype/change_prototype/try_prototype/dig_deeper/
+  keep_variant/agree. `start-asker.ts` keeps the start-setup helper.
+- `hand_off` agrees the prototype on the board itself (`builtAct`).
+
+Next, in order:
+
+1. Server tests: fix what no longer compiles (`npx tsc --noEmit | grep
+packages/server/test`): cut-off, deeper (-> `keptIn`), doodle-tools
+   (`variantAct` -> `builtAct`), exploration-names/product-of-prototype
+   (`askFor` gone), exploration-versions, handing-off, main-catch-up (no
+   queue, no `inLine`), prototype-failures (`failedNote`/`madeNote` gone),
+   prototype-history, prototype-screen, prototype-start-setup, talk-steps
+   (`making.ts` gone), test-wait, tinker-chat (delete); `prototype-helpers.ts`
+   `tinker()` fake -> a helper that calls `prototypes.start(...)`, writes files
+   into the returned folder and calls `prototypes.finish(...)`. Then run the
+   explorations tests (`node --experimental-strip-types
+--test-isolation=none --test packages/server/test/<file>`), mind
+   worlds.test (the `make` route is gone) and exploration-guide tests.
+   New unit tests the card asks for: rights limited to the copy
+   (`rightsFor`), words sent during a build reach the running turn
+   (`Talk.heard` + fake `tell`), Stop ends it and what was made stays
+   (`finish` with no problem commits the copy).
+2. Situation switch: server route (`GET/POST /api/kobble/explorations/situation`
+   from `ExplorationWorlds.names()/world()/start()`), the exploration view
+   carries situations + current, dashboard switch on the prototype frame
+   (`board/prototype-states.tsx` and `prototype-switches.tsx` are the models).
+3. Dashboard: remove Tinker (`tinker-said.tsx`, `tinker-words.ts`,
+   `talk-messages.tsx`, `explorer-header`, kobold lists `lib/kobolds.ts`,
+   `components/meet/*`, `board/start-setup.tsx` wording, locales en/it/de
+   `explore.json`/`steps.json`/`expert.json`); Doodle's steps open while it
+   works; message box usable (sent shows "sent while working"); tests
+   `tinker-words.test.ts`, `meet-view.test.ts`. Old `from: "tinker"` messages
+   stay readable (core `conversation.ts`, `api.ts`, `talk-view.ts`).
+4. Docs follow: `docs/reference/features/explorations.md`, `prototypes.md`,
+   `docs/explanation/what-kobble-is.md`, a new decision (next free number in
+   `docs/decisions/`, index entry) for "Doodle builds the prototype itself",
+   `packages/server/BLUEPRINT`/dashboard blueprint if they name Tinker;
+   `npm run check:docs-follow`. Lessons via `record-learnings`.
+5. Screens with the browser (show me; mid-run steering; situation switch).
+6. Refactor pass, then `verify` once.
+
+Traps: `check-size` reads staged files (`git add -A` first); a file over its
+limit may not grow (prototypes.ts is at 396 of 397 lines). `.claude/skills/explore`
+and `.agents/skills/explore` are copies of `packages/skills/skills/explore`
+(copy after editing). Persisted data keeps `by: "tinker"` (company start) and
+`from: "tinker"` (old chat messages); nothing new writes them.
