@@ -147,7 +147,7 @@ export class Talk {
     this.changed();
   }
 
-  // A message by another member of the conversation (Tinker, at work
+  // A message by another member of the conversation (the Expert, at work
   // beside the coach). While the coach answers it comes after the answer
   // being written, so the answer reads first.
   post(message: CoachMessage): void {

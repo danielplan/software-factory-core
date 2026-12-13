@@ -93,3 +93,30 @@ card (`board-work.ts` over 300 lines, `connect-work.ts` `workFor` over 60).
 ## Refactor
 
 Reviewed the changed boundaries (the `prototype` tool and its acts, `prototypes.ts` with `finishing.ts`/`workable.ts`/`building.ts`, the turn rights, the kept steps, the dashboard's chat and board). Dead code was already taken out (knip is clean), the files stay under their limits, and the old Tinker data (`from: "tinker"`, `by: "tinker"`, `TinkerJob`) is kept on purpose so old conversations still read. No further change worth making; no behaviour changed.
+
+## Feature check (result)
+
+Checked by a checker that did not build it, in the running copy: the copy's server (the demo project on port 4300) serving the dashboard built with `npm run build` (the dev server of the page could not start: its port is used by a program from another folder). Doodle there is the demo's stand-in, not a real Claude.
+
+**It holds up.**
+
+How to try it: open an exploration (`/explore/X-1`), send "Show me how it looks, build the prototype", then, while Doodle works, send "make the button green", then press Stop.
+
+What I saw:
+
+- The prototype's frame on the board has the situation switch with the product's situations by name (An everyday evening, A first visit, Monday for a bakery); one click posts to `/api/kobble/explorations/situation` and the picked one is shown as chosen on every prototype of the exploration. ![the board with the situation switch](factory/runs/issue-467-board.png) ![A first visit picked](factory/runs/issue-467-situation.png)
+- "Show me" starts Doodle at once in the same chat; the message box stays open and the send button becomes Stop. ![Doodle working](factory/runs/issue-467-chat.png)
+- A message sent mid-run shows as sent in the chat, and Doodle's building steps ("Built the prototype", "Starting a prototype") show in its own message; the prototype appears on the board while the run goes. ![steering mid-run](factory/runs/issue-467-steer.png)
+- Stop ends the run, the step and the prototype it made stay, and the factory goes on to check that the prototype starts. ![after Stop](factory/runs/issue-467-stopped.png)
+- No "Passed on to Tinker…", no Tinker message, no Tinker word anywhere on the screen; no errors in the browser's console, no failed requests.
+- `doodle-builds.test.ts` (rights limited to the copy, words reach the running turn, Stop ends it) passes.
+
+Not tried live (the demo has no real Claude): that words typed mid-run really change the real prototype's code within seconds, that Claude Code's Edit/Write/Bash rules refuse the product's main checkout, the three languages on screen (only English was looked at), and a real prototype app running under the situation switch (the demo's prototype cannot start an app). The owner tries these with their key: "show me", then "make the button green" mid-run, then the situation switch on the running prototype.
+
+### Fixed while checking
+
+- Two comments that still named Tinker (`coach/talk.ts` `post`, `prototypes/start-errors.ts` `whyOf`).
+
+### Later
+
+- Old conversations keep `from: "tinker"` messages and `TinkerJob` on purpose (so they still read); remove when no exploration has them.
