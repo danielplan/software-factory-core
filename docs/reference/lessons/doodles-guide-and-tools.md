@@ -20,3 +20,18 @@
   expressions with lazy parts, which the lint rule on backtracking refuses
   (`drawing-html.ts`). In a test, the pretend Claude strips `<word>` out of
   tool input, so write `<script type='text/javascript'>` to check a script.
+
+- **A new tool needs words for its step.** The chat shows each tool Doodle
+  uses as a line named by the tool (`steps.json`, in every language); a tool
+  with no entry shows as "Used a tool". The 13 new tools shipped without
+  some of them until the review found it. Keep: when a tool is added or
+  renamed, add its step words in the same commit, and keep the old names so
+  chats kept from before still read well. The step words have a file of their
+  own, as the area's file was at its size limit.
+
+- **Moving to fewer tools is moving every test that named the old ones.**
+  Tests call tools by name through the pretend Claude, and a call to a tool
+  that is gone does not fail at once: one test hung for a minute. Keep:
+  search the tests for the old names first, and when a test file grows
+  past its size limit, move a whole test with its own header into a file of
+  its own (`exploration-ask-rules.test.ts`).

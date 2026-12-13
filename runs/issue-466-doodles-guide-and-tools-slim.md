@@ -74,6 +74,14 @@ prompt into `in-window.ts`; three test files that grew were split.
 `board-work.ts` (305 lines) and `connect-work.ts` (`workFor`, 61 lines) in
 the factory's builder are over the lint limits on main; not touched here.
 
+## Knowledge base
+
+Decision 0077 (supersedes 0075); updated the drawings, what-you-will-get,
+explorations, expert-does and kobolds pages; the lessons page
+`docs/reference/lessons/doodles-guide-and-tools.md` holds what this run taught
+(rules in the tools, drawings as untrusted code, step words for new tools,
+tests that name old tools).
+
 ## Later
 
 - Measuring three exploration starts before and after needs a real Claude
@@ -128,3 +136,9 @@ Nothing needed changing.
 
 - A product's own design tokens are not wired into the drawing frame yet (the
   page's defaults are used), as the decisions above say.
+- Wire the product's own design tokens into the drawing frame (it uses the
+  dashboard's defaults today).
+- #467 brings the full "The prototype" section of the guide and the
+  prototype tools; the guide's short paragraph on Tinker goes then.
+- Suggestion for the factory core: the lessons in
+  `doodles-guide-and-tools.md` hold for any company (they name none).
