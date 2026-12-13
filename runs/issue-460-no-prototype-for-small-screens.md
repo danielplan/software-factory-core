@@ -37,6 +37,17 @@ hand-off refusal telling the team to "tell Doodle which one".
   `explorations-drawings.test.ts` (heading).
 - Docs: `explorations.md` and `prototypes.md` rules, no growth in words.
 
+## Refactor review
+
+Reviewed the diff against its callers. One gap: the coach guide tells Doodle to
+put the "which prototype" question through `ask`, but the tool's description
+allowed only two uses and said never to ask what the plan decides. Its
+description (`ask-tool.ts`) now names this third use, written as joined
+sentences (the old line was 1,449 characters, past the limit). No behaviour
+change. Not changed: the `ask` tool takes 2 to 4 answers, so a board with four
+prototypes plus "None" would not fit in one question (boards keep four at most,
+so it fits unless variants are listed too).
+
 ## What a company has to do
 
 Nothing: guides and server come in one release. No migration.
