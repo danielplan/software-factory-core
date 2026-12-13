@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.15.33",
+      "date": "2026-12-13",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Pages have normal addresses.",
+            "text": "Every page now opens at a normal address, such as /explore/X-17 or /build, and the address bar no longer shows a #. Old links with a # open Home, so update any saved links; an address with no page behind it says so and offers a way back."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ways are picked on the board.",
+            "text": "Doodle opens an exploration with two or three ways side by side, shown as screens, rules or a storyboard, whichever fits. Pick this way decides it, the other ways fold away as Not picked, and Doodle asks one question at a time."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle builds the prototype in the same chat.",
+            "text": "Doodle now builds the prototype itself, in the exploration's own chat, instead of handing it to another kobold."
+          },
+          {
+            "kind": "Changed",
+            "title": "Small screens need no prototype.",
+            "text": "A small screen can be shown and handed off without building a prototype first."
+          },
+          {
+            "kind": "New",
+            "title": "Each factory names its design pages.",
+            "text": "The factory settings take a design list: the pages that describe the product's look and the style files with its colours and sizes. Doodle reads them at every turn; without a list, it finds design pages in the usual places in the knowledge base."
+          },
+          {
+            "kind": "New",
+            "title": "Backlog issues become signals.",
+            "text": "Open issues in the board's Backlog, or in no column, now show up in Signals, where Sieve sorts them like any other signal."
+          },
+          {
+            "kind": "Changed",
+            "title": "The feature check clicks through the product.",
+            "text": "Before trying a feature, the check writes a few journeys from the card, such as wrong input, going back or reloading midway. It walks each one to the end and looks for errors on the screen and behind it."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Le pagine hanno indirizzi normali.",
+            "text": "Ogni pagina ora si apre a un indirizzo normale, come /explore/X-17 o /build, e la barra degli indirizzi non mostra più un #. I vecchi link con un # aprono la Home, quindi aggiorna i link salvati; un indirizzo senza pagina lo dice e offre un modo per tornare indietro."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le strade si scelgono sulla lavagna.",
+            "text": "Doodle apre un'esplorazione con due o tre strade affiancate, mostrate come schermate, regole o uno storyboard, a seconda di cosa le mostra meglio. Scegli questa strada decide, le altre si richiudono come Non scelte, e Doodle fa una domanda alla volta."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle costruisce il prototipo nella stessa chat.",
+            "text": "Doodle ora costruisce il prototipo da solo, nella chat dell'esplorazione, invece di passarlo a un altro coboldo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schermate piccole non hanno bisogno di un prototipo.",
+            "text": "Una schermata piccola si può mostrare e passare avanti senza costruire prima un prototipo."
+          },
+          {
+            "kind": "New",
+            "title": "Ogni fabbrica indica le sue pagine di design.",
+            "text": "Le impostazioni della fabbrica accettano un elenco design: le pagine che descrivono l'aspetto del prodotto e i file di stile con i suoi colori e le sue misure. Doodle le legge a ogni turno; senza elenco, trova le pagine di design nei posti abituali della base di conoscenza."
+          },
+          {
+            "kind": "New",
+            "title": "Le issue del Backlog diventano segnali.",
+            "text": "Le issue aperte nel Backlog della lavagna, o in nessuna colonna, ora compaiono in Segnali, dove Sieve le smista come qualsiasi altro segnale."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il controllo della funzione clicca attraverso il prodotto.",
+            "text": "Prima di provare una funzione, il controllo scrive alcuni percorsi dalla scheda, come un dato sbagliato, tornare indietro o ricaricare a metà. Percorre ciascuno fino in fondo e cerca errori sullo schermo e dietro di esso."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Seiten haben normale Adressen.",
+            "text": "Jede Seite öffnet sich jetzt unter einer normalen Adresse wie /explore/X-17 oder /build, und die Adressleiste zeigt kein # mehr. Alte Links mit einem # öffnen die Startseite, also passt gespeicherte Links an; eine Adresse ohne Seite sagt das und bietet einen Weg zurück."
+          },
+          {
+            "kind": "Changed",
+            "title": "Wege werden auf der Tafel gewählt.",
+            "text": "Doodle beginnt eine Erkundung mit zwei oder drei Wegen nebeneinander, als Bildschirme, Regeln oder Storyboard, je nachdem, was sie am besten zeigt. Diesen Weg wählen entscheidet, die anderen Wege klappen als Nicht gewählt zu, und Doodle stellt eine Frage nach der anderen."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle baut den Prototyp im selben Chat.",
+            "text": "Doodle baut den Prototyp jetzt selbst, im Chat der Erkundung, statt ihn an einen anderen Kobold weiterzugeben."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kleine Bildschirme brauchen keinen Prototyp.",
+            "text": "Ein kleiner Bildschirm kann gezeigt und übergeben werden, ohne vorher einen Prototyp zu bauen."
+          },
+          {
+            "kind": "New",
+            "title": "Jede Fabrik nennt ihre Design-Seiten.",
+            "text": "Die Einstellungen der Fabrik nehmen eine Design-Liste: die Seiten, die das Aussehen des Produkts beschreiben, und die Stildateien mit seinen Farben und Größen. Doodle liest sie bei jedem Zug; ohne Liste findet es Design-Seiten an den üblichen Stellen der Wissensbasis."
+          },
+          {
+            "kind": "New",
+            "title": "Issues im Backlog werden zu Signalen.",
+            "text": "Offene Issues im Backlog der Tafel, oder in keiner Spalte, erscheinen jetzt unter Signale, wo Sieve sie wie jedes andere Signal sortiert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Funktionsprüfung klickt sich durch das Produkt.",
+            "text": "Bevor sie eine Funktion ausprobiert, schreibt die Prüfung einige Wege aus der Karte, etwa falsche Eingaben, Zurückgehen oder Neuladen mittendrin. Sie geht jeden bis zum Ende und sucht nach Fehlern auf dem Bildschirm und dahinter."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.32",
       "date": "2026-12-12",
       "notes": {
