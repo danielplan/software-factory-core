@@ -62,3 +62,42 @@ still said the check "tries" the feature; it now says what it does.
 
 Later: `standInsOf` and `copyParts` each read the factory; fine for one prompt and
 one start, worth sharing if a third caller appears.
+
+## Result (feature check)
+
+**Could not test: the feature's main flow was not clicked through, so this is not "holds up".**
+
+What I could not do and why:
+
+- The factory started no screen I can reach. My prompt lists Kobble's server
+  without an address, and Kobble's page was not started (address 5173 is used
+  by a program from another folder). Any address I might guess is not this
+  copy's, so I did not open one. The only screen this card changes, the step
+  panel in "How it builds" (it now lists "couldn't test" as a way the check ends),
+  was therefore not seen.
+- The card's own live test (re-run the check on #469's branch and click Hand
+  off / Dismiss against stand-ins) cannot run: Kobble's own `product.json`
+  declares no `standIns` yet (the builder says so under "Not done"). Without a
+  stand-in the flow behind it cannot be clicked through.
+- No journeys were walked, so there is no Journeys list and no screenshot.
+
+What I did instead (this is reading and tests, not use):
+
+- Read the card, this run file and the branch's changes (skills, core
+  `standIns` and `asksWhen`, server `copyParts`/`standInsOf`/prompt, dashboard
+  step panel, docs).
+- Ran the tests near the change: `builder-check-blocked`, `copy-products`,
+  `flow-view`, `flow-layout` and the core `factory` test: 26 of 26 pass. They
+  cover a "couldn't test" check stopping the card for the owner, stand-ins on in
+  the check's products and off elsewhere, and the prompt naming the running
+  stand-ins.
+
+What would make it testable:
+
+- A free address 5173 (or a page start on another port) and the server's
+  address in the prompt, to look at the step panel; and
+- Kobble's `product.json` declaring `standIns` (a switch for pretend AI answers
+  and a fake board in the demo server), to click Hand off / Dismiss on #469.
+
+Not tried live (needs the owner): nothing here needs a payment or an outside
+account; all of the above is a matter of the copy's setup.
