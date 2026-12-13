@@ -10,12 +10,7 @@
     "react-web-app",
     "other-code"
   ],
-  "design": [
-    "docs/reference/design-system.md",
-    "docs/reference/design-values.md",
-    "packages/dashboard/src/index.css"
-  ],
-  "core": "0.15.32",
+  "core": "0.15.33",
   "products": [
     "packages/dashboard",
     "packages/server"
@@ -24,6 +19,11 @@
     "start": "node \"$FACTORY_PROJECT/scripts/kobble-prototype.mjs\"",
     "demo": "examples/acme"
   },
+  "design": [
+    "docs/reference/design-system.md",
+    "docs/reference/design-values.md",
+    "packages/dashboard/src/index.css"
+  ],
   "release": {
     "after": "npm ci --no-audit --no-fund && npm run release -- --push"
   }
