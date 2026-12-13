@@ -71,3 +71,37 @@ that is a defect or worth its risk here.
   400 for `Asked`) beside the core's `refused.ts`; they could share one when
   that surface is next changed.
 - `reach.test.ts` still writes a phone link with a `#` (harmless).
+
+## Result
+
+Checked in the running page (the example company, `http://127.0.0.1:5173/`)
+against the card; it holds up. No change needed.
+
+**Tried**
+- Sidebar links are normal addresses (`/home`, `/explore`, `/build`,
+  `/personas`, …); clicking an exploration opens `/explore/X-1`; typing or
+  reloading that address and going back both land on the right page.
+- `/explore/X-999` and `/personas/nobody` (a thing that is gone), `/nothing/here`
+  (unknown): "There's no page at …" with "The link may be wrong." and a
+  **Go to Home** button that leads to `/`. `/team/ghost` (a removed
+  extension's page) says "The extension that brought this page is gone."
+- An old `/#/explore/X-1` opens Home, not forwarded.
+- No link in the page's anchors has a `#`.
+- Tests: `routes.test.ts` and `page-addresses.test.ts` pass (10 of 10).
+
+**Screenshots**: `issue-459-home.png`, `issue-459-explore-list.png`,
+`issue-459-explore-open.png`, `issue-459-unknown.png` (caught while the
+screen fades in), `issue-459-persona-gone.png`, `issue-459-gone.png`.
+
+**Not tried**: a phone's width, the other languages on screen (the words are in
+all three catalogues), and the factory's own links in Sprocket/phone/code-host
+cards (their tests cover the addresses; no live card to open).
+
+### Later
+- On an old `/#/explore/X-1` link the address bar keeps the `#` while Home
+  shows, until the person clicks anything; not forwarding was the plan.
+- A gone exploration's no-page screen has no sidebar, because the exploration
+  page is full screen by design; Go to Home is the way out, as the card says.
+- The browser console shows a "button inside a button" warning from
+  Sprocket's bar (`Ask anything` with the face button); it is not in this
+  branch's changes.
