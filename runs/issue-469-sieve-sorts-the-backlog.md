@@ -41,6 +41,26 @@ an unfinished hand-off are not signals. The Backlog list in Explorations goes.
 - An issue an exploration is linked to (issue, work or part cards) is not a
   signal: it is explored already (as the Backlog list used to hide it).
 
+## Checks
+
+- `backlog-signals.test.ts` (4): issues become signals once (stuck, unfinished,
+  finished work and explored issues are not); an issue that moves or closes
+  takes its signal; an unreadable board changes nothing; never "already" fixed
+  in itself.
+- `backlog-buttons.test.ts` (5): Hand off moves the same issue (no new card);
+  several issues, the oldest kept, the others closed with "Moved into #N";
+  Add to #N; Dismiss with the line (and a board that cannot close); Explore
+  links the oldest issue.
+- `signals-view.test.ts`: the issue's words. Near tests of the server and core
+  that touch signals or explorations pass (278 tests); type check, lint of the
+  changed files, knip, borders and the docs check pass.
+- Not checked: on screen. The sandbox refused to start the app detached, so
+  no screenshots were taken (the feature check looks at it). Nothing was run
+  against a real GitHub board: the board calls (`writePlan`, `move`,
+  `comment`, `close`) are the existing ones, called through fakes in the tests.
+
 ## Handoff
 
-Nothing built yet beyond the core records.
+Everything in the plan is built and committed. Left for the feature check:
+look at Signals with Backlog issues on a connected board, and at Explorations
+without the Backlog list.
