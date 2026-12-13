@@ -95,5 +95,15 @@
   it reformats others
   ([card 445](../../../runs/issue-445-builder-status-on-cards.md)).
 
+- **An address is written in many places, so changing its shape touches
+  them all.** Moving the page from `#explore/X-1` to `/explore/X-1` meant
+  the router, Home's links, Sprocket's moves, the server's messages (links in
+  Markdown text) and the docs. Keep: write a page's address from one helper
+  (`packages/dashboard/src/lib/routes.ts`) where code can, and look for the
+  old shape with a search for `#` in strings, not only in the router. A thing
+  that is gone answers 404 (`NotFound`), not 409, so the page can tell "no
+  page here" from a real problem
+  ([card 459](../../../runs/issue-459-normal-page-addresses.md)).
+
 The builder's and the checks' lessons are in
 [the builder and its checks](the-builder-and-its-checks.md).
