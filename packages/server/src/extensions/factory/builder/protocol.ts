@@ -74,12 +74,29 @@ export function readNote(body: string): Note | null {
     : null;
 }
 
-// A pause's end, written in its comment: <!-- software-factory:until <ISO> -->.
+// A pause's end and its reason, written in its comment:
+// <!-- software-factory:until <ISO> --> and
+// <!-- software-factory:reason <reason> -->.
 const UNTIL = /<!-- software-factory:until (\S+) -->/;
+const REASON = /<!-- software-factory:reason (\S+) -->/;
 
-export function pausedComment(text: string, until: Date): string {
+// Why a card pauses: Claude's usage limit and GitHub's hourly limit stop
+// every card, GitHub too slow to answer only its own.
+export const PAUSE_REASONS = [
+  "usage-limit",
+  "github-slow",
+  "github-limit",
+] as const;
+export type PauseReason = (typeof PAUSE_REASONS)[number];
+
+export function pausedComment(
+  text: string,
+  until: Date,
+  reason?: PauseReason,
+): string {
+  const why = reason ? `\n<!-- software-factory:reason ${reason} -->` : "";
   return markComment(
-    `${text.trimEnd()}\n\n<!-- software-factory:until ${until.toISOString()} -->`,
+    `${text.trimEnd()}\n\n<!-- software-factory:until ${until.toISOString()} -->${why}`,
     "paused",
   );
 }
@@ -88,6 +105,14 @@ export function untilOf(body: string): Date | null {
   const found = UNTIL.exec(body)?.[1];
   const date = found ? new Date(found) : null;
   return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+// The reason a pause says; none in a pause written before it was kept.
+export function reasonOf(body: string): PauseReason | null {
+  const found = REASON.exec(body)?.[1];
+  return (PAUSE_REASONS as readonly string[]).includes(found ?? "")
+    ? (found as PauseReason)
+    : null;
 }
 
 // Where a card's branch is open by hand, written in the by-hand note:
@@ -181,7 +206,9 @@ export function isFactory(body: string): boolean {
 export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
-  return withoutAsk(text.replace(UNTIL, "").replace(HELD_IN, "")).trimEnd();
+  return withoutAsk(
+    text.replace(UNTIL, "").replace(REASON, "").replace(HELD_IN, ""),
+  ).trimEnd();
 }
 
 // The answer and its last line's status ("STATUS: done"); no status when

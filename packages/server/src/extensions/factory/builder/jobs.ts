@@ -40,7 +40,7 @@ import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { turnBrowser, withScreenshots } from "./copy-products.ts";
-import { markComment, type Note, pausedComment } from "./protocol.ts";
+import { markComment, type Note } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
@@ -155,7 +155,7 @@ export class Jobs {
       // Over GitHub's limit the note may not get through: the card carries
       // on all the same once the pause ends (its last note is "started").
       await this.options.cards
-        .comment(card.number, pausedComment(error.text, error.until))
+        .comment(card.number, error.comment())
         .catch(() => undefined);
       return { pause };
     } finally {

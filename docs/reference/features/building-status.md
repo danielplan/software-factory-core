@@ -13,14 +13,14 @@ Hovering shows the whole sentence: since when, and the last sign of life.
 Cards in To do, Review and Done have no sign. The words always say it, so
 the sign reads without the colour.
 
-| Sign                      | When                                                             | Tint  |
-| ------------------------- | ---------------------------------------------------------------- | ----- |
-| **Building · \<step\>**   | the builder works (Implement 2/3 is its second session of three) | blue  |
-| **Asks you**              | a question waits for the owner                                   | amber |
-| **Paused until \<time\>** | Claude's usage limit; it carries on by itself                    | amber |
-| **Held**                  | the owner paused it (Resume, or Back to To do)                   | grey  |
-| **Stuck**                 | it stopped and needs the owner, while still in Building          | red   |
-| **No sign**               | built on another computer, no sign of life for 30 minutes        | amber |
+| Sign                       | When                                                                                                                     | Tint  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **Building · \<step\>**    | the builder works (Implement 2/3 is its second session of three)                                                         | blue  |
+| **Asks you**               | a question waits for the owner                                                                                           | amber |
+| **Paused: \<reason\> · …** | Claude's usage limit, GitHub's hourly limit or GitHub too slow, and when it carries on by itself (Carry on now: at once) | amber |
+| **Held**                   | the owner paused it (Resume, or Back to To do)                                                                           | grey  |
+| **Stuck**                  | it stopped and needs the owner, while still in Building                                                                  | red   |
+| **No sign**                | built on another computer, no sign of life for 30 minutes                                                                | amber |
 
 ## How it works
 

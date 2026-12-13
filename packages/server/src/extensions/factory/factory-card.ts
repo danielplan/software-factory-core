@@ -7,7 +7,13 @@ import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
 import { branchOf, type Cards } from "../../cards/cards.ts";
 import { withoutStatus } from "./builder/build-status.ts";
-import { type Note, readNote, stripMarker } from "./builder/protocol.ts";
+import { waitingPause } from "./builder/decide.ts";
+import {
+  type Note,
+  type PauseReason,
+  readNote,
+  stripMarker,
+} from "./builder/protocol.ts";
 import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
@@ -37,6 +43,10 @@ export type CardPanel = {
   plan: string | null;
   // Where the work is, in a line, from the factory's last note.
   status: string;
+  // Waiting for a pause to end (Claude's usage limit, GitHub's): when it
+  // carries on by itself and why (none in a pause written before the
+  // reason was kept); null when it does not wait.
+  pause: { until: string; reason: PauseReason | null } | null;
   said: {
     by: "factory" | "person";
     author: string;
@@ -70,7 +80,7 @@ const STATUS: Partial<Record<Note, string>> = {
   "checks-failed": "Built, but some checks still fail",
   "out-of-sessions":
     "Not finished after its sessions: continue to give it more",
-  paused: "Paused: Claude's usage limit; it carries on by itself",
+  paused: "Paused; it carries on by itself",
   held: "Paused by you: resume it, or put it back in To do",
 };
 
@@ -181,6 +191,7 @@ function panelOf(
     about,
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),
+    pause: pauseShown(card, comments),
     said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,
@@ -197,4 +208,15 @@ function panelOf(
         }
       : null,
   };
+}
+
+function pauseShown(
+  card: CardDetail,
+  comments: CardDetail["comments"],
+): CardPanel["pause"] {
+  const pause =
+    card.stage === "doing" ? waitingPause(comments, new Date()) : null;
+  return pause
+    ? { until: pause.until.toISOString(), reason: pause.reason }
+    : null;
 }

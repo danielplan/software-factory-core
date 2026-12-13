@@ -97,6 +97,12 @@ export const cardPanelSchema = z.object({
   about: z.string(),
   plan: z.string().nullable(),
   status: z.string(),
+  pause: z
+    .object({
+      until: z.string(),
+      reason: z.enum(["usage-limit", "github-slow", "github-limit"]).nullable(),
+    })
+    .nullable(),
   said: z.array(
     z.object({
       by: z.enum(["factory", "person"]),

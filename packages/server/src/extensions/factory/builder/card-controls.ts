@@ -1,7 +1,7 @@
 // The owner's controls on one card from the Factory page, with no terminal
 // and no GitHub: Pause, Resume and Back to To do on a card that is building
-// (holds.ts); Take it back and Close card on a stuck one. Take it back is
-// for a card whose branch is open by hand in a copy outside the factory's
+// (holds.ts), Carry on now on one that waits for a pause to end; Take it
+// back and Close card on a stuck one. Take it back is for a card whose branch is open by hand in a copy outside the factory's
 // (by-hand.ts): that copy, when it has nothing uncommitted, is detached at
 // its commit, as the factory does with its own copies (core free-branch.ts),
 // so its commits stay on the branch and the builder carries on from them.
@@ -16,12 +16,14 @@ import { branchOf, type Cards } from "../../../cards/cards.ts";
 import { Refused } from "../../../refused.ts";
 import {
   BACK_ASK,
+  CARRY_ON_ASK,
   heldNow,
   heldText,
   type Holds,
   RESUME_ASK,
 } from "./holds.ts";
 import { withoutStatus } from "./build-status.ts";
+import { waitingPause } from "./decide.ts";
 import { heldInOf, markComment, readNote } from "./protocol.ts";
 
 const TAKE_BACK_ASK =
@@ -33,17 +35,25 @@ const CLOSED = {
 
 export type CloseWhy = keyof typeof CLOSED;
 
+// The board's work: read again after a control, and the factory's shared
+// wait (Carry on now ends it).
+type Board = { refresh(): Promise<void>; wait: { clear(): void } };
 type Thread = readonly { body: string }[];
 
 export class CardControls {
   private readonly cards: Cards;
   private readonly holds: Holds;
-  private readonly changed: () => void;
+  private readonly board: Board;
 
-  constructor(cards: Cards, holds: Holds, changed: () => void) {
+  constructor(cards: Cards, holds: Holds, board: Board) {
     this.cards = cards;
     this.holds = holds;
-    this.changed = changed;
+    this.board = board;
+  }
+
+  // The board is read again after each control.
+  private changed(): void {
+    void this.board.refresh();
   }
 
   // Pause: the job on it stops at its next safe point (pausing); a card in
@@ -70,6 +80,19 @@ export class CardControls {
   async resume(number: number): Promise<void> {
     await this.pausedOrRefuse(number);
     await this.cards.comment(number, RESUME_ASK);
+    this.changed();
+  }
+
+  // Carry on now: a card that waits for its pause to end (Claude's limit,
+  // GitHub's) tries again at once. The owner's word ends its pause, and the
+  // wait every card shares ends too, or it would still hold them all.
+  async carryOn(number: number): Promise<void> {
+    const card = await this.cards.show(number);
+    const thread = withoutStatus(card.comments);
+    if (card.stage !== "doing" || !waitingPause(thread, new Date()))
+      throw new Refused(`#${String(number)} is not paused.`);
+    await this.cards.comment(number, CARRY_ON_ASK);
+    this.board.wait.clear();
     this.changed();
   }
 

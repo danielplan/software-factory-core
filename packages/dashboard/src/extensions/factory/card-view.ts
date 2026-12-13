@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 
 import type { CardPanel } from "../../api/schemas/factory.ts";
 import { ENGLISH } from "../../i18n/messages.ts";
+import { pauseLine } from "./sign-look.ts";
 
 export type Said = CardPanel["said"][number];
 
@@ -154,6 +155,8 @@ type Card = {
   // Whether the card carries an agreed plan.
   planned: boolean;
   said: Said[];
+  // Waiting for a pause to end, from the server's reading of the thread.
+  pause?: CardPanel["pause"];
 };
 
 // The factory's last note on a card, and whether the owner wrote after it.
@@ -170,6 +173,17 @@ function lastNoteOf(said: Said[]): { note: string | null; answered: boolean } {
 export function isHeld(said: Said[]): boolean {
   const { note, answered } = lastNoteOf(said);
   return note === "held" && !answered;
+}
+
+// Which control a building card has: Resume and Back to To do when the
+// owner paused it, Carry on now while it waits for a pause to end, else
+// Pause.
+export function controlsOf(
+  panel: Pick<CardPanel, "building" | "pause" | "said">,
+): "none" | "held" | "paused" | "running" {
+  if (!panel.building) return "none";
+  if (isHeld(panel.said)) return "held";
+  return panel.pause ? "paused" : "running";
 }
 
 // Building: which session of the builder's it is in, or paused by the
@@ -215,6 +229,11 @@ export function statusOf(
   card: Card,
   m: TFunction = ENGLISH,
 ): { words: string; where: Where } {
+  if (card.pause && card.building)
+    return {
+      words: pauseLine(card.pause, m),
+      where: "other",
+    };
   const [key, where, params] = choose(card);
   return { words: m(`factory.status.${key}`, params), where };
 }

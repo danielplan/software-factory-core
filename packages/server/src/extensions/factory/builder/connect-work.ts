@@ -169,9 +169,7 @@ export function workFor(settings: WorkSettings):
     ...builderSwitchIn(copies),
     ...(waiting ? { waiting } : {}),
   });
-  const controls = new CardControls(found.cards, jobs.holds, () => {
-    void work.refresh();
-  });
+  const controls = new CardControls(found.cards, jobs.holds, work);
   return { work, repository: found.repository, codeHost, controls };
 }
 

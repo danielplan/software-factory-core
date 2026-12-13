@@ -10,6 +10,7 @@ export const buildSignSchema = z.object({
   step: z.string().nullable(),
   session: z.object({ n: z.number(), of: z.number() }).nullable(),
   until: z.string().nullable(),
+  reason: z.enum(["usage-limit", "github-slow", "github-limit"]).nullable(),
   here: z.boolean(),
   computer: z.string().nullable(),
   account: z.string().nullable(),

@@ -22,8 +22,10 @@ import {
   type Ask,
   NOTES,
   type Note,
+  type PauseReason,
   heldInOf,
   readAsk,
+  reasonOf,
   readNote,
   stripMarker,
   untilOf,
@@ -144,15 +146,26 @@ function look(
   lookInStage(card, found);
 }
 
-// Paused by Claude's usage limit: the card waits until it resets, unless
-// the owner wrote since.
+// Paused (Claude's usage limit, GitHub's limit, GitHub too slow): the card
+// waits until it resets, unless the owner wrote since.
 export function pausedAt(card: BoardCard, now: Date): boolean {
-  const last = card.thread.findLast((m) => readNote(m.body) === "paused");
-  if (!last || ownerSpokeAfter(card.thread, ["paused"])) return false;
+  return waitingPause(card.thread, now) !== null;
+}
+
+// The pause a card waits in, with when it ends and why (none in a pause
+// written before the reason was kept); null when it does not wait.
+export function waitingPause(
+  thread: readonly { body: string }[],
+  now: Date,
+): { until: Date; reason: PauseReason | null } | null {
+  const last = thread.findLast((m) => readNote(m.body) === "paused");
+  if (!last || ownerSpokeAfter(thread, ["paused"])) return null;
   const until = untilOf(last.body);
-  const later = card.thread.slice(card.thread.indexOf(last) + 1);
+  const later = thread.slice(thread.indexOf(last) + 1);
   const resumed = later.some((m) => readNote(m.body) !== null);
-  return !resumed && until !== null && until.getTime() > now.getTime();
+  if (resumed || until === null || until.getTime() <= now.getTime())
+    return null;
+  return { until, reason: reasonOf(last.body) };
 }
 
 // Every note but a pause, which only says the factory waits.
@@ -304,7 +317,7 @@ function waitsForAnswer(card: BoardCard): boolean {
 // The owner wrote after the factory's last note of these kinds (or wrote
 // anything, when there is none yet).
 export function ownerSpokeAfter(
-  thread: Message[],
+  thread: readonly { body: string }[],
   kinds: readonly Note[],
 ): boolean {
   const last = thread.findLastIndex((m) => {
