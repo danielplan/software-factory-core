@@ -156,3 +156,12 @@ Fixed while checking: nothing.
 
 Later: when #466 lands, pass the tokens to the frame and take the on-screen
 check of the card.
+
+## Knowledge base (record-learnings)
+
+- Lesson in `docs/reference/lessons/the-builder-and-its-checks.md`: undo a
+  file from the branch's base, not from `main`; new code for a file that
+  cannot grow goes in a file of its own.
+- The design pages are on `docs/reference/factory-folder.md` and
+  `docs/reference/features/drawings.md` (done in the build). The frame's use of
+  the tokens is for card #466 to record when it lands.
