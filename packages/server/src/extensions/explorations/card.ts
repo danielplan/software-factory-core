@@ -1,5 +1,5 @@
 // The plan card of an exploration: the kobold writes it while the team
-// talks (its `write_card` and `estimate_card` tools), one part of the plan
+// talks (its `plan` tool), one part of the plan
 // at a time (product, UI/UX, tech, testing), each line agreed or proposed
 // (with why). What is still missing is its agenda: the kobold reads it with
 // the board every turn. The team agrees to a proposed line or questions any

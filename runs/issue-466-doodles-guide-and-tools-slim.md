@@ -35,7 +35,33 @@ world-tools, drawings, page, concept, idea, expert, hand-off, arrange) and
 
 ## Decisions
 
-(filled in as the build goes)
+- Drawings in HTML: a frame with `sandbox="allow-same-origin"` (no script)
+  and a content policy that blocks the network; its height follows the
+  content; its width is fixed at 480 on the board. The page's own design
+  tokens are the default ones; a product's own are not wired in yet.
+- The question box's "asked last" is kept by refusing board, plan and page
+  tools after an `ask` in the same turn; one ask per answer.
+- The ready card's Hand off sends a plain message ("Hand it off.") so Doodle
+  hands off in its next turn; there is no separate confirm.
+- The notes, concepts and `picture_card` tools are gone; the old things still
+  render, and the plan's board drawings go into the spec.
+- Old explorations keep their old cards (confirm, result, shapes marks); they
+  show as they were.
+
+## What a company has to do
+
+Nothing: the guide, tools and page ship together.
+
+## Refactor review
+
+`talks.ts` kept under its size limit by moving the board act into
+`talk-things.ts`, the saving of a talk into `talk-view.ts` and the first
+prompt into `in-window.ts`; three test files that grew were split.
+
+## Noticed
+
+`board-work.ts` (305 lines) and `connect-work.ts` (`workFor`, 61 lines) in
+the factory's builder are over the lint limits on main; not touched here.
 
 ## Later
 

@@ -20,3 +20,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's
   own that are not notes, what the board read keeps in its cache.
+- [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
+  tools, not the guide; a drawing is untrusted code.

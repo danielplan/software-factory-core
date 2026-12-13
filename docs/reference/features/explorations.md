@@ -77,11 +77,14 @@ twice; the guide says to point at that exploration instead.
 Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
-the board's tools: look at the board, add notes, diagrams and choices,
-change and remove things, link them, group them under a topic, point at
-one, mark the prototype to build (with the variant it names, or else the
-one shown), choose an option, and park another idea as an exploration of
-its own. It also puts **web pages** on the board (`add_web_page`): a link
+a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
+`draw` (HTML, Mermaid or a page; the same id draws it again), `choice` (one
+open choice at a time, two or three ways, each with what it means), `decide`,
+`remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
+`name_exploration`, `ask`, `call_expert`, `add_exploration` (park another
+idea as an exploration of its own), `plan`, `world`, `change_world` and
+`hand_off`; the prototype tools stay as they were. The tools hold the limits
+and refuse in a sentence. It also puts **web pages** on the board (`add_web_page`): a link
 card with the page's address and a short line on what to look at there
 (a competitor's prices, a service's offer), drawn as a card the layout
 places; the page is read and photographed in the background, as a
@@ -165,13 +168,13 @@ decided it) or **proposed** by Doodle, with why. Each part shows how far it is: 
 far, or not talked about yet; the Explorations list shows the same three
 marks on each exploration.
 
-- Doodle writes it with `write_card` (a part at a time: lines added,
-  changed by id, removed), reads `past_builds` and gives `estimate_card`
-  (and, over the team's limit, two to five parts). Its instructions show
+- Doodle writes it with `plan` (lines as `decided` or `proposed` with why,
+  a part at a time; its answer carries the past builds and the team's
+  limit when it estimates; over the limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
-- Each part explains itself with up to three **pictures**, Mermaid
-  diagrams Doodle draws with `picture_card`: how the pieces of the
+- Each part explains itself with **pictures**, the drawings Doodle puts on
+  the board (its spec carries them): how the pieces of the
   concept connect (Product), how the screens connect (UI/UX), which parts talk to which,
   what happens in order and the data kept (Tech). Its instructions say
   which parts have a few lines and no picture yet.
@@ -230,7 +233,7 @@ and under it says what the value shown means; `amount-scale.ts`). Each
 answer is kept on the board as it is given (an `answer` act); the card's
 **Submit** says it in the conversation (it waits for an answer; a slider
 not moved gives the value it starts on). Doodle records an answer given in
-words with `answer_choice`. Changing how a choice is answered clears its
+words with `decide`. Changing how a choice is answered clears its
 answers.
 
 ## What Doodle did, in the chat
@@ -326,23 +329,21 @@ drawn on the board first, the open spot marked
 ([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
 narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
 
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): "did I get you
-  right?", which of two or three readings of their own words they meant,
-  a fact only they know, whether to go on, or a drawing's open question
-  (several to tick when more than one can go in). Two kinds: **answers**, a question
-  with two to four short answers to tap (each at most 40 letters, an
-  optional short line under it and an icon for each from a short list of
-  plain words, `ASK_ICONS`; one is picked, several only when the question
-  asks for more), the question shown above them (Doodle does not repeat
-  it in its message), the answers one per row in one quiet group, 1 to 4 picking a
-  row while nobody writes, with one to pick **Own words…** as the last row,
-  written right there and sent as a message; with several, the ticked
-  ones are sent together, or **None of these**; and **confirm**, a statement on a light
-  tint under "Is this right?", with **Yes, that's it** and **Change
-  it** (the cursor goes to the chat's box); once confirmed, the statement
-  stays quietly above "Answered"
-  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A question longer
-  or with more answers than that is refused, so Doodle says it again.
+- **In the chat** (Doodle's `ask` tool, `asks.ts`): which of two or three
+  readings of their own words they meant, a fact only they know, a drawing's
+  open question, or that it is ready. One question per answer, asked last
+  in the turn (after the board and the plan). Two kinds: **answers**, two or
+  three short answers to tap (each at most 40 letters, an optional short
+  line under it and an icon from a short list of plain words, `ASK_ICONS`),
+  the question shown above them, and **Own words…** as the last row, written
+  right there and sent as a message; and **ready**, two to four lines of
+  what they will get with **Hand off** and **Change something** (refused
+  while a choice is open;
+  [what you'll get](what-you-will-get.md)). Boards from before may hold
+  **confirm** and **result** cards; they show as they were
+  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A
+  question longer or with more answers than that is refused, so Doodle says
+  it again.
 - **On the board**: choices between ways the product could go, with
   their trade-offs; decisions worth seeing again at hand-off; what the
   Expert checks against; prototypes, diagrams, the plan; numbers that
@@ -400,7 +401,7 @@ Doodle keeps the idea in view while it changes:
   without raising a point, and nothing else is going on, Doodle takes one
   short turn of its own (`after-tinker.ts`): the one question the build
   still needs answered, or, when it judges nothing is missing, that it is
-  ready to hand off (`wrap_up`).
+  ready to hand off (`ask`, kind `ready`).
 
 ## The Expert
 
@@ -555,8 +556,7 @@ it out.
    proposed lines marked _Proposed_, a part nobody talked about said as
    _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
-   `card.ts`, `cardWriter` in `hand-off-now.ts`). Proposed lines that
-   change what the person gets are shown first
+   `card.ts`, `cardWriter` in `hand-off-now.ts`). Before a hand-off Doodle shows what they will get
    ([what you'll get](what-you-will-get.md)). An older exploration with
    no card has a spec writer write it.
 2. It reads the board again before the card is made, and refuses when the
