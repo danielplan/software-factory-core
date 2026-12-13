@@ -176,3 +176,33 @@ drifted from the example company and the add-on). The seeded cards and the
 real server's answers are the same as before (test, type check and the curl
 run repeated). Nothing else worth changing: the rest of the card's code was
 reviewed in the first Refactor.
+
+## Check, second round (after the stand-in board)
+
+### Result: could not test, again
+
+The stand-in board is built (commit `450db764`, declared in
+`packages/server/product.json`), but the factory did not switch it on for this
+step, so the running demo server still has no board and no card could pause.
+
+- The step's prompt listed no stand-ins under "Your copy's products" (that
+  section is written only when a product's stand-ins are running).
+- Kobble's server (`http://127.0.0.1:4300`) answers `/api/state` with
+  `tracker: "none"`; its demo project has no `factory/board.json`.
+- `/build` in the copy's page says "No board is connected yet."
+  ![the build page without a board](factory/runs/issue-480-real-board.png)
+- I ran the branch's own seeder (`scripts/kobble-demo-board.ts`) on the demo
+  project's folder to see whether the running server would pick it up. It ran
+  without errors, but the server reads the company only when it starts
+  (`tracker` stays `none`), so nothing changed on the page. A server cannot be
+  restarted from this session.
+
+Not checked (still): the page against the real server, the hidden reason in the
+pause comment as the page reads it, Carry on now through the real route, and
+the busy look of the button. What the earlier round saw (mocked answers) and
+what the builder ran with curl against the real server stay as written above.
+
+What would make it testable: the factory starting the demo server for the
+feature check with the stand-in's setting (`KOBBLE_STAND_IN_BOARD=1`). The
+declaration is in place, so the reason it was not applied is on the factory's
+side (the step's prompt did not list the stand-in either).
