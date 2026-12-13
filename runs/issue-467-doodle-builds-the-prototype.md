@@ -137,3 +137,28 @@ What I did instead (not a substitute for the screen):
 - The first check (before main came in, commit 212b85f2, with screenshots `issue-467-*.png`) clicked the main flow against the demo's stand-in Doodle and found it holds up. The merge since then touched the coach guide, the check skill and other cards' files, not Doodle's building code (`git diff 212b85f2 HEAD --stat`).
 
 What would make it testable: the prompt listing an address for the server and a page that starts (port 5173 free, or the factory picking another one).
+
+## Feature check, again after the newest main (result)
+
+**It holds up, and its main flow was clicked through to the end.**
+
+Port 5173 was already free. The page's dev server is set to 4301 here, so I used this copy's server from its `product.json` (`node scripts/kobble-demo-server.mjs`, port 4300) with the dashboard built from the merged branch (`npm run build`). It answered between commands, so I stopped it by its process id when done. Doodle there is the demo's stand-in, not a real Claude.
+
+### Journeys
+
+1. **A person wants to see a prototype of an idea.** Steps: Explorations, open "One invoice a month for businesses", send "Show me how it looks, build the prototype". Happened: Doodle started at once in the same chat; the message box stayed open and Send became Stop; the building step showed in Doodle's own message and both prototypes appeared on the board. No "Passed on to Tinker", no Tinker message.
+2. **A person wants to steer while Doodle works.** Steps: while it ran, sent "make the button green". Happened: it showed as sent in the chat (`POST /explorations/say` 200) and the run went on. ![steering mid-run](factory/runs/issue-467-steer-2.png)
+3. **A person wants the prototype in another situation.** Steps: on prototype A's frame, clicked "A first visit". Happened: `POST /explorations/situation` 200; the pick shows as chosen on both prototypes of the choice, the frame lists the product's situations by name (An everyday evening, A first visit, Monday for a bakery).
+4. **A person wants to stop the run.** Steps: pressed Stop. Happened: `POST /explorations/stop` 200; the run ended, the step and both prototypes stayed, the box is usable, the factory went on to check the prototype starts (the demo project has no app, so each frame says Doodle could not start it, with "Try again"). ![after Stop](factory/runs/issue-467-stopped-2.png)
+
+After every action: no console errors or warnings, no failed requests.
+
+### Not checked
+
+- With a real Claude: "make the button green" changing real code within seconds; Claude Code's Edit/Write/Bash rules refusing the product's main checkout. The owner tries these with their key.
+- A running prototype app under the situation switch (the demo project cannot start one).
+- Italian and German on screen (the words are in all three catalogues, but I only looked at English).
+
+### Later
+
+- The demo's stand-in answer says "I'll build both ways" for any message; it does not react to "make the button green". That is the stand-in, not the product.
