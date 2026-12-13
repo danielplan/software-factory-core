@@ -57,3 +57,37 @@ Nothing: guides and server come in one release. No migration.
 - The `hand_off` tool description (`hand-off-tool.ts`) still says only "with a
   prototype on the board it must be agreed first"; its line is already past
   the line limit, so it was left alone.
+
+## Result (feature check)
+
+Holds up. This card changes how Doodle talks (its guides and tool
+descriptions) and one refusal message, not a screen, so the check was the
+diff against the card plus the tests, and a look at the running page.
+
+- **Against the card:** the coach guide no longer makes a prototype a step
+  (offered once, only for a new screen whose look is open; none for a small
+  screen of existing pieces); hand-off says a prototype is never a
+  condition; several unchosen prototypes mean one `ask` (prototypes plus
+  "None, from the plan"), and the `ask` tool's description now allows that
+  use. `show-what-you-get.md` says the result never waits for a prototype.
+  The hand-off refusal for several unchosen prototypes still stands, and
+  now says the team says once which, or none. The card's `show_result`
+  refusal never existed in this core (the builder's first look says so);
+  the "screen sketch alone is accepted" test guards it.
+- **Tests run:** `exploration-guide`, `outcome-shaping`,
+  `explorations-handoff`, `explorations-drawings`, `explorations`: 29 pass.
+- **Product:** Kobble's page loads (Home, Explorations list with "B is
+  agreed. You can hand it off."). ![Home](factory/runs/issue-460-home.png)
+  The dashboard's own hint for several unchosen prototypes ("tell Doodle
+  which one to build") still matches the rule.
+- **Not tried live:** Doodle's conversation (needs the owner's AI key):
+  say "hand off" on an idea with a small screen and no prototype, and on
+  one with two unchosen prototypes (one tap question expected).
+
+### Later
+
+- Browser console on Home: React warns of a `<button>` inside a `<button>`
+  (the Sprocket "Ask anything" bar holds the face's button). Not from this
+  branch.
+- The `hand_off` tool description still says a prototype "must be agreed
+  first" (already noted above).
