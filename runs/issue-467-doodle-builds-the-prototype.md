@@ -44,7 +44,9 @@ Tinker messages, `after-tinker.ts` follows up.
 - Start-setup (working out the start command, `start-setup.ts`) stays as the
   factory's own short helper run, no longer called Tinker.
 - Old explorations: `from: "tinker"` messages and the `by: "tinker"` start
-  marker stay readable (persisted data); nothing new writes them.
+  marker stay readable (persisted data). Nothing new writes `from: "tinker"`;
+  `start-setup.ts` still writes `by: "tinker"` when the factory works out a
+  start command (the mark's name stays, so `starting-up.ts` keeps reading it).
 
 ## Plan and checks (order to build in)
 
@@ -226,3 +228,12 @@ No failed requests. The console holds only the two known errors (see Noticed), n
 ### Noticed
 
 - Every page logs a React error: a button inside a button in the Sprocket "Ask anything" bar (the Face's "Meet Sprocket and the team" inside the ask button). Not in this card's changes.
+
+## Learnings recorded (again, last step)
+
+- Decision 0079 (from main: the chat waits while Doodle builds) is partly
+  superseded by 0080; 0079 now says so at its top, as 0030 does.
+- Correction: the `by: "tinker"` start marker is still written by
+  `start-setup.ts`; only `from: "tinker"` chat messages are no longer written.
+  `docs/reference/features/prototypes.md` already says so.
+- Nothing else new: the lesson on trying Kobble in a copy was written before.
