@@ -58,6 +58,21 @@ function project(start?: { start: string; by?: "tinker" }) {
   return { folder, root, store };
 }
 
+// Doodle builds in its turn: starts on the prototype, then its turn ends.
+async function built(
+  prototypes: ExplorationPrototypes,
+  on: ReturnType<typeof project>,
+  key: string,
+  change: string,
+): Promise<void> {
+  await prototypes.start(exploration(on), {
+    prototype: key,
+    change,
+    options: [],
+  });
+  await prototypes.finish(exploration(on), { said: "Made.", problem: null });
+}
+
 function prototypesOf(
   on: ReturnType<typeof project>,
   claude: Claude,
@@ -207,34 +222,24 @@ test("while the first prototype is made, a start is worked out, checked and kept
   const on = project();
   const claude = pretendClaude([
     { calls: [], reply: `Read it.\n\nStart: ${SERVER}` },
-    // One run each: a short path, no second round of looking and fixing.
-    { calls: [], reply: "Made A." },
-    { calls: [], reply: "Made B." },
   ]);
   const prototypes = prototypesOf(on, claude.claude);
   try {
-    prototypes.change(exploration(on), "A", "a change");
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
+    await built(prototypes, on, "A", "a change");
     assert.deepEqual(companyStart(on.root), { start: SERVER, by: "tinker" });
     assert.equal(startSetUpOf(on, "A"), true);
     assert.equal(prototypes.mode.runOf("X-1", "A").startProblem, null);
-    // Tinker worked with the guide for starting, then made the prototype.
+    // The helper worked with the guide for starting.
     assert.match(
       claude.seen[0]?.instructions ?? "",
       /Working out how to start/,
     );
-    assert.match(claude.seen[1]?.prompt ?? "", /Make|Change prototype A/);
     assert.equal(prototypes.mode.runOf("X-1", "A").state, "running");
 
     // The next prototype uses what is kept: nothing is worked out again,
     // and it carries no line.
-    prototypes.change(exploration(on), "B", "another change");
-    await until(() => !prototypes.mode.runOf("X-1", "B").making);
-    assert.equal(claude.seen.length, 3);
-    assert.match(claude.seen[2]?.prompt ?? "", /prototype B/);
-    assert.ok(
-      !claude.seen.slice(2).some((one) => /start command/.test(one.prompt)),
-    );
+    await built(prototypes, on, "B", "another change");
+    assert.equal(claude.seen.length, 1);
     assert.equal(startSetUpOf(on, "B"), false);
     assert.equal(startSetUpOf(on, "A"), true);
   } finally {
@@ -246,13 +251,11 @@ test("when Tinker cannot, the prototype says why, and Try again runs the steps o
   const on = project();
   const claude = pretendClaude([
     { calls: [], reply: "Could not start: it needs a licence nobody has." },
-    { calls: [], reply: "Made A." },
     { calls: [], reply: `Start: ${SERVER}` },
   ]);
   const prototypes = prototypesOf(on, claude.claude);
   try {
-    prototypes.change(exploration(on), "A", "a change");
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
+    await built(prototypes, on, "A", "a change");
     const run = prototypes.mode.runOf("X-1", "A");
     assert.equal(run.startProblem, "it needs a licence nobody has.");
     assert.equal(run.state, "stopped");
@@ -276,14 +279,10 @@ test("when Tinker cannot, the prototype says why, and Try again runs the steps o
 
 test("a login nobody has never ends in the problem: Tinker is told to make one up", async () => {
   const on = project();
-  const claude = pretendClaude([
-    { calls: [], reply: `Start: ${SERVER}` },
-    { calls: [], reply: "Made A." },
-  ]);
+  const claude = pretendClaude([{ calls: [], reply: `Start: ${SERVER}` }]);
   const prototypes = prototypesOf(on, claude.claude);
   try {
-    prototypes.change(exploration(on), "A", "a change");
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
+    await built(prototypes, on, "A", "a change");
     const told = claude.seen[0]?.instructions ?? "";
     assert.match(told, /Make them up/);
     assert.match(told, /never ask/);

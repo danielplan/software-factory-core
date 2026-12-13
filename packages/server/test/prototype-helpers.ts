@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Claude } from "@software-factory/core";
+import type { Claude, Exploration } from "@software-factory/core";
+
+import type { StartAsked } from "../src/extensions/explorations/makers.ts";
 
 import type { LoggedStore } from "../src/kobble/logged-store.ts";
 import type { TestsPlug } from "../src/plugs/tests.ts";
@@ -22,22 +24,25 @@ export const SERVER = `node -e "const s=require('http').createServer((q,r)=>r.en
 
 export type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
-// A Tinker that writes what it is told to its copy: each run the next
-// files, and says so.
-export function tinker(runs: Record<string, string>[]): Claude {
-  let at = 0;
-  return {
-    run(options) {
-      const files = runs[at] ?? {};
-      at += 1;
-      for (const [name, text] of Object.entries(files))
-        writeFileSync(join(options.cwd, name), text);
-      return Promise.resolve({
-        ok: true,
-        text: `Changed the screen.\n\nIt now says ${Object.values(files).join(", ")}.\n\nStates: none\nOpens at: /`,
-      });
-    },
-  };
+// What Doodle does in a turn that builds: starts the prototype, writes the
+// files it is told into the copy it is given, and ends its turn, which has
+// the factory commit and check what it made.
+export async function builds(
+  prototypes: ExplorationPrototypes,
+  exploration: Exploration,
+  asked: Omit<StartAsked, "options"> & { options?: string[] },
+  files: Record<string, string>,
+): Promise<void> {
+  const started = await prototypes.start(exploration, {
+    options: [],
+    ...asked,
+  });
+  for (const [name, text] of Object.entries(files))
+    writeFileSync(join(started.folder, name), text);
+  await prototypes.finish(exploration, {
+    said: `Changed the screen.\n\nIt now says ${Object.values(files).join(", ")}.`,
+    problem: null,
+  });
 }
 
 export function prototypesOf(

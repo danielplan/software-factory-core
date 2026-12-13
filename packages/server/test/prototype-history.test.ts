@@ -18,12 +18,7 @@ import { UsageLog } from "../src/kobble/usage-log.ts";
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
 import { boardText } from "../src/extensions/explorations/board-things.ts";
 import { withThing } from "../src/extensions/explorations/board-things.ts";
-import {
-  currentOf,
-  goBackAsked,
-  numbered,
-} from "../src/extensions/explorations/history.ts";
-import { MakerDesk } from "../src/extensions/explorations/maker-desk.ts";
+import { currentOf, numbered } from "../src/extensions/explorations/history.ts";
 import {
   pictureName,
   picturesFolder,
@@ -33,36 +28,39 @@ import { explorationsFactory } from "./explorations-factory.ts";
 import {
   made,
   prototypesOf,
+  builds,
   SERVER,
-  tinker,
   until,
   type Factory,
 } from "./prototype-helpers.ts";
 import { git, inGit } from "./git-project.ts";
 
-// A prototype's history: every version Tinker makes is kept; a variant
+// A prototype's history: every version Doodle builds is kept; a variant
 // chosen leaves the others behind as a note; going back to a version is a
 // new version with that version's code, so nothing later is lost, and it
-// waits for Tinker and for a persona's test like any change.
+// is refused while a persona tests the prototype.
 
-test("every version Tinker makes is kept; going back is a new version with the old code, the later ones kept", async () => {
+test("every version Doodle builds is kept; going back is a new version with the old code, the later ones kept", async () => {
   const factory = await explorationsFactory([], SERVER);
-  const claude = tinker([
-    { "screen.txt": "one" },
-    { "screen.txt": "two", "extra.txt": "only in two" },
-  ]);
-  const { prototypes, taken } = prototypesOf(factory, { claude });
+  const { prototypes, taken } = prototypesOf(factory);
   try {
     inGit(factory.project);
     const x1 = explorationOf(factory.store, "X-1");
     const versions = () => made(factory, "A").history ?? [];
-    assert.equal(prototypes.change(x1, "A", "Say one"), "now");
-    await until(() => versions().length === 1);
-    // Asked while Tinker is on it: next in line.
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
-    assert.equal(prototypes.change(x1, "A", "Say two"), "now");
-    await until(() => versions().length === 2);
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
+    await builds(
+      prototypes,
+      x1,
+      { prototype: "A", change: "Say one" },
+      { "screen.txt": "one" },
+    );
+    assert.equal(versions().length, 1);
+    await builds(
+      prototypes,
+      x1,
+      { prototype: "A", change: "Say two" },
+      { "screen.txt": "two", "extra.txt": "only in two" },
+    );
+    assert.equal(versions().length, 2);
     const [first, second] = versions();
     assert.equal(first?.kind, "changed");
     assert.equal(first.what, "Say one");
@@ -77,9 +75,8 @@ test("every version Tinker makes is kept; going back is a new version with the o
     );
 
     // Back to the first version: its code again, on top of the second.
-    assert.equal(prototypes.goBack(x1, "A", first.commit ?? ""), "now");
-    await until(() => versions().length === 3);
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
+    await prototypes.goBack(x1, "A", first.commit ?? "");
+    assert.equal(versions().length, 3);
     const back = versions()[2];
     assert.equal(back?.kind, "back");
     assert.equal(back.from, first.commit);
@@ -107,8 +104,8 @@ test("every version Tinker makes is kept; going back is a new version with the o
     );
     assert.equal(currentOf(made(factory, "A"))?.number, 3);
     // And forth again to the second: a fourth version.
-    prototypes.goBack(x1, "A", second.commit ?? "");
-    await until(() => versions().length === 4);
+    await prototypes.goBack(x1, "A", second.commit ?? "");
+    assert.equal(versions().length, 4);
     assert.equal(readFileSync(join(copy, "extra.txt"), "utf8"), "only in two");
   } finally {
     prototypes.close();
@@ -183,21 +180,26 @@ test("a variant chosen and a version gone back to are in the usage log", async (
     factory.project,
     new UsageLog(folder),
   );
-  const claude = tinker([{ "screen.txt": "one" }, { "screen.txt": "two" }]);
-  const { prototypes } = prototypesOf(factory, { claude, store });
+  const { prototypes } = prototypesOf(factory, { store });
   try {
     inGit(factory.project);
     withVariants(factory);
     const x1 = explorationOf(store, "X-1");
-    prototypes.deeper(x1, "A", "A", [], "person");
-    await until(() => (made(factory, "A").history ?? []).length === 2);
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
-    const first = made(factory, "A").history?.[1];
-    prototypes.change(x1, "A", "Say two");
-    await until(() => (made(factory, "A").history ?? []).length === 3);
-    await until(() => !prototypes.mode.runOf("X-1", "A").making);
-    prototypes.goBack(x1, "A", first?.commit ?? "");
-    await until(() => (made(factory, "A").history ?? []).length === 4);
+    prototypes.choose(x1, "A", "A", "person");
+    await builds(
+      prototypes,
+      x1,
+      { prototype: "A", change: "Say one" },
+      { "screen.txt": "one" },
+    );
+    const first = (made(factory, "A").history ?? []).at(-1);
+    await builds(
+      prototypes,
+      x1,
+      { prototype: "A", change: "Say two" },
+      { "screen.txt": "two" },
+    );
+    await prototypes.goBack(x1, "A", first?.commit ?? "");
     const events = readFileSync(join(folder, "usage.jsonl"), "utf8")
       .trim()
       .split("\n")
@@ -214,9 +216,8 @@ test("a variant chosen and a version gone back to are in the usage log", async (
   }
 });
 
-test("going back waits while a persona tests the prototype, then is made", async (context) => {
+test("going back is refused while a persona tests the prototype, then is made", async () => {
   const factory = await explorationsFactory();
-  context.mock.timers.enable({ apis: ["setInterval"] });
   let status: PersonaTest["status"] = "running";
   const testing: TestsPlug = {
     of: (ids) => ids.map((id) => ({ id, status }) as PersonaTest),
@@ -239,34 +240,21 @@ test("going back waits while a persona tests the prototype, then is made", async
       }),
     );
     const x1 = explorationOf(factory.store, "X-1");
-    assert.equal(prototypes.goBack(x1, "B", commit), "afterTest");
-    assert.deepEqual(made(factory, "B").held, [goBackAsked(1, commit)]);
-    context.mock.timers.tick(5000);
+    await assert.rejects(
+      prototypes.goBack(x1, "B", commit),
+      /persona is testing prototype B/,
+    );
     assert.equal(made(factory, "B").history?.length, 1);
     status = "done";
-    context.mock.timers.tick(5000);
-    await until(() => made(factory, "B").history?.length === 2);
+    await prototypes.goBack(x1, "B", commit);
+    assert.equal(made(factory, "B").history?.length, 2);
     assert.equal(made(factory, "B").history?.[1]?.kind, "back");
-    assert.equal(made(factory, "B").held, undefined);
     // An unknown version is refused.
-    assert.throws(() => prototypes.goBack(x1, "B", "abcdef0"), /no version/);
+    await assert.rejects(prototypes.goBack(x1, "B", "abcdef0"), /no version/);
   } finally {
     prototypes.close();
     await factory.close();
   }
-});
-
-test("going back asked while Tinker works waits its turn, on its own", () => {
-  const desk = new MakerDesk();
-  const back = goBackAsked(2, "abcdef0123");
-  desk.wait("X-1", "A", "Bigger numbers");
-  desk.wait("X-1", "A", "A red badge");
-  desk.wait("X-1", "A", back);
-  desk.wait("X-1", "A", "Say hello");
-  assert.equal(desk.waiting("X-1", "A"), "1. Bigger numbers\n2. A red badge");
-  assert.equal(desk.waiting("X-1", "A"), back);
-  assert.equal(desk.waiting("X-1", "A"), "Say hello");
-  assert.equal(desk.waiting("X-1", "A"), null);
 });
 
 test("Doodle and the Expert read which version is current, and what came before", async () => {
@@ -337,7 +325,7 @@ test("Go back on the history, and a version's picture", async () => {
       key: "A",
       commit,
     });
-    assert.equal(back.body.start, "now");
+    assert.equal(back.status, 200);
     await until(() => made(factory, "A").history?.length === 2);
     const now = made(factory, "A").history?.[1];
     assert.equal(now?.kind, "back");
