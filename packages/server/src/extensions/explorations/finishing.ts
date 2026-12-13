@@ -35,7 +35,31 @@ type On = {
   mark: (exploration: string, key: string, now: { making?: boolean }) => void;
 };
 
+// A prototype built, or why not: whatever goes wrong in finishing it is
+// said on its run and told, never thrown at Doodle's turn.
 export async function finishBuilt(
+  on: On,
+  exploration: Exploration,
+  key: string,
+  building: Building,
+  turn: Turn,
+): Promise<void> {
+  try {
+    await finishOne(on, exploration, key, building, turn);
+  } catch (error) {
+    const problem = error instanceof Error ? error.message : String(error);
+    on.mark(exploration.id, key, {});
+    on.mode.set(exploration.id, key, {
+      making: false,
+      activity: null,
+      doing: null,
+      problem,
+    });
+    on.told.failed?.(exploration.id, key, problem);
+  }
+}
+
+async function finishOne(
   on: On,
   exploration: Exploration,
   key: string,

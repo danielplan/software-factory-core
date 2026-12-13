@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
+import { companyOf } from "../../prototypes/copies.ts";
 import { productNamedIn } from "./product-of-prototype.ts";
 import { keepScreenOfProduct } from "./prototype-screen.ts";
 import type { Started } from "./makers.ts";
@@ -59,5 +60,25 @@ export function readyWords(started: Started, branch: string): string {
     `${started.fresh ? "The copy of the code is ready" : "Working on the prototype again"}: build in ${started.folder}, on the branch ${branch}, and only there (every command from that folder; never the product's own folder).`,
     runs,
     "When you are done, the factory commits what is in the copy and checks the prototype starts and its page answers; do not commit or push yourself.",
+    started.demo ? demoWords(started.demo) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+// Where what the change needs goes: into the demo every prototype starts
+// from, when the project keeps one, so the next prototype has it too.
+function demoWords(demo: string): string {
+  return [
+    `Every prototype starts from the demo kept in \`${demo}\`.`,
+    "When the change needs a part of the app set up or made-up rows that the demo lacks, add them there (in the copy),",
+    "so this prototype shows them and the next one starts with them; the build carries them.",
+    "Only what the change needs, made up and saying so.",
   ].join(" ");
+}
+
+// The demo every prototype starts from, when the project names one.
+export function demoOf(root: string): { demo?: string } {
+  const demo = companyOf(root).prototype?.demo;
+  return demo ? { demo } : {};
 }

@@ -30,6 +30,8 @@ export type Started = {
   address: string | null;
   // Made now, not worked on again.
   fresh: boolean;
+  // Where the project keeps the demo every prototype starts from.
+  demo?: string;
 };
 
 export type Makers = {

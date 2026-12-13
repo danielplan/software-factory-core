@@ -32,7 +32,7 @@ import {
   cutOffBuilds,
   finishBuilt,
 } from "./finishing.ts";
-import { keepScreenFor, readyWords } from "./building.ts";
+import { demoOf, keepScreenFor } from "./building.ts";
 import { type Way } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
@@ -270,7 +270,14 @@ export class ExplorationPrototypes {
       made,
       this.options.addressWithinMs,
     );
-    return { key, folder: copy.folder, branch: copy.branch, address, fresh };
+    return {
+      key,
+      folder: copy.folder,
+      branch: copy.branch,
+      address,
+      fresh,
+      ...demoOf(this.options.root),
+    };
   }
 
   // Doodle's turn is over (answered, stopped or failed): what it built is
@@ -285,23 +292,7 @@ export class ExplorationPrototypes {
     for (const [at, building] of mine) {
       this.building.delete(at);
       const key = at.slice(prefix.length);
-      await finishBuilt(
-        this.finishOn(),
-        exploration,
-        key,
-        building,
-        turn,
-      ).catch((error: unknown) => {
-        const problem = error instanceof Error ? error.message : String(error);
-        this.mark(exploration.id, key, {});
-        this.mode.set(exploration.id, key, {
-          making: false,
-          activity: null,
-          doing: null,
-          problem,
-        });
-        this.told.failed?.(exploration.id, key, problem);
-      });
+      await finishBuilt(this.finishOn(), exploration, key, building, turn);
     }
   }
 

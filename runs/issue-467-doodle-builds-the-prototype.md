@@ -84,22 +84,30 @@ Done and committed (server source compiles: `npx tsc --noEmit` is clean for
 
 Next, in order:
 
-1. Server tests: fix what no longer compiles (`npx tsc --noEmit | grep
-packages/server/test`): cut-off, deeper (-> `keptIn`), doodle-tools
-   (`variantAct` -> `builtAct`), exploration-names/product-of-prototype
-   (`askFor` gone), exploration-versions, handing-off, main-catch-up (no
-   queue, no `inLine`), prototype-failures (`failedNote`/`madeNote` gone),
-   prototype-history, prototype-screen, prototype-start-setup, talk-steps
-   (`making.ts` gone), test-wait, tinker-chat (delete); `prototype-helpers.ts`
-   `tinker()` fake -> a helper that calls `prototypes.start(...)`, writes files
-   into the returned folder and calls `prototypes.finish(...)`. Then run the
-   explorations tests (`node --experimental-strip-types
---test-isolation=none --test packages/server/test/<file>`), mind
-   worlds.test (the `make` route is gone) and exploration-guide tests.
-   New unit tests the card asks for: rights limited to the copy
-   (`rightsFor`), words sent during a build reach the running turn
-   (`Talk.heard` + fake `tell`), Stop ends it and what was made stays
-   (`finish` with no problem commits the copy).
+1. Server tests. Fixed and passing: deeper (-> `keptIn`), doodle-tools
+   (`builtAct`), exploration-names, product-of-prototype (`readyWords`),
+   exploration-guide (the new `exploration-prototype.md`), and the new
+   `doodle-builds.test.ts` (rights limited to the copy via `rightsFor` +
+   `claudeArgs`; steering reaches the running turn; Stop keeps what was
+   written). tinker-chat and cut-off tests deleted. Still to fix (they do not
+   compile: `npx tsc --noEmit | grep packages/server/test`):
+   exploration-versions (maker-desk/maker-tools/`madeNote` gone), handing-off,
+   main-catch-up (no queue, no `inLine`, no `CATCH_UP`), prototype-failures
+   (`failedNote` gone), prototype-history (`change`/`deeper` gone; going back
+   is `prototypes.goBack`, no `held` queue), prototype-screen,
+   prototype-start-setup (`change` gone), talk-steps (`making.ts` gone),
+   test-wait (rewrite: a start/variant on a prototype a persona tests is
+   refused, see `workable.ts`). `prototype-helpers.ts` `tinker()` fake -> a
+   helper that calls `prototypes.start(...)`, writes files into the returned
+   folder and calls `prototypes.finish(exploration, {said, problem: null})`.
+   Still to write: Stop keeps what was made (`finish` with `problem: null`
+   commits the copy and the prototype is free again), with the real git
+   fixture of those tests. Then run the explorations tests one file at a time
+   (`node --experimental-strip-types --disable-warning=ExperimentalWarning
+--test-isolation=none --test-force-exit --import ./scripts/test-setup.mjs
+--test <file>`), mind worlds.test (the `make` route is gone) and every test
+   that calls the old tools or Tinker's messages (`grep -il tinker
+packages/server/test`).
 2. Situation switch: server route (`GET/POST /api/kobble/explorations/situation`
    from `ExplorationWorlds.names()/world()/start()`), the exploration view
    carries situations + current, dashboard switch on the prototype frame
