@@ -75,10 +75,10 @@ test("a quiet exploration's browser closes", async () => {
   assert.deepEqual(pretend.closed, ["http://localhost:1/mcp"]);
 });
 
-test("Doodle's turn has try_prototype, refused for a prototype not on the board; with no browser it reads as before", async () => {
+test("Doodle's turn refuses to start a prototype that is not on the board; with no browser it reads as before", async () => {
   const factory = await explorationsFactory([
     {
-      calls: [["try_prototype", { prototype: "Z" }]],
+      calls: [["prototype", { action: "start", prototype: "Z", change: "x" }]],
       reply: "I read it in the code.",
     },
   ]);

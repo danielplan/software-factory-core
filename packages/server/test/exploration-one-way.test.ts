@@ -42,7 +42,7 @@ test("a way while the exploration has its prototype is refused, with what to do 
   assert.throws(
     () => wayPrototype(board, "X-3", WAY),
     (error: unknown) =>
-      error instanceof Refused && error.message.includes("newIdea"),
+      error instanceof Refused && error.message.includes("variant"),
   );
 });
 
