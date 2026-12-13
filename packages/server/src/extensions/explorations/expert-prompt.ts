@@ -33,7 +33,7 @@ import {
 } from "./expert-rules.ts";
 
 // When it looks: a new prototype made, a change that is a new screen,
-// layout or step (Tinker's bigger path), a tech choice drawn, the team
+// layout or step (a bigger build), a tech choice drawn, the team
 // asking to hand off; or asked, any time, by the team (@Expert) or by
 // Doodle on the team's word.
 export type Moment =
@@ -85,9 +85,9 @@ export function expertPrompt(
 function momentWords(moment: Moment): string {
   switch (moment.kind) {
     case "made":
-      return `Tinker just made prototype ${moment.prototype}, a new prototype. Look at it first.`;
+      return `Doodle just built prototype ${moment.prototype}, a new prototype. Look at it first.`;
     case "bigger":
-      return `Tinker just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
+      return `Doodle just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
     case "choice":
       return `Doodle just drew ${moment.choice} on the board, a choice whose options differ in how it works behind the screens (data, sign-in, payments or outside services). Look at it first.`;
     case "handoff":
@@ -100,7 +100,8 @@ function momentWords(moment: Moment): string {
 const WHO: Record<Said["from"], string> = {
   you: "Team",
   kobold: "Doodle",
-  tinker: "Tinker",
+  // Doodle's own build messages (stored as "tinker").
+  tinker: "Doodle (building)",
   expert: "You",
 };
 

@@ -16,6 +16,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { openChoice } from "./choice-rules.ts";
+import { waysWaiting } from "./drawings.ts";
 
 type Ask = NonNullable<Said["ask"]>;
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
@@ -215,7 +216,13 @@ export class Asking {
   // Doodle then took it for a lost message, apologised and asked again (X-2
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
-    const ask = askOf(asked, this.on.store().board(id));
+    const board = this.on.store().board(id);
+    const ask = askOf(asked, board);
+    const choice = openChoice(board)?.title ?? waysWaiting(board);
+    if (choice)
+      throw new Refused(
+        `“${choice}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.`,
+      );
     const kept = this.asked.get(id);
     if (kept) {
       if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
@@ -265,6 +272,24 @@ export class Asking {
     answerAsk(this.at(id), ask, picked);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+  }
+
+  // One question waits for the team at a time: a quick question in the
+  // chat (asked in this turn, or still open) or a choice on the board.
+  waiting(id: string): boolean {
+    if (this.asked.has(id)) return true;
+    const talk = this.on.talk(id);
+    return [...talk.messages, ...talk.after].some(
+      (one) => one.ask !== undefined && !one.ask.answered,
+    );
+  }
+
+  // A new choice on the board, refused while a question waits in the chat.
+  noQuestionWaiting(id: string): void {
+    if (this.waiting(id))
+      throw new Refused(
+        "A question already waits for the team in the chat. One question at a time: add the choice once it is answered.",
+      );
   }
 
   private at(id: string) {

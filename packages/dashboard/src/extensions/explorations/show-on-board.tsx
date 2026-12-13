@@ -1,5 +1,5 @@
 // Showing a thing on the board from the chat: a quiet line in the chat
-// (the Expert's raised hand, Tinker's "Changed A") moves the board to the
+// (the Expert's raised hand, Doodle's "Changed A") moves the board to the
 // thing it is about and rings it, as when Doodle points at it. What the
 // chat shows last wins over what Doodle pointed at before.
 

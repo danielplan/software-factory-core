@@ -114,7 +114,7 @@ export function labelled(
 }
 
 // The board without the Expert's label on a thing, when it is its point's
-// (a change Tinker could not make).
+// (a change Doodle could not make).
 export function unlabelled(board: Board, id: string, point: string): Board {
   const thing = board.things.find((one) => one.id === id);
   if (thing?.expert?.point !== point) return board;
@@ -122,7 +122,7 @@ export function unlabelled(board: Board, id: string, point: string): Board {
   return withThing(board, Object.fromEntries(without) as Thing);
 }
 
-// The steps that made a change (not the ones Tinker could not make).
+// The steps that made a change (not the ones Doodle could not make).
 export function madeOf(work: readonly ExpertWork[]): ExpertWork[] {
   return work.filter((one) => !one.failed);
 }

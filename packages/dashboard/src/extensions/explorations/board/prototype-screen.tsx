@@ -165,7 +165,7 @@ function BiggerPhone({
   );
 }
 
-// On a prototype Tinker is changing: a small note in its corner, which lets
+// On a prototype Doodle is changing: a small note in its corner, which lets
 // the clicks through to the app.
 function StillMade() {
   const t = useTranslation().t;

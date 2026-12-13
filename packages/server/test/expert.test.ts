@@ -134,7 +134,10 @@ test("a small fix is no moment: the Expert stays quiet, and Doodle follows up on
       async () => factory.seen.length,
       (seen) => seen === 3,
     );
-    assert.match(factory.seen[2]?.prompt ?? "", /Tinker is done and nobody/);
+    assert.match(
+      factory.seen[2]?.prompt ?? "",
+      /Your build is done and nobody/,
+    );
     const page = await factory.settled("X-1");
     assert.deepEqual(experts(page.talk.messages), []);
     assert.deepEqual(

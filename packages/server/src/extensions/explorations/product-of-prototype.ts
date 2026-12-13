@@ -1,6 +1,6 @@
 // Which of the project's products a prototype is in: the ones holding a file
-// the explorer named where Tinker starts (or the change names), else the
-// ones its copy changed. Tinker is given only their code maps, not every
+// the explorer named where Doodle starts (or the change names), else the
+// ones its copy changed. Doodle is given only their code maps, not every
 // product's, and the start command is told the first one's folder in
 // FACTORY_PRODUCT, so it can start the right app before anything changed.
 // It is kept beside the copy (`<copy>.product`), as the maker's session is.
@@ -100,7 +100,7 @@ function keep(copy: string, folder: string): void {
   }
 }
 
-// The products a prototype is in, from the paths named (where Tinker starts,
+// The products a prototype is in, from the paths named (where Doodle starts,
 // the change) or, when they name none, the product kept for the copy; the
 // first is kept for the start command. None when nothing says it.
 export function productsOfPrototype(on: {

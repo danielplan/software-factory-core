@@ -1,7 +1,7 @@
-// Tinker's message in the exploration's chat: its face and name, what it is
+// Doodle's message in the exploration's chat: its face and name, what it is
 // on (making or changing a prototype) with a running clock while it works,
 // what it does now and the changes next in line. Once it is done, the
-// message shrinks to one quiet line, "Tinker changed prototype A · 34 s",
+// message shrinks to one quiet line, "Doodle changed prototype A · 34 s",
 // that shows the prototype on the board: what changed is there to see, so
 // its last words (files, code) stay out of the chat. When it could not, it
 // says so plainly, in a warm tint, with its words.
@@ -34,7 +34,7 @@ export function TinkerSaid({
   page,
 }: Readonly<{ said: Said; page: ExplorationPage }>) {
   const t = useTranslation().t;
-  const member = memberOf("maker");
+  const member = memberOf("explorer");
   const { job } = said;
   if (!job) return null;
   const run = page.runs.find((one) => one.version === job.prototype);
@@ -93,7 +93,7 @@ function Done({
   page,
 }: Readonly<{ job: NonNullable<Said["job"]>; page: ExplorationPage }>) {
   const t = useTranslation().t;
-  const member = memberOf("maker");
+  const member = memberOf("explorer");
   const show = useShowOnBoard();
   const thing = prototypeThing(page, job.prototype);
   return (
@@ -117,7 +117,7 @@ function Done({
   );
 }
 
-// What Tinker does now.
+// What Doodle does now.
 function Doing({ doing }: Readonly<{ doing: VersionRun["doing"] }>) {
   const t = useTranslation().t;
   return (
@@ -127,7 +127,7 @@ function Doing({ doing }: Readonly<{ doing: VersionRun["doing"] }>) {
   );
 }
 
-// The changes next in line, asked while Tinker works.
+// The changes next in line, asked while Doodle works.
 function Next({ next }: Readonly<{ next: string[] }>) {
   const t = useTranslation().t;
   if (next.length === 0) return null;
@@ -139,7 +139,7 @@ function Next({ next }: Readonly<{ next: string[] }>) {
   );
 }
 
-// How the message looks once Tinker is done: green when it went well, a
+// How the message looks once Doodle is done: green when it went well, a
 // warm tint when it did not (its own tint while it works).
 const TINTS: Record<JobNow, string> = {
   working: "",

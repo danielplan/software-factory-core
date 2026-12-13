@@ -25,7 +25,8 @@ tests or internals is ever asked.
   page's button and Doodle's `hand_off` alike: `prototypeToHandOff`,
   `actions.ts`); the button says why (`hand-off-needs.ts`).
 - **Showing it:** Doodle's `ask` with kind `ready` (`ask-tool.ts`,
-  `asks.ts`); it is refused while a choice is open.
+  `asks.ts`), the last step before a hand-off; it is refused while ways or
+  a choice wait on the board. A prototype is never needed first.
 - **The builder** never decides one of these itself: it asks on the card.
 - **The owner's assistant** shows the result before `card agree` (the
   `kobble` skill).

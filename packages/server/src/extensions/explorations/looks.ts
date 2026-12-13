@@ -126,7 +126,7 @@ type RunsOn = {
 
 // The short check before a prototype is called ready: its page answering.
 // One that still runs and answers is left as it is (its page reloaded as
-// Tinker changed it); one that stopped, crashed or does not answer any more
+// Doodle changed it); one that stopped, crashed or does not answer any more
 // is started again (beside whatever else runs). Why not, when it does not.
 export async function runsAt(on: RunsOn): Promise<Runs> {
   const { mode, exploration, made } = on;

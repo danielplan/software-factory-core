@@ -145,10 +145,10 @@ test("Do it has the Expert ask Tinker for the change; Why? answers as a reply; L
     // Doodle took one turn for all of it, the follow-up once Tinker was
     // done, and heard what the Expert changed so it does not redo it.
     assert.equal(factory.seen.length, 6);
-    assert.match(factory.seen[4]?.prompt ?? "", /Tinker is done/);
+    assert.match(factory.seen[4]?.prompt ?? "", /Your build is done/);
     assert.match(
       factory.seen[4]?.prompt ?? "",
-      /the team pressed Do it on the Expert's point "Free and full slots differ only by colour\."[^\n]*asked Tinker to change prototype/,
+      /the team pressed Do it on the Expert's point "Free and full slots differ only by colour\."[^\n]*asked you to build a change to prototype/,
     );
     const later = (await said(factory)).slice(
       (await said(factory)).findIndex((one) => one.from === "tinker"),

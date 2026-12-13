@@ -278,7 +278,7 @@ export type Card = {
 };
 
 // Who said it: the coach, the owner, or a member beside the coach in an
-// exploration's group chat: Tinker, whose message carries its job, or the
+// exploration's group chat: Doodle's build ("tinker"), whose message carries its job, or the
 // Expert, whose message carries its point (or the point it answers).
 export type CoachMessage = Omit<Said, "from"> & {
   from: "coach" | "owner" | "tinker" | "expert";

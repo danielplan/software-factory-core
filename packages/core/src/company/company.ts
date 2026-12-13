@@ -50,7 +50,7 @@ export const companySchema = z.object({
       // Where the project keeps the demo every prototype starts from, from
       // the project's root ("scripts/prototype-plans", "examples/acme"): its
       // parts set up, made-up data, a made-up person signed in. The start
-      // command reads it; Tinker adds to it what a prototype needs and the
+      // command reads it; Doodle adds to it what a prototype needs and the
       // demo lacks, so the build carries it and the next prototype has it.
       demo: z.string().min(1).optional(),
     })

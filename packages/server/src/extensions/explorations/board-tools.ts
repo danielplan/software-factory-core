@@ -146,7 +146,7 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
     "make_prototype",
     {
       description:
-        "Start making the exploration's prototype, made in its one copy of the code in a few minutes; it appears on the board at once. Of a choice (choice): its options as variants (all of them unless you name some), the team switches between them on the board; calling it again for options not made yet adds them as variants; for a new choice, its options replace the variants, on top of the variant shown so far. When there is one obvious way, give that way instead (way) and draw no choice: the prototype is that way alone, and another idea next to it is change_prototype with newIdea. Say in one line what you started.",
+        "Start building the exploration's prototype yourself, in its one copy of the code, in a few minutes; it appears on the board at once, and the chat waits until it is ready (the team cannot write meanwhile). One prototype is built at a time: one asked while another is being built waits its turn. Of a choice (choice): its options as variants (all of them unless you name some), the team switches between them on the board; calling it again for options not made yet adds them as variants; for a new choice, its options replace the variants, on top of the variant shown so far. When there is one obvious way, give that way instead (way) and draw no choice: the prototype is that way alone, and another idea next to it is change_prototype with newIdea. Say in one line what you are building.",
       inputSchema: {
         choice: z
           .string()
@@ -158,7 +158,7 @@ function addPrototypeTools(server: McpServer, on: BoardTools): void {
             difference: z
               .string()
               .min(1)
-              .describe("What it is, complete enough for the maker."),
+              .describe("What it is, complete enough to build from."),
           })
           .optional()
           .describe("The one obvious way, when there is no choice to make."),

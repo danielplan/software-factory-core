@@ -71,7 +71,7 @@ test("changing a prototype asks the maker for the change, and its commit says so
   });
   assert.match(
     started,
-    /Where to start, from the explorer who already read the code[^\n]*\nsrc\/routes\/invoices\/\+page\.svelte: the issued invoice's actions/,
+    /Where to start, from what you already read of the code while planning[^\n]*\nsrc\/routes\/invoices\/\+page\.svelte: the issued invoice's actions/,
   );
   assert.doesNotMatch(
     askFor(exploration, board, made, { change: undefined, maps: "" }),

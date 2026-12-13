@@ -1,6 +1,6 @@
 // What Doodle is told with the team's words at each turn: what people did
-// on the board since it last spoke, what Tinker and the Expert did in the
-// chat, the prototypes Tinker is on now and those that do not start (with
+// on the board since it last spoke, what its own builds and the Expert did
+// in the chat, the prototypes it builds now and those that do not start (with
 // what their start printed), the board, the plan card and the concepts
 // explained, and how to answer.
 
@@ -20,7 +20,7 @@ export function turnPrompt(
   id: string,
   said: string,
   since: { did: string[]; tinker: string[]; expert: string[] },
-  // The prototypes Tinker is on now, those that do not start, and the
+  // The prototypes Doodle builds now, those that do not start, and the
   // language the message was spoken in, when it was said out loud.
   now: { making: string[]; notStarting: string[]; spokenIn?: string },
 ): string {
@@ -31,7 +31,8 @@ export function turnPrompt(
   return [
     said,
     ...sinceLines(did, "they "),
-    ...sinceLines(tinker, "Tinker "),
+    // Its own builds: each line says "you …" already.
+    ...sinceLines(tinker, ""),
     ...sinceLines(expert, ""),
     ...makingNow(making),
     ...notStartingNow(notStarting),

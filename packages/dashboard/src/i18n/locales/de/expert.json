@@ -93,9 +93,9 @@
       "doing": "{{name}} wird getrennt…"
     },
     "prototype": {
-      "done": "Tinker hat den Prototyp „{{name}}“ geändert",
-      "doing": "Tinker ändert den Prototyp „{{name}}“…",
-      "failed": "Tinker konnte den Prototyp „{{name}}“ nicht ändern"
+      "done": "Doodle hat den Prototyp „{{name}}“ geändert",
+      "doing": "Doodle ändert den Prototyp „{{name}}“…",
+      "failed": "Doodle konnte den Prototyp „{{name}}“ nicht ändern"
     }
   },
   "kindName": {

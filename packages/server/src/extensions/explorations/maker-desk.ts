@@ -21,7 +21,7 @@ const keyOf = (exploration: string, key: string) => `${exploration}/${key}`;
 export class MakerDesk {
   private url = "";
   private readonly tokens = new Map<string, string>();
-  // Changes asked while Tinker was on the prototype, oldest first: next in
+  // Changes asked while Doodle was on the prototype, oldest first: next in
   // line, made in the run after.
   private readonly asked = new Map<string, string[]>();
 
@@ -139,7 +139,7 @@ export function askerFor(on: {
   mcp: RunOptions["mcp"];
   onStep: (line: string) => void;
   onFresh?: (session: string) => void;
-  // What Tinker is told to do: the explore skill, unless another guide.
+  // What Doodle is told to do: the explore skill, unless another guide.
   instructions?: string;
 }) {
   let session = on.session;

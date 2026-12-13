@@ -13,14 +13,14 @@ export function addChangePrototype(server: McpServer, on: BoardTools): void {
     "change_prototype",
     {
       description:
-        "Change a prototype that is already on the board, as the team asks; the maker changes it in its copy in a few minutes and the board shows it running again. Decide yourself whether it is a change or a new idea, by one test: would the team ever want to compare it with what is there now? No: a change (a fix, a word, a colour, a threshold, Fix it from the Expert), made in place on the idea they are on (give its variant when it is one variant's: once the team asks changes on one variant only and then nothing for 15 minutes, that one is kept and the others go, as Choose this one does). Yes: a new idea (newIdea, with a short name), made beside the one they are on so they compare both running; four at most. Say which in one line (\"I'll try this as a new idea next to A\"). Use it whenever the team wants a prototype different; a note does not change it.",
+        "Change a prototype that is already on the board, as the team asks; you change it yourself in its own copy, in a few minutes, and the board shows it running again; the chat waits until it is ready. Decide yourself whether it is a change or a new idea, by one test: would the team ever want to compare it with what is there now? No: a change (a fix, a word, a colour, a threshold, Fix it from the Expert), made in place on the idea they are on (give its variant when it is one variant's: once the team asks changes on one variant only and then nothing for 15 minutes, that one is kept and the others go, as Choose this one does). Yes: a new idea (newIdea, with a short name), made beside the one they are on so they compare both running; four at most. Say which in one line (\"I'll try this as a new idea next to A\"). Use it whenever the team wants a prototype different; a note does not change it.",
       inputSchema: {
         prototype: z.string().describe("The prototype's letter (A, A2 …)."),
         change: z
           .string()
           .min(1)
           .describe(
-            "What to change, in the team's words, complete; for a new idea, how it differs, complete enough for the maker.",
+            "What to change, in the team's words, complete; for a new idea, how it differs, complete enough to build from.",
           ),
         bigger: z
           .boolean()

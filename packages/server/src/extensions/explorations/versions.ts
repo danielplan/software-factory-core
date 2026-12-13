@@ -285,7 +285,7 @@ export function markedIn(
   });
 }
 
-// The prototype the project's start was worked out for: it carries Tinker's
+// The prototype the project's start was worked out for: it carries Doodle's
 // line about it (once, on this one); null when there is no such prototype.
 export function withStartSetUp(board: Board, key: string): Board | null {
   const made = prototypeOf(board, key);

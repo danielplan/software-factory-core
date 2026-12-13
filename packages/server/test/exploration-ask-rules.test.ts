@@ -114,8 +114,8 @@ test("Doodle's guide: every question in one place, the board or the question box
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
   );
-  assert.match(coach, /\*\*Every question in one place\.\*\*/);
-  assert.match(coach, /A choice between ways is picked on the\s+board/);
-  assert.match(coach, /Anything else goes in the question box, once/);
+  assert.match(coach, /\*\*Every question in one place, one at a time\.\*\*/);
+  assert.match(coach, /A choice between ways is\s+picked on the\s+board/);
+  assert.match(coach, /Anything else\s+goes in the question box, once/);
   assert.match(coach, /not in your words/);
 });

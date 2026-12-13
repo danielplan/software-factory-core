@@ -1,4 +1,4 @@
-// A prototype Tinker could not make: its run says why, and who listens is
+// A prototype Doodle could not make: its run says why, and who listens is
 // told (prototypes.ts).
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";

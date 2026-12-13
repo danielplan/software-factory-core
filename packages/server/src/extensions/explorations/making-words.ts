@@ -73,6 +73,11 @@ export function questionOf(board: Board, key: string): string {
   return "not on the board";
 }
 
+// Who builds it: Doodle itself, the kobold who plans with the team. Its
+// last words show in the chat as Doodle's, so they are in the first person.
+const VOICE =
+  'You are Doodle, the kobold who plans this with the team, now building it yourself. Your last words show in the chat as yours: write them in the first person ("I made the orders page open on the late ones …"), never about someone else building it.';
+
 // What the maker is asked: to make the prototype, or to change it as the
 // team asked, with the idea, the question and the code maps. A change in
 // the conversation the maker had for it (`continued`) is only the change:
@@ -101,12 +106,13 @@ export function askFor(
     more.change
       ? `Change prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}, where it is already made). The change: ${more.change}. Keep what works; change what is asked.`
       : `Make prototype ${key} of the exploration “${exploration.title}”, as the explore skill says, in this copy of the code (on the branch ${branch}).`,
+    known ? "" : VOICE,
     known ? "" : `The idea, in the team's words: ${exploration.idea}`,
     known ? "" : `The question it answers: ${questionOf(board, key)}`,
     known ? "" : `This prototype: ${made.name}. ${made.difference}`,
     variantsWords(made),
     more.start
-      ? `Where to start, from the explorer who already read the code: go straight to these places, without reading around them again.\n${more.start}`
+      ? `Where to start, from what you already read of the code while planning it with the team: go straight to these places, without reading around them again.\n${more.start}`
       : "",
     more.notStarting
       ? `It does not start now: ${more.notStarting}\nFix that too, as part of this, so it starts again.`
@@ -152,24 +158,28 @@ export function commitWords(
   return [title, lastWords(answer)].filter(Boolean).join("\n\n");
 }
 
-// What Doodle is told once Tinker has the work: Tinker tells the team in
-// the chat what it does and when it is done, so Doodle only hands it over
-// in one line, with roughly how long it takes.
+// What Doodle is told once it has started building: its own build message
+// in the chat shows what it does and when it is done, and the chat waits
+// meanwhile, so Doodle says in one line what it builds and roughly how long
+// it takes.
 export const HANDED_OVER =
-  "Tinker has it now: its own message in the chat shows what it does, a clock, and says when it is done. Say in one line that you passed it on to Tinker and roughly how long it takes: about 30 s for a small change (a word, a colour, a button moved), a few minutes for a new screen or flow, and end your answer there: no question while Tinker builds. Do not say when it is done or what it made: Tinker does.";
+  "You are building it now, yourself, in its own copy of the code: your build message in the chat shows what you do, a clock, and says when it is ready. The chat waits until it is ready: the team cannot write meanwhile. Say in one line what you are building and roughly how long it takes: about 30 s for a small change (a word, a colour, a button moved), a few minutes for a new screen or flow, and end your answer there: no question while you build. Do not say now that it is done or what it shows: your build message does, once it is ready.";
 
 // What the kobold is told of a change it asked for.
 export const CHANGE_WORDS: Record<ChangeStart, (prototype: string) => string> =
   {
-    now: (p) => `Tinker is changing prototype ${p}. ${HANDED_OVER}`,
+    now: (p) => `You are changing prototype ${p}. ${HANDED_OVER}`,
     waits: (p) =>
-      `Tinker is still on prototype ${p}: the change is next in line and starts by itself once Tinker is done (its message in the chat shows it waiting). Say so in one line; the team can go on talking with you meanwhile.`,
+      `You are still building prototype ${p}: the change is next in line and starts by itself once that build is done (your build message in the chat shows it waiting). Say so in one line.`,
+    inLine: (p) =>
+      `You are building another prototype of this exploration right now, and you build one at a time: prototype ${p} is next in line and starts by itself once that one is ready. Say so in one line, with no question.`,
     afterTest: (p) =>
       `A persona is testing prototype ${p} right now: the change waits and starts by itself once the test is done, so it is not changed under them. Say so.`,
   };
 
 // What the kobold is told when making a variant, or digging deeper, does not
-// start now (it waits for Tinker or a persona's test); nothing when it does.
+// start now (it waits for another build or a persona's test); nothing when
+// it does.
 export function notNowWords(start: ChangeStart, prototype: string): string {
   return start === "now" ? "" : CHANGE_WORDS[start](prototype);
 }
@@ -183,17 +193,17 @@ export function startedWords(start: ChangeStart, prototype: string): string {
 // now, or nothing when none is.
 export function makingNow(making: string[]): string[] {
   return making.length > 0
-    ? ["", `(Prototypes Tinker is on now: ${making.join("; ")}.)`]
+    ? ["", `(Prototypes you are building now: ${making.join("; ")}.)`]
     : [];
 }
 
 // The prototypes that do not start now, with what went wrong: Doodle says
-// it in plain words and offers to have Tinker fix it.
+// it in plain words and offers to fix it.
 export function notStartingNow(troubles: string[]): string[] {
   return troubles.length > 0
     ? [
         "",
-        `(Prototypes that do not start now, each with what its start printed:\n${troubles.join("\n\n")}\nWhen it matters for what the team asks, say in plain words what is wrong (no code, no log lines), and offer to have Tinker fix it (change_prototype).)`,
+        `(Prototypes that do not start now, each with what its start printed:\n${troubles.join("\n\n")}\nWhen it matters for what the team asks, say in plain words what is wrong (no code, no log lines), and offer to fix it (change_prototype).)`,
       ]
     : [];
 }

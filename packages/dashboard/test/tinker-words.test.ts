@@ -10,7 +10,7 @@ import {
   timeOf,
 } from "../src/extensions/explorations/tinker-words.ts";
 
-// What Tinker's message in the chat says, for each state of its job.
+// What Doodle's build message in the chat says, for each state of its job.
 
 const en = messagesIn("en");
 const job = {
@@ -22,7 +22,7 @@ const job = {
 };
 const making = { version: "B", making: true } as VersionRun;
 
-test("Tinker's message says what it is on, how it went, and how long it took", () => {
+test("Doodle's build message says what it is on, how it went, and how long it took", () => {
   assert.equal(jobNow(job, making), "working");
   // Still marked at work, but the prototype is not being made any more.
   assert.equal(jobNow(job, undefined), "stopped");

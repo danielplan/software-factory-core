@@ -1,15 +1,15 @@
 // The conversation about an exploration, as conversation.md keeps it: a
-// group chat of the team, Doodle (the kobold who talks with them), Tinker,
-// who makes the prototypes, and the Expert, who speaks up when it matters.
-// Each message after who said it, in bold; Tinker's starts with its job in
-// a comment, the Expert's with its point (or the point it answers),
+// group chat of the team, Doodle (the kobold who talks with them and builds
+// the prototypes), and the Expert, who speaks up when it matters. Each
+// message after who said it, in bold; a build message of Doodle's (kept as
+// "tinker") starts with its job in a comment, the Expert's with its point (or the point it answers),
 // Doodle's with its quick question when it asked one.
 
 import { z } from "zod";
 
 import type { Thing } from "./schemas.ts";
 
-// What Tinker is on: making or changing one prototype, since when, how it
+// What a build of Doodle's is on: making or changing one prototype, since when, how it
 // went and how long it took, and the changes asked meanwhile that come
 // next, in order.
 export const tinkerJobSchema = z.object({
@@ -83,7 +83,7 @@ export const expertWorkSchema = z.object({
   name: z.string(),
   thing: z.string().optional(),
   done: z.boolean(),
-  // A change for Tinker that Tinker could not make (done, but not made).
+  // A change for Doodle to build that it could not make (done, but not made).
   failed: z.boolean().optional(),
   // A type only: the board's things are checked where the board is read
   // (importing their schema here would make the records import each other
@@ -259,8 +259,8 @@ export const askSchema = z.discriminatedUnion("kind", [
 ]);
 type Ask = z.infer<typeof askSchema>;
 
-// Where things stand, under Doodle's message once all has settled (Tinker
-// done, the Expert has looked, nothing open): what is still open, from the
+// Where things stand, under Doodle's message once all has settled (its
+// build done, the Expert has looked, nothing open): what is still open, from the
 // plan's unchecked points and the Expert's notes left, and what the team
 // can do next, in a line after them.
 export const wrapSchema = z.object({
@@ -277,8 +277,8 @@ export const chatPicturesSchema = z
   .max(MOST_CHAT_PICTURES);
 
 // Who said it: the team ("you"), whose message may carry pictures, Doodle
-// ("kobold"), whose message may carry a quick question, Tinker, whose
-// message carries its job, or the Expert, whose message carries its point
+// ("kobold"), whose message may carry a quick question, Doodle's build
+// message ("tinker"), which carries its job, or the Expert, whose message carries its point
 // or the point it answers.
 export type Said = {
   from: "kobold" | "you" | "tinker" | "expert";
@@ -305,6 +305,9 @@ const WHO = {
   tinker: "**Tinker:**",
   expert: "**Expert:**",
 } as const;
+// "tinker" is the helper who once built the prototypes; Doodle builds them
+// itself now, and its build messages are still kept under that name, so
+// conversations saved before read the same. The page shows them as Doodle's.
 const MEMBERS = ["kobold", "you", "tinker", "expert"] as const;
 const METAS = {
   job: tinkerJobSchema,

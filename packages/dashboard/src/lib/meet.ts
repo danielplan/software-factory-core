@@ -6,12 +6,12 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-import type { TeamId } from "./kobolds.ts";
+import type { KoboldId } from "./kobolds.ts";
 
 export type Report = { now: string | null; last: string | null };
 
-type Reports = Partial<Record<TeamId, Report | undefined>>;
-type Panel = { open: boolean; focus: TeamId | null; ready: number };
+type Reports = Partial<Record<KoboldId, Report | undefined>>;
+type Panel = { open: boolean; focus: KoboldId | null; ready: number };
 
 let reports: Reports = {};
 let panel: Panel = { open: false, focus: null, ready: 0 };
@@ -29,7 +29,7 @@ function subscribe(listener: () => void) {
 
 // What a kobold's extension says it does (now) and did (last); null takes
 // its words away (the extension is gone).
-export function report(id: TeamId, said: Report | null): void {
+export function report(id: KoboldId, said: Report | null): void {
   const was = reports[id];
   if (was?.now === said?.now && was?.last === said?.last) return;
   reports = { ...reports, [id]: said ?? undefined };
@@ -38,7 +38,7 @@ export function report(id: TeamId, said: Report | null): void {
 
 // An extension's Watch component reports its kobold for as long as it is
 // shown.
-export function useReport(id: TeamId, said: Report | null): void {
+export function useReport(id: KoboldId, said: Report | null): void {
   const now = said?.now ?? null;
   const last = said?.last ?? null;
   const has = said !== null;
@@ -57,7 +57,7 @@ export function useReports(): Reports {
   return useSyncExternalStore(subscribe, reportsNow);
 }
 
-export function openTeam(focus: TeamId | null = null): void {
+export function openTeam(focus: KoboldId | null = null): void {
   panel = { ...panel, open: true, focus };
   emit();
 }

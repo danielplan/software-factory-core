@@ -22,10 +22,10 @@ export function Rules({
       <thead>
         <tr className="text-left text-[11.5px] text-faint">
           <th className="border-b border-line-soft px-1.5 py-1 font-semibold">
-            {t("explore.drawing.when")}
+            {t("sketch.when")}
           </th>
           <th className="border-b border-line-soft px-1.5 py-1 font-semibold">
-            {t("explore.drawing.then")}
+            {t("sketch.then")}
           </th>
         </tr>
       </thead>
@@ -42,7 +42,7 @@ export function Rules({
               ) : (
                 !row.then && (
                   <span className="rounded-[6px] border border-dashed border-blue/40 bg-tint px-1.5 py-0.5 text-[11.5px] font-medium text-blue">
-                    {t("explore.drawing.open")}
+                    {t("sketch.open")}
                   </span>
                 )
               )}
@@ -77,10 +77,8 @@ export function MessageSketch({
   return (
     <div className="grid overflow-hidden rounded-[10px] border border-foreground/12 bg-card text-[12px] leading-snug">
       <div className="grid gap-0.5 border-b border-line-soft bg-ground px-3 py-2 text-[11px] text-label">
-        {drawing.from && (
-          <span>{t("explore.drawing.from", { who: drawing.from })}</span>
-        )}
-        <span>{t("explore.drawing.to", { who: drawing.to })}</span>
+        {drawing.from && <span>{t("sketch.from", { who: drawing.from })}</span>}
+        <span>{t("sketch.to", { who: drawing.to })}</span>
         {drawing.subject && (
           <b className="pt-0.5 text-[12.5px] text-foreground">
             {drawing.subject}
@@ -111,8 +109,8 @@ export function BeforeAfter({
   );
   return (
     <div className="grid grid-cols-2 gap-2">
-      {side(t("explore.drawing.before"), drawing.before, false)}
-      {side(t("explore.drawing.after"), drawing.after, true)}
+      {side(t("sketch.before"), drawing.before, false)}
+      {side(t("sketch.after"), drawing.after, true)}
     </div>
   );
 }
@@ -132,7 +130,7 @@ export function Kept({
           {one.fields.map((field, k) => (
             <span key={k} className={cn(field.new && "text-blue")}>
               {field.name}
-              {field.new ? ` (${t("explore.drawing.new")})` : ""}
+              {field.new ? ` (${t("sketch.new")})` : ""}
             </span>
           ))}
         </div>
@@ -153,29 +151,27 @@ export function Play({
   return (
     <div className="nodrag grid gap-2 text-[12.5px]">
       <span className="text-[11.5px] text-faint">
-        {t("explore.drawing.step", { at: at + 1, of: steps.length })} ·{" "}
-        {step.scene}
+        {t("sketch.step", { at: at + 1, of: steps.length })} · {step.scene}
       </span>
       <div className="rounded-lg bg-wash px-2.5 py-2 leading-snug">
         {step.says}
       </div>
       <div className="flex flex-wrap gap-1.5">
         {!last &&
-          (step.choices.length
-            ? step.choices
-            : [t("explore.drawing.next")]
-          ).map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              className="rounded-full border border-blue/40 px-2.5 py-1 text-blue hover:bg-blue/5"
-              onClick={() => {
-                setAt(at + 1);
-              }}
-            >
-              {choice}
-            </button>
-          ))}
+          (step.choices.length ? step.choices : [t("sketch.next")]).map(
+            (choice) => (
+              <button
+                key={choice}
+                type="button"
+                className="rounded-full border border-blue/40 px-2.5 py-1 text-blue hover:bg-blue/5"
+                onClick={() => {
+                  setAt(at + 1);
+                }}
+              >
+                {choice}
+              </button>
+            ),
+          )}
         {at > 0 && (
           <button
             type="button"
@@ -184,7 +180,7 @@ export function Play({
               setAt(last ? 0 : at - 1);
             }}
           >
-            {last ? t("explore.drawing.again") : t("explore.drawing.back")}
+            {last ? t("sketch.again") : t("sketch.back")}
           </button>
         )}
       </div>

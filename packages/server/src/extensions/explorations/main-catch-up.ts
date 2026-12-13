@@ -1,7 +1,7 @@
 // A prototype starts on the newest main: when the product's main moved on
 // since its branch was cut, main is merged into the branch before it
 // starts or starts again (as the builder brings in main before its checks),
-// never rebased, so nothing already shown changes its history. While Tinker
+// never rebased, so nothing already shown changes its history. While Doodle
 // changes the prototype or a persona tests it, it waits in their line and
 // is done next, the prototype started again on it. When the merge clashes
 // it is given up: the prototype starts on its branch as it is, and Doodle
@@ -23,7 +23,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { testingNow } from "./test-wait.ts";
 import { prototypeOf } from "./versions.ts";
 
-// What waits in Tinker's line for it.
+// What waits in Doodle's line for it.
 export const CATCH_UP = "Bring the newest main into the prototype.";
 
 export function catchUpIn(request: string): boolean {
@@ -35,7 +35,7 @@ export type CatchUpOn = {
   store: () => KobbleStore;
   mode: PrototypeMode;
   testing?: () => TestsPlug | null;
-  // Put in the line of Tinker's runs and persona tests.
+  // Put in the line of Doodle's runs and persona tests.
   run: (exploration: Exploration, key: string, request: string) => unknown;
   // Doodle hears a line.
   heard: (exploration: string, line: string) => void;
@@ -80,7 +80,7 @@ export class MainCatchUp {
     this.on = on;
   }
 
-  // Before it starts: main brought in now, or, while Tinker or a test is
+  // Before it starts: main brought in now, or, while Doodle or a test is
   // on it, next in their line. It starts all the same, whatever happens.
   async beforeStart(
     exploration: string,
@@ -116,7 +116,7 @@ export class MainCatchUp {
   }
 
   // Its turn in the line: brought in, and started again on it when it
-  // runs. Busy from the start, as with Tinker: nothing else is made on its
+  // runs. Busy from the start, as with Doodle: nothing else is made on its
   // copy meanwhile.
   async inLine(exploration: string, key: string): Promise<void> {
     this.queued.delete(keyOf(exploration, key));
@@ -147,7 +147,7 @@ export class MainCatchUp {
     return await this.bringIn(exploration, key, workspace, main);
   }
 
-  // Tinker is on it, a persona tests it, or something waits for it.
+  // Doodle is on it, a persona tests it, or something waits for it.
   private busy(exploration: string, key: string): boolean {
     if (this.on.mode.runOf(exploration, key).making) return true;
     const made = prototypeOf(this.on.store().board(exploration), key);

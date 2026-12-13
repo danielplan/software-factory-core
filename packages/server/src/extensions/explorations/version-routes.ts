@@ -48,7 +48,7 @@ export function versionRoutes(
       const dug = prototypes.deeper(exploration, made.key, keep, [], "person");
       talks.personDid(
         exploration.id,
-        `chose variant ${keep} (“${kept.name}”) of prototype ${made.key} on the board: it is the baseline now and the other variants go (Tinker has it already; do not call keep_variant)`,
+        `chose variant ${keep} (“${kept.name}”) of prototype ${made.key} on the board: it is the baseline now and the other variants go (you are building it already; do not call keep_variant)`,
       );
       return { start: dug.start };
     }),

@@ -8,7 +8,6 @@
   "roles": {
     "support": "dein Support-Kobold",
     "explorer": "dein Erkunder",
-    "maker": "Doodles Helfer",
     "builder": "der Bauer",
     "tester": "lebt als deine Personas",
     "sorter": "sortiert, was hereinkommt"
@@ -16,7 +15,6 @@
   "jobs": {
     "support": "Beantwortet deine Fragen und nimmt dein Feedback auf",
     "explorer": "Denkt deine Ideen durch und erzählt die Geschichte dahinter",
-    "maker": "Doodles Helfer: macht die Versionen, die du ausprobierst",
     "builder": "Baut die Karten, auf die ihr euch geeinigt habt, eine nach der anderen",
     "tester": "Lebt ein paar Tage in deiner App als eine deiner Personas und erzählt, worauf sie gestoßen ist",
     "sorter": "Sortiert, was hereinkommt: Fehler, Wünsche und Feedback"
@@ -24,7 +22,6 @@
   "where": {
     "support": "Jede Seite, in der Leiste unten",
     "explorer": "Erkundungen, auf dem Board und im Gespräch daneben",
-    "maker": "Erkundungen, auf der Karte jeder Version",
     "builder": "Factory, auf der Karte, an der er arbeitet",
     "tester": "Testing, bei jedem Test",
     "sorter": "Signale, sobald sie hereinkommen"
@@ -52,8 +49,6 @@
   "now": {
     "sorter_one": "Sortiert {{count}} neues Signal",
     "sorter_other": "Sortiert {{count}} neue Signale",
-    "maker": "Version {{version}}: {{activity}}",
-    "makerAtWork": "Version {{version}}: bei der Arbeit",
     "tester": "Lebt ein paar Tage als {{persona}}",
     "testers_one": "Testet mit {{count}} Persona",
     "testers_other": "Testet mit {{count}} Personas"
@@ -61,14 +56,12 @@
   "last": {
     "builder": "Hat Karte #{{number}} gebaut, „{{title}}“",
     "explorer": "Hat „{{title}}“ durchdacht",
-    "maker": "Hat den Prototyp „{{label}}“ gemacht",
     "sorter_one": "{{count}} neues Signal wartet auf dich bei Signale",
     "sorter_other": "{{count}} neue Signale warten auf dich bei Signale"
   },
   "calm": {
     "support": "Beantwortet eine Frage",
     "explorer": "Erkundet eine Idee",
-    "maker": "Baut einen Prototyp",
     "builder": "Baut #{{number}}",
     "builderCard": "Baut eine Karte",
     "tester": "Testet mit einer Persona",

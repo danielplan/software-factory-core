@@ -24,7 +24,9 @@ const DESCRIPTION = [
   "html: HTML or SVG for a screen inspired by the product (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
   "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
   "Words are short labels, never sentences.",
-  'Mark a spot still open with data-open="Delivery time" (a few words, never the question).',
+  'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (2 to 4, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
+  "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
+  "way A, B or C: one of two or three really different ways side by side, picked on the board with Pick this way; the others fold away.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
   "With id the drawing changes in place and its Looks right is cleared.",
@@ -54,10 +56,12 @@ export function drawAct(a: Args): Act {
     const id = text(a, "id");
     const title = text(a, "title");
     if (id) return { act: "redraw", id, ...(title ? { title } : {}), drawing };
+    const way = text(a, "way");
     return {
       act: "drawing",
       title: needed(a, "title"),
       drawing,
+      ...(way ? { way: way as "A" | "B" | "C" } : {}),
       ...fromOf(a),
     };
   }
@@ -103,6 +107,10 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .optional()
           .describe("Change this drawing (its id) in place."),
         title: z.string().min(1).max(80).optional().describe("A few words."),
+        way: z
+          .enum(["A", "B", "C"])
+          .optional()
+          .describe("kind html: one of a few ways side by side."),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
         diagram: z
           .string()

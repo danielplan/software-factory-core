@@ -91,11 +91,11 @@ async function makeWith(on: MakeOn): Promise<void> {
   const copy = versionCopy(on.project, exploration.id, key, made.branch);
   const workspace = await versionWorkspace(on.project, copy);
   // The products it is in, known before it starts: the start command is
-  // told which, and Tinker gets only their code maps.
+  // told which, and Doodle gets only their code maps.
   const products = productsIn(on, copy.folder, []);
   const shownIn = products[0] ?? productOfWords(on);
   if (shownIn) keepScreenOfProduct(on, exploration.id, key, shownIn);
-  // No start command yet: Tinker works one out first (once, for the whole
+  // No start command yet: Doodle works one out first (once, for the whole
   // team), so the prototype can run while it is made.
   if (!mode.canStart()) await on.setUp();
   // It runs while it is made: the team watches it change.
@@ -139,7 +139,7 @@ async function makeWith(on: MakeOn): Promise<void> {
     saveSession(savedAt, desk.done(exploration.id, key));
   }
   on.mark({});
-  // A prototype nothing named the product of yet: what Tinker changed says
+  // A prototype nothing named the product of yet: what Doodle changed says
   // it, before it is started again.
   if (products.length === 0)
     productsIn(on, copy.folder, changedIn(copy.folder));
@@ -180,7 +180,7 @@ function demoOf(root: string): { demo?: string } {
   return demo ? { demo } : {};
 }
 
-// The products the prototype is in: from where Tinker starts, the change
+// The products the prototype is in: from where Doodle starts, the change
 // and the files given, else as kept for its copy.
 // The product the words around a new prototype name, among those with a
 // screen, when no path says which: only for the screen it shows on.
@@ -214,7 +214,7 @@ function productsIn(on: MakeOn, copy: string, files: string[]): Product[] {
 }
 
 // What went wrong when it last started, when it does not start now, so
-// Tinker fixes it with the change.
+// Doodle fixes it with the change.
 function notStartingOf(on: MakeOn): { notStarting?: string } {
   const run = on.mode.runOf(on.exploration.id, on.made.key);
   return run.state === "failed" && run.startProblem === null && on.change

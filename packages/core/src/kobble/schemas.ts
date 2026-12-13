@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 
-import { DRAWING_REACTIONS, drawingSchema } from "./drawing.ts";
+import { drawingThingFields } from "./drawing.ts";
 import { expertLabelSchema } from "./expert-label.ts";
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import {
@@ -272,15 +272,7 @@ export const thingSchema = z.discriminatedUnion("kind", [
   // few forms (drawing.ts): a storyboard, a timeline, rules, a message, a
   // screen, before and after, the data kept, a play-through. Made-up names
   // and figures are marked. The team answers it with Yes, Change or No.
-  z.strictObject({
-    ...common,
-    kind: z.literal("drawing"),
-    title: text,
-    // Older drawings said whether their figures were made up; no longer shown.
-    madeUp: z.boolean().optional(),
-    drawing: drawingSchema,
-    reaction: z.enum(DRAWING_REACTIONS).optional(),
-  }),
+  z.strictObject({ ...common, title: text, ...drawingThingFields }),
   z.strictObject({
     ...common,
     kind: z.literal("picture"),

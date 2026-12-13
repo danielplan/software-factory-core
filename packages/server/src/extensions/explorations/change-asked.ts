@@ -28,6 +28,6 @@ export function keepChangeAsked(
       ...workedOnAfter(made, variant),
     }),
   );
-  // What Tinker is asked: for that variant only, when one is named.
+  // What Doodle is asked: for that variant only, when one is named.
   return variant ? `On variant ${variant} only: ${request}` : request;
 }

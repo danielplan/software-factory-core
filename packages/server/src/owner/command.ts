@@ -43,13 +43,17 @@ const EXPLORATION = "/api/kobble/explorations";
 const VERBS: Record<string, Verb | undefined> = {
   explorations: async (kobble) => {
     const lists =
-      await kobble.read<Record<string, { id: string; title: string }[]>>(
-        EXPLORATION,
-      );
+      await kobble.read<
+        Record<string, { id?: string; number?: number; title: string }[]>
+      >(EXPLORATION);
     const lines = Object.entries(lists).flatMap(([state, rows]) =>
       Array.isArray(rows)
         ? rows.map(
-            (row) => `${state.padEnd(10)} ${row.id.padEnd(6)} ${row.title}`,
+            // Ideas from the board have a card number, not an id.
+            (row) => {
+              const id = row.id ?? "#" + String(row.number);
+              return `${state.padEnd(10)} ${id.padEnd(6)} ${row.title}`;
+            },
           )
         : [],
     );

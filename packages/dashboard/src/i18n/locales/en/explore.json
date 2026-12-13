@@ -91,7 +91,8 @@
     "outLoud": "Talk out loud",
     "takeOff": "Take it off",
     "tryAgain": "Try again",
-    "picture": "Picture {{n}}"
+    "picture": "Picture {{n}}",
+    "building": "Doodle is building the prototype; you can write again once it is ready."
   },
   "stopped": {
     "signedOut": "Claude Code is not signed in",
@@ -124,7 +125,7 @@
     "recommendsThis": "The kobold recommends this one",
     "data": "Sample data",
     "usualState": "normal",
-    "stillMade": "Tinker is changing it",
+    "stillMade": "Doodle is changing it",
     "startingTitle": "Starting the prototype",
     "preparingCopy": "Preparing its copy of the code",
     "runningStart": "Running its start command",
@@ -190,7 +191,7 @@
       "open": "Open",
       "version": "Version {{n}}",
       "current": "Current",
-      "made": "Made by Tinker",
+      "made": "Made by Doodle",
       "goBack": "Go back to this",
       "goBackHint": "This version becomes the prototype again, as a new version on top: nothing later is lost",
       "wentBack": "Went back to version {{n}}",
@@ -302,9 +303,9 @@
     "changing": "Changing prototype {{key}}",
     "made": "made prototype {{key}}",
     "changed": "changed prototype {{key}}",
-    "down": "Prototype {{key}} is done, but it does not start. Doodle can have it looked at.",
-    "failedMake": "I could not make prototype {{key}}, so there is no preview of it. Ask Doodle to try again.",
-    "failedChange": "I could not finish changing prototype {{key}}. Ask Doodle to try again.",
+    "down": "Prototype {{key}} is done, but it does not start. I can have it looked at.",
+    "failedMake": "I could not make prototype {{key}}, so there is no preview of it. Ask me to try again.",
+    "failedChange": "I could not finish changing prototype {{key}}. Ask me to try again.",
     "stopped": "I stopped before prototype {{key}} was done.",
     "starting": "Getting started",
     "next": "Next in line:",
@@ -331,35 +332,5 @@
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
     "waiting": "Doodle is waiting for you"
-  },
-  "drawing": {
-    "forms": {
-      "storyboard": "Storyboard",
-      "timeline": "Timeline",
-      "rules": "Rules",
-      "message": "What they read",
-      "screen": "Screen",
-      "before-after": "Before and after",
-      "data": "What it keeps",
-      "play": "Play it through",
-      "screens": "Screens",
-      "html": "Drawing"
-    },
-    "frame": "A drawing of the idea",
-    "when": "When",
-    "then": "Then",
-    "open": "Still open",
-    "before": "Now",
-    "after": "After",
-    "new": "new",
-    "step": "Step {{at}} of {{of}}",
-    "next": "Next",
-    "back": "Back",
-    "again": "Again",
-    "from": "From: {{who}}",
-    "to": "To: {{who}}",
-    "search": "Search",
-    "looksRight": "Looks right",
-    "agreed": "Agreed"
   }
 }

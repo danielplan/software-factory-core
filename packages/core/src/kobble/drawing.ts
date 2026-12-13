@@ -57,6 +57,13 @@ export const openSchema = z.string().trim().min(1).max(100);
 const partSchema = z.strictObject({
   // An open part of the screen (type open): what is still to decide there.
   open: openSchema.optional(),
+  // The answers the team can tap right on the part to decide it (an open
+  // part's ways, two to four, a few words each); each tap is said to the
+  // kobold.
+  choices: z.array(z.string().trim().min(1).max(40)).min(2).max(4).optional(),
+  // In a few screens (screens), the screen this part takes you to when the
+  // team tries the flow, from 0: a button, an item, a card, a tab.
+  goes: z.number().int().min(0).max(3).optional(),
   type: z.enum(SCREEN_PARTS),
   text: z.string().trim().max(160).default(""),
   items: z.array(short).max(8).optional(),
@@ -250,3 +257,17 @@ export type Drawing = z.infer<typeof drawingSchema>;
 
 export const DRAWING_REACTIONS = ["yes", "change", "no"] as const;
 export type DrawingReaction = (typeof DRAWING_REACTIONS)[number];
+
+// A drawing on the board, beside the fields every thing has and its title
+// (schemas.ts): its form, the team's answer, and its place among a few ways.
+export const drawingThingFields = {
+  kind: z.literal("drawing"),
+  // Older drawings said whether their figures were made up; no longer shown.
+  madeUp: z.boolean().optional(),
+  drawing: drawingSchema,
+  reaction: z.enum(DRAWING_REACTIONS).optional(),
+  // One of a few ways side by side (A, B, C), picked on the board; once
+  // one is picked, the others are set aside (aside), folded and greyed.
+  way: z.enum(["A", "B", "C"]).optional(),
+  aside: z.boolean().optional(),
+};

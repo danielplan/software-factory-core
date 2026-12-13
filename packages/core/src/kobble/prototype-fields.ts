@@ -3,7 +3,7 @@
 // opens, whether it is being made, what was asked of it, and its history.
 //
 // The history is every version of the prototype, oldest first: each time
-// Tinker made or changed it (a commit on its branch), each time the team
+// Doodle made or changed it (a commit on its branch), each time the team
 // went back to an earlier version (a new commit with that version's code),
 // and each variant chosen over the others (a note, no commit). A version
 // keeps what the board said of the prototype then (its name, variants,
@@ -36,7 +36,7 @@ const states = z.array(z.string().min(1).max(30)).max(8);
 
 const versionSchema = z.strictObject({
   at: time,
-  // made: Tinker made it; changed: Tinker changed it; back: the team went
+  // made: Doodle built it; changed: Doodle changed it; back: the team went
   // back to an earlier version; chose: a variant chosen over the others.
   kind: z.enum(["made", "changed", "back", "chose"]),
   // Its commit on the prototype's branch (none for a choice).
@@ -46,7 +46,7 @@ const versionSchema = z.strictObject({
     .optional(),
   // What changed, in a line: what was asked, or what was chosen.
   what: z.string().max(300),
-  // Tinker's own line on what it did.
+  // Doodle's own line on what it did.
   said: z.string().max(300).optional(),
   // Gone back to: the commit of the version brought back.
   from: z
@@ -91,7 +91,7 @@ export const prototypeFields = {
   // closed before it was done.
   making: z.boolean().optional(),
   // The start of the project's prototypes was worked out while this one was
-  // made: it carries Tinker's line about it, once.
+  // made: it carries Doodle's line about it, once.
   startSetUp: z.boolean().optional(),
   // What the team asked to change on it, in order: the handoff says it.
   changes: z.array(z.string()).optional(),
@@ -101,7 +101,7 @@ export const prototypeFields = {
   workedOn: z
     .strictObject({ variant: optionKey, only: z.boolean(), at: z.string() })
     .optional(),
-  // What Tinker was asked while a persona tested it, oldest first: made
+  // What Doodle was asked while a persona tested it, oldest first: made
   // once the test is done, also after a restart of the factory.
   held: z.array(z.string()).optional(),
   // Its versions, oldest first (above).

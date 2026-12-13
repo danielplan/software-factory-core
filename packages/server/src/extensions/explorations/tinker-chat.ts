@@ -1,10 +1,12 @@
-// Tinker in the exploration's chat: a member of the group, beside the team
-// and Doodle. When it starts on a prototype it says so in a message of its
-// own, which the page keeps live (what it does now, a clock, the changes
-// next in line); when it is done the same message says so, with its last
-// words and how long it took, or plainly that it could not. Once Tinker
-// (and the Expert) are done, Doodle follows up with one short turn: a
-// question, or that it is ready to hand off (talks.ts `afterTinker`).
+// Doodle's builds in the exploration's chat. When it starts building a
+// prototype it says so in a message of its own, which the page keeps live
+// (what it does now, a clock, the changes next in line); when it is done
+// the same message says so, with its last words and how long it took, or
+// plainly that it could not. Once the build (and the Expert) are done,
+// Doodle follows up with one short turn: a question, or that it is ready to
+// hand off (after-build.ts). The messages are stored as from "tinker", the
+// name of the helper who used to build them, so conversations saved before
+// keep reading; the page shows them as Doodle's.
 
 import { randomUUID } from "node:crypto";
 
@@ -18,7 +20,7 @@ import { ChatNews } from "./chat-news.ts";
 
 type InChat = {
   talk: (id: string) => Talk;
-  // The board moves to what Tinker made.
+  // The board moves to what Doodle built.
   point: (id: string, thing: string) => void;
   // A prototype's name on the board.
   nameOf: (id: string, key: string) => string;
@@ -33,7 +35,7 @@ export class TinkerInChat {
     this.on = on;
   }
 
-  // Tinker starts on a prototype: a new message, or the one it had when it
+  // Doodle starts building a prototype: a new message, or the one it had when it
   // was picked up again after a restart.
   started(id: string, key: string, change: string | undefined): void {
     const talk = this.on.talk(id);
@@ -57,7 +59,7 @@ export class TinkerInChat {
     });
   }
 
-  // A change asked while Tinker is on the prototype: next in line.
+  // A change asked while Doodle builds the prototype: next in line.
   queued(id: string, key: string, change: string): void {
     this.on.talk(id).rewrite(workingOn(key), (message) => {
       const job = jobOf(message);
@@ -68,7 +70,7 @@ export class TinkerInChat {
     });
   }
 
-  // Made or changed: what Tinker did (make or change), for who watches.
+  // Made or changed: what Doodle did (make or change), for who watches.
   ready(id: string, key: string, made: MadeReport): TinkerJob["act"] {
     const state = made.runs.page ? "done" : "down";
     const act = this.ended(id, key, state, spokenOf(made.said));
@@ -82,7 +84,7 @@ export class TinkerInChat {
     this.news.add(id, failedNote(key, why));
   }
 
-  // The message of Tinker's job on the prototype, over: how it went, its
+  // The message of Doodle's build of the prototype, over: how it went, its
   // last words (the words asked stay when it has none) and how long it
   // took; what the job was.
   private ended(
@@ -123,7 +125,7 @@ export class TinkerInChat {
   }
 }
 
-// Tinker's message about the prototype while it is at work on it.
+// Doodle's build message about the prototype while it builds it.
 function workingOn(key: string) {
   return (message: CoachMessage) =>
     message.from === "tinker" &&
@@ -136,7 +138,7 @@ function jobOf(message: CoachMessage): TinkerJob {
   return message.job as TinkerJob;
 }
 
-// Tinker's last words for the team: without the lines for the factory (the
+// Doodle's last words for the team: without the lines for the factory (the
 // states it made, the page it opens on) and for the build (its files and
 // libraries, with the list under them).
 export function spokenOf(said: string): string {

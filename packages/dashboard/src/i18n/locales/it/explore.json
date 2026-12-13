@@ -92,7 +92,8 @@
     "outLoud": "Parla a voce",
     "takeOff": "Toglilo",
     "tryAgain": "Riprova",
-    "picture": "Immagine {{n}}"
+    "picture": "Immagine {{n}}",
+    "building": "Doodle sta costruendo il prototipo; potrai scrivere di nuovo appena è pronto."
   },
   "stopped": {
     "signedOut": "Claude Code non ha effettuato l’accesso",
@@ -125,7 +126,7 @@
     "recommendsThis": "Il kobold consiglia questa",
     "data": "Dati di esempio",
     "usualState": "normali",
-    "stillMade": "Tinker lo sta cambiando",
+    "stillMade": "Doodle lo sta cambiando",
     "startingTitle": "Avvio del prototipo",
     "preparingCopy": "Preparo la sua copia del codice",
     "runningStart": "Eseguo il suo comando di avvio",
@@ -191,7 +192,7 @@
       "open": "Apri",
       "version": "Versione {{n}}",
       "current": "Attuale",
-      "made": "Fatto da Tinker",
+      "made": "Fatto da Doodle",
       "goBack": "Torna a questa",
       "goBackHint": "Questa versione torna a essere il prototipo, come nuova versione in cima: non si perde nulla di quello che è venuto dopo",
       "wentBack": "Tornati alla versione {{n}}",
@@ -305,9 +306,9 @@
     "changing": "Sto modificando il prototipo {{key}}",
     "made": "ha creato il prototipo {{key}}",
     "changed": "ha modificato il prototipo {{key}}",
-    "down": "Il prototipo {{key}} è pronto, ma non si avvia. Doodle può farlo controllare.",
-    "failedMake": "Non sono riuscito a creare il prototipo {{key}}, quindi non c'è un'anteprima. Chiedi a Doodle di riprovare.",
-    "failedChange": "Non sono riuscito a finire la modifica al prototipo {{key}}. Chiedi a Doodle di riprovare.",
+    "down": "Il prototipo {{key}} è pronto, ma non si avvia. Posso farlo controllare.",
+    "failedMake": "Non sono riuscito a creare il prototipo {{key}}, quindi non c'è un'anteprima. Chiedimi di riprovare.",
+    "failedChange": "Non sono riuscito a finire la modifica al prototipo {{key}}. Chiedimi di riprovare.",
     "stopped": "Mi sono fermato prima di finire il prototipo {{key}}.",
     "starting": "Sto iniziando",
     "next": "Il prossimo:",
@@ -335,35 +336,5 @@
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
     "waiting": "Doodle ti aspetta"
-  },
-  "drawing": {
-    "forms": {
-      "storyboard": "Storyboard",
-      "timeline": "Tempi",
-      "rules": "Regole",
-      "message": "Cosa leggono",
-      "screen": "Schermata",
-      "before-after": "Prima e dopo",
-      "data": "Cosa conserva",
-      "play": "Provalo a parole",
-      "screens": "Schermate",
-      "html": "Disegno"
-    },
-    "frame": "Un disegno dell'idea",
-    "when": "Quando",
-    "then": "Allora",
-    "open": "Ancora aperto",
-    "before": "Ora",
-    "after": "Dopo",
-    "new": "nuovo",
-    "step": "Passo {{at}} di {{of}}",
-    "next": "Avanti",
-    "back": "Indietro",
-    "again": "Di nuovo",
-    "from": "Da: {{who}}",
-    "to": "A: {{who}}",
-    "search": "Cerca",
-    "looksRight": "Va bene",
-    "agreed": "D’accordo"
   }
 }

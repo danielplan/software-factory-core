@@ -1,4 +1,4 @@
-// The board tools that go to Tinker, for one exploration: making a
+// The board tools with which Doodle builds, for one exploration: making a
 // prototype, changing it, adding a variant, digging deeper, handing off, and
 // trying one in Doodle's browser. Each says what it started; a bigger change
 // is a moment for the Expert.
