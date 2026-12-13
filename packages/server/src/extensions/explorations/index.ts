@@ -3,8 +3,7 @@
 // the team agrees on is handed off as a card (the `tasks` slot). It owns
 // the `explorations` records and offers them through its plug (`ideas`);
 // who an idea is for comes from Personas' plug, a prototype's tests from
-// Testing's (`tests`),
-// the board's ideas and the builder's past build times (a hand-off's
+// Testing's (`tests`), the builder's past build times (a hand-off's
 // estimate) from the Factory's (`work`).
 
 import { defineExtension } from "@software-factory/core";
@@ -55,7 +54,6 @@ export function serve(host: Host): Served {
     claude: host.claude,
     store: host.store,
     cards: host.cards,
-    ideas: () => host.plug("work")?.ideas() ?? [],
     pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,
     testing: () => host.plug("tests"),

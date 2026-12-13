@@ -52,6 +52,7 @@ export function SieveSaid({
 const DONE_ICON: Record<SortDone["did"], "handoff" | "explore" | "dismiss"> = {
   card: "handoff",
   added: "handoff",
+  moved: "handoff",
   exploration: "explore",
   dismissed: "dismiss",
 };
@@ -59,6 +60,7 @@ const DONE_ICON: Record<SortDone["did"], "handoff" | "explore" | "dismiss"> = {
 const DONE_COLOUR: Record<SortDone["did"], string> = {
   card: "text-[#0f8f80]",
   added: "text-[#0f8f80]",
+  moved: "text-[#0f8f80]",
   exploration: "text-merged",
   dismissed: "text-faint",
 };

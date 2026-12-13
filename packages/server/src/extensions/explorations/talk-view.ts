@@ -1,5 +1,5 @@
 // What the page shows of the conversation about an exploration, a group
-// chat of the team, Doodle and Tinker: what was said, Doodle's answer while
+// chat of the team, Doodle and the Expert: what was said, Doodle's answer while
 // it is written, what Doodle does, how far it got, why it could not answer,
 // and what it points at.
 
@@ -11,7 +11,7 @@ import type { Step, Talk } from "../../coach/talk.ts";
 export type TalkView = {
   messages: Said[];
   writing: string | null;
-  // What Tinker said while Doodle answers: shown after the answer.
+  // What Doodle's build said while Doodle answers: shown after the answer.
   after: Said[];
   // What the explorer does now, as a kind of action: the page has the words
   // for it, in each language.

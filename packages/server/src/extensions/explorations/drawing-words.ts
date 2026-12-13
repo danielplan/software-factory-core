@@ -10,6 +10,9 @@ type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 // The drawing in a line or two, as the kobold reads the board.
 export function drawingLine(head: string, thing: DrawingThing): string {
   const said = thing.reaction ? ` The team said: ${thing.reaction}.` : "";
+  const way = wayWords(thing);
+  if (way)
+    return `${head}: ${thing.title} (way ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}`;
   return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
 }
 
@@ -73,4 +76,13 @@ function screenWords(screen: Pick<Screen, "screen" | "parts">): string {
 // A spot still open, with what is open.
 function openWords(open: string | undefined) {
   return open ? ` [OPEN: ${open}]` : "";
+}
+
+// One of the ways side by side: picked, set aside, or still to pick.
+function wayWords(thing: DrawingThing): string | null {
+  if (!thing.way) return null;
+  if (thing.aside) return "set aside: not picked";
+  return thing.reaction === "yes"
+    ? "picked: work on this one"
+    : "not picked yet";
 }

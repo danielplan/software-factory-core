@@ -48,3 +48,44 @@ export function frameDocument(
     .join(";");
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>:root{${tokens}}${BASE}</style></head><body>${html}</body></html>`;
 }
+
+// The tags of the html, each from its < to its >.
+function tagsOf(html: string): string[] {
+  const tags: string[] = [];
+  for (let open = html.indexOf("<"); open >= 0;) {
+    const close = html.indexOf(">", open);
+    if (close < 0) break;
+    tags.push(html.slice(open, close + 1));
+    open = html.indexOf("<", close);
+  }
+  return tags;
+}
+
+// The value of one attribute in a tag (name="…" or name='…').
+function attrOf(tag: string, name: string): string {
+  const start = tag.toLowerCase().indexOf(`${name}=`);
+  if (start < 0) return "";
+  const from = start + name.length + 1;
+  const quote = tag[from];
+  if (quote !== '"' && quote !== "'") return "";
+  const end = tag.indexOf(quote, from + 1);
+  return end < 0 ? "" : tag.slice(from + 1, end).trim();
+}
+
+// The spots still open that carry answers to tap (data-open with
+// data-choices="Morning|Evening"), in the drawing's order: the board shows
+// the answers under the drawing, and a tap is said to Doodle.
+export function spotsWithAnswers(
+  html: string,
+): { open: string; choices: string[] }[] {
+  return tagsOf(html)
+    .filter((tag) => tag.toLowerCase().includes("data-choices="))
+    .flatMap((tag) => {
+      const open = attrOf(tag, "data-open");
+      const choices = attrOf(tag, "data-choices")
+        .split("|")
+        .map((one) => one.trim())
+        .filter(Boolean);
+      return open && choices.length > 1 ? [{ open, choices }] : [];
+    });
+}

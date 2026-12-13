@@ -39,6 +39,7 @@ const flowStepSchema = z.object({
       rounds: z.number().nullable(),
     })
     .nullable(),
+  asksWhen: z.string().nullable(),
   fixes: z
     .object({ step: z.string(), when: z.string(), rounds: z.number() })
     .nullable(),

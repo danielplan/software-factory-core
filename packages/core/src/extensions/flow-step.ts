@@ -64,6 +64,10 @@ export const flowStepSchema = z.object({
   // How long an agent step may take ("Up to 3 sessions").
   limit: z.string().min(1).optional(),
   fail: failSchema.optional(),
+  // Another way the step ends that stops the card and asks the owner at
+  // once, besides what `fail` does ("couldn't test": the feature check
+  // could not click the feature through, so it never says "holds up").
+  asksWhen: z.string().min(1).optional(),
   // A fixer: runs only when the step named fails (`when` says how), and
   // then that step is tried again, up to `rounds` times. It sits beside the
   // line, not on it.

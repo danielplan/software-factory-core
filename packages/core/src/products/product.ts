@@ -101,6 +101,18 @@ export const productSchema = z.object({
   // computer, "{copy}" its folder (for example
   // `{ "E2E_PORT": "{port}", "TEST_DATABASE": "shop-test-{number}" }`).
   checkEnv: z.record(z.string(), z.string()).default({}),
+  // Stand-ins for what it cannot reach in a working copy (an AI service's
+  // answer, the code host): `env` are the settings that switch them on,
+  // "{copy}" (the copy's folder) filled in; `about` says what they
+  // stand in for and how they answer, so the feature check knows what it
+  // sees. The factory adds the settings only when it starts the product for
+  // the feature check, never for the owner's app or the builder's own runs.
+  standIns: z
+    .object({
+      about: z.string().min(1),
+      env: z.record(z.string(), z.string()).default({}),
+    })
+    .optional(),
   // The keys it needs from its owner (setupNeedSchema).
   setup: z.array(setupNeedSchema).default([]),
 });

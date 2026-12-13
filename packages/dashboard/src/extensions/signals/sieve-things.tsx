@@ -13,9 +13,16 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post, type SignalRow } from "@/api/client";
 import type { SortDone, SortGroup, SortingView } from "@/api/schemas/signals";
+import { issueWords } from "@/lib/signals-view";
 import { cn } from "@/lib/utils";
 
-import { Icon, PersonaOf, PillButton, SieveFace } from "./sieve-bits";
+import {
+  BacklogFrom,
+  Icon,
+  PersonaOf,
+  PillButton,
+  SieveFace,
+} from "./sieve-bits";
 import { DoneList, SieveSaid } from "./sieve-done";
 import { type MenuAct, ThingMenu } from "./sieve-menu";
 
@@ -175,8 +182,14 @@ function Quotes({
           className="flex gap-2.5 py-2.5 [&+&]:border-t [&+&]:border-[#eceef4]"
         >
           <span className="flex-1 text-[13.5px] leading-[1.45] text-[#3a4050]">
-            “{signal.text}”
+            “{issueWords(signal)?.title ?? signal.text}”
             <span className="mt-0.5 block text-[12px] text-faint">
+              {signal.issue && (
+                <>
+                  <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
+                  {" · "}
+                </>
+              )}
               {signal.step
                 ? t("signals.sieve.quoteStep", {
                     type: t(`signals.sieve.types.${signal.type}`),

@@ -10,10 +10,10 @@ The Factory page (`/build`) shows the agreed work on the team's board, as the
 builder last read it, in four columns: To do, Building (the board's In
 progress), Review and Done. A card in **To do** is the go-ahead: there is no
 planning stage ([decision 0002](../../decisions/0002-no-planning-stage.md)).
-The board's Backlog is not agreed work: its open cards wait in
-Explorations, and an open card in no column goes there once two reads in a
-row find it so (a card just made is added to the board a moment before its
-column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
+The board's Backlog is not agreed work: its open cards are
+[signals](signals.md), and so is an open card in no column once two reads in
+a row find it so (a card just made is added to the board a
+moment before its column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
 above the columns, and the keys the products need from the owner in **Needs
 setup** (below). The builder's switch is at the top.
 
@@ -174,20 +174,15 @@ card instead of looking for a way around it.
    then **Check the feature**
    (`check-feature`): every card on the default line is checked once (a
    [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
-   build it, in a conversation of its own, in the running product. With a
-   prototype it compares against the agreed variant; without one, against
-   what the card says the feature should do and how. It looks at the bigger
-   picture first, then at the details that matter. Small things (a word, spacing, a missed
-   translation, a few lines in what the branch changed) it changes itself
-   and lists in the Result; what needs more goes back to Implement as a change list
-   (`STATUS: back`), up to two rounds; on the next round it goes
-   on in its conversation and checks that each change was made. The factory
-   starts the copy's products with a screen on the copy's own ports before
-   it and stops them after (`builder/copy-servers.ts`). It leaves
-   screenshots and how to try it for the pull request. When the
-   factory closed on a job after its check passed (a restart), the next
-   job on the card skips the check as long as Implement and Refactor
-   commit nothing new (`build-runs.json` keeps each step's start and end).
+   build it, in a conversation of its own, by using the running product
+   like a person ([the feature check](feature-check.md)): journeys
+   clicked through to the end, errors hunted. A feature it could not click
+   through ends `STATUS: blocked` ("couldn't test") and the card waits for
+   the owner. What needs changes goes back to Implement as a change list
+   (`STATUS: back`), up to two rounds. When the factory closed on a job
+   after its check passed (a restart), the next job on the card skips the
+   check as long as Implement and Refactor commit nothing new
+   (`build-runs.json` keeps each step's start and end).
 4. **Record learnings** (`record-learnings`), and one more round when the
    branch still owes the knowledge base (`knowledge-kept.ts`).
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),

@@ -8,14 +8,9 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
 
+import { OPENING } from "./opening.ts";
 import { doodleSeesProduct } from "./product-picture.ts";
-import {
-  CANVAS_START,
-  InWindow,
-  IN_WINDOW,
-  ON_CANVAS,
-  WINDOW_START,
-} from "./in-window.ts";
+import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
 import { doodleGuides, rightsFor, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
@@ -189,11 +184,7 @@ export class ExplorationTalks {
     if (talk.working || talk.messages.length > 0) return;
     // A new idea of the team's: the kobold waits for their first words.
     if (!this.options.store().get("explorations", id)?.idea) return;
-    await this.answer(
-      id,
-      talk,
-      this.window.has(id) ? WINDOW_START : CANVAS_START,
-    );
+    await this.answer(id, talk, this.window.has(id) ? WINDOW_START : OPENING);
   }
 
   tools(id: string): BoardTools {
@@ -252,6 +243,8 @@ export class ExplorationTalks {
     act: Act,
     by: "kobold" | "person" | "expert",
   ): { said: string } {
+    if (by === "kobold" && act.act === "choice")
+      this.asking.noQuestionWaiting(id);
     const on = { store: this.options.store(), expert: this.expert };
     const done = boardActed({ ...on, maker: this.maker }, id, act, by);
     this.options.onChange();

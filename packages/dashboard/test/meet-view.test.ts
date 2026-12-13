@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { CardView, WorkView } from "../src/api/client.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import { LOCALES } from "../src/i18n/locale.ts";
-import { TEAM } from "../src/lib/kobolds.ts";
+import { MAKER, TEAM } from "../src/lib/kobolds.ts";
 import {
   atWorkLine,
   calmJobs,
@@ -67,6 +67,7 @@ test("the row of faces has everybody", () => {
     TEAM.map((one) => one.id),
     ["support", "explorer", "builder", "tester", "sorter"],
   );
+  assert.equal(MAKER.name, "Doodle");
 });
 
 test("a working kobold's calm words name the job, never its steps", () => {

@@ -1,0 +1,74 @@
+# The feature check
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
+
+**Type:** Reference · Answers: what does the feature check do to a card's feature, when does it say "couldn't test", and how do stand-ins let it click through flows behind a key?
+
+The check is a step of the build line (`check-feature`, after Refactor): a
+checker that did not build the feature, in a conversation of its own, uses
+the running product once. It is not a second review of the code and not a
+look at screens: a feature counts as checked only when its main flow was
+clicked through to the end.
+
+## What it does
+
+- Before it tries anything it writes 3 to 6 journeys from the card, each
+  "a person wants to …": the main path, wrong or empty input, cancel and
+  back, a reload in the middle, and the screens around it.
+- It walks each journey to its end through the product's own screens, with
+  different data (none, one, many, long text), starting where a person would.
+- After every action it reads the browser's console and the failed network
+  requests and looks at the screen for error text, jumps, overlaps, cut-off
+  or doubled text, controls that do nothing and wrong states.
+- Time follows the number of journeys. A product that will not start after a
+  second try is "couldn't test".
+- With a prototype it compares against the agreed variant; without one,
+  against what the card says. Small things it changes itself and lists under
+  "Fixed while checking".
+
+## What it leaves
+
+The run file's Result has a **Journeys** list: each journey's steps, what
+happened, and a screenshot of its end (and of any problem). Problems are
+listed with steps to reproduce and a screenshot, as a change list. "Not tried
+live" holds only what truly needs the owner (a real payment, a real outside
+account), with how the owner tries it.
+
+## Outcomes
+
+| It found                                                   | It ends                             | The card                                 |
+| ---------------------------------------------------------- | ----------------------------------- | ---------------------------------------- |
+| The feature holds up and the main flow was clicked through | `STATUS: done`                      | goes on                                  |
+| Changes it cannot make in a few lines                      | `STATUS: back` (the change list)    | goes back to Implement, up to two rounds |
+| The main flow could not be clicked through                 | `STATUS: blocked` ("couldn't test") | waits for the owner                      |
+
+The "couldn't test" outcome is `asksWhen` on the step
+(`extensions/factory/flow-steps.ts`); the dashboard's step panel lists it.
+
+## Stand-ins
+
+The factory starts the copy's products with a screen on the copy's own ports
+before the step and stops them after it (`builder/copy-servers.ts`).
+
+The check's copy has none of the owner's keys. A product declares stand-ins
+for what it cannot reach (an AI service, the code host) as `standIns` in its
+`product.json`: `about` says what they stand in for and how they answer, `env`
+holds the settings that switch them on (`{copy}` is filled in). The factory
+adds those settings only when it starts the product for the check
+(`copyParts(…, { standIns: true })` in `builder/copy-servers.ts`, used by
+`withCopyProducts`); the owner's app and the builder's own runs never get
+them. The check's prompt lists the stand-ins that run, and the Result says
+the answers were stand-ins. The kits' lessons say how a product makes one.
+
+## When no screen can be reached
+
+A check that has no address for the product cannot click anything: it says
+"couldn't test" and does not guess an address. Two things caused this on the
+card that made the check use the product
+([card 474](../../../runs/issue-474-feature-check-clicks-through-the-product.md)):
+a port the copy's page needs was held by a program from another folder (the
+owner's own dev page), so the page did not start; and the prompt named the
+server's command but no address. Keep: the prompt lists an address for every
+product the step has to click, and a product's stand-ins are declared before a
+card relies on them (Kobble's own `product.json` declares none yet, so a flow
+behind its AI answers or the code host is still "couldn't test").

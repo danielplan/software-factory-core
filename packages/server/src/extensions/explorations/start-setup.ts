@@ -1,12 +1,12 @@
 // Working out how to start the app, once, for the whole team: the project
-// has no start command, so Tinker reads the project and proposes one (its
+// has no start command, so Doodle reads the project and proposes one (its
 // guide, prototype-start.md), the factory tries it in the prototype's copy
 // (it must say where it runs, and that address must answer), and only a
 // start that came up is kept, in the company file, where the start command
-// already lives. A start that fails goes back to Tinker with what it
-// printed, a few times; when it still fails, the reason is Tinker's own, in
+// already lives. A start that fails goes back to Doodle with what it
+// printed, a few times; when it still fails, the reason is Doodle's own, in
 // plain words. Logins and outside services are never the reason: the guide
-// has Tinker make them up.
+// has Doodle make them up.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,11 +20,11 @@ import { guidesFolder } from "@software-factory/skills";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 
-// How many starts Tinker proposes before it says it could not.
+// How many starts Doodle proposes before it says it could not.
 export const ATTEMPTS = 3;
 
-// No reason of Tinker's own: the page says in its own words that none of the
-// ways Tinker tried came up.
+// No reason of Doodle's own: the page says in its own words that none of the
+// ways Doodle tried came up.
 export const NO_REASON = "";
 
 export type SetUp = { start: string } | { problem: string };
@@ -41,13 +41,13 @@ type On = {
   mode: PrototypeMode;
   exploration: string;
   key: string;
-  // Tinker, in the prototype's copy, with the guide as its instructions.
+  // Doodle, in the prototype's copy, with the guide as its instructions.
   ask: StartAsker;
   // What was tried that stopped working, when this is a second go.
   failed?: { command: string; why: string };
 };
 
-// The `Start:` line of Tinker's answer (the last one), or its
+// The `Start:` line of Doodle's answer (the last one), or its
 // `Could not start:` reason.
 export function startIn(text: string): {
   command?: string;
@@ -84,8 +84,8 @@ function againWords(tried: string, why: string): string {
   return `That start did not come up.\nWhat you proposed: ${tried}\nWhat happened: ${why.slice(0, 1500)}\nChange it, then answer again with the Start line. When you cannot, answer with the Could not start line.`;
 }
 
-// Tinker proposes, the factory tries; the start that came up, kept for the
-// whole team, or Tinker's reason.
+// Doodle proposes, the factory tries; the start that came up, kept for the
+// whole team, or Doodle's reason.
 export async function setUpStart(on: On): Promise<SetUp> {
   const { mode, exploration, key } = on;
   let prompt = firstWords(on);

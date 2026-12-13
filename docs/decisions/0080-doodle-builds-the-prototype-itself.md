@@ -8,7 +8,9 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
-Supersedes [0053: Doodle follows up once Tinker is done](0053-doodle-follows-up-once-tinker-is-done.md)
+Supersedes [0079: Doodle builds the prototypes itself](0079-doodle-builds-the-prototypes-itself.md)
+where it says the chat waits while Doodle builds and that a build is a run
+of its own, and [0053: Doodle follows up once Tinker is done](0053-doodle-follows-up-once-tinker-is-done.md)
 and the parts of the decisions that name Tinker, Doodle's former helper
 (for example [0025](0025-one-expert-in-the-group-chat.md),
 [0030](0030-variants-as-boxes-versions-go-back-on-top.md),

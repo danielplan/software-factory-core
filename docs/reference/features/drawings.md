@@ -48,7 +48,19 @@ right."), then a quiet green **Agreed**. Where something is still the
 team's to decide, Doodle marks that part `data-open="…"` (an **open**, its
 question in a few words): the board shows it quietly as a dashed outline
 with the question, and Doodle asks the same question in the chat's question
-box, one at a time. Doodle draws again with the answer. Diagram boxes tagged `:::open` or `:::decided` get the same
+box, one at a time. When the answers are clear, the spot carries them
+(`data-choices="Morning|Evening"`, two to four): they show under the frame
+to tap, said to Doodle at once ("On “Reminder”, “Delivery time”: Morning."),
+so the question is not asked in the chat too. A drawing has no script, but
+HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
+links. Doodle draws again with the answer.
+
+**Ways side by side.** When there are a few really different ways, Doodle
+draws each as its own drawing with its `way` (A, B, C). Its bar shows **Pick
+this way** in place of Looks right; once one is picked, the others fold
+away greyed as **Not picked** (they can still be opened), and Doodle goes
+on with the picked one in place. While the ways wait, Doodle asks nothing in
+the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is also told the product's design pages and tokens (colours, fonts,
 corners) at every turn, so a drawing of a screen looks like the product

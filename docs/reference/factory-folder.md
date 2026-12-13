@@ -42,6 +42,12 @@ and checks). A key the product needs from its owner (a sign-in's keys, a
 service's API key) is named under `setup` in `product.json` and kept in the
 product's own `.env`, next to its code and ignored by git
 ([decision 0047](../decisions/0047-the-factory-asks-for-a-products-keys.md)).
+What the feature check cannot reach (an AI service's answer, the code host)
+a product can stand in for: `standIns` in `product.json` has `about` (what
+the stand-ins are and how they answer) and `env` (the settings that switch
+them on, `{copy}` filled in). The factory adds them to the product only when
+it starts it for the feature check, so its flows behind a key are clicked
+through; the owner's app never gets them.
 `factory.json` lists the products' folders from the project's
 root, so the project can move as a whole. The core never names a product; it
 reads `productSchema` (`packages/core/src/products/product.ts`) and

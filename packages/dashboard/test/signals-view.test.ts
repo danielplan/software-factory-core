@@ -9,6 +9,7 @@ import {
   countWords,
   doneWords,
   exploreWords,
+  issueWords,
   nextAfter,
   lookAgainWords,
   originWords,
@@ -208,4 +209,17 @@ test("what a button did, in words", () => {
     doneWords("explore", row(), { exploration: { id: "X-2" } }),
     "X-2 is waiting in Explorations",
   );
+});
+
+test("an issue from the Backlog says its title, then its text under it", () => {
+  const issue = { number: 7, title: "Gloves", url: "https://example.com/7" };
+  assert.deepEqual(issueWords(row({ issue, text: "Gloves\n\nThey vanish." })), {
+    title: "Gloves",
+    text: "They vanish.",
+  });
+  assert.deepEqual(issueWords(row({ issue, text: "Gloves" })), {
+    title: "Gloves",
+    text: "",
+  });
+  assert.equal(issueWords(row()), null);
 });

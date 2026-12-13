@@ -6,10 +6,8 @@
 import { z } from "zod";
 
 import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
-import {
-  kobbleSignalSchema,
-  sortGroupSchema,
-} from "../../../../core/src/kobble/schemas.ts";
+import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
+import { sortGroupSchema } from "../../../../core/src/kobble/sort-schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
 import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
 import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sorter.ts";
@@ -59,7 +57,7 @@ const sortingViewSchema = z.object({
   planning: z.array(z.string()),
   done: z.array(
     z.object({
-      did: z.enum(["card", "added", "exploration", "dismissed"]),
+      did: z.enum(["card", "added", "moved", "exploration", "dismissed"]),
       id: z.string().nullable(),
       title: z.string(),
       // Missing from a factory that is not restarted yet.

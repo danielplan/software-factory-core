@@ -100,7 +100,8 @@ function momentWords(moment: Moment): string {
 const WHO: Record<Said["from"], string> = {
   you: "Team",
   kobold: "Doodle",
-  tinker: "Tinker",
+  // Doodle's own build messages (stored as "tinker").
+  tinker: "Doodle (building)",
   expert: "You",
 };
 

@@ -145,6 +145,64 @@ export function openSpots(html: string): string[] {
     .filter(Boolean);
 }
 
+// The answers to tap a spot still open can carry (data-choices="Morning|
+// Evening" beside its data-open): two to four, a few words each.
+export const SPOT_CHOICES = { min: 2, max: 4, letters: 40 };
+
+// The tags of the html, each from its < to its >.
+function tagsOf(html: string): string[] {
+  const tags: string[] = [];
+  for (let open = html.indexOf("<"); open >= 0;) {
+    const close = html.indexOf(">", open);
+    if (close < 0) break;
+    tags.push(html.slice(open, close + 1));
+    open = html.indexOf("<", close);
+  }
+  return tags;
+}
+
+// The value of one attribute in a tag (name="…" or name='…').
+function attrOf(tag: string, name: string): string {
+  const start = tag.toLowerCase().indexOf(`${name}=`);
+  if (start < 0) return "";
+  const from = start + name.length + 1;
+  const quote = tag[from];
+  if (quote !== '"' && quote !== "'") return "";
+  const end = tag.indexOf(quote, from + 1);
+  return end < 0 ? "" : tag.slice(from + 1, end).trim();
+}
+
+// Each open spot that carries answers to tap, in the drawing's order: its
+// name and its answers (the board shows them under the drawing).
+export function spotAnswers(
+  html: string,
+): { open: string; choices: string[] }[] {
+  return tagsOf(html)
+    .filter((tag) => tag.toLowerCase().includes("data-choices="))
+    .flatMap((tag) => {
+      const name = attrOf(tag, "data-open");
+      const words = attrOf(tag, "data-choices")
+        .split("|")
+        .map((one) => one.trim())
+        .filter(Boolean);
+      return name ? [{ open: name, choices: words }] : [];
+    });
+}
+
+function refuseBadAnswers(html: string): void {
+  const { min, max, letters } = SPOT_CHOICES;
+  for (const { open, choices } of spotAnswers(html))
+    if (
+      choices.length < min ||
+      choices.length > max ||
+      choices.some((one) => one.length > letters) ||
+      new Set(choices).size < choices.length
+    )
+      throw new Refused(
+        `“${open}” has ${String(min)} to ${String(max)} different answers in data-choices, split by |, each at most ${String(letters)} letters.`,
+      );
+}
+
 // The drawing, when it is one: HTML or SVG that cannot run or reach out,
 // with short labels. Refused with why otherwise.
 export function checkHtml(html: string): string {
@@ -164,6 +222,7 @@ export function checkHtml(html: string): string {
     throw new Refused(
       `A data-open names the open spot in a few words (at most ${String(OPEN_LETTERS)} letters), never the question.`,
     );
+  refuseBadAnswers(drawing);
   refuseLongLabels(labelsOf(drawing));
   return drawing;
 }

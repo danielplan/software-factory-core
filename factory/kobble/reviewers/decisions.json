@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    {
+      "id": "D-1",
+      "at": "2026-12-13T11:23:30.616Z",
+      "exploration": "X-12",
+      "point": "E-e7804b6a",
+      "by": "tech",
+      "what": "Every sketch gets its look from a site on the internet; when it can't be reached, the board falls apart.",
+      "suggestion": "I'd change the note on Tailwind in the frame so its in-browser build comes with Kobble, not from the internet.",
+      "act": "do"
+    }
+  ]
+}

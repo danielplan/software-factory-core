@@ -244,7 +244,7 @@ export function Workshop({
             toggle("support");
           }}
         />
-        <div className="grid grid-cols-2 items-start gap-1 md:grid-cols-5">
+        <div className="grid grid-cols-2 items-start gap-1 md:grid-cols-4">
           {STATIONS.map((id) => (
             <Station
               key={id}

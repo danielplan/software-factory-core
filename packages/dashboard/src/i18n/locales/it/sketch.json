@@ -1,0 +1,46 @@
+{
+  "forms": {
+    "storyboard": "Storyboard",
+    "timeline": "Tempi",
+    "rules": "Regole",
+    "message": "Cosa leggono",
+    "screen": "Schermata",
+    "before-after": "Prima e dopo",
+    "data": "Cosa conserva",
+    "play": "Provalo a parole",
+    "screens": "Schermate",
+    "html": "Disegno"
+  },
+  "frame": "Un disegno dell'idea",
+  "when": "Quando",
+  "then": "Allora",
+  "open": "Ancora aperto",
+  "before": "Ora",
+  "after": "Dopo",
+  "new": "nuovo",
+  "step": "Passo {{at}} di {{of}}",
+  "next": "Avanti",
+  "back": "Indietro",
+  "again": "Di nuovo",
+  "from": "Da: {{who}}",
+  "to": "A: {{who}}",
+  "search": "Cerca",
+  "looksRight": "Va bene",
+  "agreed": "D’accordo",
+  "part": {
+    "tryIt": "Provalo",
+    "done": "Fatto",
+    "back": "Indietro",
+    "next": "Avanti",
+    "sent": "Inviato",
+    "screenOf": "Schermata {{at}} di {{of}}"
+  },
+  "way": {
+    "tag": "Via {{way}}",
+    "pick": "Scegli questa via",
+    "picked": "Scelta",
+    "notPicked": "Non scelta",
+    "show": "Mostra",
+    "hide": "Nascondi"
+  }
+}

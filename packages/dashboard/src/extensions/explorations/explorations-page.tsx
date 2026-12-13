@@ -28,7 +28,6 @@ import { Markdown } from "@/components/markdown";
 import { Faces, Preview } from "./bits";
 import { AreaMarks } from "./area-marks";
 import { KINDS, whereItIs } from "./kinds";
-import { FromBoard } from "./from-board";
 import { LaterRow } from "./later-row";
 import { explorationPath, Waiting } from "./waiting-row";
 
@@ -89,8 +88,7 @@ function isEmpty(view: ExplorationsView): boolean {
     view.exploring.length +
       view.waiting.length +
       view.later.length +
-      view.done.length +
-      view.fromBoard.length ===
+      view.done.length ===
     0
   );
 }
@@ -197,18 +195,12 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
           {t("explore.nothingExplored")}
         </p>
       )}
-      <Sub
-        title={t("explore.waiting")}
-        n={view.waiting.length + view.fromBoard.length}
-      />
+      <Sub title={t("explore.waiting")} n={view.waiting.length} />
       <div className={CARD}>
         {view.waiting.map((row) => (
           <Waiting key={row.id} row={row} />
         ))}
-        {view.fromBoard.map((idea) => (
-          <FromBoard key={idea.number} idea={idea} />
-        ))}
-        {view.waiting.length + view.fromBoard.length === 0 && (
+        {view.waiting.length === 0 && (
           <p className="p-[18px] text-center text-muted-foreground">
             {t("explore.nothingWaiting")}
           </p>

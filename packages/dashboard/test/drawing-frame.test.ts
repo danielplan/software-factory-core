@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { frameDocument } from "../src/extensions/explorations/board/drawing-frame.ts";
+import {
+  frameDocument,
+  spotsWithAnswers,
+} from "../src/extensions/explorations/board/drawing-frame.ts";
 import { widthOf } from "../src/extensions/explorations/board/nodes.ts";
 import type { Thing } from "../src/extensions/explorations/board/nodes.ts";
 
@@ -60,4 +63,12 @@ test("a drawing in HTML has a width of its own; a row of screens is as wide as i
   );
   assert.equal(phones, 28 + 2 * 220 + 72);
   assert.equal(computers, 28 + 2 * 300 + 72);
+});
+
+test("an open spot's answers are read from data-choices, in the drawing's order", () => {
+  const html = `<div data-open="When" data-choices="Morning|Evening">x</div><p data-open="Who">y</p><span data-choices='A|B' data-open='Where'>z</span>`;
+  assert.deepEqual(spotsWithAnswers(html), [
+    { open: "When", choices: ["Morning", "Evening"] },
+    { open: "Where", choices: ["A", "B"] },
+  ]);
 });

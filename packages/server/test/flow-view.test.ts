@@ -67,4 +67,7 @@ test("the feature check goes back to implementing, and Testing adds no step", ()
     back: "implement",
     rounds: 2,
   });
+  // It also stops for the owner when it could not click the feature through.
+  assert.equal(check.asksWhen, "couldn't test");
+  assert.equal(stepOf(view, "implement").asksWhen, null);
 });

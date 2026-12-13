@@ -12,12 +12,12 @@ import {
   type KobbleStore,
 } from "@software-factory/core";
 
-import type { Route } from "../../http.ts";
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
-import { FileAnswer } from "../../http.ts";
+import { FileAnswer, type Route } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
+import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
@@ -40,7 +40,7 @@ import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { BoardIdea, PastBuild } from "../../plugs/work.ts";
+import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
@@ -55,8 +55,6 @@ export type ExplorationsOptions = {
   claude: Claude;
   store: () => KobbleStore;
   cards: () => Cards;
-  // The board's ideas (its Backlog), as the builder last read them.
-  ideas?: () => BoardIdea[];
   // The last cards the builder built (the Factory's plug), to estimate a
   // hand-off by.
   pastBuilds?: () => Promise<PastBuild[]>;
@@ -234,7 +232,6 @@ function readRoutes(
         store(),
         (one) => talks.view(one),
         (one) => prototypes.runs(one),
-        options.ideas?.() ?? [],
         options.personas(),
       ),
     "GET /api/kobble/exploration": (_body, url) => {
@@ -252,6 +249,7 @@ function readRoutes(
         personas: options.personas(),
         testing: options.testing(),
         expertThinking: talks.expert.thinking(exploration.id),
+        look: productLook(options.root),
       });
     },
   };

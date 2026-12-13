@@ -35,7 +35,6 @@
   "dropped": "Lasciata",
   "start": "Avvia",
   "starting": "Avvio…",
-  "closeOnBoard": "Chiuderla sulla bacheca?",
   "dropIt": "Lasciarla?",
   "delete": "Elimina",
   "cancel": "Annulla",
@@ -105,7 +104,6 @@
   },
   "more": "+{{n}} altri",
   "waysComeHere": "qui arrivano le strade",
-  "fromBacklog": "un'idea dal Backlog della bacheca",
   "bigger": "Più grande",
   "prototype": "Prototipo",
   "prototypePanel": "Prototipo: {{title}}",
@@ -324,35 +322,5 @@
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
     "waiting": "Doodle ti aspetta"
-  },
-  "drawing": {
-    "forms": {
-      "storyboard": "Storyboard",
-      "timeline": "Tempi",
-      "rules": "Regole",
-      "message": "Cosa leggono",
-      "screen": "Schermata",
-      "before-after": "Prima e dopo",
-      "data": "Cosa conserva",
-      "play": "Provalo a parole",
-      "screens": "Schermate",
-      "html": "Disegno"
-    },
-    "frame": "Un disegno dell'idea",
-    "when": "Quando",
-    "then": "Allora",
-    "open": "Ancora aperto",
-    "before": "Ora",
-    "after": "Dopo",
-    "new": "nuovo",
-    "step": "Passo {{at}} di {{of}}",
-    "next": "Avanti",
-    "back": "Indietro",
-    "again": "Di nuovo",
-    "from": "Da: {{who}}",
-    "to": "A: {{who}}",
-    "search": "Cerca",
-    "looksRight": "Va bene",
-    "agreed": "D’accordo"
   }
 }

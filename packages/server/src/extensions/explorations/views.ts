@@ -23,7 +23,6 @@ import { expertSettingsOf, houseRulesOf } from "./expert-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { BoardIdea } from "../../plugs/work.ts";
 import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
@@ -72,9 +71,6 @@ export type ExplorationsView = {
   // explore it again.
   later: ExplorationRow[];
   done: ExplorationRow[];
-  // The board's ideas (its Backlog) nobody explores yet: they wait here,
-  // not on the Factory page.
-  fromBoard: BoardIdea[];
 };
 
 // A prototype's last persona test, in short.
@@ -121,6 +117,9 @@ export type ExplorationPage = {
   expert: { jumpsIn: boolean; thinking: boolean };
   rules: HouseRule[];
   canTest: boolean;
+  // The theme tokens of the product the sketches are drawn in (product-
+  // look.ts): screen sketches look like the app, not like Kobble.
+  look: Record<string, string>;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -153,15 +152,8 @@ export function explorationsView(
   store: KobbleStore,
   talk: (id: string) => TalkView,
   runs: (id: string) => VersionRun[] = () => [],
-  ideas: BoardIdea[] = [],
   personas: PersonasPlug | null = null,
 ): ExplorationsView {
-  const linked = new Set(
-    store
-      .all("explorations")
-      .flatMap((one) => [one.issue, one.work, ...(one.partCards ?? [])])
-      .filter((number): number is number => typeof number === "number"),
-  );
   const rows = store.all("explorations").map((exploration) => {
     const board = completed(exploration, store.board(exploration.id));
     return {
@@ -203,7 +195,6 @@ export function explorationsView(
     waiting: rows.filter((row) => row.status === "waiting"),
     later: rows.filter((row) => row.status === "later"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
-    fromBoard: ideas.filter((idea) => !linked.has(idea.number)),
   };
 }
 
@@ -222,6 +213,7 @@ export function explorationPage(
     testing: TestsPlug | null;
     // Whether the Expert is looking now.
     expertThinking: boolean;
+    look: Record<string, string>;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
@@ -235,16 +227,7 @@ export function explorationPage(
   return {
     exploration,
     personas: tagsOf(more.personas, exploration.personas),
-    heard: exploration.heard.map((one) => {
-      const persona = one.persona
-        ? (more.personas?.get(one.persona) ?? null)
-        : null;
-      return {
-        ...one,
-        personaName: persona?.name ?? null,
-        personaFace: persona ? faceOf(persona) : null,
-      };
-    }),
+    heard: heardWith(exploration, more.personas),
     board,
     runs: more.runs,
     canRun: more.canRun,
@@ -267,7 +250,20 @@ export function explorationPage(
     },
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
+    look: more.look,
   };
+}
+
+// What it heard, with each persona's name and face.
+function heardWith(exploration: Exploration, personas: PersonasPlug | null) {
+  return exploration.heard.map((one) => {
+    const persona = one.persona ? (personas?.get(one.persona) ?? null) : null;
+    return {
+      ...one,
+      personaName: persona?.name ?? null,
+      personaFace: persona ? faceOf(persona) : null,
+    };
+  });
 }
 
 function resultOf(test: PersonaTest): TestResult {

@@ -42,7 +42,7 @@
   file the person can. Keep: say what is and is not limited, deny the
   secrets (`.env`) and the product's own checkout for Bash, and tell Doodle in
   its guide to run every command from the copy
-  ([decision 0078](../../decisions/0078-doodle-builds-the-prototype-itself.md)).
+  ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md)).
 - **A turn ends before the work after it does.** Doodle's turn was over, but
   its commit and its check of the prototype were still running, so the
   team's next words started a turn that was refused ("being worked on"). Keep:

@@ -35,7 +35,6 @@
   "dropped": "Verworfen",
   "start": "Starten",
   "starting": "Startet…",
-  "closeOnBoard": "Auf dem Board schließen?",
   "dropIt": "Verwerfen?",
   "delete": "Löschen",
   "cancel": "Abbrechen",
@@ -104,7 +103,6 @@
   },
   "more": "+{{n}} weitere",
   "waysComeHere": "hier kommen die Wege hin",
-  "fromBacklog": "eine Idee aus dem Backlog des Boards",
   "bigger": "Größer",
   "prototype": "Prototyp",
   "prototypePanel": "Prototyp: {{title}}",
@@ -320,35 +318,5 @@
     "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
     "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
     "waiting": "Doodle wartet auf dich"
-  },
-  "drawing": {
-    "forms": {
-      "storyboard": "Storyboard",
-      "timeline": "Zeitleiste",
-      "rules": "Regeln",
-      "message": "Was sie lesen",
-      "screen": "Bildschirm",
-      "before-after": "Vorher und nachher",
-      "data": "Was es speichert",
-      "play": "Durchspielen",
-      "screens": "Bildschirme",
-      "html": "Zeichnung"
-    },
-    "frame": "Eine Zeichnung der Idee",
-    "when": "Wenn",
-    "then": "Dann",
-    "open": "Noch offen",
-    "before": "Jetzt",
-    "after": "Danach",
-    "new": "neu",
-    "step": "Schritt {{at}} von {{of}}",
-    "next": "Weiter",
-    "back": "Zurück",
-    "again": "Nochmal",
-    "from": "Von: {{who}}",
-    "to": "An: {{who}}",
-    "search": "Suchen",
-    "looksRight": "Passt so",
-    "agreed": "Abgestimmt"
   }
 }

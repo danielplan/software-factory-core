@@ -35,7 +35,6 @@
   "dropped": "Dropped",
   "start": "Start",
   "starting": "Starting…",
-  "closeOnBoard": "Close it on the board?",
   "dropIt": "Drop it?",
   "delete": "Delete",
   "cancel": "Cancel",
@@ -104,7 +103,6 @@
   },
   "more": "+{{n}} more",
   "waysComeHere": "ways come here",
-  "fromBacklog": "an idea from the board's Backlog",
   "bigger": "Bigger",
   "prototype": "Prototype",
   "prototypePanel": "Prototype: {{title}}",
@@ -320,35 +318,5 @@
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
     "waiting": "Doodle is waiting for you"
-  },
-  "drawing": {
-    "forms": {
-      "storyboard": "Storyboard",
-      "timeline": "Timeline",
-      "rules": "Rules",
-      "message": "What they read",
-      "screen": "Screen",
-      "before-after": "Before and after",
-      "data": "What it keeps",
-      "play": "Play it through",
-      "screens": "Screens",
-      "html": "Drawing"
-    },
-    "frame": "A drawing of the idea",
-    "when": "When",
-    "then": "Then",
-    "open": "Still open",
-    "before": "Now",
-    "after": "After",
-    "new": "new",
-    "step": "Step {{at}} of {{of}}",
-    "next": "Next",
-    "back": "Back",
-    "again": "Again",
-    "from": "From: {{who}}",
-    "to": "To: {{who}}",
-    "search": "Search",
-    "looksRight": "Looks right",
-    "agreed": "Agreed"
   }
 }

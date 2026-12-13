@@ -11,7 +11,12 @@ import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { BoardCard } from "./decide.ts";
 import { stepPrompt } from "./prompts.ts";
-import { copyParts, type Started, withCopyProducts } from "./copy-servers.ts";
+import {
+  copyParts,
+  standInsOf,
+  type Started,
+  withCopyProducts,
+} from "./copy-servers.ts";
 import {
   addressOf,
   type Available,
@@ -56,8 +61,30 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-
+${standInsSection(copy, available, started)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
+}
+
+// The stand-ins the factory switched on for the step, said with what they
+// stand in for, so a flow behind an AI service or the code host is clicked
+// through against them. "" when the step has none running.
+function standInsSection(
+  copy: string,
+  available: Available,
+  started: Started[],
+): string {
+  const running = standInsOf(copy, available).filter((one) =>
+    started.some((now) => now.id === one.id && now.address),
+  );
+  if (running.length === 0) return "";
+  const lines = running.map(
+    (one) => `- **${one.name}** (\`${one.id}\`): ${one.about}`,
+  );
+  return `
+Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and say in the Result that the answers were stand-ins:
+
+${lines.join("\n")}
+`;
 }
 
 // The run's folder in the copy, by its full path: the factory's own

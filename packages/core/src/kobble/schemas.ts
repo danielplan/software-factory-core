@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 
-import { DRAWING_REACTIONS, drawingSchema } from "./drawing.ts";
+import { drawingThingFields } from "./drawing.ts";
 import { expertLabelSchema } from "./expert-label.ts";
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import {
@@ -39,14 +39,15 @@ export const SIGNAL_TYPES = [
 // Where a signal came from: the app's own "Report a bug" and "Suggest
 // something" (app), how people use it, such as the assistant hitting
 // something it cannot do (usage), machine errors and failed automations
-// (errors), a persona test (test), or a post on the public feedback board
-// (feedback).
+// (errors), a persona test (test), a post on the public feedback board
+// (feedback), or an open issue in the board's Backlog (backlog).
 export const SIGNAL_SOURCES = [
   "app",
   "usage",
   "errors",
   "test",
   "feedback",
+  "backlog",
 ] as const;
 export const SIGNAL_STATUSES = [
   "new",
@@ -67,6 +68,12 @@ const stepOfSchema = z.strictObject({
   test: fileId,
   number: z.number().int().positive(),
   did: text,
+});
+
+const issueOfSchema = z.strictObject({
+  number: z.number().int().positive(),
+  title: text,
+  url: text,
 });
 
 export const kobbleSignalSchema = z.strictObject({
@@ -92,6 +99,9 @@ export const kobbleSignalSchema = z.strictObject({
   already: alreadySchema.nullable(),
   // Why the kobold matched the persona (a signal from the feedback board).
   why: text.optional(),
+  // The issue it is, for a signal from the board's Backlog: its number,
+  // title and address (its words are the title, then its text).
+  issue: issueOfSchema.optional(),
 });
 
 // later: agreed and its spec written, but the builder would need longer
@@ -262,15 +272,7 @@ export const thingSchema = z.discriminatedUnion("kind", [
   // few forms (drawing.ts): a storyboard, a timeline, rules, a message, a
   // screen, before and after, the data kept, a play-through. Made-up names
   // and figures are marked. The team answers it with Yes, Change or No.
-  z.strictObject({
-    ...common,
-    kind: z.literal("drawing"),
-    title: text,
-    // Older drawings said whether their figures were made up; no longer shown.
-    madeUp: z.boolean().optional(),
-    drawing: drawingSchema,
-    reaction: z.enum(DRAWING_REACTIONS).optional(),
-  }),
+  z.strictObject({ ...common, title: text, ...drawingThingFields }),
   z.strictObject({
     ...common,
     kind: z.literal("picture"),
@@ -373,62 +375,3 @@ export type SignalStep = z.infer<typeof stepOfSchema>;
 export type Board = z.infer<typeof boardSchema>;
 export type Thing = z.infer<typeof thingSchema>;
 export type BoardLink = z.infer<typeof linkSchema>;
-
-// What Sieve, the sorter, made of the new signals when it went through
-// them (sorting.ts keeps it): things that one change answers, each to hand
-// off, explore first or keep for later; a hand-off with Bolt's plan for it,
-// made before it is shown.
-const SORT_KINDS = ["handoff", "explore", "later"] as const;
-
-// Bolt's plan for a thing to hand off: what happens, the likely cause, what
-// it would change, how we will know, and the card's title.
-const sortPlanSchema = z.strictObject({
-  title: text,
-  happens: text,
-  cause: text,
-  change: z.array(text).min(1),
-  check: text,
-});
-
-export const sortGroupSchema = z.strictObject({
-  // G-1, G-2 … in the order to take them on: the first first.
-  id: text.regex(/^G-\d+$/, "a group's id is G- and a number"),
-  // What the signals share, as a short claim in plain words.
-  title: text,
-  // One plain line: why it is clear (hand off), the open question to decide
-  // (explore first), or why it can wait (later).
-  why: text,
-  signals: z.array(text).min(1),
-  kind: z.enum(SORT_KINDS),
-  // The open card on the board it is the same as: its signals are added
-  // there instead of a new card.
-  card: z.number().int().positive().nullable(),
-  // The open exploration it is about (explore first).
-  exploration: text.nullable(),
-  // Bolt's plan, once made (hand off, without a card to add to).
-  plan: sortPlanSchema.nullable(),
-  // A person moved it to its kind (with the menu).
-  moved: z.boolean(),
-  // The signals Sieve added to it the last time it went through new ones,
-  // after the first time: the page marks them new.
-  fresh: z.array(text).default([]),
-});
-
-// What a person did with a thing, as the Done line says it: a card made
-// (#N), signals added to a card (#N), an exploration (X-n), or dismissed.
-const sortDoneSchema = z.strictObject({
-  did: z.enum(["card", "added", "exploration", "dismissed"]),
-  id: text.nullable(),
-  title: text,
-});
-
-export const sortingSchema = z.strictObject({
-  // When Sieve last went through them; none before the first time.
-  at: time.nullable(),
-  // The signals it looked at then: a new signal not among them is not
-  // gone through yet.
-  sorted: z.array(text),
-  groups: z.array(sortGroupSchema),
-  done: z.array(sortDoneSchema),
-});
-export type Sorting = z.infer<typeof sortingSchema>;

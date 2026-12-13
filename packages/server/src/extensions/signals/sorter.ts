@@ -26,7 +26,9 @@ import {
   dismissSignals,
   exploreSignals,
   fixSignals,
+  handOffToIssue,
 } from "./actions.ts";
+import { issuesOf } from "./issue-acts.ts";
 import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
 import {
   askSieve,
@@ -74,6 +76,8 @@ type SorterOptions = {
   plan: (heard: Heard[]) => Promise<FixPlan>;
   // Something changed for the page.
   changed: () => void;
+  // Done before Sieve reads the signals (the board's Backlog read in).
+  prepare?: () => Promise<void>;
 };
 
 // The things as they stand now: only the signals still new, and only the
@@ -184,16 +188,34 @@ export class Sorter {
       void this.planOne(group);
   }
 
-  // Hand off: the signals added to the open card it is the same as, or a
-  // new card in To do with Bolt's plan as its agreed plan.
+  // Hand off: the signals added to the open card it is the same as (the
+  // issues among them moved into it), or the oldest issue in it moved to
+  // To do (no new card), or a new card in To do; with Bolt's plan as its
+  // agreed plan.
   async handOff(id: string, cards: () => Cards): Promise<Done> {
     const group = this.thing(id);
     const store = this.records();
+    const issues = issuesOf(
+      group.signals.flatMap((one) => store.get("signals", one) ?? []),
+    );
     if (group.card !== null) {
       await addToCard(store, group.signals, cards, group.card);
-      return this.finish(group, "added", `#${String(group.card)}`);
+      return this.finish(
+        group,
+        issues.length > 0 ? "moved" : "added",
+        `#${String(group.card)}`,
+      );
     }
     const plan = group.plan;
+    if (issues.length > 0) {
+      const { card } = await handOffToIssue(
+        store,
+        group.signals,
+        cards,
+        plan ? planText(plan) : null,
+      );
+      return this.finish(group, "card", `#${String(card)}`);
+    }
     const [first] = await fixSignals(
       store,
       group.signals,
@@ -214,9 +236,15 @@ export class Sorter {
     return this.finish(group, "exploration", exploration.id);
   }
 
-  dismiss(id: string): Done {
+  // Dismiss: the issues in it are closed on the board with "Dismissed by
+  // Sieve: <why>" (the thing's line).
+  async dismiss(id: string, cards?: () => Cards): Promise<Done> {
     const group = this.thing(id);
-    dismissSignals(this.records(), group.signals);
+    await dismissSignals(
+      this.records(),
+      group.signals,
+      cards ? { cards, why: group.why } : undefined,
+    );
     return this.finish(group, "dismissed", null);
   }
 
@@ -293,6 +321,7 @@ export class Sorter {
   }
 
   private async once(): Promise<void> {
+    await this.options.prepare?.();
     const store = this.options.store();
     if (!store) return;
     const all = store.all("signals");

@@ -1,6 +1,6 @@
 // The conversation with the kobold about an exploration: what the person
-// says (also while it answers: it joins that answer), a tap on one of its
-// quick questions, Stop, and Try again after the explorer stopped.
+// says (also while it answers or builds: it joins that run), a tap on one of its quick questions,
+// Stop, and Try again after the explorer stopped.
 
 import type { KobbleStore } from "@software-factory/core";
 

@@ -1,8 +1,7 @@
 // The conversation beside the canvas, a group chat of the team, the kobold
 // and Doodle, roomy as a chat: what was said (talk-messages.tsx), with
 // Doodle's quick questions (ask-widget.tsx), and a box to talk to the
-// kobold. It changes the board while it talks. The panel it
-// sits in: side-panel.tsx.
+// kobold. It changes the board while it talks. The panel it sits in: side-panel.tsx.
 
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -106,6 +105,7 @@ function TalkBox({
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
+  // While its answer is still being written, Stop stays at hand.
   if (talking)
     return (
       <div className="border-t border-border-soft p-4">

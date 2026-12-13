@@ -11,17 +11,29 @@ import {
   type Thing,
 } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
+import { spotAnswers } from "./drawing-html.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 
 export type DrawingAct =
-  | { act: "drawing"; title: string; drawing: Drawing }
+  | { act: "drawing"; title: string; drawing: Drawing; way?: Way }
   | {
       act: "redraw";
       id: string;
       title?: string;
       drawing?: Drawing;
     }
-  | { act: "react"; id: string; reaction: DrawingReaction; words?: string };
+  | { act: "react"; id: string; reaction: DrawingReaction; words?: string }
+  // The team picks one of the ways: the others are set aside.
+  | { act: "pick-way"; id: string };
+
+// A drawing changed, answered, or picked as the way (drawingActed).
+export type DrawingActed = Exclude<DrawingAct, { act: "drawing" }>;
+
+export function isDrawingAct(act: { act: string }): act is DrawingActed {
+  return ["redraw", "react", "pick-way"].includes(act.act);
+}
+
+type Way = "A" | "B" | "C";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
@@ -35,6 +47,7 @@ export function newDrawing(
     kind: "drawing",
     title: act.title.trim(),
     drawing: act.drawing,
+    ...(act.way ? { way: act.way } : {}),
   };
 }
 
@@ -50,6 +63,7 @@ export function drawingActed(
   act: Exclude<DrawingAct, { act: "drawing" }>,
 ): { board: Board; said: string } {
   const thing = drawingOf(board, act.id);
+  if (act.act === "pick-way") return wayPicked(board, thing);
   if (act.act === "react") {
     if (!DRAWING_REACTIONS.includes(act.reaction))
       throw new Refused("Yes, change or no.");
@@ -68,6 +82,37 @@ export function drawingActed(
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
 }
 
+// One way picked: it is agreed, the other ways still open are set aside.
+function wayPicked(
+  board: Board,
+  thing: DrawingThing,
+): { board: Board; said: string } {
+  if (!thing.way) throw new Refused(`${thing.id} is not one of the ways.`);
+  const things = board.things.map((one) => {
+    if (one.kind !== "drawing" || !one.way) return one;
+    if (one.id === thing.id) {
+      const picked: DrawingThing = { ...one, reaction: "yes" };
+      delete picked.aside;
+      return picked;
+    }
+    return one.reaction === "yes"
+      ? { ...one, aside: true, reaction: undefined }
+      : { ...one, aside: true };
+  });
+  return { board: { ...board, things }, said: `Picked way ${thing.way}.` };
+}
+
+// Ways side by side that wait for the team to pick one: none picked yet.
+export function waysWaiting(board: Board): string | null {
+  const ways = board.things.filter(
+    (one) => one.kind === "drawing" && one.way && !one.aside,
+  );
+  if (ways.length < 2) return null;
+  if (ways.some((one) => one.kind === "drawing" && one.reaction === "yes"))
+    return null;
+  return "the ways side by side";
+}
+
 // What the team said to a drawing, said in the conversation:
 // "Yes to “When reminders go out”." / "Change “…”: only after 14 days."
 export function reactionWords(
@@ -81,4 +126,52 @@ export function reactionWords(
   if (act.reaction === "no")
     return `No to “${title}”${after || ", not like this"}.`;
   return `On “${title}”${after || "."}`;
+}
+
+export type PartPick = {
+  id: string;
+  screen?: number;
+  part: number;
+  picked: string;
+};
+
+// One of an open part's answers, tapped in the sketch, said in the
+// conversation: "On “B · Overview” (All projects), “What each card shows”:
+// Builder state."
+export function pickedPartWords(board: Board, act: PartPick): string {
+  const { title, drawing } = drawingOf(board, act.id);
+  if (drawing.form === "html") return pickedSpotWords(title, drawing.html, act);
+  const screen = screenOf(drawing, act.screen ?? 0);
+  const part = screen?.parts[act.part];
+  if (!screen || !part) throw new Refused(`${act.id} has no such part.`);
+  if (!part.choices?.includes(act.picked))
+    throw new Refused("Pick one of the part's answers.");
+  const which = drawing.form === "screens" ? " (" + screen.screen + ")" : "";
+  return `On “${title}”${which}, “${partName(part)}”: ${act.picked}.`;
+}
+
+// An open spot's answer in a drawing in HTML (data-choices), by its place
+// among the spots that carry answers.
+function pickedSpotWords(title: string, html: string, act: PartPick): string {
+  const spot = spotAnswers(html)[act.part];
+  if (!spot) throw new Refused(`${act.id} has no such spot.`);
+  if (!spot.choices.includes(act.picked))
+    throw new Refused("Pick one of the spot's answers.");
+  return `On “${title}”, “${spot.open}”: ${act.picked}.`;
+}
+
+type Screen = Pick<Extract<Drawing, { form: "screen" }>, "screen" | "parts">;
+type Part = Screen["parts"][number];
+
+function screenOf(drawing: Drawing, at: number): Screen | undefined {
+  if (drawing.form === "screen") return drawing;
+  if (drawing.form === "screens") return drawing.screens[at];
+  return undefined;
+}
+
+function partName(part: Part): string {
+  return (
+    part.open ??
+    (part.text || part.label || part.items?.slice(0, 3).join(", ") || part.type)
+  );
 }

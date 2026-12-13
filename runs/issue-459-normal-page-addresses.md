@@ -78,6 +78,7 @@ Checked in the running page (the example company, `http://127.0.0.1:5173/`)
 against the card; it holds up. No change needed.
 
 **Tried**
+
 - Sidebar links are normal addresses (`/home`, `/explore`, `/build`,
   `/personas`, …); clicking an exploration opens `/explore/X-1`; typing or
   reloading that address and going back both land on the right page.
@@ -98,6 +99,7 @@ all three catalogues), and the factory's own links in Sprocket/phone/code-host
 cards (their tests cover the addresses; no live card to open).
 
 ### Later
+
 - On an old `/#/explore/X-1` link the address bar keeps the `#` while Home
   shows, until the person clicks anything; not forwarding was the plan.
 - A gone exploration's no-page screen has no sidebar, because the exploration

@@ -10,14 +10,14 @@ which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
 [the design system](design-system.md#faces).
 
-| Name     | Job                                                      | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                                                            |
-| -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                           |
-| Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`board-tools.ts`), the `prototype` tool, and a browser to try the prototypes                      |
-| Expert   | speaks up in an exploration's chat when it matters       | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`            | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`) |
-| Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                                                              |
-| Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                                                  |
-| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`            | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                       |
+| Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                                      | Its tools                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sprocket | the guide, at the bottom of every page                                       | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`                                                          | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                                                 |
+| Doodle   | the explorer, on an exploration's whiteboard, who also builds its prototypes | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` and `packages/skills/guides/exploration-prototype.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), the `prototype` tool and a browser to try the prototypes |
+| Expert   | speaks up in an exploration's chat when it matters                           | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`                                                                  | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)                       |
+| Bolt     | the builder, who builds the cards in To do                                   | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                                                                      | the project's own, in a copy of its own                                                                                                    |
+| Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                                            | a browser (Playwright's MCP server)                                                                                                        |
+| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`                                                                  | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                                             |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -71,7 +71,7 @@ place in the sidebar: it lives only in the chat, its face drawn there
   ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
 - **Doodle** changes its exploration's board, and builds the prototype
   itself, in the prototype's own copy of the code on its own branch
-  ([decision 0078](../decisions/0078-doodle-builds-the-prototype-itself.md)).
+  ([decision 0080](../decisions/0080-doodle-builds-the-prototype-itself.md)).
   Edit and Write work only in that copy (`editFolder`). Claude Code cannot
   limit Bash to a folder, so Bash is not limited that way: it is refused for
   `.env` files and the product's main checkout, and the guide has Doodle run

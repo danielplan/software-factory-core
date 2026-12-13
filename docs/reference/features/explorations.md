@@ -13,8 +13,8 @@ whether the concept makes sense. Neither asks for a goal or frames the idea
 as a problem
 ([decision 0046](../../decisions/0045-doodle-aligns-the-expert-checks-the-concept.md)). An exploration starts from a signal
 (Explore), from a sentence, from Sprocket, from the starting points setup
-found, or from an open card in the board's Backlog, which waits in
-Explorations until someone explores it.
+found, or from an issue in the board's Backlog (a signal: Explore on it, see
+[Sieve](sieve.md)).
 
 ## The whiteboard
 
@@ -78,12 +78,15 @@ Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
-`draw` (HTML, Mermaid or a page; the same id draws it again), `choice` (one
+`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A, B or
+C for one of a few ways side by side, picked with **Pick this way**,
+[drawings](drawings.md)), `choice` (one
 open choice at a time, two or three ways, each with what it means), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
 `name_exploration`, `ask`, `call_expert`, `add_exploration` (park another
 idea as an exploration of its own), `plan`, `world`, `change_world` and
-`hand_off`; the prototype tools stay as they were. The tools hold the limits
+`hand_off`, plus the prototype tools Doodle builds with itself
+([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)). The tools hold the limits
 and refuse in a sentence. It also puts **web pages** on the board (`add_web_page`): a link
 card with the page's address and a short line on what to look at there
 (a competitor's prices, a service's offer), drawn as a card the layout
@@ -315,54 +318,7 @@ no words yet it is Doodle's first look again.
 
 ## Quick questions in the chat
 
-The chat's question box checks that the team and Doodle are on the same
-page, and asks the open question of a drawing on the board; decisions are
-drawn on the board first, the open spot marked
-([decision 0029](../../decisions/0029-quick-questions-in-the-chat.md),
-narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
-
-- **In the chat** (Doodle's `ask` tool, `asks.ts`): which of two or three
-  readings of their own words they meant, a fact only they know, a drawing's
-  open question, or that it is ready. One question per answer, asked last
-  in the turn (after the board and the plan). Two kinds: **answers**, two or
-  three short answers to tap (each at most 40 letters, an optional short
-  line under it and an icon from a short list of plain words, `ASK_ICONS`),
-  the question shown above them, and **Own words…** as the last row, written
-  right there and sent as a message; and **ready**, two to four lines of
-  what they will get with **Hand off** and **Change something** (refused
-  while a choice is open;
-  [what you'll get](what-you-will-get.md)). Boards from before may hold
-  **confirm** and **result** cards; they show as they were
-  ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A
-  question longer or with more answers than that is refused, so Doodle says
-  it again.
-- **On the board**: choices between ways the product could go, with
-  their trade-offs; decisions worth seeing again at hand-off; what the
-  Expert checks against; prototypes, diagrams, the plan; numbers that
-  belong to the product (a slider).
-- **A tap is the person's own message** ("Who it's for: When to refill",
-  "Yes, that's it", in their language), so the chat, `conversation.md`,
-  Doodle's memory and the usage log stay plain words
-  (`POST /api/kobble/explorations/answer`). The question then folds to a
-  quiet "Answered" (what was picked is their message under it) and cannot
-  be answered twice, also when the person writes something else instead.
-- **In a voice call** the same question is answered by voice
-  (`lib/voice/heard-choice.ts`, `voice-answer.ts`): Doodle says its words,
-  then the answers short at the end ("Fuel soon, Next refill or Something
-  wrong?"; a statement with "Is this right?"); the numbers always show;
-  while the person speaks, the answer whose words they say lights up (else
-  the place they name, "the second", "die dritte"); when they stop, a
-  clear answer is sent as the tap, a yes confirms, and anything else goes
-  as their own words. Tapping still works during a call
-  ([decision 0046](../../decisions/0046-quick-questions-by-voice.md)).
-- **Kept with the conversation**: the question rides on Doodle's message
-  in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
-  reload, open or folded. It is put under the answer of the turn that
-  asked it once the turn is over; an answer that said nothing else says
-  the question. A turn that fails drops it.
-- **For the study**, the usage log records each question shown
-  (`ask-shown`) and how it was answered (`ask-answered`: what was picked,
-  or own words).
+Doodle's quick questions, and how one question waits at a time: [Quick questions in an exploration](exploration-questions.md).
 
 ## The prototype
 
@@ -371,6 +327,20 @@ itself, in the same chat, as soon as the team wants to try it: one lane on the b
 every change. Small changes count on the idea the team is on; a new idea
 runs beside it, compared side by side, with **Choose this one**; going back
 to an older idea is undo: see [prototypes](prototypes.md).
+
+- **The chat waits while Doodle builds.** While a prototype of the
+  exploration is being made or changed, or waits its turn, the server
+  refuses a new chat message (`POST /api/kobble/explorations/say`) with
+  "Doodle is building the prototype; you can write again once it is
+  ready.", and the page shows that line in place of the chat box, once
+  Doodle's own answer has finished being written. The Expert, the
+  quick-question taps and the board's actions are not locked.
+- **One prototype at a time.** In one exploration, builds run one after
+  another, never side by side (`build-line.ts`, started through
+  `build-start.ts`). A build asked while another runs shows as "Waiting for
+  the prototype being built" and starts by itself, in the order asked;
+  Doodle is told "you build one at a time: prototype X is next in line".
+  Explorations do not wait for each other.
 
 Doodle keeps the idea in view while it changes:
 
@@ -388,7 +358,7 @@ Doodle keeps the idea in view while it changes:
   different ways to compare).
 - **No separate follow-up.** Doodle builds and says what it did in the same
   turn, so there is no turn after a build
-  ([decision 0078](../../decisions/0078-doodle-builds-the-prototype-itself.md),
+  ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md),
   which replaced
   [0053](../../decisions/0053-doodle-follows-up-once-tinker-is-done.md)).
   It says what is still open, or that it is ready to hand off (`ask`, kind

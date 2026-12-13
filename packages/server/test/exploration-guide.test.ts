@@ -98,7 +98,7 @@ test("Doodle hands off without a prototype, and asks once which one when several
     prototype,
     /With several variants and\s+none picked, ask once which one/,
   );
-  assert.match(coach, /They don't need to try a prototype first/);
+  assert.match(coach, /They don't need to try a\s+prototype first/);
   assert.doesNotMatch(coach, /only after they tried/i);
   assert.doesNotMatch(coach, /never offer to hand off while several/i);
 });

@@ -4,10 +4,15 @@
 // one to the next. Calm greys and one blue, so it reads as a sketch of the
 // screen, not the finished app.
 
-import { Check, ChevronRight, ImageIcon } from "lucide-react";
+import { ChevronRight, ImageIcon, Play } from "lucide-react";
+import { createContext, type CSSProperties, use, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { Flip, Tabs } from "./drawing-use";
+import { GoesOn, PartChoices, USE } from "./drawing-part";
+import { TryFlow } from "./drawing-try";
 import { OpenSpot } from "./drawing-spots";
 import {
   Badge,
@@ -24,39 +29,48 @@ type ScreenDrawing = Extract<Drawing, { form: "screen" }>;
 type Part = ScreenDrawing["parts"][number];
 type OneScreen = Pick<ScreenDrawing, "screen" | "device" | "parts">;
 
-export function ScreenSketch({ screen }: Readonly<{ screen: OneScreen }>) {
+export function ScreenSketch({
+  screen,
+  at,
+}: Readonly<{
+  screen: OneScreen;
+  // Its place in a row of screens, for what a tap on a part says.
+  at?: number;
+}>) {
   const desktop = screen.device === "desktop";
+  const look = use(SketchLook);
   return (
     <figure
       aria-label={screen.screen}
+      style={styleOf(look)}
       className={cn(
-        "m-0 flex flex-col overflow-hidden border border-foreground/12 bg-card text-foreground shadow-[0_1px_2px_rgb(20_24_36/0.05)]",
+        "m-0 flex flex-col overflow-hidden border border-border bg-background text-foreground shadow-[0_1px_2px_rgb(20_24_36/0.05)]",
         desktop
           ? "w-full rounded-[10px]"
           : "mx-auto min-h-[340px] w-[220px] rounded-[26px]",
       )}
     >
       {desktop ? (
-        <div className="flex items-center gap-1.5 border-b border-line-soft bg-ground px-2.5 py-1.5">
-          <span className="size-2 rounded-full bg-line-soft" />
-          <span className="size-2 rounded-full bg-line-soft" />
-          <span className="size-2 rounded-full bg-line-soft" />
-          <span className="ml-2 flex-1 truncate rounded bg-card px-2 py-0.5 text-[10.5px] text-faint">
+        <div className="flex items-center gap-1.5 border-b border-border bg-muted px-2.5 py-1.5">
+          <span className="size-2 rounded-full bg-border" />
+          <span className="size-2 rounded-full bg-border" />
+          <span className="size-2 rounded-full bg-border" />
+          <span className="ml-2 flex-1 truncate rounded bg-card px-2 py-0.5 text-[10.5px] text-muted-foreground">
             {screen.screen}
           </span>
         </div>
       ) : (
         <div className="flex justify-center pt-2 pb-1">
-          <span className="h-1.5 w-12 rounded-full bg-line-soft" />
+          <span className="h-1.5 w-12 rounded-full bg-border" />
         </div>
       )}
       <div className="flex flex-1 flex-col gap-2 px-3 pt-1 pb-3 text-[11.5px] leading-snug">
-        {screen.parts.map((part, at) => (
-          <ScreenPart key={at} part={part} />
+        {screen.parts.map((part, index) => (
+          <UsablePart key={index} screen={at} index={index} part={part} />
         ))}
       </div>
       {!desktop && (
-        <span className="pb-1.5 text-center text-[10px] text-faint">
+        <span className="pb-1.5 text-center text-[10px] text-muted-foreground">
           {screen.screen}
         </span>
       )}
@@ -64,38 +78,114 @@ export function ScreenSketch({ screen }: Readonly<{ screen: OneScreen }>) {
   );
 }
 
+// The theme tokens of the product the sketch is drawn in (product-look.ts
+// on the server), given by the drawing's card: the sketch's colours,
+// corners and font are the app's. None: Kobble's own look.
+export const SketchLook = createContext<Record<string, string>>({});
+
+function styleOf(look: Record<string, string>): CSSProperties {
+  return {
+    ...look,
+    ...(look["--font-sans"] ? { fontFamily: "var(--font-sans)" } : {}),
+  };
+}
+
 // How wide a screen's column is in a row: a phone, or a computer screen.
 export const phoneWidth = 220;
 export const desktopWidth = 300;
 
 // A few screens in a row, the step between each pair on its arrow, each on
-// the device it says (the product's: a computer for a web app).
+// the device it says (the product's: a computer for a web app); or, while
+// the team tries it, one screen at a time, the parts that lead on taking
+// them to the next.
 export function ScreensFlow({
   screens,
 }: Readonly<{
   screens: (OneScreen & { then?: string })[];
 }>) {
+  const t = useTranslation().t;
+  const [trail, setTrail] = useState<number[] | null>(null);
+  if (trail) {
+    const at = trail.at(-1) ?? 0;
+    const screen = screens[at] ?? screens[0];
+    return (
+      <TryFlow
+        at={at}
+        of={screens.length}
+        then={at < screens.length - 1 ? screen?.then : undefined}
+        go={(next) => {
+          setTrail([...trail, next]);
+        }}
+        back={
+          trail.length > 1
+            ? () => {
+                setTrail(trail.slice(0, -1));
+              }
+            : undefined
+        }
+        done={() => {
+          setTrail(null);
+        }}
+      >
+        {screen && <ScreenSketch screen={screen} at={at} />}
+      </TryFlow>
+    );
+  }
   return (
-    <div className="flex items-start gap-1">
-      {screens.map((screen, at) => (
-        <div key={at} className="flex items-start gap-1">
-          <div
-            className="shrink-0"
-            style={{
-              width: screen.device === "desktop" ? desktopWidth : phoneWidth,
-            }}
-          >
-            <ScreenSketch screen={screen} />
-          </div>
-          {at < screens.length - 1 && (
-            <div className="flex w-[64px] shrink-0 flex-col items-center gap-1 pt-[150px] text-center text-[10.5px] leading-tight text-label">
-              <ChevronRight aria-hidden className="size-5 text-blue" />
-              {screen.then}
+    <div className="grid gap-2">
+      <button
+        type="button"
+        {...USE}
+        className="nodrag nopan flex h-7 items-center gap-1.5 justify-self-start rounded-full bg-wash px-3 text-[12px] font-medium text-blue transition-colors duration-200 hover:bg-blue hover:text-white"
+        onClick={() => {
+          setTrail([0]);
+        }}
+      >
+        <Play aria-hidden className="size-3.5" />
+        {t("sketch.part.tryIt")}
+      </button>
+      <div className="flex items-start gap-1">
+        {screens.map((screen, at) => (
+          <div key={at} className="flex items-start gap-1">
+            <div
+              className="shrink-0"
+              style={{
+                width: screen.device === "desktop" ? desktopWidth : phoneWidth,
+              }}
+            >
+              <ScreenSketch screen={screen} at={at} />
             </div>
-          )}
-        </div>
-      ))}
+            {at < screens.length - 1 && (
+              <div className="flex w-[64px] shrink-0 flex-col items-center gap-1 pt-[150px] text-center text-[10.5px] leading-tight text-label">
+                <ChevronRight aria-hidden className="size-5 text-blue" />
+                {screen.then}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
+  );
+}
+
+// A part of the sketch: an open part with answers is decided by picking
+// one; a part that leads on takes you there while the flow is tried.
+function UsablePart({
+  screen,
+  index,
+  part,
+}: Readonly<{ screen?: number; index: number; part: Part }>) {
+  if (part.type === "open" && part.choices)
+    return (
+      <div className="grid gap-1.5">
+        <ScreenPart part={part} />
+        <PartChoices screen={screen} part={index} choices={part.choices} />
+      </div>
+    );
+  return (
+    <GoesOn goes={part.goes}>
+      <ScreenPart part={part} />
+    </GoesOn>
   );
 }
 
@@ -103,33 +193,17 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
   switch (part.type) {
     case "header":
       return (
-        <div className="-mx-3 flex items-center justify-between border-b border-line-soft px-3 pb-2">
+        <div className="-mx-3 flex items-center justify-between border-b border-border px-3 pb-2">
           <b className="text-[13.5px]">{part.text}</b>
           {part.meta && (
-            <span className="text-[11px] font-medium text-blue">
+            <span className="text-[11px] font-medium text-primary">
               {part.meta}
             </span>
           )}
         </div>
       );
     case "tabs":
-      return (
-        <div className="flex gap-3 border-b border-line-soft">
-          {(part.items ?? []).map((tab, at) => (
-            <span
-              key={at}
-              className={cn(
-                "-mb-px pb-1",
-                at === (part.active ?? 0)
-                  ? "border-b-2 border-blue font-semibold text-blue"
-                  : "text-faint",
-              )}
-            >
-              {tab}
-            </span>
-          ))}
-        </div>
-      );
+      return <Tabs part={part} />;
     case "search":
       return <SearchPart text={part.text} />;
     case "open":
@@ -139,7 +213,9 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
     case "stat":
       return (
         <div className="grid">
-          <span className="text-[10.5px] text-faint">{part.label}</span>
+          <span className="text-[10.5px] text-muted-foreground">
+            {part.label}
+          </span>
           <b className="text-[18px] leading-tight">{part.text}</b>
         </div>
       );
@@ -153,7 +229,7 @@ function ScreenPart({ part }: Readonly<{ part: Part }>) {
       );
     case "image":
       return (
-        <div className="grid aspect-[16/9] place-items-center rounded-lg bg-ground text-[10.5px] text-faint">
+        <div className="grid aspect-[16/9] place-items-center rounded-lg bg-muted text-[10.5px] text-muted-foreground">
           <span className="flex items-center gap-1">
             <ImageIcon aria-hidden className="size-3.5" />
             {part.text}
@@ -171,9 +247,11 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
   switch (part.type) {
     case "card":
       return (
-        <div className="grid gap-0.5 rounded-lg border border-line-soft p-2.5 shadow-[0_1px_2px_rgb(20_24_36/0.05)]">
+        <div className="grid gap-0.5 rounded-lg border border-border p-2.5 shadow-[0_1px_2px_rgb(20_24_36/0.05)]">
           <b className="text-[12px]">{part.text}</b>
-          {part.meta && <span className="text-faint">{part.meta}</span>}
+          {part.meta && (
+            <span className="text-muted-foreground">{part.meta}</span>
+          )}
         </div>
       );
     case "item":
@@ -183,7 +261,7 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
         <div className="grid">
           {part.text && <b className="pb-1 text-[11px]">{part.text}</b>}
           {(part.items ?? []).map((item, at) => (
-            <span key={at} className="border-b border-line-soft py-1">
+            <span key={at} className="border-b border-border py-1">
               {item}
             </span>
           ))}
@@ -191,7 +269,7 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
       );
     case "row":
       return (
-        <div className="flex justify-between gap-2 border-b border-line-soft pb-1">
+        <div className="flex justify-between gap-2 border-b border-border pb-1">
           {(part.items?.length ? part.items : [part.text]).map((cell, at) => (
             <span key={at}>{cell}</span>
           ))}
@@ -208,35 +286,8 @@ function ControlPart({ part }: Readonly<{ part: Part }>) {
 function PressPart({ part }: Readonly<{ part: Part }>) {
   switch (part.type) {
     case "checkbox":
-      return (
-        <span className="flex items-center gap-2">
-          <span
-            className={cn(
-              "grid size-3.5 place-items-center rounded-[4px] border",
-              part.checked
-                ? "border-blue bg-blue text-white"
-                : "border-foreground/25",
-            )}
-          >
-            {part.checked && <Check aria-hidden className="size-2.5" />}
-          </span>
-          {part.text}
-        </span>
-      );
     case "toggle":
-      return (
-        <span className="flex items-center justify-between gap-2">
-          {part.text}
-          <span
-            className={cn(
-              "flex h-4 w-7 items-center rounded-full p-0.5",
-              part.checked === false ? "bg-line-soft" : "justify-end bg-blue",
-            )}
-          >
-            <span className="size-3 rounded-full bg-card" />
-          </span>
-        </span>
-      );
+      return <Flip part={part} />;
     case "button":
       return (
         <span
@@ -251,16 +302,18 @@ function PressPart({ part }: Readonly<{ part: Part }>) {
     case "badge":
       return <Badge tone={part.tone} text={part.text} />;
     case "divider":
-      return <hr className="m-0 border-line-soft" />;
+      return <hr className="m-0 border-border" />;
     case "nav":
       return (
-        <div className="-mx-3 -mb-3 mt-auto flex justify-around border-t border-line-soft px-2 pt-1.5 pb-2">
+        <div className="-mx-3 -mb-3 mt-auto flex justify-around border-t border-border px-2 pt-1.5 pb-2">
           {(part.items ?? []).map((item, at) => (
             <span
               key={at}
               className={cn(
                 "grid justify-items-center gap-0.5 text-[9.5px]",
-                at === (part.active ?? 0) ? "text-blue" : "text-faint",
+                at === (part.active ?? 0)
+                  ? "text-primary"
+                  : "text-muted-foreground",
               )}
             >
               <span className="size-3 rounded-[4px] bg-current opacity-70" />
@@ -270,6 +323,6 @@ function PressPart({ part }: Readonly<{ part: Part }>) {
         </div>
       );
     default:
-      return <span className="text-label">{part.text}</span>;
+      return <span className="text-muted-foreground">{part.text}</span>;
   }
 }

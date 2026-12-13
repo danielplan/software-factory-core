@@ -73,6 +73,8 @@ const byId = (id: KoboldId): Kobold => {
   return found;
 };
 
+// Everybody the page lets you meet, in the order the sidebar's "Your
+// kobolds" lists them. Doodle builds an exploration's prototypes itself.
 export const TEAM: Member[] = [
   byId("support"),
   byId("explorer"),
@@ -84,3 +86,7 @@ export const TEAM: Member[] = [
 export function memberOf(id: KoboldId): Member {
   return TEAM.find((one) => one.id === id) ?? byId("support");
 }
+
+// Who builds an exploration's prototypes, shown on their card and in the
+// chat: Doodle itself.
+export const MAKER = byId("explorer");

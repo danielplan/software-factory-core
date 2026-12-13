@@ -102,6 +102,9 @@ export class ExpertInChat {
     const store = this.on.store();
     if (!expertSettingsOf(store).speakUp) return;
     if (store.get("explorations", id)?.status !== "exploring") return;
+    // While a question waits for the team, it does not jump in: one voice
+    // at a time. The team can still ask it (@Expert).
+    if (questionWaiting(this.on.talk(id))) return;
     const key = `${id}/${once}`;
     if (this.seen.has(key) || this.looking.has(id)) return;
     this.seen.add(key);
@@ -264,4 +267,11 @@ function prototypeOf(
 ): string | undefined {
   if (thing?.kind === "prototype") return thing.key;
   return "prototype" in moment ? moment.prototype : undefined;
+}
+
+// A quick question in the chat that the team has not answered yet.
+function questionWaiting(talk: Talk): boolean {
+  return [...talk.messages, ...talk.after].some(
+    (one) => one.ask !== undefined && !one.ask.answered,
+  );
 }

@@ -64,10 +64,10 @@ export type VersionRun = {
   // The last lines its start command printed when it failed or crashed
   // (up to 40), for Show more and for the kobolds; none otherwise.
   output: string[];
-  // Why Tinker could not work out how to start the app, in plain words
+  // Why Doodle's build could not work out how to start the app, in plain words
   // (the project has no start command); none otherwise.
   startProblem: string | null;
-  // While it starts: the step it is on (its copy of the code made, Tinker
+  // While it starts: the step it is on (its copy of the code made, Doodle's build
   // working out how to start the app when the project has no start command,
   // then the start command running), the start command's latest line, and
   // since when.
@@ -81,7 +81,7 @@ export type VersionRun = {
 // The last lines a failed command printed, to say why.
 const KEPT_LINES = 40;
 
-// How long a start command Tinker proposes has to come up.
+// How long a start command Doodle's build proposes has to come up.
 const TRIAL_WITHIN_MS = 3 * 60_000;
 
 // Whether an address answers with a page.
@@ -161,7 +161,7 @@ export class PrototypeMode {
   }
 
   // The start command the project names (written by the team, or worked
-  // out by Tinker), and who worked it out; none when there is none.
+  // out by Doodle's build, kept as "tinker"), and who worked it out; none when there is none.
   startOf(): { command: string; by: "tinker" | null } | null {
     try {
       const prototype = companyOf(this.options.root).prototype;

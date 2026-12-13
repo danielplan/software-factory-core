@@ -105,7 +105,7 @@ function thingHandlers(
       const target = event.target as Element;
       if (
         !isFrame(node.id) &&
-        !target.closest("button, a, input, textarea, iframe")
+        !target.closest("button, a, input, textarea, iframe, [data-sketch-use]")
       )
         onPick(thingIdOf(node.id));
     },
