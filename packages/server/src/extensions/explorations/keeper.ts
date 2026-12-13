@@ -4,7 +4,7 @@
 // exploration is handed off, dropped or kept for later, when nobody used it
 // for a long time (a setting, a day unless set), and with the factory. At
 // most a few run at once (a setting, 3 unless set): when another starts,
-// the one used longest ago stops, never one Tinker is at work on or a
+// the one used longest ago stops, never one Doodle is at work on or a
 // persona is testing. When the factory starts again, the ones used most
 // recently start again by themselves, within that number, in the
 // background. One that crashed after it had come up is started again,
@@ -208,7 +208,7 @@ export class PrototypeKeeper {
   }
 
   // A crash after it came up: started again once, while its exploration is
-  // open, unless Tinker is on it (Tinker starts it again when done).
+  // open, unless Doodle is on it (the factory starts it again when it is done).
   private crashed(exploration: string, key: string): void {
     const at = keyOf(exploration, key);
     if (this.retried.has(at)) return;
@@ -248,8 +248,7 @@ export class PrototypeKeeper {
 }
 
 // The prototypes of an exploration that do not start now, each with what
-// went wrong and what its start printed last, for Doodle (and for Tinker,
-// asked to change one).
+// went wrong and what its start printed last, for Doodle, who offers to fix it.
 export function notStartingIn(runs: VersionRun[]): string[] {
   return runs
     .filter(

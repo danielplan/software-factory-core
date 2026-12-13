@@ -1,42 +1,27 @@
 // A prototype starts on the newest main: when the product's main moved on
 // since its branch was cut, main is merged into the branch before it
 // starts or starts again (as the builder brings in main before its checks),
-// never rebased, so nothing already shown changes its history. While Tinker
-// changes the prototype or a persona tests it, it waits in their line and
-// is done next, the prototype started again on it. When the merge clashes
+// never rebased, so nothing already shown changes its history. While Doodle
+// builds the prototype or a persona tests it, it is left for the next
+// start. When the merge clashes
 // it is given up: the prototype starts on its branch as it is, and Doodle
 // hears so in one line, kept in the usage log; that main is not tried
 // again until it moves on.
 
-import {
-  type Exploration,
-  type KobbleStore,
-  run,
-  type Workspace,
-} from "@software-factory/core";
+import { type KobbleStore, run, type Workspace } from "@software-factory/core";
 
 import { baseBranchOf } from "../../base-branch.ts";
-import { versionWorkspace } from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { logged } from "../../kobble/logged-store.ts";
 import { testingNow } from "./test-wait.ts";
 import { prototypeOf } from "./versions.ts";
 
-// What waits in Tinker's line for it.
-export const CATCH_UP = "Bring the newest main into the prototype.";
-
-export function catchUpIn(request: string): boolean {
-  return request.trim() === CATCH_UP;
-}
-
 export type CatchUpOn = {
   project: string;
   store: () => KobbleStore;
   mode: PrototypeMode;
   testing?: () => TestsPlug | null;
-  // Put in the line of Tinker's runs and persona tests.
-  run: (exploration: Exploration, key: string, request: string) => unknown;
   // Doodle hears a line.
   heard: (exploration: string, line: string) => void;
 };
@@ -71,8 +56,6 @@ export function notBroughtIn(key: string, clashes: string[]): string {
 
 export class MainCatchUp {
   private readonly on: CatchUpOn;
-  // The ones waiting in the line for it, once each.
-  private readonly queued = new Set<string>();
   // The main each could not take, not tried again until main moves on.
   private readonly clashed = new Map<string, string>();
 
@@ -80,8 +63,9 @@ export class MainCatchUp {
     this.on = on;
   }
 
-  // Before it starts: main brought in now, or, while Tinker or a test is
-  // on it, next in their line. It starts all the same, whatever happens.
+  // Before it starts: main brought in now, or, while Doodle builds it or a
+  // test is on it, left for the next start. It starts all the same,
+  // whatever happens.
   async beforeStart(
     exploration: string,
     key: string,
@@ -97,14 +81,8 @@ export class MainCatchUp {
   ): Promise<void> {
     const at = keyOf(exploration, key);
     const main = await mainNotIn(this.on.project, workspace.path);
-    if (!main || this.clashed.get(at) === main || this.queued.has(at)) return;
-    if (this.busy(exploration, key)) {
-      const one = this.on.store().get("explorations", exploration);
-      if (!one) return;
-      this.queued.add(at);
-      this.on.run(one, key, CATCH_UP);
-      return;
-    }
+    if (!main || this.clashed.get(at) === main) return;
+    if (this.busy(exploration, key)) return;
     this.on.mode.set(exploration, key, {
       start: {
         step: "copy",
@@ -115,43 +93,10 @@ export class MainCatchUp {
     await this.bringIn(exploration, key, workspace, main);
   }
 
-  // Its turn in the line: brought in, and started again on it when it
-  // runs. Busy from the start, as with Tinker: nothing else is made on its
-  // copy meanwhile.
-  async inLine(exploration: string, key: string): Promise<void> {
-    this.queued.delete(keyOf(exploration, key));
-    const { mode } = this.on;
-    mode.set(exploration, key, {
-      making: true,
-      activity: "Bringing in the newest main",
-      doing: null,
-      steps: [],
-      problem: null,
-    });
-    const brought = await this.inLineNow(exploration, key).finally(() => {
-      mode.set(exploration, key, { making: false, activity: null });
-    });
-    if (!brought) return;
-    const { state } = mode.runOf(exploration, key);
-    if (state !== "running" && state !== "starting") return;
-    await mode.stop(exploration, key);
-    mode.start(exploration, key).catch(() => undefined);
-  }
-
-  private async inLineNow(exploration: string, key: string): Promise<boolean> {
-    const { mode, project } = this.on;
-    const copy = mode.copyOf(exploration, key);
-    const workspace = await versionWorkspace(project, copy);
-    const main = await mainNotIn(project, workspace.path);
-    if (!main) return false;
-    return await this.bringIn(exploration, key, workspace, main);
-  }
-
-  // Tinker is on it, a persona tests it, or something waits for it.
+  // Doodle builds it, or a persona tests it.
   private busy(exploration: string, key: string): boolean {
     if (this.on.mode.runOf(exploration, key).making) return true;
     const made = prototypeOf(this.on.store().board(exploration), key);
-    if ((made?.held ?? []).length > 0) return true;
     return testingNow(this.on.testing?.() ?? null, made?.tests ?? []);
   }
 

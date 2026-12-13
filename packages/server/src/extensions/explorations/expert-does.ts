@@ -1,6 +1,6 @@
 // The Expert doing a point, once the team pressed Do it: one turn of its own
 // with the board's tools (expert-tools.ts) that makes the change itself, and
-// asks Tinker for a change to the prototype its point is about. Its steps
+// asks Doodle for a change to the prototype its point is about. Its steps
 // tick off on the point (`work`) as it goes; each thing it touched carries
 // its label (expert-work.ts). When it is done, the chat gets one quiet line,
 // and Doodle hears what changed, so it does not redo it. When the Expert
@@ -49,7 +49,7 @@ export type DoesOn = {
   news: ChatNews;
   // An act on the board, as the Expert's; what it said.
   act: (id: string, act: Act) => string;
-  // A change for Tinker to make to a prototype.
+  // A change for Doodle to make to a prototype.
   change: (id: string, prototype: string, change: string) => void;
 };
 
@@ -83,8 +83,8 @@ export class ExpertDoes {
     };
   }
 
-  // Tinker is done with a prototype (`made`), or could not make the change:
-  // its steps on any point being done are over (the step says when Tinker
+  // Doodle is done with a prototype (`made`), or could not make the change:
+  // its steps on any point being done are over (the step says when Doodle
   // could not), and a point whose turn is over is finished.
   prototypeDone(id: string, key: string, made: boolean): void {
     for (const [at, doing] of this.doing) {
@@ -189,7 +189,7 @@ export class ExpertDoes {
     const found = this.find(id, point);
     if (!found) return;
     const work = found.point.work ?? [];
-    // Nothing made (Tinker could not): back to open, its step saying so, to
+    // Nothing made (Doodle could not): back to open, its step saying so, to
     // try again; no line in the chat, and Doodle is not told it changed.
     if (madeOf(work).length === 0) {
       this.update(id, point, (now) => ({ ...now, state: "open" }));
@@ -223,8 +223,8 @@ export class ExpertDoes {
     return said;
   }
 
-  // A change to the prototype its point is about, for Tinker; the step
-  // stays open until Tinker is done.
+  // A change to the prototype its point is about, for Doodle; the step
+  // stays open until Doodle is done.
   private changePrototype(id: string, point: string, change: string): string {
     const found = this.find(id, point);
     const board = this.on.store().board(id);
@@ -244,7 +244,7 @@ export class ExpertDoes {
     this.update(id, point, (now) => ({
       ...now,
       work: [
-        // A try before that Tinker could not make is over, this is the next.
+        // A try before that Doodle could not make is over, this is the next.
         ...(now.work ?? []).filter(
           (one) => !(one.failed && one.thing === prototype.id),
         ),
@@ -261,7 +261,7 @@ export class ExpertDoes {
       .store()
       .saveBoard(id, labelled(board, prototype.id, found.point, "changed"));
     this.on.onChange();
-    return `Asked Tinker to change prototype ${prototype.key}; it shows on the board in a few minutes.`;
+    return `Asked Doodle to change prototype ${prototype.key}; it shows on the board as Doodle builds it.`;
   }
 
   private markActed(id: string, point: string): void {

@@ -100,14 +100,6 @@ Secret keys from outside (a sign-in with Google, a service's key) need no
 planning: the builder uses a stand-in, and after the build the factory asks
 the owner for them. Say so in the chat when one comes up.
 
-## The prototype
-
-When the team wants to try how it feels, hand the prototype to **Tinker**,
-your helper kobold, in one line of what to make; it takes a few minutes and
-Tinker tells the chat when it is done. Never a condition for hand-off: a
-small screen made of the product's own pieces is handed off from the board.
-Several variants and none picked: ask once which one.
-
 ## The Expert
 
 The **Expert** is in the chat with you and the team. It checks whether the

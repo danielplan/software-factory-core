@@ -1,5 +1,5 @@
 // What a prototype's versions keep, beside its making (prototypes.ts): each
-// version Tinker made, with a picture of each variant once it runs; each
+// version Doodle made, with a picture of each variant once it runs; each
 // variant chosen over the others; and going back to an earlier version, in
 // its copy, with the prototype started again on it. A variant chosen and a
 // version gone back to are in the usage log too.
@@ -12,10 +12,7 @@ import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
-import { deeperIn, type Way } from "./deeper.ts";
-import { unbusyIn } from "./looks.ts";
-import type { Started } from "./makers.ts";
-import type { ChangeStart } from "./prototypes.ts";
+import { keptIn, type Way } from "./deeper.ts";
 import {
   asAt,
   choiceNote,
@@ -29,7 +26,7 @@ import {
 } from "./history.ts";
 import { Refused } from "../../refused.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
-import { catchUpIn, MainCatchUp } from "./main-catch-up.ts";
+import { MainCatchUp } from "./main-catch-up.ts";
 import {
   freeVariant,
   type Made,
@@ -44,9 +41,6 @@ type KeepingOptions = {
   mode: PrototypeMode;
   onChange: () => void;
   photograph?: Photograph;
-  // A maker run on the prototype: now, after the one at work, or after a
-  // persona's test of it.
-  run: (exploration: Exploration, key: string, request: string) => ChangeStart;
   testing?: () => TestsPlug | null;
   // Doodle hears a line (the newest main could not be brought in).
   heard: (exploration: string, line: string) => void;
@@ -66,19 +60,7 @@ export class VersionKeeping {
     this.catchUp = new MainCatchUp(options);
   }
 
-  // A turn in Tinker's line that is not Tinker's: going back, or the
-  // newest main brought in; none for a change.
-  ownTurn(
-    exploration: string,
-    key: string,
-    request: string,
-  ): Promise<unknown> | null {
-    if (goBackIn(request)) return this.goingBack(exploration, key, request);
-    if (catchUpIn(request)) return this.catchUp.inLine(exploration, key);
-    return null;
-  }
-
-  // A version Tinker made: kept in the history, and once it runs, each
+  // A version Doodle built: kept in the history, and once it runs, each
   // variant photographed in the background.
   private made(
     exploration: string,
@@ -102,13 +84,13 @@ export class VersionKeeping {
     void seeVersion(this.options, exploration, key, made);
   }
 
-  // Another way: a variant added to the prototype, made in its copy beside
-  // the others; the new variant's letter, and how its making starts.
+  // Another way: a variant added to the prototype, to build in its copy
+  // beside the others; the new variant's letter.
   another(
     exploration: Exploration,
     key: string,
     way: { name: string; difference: string },
-  ): Started {
+  ): { key: string } {
     const { board, made } = this.free(exploration.id, key);
     const added = withVariant(fromCurrent(made), {
       key: freeVariant(board, made),
@@ -117,36 +99,33 @@ export class VersionKeeping {
     this.options
       .store()
       .saveBoard(exploration.id, withThing(board, added.made));
-    const asked = `Add variant ${added.key} (“${way.name}”): ${way.difference}. Keep the other variants as they are.`;
-    return { key: added.key, start: this.options.run(exploration, key, asked) };
+    return { key: added.key };
   }
 
-  // Dig deeper: the kept variant as the base, new variants refining it;
-  // without new ones, the kept variant is the new baseline. The others are
-  // chosen against, a note in the prototype's history.
-  deeper(
+  // Keep a variant as the baseline: the others are chosen against, a note in
+  // the prototype's history. The letters of the variants that go.
+  keep(
     exploration: Exploration,
     key: string,
     keep: string,
-    ways: Way[],
     by: ChosenBy = "kobold",
-  ) {
+  ): string[] {
     const { board, made } = this.free(exploration.id, key);
-    const dug = deeperIn(fromCurrent(made), keep, ways);
-    this.options.store().saveBoard(exploration.id, withThing(board, dug.made));
-    this.chose(exploration.id, made, dug.made.variant ?? keep, by);
-    const start = this.options.run(exploration, key, dug.request);
-    return { keys: dug.keys, start };
+    const kept = keptIn(fromCurrent(made), keep);
+    this.options.store().saveBoard(exploration.id, withThing(board, kept.made));
+    this.chose(exploration.id, made, kept.made.variant ?? keep, by);
+    return kept.gone;
   }
 
-  // The board and a prototype on it that Tinker is not making now.
+  // The board and a prototype on it.
   private free(exploration: string, key: string) {
     const board = this.options.store().board(exploration);
-    const run = this.options.mode.runOf(exploration, key);
-    return { board, made: unbusyIn(board, key, run) };
+    const made = prototypeOf(board, key);
+    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
+    return { board, made };
   }
 
-  // What keeps the version Tinker makes, once it is made.
+  // What keeps the version Doodle builds, once it is built.
   // On: the version it is made on.
   whenMade(
     exploration: string,
@@ -186,7 +165,7 @@ export class VersionKeeping {
     ]);
   }
 
-  // What going back to a version waits as in Tinker's line.
+  // What going back to a version asks.
   asked(exploration: string, key: string, commit: string): string {
     const made = prototypeOf(this.options.store().board(exploration), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
@@ -194,7 +173,7 @@ export class VersionKeeping {
     return goBackAsked(number ?? 0, version.commit ?? commit);
   }
 
-  // Going back, as Tinker's work: the prototype is busy meanwhile, so
+  // Going back: the prototype is busy meanwhile, so
   // nothing else is made on its copy; why not, when it could not.
   async goingBack(exploration: string, key: string, request: string) {
     const { mode } = this.options;

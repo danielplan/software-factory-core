@@ -48,7 +48,6 @@ import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
 import { versionRoutes } from "./version-routes.ts";
 import type { StartBrowser } from "./doodle-browser.ts";
-import { triedAddress } from "./address.ts";
 
 export type ExplorationsOptions = {
   project: string;
@@ -142,66 +141,50 @@ export function servedExplorations(options: ExplorationsOptions) {
   };
 }
 
-// What the kobold who talks with the team can have made and done: making
-// and changing prototypes, and handing the exploration off.
+// What the kobold who talks with the team can have done: the prototype's
+// copy to build in (start, variant, keep), what is done when its turn is over,
+// and handing the exploration off.
 function makersFor(
   store: () => KobbleStore,
   prototypes: ExplorationPrototypes,
   options: ExplorationsOptions,
   handOffNow: HandOffNow,
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
+  const explorationIn = (id: string) => explorationOf(store(), id);
+  const done = <T>(made: T): T => {
+    options.onChange();
+    return made;
+  };
   return {
     making: (id) => prototypes.beingMade(id),
-    waiting: (id) => prototypes.changesWaiting(id),
     notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
-    make: (id, ...asked) => {
-      const made = prototypes.make(explorationOf(store(), id), ...asked);
+    start: async (id, asked) =>
+      done(await prototypes.start(explorationIn(id), asked)),
+    variant: async (id, prototype, way) =>
+      done(await prototypes.variant(explorationIn(id), prototype, way)),
+    keep: async (id, prototype, keep) =>
+      done(await prototypes.keep(explorationIn(id), prototype, keep)),
+    finish: async (id, turn) => {
+      await prototypes.finish(explorationIn(id), turn);
       options.onChange();
-      return { key: made.key, start: made.start };
     },
-    change: (id, prototype, change, variant) => {
-      const made = prototypes.change(
-        explorationOf(store(), id),
-        prototype,
-        change,
-        variant,
-      );
-      options.onChange();
-      return made;
-    },
-    // Handed off by the kobold, on the team's yes: as the button does.
-    handOff: async (id, split) =>
-      handOffAnswer(
+    // Handed off by the kobold, on the team's yes: as the button does; not
+    // while it builds a prototype (its copy goes with the hand-off).
+    handOff: async (id, split) => {
+      if (prototypes.beingMade(id).length > 0)
+        throw new Refused(
+          "A prototype is being built: hand off once your answer is done.",
+        );
+      return handOffAnswer(
         await handOffNow(id, { split: split === true }),
         askOverMinutes(options.root),
-      ),
-    // Where a prototype runs, started and waited for, for Doodle to try.
-    address: (id, key, want) =>
-      triedAddress(prototypes, store(), [id, key], want),
+      );
+    },
     release: (id, thing) => {
       const made = store()
         .board(id)
         .things.find((one) => one.id === thing);
       if (made?.kind === "prototype") prototypes.release(id, made.key);
-    },
-    deeper: (id, prototype, keep, ways) => {
-      const dug = prototypes.deeper(
-        explorationOf(store(), id),
-        prototype,
-        keep,
-        ways,
-      );
-      options.onChange();
-      return dug;
-    },
-    another: (id, prototype, way) => {
-      const made = prototypes.another(
-        explorationOf(store(), id),
-        prototype,
-        way,
-      );
-      options.onChange();
-      return made;
     },
   };
 }
@@ -293,13 +276,6 @@ function buttonRoutes(
       const dropped = dropExploration(store(), field(body, "id"));
       await prototypes.removeAll(dropped.id);
     }),
-    "POST /api/kobble/explorations/make": button((body) => ({
-      board: prototypes.make(
-        explorationOf(store(), id(body)),
-        field(body, "choice"),
-        [key(body)],
-      ).board,
-    })),
     "POST /api/kobble/explorations/open": button(async (body) => {
       on.keeper.used(id(body), key(body));
       return {

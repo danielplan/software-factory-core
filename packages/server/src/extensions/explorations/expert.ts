@@ -1,7 +1,7 @@
 // The Expert in the exploration's chat: one member who looks at product,
 // screens and tech together (guide expert.md). It jumps in by itself only at
 // the moments that matter, at most once per moment: a new prototype made, a
-// change that is a new screen, layout or step (Tinker's bigger path), a tech
+// change that is a new screen, layout or step (Doodle's bigger path), a tech
 // choice drawn, the team asking to hand off; never after a small fix. Then
 // it posts at most one point, the one the team would regret not hearing,
 // resting on a rule from its rulebooks (no rule, no point), with what it
@@ -11,7 +11,7 @@
 // it on the team's word. It waits while Doodle answers and posts once the
 // chat is quiet; Doodle takes no turn for it, hearing of it with the team's
 // next words. With "jumps in" off it only answers when asked. Doodle's turn
-// after Tinker waits for its look (`afterLook`) and is not taken when it
+// after Doodle waits for its look (`afterLook`) and is not taken when it
 // raised a point: the team answers that first.
 
 import { randomUUID } from "node:crypto";
@@ -21,7 +21,6 @@ import type {
   Claude,
   ExpertPoint,
   KobbleStore,
-  TinkerJob,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
@@ -60,7 +59,7 @@ export class ExpertInChat {
   // The moments it looked at, so each is looked at once.
   private readonly seen = new Set<string>();
   // Prototypes whose next change is a bigger one (a new screen, layout or
-  // step), as Doodle said when it passed it on.
+  // step), as Doodle said when it started on it.
   private readonly bigger = new Set<string>();
   // What waits for the chat to be quiet, by exploration.
   private readonly waiting = new Map<string, (() => void)[]>();
@@ -80,14 +79,14 @@ export class ExpertInChat {
     return this.looking.has(id);
   }
 
-  // The next change Tinker makes to the prototype is a bigger one.
+  // The next change Doodle builds in the prototype is a bigger one.
   biggerNext(id: string, key: string): void {
     this.bigger.add(`${id}/${key}`);
   }
 
-  // Tinker is done with a prototype: a new one is a moment, and so is a
+  // Doodle is done building a prototype: a new one is a moment, and so is a
   // bigger change; a small change (a fix) is not.
-  tinkerDone(id: string, key: string, act: TinkerJob["act"]): void {
+  builtDone(id: string, key: string, act: "make" | "change"): void {
     if (act === "make") {
       this.moment(id, { kind: "made", prototype: key }, `made:${key}`);
       return;

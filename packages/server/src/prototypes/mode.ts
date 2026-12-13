@@ -181,7 +181,7 @@ export class PrototypeMode {
     const start = companyOf(this.options.root).prototype?.start;
     if (!start)
       throw new Refused(
-        "This prototype cannot run yet: the project has no start command, and Tinker has not worked one out.",
+        "This prototype cannot run yet: the project has no start command, and the factory has not worked one out.",
       );
     const now = this.runOf(idea, version);
     if (now.state === "running" || now.state === "starting") return now;

@@ -45,23 +45,23 @@ export function versionRoutes(
       const keep = field(body, "variant");
       const kept = made.variants?.find((one) => one.key === keep);
       if (!kept) throw new Refused(`${made.key} has no variant ${keep}.`);
-      const dug = prototypes.deeper(exploration, made.key, keep, [], "person");
+      prototypes.choose(exploration, made.key, keep, "person");
       talks.personDid(
         exploration.id,
-        `chose variant ${keep} (“${kept.name}”) of prototype ${made.key} on the board: it is the baseline now and the other variants go (Tinker has it already; do not call keep_variant)`,
+        `chose variant ${keep} (“${kept.name}”) of prototype ${made.key} on the board: it is the baseline now and the other variants are off the board (do not call prototype keep); their code is still in the prototype's copy: take it out with your next change to it`,
       );
-      return { start: dug.start };
+      return {};
     }),
-    "POST /api/kobble/explorations/go-back": button((body) => {
+    "POST /api/kobble/explorations/go-back": button(async (body) => {
       const { exploration, made } = madeOf(body);
       const commit = field(body, "commit");
       const { number } = versionAt(made, commit);
-      const start = prototypes.goBack(exploration, made.key, commit);
+      await prototypes.goBack(exploration, made.key, commit);
       talks.personDid(
         exploration.id,
         `went back to version ${String(number)} of prototype ${made.key} on the board: its code then is the current version again (a commit on top, nothing lost in git); when it was an older idea, every idea after it is gone from the board, like undo`,
       );
-      return { start };
+      return {};
     }),
     "POST /api/kobble/explorations/phone-shows": button((body) => {
       const { exploration, made } = madeOf(body);

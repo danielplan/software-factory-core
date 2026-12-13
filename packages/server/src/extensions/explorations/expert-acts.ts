@@ -1,6 +1,6 @@
 // What the team does with a point of the Expert's, from its buttons in the
 // chat: Do it has the Expert make the change itself on the board (and ask
-// Tinker for a prototype), its steps ticking off on the point; Leave it
+// Doodle for a prototype), its steps ticking off on the point; Leave it
 // marks it decided, with an optional reason that may become a house rule;
 // Why? has the Expert answer in the chat, a reply quoting the point. A
 // point with no change is a remark: it has no Do it. From the label on
@@ -135,7 +135,7 @@ function decide(
     (message) => message.point?.id === point,
     (message) => ({ ...message, point: decided }),
   );
-  // Trying Do it again (after the Expert asked, or Tinker could not) is the
+  // Trying Do it again (after the Expert asked, or Doodle could not) is the
   // same decision.
   const logged = decisionsOf(on.store()).decisions.some(
     (one) => one.exploration === id && one.point === point && one.act === act,

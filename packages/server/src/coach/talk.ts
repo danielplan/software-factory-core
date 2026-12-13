@@ -50,7 +50,15 @@ export type Step = Stage;
 // and more MCP servers beside its own (a browser).
 export type TurnRights = Pick<
   RunOptions,
-  "readOnly" | "tools" | "deny" | "instructions" | "alsoMcp"
+  | "readOnly"
+  | "tools"
+  | "deny"
+  | "instructions"
+  | "alsoMcp"
+  | "editFolder"
+  | "model"
+  | "effort"
+  | "timeLimitMs"
 >;
 
 export class Talk {

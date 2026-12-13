@@ -85,7 +85,7 @@ type KeptOn = {
   onChange: () => void;
 };
 
-// The screen of a new prototype from the product Tinker makes it in, kept
+// The screen of a new prototype from the product Doodle makes it in, kept
 // before anything changed, so the board shows it on a phone's screen while
 // it is made; what the branch changes decides again once a version is made.
 export function keepScreenOfProduct(

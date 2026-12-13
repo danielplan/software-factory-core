@@ -1,14 +1,21 @@
 // What Doodle is told with the team's words at each turn: what people did
-// on the board since it last spoke, what Tinker and the Expert did in the
-// chat, the prototypes Tinker is on now and those that do not start (with
-// what their start printed), the board, the plan card and the concepts
-// explained, and how to answer.
+// on the board since it last spoke, what the Expert did in the chat, the
+// prototypes it builds now and those that do not start (with what their
+// start printed), the board, the plan card and the concepts explained, and
+// how to answer.
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { KobbleStore } from "@software-factory/core";
+import {
+  type KobbleStore,
+  makerEffort,
+  makerModel,
+} from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
+
+import type { TurnRights } from "../../coach/talk.ts";
+import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
@@ -19,19 +26,18 @@ export function turnPrompt(
   store: KobbleStore,
   id: string,
   said: string,
-  since: { did: string[]; tinker: string[]; expert: string[] },
-  // The prototypes Tinker is on now, those that do not start, and the
+  since: { did: string[]; expert: string[] },
+  // The prototypes Doodle builds now, those that do not start, and the
   // language the message was spoken in, when it was said out loud.
   now: { making: string[]; notStarting: string[]; spokenIn?: string },
 ): string {
   const { making, notStarting, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
-  const { did, tinker, expert } = since;
+  const { did, expert } = since;
   return [
     said,
     ...sinceLines(did, "they "),
-    ...sinceLines(tinker, "Tinker "),
     ...sinceLines(expert, ""),
     ...makingNow(making),
     ...notStartingNow(notStarting),
@@ -53,13 +59,49 @@ function sinceLines(words: string[], who: string): string[] {
     : [];
 }
 
-// It reads the product, and the web for what the product cannot tell it
-// (prices, services, rules, how others solve it).
-export const RIGHTS = {
-  readOnly: true,
-  tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
-  deny: ["Read(**/.env*)"],
-};
+// What Doodle's turn may do. It reads the product, and the web for what the
+// product cannot tell it (prices, services, rules, how others solve it); it
+// builds the prototype itself, in the prototype's copy: Edit and Write only
+// inside the idea's copies folder (the main checkout is read-only, a rule of
+// Claude Code's `--add-dir`), and Bash for the commands the build needs
+// there. Claude Code cannot limit Bash to a folder, so a command that names
+// the product's main checkout or a `.env` file is refused, and the guide
+// says to run every command in the copy.
+export function rightsFor(on: {
+  root: string;
+  project: string;
+  exploration: string;
+}): TurnRights {
+  const copies = copiesFolder(on.project, on.exploration);
+  mkdirSync(copies, { recursive: true });
+  return {
+    readOnly: true,
+    tools: [...READING, "Edit", "Write", "Bash"],
+    editFolder: copies,
+    model: makerModel(on.root),
+    effort: makerEffort(on.root),
+    timeLimitMs: BUILD_WITHIN_MS,
+    deny: [
+      "Read(**/.env*)",
+      "Edit(**/.env*)",
+      "Write(**/.env*)",
+      "Bash(*.env*)",
+      `Bash(*${on.project}/*)`,
+      `Bash(*${on.project} *)`,
+      `Bash(*${on.project})`,
+    ],
+  };
+}
+
+const READING = ["Read", "Grep", "Glob", "WebSearch", "WebFetch"];
+
+// A turn that builds takes minutes; an hour is the most it may take.
+const BUILD_WITHIN_MS = 60 * 60_000;
+
+// Where an exploration's prototype copies live (one folder a prototype).
+export function copiesFolder(project: string, exploration: string): string {
+  return join(homeOf(project), exploration);
+}
 
 // What Doodle is told when the team's words were spoken: its answer is read
 // out loud as it writes. Only then, never in the standing guide.
@@ -73,7 +115,10 @@ export const VOICE_RULES = [
   "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
 ].join("\n");
 
-// Doodle's guide, read at every turn.
+// Doodle's guide, read at every turn: how it works (exploration-coach.md)
+// and how it builds the prototype (exploration-prototype.md).
 export function doodleGuides(): string {
-  return readFileSync(join(guidesFolder, "exploration-coach.md"), "utf8");
+  return ["exploration-coach.md", "exploration-prototype.md"]
+    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+    .join("\n\n");
 }

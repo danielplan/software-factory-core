@@ -16,7 +16,7 @@ import {
   ON_CANVAS,
   WINDOW_START,
 } from "./in-window.ts";
-import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
+import { doodleGuides, rightsFor, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -29,8 +29,6 @@ import { addPage } from "./page-tool.ts";
 import { handingOff } from "./hand-off-tool.ts";
 import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
-import { TinkerInChat } from "./tinker-chat.ts";
-import { prototypeOf } from "./versions.ts";
 import { inTalk, talkKept, type TalkView, viewOf } from "./talk-view.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { inLanguage } from "../../language.ts";
@@ -39,13 +37,12 @@ import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
 import { boardActed, drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
-import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
-import { prototypeTools } from "./prototype-tools.ts";
+import { prototypeTool } from "./prototype-acts.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -71,8 +68,7 @@ export class ExplorationTalks {
   private readonly news = new PersonNews();
   private toolsUrl = "";
   private readonly options: TalksOptions;
-  // Tinker and the Expert, members of each exploration's chat.
-  readonly tinker: TinkerInChat;
+  // The Expert, a member of each exploration's chat.
   readonly expert: ExpertInChat;
   // The Expert doing a point, once the team said Do it.
   readonly does: ExpertDoes;
@@ -86,14 +82,6 @@ export class ExplorationTalks {
     this.options = options;
     this.browsers = new DoodleBrowsers(options.browser);
     this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
-    this.tinker = new TinkerInChat({
-      talk: (id) => this.talk(id),
-      point: (id, thing) => {
-        this.point(id, thing);
-      },
-      nameOf: (id, key) =>
-        prototypeOf(options.store().board(id), key)?.name ?? key,
-    });
     this.expert = new ExpertInChat({
       ...options,
       root: options.root ?? "",
@@ -104,8 +92,10 @@ export class ExplorationTalks {
       talk: (id) => this.talk(id),
       news: this.expert.news,
       act: (id, act) => this.act(id, act, "expert").said,
+      // The Expert's Do it on a change: Doodle builds it, as if the team
+      // had asked.
       change: (id, prototype, change) => {
-        this.makers().change(id, prototype, change);
+        this.sayNow(id, `Change prototype ${prototype}: ${change}`, []);
       },
     });
   }
@@ -136,15 +126,15 @@ export class ExplorationTalks {
     );
   }
 
-  // The board moves to a thing (the kobold points at it, or Tinker made it).
-  private point(id: string, thing: string): void {
+  // The board moves to a thing (the kobold points at it, or it built it).
+  point(id: string, thing: string): void {
     const times = (this.pointed.get(id)?.times ?? 0) + 1;
     this.pointed.set(id, { thing, times });
     this.options.onChange();
   }
 
-  // How the kobold starts making or changing a prototype (the
-  // exploration's prototypes, set once both exist).
+  // How the kobold starts on a prototype's copy (the exploration's
+  // prototypes, set once both exist).
   private maker: Makers | null = null;
 
   makeWith(maker: Makers): void {
@@ -193,13 +183,6 @@ export class ExplorationTalks {
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
   }
 
-  // Tinker and the Expert are done: Doodle follows up (after-tinker.ts).
-  followUp(id: string): void {
-    const talk = this.talk(id);
-    if (followUpNow(id, talk, this.maker, this.options.store()))
-      void this.answer(id, talk, AFTER_TINKER).catch(() => undefined);
-  }
-
   // The kobold's first look, when the exploration starts.
   async begin(id: string): Promise<void> {
     const talk = this.talk(id);
@@ -219,10 +202,9 @@ export class ExplorationTalks {
     const before = () => {
       this.asking.notAfterAsk(id);
     };
-    const prototypes = prototypeTools(id, {
+    const prototypes = prototypeTool(id, {
       makers: () => this.makers(),
       expert: this.expert,
-      look: () => this.look(id),
     });
     return {
       token: talk.token,
@@ -238,11 +220,11 @@ export class ExplorationTalks {
         this.point(id, thing);
         return `Pointing at ${thing}.`;
       },
-      ...prototypes,
+      prototype: prototypes,
       handOff: handingOff(
         () => this.options.store().board(id),
         (act) => this.act(id, act, "kobold"),
-        prototypes.handOff,
+        ({ split }) => this.makers().handOff(id, split),
       ),
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
@@ -290,7 +272,6 @@ export class ExplorationTalks {
   ): Promise<void> {
     const store = this.options.store();
     const news = this.news.take(id);
-    const tinker = this.tinker.news.take(id);
     const expert = this.expert.news.take(id);
     const making = this.maker?.making(id) ?? [];
     const notStarting = this.maker?.notStarting?.(id) ?? [];
@@ -298,11 +279,15 @@ export class ExplorationTalks {
       store,
       id,
       said,
-      { did: news.words, tinker, expert },
+      { did: news.words, expert },
       { making, notStarting, ...(spokenIn ? { spokenIn } : {}) },
     );
     const answered = await talk.answer(prompt, spokenIn, {
-      ...RIGHTS,
+      ...rightsFor({
+        root: this.options.root ?? "",
+        project: this.options.project,
+        exploration: id,
+      }),
       ...(await this.browsers.rights(id)),
       instructions: inLanguage(
         [
@@ -312,12 +297,17 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
+    // What Doodle built in this turn is committed and checked, whether the
+    // turn was answered, stopped or failed: what it made stays.
+    await this.maker?.finish(id, {
+      said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
+      problem: talk.problem,
+    });
     this.asking.turnEnded(id, answered);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
-      this.tinker.news.giveBack(id, tinker);
       this.expert.news.giveBack(id, expert);
     }
   }

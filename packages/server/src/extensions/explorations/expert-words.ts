@@ -44,7 +44,7 @@ const DID: Record<ExpertWork["act"], string> = {
   remove: "took off",
   link: "linked",
   unlink: "unlinked",
-  prototype: "asked Tinker to change prototype",
+  prototype: "asked Doodle to change prototype",
 };
 
 // The team pressed Do it, and the Expert did it: what, so Doodle does not

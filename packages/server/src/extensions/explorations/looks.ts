@@ -34,6 +34,10 @@ import {
 
 export const START_WITHIN_MS = 3 * 60_000;
 
+// How long Doodle waits for the app to answer when its copy is made: the
+// address comes with the copy when it does, else the board shows it later.
+const ADDRESS_WITHIN_MS = 45_000;
+
 export type Looks = {
   pictures: string[];
   problem: string | null;
@@ -126,7 +130,7 @@ type RunsOn = {
 
 // The short check before a prototype is called ready: its page answering.
 // One that still runs and answers is left as it is (its page reloaded as
-// Tinker changed it); one that stopped, crashed or does not answer any more
+// Doodle changed it); one that stopped, crashed or does not answer any more
 // is started again (beside whatever else runs). Why not, when it does not.
 export async function runsAt(on: RunsOn): Promise<Runs> {
   const { mode, exploration, made } = on;
@@ -245,4 +249,21 @@ export function lookNow(
     ...(on.photograph ? { photograph: on.photograph } : {}),
     ...(want.variant ? { only: want.variant } : {}),
   });
+}
+
+// Where a prototype runs once it answers; none when it does not in time or
+// does not start.
+export async function addressWhenUp(
+  mode: PrototypeMode,
+  [exploration, key]: [string, string],
+  made: Made,
+  within = ADDRESS_WITHIN_MS,
+): Promise<string | null> {
+  const until = Date.now() + within;
+  for (;;) {
+    const run = mode.runOf(exploration, key);
+    if (run.state === "running" && run.url) return shownAddress(run.url, made);
+    if (run.state === "failed" || Date.now() > until) return null;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
 }

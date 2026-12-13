@@ -1,7 +1,7 @@
 // The Expert's tools when the team presses Do it on its point, served over
 // MCP like Doodle's (board-tools.ts): the same ones for drawing, choices,
 // taking things off and arrows, plus a change to the
-// prototype its point is about, which goes to Tinker. Each answers with what
+// prototype its point is about, which goes to Doodle. Each answers with what
 // it did and the board now. Only that point's own Claude Code has the token.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -18,7 +18,7 @@ export type ExpertTools = {
   token: string;
   act: (act: Act) => string;
   look: () => string;
-  // A change to the point's prototype, for Tinker.
+  // A change to the point's prototype, for Doodle.
   change: (change: string) => string;
 };
 
@@ -41,7 +41,7 @@ function serverFor(on: ExpertTools): McpServer {
     "change_prototype",
     {
       description:
-        "Ask Tinker to change the prototype your point is about, in its own copy of the code (a few minutes; the board shows it running again). Say what to change, complete: Tinker knows nothing else of your point.",
+        "Ask Doodle to change the prototype your point is about, in its own copy of the code (a few minutes; the board shows it running again). Say what to change, complete: Doodle knows nothing else of your point.",
       inputSchema: {
         change: z.string().min(1).describe("What to change, complete."),
       },

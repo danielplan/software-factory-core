@@ -1,61 +1,52 @@
 // An exploration's prototypes, frames of versions (versions.ts), each
 // version the real product with one option or change in it, on its own
-// branch `proto/X-<n>-<key>` in its own copy of the code: made by the kobold
-// with the explore skill, run with the project's prototype command (Open,
-// one at a time, through prototype mode), and used by a persona (Test). With
-// a made-up world, the start command is told where the exploration's world
-// answers (FACTORY_WORLD_URL). Each version is pushed to origin once made,
-// so a teammate opens it too; when it cannot be, the board says so.
+// branch `proto/X-<n>-<key>` in its own copy of the code: built by Doodle in
+// its own turn (the `prototype` tool makes the copy and says where it is;
+// the factory commits and checks what was built once the turn is over), run
+// with the project's prototype command (Open, one at a time, through
+// prototype mode), and used by a persona (Test). With a made-up world, the
+// start command is told where the exploration's world answers
+// (FACTORY_WORLD_URL). Each version is pushed to origin once made, so a
+// teammate opens it too; when it cannot be, the board says so.
 
-import type {
-  Board,
-  Claude,
-  Exploration,
-  KobbleStore,
-} from "@software-factory/core";
+import type { Claude, Exploration, KobbleStore } from "@software-factory/core";
 
-import { removeIdeaCopies } from "../../prototypes/copies.ts";
+import {
+  removeIdeaCopies,
+  versionCopy,
+  versionWorkspace,
+} from "../../prototypes/copies.ts";
 import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
-import { MakerDesk } from "./maker-desk.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
-import { makeOne } from "./making.ts";
 import { withOwnBranch } from "./own-branch.ts";
-import type { MakerTools } from "./maker-tools.ts";
-import type { MakeAsked, Started } from "./makers.ts";
-import {
-  beingMadeIn,
-  lookNow,
-  notWhileMade,
-  released,
-  runsAt,
-  stopRuns,
-} from "./looks.ts";
+import type { Kept, StartAsked, Started, Variant } from "./makers.ts";
+import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
-import { makingFailed } from "./making-failed.ts";
-
-import { prototypeOf, markedIn } from "./versions.ts";
+import {
+  type Building,
+  CUT_OFF,
+  cutOffBuilds,
+  finishBuilt,
+} from "./finishing.ts";
+import { keepScreenFor, readyWords } from "./building.ts";
+import { type Way } from "./deeper.ts";
+import { markedIn, prototypeOf } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { cutOffAsks } from "./cut-off.ts";
-import { type ChangeAsked, keepChangeAsked } from "./change-asked.ts";
+import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
-import { TestHolds } from "./test-wait.ts";
+import { notBusy } from "./workable.ts";
 import { currentOf } from "./history.ts";
 import { VersionKeeping } from "./version-keeping.ts";
-import { catchUpIn } from "./main-catch-up.ts";
 import { runsWithPhones } from "./variant-phones.ts";
 import { PhoneLinks } from "./phone-links.ts";
 import { keepScreen } from "./prototype-screen.ts";
 import { upkeepOf } from "./prototype-upkeep.ts";
-
-// How a change asked for starts: now (a new run) or waits, next in line
-// (for the run after the one at work, or for a persona's test to end).
-export type ChangeStart = "now" | "waits" | "afterTest";
 
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
@@ -70,34 +61,27 @@ type PrototypesOptions = {
   onChange: () => void;
   // Testing's tests: a prototype being tested is not changed under them.
   testing?: () => TestsPlug | null;
+  // How long the app has to answer (the tests give their own).
+  addressWithinMs?: number;
 };
 
 export class ExplorationPrototypes {
   readonly mode: PrototypeMode;
   // Copies nobody needs any more are taken away (copy-upkeep.ts).
   readonly copyUpkeep: ReturnType<typeof copyUpkeepOf>;
-  // Where the makers' own tools are served.
-  readonly desk = new MakerDesk();
   private readonly options: PrototypesOptions;
   private worldUrl = "";
   // The phones that follow the board, one link per prototype.
   readonly phones: PhoneLinks;
   private readonly startUp: StartUp;
-  // Where each maker starts, as the kobold who asked for it read the code
-  // (taken by the maker it was given to).
-  private readonly starts = new Map<string, string>();
-  // What waits for a persona's test of the prototype to end.
-  private readonly holds: TestHolds;
   // Its versions: kept, chosen between, gone back to.
   private readonly versions: VersionKeeping;
+  // What Doodle builds now, by exploration/key, until its turn is over.
+  private readonly building = new Map<string, Building>();
 
   constructor(options: PrototypesOptions) {
     this.options = options;
     this.phones = new PhoneLinks(options.onChange);
-    this.holds = new TestHolds({
-      ...options,
-      start: (...asked) => this.startChange(...asked),
-    });
     this.mode = new PrototypeMode({
       project: options.project,
       root: options.root,
@@ -112,7 +96,6 @@ export class ExplorationPrototypes {
     this.versions = new VersionKeeping({
       ...options,
       mode: this.mode,
-      run: (...asked) => this.run(...asked),
       heard: (exploration, line) => this.told.heard?.(exploration, line),
     });
   }
@@ -122,93 +105,229 @@ export class ExplorationPrototypes {
   serveAt(base: string): void {
     this.phones.serveAt(base);
     this.worldUrl = `${base}/kobble/world`;
-    this.desk.serveAt(`${base}/kobble/explorations/maker`);
   }
 
   // How each prototype runs; one the factory closed on while it was being
-  // made says so.
+  // built says so.
   runs(exploration: string): VersionRun[] {
     const board = this.options.store().board(exploration);
     return runsWithPhones(board, exploration, this.mode, this.phones);
   }
 
-  // Make: a choice's options (all of them when none are named) as the
-  // variants of one prototype, made at once in its one copy of the code.
-  // It goes on the board at once, joined to the choice by an arrow, and the
-  // kobold makes it in the background; when the choice has one already,
-  // the options not made yet are added to it (after a test of it, too).
-  // One way without a choice is a prototype of that way alone.
-  make(
-    exploration: Exploration,
-    from: MakeAsked[0],
-    keys: string[],
-    opens?: string,
-    start?: string,
-  ): Started & { board: Board } {
+  // Start: a new prototype (of a choice's options, all of them when none
+  // are named, as the variants of one prototype in its one copy of the code;
+  // or of one way without a choice), or work on one that is there again.
+  // It goes on the board at once, joined to the choice by an arrow; the copy
+  // is made, the app starts in it, and Doodle builds in it in its turn.
+  async start(exploration: Exploration, asked: StartAsked): Promise<Started> {
     const store = this.options.store();
-    const planned = plannedFrom(store.board(exploration.id), exploration.id, {
-      from,
-      keys,
-      ...(opens ? { opens } : {}),
-    });
-    if (planned.change)
-      notWhileMade(this.mode.runOf(exploration.id, planned.key));
-    const saved = store.saveBoard(
-      exploration.id,
-      planned.change
-        ? planned.board
-        : withOwnBranch(this.options.project, planned.board, planned.key),
+    let key: string;
+    let change = asked.change?.trim() || undefined;
+    let fresh = false;
+    if (asked.prototype) {
+      key = asked.prototype.trim().toUpperCase();
+      this.workable(exploration.id, key, true);
+      keepChangeAsked(
+        store,
+        exploration.id,
+        key,
+        change ?? "changed",
+        asked.variant,
+      );
+    } else {
+      if (!asked.from)
+        throw new Refused("Give a choice, a way, or the prototype.");
+      const planned = plannedFrom(store.board(exploration.id), exploration.id, {
+        from: asked.from,
+        keys: asked.options,
+        ...(asked.opens ? { opens: asked.opens } : {}),
+      });
+      key = planned.key;
+      if (planned.change) {
+        this.workable(exploration.id, key, true);
+        change = planned.change;
+        store.saveBoard(exploration.id, planned.board);
+      } else {
+        fresh = true;
+        store.saveBoard(
+          exploration.id,
+          withOwnBranch(this.options.project, planned.board, key),
+        );
+      }
+    }
+    const { opens, states } = asked;
+    if (opens || states)
+      this.mark(exploration.id, key, {
+        ...(opens ? { opens } : {}),
+        ...(states ? { states } : {}),
+      });
+    return await this.begin(exploration, key, change, fresh);
+  }
+
+  // Another way: a variant added (version-keeping.ts), to build in the
+  // prototype's copy beside the others.
+  async variant(
+    exploration: Exploration,
+    key: string,
+    way: Way,
+  ): Promise<Variant> {
+    this.workable(exploration.id, key, true);
+    const added = this.versions.another(exploration, key, way);
+    const started = await this.begin(
+      exploration,
+      key,
+      `Add variant ${added.key} (“${way.name}”): ${way.difference}`,
+      false,
     );
-    if (start?.trim())
-      this.starts.set(`${exploration.id}/${planned.key}`, start.trim());
-    if (!planned.change) this.begin(exploration, saved, planned.key);
-    const begun = planned.change
-      ? this.run(exploration, planned.key, planned.change)
-      : "now";
-    return { board: saved, key: planned.key, start: begun };
+    return { key: added.key, folder: started.folder };
   }
 
-  // Another way: a variant added (version-keeping.ts).
-  another(...asked: Parameters<VersionKeeping["another"]>) {
-    return this.versions.another(...asked);
+  // Keep a variant as the baseline, by Doodle: the board's part (below),
+  // then the copy to take the other variants' code out of.
+  async keep(
+    exploration: Exploration,
+    key: string,
+    keep: string,
+  ): Promise<Kept> {
+    this.workable(exploration.id, key, true);
+    const gone = this.choose(exploration, key, keep, "kobold");
+    const started = await this.begin(
+      exploration,
+      key,
+      `Keep variant ${keep.toUpperCase()} as the baseline`,
+      false,
+    );
+    return { gone, folder: started.folder };
   }
 
-  // Dig deeper, or keep a variant as the baseline (version-keeping.ts).
-  deeper(...asked: Parameters<VersionKeeping["deeper"]>) {
-    return this.versions.deeper(...asked);
+  // A variant kept as the baseline on the board: the others are chosen
+  // against (a note in the prototype's history, the usage log). By a person
+  // or the factory the code of the others stays until Doodle's next build;
+  // the letters of the variants that go.
+  choose(
+    exploration: Exploration,
+    key: string,
+    keep: string,
+    by: "person" | "kobold" | "factory",
+  ): string[] {
+    return this.versions.keep(exploration, key, keep, by);
   }
 
   // Go back to an earlier version: its code again as a new version on top
-  // (nothing later is lost), once Tinker and a persona's test are done
-  // with the prototype, in line like a change.
-  goBack(exploration: Exploration, key: string, commit: string): ChangeStart {
+  // (nothing later is lost), when nothing builds or tests the prototype.
+  async goBack(
+    exploration: Exploration,
+    key: string,
+    commit: string,
+  ): Promise<void> {
+    this.workable(exploration.id, key, false);
     const asked = this.versions.asked(exploration.id, key, commit);
-    return this.run(exploration, key, asked);
+    await this.versions.goingBack(exploration.id, key, asked);
   }
 
-  private begin(
-    exploration: Exploration,
-    board: Board,
-    key: string,
-    change?: string,
-    resumed = false,
-  ): void {
-    this.copyUpkeep.due();
-    this.mode.set(exploration.id, key, {
-      making: true,
-      activity: change ? "Starting the change" : "Starting",
-      doing: "start",
-      steps: [],
-      problem: null,
+  private workable(exploration: string, key: string, mine: boolean): void {
+    notBusy(this.options, this.mode, [exploration, key], {
+      building: mine && this.building.has(`${exploration}/${key}`),
     });
-    this.mark(exploration.id, key, { making: true });
-    this.told.started?.(exploration.id, key, change);
-    void this.making(exploration, board, key, change, resumed).catch(
-      (error: unknown) => {
-        this.mark(exploration.id, key, {});
-        makingFailed(this.mode, this.told, [exploration.id, key], error);
-      },
+  }
+
+  // The copy made and the app running in it, the prototype marked as built
+  // now, and where it is: for Doodle to build in.
+  private async begin(
+    exploration: Exploration,
+    key: string,
+    change: string | undefined,
+    fresh: boolean,
+  ): Promise<Started> {
+    const { project, store } = this.options;
+    const made = prototypeOf(store().board(exploration.id), key);
+    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
+    const at = `${exploration.id}/${key}`;
+    const copy = versionCopy(project, exploration.id, key, made.branch);
+    if (!this.building.has(at)) {
+      this.copyUpkeep.due();
+      const on = currentOf(made)?.version.commit ?? undefined;
+      this.building.set(at, {
+        ...(change ? { change } : {}),
+        ...(on ? { on } : {}),
+      });
+      this.mode.set(exploration.id, key, {
+        making: true,
+        activity: "Doodle builds",
+        doing: "start",
+        steps: [],
+        problem: null,
+      });
+      this.mark(exploration.id, key, { making: true });
+      this.told.started?.(exploration.id, key, change);
+    }
+    await versionWorkspace(project, copy);
+    keepScreenFor(this.options, exploration, made, change);
+    void this.open(exploration.id, key).catch(() => undefined);
+    const address = await addressWhenUp(
+      this.mode,
+      [exploration.id, key],
+      made,
+      this.options.addressWithinMs,
     );
+    return { key, folder: copy.folder, branch: copy.branch, address, fresh };
+  }
+
+  // Doodle's turn is over (answered, stopped or failed): what it built is
+  // committed, shared and checked, and the prototype is free again. What
+  // was made stays when the turn was stopped or failed.
+  async finish(
+    exploration: Exploration,
+    turn: { said: string; problem: string | null },
+  ): Promise<void> {
+    const prefix = `${exploration.id}/`;
+    const mine = [...this.building].filter(([at]) => at.startsWith(prefix));
+    for (const [at, building] of mine) {
+      this.building.delete(at);
+      const key = at.slice(prefix.length);
+      await finishBuilt(
+        this.finishOn(),
+        exploration,
+        key,
+        building,
+        turn,
+      ).catch((error: unknown) => {
+        const problem = error instanceof Error ? error.message : String(error);
+        this.mark(exploration.id, key, {});
+        this.mode.set(exploration.id, key, {
+          making: false,
+          activity: null,
+          doing: null,
+          problem,
+        });
+        this.told.failed?.(exploration.id, key, problem);
+      });
+    }
+  }
+
+  // The prototypes marked as built that no turn builds now (the factory was
+  // closed on while Doodle built): what was made so far is kept, as when a
+  // turn is stopped. At start.
+  pickUpCutOff(): void {
+    const { store } = this.options;
+    for (const { exploration, keys } of cutOffBuilds(store, (id, key) =>
+      this.building.has(`${id}/${key}`),
+    )) {
+      for (const key of keys) this.building.set(`${exploration.id}/${key}`, {});
+      void this.finish(exploration, { said: CUT_OFF, problem: null });
+    }
+  }
+
+  private finishOn() {
+    return {
+      ...this.options,
+      mode: this.mode,
+      versions: this.versions,
+      told: this.told,
+      mark: (id: string, key: string, now: { making?: boolean }) => {
+        this.mark(id, key, now);
+      },
+    };
   }
 
   // Open: this prototype runs, beside the others kept running (keeper.ts
@@ -233,7 +352,7 @@ export class ExplorationPrototypes {
     return addressOf(this.mode, exploration, key, prototypeOf(board, key));
   }
 
-  // A prototype taken off the board: refused while its maker is on it, else
+  // A prototype taken off the board: refused while Doodle builds it, else
   // what runs of it stops. Its branch stays.
   release(exploration: string, key: string): void {
     released(this.mode, exploration, key);
@@ -248,41 +367,23 @@ export class ExplorationPrototypes {
 
   close(): void {
     this.phones.close();
-    this.holds.close();
     this.mode.close();
   }
 
-  // Who is told when Tinker starts on a prototype, of a change that waits
-  // for it, when it is made and when it could not be (the conversation,
-  // where Tinker says so).
+  // Who is told when Doodle starts on a prototype, when it is built and
+  // when it could not be (the Expert's moments, the plan's steps).
   private told: Told = NOBODY_TOLD;
 
   whenDone(told: Told): void {
     this.told = told;
   }
 
-  // What each prototype of an exploration being made does now, for the
-  // kobold who talks with the team.
+  // What each prototype Doodle builds does now, for Doodle's next turn.
   beingMade(exploration: string): string[] {
     return beingMadeIn(this.mode.view(exploration));
   }
 
-  // Whether a change waits for Tinker in the exploration (next in line).
-  changesWaiting(exploration: string): boolean {
-    return this.desk.anyWaiting(exploration);
-  }
-
-  // The maker's own tool: it looks at the prototype it makes.
-  makerTools(exploration: string, key: string): MakerTools {
-    const made = prototypeOf(this.options.store().board(exploration), key);
-    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-    return this.desk.tools(exploration, key, (want) =>
-      lookNow({ ...this.options, mode: this.mode }, exploration, made, want),
-    );
-  }
-
-  // Kept with the prototype: being made, or done (and the page the maker
-  // said the change is on).
+  // Kept with the prototype: being built, or done.
   private mark(
     exploration: string,
     key: string,
@@ -291,107 +392,5 @@ export class ExplorationPrototypes {
     const store = this.options.store();
     const marked = markedIn(store.board(exploration), key, now);
     if (marked) store.saveBoard(exploration, marked);
-  }
-
-  // Change: the kobold changes a prototype as asked, in its copy, a new
-  // commit on its branch; it keeps running, and its page reloads as the
-  // kobold changes it.
-  // One variant's change marks it worked on (worked-variants.ts).
-  change(exploration: Exploration, key: string, ...asked: ChangeAsked) {
-    const store = this.options.store();
-    const words = keepChangeAsked(store, exploration.id, key, ...asked);
-    return this.run(exploration, key, words);
-  }
-
-  // A maker run on a prototype already there (a change, a variant added,
-  // digging deeper): after a persona's test of it (test-wait.ts).
-  private run(exploration: Exploration, key: string, request: string) {
-    if (this.holds.held(exploration, key, request)) return "afterTest";
-    return this.startChange(exploration, key, request);
-  }
-
-  private startChange(
-    exploration: Exploration,
-    key: string,
-    request: string,
-  ): ChangeStart {
-    // Asked while Tinker is on it: next in line, it starts by itself once
-    // Tinker is done (never two runs on the same copy at once).
-    if (this.mode.runOf(exploration.id, key).making) {
-      this.desk.wait(exploration.id, key, request);
-      if (!catchUpIn(request)) this.told.queued?.(exploration.id, key, request);
-      return "waits";
-    }
-    const own = this.versions.ownTurn(exploration.id, key, request);
-    if (own) {
-      void own
-        .catch(() => undefined)
-        .then(() => {
-          this.nextInLine(exploration, key);
-        });
-      return "now";
-    }
-    const board = this.options.store().board(exploration.id);
-    this.begin(exploration, board, key, request);
-    return "now";
-  }
-
-  // What waited for the prototype, once it is free: a change for Tinker,
-  // or going back.
-  private nextInLine(exploration: Exploration, key: string): void {
-    const next = this.desk.waiting(exploration.id, key);
-    if (next) this.startChange(exploration, key, next);
-  }
-
-  // Every maker the factory closed on, picked up again (cut-off.ts), and
-  // what waited for a persona's test then (test-wait.ts).
-  pickUpCutOff(): void {
-    const making = (id: string, key: string) => this.mode.runOf(id, key).making;
-    for (const one of cutOffAsks(this.options, making))
-      this.begin(one.exploration, one.board, one.key, one.change, true);
-    // What waited for a persona's test: in the order asked.
-    this.holds.pickUp();
-  }
-
-  private async making(
-    exploration: Exploration,
-    given: Board,
-    key: string,
-    change?: string,
-    resumed = false,
-  ): Promise<void> {
-    // A change is made on the current version.
-    const board = given;
-    const made = prototypeOf(board, key);
-    if (!made) return;
-    const on = currentOf(made)?.version.commit ?? undefined;
-    const start = this.starts.get(`${exploration.id}/${key}`);
-    this.starts.delete(`${exploration.id}/${key}`);
-    await makeOne({
-      ...this.options,
-      mode: this.mode,
-      desk: this.desk,
-      ...this.told,
-      exploration,
-      board,
-      made,
-      change,
-      resumed,
-      start,
-      setUp: () => this.startUp.setUp(exploration.id, key),
-      mark: (now) => {
-        this.mark(exploration.id, key, now);
-      },
-      runs: () =>
-        runsAt({
-          mode: this.mode,
-          exploration: exploration.id,
-          made:
-            prototypeOf(this.options.store().board(exploration.id), key) ??
-            made,
-        }),
-      versioned: this.versions.whenMade(exploration.id, key, { change, on }),
-    });
-    this.nextInLine(exploration, key);
   }
 }
