@@ -1,14 +1,13 @@
-// Where the dashboard is, from the address after the # (#explore/<id>), so
-// a reload stays there. React Router shows the page (app/router.tsx); this
-// says which page the sidebar lights and what is open in it. Addresses
-// from before the pages were renamed or taken away (#board, #ideas/<id>,
-// #workshop, #add-ons, #settings/add-ons, #today, #customers, #products,
-// #understand, #prototype) still lead somewhere that makes sense.
+// Where the dashboard is, from the address (/explore/<id>), so a reload,
+// the back button and a pasted link all land there. React Router shows the
+// page (app/router.tsx); this says which page the sidebar lights and what
+// is open in it. Addresses written with a # (the old way) are not
+// forwarded: the server sends "/", which is Home.
 
 import type { AddOnView } from "../api/client.ts";
 import { screenOf } from "./screens.ts";
 
-// "team" is a page one of the team's own extensions brings (#team/<id>).
+// "team" is a page one of the team's own extensions brings (/team/<id>).
 // Explorations is still the page "explore", and the Factory board "build":
 // their addresses stay as they were.
 export const PAGES = [
@@ -27,7 +26,7 @@ export const PAGES = [
 ] as const;
 export type Page = (typeof PAGES)[number];
 
-// The page, and what is open in it: an exploration, a persona. Connecting a board (#connect) is a page of its own,
+// The page, and what is open in it: an exploration, a persona. Connecting a board (/connect) is a page of its own,
 // outside the sidebar.
 export type Place = {
   page: Page | "connect";
@@ -37,54 +36,23 @@ export type Place = {
 // The page shown when the address names none: what waits for you.
 const FIRST: Page = "home";
 
-// The old pages and where they are now.
-export const MOVED = new Map([
-  ["board", "build"],
-  ["ideas", "explore"],
-  ["workshop/add-ons", "extensions"],
-  ["settings/add-ons", "extensions"],
-  ["workshop", "system"],
-  ["add-ons", "extensions"],
-  ["today", "signals"],
-  ["feedback", "signals"],
-  ["customers", "personas"],
-  ["products", "system"],
-  ["understand", "personas"],
-  ["prototype", "explore/"],
-]);
-
-// The parts of an address, written as a hash (#explore/X-1) or as the
-// router's path (/explore/X-1).
-function partsOf(hash: string): { asked: string; rest: string | null } {
-  const path = hash.replace(/^[#/]/, "");
+// The parts of an address: the page and what follows it. What comes after a
+// # is the browser's own and never part of it.
+function partsOf(address: string): { asked: string; rest: string | null } {
+  const path = (address.split("#")[0] ?? "").replace(/^\//, "");
   const slash = path.indexOf("/");
   if (slash === -1) return { asked: path, rest: null };
   return { asked: path.slice(0, slash), rest: path.slice(slash + 1) || null };
 }
 
-// The address an old one has moved to (#ideas/abc: #explore/abc), or null
-// when it has not moved.
-export function movedHash(hash: string): string | null {
-  const { asked, rest } = partsOf(hash);
-  const whole = rest === null ? undefined : MOVED.get(`${asked}/${rest}`);
-  if (whole !== undefined) return `#${whole}`;
-  const now = MOVED.get(asked);
-  if (now === undefined) return null;
-  return rest === null || now.includes("/") ? `#${now}` : `#${now}/${rest}`;
-}
-
-export function placeOf(hash: string): Place {
-  const moved = movedHash(hash);
-  const { asked, rest } = partsOf(moved ?? hash);
+// The page an address names and what is open in it; none for an address no
+// page has. The first address ("/") is Home.
+export function placeOf(address: string): Place | null {
+  const { asked, rest } = partsOf(address);
+  if (asked === "") return { page: FIRST, open: null };
   if (asked === "connect") return { page: asked, open: rest };
   const page = PAGES.find((one) => one === asked);
-  return page ? { page, open: rest } : { page: FIRST, open: null };
-}
-
-// The router's path for an address written the old way (#explore/X-3), as
-// the server still sends where Sprocket takes the person.
-export function pathOf(address: string): string {
-  return `/${address.replace(/^#?\/?/, "")}`;
+  return page ? { page, open: rest } : null;
 }
 
 // A persona's page (/personas/<id>), or the list.
@@ -114,18 +82,40 @@ const CORE_PAGES = new Set<Place["page"]>([
   "connect",
 ]);
 
-// The page of an extension that is removed is not there: Home shows instead.
-export function placeShown(
+// Whether the page of an address is there: the core's always, an extension's
+// only while it is installed.
+function isThere(
   place: Place,
   pages: readonly { id: string }[],
   addOns: AddOnView[],
-): Place {
-  const there =
+): boolean {
+  return (
     CORE_PAGES.has(place.page) ||
     pages.some((page) => page.id === place.page) ||
     (place.page === "team" &&
       place.open !== null &&
       screenOf(addOns, "pages", decodeURIComponent(place.open), true) !==
-        undefined);
-  return there ? place : { page: FIRST, open: null };
+        undefined)
+  );
+}
+
+// The place when its page is there, none when it is not (a removed
+// extension's page): the no-page screen shows then.
+export function placeShown(
+  place: Place | null,
+  pages: readonly { id: string }[],
+  addOns: AddOnView[],
+): Place | null {
+  return place && isThere(place, pages, addOns) ? place : null;
+}
+
+// Why an address has no page: the extension that brought it is gone, or the
+// link may be wrong.
+export function noPageWhy(
+  address: string,
+  pages: readonly { id: string }[],
+): "extension" | "link" {
+  const place = placeOf(address);
+  if (!place || CORE_PAGES.has(place.page)) return "link";
+  return pages.some((page) => page.id === place.page) ? "link" : "extension";
 }

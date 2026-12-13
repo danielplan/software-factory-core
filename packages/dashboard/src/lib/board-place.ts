@@ -41,7 +41,7 @@ function whereOf(
     };
   if (tracker === "local")
     return { name: "this computer", href: null, site: "This computer" };
-  return { name: tracker, href: "#settings", site: tracker };
+  return { name: tracker, href: "/settings", site: tracker };
 }
 
 // Where the board lives when that is elsewhere (GitHub, Jira), to open it

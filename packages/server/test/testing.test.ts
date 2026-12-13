@@ -272,7 +272,7 @@ test("a test that cannot run says why", async () => {
     const none = await fetch(
       `${factory.base}/api/kobble/testing/test?id=T-0404`,
     );
-    assert.equal(none.status, 409);
+    assert.equal(none.status, 404);
   } finally {
     factory.close();
   }

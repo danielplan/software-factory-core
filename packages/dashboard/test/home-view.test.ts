@@ -72,10 +72,10 @@ test("what waits: questions first, then pull requests to review, explorations wi
   assert.deepEqual(
     waiting.map((item) => [item.kind, item.title, item.href]),
     [
-      ["Answer", "Export", "#build"],
+      ["Answer", "Export", "/build"],
       ["Review", "Card 55", "https://github.com/acme/shop/pull/61"],
-      ["Continue", "Exploration X-1", "#explore/X-1"],
-      ["Sort", "3 new signals", "#signals"],
+      ["Continue", "Exploration X-1", "/explore/X-1"],
+      ["Sort", "3 new signals", "/signals"],
     ],
   );
   assert.equal(waiting[1]?.outside, true);

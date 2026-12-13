@@ -1,7 +1,7 @@
 import { WifiOff } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { HashRouter } from "react-router";
+import { BrowserRouter } from "react-router";
 
 import { useFactoryState } from "@/api/live";
 import { Dashboard } from "./router";
@@ -37,11 +37,11 @@ export function App() {
         </p>
       )}
       {state && (
-        // The address after the #, as it always was; a page shows at once,
-        // without React's transitions keeping the last one on screen.
-        <HashRouter useTransitions={false}>
+        // Normal addresses (/explore/X-1); a page shows at once, without
+        // React's transitions keeping the last one on screen.
+        <BrowserRouter useTransitions={false}>
           <Dashboard state={state} />
-        </HashRouter>
+        </BrowserRouter>
       )}
     </div>
   );

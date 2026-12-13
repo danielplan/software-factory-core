@@ -1,6 +1,6 @@
 // Signals: what the live app reported, typed by where it came from (bug,
 // feature request, feedback). The new ones as a plain list that Sieve can
-// go through (sieve-view.tsx). A signal's own address (#signals/<id>), and
+// go through (sieve-view.tsx). A signal's own address (/signals/<id>), and
 // the feedback board's posts, show the list with the one picked beside it,
 // with Fix, Explore (or Add to an exploration it is already about) and
 // Dismiss. A handled signal leaves the list; it stays on

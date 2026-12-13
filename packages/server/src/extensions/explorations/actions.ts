@@ -30,11 +30,11 @@ import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
 import { handedOffCard } from "./hand-off-cards.ts";
 import type { OwnerCheck } from "../../cards/readiness.ts";
-import { Refused } from "../../refused.ts";
+import { NotFound, Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
   const exploration = store.get("explorations", id);
-  if (!exploration) throw new Refused(`There is no exploration “${id}”.`);
+  if (!exploration) throw new NotFound(`There is no exploration “${id}”.`);
   return exploration;
 }
 

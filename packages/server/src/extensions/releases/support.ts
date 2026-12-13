@@ -8,6 +8,6 @@ export const releasesPlug: SupportPlug = {
   extension: "releases",
   pages: ["releases"],
   guide:
-    "**Releases** (`#releases`): numbers and notes for each release of the products, written from what was merged. Making one is the team's: take them there with `go_to` and say to press Prepare the release, then Make it.",
+    "**Releases** (`/releases`): numbers and notes for each release of the products, written from what was merged. Making one is the team's: take them there with `go_to` and say to press Prepare the release, then Make it.",
   handOffs: [],
 };

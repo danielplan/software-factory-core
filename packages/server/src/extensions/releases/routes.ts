@@ -83,7 +83,7 @@ export type ReleasesView =
     };
 
 export const NO_REPOSITORY =
-  "No GitHub repository is connected yet, and releases need one. Connect one in [Settings](#settings), under Where work is tracked.";
+  "No GitHub repository is connected yet, and releases need one. Connect one in [Settings](/settings), under Where work is tracked.";
 
 // What the Releases page shows: the coming release, the past ones and the
 // release.after hook.

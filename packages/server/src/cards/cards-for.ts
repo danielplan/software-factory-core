@@ -50,7 +50,7 @@ export function connectedCards(factory: string, boards: TaskBoards): Cards {
       [
         "No board is connected yet, so there is nowhere to put it.",
         ...(found.problem === NO_BOARD ? [] : [found.problem]),
-        "Connect one in [Settings](#settings), under Where work is tracked.",
+        "Connect one in [Settings](/settings), under Where work is tracked.",
       ].join(" "),
     );
   return found.cards;

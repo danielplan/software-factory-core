@@ -1,7 +1,7 @@
 // Testing: the tests so far, newest first, each with its persona, how many
 // days, how its moments went and what it found; New test opens the new
 // test (new-test.tsx). With no test yet: the personas as cards to pick one
-// from. A test's own page is #testing/<test> (test-run.tsx).
+// from. A test's own page is /testing/<test> (test-run.tsx).
 
 import { Link, useNavigate } from "react-router";
 import { Plus } from "lucide-react";

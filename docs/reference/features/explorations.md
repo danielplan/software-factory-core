@@ -6,7 +6,7 @@
 
 ## What it does
 
-Explorations (`#explore`) are where the team works out what to build from
+Explorations (`/explore`) are where the team works out what to build from
 an idea, with **Doodle**, the explorer. Doodle aligns with the team: it gets
 their idea out and shapes it with them into a concept; the **Expert** checks
 whether the concept makes sense. Neither asks for a goal or frames the idea

@@ -14,7 +14,7 @@ import {
 
 import { type SignalRow, signalRows } from "../../kobble/signal-rows.ts";
 import type { TestNow } from "../../plugs/tests.ts";
-import { Refused } from "../../refused.ts";
+import { NotFound } from "../../refused.ts";
 
 // Who a test is about, as the pages show them.
 export type TestPersona = Pick<
@@ -161,7 +161,7 @@ export function testPage(
   signals: KobbleSignal[],
 ): TestPage {
   const test = store.get("tests", id);
-  if (!test) throw new Refused(`There is no test “${id}”.`);
+  if (!test) throw new NotFound(`There is no test “${id}”.`);
   const rows = signalRows(filedBy(test, signals), personas);
   return {
     test: {

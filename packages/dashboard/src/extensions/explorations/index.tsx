@@ -1,5 +1,5 @@
-// Explorations on the page: the list and one exploration (#explore,
-// #explore/<id>, which fills the window), the count of explorations being
+// Explorations on the page: the list and one exploration (/explore,
+// /explore/<id>, which fills the window), the count of explorations being
 // explored in the sidebar, Tinker's live line for "Your kobolds", and its
 // block on Home. The app mounts it only
 // while Explorations is installed.

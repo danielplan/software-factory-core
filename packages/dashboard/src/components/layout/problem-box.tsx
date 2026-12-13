@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 
 // Something that went wrong, in plain words, in a soft red card; a link in
-// it ([Settings](#settings)) leads to where it is put right.
+// it ([Settings](/settings)) leads to where it is put right.
 export function ProblemBox({
   title,
   text,

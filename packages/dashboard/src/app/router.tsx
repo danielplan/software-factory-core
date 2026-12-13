@@ -1,21 +1,15 @@
-// The pages by address, with React Router on the address after the #
-// (#explore/X-1): the core's pages, the pages of the installed extensions
-// and of the team's own, and the old addresses, which lead to where their
-// page is now. An address no page has, or the page of an extension that is
-// removed, shows Home.
+// The pages by address, with React Router on the browser's own history
+// (/explore/X-1): the core's pages, the pages of the installed extensions
+// and of the team's own. An address no page has, or the page of an
+// extension that is removed, shows the no-page screen; an old address with a
+// # is not forwarded and opens Home.
 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-  useParams,
-} from "react-router";
+import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 
 import type { FactoryState, State } from "@/api/client";
+import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { TeamPage } from "@/components/screen-view";
 import { ConnectPage } from "@/features/connect/connect-page";
@@ -25,7 +19,7 @@ import { MarketPage } from "@/features/marketplace/market-page";
 import { GuidedSetup } from "@/features/setup/guided-setup";
 import { SystemPage } from "@/features/system/system-page";
 import type { ExtensionPage } from "@/lib/page-module";
-import { MOVED, movedHash, placeOf, placeShown } from "@/lib/routes";
+import { noPageWhy, placeOf, placeShown } from "@/lib/routes";
 import { screenOf } from "@/lib/screens";
 
 import { blocksOf, pagesOf } from "./extensions";
@@ -54,9 +48,6 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
     );
   return (
     <Routes>
-      {[...MOVED.keys()].map((old) => (
-        <Route key={old} path={`${old}/*`} element={<Moved />} />
-      ))}
       <Route element={<Frame state={state} pages={pages} />}>
         <Route index element={home} />
         <Route path="home" element={home} />
@@ -78,10 +69,7 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
           }
         />
         <Route path="connect/*" element={connect} />
-        <Route
-          path="team/:id"
-          element={<TeamPageOf state={state} home={home} />}
-        />
+        <Route path="team/:id" element={<TeamPageOf state={state} />} />
         {pages.map((page) => (
           <Route
             key={page.id}
@@ -93,7 +81,8 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
             }
           />
         ))}
-        <Route path="*" element={home} />
+        {/* No page here: the frame shows the no-page screen. */}
+        <Route path="*" element={null} />
       </Route>
     </Routes>
   );
@@ -117,14 +106,16 @@ function Frame({
   const place = onboarding
     ? { page: "connect" as const, open: null }
     : placeShown(placeOf(pathname), pages, state.addOns);
-  const extension = pages.find((one) => one.id === place.page);
+  // Without a page the sidebar keeps to Home, and the screen says so.
+  const shown = place ?? { page: "home" as const, open: null };
+  const extension = pages.find((one) => one.id === shown.page);
   return (
     <FactoryShell
       state={state}
       pages={pages}
-      current={place.page === "connect" ? "settings" : place.page}
-      open={place.open}
-      fill={extension?.fills?.(place.open) ?? false}
+      current={shown.page === "connect" ? "settings" : shown.page}
+      open={shown.open}
+      fill={place ? (extension?.fills?.(shown.open) ?? false) : false}
     >
       {state.problems.length > 0 && (
         <ProblemBox
@@ -132,13 +123,17 @@ function Frame({
           text={state.problems.join(" · ")}
         />
       )}
-      {children ?? <Outlet />}
+      {place ? (
+        (children ?? <Outlet />)
+      ) : (
+        <NoPage why={noPageWhy(pathname, pages)} />
+      )}
     </FactoryShell>
   );
 }
 
 // A page with what is open in it: the rest of the address after the page
-// (#personas/mia/tests: "mia/tests"), or nothing.
+// (/personas/mia/tests: "mia/tests"), or nothing.
 function WithOpen({
   show,
 }: Readonly<{ show: (open: string | null) => ReactNode }>) {
@@ -146,21 +141,14 @@ function WithOpen({
   return show(rest || null);
 }
 
-// An old address, replaced by its new one, so the back button does not lead
-// to it again.
-function Moved() {
-  const { pathname } = useLocation();
-  const now = movedHash(pathname.slice(1)) ?? "#home";
-  return <Navigate replace to={`/${now.slice(1)}`} />;
-}
-
-// A page one of the team's own extensions brings; Home when that
-// extension is not installed.
-function TeamPageOf({
-  state,
-  home,
-}: Readonly<{ state: FactoryState; home: ReactNode }>) {
+// A page one of the team's own extensions brings; the no-page screen when
+// that extension is not installed (the frame shows it first).
+function TeamPageOf({ state }: Readonly<{ state: FactoryState }>) {
   const { id = "" } = useParams();
   const found = screenOf(state.addOns, "pages", id, true);
-  return found ? <TeamPage view={found.view} by={found.addOn.name} /> : home;
+  return found ? (
+    <TeamPage view={found.view} by={found.addOn.name} />
+  ) : (
+    <NoPage why="extension" />
+  );
 }

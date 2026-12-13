@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { handOffProblem } from "@/i18n/server-texts";
 import { type ExplorationPage as Page, messageOf, post } from "@/api/client";
+import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { useRead } from "@/api/query";
@@ -35,7 +36,7 @@ import { TopBarPress } from "./top-bar-press";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
-  const { data, problem } = useRead(
+  const { data, problem, missing } = useRead(
     `/api/kobble/exploration?id=${encodeURIComponent(id)}`,
     explorationPageSchema,
   );
@@ -57,6 +58,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   useEffect(() => {
     post("/api/kobble/explorations/on-canvas", { id }).catch(() => undefined);
   }, [id]);
+  if (missing) return <NoPage />;
   if (!data)
     return problem ? (
       <ProblemBox title={t("explore.cannotRead")} text={problem} />

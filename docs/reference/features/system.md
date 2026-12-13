@@ -6,7 +6,7 @@
 
 ## What it does
 
-System (`#system`) shows what the product is made of: its parts as a map,
+System (`/system`) shows what the product is made of: its parts as a map,
 each with its type (screen, backend, data or outside service), its light, and
 **Start**, **Stop** and **Open**; and how they connect. The whole product
 starts and stops at once too.

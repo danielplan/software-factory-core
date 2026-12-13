@@ -352,7 +352,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     );
     assert.equal(
       (await fetch(`${factory.base}/api/kobble/exploration?id=X-9`)).status,
-      409,
+      404,
     );
   } finally {
     await factory.close();

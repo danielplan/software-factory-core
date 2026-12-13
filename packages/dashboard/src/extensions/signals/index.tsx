@@ -1,4 +1,4 @@
-// Signals on the page: its page (#signals) with the count of new signals
+// Signals on the page: its page (/signals) with the count of new signals
 // in the sidebar, its block on Home, and the live app's card in Settings.
 // The app mounts it only while Signals is installed.
 

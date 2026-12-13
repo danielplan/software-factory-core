@@ -14,7 +14,7 @@ const DOT = {
   missing: "bg-[#c5c9d3]",
 } as const;
 
-// The page's address is the app's own (#explore/X-1): a jump scrolls, it
+// The page's address is the app's own (/explore/X-1): a jump scrolls, it
 // never changes the address.
 function jumpTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });

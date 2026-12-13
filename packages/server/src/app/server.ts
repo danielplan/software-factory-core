@@ -21,7 +21,7 @@ import { readBody, type Route, send } from "../http.ts";
 import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
 import { productKeyRoutes } from "../product-keys.ts";
-import { Refused } from "../refused.ts";
+import { statusOf } from "../refused.ts";
 import type { Session } from "../session.ts";
 import { activityTo, type Started, whenStateChanges } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
@@ -261,9 +261,8 @@ async function answerApi(
     const body = incoming.method === "POST" ? await readBody(incoming) : null;
     send(response, 200, (await route(body, url)) ?? {});
   } catch (error) {
-    const refused = error instanceof Refused;
     const message = error instanceof Error ? error.message : String(error);
-    send(response, refused ? 409 : 500, { error: message });
+    send(response, statusOf(error), { error: message });
   }
 }
 

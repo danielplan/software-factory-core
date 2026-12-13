@@ -29,7 +29,7 @@ export type IdeasPlug = {
   // check found, or a new one, waiting. The exploration keeps its own copy
   // of what the signal says.
   hear: (signal: KobbleSignal) => Exploration;
-  // Where an exploration is on the page (#explore/X-3).
+  // Where an exploration is on the page (/explore/X-3).
   address: (id: string) => string;
   // The address of a prototype, by its branch, opened for a persona: where
   // a persona's mission on it runs.

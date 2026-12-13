@@ -1,4 +1,4 @@
-// Releases on the page: its page (#releases), what is coming and what went
+// Releases on the page: its page (/releases), what is coming and what went
 // out. The app mounts it only while Releases is installed.
 
 import { Tag } from "lucide-react";

@@ -14,7 +14,7 @@ import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { exploreSignal, fixSignal } from "./actions.ts";
 
-const GUIDE = `**Signals** (\`#signals\`): what came in from the live app and from people (bugs, feature requests, feedback). A new one they want dealt with (\`list_new_signals\`): to the builder when it is a fix, to Doodle when it needs thinking through; say which, and once they agree, \`send_signal\`. One that needs nothing: \`dismiss_signal\`. Many new ones: \`sort_signals\` (Go through them) groups them into things to deal with.`;
+const GUIDE = `**Signals** (\`/signals\`): what came in from the live app and from people (bugs, feature requests, feedback). A new one they want dealt with (\`list_new_signals\`): to the builder when it is a fix, to Doodle when it needs thinking through; say which, and once they agree, \`send_signal\`. One that needs nothing: \`dismiss_signal\`. Many new ones: \`sort_signals\` (Go through them) groups them into things to deal with.`;
 
 export function signalsPlug(on: {
   store: () => KobbleStore;
@@ -50,19 +50,19 @@ export function signalsPlug(on: {
               run: async ({ id, to: kobold }) => {
                 if (!to.includes(kobold))
                   throw new Refused(
-                    `${kobold === "builder" ? "The Factory" : "Explorations"} is not installed: take them to the Marketplace (#extensions) to install it.`,
+                    `${kobold === "builder" ? "The Factory" : "Explorations"} is not installed: take them to the Marketplace (/extensions) to install it.`,
                   );
                 if (kobold === "builder") {
                   await fixSignal(on.store(), id, on.cards);
                   on.changed("signals");
-                  return { said: "Handed to the builder.", to: "#build" };
+                  return { said: "Handed to the builder.", to: "/build" };
                 }
                 const { exploration } = exploreSignal(on.store(), id, ideas);
                 on.changed("signals");
                 on.changed("explorations");
                 return {
                   said: "Handed to Doodle.",
-                  to: ideas?.address(exploration.id) ?? "#explore",
+                  to: ideas?.address(exploration.id) ?? "/explore",
                 };
               },
             }),
@@ -88,7 +88,7 @@ const SIGNAL_BUTTONS = [
     route: "POST /api/kobble/signals/sort",
     asks: false,
     did: () => "Going through the signals.",
-    to: "#signals",
+    to: "/signals",
   }),
 ];
 

@@ -25,7 +25,7 @@ import {
 } from "@/lib/settings-tabs";
 
 // The factory's settings, in six tabs at the side; only the chosen one
-// shows, at its own address (#settings/updates). Connections: where work
+// shows, at its own address (/settings/updates). Connections: where work
 // is tracked, the live app. AI models: which model each kind of work uses,
 // and the builder's group. Updates. This
 // computer: the start on the desktop. Advanced: the factory's own programs,

@@ -18,7 +18,7 @@ While Kobble is set up, the same bar is the setup coach's: it says what the
 coach does, and opened it holds that conversation ([setup](setup.md)).
 
 - **Taking people somewhere** needs no yes: `go_to` a page, or what is open
-  in it (`#explore/X-3`). Every hand-off also takes them where that kobold
+  in it (`/explore/X-3`). Every hand-off also takes them where that kobold
   works.
 - **Handing work on** always does: Sprocket says back in a line what it will
   hand to whom, and hands it on once they agree, only once.
