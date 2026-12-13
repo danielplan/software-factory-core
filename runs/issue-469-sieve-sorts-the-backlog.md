@@ -95,6 +95,7 @@ through them, then Hand off / Add to #N / Explore / Later / Dismiss.
 ![Explorations without the Backlog list](factory/runs/issue-469-explorations.png)
 
 **Checked:**
+
 - Signals page: three made-up Backlog signals (written into the throwaway
   demo project's signal files, as a bug, a request and an idea, one with a
   long title and long text) show beside the other signals: source "Backlog ·
@@ -106,6 +107,7 @@ through them, then Hand off / Add to #N / Explore / Later / Dismiss.
   `signals-view`): 26 pass.
 
 **Not tried live, and why:**
+
 - The demo project has no code host, so the board read (issues becoming
   signals, leaving when moved or closed, issues in no column, stuck cards
   left out) and the buttons' effect on a real board were only seen through
