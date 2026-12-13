@@ -5,7 +5,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import { designWords } from "../src/extensions/explorations/design-words.ts";
-import { codeMaps } from "../src/extensions/explorations/product-picture.ts";
+import {
+  codeMaps,
+  doodleSeesProduct,
+} from "../src/extensions/explorations/product-picture.ts";
 
 // How the product looks, in Doodle's (and the maker's) instructions: the
 // design pages the factory names, else those found in the usual places, and
@@ -72,4 +75,27 @@ test("the maker is told to read them before it builds", () => {
   const maps = codeMaps(root, project);
   assert.match(maps, /## How the product looks/);
   assert.match(maps, /design-system\.md: The design system/);
+});
+
+test("with many tokens the fonts and corners are told first, the colours up to a short list", () => {
+  const { project, root } = factory(["web/many.css"]);
+  const colours = Array.from(
+    { length: 50 },
+    (_, n) => `--colour-${String(n)}: #00000${String(n % 10)};`,
+  ).join(" ");
+  writeFileSync(
+    join(project, "web", "many.css"),
+    `:root { ${colours} --font-body: Inter; --radius: 6px; }`,
+  );
+  const line = designWords(root, project).split("\n").at(-1) ?? "";
+  assert.match(line, /^--font-body: Inter; --radius: 6px; --colour-0/);
+  assert.equal(line.split("; ").length, 30);
+});
+
+test("Doodle sees the product and how it looks at each turn", () => {
+  const { project, root } = factory(["docs/reference/design-system.md"]);
+  const seen = doodleSeesProduct(root, project);
+  assert.match(seen, /## The product/);
+  assert.match(seen, /## How the product looks/);
+  assert.ok(seen.indexOf("## The product") < seen.indexOf("## How the"));
 });

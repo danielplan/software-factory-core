@@ -12,6 +12,8 @@ import { designOf, readCompany } from "@software-factory/core";
 // Most tokens told at once, and the longest value: a few lines, never a page.
 const MOST_TOKENS = 30;
 const LONGEST_VALUE = 80;
+// The fonts and corners come first: the colours that follow are many.
+const SHAPE = /^--(font|radius)/;
 
 export function designWords(root: string, project: string): string {
   const settings = root ? readCompany(join(root, "factory.json")) : null;
@@ -19,6 +21,7 @@ export function designWords(root: string, project: string): string {
   const { pages, tokens } = designOf(project, design);
   const looks = Object.entries(tokens)
     .filter(([, value]) => value.length <= LONGEST_VALUE)
+    .sort(([a], [b]) => Number(SHAPE.test(b)) - Number(SHAPE.test(a)))
     .slice(0, MOST_TOKENS);
   if (pages.length === 0 && looks.length === 0) return "";
   return [

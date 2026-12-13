@@ -9,6 +9,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+import { rootVariables } from "./design-tokens.ts";
+
 // Most pages named at once: Doodle reads them every turn.
 const MOST_PAGES = 12;
 const FOLDERS = new Set(["ui", "brand", "design"]);
@@ -42,7 +44,7 @@ function depth(path: string): number {
 }
 
 // What a factory's settings say about its design pages.
-export type DesignSettings = { design?: string[] | undefined };
+export type DesignSettings = { design?: string[] };
 
 // The pages Doodle reads and the tokens a drawing borrows: the pages the
 // settings name (those that are there), else the usual places' (an empty
@@ -64,19 +66,19 @@ export function designOf(
   };
 }
 
-// The CSS variables set on :root (the light ones, not those inside a media
-// query) in the style files among the paths. A file's own words only: a
-// few lines of reading, as no CSS parser is in the core's packages.
+// The CSS variables of the style files among the paths (design-tokens.ts).
 export function designTokens(
   project: string,
   paths: string[],
 ): Record<string, string> {
   const tokens: Record<string, string> = {};
-  for (const path of paths.filter(isStyle))
-    if (isFile(project, path))
-      for (const block of rootBlocks(readFileSync(join(project, path), "utf8")))
-        for (const found of block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
-          if (found[1] && found[2]) tokens[found[1]] = found[2].trim();
+  for (const path of paths.filter(
+    (one) => isStyle(one) && isFile(project, one),
+  ))
+    Object.assign(
+      tokens,
+      rootVariables(readFileSync(join(project, path), "utf8")),
+    );
   return tokens;
 }
 
@@ -87,30 +89,4 @@ function isStyle(path: string): boolean {
 function isFile(project: string, path: string): boolean {
   const file = join(project, path);
   return existsSync(file) && statSync(file).isFile();
-}
-
-// The insides of the `:root { … }` blocks at the top of a style file.
-function rootBlocks(css: string): string[] {
-  const blocks: string[] = [];
-  let level = 0;
-  let selector = "";
-  let start = 0;
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (let at = 0; at < plain.length; at++) {
-    const char = plain[at];
-    if (char === "{") {
-      if (level === 0) {
-        selector = plain.slice(start, at).trim();
-        start = at + 1;
-      }
-      level++;
-    } else if (char === "}") {
-      level--;
-      if (level === 0) {
-        if (selector === ":root") blocks.push(plain.slice(start, at));
-        start = at + 1;
-      }
-    } else if (char === ";" && level === 0) start = at + 1;
-  }
-  return blocks;
 }

@@ -51,6 +51,14 @@ export function productPicture(root: string, project: string): string {
   return lines.join("\n");
 }
 
+// What Doodle knows of the product at each turn: its picture and how it
+// looks (its design pages and tokens, design-words.ts).
+export function doodleSeesProduct(root: string, project: string): string {
+  return [productPicture(root, project), designWords(root, project)]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 // docs/ pages, with their first heading.
 function docsPages(project: string): string[] {
   const docs = join(project, "docs");

@@ -89,7 +89,6 @@ export async function configure(
   said.push(...companyChanges(shop, company, asked));
   if (asked.board) said.push(await connectBoard(shop, asked.board));
   said.push(...settingsChanges(shop, asked.settings ?? {}));
-  said.push(...designChanges(shop, asked.design));
   if (asked.products && asked.products.length > 0) {
     const failed = await shop.addProducts(productsOf(shop, asked.products));
     said.push(`Added ${asked.products.map((p) => p.name).join(", ")}.`);
@@ -104,6 +103,7 @@ export async function configure(
         ? `Installed ${asked.install.join(", ")}.`
         : "Not everything could be installed: the page shows why.",
     );
+  said.push(...designChanges(shop, asked.design));
   return [...said, ...(await checks(shop, root))].join("\n");
 }
 
