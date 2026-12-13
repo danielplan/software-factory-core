@@ -47,6 +47,24 @@ root, so the project can move as a whole. The core never names a product; it
 reads `productSchema` (`packages/core/src/products/product.ts`) and
 `companySchema` (`packages/core/src/company/company.ts`).
 
+## The design pages
+
+`factory.json` names the product's design pages in `design`: paths from the
+project's root to the pages of the knowledge base that describe its
+components, colours, words and layouts, and to a style file whose CSS
+variables (the ones set on `:root`, not those inside a media query) are its
+design tokens. Doodle's instructions carry the pages (each with its title)
+and the tokens at every turn, and the prototype maker is told to read them
+before it builds, so drawings and prototypes look like the product without
+searching for it. Without `design`, the usual places are looked in:
+pages of `docs/` called `design*`, and pages in a `ui/`, `brand/` or
+`design/` folder there; an empty list says the product has none. Setup
+fills it in from what it finds and, when it finds none, asks the owner once;
+the upgrade fills in what it finds for a factory from before, and leaves a
+list the team wrote alone (`design-pages.ts` in the core's `setup/`,
+`design-words.ts` in the explorations extension). Kobble's own list names its
+design system, its design values and `packages/dashboard/src/index.css`.
+
 ## Kobble's records
 
 | Records          | Where in `factory/kobble/`                                                                                                | In git                         |

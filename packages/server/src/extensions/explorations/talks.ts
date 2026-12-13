@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore } from "@software-factory/core";
 
-import { productPicture } from "./product-picture.ts";
+import { doodleSeesProduct } from "./product-picture.ts";
 import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
 import { doodleGuides, RIGHTS, turnPrompt } from "./turn-prompt.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
@@ -298,7 +298,7 @@ export class ExplorationTalks {
       instructions: inLanguage(
         [
           doodleGuides(),
-          productPicture(this.options.root ?? "", this.options.project),
+          doodleSeesProduct(this.options.root ?? "", this.options.project),
           this.window.has(id) ? IN_WINDOW : ON_CANVAS,
         ].join("\n\n"),
       ),
