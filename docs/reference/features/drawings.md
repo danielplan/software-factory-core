@@ -53,7 +53,10 @@ dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is also told the product's design pages and tokens (colours, fonts,
 corners) at every turn, so a drawing of a screen looks like the product
 ([the factory folder](../factory-folder.md#the-design-pages)); showing the
-tokens to a drawing's frame waits for the frame itself (card #466).
+tokens are kept with each drawing in HTML (`tokens`, set by the server
+from the same design files) and the drawing's frame shows them beside its own
+(`drawing-frame.ts`; a value with a quote, a brace or an address is left
+out).
 
 ## Where it lives
 

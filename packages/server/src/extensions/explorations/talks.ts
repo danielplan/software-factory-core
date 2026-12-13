@@ -37,7 +37,8 @@ import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
-import { boardActed, onTheBoard } from "./talk-things.ts";
+import { lookTokens } from "./design-words.ts";
+import { boardActed, drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
 import { AFTER_TINKER, followUpNow } from "./after-tinker.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
@@ -228,7 +229,8 @@ export class ExplorationTalks {
       world: { worlds: this.options.worlds, id },
       act: (act) => {
         before();
-        return this.act(id, act, "kobold").said;
+        const look = lookTokens(this.options.root ?? "", this.options.project);
+        return this.act(id, drawnLikeTheProduct(act, look), "kobold").said;
       },
       look: () => this.look(id),
       point: (thing) => {

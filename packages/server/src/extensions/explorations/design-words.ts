@@ -15,14 +15,28 @@ const LONGEST_VALUE = 80;
 // The fonts and corners come first: the colours that follow are many.
 const SHAPE = /^--(font|radius)/;
 
-export function designWords(root: string, project: string): string {
+function designIn(root: string, project: string) {
   const settings = root ? readCompany(join(root, COMPANY_FILE)) : null;
   const design = settings && "company" in settings ? settings.company : {};
-  const { pages, tokens } = designOf(project, design);
-  const looks = Object.entries(tokens)
+  return designOf(project, design);
+}
+
+// The tokens worth telling: short values, fonts and corners first.
+function lookOf(tokens: Record<string, string>): [string, string][] {
+  return Object.entries(tokens)
     .filter(([, value]) => value.length <= LONGEST_VALUE)
     .sort(([a], [b]) => Number(SHAPE.test(b)) - Number(SHAPE.test(a)))
     .slice(0, MOST_TOKENS);
+}
+
+// The product's tokens a drawing's frame shows (the same ones Doodle is told).
+export function lookTokens(root: string, project: string) {
+  return Object.fromEntries(lookOf(designIn(root, project).tokens));
+}
+
+export function designWords(root: string, project: string): string {
+  const { pages, tokens } = designIn(root, project);
+  const looks = lookOf(tokens);
   if (pages.length === 0 && looks.length === 0) return "";
   return [
     "## How the product looks",

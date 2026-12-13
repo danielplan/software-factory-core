@@ -149,7 +149,8 @@ function newChoice(
 ): Thing {
   refuseSecondOpen(board);
   const options = withOptions([], act.options);
-  refuseBadWays(options);
+  // A number on a scale has no ways to pick between.
+  if (act.mode !== "amount") refuseBadWays(options);
   const recommended = recommendedOf(options, act.recommended);
   const points = withPoints(options, act.points ?? []);
   return withExtras(

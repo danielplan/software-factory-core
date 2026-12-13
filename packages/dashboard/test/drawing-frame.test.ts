@@ -8,6 +8,18 @@ import type { Thing } from "../src/extensions/explorations/board/nodes.ts";
 // A drawing in HTML is shown in a frame that loads nothing from outside, with
 // the product's look to borrow and its open spots marked quietly.
 
+test("the product's own tokens are there too, and a value that could break out is left out", () => {
+  const doc = frameDocument("<i>x</i>", {
+    "--brand": "#0a7",
+    "--bad": "red;} body{display:none",
+    "--loads": "url(https://a.example/x)",
+    "not a name": "1px",
+  });
+  assert.match(doc, /--brand:#0a7/);
+  for (const left of ["--bad", "--loads", "not a name"])
+    assert.doesNotMatch(doc, new RegExp(left));
+});
+
 test("the frame holds the drawing, the product's look, a policy that loads nothing and the mark for an open spot", () => {
   const html = '<div data-open="Delivery time">Ready at</div>';
   const doc = frameDocument(html);

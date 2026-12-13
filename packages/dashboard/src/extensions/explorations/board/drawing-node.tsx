@@ -46,7 +46,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
 function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
   switch (drawing.form) {
     case "html":
-      return <HtmlDrawing html={drawing.html} />;
+      return <HtmlDrawing html={drawing.html} tokens={drawing.tokens} />;
     case "storyboard":
       return (
         <ol

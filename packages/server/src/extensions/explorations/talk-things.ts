@@ -64,3 +64,14 @@ export function boardActed(
     on.expert.moment(id, { kind: "choice", choice }, `choice:${choice}`);
   return done.said;
 }
+
+// A drawing in HTML Doodle makes keeps the product's look with it, so its
+// frame shows it as the product looks (design-words.ts).
+export function drawnLikeTheProduct(
+  act: Act,
+  look: Record<string, string>,
+): Act {
+  const drawing = "drawing" in act ? act.drawing : undefined;
+  if (drawing?.form !== "html" || Object.keys(look).length === 0) return act;
+  return { ...act, drawing: { ...drawing, tokens: look } } as Act;
+}

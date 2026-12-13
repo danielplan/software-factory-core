@@ -107,6 +107,17 @@ const scene = z.array(z.enum(SCENE_ICONS)).min(1).max(3).optional();
 // The most HTML (or SVG) a drawing may hold.
 export const HTML_DRAWING_MAX = 12000;
 
+// The product's own look, as CSS variables, kept with a drawing in HTML so its
+// frame shows it as the product looks: a few short values, nothing that could
+// load or close a style.
+export const LOOK_TOKENS_MOST = 30;
+const lookName = z.string().regex(/^--[a-z0-9-]{1,40}$/);
+const lookValue = z
+  .string()
+  .max(80)
+  .regex(/^[^;{}<>"'\\\n]*$/)
+  .refine((value) => !/url\(|@import/i.test(value));
+
 export const DRAWING_FORMS = [
   "html",
   "storyboard",
@@ -128,6 +139,7 @@ export const drawingSchema = z.discriminatedUnion("form", [
   z.strictObject({
     form: z.literal("html"),
     html: z.string().trim().min(1).max(HTML_DRAWING_MAX),
+    tokens: z.record(lookName, lookValue).optional(),
   }),
   // How it fits into someone's day: a few moments, in order.
   z.strictObject({

@@ -9,7 +9,10 @@ import { useTranslation } from "react-i18next";
 
 import { frameDocument } from "./drawing-frame";
 
-export function HtmlDrawing({ html }: Readonly<{ html: string }>) {
+export function HtmlDrawing({
+  html,
+  tokens,
+}: Readonly<{ html: string; tokens?: Record<string, string> }>) {
   const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(120);
@@ -35,7 +38,7 @@ export function HtmlDrawing({ html }: Readonly<{ html: string }>) {
       // Scripts stay off (no allow-scripts): the page only reads the
       // frame's height, which same-origin lets it do safely.
       sandbox="allow-same-origin"
-      srcDoc={frameDocument(html)}
+      srcDoc={frameDocument(html, tokens)}
       onLoad={() => {
         setLoads((n) => n + 1);
       }}

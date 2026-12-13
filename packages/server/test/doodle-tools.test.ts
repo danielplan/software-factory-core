@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { Board } from "@software-factory/core";
 
+import { drawnLikeTheProduct } from "../src/extensions/explorations/talk-things.ts";
 import { variantAct } from "../src/extensions/explorations/hand-off-tool.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
@@ -376,4 +377,20 @@ test("hand_off with a variant agrees the prototype's variant first; with several
     /Several prototypes and none agreed/,
   );
   assert.throws(() => variantAct(board(), "A"), /Several prototypes/);
+});
+
+test("a drawing in HTML keeps the product's look with it; other acts and a product with none stay as they are", () => {
+  const html = {
+    act: "drawing" as const,
+    title: "Order",
+    drawing: { form: "html" as const, html: "<b>x</b>" },
+  };
+  const made = drawnLikeTheProduct(html, { "--brand": "#0a7" });
+  const drawing = "drawing" in made ? made.drawing : undefined;
+  assert.deepEqual(drawing?.form === "html" && drawing.tokens, {
+    "--brand": "#0a7",
+  });
+  assert.equal(drawnLikeTheProduct(html, {}), html);
+  const note = { act: "remove" as const, id: "drawing-1" };
+  assert.equal(drawnLikeTheProduct(note, { "--brand": "#0a7" }), note);
 });

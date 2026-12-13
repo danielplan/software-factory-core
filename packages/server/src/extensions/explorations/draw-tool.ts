@@ -22,7 +22,7 @@ export type DrawOn = {
 const DESCRIPTION = [
   "Draw on the board, freely.",
   "html: HTML or SVG for a screen inspired by the product (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
-  "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font).",
+  "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
   "Words are short labels, never sentences.",
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question).',
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",

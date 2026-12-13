@@ -27,9 +27,23 @@ svg{max-width:100%;height:auto}
 [data-open]::after{content:attr(data-open);position:absolute;top:-9px;right:8px;padding:0 5px;background:var(--bg);color:var(--accent);font:600 10px/1.4 var(--font)}
 `;
 
-// The frame's document: the drawing between the tokens and its own styles.
-export function frameDocument(html: string): string {
-  const tokens = Object.entries(TOKENS)
+// A token of the product's own is only a name and a short plain value.
+const OWN_NAME = /^--[a-z0-9-]{1,40}$/;
+const OWN_VALUE = /^[^;{}<>"'\\\n]{0,80}$/;
+
+// The frame's document: the drawing between the tokens (ours, then the
+// product's own over them) and its own styles.
+export function frameDocument(
+  html: string,
+  own: Record<string, string> = {},
+): string {
+  const product = Object.entries(own).filter(
+    ([name, value]) =>
+      OWN_NAME.test(name) &&
+      OWN_VALUE.test(value) &&
+      !/url\(|@import/i.test(value),
+  );
+  const tokens = [...Object.entries(TOKENS), ...product]
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>:root{${tokens}}${BASE}</style></head><body>${html}</body></html>`;
