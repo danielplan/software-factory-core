@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { guidesFolder } from "@software-factory/skills";
 
 import { VOICE_RULES } from "../src/extensions/explorations/turn-prompt.ts";
+import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's guide is one short file (card #466): how a team really thinks an
 // idea through. The rules the tools enforce are not said twice in it.
@@ -40,6 +41,28 @@ test("the voice rules are in the turn prompt of a spoken message, never in the s
   assert.doesNotMatch(coach, /When the team talks/);
   assert.doesNotMatch(coach, /Said out loud/);
   assert.match(VOICE_RULES, /Speak first, then draw, then ask/);
+});
+
+test("a spoken message carries the voice rules to Doodle, a typed one does not", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: "Typed." },
+    { calls: [], reply: "Spoken." },
+  ]);
+  try {
+    await factory.press("/say", { id: "X-3", text: "Typed words" });
+    await factory.settled("X-3");
+    await factory.press("/say", {
+      id: "X-3",
+      text: "Spoken words",
+      spokenIn: "en",
+    });
+    await factory.settled("X-3");
+    const [typed, spoken] = factory.seen.slice(-2);
+    assert.doesNotMatch(typed?.prompt ?? "", /Speak first, then draw/);
+    assert.match(spoken?.prompt ?? "", /Speak first, then draw/);
+  } finally {
+    factory.close();
+  }
 });
 
 test("the Expert checks whether the concept holds together, against the idea", () => {
