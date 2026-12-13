@@ -6,7 +6,6 @@
 // what was done and what the factory's checks still find, so the coach can
 // put it right with its own tools.
 
-import { statSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -16,6 +15,7 @@ import {
   findDesignPages,
   idFrom,
   type Kit,
+  missingDesignPaths,
   withFreePorts,
 } from "@software-factory/core";
 import { checkKnowledge } from "../knowledge-check.ts";
@@ -154,7 +154,7 @@ function designChanges(shop: Workshop, named: string[] | undefined): string[] {
   const company = shop.company();
   if (!company) return [];
   if (named) {
-    const gone = named.filter((path) => !isFile(shop.project, path));
+    const gone = missingDesignPaths(shop.project, named);
     if (gone.length > 0)
       throw new Refused(
         `${gone.join(", ")} ${gone.length === 1 ? "is" : "are"} not a file in the project.`,
@@ -171,14 +171,6 @@ function designChanges(shop: Workshop, named: string[] | undefined): string[] {
       ? `Named the design pages: ${design.join(", ")}.`
       : "Saved that the product has no design pages.",
   ];
-}
-
-function isFile(project: string, path: string): boolean {
-  try {
-    return statSync(join(project, path)).isFile();
-  } catch {
-    return false;
-  }
 }
 
 // Each settings group's values, saved; the refused ones say why.

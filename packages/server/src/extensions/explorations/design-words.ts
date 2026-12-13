@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { designOf, readCompany } from "@software-factory/core";
+import { COMPANY_FILE, designOf, readCompany } from "@software-factory/core";
 
 // Most tokens told at once, and the longest value: a few lines, never a page.
 const MOST_TOKENS = 30;
@@ -16,7 +16,7 @@ const LONGEST_VALUE = 80;
 const SHAPE = /^--(font|radius)/;
 
 export function designWords(root: string, project: string): string {
-  const settings = root ? readCompany(join(root, "factory.json")) : null;
+  const settings = root ? readCompany(join(root, COMPANY_FILE)) : null;
   const design = settings && "company" in settings ? settings.company : {};
   const { pages, tokens } = designOf(project, design);
   const looks = Object.entries(tokens)

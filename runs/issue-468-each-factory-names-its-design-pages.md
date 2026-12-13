@@ -105,3 +105,15 @@ file with its CSS variables to `design`.
 - Card #466 hooks the frame up to `designOf(...).tokens` (above).
 - `board-work.ts` and `connect-work.ts` are over their lint limits on this
   base.
+
+## Refactor review
+
+Reviewed the diff against its callers (Doodle's turn, the maker's map, setup's
+`configure`, the upgrade). Two small changes, no behaviour change: the
+"is this a file in the project" check was written twice (core and
+`configure.ts`), so the core exports `missingDesignPaths` and `configure` uses
+it; `design-words.ts` reads the company file by the core's `COMPANY_FILE`, not a
+written-in name. Looked at and left: the token reader stays its own few lines
+(no CSS parser among the core's packages), `designWords` stays beside the
+explorations extension (its only users), and the two lint errors in the builder
+files are not this card's. The frame hook-up is still card #466's.

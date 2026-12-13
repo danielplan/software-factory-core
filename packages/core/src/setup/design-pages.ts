@@ -82,6 +82,11 @@ export function designTokens(
   return tokens;
 }
 
+// Those of the paths that are not a file in the project.
+export function missingDesignPaths(project: string, paths: string[]): string[] {
+  return paths.filter((path) => !isFile(project, path));
+}
+
 function isStyle(path: string): boolean {
   return /\.css$/i.test(path);
 }
