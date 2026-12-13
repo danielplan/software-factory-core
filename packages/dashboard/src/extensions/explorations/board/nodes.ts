@@ -72,13 +72,19 @@ const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
 
 // Forms drawn side by side are wider; a flow of screens is as wide as its
 // phones and the arrows between them; a computer screen is wide.
+const HTML_DRAWING_WIDTH = 480;
 const WIDE_FORMS = new Set(["storyboard", "rules", "before-after", "data"]);
 
 function drawingWidth(drawing: Extract<Thing, { kind: "drawing" }>["drawing"]) {
-  if (drawing.form === "screens")
-    return (
-      28 + drawing.screens.length * 220 + (drawing.screens.length - 1) * 72
+  // A drawing in HTML or SVG: a fixed width, its height follows its content.
+  if (drawing.form === "html") return HTML_DRAWING_WIDTH;
+  if (drawing.form === "screens") {
+    const columns = drawing.screens.reduce(
+      (sum, one) => sum + (one.device === "desktop" ? 300 : 220),
+      0,
     );
+    return 28 + columns + (drawing.screens.length - 1) * 72;
+  }
   if (drawing.form === "screen" && drawing.device === "desktop") return 520;
   return WIDE_FORMS.has(drawing.form) ? 440 : 300;
 }
