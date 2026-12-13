@@ -82,10 +82,10 @@
       "by": "kobold",
       "id": "drawing-1",
       "kind": "drawing",
-      "title": "Factory board, a card waiting",
+      "title": "Basket page on a phone",
       "drawing": {
         "form": "html",
-        "html": "<div class=\"border-2 border-slate-800 rounded-lg p-2 text-sm\">\n<div class=\"flex justify-between border-b-2 border-slate-800 pb-1 mb-2 font-bold\"><span>Factory</span><span>Made-up board</span></div>\n<div class=\"grid grid-cols-3 gap-2 text-xs\">\n<div><div class=\"font-bold mb-1\">To do</div><div class=\"border border-slate-800 rounded p-1 mb-1\">Basket by email</div></div>\n<div><div class=\"font-bold mb-1\">Building</div><div class=\"border border-slate-800 rounded p-1 mb-1\">Night reminder</div></div>\n<div><div class=\"font-bold mb-1\">Review</div><div class=\"border-2 border-slate-800 rounded p-1 bg-amber-100\">Pay on laptop<br><span class=\"underline\">Waiting for checks…</span></div></div>\n</div></div>"
+        "html": "<div class=\"mx-auto w-48 border-2 border-slate-800 rounded-lg p-2 text-sm\">\n<div class=\"border-b-2 border-slate-800 pb-1 mb-2 font-bold\">Basket</div>\n<div class=\"flex justify-between border-b border-slate-400 py-1\"><span>Blue mug</span><span>€9</span></div>\n<div class=\"flex justify-between border-b border-slate-400 py-1\"><span>Tea tin</span><span>€12</span></div>\n<div class=\"flex justify-between border-b border-slate-400 py-1\"><span>Tote bag</span><span>€15</span></div>\n<div class=\"flex justify-between py-1 font-bold\"><span>Total</span><span>€36</span></div>\n<div class=\"mt-2 text-center border-2 border-slate-800 rounded-full bg-slate-800 text-white py-1\">Pay</div></div>"
       }
     },
     {
@@ -94,10 +94,10 @@
       "by": "kobold",
       "id": "drawing-2",
       "kind": "drawing",
-      "title": "Card to gate to builder",
+      "title": "Basket to email to laptop",
       "drawing": {
         "form": "html",
-        "html": "<div class=\"text-sm\">\n<div class=\"flex items-center gap-2 text-center\">\n<div class=\"border-2 border-slate-800 rounded-lg px-3 py-2\">Card</div><span class=\"text-xl\">→</span>\n<div class=\"border-2 border-slate-800 rounded-full px-3 py-2\">Gate</div><span class=\"text-xl\">→</span>\n<div class=\"border-2 border-slate-800 rounded-lg px-3 py-2\">Builder</div></div>\n<div data-open=\"What the gate checks first\" class=\"mt-4 p-2\">\n<div class=\"mb-1 text-xs\">What does the gate check first?</div>\n<div class=\"flex gap-2\">\n<button data-choice=\"The plan is complete\" class=\"border-2 border-slate-800 rounded px-2 py-1\">The plan is complete</button>\n<button data-choice=\"The checks are green\" class=\"border-2 border-slate-800 rounded px-2 py-1\">The checks are green</button></div></div></div>"
+        "html": "<div class=\"text-sm\">\n<div class=\"flex items-center justify-around\"><div class=\"text-center\"><div class=\"border-2 border-slate-800 rounded-lg w-16 h-16 grid place-items-center text-3xl\">🧺</div><div class=\"text-xs mt-1\">Basket</div></div><span class=\"text-2xl\">→</span><div class=\"text-center\"><div class=\"border-2 border-slate-800 rounded-lg w-16 h-16 grid place-items-center text-3xl\">✉️</div><div class=\"text-xs mt-1\">Email</div></div><span class=\"text-2xl\">→</span><div class=\"text-center\"><div class=\"border-2 border-slate-800 rounded-lg w-16 h-16 grid place-items-center text-3xl\">💻</div><div class=\"text-xs mt-1\">Laptop</div></div></div>\n<div data-open=\"When the email goes\" class=\"mt-4 p-2 text-center\">\n<div class=\"mb-2 text-xs\">When the email goes</div>\n<div class=\"flex justify-center gap-2\">\n<button data-choice=\"Right away\" class=\"border-2 border-slate-800 rounded-lg px-3 py-1\">Right away</button>\n<button data-choice=\"After 1 hour\" class=\"border-2 border-slate-800 rounded-lg px-3 py-1\">After 1 hour</button></div></div></div>"
       }
     },
     {
@@ -109,7 +109,7 @@
       "title": "The basket before and after",
       "drawing": {
         "form": "html",
-        "html": "<div class=\"grid grid-cols-2 gap-3 text-xs\">\n<div class=\"border-2 border-dashed border-slate-500 rounded-lg p-2\"><div class=\"font-bold mb-1\">Before</div>\n<div class=\"border border-slate-800 rounded p-1 mb-1\">Basket lost on phone</div><div class=\"border border-slate-800 rounded p-1\">Start again</div></div>\n<div class=\"border-2 border-slate-800 rounded-lg p-2 bg-sky-50\"><div class=\"font-bold mb-1\">After</div>\n<div class=\"border border-slate-800 rounded p-1 mb-1\">Email with a link</div><div class=\"border border-slate-800 rounded p-1\">Pay on the laptop</div></div></div>"
+        "html": "<div class=\"grid grid-cols-2 gap-3 text-center text-sm\">\n<div class=\"border-2 border-dashed border-slate-500 rounded-lg p-3\"><div class=\"text-4xl\">🧺</div><div class=\"text-xs text-slate-500\">(empty)</div><div class=\"font-bold mt-1\">Before</div></div>\n<div class=\"border-2 border-slate-800 rounded-lg bg-sky-50 p-3\"><div class=\"text-4xl\">🧺🛍️</div><div class=\"text-xs text-slate-500\">(full)</div><div class=\"font-bold mt-1\">After</div></div></div>"
       }
     }
   ],

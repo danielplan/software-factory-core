@@ -34,9 +34,11 @@ export function HtmlSketch({
       if (tag !== TAG) return;
       if (typeof tall === "number") setHeight(Math.max(60, tall));
       if (typeof choice === "string") {
-        // Said in the chat as "On “title”: <open>: <choice>".
+        // Said in the chat as "On “title”, <open>: <choice>".
         const words =
-          typeof open === "string" && open ? `${open}: ${choice}` : choice;
+          typeof open === "string" && open
+            ? `, ${open}: ${choice}`
+            : `: ${choice}`;
         void act("board", {
           do: { act: "react", id, reaction: "change", words },
         });

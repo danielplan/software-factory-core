@@ -121,7 +121,9 @@ export function reactionWords(
   const { title } = drawingOf(board, act.id);
   const words = act.words?.trim();
   if (act.reaction === "yes") return `“${title}” looks right.`;
-  const after = words ? ": " + words : "";
+  // Words that start with a comma or a colon follow the title as they are
+  // (a choice picked in an open sketch: ", When it goes: Right away").
+  const after = words ? (/^[,:]/.test(words) ? words : ": " + words) : "";
   if (act.reaction === "no")
     return `No to “${title}”${after || ", not like this"}.`;
   return `On “${title}”${after || "."}`;
