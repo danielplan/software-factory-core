@@ -1,6 +1,6 @@
 // The Expert's tools when the team presses Do it on its point, served over
-// MCP like Doodle's (board-tools.ts): the same ones for notes, diagrams,
-// choices, changing and taking things off and arrows, plus a change to the
+// MCP like Doodle's (board-tools.ts): the same ones for drawing, choices,
+// taking things off and arrows, plus a change to the
 // prototype its point is about, which goes to Tinker. Each answers with what
 // it did and the board now. Only that point's own Claude Code has the token.
 
@@ -24,19 +24,11 @@ export type ExpertTools = {
 
 // The board tools the Expert has: the ones that put things down and change
 // them, never the ones that talk, ask, make prototypes or hand off.
-const THING_TOOLS = [
-  "add_note",
-  "add_diagram",
-  "add_choice",
-  "change_thing",
-  "remove_thing",
-  "link",
-  "unlink",
-];
+const THING_TOOLS = ["draw", "choice", "remove", "arrange"];
 
 function serverFor(on: ExpertTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
-  addThingTools(server, on.act, THING_TOOLS);
+  addThingTools(server, { act: on.act }, THING_TOOLS);
   server.registerTool(
     "look_at_board",
     {

@@ -18,7 +18,12 @@ import {
 
 import { Refused } from "../../refused.ts";
 import type { HandOffPart } from "./parts.ts";
-import { decisionsSpec, picturesLine, picturesSpec } from "./card-pictures.ts";
+import {
+  decisionsSpec,
+  drawingsSpec,
+  picturesLine,
+  picturesSpec,
+} from "./card-pictures.ts";
 
 export const EMPTY_CARD: PlanCard = {
   product: [],
@@ -41,14 +46,7 @@ export type LineIn = {
   text?: string;
   agreed?: boolean;
   why?: string;
-  // The test (decision 0075): another reasonable choice would change what
-  // the person sees or gets.
-  shapes?: boolean;
 };
-
-// How many lines that shape the outcome may be only proposed at once: the
-// ones that matter most are shown to the team, never more than three.
-export const MOST_SHAPING = 3;
 
 // What a part of the plan still needs: nothing written (missing), only the
 // kobold's proposals (proposed), or decided by the team (agreed). A
@@ -86,8 +84,6 @@ function lineOf(line: PlanLine, change: LineIn): PlanLine {
   if (!agreed) {
     const why = change.why?.trim() ?? line.why;
     if (why) next.why = why;
-    const shapes = change.shapes ?? line.shapes;
-    if (shapes) next.shapes = true;
   }
   // A line the team questioned is answered once the kobold changes it.
   return next;
@@ -117,21 +113,7 @@ export function writeLines(
     }
     next = { ...next, [area]: now };
   }
-  if (area === "testing" && lines.some((one) => one.shapes))
-    throw new Refused("Testing never shapes what the person gets.");
-  if (shapingLines(next).length > MOST_SHAPING)
-    throw new Refused(
-      `At most ${String(MOST_SHAPING)} lines that shape what the person gets may be proposed at once: keep the ones that matter most and take the mark off the rest (they stay proposed, not asked).`,
-    );
   return next;
-}
-
-// The lines that shape what the person sees or gets and are still only
-// proposed: held before the hand-off, shown to the team to agree.
-export function shapingLines(card: PlanCard | null): PlanLine[] {
-  return ASKED_AREAS.flatMap((area) => card?.[area] ?? []).filter(
-    (one) => one.shapes === true && !one.agreed,
-  );
 }
 
 // The estimate and, when the team asked to split it, the parts, as the kobold gives
@@ -154,23 +136,6 @@ export function withEstimate(
   if (parts.length === 1)
     throw new Refused("Split into two parts or more, or none.");
   if (parts.length > 0) next.parts = parts;
-  return next;
-}
-
-// Lines agreed by the team's press on What you'll get: the ones still on
-// the card with the words the team saw (Doodle may have changed one since).
-export function agreeLines(
-  card: PlanCard,
-  seen: { id: string; title: string }[],
-): PlanCard {
-  const next = { ...card };
-  for (const area of PLAN_AREAS)
-    next[area] = card[area].map((one) =>
-      seen.some((pick) => pick.id === one.id && pick.title === one.text) &&
-      !one.questioned
-        ? { id: one.id, text: one.text, agreed: true }
-        : one,
-    );
   return next;
 }
 
@@ -212,9 +177,7 @@ function lineText(line: PlanLine): string {
   const state = line.agreed ? "agreed" : "proposed";
   const why = line.why ? `; why: ${line.why}` : "";
   const asked = line.questioned ? "; QUESTIONED by the team" : "";
-  const shapes =
-    line.shapes && !line.agreed ? "; SHAPES what the person gets" : "";
-  return `  - ${line.id} (${state}${why}${shapes}${asked}): ${line.text}`;
+  return `  - ${line.id} (${state}${why}${asked}): ${line.text}`;
 }
 
 function estimateText(card: PlanCard): string {
@@ -246,7 +209,6 @@ export function cardText(card: PlanCard | null): string {
   const openWords = open.map(
     (area) => AREA_NAMES[area] + " (" + areaState(card, area) + ")",
   );
-  const shaping = shapingLines(card);
   return [
     "The plan card:",
     ...areas,
@@ -259,27 +221,7 @@ export function cardText(card: PlanCard | null): string {
           `Questioned by the team: ${questioned.map((one) => one.id).join(", ")}: take them up first.`,
         ]
       : []),
-    ...(shaping.length > 0
-      ? [
-          `Shaping what the person gets, still only proposed: ${shaping.map((one) => one.id).join(", ")}: the hand-off waits until you have shown them (show_result) and the team pressed Looks right.`,
-        ]
-      : []),
   ].join("\n");
-}
-
-// What still stops the plan from being handed off: nothing written at all
-// (empty: an older exploration, handed off from its board), a part with
-// nothing written (Product, UI/UX or Tech), a line the team asked about
-// that the kobold has not taken up yet, or a line that shapes what the
-// person gets and the team has not agreed yet (shapes). Null when it can go.
-export type PlanGap = "empty" | "missing" | "questioned" | "shaping";
-
-export function planGap(card: PlanCard | null): PlanGap | null {
-  if (!hasCard(card)) return "empty";
-  if (PLAN_AREAS.some((area) => card[area].some((one) => one.questioned)))
-    return "questioned";
-  if (shapingLines(card).length > 0) return "shaping";
-  return ASKED_AREAS.some((area) => card[area].length === 0) ? "missing" : null;
 }
 
 // Whether the kobold has written anything on the card.
@@ -324,6 +266,7 @@ export function cardSpec(card: PlanCard, board?: Board): string {
   return [
     ...areas,
     ...decisionsSpec(board),
+    ...drawingsSpec(board),
     ...estimate,
     ...(parts.length > 0 ? ["", "SPLIT", ...parts] : []),
   ]

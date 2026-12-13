@@ -1,7 +1,8 @@
-// A drawing on an exploration's board: the open question drawn quickly, in
-// the form that settles it, instead of a prototype of the whole idea. Each
-// form holds only a few short words; the page draws it, so it takes the
-// kobold seconds. A then left empty in rules is a case nobody decided yet.
+// A drawing on an exploration's board: HTML or SVG drawn freely (the html
+// form). The older forms (a storyboard, a timeline, rules, a message, a
+// screen, before and after, the data kept, a play-through) still render on
+// boards that have them; each holds only a few short words. A then left
+// empty in rules is a case nobody decided yet.
 
 import { z } from "zod";
 
@@ -103,7 +104,11 @@ export const SCENE_ICONS = [
 
 const scene = z.array(z.enum(SCENE_ICONS)).min(1).max(3).optional();
 
+// The most HTML (or SVG) a drawing may hold.
+export const HTML_DRAWING_MAX = 12000;
+
 export const DRAWING_FORMS = [
+  "html",
   "storyboard",
   "timeline",
   "rules",
@@ -116,6 +121,14 @@ export const DRAWING_FORMS = [
 ] as const;
 
 export const drawingSchema = z.discriminatedUnion("form", [
+  // A drawing in HTML or SVG, drawn freely: shown in a sandboxed frame with
+  // the product's design tokens. A spot still open carries data-open. The
+  // other forms below are the older ones, still readable on a board; new
+  // drawings are this one, or a Mermaid diagram.
+  z.strictObject({
+    form: z.literal("html"),
+    html: z.string().trim().min(1).max(HTML_DRAWING_MAX),
+  }),
   // How it fits into someone's day: a few moments, in order.
   z.strictObject({
     form: z.literal("storyboard"),

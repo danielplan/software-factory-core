@@ -1,29 +1,58 @@
-// The explorer's tool for handing the exploration off, on the team's yes:
-// as the Hand off button does, or split into smaller cards (split.ts).
+// Doodle's `hand_off` tool: hands the exploration off on the team's yes, as
+// the Hand off button does, or split into smaller cards (split.ts).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Board } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
+import { Refused } from "../../refused.ts";
+import type { Act } from "./board-acts.ts";
 
-export function addHandOffTool(
-  server: McpServer,
-  handOff: (split: boolean) => Promise<string>,
-) {
+export type HandOff = (asked: {
+  split: boolean;
+  variant?: string;
+}) => Promise<string>;
+
+// Agreeing the variant to build: the prototype the team agreed, or the only
+// one there is.
+export function variantAct(board: Board, variant: string): Act {
+  const made = board.things.filter((one) => one.kind === "prototype");
+  const one = made.find((thing) => thing.agreed) ?? made[0];
+  if (!one || (made.length > 1 && !one.agreed))
+    throw new Refused(
+      "Several prototypes and none agreed: ask the team once which one, then agree it (agree).",
+    );
+  return {
+    act: "agree",
+    id: one.id,
+    agreed: true,
+    variant: variant.toUpperCase(),
+  };
+}
+
+export function addHandOffTool(server: McpServer, handOff: HandOff) {
   server.registerTool(
     "hand_off",
     {
       description:
-        "Hand the exploration off to the factory, as the Hand off button does: the agreed prototype (and its variant) becomes a card in To do, the go-ahead to build it, and the exploration closes. Only after the team said yes to handing it off. While plan lines that shape what the person gets are still only proposed, it is refused: show them first (show_result) and wait for the team's Looks right. With a prototype on the board, it must be agreed first (agree, with the variant chosen, in an earlier step): the builder builds from its code and look, and a prototype that is not agreed is refused, unless the team wants it gone: take it off the board (`remove_thing`) first. An idea that changes no screen (how something works, a rule) and has no prototype is handed off from the board's agreed choices, notes and diagrams. The spec comes with an estimate of the builder's time: longer than the team's limit, no card is made and it is kept for later; the answer says so, and you ask the team whether to build it now anyway (call this again: Build now) or keep exploring to make it smaller. It stays one card by default: split only when the team asked to split it, after giving the parts with estimate_card. With split, it is handed off as its parts at once (also on the first call): each part a card in To do that waits for the one before. Cards exist only once this answers with their numbers.",
+        "Hand the exploration off on the team's yes: the plan, and the prototype agreed, becomes a card in To do and the exploration closes. Refused while a choice is open. Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller. Cards exist only once this answers with their numbers.",
       inputSchema: {
+        variant: z
+          .string()
+          .optional()
+          .describe(
+            "Only with several variants: the one to build (its letter).",
+          ),
         split: z
           .boolean()
           .optional()
-          .describe(
-            "Only when the team asked to split it: hand it off as its parts' cards, made at once (kept for later or not).",
-          ),
+          .describe("Only when the team asked: its parts' cards (see plan)."),
       },
     },
-    ({ split }) => toolAnswer(() => handOff(split === true)),
+    ({ split, variant }) =>
+      toolAnswer(() =>
+        handOff({ split: split === true, ...(variant ? { variant } : {}) }),
+      ),
   );
 }

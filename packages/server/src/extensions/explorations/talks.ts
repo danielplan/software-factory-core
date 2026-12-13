@@ -20,6 +20,7 @@ import { type Act, applyAct } from "./board-acts.ts";
 import { boardText, completed } from "./board-things.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { addPage } from "./page-tool.ts";
+import { variantAct } from "./hand-off-tool.ts";
 import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import { TinkerInChat } from "./tinker-chat.ts";
@@ -209,41 +210,54 @@ export class ExplorationTalks {
 
   tools(id: string): BoardTools {
     const talk = this.talk(id);
+    // What changes the board or the plan comes before the question box.
+    const before = () => {
+      this.asking.notAfterAsk(id);
+    };
+    const prototypes = prototypeTools(id, {
+      makers: () => this.makers(),
+      expert: this.expert,
+      look: () => this.look(id),
+    });
     return {
       token: talk.token,
       world: { worlds: this.options.worlds, id },
-      act: (act) => this.act(id, act, "kobold").said,
+      act: (act) => {
+        before();
+        return this.act(id, act, "kobold").said;
+      },
       look: () => this.look(id),
       point: (thing) => {
         onTheBoard(this.options.store(), id, thing);
         this.point(id, thing);
         return `Pointing at ${thing}.`;
       },
-      ...prototypeTools(id, {
-        makers: () => this.makers(),
-        expert: this.expert,
-        look: () => this.look(id),
-      }),
+      ...prototypes,
+      handOff: ({ split, variant }) => {
+        if (variant)
+          this.act(
+            id,
+            variantAct(this.options.store().board(id), variant),
+            "kobold",
+          );
+        return prototypes.handOff({ split });
+      },
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
         this.options.onChange();
         return this.look(id);
       },
       addIdea: (idea) => parkIdea(this.options, idea),
-      addPage: (asked) =>
-        `${addPage({ ...this.options, store: this.options.store() }, id, asked)}\n\n${this.look(id)}`,
+      addPage: (asked) => {
+        before();
+        return `${addPage({ ...this.options, store: this.options.store() }, id, asked)}\n\n${this.look(id)}`;
+      },
       askExpert: (asked) => {
         this.expert.ask(id, asked);
         return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
       },
       ask: (asked) => this.asking.ask(id, asked),
-      wrap: (wrapped) => this.asking.wrap(id, wrapped),
-      result: (lines) => this.asking.result(id, lines),
-      ...cardTools({
-        ...this.options,
-        id,
-        act: (act) => this.act(id, act, "kobold").said,
-      }),
+      ...cardTools({ ...this.options, id, beforeAsk: before }),
     };
   }
 
@@ -291,6 +305,7 @@ export class ExplorationTalks {
       said,
       { did: news.words, tinker, expert },
       { making, notStarting },
+      spokenIn,
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...RIGHTS,

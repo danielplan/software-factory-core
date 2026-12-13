@@ -1,9 +1,13 @@
-// The kobold's board tools that sort out what is there rather than add to
-// it: mark the option the team picked, the prototype the team will build,
-// and put things under a topic (served with the others, board-tools.ts).
+// Doodle's board tools that sort out what is there rather than add to it
+// (served with the others, board-tools.ts): decide (record the team's
+// answer), remove, arrange (an arrow, a group, a point), and agree (the
+// prototype the team will build).
 
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { toolAnswer } from "../../mcp.ts";
+import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 
 export type BoardTool = {
@@ -15,20 +19,38 @@ export type BoardTool = {
 
 export const ARRANGE_TOOLS: BoardTool[] = [
   {
-    name: "choose_option",
+    name: "decide",
     description:
-      "Mark the option the team picked on a choice (its letter), or none to take it back. Use it when they decide; never write the decision into the choice's title.",
-    input: { id: z.string(), option: z.string().nullable() },
-    act: (a) => ({
-      act: "choose",
-      id: String(a.id),
-      option: typeof a.option === "string" ? a.option.toUpperCase() : null,
-    }),
+      "Record the team's answer to a choice, once they gave it in words: way (its letter; null takes it back), or for the other modes picked (letters ticked), scope ({A: now | later | not}), order (letters, first first) or value (a number).",
+    input: {
+      id: z.string(),
+      way: z.string().nullable().optional(),
+      picked: z.array(z.string()).optional(),
+      scope: z.record(z.string(), z.enum(["now", "later", "not"])).optional(),
+      order: z.array(z.string()).optional(),
+      value: z.number().nullable().optional(),
+    },
+    act: ({ id, way, ...answer }) => {
+      if (way !== undefined)
+        return {
+          act: "choose",
+          id: String(id),
+          option: typeof way === "string" ? way.toUpperCase() : null,
+        };
+      return { act: "answer", id: String(id), ...answer };
+    },
+  },
+  {
+    name: "remove",
+    description:
+      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built; not the agreed one (take that back with agree first).",
+    input: { id: z.string() },
+    act: (a) => ({ act: "remove", id: String(a.id) }),
   },
   {
     name: "agree",
     description:
-      "Mark the prototype the team will build (agreed: true), or take that back. Only a prototype is agreed, one at most, with one variant: name it (its letter), or the variant shown on the board is the one agreed.",
+      "Mark the prototype the team will build (agreed: true), or take that back. One at most, with one variant (its letter) when it has several.",
     input: {
       id: z.string(),
       agreed: z.boolean(),
@@ -43,15 +65,71 @@ export const ARRANGE_TOOLS: BoardTool[] = [
         : {}),
     }),
   },
-  {
-    name: "group_things",
-    description:
-      "Put things under one topic (a few words you choose, like “Sending the reminder”): the board draws them together in a named area. Group as topics appear, so the board stays tidy; renaming a group is grouping its things again with the new words. An empty title takes them out of their group.",
-    input: { title: z.string().max(40), ids: z.array(z.string()).min(1) },
-    act: (a) => ({
-      act: "group",
-      title: String(a.title),
-      ids: (a.ids as unknown[]).map(String),
-    }),
-  },
 ];
+
+// The act an arrange call is: exactly one of an arrow, a group or a point.
+type Arranged = {
+  arrow?: { from: string; to: string; label?: string; off?: boolean };
+  group?: { title: string; ids: string[] };
+  point?: string;
+};
+
+export function arrangeAct(
+  args: Arranged,
+  point?: (id: string) => string,
+): Act | string {
+  const given = [args.arrow, args.group, args.point].filter(
+    (one) => one !== undefined,
+  );
+  if (given.length !== 1)
+    throw new Refused("Give one of arrow, group or point.");
+  if (args.point !== undefined) {
+    if (!point) throw new Refused("Pointing is for talking to the team.");
+    return point(args.point);
+  }
+  if (args.group)
+    return { act: "group", title: args.group.title, ids: args.group.ids };
+  const arrow = args.arrow as NonNullable<Arranged["arrow"]>;
+  if (arrow.off) return { act: "unlink", from: arrow.from, to: arrow.to };
+  return {
+    act: "link",
+    from: arrow.from,
+    to: arrow.to,
+    label: arrow.label ?? "",
+  };
+}
+
+export function addArrangeTool(
+  server: McpServer,
+  on: { act: (act: Act) => string; point?: (id: string) => string },
+): void {
+  server.registerTool(
+    "arrange",
+    {
+      description:
+        "One of: arrow (from, to, a label of a word or two; off true takes it away), group (things under one topic title of a few words; an empty title ungroups; renaming is grouping again), point (the team's view moves to a thing you talk about).",
+      inputSchema: {
+        arrow: z
+          .object({
+            from: z.string(),
+            to: z.string(),
+            label: z.string().optional(),
+            off: z.boolean().optional(),
+          })
+          .optional(),
+        group: z
+          .object({
+            title: z.string().max(40),
+            ids: z.array(z.string()).min(1),
+          })
+          .optional(),
+        point: z.string().optional(),
+      },
+    },
+    (args) =>
+      toolAnswer(() => {
+        const done = arrangeAct(args, on.point);
+        return typeof done === "string" ? done : on.act(done);
+      }),
+  );
+}

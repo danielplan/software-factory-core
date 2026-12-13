@@ -28,8 +28,8 @@ import {
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
+import { refuseBadWays, refuseSecondOpen } from "./choice-rules.ts";
 import { recommendedOf } from "./option-words.ts";
-import { type ConceptAct, newConcept } from "./concepts.ts";
 import { type DrawingAct, drawingActed, newDrawing } from "./drawings.ts";
 
 // A new thing, arrowed from one on the board in the same step, and the
@@ -39,7 +39,6 @@ type From = { from?: string; label?: string; group?: string };
 export type Act =
   | ({ act: "note"; text: string } & From)
   | ({ act: "diagram"; title: string; diagram: string } & From)
-  | (ConceptAct & From)
   | (Extract<DrawingAct, { act: "drawing" }> & From)
   | Exclude<DrawingAct, { act: "drawing" }>
   | ({
@@ -124,6 +123,8 @@ function changed(board: Board, act: Change): Done {
     act.title
   )
     next.title = act.title.trim();
+  if (act.diagram && next.kind !== "diagram")
+    throw new Refused(`${act.id} is not a diagram.`);
   if (next.kind === "diagram" && act.diagram)
     next.diagram = checkBoxes(act.diagram);
   const now = next.kind === "choice" ? changedChoice(board, next, act) : next;
@@ -138,6 +139,7 @@ function changedChoice(
   act: Change,
 ): Thing {
   next.options = choiceOptions(board, next.options, act);
+  if (act.options || act.removeOptions) refuseBadWays(next.options);
   const points = act.points
     ? withPoints(next.options, act.points)
     : pointsFor(next.options, next.points ?? []);
@@ -155,7 +157,9 @@ function newChoice(
   act: Extract<Act, { act: "choice" }>,
   by: By,
 ): Thing {
+  refuseSecondOpen(board);
   const options = withOptions([], act.options);
+  refuseBadWays(options);
   const recommended = recommendedOf(options, act.recommended);
   const points = withPoints(options, act.points ?? []);
   return withExtras(
@@ -190,8 +194,6 @@ function theirs(board: Board, act: Act): void {
 
 export function applyAct(board: Board, act: Act, by: By): Done {
   if (by !== "person") theirs(board, act);
-  if (act.act === "concept")
-    return added(board, { ...newConcept(board, act), ...fresh(by) }, act);
   if (act.act === "drawing")
     return added(board, { ...newDrawing(board, act), ...fresh(by) }, act);
   if (act.act === "redraw" || act.act === "react")
@@ -201,7 +203,7 @@ export function applyAct(board: Board, act: Act, by: By): Done {
 
 function applied(
   board: Board,
-  act: Exclude<Act, { act: "concept" | "drawing" | "redraw" | "react" }>,
+  act: Exclude<Act, { act: "drawing" | "redraw" | "react" }>,
   by: By,
 ): Done {
   switch (act.act) {
