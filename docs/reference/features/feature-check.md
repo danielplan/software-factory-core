@@ -59,3 +59,16 @@ adds those settings only when it starts the product for the check
 `withCopyProducts`); the owner's app and the builder's own runs never get
 them. The check's prompt lists the stand-ins that run, and the Result says
 the answers were stand-ins. The kits' lessons say how a product makes one.
+
+## When no screen can be reached
+
+A check that has no address for the product cannot click anything: it says
+"couldn't test" and does not guess an address. Two things caused this on the
+card that made the check use the product
+([card 474](../../../runs/issue-474-feature-check-clicks-through-the-product.md)):
+a port the copy's page needs was held by a program from another folder (the
+owner's own dev page), so the page did not start; and the prompt named the
+server's command but no address. Keep: the prompt lists an address for every
+product the step has to click, and a product's stand-ins are declared before a
+card relies on them (Kobble's own `product.json` declares none yet, so a flow
+behind its AI answers or the code host is still "couldn't test").

@@ -126,3 +126,19 @@ and none was opened. No journeys were walked; no screenshots. The branch goes on
 as the owner decided: the step panel was not seen in a browser (the tests cover
 its content), and the live re-run on #469's branch waits for a card that
 declares `standIns` for Kobble's server.
+
+## Record learnings
+
+Written in `docs/reference/features/feature-check.md` ("When no screen can be
+reached"): a check with no address says "couldn't test"; why it happened here
+(port held by another folder's program, no server address in the prompt). The
+feature page, `factory.md`, `factory-folder.md` and the kits' lessons were
+written with the build.
+
+Later:
+
+- Kobble's own `product.json` declares no `standIns` (a switch for pretend AI
+  answers and a fake board in the demo server); then re-run the check on #469's
+  branch and click Hand off / Dismiss. The owner decided this is a later card.
+- Suggestion for the factory core (it is the core's own card, so nothing more
+  to carry): none beyond the above.
