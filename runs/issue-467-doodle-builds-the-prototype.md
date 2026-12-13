@@ -162,3 +162,7 @@ After every action: no console errors or warnings, no failed requests.
 ### Later
 
 - The demo's stand-in answer says "I'll build both ways" for any message; it does not react to "make the button green". That is the stand-in, not the product.
+
+## Refactor (again, after the checks)
+
+Nothing in the code changed since the first refactor review (the last two commits only add the feature checks to this run file). I looked again at the changed areas (the server's prototypes and coach folders, the dashboard's explorations extension): no file is over the 400-line limit, and the old Tinker data is still kept on purpose so old conversations read. No change made; no behaviour changed.
