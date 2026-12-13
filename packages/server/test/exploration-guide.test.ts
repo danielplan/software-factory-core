@@ -61,7 +61,7 @@ test("a spoken message carries the voice rules to Doodle, a typed one does not",
     assert.doesNotMatch(typed?.prompt ?? "", /Speak first, then draw/);
     assert.match(spoken?.prompt ?? "", /Speak first, then draw/);
   } finally {
-    factory.close();
+    await factory.close();
   }
 });
 
