@@ -1,5 +1,4 @@
-// The sidebar's kobolds: one row of faces in the team's order, Tinker a little
-// smaller after Doodle and always there. A working face breathes with a small
+// The sidebar's kobolds: one row of faces in the team's order, always there. A working face breathes with a small
 // green dot; a resting one is calm and a little faded. Pointing at a face (or
 // focusing it) says its name and its job in plain words, and a screen reader
 // hears the same; a click opens the team. A quiet line under the faces counts
@@ -66,7 +65,7 @@ export function KoboldGroup({
                 )}
               >
                 <KoboldHead
-                  size={member.id === "maker" ? 20 : 24}
+                  size={24}
                   hat={member.hat}
                   color={member.color}
                   className={cn(working && "motion-safe:animate-breathe")}

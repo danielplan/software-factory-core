@@ -91,21 +91,7 @@ const input = {
   keep: z.string().optional().describe("keep: the variant's letter."),
 };
 
-type Args = {
-  action: "start" | "variant" | "keep";
-  choice?: string | undefined;
-  way?: Way | undefined;
-  options?: string[] | undefined;
-  prototype?: string | undefined;
-  change?: string | undefined;
-  variant?: string | undefined;
-  bigger?: boolean | undefined;
-  opens?: string | undefined;
-  states?: string[] | undefined;
-  name?: string | undefined;
-  difference?: string | undefined;
-  keep?: string | undefined;
-};
+type Args = z.infer<z.ZodObject<typeof input>>;
 
 // What `start` is asked, from the tool's arguments: a choice or one way
 // (new), or the prototype (again); exactly one of them.

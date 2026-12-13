@@ -1,5 +1,5 @@
 // What the Expert did on the board for a point, as its steps tick off inside
-// the same card: "✓ Changed note “Orders”", "◌ Asking Tinker to change
+// the same card: "✓ Changed note “Orders”", "◌ Asking Doodle to change
 // prototype…". While it works, a last step says it is still going.
 
 import type { TFunction } from "i18next";

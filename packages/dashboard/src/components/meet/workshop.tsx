@@ -1,6 +1,6 @@
 // The "Your kobolds" panel as a little workshop of who they are, on the grey
 // ground. Sprocket on top, a bit bigger, looks after the team; below it
-// Sieve, Doodle, Tinker (Doodle's helper), Bolt and Mimic side by side. A
+// Sieve, Doodle, Bolt and Mimic side by side. A
 // kobold at work moves a little and says what it does now; a resting one
 // sleeps, eyes closed, breathing gently. A click opens its card. Nothing
 // moves when the computer asks for calm.
@@ -11,14 +11,14 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { KoboldHead } from "@/components/kobold-face";
-import { type Member, memberOf, type TeamId } from "@/lib/kobolds";
+import { type Member, memberOf, type KoboldId } from "@/lib/kobolds";
 import { closeTeam } from "@/lib/meet";
 import { isLit, isWorking, lineOf, type Now } from "@/lib/meet-view";
 import { cn } from "@/lib/utils";
 
 import { Figure } from "./figure";
 
-const STATIONS: TeamId[] = ["sorter", "explorer", "maker", "builder", "tester"];
+const STATIONS: KoboldId[] = ["sorter", "explorer", "builder", "tester"];
 
 // What the kobold does now, in the quiet grey of secondary text (no colour).
 function Now({
@@ -218,9 +218,9 @@ export function Workshop({
   now,
   last,
   focus,
-}: Readonly<{ now: Now; last: Now; focus: TeamId | null }>) {
-  const [picked, setPicked] = useState<TeamId | null>(null);
-  const toggle = (id: TeamId) => {
+}: Readonly<{ now: Now; last: Now; focus: KoboldId | null }>) {
+  const [picked, setPicked] = useState<KoboldId | null>(null);
+  const toggle = (id: KoboldId) => {
     setPicked((was) => (was === id ? null : id));
   };
   const card: ReactNode = picked && (

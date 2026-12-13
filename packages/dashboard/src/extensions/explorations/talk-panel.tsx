@@ -1,5 +1,5 @@
 // The conversation beside the canvas, a group chat of the team, the kobold
-// and Tinker, roomy as a chat: what was said (talk-messages.tsx), with
+// and Doodle, roomy as a chat: what was said (talk-messages.tsx), with
 // Doodle's quick questions (ask-widget.tsx), and a box to talk to the
 // kobold. It changes the board while it talks. The panel it
 // sits in: side-panel.tsx.

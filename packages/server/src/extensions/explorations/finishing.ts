@@ -119,10 +119,26 @@ async function finishOne(
   void keepScreen(on, exploration.id, key);
 }
 
+// What was made so far of the prototypes marked as being built that no turn
+// builds now (the factory was closed on meanwhile) is kept, as when a turn
+// is stopped: they are taken as being built, and finished.
+export function pickUpCutOff(
+  store: () => KobbleStore,
+  building: Map<string, Building>,
+  finish: (exploration: Exploration, turn: Turn) => unknown,
+): void {
+  for (const { exploration, keys } of cutOffBuilds(store, (id, key) =>
+    building.has(`${id}/${key}`),
+  )) {
+    for (const key of keys) building.set(`${exploration.id}/${key}`, {});
+    void finish(exploration, { said: CUT_OFF, problem: null });
+  }
+}
+
 // The open explorations' prototypes marked as being built that no turn
-// builds now (the factory was closed on meanwhile); none when the records
-// cannot be read: the factory starts all the same.
-export function cutOffBuilds(
+// builds now; none when the records cannot be read: the factory starts all
+// the same.
+function cutOffBuilds(
   store: () => KobbleStore,
   building: (exploration: string, key: string) => boolean,
 ): { exploration: Exploration; keys: string[] }[] {

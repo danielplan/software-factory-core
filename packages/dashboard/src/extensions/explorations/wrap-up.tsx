@@ -1,5 +1,5 @@
 // Where things stand, under Doodle's message once everything has settled
-// (Tinker done, the Expert has looked, nothing open): what is still open,
+// (Doodle done, the Expert has looked, nothing open): what is still open,
 // from the plan's unchecked points and the Expert's notes left, so nothing
 // gets lost; then what the team can do next: see it on the phone (the
 // board moves to the prototype, where its phone is), check the plan, or

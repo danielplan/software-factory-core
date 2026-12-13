@@ -22,7 +22,7 @@ export function builtAct(board: Board, variant?: string): Act | null {
   const made = board.things.filter((one) => one.kind === "prototype");
   const one = made.find((thing) => thing.agreed) ?? made.at(-1);
   if (!one) return null;
-  const several = one.kind === "prototype" && (one.variants?.length ?? 0) > 1;
+  const several = (one.variants?.length ?? 0) > 1;
   if (several && !variant && !one.variant)
     throw new Refused("Name the variant to build (variant).");
   return {

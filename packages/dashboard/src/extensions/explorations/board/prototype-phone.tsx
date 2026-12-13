@@ -1,7 +1,7 @@
 // A running prototype on the owner's phone: a button under its screen that
 // opens a QR code of the address the prototype's start command gave for a
 // phone on the same network (server/src/prototypes/mode.ts, phone). An
-// Expo app opens in Expo Go and changes there live while Tinker works; a web
+// Expo app opens in Expo Go and changes there live while Doodle works; a web
 // app opens in the phone's browser; a variant's box, that variant. Only
 // while it runs and says where.
 //

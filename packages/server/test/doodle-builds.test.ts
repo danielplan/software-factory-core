@@ -33,7 +33,7 @@ test("Doodle's session edits and runs commands only in the idea's copies, never 
     ...given,
     cwd: project,
     prompt: "Show me",
-    readOnly: given.readOnly ?? true,
+    readOnly: given.readOnly,
     onActivity: () => undefined,
   });
   // Edit and Write work in the copies' folder, and are refused in the

@@ -1,8 +1,8 @@
 // A prototype's versions as rows (an idea's changes, or the folded ideas',
-// newest first): when, what changed (what was asked, Tinker's own line),
+// newest first): when, what changed (what was asked, Doodle's own line),
 // its picture when one was taken, and the variants chosen over others. On
 // an earlier version: Go back to this (it is the prototype again, as a new
-// version on top, so nothing later is lost in the code; asked while Tinker
+// version on top, so nothing later is lost in the code; asked while Doodle
 // or a persona is on the prototype, it waits its turn).
 
 import type { TFunction } from "i18next";

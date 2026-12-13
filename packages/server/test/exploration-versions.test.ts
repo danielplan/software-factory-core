@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { applyAct } from "../src/extensions/explorations/board-acts.ts";
-import type { Claude, RunOptions } from "@software-factory/core";
 
 import {
   heardFrom,

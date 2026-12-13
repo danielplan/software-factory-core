@@ -1,5 +1,5 @@
 // What the team does now and did last: what the frame knows (Sprocket,
-// Doodle, Bolt) and what the extensions report (Tinker, Mimic, Sieve).
+// Doodle, Bolt) and what the extensions report (Mimic, Sieve).
 
 import { TEAM } from "@/lib/kobolds";
 import { useReports } from "@/lib/meet";

@@ -14,10 +14,6 @@ import {
   isLit,
   isWorking,
   lineOf,
-  madeLast,
-  makerNow,
-  makerTag,
-  minutesLeft,
   sorterLast,
   sorterNow,
   testerNow,
@@ -29,31 +25,6 @@ import { koboldsLast } from "../src/lib/shell-view.ts";
 // for each state, who is shown, who is lit, who works or rests.
 
 const en = messagesIn("en");
-const START = "2026-11-23T10:00:00Z";
-const at = (seconds: number) => Date.parse(START) + seconds * 1000;
-
-test("Tinker's tag says what it makes, about how long and that there is nothing to do", () => {
-  assert.equal(
-    makerTag({ version: "A", since: START }, at(10), en),
-    "Making variant A to try · about 3 min · nothing to do until it's ready",
-  );
-  assert.equal(
-    makerTag({ version: "B", since: START }, at(65), en),
-    "Making variant B to try · about 2 min · nothing to do until it's ready",
-  );
-});
-
-test("the estimate counts down from a typical three minutes and then says a little longer", () => {
-  assert.equal(minutesLeft(START, at(0)), 3);
-  assert.equal(minutesLeft(START, at(125)), 1);
-  assert.equal(minutesLeft(START, at(181)), 0);
-  assert.match(
-    makerTag({ version: "A", since: START }, at(400), en),
-    /a little longer/,
-  );
-  // Nobody knows when it began: the typical time.
-  assert.equal(minutesLeft(null, at(0)), 3);
-});
 
 test("Mimic's tag follows its test: waiting, living a day, lived", () => {
   assert.match(
@@ -80,15 +51,6 @@ test("Mimic's tag follows its test: waiting, living a day, lived", () => {
 });
 
 test("the live line of each kobold, and none when it rests", () => {
-  assert.equal(
-    makerNow({ version: "A", doing: "search" }, en),
-    "Version A: Looking for where this happens",
-  );
-  assert.equal(
-    makerNow({ version: "A", doing: null }, en),
-    "Version A: at work",
-  );
-  assert.equal(makerNow(null, en), null);
   assert.equal(testerNow([], en), null);
   assert.equal(testerNow(["Mia"], en), "Living a few days as Mia");
   assert.equal(testerNow(["Mia", "Omar"], en), "Testing with 2 personas");
@@ -100,10 +62,10 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(sorterLast(4, en), "4 new signals wait for you on Signals");
 });
 
-test("the row of faces has everybody, Tinker always there, right after Doodle", () => {
+test("the row of faces has everybody", () => {
   assert.deepEqual(
     TEAM.map((one) => one.id),
-    ["support", "explorer", "maker", "builder", "tester", "sorter"],
+    ["support", "explorer", "builder", "tester", "sorter"],
   );
 });
 
@@ -112,7 +74,6 @@ test("a working kobold's calm words name the job, never its steps", () => {
     {
       support: "Answering a question",
       explorer: "Reading: A map",
-      maker: "Version A: at work",
       builder: "Building card #9001: running tests",
       tester: "Living a few days as Mia",
       sorter: "Sorting 3 new signals",
@@ -123,7 +84,6 @@ test("a working kobold's calm words name the job, never its steps", () => {
   assert.deepEqual(jobs, {
     support: "Answering a question",
     explorer: "Exploring an idea",
-    maker: "Making a prototype",
     builder: "Building #9001",
     tester: "Testing with a persona",
     sorter: "Sorting signals",
@@ -164,15 +124,15 @@ test("the line under the faces counts who is at work", () => {
   assert.equal(atWorkLine({}, en), "All resting");
   assert.equal(atWorkLine(calmJobs({ builder: "x" }, 1, en), en), "1 at work");
   assert.equal(
-    atWorkLine(calmJobs({ builder: "x", maker: "y" }, 1, en), en),
+    atWorkLine(calmJobs({ builder: "x", tester: "y" }, 1, en), en),
     "2 at work",
   );
 });
 
 test("the kobold you came from is lit, and a kobold with a line works", () => {
-  assert.equal(isLit("maker", "maker"), true);
-  assert.equal(isLit("maker", "builder"), false);
-  assert.equal(isLit(null, "maker"), false);
+  assert.equal(isLit("tester", "tester"), true);
+  assert.equal(isLit("tester", "builder"), false);
+  assert.equal(isLit(null, "tester"), false);
   const now = { builder: "Building #4" };
   assert.equal(isWorking(now, "builder"), true);
   assert.equal(isWorking(now, "tester"), false);
@@ -210,21 +170,6 @@ test("what each kobold did last, where the page knows it", () => {
     exploredLast([{ title: "Bring it back" }], en),
     "Thought through “Bring it back”",
   );
-  assert.equal(madeLast([{ things: [] }], en), null);
-  assert.equal(
-    madeLast(
-      [
-        {
-          things: [
-            { id: "t1", kind: "idea", agreed: false, label: "x" },
-            { id: "t2", kind: "prototype", agreed: false, label: "Email" },
-          ],
-        },
-      ],
-      en,
-    ),
-    "Made prototype “Email”",
-  );
   assert.deepEqual(
     koboldsLast(work([card(2, "done")]), [{ title: "Basket" }], en),
     {
@@ -237,7 +182,6 @@ test("what each kobold did last, where the page knows it", () => {
 
 test("every line is written in all three languages", () => {
   const tags = [
-    (m: typeof en) => makerTag({ version: "A", since: START }, at(0), m),
     (m: typeof en) => calmJobs({ builder: "x" }, 5, m).builder ?? "",
     (m: typeof en) => calmJobs({ builder: "x" }, null, m).builder ?? "",
     (m: typeof en) => faceSays({ id: "tester", name: "Mimic" }, {}, m),
@@ -248,8 +192,6 @@ test("every line is written in all three languages", () => {
     (m: typeof en) =>
       testerTag({ status: "running", day: 1, days: 2 }, "Mia", m),
     (m: typeof en) => testerTag({ status: "done", day: 2, days: 2 }, "Mia", m),
-    (m: typeof en) => makerNow({ version: "A", doing: "search" }, m),
-    (m: typeof en) => makerNow({ version: "A", doing: null }, m),
     (m: typeof en) => testerNow(["Mia"], m),
     (m: typeof en) => testerNow(["Mia", "Omar"], m),
     (m: typeof en) => sorterLast(2, m),
@@ -278,7 +220,7 @@ test("every line is written in all three languages", () => {
     for (const member of TEAM)
       for (const part of ["roles", "jobs", "where"])
         assert.notEqual(
-          words(`meet.${part}.${member.id}` as "meet.roles.maker"),
+          words(`meet.${part}.${member.id}` as "meet.roles.tester"),
           `meet.${part}.${member.id}`,
           `${locale} ${part} ${member.id}`,
         );

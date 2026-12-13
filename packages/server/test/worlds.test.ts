@@ -292,11 +292,10 @@ test("the prototype's frame offers the situations by name, and one click starts 
         await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
       ).json()) as ExplorationPage;
     const before = (await page()).situations;
-    assert.deepEqual(before.names.map((one) => one.key).sort(), [
-      "everyday",
-      "first-visit",
-      "monthly-buyers",
-    ]);
+    assert.deepEqual(
+      before.names.map((one) => one.key).sort((a, b) => a.localeCompare(b)),
+      ["everyday", "first-visit", "monthly-buyers"],
+    );
     assert.ok(before.names.every((one) => one.name && one.about));
     assert.equal(before.current, before.names[0]?.key);
     const other = before.names[1]?.key ?? "";

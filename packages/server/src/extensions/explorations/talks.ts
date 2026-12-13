@@ -297,21 +297,29 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
-    // What Doodle built in this turn is committed and checked, whether the
-    // turn was answered, stopped or failed: what it made stays.
-    await this.maker?.finish(id, {
-      said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
-      problem: talk.problem,
-    });
-    // A change the Expert asked for that Doodle did not build is over.
-    this.does.prototypeDone(id, null, false);
-    this.asking.turnEnded(id, answered);
+    await this.turnOver(id, talk, answered);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
       this.expert.news.giveBack(id, expert);
     }
+  }
+
+  // What Doodle built in the turn is committed and checked, whether the turn
+  // was answered, stopped or failed: what it made stays. A change the Expert
+  // asked for that Doodle did not build is over.
+  private async turnOver(
+    id: string,
+    talk: Talk,
+    answered: boolean,
+  ): Promise<void> {
+    await this.maker?.finish(id, {
+      said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
+      problem: talk.problem,
+    });
+    this.does.prototypeDone(id, null, false);
+    this.asking.turnEnded(id, answered);
   }
 
   // The conversation about an exploration (its Stop, for one).

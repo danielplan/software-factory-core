@@ -28,8 +28,7 @@ import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import {
   type Building,
-  CUT_OFF,
-  cutOffBuilds,
+  pickUpCutOff,
   finishTurn,
 } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
@@ -299,17 +298,11 @@ export class ExplorationPrototypes {
     return done;
   }
 
-  // The prototypes marked as built that no turn builds now (the factory was
-  // closed on while Doodle built): what was made so far is kept, as when a
-  // turn is stopped. At start.
+  // The builds a closed factory cut off are finished. At start.
   pickUpCutOff(): void {
-    const { store } = this.options;
-    for (const { exploration, keys } of cutOffBuilds(store, (id, key) =>
-      this.building.has(`${id}/${key}`),
-    )) {
-      for (const key of keys) this.building.set(`${exploration.id}/${key}`, {});
-      void this.finish(exploration, { said: CUT_OFF, problem: null });
-    }
+    pickUpCutOff(this.options.store, this.building, (exploration, turn) =>
+      this.finish(exploration, turn),
+    );
   }
 
   private finishOn() {

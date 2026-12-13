@@ -135,6 +135,11 @@ test("the explorer's words keep the steps it took between them, in order", async
   held.report("Using draw (setup): The thank-you page");
   held.report("Reading src/pay.ts");
   held.report("Searching for “card”");
+  // Doodle building: a file changed, a command run.
+  held.report("Editing /Users/me/shop-prototypes/X-1/a/src/pay.tsx");
+  held.report("Running: Start the app");
+  held.report("Running the tests: pay.test.ts");
+  held.report("Running a command");
   held.write("A works.");
   held.end({ ok: true, text: "A works." });
   await turn;
@@ -148,6 +153,10 @@ test("the explorer's words keep the steps it took between them, in order", async
       "<!-- step: draw | The thank-you page -->",
       "<!-- step: read | src/pay.ts -->",
       "<!-- step: read | “card” -->",
+      "<!-- step: edit | a/src/pay.tsx -->",
+      "<!-- step: run | Start the app -->",
+      "<!-- step: run | pay.test.ts -->",
+      "<!-- step: run -->",
       "A works.",
     ].join("\n\n"),
   );
@@ -163,25 +172,6 @@ test("without kept steps, the answer is Claude Code's result as before", async (
   held.end({ ok: true, text: "Hello there." });
   await turn;
   assert.equal(talk.messages.at(-1)?.text, "Hello there.");
-});
-
-test("a turn the person did not start opens with what started it", async () => {
-  const held = reporting();
-  const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });
-  talk.keepSteps();
-  talk.opensWith("prototype_made");
-  const turn = talk.answer(
-    "(Not from the team: A is made.)",
-    undefined,
-    RIGHTS,
-  );
-  held.write("A is ready to try.");
-  held.end({ ok: true, text: "A is ready to try." });
-  await turn;
-  assert.equal(
-    talk.messages.at(-1)?.text,
-    "<!-- step: prototype_made -->\n\nA is ready to try.",
-  );
 });
 
 test("what the explorer does is sorted into a kind, drawing included, and never turned into words", async () => {

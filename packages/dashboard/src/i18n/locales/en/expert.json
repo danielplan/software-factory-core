@@ -93,9 +93,9 @@
       "doing": "Unlinking {{name}}…"
     },
     "prototype": {
-      "done": "Tinker changed the prototype “{{name}}”",
-      "doing": "Tinker is changing the prototype “{{name}}”…",
-      "failed": "Tinker could not change the prototype “{{name}}”"
+      "done": "Doodle changed the prototype “{{name}}”",
+      "doing": "Doodle is changing the prototype “{{name}}”…",
+      "failed": "Doodle could not change the prototype “{{name}}”"
     }
   },
   "kindName": {

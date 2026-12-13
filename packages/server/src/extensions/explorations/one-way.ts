@@ -18,7 +18,7 @@ import {
 // One way, without a choice (decision 0064): when there is one obvious way,
 // the prototype is that way alone, its one variant, with no choice drawn and
 // no arrow into it. Another idea next to it is a variant added later
-// (change_prototype with newIdea), still without a choice.
+// (the prototype tool's variant), still without a choice.
 export function wayPrototype(
   board: Board,
   exploration: string,
@@ -28,7 +28,7 @@ export function wayPrototype(
   const ongoing = explorationPrototype(board);
   if (ongoing)
     throw new Refused(
-      `This exploration has prototype ${ongoing.key} already: change it, or add the other way next to it as a new idea (change_prototype with newIdea).`,
+      `This exploration has prototype ${ongoing.key} already: change it, or add the other way next to it as a variant (the prototype tool, variant).`,
     );
   const key = freeKey(board, "A");
   const name = way.name.trim();

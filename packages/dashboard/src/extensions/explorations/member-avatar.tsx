@@ -1,4 +1,4 @@
-// A member's face beside its message in the group chat (Tinker, the
+// A member's face beside its message in the group chat (the
 // Expert): shadcn's MessageAvatar, at the top of the message.
 
 import type { ReactNode } from "react";

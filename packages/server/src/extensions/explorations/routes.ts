@@ -72,6 +72,16 @@ export type ExplorationsOptions = {
   // made prototype photographed (the web and Playwright, but in tests).
 } & PageReading;
 
+// A button: done, then the page is told.
+const buttonOf =
+  (onChange: () => void) =>
+  (act: (body: unknown) => unknown): Route =>
+  async (body) => {
+    const answer = await act(body);
+    onChange();
+    return answer ?? {};
+  };
+
 export function servedExplorations(options: ExplorationsOptions) {
   const { store } = options;
   const worlds = new ExplorationWorlds(options);
@@ -97,14 +107,7 @@ export function servedExplorations(options: ExplorationsOptions) {
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // The variant the team works on alone is kept after a while.
   const worked = keepWorkedVariants(options, prototypes, talks);
-  // A button: done, then the page is told.
-  const button =
-    (act: (body: unknown) => unknown): Route =>
-    async (body) => {
-      const answer = await act(body);
-      options.onChange();
-      return answer ?? {};
-    };
+  const button = buttonOf(options.onChange);
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {

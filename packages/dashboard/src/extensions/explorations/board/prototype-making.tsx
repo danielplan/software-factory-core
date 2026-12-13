@@ -1,6 +1,6 @@
-// A prototype while Tinker makes it, before it runs: its page drawing
-// itself piece by piece with a light sweeping over it, and Tinker hopping
-// at its work. What Tinker does is its own message in the chat. Once it
+// A prototype while Doodle builds it, before it runs: its page drawing
+// itself piece by piece with a light sweeping over it, and Doodle hopping
+// at its work. What Doodle does is its own message in the chat. Once it
 // runs, the live screen shows instead. Motion only when the computer
 // allows it.
 
@@ -8,7 +8,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
-import { MAKER } from "@/lib/kobolds";
+import { memberOf } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
 import { frameClass, useScreenFrame } from "./screen-kind";
@@ -59,6 +59,7 @@ export function useNow(): number {
 
 function Page() {
   const frame = useScreenFrame();
+  const doodle = memberOf("explorer");
   return (
     <div
       className={cn(
@@ -86,10 +87,10 @@ function Page() {
       <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent motion-safe:animate-sweep" />
       <div className="absolute right-3 bottom-2">
         {/* It stops hopping under the pointer, and the area to click is big. */}
-        <div className="group/tinker -m-3 p-3">
-          <div className="relative motion-safe:animate-hop motion-safe:group-hover/tinker:animate-none">
-            <Face id="maker" className="-m-2 p-2">
-              <KoboldHead size={34} hat={MAKER.hat} color={MAKER.color} />
+        <div className="group/doodle -m-3 p-3">
+          <div className="relative motion-safe:animate-hop motion-safe:group-hover/doodle:animate-none">
+            <Face id="explorer" className="-m-2 p-2">
+              <KoboldHead size={34} hat={doodle.hat} color={doodle.color} />
             </Face>
             {SPARKS.map((spark) => (
               <span
@@ -111,8 +112,8 @@ function Page() {
   );
 }
 
-// Before it runs: its page drawing itself, with Tinker at work. What
-// Tinker does, and for how long, is its own message in the chat.
+// Before it runs: its page drawing itself, with Doodle at work. What
+// Doodle does, and for how long, is its own message in the chat.
 export function Making() {
   return <Page />;
 }

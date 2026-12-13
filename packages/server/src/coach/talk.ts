@@ -28,6 +28,9 @@ import {
   writeCard,
 } from "./map.ts";
 import { KeptSteps, SHOWN, toolOf } from "./kept-steps.ts";
+import type { TurnRights } from "./turn-rights.ts";
+
+export type { TurnRights };
 import { COACH_HEADER } from "./setup-tools.ts";
 
 // The coach's own tools, in plain words for the owner.
@@ -45,21 +48,6 @@ const TOOL_LINES: Record<string, string> = {
 // reading or searching (1), and draws when it uses its drawing tool (2). A
 // step is reached by a report, never by time.
 export type Step = Stage;
-
-// What a turn may do: its tools, what it may not touch, its instructions,
-// and more MCP servers beside its own (a browser).
-export type TurnRights = Pick<
-  RunOptions,
-  | "readOnly"
-  | "tools"
-  | "deny"
-  | "instructions"
-  | "alsoMcp"
-  | "editFolder"
-  | "model"
-  | "effort"
-  | "timeLimitMs"
->;
 
 export class Talk {
   readonly token = randomUUID();
@@ -135,11 +123,6 @@ export class Talk {
   // The coach's words keep the steps it takes between them.
   keepSteps(): void {
     this.kept = new KeptSteps();
-  }
-
-  // The next turn's words start with what started it (a step).
-  opensWith(step: string): void {
-    this.kept?.opensWith(step);
   }
 
   // Where the server answers the coach's tools, once it listens.

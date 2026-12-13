@@ -1,6 +1,6 @@
 // A prototype's screen on the board, always the same size: the live app
 // while it runs (on its branch, on the page the change is on, with the
-// variant and data asked for in its address), Tinker at work before it
+// variant and data asked for in its address), Doodle at work before it
 // runs, or a sketch (its newest picture, when there is one) with Start in
 // its middle.
 

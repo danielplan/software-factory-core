@@ -12,7 +12,7 @@ import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
-import { keptIn, type Way } from "./deeper.ts";
+import { keptIn } from "./deeper.ts";
 import {
   asAt,
   choiceNote,
