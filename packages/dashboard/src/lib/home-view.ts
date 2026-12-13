@@ -67,7 +67,7 @@ export function waitingOf(
       title: row.title,
       about: row.line ?? "",
       number: null,
-      href: `#explore/${encodeURIComponent(row.id)}`,
+      href: `/explore/${encodeURIComponent(row.id)}`,
       outside: false,
     }));
   const sort: WaitingItem[] =
@@ -79,7 +79,7 @@ export function waitingOf(
             title: m("home.newSignals", { count: input.fresh }),
             about: input.signals[0]?.text ?? "",
             number: null,
-            href: "#signals",
+            href: "/signals",
             outside: false,
           },
         ]
@@ -100,7 +100,7 @@ function answersOf(
     title,
     about,
     number: `#${String(number)}`,
-    href: "#build",
+    href: "/build",
     outside: false,
   });
   return [
@@ -168,7 +168,7 @@ export function loopOf(
                 ? m("home.stages.pieces", { count: pieces })
                 : place.by,
             items: [],
-            href: "#extensions",
+            href: "/extensions",
           },
         ];
   });
@@ -190,7 +190,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: input.fresh,
       says: m("home.stages.newSignals"),
       items: two(input.signals.map((signal) => signal.text)),
-      href: "#signals",
+      href: "/signals",
     },
     {
       id: "explore",
@@ -198,7 +198,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: input.exploring.length,
       says: m("home.stages.exploring"),
       items: two(input.exploring.map((row) => row.title)),
-      href: "#explore",
+      href: "/explore",
     },
     {
       id: "build",
@@ -209,7 +209,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
           ? m("home.stages.toBuildAndReview", { review: review.length })
           : m("home.stages.toBuild"),
       items: two([...review, ...building].map((card) => card.title)),
-      href: "#build",
+      href: "/build",
     },
     {
       id: "done",
@@ -217,7 +217,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: done.length,
       says: m("home.stages.merged"),
       items: two(done.map((card) => card.title)),
-      href: "#build",
+      href: "/build",
     },
   ];
 }

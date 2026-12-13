@@ -47,7 +47,8 @@ test("personas: listed with their signals, one with all of theirs, a new one", a
       ],
     );
     const none = await fetch(`${factory.base}/api/kobble/persona?id=zoe`);
-    assert.equal(none.status, 409);
+    // What is gone is "not found", so the page says there is no page.
+    assert.equal(none.status, 404);
 
     const added = await factory.press("/api/kobble/personas", {
       name: "Gift Buyer",

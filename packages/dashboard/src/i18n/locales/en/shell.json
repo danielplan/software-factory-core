@@ -59,6 +59,12 @@
   "closed": "The factory's window seems closed. Start it again with software-factory.",
   "opening": "Opening the factory…",
   "misfit": "Something in the factory's files does not fit",
+  "noPage": {
+    "title": "There's no page at {{address}}",
+    "extension": "The extension that brought this page is gone.",
+    "link": "The link may be wrong.",
+    "home": "Go to Home"
+  },
   "unexpected": "The factory answered something this page cannot read. Is the factory up to date?",
   "olderFactory": "The factory still runs an older Kobble than this page ({{page}}): start the factory again to finish the update.",
   "olderFactoryNamed": "The factory still runs Kobble {{factory}}, this page is {{page}}: start the factory again to finish the update.",

@@ -6,8 +6,8 @@
 
 ## Settings
 
-Settings (`#settings`) is about the factory itself. Its sections are in six
-tabs, one shown at a time, each at its own address (`#settings/<tab>`):
+Settings (`/settings`) is about the factory itself. Its sections are in six
+tabs, one shown at a time, each at its own address (`/settings/<tab>`):
 
 | Tab           | What is in it                                                                                                                                  |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

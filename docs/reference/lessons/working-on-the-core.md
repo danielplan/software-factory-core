@@ -28,7 +28,7 @@
   team reads is in the notes of each GitHub release, drafted at release
   ([decision 0016](../../decisions/0016-release-notes-on-github-releases.md)).
 - **A link in a guide can be read as a heading.** Sprocket's guide wrote the
-  Marketplace's address as a Markdown link (`#extensions`), and the docs
+  Marketplace's address as a Markdown link (`/extensions`), and the docs
   check looked for a heading with that name. Keep: addresses inside the page
   are written in backticks in guides.
 - **One feature reaching into another ties them together.** The page's areas

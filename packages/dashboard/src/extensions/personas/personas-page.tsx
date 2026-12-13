@@ -2,7 +2,7 @@
 // with their kobold, where they are, whether someone on the team added them
 // or they were found in how the app is used, and how many signals came from
 // them. New persona asks the support kobold, who adds one with the team. A
-// persona's page (#personas/<id>) shows who they are and the signals from
+// persona's page (/personas/<id>) shows who they are and the signals from
 // real customers like them. Testing sends them into the app.
 
 import { Link } from "react-router";
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { Face, KobblePersonaPage, PersonaRow } from "@/api/client";
 import { PersonaFace } from "@/components/kobold-face";
 import { PersonaTile } from "@/components/persona-tile";
+import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { personaPath } from "@/lib/routes";
@@ -130,10 +131,11 @@ function PersonaCard({ persona }: Readonly<{ persona: PersonaRow }>) {
 
 function PersonaView({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
-  const { data, problem } = useRead(
+  const { data, problem, missing } = useRead(
     `/api/kobble/persona?id=${encodeURIComponent(id)}`,
     personaPageSchema,
   );
+  if (missing) return <NoPage />;
   return (
     <div>
       <Link

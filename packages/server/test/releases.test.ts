@@ -438,7 +438,7 @@ test("without a connected repository the Settings message comes back", async () 
   assert.ok(!view.connected);
   assert.match(
     view.problem,
-    /Connect one in \[Settings\]\(#settings\), under Where work is tracked\./,
+    /Connect one in \[Settings\]\(\/settings\), under Where work is tracked\./,
   );
   await assert.rejects(post("1.0.0"), /Connect one in \[Settings\]/);
 });

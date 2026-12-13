@@ -1,6 +1,18 @@
 // A request the server will not do, with why in plain words (answered 409).
 export class Refused extends Error {}
 
+// What was asked for is not there (an exploration, a persona or a test that
+// is gone): refused like any request, answered 404, so the page can say
+// "there's no page here" and not show a problem.
+export class NotFound extends Refused {}
+
+// How the server answers a request that threw: 404 for what is gone, 409
+// for a refusal, 500 for anything else.
+export function statusOf(error: unknown): 404 | 409 | 500 {
+  if (error instanceof NotFound) return 404;
+  return error instanceof Refused ? 409 : 500;
+}
+
 // The code host refused because the account asked too much for now (its
 // hourly limit): asked again only after `until`, when known.
 export class OverLimit extends Refused {

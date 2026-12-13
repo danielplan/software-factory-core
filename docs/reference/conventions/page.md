@@ -51,13 +51,21 @@ promises, folders, extra libraries and what still differs from the kit.
   something else changed (`packages/server/src/app/activity.ts`). A trace
   that is a rolling window keeps each row under a key of its own, so a new
   step adds a row at the end and nothing else moves (`src/lib/trace-rows.ts`).
-- **Addresses:** each page has its address after the # (`#/explore/X-1`),
-  routed by React Router's hash router in `src/app/router.tsx`. A link is a
-  `<Link to="/<page>">`, a move after something is done is `useNavigate()`;
-  the address is never written by hand (lint fails on `location.hash =` and
-  `href="#…"`). An address the server sends (`#explore/X-1`) goes through
-  `pathOf` first. An old address is listed in `MOVED` (`src/lib/routes.ts`)
-  and leads to its new page.
+- **Addresses:** each page has a normal address (`/explore/X-1`), routed by
+  React Router's browser history in `src/app/router.tsx`; typing, pasting,
+  reload, back and forward all land on it. The server sends the page for any
+  address that is not `/api` or a file (`sendFile` in `server/src/app/server.ts`),
+  and the page decides whether it knows the address (`placeOf`, `placeShown`
+  in `src/lib/routes.ts`). A link is a `<Link to="/<page>">` (a link in
+  Markdown text that starts with `/` is one too), a move after something is
+  done is `useNavigate()`; the address is never written by hand (lint fails on
+  `location.hash =` and `href="#…"`). An address the server sends
+  (`/explore/X-1`) is used as it is. An address no page knows, the page of an
+  extension that is removed, or a known page whose thing is gone (the server
+  answers 404 with `NotFound`, `missing` in `useRead`) shows the no-page
+  screen (`components/layout/no-page.tsx`) with Go to Home. An old address
+  with a # (`/#/explore/X-1`) is not forwarded: the browser asks for `/` and
+  Home opens.
 - **The look:** the variables and pieces in [the design system](../design-system.md);
   every button has an icon; every state holds.
 - **One library per job,** the one the kit's table or the blueprint names;

@@ -30,7 +30,7 @@ export function testPrototype(
     throw new Refused("Testing needs a persona: this exploration has none.");
   if (!testing)
     throw new Refused(
-      "Testing is not installed: install it in the Marketplace (#extensions) to test a prototype.",
+      "Testing is not installed: install it in the Marketplace (/extensions) to test a prototype.",
     );
   if (making(exploration.id, key))
     throw new Refused(

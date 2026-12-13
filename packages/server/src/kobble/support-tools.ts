@@ -21,7 +21,7 @@ export type SupportTools = {
   token: string;
   // The plugs of the extensions installed now.
   plugs: SupportPlug[];
-  // Takes the person to a place in Kobble (#explore/X-3).
+  // Takes the person to a place in Kobble (/explore/X-3).
   go: (to: string) => void;
   // Brings an exploration into Sprocket's window: the person plans it there
   // with Doodle.
@@ -45,13 +45,13 @@ const OWN_PAGES = [
 const SHOWN_PAGES = ["home", "system", "extensions", "settings"];
 
 // A place in Kobble: one of its pages (Kobble's own, or one an installed
-// extension brings), or something open in it (#explore/X-3).
+// extension brings), or something open in it (/explore/X-3).
 export function placeIn(to: string, pages: string[]): string {
   const place = to.trim();
-  const page = /^#([a-z-]+)(\/[\w.~%/-]*)?$/.exec(place)?.[1];
+  const page = /^\/([a-z-]+)(\/[\w.~%/-]*)?$/.exec(place)?.[1];
   if (!page || ![...OWN_PAGES, ...pages].includes(page))
     throw new Refused(
-      `“${to}” is not a place in Kobble now: say a page that is there, like #home or #settings, or #explore/<id> while Explorations is installed.`,
+      `“${to}” is not a place in Kobble now: say a page that is there, like /home or /settings, or /explore/<id> while Explorations is installed.`,
     );
   return place;
 }
@@ -60,13 +60,17 @@ function serverFor(on: SupportTools): McpServer {
   const server = new McpServer({ name: "support", version: "1.0.0" });
   const pages = on.plugs.flatMap((plug) => plug.pages);
   const listed = [...SHOWN_PAGES, ...pages]
-    .map((page) => "#" + page)
+    .map((page) => "/" + page)
     .join(", ");
   server.registerTool(
     "go_to",
     {
-      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (#explore/X-3, #personas/ana).`,
-      inputSchema: { place: z.string().describe("The address, with its #.") },
+      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (/explore/X-3, /personas/ana).`,
+      inputSchema: {
+        place: z
+          .string()
+          .describe("The address, with its / first: /settings, /explore/X-3."),
+      },
     },
     (args) =>
       toolAnswer(() => {

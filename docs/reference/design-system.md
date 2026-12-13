@@ -51,7 +51,7 @@ grey, and a small **Change** link turns it into a field.
 
 A page with several sections that do not belong together (Settings) shows
 them as tabs at the side, one at a time, each at its own address
-(`#settings/updates`); on a phone the tabs wrap above it. The chosen tab is
+(`/settings/updates`); on a phone the tabs wrap above it. The chosen tab is
 white, like a card on the ground, with the chosen sidebar page's dark text
 and its icon in colour; the others are plain grey text with a grey icon.
 

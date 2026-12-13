@@ -7,7 +7,7 @@ import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { TestRuns } from "./runs.ts";
 
-const GUIDE = `**Testing** (\`#testing\`): a persona lives a few days in the app, the way a customer would, and what they run into comes back as signals. Mimic, the tester, writes their story (who they are, how they work without the app, what they bring) and their days, then lives them through a browser on this computer, never the live app. A test: say back who it is for, and once they agree, \`start_test\` has Mimic write the story and the days and sends the persona off; it takes them to the test.`;
+const GUIDE = `**Testing** (\`/testing\`): a persona lives a few days in the app, the way a customer would, and what they run into comes back as signals. Mimic, the tester, writes their story (who they are, how they work without the app, what they bring) and their days, then lives them through a browser on this computer, never the live app. A test: say back who it is for, and once they agree, \`start_test\` has Mimic write the story and the days and sends the persona off; it takes them to the test.`;
 
 export function testingPlug(on: {
   personas: () => PersonasPlug | null;
@@ -34,7 +34,7 @@ export function testingPlug(on: {
           on.changed("tests");
           return {
             said: `Sent ${on.personas()?.get(persona)?.name ?? persona} off: ${test.title}.`,
-            to: `#testing/${test.id}`,
+            to: `/testing/${test.id}`,
           };
         },
       }),

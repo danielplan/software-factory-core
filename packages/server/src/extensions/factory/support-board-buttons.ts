@@ -23,7 +23,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber },
     asks: false,
     did: (_a, { number }) => `Pausing ${card(number)}.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "resume_card",
@@ -32,7 +32,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber },
     asks: false,
     did: (_a, { number }) => `${card(number)} goes on.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "back_to_todo",
@@ -42,7 +42,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `${card(number)} is back in To do.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "take_back_card",
@@ -52,7 +52,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `Took ${card(number)} back; it is in To do.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "close_card",
@@ -63,7 +63,7 @@ export const BOARD_BUTTONS = [
     asks: true,
     did: (_a, args) =>
       `Closed ${card(args.number)} as ${args.why === "done" ? "already done" : "not needed"}.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "merge_card",
@@ -76,7 +76,7 @@ export const BOARD_BUTTONS = [
       merged(answer)
         ? `Merged ${card(number)}.`
         : `${card(number)} clashes with main: back in To do, the builder settles it and merges.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "resolve_conflict",
@@ -86,7 +86,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `${card(number)} goes back to settle the clash.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "ask_for_change",
@@ -96,7 +96,7 @@ export const BOARD_BUTTONS = [
     input: { number: cardNumber, text: z.string().min(1) },
     asks: true,
     did: (_a, { number }) => `Asked for the change on ${card(number)}.`,
-    to: "#build",
+    to: "/build",
   }),
   button({
     name: "set_card_type",

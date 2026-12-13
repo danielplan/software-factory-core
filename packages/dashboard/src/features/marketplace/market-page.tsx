@@ -32,7 +32,7 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-// The tab the address opens (#extensions/connections), or the first.
+// The tab the address opens (/extensions/connections), or the first.
 const tabOf = (open: string | null): TabId =>
   TABS.find((one) => one.id === open)?.id ?? "extensions";
 

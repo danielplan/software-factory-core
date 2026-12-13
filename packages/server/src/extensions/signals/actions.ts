@@ -128,7 +128,7 @@ export function exploreSignal(
   const signal = fresh(store, id);
   if (!ideas)
     throw new Refused(
-      "Explorations is not installed: install it in the Marketplace (#extensions) to explore a signal.",
+      "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
     );
   const exploration = ideas.hear(signal);
   const explored = store.put("signals", {
@@ -151,7 +151,7 @@ export function exploreSignals(
   const signals = ids.map((id) => fresh(store, id));
   if (!ideas)
     throw new Refused(
-      "Explorations is not installed: install it in the Marketplace (#extensions) to explore a signal.",
+      "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
     );
   const open = ideas
     .all()

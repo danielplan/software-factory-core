@@ -29,7 +29,7 @@ Each finding says where it belongs, and goes there:
   the team's waits for **Send to Kobble**.
 - **Not sure**: it waits, with both buttons.
 
-The page (`#retrospectives`) shows when it last looked, **Look back now**,
+The page (`/retrospectives`) shows when it last looked, **Look back now**,
 the switch, the findings to look at (where each belongs, what happened, why
 it belongs there, and the lines from the trace, folded), what was sent with
 its link, and what was dismissed (with **Bring back**).

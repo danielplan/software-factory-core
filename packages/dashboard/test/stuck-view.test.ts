@@ -93,7 +93,7 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
     title: "Pay by bank transfer",
     about: "The checks stayed red after three tries.",
     number: "#214",
-    href: "#build",
+    href: "/build",
     outside: false,
   });
 });

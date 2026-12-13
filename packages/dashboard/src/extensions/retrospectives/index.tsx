@@ -1,4 +1,4 @@
-// Retrospectives on the page: its page (#retrospectives), what the look back
+// Retrospectives on the page: its page (/retrospectives), what the look back
 // at each built card found. The app mounts it only while Retrospectives is
 // installed.
 

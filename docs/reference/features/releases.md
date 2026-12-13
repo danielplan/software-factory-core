@@ -6,7 +6,7 @@
 
 ## What it does
 
-The Releases page (`#releases`) turns everything merged since the last
+The Releases page (`/releases`) turns everything merged since the last
 release into a numbered release of the product, in one click. A release is
 GitHub's own: a tag `v<x.y.z>` on the main branch's latest commit and a
 GitHub release on it with the notes. Nothing is stored in the factory's

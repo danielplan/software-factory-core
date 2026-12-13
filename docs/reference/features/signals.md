@@ -7,7 +7,7 @@
 ## What it does
 
 A signal is one thing heard: a bug, an idea or a question, in the words of
-whoever said it. The Signals page (`#signals`) lists them in one list, each
+whoever said it. The Signals page (`/signals`) lists them in one list, each
 with its source and type.
 
 Signals come from:
@@ -98,7 +98,7 @@ matches the feedback board's posts to personas.
 
 ## What the team does with one signal
 
-A signal's own address (`#signals/<id>`), and the feedback board's posts
+A signal's own address (`/signals/<id>`), and the feedback board's posts
 (the filter above the list), show the list with the one picked beside it.
 
 - **Fix:** first a popup where Bolt, the builder, takes a quick read-only

@@ -6,7 +6,7 @@
 
 ## What it does
 
-The Marketplace (`#extensions`) shows what the factory can do and the
+The Marketplace (`/extensions`) shows what the factory can do and the
 services it works with, in three tabs:
 
 - **Extensions:** Kobble's own and the team's own ("Made by your team"),
@@ -56,7 +56,7 @@ It can bring:
   part some text or a list (written there, or kept in a JSON file in its
   folder and read each time it is shown). Kobble's page draws them with its
   own components, so they look like Kobble's own: pages show in the sidebar
-  under Your team (`#team/<id>`), blocks on Home;
+  under Your team (`/team/<id>`), blocks on Home;
 - **stages**, placed by naming the stages they come `after` and `before`,
   with named **checks** a card passes before it moves on;
 - **guides** for the builder (`"agent": "builder"`) or Sprocket

@@ -1,4 +1,4 @@
-// The Factory on the page: its board (#build) with the count of agreed
+// The Factory on the page: its board (/build) with the count of agreed
 // work not done yet in the sidebar, and its blocks on Home: the product in
 // a line, what waits, the loop and the reviews; in Settings › Connections,
 // the keys the products need. Factory is always

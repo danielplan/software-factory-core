@@ -59,7 +59,15 @@ import { compareVersions, CORE_VERSION } from "../../../core/src/version.ts";
 // The server answers buttons only from its own page, which says so.
 const PAGE_HEADER = "x-software-factory";
 
-export class RequestProblem extends Error {}
+// The factory answered, but not with what was asked for; `missing` when
+// what was asked for is not there (an exploration or a persona that is gone).
+export class RequestProblem extends Error {
+  readonly missing: boolean;
+  constructor(message: string, missing = false) {
+    super(message);
+    this.missing = missing;
+  }
+}
 
 async function answerOf<T>(response: Response): Promise<T> {
   const body = (await response.json().catch(() => ({}))) as unknown;
@@ -67,6 +75,7 @@ async function answerOf<T>(response: Response): Promise<T> {
     const error = (body as { error?: unknown }).error;
     throw new RequestProblem(
       typeof error === "string" ? error : i18n.t("shell.noAnswer"),
+      response.status === 404,
     );
   }
   return body as T;
