@@ -166,3 +166,28 @@ After every action: no console errors or warnings, no failed requests.
 ## Refactor (again, after the checks)
 
 Nothing in the code changed since the first refactor review (the last two commits only add the feature checks to this run file). I looked again at the changed areas (the server's prototypes and coach folders, the dashboard's explorations extension): no file is over the 400-line limit, and the old Tinker data is still kept on purpose so old conversations read. No change made; no behaviour changed.
+
+## Feature check, third time (result)
+
+**It holds up, and its main flow was clicked through to the end.**
+
+This time the page ran at http://127.0.0.1:5173/ (started by the factory) with its server behind it. Doodle there is the demo's stand-in, not a real Claude.
+
+### Journeys
+
+1. **A person wants to see a prototype of an idea.** Steps: Explorations, open "One invoice a month for businesses", send "Show me how it looks, build the prototype". Happened: Doodle started at once in the same chat ("Thinking it through"), the message box stayed usable and Send became Stop. No "Passed on to Tinker", no Tinker message. ![Doodle working](factory/runs/issue-467-chat.png)
+2. **A person wants to steer while Doodle works.** Steps: while it ran, sent "make the button green". Happened: shown as sent in the chat (`POST /explorations/say` 200); Doodle's steps ("Built the prototype", "Starting a prototype") show in its own message while the two prototypes appear on the board. ![steering](factory/runs/issue-467-steer.png)
+3. **A person wants the prototype in another situation.** Steps: on prototype A's frame, clicked "A first visit". Happened: `POST /explorations/situation` 200; the pick is shown as chosen on both prototypes, the situations are listed by name. ![situation](factory/runs/issue-467-situation.png)
+4. **A person wants to stop and come back.** Steps: pressed Stop, reloaded the page. Happened: the run ended, the step and both prototypes stayed, the chosen situation survived the reload, the box is usable; the demo project has no app, so each frame says Doodle could not start it, with "Try again". ![after Stop and reload](factory/runs/issue-467-stopped.png)
+
+The catalogue has the situation words in English, Italian and German; no "Tinker" word is left in any locale. Only English was looked at on screen.
+
+### Not checked
+
+- With a real Claude: "make the button green" changing real code within seconds; Claude Code's Edit/Write/Bash rules refusing the product's main checkout. The owner tries these with their key.
+- A running prototype app under the situation switch (the demo project cannot start one).
+- Italian and German looked at on screen.
+
+### Noticed
+
+- The browser console shows a React error on every page: a button inside a button in the Sprocket "Ask anything" bar (the Face's "Meet Sprocket and the team" button inside the ask button). It is not in this card's changes.
