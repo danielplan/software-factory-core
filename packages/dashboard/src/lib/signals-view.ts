@@ -137,6 +137,19 @@ export function statusWords(
     : m("words.status.dismissed");
 }
 
+// What a signal from an issue in the board's Backlog says: the issue's
+// title, then its text under it; none for any other signal.
+export function issueWords(
+  signal: Pick<SignalRow, "issue" | "text">,
+): { title: string; text: string } | null {
+  if (!signal.issue) return null;
+  const { title } = signal.issue;
+  const text = signal.text.startsWith(title)
+    ? signal.text.slice(title.length).trim()
+    : signal.text;
+  return { title, text };
+}
+
 // A test running or waiting, in a few words: the moment it is at.
 export function testWords(
   test: Pick<TestNow, "status" | "doing">,

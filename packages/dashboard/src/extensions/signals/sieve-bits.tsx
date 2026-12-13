@@ -65,19 +65,6 @@ export function BacklogFrom({
   );
 }
 
-// An issue from the Backlog says its title, then its text under it.
-export function issueWords(signal: SignalRow): {
-  title: string;
-  text: string;
-} | null {
-  if (!signal.issue) return null;
-  const { title } = signal.issue;
-  const text = signal.text.startsWith(title)
-    ? signal.text.slice(title.length).trim()
-    : signal.text;
-  return { title, text };
-}
-
 const ICONS: Record<string, ReactNode> = {
   handoff: (
     <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />

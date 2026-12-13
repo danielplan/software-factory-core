@@ -7,11 +7,10 @@
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
-import { agoOf, stepWords, whoOf } from "@/lib/signals-view";
+import { agoOf, issueWords, stepWords, whoOf } from "@/lib/signals-view";
 
 import {
   BacklogFrom,
-  issueWords,
   PersonaOf,
   PillButton,
   SieveFace,

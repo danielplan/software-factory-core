@@ -38,16 +38,6 @@ export function issueWords(title: string, body: string): string {
   return text ? `${title}\n\n${text}` : title;
 }
 
-// What a signal from an issue says beyond its title.
-export function issueText(
-  signal: Pick<KobbleSignal, "text" | "issue">,
-): string {
-  const title = signal.issue?.title ?? "";
-  return signal.text.startsWith(title)
-    ? signal.text.slice(title.length).trim()
-    : signal.text;
-}
-
 // A bug stays a bug; a feature or improvement is a request; the rest is an
 // idea.
 function typeOf(card: CardView): KobbleSignal["type"] {

@@ -13,12 +13,12 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post, type SignalRow } from "@/api/client";
 import type { SortDone, SortGroup, SortingView } from "@/api/schemas/signals";
+import { issueWords } from "@/lib/signals-view";
 import { cn } from "@/lib/utils";
 
 import {
   BacklogFrom,
   Icon,
-  issueWords,
   PersonaOf,
   PillButton,
   SieveFace,
