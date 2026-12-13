@@ -103,7 +103,7 @@ export const productSchema = z.object({
   checkEnv: z.record(z.string(), z.string()).default({}),
   // Stand-ins for what it cannot reach in a working copy (an AI service's
   // answer, the code host): `env` are the settings that switch them on,
-  // "{copy}" and "{data}" filled in as in copyEnv; `about` says what they
+  // "{copy}" (the copy's folder) filled in; `about` says what they
   // stand in for and how they answer, so the feature check knows what it
   // sees. The factory adds the settings only when it starts the product for
   // the feature check, never for the owner's app or the builder's own runs.

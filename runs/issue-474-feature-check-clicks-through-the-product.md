@@ -50,3 +50,15 @@ when it could not test.
 ## Handoff
 
 All built; see the pull request description.
+
+## Refactor review
+
+Reviewed the diff against its callers: `copyParts` (stand-ins only through
+`withCopyProducts`, the check's own start), `standInsOf`, the check's prompt, the
+`asksWhen` path in the flow view and the dashboard. Two small, behaviour-free
+fixes: the `standIns` comment in `product.ts` named a `{data}` filler that is not
+there (only `{copy}` is), and the check step's `about` (shown in How it builds)
+still said the check "tries" the feature; it now says what it does.
+
+Later: `standInsOf` and `copyParts` each read the factory; fine for one prompt and
+one start, worth sharing if a third caller appears.
