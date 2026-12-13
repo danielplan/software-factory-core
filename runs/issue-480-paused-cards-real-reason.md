@@ -72,7 +72,7 @@ made-up answers instead; the server was checked through its tests only.
 - Read the card, this run file and the branch's changes.
 - Ran the tests near the change: `usage-limit`, `build-sign`, `card-controls`,
   `builder-lanes`, `sign-look` and `card-view`: 46 of 46 pass. `npm run
-  typecheck`, ESLint and Prettier on what I touched: clean.
+typecheck`, ESLint and Prettier on what I touched: clean.
 - Opened the real page (the copy's own, `/build`) in the browser with the
   board's `/api` answers replaced by made-up ones in the browser (three cards
   in Building, paused for Claude's usage limit, for GitHub too slow, and an old
@@ -130,3 +130,38 @@ with a pause note), declared as `standIns` in `packages/server/product.json`.
 
 - Sprocket's collapsed bar nests a button in a button (two console errors on
   every page); unrelated to this card.
+
+## Stand-in board (the owner's change: "Add a stand-in board to the demo server first")
+
+The demo server now has a stand-in board, so a paused card can be tried for real.
+
+- `packages/server/product.json` declares `standIns` with
+  `KOBBLE_STAND_IN_BOARD=1` (switched on only for the feature check).
+- `scripts/kobble-demo-server.mjs`, with that setting, runs
+  `scripts/kobble-demo-board.ts` on the demo project's copy: it connects the
+  real "This computer" board (the home repository, `board.json`, tracker
+  `local`) and seeds four cards in In progress, each with a start taken by
+  another computer's builder (so no Claude session starts on them) and a pause
+  note: Claude's usage limit (3 h), GitHub too slow (1 h), GitHub's hourly
+  limit (2 h), and an older pause with no reason (3 h). The notes are written
+  with the real `pausedComment`, `markComment` and `withBuilder`.
+- No server code changed: the board is the add-on's own, so nothing a company
+  uses is different. Test: `packages/server/test/stand-in-board.test.ts`.
+- Docs: `docs/reference/features/feature-check.md` no longer says Kobble
+  declares no stand-ins.
+
+### Run against the real server (curl, demo server with the stand-in on)
+
+- The four cards' panels carry `pause: { until, reason }` with `usage-limit`,
+  `github-slow`, `github-limit` and none; the board's signs (`/api/state`,
+  `work.cards[].sign`) carry the same reasons and times.
+- `POST /api/work/carry-on` on card 1: 200; the card then has the owner's
+  comment "Carry on now: try again at once." and `pause: null`. A second
+  press: 409 "#1 is not paused." (the same refusal a card that never paused
+  gets).
+- Not done: a screenshot of the page against this server. A server cannot be
+  kept running between commands in this session, so the page was not opened
+  on it; the page was seen in the earlier check on the same answer shapes.
+- Not covered by the stand-in: the shared wait (Claude's or GitHub's limit),
+  which only a running builder job sets; Carry on now clearing it is in
+  `card-controls.test.ts` and `builder-lanes.test.ts`.

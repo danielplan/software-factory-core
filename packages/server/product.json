@@ -11,6 +11,10 @@
       "does": "reads and changes signals, explorations, the board and personas through /api"
     }
   ],
+  "standIns": {
+    "about": "The demo project has a made-up board kept on this computer (the real \"This computer\" board, seeded by scripts/kobble-demo-board.ts) with four cards in In progress, each waiting for a pause to end: Claude's usage limit, GitHub too slow, GitHub's hourly limit, and one with no reason (an older pause). They are taken by another computer's builder, so no Claude session starts on them; the shared wait (Claude's or GitHub's limit) is not set, so Carry on now only writes the owner's comment. Nothing reaches GitHub.",
+    "env": { "KOBBLE_STAND_IN_BOARD": "1" }
+  },
   "commands": {
     "start": "node ../../scripts/kobble-demo-server.mjs"
   }
