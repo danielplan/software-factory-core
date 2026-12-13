@@ -89,3 +89,7 @@ check cannot keep a server running inside one command here): "show me" starting
 a build, "make the button green" mid-run, the situation switch on a prototype.
 Eslint still names two files of the Factory extension that are not part of this
 card (`board-work.ts` over 300 lines, `connect-work.ts` `workFor` over 60).
+
+## Refactor
+
+Reviewed the changed boundaries (the `prototype` tool and its acts, `prototypes.ts` with `finishing.ts`/`workable.ts`/`building.ts`, the turn rights, the kept steps, the dashboard's chat and board). Dead code was already taken out (knip is clean), the files stay under their limits, and the old Tinker data (`from: "tinker"`, `by: "tinker"`, `TinkerJob`) is kept on purpose so old conversations still read. No further change worth making; no behaviour changed.
