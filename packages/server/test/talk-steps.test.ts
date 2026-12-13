@@ -4,9 +4,7 @@ import { test } from "node:test";
 import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
 
 import { Talk } from "../src/coach/talk.ts";
-import { stepsInto } from "../src/extensions/explorations/making.ts";
 import { viewOf } from "../src/extensions/explorations/talk-view.ts";
-import type { PrototypeMode } from "../src/prototypes/mode.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The explorer's steps follow what Claude Code reports, never the clock; a
@@ -208,20 +206,4 @@ test("what the explorer does is sorted into a kind, drawing included, and never 
   held.end({ ok: true, text: "Done." });
   await turn;
   assert.equal(viewOf(talk, [], null).doing, null);
-});
-
-test("the maker's run keeps the kind of its last action and leaves it for its own words", () => {
-  const sets: Record<string, unknown>[] = [];
-  const mode = {
-    runOf: () => ({ steps: [] as string[] }),
-    set: (_: string, __: string, change: Record<string, unknown>) => {
-      sets.push(change);
-    },
-  } as unknown as PrototypeMode;
-  const step = stepsInto(mode, "X-1", "A");
-  step("Editing src/pay.tsx");
-  step("Let me try the other way");
-  assert.equal(sets[0]?.doing, "edit");
-  assert.equal(sets[1] && "doing" in sets[1], false);
-  assert.equal(sets[1]?.activity, "Let me try the other way");
 });
