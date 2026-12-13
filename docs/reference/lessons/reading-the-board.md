@@ -24,3 +24,17 @@
   can edit comments as one account, and a card can be built on two computers
   in turn. Keep: the status names its factory (the claim's name), and a
   factory only edits and shows the one with that name.
+- **A board that was not read, or does not list a card, is not a card that
+  closed.** Signals keeps a signal for each Backlog issue and takes it away
+  when the issue leaves the Backlog (`signals/backlog.ts`); reading "gone"
+  from a failed or partial read would wipe every signal at once. Keep: change
+  nothing when the board has a problem; a card the board lists as closed
+  leaves as dismissed, one listed in a column as fixed, one not listed at all
+  stays ([card 469](../../../runs/issue-469-sieve-sorts-the-backlog.md)).
+- **What the board lists as an idea also holds other cards' own.** The
+  Backlog holds the builder's stuck cards and a hand-off's unfinished ones
+  beside the ideas, and a card can be an issue a fix or an exploration made.
+  Keep: take ideas from the `work` plug's `ideas()` (it leaves out stuck and
+  unfinished cards) and leave out issues an exploration is linked to; never
+  give Sieve the Backlog's issues as "open cards", or a signal is matched to
+  its own issue (card 469, same run).

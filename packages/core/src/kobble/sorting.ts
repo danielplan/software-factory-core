@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { readJson, writeAtomically } from "./files.ts";
-import { type Sorting, sortingSchema } from "./schemas.ts";
+import { type Sorting, sortingSchema } from "./sort-schemas.ts";
 
 const SORTING_FILE = join("signals", ".sorting.json");
 const NOT_SORTED: Sorting = { at: null, sorted: [], groups: [], done: [] };
