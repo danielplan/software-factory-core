@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
-**Type:** Reference · Answers: what must an agent know before its first call to the browser, and what do we keep doing so that it does?
+**Type:** Reference · Answers: what must an agent know before its first call to the browser, and what do we keep doing so that it does, and what does it do without one?
 
 - **The browser's tools came without their input rules.** Claude Code keeps
   an MCP server's tools behind its tool search, so an agent's first calls to
@@ -22,6 +22,17 @@
   file the browser reads or writes, and names the copy's scratch folder
   (`factory/scratch/`, which git ignores) for scripts. Saving anywhere else
   is still refused.
+- **A turn without its browser improvised a screenshot tool.** When the
+  browser did not start, the turn went on and only lost the screenshots
+  section, so the agent, still asked for screenshots, copied a browser test
+  into a temporary file; one attempt ran until the command time limit and
+  most of the step went on it (core issue #421). Keep: `turnBrowser` tries
+  the browser twice before the turn begins, and a turn that still has none
+  gets "No screenshots this turn" (`noScreenshotsSection`): describe what
+  you saw in words, write no script, test or temporary file for it, say in
+  the Result that the browser did not start. The card's activity names the
+  reason. Not seen live with a real agent: tested through the prompt and
+  `turnBrowser` only ([card 421](../../../factory/runs/issue-421-no-screenshot-tool.md)).
 - **Not yet seen live.** `alwaysLoad` was read from Claude Code 2.1.347's
   own text and tested as the config the factory writes
   (`packages/core/test/agents-browser.test.ts`), not seen in a running

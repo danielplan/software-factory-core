@@ -346,7 +346,7 @@ export class Jobs {
     line?: { conversation: Conversation; clashes: string[] | undefined },
   ) {
     const copy = await at.build();
-    const browser = await turnBrowser(this.options, copy.path, onActivity);
+    const opened = await turnBrowser(this.options, copy.path, onActivity);
     const { available } = this.options;
     const told = await withMissingSettings(prompt, copy.path, available);
     // Paused meanwhile: the session ends now, and the turn commits what it
@@ -360,7 +360,7 @@ export class Jobs {
           copy,
           card,
           prompt: withGuides(
-            withScreenshots(told, copy.path, card.number, browser),
+            withScreenshots(told, copy.path, card.number, opened),
             guidesFor(copy.path, available, "builder"),
           ),
           onActivity,
@@ -368,7 +368,7 @@ export class Jobs {
           timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
           host: this.options.codeHost,
           now: this.now(),
-          browser: browser ? browserMcp(browser.url) : null,
+          browser: opened.browser ? browserMcp(opened.browser.url) : null,
           env: builderEnvOf(copy.path, available),
           ...(line
             ? {
@@ -380,7 +380,7 @@ export class Jobs {
         }),
       );
     } finally {
-      browser?.close();
+      opened.browser?.close();
     }
   }
 
