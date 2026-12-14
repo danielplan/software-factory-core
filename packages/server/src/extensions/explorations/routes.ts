@@ -22,6 +22,7 @@ import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
+import { runRoutes } from "./run-routes.ts";
 import {
   dropExploration,
   explorationOf,
@@ -302,18 +303,7 @@ function buttonRoutes(
         throw error;
       }
     }),
-    "POST /api/kobble/explorations/open": button(async (body) => {
-      on.keeper.used(id(body), key(body));
-      return {
-        run: await prototypes.open(id(body), key(body), persona(body)),
-      };
-    }),
-    // Start over: the prototype stops and starts again with its data made
-    // again from the demo.
-    "POST /api/kobble/explorations/start-over": button(async (body) => {
-      on.keeper.used(id(body), key(body));
-      return { run: await prototypes.startOver(id(body), key(body)) };
-    }),
+    ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Handed off
     // again when kept for later: Build now, or Split it (split: true).
     "POST /api/kobble/explorations/hand-off": button(
@@ -337,12 +327,6 @@ export function branchParts(
   return found?.[1] && found[2]
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;
-}
-
-// The persona a prototype is opened for, when one is.
-function persona(body: unknown): string | undefined {
-  const value = (body as { persona?: unknown } | null)?.persona;
-  return typeof value === "string" && value ? value : undefined;
 }
 
 type HandOffNow = (

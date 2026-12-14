@@ -7,10 +7,8 @@
 // stopped with the version). What runs is known only while the factory is
 // open; nothing of it is stored.
 
-import { type ChildProcess, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
-import { dirname } from "node:path";
-import { createInterface } from "node:readline";
 
 import { stopTree } from "@software-factory/launcher";
 
@@ -18,6 +16,14 @@ import { qrOf } from "../qr.ts";
 import { failedWith, shortLine, whyOf } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
 import type { ModeOptions } from "./mode-options.ts";
+import {
+  answers,
+  finished,
+  keyOf,
+  KEPT_LINES,
+  messageOf,
+  spawnIn,
+} from "./mode-process.ts";
 import { Refused } from "../refused.ts";
 import type { VersionRun } from "./version-run.ts";
 import {
@@ -30,21 +36,8 @@ import {
 
 export type { RunState, VersionRun } from "./version-run.ts";
 
-// The last lines a failed command printed, to say why.
-const KEPT_LINES = 40;
-
 // How long a start command Doodle's build proposes has to come up.
 const TRIAL_WITHIN_MS = 3 * 60_000;
-
-// Whether an address answers with a page.
-export async function answers(url: string): Promise<boolean> {
-  try {
-    const reply = await fetch(url, { signal: AbortSignal.timeout(2000) });
-    return reply.status < 500;
-  } catch {
-    return false;
-  }
-}
 
 export class PrototypeMode {
   readonly options: ModeOptions;
@@ -234,7 +227,7 @@ export class PrototypeMode {
     this.end(keyOf(idea, version));
     const stop = companyOf(this.options.root).prototype?.stop;
     if (!stop || !existsSync(copy.folder)) return null;
-    const { code, lines } = await this.finished(spawnIn(copy, stop));
+    const { code, lines } = await finished(spawnIn(copy, stop));
     return code === 0 ? null : lines;
   }
 
@@ -256,7 +249,7 @@ export class PrototypeMode {
       url: null,
       over: false,
     };
-    const ended = this.finished(child, (line) => {
+    const ended = finished(child, (line) => {
       seen.url = urlIn(line) ?? seen.url;
     });
     void ended.then(() => {
@@ -321,7 +314,7 @@ export class PrototypeMode {
       else if (this.runOf(idea, version).state === "starting" && line.trim())
         this.set(idea, version, { start: step(shortLine(line)) });
     };
-    void this.finished(child, heard).then(({ code, lines }) => {
+    void finished(child, heard).then(({ code, lines }) => {
       if (this.children.get(key) !== child) return;
       this.children.delete(key);
       const { state, url } = this.runOf(idea, version);
@@ -341,30 +334,6 @@ export class PrototypeMode {
     });
   }
 
-  // Every line it printed, as it prints them, and how it ended.
-  private async finished(
-    child: ChildProcess,
-    heard: (line: string) => void = () => {},
-  ): Promise<{ code: number; lines: string[] }> {
-    const lines: string[] = [];
-    for (const stream of [child.stdout, child.stderr])
-      if (stream)
-        createInterface({ input: stream }).on("line", (line) => {
-          lines.push(line);
-          heard(line);
-        });
-    const code = await new Promise<number>((done) => {
-      child.on("error", (error) => {
-        lines.push(error.message);
-        done(1);
-      });
-      child.on("close", (status) => {
-        done(status ?? 1);
-      });
-    });
-    return { code, lines: lines.slice(-KEPT_LINES) };
-  }
-
   // A start command that still runs is ended, with all it started.
   private end(key: string): void {
     const child = this.children.get(key);
@@ -372,27 +341,4 @@ export class PrototypeMode {
     if (child?.pid === undefined || child.exitCode !== null) return;
     stopTree(child.pid);
   }
-}
-
-// A project command in the copy (its own process group, so it can be
-// stopped with all it started), told which version and where. Not detached
-// on Windows: there a detached command gets a console window of its own,
-// its output never reaches Kobble and the preview stays on "Starting".
-function spawnIn(copy: PrototypeCopy, command: string): ChildProcess {
-  return spawn(command, {
-    cwd: existsSync(copy.folder) ? copy.folder : dirname(copy.folder),
-    shell: true,
-    detached: process.platform !== "win32",
-    windowsHide: true,
-    stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, ...copy.env },
-  });
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function keyOf(idea: string, version: string): string {
-  return `${idea}/${version}`;
 }

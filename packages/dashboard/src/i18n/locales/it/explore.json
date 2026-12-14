@@ -105,6 +105,8 @@
   "more": "+{{n}} altri",
   "waysComeHere": "qui arrivano le strade",
   "bigger": "Più grande",
+  "openInTab": "Apri in una nuova scheda",
+  "startOver": "Ricomincia",
   "prototype": "Prototipo",
   "prototypePanel": "Prototipo: {{title}}",
   "closePrototype": "Chiudi il prototipo",
@@ -196,7 +198,6 @@
     "zoomFit": "Adatta",
     "empty": "{{name}} disegna qui appena capisce la tua idea",
     "versions": {
-      "open": "Apri",
       "version": "Versione {{n}}",
       "current": "Attuale",
       "made": "Fatto da Doodle",

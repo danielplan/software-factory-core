@@ -42,7 +42,8 @@ There is no button.
   with its name, the cards together in one group (the prototype's topic, or
   its name), the first card carrying the path the team came from; each has
   **Choose this one** (these are the prototype's variants), in one row with
-  Open and the phone as icons whose words show on hover. The prototype is
+  the phone as an icon whose words show on hover; Open, Bigger and Start over
+  are icons in the picture's corner. The prototype is
   still one thing: moving a card moves it
   ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). A variant the team worked on alone (every change asked
   since the variants were made named it, Doodle's `variant` on
@@ -55,9 +56,10 @@ There is no button.
   idea** on an older idea is undo: every idea after it goes from the board
   (its code comes back as a commit on top, so git keeps everything). So
   the board only ever shows the path the team is on and the ideas compared
-  now. Only the live ideas run (**Open**, **On your phone**, **Bigger**:
-  the prototype over the board's part of the page, on a device's size to
-  switch between and never zoomed in: [Bigger](prototype-bigger.md)); the ones
+  now. Only the live ideas run (**Open in a new tab**, **Start over** and
+  **Bigger** are icons in the picture's corner, **On your phone** is under it;
+  Bigger is the prototype over the board's part of the page, on a device's
+  size to switch between and never zoomed in: [Bigger](prototype-bigger.md)); the ones
   before are small pictures. Past four ideas on the path, the oldest fold
   into a stub ("3 earlier ideas") that lists their versions. The arrow from
   the choice the ideas answer meets the first idea's card. Under the lane a
@@ -236,17 +238,11 @@ plugin …`, before the package manager's own lines) is its reason
   in. Doodle is told where it is: what a change needs that the demo lacks
   goes there, in the prototype's copy, so the build carries it and the next
   prototype starts with it (decision 0055).
-- **The factory keeps the prototype setup** (decision 0055). Once the
-  factory runs, a project with a product people see but no
-  `prototype.start` or no `prototype.demo` gets one card for the builder,
-  **Keep the prototype setup working**, in To do, saying what the setup must
-  do (start, demo, signed in on every page, shown in the board). A start the
-  team wrote that stops coming up gets the same card, with what it printed.
-  One at a time: while one is open, nothing more is filed
-  (`extensions/explorations/prototype-upkeep.ts`).
-  Kobble's own prototype runs its server on a demo project that has no
-  board, so asking for the board here must fail quietly: a server that
-  throws at start never answers, and the start command gives up.
+- **Start over, and the setup the factory keeps** (decision 0055): a
+  running prototype has a **Start over** icon that runs the project's
+  `prototype.reset`; a project missing `start`, `demo` or `reset` gets one
+  card, **Keep the prototype setup working**:
+  [Start over and the prototype setup](prototype-start-over.md).
 - **A prototype starts on the newest main**: when the product's main moved
   on since its branch was cut, main is merged into the branch before the
   prototype starts or starts again, as the builder brings in main before
