@@ -216,6 +216,7 @@ export class Jobs {
       onSession: (n, of) => {
         this.status.session(card.number, n, of);
       },
+      dropStatus: () => this.status.drop(card.number),
       byHand: () => byHand(card, at, this.options.cards),
       now: () => this.now(),
       passedBefore: earlier.passedBefore,

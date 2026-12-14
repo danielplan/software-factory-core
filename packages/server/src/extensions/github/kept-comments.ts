@@ -2,7 +2,7 @@
 // status on a card): rewritten in place through GitHub's updateIssueComment
 // when this account wrote one the caller recognises, added when there is
 // none. The comment's id is kept after the first lookup, so later edits
-// read nothing.
+// read nothing. A kept comment can also be taken away again (`drop`).
 
 import { answer } from "../../github-cli.ts";
 import type { Cli } from "../../github-cli.ts";
@@ -10,6 +10,9 @@ import type { IssueText } from "./issue-card.ts";
 
 const UPDATE_COMMENT =
   "mutation($id: ID!, $body: String!) { updateIssueComment(input: {id: $id, body: $body}) { issueComment { id } } }";
+
+const DELETE_COMMENT =
+  "mutation($id: ID!) { deleteIssueComment(input: {id: $id}) { clientMutationId } }";
 
 export class KeptComments {
   private readonly ids = new Map<number, string>();
@@ -57,6 +60,27 @@ export class KeptComments {
       this.repository,
       "--body",
       text,
+    ]);
+  }
+
+  // Takes away the last comment this account wrote for which `matches` says
+  // yes (GitHub lets an account delete only its own); nothing when there is
+  // none.
+  async drop(
+    number: number,
+    matches: (body: string) => boolean,
+  ): Promise<void> {
+    const id = await this.find(number, matches);
+    // The kept id may be this very comment: never edit a deleted one.
+    this.ids.delete(number);
+    if (!id) return;
+    await this.gh([
+      "api",
+      "graphql",
+      "-f",
+      `query=${DELETE_COMMENT}`,
+      "-f",
+      `id=${id}`,
     ]);
   }
 

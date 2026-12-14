@@ -179,6 +179,14 @@ export function pretendBoard(kept: Map<number, Kept>) {
       said.push(`#${String(number)} kept`);
       return Promise.resolve();
     },
+    // The last matching comment is taken away.
+    deleteComment: (number, matches) => {
+      const c = kept.get(number);
+      const at = c?.comments.findLastIndex((m) => matches(m.body)) ?? -1;
+      if (at !== -1) c?.comments.splice(at, 1);
+      said.push(`#${String(number)} comment deleted`);
+      return Promise.resolve();
+    },
     // A new card, numbered after the last one.
     create: (title, body, stage) => {
       const number = Math.max(0, ...kept.keys()) + 1;

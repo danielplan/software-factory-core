@@ -56,6 +56,7 @@ export function githubCards(
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
     keepComment: (...args) => kept.keep(...args),
+    deleteComment: (...args) => kept.drop(...args),
     create: (title, body, stage, made) =>
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),
