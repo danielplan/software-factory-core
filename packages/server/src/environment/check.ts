@@ -4,18 +4,18 @@
 // environment did not follow, fails there. Every problem is said in a line,
 // with what to do.
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
   checkKobbleIn,
   findProducts,
   type Kit,
-  KobbleStore,
   type Product,
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
+import { stagesWithCards } from "../extensions/local/stages-filled.ts";
 import { setupMissing } from "../extensions/explorations/prototype-upkeep.ts";
 import { shadowedStarterFiles } from "./make.ts";
 
@@ -63,12 +63,10 @@ function lacking(product: Product, starter: string, file: string): string[] {
 
 // What is wrong with the board: a stage with no card.
 function boardProblems(factory: string): string[] {
-  const cards = existsSync(join(factory, "kobble"))
-    ? new KobbleStore(factory).all("cards")
-    : [];
-  return STAGES.filter(
-    (stage) => !cards.some((card) => card.stage === stage),
-  ).map((stage) => `The board has no card in ${stage}: every stage has one.`);
+  const filled = stagesWithCards(factory);
+  return STAGES.filter((stage) => !filled.includes(stage)).map(
+    (stage) => `The board has no card in ${stage}: every stage has one.`,
+  );
 }
 
 export function checkEnvironment(

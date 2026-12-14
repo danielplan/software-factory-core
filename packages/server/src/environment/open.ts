@@ -8,10 +8,11 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-import { KobbleStore, readCompany, saveCompany } from "@software-factory/core";
+import { readCompany, saveCompany } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { saveBoard } from "../connect/board-file.ts";
+import { prototypeBranches } from "../extensions/explorations/prototype-branches.ts";
 import { localBoard } from "../extensions/local/index.ts";
 import { makeHome } from "../extensions/local/home.ts";
 
@@ -32,10 +33,7 @@ export async function openEnvironment(project: string): Promise<string> {
   git(project, "add", "-A");
   git(project, ...SIGNED, "commit", "--quiet", "-m", "The environment");
   // A prototype whose branch is nowhere was never made.
-  const store = new KobbleStore(root);
-  for (const exploration of store.all("explorations"))
-    for (const thing of store.board(exploration.id).things)
-      if (thing.kind === "prototype") git(project, "branch", thing.branch);
+  for (const branch of prototypeBranches(root)) git(project, "branch", branch);
   const home = await makeHome(project);
   saveBoard(root, { local: localBoard(home) });
   return home;
