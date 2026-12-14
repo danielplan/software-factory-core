@@ -225,3 +225,36 @@ product's.
 ## Refactor (third look, before the pull request)
 
 Looked at the whole card's diff once more against its callers (sign, panel, controls, route, page, stand-in board). Sizes are within the limits (largest touched file: `jobs.ts`, 389 lines; no code line over 300 characters; the one long line is the stand-in's text in `product.json`, which the size check accepts). No duplicated rule, no library to swap in, no code whose callers are gone. No change made. Checks: type check passes; the 48 tests near the change pass.
+
+## Check, fourth round (the real page on the stand-in board)
+
+This time the step's prompt gave the copy's page (`http://127.0.0.1:20199/`), and it
+was running against the demo server with the made-up board (four paused cards).
+
+Journeys:
+
+1. **The owner reads why cards paused** (`/build`): the tiles read "Paused: Claude's
+   usage limit is reached · carries on by itself at about 06:03 PM", "Paused: GitHub
+   didn't answer in time · …", "Paused: GitHub's hourly limit is used up · …", and
+   the old pause without a reason "Paused, carries on by itself at about 06:03 PM".
+   ![the build page on the made-up board](factory/runs/issue-480-real-build.png)
+2. **Open a paused card** (card #1, then #2): the panel carries the same words and
+   a dark "Carry on now" button where Resume sits.
+   ![a paused card opened](factory/runs/issue-480-real-card.png)
+   ![the GitHub-slow card opened](factory/runs/issue-480-real-github-slow.png)
+3. **Carry on now** (card #1): one `POST /api/work/carry-on` (200); the panel went to
+   "Building, session 1 of 3" with Pause, and the card's history shows the owner's
+   comment "Carry on now: try again at once." The other cards kept their own pause.
+   ![after Carry on now](factory/runs/issue-480-real-after-carry-on.png)
+
+Console: only the two errors every page has (Sprocket's nested button), nothing new.
+Failed requests: none.
+
+Not checked: Italian and German on screen (the browser could not switch the language,
+the language route refused a post from the page); I read the keys in both locale files
+(`line`, `lineNoReason`, `carryOn`, the tooltips). The busy look of the button (the
+answer came back before I could look). A press that finds the limit still reached.
+
+Later (not this card): the tile of card #1 shows "No sign" right after Carry on now,
+because the made-up board has no builder sending signs; it is the page's existing
+sign, not this card's.
