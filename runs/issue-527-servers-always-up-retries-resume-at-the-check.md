@@ -45,3 +45,65 @@ rule is one helper in `walk.ts`, kept apart from what a step does.
 Later: a card that failed after its rounds ran out (`failed`, not `stopped`)
 still restarts at Implement; if owners answer those with "just check again",
 a resume rule for them would be its own card.
+
+## Result
+
+**Built.** An answer to a card stopped for the owner at a step goes on at
+that step (the feature check), not at Implement. When the copy's products do
+not start, the check stops before the agent runs and the card gets the
+launcher's words plus the last 15 lines of each failing product's start
+output. A test starts a product that makes its own folder inside `{data}`.
+No new dashboard words, no migration.
+
+**How to try it.** Needs the builder running on a real card, which Kobble's
+demo does not have (see "What I did not check"). Through the tests:
+`node --experimental-strip-types --test-isolation=none --test packages/server/test/walk.test.ts packages/server/test/builder-check-blocked.test.ts packages/server/test/copy-servers.test.ts packages/server/test/copy-products.test.ts`.
+For real: let a card reach the check in a copy whose screen cannot start
+(for example a command that exits at once); the card should wait in Backlog
+with the reason and the output, no agent run in the run file. Answer it: the
+next job's first step should be the check.
+
+### Journeys
+
+1. **A person wants the check to stop with a reason when the copy's screen
+   does not start.** Ran `copy-servers.test.ts` (real launcher, a product that
+   writes an `ENOENT ... mkdir /data/db` error and exits) and
+   `builder-check-blocked.test.ts`. Happened: `ScreensDidNotStart` with the
+   product's name and its output; the work function and the agent were not
+   called. Pass.
+2. **A person answers a card stuck at the check.** Ran the job runner test
+   with a pretend agent: after the answer, Implement was not run again
+   (one "building card" prompt in total), the check ran twice, and the second
+   run got the owner's answer. Pass. The reverse (the check sending work back
+   to Implement) still reaches Implement (`walk.test.ts`).
+3. **A product that makes its folder in `{data}` starts.** `copy-servers.test.ts`:
+   passes; the card asked for it.
+4. **The screens around it.** Opened Kobble's page from the copy (Home, then
+   Factory board, then a card): loads, every request 200.
+   ![the factory board](factory/runs/issue-527-board.png)
+   ![a card open](factory/runs/issue-527-card.png)
+   Console: two React errors (a button inside a button in Sprocket's dock),
+   present before this card and not in its diff.
+
+### What I did not check
+
+The main flow was **not clicked through in the running product**: the demo
+server has no builder that runs agents, and no card in it is stopped at the
+check, so a real "products do not start, then the owner answers" cannot be
+made on screen. The card adds no screen and no dashboard words; the stop
+text is a card comment the existing board shows. I relied on the tests
+above, which drive the real job runner, build line and launcher with only
+the agent pretended, and I saw them pass. The comment's look (the markdown
+code block of the start output) on a real GitHub card was not seen.
+
+### Fixed while checking
+
+Nothing needed changing.
+
+### Later
+
+- A card that failed after its rounds ran out (`failed`) still restarts at
+  Implement (said in the Refactor note already).
+- Pre-existing: Sprocket's closed dock nests a button in a button
+  (`SprocketAsk` containing the face's button), a hydration warning in the
+  console on every page.
