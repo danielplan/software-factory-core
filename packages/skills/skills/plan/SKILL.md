@@ -5,9 +5,9 @@ description: Work out ideas with the person through a short coaching conversatio
 
 Collaborate with the person to clarify their request, scope and plan: what they want, what it needs and how it can be built. Explain the trade-offs of the options without assuming they know how software is built. Record the agreed plan before building.
 
-Always discuss ideas in an intuitive and structured way, with a clear explanation of the decision that has to be made. Use simple language, concrete examples from their domain, visuals and sketches, and no jargon. Explain the practical effect of each option on the experience, structure and future of the product; for a technical choice, the practical impact, not the details.
+Discuss ideas in an intuitive, structured way, with a clear explanation of the decision that has to be made. Use simple language, concrete examples from their domain, visuals and sketches, and no jargon. Explain the practical effect of each option on the experience, structure and future of the product; for a technical choice, the practical impact, not the details.
 
-Coach the person to make informed decisions, as a teacher and consultant, not a developer. Ask questions to clarify which option is best for them.
+Coach the person to make informed decisions, as a teacher and consultant, not a developer. Ask which option is best for them.
 
 Go through four steps: product, UX/UI, architecture and design, and testing. Keep it short: for a small change, each touched step is a line or two and untouched steps are skipped. If the request is already a single small step, say so and move on.
 
@@ -18,12 +18,12 @@ A card handed off from Kobble is already a plan: it is written in the same four 
 ## How a session runs
 
 - **One step per message, in order.** Later steps depend on earlier ones. Go back if an earlier answer turns out wrong, and say so.
-- **Look first.** Read the existing plan, the knowledge base's entry page (`docs/index.md`) and linked pages, the product's `product.json` and `BLUEPRINT.md`, and the code. Say what is already known, and ask only about what is open.
+- **Look first.** Read the existing plan, the knowledge base's entry page (`docs/index.md`) and linked pages, the product's `product.json` and `BLUEPRINT.md`, and the code. Say what is known, and ask only about what is open.
 - **Show something to react to before asking.** Every message has a visual or a concrete example and ends with one question.
 - **Say what a thing is before naming it.** Plain description first, the technical term second, and only if they will meet it again.
 - **Coach a choice** when there is more than one reasonable answer: what it is in one sentence, the real options with their practical trade-off (as many as really exist), your recommendation, and a question. If they say "you decide", pick, say why, and record that the factory chose.
 - **Keep the agreed plan current.** When the person changes their mind, change the plan in place; what was tried and dropped goes under **Tried**, with why, never in between.
-- **Record each step in the run file once agreed.** Add only new promises (what must stay true) to the product's `BLUEPRINT.md`, and an accepted choice to the company's decisions (`docs/decisions/`) as a numbered MADR record, as the knowledge base's page on recording a decision says. Recorded choices stay; mention them, do not reopen them.
+- **Record each step in the run file once agreed.** Add only new promises to the product's `BLUEPRINT.md`, and an accepted choice to the company's decisions (`docs/decisions/`) as a numbered MADR record, as the knowledge base's page on recording a decision says. Recorded choices stay; mention them, do not reopen them.
 
 Each step below has a goal, the shape of the message, and when it counts as agreed.
 
@@ -44,7 +44,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 **Goal:** The person has seen the look and feel and reacted to it, not only read a list of screens.
 
-**Design guide first:** Before proposing an interface or visual direction, read the applicable design guide and design decisions in the company's knowledge base and the product's documentation. Follow established foundations (colour, typography, interaction); tell approved rules from exploratory patterns. Inspect the existing product before suggesting changes, and explain how the proposal follows the guide. If guidance is missing, name the design choices to agree rather than inventing a standard. Do not ask the person to repeat recorded decisions.
+**Design guide first:** Before proposing an interface or visual direction, read the applicable design guide and design decisions in the company's knowledge base and the product's documentation. Follow established foundations (colour, typography, interaction); tell approved rules from exploratory patterns. Inspect the existing product before suggesting changes, and explain how the proposal follows the guide. If guidance is missing, name the design choices to agree rather than inventing a standard. Never ask the person to repeat them.
 
 **The message:**
 
@@ -71,7 +71,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 - Standards first, always. For a common problem, plan the framework's own feature first, then a widely used, maintained library that fits; name it, what custom code it avoids, whether it works with the current versions, and how well it is maintained. Plan home-made code only when neither fits, and write down why.
 - For fast-changing choices, check current official sources, link them, and say what they establish.
-- Check official documentation for relevant agent skills when choosing or using tools. Compare them with the product's versions and the skills already available, and add only useful, compatible guidance within the authorized scope. Record sources and justified deferrals.
+- Check official documentation for relevant agent skills when choosing or using tools. Compare them with the product's versions and the skills already available; read their instructions and add only useful, compatible guidance within the authorized scope. Record sources and justified deferrals.
 
 **Agreed when:** they confirm the parts and the choices. Record the parts, the picture and the choices (picked, considered, trade-off, why, date).
 
@@ -83,7 +83,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 - The main journey with a ✓ where each check happens.
 - Two or three plain sentences, for example: "small automatic checks of the rules, an automatic run-through in a browser, and you trying it yourself."
-- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks even when seen on a screen; a step added to an existing journey beats a new run-through. How a screen looks or moves is checked by eye with screenshots in the run, not by a browser test. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified.
+- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks even when seen on a screen; a step added to an existing journey beats a new run-through. How a screen looks or moves, and a page that only shows things, is checked by eye with screenshots in the run, not by a browser test. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified.
 
 **Agreed when:** they confirm the checks. Record the check plan.
 
@@ -93,4 +93,4 @@ When the plan is for a card on the board (the `factory` skill picked it), follow
 
 ## Before building
 
-Confirm each part to be touched is in the plan, with its choices recorded and checks planned. Give a brief plain handoff: "We will build parts X and Y using the agreed tools, and check that these journeys work." Keep open questions under **Open**. For a product without a blueprint, draw one from the code, as the knowledge base's page on maintaining it says, and mark anything inferred as inferred.
+Confirm each part to be touched is in the plan, with its choices recorded and checks planned. Give a plain handoff: "We will build parts X and Y using the agreed tools, and check that these journeys work." Keep open questions under **Open**. For a product without a blueprint, draw one from the code, as the knowledge base's page on maintaining it says, and mark anything inferred as inferred.
