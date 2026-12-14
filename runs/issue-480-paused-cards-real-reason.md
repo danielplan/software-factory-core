@@ -206,3 +206,7 @@ What would make it testable: the factory starting the demo server for the
 feature check with the stand-in's setting (`KOBBLE_STAND_IN_BOARD=1`). The
 declaration is in place, so the reason it was not applied is on the factory's
 side (the step's prompt did not list the stand-in either).
+
+## Check, third round
+
+Not run: this step's prompt again named no address for this copy's server (no "Your copy's products" section). The owner said never to use 4300 or 5173, and a server cannot be started and kept running between commands here, so the page was not opened against a running stand-in board. Nothing changed on the branch; the results above stand.
