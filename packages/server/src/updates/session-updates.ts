@@ -31,7 +31,7 @@ import {
   upgradeKobble,
 } from "./self-upgrade.ts";
 import { hostNotes, offlineNotes } from "./kobble-notes.ts";
-import { runsAnOldKobble } from "./running-kobble.ts";
+import { runsAnOldKobble, changesOwnSource } from "./running-kobble.ts";
 import { servedUpdates } from "./served.ts";
 
 export function updatesOf(
@@ -66,6 +66,7 @@ export function updatesOf(
       return pinned !== null && pinned !== releaseOf(CORE_VERSION);
     },
     oldKobble: () => runsAnOldKobble(),
+    ownSource: (changed) => changesOwnSource(project, changed),
     // Before the factory starts again: an agent in a turn (any kobold) or
     // the builder on a card keeps it waiting (served.ts).
     working: () =>

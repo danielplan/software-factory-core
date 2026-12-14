@@ -50,6 +50,9 @@ export type UpdatesOptions = {
   // left on it serves the new page with its old answers, which the page
   // cannot read (running-kobble.ts). None: never.
   oldKobble?: () => boolean;
+  // Whether the update changed the Kobble source this factory runs from
+  // (Kobble's own factory, running from its repository).
+  ownSource?: (changed: string[]) => boolean;
   // The factory starting again on the Kobble now installed; none where the
   // factory cannot.
   restartFactory?: () => Promise<void>;
@@ -92,6 +95,7 @@ type AfterOptions = Pick<
   | "install"
   | "newKobble"
   | "oldKobble"
+  | "ownSource"
   | "restartFactory"
   | "restartRunning"
   | "working"
@@ -106,7 +110,8 @@ export function afterUpdate(options: AfterOptions): AfterUpdate {
       say("Installing what the changes need");
       await options.install();
     }
-    if (await startedAgain(options, packages, say)) return;
+    const own = options.ownSource?.(changed) === true;
+    if (await startedAgain(options, packages, say, own)) return;
     say("Starting the products again");
     await options.restartRunning();
   };
@@ -129,10 +134,11 @@ async function startedAgain(
   options: AfterOptions,
   packages: boolean,
   say: (step: string) => void,
+  own = false,
 ): Promise<boolean> {
   if (!options.restartFactory) return false;
   const newer =
-    (packages && options.newKobble()) || options.oldKobble?.() === true;
+    own || (packages && options.newKobble()) || options.oldKobble?.() === true;
   if (!newer) return false;
   await untilDone(options, say);
   say("Starting the factory again on the new Kobble");
