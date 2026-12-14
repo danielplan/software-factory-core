@@ -29,6 +29,7 @@ checked and what is open. Test files named without a folder are in
 | [Prototypes and made-up worlds](prototypes.md)                  | Doodle's build, variants and states, the shared made-up data                                       | Explorations   | `/explore/<id>`     |
 | [Prototype versions](prototype-versions.md)                     | Every version kept, going back, what Doodle knows                                                  | Explorations   | `/explore/<id>`     |
 | [Bigger](prototype-bigger.md)                                   | A prototype over the board on a device's size: phone, tablet, laptop, desktop                      | Explorations   | `/explore/<id>`     |
+| [Its address](prototype-address.md)                             | A prototype keeps its address when the factory restarts mid-turn; Doodle can set it                | Explorations   | `/explore/<id>`     |
 | [Start over](prototype-start-over.md)                           | Start a prototype again from fresh demo data; the setup the factory keeps working                  | Explorations   | `/explore/<id>`     |
 | [Joined from the start](prototype-based-on.md)                  | A prototype's arrows from the drawings, ideas and choices it is built from, drawn when it starts   | Explorations   | `/explore/<id>`     |
 | [Signals](signals.md)                                           | The live app, tests and feedback as signals; the "already" check; Fix, Explore                     | Signals        | `/signals`          |

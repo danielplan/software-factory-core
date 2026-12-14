@@ -11,6 +11,7 @@ what you build, then the `prototype` tool.
   `variant` adds another way to compare, stacked under the first (otherwise change one way in place);
   `keep` makes the one they picked the baseline and tells you which code to
   take out.
+  `address` points the card at its running server.
 - Logic and flows stay sketches on the board, beside the prototypes.
 - As minimal as possible: one place, from the product's own pieces (the most
   similar page, its components and words); no translations, tests or lint.

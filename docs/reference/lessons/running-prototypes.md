@@ -1,0 +1,34 @@
+# Lessons from running prototypes
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: which traps have we hit with the servers of running prototypes, and how do we test them?
+
+- **The factory restarts, the prototype's server does not.** A prototype's
+  server is a program of its own: when the factory updates itself mid-turn it
+  stays up, while the factory forgets what ran (runs are kept in memory only).
+  The next start then fought its own server for the port and ended
+  `running` with no address, which the page cannot open. Keep: a start first
+  looks for a server running inside the prototype's copy and adopts it, and a
+  start that ends without an address is `failed` with its reason, never
+  `running` with none ([its page](../features/prototype-address.md), run
+  `runs/issue-533-prototype-keeps-its-address.md`).
+- **Whose program is on a port is asked of the folder it runs in.** Another
+  copy of the project uses the same ports, so a port that answers proves
+  nothing. Keep: ask `lsof` for the program's folder (`portsRunningIn`,
+  `runsHere` in `packages/launcher/src/listener.ts`); adopt only a program
+  inside the copy, never one around it (a program in a parent folder is not
+  the prototype's).
+- **Test it with a real server.** `lsof` reads the real listener, so the test
+  starts a small `node` http server with its `cwd` in the copy's folder (a
+  subfolder too) and in another copy's folder, and asserts which one is taken;
+  no stand-in can show it.
+- **A throwing function is not a promise.** `assert.rejects(mode.setAddress())`
+  never sees a refusal thrown at once; use `assert.throws(() => …)`. Lint also
+  refuses an `http://` address of another computer in a test (use `https://`);
+  the local one is fine.
+- **A hook that refuses a commit can look like a commit that went through.**
+  Cutting the hook's output to its last lines hid "docs … longer than
+  before" and the commit was not made; check `git log` after committing. A
+  page already over its limit may not grow: put a new fact on a page of its
+  own and link it.

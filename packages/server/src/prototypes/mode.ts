@@ -13,11 +13,12 @@ import { existsSync } from "node:fs";
 import { stopTree } from "@software-factory/launcher";
 
 import { qrOf } from "../qr.ts";
-import { failedWith, shortLine, whyOf } from "./start-errors.ts";
+import { localAddress, runningFrom } from "./adopt.ts";
+import { tryStart } from "./mode-trial.ts";
+import { failedWith, shortLine } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
 import type { ModeOptions } from "./mode-options.ts";
 import {
-  answers,
   finished,
   keyOf,
   KEPT_LINES,
@@ -163,7 +164,21 @@ export class PrototypeMode {
     const now = this.runOf(idea, version);
     if (now.state === "running" || now.state === "starting") return now;
     this.showStarting(idea, version);
-    return this.bringUp(idea, version, start);
+    return this.bringUp(idea, version, start, true);
+  }
+
+  // Doodle found the version running somewhere its card does not know (or
+  // a start left it with no address): the card points there. Only a local
+  // address served from the version's own copy is taken.
+  setAddress(idea: string, version: string, address: string): VersionRun {
+    const url = localAddress(address, this.copyOf(idea, version).folder);
+    this.set(idea, version, {
+      state: "running",
+      url,
+      problem: null,
+      startProblem: null,
+    });
+    return this.runOf(idea, version);
   }
 
   // Start over: what runs stops, and the project's reset command starts it
@@ -204,11 +219,14 @@ export class PrototypeMode {
     });
   }
 
-  // The version's copy made, then `command` run in it.
+  // The version's copy made, then `command` run in it; unless `adopt` and
+  // its server already runs from the copy (the factory started again
+  // meanwhile): that one is taken, not a second one started.
   private async bringUp(
     idea: string,
     version: string,
     command: string,
+    adopt = false,
   ): Promise<VersionRun> {
     const copy = this.copyOf(idea, version);
     const closings = this.closings;
@@ -222,9 +240,13 @@ export class PrototypeMode {
       });
       return this.runOf(idea, version);
     }
+    const running = adopt ? await runningFrom(copy.folder) : null;
     // Closed while its copy was made: its command does not run.
-    if (closings === this.closings) this.launch(idea, version, copy, command);
-    else this.set(idea, version, { state: "stopped", start: null });
+    if (closings !== this.closings)
+      this.set(idea, version, { state: "stopped", start: null });
+    else if (running)
+      this.set(idea, version, { state: "running", url: running });
+    else this.launch(idea, version, copy, command);
     return this.runOf(idea, version);
   }
 
@@ -255,51 +277,27 @@ export class PrototypeMode {
     return code === 0 ? null : lines;
   }
 
-  // Tries a start command in the version's copy, beside whatever else runs:
-  // it must say where it runs (FACTORY_URL=…) and that address must answer.
-  // It is stopped again; nothing of it is kept. Why not, when it fails.
-  async trial(
+  // Tries a start command in the version's copy, beside whatever else runs
+  // (mode-trial.ts). It is stopped again; nothing of it is kept.
+  trial(
     idea: string,
     version: string,
     command: string,
     within = TRIAL_WITHIN_MS,
   ): Promise<{ ok: true } | { ok: false; why: string }> {
-    const copy = this.copyOf(idea, version);
-    await versionWorkspace(this.options.project, copy);
     const key = `${keyOf(idea, version)}#trial`;
-    const child = spawnIn(copy, command);
-    this.children.set(key, child);
-    const seen: { url: string | null; over: boolean } = {
-      url: null,
-      over: false,
-    };
-    const ended = finished(child, (line) => {
-      seen.url = urlIn(line) ?? seen.url;
-    });
-    void ended.then(() => {
-      seen.over = true;
-    });
-    const until = Date.now() + within;
-    let answered = false;
-    while (!seen.over && !answered && Date.now() < until) {
-      if (seen.url !== null) answered = await answers(seen.url);
-      if (!answered) await new Promise((done) => setTimeout(done, 400));
-    }
-    const ownEnd = seen.over;
-    this.end(key);
-    const { lines } = await ended;
-    if (answered) return { ok: true };
-    if (seen.url !== null)
-      return {
-        ok: false,
-        why: `It said it runs at ${seen.url}, but nothing answered there.`,
-      };
-    return {
-      ok: false,
-      why: ownEnd
-        ? whyOf(lines)
-        : `Nothing said where it runs within ${String(Math.round(within / 60_000))} minutes. ${lines.join("\n")}`.trim(),
-    };
+    return tryStart(
+      {
+        project: this.options.project,
+        copy: this.copyOf(idea, version),
+        hold: (child) => this.children.set(key, child),
+        end: () => {
+          this.end(key);
+        },
+      },
+      command,
+      within,
+    );
   }
 
   // What still runs is stopped with the factory.
@@ -355,8 +353,10 @@ export class PrototypeMode {
           for (const listener of this.listeners)
             listener.crashed?.(idea, version);
       } else if (state === "starting" || url === null) {
+        // Never left running with no address to open.
         this.set(idea, version, {
-          state: "running",
+          state: "failed",
+          ...failedWith(lines),
           problem:
             "It started, but did not say where: the start command prints a line FACTORY_URL=<address>.",
         });

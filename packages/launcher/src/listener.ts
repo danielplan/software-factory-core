@@ -29,6 +29,43 @@ export function runsHere(port: number, folder: string): boolean {
   return within(running, mine) || within(mine, running);
 }
 
+// The ports whose programs run inside this folder (the copy of a prototype
+// the factory started before, say), lowest first; none when it cannot be
+// told. Stricter than runsHere: a program around the folder is not taken.
+export function portsRunningIn(folder: string): number[] {
+  const listening = listeningPorts();
+  if (listening.size === 0) return [];
+  const mine = real(resolve(folder));
+  const ports = [
+    ...fields(["-a", "-p", [...listening.keys()].join(","), "-d", "cwd"]),
+  ]
+    .filter(([, cwd]) => within(real(cwd), mine))
+    .flatMap(([pid]) => listening.get(pid) ?? []);
+  return [...new Set(ports)].toSorted((a, b) => a - b);
+}
+
+// What listens on TCP now: the ports of each program (by its pid).
+function listeningPorts(): Map<string, number[]> {
+  const listening = new Map<string, number[]>();
+  for (const [pid, name] of fields(["-nP", "-iTCP", "-sTCP:LISTEN"])) {
+    const port = Number(name.split(":").at(-1));
+    if (port > 0) listening.set(pid, [...(listening.get(pid) ?? []), port]);
+  }
+  return listening;
+}
+
+// What lsof says of each program (its pid, as `p` lines) and its name
+// (`n` lines): the pairs, in order.
+function fields(args: string[]): [string, string][] {
+  const pairs: [string, string][] = [];
+  let pid = "";
+  for (const line of (ask([...args, "-Fpn"]) ?? "").split("\n")) {
+    if (line.startsWith("p")) pid = line.slice(1);
+    else if (line.startsWith("n") && pid) pairs.push([pid, line.slice(1)]);
+  }
+  return pairs;
+}
+
 function real(path: string): string {
   try {
     return realpathSync.native(path);

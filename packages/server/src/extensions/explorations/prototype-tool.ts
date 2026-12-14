@@ -18,6 +18,7 @@ export type PrototypeTool = {
   start: (asked: StartAsked) => Promise<string>;
   variant: (prototype: string, way: VariantWay) => Promise<string>;
   keep: (prototype: string, keep: string) => Promise<string>;
+  address: (prototype: string, address: string) => string;
 };
 
 const page = z
@@ -29,9 +30,15 @@ const page = z
 
 const input = {
   action: z
-    .enum(["start", "variant", "keep"])
+    .enum(["start", "variant", "keep", "address"])
     .describe(
-      "start: the copy of the code to build in, ready and running (a new prototype, or one that is there, again). variant: another way to compare, in the same copy. keep: the team picked one variant; it is the baseline and the others go.",
+      [
+        "start: the copy of the code to build in, ready and running (a new prototype, or one that is there, again).",
+        "variant: another way to compare, in the same copy.",
+        "keep: the team picked one variant; it is the baseline and the others go.",
+        "address: you found the prototype running at an address its card does not know (or a start left it with none): the card opens there.",
+        "Only a local address (127.0.0.1 or localhost) served by a program running from the prototype's own folder is accepted; anything else is refused, with why.",
+      ].join(" "),
     ),
   choice: z
     .string()
@@ -95,6 +102,10 @@ const input = {
     .optional()
     .describe("variant: how it differs, complete."),
   keep: z.string().optional().describe("keep: the variant's letter."),
+  address: z
+    .string()
+    .optional()
+    .describe("address: where it runs, http://127.0.0.1:5173."),
 };
 
 type Args = z.infer<z.ZodObject<typeof input>>;
@@ -147,6 +158,13 @@ export function addPrototypeTool(server: McpServer, tool: PrototypeTool): void {
             difference: needed(args.difference, "how the variant differs"),
             ...(args.basedOn ? { basedOn: args.basedOn } : {}),
           });
+        if (args.action === "address")
+          return Promise.resolve(
+            tool.address(
+              needed(args.prototype, "the prototype"),
+              needed(args.address, "the address"),
+            ),
+          );
         return tool.keep(
           needed(args.prototype, "the prototype"),
           needed(args.keep, "the variant to keep"),
