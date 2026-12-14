@@ -86,3 +86,18 @@ page).
 What would make it testable: a stand-in the server declares for Doodle's
 tools (a scripted answer that calls the draw tool with a quoted font), or
 the owner trying it live in X-18 at :4330.
+
+## Refactor
+
+Reviewed the diff against the card and its callers: core's `drawableLookValue`
+and `drawableLook` (`kobble/drawing.ts`), their three users (`tokensIn`,
+`lookOf`, `drawnLikeTheProduct`) and the tests. The rule lives once, next to
+the schema it mirrors; the readers hold no copy. No change made: nothing
+worth a refactor.
+
+Checks: the 18 tests near the change pass; typecheck and duplicates pass.
+Two checks fail on main as well, untouched by this card: lint's `max-lines`
+on `packages/core/src/index.ts` (304 of 300) and knip's unused type
+`RunState` in `packages/server/src/prototypes/mode.ts`.
+
+Later: both of those, each a small card of its own.
