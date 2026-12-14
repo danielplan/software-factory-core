@@ -107,11 +107,7 @@ export function servedExplorations(options: ExplorationsOptions) {
   // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
   const runner = handOffRunner(handOffs, { prototypes, keeper }, options);
-  // The team asking to hand off is a moment for the Expert.
-  const handOffNow: HandOffNow = (id, asked) => {
-    talks.expert.moment(id, { kind: "handoff" }, "handoff");
-    return runner(id, asked);
-  };
+  const handOffNow: HandOffNow = runner;
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // The variant the team works on alone is kept after a while.
   const worked = keepWorkedVariants(options, prototypes, talks);

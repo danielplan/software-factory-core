@@ -33,13 +33,11 @@ import {
 } from "./expert-rules.ts";
 
 // When it looks: a new prototype made, a change that is a new screen,
-// layout or step (Doodle's bigger changes), a tech choice drawn, the team
-// asking to hand off; or asked, any time, by the team (@Expert) or by
-// Doodle on the team's word.
+// layout or step (Doodle's bigger changes), a tech choice drawn; or asked,
+// any time, by the team (@Expert) or by Doodle on the team's word.
 export type Moment =
   | { kind: "made" | "bigger"; prototype: string }
   | { kind: "choice"; choice: string }
-  | { kind: "handoff" }
   | { kind: "asked"; asked: string };
 
 // The chat lately: the last messages it reads.
@@ -90,8 +88,6 @@ function momentWords(moment: Moment): string {
       return `Doodle just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
     case "choice":
       return `Doodle just drew ${moment.choice} on the board, a choice whose options differ in how it works behind the screens (data, sign-in, payments or outside services). Look at it first.`;
-    case "handoff":
-      return "The team asked to hand this exploration off to be built: the last moment to say what they would regret.";
     case "asked":
       return `The team asks you, in the chat: "${moment.asked}". Answer that, as one point, even when it is below your bar.`;
   }
