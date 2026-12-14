@@ -47,3 +47,12 @@
   never happened. Keep: read the whole hook output, check `git log` after a
   commit, and write the run file before the docs that link it
   ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
+- **A small addition can tip a file over the limits, and a new `.ts` and
+  `.tsx` must not share a name.** Two fields on the Factory page's state
+  pushed `factory-page.tsx` (300 lines), `board-work.ts`, `api.ts` and the
+  complexity limit of `factoryView` over. Keep: move a part out in the same
+  commit (a column into its own file, the question types out of `api.ts`
+  with a re-export, the hold's state into a small class); a branch or ternary
+  added to a long function goes into a helper. `hold-line.ts` beside
+  `hold-line.tsx` made the import resolve to the wrong one
+  ([card 539](../../../runs/issue-539-build-page-hold-line.md)).
