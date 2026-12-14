@@ -33,3 +33,15 @@ Commit message closes #524, #477, #508.
 - Tests: `walk.test.ts`, `builder-check-blocked.test.ts` (seen failing
   without the wiring), `copy-servers.test.ts`, `copy-products.test.ts`.
 - No migration: no file or setting a company writes changes.
+
+## Refactor
+
+Reviewed the diff against its callers (`Jobs.walk`, `BuildLine.ownTurn`,
+`ownStepTurn`, `withScreens`). Small changes, no new behaviour: a running
+product with no link now counts as not started (it was told to the agent as
+"running at ", a blank address); the launcher's words are built with a
+`flatMap` instead of a type cast. Nothing else worth changing: the resume
+rule is one helper in `walk.ts`, kept apart from what a step does.
+Later: a card that failed after its rounds ran out (`failed`, not `stopped`)
+still restarts at Implement; if owners answer those with "just check again",
+a resume rule for them would be its own card.

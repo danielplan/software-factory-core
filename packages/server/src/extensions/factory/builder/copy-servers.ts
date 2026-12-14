@@ -186,16 +186,18 @@ export async function withScreens<T>(
     onActivity("Starting the copy's products to try them");
     for (const screen of screens) await launcher.start(screen.id);
     const state = launcher.state();
-    const failing = screens.filter(
-      (screen) =>
-        state.find((part) => part.id === screen.id)?.light !== "running",
+    const links = new Map(
+      state.flatMap((part) =>
+        part.light === "running" && part.link ? [[part.id, part.link]] : [],
+      ),
     );
+    const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0)
       throw new ScreensDidNotStart(whyNot(state, failing));
-    const started = screens.map((screen): Started => {
-      const link = state.find((part) => part.id === screen.id)?.link;
-      return { id: screen.id, address: link ?? "" };
-    });
+    const started = screens.map((screen): Started => ({
+      id: screen.id,
+      address: links.get(screen.id) ?? "",
+    }));
     return await work(started);
   } finally {
     await launcher.stopAll();
@@ -207,14 +209,13 @@ export async function withScreens<T>(
 // words for each part with a problem (a screen, or what it needs first) and
 // the tail of what it wrote.
 function whyNot(state: PartView[], failing: Part[]): string {
-  const problems = state.filter((part) => part.problem);
-  const lines = problems.map((part) => {
-    const { title, text, details } = part.problem as NonNullable<
-      PartView["problem"]
-    >;
-    const tail = details.slice(-OUTPUT_LINES).join("\n");
+  const lines = state.flatMap(({ id, name, problem }) => {
+    if (!problem) return [];
+    const tail = problem.details.slice(-OUTPUT_LINES).join("\n");
     const said = tail ? `\n\n\`\`\`\n${tail}\n\`\`\`` : "";
-    return `- **${part.name}** (\`${part.id}\`): ${title}. ${text}${said}`;
+    return [
+      `- **${name}** (\`${id}\`): ${problem.title}. ${problem.text}${said}`,
+    ];
   });
   const names = failing.map((part) => `**${part.name}**`).join(", ");
   const why = lines.map((line) => `\n\n${line}`).join("");
