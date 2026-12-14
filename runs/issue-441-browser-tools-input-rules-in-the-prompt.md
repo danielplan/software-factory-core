@@ -59,3 +59,54 @@ change. Tried naming `Mcp` instead of `ReturnType<typeof browserMcp>` in
 ## Later
 
 None.
+
+## Result (feature check)
+
+**What was built.** The browser's MCP server entry carries `alwaysLoad`
+(made in one place, `browserMcp`, used by the builder, Doodle and Mimic's
+test runs), so Claude Code puts its tools and input rules in the prompt from
+the start; the board's server stays deferred. The turn's screenshots section
+now says every file the browser reads or writes, a helper script too, must be
+inside the copy, and names `<copy>/factory/scratch/` (git-ignored by
+`factory/.gitignore`).
+
+**How to try it.** Run a feature check (or a build turn) with a browser and
+watch its first `browser_click` / `browser_snapshot` calls: no "input format
+was not in the prompt" refusal. Read the turn's prompt for the scratch folder
+line under "Your screenshots".
+
+### Journeys
+
+The change has no screen of its own, so the journeys test what a person (or
+agent) meets, not a new page.
+
+1. **An agent wants its browser tools' input rules from the first call.**
+   Steps: read the diff and ran `agents-browser.test.ts`,
+   `copy-products.test.ts`, `doodle-browser.test.ts` (15 pass). Happened: the
+   browser's entry has `alwaysLoad: true`, the board's has none.
+   *Not clicked through live*: this check's own session was started by the
+   factory build that predates the change, so its browser tools were still
+   deferred; a real session using the new flag could not be tried here (see
+   below).
+2. **An agent wants to save a helper script.** Steps: read the section the
+   test builds; confirmed `factory/scratch/` is in `factory/.gitignore`, and
+   this session's own browser already writes its snapshots/console logs under
+   `factory/scratch/browser/` inside the copy. Happened: the prompt names
+   `<copy>/factory/scratch` and says anywhere else is refused.
+3. **A person uses the product around it.** Steps: opened the dashboard at
+   http://127.0.0.1:20098/. Happened: Home loaded, `/api/*` answered 200, no
+   console errors.
+   ![the dashboard after the change](factory/runs/issue-441-home.png)
+
+**Fixed while checking.** The run file named the test `agents-and-copies.test.ts`;
+it is `agents-browser.test.ts`.
+
+**Not checked.** A real Claude Code session with `alwaysLoad` (the first
+click and snapshot without an input-format error): the product's own checker
+cannot start one inside this turn. Claude Code 2.1.347 is installed here; the
+builder read the flag from its text. An older Claude Code ignores it and
+behaves as before. The owner can confirm it in the next feature check's log.
+
+## Later
+
+None.
