@@ -6,7 +6,13 @@
 // page answers; runs until the factory stops it.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
@@ -41,20 +47,54 @@ function freePort() {
 
 // A fresh environment each start: Kobble's own (examples/acme) made a
 // project, with its board (scripts/make-environment.ts), next to the copy.
+// A copy cut before that script existed (a version made on an older main
+// keeps its code until it is brought up to date) is made the older way: its
+// own examples/acme copied, as that copy's server expects it. The command
+// runs from the project's folder, so it must work with a copy of any age.
 function demo() {
   const folder = `${copy}-demo`;
+  const maker = join(copy, "scripts", "make-environment.ts");
+  if (existsSync(maker)) madeBy(maker, folder);
+  else madeTheOlderWay(folder);
+  return folder;
+}
+
+function madeBy(maker, folder) {
   const made = spawnSync(
     process.execPath,
     [
       "--experimental-strip-types",
       "--disable-warning=ExperimentalWarning",
-      join(copy, "scripts", "make-environment.ts"),
+      maker,
       folder,
     ],
     { cwd: copy, stdio: "inherit" },
   );
   if (made.status !== 0) throw new Error("The environment was not made.");
-  return folder;
+}
+
+function madeTheOlderWay(folder) {
+  rmSync(folder, { recursive: true, force: true });
+  cpSync(join(copy, "examples", "acme"), folder, { recursive: true });
+  // Before launch: no signals yet, so the page starts empty.
+  rmSync(join(folder, "factory", "kobble", "signals"), {
+    recursive: true,
+    force: true,
+  });
+  for (const args of [
+    ["init", "-q", "-b", "main"],
+    ["add", "-A"],
+    [
+      "-c",
+      "user.name=Kobble",
+      "-c",
+      "user.email=kobble@localhost",
+      "commit",
+      "-qm",
+      "Demo",
+    ],
+  ])
+    spawnSync("git", args, { cwd: folder });
 }
 
 async function answers(url) {
