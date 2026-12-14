@@ -154,9 +154,9 @@ function Synced({
   );
 }
 
-// A signal picked: the list with the one picked beside it; before launch, the personas in a test and, with no
-// signal yet, where the first come from; after it, with none, that all is
-// quiet.
+// A signal picked: the list with the one picked beside it; before launch,
+// the personas in a test and, with no signal yet, where the first come from;
+// after it, with none, that all is quiet.
 function Shown({
   data,
   app,
