@@ -1,6 +1,243 @@
 {
   "releases": [
     {
+      "version": "0.15.34",
+      "date": "2026-12-14",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Prototypes in a device frame, with sizes to switch.",
+            "text": "Bigger now shows a prototype at a real device's width: phone, tablet, laptop or desktop, switched in one tap from the panel's header. It is never zoomed in, only shrunk when the panel is too narrow."
+          },
+          {
+            "kind": "New",
+            "title": "Start over a prototype with fresh demo data.",
+            "text": "Bigger, Open in a new tab and the new Start over are now small icons in the prototype's top-right corner. Start over restarts the prototype with its demo data made again."
+          },
+          {
+            "kind": "New",
+            "title": "Paused cards say why, and can carry on now.",
+            "text": "Every paused card on the build page shows why it paused and when it carries on. A Carry on now button starts it again at once."
+          },
+          {
+            "kind": "New",
+            "title": "See where a kobold took in your words.",
+            "text": "When you write to a kobold while it works, your message waits under its answer. Once taken in, the answer is split around it, so you see what came before and after."
+          },
+          {
+            "kind": "New",
+            "title": "Sketches with a short caption.",
+            "text": "Ways can now be drawn as simple logic sketches, each with a short caption saying what happens and the trade-off."
+          },
+          {
+            "kind": "New",
+            "title": "A prototype is linked to what it comes from straight away.",
+            "text": "Arrows from the drawings, ideas or choices a prototype is built from appear as soon as it goes on the board, for variants and single ways too."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explorations open up, then narrow down.",
+            "text": "An exploration starts with several ways side by side in one row. When you pick one, the other ways leave the board."
+          },
+          {
+            "kind": "Changed",
+            "title": "The situation switch shows only when it changes something.",
+            "text": "A prototype offers situations (an ordinary day, a first visit, a busy week) only for a product that uses them, and switching shows the prototype in that situation."
+          },
+          {
+            "kind": "Changed",
+            "title": "Planning works out the logic behind a change.",
+            "text": "A plan now says where each piece's content comes from, its rules, and what shows when it doesn't fit, such as for a new business or an empty list."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes show content the way the product would make it.",
+            "text": "Suggestions, defaults and examples in a prototype come from the made-up world, the business's setup or the product's AI, not fixed text. Doodle and the Expert question this logic and settle it on the board first."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle talks in your product's words.",
+            "text": "When something goes wrong while building, Doodle finds another way and tells you about it in the product's words, not technical ones."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle finishes its prototypes.",
+            "text": "Doodle was sometimes refused changes and commands in its own prototype copy, leaving the prototype half done. It can now build it to the end."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Each copy runs the product on its own ports.",
+            "text": "Copies no longer meet another product's server or fight over the same port, so the feature check tests the right product."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card being built stays in progress.",
+            "text": "A hand-off could move a card back to To do while it was already being built. It now leaves it where it is."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A copy's data folder is set correctly.",
+            "text": "A product that keeps its data in a folder now gets a real folder beside each copy, so its database is never saved with the work."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Prototipi in una cornice di dispositivo, con dimensioni da cambiare.",
+            "text": "Più grande ora mostra un prototipo alla larghezza di un dispositivo vero: telefono, tablet, portatile o desktop, da cambiare con un tocco nell'intestazione del pannello. Non viene mai ingrandito, solo rimpicciolito quando il pannello è troppo stretto."
+          },
+          {
+            "kind": "New",
+            "title": "Ricomincia un prototipo con dati demo nuovi.",
+            "text": "Più grande, Apri in una nuova scheda e il nuovo Ricomincia sono ora piccole icone nell'angolo in alto a destra del prototipo. Ricomincia riavvia il prototipo con i dati demo creati di nuovo."
+          },
+          {
+            "kind": "New",
+            "title": "Le schede in pausa dicono perché, e possono ripartire subito.",
+            "text": "Ogni scheda in pausa nella pagina di costruzione mostra perché si è fermata e quando riparte. Un pulsante Continua ora la fa ripartire subito."
+          },
+          {
+            "kind": "New",
+            "title": "Vedi dove un coboldo ha accolto le tue parole.",
+            "text": "Quando scrivi a un coboldo mentre lavora, il tuo messaggio aspetta sotto la sua risposta. Una volta accolto, la risposta si divide attorno a esso, così vedi cosa è venuto prima e dopo."
+          },
+          {
+            "kind": "New",
+            "title": "Schizzi con una breve didascalia.",
+            "text": "Le strade possono ora essere disegnate come semplici schizzi della logica, ciascuno con una breve didascalia che dice cosa succede e il compromesso."
+          },
+          {
+            "kind": "New",
+            "title": "Un prototipo è subito collegato a ciò da cui nasce.",
+            "text": "Le frecce dai disegni, dalle idee o dalle scelte da cui nasce un prototipo compaiono appena va sulla lavagna, anche per varianti e strade singole."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le esplorazioni prima si aprono, poi si restringono.",
+            "text": "Un'esplorazione inizia con più strade affiancate in una riga. Quando ne scegli una, le altre lasciano la lavagna."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il selettore delle situazioni compare solo quando cambia qualcosa.",
+            "text": "Un prototipo offre situazioni (un giorno qualunque, una prima visita, una settimana piena) solo per un prodotto che le usa, e cambiandole il prototipo si mostra in quella situazione."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pianificazione ragiona sulla logica dietro un cambiamento.",
+            "text": "Un piano ora dice da dove viene il contenuto di ogni parte, le sue regole e cosa si vede quando non va bene, ad esempio per un'attività nuova o una lista vuota."
+          },
+          {
+            "kind": "Changed",
+            "title": "I prototipi mostrano i contenuti come li farebbe il prodotto.",
+            "text": "Suggerimenti, valori predefiniti ed esempi in un prototipo vengono dal mondo inventato, dalla configurazione dell'attività o dall'IA del prodotto, non da testo fisso. Doodle e l'Esperto mettono in discussione questa logica e la chiariscono prima sulla lavagna."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle parla con le parole del tuo prodotto.",
+            "text": "Quando qualcosa va storto durante la costruzione, Doodle trova un'altra strada e te lo dice con le parole del prodotto, non con termini tecnici."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle porta a termine i suoi prototipi.",
+            "text": "A volte a Doodle venivano rifiutati modifiche e comandi nella sua copia del prototipo, che restava a metà. Ora può costruirlo fino in fondo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ogni copia avvia il prodotto sulle sue porte.",
+            "text": "Le copie non incontrano più il server di un altro prodotto né si contendono la stessa porta, così il controllo della funzione prova il prodotto giusto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda in costruzione resta in corso.",
+            "text": "Un passaggio di consegne poteva riportare in Da fare una scheda già in costruzione. Ora la lascia dov'è."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La cartella dei dati di una copia è impostata correttamente.",
+            "text": "Un prodotto che tiene i suoi dati in una cartella ora ottiene una cartella vera accanto a ogni copia, così il suo database non viene mai salvato con il lavoro."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Prototypen im Geräterahmen, mit umschaltbaren Größen.",
+            "text": "Größer zeigt einen Prototyp jetzt in der Breite eines echten Geräts: Handy, Tablet, Laptop oder Desktop, mit einem Tipp in der Kopfzeile des Panels umschaltbar. Er wird nie vergrößert, nur verkleinert, wenn das Panel zu schmal ist."
+          },
+          {
+            "kind": "New",
+            "title": "Einen Prototyp mit frischen Demodaten neu starten.",
+            "text": "Größer, In neuem Tab öffnen und das neue Neu beginnen sind jetzt kleine Symbole oben rechts am Prototyp. Neu beginnen startet den Prototyp mit neu erstellten Demodaten wieder."
+          },
+          {
+            "kind": "New",
+            "title": "Pausierte Karten sagen, warum, und können sofort weitermachen.",
+            "text": "Jede pausierte Karte auf der Bauseite zeigt, warum sie pausiert und wann sie weitermacht. Mit Jetzt weitermachen geht es sofort weiter."
+          },
+          {
+            "kind": "New",
+            "title": "Sehen, wo ein Kobold deine Worte aufgenommen hat.",
+            "text": "Schreibst du einem Kobold, während er arbeitet, wartet deine Nachricht unter seiner Antwort. Sobald er sie aufnimmt, teilt sich die Antwort um sie herum, sodass du siehst, was davor und danach kam."
+          },
+          {
+            "kind": "New",
+            "title": "Skizzen mit kurzer Bildunterschrift.",
+            "text": "Wege können jetzt als einfache Logikskizzen gezeichnet werden, jede mit einer kurzen Bildunterschrift, was passiert und was man dafür in Kauf nimmt."
+          },
+          {
+            "kind": "New",
+            "title": "Ein Prototyp ist sofort mit seinem Ursprung verbunden.",
+            "text": "Pfeile von den Zeichnungen, Ideen oder Entscheidungen, aus denen ein Prototyp entsteht, erscheinen, sobald er auf das Board kommt, auch bei Varianten und einzelnen Wegen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Erkundungen öffnen sich erst, dann grenzen sie ein.",
+            "text": "Eine Erkundung beginnt mit mehreren Wegen nebeneinander in einer Reihe. Wählst du einen, verlassen die anderen Wege das Board."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Situationsschalter erscheint nur, wenn er etwas ändert.",
+            "text": "Ein Prototyp bietet Situationen (ein normaler Tag, ein erster Besuch, eine volle Woche) nur bei einem Produkt an, das sie nutzt, und beim Umschalten zeigt sich der Prototyp in dieser Situation."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Planung durchdenkt die Logik hinter einer Änderung.",
+            "text": "Ein Plan sagt jetzt, woher der Inhalt jedes Teils kommt, welche Regeln gelten und was erscheint, wenn es nicht passt, etwa bei einem neuen Betrieb oder einer leeren Liste."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen zeigen Inhalte so, wie das Produkt sie erstellen würde.",
+            "text": "Vorschläge, Voreinstellungen und Beispiele in einem Prototyp kommen aus der erfundenen Welt, der Einrichtung des Betriebs oder der KI des Produkts, nicht aus festem Text. Doodle und der Experte hinterfragen diese Logik und klären sie zuerst auf dem Board."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle spricht in den Worten deines Produkts.",
+            "text": "Wenn beim Bauen etwas schiefgeht, sucht Doodle einen anderen Weg und sagt es dir in den Worten des Produkts, nicht in technischen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle stellt seine Prototypen fertig.",
+            "text": "Doodle wurden in seiner eigenen Prototyp-Kopie manchmal Änderungen und Befehle verweigert, und der Prototyp blieb halb fertig. Jetzt kann es ihn zu Ende bauen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Jede Kopie startet das Produkt auf eigenen Ports.",
+            "text": "Kopien treffen nicht mehr auf den Server eines anderen Produkts und streiten nicht um denselben Port, sodass die Funktionsprüfung das richtige Produkt testet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte im Bau bleibt in Arbeit.",
+            "text": "Eine Übergabe konnte eine Karte, die schon gebaut wurde, zurück nach Zu erledigen schieben. Jetzt bleibt sie, wo sie ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Datenordner einer Kopie wird richtig gesetzt.",
+            "text": "Ein Produkt, das seine Daten in einem Ordner hält, bekommt jetzt neben jeder Kopie einen echten Ordner, sodass seine Datenbank nie mit der Arbeit gespeichert wird."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.33",
       "date": "2026-12-13",
       "notes": {
