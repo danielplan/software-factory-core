@@ -1,5 +1,6 @@
 // A drawing in HTML or SVG on the board: shown in a sandboxed frame (no
-// scripts, no network), as tall as its content, with the product's look
+// scripts, no network), as tall as its content and never scrolling (wider than
+// the frame, it is scaled down to fit), with the product's look
 // there to borrow from as CSS variables. A spot still open (data-open) is
 // marked quietly in place; one that carries answers (data-choices) has them
 // under the frame to tap, said to Doodle at once; the others Doodle asks in
@@ -8,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { frameDocument, spotsWithAnswers } from "./drawing-frame";
+import { fitScale, frameDocument, spotsWithAnswers } from "./drawing-frame";
 import { PartChoices } from "./drawing-part";
 
 export function HtmlDrawing({
@@ -24,6 +25,13 @@ export function HtmlDrawing({
     const body = frame.current?.contentDocument?.body;
     if (!body) return;
     const fit = () => {
+      // A sketch never scrolls: measured as drawn, one wider than the frame
+      // is zoomed down to its width, and the frame is as tall as the result.
+      // The body is measured, not the page: with both hidden (drawing-frame.ts)
+      // the body clips its own overflow, so the page never sees it.
+      body.style.zoom = "1";
+      const scale = fitScale(body.scrollWidth, body.clientWidth);
+      body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
     };
     const watch = new ResizeObserver(fit);
