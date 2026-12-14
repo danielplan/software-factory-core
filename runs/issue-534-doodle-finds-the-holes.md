@@ -18,8 +18,9 @@ on the plan" and marks lines proposed; no think-it-through step; Tech says
 1. `exploration-coach.md`: tooling in "The team decides", "You decide only what
    the team hands you", the 13 Dec lines back (test each way, look for what
    breaks it) and a "Think it through" bullet, Tech names the tool, plan lines
-   decided or left to Doodle, hand-off asks open holes first. Kept under the
-   1,500-word test limit by tightening other lines (1,497).
+   decided or left to Doodle, hand-off asks open holes first. The size check lets a long file not grow, so the made-up world section moved
+   to `exploration-world.md` (read every turn by `doodleGuides`) and other lines
+   were tightened: the guide is 1,381 words (was 1,385).
 2. `handoff-spec.md`: no _Proposed_ filling; Open points go back to the chat.
 3. `exploration-prototype.md`: the cases found become states (480 words, as before).
 4. Plan tool's description (`card-tools.ts`): "left to you" with the team's
