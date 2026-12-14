@@ -210,3 +210,14 @@ side (the step's prompt did not list the stand-in either).
 ## Check, third round
 
 Not run: this step's prompt again named no address for this copy's server (no "Your copy's products" section). The owner said never to use 4300 or 5173, and a server cannot be started and kept running between commands here, so the page was not opened against a running stand-in board. Nothing changed on the branch; the results above stand.
+
+## The owner's decision
+
+After the check could not reach a running stand-in board in two rounds, the owner
+accepted the card as it is (the mocked-page check, the builder's curl run against
+the real server, and the tests) and asked for the pull request; the review decides.
+
+Knowledge base: the docs changed with the code (`stuck-and-paused-cards.md`,
+`building-status.md`, `feature-check.md`); no new lesson, because the only trap
+(a check that is not given its server's address) is the factory's, not a kind of
+product's.
