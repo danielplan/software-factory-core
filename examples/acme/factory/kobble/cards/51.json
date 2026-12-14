@@ -1,0 +1,13 @@
+{
+  "id": "51",
+  "number": 51,
+  "title": "A dark look for the shop",
+  "body": "Some customers shop late; a dark look is easier on the eyes.",
+  "stage": "backlog",
+  "labels": [],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [],
+  "at": "2026-12-11T15:45:00.000Z"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "44",
+  "number": 44,
+  "title": "Show the delivery day in the basket",
+  "body": "The basket names the day the order arrives, and offers the evening for people who are out by day.\n\nAgreed in exploration X-4, way A.",
+  "stage": "review",
+  "labels": ["type: feature", "explored: Show the delivery day in the basket"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder started on this card.",
+      "at": "2026-12-03T08:00:00.000Z"
+    },
+    {
+      "author": "acme-owner",
+      "body": "Ready for review.",
+      "at": "2026-12-04T17:20:00.000Z"
+    }
+  ],
+  "at": "2026-12-02T09:00:00.000Z"
+}

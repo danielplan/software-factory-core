@@ -31,6 +31,13 @@ const COLUMNS = Object.fromEntries(
   STAGES.map((stage) => [stage, STAGE_COLUMNS[stage].title]),
 ) as StageMap;
 
+// The entry board.json keeps for a board on this computer.
+export const localBoard = (home: string): LocalBoard => ({
+  home,
+  label: "*",
+  stages: COLUMNS,
+});
+
 export function localAddOn(): ExtensionModule {
   return {
     extension: defineExtension({
@@ -66,7 +73,7 @@ function routes(host: Host): Record<string, Route> {
   return {
     "POST /connect": async () => {
       const home = await makeHome(host.project);
-      host.connect({ home, label: "*", stages: COLUMNS });
+      host.connect(localBoard(home));
       return {
         message: "Cards and code are kept on this computer from now on.",
       };

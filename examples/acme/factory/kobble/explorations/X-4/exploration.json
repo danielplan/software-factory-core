@@ -1,0 +1,20 @@
+{
+  "id": "X-4",
+  "title": "Show the delivery day in the basket",
+  "status": "handed-off",
+  "personas": ["noah", "mia"],
+  "signals": ["S-0006"],
+  "heard": [
+    {
+      "id": "S-0006",
+      "type": "idea",
+      "source": "feedback",
+      "persona": "noah",
+      "at": "2026-12-03T20:10:00.000Z",
+      "text": "It would be great to see the delivery day before I pay."
+    }
+  ],
+  "idea": "Say in the basket when the order arrives, and let people pick the evening.",
+  "created": "2026-12-01T09:00:00.000Z",
+  "work": 44
+}

@@ -1,0 +1,18 @@
+{
+  "id": "S-0006",
+  "type": "idea",
+  "source": "feedback",
+  "sourceId": "feedback-31",
+  "customer": null,
+  "persona": "noah",
+  "at": "2026-12-03T20:10:00.000Z",
+  "text": "It would be great to see the delivery day before I pay.",
+  "status": "explored",
+  "to": "X-4",
+  "already": {
+    "kind": "exploration",
+    "id": "X-4",
+    "title": "Show the delivery day in the basket"
+  },
+  "why": "Noah shops as a guest and wants to know what he gets before he gives his card."
+}

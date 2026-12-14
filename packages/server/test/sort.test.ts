@@ -1,12 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -17,64 +10,13 @@ import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { plugsOf } from "./plugs.ts";
+import { ACME, acme, inputOf, PLAN, SAID } from "./sort-fixture.ts";
 import { standIn } from "./pretend-claude.ts";
 import { stage } from "./stage.ts";
 
 // Sieve goes through the new signals when the team asks: things to hand
 // off (with Bolt's plan made first, or to an open card), to explore first,
 // or for later. A person decides, thing by thing.
-
-const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
-
-function acme(): { store: KobbleStore; factory: string } {
-  const factory = mkdtempSync(join(tmpdir(), "sort-"));
-  cpSync(join(ACME, "factory", "kobble"), join(factory, "kobble"), {
-    recursive: true,
-  });
-  return { store: new KobbleStore(factory), factory };
-}
-
-const SAID = JSON.stringify({
-  things: [
-    {
-      title: "The basket forgets what was in it",
-      why: "Clear what to do.",
-      signals: ["S-0002", "S-0404"],
-      kind: "handoff",
-      card: null,
-      exploration: "X-1",
-    },
-    {
-      title: "Guests cannot plan around the delivery",
-      why: "Show the hour, or a window?",
-      signals: ["S-0003", "S-0002"],
-      kind: "explore",
-      card: 9,
-      exploration: "X-9",
-    },
-  ],
-});
-
-const PLAN: FixPlan = {
-  title: "The basket keeps its gloves",
-  happens: "The basket is empty when Mia comes back.",
-  cause: "The basket lives only in the page.",
-  change: ["Keep the basket with the customer"],
-  check: "Mia comes back and the gloves are there.",
-};
-
-function inputOf(store: KobbleStore) {
-  return {
-    signals: store
-      .all("signals")
-      .filter((one) => one.status === "new")
-      .map((signal) => ({ signal, test: null })),
-    explorations: [{ id: "X-1", title: "The basket" }],
-    cards: [{ number: 41, title: "Basket" }],
-    handled: [],
-    things: [],
-  };
-}
 
 test("Sieve's answer is checked: each signal once, only the signals, cards and explorations it was given", () => {
   const { store } = acme();

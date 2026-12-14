@@ -95,7 +95,24 @@ test("tokens are the CSS variables of the named style files, light ones", () => 
   assert.deepEqual(designTokens(folder, ["docs/design.md", "web/theme.css"]), {
     "--primary": "#3156d8",
     "--radius": "10px",
-    "--font-body": '"Inter Variable", system-ui, sans-serif',
+    "--font-body": "Inter Variable, system-ui, sans-serif",
   });
   assert.deepEqual(designTokens(folder, ["docs/design.md"]), {});
+});
+
+test("a token the board would refuse is left out, quote marks are taken off a font", () => {
+  const folder = project({
+    "web/theme.css": `
+      :root {
+        --font-name: 'Fira Code', monospace;
+        --picture: url(evil.png);
+        --back: a\\b;
+        --ok: #fff;
+      }
+    `,
+  });
+  assert.deepEqual(designTokens(folder, ["web/theme.css"]), {
+    "--font-name": "Fira Code, monospace",
+    "--ok": "#fff",
+  });
 });

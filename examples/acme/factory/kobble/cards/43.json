@@ -1,0 +1,19 @@
+{
+  "id": "43",
+  "number": 43,
+  "title": "Search the catalogue by name",
+  "body": "A search box above the catalogue finds products by part of their name.",
+  "stage": "done",
+  "labels": ["type: feature"],
+  "closed": true,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "Built and merged.",
+      "at": "2026-11-20T15:00:00.000Z"
+    }
+  ],
+  "at": "2026-11-16T09:30:00.000Z"
+}

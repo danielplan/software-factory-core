@@ -1,0 +1,18 @@
+{
+  "id": "S-0010",
+  "type": "idea",
+  "source": "backlog",
+  "sourceId": "#51",
+  "customer": null,
+  "persona": null,
+  "at": "2026-12-11T15:45:00.000Z",
+  "text": "A dark look for the shop\n\nSome customers shop late; a dark look is easier on the eyes.",
+  "status": "new",
+  "to": null,
+  "already": null,
+  "issue": {
+    "number": 51,
+    "title": "A dark look for the shop",
+    "url": "/build?card=51"
+  }
+}

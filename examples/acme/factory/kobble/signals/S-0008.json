@@ -1,0 +1,13 @@
+{
+  "id": "S-0008",
+  "type": "bug",
+  "source": "errors",
+  "sourceId": "ev-1012",
+  "customer": null,
+  "persona": null,
+  "at": "2026-12-04T03:12:00.000Z",
+  "text": "The payment service timed out twice in a row on the same order.",
+  "status": "dismissed",
+  "to": null,
+  "already": null
+}

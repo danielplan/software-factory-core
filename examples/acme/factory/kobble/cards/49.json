@@ -1,0 +1,13 @@
+{
+  "id": "49",
+  "number": 49,
+  "title": "Sold-out items can still be put in the basket",
+  "body": "The Add button of a product with no stock is disabled and says \"Sold out\".",
+  "stage": "todo",
+  "labels": ["type: bug"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [],
+  "at": "2026-12-10T13:40:00.000Z"
+}

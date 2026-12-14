@@ -60,6 +60,8 @@ test("the seeded demo project has one paused card for each reason and an older p
     assert.ok(!("problem" in found));
     const reasons = new KobbleStore(factory)
       .all("cards")
+      // The four this script seeds, not the example's own board.
+      .filter((card) => card.number <= 4)
       .map((card) => ({
         stage: card.stage,
         pause: waitingPause(card.comments, new Date()),

@@ -252,14 +252,14 @@ test("the example company's export comes in once, with what exists already", () 
       one.already?.id ?? null,
     ]),
     [
-      ["S-0004", "bug", "mia", "X-1"],
-      ["S-0005", "request", "bruno", "X-2"],
-      ["S-0006", "request", "bruno", null],
-      ["S-0007", "bug", null, "#41"],
-      ["S-0008", "bug", null, null],
-      ["S-0009", "feedback", "noah", null],
-      ["S-0010", "bug", null, null],
-      ["S-0011", "request", "mia", "X-1"],
+      ["S-0012", "bug", "mia", "X-1"],
+      ["S-0013", "request", "bruno", "X-2"],
+      ["S-0014", "request", "bruno", null],
+      ["S-0015", "bug", null, "#41"],
+      ["S-0016", "bug", null, null],
+      ["S-0017", "feedback", "noah", null],
+      ["S-0018", "bug", null, null],
+      ["S-0019", "request", "mia", "X-1"],
     ],
   );
   assert.deepEqual(added[3]?.already, {
@@ -269,7 +269,7 @@ test("the example company's export comes in once, with what exists already", () 
   });
   // The same events again: nothing new.
   assert.deepEqual(takeInEvents(store, live.events), []);
-  assert.equal(store.all("signals").length, live.events.length + 3);
+  assert.equal(store.all("signals").length, live.events.length + 11);
 });
 
 test("the check reads Kobble's files and finds what is not there", () => {

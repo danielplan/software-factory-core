@@ -1,0 +1,19 @@
+{
+  "id": "41",
+  "number": 41,
+  "title": "Send the order confirmation again when the first try fails",
+  "body": "A customer's confirmation email is lost when the mail service times out.\n\nRetry up to three times, then show the order as confirmed in the shop anyway.",
+  "stage": "done",
+  "labels": ["type: bug"],
+  "closed": true,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "Built and merged.",
+      "at": "2026-11-13T16:30:00.000Z"
+    }
+  ],
+  "at": "2026-11-12T08:00:00.000Z"
+}
