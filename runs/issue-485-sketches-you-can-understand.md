@@ -50,3 +50,16 @@ as a screen, each with its caption.
 
 Whether Doodle really draws sketches that meet the bar (needs a real Claude
 key); decision 0081 says it is looked at on the first real explorations.
+
+## Refactor review
+
+Reviewed the diff against the card and the callers of the caption (the `draw`
+tool, `newDrawing`/`drawingActed`, the board line Doodle reads, the node that
+draws it). The rule (two or three lines, 80 letters) sits once, in
+`drawing-caption.ts`; the guide does not repeat it; the board only shows the
+lines. `drawAct` was split (`htmlAct`) to stay under the complexity limit. The
+only gap was a redraw: it keeps its caption or takes a new, checked one, and
+no test showed it, so `drawing-captions.test.ts` now does. No further change:
+the schema's 2 to 3 lines in core and the tool's limits in the server are two
+statements of one shape (the stored thing and what Doodle may write), kept
+apart on purpose so an old board never fails to read.

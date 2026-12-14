@@ -83,3 +83,38 @@ test("a way needs its caption; it shows on the board and in what Doodle reads", 
     await factory.close();
   }
 });
+
+test("a way drawn again keeps its caption, or takes a new one that is checked too", async () => {
+  const again = (extra: Record<string, unknown>) =>
+    [
+      "draw",
+      { kind: "html", id: "drawing-1", html: "<b>Again</b>", ...extra },
+    ] as [string, Record<string, unknown>];
+  const factory = await explorationsFactory([
+    { calls: [way("A", ["First line.", "Second line."])], reply: "A way." },
+    { calls: [again({})], reply: "Kept." },
+    { calls: [again({ caption: ["Only one"] })], reply: "Refused." },
+    { calls: [again({ caption: ["New one.", "New two."] })], reply: "New." },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    await factory.settled("X-3");
+    const captionOf = async () => {
+      const { board } = await factory.page("X-3");
+      const found = board.things.find((thing) => thing.kind === "drawing");
+      return found?.kind === "drawing" ? found.caption : undefined;
+    };
+    for (const [text, caption] of [
+      ["Again", ["First line.", "Second line."]],
+      ["Again", ["First line.", "Second line."]],
+      ["Again", ["New one.", "New two."]],
+    ] as const) {
+      await factory.press("/say", { id: "X-3", text });
+      await factory.settled("X-3");
+      assert.deepEqual(await captionOf(), caption);
+    }
+    assert.match(factory.answers[2]?.[0] ?? "", /two or three short lines/);
+  } finally {
+    await factory.close();
+  }
+});
