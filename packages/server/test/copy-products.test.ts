@@ -9,10 +9,12 @@ import { allKits } from "@software-factory/kits";
 import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
 
 import {
+  builderScreenshots,
   ownStepPrompt,
   ownStepTurn,
   productsSection,
   runsFolderOf,
+  screenshotsActivity,
   screenshotsSection,
   withScreenshots,
 } from "../src/extensions/factory/builder/copy-products.ts";
@@ -207,4 +209,80 @@ test("a check whose copy's screen does not start is stopped with the reason, and
   assert.ok("stopped" in turn);
   assert.match(turn.stopped, /could not start the copy's products/);
   assert.match(turn.stopped, /\*\*Shop\*\*/);
+});
+
+// The check was told nothing about the builder's pictures, so it opened
+// ones the run file named but that were never saved, three times (#415).
+function copyWithRun(run: string, saved: string[]): string {
+  const copy = copyWithShop();
+  const runs = join(copy, "factory", "runs");
+  mkdirSync(runs, { recursive: true });
+  writeFileSync(join(runs, "issue-7-list.md"), run);
+  for (const name of saved) writeFileSync(join(runs, name), "png");
+  return copy;
+}
+
+test("the builder's screenshots are listed, and a picture the run file names but is not there is missing", () => {
+  const copy = copyWithRun(
+    [
+      "![the list](factory/runs/issue-7-list.png)",
+      "![empty](factory/runs/issue-7-empty.png)",
+      "![web](https://example.com/outside.png)",
+    ].join("\n"),
+    ["issue-7-list.png", "issue-7-other.png", "issue-8-elsewhere.png"],
+  );
+  const found = builderScreenshots(copy, 7);
+  assert.deepEqual(
+    found.saved.map((path) => path.replace(copy, "")),
+    ["/factory/runs/issue-7-list.png", "/factory/runs/issue-7-other.png"],
+  );
+  assert.deepEqual(found.missing, ["factory/runs/issue-7-empty.png"]);
+});
+
+test("the check's prompt lists the saved pictures and names the missing ones, so it takes its own without retrying", async () => {
+  const copy = copyWithRun("![gone](factory/runs/issue-7-gone.png)", [
+    "issue-7-list.png",
+  ]);
+  const card = { number: 7, title: "List", body: "", thread: [] } as never;
+  const ask = (dir: string) =>
+    ownStepPrompt(
+      { card, available, at: { build: () => Promise.resolve({ path: dir }) } },
+      { name: "Check the feature", about: "Try it.", skill: "check-feature" },
+      { report: null },
+      { resume: false },
+    );
+  const prompt = await ask(copy);
+  assert.match(prompt, /## The builder's screenshots/);
+  assert.match(prompt, /issue-7-list\.png/);
+  assert.match(prompt, /not in your copy[^]*issue-7-gone\.png/);
+  assert.match(prompt, /take your own[^]*do not try to open it again/);
+  assert.ok(
+    prompt.indexOf("The builder's screenshots") <
+      prompt.indexOf("## Your answer"),
+  );
+  // None saved: it says so.
+  const none = await ask(copyWithRun("No pictures.", []));
+  assert.match(none, /left no screenshots/);
+});
+
+test("the card's activity says how many screenshots the builder left", () => {
+  const some = builderScreenshots(copyWithRun("x", ["issue-7-a.png"]), 7);
+  assert.match(screenshotsActivity(some), /1 screenshot\b/);
+  const none = builderScreenshots(copyWithRun("![a](issue-7-a.png)", []), 7);
+  assert.match(screenshotsActivity(none), /no screenshots/);
+  assert.match(screenshotsActivity(none), /1 named in the run file: missing/);
+});
+
+// Where the factory keeps pictures (`factory/runs/`) and where the project
+// keeps its run files (`runs/`) can differ, as in Kobble's own repository.
+test("a run file in the project's runs/ is read although the pictures go to the factory's folder", () => {
+  const copy = copyWithRun("x", ["issue-7-list.png"]);
+  mkdirSync(join(copy, "runs"));
+  writeFileSync(
+    join(copy, "runs", "issue-7-list.md"),
+    "![gone](factory/runs/issue-7-gone.png) ![here](factory/runs/issue-7-list.png)",
+  );
+  const found = builderScreenshots(copy, 7);
+  assert.deepEqual(found.missing, ["factory/runs/issue-7-gone.png"]);
+  assert.equal(found.saved.length, 1);
 });
