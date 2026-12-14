@@ -2,7 +2,11 @@
 // own tools: a new choice about how it works behind the screens (a moment
 // for the Expert), and a thing Doodle names to point at.
 
-import type { Board, KobbleStore } from "@software-factory/core";
+import {
+  type Board,
+  drawableLook,
+  type KobbleStore,
+} from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { type Act, applyAct } from "./board-acts.ts";
@@ -66,12 +70,19 @@ export function boardActed(
 }
 
 // A drawing in HTML Doodle makes keeps the product's look with it, so its
-// frame shows it as the product looks (design-words.ts).
+// frame shows it as the product looks (design-words.ts). The last gate: every
+// token goes through core's rule, so a drawing the board would refuse for a
+// token is never saved.
 export function drawnLikeTheProduct(
   act: Act,
   look: Record<string, string>,
 ): Act {
   const drawing = "drawing" in act ? act.drawing : undefined;
-  if (drawing?.form !== "html" || Object.keys(look).length === 0) return act;
-  return { ...act, drawing: { ...drawing, tokens: look } } as Act;
+  if (drawing?.form !== "html") return act;
+  // The product's look when it has one, else what the drawing came with.
+  const tokens = drawableLook(
+    Object.keys(look).length > 0 ? look : (drawing.tokens ?? {}),
+  );
+  if (Object.keys(tokens).length === 0 && !drawing.tokens) return act;
+  return { ...act, drawing: { ...drawing, tokens } } as Act;
 }
