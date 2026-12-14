@@ -37,3 +37,17 @@ a bad name → a drawing the schema takes), `product-look.test.ts` unchanged.
   here. The path from the dashboard's own theme to a schema-valid drawing is
   tested.
 - No company change is needed, so no migration.
+
+## Refactor review
+
+Reviewed the diff against its callers: `drawableLookValue` (`tokensIn`),
+`drawableLook` (`lookOf` in `design-words.ts`, `drawnLikeTheProduct`), and the
+board's drawing schema. The rule is kept once, in core; no copy is left.
+One small change: `design-words.ts` had its own 80-letter limit on a value,
+now the same as core's rule, so it was removed (no behaviour change except a
+quoted value that fits once its quote marks are off is now kept, as the card
+asks). The checks near the change pass (18 tests, type check, lint).
+
+Later (optional): `LOOK_TOKENS_MOST` in core (`drawing.ts`) is exported but
+unused; `MOST_TOKENS` in `design-words.ts` says the same number (30) and
+could use it.
