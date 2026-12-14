@@ -62,8 +62,8 @@ never goes through them on its own.
 
 ## What the team does with one signal
 
-A signal's own address (`/signals/<id>`), and the feedback board's posts
-(the filter above the list), show the list with the one picked beside it.
+A signal's own address (`/signals/<id>`) shows the list with the one picked
+beside it.
 
 - **Fix:** first a popup where Bolt, the builder, takes a quick read-only
   look at the code (`fix-plan.ts`, guide `packages/skills/guides/fix-plan.md`)

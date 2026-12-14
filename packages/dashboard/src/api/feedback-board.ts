@@ -47,7 +47,6 @@ function useStatus() {
 const NONE: never[] = [];
 export const useMine = (): Mine[] => useBoard()?.mine ?? NONE;
 export const useOnBoard = (): Post[] => useBoard()?.posts ?? NONE;
-export const useBoardName = () => useBoard()?.board ?? "";
 export const useSigning = () => useStatus()?.signingIn ?? null;
 export function useSignedIn(): string | null {
   const board = useBoard();

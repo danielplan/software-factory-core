@@ -21,7 +21,6 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Already } from "./already";
-import { FeedbackExtras } from "./feedback-extras";
 import { FixDialog } from "./fix-dialog";
 import { ReproOf } from "./repro";
 import { StepOf } from "./step";
@@ -103,7 +102,6 @@ export function SignalDetail({
         <StepOf signal={signal} link />
         <ReproOf signal={signal} />
       </div>
-      {signal.source === "feedback" && <FeedbackExtras signal={signal} />}
       <Already signal={signal} />
       {fixing && (
         <FixDialog

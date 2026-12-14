@@ -1,8 +1,7 @@
 // Signals: what the live app reported, typed by where it came from (bug,
 // feature request, feedback). The new ones as a plain list that Sieve can
-// go through (sieve-view.tsx). A signal's own address (/signals/<id>), and
-// the feedback board's posts, show the list with the one picked beside it,
-// with Fix, Explore (or Add to an exploration it is already about) and
+// go through (sieve-view.tsx). A signal's own address (/signals/<id>) shows
+// the list with the one picked beside it, with Fix, Explore (or Add to an exploration it is already about) and
 // Dismiss. A handled signal leaves the list; it stays on
 // its persona and, once explored, on its exploration. The header says when
 // the live app was last read, with Sync now. On a phone the list and the
@@ -10,20 +9,14 @@
 
 import { Link, useNavigate } from "react-router";
 import { ChevronLeft, Plus } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow, SignalsView } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { cn } from "@/lib/utils";
 
-import {
-  Filter,
-  SentDetail,
-  type SentSignal,
-  useSentSignals,
-} from "./feedback-signals";
-import { isSent, type Listed, signalPath, SignalList } from "./signal-list";
+import { signalPath, SignalList } from "./signal-list";
 import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
@@ -60,8 +53,8 @@ export function SignalsPage({
   );
 }
 
-// The new signals with Sieve (sieve-view.tsx); a signal picked, or only
-// the feedback board's posts, as the list with the one picked beside it.
+// The new signals with Sieve (sieve-view.tsx); a signal picked, as the list
+// with the one picked beside it.
 function Body({
   data,
   app,
@@ -79,12 +72,11 @@ function Body({
   const synced = data.sync.connected && (
     <Synced sync={data.sync} now={now} onSaid={onSaid} />
   );
-  const { only, sent, filter } = useFeedbackFilter(data);
   const add = (
     <AddInterview open={adding} onOpenChange={setAdding} onSaid={onSaid} />
   );
   const going = data.interviews.some((one) => one.state !== "read");
-  if (open === null && !only && (data.signals.length > 0 || going))
+  if (open === null && (data.signals.length > 0 || going))
     return (
       <>
         {add}
@@ -92,7 +84,6 @@ function Body({
           data={data}
           now={now}
           right={synced}
-          above={filter && <div className="mb-4">{filter}</div>}
           below={
             !data.sync.connected && (
               <div className="mt-4">
@@ -123,16 +114,7 @@ function Body({
           </>
         }
       />
-      <Shown
-        data={data}
-        app={app}
-        open={open}
-        now={now}
-        only={only}
-        sent={sent}
-        filter={filter}
-        onSaid={onSaid}
-      />
+      <Shown data={data} app={app} open={open} now={now} onSaid={onSaid} />
     </>
   );
 }
@@ -172,21 +154,7 @@ function Synced({
   );
 }
 
-// The feedback board's posts and what this person sent, with the filter
-// that shows only them.
-function useFeedbackFilter(data: SignalsView) {
-  const [only, setOnly] = useState(false);
-  const sent = useSentSignals();
-  const feedback = data.signals.filter((one) => one.source === "feedback");
-  const count = feedback.length + sent.length;
-  const filter = count > 0 && (
-    <Filter feedback={only} count={count} onPick={setOnly} />
-  );
-  return { only, sent, filter };
-}
-
-// A signal picked, or the feedback board's posts: the list with the one
-// picked beside it; before launch, the personas in a test and, with no
+// A signal picked: the list with the one picked beside it; before launch, the personas in a test and, with no
 // signal yet, where the first come from; after it, with none, that all is
 // quiet.
 function Shown({
@@ -194,39 +162,25 @@ function Shown({
   app,
   open,
   now,
-  only,
-  sent,
-  filter,
   onSaid,
 }: Readonly<{
   data: SignalsView;
   app: string;
   open: string | null;
   now: Date;
-  only: boolean;
-  sent: SentSignal[];
-  filter: ReactNode;
   onSaid: (said: string) => void;
 }>) {
-  const feedback = data.signals.filter((one) => one.source === "feedback");
   const before = !data.sync.connected && (
     <BeforeLaunch
       app={app}
       tests={data.tests}
-      empty={data.signals.length + sent.length === 0}
+      empty={data.signals.length === 0}
     />
   );
-  if (data.signals.length + sent.length > 0)
+  if (data.signals.length > 0)
     return (
       <div className="grid gap-4">
-        {filter}
-        <Board
-          signals={only ? feedback : data.signals}
-          sent={sent}
-          open={open}
-          now={now}
-          onSaid={onSaid}
-        />
+        <Board signals={data.signals} open={open} now={now} onSaid={onSaid} />
         {before}
       </div>
     );
@@ -237,24 +191,18 @@ function Shown({
 // them).
 function Board({
   signals,
-  sent,
   open,
   now,
   onSaid,
 }: Readonly<{
   signals: SignalRow[];
-  sent: SentSignal[];
   open: string | null;
   now: Date;
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
   const navigate = useNavigate();
-  // One list, newest first: the signals and what this person sent, mixed by
-  // time.
-  const all: Listed[] = [...sent, ...signals].sort(
-    (a, b) => Date.parse(b.at) - Date.parse(a.at),
-  );
+  const all = [...signals].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const shown = shownOf(all, open);
   const picked = open !== null && shown?.id === open;
   return (
@@ -270,8 +218,7 @@ function Board({
           <ChevronLeft aria-hidden className="size-[15px]" strokeWidth={2.2} />
           {t("shell.pages.signals")}
         </Link>
-        {shown && isSent(shown) && <SentDetail one={shown} />}
-        {shown && !isSent(shown) ? (
+        {shown ? (
           <SignalDetail
             key={shown.id}
             signal={shown}
@@ -283,16 +230,14 @@ function Board({
             onFailed={onSaid}
           />
         ) : (
-          !shown && (
-            <p
-              className={cn(
-                CARD,
-                "p-[50px] text-center text-[13px] text-muted-foreground",
-              )}
-            >
-              {t("signals.noneNew")}
-            </p>
-          )
+          <p
+            className={cn(
+              CARD,
+              "p-[50px] text-center text-[13px] text-muted-foreground",
+            )}
+          >
+            {t("signals.noneNew")}
+          </p>
         )}
       </div>
     </div>
