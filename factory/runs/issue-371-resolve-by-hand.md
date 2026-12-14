@@ -14,7 +14,7 @@ checks before the push and says which ran. Inside the line nothing changes.
 - `packages/skills/skills/resolve-conflicts/SKILL.md`: new section "Inside the
   factory's line, or by hand".
 - `packages/skills/test/skills.test.ts`: a test that the skill says so.
-- `docs/reference/features/factory.md`: one sentence on the by-hand case.
+- No docs change: the skill is the guide, and `features/factory.md` is over its size limit and may not grow.
 
 ## Checked
 
