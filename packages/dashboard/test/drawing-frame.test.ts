@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  fitScale,
   frameDocument,
   spotsWithAnswers,
 } from "../src/extensions/explorations/board/drawing-frame.ts";
@@ -71,4 +72,22 @@ test("an open spot's answers are read from data-choices, in the drawing's order"
     { open: "When", choices: ["Morning", "Evening"] },
     { open: "Where", choices: ["A", "B"] },
   ]);
+});
+
+// A sketch never scrolls: one wider than its frame is scaled down to fit.
+
+test("the frame never scrolls, whatever the drawing holds", () => {
+  const doc = frameDocument('<div style="width:1200px">wide</div>');
+  assert.match(doc, /html,body\{[^}]*overflow:hidden/);
+});
+
+test("a sketch wider than its frame is scaled down to the frame's width, one that fits is left as it is", () => {
+  assert.equal(fitScale(1200, 400), 1 / 3);
+  assert.equal(fitScale(400, 400), 1);
+  assert.equal(fitScale(300, 400), 1);
+});
+
+test("a frame or sketch without a size yet is not scaled", () => {
+  assert.equal(fitScale(0, 400), 1);
+  assert.equal(fitScale(1200, 0), 1);
 });
