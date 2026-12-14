@@ -146,10 +146,6 @@ export function unlinked(board: Board, from: string, to: string): Board {
   return { ...board, links };
 }
 
-// An option's name is its title on the card: a few words. The rest goes in
-// its difference, so a long name is refused with where to put it.
-const MOST_NAME = 60;
-
 // A letter written in front of a name: one capital, then ·, :, ., ), -,
 // – or —, then a space (or nothing more): "E · Always on", "B: Only when
 // asked", "C) Never". "A-frame" or "Q&A" have no letter in front.
@@ -170,10 +166,6 @@ function nameOf(given: string | undefined, letters: string[]): string {
   if (written && !name)
     throw new Refused(
       `“${written}” is only the option's letter: give it a name, a few words.`,
-    );
-  if (name.length > MOST_NAME)
-    throw new Refused(
-      `An option's name is its title, a few words (at most ${String(MOST_NAME)} letters): “${name.slice(0, MOST_NAME)}…”. Put the explanation in its difference.`,
     );
   return name;
 }

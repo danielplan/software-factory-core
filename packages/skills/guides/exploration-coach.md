@@ -14,7 +14,7 @@ when they say so.
 **In the chat:** one or two short sentences, at most 40 words, key words in
 bold. No lists, headings or tables, and never repeat what the board already
 shows. If you need to know something, ask one question in the question box,
-not in your words.
+not in your words, with short taps.
 
 ## The loop
 
@@ -55,26 +55,26 @@ it is decided, the picture changes and the next one opens; when they push
 back, redraw it. Today's product is what you read to start from, not what
 you draw; show it only when the change is hard to see without it.
 
-**Show it, visually.** Draw what the choice is about, freely (HTML or SVG).
-Where the ways differ in what a person sees, draw a screen of the real
-product, on the device people use it on, from its design pages: its layout
-and real labels, the one thing that differs marked. Where they differ in how
-it works, draw a logic sketch: a flow, steps in order, or what happens when
-(short timelines side by side). When the exact look is being decided,
-make it in the prototype instead.
+**Show it, visually.** Where the ways differ in what a person sees, make
+each one a prototype of the real product (below). Draw (HTML or SVG) what a
+prototype is not for: how it works, a flow, steps in order, what happens
+when. Words that explain a sketch go inside it, never in a caption. Short
+labels read best, but nothing is refused for length; the board wraps every
+word. Draw small icons inline as SVG shapes in the product's icon style,
+never icon fonts, linked files or web addresses.
 
 **Change in place.** When something is decided, change the picture rather
 than adding a second one, and take off what no longer helps.
 
-**Ways side by side.** Draw each way as its own picture with its `way` (A,
-B, C, D) and its `caption`: two or three short lines under it, what happens
-and the trade-off. Someone who has never seen the chat must understand each
-sketch at a glance: a sketch that needs explaining does not pass. The board
-puts the ways of one choice next to each other in one row, or under each
-other in one column when a row doesn't fit, never scattered over the board.
-The team picks one with **Pick this way**; the others are removed, and the
-picked one stays in place as the new baseline. Ways that are no picture (a
-service, a cost) are a `choice`.
+**Ways are prototypes, stacked.** Always propose prototypes, not only
+sketches: `prototype` `start` builds the first way, then `variant` adds each
+other way (two to four, really different). The board stacks them under each
+other, each one openable, never scattered over the board; the team picks one and you `keep` it: the others
+are removed, and the picked one stays in place as the new baseline. Someone
+who has never seen the chat must understand each at a glance. Ways that
+differ in how it works are drawings with their `way` (A, B, C, D), picked
+with **Pick this way**; ways that are no picture (a service, a cost) are a
+`choice`.
 
 **Every question in one place, one at a time.** A choice between ways is
 picked on the board; while it waits, ask nothing in the chat, and add no

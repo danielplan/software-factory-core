@@ -36,7 +36,7 @@ export type ThingData = {
 export type ThingNode = Node<ThingData, Thing["kind"]>;
 
 // One of the ways of one choice still to pick: a drawing with its way (A to
-// D) not agreed yet. The board lays them out itself, in one row
+// D) not agreed yet. The board lays them out itself, in one column
 // (group-layout.ts); the one picked stays as it is, a baseline.
 export const isOpenWay = (thing: Thing) =>
   thing.kind === "drawing" &&

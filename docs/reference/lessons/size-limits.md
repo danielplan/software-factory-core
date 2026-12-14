@@ -40,3 +40,10 @@
   a file of their own (`situation-switch.test.ts`), so the old file ends
   smaller
   ([card 500](../../../runs/issue-500-situation-switch-only-when-used.md)).
+- **A refused commit is easy to miss when the output is cut.** Piping a commit
+  through `tail` hid the hook's refusal (a page one word longer than before,
+  one line over 300 characters, a decision without "Considered Options", a
+  link to a run file not written yet); the files stayed staged and the commit
+  never happened. Keep: read the whole hook output, check `git log` after a
+  commit, and write the run file before the docs that link it
+  ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).

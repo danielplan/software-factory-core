@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { drawingSchema } from "@software-factory/core";
+import { drawingSchema, HTML_DRAWING_MAX } from "@software-factory/core";
 
 import {
   checkHtml,
@@ -14,7 +14,8 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // chart), in seconds, instead of a prototype, or a Mermaid diagram of how
 // bigger parts connect. The team answers each with Looks right or a comment,
 // said in the conversation at once; a redraw is answered again. The tool
-// refuses what is not a drawing: scripts, the network, sentences.
+// refuses what is not safe to show: scripts, frames, the network. Its words are
+// never counted.
 
 const orders = `<div style="padding:8px;border:1px solid var(--line);border-radius:var(--radius)">
   <b>Orders</b><span>Order #12</span><span>2 cakes</span>
@@ -140,7 +141,7 @@ test("a diagram of how bigger parts connect is Mermaid, changed in place; a draw
   }
 });
 
-test("the draw tool refuses sentences, scripts and the network, with why", async () => {
+test("the draw tool takes long words, and refuses scripts and the network, with why", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
@@ -148,8 +149,8 @@ test("the draw tool refuses sentences, scripts and the network, with why", async
           "draw",
           {
             kind: "html",
-            title: "Too wordy",
-            html: "<p>The customer receives a text message once the order is ready for pickup at the shop.</p>",
+            title: "Wordy",
+            html: `<p>${"The customer receives a text message once the order is ready for pickup at the shop. ".repeat(12)}</p><b data-open="${"A long name for an open spot ".repeat(3)}">Open</b>`,
           },
         ],
         [
@@ -176,9 +177,12 @@ test("the draw tool refuses sentences, scripts and the network, with why", async
   try {
     await factory.press("/start", { id: "X-3" });
     const done = await factory.settled("X-3");
-    assert.ok(!done.board.things.some((t) => t.kind === "drawing"));
+    assert.deepEqual(
+      done.board.things.flatMap((t) => (t.kind === "drawing" ? [t.title] : [])),
+      ["Wordy"],
+    );
     const [sentence, script, network, nothing] = factory.answers[0] ?? [];
-    assert.match(sentence ?? "", /is a sentence: a drawing has short labels/);
+    assert.doesNotMatch(sentence ?? "", /sentence|too long|at most/);
     assert.match(script ?? "", /holds no script/);
     assert.match(network ?? "", /holds no web address/);
     assert.match(nothing ?? "", /needs its html/);
@@ -187,7 +191,7 @@ test("the draw tool refuses sentences, scripts and the network, with why", async
   }
 });
 
-test("what a drawing may hold: short labels, no scripts or network, a few words per open spot", () => {
+test("what a drawing may hold: any words, inline icons, no scripts, frames or network", () => {
   assert.equal(
     checkHtml("<svg><text>Day 7</text></svg>"),
     "<svg><text>Day 7</text></svg>",
@@ -200,6 +204,22 @@ test("what a drawing may hold: short labels, no scripts or network, a few words 
   );
   assert.ok(checkHtml('<img src="data:image/png;base64,AAAA"><i>Photo</i>'));
   assert.ok(checkHtml('<a href="#next">Next</a>'));
+  // An icon drawn inline, with shapes alone, is a drawing like any other.
+  assert.ok(
+    checkHtml(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M5 12l5 5L20 7"/><circle cx="12" cy="12" r="9"/></svg><b>Done</b>',
+    ),
+  );
+  // No limit on words: a long label, many words, a long open spot and answers.
+  const words = "word ".repeat(200).trim();
+  assert.ok(checkHtml(`<div><p>${words}</p><i>${"x".repeat(300)}</i></div>`));
+  assert.ok(checkHtml("<div>" + "<i>word</i>".repeat(100) + "</div>"));
+  assert.ok(checkHtml(`<div data-open="${"x".repeat(80)}">Ready</div>`));
+  assert.ok(
+    checkHtml(
+      `<div data-open="When" data-choices="${"y".repeat(80)}|Evening">x</div>`,
+    ),
+  );
   for (const bad of [
     "<script>x()</script>",
     '<div onclick="x()">Hi</div>',
@@ -210,18 +230,18 @@ test("what a drawing may hold: short labels, no scripts or network, a few words 
     '<div style="background:url(https://a.example/b.png)">Hi</div>',
     '<a href="/orders">Orders</a>',
     "<div>See //cdn.example.com</div>",
+    // An icon linked from a web address, or an icon font, is no inline icon.
+    '<img src="https://icons.example/check.svg">',
+    '<svg><image href="https://icons.example/check.svg"/></svg>',
+    '<svg><use href="https://icons.example/sprite.svg#check"/></svg>',
+    "<style>@font-face{src:url(https://icons.example/i.woff)}</style><i>x</i>",
   ])
     assert.throws(() => checkHtml(bad), Error, bad);
   assert.throws(() => checkHtml("  "), /html is empty/);
   assert.throws(
-    () => checkHtml("<div>" + "<i>word</i>".repeat(100) + "</div>"),
-    /at most 90/,
+    () => checkHtml(`<p>${"x".repeat(HTML_DRAWING_MAX + 1)}</p>`),
+    /too big/,
   );
-  assert.throws(
-    () => checkHtml('<div data-open="' + "x".repeat(41) + '">Ready</div>'),
-    /never the question/,
-  );
-  assert.throws(() => checkHtml(`<p>${"x".repeat(13000)}</p>`), /too big/);
   assert.deepEqual(
     labelsOf("<style>a{}</style><!-- x --><b>A &amp; B</b> <i>C</i>"),
     ["A & B", "C"],

@@ -136,11 +136,11 @@ function ChoiceRow({
         </span>
       )}
       <span className="grid min-w-0 flex-1">
-        <span className="text-[13.5px] leading-[1.35] font-medium text-[#0a0a0a]">
+        <span className="text-[13.5px] leading-[1.35] font-medium break-words text-[#0a0a0a]">
           {choice.label}
         </span>
         {choice.line && (
-          <span className="text-[12.5px] leading-[1.35] text-[#6b7280]">
+          <span className="text-[12.5px] leading-[1.35] break-words text-[#6b7280]">
             {choice.line}
           </span>
         )}
@@ -236,7 +236,7 @@ function SeveralFoot({
   const t = useTranslation().t;
   return (
     <div className="flex items-center gap-2 border-t border-[#eceef1] bg-[#fcfcfd] py-2 pr-2.5 pl-3">
-      <span className="min-w-0 flex-1 truncate text-[12px] text-[#9ca3af]">
+      <span className="min-w-0 flex-1 text-[12px] break-words text-[#9ca3af]">
         {ticked.length > 0 ? ticked.join(", ") : t("chat.ask.pickAny")}
       </span>
       {onNone && (

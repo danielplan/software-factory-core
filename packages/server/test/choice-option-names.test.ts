@@ -52,16 +52,16 @@ test("a letter written in front of an option's name is dropped", () => {
   );
 });
 
-test("a long name is refused, saying where the explanation goes", () => {
+test("a long name is taken whole: no limit on its letters", () => {
   const long =
     "Always present at work, watching every screen and stepping in whenever someone seems stuck";
-  assert.throws(
-    () => choiceOf([{ name: long }, { name: "Never" }]),
-    /a few words \(at most 60 letters\).*difference/u,
+  assert.equal(
+    choiceOf([{ name: long }, { name: "Never" }]).options[0]?.name,
+    long,
   );
 });
 
-test("changing an option to a long name is refused, and its old name stays otherwise", () => {
+test("changing an option to a long name is taken whole, and its old name stays otherwise", () => {
   const board = applyAct(
     empty,
     {
@@ -72,13 +72,13 @@ test("changing an option to a long name is refused, and its old name stays other
     "kobold",
   ).board;
   const id = board.things[0]?.id ?? "";
-  assert.throws(() =>
-    applyAct(
-      board,
-      { act: "change", id, options: [{ key: "A", name: "x".repeat(61) }] },
-      "kobold",
-    ),
-  );
+  const longer = applyAct(
+    board,
+    { act: "change", id, options: [{ key: "A", name: "x".repeat(200) }] },
+    "kobold",
+  ).board.things[0];
+  assert.ok(longer?.kind === "choice");
+  assert.equal(longer.options[0]?.name.length, 200);
   const kept = applyAct(
     board,
     { act: "change", id, options: [{ key: "A", difference: "Every hour" }] },
@@ -138,17 +138,14 @@ test("changing an option keeps a letter that is not the choice's, and refuses on
   assert.throws(() => renamed("A · "), /only the option's letter/u);
 });
 
-test("an option's difference is one short line: a long one is refused, saying to shorten it", () => {
+test("an option's difference is a line of any length, trimmed", () => {
   const long =
     "Bring onto the main page what is known elsewhere: fuel in litres, running hours, next service (all in Care today)";
-  assert.throws(
-    () =>
-      choiceOf([
-        { name: "Add missing figures", difference: long },
-        { name: "Leave it" },
-      ]),
-    /one short line \(at most 90 letters\).*shorten it.*points/u,
-  );
+  const taken = choiceOf([
+    { name: "Add missing figures", difference: long },
+    { name: "Leave it" },
+  ]);
+  assert.equal(taken.options[0]?.difference, long);
   const short = choiceOf([
     {
       name: "Add missing figures",
@@ -160,49 +157,6 @@ test("an option's difference is one short line: a long one is refused, saying to
     short.options[0]?.difference,
     "Litres, hours and next service on Home",
   );
-});
-
-test("changing an option to a long difference is refused; a kept long one stays", () => {
-  const long = "x".repeat(91);
-  const board = {
-    things: [
-      {
-        id: "choice-1",
-        kind: "choice",
-        by: "kobold",
-        title: "When?",
-        options: [
-          { key: "A", name: "Always", difference: long },
-          { key: "B", name: "Never", difference: "Not at all" },
-        ],
-      },
-    ],
-    links: [],
-  } as unknown as Board;
-  assert.throws(
-    () =>
-      applyAct(
-        board,
-        {
-          act: "change",
-          id: "choice-1",
-          options: [{ key: "A", difference: long }],
-        },
-        "kobold",
-      ),
-    /at most 90 letters/u,
-  );
-  const renamed = applyAct(
-    board,
-    { act: "change", id: "choice-1", options: [{ key: "A", name: "Often" }] },
-    "kobold",
-  ).board.things[0];
-  assert.ok(renamed?.kind === "choice");
-  assert.deepEqual(renamed.options[0], {
-    key: "A",
-    name: "Often",
-    difference: long,
-  });
 });
 
 test("an option never says it is the recommended one in its words", () => {

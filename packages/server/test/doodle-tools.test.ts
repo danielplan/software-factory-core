@@ -194,7 +194,7 @@ test("the question box: one per answer, asked last, ready only with no choice op
   }
 });
 
-test("answers allow two or three taps of at most 40 letters", async () => {
+test("answers allow two or three taps, of any length", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
@@ -216,7 +216,7 @@ test("answers allow two or three taps of at most 40 letters", async () => {
           {
             kind: "answers",
             question: "Who?",
-            chips: [{ label: "x".repeat(41) }, { label: "B" }],
+            chips: [{ label: "x".repeat(300) }, { label: "B" }],
           },
         ],
       ],
@@ -228,7 +228,7 @@ test("answers allow two or three taps of at most 40 letters", async () => {
     await factory.settled("X-3");
     const [many, long] = factory.answers[0] ?? [];
     assert.match(many ?? "", /2 to 3 short answers/);
-    assert.match(long ?? "", /Too big|at most 40 letters|too_big/i);
+    assert.doesNotMatch(long ?? "", /Too big|letters|too_big|error/i);
   } finally {
     await factory.close();
   }

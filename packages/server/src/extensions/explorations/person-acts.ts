@@ -30,7 +30,7 @@ const partActSchema = z.object({
   id: z.string(),
   screen: z.number().int().min(0).max(3).optional(),
   part: z.number().int().min(0).max(15),
-  picked: z.string().trim().min(1).max(40),
+  picked: z.string().trim().min(1),
 });
 
 const actSchema = z.discriminatedUnion("act", [

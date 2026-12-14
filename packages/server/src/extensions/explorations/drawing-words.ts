@@ -11,10 +11,9 @@ type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 export function drawingLine(head: string, thing: DrawingThing): string {
   const said = thing.reaction ? ` The team said: ${thing.reaction}.` : "";
   const way = wayWords(thing);
-  const caption = thing.caption ? ` — ${thing.caption.join(" ")}` : "";
   if (way)
-    return `${head}: ${thing.title} (way ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}${caption}`;
-  return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${caption}${said}`;
+    return `${head}: ${thing.title} (way ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}`;
+  return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
 }
 
 export function drawingWords(drawing: Drawing): string {

@@ -1,4 +1,4 @@
-// One of a few ways side by side (way A to D): picked on its card, a
+// One of a few ways, stacked (way A to D): picked on its card, a
 // decision the team makes on the board and Doodle hears at once. Once one
 // is picked, the others are removed from the board.
 
@@ -26,22 +26,5 @@ export function WayPick({
       <Hand aria-hidden className="size-3.5" />
       {t("sketch.way.pick")}
     </button>
-  );
-}
-
-// The caption under a drawing, a way above all: two or three short lines,
-// what happens and the trade-off, kept short where Doodle writes them.
-export function Caption({
-  lines,
-}: Readonly<{ lines: readonly string[] | undefined }>) {
-  if (!lines?.length) return null;
-  return (
-    <div className="mt-2 grid gap-0.5 border-t border-line-soft pt-2 text-[12.5px] leading-snug text-foreground-2">
-      {lines.map((line, at) => (
-        <p key={at} className="m-0 break-words">
-          {line}
-        </p>
-      ))}
-    </div>
   );
 }
