@@ -12,6 +12,7 @@ import {
   type PullRequestLeft,
   pullRequestLeftBy,
   readRuns,
+  stoppedAtStep,
 } from "./build-runs.ts";
 import { headOf } from "./branches.ts";
 import type { BoardCard } from "./decide.ts";
@@ -66,7 +67,8 @@ type Place = Parameters<typeof onlyPullRequestLeft>[2];
 
 // What the card's last run (the runs file's; none: nothing) leaves for the
 // job that follows: the steps it passed before it closed, and whether only
-// the pull request is left, with the description it was to have.
+// the pull request is left, with the description it was to have, and the
+// step it stopped at for the owner.
 export async function earlierRun(
   file: string | undefined,
   card: Pick<BoardCard, "number" | "thread">,
@@ -74,11 +76,13 @@ export async function earlierRun(
 ): Promise<{
   passedBefore: string[];
   opening: PullRequestLeft | null;
+  stoppedAt: string | null;
 }> {
   const runs = file ? readRuns(file) : [];
   const left = pullRequestLeftBy(runs, card.number);
   return {
     passedBefore: passedBeforeStop(runs, card.number),
     opening: (await onlyPullRequestLeft(card, left, at)) ? left : null,
+    stoppedAt: stoppedAtStep(runs, card.number),
   };
 }

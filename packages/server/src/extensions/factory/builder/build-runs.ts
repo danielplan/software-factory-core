@@ -131,6 +131,17 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
     .map((one) => one.step);
 }
 
+// The step the card's last run ended on, stopped for the owner (a question,
+// or a person's word needed), so the answer goes on at that step and not at
+// the first agent step (walk.ts). None when the run was closed by the
+// factory (passedBeforeStop), or ended any other way.
+export function stoppedAtStep(runs: CardRun[], card: number): string | null {
+  const last = runs.filter((one) => one.card === card).at(-1);
+  if (!last || last.ended === null) return null;
+  const step = last.steps.at(-1);
+  return step?.outcome === "stopped" ? step.step : null;
+}
+
 // What the card's last run left to do when it stopped at opening the pull
 // request; none when its last run left nothing (build-line.ts).
 export function pullRequestLeftBy(
