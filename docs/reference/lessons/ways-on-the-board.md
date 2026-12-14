@@ -6,8 +6,8 @@
 
 - **Where the ways stand is the board's job, not Doodle's.** Doodle only
   gives each way its letter (A to D); the layout puts the unplaced ones in one
-  row, or in one column when the row is wider than the board's width zoomed
-  out to half (`group-layout.ts`, `roomForRow`). A guide line that asked
+  column, as it does the variants of a prototype (`group-layout.ts`; the row of
+  card 487 went with card 530). A guide line that asked
   Doodle to place them would depend on every turn going well. Keep: a rule
   about the look of the board is in the layout, with a test, and the guide
   says only what the team sees ([card 487](../../../runs/issue-487-explorations-open-up-then-narrow-down.md)).

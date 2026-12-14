@@ -21,19 +21,20 @@ import { waysWaiting } from "./drawings.ts";
 type Ask = NonNullable<Said["ask"]>;
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 
-// How many answers a question has, and how long each may be: short enough
-// to tap and read at a glance.
-export const ASK_LIMITS = { chips: { min: 2, max: 3 }, label: 40, line: 80 };
+// How many answers a question has: two or three. How long each is stays
+// Doodle's guide's advice (short enough to tap and read at a glance), never
+// a refusal.
+export const ASK_LIMITS = { chips: { min: 2, max: 3 } };
 
 // What you'll get (ready): 2 to 4 lines, in the product's own words.
-export const READY_LINES = { min: 2, max: 4, line: 160 };
+export const READY_LINES = { min: 2, max: 4 };
 
 // The ready card as kept under Doodle's message: the lines Doodle gave.
 // Refused with why while a choice is open on the board, or when the lines do
 // not fit.
 export function readyOf(lines: string[], board: Board): Ask {
   const given = lines.map((one) => one.trim()).filter(Boolean);
-  const { min, max, line } = READY_LINES;
+  const { min, max } = READY_LINES;
   const open = openChoice(board);
   refuseAny({
     ...(open
@@ -43,9 +44,6 @@ export function readyOf(lines: string[], board: Board): Ask {
       : {}),
     ...(given.length < min || given.length > max
       ? { lines: `give ${String(min)} to ${String(max)} lines` }
-      : {}),
-    ...(given.some((one) => one.length > line)
-      ? { line: `each line at most ${String(line)} letters` }
       : {}),
   });
   return { id: `ask-${randomUUID().slice(0, 8)}`, kind: "ready", lines: given };
@@ -62,7 +60,7 @@ export type Asked = {
 };
 
 // The question as kept under Doodle's message, from what it gave; refused
-// with why when it does not fit (too few, too many or too long answers).
+// with why when it does not fit (too few or too many answers).
 // `ready` is readyOf's, which needs the board.
 export function askOf(asked: Asked, board: Board): Ask {
   if (asked.kind === "ready") return readyOf(asked.lines ?? [], board);
@@ -88,19 +86,16 @@ export function askOf(asked: Asked, board: Board): Ask {
   };
 }
 
-// Why the answers do not fit: too few or too many, too long, or the same.
+// Why the answers do not fit: too few or too many, empty, or the same.
 function chipsRefused(chips: Chip[]): Record<string, string> {
   const { min, max } = ASK_LIMITS.chips;
   const refused: Record<string, string> = {};
   if (chips.length < min || chips.length > max)
     refused["chips"] = `give ${String(min)} to ${String(max)} short answers`;
-  if (chips.some((chip) => !chip.label || chip.label.length > ASK_LIMITS.label))
-    refused["label"] =
-      `each answer at most ${String(ASK_LIMITS.label)} letters`;
+  if (chips.some((chip) => !chip.label))
+    refused["label"] = "each answer needs its words";
   else if (new Set(chips.map((chip) => chip.label)).size < chips.length)
     refused["label"] = "each answer different";
-  if (chips.some((chip) => (chip.line?.length ?? 0) > ASK_LIMITS.line))
-    refused["line"] = `each line at most ${String(ASK_LIMITS.line)} letters`;
   return refused;
 }
 

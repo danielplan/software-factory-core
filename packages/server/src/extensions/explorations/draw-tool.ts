@@ -9,7 +9,6 @@ import { z } from "zod";
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
-import { checkCaption } from "./drawing-caption.ts";
 import { checkHtml } from "./drawing-html.ts";
 import type { Way } from "./drawings.ts";
 import { FROM, fromOf } from "./from-input.ts";
@@ -28,11 +27,14 @@ const DESCRIPTION = [
   "Draw what the choice is about: a screen of the real product (its layout and labels, the one thing that differs marked) where ways differ in what a person sees,",
   "a logic sketch (a flow, steps in order, what happens when) where they differ in how it works.",
   "Someone who never saw the chat must understand it at a glance.",
-  "Words are short labels, never sentences.",
-  'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (2 to 4, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
+  "Short labels read best, but nothing refuses a long one: the board wraps every word.",
+  "Put any words that explain a sketch inside it (no separate caption).",
+  "Draw small icons inline as SVG shapes in the product's own icon style: no icon fonts, no linked files, no web addresses.",
+  'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (a few short answers, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
-  "way A, B, C or D: one of two to four really different ways side by side, laid out in one row by the board and picked there with Pick this way; the others are removed. Each way needs its caption.",
-  "caption: two or three short lines under the drawing (each at most 80 letters), what happens and the trade-off, as a person who never saw the chat would say it.",
+  "way A, B, C or D: for ways that differ in how it works (a flow, steps, what happens when):",
+  "one of two to four really different ways, stacked one under the other by the board and picked there with Pick this way; the others are removed.",
+  "Ways that differ in what a person sees are prototype variants, not drawings.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
   "With id the drawing changes in place and its Looks right is cleared.",
@@ -52,8 +54,7 @@ function needed(a: Args, name: string): string {
   return value;
 }
 
-// A drawing in HTML or SVG: a new one (a way needs its caption), or the same
-// one drawn again.
+// A drawing in HTML or SVG: a new one, or the same one drawn again.
 function htmlAct(a: Args): Act {
   const drawing = {
     form: "html" as const,
@@ -61,21 +62,13 @@ function htmlAct(a: Args): Act {
   };
   const id = text(a, "id");
   const title = text(a, "title");
-  const caption = a.caption === undefined ? undefined : checkCaption(a.caption);
-  const said = caption ? { caption } : {};
-  if (id)
-    return { act: "redraw", id, ...(title ? { title } : {}), drawing, ...said };
+  if (id) return { act: "redraw", id, ...(title ? { title } : {}), drawing };
   const way = text(a, "way");
-  if (way && !caption)
-    throw new Refused(
-      "A way needs its caption: two or three short lines, what happens and the trade-off.",
-    );
   return {
     act: "drawing",
     title: needed(a, "title"),
     drawing,
     ...(way ? { way: way as Way } : {}),
-    ...said,
     ...fromOf(a),
   };
 }
@@ -130,10 +123,6 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .optional()
           .describe("kind html: one of a few ways side by side."),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
-        caption: z
-          .array(z.string())
-          .optional()
-          .describe("kind html: two or three short lines under the drawing."),
         diagram: z
           .string()
           .optional()

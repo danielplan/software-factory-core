@@ -44,7 +44,7 @@ export function PartChoices({
           type="button"
           aria-pressed={picked === choice}
           className={cn(
-            "tap-target relative flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors duration-200",
+            "tap-target relative flex max-w-full items-center gap-1 rounded-xl border px-2 py-0.5 text-left text-[11px] font-medium break-words transition-colors duration-200",
             picked === choice
               ? "border-blue bg-blue text-white"
               : "border-blue/35 bg-card text-blue hover:bg-wash",

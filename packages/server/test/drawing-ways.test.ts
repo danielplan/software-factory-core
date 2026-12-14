@@ -42,14 +42,16 @@ test("an open spot's answer is tapped under the drawing and said to Doodle at on
   }
 });
 
-test("an open spot's answers are two to four, different and short", () => {
+test("an open spot's answers are read whole: any number, any length", () => {
   const spot = (choices: string) =>
     `<div data-open="When" data-choices="${choices}">x</div>`;
   assert.deepEqual(spotAnswers(checkHtml(spot("Morning|Evening"))), [
     { open: "When", choices: ["Morning", "Evening"] },
   ]);
-  for (const bad of ["Morning", "A|B|C|D|E", "A|A", `A|${"x".repeat(41)}`])
-    assert.throws(() => checkHtml(spot(bad)), /different answers/);
+  const long = "x".repeat(200);
+  assert.deepEqual(spotAnswers(checkHtml(spot(`A|${long}|C|D|E|F`))), [
+    { open: "When", choices: ["A", long, "C", "D", "E", "F"] },
+  ]);
 });
 
 const way = (
@@ -62,7 +64,6 @@ const way = (
     title,
     html: `<b>${title}</b>`,
     way: letter,
-    caption: ["What happens.", "The trade-off."],
   },
 ];
 
@@ -177,4 +178,77 @@ test("a way picked earlier is the baseline, not one of the ways waiting: a new s
     ),
     "the ways side by side",
   );
+});
+
+test("a way is just its drawing: no caption field, none shown, and words go inside the sketch", async () => {
+  const factory = await explorationsFactory([
+    {
+      calls: [
+        [
+          "draw",
+          {
+            kind: "html",
+            title: "Offered",
+            html: "<b>Offered after a visit</b><p>Calm, but one more step.</p>",
+            way: "A",
+            // Not a field any more: ignored when an old guide still sends it.
+            caption: ["Offered, one tap.", "Calm, but one more step."],
+          },
+        ],
+        way("Automatic", "B"),
+      ],
+      reply: "Two ways.",
+    },
+    { calls: [], reply: "Fine." },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    const started = await factory.settled("X-3");
+    const [offered, automatic] = factory.answers[0] ?? [];
+    assert.match(offered ?? "", /drawing-1/);
+    assert.match(automatic ?? "", /drawing-2/);
+    const drawings = started.board.things.flatMap((one) =>
+      one.kind === "drawing" ? [one] : [],
+    );
+    assert.equal(drawings.length, 2);
+    for (const one of drawings) assert.equal("caption" in one, false);
+    await factory.press("/board", {
+      id: "X-3",
+      do: { act: "pick-way", id: "drawing-1" },
+    });
+    await factory.settled("X-3");
+    const asked = factory.seen.at(-1)?.prompt ?? "";
+    assert.match(asked, /\(way A, picked: work on this one\)/);
+    assert.doesNotMatch(asked, /Offered, one tap/);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("a board kept with captions still opens: the old field is read, never written or shown", async () => {
+  const factory = await explorationsFactory([{ calls: [], reply: "Hi." }]);
+  try {
+    const board = factory.store.board("X-3");
+    factory.store.saveBoard("X-3", {
+      ...board,
+      things: [
+        ...board.things,
+        {
+          id: "drawing-1",
+          kind: "drawing",
+          title: "Old way",
+          drawing: { form: "html", html: "<b>x</b>" },
+          way: "A",
+          caption: ["One.", "Two."],
+          agreed: false,
+          place: null,
+          by: "kobold",
+        },
+      ],
+    });
+    const kept = factory.store.board("X-3").things;
+    assert.ok(kept.some((one) => one.id === "drawing-1"));
+  } finally {
+    await factory.close();
+  }
 });

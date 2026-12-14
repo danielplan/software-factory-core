@@ -8,6 +8,8 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+Partly superseded by [0084: Sketches have no word limits, the ways are stacked prototypes, and there is no caption](0084-sketches-have-no-word-limits-and-ways-are-prototypes.md).
+
 Refines [0068: Doodle draws first](0068-doodle-draws-first.md) and
 [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md).
 

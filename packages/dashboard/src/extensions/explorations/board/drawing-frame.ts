@@ -20,7 +20,7 @@ const POLICY =
 
 const BASE = `
 html,body{margin:0}
-body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font)}
+body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:anywhere}
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}

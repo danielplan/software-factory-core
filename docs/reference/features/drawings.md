@@ -18,9 +18,14 @@ connect, or a web page it reads (`page`). The older forms below still
 render on boards that have them.
 
 A drawing holds no script, event handler, network address, form or embedded
-page, at most 90 words of text and 12,000 letters; the tool refuses
-otherwise with a short sentence (`drawing-html.ts`). The frame has no script
-either and a policy that blocks the network (`drawing-frame.ts`).
+page; the tool refuses otherwise with a short sentence (`drawing-html.ts`).
+The frame has no script either and a policy that blocks the network
+(`drawing-frame.ts`). Its words are never counted or cut
+([decision 0084](../../decisions/0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)):
+short labels are advice in Doodle's guide, a long one is wrapped whole on the
+board, and only a size of 60,000 letters bounds what the board keeps. Icons are
+inline SVG shapes (an icon font or a linked file needs a network address and is
+refused). There is no caption: words that explain a sketch go inside it.
 
 | Form         | Settles                                                                                                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -35,7 +40,8 @@ either and a policy that blocks the network (`drawing-frame.ts`).
 | play         | Doodle acts as the app a step at a time; the team clicks through                                                                                                                                                                     |
 
 Drawings are understood at a glance
-([decision 0081](../../decisions/0081-ways-are-understandable-sketches-with-a-caption.md)):
+([decision 0081](../../decisions/0081-ways-are-understandable-sketches-with-a-caption.md),
+without its caption):
 Doodle draws what the choice is about, a **screen** of the real product
 where the ways differ in what a person sees, a **logic sketch** (a flow,
 steps in order, what happens when) where they differ in how it works; one
@@ -53,21 +59,20 @@ team's to decide, Doodle marks that part `data-open="…"` (an **open**, its
 question in a few words): the board shows it quietly as a dashed outline
 with the question, and Doodle asks the same question in the chat's question
 box, one at a time. When the answers are clear, the spot carries them
-(`data-choices="Morning|Evening"`, two to four): they show under the frame
+(`data-choices="Morning|Evening"`): they show under the frame
 to tap, said to Doodle at once ("On “Reminder”, “Delivery time”: Morning."),
 so the question is not asked in the chat too. A drawing has no script, but
 HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
 links. Doodle draws again with the answer.
 
-**Ways side by side.** When there are a few really different ways, Doodle
-draws each as its own drawing with its `way` (A to D, two to four) and its `caption`:
-two or three short lines under it (at most 80 letters each), what happens
-and the trade-off. The `draw` tool refuses a way without one, or a line
-too long, and the board never cuts a line (`drawing-caption.ts`). The board lays the ways out
-itself, in one row (or in one column when the row is wider than the board
-shows, its width zoomed out to half), whatever order or place Doodle drew
-them in; a way a person moved stays where it was put (`group-layout.ts`).
-Each bar shows **Pick this way** in place of Looks right; once one is
+**Ways, stacked.** Doodle proposes prototypes, not only sketches: the ways of
+an exploration are variants of a prototype (`prototype` `start`, then
+`variant`), and sketches stay for logic and flows beside them. A few really
+different ways that are sketches are each a drawing with its `way` (A to D,
+two to four), with no caption. The board lays the ways of a choice, and the
+variants of a prototype, out itself, always under each other in one column,
+whatever order or place Doodle drew them in; a way a person moved stays where
+it was put (`group-layout.ts`). Each bar shows **Pick this way** in place of Looks right; once one is
 picked, the others are removed with their arrows, and Doodle goes on with
 the picked one, which stays in place
 ([decision 0082](../../decisions/0082-explorations-open-up-then-narrow-down.md)).
