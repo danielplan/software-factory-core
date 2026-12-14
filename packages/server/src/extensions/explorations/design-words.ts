@@ -7,7 +7,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { COMPANY_FILE, designOf, readCompany } from "@software-factory/core";
+import {
+  COMPANY_FILE,
+  designOf,
+  drawableLook,
+  readCompany,
+} from "@software-factory/core";
 
 // Most tokens told at once, and the longest value: a few lines, never a page.
 const MOST_TOKENS = 30;
@@ -21,9 +26,10 @@ function designIn(root: string, project: string) {
   return designOf(project, design);
 }
 
-// The tokens worth telling: short values, fonts and corners first.
+// The tokens worth telling: those a drawing can keep (core's rule, quote
+// marks off), short, fonts and corners first.
 function lookOf(tokens: Record<string, string>): [string, string][] {
-  return Object.entries(tokens)
+  return Object.entries(drawableLook(tokens))
     .filter(([, value]) => value.length <= LONGEST_VALUE)
     .sort(([a], [b]) => Number(SHAPE.test(b)) - Number(SHAPE.test(a)))
     .slice(0, MOST_TOKENS);

@@ -4,12 +4,19 @@
 
 **Type:** Reference · Answers: what must whatever reads a product's look, and whatever shows a tool's step, take care of so that a sketch is drawn and the chat says the truth?
 
-- **What reads a product's look keeps only what the board takes.** The board
+- **Whatever hands a look to a drawing goes through one gate.** The board
   refuses a drawing whose look tokens hold quote marks, a backslash, a long
   value or an odd name, and a theme written the usual way
   (`"Inter Variable", sans-serif`) did all of that, so every sketch in such a
-  product was refused. Keep: the reader takes quote marks off a value and
-  asks core's one rule (`fitsLookToken`) for each token, never a copy of it.
+  product was refused. There are two readers of a product's look (the theme
+  file in `product-look.ts`, the design pages' style files in
+  `design-words.ts`); card 514 fixed one, and the sketches were still refused
+  through the other. Keep: core's `drawableLook` / `drawableLookValue` takes
+  quote marks off and asks the one rule (`fitsLookToken`); every reader, and
+  `drawnLikeTheProduct` as the last gate before a drawing is saved, goes
+  through it, never a copy. A test of one reader is not a test of the rule:
+  check a drawing's tokens against the schema for each reader
+  ([card 517](../../../runs/issue-517-quoted-fonts-second-reader.md)).
 - **A tool the board refused is not a step done.** The chat showed "Drew a
   sketch" for a drawing the board refused, because the step is written when
   the tool is called. Keep: a tool's error answer is a line of its own

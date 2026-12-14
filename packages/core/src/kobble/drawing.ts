@@ -131,6 +131,28 @@ export function fitsLookToken(name: string, value: string): boolean {
   return lookName.safeParse(name).success && lookValue.safeParse(value).success;
 }
 
+// A token's value as a drawing may keep it, or null when it cannot. Quote
+// marks are taken off (`"Inter Variable", sans-serif` is the same font
+// without them); what still does not fit the rule is left out.
+export function drawableLookValue(name: string, value: string): string | null {
+  const plain = value.replaceAll(/["']/g, "").trim();
+  return plain && fitsLookToken(name, plain) ? plain : null;
+}
+
+// The tokens that fit a drawing, each as `drawableLookValue` makes it: the
+// one gate every reader of a product's look, and the drawing itself, go
+// through, so nothing the board refuses can reach a drawing's tokens.
+export function drawableLook(
+  tokens: Record<string, string>,
+): Record<string, string> {
+  const look: Record<string, string> = {};
+  for (const [name, value] of Object.entries(tokens)) {
+    const plain = drawableLookValue(name, value);
+    if (plain !== null) look[name] = plain;
+  }
+  return look;
+}
+
 export const DRAWING_FORMS = [
   "html",
   "storyboard",
