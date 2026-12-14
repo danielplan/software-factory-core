@@ -106,8 +106,11 @@ export function servedExplorations(options: ExplorationsOptions) {
   prototypes.pickUpCutOff();
   // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
-  const runner = handOffRunner(handOffs, { prototypes, keeper }, options);
-  const handOffNow: HandOffNow = runner;
+  const handOffNow: HandOffNow = handOffRunner(
+    handOffs,
+    { prototypes, keeper },
+    options,
+  );
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // The variant the team works on alone is kept after a while.
   const worked = keepWorkedVariants(options, prototypes, talks);
