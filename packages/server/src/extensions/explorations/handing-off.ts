@@ -1,67 +1,29 @@
-// The hand-offs under way: writing the spec, making the card and stopping
-// the prototypes take a while, so the page shows each stage, since when,
-// and what the spec writer did, instead of a button that only says it is
-// busy.
+// The hand-offs under way: a hand-off is quiet (the page shows no stages
+// and no steps), but the button stays busy while one runs, also after the
+// page was opened again, and a second one is refused.
 
 import { Refused } from "../../refused.ts";
 
-export const HAND_OFF_STAGES = ["spec", "card", "prototypes"] as const;
-export type HandOffStage = (typeof HAND_OFF_STAGES)[number];
-
-export type HandingOff = {
-  since: string;
-  stage: HandOffStage;
-  // What the spec writer did, oldest first (the last 40).
-  steps: string[];
-};
-
 export class HandOffs {
-  private readonly now = new Map<string, HandingOff>();
+  private readonly now = new Set<string>();
   private readonly onChange: () => void;
 
   constructor(onChange: () => void) {
     this.onChange = onChange;
   }
 
-  of(exploration: string): HandingOff | null {
-    return this.now.get(exploration) ?? null;
+  has(exploration: string): boolean {
+    return this.now.has(exploration);
   }
 
-  // Runs one hand-off, told each stage and step; refused while one is under
-  // way.
-  async run<T>(
-    exploration: string,
-    work: (on: {
-      stage: (stage: HandOffStage) => void;
-      step: (line: string) => void;
-    }) => Promise<T>,
-  ): Promise<T> {
+  // Runs one hand-off; refused while one is under way.
+  async run<T>(exploration: string, work: () => Promise<T>): Promise<T> {
     if (this.now.has(exploration))
       throw new Refused("It is being handed off already.");
-    this.now.set(exploration, {
-      since: new Date().toISOString(),
-      stage: "spec",
-      steps: [],
-    });
+    this.now.add(exploration);
     this.onChange();
-    const change = (next: (at: HandingOff) => HandingOff) => {
-      const at = this.now.get(exploration);
-      if (!at) return;
-      this.now.set(exploration, next(at));
-      this.onChange();
-    };
     try {
-      return await work({
-        stage: (stage) => {
-          change((at) => ({ ...at, stage }));
-        },
-        step: (line) => {
-          change((at) => ({
-            ...at,
-            steps: [...at.steps, line.slice(0, 160)].slice(-40),
-          }));
-        },
-      });
+      return await work();
     } finally {
       this.now.delete(exploration);
       this.onChange();

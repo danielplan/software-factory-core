@@ -38,12 +38,8 @@
   },
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
-  "handOffStep": "Schritt {{n}} von {{of}}",
-  "handOffStages": {
-    "spec": "Schreibe die Spezifikation",
-    "card": "Lege die Karte auf dem Board an",
-    "prototypes": "Stoppe die Prototypen"
-  },
+  "handedToast": "Karte #{{number}} ist in To do",
+  "handedToastLink": "Karte ansehen",
   "handedOffAs": "Übergeben als #{{number}}",
   "where": {
     "handedOff": "An die Fabrik übergeben",

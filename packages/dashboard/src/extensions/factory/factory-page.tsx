@@ -31,6 +31,7 @@ import { Column } from "./board-column";
 import { CardPanel } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
+import { useOpenCard } from "./linked-card";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -42,7 +43,7 @@ export function FactoryPage({
   const t = useTranslation().t;
   const { data, problem } = useFactoryView(state);
   const [said, say] = useState<string | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useOpenCard();
   // Deleted cards leave the board at once; one GitHub refuses comes back.
   const [gone, setGone] = useState<number[]>([]);
   const remove = (number: number) => {

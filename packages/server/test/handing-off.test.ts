@@ -8,38 +8,32 @@ import { HandOffs } from "../src/extensions/explorations/handing-off.ts";
 import { factoryView } from "../src/extensions/factory/factory-view.ts";
 import { plugsOf } from "./plugs.ts";
 
-// What the team sees while work is under way: a hand-off's stages and the
-// spec writer's steps; a clash with main only as a problem in Review; and a
+// What the team sees while work is under way: that a hand-off runs (no
+// stages, no steps); a clash with main only as a problem in Review; and a
 // maker that goes on in its prototype's conversation after a restart.
 
-test("a hand-off shows its stage and steps while it runs, once at a time, and nothing after", async () => {
+test("a hand-off is known while it runs, once at a time, and not after", async () => {
   let changes = 0;
   const handOffs = new HandOffs(() => {
     changes++;
   });
-  const seen: string[] = [];
-  const done = await handOffs.run("X-1", async ({ stage, step }) => {
-    assert.equal(handOffs.of("X-1")?.stage, "spec");
-    for (let n = 0; n < 45; n++) step(`Thinking ${String(n)}`);
-    stage("card");
-    const now = handOffs.of("X-1");
-    seen.push(now?.stage ?? "", String(now?.steps.length), now?.steps[0] ?? "");
+  const done = await handOffs.run("X-1", async () => {
+    assert.equal(handOffs.has("X-1"), true);
+    assert.equal(handOffs.has("X-2"), false);
     await assert.rejects(
       handOffs.run("X-1", () => Promise.resolve(0)),
       /being handed off already/,
     );
-    stage("prototypes");
     return 7;
   });
   assert.equal(done, 7);
-  assert.deepEqual(seen, ["card", "40", "Thinking 5"]);
-  assert.equal(handOffs.of("X-1"), null);
-  assert.ok(changes > 45);
+  assert.equal(handOffs.has("X-1"), false);
+  assert.equal(changes, 2);
   await assert.rejects(
     handOffs.run("X-2", () => Promise.reject(new Error("no board"))),
     /no board/,
   );
-  assert.equal(handOffs.of("X-2"), null);
+  assert.equal(handOffs.has("X-2"), false);
 });
 
 test("a clash with main asks for Resolve in Review; back in To do or Building the builder is on it", () => {
