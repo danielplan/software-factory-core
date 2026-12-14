@@ -174,7 +174,8 @@ test("Whisper runs here: the sound is pulled out with ffmpeg, the model is downl
     run: (program: string, args: string[]) => {
       calls.push(program);
       // whisper-cpp writes <of>.txt
-      const of = args[args.indexOf("-of") + 1];
+      const at = args.indexOf("-of");
+      const of = at < 0 ? undefined : args[at + 1];
       if (of) writeFileSync(`${of}.txt`, " The export is hidden. \n");
       return Promise.resolve();
     },

@@ -1,4 +1,4 @@
-// Sieve reads an interview (guide sorter.md, "Reading an interview") and
+// Sieve reads an interview (guide read-interview.md) and
 // makes separate feedback items of it: each thing the person asked for,
 // wished for or ran into, with what they said (a short quote), one line of
 // what was meant, what kind it is (a bug, a wish, feedback) and the part of
@@ -60,7 +60,7 @@ export async function readInterview(
     readOnly: true,
     tools: [],
     deny: ["Read(**/.env*)"],
-    instructions: readFileSync(join(guidesFolder, "sorter.md"), "utf8"),
+    instructions: readFileSync(join(guidesFolder, "read-interview.md"), "utf8"),
     session: { id: randomUUID(), resume: false },
     once: true,
     timeLimitMs: TIME_LIMIT_MS,
