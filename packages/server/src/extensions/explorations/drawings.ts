@@ -15,12 +15,19 @@ import { spotAnswers } from "./drawing-html.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 
 export type DrawingAct =
-  | { act: "drawing"; title: string; drawing: Drawing; way?: Way }
+  | {
+      act: "drawing";
+      title: string;
+      drawing: Drawing;
+      way?: Way;
+      caption?: string[];
+    }
   | {
       act: "redraw";
       id: string;
       title?: string;
       drawing?: Drawing;
+      caption?: string[];
     }
   | { act: "react"; id: string; reaction: DrawingReaction; words?: string }
   // The team picks one of the ways: the others are set aside.
@@ -48,6 +55,7 @@ export function newDrawing(
     title: act.title.trim(),
     drawing: act.drawing,
     ...(act.way ? { way: act.way } : {}),
+    ...(act.caption ? { caption: act.caption } : {}),
   };
 }
 
@@ -76,6 +84,7 @@ export function drawingActed(
     ...thing,
     ...(act.title ? { title: act.title.trim() } : {}),
     ...(act.drawing ? { drawing: act.drawing } : {}),
+    ...(act.caption ? { caption: act.caption } : {}),
   };
   // A new drawing is answered again.
   delete next.reaction;
