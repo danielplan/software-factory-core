@@ -60,7 +60,10 @@ test("the prototype page has Doodle take content the product makes itself from w
   );
   assert.match(prototype, /Settle undecided logic on the board first/);
   assert.match(prototype, /source, rule, what shows when it doesn't fit/);
-  assert.doesNotMatch(prototype, /words straight into the\s+screen in the team's language/);
+  assert.doesNotMatch(
+    prototype,
+    /words straight into the\s+screen in the team's language/,
+  );
   const before = 476;
   const words = prototype.split(/\s+/).filter(Boolean).length;
   assert.ok(words <= before, `${String(words)} words`);
