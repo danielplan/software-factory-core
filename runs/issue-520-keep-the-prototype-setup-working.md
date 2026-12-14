@@ -46,6 +46,63 @@ environment, so it already remakes the data from the demo.
   every copy has, or must fall back when a file is missing. Written in the
   lessons page.
 
+## Result (feature check)
+
+**What was built:** the prototype start (`scripts/kobble-prototype.mjs`) makes
+the demo with the copy's `make-environment.ts` when the copy has one, and the
+older way (copy `examples/acme`, no signals, `git init`) when it has not, so a
+copy of any age starts instead of stopping with "Cannot find module".
+
+**How to try it:** in a copy, run `prototype.start` (`node
+"$FACTORY_PROJECT/scripts/kobble-prototype.mjs"` with `FACTORY_PROJECT` and
+`FACTORY_COPY` set); it prints `FACTORY_URL=http://127.0.0.1:<port>/#signals`.
+`prototype.reset` is the same command.
+
+### Journeys
+
+1. **A person wants to start a prototype in a current copy.** Ran the start in
+   this copy (foreground, stopped after 90 s). Happened: the demo was made
+   next to the copy, the server and Vite started on free ports, and
+   `FACTORY_URL=http://127.0.0.1:53106/#signals` was printed. No errors in the
+   output. (I removed the `build-demo` folder it made afterwards.)
+2. **A person wants to start a prototype in a copy cut on an older main.**
+   Not run by me against a real old checkout; the two tests in
+   `packages/server/test/prototype-start-copies.test.ts` (copy with and without
+   `make-environment.ts`, stand-ins for the server and Vite) pass. The builder
+   reports a real run in a worktree of 794f9b30.
+3. **A person wants to start over (reset).** The same command as start
+   (`factory.json`), so journey 1 is also this one: every start remakes the
+   environment from the demo.
+4. **A person opens the prototype's page signed in, in the board's frame.**
+   Opened this copy's running page (`http://127.0.0.1:20098/#signals`, same
+   Vite page and server as a prototype): it opens straight on Home, signed in,
+   no sign-in page. Its responses (page and `/api/kobble/signals`) carry no
+   `X-Frame-Options`, no `Content-Security-Policy`/`frame-ancestors`, no
+   cookie and no redirect. Console: two React warnings (see Noticed).
+   ![the page opened with no sign-in](factory/runs/issue-520-signals-page.png)
+
+Nothing new on screen changed in this card; no layout was compared.
+
+### Not checked
+
+- The board's own frame (the Factory page embedding a prototype) was not
+  clicked: the board is not one of this copy's products. Checked instead that
+  no frame rule or sign-in is sent.
+- A real start in a copy of old main: covered by the tests above, not by me.
+- Starting the command in the background (to open its own page in the browser
+  while it runs) was refused by the session, so I did not look at the page on
+  the started prototype's own port.
+
+### Noticed
+
+- The page logs "`<button>` cannot be a descendant of `<button>`" (a hydration
+  error) in the Sprocket ask bar (`SprocketAsk` with the `Face` button inside
+  a button). Not from this branch (it changes no page code); worth a card.
+
+### Fixed while checking
+
+Nothing.
+
 ## Refactor review
 
 Reviewed the diff against its purpose and its caller (the factory runs
