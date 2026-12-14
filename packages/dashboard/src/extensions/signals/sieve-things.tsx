@@ -2,12 +2,13 @@
 // urgent first, a row per thing (thing-row.tsx) that opens in place. Under
 // it, Done: a row per thing, the last first, with where it went.
 
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { SignalRow } from "@/api/client";
+import { messageOf, post, type SignalRow } from "@/api/client";
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
-import { SieveFace } from "./sieve-bits";
+import { Icon, PillButton, SieveFace } from "./sieve-bits";
 import { DoneList, SieveSaid } from "./sieve-done";
 import { ThingRow } from "./thing-row";
 
@@ -28,10 +29,30 @@ export function Things({
 }>) {
   const t = useTranslation().t;
   const { groups } = sorting;
+  const [all, setAll] = useState(false);
   const signals = groups.reduce((all, one) => all + one.signals.length, 0);
   const shown = groups.filter(
     (group) => source === null || fromSource(group, byId, source),
   );
+  const ready = shown.filter(
+    (group) => group.kind === "handoff" && !sorting.planning.includes(group.id),
+  );
+  const handAll = () => {
+    setAll(true);
+    Promise.all(
+      ready.map((group) =>
+        post("/api/kobble/signals/group/handoff", { group: group.id }),
+      ),
+    ).then(
+      () => {
+        setAll(false);
+      },
+      (error: unknown) => {
+        setAll(false);
+        onSaid(messageOf(error));
+      },
+    );
+  };
   return (
     <>
       {groups.length === 0 ? (
@@ -51,6 +72,14 @@ export function Things({
               {" · "}
               <SieveSaid groups={groups} signals={signals} />
             </p>
+            {ready.length > 1 && (
+              <span className="ml-auto animate-thing-in">
+                <PillButton dark busy={all} onClick={handAll}>
+                  <Icon name="handoff" />
+                  {t("signals.sieve.handOffAll", { count: ready.length })}
+                </PillButton>
+              </span>
+            )}
           </div>
           <div className="overflow-hidden rounded-[16px] border border-border bg-panel">
             {shown.map((group) => (

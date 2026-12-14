@@ -4,6 +4,7 @@
 // the quick actions show on hover (always on a phone). A thing the team
 // dismissed before says when, and how many said it since.
 
+import { Check } from "lucide-react";
 import { useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -101,7 +102,10 @@ export function ThingRow({
   return (
     <article
       aria-label={group.title}
-      className="group animate-thing-in border-b border-line-soft last:border-b-0"
+      className={cn(
+        "group border-b border-line-soft last:border-b-0",
+        busy ? "animate-thing-out" : "animate-thing-in",
+      )}
     >
       <div className="flex items-center gap-3 px-5 py-3 hover:bg-hover">
         <button
@@ -112,40 +116,56 @@ export function ThingRow({
           }}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
         >
-          {first ? (
-            <SourceIcon source={first.source} size={30} />
-          ) : (
-            <span className="size-[30px]" />
-          )}
+          <span className="relative flex-none">
+            {first ? (
+              <SourceIcon source={first.source} size={30} />
+            ) : (
+              <span className="block size-[30px]" />
+            )}
+            {group.kind === "handoff" && (
+              <span
+                title={t("signals.sieve.ready")}
+                className="absolute -right-1 -bottom-1 grid size-[15px] place-items-center rounded-full bg-source-app text-white ring-2 ring-panel"
+              >
+                <Check aria-hidden strokeWidth={3} className="size-[10px]" />
+              </span>
+            )}
+          </span>
           <ThingWords group={group} first={first} count={signals.length} />
         </button>
-        <span className="flex items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-          <QuickAct
-            label={buttonWords(group, t)}
-            icon={handOff}
-            disabled={busy || planning}
-            onClick={() => {
-              act(group.kind);
-            }}
-          />
+        <span className="flex items-center gap-1.5">
           {group.kind === "handoff" && (
             <QuickAct
-              label={t("signals.sieve.explore")}
-              icon="explore"
-              disabled={busy}
+              label={buttonWords(group, t)}
+              icon="handoff"
+              dark
+              disabled={busy || planning}
               onClick={() => {
-                act("move", { kind: "explore" });
+                act("handoff");
               }}
             />
           )}
           <QuickAct
-            label={t("signals.sieve.menu.dismiss")}
-            icon="dismiss"
+            label={t("signals.sieve.explore")}
+            icon="explore"
+            disabled={busy}
+            onClick={() => {
+              if (group.kind === "handoff") act("move", { kind: "explore" });
+              else act("explore");
+            }}
+          />
+          <button
+            type="button"
+            title={t("signals.sieve.menu.dismiss")}
+            aria-label={t("signals.sieve.menu.dismiss")}
             disabled={busy}
             onClick={() => {
               act("dismiss");
             }}
-          />
+            className="grid size-8 place-items-center rounded-full text-faint hover:bg-secondary hover:text-foreground disabled:opacity-50"
+          >
+            <Icon name="dismiss" />
+          </button>
         </span>
       </div>
       {open && (
@@ -163,11 +183,13 @@ export function ThingRow({
 function QuickAct({
   label,
   icon,
+  dark = false,
   disabled,
   onClick,
 }: Readonly<{
   label: string;
-  icon: "handoff" | "explore" | "dismiss";
+  icon: "handoff" | "explore";
+  dark?: boolean;
   disabled: boolean;
   onClick: () => void;
 }>) {
@@ -178,9 +200,15 @@ function QuickAct({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"
+      className={cn(
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-[background,transform] duration-150 active:scale-95 disabled:opacity-50",
+        dark
+          ? "bg-foreground text-white hover:bg-[#2a3042]"
+          : "bg-secondary text-foreground hover:bg-[#e7e8ee]",
+      )}
     >
       <Icon name={icon} />
+      <span className="max-sm:hidden">{label}</span>
     </button>
   );
 }

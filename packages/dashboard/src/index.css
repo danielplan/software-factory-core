@@ -263,6 +263,18 @@
       transform: translateY(4px);
     }
   }
+  /* A thing handed off or explored slides away. */
+  --animate-thing-out: thing-out 0.35s ease-in forwards;
+  @keyframes thing-out {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    --animate-thing-out: none;
+    --animate-thing-in: none;
+  }
   /* The three dots while Sieve reads. */
   --animate-reading: reading 1s infinite;
   @keyframes reading {

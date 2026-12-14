@@ -9,6 +9,7 @@ import {
   ChevronRight,
   FlaskConical,
   Inbox,
+  User,
   MessageSquareHeart,
   Mic,
   SquarePlus,
@@ -18,7 +19,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Face, SignalRow } from "@/api/client";
-import { KoboldHead, NoFace, PersonaFace } from "@/components/kobold-face";
+import { KoboldHead, PersonaFace } from "@/components/kobold-face";
 import { cn } from "@/lib/utils";
 
 // A white card: radius 20px, a hairline ring.
@@ -107,7 +108,13 @@ export function FaceOf({
   return face ? (
     <PersonaFace face={face} size={size} />
   ) : (
-    <NoFace size={size} />
+    <span
+      aria-hidden
+      style={{ width: size, height: size }}
+      className="grid flex-none place-items-center rounded-full bg-[#8a91a3]/15 text-[#5f6678]"
+    >
+      <User aria-hidden strokeWidth={2} style={{ width: size / 2 }} />
+    </span>
   );
 }
 
