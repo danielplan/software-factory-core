@@ -47,7 +47,8 @@ export async function finished(
 }
 
 // A project command in the copy (its own process group, so it can be
-// stopped with all it started), told which version and where. Not detached
+// stopped with all it started), told which version and where, and what `more`
+// says (FACTORY_SITUATION). Not detached
 // on Windows: there a detached command gets a console window of its own,
 // its output never reaches Kobble and the preview stays on "Starting".
 export function spawnIn(

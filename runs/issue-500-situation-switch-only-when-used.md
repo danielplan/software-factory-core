@@ -65,3 +65,17 @@ reference says how a product offers situations.
 
 - The tests above pass, with the other explorations, prototype, dashboard and
   skills tests (403); type check and lint of what changed are clean.
+
+## Refactor
+
+Reviewed the diff against its callers: `ExplorationWorlds.kind()` is the one
+place that decides which switch a product has (page, route, Doodle's note);
+`own-situations.ts` holds the reading of `prototype.situations` for the mode
+and the worlds; the route moved to its own file and the shared world test
+setup to `world-factory.ts`, so `routes.ts`, `worlds.test.ts` and the
+other files stay under their size limits. Nothing else worth changing; only a
+comment on `spawnIn` now names the extra environment. No behaviour changed.
+
+Later: Doodle's `world` and `change_world` tools are still offered for a
+product without a world (they answer that there is none); they could be left
+out of its tools then.
