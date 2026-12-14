@@ -29,7 +29,7 @@ import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
 import { type Way } from "./deeper.ts";
-import { markedIn, prototypeOf } from "./versions.ts";
+import { markedIn, prototypeOf, withBasis } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { keepChangeAsked } from "./change-asked.ts";
@@ -126,6 +126,11 @@ export class ExplorationPrototypes {
     if (asked.prototype) {
       key = asked.prototype.trim().toUpperCase();
       this.workable(exploration.id, key, true);
+      // First: a thing that is not on the board refuses before anything is kept.
+      store.saveBoard(
+        exploration.id,
+        withBasis(store.board(exploration.id), key, asked.basedOn),
+      );
       keepChangeAsked(
         store,
         exploration.id,
@@ -142,15 +147,16 @@ export class ExplorationPrototypes {
         ...(asked.opens ? { opens: asked.opens } : {}),
       });
       key = planned.key;
+      const board = withBasis(planned.board, key, asked.basedOn);
       if (planned.change) {
         this.workable(exploration.id, key, true);
         change = planned.change;
-        store.saveBoard(exploration.id, planned.board);
+        store.saveBoard(exploration.id, board);
       } else {
         fresh = true;
         store.saveBoard(
           exploration.id,
-          withOwnBranch(this.options.project, planned.board, key),
+          withOwnBranch(this.options.project, board, key),
         );
       }
     }

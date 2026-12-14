@@ -119,6 +119,24 @@ export function linked(
   return { ...board, links: [...others, link] };
 }
 
+// An arrow from each thing a new prototype (or variant) is built from, to it
+// (the one place both ways of starting one draw them). A thing already
+// joined to it keeps its arrow and label, as the choice a prototype is made
+// from does.
+export function linkedFromAll(
+  board: Board,
+  from: readonly string[] | undefined,
+  to: string,
+): Board {
+  let next = board;
+  for (const id of new Set(from ?? [])) {
+    if (id === to) continue;
+    if (next.links.some((one) => one.from === id && one.to === to)) continue;
+    next = linked(next, id, to);
+  }
+  return next;
+}
+
 export function unlinked(board: Board, from: string, to: string): Board {
   const links = board.links.filter(
     (one) => !(one.from === from && one.to === to),

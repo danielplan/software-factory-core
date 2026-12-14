@@ -5,7 +5,9 @@
 import { Refused } from "../../refused.ts";
 import type { Made } from "./versions.ts";
 
-export type Way = { name: string; difference: string };
+// A way: its name and what it is, with the things on the board it is built
+// from (sketches, ideas, choices: an arrow from each to the prototype).
+export type Way = { name: string; difference: string; basedOn?: string[] };
 
 // The prototype with only the kept variant, and the letters that went.
 export function keptIn(

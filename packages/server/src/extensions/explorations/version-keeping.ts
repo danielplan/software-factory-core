@@ -12,7 +12,7 @@ import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
-import { keptIn } from "./deeper.ts";
+import { keptIn, type Way } from "./deeper.ts";
 import {
   asAt,
   choiceNote,
@@ -31,6 +31,7 @@ import {
   freeVariant,
   type Made,
   prototypeOf,
+  withBasis,
   withVariant,
 } from "./versions.ts";
 
@@ -86,19 +87,19 @@ export class VersionKeeping {
 
   // Another way: a variant added to the prototype, to build in its copy
   // beside the others; the new variant's letter.
-  another(
-    exploration: Exploration,
-    key: string,
-    way: { name: string; difference: string },
-  ): { key: string } {
+  another(exploration: Exploration, key: string, way: Way): { key: string } {
     const { board, made } = this.free(exploration.id, key);
     const added = withVariant(fromCurrent(made), {
       key: freeVariant(board, made),
-      ...way,
+      name: way.name,
+      difference: way.difference,
     });
     this.options
       .store()
-      .saveBoard(exploration.id, withThing(board, added.made));
+      .saveBoard(
+        exploration.id,
+        withBasis(withThing(board, added.made), key, way.basedOn),
+      );
     return { key: added.key };
   }
 

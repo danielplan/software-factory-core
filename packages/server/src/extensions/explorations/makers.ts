@@ -14,6 +14,9 @@ export type StartAsked = {
   from?: string | Way;
   prototype?: string;
   options: string[];
+  // The things on the board it is built from (sketches, ideas …): an arrow
+  // from each, at once.
+  basedOn?: string[];
   opens?: string;
   states?: string[];
   change?: string;

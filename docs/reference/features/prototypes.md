@@ -22,7 +22,8 @@ There is no button.
   with really different results; when a familiar, obvious way fits, the
   prototype is that one way, made without a choice on the board (Doodle's
   `prototype` `start` with `way`, [decision 0064](../../decisions/0064-a-prototype-without-a-choice.md)),
-  and the team can ask for another way, a variant beside it. Each variant may show its **states**
+  and the team can ask for another way, a variant beside it. Its arrows
+  come at the start ([how](prototype-based-on.md)). Each variant may show its **states**
   too (empty, loading, a problem, many items: `?state=<name>`). The variant
   and the state stay in the address as the app moves, so a reload comes back
   on the same ones; never in sessionStorage, which the board's frames share.
@@ -238,10 +239,7 @@ plugin …`, before the package manager's own lines) is its reason
   in. Doodle is told where it is: what a change needs that the demo lacks
   goes there, in the prototype's copy, so the build carries it and the next
   prototype starts with it (decision 0055).
-- **Start over, and the setup the factory keeps** (decision 0055): a
-  running prototype has a **Start over** icon that runs the project's
-  `prototype.reset`; a project missing `start`, `demo` or `reset` gets one
-  card, **Keep the prototype setup working**:
+- **Start over, and the setup the factory keeps** (decision 0055):
   [Start over and the prototype setup](prototype-start-over.md).
 - **A prototype starts on the newest main**: when the product's main moved
   on since its branch was cut, main is merged into the branch before the

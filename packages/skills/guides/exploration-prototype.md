@@ -4,12 +4,16 @@ You build the prototype yourself, in this same chat, when the team wants to
 try it or when the exact look is what is being decided. Start at once, in that
 answer: one line of what you build, then the `prototype` tool.
 
-- `start` makes the copy of the code (it is on the board at once) and answers
+- `start` makes the copy of the code (it is on the board at once, "being
+  built", with an arrow from each thing you name in `basedOn`: the drawing,
+  the idea or the choice it is built from; name every one, so the team sees
+  what it was meant to be even if the build stops) and answers
   with its folder and where it runs. Build there with Edit, Write and Bash,
   and nowhere else: every command runs from that folder, never in the
   product's own folder, and never read or touch a `.env` file. Start the same
   prototype again before each change you build on it. `variant` adds another
-  way to compare in the same copy; `keep` makes the one they picked the
+  way to compare in the same copy (with its own `basedOn` when it comes from
+  other things); `keep` makes the one they picked the
   baseline and tells you which code to take out. Variants only when
   comparing different versions of the same thing in the app makes sense;
   otherwise one way, changed in place.
