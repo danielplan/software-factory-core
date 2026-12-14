@@ -21,8 +21,10 @@ The agreed plan is on the card.
   file shadows a starter file that is not on its list of own files.
 - **Starting the products in tests**: Shop starts with the repository's own
   installed packages (the page follows the same kit), so verify needs no
-  install. Orders needs its own packages and a database: it is started only by
-  `npm run environment:start`, never in verify (said in the docs).
+  install. Orders needs its own packages and a database: it is not started in tests
+  (it has no real feature module yet, only the starter and the demo world);
+  `check-world.mjs` keeps its world honest. A separate start command was not
+  built.
 - **Recordings** are JSON in `packages/server/test/recorded/`, with a recorder
   and a privacy check. No real run could be recorded from this session (no AI
   here): the first recording is marked as written from the tool's shape.
@@ -41,4 +43,23 @@ The agreed plan is on the card.
 
 ## Handoff
 
-Nothing built yet.
+All eight stages are built and committed. The acme-related tests (128 files,
+741 tests) pass.
+
+- Stage 1-2: `makeEnvironment`, `openEnvironment`, `checkEnvironment`, `inEnvironment()`.
+- Stage 3: drawing -> board test found two real bugs, both fixed: core
+  `designTokens` kept quote marks (board refused the sketch) and the sketch's
+  look reader missed the starter's `src/theme.css`.
+- Stage 4-5: acme is rich (cards 41-53 in every stage, signals S-0004..S-0011,
+  explorations X-4/X-5, runs); every page is read through the server routes.
+- Stage 6: signal -> Sieve -> card, exploration -> hand-off -> board,
+  prototype start, Doodle replay.
+- Stage 7: `environment-check.test.ts` breaks acme on purpose three ways.
+- Stage 8: `npm run acme`, decision 0083, features/environment.md, lessons,
+  `implement` and `plan` skills, kits' conventions, setup-coach guide.
+
+Not done, said in the pull request: the one recording is written from the
+tool's shape (no real AI here); Orders is not started in any test; the setup
+summary names the environment only through the setup-coach guide (README and
+setup.md are over their size limits); Signals, Explorations, Settings and
+System were checked through server routes, not on screen (Home and Factory were).
