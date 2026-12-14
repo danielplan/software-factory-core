@@ -22,7 +22,10 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /## The loop/);
   assert.match(coach, /\*\*The team decides\*\* what matters for the product/);
   assert.match(coach, /\*\*You decide\*\* the rest/);
-  assert.match(coach, /two or three with really different results/);
+  assert.match(coach, /\*\*First open up, then narrow down\.\*\*/);
+  assert.match(coach, /two to four ways with really different results/);
+  assert.match(coach, /work on that way only/);
+  assert.match(coach, /\*\*Recommend\*\* one only when you narrow down/);
   assert.match(coach, /\*\*Show it, visually\.\*\*/);
   assert.match(coach, /The team never reads it/);
 });
@@ -35,6 +38,17 @@ test("Doodle's ways are understood at a glance, as screens or logic sketches, ea
   assert.match(coach, /needs explaining\s+does not pass/);
   assert.match(coach, /`caption`/);
   assert.doesNotMatch(coach, /pictogram/i);
+});
+
+test("ways open up first, side by side in one row or one column, and narrow down on a pick: the others are removed", () => {
+  const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
+  assert.match(coach, /in one row, or under each other in one column/);
+  assert.match(coach, /never scattered over the board/);
+  assert.match(
+    coach,
+    /the others are removed, and the picked one stays in place/,
+  );
+  assert.doesNotMatch(coach, /fold away/);
 });
 
 test("the prototype page tells Doodle to build it itself, in the copy only, from its first answer", () => {

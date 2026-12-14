@@ -1,19 +1,21 @@
 // The board's things and arrows, kept in step with the page: things a
 // person placed stay where they are; the others are laid out by topic, each
-// group's things packed together in a named frame, and the groups and
+// group's things packed together in a named frame, the ways of one choice
+// in one row (or column), and the groups and
 // loose things left to right along the arrows (group-layout.ts), once each
 // has been drawn and measured, and again whenever one comes, goes, changes
 // size or group. Until then a thing is drawn invisibly. `arranged` counts
 // the layouts, so the view can follow; `frames` are the groups' frames.
 
-import { type Edge, useNodesState } from "@xyflow/react";
+import { type Edge, useNodesState, useStore } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { ExplorationPage } from "@/api/client";
 
-import { arrangeGroups, type Frame } from "@/lib/group-layout";
+import { arrangeGroups, type Frame, roomForRow } from "@/lib/group-layout";
 import {
   edgesOf,
+  isOpenWay,
   nodesOf,
   ownedByPerson,
   shapeOf,
@@ -32,6 +34,8 @@ export function useBoardNodes(
   });
   const [arranged, setArranged] = useState(0);
   const [frames, setFrames] = useState<Frame[]>([]);
+  // How wide a row of ways may be: the board's width (group-layout.ts).
+  const room = useStore((state) => roomForRow(state.width));
 
   useEffect(() => {
     setNodes((earlier) => nodesOf(page, earlier, marks));
@@ -59,9 +63,10 @@ export function useBoardNodes(
         width: n.measured?.width ?? 0,
         height: n.measured?.height ?? 0,
         group: n.data.thing.group,
+        ways: isOpenWay(n.data.thing),
         place: n.data.thing.place,
       }));
-    void arrangeGroups(boxes, latest.current.edges).then((laidOut) => {
+    void arrangeGroups(boxes, latest.current.edges, room).then((laidOut) => {
       if (stale) return;
       const { places } = laidOut;
       setFrames(laidOut.frames);
@@ -77,7 +82,7 @@ export function useBoardNodes(
     return () => {
       stale = true;
     };
-  }, [shape, measured, setNodes]);
+  }, [shape, measured, room, setNodes]);
 
   return { nodes, edges, onNodesChange, arranged, frames };
 }

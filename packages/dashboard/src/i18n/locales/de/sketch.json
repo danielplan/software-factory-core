@@ -38,9 +38,6 @@
   "way": {
     "tag": "Weg {{way}}",
     "pick": "Diesen Weg nehmen",
-    "picked": "Gewählt",
-    "notPicked": "Nicht gewählt",
-    "show": "Zeigen",
-    "hide": "Ausblenden"
+    "picked": "Gewählt"
   }
 }

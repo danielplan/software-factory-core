@@ -38,9 +38,6 @@
   "way": {
     "tag": "Way {{way}}",
     "pick": "Pick this way",
-    "picked": "Picked",
-    "notPicked": "Not picked",
-    "show": "Show it",
-    "hide": "Hide it"
+    "picked": "Picked"
   }
 }

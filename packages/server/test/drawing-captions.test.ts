@@ -75,10 +75,12 @@ test("a way needs its caption; it shows on the board and in what Doodle reads", 
       do: { act: "pick-way", id: "drawing-2" },
     });
     await factory.settled("X-3");
+    const asked = factory.seen.at(-1)?.prompt ?? "";
     assert.match(
-      factory.seen.at(-1)?.prompt ?? "",
-      /Way A \(way A, set aside: not picked\) — Starts on its own\. Nothing to tap, but it can surprise\./,
+      asked,
+      /\(way B, picked: work on this one\)[^\n]* — Offered, one tap\. Calm, but one more step\./,
     );
+    assert.doesNotMatch(asked, /Starts on its own/);
   } finally {
     await factory.close();
   }

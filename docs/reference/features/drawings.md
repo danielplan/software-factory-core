@@ -60,14 +60,19 @@ HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
 links. Doodle draws again with the answer.
 
 **Ways side by side.** When there are a few really different ways, Doodle
-draws each as its own drawing with its `way` (A, B, C) and its `caption`:
+draws each as its own drawing with its `way` (A to D, two to four) and its `caption`:
 two or three short lines under it (at most 80 letters each), what happens
 and the trade-off. The `draw` tool refuses a way without one, or a line
-too long, and the board never cuts a line (`drawing-caption.ts`). Its bar shows **Pick
-this way** in place of Looks right; once one is picked, the others fold
-away greyed as **Not picked** (they can still be opened), and Doodle goes
-on with the picked one in place. While the ways wait, Doodle asks nothing in
-the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
+too long, and the board never cuts a line (`drawing-caption.ts`). The board lays the ways out
+itself, in one row (or in one column when the row is wider than the board
+shows, its width zoomed out to half), whatever order or place Doodle drew
+them in; a way a person moved stays where it was put (`group-layout.ts`).
+Each bar shows **Pick this way** in place of Looks right; once one is
+picked, the others are removed with their arrows, and Doodle goes on with
+the picked one, which stays in place
+([decision 0082](../../decisions/0082-explorations-open-up-then-narrow-down.md)).
+Doodle opens up first, with no recommendation, and offers one direction only
+when it narrows down. While the ways wait, Doodle asks nothing in the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is also told the product's design pages and tokens (colours, fonts,
 corners) at every turn, so a drawing of a screen looks like the product

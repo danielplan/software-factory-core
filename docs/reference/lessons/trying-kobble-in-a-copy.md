@@ -45,3 +45,12 @@
   takes `PORT` from the copy's own range (`FACTORY_PORT`). Keep: say in the
   run that these were made-up drawings, not what Doodle draws
   ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).
+- **A board's width decides row or column, so try both.** Four made-up ways
+  stand in one row on a wide window and in one column on a narrow one (1,600
+  and 1,100 pixels wide, with the side panel open): resize the browser, and
+  load the page again. An exploration is at `/explore/<id>` (not
+  `/explorations/<id>`), and a demo exploration with only an
+  `exploration.json` takes a `board.json` of made-up things beside it. The
+  server was started with `PORT=… nohup node scripts/kobble-demo-server.mjs &`
+  in one command and stopped by its process id
+  ([card 487](../../../runs/issue-487-explorations-open-up-then-narrow-down.md)).

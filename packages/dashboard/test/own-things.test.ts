@@ -17,6 +17,7 @@ import {
   targetsOf,
 } from "../src/extensions/explorations/board/mine/own.ts";
 import {
+  isOpenWay,
   nodesOf,
   onLayer,
   ownedByPerson,
@@ -260,4 +261,36 @@ test("the view re-fits for what Doodle adds, not for a picture the person placed
   assert.equal(ownedByPerson(node("kobold", { x: 1, y: 1 })), false);
   assert.equal(ownedByPerson(node("person", null)), false);
   assert.equal(ownedByPerson(node("person", { x: 1, y: 1 }, "choice")), false);
+});
+
+test("the ways still to pick are laid out as ways; a way picked is a baseline, and a way older boards folded away is not drawn", () => {
+  const drawing = (id: string, extra: Record<string, unknown>) =>
+    ({
+      ...base,
+      id,
+      kind: "drawing",
+      place: null,
+      title: id,
+      drawing: { form: "html", html: "<b>x</b>" },
+      ...extra,
+    }) as Thing;
+  const picked = drawing("drawing-1", { way: "A", reaction: "yes" });
+  const folded = drawing("drawing-2", { way: "B", aside: true });
+  const alone = drawing("drawing-3", {});
+  const waiting = drawing("drawing-4", { way: "C" });
+  assert.deepEqual([picked, folded, alone, waiting].map(isOpenWay), [
+    false,
+    true,
+    false,
+    true,
+  ]);
+  const page = {
+    exploration: { problem: "A problem" },
+    board: { things: [picked, folded, alone], links: [] },
+    talk: { pointed: null },
+  } as never;
+  assert.deepEqual(
+    nodesOf(page, [], { pointed: null, attached: [] }).map((n) => n.id),
+    ["drawing-1", "drawing-3"],
+  );
 });
