@@ -27,11 +27,17 @@ export function turnPrompt(
   id: string,
   said: string,
   since: { did: string[]; expert: string[] },
-  // The prototypes Doodle builds now, those that do not start, and the
-  // language the message was spoken in, when it was said out loud.
-  now: { making: string[]; notStarting: string[]; spokenIn?: string },
+  // The prototypes Doodle builds now, those that do not start, whether the
+  // product has situations (situationsNote), and the language the message
+  // was spoken in, when it was said out loud.
+  now: {
+    making: string[];
+    notStarting: string[];
+    situations: string;
+    spokenIn?: string;
+  },
 ): string {
-  const { making, notStarting, spokenIn } = now;
+  const { making, notStarting, situations, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert } = since;
@@ -41,6 +47,8 @@ export function turnPrompt(
     ...sinceLines(expert, ""),
     ...makingNow(making),
     ...notStartingNow(notStarting),
+    "",
+    situations,
     "",
     "(The board now:",
     boardText(exploration, store.board(id)),

@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import type { ExplorationPage } from "../src/extensions/explorations/views.ts";
+import { inGit } from "./git-project.ts";
+import { worldFactory } from "./world-factory.ts";
+
+// The situation switch on a prototype shows only when the product changes
+// with situations (a world folder, or `prototype.situations` for its own
+// demo), and Doodle is told which.
+
+// Orders without its world folder: a product that has no situations.
+function withoutWorld(project: string): void {
+  writeFileSync(
+    join(project, "orders", "product.json"),
+    JSON.stringify({ id: "orders", name: "Orders", kind: "x" }),
+  );
+}
+
+// The project's prototype commands, with the reset command that makes data
+// for the situation it is told (FACTORY_SITUATION) and the situations named.
+function nameSituations(root: string, base: string): void {
+  const file = join(root, "factory.json");
+  const company = JSON.parse(readFileSync(file, "utf8")) as {
+    prototype: Record<string, unknown>;
+  };
+  writeFileSync(
+    file,
+    JSON.stringify({
+      ...company,
+      prototype: {
+        ...company.prototype,
+        reset: `sh -c 'echo "$FACTORY_SITUATION" > situation.txt; echo FACTORY_URL=${base}'`,
+        situations: [
+          { key: "ordinary-day", name: "An ordinary day" },
+          { key: "first-visit", name: "A first visit" },
+        ],
+      },
+    }),
+  );
+}
+
+// Says a line to Doodle and waits until it has had `turns` turns and written.
+async function sayAndWait(
+  factory: Awaited<ReturnType<typeof worldFactory>>,
+  turns: number,
+): Promise<void> {
+  await factory.post("/api/kobble/explorations/say", {
+    id: "X-1",
+    text: "Hello",
+  });
+  for (;;) {
+    const page = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    if (page.talk.writing === null && factory.seen.length >= turns) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+test("a product that uses no situations shows no switch, and Doodle is told so", async () => {
+  const factory = await worldFactory([{ calls: [], reply: "Fine." }]);
+  try {
+    withoutWorld(factory.project);
+    const page = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.deepEqual(page.situations, { kind: null, names: [], current: null });
+    await sayAndWait(factory, 1);
+    const prompt = factory.seen[0]?.prompt ?? "";
+    assert.match(prompt, /Situations: this product has none/);
+    assert.match(prompt, /`\?state=`/);
+  } finally {
+    factory.close();
+  }
+});
+
+test("a product with a world is told so, and a product with situations of its own offers them without a world", async () => {
+  const factory = await worldFactory([
+    { calls: [], reply: "Fine." },
+    { calls: [], reply: "Fine." },
+  ]);
+  try {
+    const say = () => sayAndWait(factory, factory.seen.length + 1);
+    await say();
+    assert.match(
+      factory.seen[0]?.prompt ?? "",
+      /Situations: this product has a made-up world/,
+    );
+    withoutWorld(factory.project);
+    nameSituations(factory.root, factory.base);
+    await say();
+    const page = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.deepEqual(page.situations, {
+      kind: "own",
+      names: [
+        { key: "ordinary-day", name: "An ordinary day", about: "" },
+        { key: "first-visit", name: "A first visit", about: "" },
+      ],
+      current: "ordinary-day",
+    });
+    assert.match(
+      factory.seen.at(-1)?.prompt ?? "",
+      /its prototype has its own demo, which the team can switch to ordinary-day, first-visit/,
+    );
+  } finally {
+    factory.close();
+  }
+});
+
+test("switching a situation starts the prototype again through its reset command, told the situation", async () => {
+  const factory = await worldFactory([
+    {
+      calls: [
+        ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
+      ],
+      reply: "Built it.",
+    },
+  ]);
+  try {
+    inGit(factory.project);
+    withoutWorld(factory.project);
+    nameSituations(factory.root, factory.base);
+    await factory.post("/api/kobble/explorations/say", {
+      id: "X-1",
+      text: "Show me option C",
+    });
+    const copy = join(factory.project, "..", "project-prototypes", "X-1", "c");
+    const run = async () =>
+      (
+        (await (
+          await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+        ).json()) as ExplorationPage
+      ).runs.find((one) => one.version === "C");
+    while ((await run())?.making !== false)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    const switched = await factory.post("/api/kobble/explorations/situation", {
+      id: "X-1",
+      key: "C",
+      situation: "first-visit",
+    });
+    assert.equal(switched.status, 200);
+    while (!existsSync(join(copy, "situation.txt")))
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(
+      readFileSync(join(copy, "situation.txt"), "utf8").trim(),
+      "first-visit",
+    );
+    while ((await run())?.state !== "running")
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal((await run())?.situation, "first-visit");
+    // A situation nobody named is refused, and the prototype stays in it.
+    const refused = await factory.post("/api/kobble/explorations/situation", {
+      id: "X-1",
+      key: "C",
+      situation: "holidays",
+    });
+    assert.equal(refused.status, 409);
+    assert.equal((await run())?.situation, "first-visit");
+  } finally {
+    factory.close();
+  }
+});
