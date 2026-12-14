@@ -86,3 +86,12 @@
   same wording is made (the guide, its tests, the docs page). Both guides are
   held to their word counts (the prototype guide 480, the Expert 1,533), so a
   new rule replaces words ([card 497](../../../runs/issue-497-content-comes-from-where-it-is-made.md)).
+- **A limit on what Doodle writes is kept in its tool, and a way's caption is
+  one.** The draw tool refuses a way without its caption, and a caption that
+  is not two or three lines of at most 80 letters, with the reason (so Doodle
+  says it shorter), and never cuts a line with "…". The same words about a
+  loose ask ("a timing question, put the ways on the board") once gave **one**
+  timeline with the answers as chips and one caption for all; a plain ask for
+  three ways gave one sketch each. Keep: if that shows often, the guide's
+  "Ways side by side" line says ways that differ in how it works are one
+  picture each ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).
