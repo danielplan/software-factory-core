@@ -70,3 +70,59 @@ One small change: `resultOf`'s helper is named `answerOf`, for what it returns.
 Left as it is: the test's small matcher of Claude Code's rules (only that test
 needs it); a Bash refusal's command (200 characters at most) goes into a signal
 on the team's own board, not the public one.
+
+## Result (feature check)
+
+**What was built:** Doodle's turn now allows the commands a prototype build
+needs (npm, npx, git, node, sed, scripts) without Claude Code's auto mode
+judging them; edits in its copy, no `.env` files, no edits or commands on the
+main checkout and no push of any kind (also `git -C … push`) stay refused;
+a refusal Doodle still meets is filed as a bug signal and never told to the
+team; the guide says to find another way, never to ask for settings, to stop
+only when really stuck with one plain line, and to keep build reports short
+and in the product's words (guide 476 words, was 480).
+
+**How to try it:** the change has no screen. Run
+`node --experimental-strip-types --test-isolation=none --test packages/server/test/doodle-builds.test.ts packages/server/test/doodle-refusals.test.ts packages/server/test/exploration-guide.test.ts packages/core/test/agent-allowed.test.ts`
+(18 pass). For the card's own check: start an exploration in a factory with a
+product, ask Doodle for a prototype that needs an install or a build, then
+break an import and watch it fix it itself.
+
+**Journeys** (what I did):
+1. *Doodle builds in its copy without a refusal.* Read the arguments Doodle
+   gets (`rightsFor`, `allowedFor`, `disallowedFor`) and ran the test that
+   evaluates them: an edit after `cd` into the copy, `npm --prefix`,
+   `git -C`, `sed -i` on a copy file and `process.env` in `node -e` are
+   allowed. Passes.
+2. *Doodle must not reach the owner's things.* The same test: an edit in the
+   main checkout (by full path or from a shell in it), a `.env` read or edit,
+   any command naming the main checkout, `git push` (with or without `-C`)
+   are refused. Passes.
+3. *A refusal still happens.* `doodle-refusals.test.ts`: it is filed once as a
+   bug with the tool and the path, not without Signals, and the chat keeps
+   only Doodle's own words. Passes.
+4. *The guide.* Word count 476 (was 480); it has the find-another-way, the
+   one-plain-line and the no-internals rules, and the test fails if it grows.
+5. *The screens around it.* Opened Home and Explorations in the dashboard
+   (`factory/runs/issue-495-dashboard.png`, `…-explorations.png`): both load,
+   nothing from this branch changes them.
+
+**Not checked, and why:** the card's own check, a live Doodle building a
+prototype and fixing a forced broken import. It needs a real Claude Code
+session with an account, and this copy declares no stand-in for it. So two
+things are only checked by the test's own small matcher of Claude Code's
+rules, not by Claude Code itself: that each allow rule really stops the
+auto-mode judging, and that the five `.env` rules match as intended. The
+owner (or the first real exploration) should watch for a refusal signal.
+
+**Fixed while checking:** nothing needed.
+
+**Later (outside this card):**
+- Both dashboard pages log a React error ("`<button>` cannot be a
+  descendant of `<button>`") from the Sprocket bar at the bottom (the face's
+  "Meet Sprocket and the team" button sits inside the "Ask anything" button).
+  Not touched by this branch.
+- With `node`, `sh` and `bash` allowed unjudged, a command that reaches the
+  main checkout by a relative path (`../..`) is no longer judged by auto mode;
+  the deny rules match only the main checkout's full path. The card asked for
+  these commands, so this is a known limit, not a defect.
