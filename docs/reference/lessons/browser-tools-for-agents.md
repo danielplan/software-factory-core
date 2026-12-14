@@ -22,3 +22,10 @@
   file the browser reads or writes, and names the copy's scratch folder
   (`factory/scratch/`, which git ignores) for scripts. Saving anywhere else
   is still refused.
+- **Not yet seen live.** `alwaysLoad` was read from Claude Code 2.1.347's
+  own text and tested as the config the factory writes
+  (`packages/core/test/agents-browser.test.ts`), not seen in a running
+  session; a Claude Code that does not know the setting ignores it and
+  behaves as before. Check the first feature check's log after a release:
+  its first browser calls should not be refused for a missing input format
+  ([card 441](../../../runs/issue-441-browser-tools-input-rules-in-the-prompt.md)).
