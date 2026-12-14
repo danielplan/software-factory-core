@@ -4,8 +4,6 @@
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
-import { extname } from "node:path";
-
 import {
   askOverMinutes,
   type Claude,
@@ -15,16 +13,15 @@ import {
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
-import { FileAnswer, type Route } from "../../http.ts";
-import { PICTURE_TYPES } from "../../coach/pictures.ts";
+import type { Route } from "../../http.ts";
 import { addressSet } from "./address.ts";
 import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
-import { fileAnswer } from "./board-files.ts";
+import { fileAnswer, pictureAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import { runRoutes } from "./run-routes.ts";
-import { situationRoutes } from "./situation-route.ts";
+import { situationRoutes, situationsShown } from "./situation-route.ts";
 import {
   dropExploration,
   explorationOf,
@@ -41,6 +38,7 @@ import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
 import { type HandedOff, handOffAnswer } from "./hand-off-result.ts";
 import { moveOldStates } from "./old-states.ts";
+import { settling } from "./hand-off-seen.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -207,16 +205,6 @@ function makersFor(
   };
 }
 
-// What the switch on the prototype's frame offers.
-function situationsShown(worlds: ExplorationWorlds, id: string) {
-  const { kind, names, current } = worlds.situationsOf(id);
-  return {
-    kind,
-    names: names.map(({ key, name, about }) => ({ key, name, about })),
-    current,
-  };
-}
-
 function readRoutes(
   store: () => KobbleStore,
   on: {
@@ -228,34 +216,40 @@ function readRoutes(
   options: ExplorationsOptions,
 ): Record<string, Route> {
   const { talks, prototypes, handOffs } = on;
+  // An unfinished hand-off whose cards reached To do another way is
+  // handed off (hand-off-seen.ts), looked at as the page is opened.
+  const settle = settling(options, handOffs, prototypes);
   return {
-    "GET /api/kobble/explorations/picture": (_body, url) => {
-      const file = store().ownFile(
-        explorationOf(store(), asked(url, "id", "exploration")).id,
-        "pictures",
+    "GET /api/kobble/explorations/picture": (_body, url) =>
+      pictureAnswer(
+        store(),
+        asked(url, "id", "exploration"),
         asked(url, "name", "picture"),
-      );
-      if (!file) throw new Refused("There is no such picture.");
-      return new FileAnswer(file, PICTURE_TYPES[extname(file)] ?? "image/png");
-    },
+      ),
     "GET /api/kobble/explorations/file": (_body, url) =>
       fileAnswer(
         store(),
         explorationOf(store(), asked(url, "id", "exploration")).id,
         asked(url, "name", "file"),
       ),
-    "GET /api/kobble/explorations": () =>
-      explorationsView(
+    "GET /api/kobble/explorations": async () => {
+      await settle(
+        store()
+          .all("explorations")
+          .map((one) => one.id),
+      );
+      return explorationsView(
         store(),
         (one) => talks.view(one),
         (one) => prototypes.runs(one),
         options.personas(),
-      ),
-    "GET /api/kobble/exploration": (_body, url) => {
-      const exploration = explorationOf(
-        store(),
-        asked(url, "id", "exploration"),
       );
+    },
+    "GET /api/kobble/exploration": async (_body, url) => {
+      const id = asked(url, "id", "exploration");
+      explorationOf(store(), id);
+      await settle([id]);
+      const exploration = explorationOf(store(), id);
       return explorationPage(store(), exploration, {
         runs: prototypes.runs(exploration.id),
         canRun: prototypes.mode.canStart(),

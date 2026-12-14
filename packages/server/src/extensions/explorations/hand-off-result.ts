@@ -13,6 +13,7 @@ import type { PastBuild } from "../../plugs/work.ts";
 import { estimateLine, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
 import type { Waiting } from "../../cards/readiness.ts";
+import type { LeftAlone } from "./hand-off-seen.ts";
 import { type HandOffPart, partsOf } from "./parts.ts";
 
 // Handed off as a card (or, split, as several: the first is `issue`).
@@ -26,6 +27,12 @@ export type HandedOff = {
   // The cards whose plan still leaves a decision to the owner: they wait
   // in the backlog with the question, not in To do (readiness.ts).
   waits?: Waiting;
+  // Cards the hand-off left as they were, since the builder has them or
+  // they are in To do already, and where each is (hand-off-seen.ts).
+  leftAlone?: LeftAlone[];
+  // Every card was past Backlog already: nothing was written, the
+  // exploration counts as handed off.
+  already?: boolean;
 };
 
 export type Written = {
@@ -79,8 +86,33 @@ function waitingWords(waits: Waiting): string {
   return ` The plan still leaves a decision to the team, so the card waits in the backlog, with the question on it, instead of going to To do: ${list} Tell the team; once they answer on the card, it goes to To do.`;
 }
 
+const STAGE_WORDS: Record<string, string> = {
+  todo: "in To do",
+  doing: "being built (In progress)",
+  review: "being built (in Review)",
+  done: "built (Done)",
+};
+
+// Which cards were left alone, and why: the builder has them.
+function leftWords(left: LeftAlone[]): string {
+  const each = left.map(
+    (one) =>
+      `#${String(one.number)} is already ${STAGE_WORDS[one.stage ?? ""] ?? "past Backlog"}`,
+  );
+  if (each.length === 0) return "";
+  const one = each.length === 1;
+  return ` ${each.join("; ")}, so ${one ? "it was" : "they were"} left as ${one ? "it is" : "they are"}, not written again.`;
+}
+
 // What Doodle hears after handing off on the team's yes.
 export function handOffAnswer(handed: HandedOff, limit: number): string {
+  const left = leftWords(handed.leftAlone ?? []);
+  if (handed.already)
+    return `The cards of this hand-off were in To do or further on already, so it counts as handed off and nothing was written.${left} The exploration is closed.`;
+  return handedOffWords(handed, limit) + left;
+}
+
+function handedOffWords(handed: HandedOff, limit: number): string {
   const waits = waitingWords(handed.waits ?? []);
   if (handed.parts) {
     const cards = handed.parts.map((one) => "#" + String(one.number));

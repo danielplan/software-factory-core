@@ -21,6 +21,7 @@ import {
   replacedLeftovers,
   startedCard,
 } from "./hand-off-cards.ts";
+import type { LeftAlone } from "./hand-off-seen.ts";
 import { partText } from "./parts.ts";
 import type { OwnerCheck, Waiting } from "../../cards/readiness.ts";
 
@@ -47,6 +48,7 @@ async function handOffParts(
 ): Promise<{
   made: { number: number; url: string }[];
   waits: Waiting;
+  left: LeftAlone[];
 }> {
   const parts = kept.parts ?? [];
   if (parts.length < 2)
@@ -54,6 +56,7 @@ async function handOffParts(
       `${exploration.id} has no parts to split it into: the spec writer kept it as one card. Hand it off as one card, or keep exploring to make it smaller.`,
     );
   const made: { number: number; url: string }[] = [];
+  const left: LeftAlone[] = [];
   const texts: string[] = [];
   for (const [index, part] of parts.entries()) {
     const written: Written = {
@@ -67,6 +70,7 @@ async function handOffParts(
       index,
     });
     made.push(card);
+    if (card.left) left.push(card.left);
     texts.push(written.spec);
   }
   for (const [index, card] of made.entries()) {
@@ -76,16 +80,18 @@ async function handOffParts(
   const numbers = made.map((card) => card.number);
   const [first] = numbers;
   if (first !== undefined)
-    await replacedLeftovers(store, cards, exploration, {
-      first,
-      count: numbers.length,
-    });
+    left.push(
+      ...(await replacedLeftovers(store, cards, exploration, {
+        first,
+        count: numbers.length,
+      })),
+    );
   const waits = await finishedCards(
     cards,
     made.map((card, at) => ({ number: card.number, text: texts[at] ?? "" })),
     ready,
   );
-  return { made, waits };
+  return { made, waits, left };
 }
 
 // The exploration handed off as its parts' cards, and closed: handoff.md
@@ -97,7 +103,7 @@ export async function handOffSplit(
   written: Written,
   more: SplitMore = {},
 ): Promise<HandedOff> {
-  const { made, waits } = await handOffParts(
+  const { made, waits, left } = await handOffParts(
     store,
     cards,
     exploration,
@@ -123,5 +129,6 @@ export async function handOffSplit(
     estimate: written.estimate,
     parts: made,
     ...(waits.length > 0 ? { waits } : {}),
+    ...(left.length > 0 ? { leftAlone: left } : {}),
   };
 }
