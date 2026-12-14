@@ -35,10 +35,13 @@ export type ThingData = {
 };
 export type ThingNode = Node<ThingData, Thing["kind"]>;
 
-// One of the ways of one choice: a drawing with its way (A to D). The board
-// lays them out itself, in one row (group-layout.ts).
-export const isWay = (thing: Thing) =>
-  thing.kind === "drawing" && thing.way !== undefined;
+// One of the ways of one choice still to pick: a drawing with its way (A to
+// D) not agreed yet. The board lays them out itself, in one row
+// (group-layout.ts); the one picked stays as it is, a baseline.
+export const isOpenWay = (thing: Thing) =>
+  thing.kind === "drawing" &&
+  thing.way !== undefined &&
+  thing.reaction !== "yes";
 
 // What the team put on the board themselves is drawn on the board's own
 // layer (mine/), not as cards the layout places: their notes, their links,

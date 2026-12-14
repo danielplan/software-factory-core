@@ -5,6 +5,7 @@ import {
   checkHtml,
   spotAnswers,
 } from "../src/extensions/explorations/drawing-html.ts";
+import { waysWaiting } from "../src/extensions/explorations/drawings.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with a drawing besides Looks right: tap an open spot's
@@ -148,4 +149,32 @@ test("up to four ways can open up side by side; a pick takes the others off with
   } finally {
     await factory.close();
   }
+});
+
+test("a way picked earlier is the baseline, not one of the ways waiting: a new set of ways waits for its own pick", () => {
+  const drawing = (id: string, extra: Record<string, unknown>) =>
+    ({
+      id,
+      kind: "drawing",
+      agreed: false,
+      place: null,
+      by: "kobold",
+      title: id,
+      drawing: { form: "html", html: "<b>x</b>" },
+      ...extra,
+    }) as never;
+  const picked = drawing("drawing-1", { way: "B", reaction: "yes" });
+  const board = (...more: unknown[]) =>
+    ({ things: [picked, ...more], links: [] }) as never;
+  assert.equal(waysWaiting(board()), null);
+  assert.equal(waysWaiting(board(drawing("drawing-2", { way: "A" }))), null);
+  assert.equal(
+    waysWaiting(
+      board(
+        drawing("drawing-2", { way: "A" }),
+        drawing("drawing-3", { way: "C" }),
+      ),
+    ),
+    "the ways side by side",
+  );
 });

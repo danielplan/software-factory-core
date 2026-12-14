@@ -40,7 +40,7 @@ export function isDrawingAct(act: { act: string }): act is DrawingActed {
   return ["redraw", "react", "pick-way"].includes(act.act);
 }
 
-type Way = "A" | "B" | "C" | "D";
+export type Way = "A" | "B" | "C" | "D";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
@@ -118,13 +118,13 @@ function wayPicked(
   };
 }
 
-// Ways side by side that wait for the team to pick one: none picked yet.
+// Ways side by side that wait for the team to pick one. A way picked earlier
+// is the baseline now, not one of them.
 export function waysWaiting(board: Board): string | null {
-  const ways = board.things.filter((one) => one.kind === "drawing" && one.way);
-  if (ways.length < 2) return null;
-  if (ways.some((one) => one.kind === "drawing" && one.reaction === "yes"))
-    return null;
-  return "the ways side by side";
+  const ways = board.things.filter(
+    (one) => one.kind === "drawing" && one.way && one.reaction !== "yes",
+  );
+  return ways.length < 2 ? null : "the ways side by side";
 }
 
 // What the team said to a drawing, said in the conversation:

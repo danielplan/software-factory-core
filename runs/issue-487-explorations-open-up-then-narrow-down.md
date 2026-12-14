@@ -65,3 +65,27 @@ What Doodle really does with the new guide (opens with two to four ways and no
 recommendation, offers one direction after a few answers, deepens the picked
 way): it needs a real Claude key and varies from run to run; to be looked at in
 the first real explorations.
+
+## Refactor review
+
+Read the diff against the card and its callers (the pick in `drawings.ts`, the
+chat hold in `asks.ts` that reads `waysWaiting`, the draw tool, the layout in
+`group-layout.ts` and the hook that feeds it). The row's rule sits once in
+`group-layout.ts`; the board only passes the board's width and which things are
+ways; the pick's rule sits once on the server. One gap, found by following a
+second round of ways: a way picked stays on the board with its letter and its
+"yes", so a later set of ways would have been pulled into one row with the old
+baseline, and `waysWaiting` would have said nothing waits (the baseline's "yes"
+counted). Fixed without new behaviour for the first round: the layout and
+`waysWaiting` count only ways not picked (`isOpenWay`; tests in
+`drawing-ways.test.ts`, `own-things.test.ts`). `Way` is now one type
+(`drawings.ts`) the draw tool reuses. Checks: the four tests, lint on the
+touched folders and the type check pass.
+
+### Later
+
+- Drawing a picked way again clears its "yes" (a redraw clears the answer), so
+  the picked way shows **Pick this way** again once Doodle deepens it. This was
+  so before the card; a redraw of a picked way could keep the pick.
+- `drawing-words.ts` still says "set aside" for a way an older board folded:
+  only such boards have one, and Doodle reads them as before.

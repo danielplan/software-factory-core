@@ -15,7 +15,7 @@ import type { ExplorationPage } from "@/api/client";
 import { arrangeGroups, type Frame, roomForRow } from "@/lib/group-layout";
 import {
   edgesOf,
-  isWay,
+  isOpenWay,
   nodesOf,
   ownedByPerson,
   shapeOf,
@@ -63,7 +63,7 @@ export function useBoardNodes(
         width: n.measured?.width ?? 0,
         height: n.measured?.height ?? 0,
         group: n.data.thing.group,
-        ways: isWay(n.data.thing),
+        ways: isOpenWay(n.data.thing),
         place: n.data.thing.place,
       }));
     void arrangeGroups(boxes, latest.current.edges, room).then((laidOut) => {

@@ -11,6 +11,7 @@ import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { checkCaption } from "./drawing-caption.ts";
 import { checkHtml } from "./drawing-html.ts";
+import type { Way } from "./drawings.ts";
 import { FROM, fromOf } from "./from-input.ts";
 import type { PageAsked } from "./page-tool.ts";
 
@@ -73,7 +74,7 @@ function htmlAct(a: Args): Act {
     act: "drawing",
     title: needed(a, "title"),
     drawing,
-    ...(way ? { way: way as "A" | "B" | "C" | "D" } : {}),
+    ...(way ? { way: way as Way } : {}),
     ...said,
     ...fromOf(a),
   };
