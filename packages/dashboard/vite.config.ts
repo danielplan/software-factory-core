@@ -6,7 +6,8 @@ import { defineConfig } from "vite";
 
 // The factory's server (packages/server) serves the build on
 // http://localhost:4300. `npm run dev` serves the sources on 4301 and sends
-// the data requests to a running server.
+// the data requests to a running server: on 4300, or on KOBBLE_API_PORT
+// (a working copy's own server, packages/dashboard/product.json).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The voice's workers (speech model, Piper) load their parts as modules.
@@ -20,6 +21,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4301,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:4300" },
+    proxy: {
+      "/api": `http://127.0.0.1:${process.env.KOBBLE_API_PORT ?? "4300"}`,
+    },
   },
 });

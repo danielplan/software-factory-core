@@ -1,0 +1,56 @@
+// What prototype mode (mode.ts) knows of a version: whether it runs, where,
+// and what it is doing.
+
+import type { DoingKind } from "@software-factory/core";
+
+import type { Qr } from "../qr.ts";
+
+export type RunState = "stopped" | "starting" | "running" | "failed";
+
+// A version as prototype mode knows it now.
+export type VersionRun = {
+  idea: string;
+  version: string;
+  state: RunState;
+  // Being made by the kobold now: it may run meanwhile, and the page
+  // reloads as the kobold changes it.
+  making: boolean;
+  // Where it runs, once the start command said so.
+  url: string | null;
+  // Where a phone on the same network opens it (Expo Go, or a browser),
+  // with the address as a QR code for the phone's camera; once the start
+  // command said so (FACTORY_PHONE_URL=…), none otherwise.
+  phone: { url: string; qr: Qr } | null;
+  // The same for each of its variants (?variant=B), when it has several:
+  // each variant has a box of its own on the board.
+  phones?: Record<string, { url: string; qr: Qr }>;
+  // The phones that follow the board now (opened from one of these
+  // addresses), and the variant they show; none while no phone does.
+  phoneLink?: { shows: string | null; phones: string[] };
+  // What the kobold is doing while it makes it, in a few words (for the
+  // kobold who talks with the team), the kind of that action (for the page,
+  // which words it), and since when it makes it.
+  activity: string | null;
+  doing: DoingKind | null;
+  since: string | null;
+  // What the kobold did while it made it, oldest first: its trace.
+  steps: string[];
+  // Why it stopped or could not start (the first line of its start's
+  // output that says what went wrong), or what is odd about it.
+  problem: string | null;
+  // The last lines its start command printed when it failed or crashed
+  // (up to 40), for Show more and for the kobolds; none otherwise.
+  output: string[];
+  // Why Doodle's build could not work out how to start the app, in plain words
+  // (the project has no start command); none otherwise.
+  startProblem: string | null;
+  // While it starts: the step it is on (its copy of the code made, Doodle's build
+  // working out how to start the app when the project has no start command,
+  // then the start command running), the start command's latest line, and
+  // since when.
+  start: {
+    step: "copy" | "setup" | "command";
+    line: string | null;
+    since: string;
+  } | null;
+};

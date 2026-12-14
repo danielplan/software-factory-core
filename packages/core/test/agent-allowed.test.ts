@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { claudeArgs } from "../src/index.ts";
+import { claudeArgs, resultOf } from "../src/index.ts";
 
 const base = { cwd: "/copy", prompt: "", onActivity: () => {} };
 
@@ -41,4 +41,36 @@ test("its MCP servers' tools come first among what it may use", () => {
   const allowed = valuesOf(args, "--allowedTools");
   assert.equal(allowed[0], "mcp__board");
   assert.ok(allowed.includes("Bash(git commit *)"));
+});
+
+test("an agent may be given more commands to run unjudged, after the ones every agent has", () => {
+  const allowed = valuesOf(
+    claudeArgs({ ...base, readOnly: true, allow: ["Bash(npm *)"] }),
+    "--allowedTools",
+  );
+  assert.ok(allowed.includes("Bash(npm *)"));
+  assert.ok(allowed.includes("Bash(npx software-factory card show *)"));
+});
+
+test("an agent never pushes with the folder named first either", () => {
+  const disallowed = valuesOf(
+    claudeArgs({ ...base, readOnly: false }),
+    "--disallowedTools",
+  );
+  assert.ok(disallowed.includes("Bash(git -C * push *)"));
+});
+
+test("what its permissions refused comes with the result: the tool and the path", () => {
+  const { refused } = resultOf({
+    result: "Done",
+    permission_denials: [
+      { tool_name: "Edit", tool_input: { file_path: "/a/b.ts" } },
+      { tool_name: "Bash", tool_input: { command: "npm test" } },
+    ],
+  });
+  assert.deepEqual(refused, [
+    { tool: "Edit", path: "/a/b.ts" },
+    { tool: "Bash", path: "npm test" },
+  ]);
+  assert.equal(resultOf({ result: "Done" }).refused, undefined);
 });

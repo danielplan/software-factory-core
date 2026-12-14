@@ -50,6 +50,18 @@ The "couldn't test" outcome is `asksWhen` on the step
 The factory starts the copy's products with a screen on the copy's own ports
 before the step and stops them after it (`builder/copy-servers.ts`).
 
+- **Own ports.** Each copy holds one of 120 places on the computer
+  (`placeOf` in `builder/copy-env.ts`), a hundred ports each. A place whose
+  copy is gone is free again, and a real copy takes back a place that a copy
+  in the temporary folder holds (tests' leftovers once held all 120, and
+  copies then started on the usual ports).
+- **Every product moves.** A product with a `port` moves to the copy's, other
+  code too: its part gets the port and `PORT` (`other-code` kit), which the
+  start command reads.
+- **Products find each other.** A product's `copyEnv` is added in the copy,
+  so `"{port:<id>}"` points it at another product's moved port (Kobble's own
+  page: `KOBBLE_API_PORT`, read by its dev server's `/api` proxy).
+
 The check's copy has none of the owner's keys. A product declares stand-ins
 for what it cannot reach (an AI service, the code host) as `standIns` in its
 `product.json`: `about` says what they stand in for and how they answer, `env`

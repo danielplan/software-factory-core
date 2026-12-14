@@ -46,6 +46,15 @@ test("the tests' copies take places in the run's own folder, never the computer'
   assert.ok(existsSync(join(places, String(place.number))));
 });
 
+test("a real copy takes back a place a test copy in the temporary folder holds", () => {
+  const places = folder();
+  const leftover = folder();
+  writeFileSync(join(places, "1"), leftover);
+  // Another test copy leaves it be; a factory's own copy takes it.
+  assert.equal(placeOf(folder(), places)?.number, 2);
+  assert.equal(placeOf("/work/shop-factory-copies/build", places)?.number, 1);
+});
+
 test("a place being taken by another factory is left to it", () => {
   const places = folder();
   writeFileSync(join(places, "1"), "");

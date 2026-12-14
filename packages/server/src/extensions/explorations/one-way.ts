@@ -13,6 +13,7 @@ import {
   freeKey,
   type Made,
   prototypeBranch,
+  withBasis,
 } from "./versions.ts";
 
 // One way, without a choice (decision 0064): when there is one obvious way,
@@ -55,10 +56,18 @@ export function wayPrototype(
 export function plannedFrom(
   board: Board,
   exploration: string,
-  asked: { from: string | Way; keys: string[]; opens?: string },
+  asked: {
+    from: string | Way;
+    keys: string[];
+    opens?: string;
+    basedOn?: readonly string[];
+  },
 ): { board: Board; key: string; change?: string } {
-  const { from, keys, opens } = asked;
-  return typeof from === "string"
-    ? choicePrototype(board, exploration, from, keys, opens)
-    : wayPrototype(board, exploration, from, opens);
+  const { from, keys, opens, basedOn } = asked;
+  const planned =
+    typeof from === "string"
+      ? choicePrototype(board, exploration, from, keys, opens)
+      : wayPrototype(board, exploration, from, opens);
+  // Joined to what it is built from as it goes on the board.
+  return { ...planned, board: withBasis(planned.board, planned.key, basedOn) };
 }

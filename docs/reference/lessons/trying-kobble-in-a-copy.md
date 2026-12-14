@@ -22,3 +22,18 @@
 - **The demo project has no app**, so a prototype made there ends with
   "could not get your app to start". That is the demo, not a defect; a
   running prototype under the situation switch needs a real project.
+- **A piece that needs a running prototype can be looked at on its own.**
+  Bigger needs an exploration with a live prototype, which the demo has none
+  of. A throwaway second entry page (`harness.html` with a small `harness.tsx`
+  that renders the real component, a plain responsive page in `public/`, and a
+  vite config on a port of the copy's own) showed every size in the browser;
+  the files were deleted before the commit, and the server stopped by its
+  process id. Keep: use it for a piece with few inputs, and say in the run
+  that a real prototype was not tried
+  ([card 484](../../../runs/issue-484-prototypes-in-a-device-frame.md)).
+- **A harness page's server can run past the command that starts it.**
+  Started as `(nohup vite … > log 2>&1 & echo $! > pid)` with a port of the
+  copy's own, it kept running for the browser calls that followed; it was
+  stopped with `kill $(cat pid)` and its files removed before the commit. Keep
+  the process id as soon as it starts
+  ([card 486](../../../runs/issue-486-start-over-and-icons.md)).

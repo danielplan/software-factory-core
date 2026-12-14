@@ -28,7 +28,7 @@ import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
-import { type Way } from "./deeper.ts";
+import { type VariantWay } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
@@ -130,6 +130,7 @@ export class ExplorationPrototypes {
         store,
         exploration.id,
         key,
+        asked.basedOn,
         change ?? "changed",
         asked.variant,
       );
@@ -137,9 +138,9 @@ export class ExplorationPrototypes {
       if (!asked.from)
         throw new Refused("Give a choice, a way, or the prototype.");
       const planned = plannedFrom(store.board(exploration.id), exploration.id, {
+        ...asked,
         from: asked.from,
         keys: asked.options,
-        ...(asked.opens ? { opens: asked.opens } : {}),
       });
       key = planned.key;
       if (planned.change) {
@@ -168,7 +169,7 @@ export class ExplorationPrototypes {
   async variant(
     exploration: Exploration,
     key: string,
-    way: Way,
+    way: VariantWay,
   ): Promise<Variant> {
     await this.finishing.get(exploration.id);
     this.workable(exploration.id, key, true);
@@ -325,6 +326,12 @@ export class ExplorationPrototypes {
     this.copyUpkeep.due();
     void keepScreen(this.options, exploration, key, "unknown");
     return this.startUp.open(exploration, key);
+  }
+
+  // Start over: it stops and starts again with its data made again from the
+  // demo (the project's reset command); nothing else of it changes.
+  async startOver(exploration: string, key: string): Promise<VersionRun> {
+    return this.mode.startOver(exploration, key);
   }
 
   // Where it runs, started and waited for (for a persona test).

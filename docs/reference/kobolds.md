@@ -72,10 +72,14 @@ place in the sidebar: it lives only in the chat, its face drawn there
 - **Doodle** changes its exploration's board, and builds the prototype
   itself, in the prototype's own copy of the code on its own branch
   ([decision 0080](../decisions/0080-doodle-builds-the-prototype-itself.md)).
-  Edit and Write work only in that copy (`editFolder`). Claude Code cannot
-  limit Bash to a folder, so Bash is not limited that way: it is refused for
-  `.env` files and the product's main checkout, and the guide has Doodle run
-  every command from the copy. It thinks first and draws one living picture
+  Edit and Write work only in that copy (`editFolder`), and the commands a
+  build needs (npm, npx, git, node, sed, scripts) run there unjudged, so a
+  build never meets a refusal. Bash is refused for `.env` files, the
+  product's main checkout and any `git push`, and the guide has Doodle run
+  every command from the copy, find another way when something fails, and
+  never bring permissions to the team. A refusal it still meets is Kobble's
+  bug: it is filed as a signal (tool and path), once per exploration. It
+  thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).
 - **The Expert** reads and changes nothing: it looks read-only and posts at
   most one point per moment in the chat; the team decides what happens to
