@@ -55,12 +55,12 @@ card goes back to Backlog, stuck.
 
 ## Where it lives and what was checked
 
-| Part                      | Where                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| The check and the holding | `packages/server/src/cards/readiness.ts`                                                                                        |
-| `card agree`              | `packages/server/src/cards/verbs.ts`; the Claude Code is given in `packages/server/bin/command.ts`                              |
-| The hand-off              | `extensions/explorations/hand-off-cards.ts` (`finishedCards`, `handedOffCard`), `split.ts`, `later.ts` (what Doodle says)       |
-| Checked                   | `readiness.test.ts`: agree with and without an owner decision, an unreadable answer, the last line only, a hand-off of one card |
+| Part                      | Where                                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| The check and the holding | `packages/server/src/cards/readiness.ts`                                                                                            |
+| `card agree`              | `packages/server/src/cards/verbs.ts`; the Claude Code is given in `packages/server/bin/command.ts`                                  |
+| The hand-off              | `extensions/explorations/hand-off-cards.ts` (`finishedCards`, `handedOffCard`), `split.ts`, `hand-off-result.ts` (what Doodle says) |
+| Checked                   | `readiness.test.ts`: agree with and without an owner decision, an unreadable answer, the last line only, a hand-off of one card     |
 
 Not checked: the real Claude Code's judgement of real plans (the tests use a
 pretend one), and the builder's own stop at the start, which is the guide's

@@ -148,7 +148,7 @@ There is no button.
   ([decision 0028](../../decisions/0028-prototypes-stay-ready.md),
   `keeper.ts`). One keeps running once it is made, changed or opened,
   while its exploration is open; opening one never stops another. It stops
-  when the exploration is handed off, dropped or kept for later (its copy
+  when the exploration is handed off, dropped (its copy
   stays then), when nobody opened or changed it for a while (Settings ›
   Prototypes, "Stop an unused prototype after", 24 hours; 0 never), and
   with the factory. At most a few run at once (Settings › Prototypes,

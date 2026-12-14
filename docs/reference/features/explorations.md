@@ -16,6 +16,9 @@ as a problem
 found, or from an issue in the board's Backlog (a signal: Explore on it, see
 [Sieve](sieve.md)).
 
+The page of open boards, with each card's live prototype picture:
+[the Explorations page](explorations-page.md).
+
 ## The whiteboard
 
 Doodle draws first: the open question as a quick [drawing](drawings.md)
@@ -523,15 +526,13 @@ it out.
    taken off the spec and written on the card in words ("**Estimate:**
    about 40–70 minutes of building (like #63)"). When the longest it may
    take is over the team's limit (Settings › AI models, Builder, "Ask before long
-   cards", 120 minutes; 0 never asks), no card is made: the exploration is
-   **kept for later** (status `later`) with its spec, its estimate and what
-   was agreed, and its prototypes' copies stay (they stop running until
-   it is explored again or built). It shows under **Later** on the
-   Explorations page and on its own page with **Build now** and **Keep
-   exploring**. Build now hands it off again: the card is made from the
-   kept spec, written again only when the board's agreement changed since.
-   Keep exploring opens it again (to make it smaller), and drops the kept
-   spec. A card stays one card by default, also over the limit: Doodle never
+   cards", 120 minutes; 0 never asks), the card is still made, in To do, but
+   **Planned**: it carries the label `factory: planned` and the builder
+   leaves it alone until the team presses **Let in** on the Factory page
+   ([planned cards](planned-cards.md)). The exploration closes as handed off,
+   with the card's number; Doodle says the card is planned and why. A team
+   that wants it smaller asks to split it before (below), or edits the card.
+   A card stays one card by default, also over the limit: Doodle never
    offers splitting (decision 0066). Only when the team asks to split it,
    Doodle (or the spec writer) writes two to five
    **parts** after its estimate (a `SPLIT` line, guide `handoff-spec.md`):
@@ -546,9 +547,8 @@ it out.
    the way carries on with those cards when tried again, never making them
    twice; linking and moving them again change nothing already done. A
    card just made is linked and moved by the board item GitHub answered
-   with, since the board may not list it yet. Kept for later, Doodle asks
-   only: Build now as one card, or Keep exploring; it splits (`hand_off`
-   with `split`) only when the team asks.
+   with, since the board may not list it yet. Doodle splits (`hand_off` with
+   `split`) only when the team asks.
 4. The card goes to **To do** on the team's board, through the `tasks` slot:
    the go-ahead to build. It ends with **How to reproduce** for each bug
    from a test the exploration heard (its copy keeps the reproduction:
@@ -617,7 +617,7 @@ The routes are under `/api/kobble/explorations` and
 
 Checked by tests: explorations and their versions, the board's acts, the
 hand-off and its refusals (`explorations-handoff.test.ts`), the estimate,
-the past build times and keeping for later (`hand-off-estimate.test.ts`),
+the past build times and a card over the limit made Planned (`hand-off-estimate.test.ts`),
 the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
 answer a choice (`choice-modes.test.ts`), an option's short title
 (`choice-option-names.test.ts`), the card step

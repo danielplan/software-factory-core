@@ -17,10 +17,12 @@ moment before its column is set; `builder/unplaced.ts`). The cards the builder g
 above the columns, and the keys the products need from the owner in **Needs
 setup** (below). The builder's switch is at the top.
 
+**Planned** cards wait above To do until **Let in**: see
+[planned cards](planned-cards.md).
+
 A card says where it came from (an exploration, with its agreed prototype,
-or a fixed signal). A card at work shows only its small Building mark and
-light, and the page's header says "Building 1 card" (or how many): which step
-the builder is on is not said on the board.
+or a fixed signal). A card at work shows only its small Building mark and light; the header says
+how many cards are building, not which step.
 
 The page's words follow the connected board: a board on GitHub (or Jira)
 has **Open on GitHub** in the header and on each card's panel; a board kept

@@ -7,8 +7,15 @@
 ## What it does
 
 A signal is one thing heard: a bug, an idea or a question, in the words of
-whoever said it. The Signals page (`/signals`) lists them in one list, each
-with its source and type.
+whoever said it. Signals is the first stage of the work: it collects
+everything not yet decided, from every source, in one list
+([decision 0085](../../decisions/0085-one-page-per-stage.md)). Above the list
+are a chip for each kind of source with how many it brought (tap one to see
+only those) and **Add**. **Add** opens a popup that only throws things in:
+tiles for an interview's audio, a video call, a document or a message, files
+dropped on it or text pasted, and one button, **Add and let Sieve read**.
+There is no sources tab and no setting for sources: every source is brought
+in about every 30 minutes, or on **Sync now** for the live app.
 
 Signals come from:
 
@@ -30,6 +37,12 @@ Signals come from:
   builder got stuck on (it stays in Stuck on the Factory page), a card of an
   unfinished hand-off and an issue an exploration started from are not
   signals. What Sieve does with them: [Sieve](sieve.md).
+
+- **Interviews and notes.** Raw material the team adds: an interview as
+  audio, a video, a document or pasted text, which Sieve reads into separate
+  signals from the source `interview` ([interviews](interviews.md)); a note
+  is a team member's own words or an idea parked from an exploration (the
+  source `note`; Doodle's park-an-idea tool writes one).
 
 Before launch, the empty Signals page sends the team to Personas, where the
 first signals come from.
@@ -63,8 +76,8 @@ A signal's own address (`/signals/<id>`), and the feedback board's posts
   nothing. A card is made once: a second Fix while the first is still being
   made is refused. The signal goes with the card, and the row then shows
   its column.
-- **Explore:** added to the exploration the check found, or a new one that
-  waits, through Explorations' `ideas` plug.
+- **Explore:** added to the exploration the check found, or a new open one,
+  through Explorations' `ideas` plug.
 - **Dismiss.**
 
 Sprocket can also send a signal on, to the builder or to Doodle.
@@ -80,12 +93,12 @@ Sprocket can also send a signal on, to the builder or to Doodle.
 
 ## Where it lives
 
-| Part             | Where                                                                                                                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `index.ts` (its plug) |
-| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                        |
-| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                   |
-| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                                                         |
+| Part             | Where                                                                                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `interviews.ts` (interviews), `index.ts` (its plug) |
+| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                                                      |
+| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                                                 |
+| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                                                                                       |
 
 ## Checked and not checked
 
