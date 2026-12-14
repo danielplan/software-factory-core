@@ -100,3 +100,31 @@ or a stand-in that lets a test exploration receive three drawn ways.
 - The 5173 address answered with a Coval page: a company's product on a port the
   factory may hand to this copy. Worth checking that nothing of it ends up in
   the core.
+
+## Result (feature check, second try)
+
+**Passed, with made-up drawings.** I built this copy's page (`npm run build`
+in `packages/dashboard`), started its server on its own port (20101, from
+`FACTORY_PORT`) on a fresh demo project, and opened it with the browser. Doodle
+needs a real Claude key, so I put two made-up sets of ways on boards of the
+demo project (not the repository): three logic sketches and two screens, each
+with a two-line caption, as the draw tool stores them.
+
+- Logic sketches (when a tour starts: on its own, offered with one tap, only by
+  button): three short timelines with the one step that differs marked, and the
+  caption under each reads at a glance, what happens and the trade-off.
+
+  ![Three logic sketches with captions](factory/runs/issue-485-logic-ways.png)
+
+- Screens (where the total sits in a basket): the same screen twice with the
+  differing box marked and a caption under each.
+
+  ![Two screens with captions](factory/runs/issue-485-screen-ways.png)
+
+Nothing cut off, no "…", the captions sit under the drawing and the Pick this
+way buttons work from the card as before. The two kinds sit side by side on
+different boards without a change in how the board draws them.
+
+Not checked: what Doodle really draws, and so whether its sketches meet the bar
+(needs a real Claude key); decision 0081 says it is looked at on the first real
+explorations. The server I started is stopped.
