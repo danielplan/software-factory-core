@@ -66,6 +66,17 @@ the browser for each state of the pages.
 - A docs page over 1200 words may not grow: split a new section off into a
   page of its own, in the same commit.
 
+## Refactor review
+
+Reviewed the card's diff against its callers: the Sieve model and proposals,
+the interviews pipeline, the Signals page split into rows (`thing-row`,
+`thing-open`, `use-thing-act`), the card picture and the migration. Found
+leftovers of Later only: an unused clock icon in `sieve-bits.tsx` and the
+unused `signals.sieve.kind.*` words; both removed, no behaviour changed.
+Checked: dashboard type check, lint and the words test. No other worthwhile
+change; a wider split (a shared "from" word helper between the row and Done)
+is not justified yet.
+
 ## Status
 
 done (every slice built and checked in tests; the pages were not looked at in a browser)

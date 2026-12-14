@@ -57,10 +57,6 @@
     "signals_one": "{{count}} Signal",
     "signals_other": "{{count}} Signalen",
     "failed": "Sieve konnte sie nicht durchgehen",
-    "kind": {
-      "handoff": "Übergeben",
-      "explore": "Erst erkunden"
-    },
     "menu": {
       "handoff": "Übergeben",
       "explore": "Erkunden",

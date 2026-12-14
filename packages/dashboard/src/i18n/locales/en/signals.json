@@ -57,10 +57,6 @@
     "signals_one": "{{count}} signal",
     "signals_other": "{{count}} signals",
     "failed": "Sieve could not go through them",
-    "kind": {
-      "handoff": "Hand off",
-      "explore": "Explore first"
-    },
     "menu": {
       "handoff": "Hand off",
       "explore": "Explore",
