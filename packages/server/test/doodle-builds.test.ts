@@ -81,17 +81,25 @@ test("words sent while Doodle builds reach the running turn, and Stop ends it", 
   const talk = new Talk({ claude, cwd: project, onChange: () => undefined });
   const turn = talk.answer("Show me", undefined, rights());
   assert.ok((given as RunOptions | null)?.editFolder);
-  // "Make the button green", sent mid-run: told into the turn, shown as sent,
-  // and no second turn starts.
+  // "Make the button green", sent mid-run: told into the turn, shown as
+  // sent but waiting to be taken in, and no second turn starts.
   assert.equal(talk.heard("Make the button green"), null);
   assert.deepEqual(told, ["Make the button green"]);
   assert.equal(talk.messages.at(-1)?.text, "Make the button green");
+  assert.equal(talk.messages.at(-1)?.waiting, true);
   // Stop ends the run; what Doodle had written stays.
   (given as RunOptions | null)?.onText?.("Building it now.");
   assert.equal(talk.stop(), true);
   assert.equal(await turn, false);
   assert.equal(talk.working, false);
-  assert.equal(talk.messages.at(-1)?.text, "Building it now.");
+  // What it wrote, then the words it never took in: no longer waiting.
+  assert.deepEqual(
+    talk.messages.map((m) => [m.text, m.waiting]),
+    [
+      ["Building it now.", undefined],
+      ["Make the button green", undefined],
+    ],
+  );
 });
 
 // Doodle's rights, judged the way Claude Code judges them: a rule of the
