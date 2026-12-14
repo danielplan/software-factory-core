@@ -59,7 +59,10 @@ business if it finds fixed text.
   479 and 1,532, both within the limits; Prettier and `check:docs` pass.
 - Opened Kobble's page (Home and Explorations) in the running copy: they load
   and show their content, nothing around the change broke
-  (`factory/runs/issue-497-home.png`, `factory/runs/issue-497-explorations.png`).
+  (`factory/runs/issue-497-home.png`, `factory/runs/issue-497-explorations.png`,
+  and again on the second check `factory/runs/issue-497-check-home.png`).
+- Read both guides whole, as Doodle and the Expert would: the new rules read
+  clearly and match the plan; the made-up world's section is untouched.
 
 **Not checked:** the card's own check, a live exploration where Doodle and
 the Expert (AI) read the new text. Those need an AI service this copy does not
@@ -71,6 +74,10 @@ trims keep each rule, but the owner may want to look at them in the pull request
 
 **Fixed while checking**
 
+- `exploration-prototype.md`: two bullets the earlier trims left as ragged
+  lines (one very long, one short) are wrapped evenly again, keeping the
+  pinned phrase "never end with what you did not try" on its line; 479 words,
+  guide tests 9 of 9.
 - `docs/reference/kobolds.md`: the new sentence sat between Doodle's text and
   "It thinks first…", so "It" read as the content. Reworded it and moved the
   Expert's part into the Expert's bullet.
