@@ -4,8 +4,8 @@
 // through the factory's settings and the computer's programs and ports,
 // and was refused (#381).
 
-import { existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
@@ -119,6 +119,78 @@ export function withScreenshots(
     : prompt;
 }
 
+// The pictures the builder left for the card: those saved in the run's
+// folder (`issue-<card>-….png`), and those its run file names that are not
+// there (never saved, or not carried into the copy). The check was told
+// neither, and opened a missing one three times (#415).
+export function builderScreenshots(
+  copy: string,
+  card: number,
+): { saved: string[]; missing: string[] } {
+  const runs = runsFolderOf(copy);
+  const own = `issue-${String(card)}-`;
+  const names = existsSync(runs)
+    ? readdirSync(runs).sort((a, b) => a.localeCompare(b))
+    : [];
+  const saved = names
+    .filter((name) => name.startsWith(own) && IMAGE.test(name))
+    .map((name) => join(runs, name));
+  const named = names
+    .filter((name) => name.startsWith(own) && name.endsWith(".md"))
+    .flatMap((name) =>
+      readFileSync(join(runs, name), "utf8")
+        .split(WORD_END)
+        .filter((word) => IMAGE.test(word)),
+    );
+  const missing = [...new Set(named)].filter(
+    (ref) =>
+      !/^[a-z]+:\/\//i.test(ref) &&
+      ![
+        resolve(copy, ref),
+        resolve(runs, ref),
+        resolve(dirname(runs), ref),
+      ].some((path) => existsSync(path)),
+  );
+  return { saved, missing };
+}
+
+const IMAGE = /\.(png|jpe?g|webp)$/i;
+const WORD_END = /[\s()[\]`"'<>]+/;
+
+// What the card's activity says of them, so a later look back can tell who
+// missed them: the builder who never saved them or the copy that lost them.
+export function screenshotsActivity(found: {
+  saved: string[];
+  missing: string[];
+}): string {
+  const count = found.saved.length;
+  const gone = found.missing.length;
+  const left = count === 0 ? "no" : String(count);
+  const lost =
+    gone > 0 ? `; ${String(gone)} named in the run file: missing` : "";
+  return `The builder left ${left} ${count === 1 ? "screenshot" : "screenshots"} in the run's folder${lost}`;
+}
+
+// The check's instructions about the builder's pictures: which are in its
+// copy, and which are not, so it takes its own and does not look again.
+function builderScreenshotsSection(
+  found: ReturnType<typeof builderScreenshots>,
+  copy: string,
+): string {
+  const list = (paths: string[]) => paths.map((p) => `- \`${p}\``).join("\n");
+  const saved =
+    found.saved.length > 0
+      ? `The builder's screenshots in your copy (open them with Read, from these paths):\n\n${list(found.saved)}`
+      : `The builder left no screenshots in your copy's run folder (\`${runsFolderOf(copy)}\`): take your own.`;
+  const missing =
+    found.missing.length > 0
+      ? `\n\nThe run file names these pictures, but they are not in your copy:\n\n${list(found.missing)}\n\nThey were never saved or did not reach your copy: take your own screenshot of that screen with your browser and do not try to open it again.`
+      : "";
+  return `## The builder's screenshots
+
+${saved}${missing}`;
+}
+
 // The prompt of a step in a conversation of its own (the feature check),
 // with its copy's products (those the factory `started` for it, with their
 // addresses); `resume`: it checked this card before.
@@ -136,7 +208,14 @@ export async function ownStepPrompt(
   const again = conversation.resume;
   const prompt = stepPrompt(tools.card, step, input, { own: true, again });
   const copy = (await tools.at.build()).path;
-  return beforeAnswer(prompt, productsSection(copy, tools.available, started));
+  const shots = builderScreenshotsSection(
+    builderScreenshots(copy, tools.card.number),
+    copy,
+  );
+  return beforeAnswer(
+    beforeAnswer(prompt, shots),
+    productsSection(copy, tools.available, started),
+  );
 }
 
 // The step's turn in its own conversation, its copy's products with a
@@ -156,6 +235,9 @@ export async function ownStepTurn<A>(
   conversation: { id: string; resume: boolean },
 ): Promise<{ answer: A } | { stopped: string }> {
   const copy = (await tools.at.build()).path;
+  tools.onActivity(
+    screenshotsActivity(builderScreenshots(copy, tools.card.number)),
+  );
   try {
     return await withCopyProducts(
       copy,
