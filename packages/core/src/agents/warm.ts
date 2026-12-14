@@ -158,6 +158,7 @@ export class WarmClaude {
       options.alsoMcp,
       options.editFolder,
       options.deny,
+      options.allow,
       options.env,
     ]);
     let open = this.open.get(id);

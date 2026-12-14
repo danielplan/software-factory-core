@@ -47,7 +47,10 @@ test("Doodle's session edits and runs commands only in the idea's copies, never 
   assert.ok(refused.includes("Edit(**/.env*)"));
   assert.ok(refused.includes("Write(**/.env*)"));
   assert.ok(refused.includes("Read(**/.env*)"));
-  assert.ok(refused.includes("Bash(*.env*)"));
+  // ... and a command that names a .env file, not `process.env` in one.
+  assert.ok(refused.includes("Bash(* .env*)"));
+  assert.ok(refused.includes("Bash(*/.env*)"));
+  assert.ok(!refused.includes("Bash(*.env*)"));
   // A command naming the product's own folder is refused too.
   assert.ok(refused.includes(`Bash(*${project}/*)`));
   // What the copy is built on: the maker's model setting, an hour at most.
@@ -89,4 +92,126 @@ test("words sent while Doodle builds reach the running turn, and Stop ends it", 
   assert.equal(await turn, false);
   assert.equal(talk.working, false);
   assert.equal(talk.messages.at(-1)?.text, "Building it now.");
+});
+
+// Doodle's rights, judged the way Claude Code judges them: a rule of the
+// arguments it gets that matches refuses (a refusal wins), a command is run
+// when each of its parts matches an allowed one, and an edit lands when its
+// path is in the copies folder (`--add-dir`).
+function valuesOf(args: string[], option: string): string[] {
+  const from = args.indexOf(option) + 1;
+  const end = args.findIndex((arg, at) => at >= from && arg.startsWith("--"));
+  return args.slice(from, end < 0 ? args.length : end);
+}
+
+function pathRule(rule: string): RegExp {
+  const glob = rule
+    .replace(/^\/\//, "/")
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*\*\//g, "(?:.*/)?")
+    .replace(/\*\*/g, ".*")
+    .replace(/(?<!\.)\*/g, "[^/]*");
+  return new RegExp(`^${glob}$`);
+}
+
+function commandRule(rule: string): RegExp {
+  return new RegExp(
+    `^${rule.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`,
+  );
+}
+
+function judge() {
+  const given = rights();
+  const args = claudeArgs({
+    ...given,
+    cwd: project,
+    prompt: "",
+    readOnly: given.readOnly,
+    onActivity: () => undefined,
+  });
+  const allowed = valuesOf(args, "--allowedTools");
+  const refused = valuesOf(args, "--disallowedTools");
+  const rules = (list: string[], tool: string) =>
+    list
+      .map((rule) => new RegExp(`^${tool}\\((.*)\\)$`).exec(rule)?.[1])
+      .filter((rule): rule is string => rule !== undefined);
+  const parts = (command: string) =>
+    command
+      .split(/&&|\|\||;|\|/)
+      .map((one) => one.trim())
+      .filter(Boolean);
+  return {
+    // A command, run from a shell in `from`.
+    runs(command: string): boolean {
+      const denied = rules(refused, "Bash").map(commandRule);
+      const permitted = rules(allowed, "Bash").map(commandRule);
+      if (
+        [command, ...parts(command)].some((one) =>
+          denied.some((r) => r.test(one)),
+        )
+      )
+        return false;
+      return parts(command).every((one) => permitted.some((r) => r.test(one)));
+    },
+    // An edit of a file (named from the shell's folder `from`).
+    edits(file: string, from: string): boolean {
+      const path = file.startsWith("/") ? file : join(from, file);
+      if (rules(refused, "Edit").some((rule) => pathRule(rule).test(path)))
+        return false;
+      return path.startsWith(`${project}-prototypes/X-1/`);
+    },
+    reads(file: string): boolean {
+      return !rules(refused, "Read").some((rule) => pathRule(rule).test(file));
+    },
+  };
+}
+
+const copy = `${project}-prototypes/X-1/a`;
+
+test("Doodle edits any file in its copy, wherever its shell is, and never one in the main checkout or a .env file", () => {
+  const doodle = judge();
+  // After a `cd` into the copy, and by full path from anywhere.
+  assert.ok(doodle.edits("src/App.svelte", copy));
+  assert.ok(doodle.edits(`${copy}/src/App.svelte`, project));
+  assert.ok(doodle.edits("./src/lib/New.svelte", `${copy}/src`));
+  // The main checkout, by full path or from a shell in it.
+  assert.ok(!doodle.edits(`${project}/src/App.svelte`, copy));
+  assert.ok(!doodle.edits("src/App.svelte", project));
+  // A .env file, even in the copy.
+  assert.ok(!doodle.edits(`${copy}/.env`, copy));
+  assert.ok(!doodle.edits(".env.local", copy));
+  assert.ok(!doodle.reads(`${copy}/.env`));
+  assert.ok(doodle.reads(`${copy}/src/environment.ts`));
+});
+
+test("Doodle runs the commands a build needs in its copy, and none on the main checkout, a .env file or the main branch", () => {
+  const doodle = judge();
+  for (const command of [
+    `cd ${copy} && npm install`,
+    `cd ${copy} && npm run dev`,
+    `npm --prefix ${copy} install svelte-motion`,
+    `npx --prefix ${copy} vite build`,
+    `git -C ${copy} status`,
+    `git -C ${copy} diff --stat`,
+    `sed -i '' 's/old/new/' ${copy}/src/App.svelte`,
+    `cd ${copy} && node scripts/fix.mjs && npm test`,
+    `node -e "console.log(process.env.PORT)" `,
+    `cd ${copy} && sed -i '' 's/import.meta.env.X/1/' src/a.ts`,
+    `cd ${copy} && ./scripts/start.sh`,
+  ])
+    assert.ok(doodle.runs(command), command);
+  for (const command of [
+    `cat ${copy}/.env`,
+    `cd ${copy} && cat .env.local`,
+    `cd ${copy} && cp .env /tmp/x`,
+    `npm --prefix ${project} install`,
+    `cd ${project} && npm install`,
+    `sed -i '' 's/a/b/' ${project}/src/App.svelte`,
+    `git -C ${project} status`,
+    "git push origin main",
+    `git -C ${copy} push origin main`,
+    `cd ${copy} && git push`,
+    "gh pr create",
+  ])
+    assert.ok(!doodle.runs(command), command);
 });

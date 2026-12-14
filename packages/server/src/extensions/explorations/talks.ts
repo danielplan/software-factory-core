@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Claude, KobbleStore } from "@software-factory/core";
+import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 
 import { OPENING } from "./opening.ts";
 import { doodleSeesProduct } from "./product-picture.ts";
@@ -52,6 +52,8 @@ type TalksOptions = {
   worlds: ExplorationWorlds;
   // A browser for the kobold to try the prototypes in; none: it only reads.
   browser?: StartBrowser;
+  // What Doodle's permissions refused in a turn of this exploration.
+  refused?: (id: string, refused: Refusal[]) => void;
   onChange: () => void;
 } & CardSources &
   PageReading;
@@ -327,6 +329,7 @@ export class ExplorationTalks {
       claude: this.options.claude,
       cwd: this.options.project,
       who: "The explorer",
+      onRefused: (refused) => this.options.refused?.(id, refused),
       onChange: () => {
         this.options.onChange();
         if (talk.working) return;

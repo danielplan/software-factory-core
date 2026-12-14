@@ -11,6 +11,9 @@ const DISALLOWED = [
   "Bash(gh)",
   "Bash(git push *)",
   "Bash(git push)",
+  // Also with the folder named first (`git -C <folder> push`).
+  "Bash(git -C * push *)",
+  "Bash(git -C * push)",
   "PowerShell(gh *)",
   "PowerShell(git push *)",
 ];
@@ -71,6 +74,9 @@ export type RunOptions = {
   editFolder?: string;
   // More tools it may not use, for example "Read(**/.env*)".
   deny?: string[];
+  // More commands it may run without Claude Code's auto mode judging them,
+  // for example "Bash(npm *)". A tool it may not use (above) wins.
+  allow?: string[];
   // Instructions added to Claude Code's own, kept for the whole conversation.
   instructions?: string;
   // Settings for Claude Code and every command it runs, besides the
@@ -135,6 +141,7 @@ function allowedFor(options: RunOptions): string[] {
       : []),
     ...ALLOWED,
     ...(options.readOnly ? [] : ALLOWED_WRITING),
+    ...(options.allow ?? []),
   ];
 }
 

@@ -41,6 +41,8 @@ import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
+import { fileRefusals } from "./refusals.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
@@ -63,6 +65,8 @@ export type ExplorationsOptions = {
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
   testing: () => TestsPlug | null;
+  // Where a refusal of Doodle's permissions is filed (Signals' plug).
+  signals?: () => SignalsPlug | null;
   // Doodle's browser, to try the prototypes (doodle-browser.ts); none: it
   // only reads.
   browser?: StartBrowser;
@@ -84,7 +88,11 @@ const buttonOf =
 export function servedExplorations(options: ExplorationsOptions) {
   const { store } = options;
   const worlds = new ExplorationWorlds(options);
-  const talks = new ExplorationTalks({ ...options, worlds });
+  const talks = new ExplorationTalks({
+    ...options,
+    worlds,
+    refused: fileRefusals(options.signals ?? (() => null)),
+  });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
   // Keeps the open explorations' prototypes ready (keeper.ts).
   const keeper = new PrototypeKeeper({
