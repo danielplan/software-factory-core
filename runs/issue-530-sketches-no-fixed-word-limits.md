@@ -42,6 +42,26 @@ as the ways, with sketches kept for logic and flows. Decision:
 - The prototype guide had no room (its test caps it at 480 words), so the
   "ways are prototypes" lines are in the coach guide, which got shorter overall.
 
+## Result
+
+Tried in the browser on a made-up board (three sketch ways with long labels, a
+word with no spaces, an inline SVG icon, a long `data-choices` answer, no
+caption). The ways stand under each other in one column; every long text wraps
+whole, the long answers wrap inside their tap, nothing ends in "…".
+
+![the three ways stacked in one column, beside the rest of the board](factory/runs/issue-530-ways-stacked.png)
+
+![one way with long text, an inline icon and long answers, wrapped, no caption](factory/runs/issue-530-way-long-text.png)
+
+Tests: sketch safety and long words (`explorations-drawings`, `drawing-ways`),
+question box and choices (`exploration-ask`, `doodle-tools`,
+`choice-option-names`), no caption and old boards (`drawing-ways`), guide and
+first-turn prompt (`exploration-guide`), one column (`group-layout`). Type check,
+lint on the changed files and the 279 dashboard tests pass. Not checked: a real
+Doodle turn (no key here): that it follows the new guide is for the first real
+explorations to show; the stacking of variants of a prototype is tested in the
+layout, not seen with a live prototype.
+
 ## Later
 
 - Variants of a hand-placed prototype could stack too (needs the cards' heights
