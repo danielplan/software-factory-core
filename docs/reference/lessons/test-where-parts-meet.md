@@ -22,3 +22,27 @@
 - **The environment is data too.** A card that adds a record shape, a setting
   or a file updates Acme in the same card; tests that counted Acme's records
   (signals, cards) move with it.
+- **Every product of the environment must start on any computer.** Orders
+  started with its kit's real command, which waits for a database: on a
+  computer with no Docker it stayed "Starting" for ever and the Shop behind it
+  waited too. Acme's `orders/product.json` starts `pretend-orders.mjs` (`/health`
+  and the world's tables, no packages), and `environment-orders.test.ts`
+  starts it with the real launcher ([card 516](../../../runs/issue-516-real-environment.md)).
+  Keep: a product of the environment starts without what only a developer's
+  computer has, and a test starts it the way the System page does.
+- **The environment is made next to its project, and so is what it leaves.**
+  A second `npm run acme` found the prototypes' and builder's copies of the
+  first run and showed "It started, but did not say where". `make-environment.ts`
+  removes them with the project. Keep: whatever a start makes next to a
+  project, a new start removes with it.
+- **One way to make the demo.** The demo server and its stand-in board once made
+  their own project and board file; they now start from `make-environment.ts`
+  and only add their paused cards. Keep: no second copy of how the demo is made.
+- **A recording is only real when a real run made it.** The first one
+  (`recorded/doodle-draws-the-basket.json`) is written from the tool's shape and
+  says `"origin": "shape"`; `npm run record` makes real ones. Mark what is not
+  recorded.
+- **Environment code names a record only through its owner.** `record-owners.test.ts`
+  fails when code outside the owning extension names "cards" or "explorations"
+  in a store call, so the environment asks small helpers of the local and
+  explorations extensions (`stages-filled.ts`, `prototype-branches.ts`).
