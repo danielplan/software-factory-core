@@ -42,6 +42,31 @@ test("an open spot's answer is tapped under the drawing and said to Doodle at on
   }
 });
 
+test("a long answer of an open spot can be tapped too: no length refuses it", async () => {
+  const long = "Morning, before the shop opens and the first customers arrive ";
+  const answer = long.repeat(3).trim();
+  const overview = `<div data-open="When" data-choices="${answer}|Evening">x</div>`;
+  const factory = await explorationsFactory([
+    {
+      calls: [["draw", { kind: "html", title: "Overview", html: overview }]],
+      reply: "I sketched it.",
+    },
+    { calls: [], reply: "Morning it is." },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    await factory.settled("X-3");
+    const pressed = await factory.press("/board", {
+      id: "X-3",
+      do: { act: "part", id: "drawing-1", part: 0, picked: answer },
+    });
+    assert.equal(pressed.status, 200);
+    await factory.settled("X-3");
+  } finally {
+    await factory.close();
+  }
+});
+
 test("an open spot's answers are read whole: any number, any length", () => {
   const spot = (choices: string) =>
     `<div data-open="When" data-choices="${choices}">x</div>`;

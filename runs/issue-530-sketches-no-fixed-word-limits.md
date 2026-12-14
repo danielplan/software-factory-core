@@ -78,3 +78,57 @@ lines with a **More** (`MoreText`), so a long way's line was clamped. Removed
 Also: the choice tool's line advice no longer says a limit, and the feature
 page for explorations drops the old 60/90-letter wording. No new behaviour
 beyond the card.
+
+## Check
+
+Checked once in the running copy (Kobble's page and demo server, made-up data;
+no key, so no live Doodle turn: its answers were not tried).
+
+### Journeys
+
+1. **A person wants to see the ways of an exploration under each other.**
+   Steps: Explorations, open X-1 (two prototypes). Happened: Prototype A and B
+   stand in one column, B under A, each with its Situation chips; no console
+   errors, no failed requests.
+   ![prototypes stacked](factory/runs/issue-530-check-x1.png)
+2. **A person wants to read a sketch with long words.** Steps: on X-2 (a made-up
+   board with three sketch ways: very long bold line, a word of 130 letters
+   with no spaces, an inline SVG clock icon, an open spot with a long name and a
+   long answer). Happened: ways A, B, C stack in one column; every text wraps
+   whole, nothing ends in "…", the icon shows, no caption under any sketch.
+   ![long text in sketches](factory/runs/issue-530-check-long.png)
+3. **A person wants to tap a long answer of an open spot.** Steps: tap
+   "Morning, before the shop opens and the first customers arrive". Happened:
+   the tap showed as chosen but the server answered 409 "That is not something
+   the board does": `partActSchema` in `person-acts.ts` still refused an
+   answer over 40 letters. Fixed while checking (below).
+4. **A person wants to pick one way.** Steps: "Pick this way" on way B.
+   Happened: 200, B shows "Picked", the others are gone, "I pick way B: …" is
+   said to Doodle.
+   ![way B picked](factory/runs/issue-530-check-picked.png)
+5. **A person wants to read a choice with long words.** Steps: X-2's choice
+   with a 190-letter way name, a 400-letter line and a long question. Happened:
+   everything wraps whole in the card, no "…" and no More button.
+   ![long choice](factory/runs/issue-530-check-long-choice.png)
+
+### Fixed while checking
+
+- `person-acts.ts`: an open-spot answer a person taps was still refused over
+  40 letters, so a long `data-choices` answer drawn in a sketch could not be
+  tapped. The length rule is gone (the answer still has to be one the sketch
+  offers). Test added in `drawing-ways.test.ts`; the server tests for drawings,
+  ask, choices and the guide pass (40 tests). The running demo server was
+  started before the fix, so journey 3 was not re-clicked in the browser: the
+  new test covers the same request.
+
+### Not checked
+
+- A live Doodle turn (no key): that a first answer yields prototype variants in
+  one column was checked on a seeded board (X-1), not produced live.
+- Safety refusals (script, handler, frame, linked icon) through the tests only
+  (`explorations-drawings`, `drawing-ways`), not drawn live.
+
+### Later
+
+- The tap shows as chosen at once even when the server refuses it (409 shows an
+  error banner, the tap stays marked). Not new to this card.
