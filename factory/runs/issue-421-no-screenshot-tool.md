@@ -59,3 +59,11 @@ Nothing.
 
 - The Home page logs a React console error on load: `<button>` nested in a
   `<button>` (hydration warning) in the Home blocks. Not from this branch.
+
+## Record learnings
+
+Knowledge base: the feature page (`docs/reference/features/feature-check.md`)
+already says what a turn without a browser is told; the lesson went to
+`docs/reference/lessons/browser-tools-for-agents.md` (a turn without its
+browser improvised a screenshot tool). Not seen live with a real agent.
+Suggestion for the factory core: none, this is the core's own lesson.
