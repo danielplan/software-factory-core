@@ -45,3 +45,13 @@ environment, so it already remakes the data from the demo.
 - A command the project keeps runs in copies of any age: it may use only what
   every copy has, or must fall back when a file is missing. Written in the
   lessons page.
+
+## Refactor review
+
+Reviewed the diff against its purpose and its caller (the factory runs
+`prototype.start` and `prototype.reset`, both this script, in a copy of any
+age). The fallback repeats the older way of making the demo on purpose: that
+copy's server expects that shape, and the lessons page names the exception.
+One small change: `demo()` now only chooses between `madeBy` (the copy's
+`make-environment.ts`) and `madeTheOlderWay`, so each way reads on its own.
+No library covers this. Behaviour unchanged; the two start tests pass.

@@ -54,20 +54,26 @@ function freePort() {
 function demo() {
   const folder = `${copy}-demo`;
   const maker = join(copy, "scripts", "make-environment.ts");
-  if (existsSync(maker)) {
-    const made = spawnSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--disable-warning=ExperimentalWarning",
-        maker,
-        folder,
-      ],
-      { cwd: copy, stdio: "inherit" },
-    );
-    if (made.status !== 0) throw new Error("The environment was not made.");
-    return folder;
-  }
+  if (existsSync(maker)) madeBy(maker, folder);
+  else madeTheOlderWay(folder);
+  return folder;
+}
+
+function madeBy(maker, folder) {
+  const made = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--disable-warning=ExperimentalWarning",
+      maker,
+      folder,
+    ],
+    { cwd: copy, stdio: "inherit" },
+  );
+  if (made.status !== 0) throw new Error("The environment was not made.");
+}
+
+function madeTheOlderWay(folder) {
   rmSync(folder, { recursive: true, force: true });
   cpSync(join(copy, "examples", "acme"), folder, { recursive: true });
   // Before launch: no signals yet, so the page starts empty.
@@ -89,7 +95,6 @@ function demo() {
     ],
   ])
     spawnSync("git", args, { cwd: folder });
-  return folder;
 }
 
 async function answers(url) {
