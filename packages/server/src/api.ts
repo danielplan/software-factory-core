@@ -3,6 +3,7 @@
 // these types only.
 
 import type { BuildSign } from "./build-sign-view.ts";
+import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
   Company,
@@ -93,6 +94,9 @@ export type CardView = {
   held?: string | null;
   // Handed back to the builder with the owner's hint (in To do).
   hint?: boolean;
+  // It would start but waits for the hold on new cards (a new Kobble waits
+  // for the jobs under way): the builder's `hold` says what for.
+  waitsForHold?: boolean;
   // Merged on green, then taken back out because main failed after it
   // (since the factory started).
   reverted?: boolean;
@@ -128,6 +132,10 @@ export type BuilderView = {
   // Its last steps on that card, oldest first.
   steps: string[];
   problem: string | null;
+  // While a new Kobble waits for the jobs under way and no new card starts:
+  // the cards it waits for (the jobs under way) and the ones that start
+  // after it, in order. None when jobs start as usual.
+  hold?: { waitsFor: number[]; next: number[] } | null;
 };
 
 // The coach answering in the cards: on or off, and the card it answers.
@@ -136,34 +144,6 @@ export type CoachInCardsView = {
   working: number | null;
   also: number[];
   steps: string[];
-};
-
-// A card the factory waits on: its question, in the shape the Factory page
-// can answer when the agent wrote one (ask), else as text.
-export type Asking = {
-  number: number;
-  title: string;
-  url: string;
-  text: string;
-  ask: {
-    about: string;
-    where: string;
-    question: string;
-    answers: { key: string; answer: string; means: string }[];
-    suggested: string | null;
-  } | null;
-};
-
-// A card the builder got stuck on, waiting in Backlog for the owner: its
-// last word on it (a question, or why it gave up, as the note says), the
-// question in the page's shape when it asked one, and since when.
-export type StuckView = Omit<Asking, "text"> & {
-  text: string;
-  note: string;
-  since: string;
-  // Its branch is open by hand in a copy outside the factory's: where, and
-  // whether that copy has nothing uncommitted (then Take it back).
-  heldIn?: { folder: string; clean: boolean } | null;
 };
 
 export type WorkView = {
@@ -397,4 +377,5 @@ export type StagesView = {
   clash: { first: string; second: string } | null;
 };
 export type { ShownPart, ShownView, SlotState } from "@software-factory/core";
+export type { Asking, StuckView } from "./asking-view.ts";
 export type { Board } from "./connect/board-file.ts";

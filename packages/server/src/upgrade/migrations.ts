@@ -193,7 +193,7 @@ export const MIGRATIONS: Migration[] = [
     run: prototypeResetSaid,
   },
   {
-    version: "0.15.36",
+    version: "0.15.37",
     about:
       "Signals takes in interviews; Explorations shows only open boards: waiting ones become signals, ones kept for later Planned cards",
     run: onePagePerStage,

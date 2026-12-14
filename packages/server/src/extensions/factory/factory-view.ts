@@ -50,6 +50,8 @@ export type FactoryCard = {
   // estimate from its text.
   planned: boolean;
   estimate: string | null;
+  // In To do and kept waiting by the hold for the new Kobble.
+  waitsForKobble: boolean;
   // Who builds it, while it is building: the account of the factory that
   // took it, and whether that is this factory (several may share a board).
   builtBy: { who: string; here: boolean } | null;
@@ -77,6 +79,10 @@ export type FactoryView = {
     now: Record<number, string>;
     trace: Record<number, string[]>;
   };
+  // While no new card starts because a new Kobble waits for the jobs under
+  // way: the cards it waits for, and the ones that start after it. The
+  // page says it in its words; none when cards start as usual.
+  hold: { waitsFor: number[]; next: number[] } | null;
 };
 
 // The Factory page shows agreed work only: an idea in the board's Backlog
@@ -153,6 +159,7 @@ export function factoryView(
         unfinished: card.unfinished ?? false,
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
+        waitsForKobble: keptWaiting(card, column),
         ...whileBuilding(card, column),
       },
     };
@@ -172,6 +179,7 @@ export function factoryView(
         .sort((a, b) => Number(b.hint) - Number(a.hint)),
     })),
     builder: builderOf(work),
+    hold: holdOf(work),
   };
 }
 
@@ -183,6 +191,16 @@ function whileBuilding(card: CardView, column: Column | null) {
     builtBy: building ? (card.builtBy ?? null) : null,
     sign: building ? (card.sign ?? null) : null,
   };
+}
+
+// A card in To do that the hold on new cards keeps waiting (a new Kobble
+// waits for the cards under way).
+function keptWaiting(card: CardView, column: Column | null): boolean {
+  return column === "todo" && (card.waitsForHold ?? false);
+}
+
+function holdOf(work: WorkView | null): FactoryView["hold"] {
+  return work?.builder.hold ?? null;
 }
 
 // The explorations handed off as cards, and the issues signals were fixed

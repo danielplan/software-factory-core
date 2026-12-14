@@ -10,6 +10,7 @@ import {
   isPlanned,
   marksOf,
 } from "../../../cards/cards.ts";
+import { asksIfItWorked } from "./decide.ts";
 import type { SeenPullRequests } from "./seen-pull-requests.ts";
 
 export function cardViewsOf(
@@ -53,4 +54,23 @@ export async function estimatesOf(
       }),
   );
   return found;
+}
+
+// The cards that ask "did it work?": closed or in Done, not waiting for an
+// answer to something else.
+export function askingIfItWorked(
+  listed: Card[],
+  waiting: ReadonlySet<number>,
+): Set<number> {
+  return new Set(
+    listed
+      .filter((card) =>
+        asksIfItWorked({
+          ...card,
+          pullRequest: null,
+          awaitsAnswer: waiting.has(card.number),
+        }),
+      )
+      .map((card) => card.number),
+  );
 }

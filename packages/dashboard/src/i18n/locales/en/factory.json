@@ -31,6 +31,13 @@
     "building_one": "Building {{count}} card",
     "building_other": "Building {{count}} cards"
   },
+  "hold": {
+    "waitsFor_one": "Waiting for {{cards}} to finish, then starting on the new Kobble.",
+    "waitsFor_other": "Waiting for {{cards}} to finish, then starting on the new Kobble.",
+    "waitsForKobolds": "Waiting for the kobolds to finish, then starting on the new Kobble.",
+    "next_one": "{{cards}} starts after that.",
+    "next_other": "{{cards}} start after that."
+  },
   "notConnected": {
     "title": "No board is connected yet.",
     "text": "The factory's work lives on a board: fixes and handed-off prototypes go to its To do column, and the builder takes them from there.",
@@ -42,6 +49,8 @@
     "fromShort": "From “{{title}}”",
     "hintWithBuilder": "Your hint is with the builder",
     "fix": "Fix",
+    "waitsForKobble": "Waits for the new Kobble",
+    "waitsForKobbleWhy": "No new card starts until the new Kobble is running. This one starts right after.",
     "unfinished": "Hand-off not finished",
     "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it.",
     "builtHere": "This computer",

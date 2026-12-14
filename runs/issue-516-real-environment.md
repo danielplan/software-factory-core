@@ -140,6 +140,7 @@ The change asked for is made: Acme's Orders now starts with no Docker and no dat
 5. **A person wants to start Acme's product (System).** Opened System, pressed Start all. Orders reached Running in under 20 seconds and `http://127.0.0.1:3000/health` answered `{"status":"ok"}`, `/api/products` gave the world's products. Pressing Stop on Orders stopped it (no program left, both parts "stopped"). The Shop did not start in this copy: it showed a Problem card, "Address 5173 is used by a program from another folder … Stop it there, then press Try again", because another project on this computer holds the kit's default port 5173. The message is the product's own and says what to do; the Shop's own start is covered by `environment-start.test.ts`, which passes (it picks a free port).
    ![System with Orders running](factory/runs/issue-516-check-system-running.png)
    No new console errors (the two nested-button errors of round 1 only).
+
 - Tests: environment-orders (new), environment, environment-check, environment-start: 8 of 8 pass.
 
 Not tried on screen: the Shop running behind Orders, because of port 5173 held by another program here.

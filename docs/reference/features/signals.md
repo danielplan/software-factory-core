@@ -9,7 +9,7 @@
 A signal is one thing heard: a bug, an idea or a question, in the words of
 whoever said it. Signals is the first stage of the work: it collects
 everything not yet decided, from every source, in one list
-([decision 0085](../../decisions/0085-one-page-per-stage.md)). Above the list
+([decision 0086](../../decisions/0086-one-page-per-stage.md)). Above the list
 are a chip for each kind of source with how many it brought (tap one to see
 only those) and **Add**. **Add** opens a popup that only throws things in:
 tiles for an interview's audio, a video call, a document or a message, files

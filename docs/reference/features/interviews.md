@@ -11,7 +11,7 @@ as audio, a video call, a document or pasted text. The team puts it in with
 **Add** on the Signals page ([signals](signals.md)); [Sieve](sieve.md) reads
 what was said and makes one signal of each separate thing the person asked
 for, wished for or ran into, grouped by request with its kind (bug, wish,
-feedback) and area ([decision 0085](../../decisions/0085-one-page-per-stage.md)).
+feedback) and area ([decision 0086](../../decisions/0086-one-page-per-stage.md)).
 
 - **Text and documents** (`.txt`, `.md`, `.vtt`, `.srt`, `.docx`, `.pdf`) are
   read directly: a Word document's paragraphs, a PDF with `pdftotext`.

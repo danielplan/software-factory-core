@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: what does the Explorations page list, and what became of the Waiting and Later lists?
 
 The Explorations page shows only **open** boards, a card each
-([decision 0085](../../decisions/0085-one-page-per-stage.md)): there is no
+([decision 0086](../../decisions/0086-one-page-per-stage.md)): there is no
 Waiting list and no Later. A card shows the live picture of its prototype
 when it has one (the server photographs the running prototype's opening page
 each time it changes, reusing the check that opens it; the picture is a

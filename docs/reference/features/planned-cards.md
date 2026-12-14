@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: what is a Planned card, who makes one, and how does the builder come to build it?
 
 **Planned** is a label on a To do card, not a column
-([decision 0085](../../decisions/0085-one-page-per-stage.md)): agreed big
+([decision 0086](../../decisions/0086-one-page-per-stage.md)): agreed big
 work that waits. The cards sit above the other To do cards, each with its
 estimate (read from the card's "Estimate" line) and **Let in**. The builder
 skips a Planned card (`builder/decide.ts`, label `factory: planned`,

@@ -22,7 +22,7 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /^# Doodle/);
   assert.match(coach, /## The loop/);
   assert.match(coach, /\*\*The team decides\*\* what matters for the product/);
-  assert.match(coach, /\*\*You decide\*\* the rest/);
+  assert.match(coach, /\*\*You decide\*\* only what the team hands you/);
   assert.match(coach, /\*\*First open up, then narrow down\.\*\*/);
   assert.match(coach, /two to four ways with really different results/);
   assert.match(coach, /work on that way only/);
@@ -194,4 +194,40 @@ test("Doodle hands off without a prototype, and asks once which one when several
   assert.match(coach, /They don't need to try a\s+prototype first/);
   assert.doesNotMatch(coach, /only after they tried/i);
   assert.doesNotMatch(coach, /never offer to hand off while several/i);
+});
+
+test("Doodle thinks the chosen way through against other data and situations, and asks about holes and tooling instead of filling them", () => {
+  const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
+  assert.match(coach, /\*\*Think it through\.\*\*/);
+  assert.match(coach, /other data \(none, very many, long or odd values/);
+  assert.match(
+    coach,
+    /other people \(another role, a first visit, no permission/,
+  );
+  assert.match(coach, /other moments \(undo, a service or the AI failing\)/);
+  assert.match(coach, /look for what breaks it/);
+  assert.match(
+    coach,
+    /Bring cases that change the design to the board one at a time/,
+  );
+  assert.match(coach, /decide the obvious ones and write them on the plan/);
+  assert.match(coach, /Never fill a hole yourself: find it, ask it/);
+  assert.match(coach, /which service or model does each job, local or hosted/);
+  assert.match(coach, /look up two or three named tools and ask/);
+  assert.match(
+    coach,
+    /the named tool for each job \(never "an established service"\)/,
+  );
+  assert.match(coach, /\*\*left to Doodle\*\* \(the team said so\)/);
+  assert.match(coach, /A tooling choice without a named tool is not ready/);
+  assert.match(coach, /A hole still open: ask it in the chat first/);
+  assert.doesNotMatch(coach, /\*\*proposed\*\*/);
+  assert.match(
+    guide("exploration-prototype.md"),
+    /the cases found while thinking it through/,
+  );
+  const spec = guide("handoff-spec.md").replace(/\s+/g, " ");
+  assert.match(spec, /never fill an undiscussed step yourself/);
+  assert.match(spec, /goes back to the chat as questions/);
+  assert.doesNotMatch(spec, /Start each such line with _Proposed:_/);
 });

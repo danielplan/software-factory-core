@@ -27,9 +27,10 @@ import { cn } from "@/lib/utils";
 import { CARD } from "@/components/page-bits";
 
 import { OpenCard } from "./board-card";
+import { Column } from "./board-column";
 import { CardPanel } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
-import { Column } from "./factory-column";
+import { HoldLine } from "./hold-line";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -127,8 +128,8 @@ function without(view: FactoryView, gone: number[]): FactoryView {
   };
 }
 
-// What waits for the owner (questions, keys to set up, stuck cards), then
-// the columns.
+// The factory's hold for the new Kobble, what waits for the owner
+// (questions, keys to set up, stuck cards), then the columns.
 function Board({
   view,
   products,
@@ -144,6 +145,7 @@ function Board({
     );
   return (
     <>
+      <HoldLine hold={view.hold} />
       {view.connected && <WaitingCards waiting={view.waiting} />}
       <SetupList products={products} />
       {view.connected && <StuckList stuck={view.stuck} />}

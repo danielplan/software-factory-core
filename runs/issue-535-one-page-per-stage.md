@@ -77,7 +77,17 @@ Checked: dashboard type check, lint and the words test. No other worthwhile
 change; a wider split (a shared "from" word helper between the row and Done)
 is not justified yet.
 
-Knowledge base: feature pages, decision 0085 and two lessons written.
+Knowledge base: feature pages, decision 0086 and two lessons written.
+
+## Merge of main
+
+Main released 0.15.36 and took decision 0085 meanwhile, so this card's
+migration and version are now 0.15.37 and its decision is 0086. Main moved
+the Factory column to `board-column.tsx`; Planned cards are shown from there
+(`factory-column.tsx` is gone). The Factory card carries both `planned`,
+`estimate` and main's `waitsForKobble`. `askingIfItWorked` moved to
+`card-views.ts` to keep `board-work.ts` under its limit. `handing-off.test.ts`
+stubbed a work view without `builder`, which main's hold line reads: fixed.
 
 ## Status
 

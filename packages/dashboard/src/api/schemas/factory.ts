@@ -35,6 +35,7 @@ const factoryCardSchema = z.object({
   unfinished: z.boolean(),
   planned: z.boolean(),
   estimate: z.string().nullable(),
+  waitsForKobble: z.boolean(),
   builtBy: z.object({ who: z.string(), here: z.boolean() }).nullable(),
   sign: buildSignSchema.nullable(),
 }) satisfies z.ZodType<ServedCard>;
@@ -86,6 +87,9 @@ export const factoryViewSchema = z.object({
     now: z.record(z.number(), z.string()),
     trace: z.record(z.number(), z.array(z.string())),
   }),
+  hold: z
+    .object({ waitsFor: z.array(z.number()), next: z.array(z.number()) })
+    .nullable(),
 }) satisfies z.ZodType<Served>;
 
 export const cardPanelSchema = z.object({

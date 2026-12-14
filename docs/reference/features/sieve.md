@@ -20,7 +20,7 @@ shows grouped.
 
 ## The page
 
-Signals is one list ([decision 0085](../../decisions/0085-one-page-per-stage.md)).
+Signals is one list ([decision 0086](../../decisions/0086-one-page-per-stage.md)).
 Above it, a chip for each kind of source with how many signals it brought
 (tapping one shows only those) and **Add**. Before Sieve has gone through
 them the list is the plain signals, its top row Sieve: "Sieve can go through

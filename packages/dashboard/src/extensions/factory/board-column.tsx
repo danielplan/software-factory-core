@@ -1,6 +1,7 @@
-// One column of the Factory board: its icon, title and count, and its
-// cards; To do shows the Planned cards above its own, Done its latest cards
-// and the rest under Show all.
+// One column of the Factory board: its name and what it means, and its
+// cards, each rising in after the one above; Done shows its latest cards,
+// the rest under Show all. To do shows the Planned cards above its own
+// (planned-cards.tsx). Review has the auto-merge switch and Merge all.
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-// 0.15.36: Signals takes in interviews, and Explorations shows only open
+// 0.15.37: Signals takes in interviews, and Explorations shows only open
 // boards. An exploration that waited, or was kept for later, is moved on
 // when the factory next starts (a waiting one becomes a signal, one kept for
 // later a Planned card in To do), so the upgrade only says which there are.

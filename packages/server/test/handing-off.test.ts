@@ -61,6 +61,7 @@ test("a clash with main asks for Resolve in Review; back in To do or Building th
   });
   const work = {
     cards: [card(1, "review"), card(2, "todo"), card(3, "doing")],
+    builder: { hold: null },
   } as unknown as WorkView;
   const cards = factoryView(work, plugsOf(store)).columns.flatMap((column) =>
     column.cards.map((one) => [one.number, one.conflict, one.resolving]),
