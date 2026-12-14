@@ -120,9 +120,7 @@ function wayPicked(
 
 // Ways side by side that wait for the team to pick one: none picked yet.
 export function waysWaiting(board: Board): string | null {
-  const ways = board.things.filter(
-    (one) => one.kind === "drawing" && one.way,
-  );
+  const ways = board.things.filter((one) => one.kind === "drawing" && one.way);
   if (ways.length < 2) return null;
   if (ways.some((one) => one.kind === "drawing" && one.reaction === "yes"))
     return null;

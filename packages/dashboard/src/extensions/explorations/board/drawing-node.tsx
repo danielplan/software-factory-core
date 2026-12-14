@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { PartPick, type PartPicked } from "./drawing-part";
-import { Aside, Caption, WayPick } from "./drawing-way";
+import { Caption, WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
@@ -52,24 +52,18 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       }
       action={
         thing.way ? (
-          <WayPick
-            picked={thing.reaction === "yes"}
-            aside={thing.aside === true}
-            pick={pickWay}
-          />
+          <WayPick picked={thing.reaction === "yes"} pick={pickWay} />
         ) : (
           <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
         )
       }
     >
-      <Aside aside={thing.aside === true}>
-        <SketchLook value={data.page.look}>
-          <PartPick value={picked}>
-            <DrawingBody drawing={thing.drawing} />
-          </PartPick>
-        </SketchLook>
-        <Caption lines={thing.caption} />
-      </Aside>
+      <SketchLook value={data.page.look}>
+        <PartPick value={picked}>
+          <DrawingBody drawing={thing.drawing} />
+        </PartPick>
+      </SketchLook>
+      <Caption lines={thing.caption} />
     </Frame>
   );
 }

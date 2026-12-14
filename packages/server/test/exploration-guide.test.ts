@@ -44,7 +44,10 @@ test("ways open up first, side by side in one row or one column, and narrow down
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
   assert.match(coach, /in one row, or under each other in one column/);
   assert.match(coach, /never scattered over the board/);
-  assert.match(coach, /the others are removed, and the picked one stays in place/);
+  assert.match(
+    coach,
+    /the others are removed, and the picked one stays in place/,
+  );
   assert.doesNotMatch(coach, /fold away/);
 });
 

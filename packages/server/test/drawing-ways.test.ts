@@ -51,20 +51,21 @@ test("an open spot's answers are two to four, different and short", () => {
     assert.throws(() => checkHtml(spot(bad)), /different answers/);
 });
 
+const way = (
+  title: string,
+  letter: string,
+): [string, Record<string, unknown>] => [
+  "draw",
+  {
+    kind: "html",
+    title,
+    html: `<b>${title}</b>`,
+    way: letter,
+    caption: ["What happens.", "The trade-off."],
+  },
+];
+
 test("ways side by side are picked on the board: the others are removed, and nothing is asked in the chat while they wait", async () => {
-  const way = (
-    title: string,
-    letter: string,
-  ): [string, Record<string, unknown>] => [
-    "draw",
-    {
-      kind: "html",
-      title,
-      html: `<b>${title}</b>`,
-      way: letter,
-      caption: ["What happens.", "The trade-off."],
-    },
-  ];
   const factory = await explorationsFactory([
     {
       calls: [
@@ -107,19 +108,6 @@ test("ways side by side are picked on the board: the others are removed, and not
 });
 
 test("up to four ways can open up side by side; a pick takes the others off with their arrows", async () => {
-  const way = (
-    title: string,
-    letter: string,
-  ): [string, Record<string, unknown>] => [
-    "draw",
-    {
-      kind: "html",
-      title,
-      html: `<b>${title}</b>`,
-      way: letter,
-      caption: ["What happens.", "The trade-off."],
-    },
-  ];
   const factory = await explorationsFactory([
     {
       calls: [
@@ -127,7 +115,10 @@ test("up to four ways can open up side by side; a pick takes the others off with
         way("Two", "B"),
         way("Three", "C"),
         way("Four", "D"),
-        ["arrange", { arrow: { from: "drawing-1", to: "drawing-3", label: "then" } }],
+        [
+          "arrange",
+          { arrow: { from: "drawing-1", to: "drawing-3", label: "then" } },
+        ],
       ],
       reply: "Four ways.",
     },

@@ -8,7 +8,7 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
-Refined by [0081: Doodle's ways are sketches you can understand at a glance, with a short caption](0081-ways-are-understandable-sketches-with-a-caption.md):
+Refined by [0082: Explorations open up, then narrow down](0082-explorations-open-up-then-narrow-down.md) and by [0081: Doodle's ways are sketches you can understand at a glance, with a short caption](0081-ways-are-understandable-sketches-with-a-caption.md):
 the pictogram sketches became understandable ones, as a screen or a logic sketch.
 
 ## Context and Problem Statement

@@ -78,8 +78,7 @@ Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
-`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A, B or
-C for one of a few ways side by side, picked with **Pick this way**,
+`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A to D for one of two to four ways side by side, picked with **Pick this way**,
 [drawings](drawings.md)), `choice` (one
 open choice at a time, two or three ways, each with what it means), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,

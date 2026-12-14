@@ -86,3 +86,4 @@ one choice each, with the options considered and the reasons.
 - [0079: Doodle builds the prototypes itself](0079-doodle-builds-the-prototypes-itself.md)
 - [0080: Doodle builds the prototype itself, in the same chat](0080-doodle-builds-the-prototype-itself.md)
 - [0081: Doodle's ways are sketches you can understand at a glance, with a short caption](0081-ways-are-understandable-sketches-with-a-caption.md)
+- [0082: Explorations open up, then narrow down: ways in one row, the others removed on a pick](0082-explorations-open-up-then-narrow-down.md)

@@ -35,6 +35,11 @@ export type ThingData = {
 };
 export type ThingNode = Node<ThingData, Thing["kind"]>;
 
+// One of the ways of one choice: a drawing with its way (A to D). The board
+// lays them out itself, in one row (group-layout.ts).
+export const isWay = (thing: Thing) =>
+  thing.kind === "drawing" && thing.way !== undefined;
+
 // What the team put on the board themselves is drawn on the board's own
 // layer (mine/), not as cards the layout places: their notes, their links,
 // sketch cards and the pen marks on cards. Doodle's links are laid out.
@@ -126,7 +131,10 @@ export function nodesOf(
   // The idea card only once it is said: a new exploration opens on an
   // empty canvas.
   const drawn = page.board.things.filter(
-    (thing) => !(thing.kind === "idea" && unsaid(page)) && !onLayer(thing),
+    (thing) =>
+      !(thing.kind === "idea" && unsaid(page)) &&
+      !onLayer(thing) &&
+      !foldedAway(thing),
   );
   return drawn.flatMap((one) =>
     cardsOf(one, page.exploration.id).map(({ id, thing, width, idea }) => {
@@ -211,6 +219,11 @@ function endsOf(id: string, page: ExplorationPage): string[] {
     ? [id]
     : variants.map((key) => ideaCardId(id, key));
 }
+
+// A way older boards folded away when another was picked: a way not picked
+// is removed now, so such a way is not drawn.
+const foldedAway = (thing: Thing) =>
+  thing.kind === "drawing" && thing.aside === true;
 
 // The idea is not said yet and nothing points to or from its card.
 function unsaid(page: ExplorationPage): boolean {
