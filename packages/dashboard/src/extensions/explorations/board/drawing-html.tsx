@@ -24,12 +24,13 @@ export function HtmlDrawing({
   useEffect(() => {
     const body = frame.current?.contentDocument?.body;
     if (!body) return;
-    const page = body.ownerDocument.documentElement;
     const fit = () => {
       // A sketch never scrolls: measured as drawn, one wider than the frame
       // is zoomed down to its width, and the frame is as tall as the result.
+      // The body is measured, not the page: with both hidden (drawing-frame.ts)
+      // the body clips its own overflow, so the page never sees it.
       body.style.zoom = "1";
-      const scale = fitScale(page.scrollWidth, page.clientWidth);
+      const scale = fitScale(body.scrollWidth, body.clientWidth);
       body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
     };
