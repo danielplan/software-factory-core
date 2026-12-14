@@ -17,9 +17,9 @@ whether it fits every business.
   world's data, the business's setup or its AI, never fixed text; undecided
   logic is settled on the board first (a sketch beside the screen: source,
   rule, what shows when it doesn't fit; the rule on the plan; a team
-  question only if it changes what they get). The guide went from 476 to 475
+  question only if it changes what they get). The guide went from 480 (main) to 479
   words by tightening other bullets without dropping a rule (the test keeps
-  it at 476 or fewer).
+  it at 480 or fewer).
 - **The Expert's guide** (`packages/skills/guides/expert.md`, Product step 1):
   say back where each piece's content comes from, and ask whether it fits
   every business the product is for (one without sales, a new one with no
@@ -41,7 +41,7 @@ Checked by a second conversation that did not build it.
 
 **What was built:** two guide edits (Doodle's prototype guide, the Expert's
 Product step 1), a test for each, and a line in `docs/reference/kobolds.md`.
-Both guides are one word shorter than on main (475 and 1,532), as the card asks.
+Both guides are one word shorter than on main (479 and 1,532), as the card asks.
 
 **How to try it:** open an exploration whose screen shows suggestions or
 examples (for instance a chat's empty state). Doodle's board should show a
@@ -56,7 +56,7 @@ business if it finds fixed text.
 - Read the card, the run file and the diff against main: the two guide edits
   match the plan's steps 1 and 2; the made-up world's section is untouched.
 - Guide tests (`exploration-guide.test.ts`) run: 9 of 9 pass; word counts
-  475 and 1,532, both within the limits; Prettier and `check:docs` pass.
+  479 and 1,532, both within the limits; Prettier and `check:docs` pass.
 - Opened Kobble's page (Home and Explorations) in the running copy: they load
   and show their content, nothing around the change broke
   (`factory/runs/issue-497-home.png`, `factory/runs/issue-497-explorations.png`).
@@ -87,3 +87,9 @@ trims keep each rule, but the owner may want to look at them in the pull request
   text for content the product makes, and the word counts that hold both
   guides.
 - Suggestion for the factory core: none, the card is the core's own.
+
+## Merge of main
+
+Main's card #493 reworded the same bullets of the prototype guide. The merge keeps
+its `basedOn` wording and this card's rule; the guide was trimmed again to main's
+480 words (479 now), and the test's ceiling moved from 476 to 480 with it.
