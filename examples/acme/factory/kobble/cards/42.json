@@ -1,0 +1,19 @@
+{
+  "id": "42",
+  "number": 42,
+  "title": "Show prices with the currency",
+  "body": "Every price in the catalogue and the basket says its currency (€ 4,20), not a bare number.",
+  "stage": "done",
+  "labels": ["type: improvement"],
+  "closed": true,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "Built and merged.",
+      "at": "2026-11-17T11:10:00.000Z"
+    }
+  ],
+  "at": "2026-11-14T10:00:00.000Z"
+}

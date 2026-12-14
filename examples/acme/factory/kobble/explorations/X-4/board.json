@@ -1,0 +1,73 @@
+{
+  "things": [
+    {
+      "id": "idea",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "idea"
+    },
+    {
+      "id": "choice-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "How does Noah see the delivery day?",
+      "options": [
+        {
+          "key": "A",
+          "name": "In the basket",
+          "difference": "A line under the total names the day the order arrives"
+        },
+        {
+          "key": "B",
+          "name": "At checkout only",
+          "difference": "The day shows on the last step, before paying"
+        }
+      ],
+      "chosen": "A",
+      "recommended": "A"
+    },
+    {
+      "id": "drawing-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "The basket with the delivery day",
+      "kind": "drawing",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"font-family:var(--font-body);padding:12px\"><h3 style=\"font-family:var(--font-display)\">Your basket</h3><p>2 × Oat milk, 1 l</p><p>1 × Sourdough loaf</p><p><strong>Total € 7,98</strong></p><p style=\"color:var(--primary)\">Arrives Thursday, 19 November. <u>Pick the evening</u></p></div>",
+        "tokens": {
+          "--primary": "#2f6b3f",
+          "--background": "#fafafa",
+          "--foreground": "#171717",
+          "--card": "#fff",
+          "--border": "#e5e5e5",
+          "--radius": "0.65rem",
+          "--font-body": "Inter Variable, Segoe UI, system-ui, sans-serif",
+          "--font-display": "Fraunces, Georgia, serif"
+        }
+      },
+      "way": "A",
+      "caption": [
+        "A line under the total says: Arrives Thursday.",
+        "Easy to see; one more line in a small basket."
+      ]
+    },
+    {
+      "id": "prototype-a",
+      "agreed": true,
+      "place": null,
+      "by": "kobold",
+      "kind": "prototype",
+      "key": "A",
+      "name": "In the basket",
+      "difference": "A line under the total names the day the order arrives",
+      "branch": "proto/X-4-a",
+      "tests": []
+    }
+  ],
+  "links": []
+}

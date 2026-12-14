@@ -1,0 +1,19 @@
+{
+  "id": "47",
+  "number": 47,
+  "title": "Round prices to the cent",
+  "body": "Prices with more than two decimals (a sale of 15 %) are rounded to the cent in the basket and on the invoice.",
+  "stage": "doing",
+  "labels": ["type: improvement"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder started on this card.",
+      "at": "2026-12-13T09:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-09T11:00:00.000Z"
+}

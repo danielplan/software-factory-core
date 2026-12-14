@@ -1,0 +1,18 @@
+{
+  "id": "S-0011",
+  "type": "idea",
+  "source": "backlog",
+  "sourceId": "#52",
+  "customer": null,
+  "persona": null,
+  "at": "2026-12-12T10:20:00.000Z",
+  "text": "Show the pick-up points on a map\n\nPeople who are never home pick up at a locker. A map shows where the nearest are.",
+  "status": "new",
+  "to": null,
+  "already": null,
+  "issue": {
+    "number": 52,
+    "title": "Show the pick-up points on a map",
+    "url": "/build?card=52"
+  }
+}

@@ -298,7 +298,10 @@ test("a post from others arrives once as a signal and is matched to a persona", 
   assert.equal(await arrivals.read(), 0);
   const added = store
     .all("signals")
-    .filter((one) => one.source === "feedback")
+    // The ones that arrived now, not the example company's own.
+    .filter(
+      (one) => one.source === "feedback" && one.customer === "harbor-team",
+    )
     .sort((a, b) => a.sourceId?.localeCompare(b.sourceId ?? "") ?? 0);
   assert.deepEqual(
     added.map((one) => [one.sourceId, one.type, one.customer, one.persona]),

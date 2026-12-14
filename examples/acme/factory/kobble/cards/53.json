@@ -1,0 +1,19 @@
+{
+  "id": "53",
+  "number": 53,
+  "title": "Export orders as a spreadsheet",
+  "body": "Businesses want a list of their orders for their accountant.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder got stuck: the orders service has no export route yet. Which columns does the accountant need?",
+      "at": "2026-12-08T12:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-06T09:00:00.000Z"
+}

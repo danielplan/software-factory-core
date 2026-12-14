@@ -1,0 +1,18 @@
+{
+  "id": "S-0007",
+  "type": "idea",
+  "source": "backlog",
+  "sourceId": "#50",
+  "customer": null,
+  "persona": null,
+  "at": "2026-12-11T08:10:00.000Z",
+  "text": "Reorder a past order in one tap\n\nBruno orders the same things every Monday. A button on a past order puts all its lines in the basket.",
+  "status": "new",
+  "to": null,
+  "already": null,
+  "issue": {
+    "number": 50,
+    "title": "Reorder a past order in one tap",
+    "url": "/build?card=50"
+  }
+}

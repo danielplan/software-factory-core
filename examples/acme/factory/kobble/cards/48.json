@@ -1,0 +1,13 @@
+{
+  "id": "48",
+  "number": 48,
+  "title": "Add a gift note to an order",
+  "body": "A text box at checkout; the note is printed on the delivery slip.",
+  "stage": "todo",
+  "labels": ["type: feature"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [],
+  "at": "2026-12-10T09:00:00.000Z"
+}

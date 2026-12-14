@@ -21,6 +21,8 @@ const THEME_FILES = [
   "src/app.css",
   "src/index.css",
   "src/styles.css",
+  // The React web app kit's starter keeps its theme here.
+  "src/theme.css",
   "src/styles/globals.css",
   "app/globals.css",
   "styles/globals.css",

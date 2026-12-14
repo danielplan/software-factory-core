@@ -10,7 +10,7 @@
     }
   ],
   "commands": {
-    "start": "npm run start:dev",
+    "start": "node pretend-orders.mjs",
     "checkWorld": "node check-world.mjs"
   },
   "world": "prototype-world"

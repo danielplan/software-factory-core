@@ -12,6 +12,7 @@ import {
   type Claude,
   defineExtension,
   defineKit,
+  type Kit,
 } from "@software-factory/core";
 import { templateFolder } from "@software-factory/knowledge-base";
 import { templatesFolder } from "@software-factory/skills";
@@ -75,8 +76,9 @@ export const tools = [
 
 export async function stage(
   claude: Claude = { run: () => Promise.resolve({ ok: true, text: "" }) },
-  // The project's code before the factory starts; none by default.
-  code: Record<string, string> = {},
+  // The project's code before the factory starts; none by default. A
+  // function makes the project itself (the environment's, environment.ts).
+  code: Record<string, string> | ((project: string) => Promise<void>) = {},
   // Stand-ins for GitHub and Jira; none reach them by default.
   connectors: { cli: Cli; fetcher: Fetcher } = {
     cli: {
@@ -96,16 +98,20 @@ export async function stage(
   // Kobble's own extensions too (Factory, Explorations …), as the factory
   // has them; left out by default, so only the add-ons' stages count.
   kobble = false,
+  // The kits the factory knows; the stand-in web kit by default.
+  kits: Kit[] = [web],
 ) {
   // Named after this test run, so its end can tell what it left running
   // (scripts/test-setup.mjs).
   const home = mkdtempSync(join(tmpdir(), `setup-${String(process.pid)}-`));
   const project = join(home, "project");
   mkdirSync(project);
-  for (const [file, text] of Object.entries(code))
-    writeFileSync(join(project, file), text);
+  if (typeof code === "function") await code(project);
+  else
+    for (const [file, text] of Object.entries(code))
+      writeFileSync(join(project, file), text);
   const addOns = addOnModules(connectors.cli, connectors.fetcher);
-  const session = sessionOf(project, claude, addOns, trackers, kobble);
+  const session = sessionOf(project, claude, addOns, trackers, kobble, kits);
   const page = join(home, "page");
   mkdirSync(page);
   writeFileSync(join(page, "index.html"), "<p>The factory</p>");
@@ -138,6 +144,7 @@ export function sessionOf(
   addOns: { extension: ReturnType<typeof defineExtension> }[] = [],
   trackers: TrackerSetup[] = [],
   kobble = false,
+  kits: Kit[] = [web],
 ): Session {
   return new Session({
     project,
@@ -147,7 +154,7 @@ export function sessionOf(
         ...addOns.map((a) => a.extension),
         voice,
       ],
-      kits: [web],
+      kits,
     },
     templates: {
       knowledgeBase: templateFolder,

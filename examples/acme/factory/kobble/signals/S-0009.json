@@ -1,0 +1,13 @@
+{
+  "id": "S-0009",
+  "type": "question",
+  "source": "app",
+  "sourceId": "ev-1013",
+  "customer": "c-2841",
+  "persona": null,
+  "at": "2026-11-14T09:41:00.000Z",
+  "text": "Why do the prices show no currency?",
+  "status": "fixed",
+  "to": "#42",
+  "already": null
+}

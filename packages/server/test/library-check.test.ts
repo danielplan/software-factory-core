@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
+import { makeEnvironment } from "../src/environment/make.ts";
 import { libraryReport } from "../src/extensions/factory/builder/check-reports.ts";
 import { topCommand } from "../src/top-commands.ts";
 import { git, inGit } from "./git-project.ts";
@@ -19,7 +20,8 @@ const AVAILABLE = { kits: allKits, extensions: [] };
 
 function acmeCopy(): string {
   const copy = mkdtempSync(join(tmpdir(), "acme-"));
-  cpSync(ACME, copy, { recursive: true });
+  // The environment: the products as their kits' starters make them.
+  makeEnvironment(ACME, copy);
   return copy;
 }
 
@@ -39,7 +41,7 @@ test("a touched product with a library no table names fails, with what to do", a
 
 test("a library the product already had in the base branch is not the card's to settle", async () => {
   const project = join(mkdtempSync(join(tmpdir(), "libraries-")), "acme");
-  cpSync(ACME, project, { recursive: true });
+  makeEnvironment(ACME, project);
   addPackage(project, "old-unnamed");
   inGit(project);
   git(project, "switch", "--quiet", "-c", "factory/issue-7");

@@ -1,0 +1,13 @@
+{
+  "id": "S-0005",
+  "type": "request",
+  "source": "usage",
+  "sourceId": "ev-1011",
+  "customer": "c-5530",
+  "persona": null,
+  "at": "2026-12-01T09:05:00.000Z",
+  "text": "The assistant was asked to reorder last Monday's order and could not.",
+  "status": "new",
+  "to": null,
+  "already": null
+}

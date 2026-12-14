@@ -1,0 +1,13 @@
+{
+  "id": "52",
+  "number": 52,
+  "title": "Show the pick-up points on a map",
+  "body": "People who are never home pick up at a locker. A map shows where the nearest are.",
+  "stage": "backlog",
+  "labels": [],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [],
+  "at": "2026-12-12T10:20:00.000Z"
+}

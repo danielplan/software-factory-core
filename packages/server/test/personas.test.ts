@@ -17,7 +17,7 @@ test("personas: listed with their signals, one with all of theirs, a new one", a
   const factory = await kobbleFactory(pathToFileURL(EXPORT).href);
   try {
     await factory.press("/api/kobble/sync");
-    await factory.press("/api/kobble/signals/dismiss", { id: "S-0004" });
+    await factory.press("/api/kobble/signals/dismiss", { id: "S-0012" });
     const { personas } = await factory.read<{
       personas: PersonaRow[];
     }>("/api/kobble/personas");
@@ -26,7 +26,7 @@ test("personas: listed with their signals, one with all of theirs, a new one", a
       [
         ["bruno", "developer", 2],
         ["mia", "developer", 4],
-        ["noah", "usage", 1],
+        ["noah", "usage", 2],
       ],
     );
     // Each has a face: its own, or the one from its id.
@@ -40,8 +40,8 @@ test("personas: listed with their signals, one with all of theirs, a new one", a
     assert.deepEqual(
       mia.signals.map((s) => [s.id, s.status]),
       [
-        ["S-0011", "new"],
-        ["S-0004", "dismissed"],
+        ["S-0019", "new"],
+        ["S-0012", "dismissed"],
         ["S-0003", "new"],
         ["S-0002", "new"],
       ],

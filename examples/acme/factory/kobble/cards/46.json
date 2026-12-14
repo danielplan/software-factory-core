@@ -1,0 +1,19 @@
+{
+  "id": "46",
+  "number": 46,
+  "title": "Let a shopper save a wish list",
+  "body": "A heart on each product adds it to a wish list the shopper finds under their name.",
+  "stage": "doing",
+  "labels": ["type: feature"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder started on this card.",
+      "at": "2026-12-12T08:30:00.000Z"
+    }
+  ],
+  "at": "2026-12-08T09:15:00.000Z"
+}

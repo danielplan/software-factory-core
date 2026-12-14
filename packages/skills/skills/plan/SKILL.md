@@ -83,7 +83,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 - The main journey with a ✓ where each check happens.
 - Two or three plain sentences, for example: "small automatic checks of the rules, an automatic run-through in a browser, and you trying it yourself."
-- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks even when seen on a screen; a step added to an existing journey beats a new run-through. How a screen looks or moves, and a page that only shows things, is checked by eye with screenshots in the run, not by a browser test. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified.
+- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks; a step added to a journey beats a new run-through; looks are checked by eye in the run. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified. Cross-part changes get one check in the real environment (the prototype demo); data changes update it.
 
 **Agreed when:** they confirm the checks. Record the check plan.
 

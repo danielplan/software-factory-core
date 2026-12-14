@@ -1,0 +1,48 @@
+# Test where the parts meet
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: where must a test run so that a value handed from one part to another is really tested?
+
+- **Parts that pass alone can fail together.** Sketches were refused in every
+  product with a quoted font ([card 514](../../../runs/issue-514-sketches-with-quoted-fonts.md)):
+  the reader of the look and the board's rule each had tests with made-up
+  values. Keep: a change that hands a value from one part to another gets one
+  test that goes all the way through in the real environment
+  ([decision 0083](../../decisions/0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)),
+  with only the AI and GitHub faked.
+- **Two readers of one file need one rule.** The fix of 514 covered the look
+  the page shows; the tokens a drawing borrows (core's `designTokens`) kept the
+  quote marks, and the first test in the environment found it. A theme file
+  the kit's starter writes (`src/theme.css`) was not looked for at all. Keep:
+  whatever reads a product's files is tried on a real product of its kit.
+- **A part that starts by itself takes your test's turns.** The builder in the
+  environment took a To do card and the AI's reply a test had queued. Keep:
+  the environment starts with the builder off; a test that wants it starts it.
+- **The environment is data too.** A card that adds a record shape, a setting
+  or a file updates Acme in the same card; tests that counted Acme's records
+  (signals, cards) move with it.
+- **Every product of the environment must start on any computer.** Orders
+  started with its kit's real command, which waits for a database: on a
+  computer with no Docker it stayed "Starting" for ever and the Shop behind it
+  waited too. Acme's `orders/product.json` starts `pretend-orders.mjs` (`/health`
+  and the world's tables, no packages), and `environment-orders.test.ts`
+  starts it with the real launcher ([card 516](../../../runs/issue-516-real-environment.md)).
+  Keep: a product of the environment starts without what only a developer's
+  computer has, and a test starts it the way the System page does.
+- **The environment is made next to its project, and so is what it leaves.**
+  A second `npm run acme` found the prototypes' and builder's copies of the
+  first run and showed "It started, but did not say where". `make-environment.ts`
+  removes them with the project. Keep: whatever a start makes next to a
+  project, a new start removes with it.
+- **One way to make the demo.** The demo server and its stand-in board once made
+  their own project and board file; they now start from `make-environment.ts`
+  and only add their paused cards. Keep: no second copy of how the demo is made.
+- **A recording is only real when a real run made it.** The first one
+  (`recorded/doodle-draws-the-basket.json`) is written from the tool's shape and
+  says `"origin": "shape"`; `npm run record` makes real ones. Mark what is not
+  recorded.
+- **Environment code names a record only through its owner.** `record-owners.test.ts`
+  fails when code outside the owning extension names "cards" or "explorations"
+  in a store call, so the environment asks small helpers of the local and
+  explorations extensions (`stages-filled.ts`, `prototype-branches.ts`).

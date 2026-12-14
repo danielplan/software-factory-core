@@ -9,6 +9,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
+import { recordCall } from "./record-calls.ts";
 import { Refused } from "./refused.ts";
 
 // A tool's answer: its lines, or why it was refused.
@@ -31,6 +32,8 @@ export async function answerMcp(
   server: McpServer,
   body: unknown,
 ): Promise<void> {
+  // Only when FACTORY_RECORD is set (record-calls.ts).
+  recordCall(body, incoming.url?.split("?")[0] ?? "");
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

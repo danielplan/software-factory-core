@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+import { fitsLookToken } from "../kobble/drawing.ts";
 import { rootVariables } from "./design-tokens.ts";
 
 // Most pages named at once: Doodle reads them every turn.
@@ -66,20 +67,28 @@ export function designOf(
   };
 }
 
-// The CSS variables of the style files among the paths (design-tokens.ts).
+// The CSS variables of the style files among the paths (design-tokens.ts),
+// the way a drawing keeps them: quote marks taken off a font's name ("Inter
+// Variable", sans-serif is the same font without them), and only what the
+// board accepts (fitsLookToken, its one rule), so a drawing that borrows them
+// is never refused for one.
 export function designTokens(
   project: string,
   paths: string[],
 ): Record<string, string> {
-  const tokens: Record<string, string> = {};
+  const written: Record<string, string> = {};
   for (const path of paths.filter(
     (one) => isStyle(one) && isFile(project, one),
   ))
     Object.assign(
-      tokens,
+      written,
       rootVariables(readFileSync(join(project, path), "utf8")),
     );
-  return tokens;
+  return Object.fromEntries(
+    Object.entries(written)
+      .map(([name, value]) => [name, value.replaceAll(/["']/g, "").trim()])
+      .filter(([name, value]) => value && fitsLookToken(name ?? "", value)),
+  ) as Record<string, string>;
 }
 
 // Those of the paths that are not a file in the project.

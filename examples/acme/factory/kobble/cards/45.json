@@ -1,0 +1,19 @@
+{
+  "id": "45",
+  "number": 45,
+  "title": "Fix the stock count after a return",
+  "body": "When an order is returned, the stock of each product goes up by what came back, once.",
+  "stage": "review",
+  "labels": ["type: bug"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "Ready for review.",
+      "at": "2026-12-07T14:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-05T10:00:00.000Z"
+}

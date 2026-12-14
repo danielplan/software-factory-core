@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { KobbleStore, readProduct } from "@software-factory/core";
-import { GIT } from "@software-factory/knowledge-base";
 
+import { makeEnvironment } from "../src/environment/make.ts";
+import { openEnvironment } from "../src/environment/open.ts";
 import { cardsFor } from "../src/cards/cards-for.ts";
 import { waitingPause } from "../src/extensions/factory/builder/decide.ts";
 import { localAddOn } from "../src/extensions/local/index.ts";
@@ -25,24 +26,12 @@ test("the server declares the stand-in board, switched on by its own setting", (
   assert.deepEqual(read.product.standIns?.env, { KOBBLE_STAND_IN_BOARD: "1" });
 });
 
-test("the seeded demo project has one paused card for each reason and an older pause with none", () => {
-  const project = mkdtempSync(join(tmpdir(), "stand-in-board-"));
+test("the seeded demo project has one paused card for each reason and an older pause with none", async () => {
+  const parent = mkdtempSync(join(tmpdir(), "stand-in-board-"));
+  const project = join(parent, "project");
   try {
-    cpSync(join(REPO, "examples", "acme"), project, { recursive: true });
-    for (const args of [
-      ["init", "-q", "-b", "main"],
-      ["add", "-A"],
-      [
-        "-c",
-        "user.name=T",
-        "-c",
-        "user.email=t@localhost",
-        "commit",
-        "-qm",
-        "Demo",
-      ],
-    ])
-      spawnSync(GIT, args, { cwd: project });
+    makeEnvironment(join(REPO, "examples", "acme"), project);
+    await openEnvironment(project);
     const seeded = spawnSync(
       process.execPath,
       [
@@ -60,6 +49,8 @@ test("the seeded demo project has one paused card for each reason and an older p
     assert.ok(!("problem" in found));
     const reasons = new KobbleStore(factory)
       .all("cards")
+      // The four this script seeds, not the example's own board.
+      .filter((card) => card.number <= 4)
       .map((card) => ({
         stage: card.stage,
         pause: waitingPause(card.comments, new Date()),
@@ -72,6 +63,6 @@ test("the seeded demo project has one paused card for each reason and an older p
       null,
     ]);
   } finally {
-    rmSync(project, { recursive: true, force: true });
+    rmSync(parent, { recursive: true, force: true });
   }
 });

@@ -5,5 +5,11 @@
   "extensions": [],
   "without": [],
   "kits": ["react-web-app", "nestjs-backend"],
-  "products": ["orders", "shop"]
+  "products": ["orders", "shop"],
+  "design": ["shop/src/theme.css"],
+  "prototype": {
+    "start": "node \"$FACTORY_PROJECT/prototype-start.mjs\"",
+    "reset": "node \"$FACTORY_PROJECT/prototype-start.mjs\"",
+    "demo": "orders/prototype-world"
+  }
 }

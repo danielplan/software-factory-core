@@ -38,7 +38,10 @@ commands (among them `prepare`, run after each sync to make the copy ready:
 building a shared package, say), what it needs and, when its kit cannot tell, its type: screen,
 backend, data or outside service; and, when its kit's does not fit, the
 screen its prototypes are seen on: `phone` or `desktop`) and `BLUEPRINT.md` (its structure, promises
-and checks). A key the product needs from its owner (a sign-in's keys, a
+and checks). Its **real environment** is the prototype setup's demo
+(`prototype.demo` in `factory.json`; see [the real environment](features/environment.md)):
+the product made whole with realistic data, kept working, and the place the
+tests that cross parts run. A key the product needs from its owner (a sign-in's keys, a
 service's API key) is named under `setup` in `product.json` and kept in the
 product's own `.env`, next to its code and ignored by git
 ([decision 0047](../decisions/0047-the-factory-asks-for-a-products-keys.md)).

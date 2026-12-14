@@ -25,6 +25,7 @@ checked and what is open. Test files named without a folder are in
 | [What you'll get](what-you-will-get.md)                         | Before a hand-off, the expected result and the few choices that change it, with one press          | Explorations   | `/explore/<id>`     |
 | [The Expert does its point](expert-does.md)                     | Do it, the Expert's own changes on the board, their label, Keep and Undo                           | Explorations   | `/explore/<id>`     |
 | [Drawings](drawings.md)                                         | the open question drawn on the board, answered Yes, Change or No                                   | Explorations   | `/explore/<id>`     |
+| [The real environment](environment.md)                          | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme)       | Factory        | `npm run acme`      |
 | [Prototypes and made-up worlds](prototypes.md)                  | Doodle's build, variants and states, the shared made-up data                                       | Explorations   | `/explore/<id>`     |
 | [Prototype versions](prototype-versions.md)                     | Every version kept, going back, what Doodle knows                                                  | Explorations   | `/explore/<id>`     |
 | [Bigger](prototype-bigger.md)                                   | A prototype over the board on a device's size: phone, tablet, laptop, desktop                      | Explorations   | `/explore/<id>`     |

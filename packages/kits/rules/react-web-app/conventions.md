@@ -111,13 +111,13 @@ with the owner's agreement. Inline lint-disabling comments are refused.
 
 ## How we test
 
+- **Cross-part tests** run in the real environment (the prototype demo).
 - **Vitest** with **Testing Library** for components, with the server
   pretended by **MSW**.
 - **Playwright** click-throughs for whole journeys (`e2e/`,
   `npm run test:e2e`): the real build, with every `/api` request answered by
-  the same pretend backend inside the browser, and the built prototype with
-  its service worker. Each journey gets its click-through; they run before a
-  change to a journey is handed over. They need a browser
+  the pretend backend inside the browser, and the built prototype. They run before a journey's change is handed over;
+  they need a browser
   (`npx playwright install --only-shell chromium` once), so `npm run verify`
   leaves them out.
 - **Few click-throughs, and only the ones a change needs.** A click-through

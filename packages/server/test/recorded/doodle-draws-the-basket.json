@@ -1,0 +1,21 @@
+{
+  "origin": "shape",
+  "note": "Written from the draw tool's own shape, not recorded: replace it with a real run (`npm run record`, scripts/record-run.ts) the first time Kobble's own factory runs Doodle with FACTORY_RECORD set.",
+  "agent": "doodle",
+  "turns": [
+    {
+      "calls": [
+        [
+          "draw",
+          {
+            "kind": "html",
+            "title": "The basket with the delivery day",
+            "from": "idea",
+            "html": "<div class=\"basket\"><h3>Your basket</h3><p>2 × Oat milk, 1 l</p><p>1 × Sourdough loaf</p><p><strong>Total € 7,98</strong></p><p data-open=\"Delivery day\" data-choices=\"Thursday|Friday evening\">Arrives Thursday</p></div>"
+          }
+        ]
+      ],
+      "reply": "I drew the basket with the delivery day under the total. Which day should it say?"
+    }
+  ]
+}

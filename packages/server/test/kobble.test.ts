@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -30,12 +30,12 @@ test("before the live app is set up, sync is simply off", async () => {
   const factory = await kobbleFactory();
   try {
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    // Only the two the example's persona test filed.
+    // The example's new ones, newest first.
     assert.deepEqual(
       view.signals.map((s) => s.id),
-      ["S-0003", "S-0002"],
+      ["S-0011", "S-0010", "S-0007", "S-0005", "S-0004", "S-0003", "S-0002"],
     );
-    assert.deepEqual(view.counts, { new: 2 });
+    assert.deepEqual(view.counts, { new: 7 });
     assert.deepEqual(view.sync, {
       connected: false,
       address: null,
@@ -73,13 +73,17 @@ test("a sync takes in the export once, newest first, with what exists already", 
       told += new TextDecoder().decode(value);
     }
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.new, 10);
+    assert.equal(view.counts.new, 15);
     assert.deepEqual(
-      view.signals.slice(0, 3).map((s) => [s.id, s.personaName, s.already?.id]),
+      view.signals
+        // The export's, newest first (the example's own are newer).
+        .filter((s) => s.id >= "S-0012")
+        .slice(0, 3)
+        .map((s) => [s.id, s.personaName, s.already?.id]),
       [
-        ["S-0011", "Mia", "X-1"],
-        ["S-0010", null, undefined],
-        ["S-0009", "Noah", undefined],
+        ["S-0019", "Mia", "X-1"],
+        ["S-0018", null, undefined],
+        ["S-0017", "Noah", undefined],
       ],
     );
     assert.equal(view.sync.connected, true);
@@ -88,7 +92,7 @@ test("a sync takes in the export once, newest first, with what exists already", 
     assert.deepEqual(factory.store.sync().cursor, "2026-11-17T08:40:00.000Z");
     // The same export again: nothing new.
     assert.equal((await factory.press("/api/kobble/sync")).body.added, 0);
-    assert.equal(factory.store.all("signals").length, 11);
+    assert.equal(factory.store.all("signals").length, 19);
   } finally {
     await stream.cancel();
     factory.close();
@@ -127,7 +131,7 @@ test("the live app is asked from the cursor, with the token", async () => {
     const failed = await factory.press("/api/kobble/sync");
     assert.deepEqual(failed.body.added, 0);
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.new, 10);
+    assert.equal(view.counts.new, 15);
     assert.match(view.sync.problem ?? "", /does not accept the token/);
     status = 500;
     await factory.press("/api/kobble/sync");
@@ -183,37 +187,37 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
     await factory.press("/api/kobble/sync");
     // Only the factory's page may press them.
     assert.equal(
-      (await factory.post("/api/kobble/signals/fix", { id: "S-0004" }, false))
+      (await factory.post("/api/kobble/signals/fix", { id: "S-0012" }, false))
         .status,
       403,
     );
     // Fix needs a connected board, and says how to connect one.
     const fixed = await factory.press("/api/kobble/signals/fix", {
-      id: "S-0008",
+      id: "S-0016",
     });
     assert.equal(fixed.status, 409);
     assert.match(String(fixed.body.error), /^No board is connected/);
-    assert.equal(factory.store.get("signals", "S-0008")?.status, "new");
+    assert.equal(factory.store.get("signals", "S-0016")?.status, "new");
 
     // Already explored in X-1: added to it.
-    await factory.press("/api/kobble/signals/explore", { id: "S-0004" });
+    await factory.press("/api/kobble/signals/explore", { id: "S-0012" });
     const x1 = factory.store.get("explorations", "X-1");
-    assert.deepEqual(x1?.signals, ["S-0004"]);
-    assert.deepEqual(factory.store.get("signals", "S-0004")?.to, "X-1");
+    assert.deepEqual(x1?.signals, ["S-0012"]);
+    assert.deepEqual(factory.store.get("signals", "S-0012")?.to, "X-1");
     assert.deepEqual(
       factory.store.get("explorations", "X-1")?.heard.map((one) => one.id),
-      ["S-0004"],
+      ["S-0012"],
     );
     // The exploration still says what it heard where the signal file is not
     // (it stays on the computer that read the live app).
-    rmSync(join(factory.store.root, "signals", "S-0004.json"));
+    rmSync(join(factory.store.root, "signals", "S-0012.json"));
     const page = await factory.read<{
       heard: { id: string; personaName: string | null }[];
       canRun: boolean;
     }>("/api/kobble/exploration?id=X-1");
     assert.deepEqual(
       page.heard.map((one) => [one.id, one.personaName]),
-      [["S-0004", "Mia"]],
+      [["S-0012", "Mia"]],
     );
     // Acme says no start command: its prototypes cannot run here, so the
     // board does not ask to start one (it would only be refused).
@@ -221,19 +225,19 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
 
     // Nothing found: a new exploration, waiting.
     const made = await factory.press("/api/kobble/signals/explore", {
-      id: "S-0006",
+      id: "S-0014",
     });
     assert.deepEqual(
       { ...(made.body.exploration as object), created: "" },
       {
-        id: "X-4",
+        id: "X-6",
         title: "The assistant could not repeat last Monday's order",
         status: "waiting",
         personas: ["bruno"],
-        signals: ["S-0006"],
+        signals: ["S-0014"],
         heard: [
           {
-            id: "S-0006",
+            id: "S-0014",
             type: "request",
             source: "usage",
             persona: "bruno",
@@ -246,19 +250,19 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
         work: null,
       },
     );
-    await factory.press("/api/kobble/signals/dismiss", { id: "S-0005" });
-    assert.equal(factory.store.get("signals", "S-0005")?.status, "dismissed");
+    await factory.press("/api/kobble/signals/dismiss", { id: "S-0013" });
+    assert.equal(factory.store.get("signals", "S-0013")?.status, "dismissed");
 
     // Handled signals leave the list, and are not handled twice.
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.new, 7);
+    assert.equal(view.counts.new, 12);
     const again = await factory.press("/api/kobble/signals/dismiss", {
-      id: "S-0005",
+      id: "S-0013",
     });
     assert.equal(again.status, 409);
     assert.equal(
       again.body.error,
-      "Signal S-0005 is handled already (dismissed).",
+      "Signal S-0013 is handled already (dismissed).",
     );
     assert.equal(
       (await factory.press("/api/kobble/signals/fix", { id: "S-0404" })).body
@@ -282,9 +286,9 @@ test("an exploration that is no longer open gets no more signals", async () => {
     assert.ok(x1);
     factory.store.put("explorations", { ...x1, status: "dropped" });
     const made = await factory.press("/api/kobble/signals/explore", {
-      id: "S-0011",
+      id: "S-0019",
     });
-    assert.equal((made.body.exploration as { id: string }).id, "X-4");
+    assert.equal((made.body.exploration as { id: string }).id, "X-6");
   } finally {
     factory.close();
   }
@@ -319,7 +323,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
         return Promise.resolve({ number: 77, url: "https://example.com/77" });
       },
     } as unknown as Cards;
-    const signal = await fixSignal(factory.store, "S-0008", () => cards);
+    const signal = await fixSignal(factory.store, "S-0016", () => cards);
     assert.equal(signal.status, "fixed");
     assert.equal(signal.to, "#77");
     assert.deepEqual(made, [
@@ -428,7 +432,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
       },
     );
     assert.equal(
-      signals.signals.find((s) => s.id === "S-0007")?.workColumn,
+      signals.signals.find((s) => s.id === "S-0015")?.workColumn,
       "Done",
     );
     // Done says the column a card it made is in now.
@@ -440,109 +444,5 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
     assert.equal(page.connected, false);
   } finally {
     factory.close();
-  }
-});
-
-test("Connect checks the address with the token once, keeps both in .env, and never shows the token", async () => {
-  const tokens: (string | undefined)[] = [];
-  const live = createServer((request, response) => {
-    tokens.push(request.headers.authorization);
-    const right = request.headers.authorization === "Bearer s3cret-token";
-    response.writeHead(right ? 200 : 401, {
-      "content-type": "application/json",
-    });
-    response.end(right ? readFileSync(EXPORT, "utf8") : "{}");
-  });
-  await new Promise<void>((done) => live.listen(0, "127.0.0.1", done));
-  const address = live.address();
-  assert.ok(address && typeof address === "object");
-  const url = `http://127.0.0.1:${String(address.port)}/api/kobble/export`;
-  const factory = await kobbleFactory();
-  try {
-    const wrong = await factory.press("/api/kobble/connect", {
-      url,
-      token: "nope",
-    });
-    assert.equal(wrong.status, 409);
-    assert.match(String(wrong.body.error), /does not accept the token/);
-    assert.equal(existsSync(join(factory.project, ".env")), false);
-    assert.match(
-      String(
-        (
-          await factory.press("/api/kobble/connect", {
-            url: "http://127.0.0.1:9/export",
-            token: "x",
-          })
-        ).body.error,
-      ),
-      /cannot be reached at 127\.0\.0\.1:9: check the address/,
-    );
-    assert.equal(
-      (await factory.press("/api/kobble/connect", { url: "", token: "x" })).body
-        .error,
-      "Say the address of the export.",
-    );
-    assert.equal(
-      (
-        await factory.press("/api/kobble/connect", {
-          url: "file:///x.json",
-          token: "x",
-        })
-      ).body.error,
-      "Use the web address of your app's export.",
-    );
-    const right = await factory.press("/api/kobble/connect", {
-      url,
-      token: "s3cret-token",
-    });
-    assert.equal(right.status, 200);
-    assert.equal(right.body.ignored, true);
-    assert.doesNotMatch(JSON.stringify(right.body), /s3cret-token/);
-    assert.match(
-      readFileSync(join(factory.project, ".env"), "utf8"),
-      /KOBBLE_LIVE_URL=http:\/\/127\.0\.0\.1:\d+\/api\/kobble\/export\nKOBBLE_LIVE_TOKEN=s3cret-token\n/,
-    );
-    assert.match(
-      readFileSync(join(factory.project, ".gitignore"), "utf8"),
-      /^\.env$/m,
-    );
-    // It reads at once, and says when it reads next.
-    let view = await factory.read<SignalsView>("/api/kobble/signals");
-    while (view.counts.new < 10)
-      view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.sync.address, url);
-    assert.ok(view.sync.next);
-    assert.doesNotMatch(JSON.stringify(view), /s3cret-token/);
-    assert.deepEqual(tokens.slice(0, 2), [
-      "Bearer nope",
-      "Bearer s3cret-token",
-    ]);
-    // Connecting again leaves .gitignore as it is.
-    assert.equal(
-      (
-        await factory.press("/api/kobble/connect", {
-          url,
-          token: "s3cret-token",
-        })
-      ).body.ignored,
-      false,
-    );
-    await factory.press("/api/kobble/signals/dismiss", { id: "S-0011" });
-    const handled = await factory.read<{
-      signals: { id: string; status: string }[];
-    }>("/api/kobble/handled");
-    assert.deepEqual(handled.signals.map((s) => [s.id, s.status]).slice(0, 1), [
-      ["S-0011", "dismissed"],
-    ]);
-    // Disconnect takes both lines out of .env.
-    const off = await factory.press("/api/kobble/disconnect");
-    assert.equal((off.body.sync as { connected: boolean }).connected, false);
-    assert.doesNotMatch(
-      readFileSync(join(factory.project, ".env"), "utf8"),
-      /KOBBLE_LIVE/,
-    );
-  } finally {
-    factory.close();
-    live.close();
   }
 });

@@ -66,7 +66,8 @@ belongs to; an area the project has nothing for stays empty.
    check it, in plain words. Folders of data, content or documentation are
    not products: say what they are for beside the product that uses them.
    These become the products when you build. Also here, as one card each:
-   how real the project is (with your evidence) and what is still open.
+   how real the project is (with your evidence), what is still open, and
+   **The real environment**: the prototype demo.
 2. **Who it's for** (`Who it's for`): two to four people the product is
    for, each a card whose title is who they are ("Boat owner") and whose
    text is what they do and want, then where you got it ("from the booking
@@ -80,8 +81,8 @@ belongs to; an area the project has nothing for stays empty.
    are kept there too) and **Your tasks** (where work is tracked: a GitHub
    board, Jira Cloud, or this computer only with no account anywhere; the
    owner picks one; this computer is connected right after opening the
-   factory, in Settings › Where work is tracked). A slot is filled once, here: every extension
-   that uses it uses that same one, and a later swap applies to all of them.
+   factory, in Settings › Where work is tracked). A slot is filled once, here; a later swap applies to
+   every extension that uses it.
    Only Kobble defines slots; never promise one the Marketplace does not
    show. The factory works from a board: there is no board of its own. When the code is not on GitHub yet, say the owner connects a board
    right after opening the factory.
