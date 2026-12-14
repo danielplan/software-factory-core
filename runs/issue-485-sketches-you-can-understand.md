@@ -128,3 +128,11 @@ different boards without a change in how the board draws them.
 Not checked: what Doodle really draws, and so whether its sketches meet the bar
 (needs a real Claude key); decision 0081 says it is looked at on the first real
 explorations. The server I started is stopped.
+
+## Refactor (second look, after the feature check)
+
+Read the diff again against the card and its callers; nothing to change. The
+caption's limits sit once (`drawing-caption.ts`), the draw tool only calls it,
+the board only shows the lines, and the guide states the bar once where Doodle
+draws ways. Type check, lint on the touched folders and the three tests
+(16) pass.
