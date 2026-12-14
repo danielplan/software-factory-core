@@ -112,6 +112,9 @@ export const kobbleSignalSchema = z.strictObject({
   interview: fileId.optional(),
   // The part of the product it is about, as Sieve names it ("Export").
   area: text.max(60).optional(),
+  // Sieve's one line of what was meant, for a signal from an interview: a
+  // card made of it carries this, never the person's name or words.
+  summary: text.max(200).optional(),
 });
 
 // later: agreed and its spec written, but the builder would need longer

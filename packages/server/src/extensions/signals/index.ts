@@ -303,9 +303,15 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
     "POST /api/kobble/signals/group/dismiss": changing(async (body) => ({
       done: await sorter.dismiss(id(body), host.cards),
     })),
+    "POST /api/kobble/signals/group/proposal": changing((body) => {
+      const yes = (body as { yes?: unknown } | null)?.yes;
+      if (typeof yes !== "boolean") throw new Refused("Say Yes or No.");
+      sorter.answer(id(body), field(body, "proposal"), yes);
+      return { sorting: sorter.view() };
+    }),
     "POST /api/kobble/signals/group/move": changing((body) => {
       const kind = field(body, "kind");
-      if (kind !== "handoff" && kind !== "explore" && kind !== "later")
+      if (kind !== "handoff" && kind !== "explore")
         throw new Refused(`“${kind}” is not a kind of thing.`);
       sorter.move(id(body), kind);
       return { sorting: sorter.view() };

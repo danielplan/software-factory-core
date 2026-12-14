@@ -74,6 +74,7 @@ import {
 } from "./schemas.ts";
 import type { Sorting } from "./sort-schemas.ts";
 import { type PersonaTest, personaTestSchema } from "./persona-tests.ts";
+import { type Interview, interviewSchema } from "./interview.ts";
 import { type World, worldSchema } from "./world.ts";
 import { type Conversation, talkFrom, talkText } from "./conversation.ts";
 
@@ -83,6 +84,7 @@ export { KobbleRefused };
 
 type Kinds = {
   signals: KobbleSignal;
+  interviews: Interview;
   explorations: Exploration;
   personas: KobblePersona;
   tests: PersonaTest;
@@ -94,6 +96,7 @@ export type KobbleKind = keyof Kinds;
 
 const SCHEMAS: { [K in KobbleKind]: z.ZodType<Kinds[K]> } = {
   signals: kobbleSignalSchema,
+  interviews: interviewSchema,
   explorations: explorationSchema,
   personas: kobblePersonaSchema,
   tests: personaTestSchema,
@@ -104,6 +107,7 @@ const SCHEMAS: { [K in KobbleKind]: z.ZodType<Kinds[K]> } = {
 // What one record is called in a sentence.
 const NAMED: Record<KobbleKind, string> = {
   signals: "signal",
+  interviews: "interview",
   explorations: "exploration",
   personas: "persona",
   tests: "test",
@@ -111,6 +115,11 @@ const NAMED: Record<KobbleKind, string> = {
   requests: "merge request",
 };
 
+// Interviews are kept inside the signals' folder, which stays on this
+// computer (ignored.ts), with their uploaded files beside them.
+const FOLDERS: Partial<Record<KobbleKind, string>> = {
+  interviews: join("signals", "interviews"),
+};
 const BOARD_FILE = "board.json";
 const CARD_FILE = "card.json";
 // The folders of what a person put on a board, and the names kept there.
@@ -136,7 +145,7 @@ export class KobbleStore {
   // Every record of a kind, in the order of their ids; a file that does
   // not fit is refused, with its name and why.
   all<K extends KobbleKind>(kind: K): Kinds[K][] {
-    const folder = join(this.root, kind);
+    const folder = this.folderOf(kind);
     if (!existsSync(folder)) return [];
     return this.ids(kind).map((id) =>
       this.read(kind, id, this.fileOf(kind, id)),
@@ -164,7 +173,8 @@ export class KobbleStore {
       );
     const id = (parsed.data as { id: string }).id;
     // Signal files and a local board stay on this computer (ignored.ts).
-    if (kind === "signals") ignoreSignals(this.factory);
+    if (kind === "signals" || kind === "interviews")
+      ignoreSignals(this.factory);
     else if (kind === "cards" || kind === "requests")
       addToGitignore(this.factory, `${KOBBLE_FOLDER}/${kind}/`);
     writeAtomically(this.fileOf(kind, id), parsed.data);
@@ -190,7 +200,8 @@ export class KobbleStore {
     const next = Math.max(0, ...numbers.filter(Number.isFinite)) + 1;
     if (kind === "explorations") return `X-${String(next)}`;
     if (kind === "cards" || kind === "requests") return String(next);
-    return `${kind === "signals" ? "S" : "T"}-${String(next).padStart(4, "0")}`;
+    const prefix = { signals: "S", interviews: "I" }[kind as string] ?? "T";
+    return `${prefix}-${String(next).padStart(4, "0")}`;
   }
 
   // Where this computer last read the live app (read-position.ts).
@@ -322,8 +333,12 @@ export class KobbleStore {
       throw new KobbleRefused(`There is no exploration “${id}”.`);
   }
 
+  private folderOf(kind: KobbleKind): string {
+    return join(this.root, FOLDERS[kind] ?? kind);
+  }
+
   private ids(kind: KobbleKind): string[] {
-    const folder = join(this.root, kind);
+    const folder = this.folderOf(kind);
     if (!existsSync(folder)) return [];
     const entries = readdirSync(folder, { withFileTypes: true });
     const ids =
@@ -346,7 +361,7 @@ export class KobbleStore {
   private fileOf(kind: KobbleKind, id: string): string {
     return kind === "explorations"
       ? join(this.root, kind, id, "exploration.json")
-      : join(this.root, kind, `${id}.json`);
+      : join(this.folderOf(kind), `${id}.json`);
   }
 
   private read<K extends KobbleKind>(

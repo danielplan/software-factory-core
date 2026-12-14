@@ -108,7 +108,7 @@ export function parkIdea(
     personas?: () => PersonasPlug | null;
     onChange: () => void;
   },
-  idea: { title: string; idea: string; persona?: string | undefined },
+  idea: { title: string; idea: string; persona?: string },
   now: Date = new Date(),
 ): string {
   const persona = idea.persona ?? null;

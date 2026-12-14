@@ -226,8 +226,7 @@ export {
   type LiveEvent,
   type LiveExport,
 } from "./kobble/live.ts";
-export * from "./kobble/plan.ts";
-export * from "./kobble/drawing.ts";
+export * from "./kobble/exports.ts";
 export {
   type Already,
   type Board,

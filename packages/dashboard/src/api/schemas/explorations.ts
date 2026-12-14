@@ -23,9 +23,7 @@ import {
   explorationSchema,
   thingSchema,
 } from "../../../../core/src/kobble/schemas.ts";
-import {
-  planCardSchema,
-} from "../../../../core/src/kobble/plan.ts";
+import { planCardSchema } from "../../../../core/src/kobble/plan.ts";
 import { houseRuleSchema } from "../../../../core/src/kobble/expert-records.ts";
 import type {
   ExplorationPage as ServedPage,

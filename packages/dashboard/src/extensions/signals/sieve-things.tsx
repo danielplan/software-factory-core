@@ -29,7 +29,6 @@ import { type MenuAct, ThingMenu } from "./sieve-menu";
 const KIND_COLOUR: Record<SortGroup["kind"], string> = {
   handoff: "text-[#0f8f80]",
   explore: "text-merged",
-  later: "text-[#8a91a3]",
 };
 
 export function Things({
@@ -47,7 +46,6 @@ export function Things({
   const t = useTranslation().t;
   const { groups } = sorting;
   const signals = groups.reduce((all, one) => all + one.signals.length, 0);
-  const first = groups.findIndex((one) => one.kind !== "later");
   return (
     <>
       {groups.length === 0 ? (
@@ -74,7 +72,7 @@ export function Things({
                 key={group.id}
                 group={group}
                 byId={byId}
-                dark={index === first}
+                dark={index === 0}
                 planning={sorting.planning.includes(group.id)}
                 onSaid={onSaid}
               />
@@ -93,8 +91,6 @@ function whyOf(group: SortGroup, planning: boolean, t: TFunction): string {
     return group.moved
       ? group.why
       : t("signals.sieve.toDecide", { question: group.why });
-  if (group.kind === "later")
-    return group.moved ? t("signals.sieve.keptLater") : group.why;
   if (group.card !== null)
     return t("signals.sieve.plannedThere", { why: group.why });
   if (planning) return t("signals.sieve.planning");
@@ -267,18 +263,16 @@ function ThingActions({
   return (
     <span className="relative ml-auto flex items-center gap-1.5">
       <ThingMenu kind={group.kind} disabled={busy} onPick={pick} />
-      {group.kind !== "later" && (
-        <PillButton
-          dark={dark}
-          busy={busy}
-          disabled={busy || planning}
-          onClick={() => {
-            act(group.kind);
-          }}
-        >
-          {words}
-        </PillButton>
-      )}
+      <PillButton
+        dark={dark}
+        busy={busy}
+        disabled={busy || planning}
+        onClick={() => {
+          act(group.kind);
+        }}
+      >
+        {words}
+      </PillButton>
     </span>
   );
 }
