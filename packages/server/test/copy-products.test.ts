@@ -10,6 +10,7 @@ import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
 
 import {
   ownStepPrompt,
+  ownStepTurn,
   productsSection,
   runsFolderOf,
   screenshotsSection,
@@ -65,29 +66,19 @@ test("a step that tries the product is told each product's command, folder and a
 });
 
 // The products the factory started for the step are said with where they
-// run, or why they did not start (#394).
-test("a step is told the products the factory started for it, and those it could not start", () => {
+// run (#394).
+test("a step is told the products the factory started for it", () => {
   const copy = copyWithShop();
   const running = productsSection(copy, available, [
-    { id: "shop", address: "http://127.0.0.1:20099/", problem: null },
+    { id: "shop", address: "http://127.0.0.1:20099/" },
   ]);
   assert.match(
     running,
     /\*\*Shop\*\* \(`shop`\): running at http:\/\/127\.0\.0\.1:20099\//,
   );
   assert.match(running, /Never start them yourself/);
-  const failed = productsSection(copy, available, [
-    {
-      id: "shop",
-      address: null,
-      problem: "Shop did not answer within 60 seconds",
-    },
-  ]);
-  assert.match(
-    failed,
-    /could not start it \(Shop did not answer within 60 seconds\)/,
-  );
-  assert.match(failed, /npm run dev/);
+  // Without the factory having started it, its command is given.
+  assert.match(productsSection(copy, available), /npm run dev/);
 });
 
 // A product declares how its stand-ins are switched on; the factory turns
@@ -129,17 +120,12 @@ test("stand-ins are on in the feature check's products and off everywhere else",
 test("the check is told which stand-ins run, and only for products it started", () => {
   const copy = copyWithStandIns();
   const running = productsSection(copy, available, [
-    { id: "shop", address: "http://127.0.0.1:20099/", problem: null },
+    { id: "shop", address: "http://127.0.0.1:20099/" },
   ]);
   assert.match(running, /Stand-ins are switched on/);
   assert.match(running, /the code host is a fake board/);
   assert.doesNotMatch(productsSection(copy, available), /Stand-ins/);
-  assert.doesNotMatch(
-    productsSection(copy, available, [
-      { id: "shop", address: null, problem: "did not start" },
-    ]),
-    /Stand-ins/,
-  );
+  assert.doesNotMatch(productsSection(copy, available, []), /Stand-ins/);
 });
 
 test("a copy whose factory cannot be read, or has no products, adds nothing", () => {
@@ -195,4 +181,30 @@ test("a project whose factory keeps no runs folder saves in its own runs/", () =
   assert.equal(runsFolderOf(copy), join(copy, "factory", "runs"));
   mkdirSync(join(copy, "runs"));
   assert.equal(runsFolderOf(copy), join(copy, "runs"));
+});
+
+// The products did not start: the check's agent is not run, and the step is
+// stopped with why (the launcher's words and the products' output).
+test("a check whose copy's screen does not start is stopped with the reason, and the agent does not run", async () => {
+  const copy = copyWithShop();
+  let ran = false;
+  const turn = await ownStepTurn(
+    {
+      card: { number: 3, title: "T", body: "", thread: [], url: "u" } as never,
+      available,
+      at: { build: () => Promise.resolve({ path: copy }) },
+      onActivity: () => {},
+      agent: () => {
+        ran = true;
+        return Promise.resolve("never");
+      },
+    },
+    { name: "Check the feature", about: "Checks it." },
+    { report: null },
+    { id: "c", resume: false },
+  );
+  assert.equal(ran, false);
+  assert.ok("stopped" in turn);
+  assert.match(turn.stopped, /could not start the copy's products/);
+  assert.match(turn.stopped, /\*\*Shop\*\*/);
 });

@@ -39,7 +39,28 @@ type Next =
 
 const FIRST: StepInput = { report: null, round: 1 };
 
-export async function walkLine(flow: FlowLine, run: RunStep): Promise<Walked> {
+// `resumeAt`: the step an earlier job stopped at, the owner has answered:
+// the agent's steps before it did their work already, so the walk goes on
+// at it (what the runner does first, taking the card and syncing it with
+// main, is done again).
+export async function walkLine(
+  flow: FlowLine,
+  run: RunStep,
+  resumeAt: string | null = null,
+): Promise<Walked> {
+  // The agent's steps an earlier job did, each skipped once.
+  const done = new Set(
+    flow.line
+      .slice(
+        0,
+        Math.max(
+          0,
+          flow.line.findIndex((one) => one.id === resumeAt),
+        ),
+      )
+      .filter(isAgent)
+      .map((one) => one.id),
+  );
   const rounds = new Map<string, number>();
   const counted = (id: string) => {
     const n = (rounds.get(id) ?? 0) + 1;
@@ -52,7 +73,8 @@ export async function walkLine(flow: FlowLine, run: RunStep): Promise<Walked> {
   while (at < flow.line.length) {
     const step = flow.line[at];
     if (!step) break;
-    if (step.once && passed.has(step.id)) {
+    if (done.delete(step.id) || (step.once && passed.has(step.id))) {
+      passed.add(step.id);
       at += 1;
       continue;
     }
@@ -100,3 +122,5 @@ async function afterFailing(
   if (back < 0 || counted(step.id) > fail.rounds) return failed;
   return { walk: "on", at: back, input: { report, round: 1 } };
 }
+
+const isAgent = (step: PlacedStep) => step.who === "agent";

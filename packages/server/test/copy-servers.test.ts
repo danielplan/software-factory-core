@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -8,6 +8,8 @@ import type { Part } from "@software-factory/core";
 
 import {
   onOwnPorts,
+  ScreensDidNotStart,
+  withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
 
@@ -100,4 +102,72 @@ test("a copy without screens starts nothing", async () => {
     (s) => Promise.resolve(s),
   );
   assert.deepEqual(started, []);
+});
+
+// A product that stops at once, saying why on its way out.
+const crashing: Part = {
+  id: "web",
+  name: "Web",
+  area: "products",
+  does: "The shop people open.",
+  dependsOn: [],
+  run: [
+    process.execPath,
+    "-e",
+    "console.error('Error: ENOENT: no such file or directory, mkdir /data/db'); process.exit(1)",
+  ],
+  port: { fixed: 40_000 + (process.pid % 200) * 100 + 50 },
+  open: "/",
+  start: "button",
+};
+
+test("screens that do not start stop the step with the launcher's words and the start output, and the work does not run", async () => {
+  let worked = false;
+  await assert.rejects(
+    withScreens(
+      mkdtempSync(join(tmpdir(), "copy-servers-crash-")),
+      [crashing],
+      () => {},
+      () => {
+        worked = true;
+        return Promise.resolve("x");
+      },
+    ),
+    (error: unknown) =>
+      error instanceof ScreensDidNotStart &&
+      /\*\*Web\*\* did not answer/.test(error.message) &&
+      /ENOENT: no such file or directory, mkdir \/data\/db/.test(error.message),
+  );
+  assert.equal(worked, false);
+});
+
+test("a product that makes its folder inside {data} starts: the data folder is there", async () => {
+  const copy = mkdtempSync(join(tmpdir(), "copy-data-"));
+  const first = 40_000 + (process.pid % 200) * 100 + 10;
+  // Like an api's database: makes its own folder in "{data}", not "{data}".
+  const api: Part = {
+    ...web(first),
+    id: "api",
+    dependsOn: [],
+    run: [
+      process.execPath,
+      "-e",
+      `require('node:fs').mkdirSync(process.env.DB_FOLDER); ${SERVE}`,
+      String(first),
+    ],
+    port: { fixed: first },
+  };
+  const [part] = withCopyEnv(
+    [api],
+    [{ id: "api", copyEnv: { DB_FOLDER: "{data}/db" } }],
+    copy,
+  ) as [Part];
+  mkdirSync(join(copy, "factory"));
+  const answer = await withScreens(
+    join(copy, "factory"),
+    [part],
+    () => {},
+    (started) => Promise.resolve(started),
+  );
+  assert.equal(answer.length, 1);
 });

@@ -195,11 +195,7 @@ export class Jobs {
   ): Promise<boolean> {
     // The run before stopped only at opening the pull request, because
     // GitHub did not answer: nothing but that is done now.
-    const { passedBefore, opening } = await earlierRun(
-      this.options.runs,
-      card,
-      at,
-    );
+    const earlier = await earlierRun(this.options.runs, card, at);
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now())
       : null;
@@ -218,13 +214,13 @@ export class Jobs {
       },
       byHand: () => byHand(card, at, this.options.cards),
       now: () => this.now(),
-      passedBefore,
+      passedBefore: earlier.passedBefore,
       ...this.passedOn(),
-      ...(opening ? { description: opening.description } : {}),
+      ...(earlier.opening ? { description: earlier.opening.description } : {}),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
-      const walked = await this.walk(card, line, record, opening !== null);
+      const walked = await this.walk(card, line, record, earlier);
       if (walked === null) return false;
       record?.finish();
       if (walked.kind === "done" || walked.kind === "left")
@@ -248,12 +244,12 @@ export class Jobs {
     card: BoardCard,
     line: BuildLine,
     record: BuildRun | null,
-    opening: boolean,
+    earlier: Awaited<ReturnType<typeof earlierRun>>,
   ): Promise<Walked | null> {
     try {
       const flow = this.flow(card);
       return await walkLine(
-        opening ? openingOnly(flow) : flow,
+        earlier.opening ? openingOnly(flow) : flow,
         async (step, input) => {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
@@ -263,6 +259,7 @@ export class Jobs {
           record?.end(...recordedOf(outcome));
           return outcome;
         },
+        earlier.stoppedAt,
       );
     } catch (caught) {
       const error = pauseOf(caught, this.now());
