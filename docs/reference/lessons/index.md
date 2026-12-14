@@ -14,6 +14,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
+- [Size limits](size-limits.md): the three limits (files, pages, lines of
+  code), and moving parts out before adding.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner

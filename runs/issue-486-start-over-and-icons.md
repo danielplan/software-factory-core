@@ -130,3 +130,13 @@ Nothing.
 ### Later
 
 - Sprocket's dock nests a button in a button (hydration error on every page).
+
+## Knowledge base
+
+New lessons page `docs/reference/lessons/size-limits.md` (lint's 300 lines of
+code come before the size check's 400; a page over its limit may not grow),
+listed in the lessons index; one line added to `trying-kobble-in-a-copy.md`
+(a harness server and its process id). The feature pages were written with
+the build (`prototype-start-over.md`, `prototype-bigger.md`, `prototypes.md`).
+For the core: the two lessons hold for any company using the core's checks,
+and are written without a company's names.
