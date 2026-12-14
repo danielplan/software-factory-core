@@ -1,6 +1,7 @@
 {
   "send": "Invia",
   "steer": "Invia ora: entra nella risposta che sta scrivendo",
+  "waiting": "In attesa: il kobold la recepisce al suo prossimo passo",
   "stop": "Ferma",
   "toEnd": "Vai all'ultimo messaggio",
   "ask": {

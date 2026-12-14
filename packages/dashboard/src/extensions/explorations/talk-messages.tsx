@@ -18,6 +18,7 @@ import {
 } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
 import { stopWords } from "@/i18n/server-texts";
+import { waitingFrom } from "@/lib/waiting-words";
 
 import { AskWidget } from "./ask-widget";
 import { ExpertSaid } from "./expert/expert-said";
@@ -45,18 +46,26 @@ export function Messages({
 }>) {
   const { talk } = page;
   const anchor = useNewestOwnTurn(talk.messages);
+  // What waits to be taken in is shown under the answer being written.
+  const waitingAt = waitingFrom(talk.messages);
+  const turn = (message: Spoken, at: number) => (
+    <ChatTurn key={at} id={String(at)} mine={at === anchor}>
+      <Message message={message} page={page} onOwnWords={onOwnWords} />
+    </ChatTurn>
+  );
   return (
     <Chat>
-      {talk.messages.map((message, at) => (
-        <ChatTurn key={at} id={String(at)} mine={at === anchor}>
-          <Message message={message} page={page} onOwnWords={onOwnWords} />
-        </ChatTurn>
-      ))}
+      {talk.messages
+        .slice(0, waitingAt)
+        .map((message, at) => turn(message, at))}
       {talk.writing !== null && (
         <ChatTurn id="writing">
           <Writing talk={talk} />
         </ChatTurn>
       )}
+      {talk.messages
+        .slice(waitingAt)
+        .map((message, at) => turn(message, waitingAt + at))}
       {talk.after.map((message, at) => (
         <ChatTurn key={`after-${String(at)}`} id={`after-${String(at)}`}>
           <Message message={message} page={page} onOwnWords={onOwnWords} />
@@ -118,6 +127,7 @@ function Message({
     );
   return (
     <ChatMine
+      waiting={message.waiting}
       above={
         message.pictures && (
           <SentPictures

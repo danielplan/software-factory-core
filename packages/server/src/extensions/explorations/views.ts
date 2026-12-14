@@ -97,8 +97,13 @@ export type ExplorationPage = {
   canStartOver: boolean;
   // The other made-up data the prototype can show (ordinary day, first
   // visit, a busy week) and the one it shows now: the switch on its frame.
-  // None while no product names a world.
+  // Only for a product that changes with them: `kind` says how ("world": the
+  // exploration's shared made-up world, which `current` names; "own": each
+  // prototype starts again through the project's reset command, and its run
+  // says the situation it is in); none (no switch) while the product uses
+  // none.
   situations: {
+    kind: "world" | "own" | null;
     names: { key: string; name: string; about: string }[];
     current: string | null;
   };

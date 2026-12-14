@@ -10,67 +10,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { KobbleStore, type World } from "@software-factory/core";
+import { type World } from "@software-factory/core";
 
 import { checkRecordsHere } from "../src/check-command.ts";
 import type { ExplorationPage } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
-import { pretendClaude } from "./pretend-claude.ts";
-import { kobbleStage } from "./stage.ts";
+import { ACME, worldFactory } from "./world-factory.ts";
 
 // The made-up world an exploration's prototypes share: its address for
 // the prototypes (from other ports of this computer), the kobold's world
 // tools, the world a prototype is started in and told about, and the
 // products' own check of their situations.
-
-const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
-
-type Turn = Parameters<typeof pretendClaude>[0][number];
-
-// A factory with Acme's records and its Orders service, whose world is
-// three situations; its prototypes write where the world answers.
-async function worldFactory(turns: Turn[] = []) {
-  const pretend = pretendClaude(turns);
-  // With Kobble's own extensions, Explorations among them.
-  const staged = await kobbleStage(pretend.claude);
-  const root = staged.session.createCompany({ name: "Acme", about: "" });
-  cpSync(join(ACME, "factory", "kobble"), join(root, "kobble"), {
-    recursive: true,
-  });
-  cpSync(join(ACME, "orders"), join(staged.project, "orders"), {
-    recursive: true,
-  });
-  const company = JSON.parse(
-    readFileSync(join(root, "factory.json"), "utf8"),
-  ) as Record<string, unknown>;
-  writeFileSync(
-    join(root, "factory.json"),
-    JSON.stringify({
-      ...company,
-      products: ["orders"],
-      // It says it runs at the factory's own address, which answers: an
-      // address nothing answers at kept the check before "ready" waiting a
-      // minute, and the test ran out of time under coverage.
-      prototype: {
-        start: `sh -c 'echo "$FACTORY_WORLD_URL" > world.txt; echo FACTORY_URL=${staged.base}'`,
-      },
-    }),
-  );
-  const world = (id: string, init?: RequestInit) =>
-    fetch(`${staged.base}/api/kobble/world/${id}`, init);
-  const close = () => {
-    staged.session.close();
-    staged.server.close();
-  };
-  return {
-    ...staged,
-    ...pretend,
-    root,
-    store: new KobbleStore(root),
-    world,
-    close,
-  };
-}
 
 const LOCAL = { origin: "http://localhost:5301" };
 
@@ -292,6 +242,7 @@ test("the prototype's frame offers the situations by name, and one click starts 
         await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
       ).json()) as ExplorationPage;
     const before = (await page()).situations;
+    assert.equal(before.kind, "world");
     assert.deepEqual(
       before.names.map((one) => one.key).sort((a, b) => a.localeCompare(b)),
       ["everyday", "first-visit", "monthly-buyers"],

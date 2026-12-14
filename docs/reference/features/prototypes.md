@@ -295,7 +295,7 @@ on the board has a **Situation** row with the product's situations by name
 (an ordinary day, a first visit, a busy week), shown when a product names
 more than one (`situations` on the exploration page, `POST
 /api/kobble/explorations/situation`). The prototypes ask for the world
-every few seconds, so every open one shows the new data soon. The example company's Orders service has three situations.
+every few seconds, so every open one shows the new data soon. No world, no switch ([situations](prototype-start-over.md)).
 
 ## Rules that must hold
 

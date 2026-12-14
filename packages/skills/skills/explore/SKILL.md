@@ -27,6 +27,12 @@ Doodle builds a version itself, in the chat, with its `prototype` tool: the guid
 
 ## The made-up world
 
+A product without a `world` has no world to share and no situation switch,
+unless its factory names `situations` for its prototype (`prototype.situations` in `factory/factory.json`):
+then the board's switch runs the reset command with `FACTORY_SITUATION=<key>`,
+and the prototype's own demo makes its data for that situation.
+Without either, a prototype shows other states with its own `?state=`.
+
 When a product names a made-up world (its `world` in `product.json`: a folder of situations, `<key>.json` with `name`, `about`, `clock`, `signed_in` and `tables`), the prototypes of an exploration share one live world instead of each keeping its own made-up data. The start command is told where it is, `FACTORY_WORLD_URL`:
 
 - `GET` it for `{situation, version, signed_in, tables}`, and again every few seconds, so a change in another tab or device shows;

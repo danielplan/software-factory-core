@@ -130,6 +130,8 @@ const versionRunSchema = z.object({
   phoneLink: z
     .object({ shows: z.string().nullable(), phones: z.array(z.string()) })
     .optional(),
+  // The situation it runs in, when its project names situations.
+  situation: z.string().optional(),
   activity: z.string().nullable(),
   doing: z.enum(DOING_KINDS).nullable(),
   since: z.string().nullable(),
@@ -165,7 +167,8 @@ const saidSchema = z.object({
 
 // The conversation with the kobold, and Doodle.
 const talkSchema = z.object({
-  messages: z.array(saidSchema),
+  // The person's words are marked while the kobold has not taken them in.
+  messages: z.array(saidSchema.extend({ waiting: z.literal(true).optional() })),
   writing: z.string().nullable(),
   after: z.array(saidSchema),
   doing: z.enum(DOING_KINDS).nullable(),
@@ -196,6 +199,7 @@ export const explorationPageSchema = z.object({
   canRun: z.boolean(),
   canStartOver: z.boolean(),
   situations: z.object({
+    kind: z.enum(["world", "own"]).nullable(),
     names: z.array(
       z.object({ key: z.string(), name: z.string(), about: z.string() }),
     ),

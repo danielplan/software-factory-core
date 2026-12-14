@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
 import { Situations } from "./prototype-situations";
+import { situationOf } from "./situation-view";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
@@ -95,8 +96,9 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       </ScreenContext>
       <Situations
         situations={page.situations}
+        current={situationOf(page.situations, run)}
         onPick={(situation) => {
-          void act("situation", { situation });
+          void act("situation", { key: thing.key, situation });
         }}
       />
       <States states={thing.states ?? []} shown={state} onPick={setState} />

@@ -18,10 +18,17 @@ import {
 import { SentPictures } from "@/components/chat-pictures";
 import { Markdown } from "@/components/markdown";
 import { partsOf, proposalsIn } from "@/lib/persona-proposal";
+import { waitingFrom } from "@/lib/waiting-words";
 
 import { PersonaCard } from "./persona-card";
 
-export type Said = { mine: boolean; text: string; pictures?: string[] };
+export type Said = {
+  mine: boolean;
+  text: string;
+  pictures?: string[];
+  // Said while Sprocket worked and not taken in yet.
+  waiting?: boolean;
+};
 
 // Where the page gets a picture put in Sprocket's chat.
 const pictureAddress = (name: string) =>
@@ -54,32 +61,36 @@ export function Messages({
   const proposing = messages.findLastIndex(
     (message) => !message.mine && proposalsIn(message.text).length > 0,
   );
+  // What waits to be taken in is shown under the answer being written.
+  const waitingAt = waitingFrom(messages);
+  const turn = (message: Said, at: number) => (
+    <ChatTurn key={at} id={String(at)} mine={message.mine}>
+      {message.mine ? (
+        <ChatMine
+          waiting={message.waiting}
+          above={
+            message.pictures && (
+              <SentPictures
+                pictures={message.pictures}
+                address={pictureAddress}
+              />
+            )
+          }
+        >
+          {message.text.trim() ? message.text : null}
+        </ChatMine>
+      ) : (
+        <SprocketSaid
+          text={message.text}
+          onSay={at === proposing && writing == null ? onSay : undefined}
+          onChange={focusAnswer}
+        />
+      )}
+    </ChatTurn>
+  );
   return (
     <Chat>
-      {messages.map((message, at) => (
-        <ChatTurn key={at} id={String(at)} mine={message.mine}>
-          {message.mine ? (
-            <ChatMine
-              above={
-                message.pictures && (
-                  <SentPictures
-                    pictures={message.pictures}
-                    address={pictureAddress}
-                  />
-                )
-              }
-            >
-              {message.text.trim() ? message.text : null}
-            </ChatMine>
-          ) : (
-            <SprocketSaid
-              text={message.text}
-              onSay={at === proposing && writing == null ? onSay : undefined}
-              onChange={focusAnswer}
-            />
-          )}
-        </ChatTurn>
-      ))}
+      {messages.slice(0, waitingAt).map((message, at) => turn(message, at))}
       {writing != null && (
         <ChatTurn id="writing">
           {writing ? (
@@ -91,6 +102,9 @@ export function Messages({
           )}
         </ChatTurn>
       )}
+      {messages
+        .slice(waitingAt)
+        .map((message, at) => turn(message, waitingAt + at))}
     </Chat>
   );
 }

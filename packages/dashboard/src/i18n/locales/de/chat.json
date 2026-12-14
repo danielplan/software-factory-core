@@ -1,6 +1,7 @@
 {
   "send": "Senden",
   "steer": "Jetzt senden: fließt in die Antwort ein, die gerade entsteht",
+  "waiting": "Wartet: der Kobold nimmt es bei seinem nächsten Schritt auf",
   "stop": "Stopp",
   "toEnd": "Zur neuesten Nachricht",
   "ask": {

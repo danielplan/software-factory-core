@@ -19,30 +19,20 @@ import {
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { Refused } from "../refused.ts";
+import { draw, type Drawing, EMPTY, mapText } from "./map.ts";
+import { KeptSteps } from "./kept-steps.ts";
 import {
-  draw,
-  type Drawing,
-  EMPTY,
-  mapText,
-  move,
-  removeCard,
-  writeCard,
-} from "./map.ts";
-import { KeptSteps, SHOWN, toolOf } from "./kept-steps.ts";
+  changedMap,
+  placed,
+  plain,
+  problemOf,
+  unmarked,
+} from "./talk-parts.ts";
 import type { TurnRights } from "./turn-rights.ts";
 
 export type { TurnRights };
+export { problemOf };
 import { COACH_HEADER } from "./setup-tools.ts";
-
-// The coach's own tools, in plain words for the owner.
-const TOOL_LINES: Record<string, string> = {
-  draw: "Drawing on the map",
-  board: "Changing the board",
-  configure: "Setting up the factory",
-  list_personas: "Looking at the personas",
-  add_persona: "Adding the persona",
-  add_exploration: "Adding the exploration",
-};
 
 // How far a turn got, from what Claude Code reported: it starts reading what
 // it was given (0), goes on to learn how the product works when it reports
@@ -67,6 +57,9 @@ export class Talk {
   // Words said while the coach answered that could not go into its turn:
   // answered right after it, with the turn's rights.
   private waiting: string[] = [];
+  // The owner's words told to Claude Code in the turn, not taken in yet: in
+  // `messages`, marked waiting, until it says it took them in.
+  private told: CoachMessage[] = [];
   // What other members said while the coach answered: shown after its
   // answer, and kept after it once the turn is over.
   after: CoachMessage[] = [];
@@ -177,19 +170,25 @@ export class Talk {
 
   // The owner's words, shown as said. While the coach answers they steer
   // it: they go into its turn (or, when that cannot be, are answered right
-  // after it), and null says there is no new turn to start. `more` is added
-  // for the coach only (what they attached). Pictures stay with their
-  // message; with them, the words may be left out.
+  // after it), and null says there is no new turn to start. Until the coach
+  // takes them in (`takenIn`) they wait, marked, under its answer. `more`
+  // is added for the coach only (what they attached). Pictures stay with
+  // their message; with them, the words may be left out.
   heard(text: string, more = "", pictures: string[] = []): string | null {
     const said = text.trim();
     if (!said && pictures.length === 0)
       throw new Refused("Say something first.");
     const message: CoachMessage = { from: "owner", text: said };
     if (pictures.length > 0) message.pictures = pictures;
+    if (!this.working) {
+      this.messages = [...this.messages, message];
+      return said;
+    }
+    message.waiting = true;
     this.messages = [...this.messages, message];
-    if (!this.working) return said;
     const steer = `${said}${more}`;
-    if (!this.claude.tell?.(this.conversation, steer)) this.waiting.push(steer);
+    if (this.claude.tell?.(this.conversation, steer)) this.told.push(message);
+    else this.waiting.push(steer);
     this.changed();
     return null;
   }
@@ -210,6 +209,7 @@ export class Talk {
     if (!this.working) return false;
     this.stopping = true;
     this.waiting = [];
+    this.told = [];
     if (this.claude.interrupt?.(this.conversation)) return true;
     this.stopping = false;
     return false;
@@ -222,6 +222,8 @@ export class Talk {
     spokenIn: string | undefined,
     rights: TurnRights,
   ): Promise<boolean> {
+    // What waited for this turn is answered in it.
+    this.messages = this.messages.map(unmarked);
     this.writing = "";
     this.activity = null;
     this.doing = "start";
@@ -245,11 +247,10 @@ export class Talk {
     const soFar = this.soFar();
     if (result.refused) this.onRefused?.(result.refused);
     this.keepConversation(result.ok, stopped);
-    const reply = (
-      stopped ? soFar : (this.kept?.answer(result.text) ?? result.text)
-    ).trim();
-    if ((result.ok || stopped) && reply)
-      this.messages = [...this.messages, { from: "coach", text: reply }];
+    const reply = this.replyOf(result, stopped, soFar);
+    if (reply)
+      this.messages = placed(this.messages, { from: "coach", text: reply });
+    this.settleWaiting(stopped);
     this.messages = [...this.messages, ...this.after];
     this.after = [];
     if (!result.ok && !stopped)
@@ -257,6 +258,44 @@ export class Talk {
     this.writing = null;
     this.activity = null;
     this.doing = null;
+    this.changed();
+  }
+
+  // What the turn's answer was, to keep: nothing when it failed.
+  private replyOf(
+    result: ClaudeResult,
+    stopped: boolean,
+    soFar: string,
+  ): string {
+    if (!result.ok && !stopped) return "";
+    const latest = result.latest ?? result.text;
+    return (stopped ? soFar : (this.kept?.answer(latest) ?? latest)).trim();
+  }
+
+  // The owner's words told to Claude Code that it never reported taking in
+  // were answered in its result, without a word of when; stopped, nothing
+  // said meanwhile is answered. Neither waits any more.
+  private settleWaiting(stopped: boolean): void {
+    const told = new Set(this.told);
+    this.messages = this.messages.map((m) =>
+      told.has(m) || stopped ? unmarked(m) : m,
+    );
+    this.told = [];
+  }
+
+  // Claude Code took in the first `count` of the words told: what the coach
+  // wrote before is its answer so far, then the words, then what follows.
+  private takenIn(count: number): void {
+    const taken = this.told.splice(0, count);
+    if (taken.length === 0) return;
+    const before = this.soFar().trim();
+    this.messages = placed(
+      this.messages.filter((m) => !taken.includes(m)),
+      ...(before ? [{ from: "coach" as const, text: before }] : []),
+      ...taken.map(unmarked),
+    );
+    this.writing = "";
+    this.kept?.start();
     this.changed();
   }
 
@@ -325,6 +364,9 @@ export class Talk {
         this.writing = this.kept?.wrote(reply) ?? reply;
         this.changed();
       },
+      onTakenIn: (count: number) => {
+        this.takenIn(count);
+      },
       onActivity: (line: string) => {
         const kind = doingOf(line);
         if (kind) {
@@ -339,43 +381,4 @@ export class Talk {
       },
     };
   }
-}
-
-// A line of what Claude Code does, as the owner sees it; null to skip.
-function plain(line: string): string | null {
-  const tool = toolOf(line);
-  if (tool) return TOOL_LINES[tool] ?? null;
-  return SHOWN.test(line) ? line : null;
-}
-
-// Why Claude Code could not answer, in words the owner can act on.
-export function problemOf(error: string, who = "The coach"): string {
-  if (/ENOENT/.test(error))
-    return "Claude Code is not on this computer. Install it from claude.com/code and sign in, then try again.";
-  if (/log ?in|auth|credential/i.test(error))
-    return "Claude Code is not signed in. Run claude once in a terminal to sign in, then try again.";
-  return `${who} stopped: ${error || "no reason given"}. Try again.`;
-}
-
-// The map after the owner's own change.
-function changedMap(map: Draft, change: ChangeDraft): Draft {
-  if ("move" in change) return move(map, change.move);
-  if ("remove" in change) return removeCard(map, change.remove);
-  if ("edit" in change) {
-    const card = map.cards.find((c) => c.id === change.edit.id);
-    if (!card) throw new Refused("There is no such card.");
-    return writeCard(map, {
-      ...card,
-      title: change.edit.title ?? card.title,
-      text: change.edit.text ?? card.text,
-      confirmed: true,
-    }).draft;
-  }
-  return writeCard(map, {
-    area: change.add.area,
-    title: change.add.title,
-    ...(change.add.text ? { text: change.add.text } : {}),
-    icon: "person",
-    confirmed: true,
-  }).draft;
 }

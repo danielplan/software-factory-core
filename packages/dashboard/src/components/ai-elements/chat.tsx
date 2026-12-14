@@ -72,12 +72,17 @@ export function ChatTurn({
 // The person's own words: a soft bubble at the right.
 export function ChatMine({
   above,
+  waiting = false,
   children,
 }: Readonly<{
   // What goes above the bubble (pictures sent with the words).
   above?: ReactNode;
+  // Said while the kobold worked and not taken in yet: a quiet mark under
+  // the bubble says so.
+  waiting?: boolean;
   children?: ReactNode;
 }>) {
+  const t = useTranslation().t;
   return (
     <Message align="end" className="text-[13px] motion-safe:animate-rise">
       <MessageContent className="gap-1.5">
@@ -88,6 +93,11 @@ export function ChatMine({
               {children}
             </BubbleContent>
           </Bubble>
+        )}
+        {waiting && (
+          <span className="self-end text-xs text-muted-foreground">
+            {t("chat.waiting")}
+          </span>
         )}
       </MessageContent>
     </Message>

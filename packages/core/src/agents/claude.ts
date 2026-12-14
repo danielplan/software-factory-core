@@ -58,6 +58,9 @@ export type RunOptions = {
   once?: boolean;
   // The reply so far, while it is being written.
   onText?: (text: string) => void;
+  // Words told in the turn (`tell`) were taken in, `count` of them: what
+  // was written before is complete, the reply from here on follows them.
+  onTakenIn?: (count: number) => void;
   timeLimitMs?: number;
   // A model other than the account's default, for example "sonnet".
   model?: string;

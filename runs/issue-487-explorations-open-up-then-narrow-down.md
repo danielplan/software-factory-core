@@ -173,3 +173,17 @@ the build.
 
 Suggestion for the factory core: none; this is all about Kobble's own
 explorations.
+
+## Merge of main
+
+One clash, in `exploration-coach.md`: main rewrote "The made-up world" (only
+when the turn's "Situations:" note says there is one) where this card had
+trimmed the same paragraph. Main's paragraph is kept whole; the card's trim of
+it is dropped. To stay at main's length (1,392 words) two small things went
+instead: the "(how known apps do it)" aside and the "Few things on the board"
+sentence. The guide's test and the related server and dashboard tests pass.
+
+### Later
+
+- `docs/reference/lessons/doodles-guide-and-tools.md` is now 1,202 words (main's
+  lessons plus this card's): a candidate to split by topic.

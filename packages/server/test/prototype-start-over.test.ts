@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +13,7 @@ import { test } from "node:test";
 
 import { KobbleStore, readCompany, saveCompany } from "@software-factory/core";
 
+import { ownSituations } from "../src/prototypes/own-situations.ts";
 import { versionCopy } from "../src/prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../src/prototypes/mode.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
@@ -25,7 +27,7 @@ const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
 // A page on a free port, said by its FACTORY_URL line.
 const SERVER = `node -e "const s=require('http').createServer((q,r)=>r.end('ok')).listen(0,'127.0.0.1',()=>console.log('FACTORY_URL=http://127.0.0.1:'+s.address().port))"`;
 
-function project(prototype: Record<string, string>) {
+function project(prototype: Record<string, unknown>) {
   const parent = mkdtempSync(join(tmpdir(), "over-"));
   const folder = join(parent, "shop");
   const root = join(folder, "factory");
@@ -155,5 +157,69 @@ test("the board's Start over button restarts it, and the page says whether it ca
     }
   } finally {
     await factory.close();
+  }
+});
+
+// Situations of the project's own demo (prototype.situations): switching one
+// runs the reset command told the situation (FACTORY_SITUATION).
+
+const SITUATIONS = [
+  { key: "first-visit", name: "A first visit" },
+  { key: "busy-week", name: "A busy week" },
+];
+
+// A command that writes the situation it was told, then serves a page.
+const writing = (file: string) =>
+  `echo "$FACTORY_SITUATION" > ${file} && ${SERVER}`;
+
+test("a prototype starts in the first situation, and switching runs the reset command told the new one", async () => {
+  const mode = modeOf(
+    project({
+      start: writing("started.txt"),
+      reset: writing("reset.txt"),
+      situations: SITUATIONS,
+    }),
+  );
+  try {
+    assert.deepEqual(ownSituations(mode.options.root), SITUATIONS);
+    assert.equal(mode.situationOf("X-1", "A"), "first-visit");
+    await mode.start("X-1", "A");
+    assert.equal((await settled(mode)).state, "running");
+    const folder = mode.copyOf("X-1", "A").folder;
+    const told = (file: string) =>
+      readFileSync(join(folder, file), "utf8").trim();
+    assert.equal(told("started.txt"), "first-visit");
+
+    const during = await mode.switchTo("X-1", "A", "busy-week");
+    assert.equal(during.state, "starting");
+    assert.equal((await settled(mode)).state, "running");
+    assert.equal(told("reset.txt"), "busy-week");
+    assert.equal(mode.runOf("X-1", "A").situation, "busy-week");
+    // Starting over keeps the situation it is in.
+    await mode.startOver("X-1", "A");
+    assert.equal((await settled(mode)).state, "running");
+    assert.equal(told("reset.txt"), "busy-week");
+  } finally {
+    mode.close();
+  }
+});
+
+test("a situation nobody named is refused, and a project naming none has none", async () => {
+  const mode = modeOf(project({ reset: SERVER, situations: SITUATIONS }));
+  const none = modeOf(project({ reset: SERVER }));
+  try {
+    await assert.rejects(
+      mode.switchTo("X-1", "A", "holidays"),
+      /There is no situation holidays\. The situations: first-visit, busy-week/,
+    );
+    assert.deepEqual(ownSituations(none.options.root), []);
+    assert.equal(none.situationOf("X-1", "A"), null);
+    await assert.rejects(
+      none.switchTo("X-1", "A", "first-visit"),
+      /has no situations/,
+    );
+  } finally {
+    mode.close();
+    none.close();
   }
 });

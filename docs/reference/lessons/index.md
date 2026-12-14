@@ -18,6 +18,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   code), and moving parts out before adding.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [Steering a kobold](steering-a-kobold.md): when words told to a turn count as
+  taken in, and what a turn's text is after they were.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's

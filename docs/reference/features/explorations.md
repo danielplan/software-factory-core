@@ -94,8 +94,8 @@ person's link is (below).
 
 People move things, ask the Expert from a card (**Get Expert opinion**), choose an option, add pictures
 and click things to attach them to what they type next; Doodle hears what
-they did with their next words. Words sent while it answers join that
-answer, and **Stop** ends it.
+they did with their next words. Words sent while it answers join it ([steering](steering.md));
+**Stop** ends it.
 
 ### The team's own things
 

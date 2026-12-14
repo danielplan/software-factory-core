@@ -19,6 +19,7 @@ import {
 } from "@software-factory/core";
 
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import { ownSituations } from "../../prototypes/own-situations.ts";
 
 type Options = {
   // The factory's folder: its products name their worlds.
@@ -47,12 +48,39 @@ export class ExplorationWorlds {
     return this.situations.names();
   }
 
+  // How the product changes with a situation: "own" when the project names
+  // situations for its prototype's own demo (`prototype.situations`: each
+  // prototype starts again through its reset command), "world" when a
+  // product has a world folder (the exploration's shared made-up world),
+  // none when it uses none: then there is nothing to switch, and the board
+  // shows no switch. The project's own situations come first: a team that
+  // names them says the prototype reads them.
+  kind(): "own" | "world" | null {
+    if (ownSituations(this.options.root).length > 0) return "own";
+    return this.offered() ? "world" : null;
+  }
+
   // The made-up data a prototype can show, in one click: the situations by
-  // name and the one it shows now. None while no product has a world.
-  situationsOf(id: string): { names: SituationName[]; current: string | null } {
+  // name and the one it shows now (for "own", the first: each prototype
+  // keeps its own, on its run). None while the product uses none.
+  situationsOf(id: string): {
+    kind: "own" | "world" | null;
+    names: { key: string; name: string; about: string }[];
+    current: string | null;
+  } {
+    const kind = this.kind();
+    if (kind === "own") {
+      const names = ownSituations(this.options.root).map(({ key, name }) => ({
+        key,
+        name,
+        about: "",
+      }));
+      return { kind, names, current: names[0]?.key ?? null };
+    }
+    if (kind === null) return { kind, names: [], current: null };
     const names = this.names();
     const current = this.options.store().world(id)?.situation;
-    return { names, current: current ?? names[0]?.key ?? null };
+    return { kind, names, current: current ?? names[0]?.key ?? null };
   }
 
   // The world now; the first situation's the first time.

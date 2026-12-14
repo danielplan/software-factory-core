@@ -10,6 +10,8 @@ const messageSchema = z.object({
   from: z.enum(["kobold", "you"]),
   text: z.string(),
   pictures: z.array(z.string()).optional(),
+  // The person's words, while the kobold has not taken them in.
+  waiting: z.literal(true).optional(),
 });
 
 export const supportViewSchema = z.object({

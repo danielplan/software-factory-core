@@ -27,6 +27,10 @@ export type VersionRun = {
   // The phones that follow the board now (opened from one of these
   // addresses), and the variant they show; none while no phone does.
   phoneLink?: { shows: string | null; phones: string[] };
+  // The situation it runs in, when the project names situations for its
+  // prototype (`prototype.situations`): the key its reset command was last
+  // told in FACTORY_SITUATION; none before one was picked or without any.
+  situation?: string;
   // What the kobold is doing while it makes it, in a few words (for the
   // kobold who talks with the team), the kind of that action (for the page,
   // which words it), and since when it makes it.

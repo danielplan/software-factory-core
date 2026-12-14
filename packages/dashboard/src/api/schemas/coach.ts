@@ -50,6 +50,8 @@ export const draftSchema = z.object({
 export const coachMessageSchema = z.object({
   from: z.enum(["coach", "owner"]),
   text: z.string(),
+  // The owner's words, while the coach has not taken them in.
+  waiting: z.literal(true).optional(),
 }) satisfies z.ZodType<ServedMessage>;
 
 export const coachViewSchema = z.object({

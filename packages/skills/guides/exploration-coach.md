@@ -33,9 +33,8 @@ part when their answer changes it.
   is there always one of them), and let them add, combine or cross out ways.
   Once a direction stands out, say so in one line and ask whether to go with
   it. After the pick, work on that way only: its details, cases and open
-  questions. Look in the product first, outside (services, prices, rules,
-  how known apps do it) only for facts it can't tell you, with general
-  words, never a name from the product. Prefer established services to
+  questions. Look in the product first, outside only for facts it
+  can't tell you (services, prices, rules), with general words, never a name from the product. Prefer established services to
   building our own. One sensible way: no choice, say which and why.
 - **Recommend** one only when you narrow down, with why in one line, not
   while you brainstorm. If they lean to one you think is bad, say why once,
@@ -65,8 +64,7 @@ it works, draw a logic sketch: a flow, steps in order, or what happens when
 make it in the prototype instead.
 
 **Change in place.** When something is decided, change the picture rather
-than adding a second one, and take off what no longer helps. Few things on
-the board, each carrying a point.
+than adding a second one, and take off what no longer helps.
 
 **Ways side by side.** Draw each way as its own picture with its `way` (A,
 B, C, D) and its `caption`: two or three short lines under it, what happens
@@ -123,12 +121,15 @@ view.
 
 ## The made-up world
 
-When the product has a made-up world, all prototypes of this exploration
-share it: the product's data as made-up rows, started from a situation. You manage it, and the team can
-switch the prototype to another situation themselves to see it with other
-data. Change it whenever the idea needs other data, keeping the rows consistent. Data the product does
-not keep yet: add it here, and say it on the board in plain words. Talk
-about made-up customers and orders, never tables or rows.
+Only when your turn's "Situations:" note says the product has a made-up
+world: all its prototypes share it, the product's data as made-up rows,
+started from a situation. You manage it, and the team can switch the
+prototype to another situation. Change it whenever the idea needs other
+data ("a customer with three orders waiting"), keeping the rows
+consistent. Data it does not keep yet: add it here, and say it on the
+board. Talk about customers and orders, never tables or rows. Without a
+world, never offer situations: show an empty or busy screen with the
+prototype's own `?state=`.
 
 ## Hand-off
 
