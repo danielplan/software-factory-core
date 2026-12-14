@@ -1,11 +1,11 @@
 // Signals: what the live app reported, typed by where it came from (bug,
 // feature request, feedback). The new ones as a plain list that Sieve can
 // go through (sieve-view.tsx). A signal's own address (/signals/<id>) shows
-// the list with the one picked beside it, with Fix, Explore (or Add to an exploration it is already about) and
-// Dismiss. A handled signal leaves the list; it stays on
-// its persona and, once explored, on its exploration. The header says when
-// the live app was last read, with Sync now. On a phone the list and the
-// picked signal are two screens, with a link back to the list.
+// the list with the one picked beside it, with Fix, Explore (or Add to an
+// exploration it is already about) and Dismiss. A handled signal leaves the
+// list; it stays on its persona and, once explored, on its exploration. The
+// header says when the live app was last read, with Sync now. On a phone the
+// list and the picked signal are two screens, with a link back to the list.
 
 import { Link, useNavigate } from "react-router";
 import { ChevronLeft, Plus } from "lucide-react";

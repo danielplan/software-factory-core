@@ -30,3 +30,14 @@ Not looked at in the browser by me (the factory's check-feature does).
 ## Left
 
 `POST /api/feedback/persona` stays on the server, now unused by the page.
+
+## Refactor review
+
+Reviewed the diff against the card: nothing left that reads or writes the
+removed pieces (knip, tsc, eslint clean), `Listed`/`isSent` and the `above`
+prop went with them, and no new abstraction was needed. Only change: the
+header comment of `signals-page.tsx` was re-wrapped after the edit.
+
+## Later
+
+`POST /api/feedback/persona` (server) has no caller in the page any more.
