@@ -34,3 +34,49 @@ whether it fits every business.
 
 - The guide tests pass. Not checked here: the card's own check (a live
   exploration whose screen shows suggestions, with two situations).
+
+## Result
+
+Checked by a second conversation that did not build it.
+
+**What was built:** two guide edits (Doodle's prototype guide, the Expert's
+Product step 1), a test for each, and a line in `docs/reference/kobolds.md`.
+Both guides are one word shorter than on main (475 and 1,532), as the card asks.
+
+**How to try it:** open an exploration whose screen shows suggestions or
+examples (for instance a chat's empty state). Doodle's board should show a
+small logic sketch beside the screen (source, rule, what shows when it
+doesn't fit), the prototype should take the content from the made-up data or
+setup (two `?state=` situations showing different suggestions), and the
+Expert should ask "where does this come from" and whether it fits every
+business if it finds fixed text.
+
+**Journeys**
+
+- Read the card, the run file and the diff against main: the two guide edits
+  match the plan's steps 1 and 2; the made-up world's section is untouched.
+- Guide tests (`exploration-guide.test.ts`) run: 9 of 9 pass; word counts
+  475 and 1,532, both within the limits; Prettier and `check:docs` pass.
+- Opened Kobble's page (Home and Explorations) in the running copy: they load
+  and show their content, nothing around the change broke
+  (`factory/runs/issue-497-home.png`, `factory/runs/issue-497-explorations.png`).
+
+**Not checked:** the card's own check, a live exploration where Doodle and
+the Expert (AI) read the new text. Those need an AI service this copy does not
+have and no stand-in exists; what a model does with the wording was not seen.
+The builder trimmed some other sentences in both guides to stay within the
+word counts (for example the Expert's "How clean the code is gets checked when
+the feature is built" line, and Doodle's example line for a stuck message); the
+trims keep each rule, but the owner may want to look at them in the pull request.
+
+**Fixed while checking**
+
+- `docs/reference/kobolds.md`: the new sentence sat between Doodle's text and
+  "It thinks first…", so "It" read as the content. Reworded it and moved the
+  Expert's part into the Expert's bullet.
+
+**Later**
+
+- The console shows two errors on every page, "In HTML, <button> cannot be a
+  descendant of <button>" (a hydration warning in the Home/page shell); not
+  from this branch, which changes no dashboard code.
