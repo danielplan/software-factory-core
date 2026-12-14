@@ -47,7 +47,38 @@ the browser for each state of the pages.
 
 ### Decisions made while building
 
-(none yet)
+- Interviews keep Sieve's `summary` on the signal; cards and the builder's plan
+  use the summary and "from an interview" (`cardWords`, `cardSource` in
+  `fix-plan.ts`), never the quote, name or interview title.
+- Reading an interview has its own guide (`read-interview.md`), as
+  `sorter.md` was at its word limit.
+- Setup can install ffmpeg and Whisper (`installables.ts`); the model
+  (large-v3-turbo) downloads once on the first recording.
+- The Add popup has tiles for audio, video, document and message. A
+  screenshot tile is not built (needs image reading; later).
+- `?state=` is not built as a URL switch: the states show from the data
+  (no signals, interview being read, nothing found, many groups).
+
+## Handoff (session 1)
+
+Done and committed: slices 1, 2, 3 (Planned; Later/Waiting go; Sieve model,
+interviews server pipeline, guides, interview card words, installables) and
+slice 4's code (Signals page: `source-chips.tsx`, `add-interview.tsx`,
+`interview-rows.tsx`, `thing-row.tsx`, `thing-open.tsx`, `use-thing-act.ts`).
+
+Next, in order: (a) check the Signals page in the browser (screenshots to
+`factory/runs/issue-535-<what>.png`); (b) card picture of the running
+prototype on Explorations (server screenshot each time the prototype
+changes; dashboard shows it instead of the board preview); (c) migration in
+`packages/server/src/upgrade/migrations.ts` + `CORE_VERSION` bump (next after
+0.15.35): waiting explorations to signals; (d) docs: `docs/reference/features/
+{signals,sieve,explorations,factory}.md`, a decision record (0085+) for one
+page per stage, local Whisper and Planned; commits say `Docs: later` and
+`npm run check:docs-follow` must pass; (e) record-learnings, final answer.
+
+Traps: pre-existing red items (not mine): `packages/core/src/index.ts`
+eslint max-lines (303), `packages/core/test/factory.test.ts` acme `start`,
+knip `RunState` in `prototypes/mode.ts`.
 
 ## Status
 
