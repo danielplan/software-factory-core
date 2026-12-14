@@ -171,6 +171,11 @@ test("a turn's screenshots go to the run's folder in its copy, by full path", ()
   // A ready way to take one and look at it (#400).
   assert.match(section, /`browser_take_screenshot` with `filename`/);
   assert.match(section, /with Read/);
+  // Any file the browser reads, a helper script too, is inside the copy: its
+  // scratch folder is named (#441).
+  const scratch = join(copy, "factory", "scratch");
+  assert.ok(section.includes(`\`${scratch}\``));
+  assert.match(section, /helper script/);
   // Only a turn with a browser hears it.
   assert.equal(withScreenshots("Task", copy, 7, null), "Task");
   assert.match(withScreenshots("Task", copy, 7, {}), /## Your screenshots/);
