@@ -82,9 +82,9 @@ place in the sidebar: it lives only in the chat, its face drawn there
   Content the product makes comes from made-up data, setup or AI, never
   fixed text. It thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).
-- **The Expert** reads and changes nothing: it looks read-only and posts at
-  most one point per moment; the team decides what happens to
-  it, and asks where content comes from. Teaching stays with Doodle
+- **The Expert** reads and changes nothing: it looks read-only and asks where
+  content comes from, and posts at most one point per moment; the team decides
+  what happens to it. Teaching stays with Doodle
   ([decision 0025](../decisions/0025-one-expert-in-the-group-chat.md)).
 - **Bolt** works in its own copies (`<project>-factory-copies/`), on the
   card's branch, and pushes only work whose checks pass
