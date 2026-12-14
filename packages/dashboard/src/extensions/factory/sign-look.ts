@@ -27,6 +27,27 @@ export const clock = (iso: string | null): string =>
         minute: "2-digit",
       });
 
+// Why a card pauses, from the server's reason: the same words the card's
+// comment uses. A pause written before the reason was kept has none.
+export type PauseReason = NonNullable<BuildSign["reason"]>;
+
+// "Paused: <reason> · carries on by itself at about 17:45", or without the
+// reason when the pause did not keep one.
+export function pauseLine(
+  pause: { reason: PauseReason | null; until: string | null },
+  t: TFunction,
+  time: (iso: string | null) => string = clock,
+): string {
+  if (pause.until === null) return t("factory.sign.paused");
+  const at = time(pause.until);
+  return pause.reason
+    ? t("factory.pause.line", {
+        reason: t(`factory.pause.reason.${pause.reason}`),
+        time: at,
+      })
+    : t("factory.pause.lineNoReason", { time: at });
+}
+
 export type SignWords = {
   tint: Tint;
   // The few words on the card: "Building · Checks", "Stuck" …
@@ -45,7 +66,11 @@ export function whereBuilt(sign: BuildSign, t: TFunction): string {
   return parts.length > 0 ? parts.join(" · ") : t("factory.sign.elsewhere");
 }
 
-function labelOf(sign: BuildSign, t: TFunction): string {
+function labelOf(
+  sign: BuildSign,
+  t: TFunction,
+  time: (iso: string | null) => string,
+): string {
   if (sign.state === "building" && sign.step) {
     const step = sign.session
       ? t("factory.sign.session", {
@@ -56,8 +81,7 @@ function labelOf(sign: BuildSign, t: TFunction): string {
       : sign.step;
     return t("factory.sign.buildingStep", { step });
   }
-  if (sign.state === "paused" && sign.until)
-    return t("factory.sign.pausedUntil", { time: clock(sign.until) });
+  if (sign.state === "paused") return pauseLine(sign, t, time);
   return t(`factory.sign.${sign.state}`);
 }
 
@@ -69,16 +93,23 @@ export function signWords(
   const where = whereBuilt(sign, t);
   return {
     tint: TINTS[sign.state],
-    label: labelOf(sign, t),
+    label: labelOf(sign, t, time),
     where,
-    why: t(`factory.sign.why.${sign.state}`, {
-      // In the middle of a sentence "This computer" reads as "this computer"
-      // ("auf diesem Computer" in German).
-      where: sign.here ? t("factory.sign.hereInSentence") : where,
-      step: sign.step ?? "",
-      since: time(sign.since),
-      last: time(sign.last),
-      until: time(sign.until),
-    }),
+    // A pause that says why has its own sentence.
+    why: t(
+      sign.state === "paused" && sign.reason
+        ? "factory.sign.why.pausedFor"
+        : `factory.sign.why.${sign.state}`,
+      {
+        // In the middle of a sentence "This computer" reads as "this computer"
+        // ("auf diesem Computer" in German).
+        where: sign.here ? t("factory.sign.hereInSentence") : where,
+        step: sign.step ?? "",
+        since: time(sign.since),
+        last: time(sign.last),
+        until: time(sign.until),
+        reason: sign.reason ? t(`factory.pause.reason.${sign.reason}`) : "",
+      },
+    ),
   };
 }

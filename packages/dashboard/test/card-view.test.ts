@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import {
+  controlsOf,
   noteLine,
   openAsk,
   type Place,
@@ -244,4 +245,36 @@ test("every status line and note line is written in all three languages", () => 
   for (const locale of LOCALES)
     for (const text of wordsOf(messagesIn(locale)))
       assert.doesNotMatch(text, /\{\{|^factory\./, `${locale}: ${text}`);
+});
+
+test("a paused card's line says why and when it carries on; with no reason, only when", () => {
+  const said = [factory("started"), factory("paused")];
+  const card = (reason: "github-slow" | null) => ({
+    place: "building" as const,
+    building: true,
+    planned: true,
+    said,
+    pause: { until: "2026-12-12T17:45:00Z", reason },
+  });
+  assert.match(
+    statusOf(card("github-slow"), en).words,
+    /^Paused: GitHub didn't answer in time · carries on by itself at about \d\d:\d\d( [AP]M)?$/,
+  );
+  assert.match(
+    statusOf(card(null), en).words,
+    /^Paused, carries on by itself at about \d\d:\d\d( [AP]M)?$/,
+  );
+  assert.equal(noteLine(said, 1, en), "Paused, it carries on by itself");
+});
+
+test("Carry on now shows only on a card that waits for a pause to end", () => {
+  const pause = { until: "2026-12-12T17:45:00Z", reason: null };
+  const said = [factory("started")];
+  assert.equal(controlsOf({ building: true, pause, said }), "paused");
+  assert.equal(controlsOf({ building: true, pause: null, said }), "running");
+  assert.equal(
+    controlsOf({ building: true, pause: null, said: [factory("held")] }),
+    "held",
+  );
+  assert.equal(controlsOf({ building: false, pause, said }), "none");
 });

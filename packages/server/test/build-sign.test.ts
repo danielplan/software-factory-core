@@ -187,6 +187,29 @@ test("held, paused, asking and stuck are read from the thread", () => {
   assert.equal(labelled?.state, "stuck");
 });
 
+test("a pause carries its reason and time; an old pause without a reason carries none", () => {
+  const until = new Date(NOW.getTime() + 3_600_000);
+  const signFor = (body: string) =>
+    signOf(card([started("A"), say(body, minutesAgo(10))]), {
+      me: "A",
+      now: NOW,
+    });
+  for (const reason of [
+    "usage-limit",
+    "github-slow",
+    "github-limit",
+  ] as const) {
+    const sign = signFor(pausedComment("Paused.", until, reason));
+    assert.equal(sign?.state, "paused");
+    assert.equal(sign.reason, reason);
+    assert.equal(sign.until, until.toISOString());
+  }
+  const old = signFor(pausedComment("Paused.", until));
+  assert.equal(old?.state, "paused");
+  assert.equal(old.reason, null);
+  assert.equal(old.until, until.toISOString());
+});
+
 test("the owner's word after a question is not 'asks' any more", () => {
   const answered = signOf(
     card([

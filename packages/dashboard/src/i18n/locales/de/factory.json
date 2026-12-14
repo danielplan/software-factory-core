@@ -131,7 +131,7 @@
     "fixed": "Die Prüfung beantwortet",
     "checksFailed": "Einige Prüfungen schlagen noch fehl",
     "outOfSessions": "Sitzungen aufgebraucht",
-    "paused": "Pausiert, Nutzungsgrenze",
+    "paused": "Pausiert, macht von selbst weiter",
     "replied": "Geantwortet",
     "didItWork": "Fragt, ob es geklappt hat",
     "byHand": "Von Hand bearbeitet",
@@ -225,7 +225,15 @@
     "pause": "Pausieren",
     "pausing": "Hält am nächsten sicheren Punkt an",
     "resume": "Fortsetzen",
-    "backToTodo": "Zurück in Zu erledigen"
+    "backToTodo": "Zurück in Zu erledigen",
+    "line": "Pausiert: {{reason}} · macht von selbst weiter gegen {{time}}",
+    "lineNoReason": "Pausiert, macht von selbst weiter gegen {{time}}",
+    "carryOn": "Jetzt weitermachen",
+    "reason": {
+      "usage-limit": "Claudes Nutzungslimit ist erreicht",
+      "github-slow": "GitHub hat nicht rechtzeitig geantwortet",
+      "github-limit": "Das Stundenlimit von GitHub ist aufgebraucht"
+    }
   },
   "sign": {
     "here": "Dieser Computer",
@@ -236,17 +244,17 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Fragt dich",
     "paused": "Pausiert",
-    "pausedUntil": "Pausiert bis {{time}}",
     "held": "Angehalten",
     "stuck": "Hängt",
     "no-sign": "Kein Lebenszeichen",
     "why": {
       "building": "Wird auf {{where}} gebaut, seit {{since}}. Letztes Lebenszeichen um {{last}}.",
       "asks": "Eine Frage wartet auf dich. Gebaut auf {{where}}, letztes Lebenszeichen um {{last}}.",
-      "paused": "Pausiert, das Nutzungslimit ist erreicht. Es geht von selbst weiter. Gebaut auf {{where}}.",
+      "paused": "Pausiert. Es geht von selbst weiter gegen {{until}}. Gebaut auf {{where}}.",
       "held": "Du hast sie pausiert, seit {{since}}. Setze sie fort, oder stelle sie zurück nach Zu erledigen. Gebaut auf {{where}}.",
       "stuck": "Der Builder ist stehen geblieben und braucht dich, seit {{since}}. Gebaut auf {{where}}.",
-      "no-sign": "Kein Lebenszeichen von {{where}} seit {{last}}: der Computer ist vielleicht aus oder im Ruhezustand."
+      "no-sign": "Kein Lebenszeichen von {{where}} seit {{last}}: der Computer ist vielleicht aus oder im Ruhezustand.",
+      "pausedFor": "Pausiert: {{reason}}. Es geht von selbst weiter gegen {{until}}. Gebaut auf {{where}}."
     }
   }
 }

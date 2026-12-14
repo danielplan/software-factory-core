@@ -5,6 +5,7 @@
 // older versions, as a time stamp ("Claude AI usage limit reached|1763491800").
 
 import { hiccup, OverLimit, overLimit, Slow } from "../../../refused.ts";
+import { type PauseReason, pausedComment } from "./protocol.ts";
 
 const LIMIT = /hit your [\w-]*\s?limit|usage limit reached|rate[_ ]limit/i;
 // "resets 7:50pm (Europe/Rome)", "resets 19:50", "resets 7pm".
@@ -120,23 +121,32 @@ export function clockOf(date: Date, zone?: string): string {
 // Claude's usage limit stopped a run: the job ends, and the card waits
 // until then, and so does every other card (onlyThisCard false). GitHub
 // too slow to answer pauses only its card. text says why, on the card;
-// why says it on the Factory page while every card waits.
+// why says it on the Factory page while every card waits; reason is the
+// same, kept in the card's note for the page to put in its own words.
 export class Paused extends Error {
   readonly until: Date;
   readonly text: string;
   readonly onlyThisCard: boolean;
   readonly why: string;
+  readonly reason: PauseReason;
   constructor(
     until: Date,
     text: string = pausedText(until),
     onlyThisCard = false,
     why = "Claude's usage limit is reached",
+    reason: PauseReason = "usage-limit",
   ) {
     super(`Paused until ${until.toISOString()}`);
     this.until = until;
     this.text = text;
     this.onlyThisCard = onlyThisCard;
     this.why = why;
+    this.reason = reason;
+  }
+
+  // The note on the card: why, and when it carries on by itself.
+  comment(): string {
+    return pausedComment(this.text, this.until, this.reason);
   }
 }
 
@@ -151,6 +161,8 @@ export function slowPause(now: Date): Paused {
     until,
     `Paused: GitHub didn't answer in time. The factory carries on with this card by itself at about ${clockOf(until)}; what is done so far is kept. Nothing to do; a comment here makes it try sooner.`,
     true,
+    "GitHub didn't answer in time",
+    "github-slow",
   );
 }
 
@@ -169,6 +181,7 @@ export function overLimitPause(until: Date | null, now: Date): Paused {
     `Paused: GitHub's hourly limit for this account is used up. The factory carries on with this card by itself at about ${clockOf(at)}; what is done so far is kept. Nothing to do.`,
     false,
     "GitHub's hourly limit for this account is used up",
+    "github-limit",
   );
 }
 
@@ -195,6 +208,26 @@ export function pausedText(until: Date): string {
 
 // Every card waits until then, and why (board-work.ts).
 export type Pause = { until: Date; why: string };
+
+// The wait every card shares while Claude's limit, or GitHub's, is reached:
+// no new job starts before it ends (board-work.ts). Carry on now ends it
+// at once (card-controls.ts).
+export class SharedWait {
+  private pause: Pause | null = null;
+
+  set(pause: Pause): void {
+    this.pause = pause;
+  }
+
+  clear(): void {
+    this.pause = null;
+  }
+
+  // The Factory page's words while every card waits; null once it is over.
+  words(now: Date): string | null {
+    return pauseWords(this.pause, now);
+  }
+}
 
 // The Factory page's words while every card waits; null once it is over.
 export function pauseWords(pause: Pause | null, now: Date): string | null {

@@ -20,7 +20,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../../api.ts";
-import { type Card, type Cards, marksOf } from "../../../cards/cards.ts";
+import { type Card, type Cards } from "../../../cards/cards.ts";
 import {
   asksIfItWorked,
   type BoardCard,
@@ -33,6 +33,7 @@ import {
   askingOf,
 } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
+import { cardViewsOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
@@ -46,7 +47,7 @@ import {
   workingOf,
 } from "./running.ts";
 import { Unplaced } from "./unplaced.ts";
-import { type Pause, pauseWords } from "./usage-limit.ts";
+import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 import { BuildSigns, type LocalStep } from "./build-sign.ts";
 
@@ -109,7 +110,7 @@ export class BoardWork {
   // again on its word (the next reading sees them as they are).
   private readonly endedWhileReading = new Set<number>();
   // Claude's usage limit, or GitHub's: no new job starts before then.
-  private pause: Pause | null = null;
+  readonly wait = new SharedWait();
   // Why no new job starts for now (a new Kobble waits for the jobs under
   // way to end); none: jobs start.
   private held: string | null = null;
@@ -128,8 +129,7 @@ export class BoardWork {
       also: alsoBuilding.map(workingOf),
       activity: building?.steps.at(-1) ?? null,
       steps: building?.steps ?? [],
-      problem:
-        this.laneProblem ?? this.held ?? pauseWords(this.pause, this.now()),
+      problem: this.laneProblem ?? this.held ?? this.wait.words(this.now()),
     };
     const waiting = this.waiting();
     const signs = this.signs.of(this.options, this.now());
@@ -279,19 +279,8 @@ export class BoardWork {
         )
         .map((card) => card.number),
     );
-    this.cards = listed.map(
-      ({ number, title, stage, column, url, closed, labels }) => ({
-        number,
-        title,
-        stage,
-        column,
-        url,
-        ...this.seen.of(number),
-        closed,
-        asks: false,
-        ...marksOf(labels),
-        reverted: this.options.jobs.wasReverted(number),
-      }),
+    this.cards = cardViewsOf(listed, this.seen, (number) =>
+      this.options.jobs.wasReverted(number),
     );
     this.problem = this.limit.words(this.now());
     this.read = this.now().toISOString();
@@ -316,7 +305,7 @@ export class BoardWork {
     );
     this.decided = new Set(decision.asks);
     await this.apply(decision);
-    const paused = pauseWords(this.pause, this.now()) !== null;
+    const paused = this.wait.words(this.now()) !== null;
     for (const next of paused || this.held ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
       const place = this.on[next.lane]
@@ -369,7 +358,7 @@ export class BoardWork {
         // Set at once, before the card's note goes: a reading meanwhile
         // starts no other card that could not run either.
         (pause) => {
-          this.pause = pause;
+          this.wait.set(pause);
         },
       )
       .catch((error: unknown) => {

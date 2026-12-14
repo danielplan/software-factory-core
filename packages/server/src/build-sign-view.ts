@@ -8,6 +8,9 @@ export type BuildSign = {
   session: { n: number; of: number } | null;
   // When a pause ends (paused only).
   until: string | null;
+  // Why it pauses (paused only; none in a pause written before the reason
+  // was kept): the page says it in its own words.
+  reason: "usage-limit" | "github-slow" | "github-limit" | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).
   here: boolean;
