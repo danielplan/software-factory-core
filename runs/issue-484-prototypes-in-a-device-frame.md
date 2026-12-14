@@ -78,3 +78,68 @@ changed.
 - The size could be remembered per exploration if the team asks for it.
 - The tablet in a phone's frame reuses the phone's dark frame class; a
   tablet-shaped frame (smaller corner radius) would look more exact.
+
+## Result (feature check)
+
+**Built:** Bigger shows a prototype on a device's width, never zoomed in, with
+a size switch (Phone 390, Tablet 768, Laptop 1280, Desktop 1440) in the
+panel's header. A web product sits in a plain browser window and starts on
+Laptop; a phone product sits in the dark device frame, starts on Phone and
+offers Tablet. The 125% zoom is gone.
+
+**How to try it:** open an exploration with a running prototype, press the
+enlarge button on its screen (Bigger), and tap the sizes in the header. A web
+prototype: the page re-lays out at each width (its own breakpoints apply); a
+phone prototype: Phone, then Tablet.
+
+**What the check could not do:** a real running prototype. This copy's demo
+project (Acme) has only package lists and no app code, and Doodle needs an AI
+key to work out how to start one (pressing Start showed "Doodle could not get
+your app to start"), so there is no stand-in to click through. Instead the
+real `BiggerPanel` of this branch (built from the branch's sources, served by
+this copy's server) was opened in a throwaway page over a small responsive
+page in a real iframe; the page was removed afterwards. Not tried: the
+enlarge button on a live card (`LiveScreen`, whose open/close the change did
+not touch; it now passes `kind` from the screen's frame), the small card on
+the board, "Show on your phone". The owner should open Bigger once on a real
+prototype in their own factory.
+
+### Journeys
+
+1. **A person wants to see a web prototype bigger.** Steps: open Bigger on a
+   web product. Happened: it starts on Laptop (1280), in a browser window
+   with a thin bar, shrunk to 68% to fit the panel, never above 100%; no
+   console errors, no failed requests.
+   ![Laptop](factory/runs/issue-484-check-laptop.png)
+2. **A person wants to see it on a phone, a tablet and a big desktop.** Steps:
+   tap 390, 768, 1440. Happened: at 390 one column, at 768 two columns, at
+   1440 four columns shrunk to 61%; the selected size is marked, the window
+   fills the panel's height.
+   ![Phone](factory/runs/issue-484-check-phone.png)
+   ![Tablet](factory/runs/issue-484-check-tablet.png)
+   ![Desktop](factory/runs/issue-484-check-desktop.png)
+3. **A person wants to see a phone app bigger.** Steps: open Bigger on a
+   phone product, then tap 768. Happened: starts on Phone in the dark frame,
+   only Phone and Tablet offered; Tablet shows the app at 768 in the frame,
+   shrunk to fit.
+   ![Phone app](factory/runs/issue-484-check-phone-app.png)
+   ![Phone app, tablet](factory/runs/issue-484-check-phone-app-tablet.png)
+4. **A person wants to use it in a narrow window, then close it.** Steps: a
+   700 px wide window, open, press Escape. Happened: the sizes show as icons
+   only (name and width in the tooltip), the title shortens, the page fits;
+   Escape closed the panel; no console errors.
+   ![Narrow](factory/runs/issue-484-check-narrow.png)
+
+Also run: the sizes' unit tests (7 pass); the words exist in English,
+Italian and German.
+
+### Fixed while checking
+
+Nothing needed.
+
+### Later
+
+- The size is not remembered per exploration (the builder's note); nobody
+  asked for it.
+- The tablet in a phone's frame reuses the phone's frame shape (the
+  builder's note).
