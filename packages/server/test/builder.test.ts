@@ -358,7 +358,7 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   work.switch("build", true);
   await settled(work);
   assert.equal(servers[0]?.url, "http://localhost:91/mcp");
-  assert.equal(servers[0]?.alwaysLoad, true);
+  assert.equal(servers[0].alwaysLoad, true);
   assert.equal(savedIn[0], turnsIn[0]);
   // Each new conversation hears first that the card is approved work, and
   // to ask on the card when the session refuses what it needs.

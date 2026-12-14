@@ -32,5 +32,5 @@ test("a server marked alwaysLoad has its tools loaded from the start", () => {
   );
   assert.equal(servers.browser?.alwaysLoad, true);
   assert.ok(servers.board);
-  assert.equal("alwaysLoad" in (servers.board ?? {}), false);
+  assert.equal("alwaysLoad" in servers.board, false);
 });
