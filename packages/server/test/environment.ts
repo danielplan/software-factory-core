@@ -11,6 +11,8 @@ import { type Claude, KobbleStore } from "@software-factory/core";
 
 import { allKits } from "@software-factory/kits";
 
+import { copiesFolder } from "../src/extensions/factory/builder/connect-work.ts";
+import { rememberBuilder } from "../src/extensions/factory/builder/builder-switch.ts";
 import { makeEnvironment } from "../src/environment/make.ts";
 import { openEnvironment } from "../src/environment/open.ts";
 import { ACME } from "./kobble-factory.ts";
@@ -22,6 +24,9 @@ export async function inEnvironment(claude?: Claude) {
     async (project) => {
       makeEnvironment(ACME, project);
       await openEnvironment(project);
+      // The builder is a part of its own: it takes no card (and no AI
+      // reply) unless a test starts it.
+      rememberBuilder(copiesFolder(project), false);
     },
     undefined,
     [],

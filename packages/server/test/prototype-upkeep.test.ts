@@ -21,11 +21,7 @@ import {
 
 const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
 
-function acme(prototype?: {
-  start: string;
-  demo?: string;
-  reset?: string;
-}) {
+function acme(prototype?: { start: string; demo?: string; reset?: string }) {
   const folder = join(mkdtempSync(join(tmpdir(), "upkeep-")), "acme");
   cpSync(ACME, folder, { recursive: true });
   const root = join(folder, "factory");
