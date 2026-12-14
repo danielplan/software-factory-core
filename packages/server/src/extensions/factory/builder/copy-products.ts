@@ -109,16 +109,33 @@ The browser reads a short name from your copy's top folder, never from the folde
 That holds for every file the browser reads or writes: a helper script for it (to run in the page, to upload) goes in your copy's scratch folder (\`${scratch}\`, which git ignores), never in a temporary folder.`;
 }
 
-// The prompt with where its screenshots go, when the turn has a browser.
+// A turn's browser: one it has, or none and why (said to the turn).
+export type TurnBrowser = { browser: Browser } | { browser: null; why: string };
+
+// What a turn without a browser is told. Asked for screenshots and given
+// nothing to take them with, it built a screenshot tool of its own, which
+// hung, and spent most of its time on it (#421).
+export function noScreenshotsSection(why: string): string {
+  return `## No screenshots this turn
+
+Your browser did not start (${why}), so its tools are not there and you cannot take a screenshot this turn. That is not yours to solve: never write a script, a test or a temporary file to take one, and never look for a browser program of your own.
+Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say in the Result that screenshots are missing because the browser did not start.`;
+}
+
+// The prompt with where its screenshots go when the turn has a browser, or
+// what to do instead when it has none.
 export function withScreenshots(
   prompt: string,
   copy: string,
   card: number,
-  browser: unknown,
+  turn: TurnBrowser,
 ): string {
-  return browser
-    ? beforeAnswer(prompt, screenshotsSection(copy, card))
-    : prompt;
+  return beforeAnswer(
+    prompt,
+    turn.browser
+      ? screenshotsSection(copy, card)
+      : noScreenshotsSection(turn.why),
+  );
 }
 
 // The pictures the builder left for the card: those saved in the run's
@@ -265,20 +282,34 @@ export async function ownStepTurn<A>(
   }
 }
 
-// A turn's own browser, saving in its copy; one that did not start is
-// said in the turn's activity, and the turn goes on without one.
+const BROWSER_TRIES = 2;
+const BETWEEN_TRIES_MS = 2000;
+
+// A turn's own browser, saving in its copy. One that does not start is
+// tried once more; when it still does not, the turn's activity says why and
+// the turn goes on without one, told so (withScreenshots).
 export async function turnBrowser(
-  options: { browser?: (wish?: BrowserWish) => Promise<Browser> },
+  options: {
+    browser?: (wish?: BrowserWish) => Promise<Browser>;
+    wait?: (ms: number) => Promise<void>;
+  },
   copy: string,
   onActivity: (line: string) => void,
-): Promise<Browser | null> {
-  if (!options.browser) return null;
-  try {
-    return await options.browser({ saveIn: copy });
-  } catch (error) {
-    onActivity(
-      `No browser this turn: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return null;
+): Promise<TurnBrowser> {
+  const open = options.browser;
+  if (!open) return { browser: null, why: "this factory has no browser" };
+  const wait =
+    options.wait ??
+    ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  let why = "";
+  for (let attempt = 1; attempt <= BROWSER_TRIES; attempt++) {
+    try {
+      return { browser: await open({ saveIn: copy }) };
+    } catch (error) {
+      why = error instanceof Error ? error.message : String(error);
+      if (attempt < BROWSER_TRIES) await wait(BETWEEN_TRIES_MS);
+    }
   }
+  onActivity(`No browser this turn, after a second try: ${why}`);
+  return { browser: null, why };
 }

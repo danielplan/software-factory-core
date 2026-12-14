@@ -346,7 +346,8 @@ export class Jobs {
     line?: { conversation: Conversation; clashes: string[] | undefined },
   ) {
     const copy = await at.build();
-    const browser = await turnBrowser(this.options, copy.path, onActivity);
+    const opened = await turnBrowser(this.options, copy.path, onActivity);
+    const browser = opened.browser;
     // Paused meanwhile: the session ends now, and the turn commits what it
     // left before the job stops.
     const stop = () =>
@@ -358,7 +359,7 @@ export class Jobs {
           copy,
           card,
           prompt: withGuides(
-            withScreenshots(prompt, copy.path, card.number, browser),
+            withScreenshots(prompt, copy.path, card.number, opened),
             guidesFor(copy.path, this.options.available, "builder"),
           ),
           onActivity,

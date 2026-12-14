@@ -30,6 +30,14 @@ one up to six. Say them in one line each before you start.
   your prompt gives in the run's folder
   (`…/factory/runs/issue-<card>-<situation>.png`), then open that same path
   with Read to look at it. Never write a script or edit a test to take one.
+- **No browser this turn.** When your prompt says the browser did not
+  start (under "No screenshots this turn"), there are no browser tools and
+  no screenshots: write each journey with what you saw in words (the
+  steps, what happened) by reading the code and running the product's
+  tests, and leave the picture out. Never build a screenshot tool of your
+  own: nothing it makes is worth the time it takes. Say in the Result that
+  the screenshots are missing because the browser did not start, and that
+  a journey not clicked through is "Could not test".
 
 ## Stand-ins
 
