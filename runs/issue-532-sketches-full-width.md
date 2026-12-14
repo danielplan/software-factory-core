@@ -31,3 +31,15 @@ scrolls; one wider than its frame is scaled down to fit.
   (no background commands, `file:` pages are blocked). The scaling relies on CSS
   `zoom` and `getBoundingClientRect` returning the zoomed height, as Chrome,
   Safari and current Firefox do. Worth a look on the board with a wide sketch.
+
+## Refactor review
+
+- Reviewed the diff (`drawing-frame.ts`, `drawing-html.tsx`, the tests) and the one
+  caller of `HtmlDrawing` (`drawing-node.tsx`). The scale rule is a pure function
+  next to the frame's other rules, the browser-only measuring stays in the component,
+  and nothing else repeats it. The resize observer cannot loop: `fit` resets and sets
+  the zoom in one go, so the body's size is the same once it ends unless the content
+  really changed.
+- Findings: none worth a change. No standard library fits (CSS `zoom` is the platform's).
+- Later: content positioned outside the body's box (absolute, sticking out below)
+  still falls outside the frame's height; it did before as well.
