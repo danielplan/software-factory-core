@@ -503,9 +503,10 @@ refuses by). A prototype that was never made (its copy could not be made,
 so its branch is nowhere) holds nothing to build from: the hand-off leaves
 it out.
 
-1. The plan card is the card: its four parts as Doodle wrote them, its
-   proposed lines marked _Proposed_, a part nobody talked about said as
-   _Proposed: the builder decides_
+1. The plan card is the card: its four parts, a line
+   the team left to Doodle marked _Proposed_
+   ([decision 0085](../../decisions/0085-doodle-finds-the-holes-and-asks.md)),
+   an empty part _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
    `card.ts`, `cardWriter` in `hand-off-now.ts`). Before a hand-off Doodle shows what they will get
    ([what you'll get](what-you-will-get.md)). An older exploration with

@@ -17,10 +17,13 @@ decided, not how the builder should find its way.
 
 ## The rules
 
-- **Agreed or proposed, never mixed.** Every agreed line comes from the
-  conversation, the board or the prototype; never present something as
-  agreed when nobody discussed it. What you fill in yourself is marked
-  _Proposed:_.
+- **Agreed, never filled in.** Every line comes from the conversation, the
+  board or the prototype; never present something as agreed when nobody
+  discussed it, and never fill an undiscussed step yourself. What was not
+  settled goes under Open points, and the hand-off goes back to the chat as
+  questions (tooling, data, cases, cost, what the owner sets up), unless
+  the team left it to the explorer: such a line is marked _Left to the
+  explorer:_ with that reason.
 - **Keep what was planned, at its level.** When the team settled something
   beyond the screens (an architectural decision, a data rule, a limit, a
   library, what must not change), it goes in, with its reason as they said
@@ -90,11 +93,10 @@ Not asked to split, write no parts.
 The card is a plan: it has the same four steps as the plan skill (product,
 UX/UI, architecture and design, testing), so the builder reads it as its
 plan and does not plan again. Fill each step with what was agreed. When
-the team did not talk about a step, or about part of one, fill it with what
-fits best: what the prototype, the board and the product already show, and
-the usual way for this kind of change (for Testing: a check of the rules
-and a run-through of the main journey in a browser). Start each such line
-with _Proposed:_, so the builder can tell it from what was agreed.
+the team did not talk about a step, or about part of one, leave it out and
+list it under Open points; only Testing may be filled in (a check of the
+rules and a run-through of the main journey in a browser), marked
+_Left to the explorer:_.
 
 ```markdown
 One or two sentences: what is built, in the team's words.
@@ -121,9 +123,9 @@ limits, libraries, what must not change), each with its reason.
 
 ### Testing
 
-The checks the team agreed, or _Proposed:_ the checks that fit best.
+The checks the team agreed, or _Left to the explorer:_ the checks that fit best.
 
 ### Open points
 
-What was not settled and the builder must decide, in one line each.
+What was not settled, in one line each; the hand-off asks these in the chat first.
 ```

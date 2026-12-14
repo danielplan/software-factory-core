@@ -89,3 +89,4 @@ one choice each, with the options considered and the reasons.
 - [0082: Explorations open up, then narrow down: ways in one row, the others removed on a pick](0082-explorations-open-up-then-narrow-down.md)
 - [0083: Every factory tests in a real environment it keeps working](0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)
 - [0084: Sketches have no word limits, the ways are stacked prototypes, and there is no caption](0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)
+- [0085: Doodle finds the holes and asks, instead of filling them as Proposed](0085-doodle-finds-the-holes-and-asks.md)
