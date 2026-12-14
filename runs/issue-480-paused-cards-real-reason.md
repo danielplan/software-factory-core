@@ -213,14 +213,16 @@ Not run: this step's prompt again named no address for this copy's server (no "Y
 
 ## The owner's decision
 
-After the check could not reach a running stand-in board in two rounds, the owner
+After the check could not reach a running stand-in board in three rounds, the owner
 accepted the card as it is (the mocked-page check, the builder's curl run against
 the real server, and the tests) and asked for the pull request; the review decides.
+A fourth round then reached the copy's page on the stand-in board and saw the real
+flow (see "Check, fourth round").
 
 Knowledge base: the docs changed with the code (`stuck-and-paused-cards.md`,
 `building-status.md`, `feature-check.md`); no new lesson, because the only trap
-(a check that is not given its server's address) is the factory's, not a kind of
-product's.
+(a check that is not given its server's address; the fourth round, given it, worked)
+is the factory's, not a kind of product's.
 
 ## Refactor (third look, before the pull request)
 
