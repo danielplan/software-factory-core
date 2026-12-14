@@ -43,7 +43,7 @@ test("Doodle's session edits and runs commands only in the idea's copies, never 
     `${project}-prototypes/X-1`,
   );
   const refused = args.slice(args.indexOf("--disallowedTools") + 1);
-  assert.ok(refused.includes("Edit(./**)"));
+  assert.ok(refused.includes(`Edit(/${project}/**)`));
   assert.ok(refused.includes("Edit(**/.env*)"));
   assert.ok(refused.includes("Write(**/.env*)"));
   assert.ok(refused.includes("Read(**/.env*)"));

@@ -36,7 +36,7 @@ test("an agent never pushes or uses gh; read-only it edits nothing, or only its 
   assert.ok(after(claudeArgs({ ...base, readOnly: true })).includes("Edit"));
   const one = claudeArgs({ ...base, readOnly: true, editFolder: "/proto" });
   assert.equal(one[one.indexOf("--add-dir") + 1], "/proto");
-  assert.ok(after(one).includes("Edit(./**)"));
+  assert.ok(after(one).includes("Edit(//copy/**)"));
   assert.ok(!after(one).includes("Edit"));
 });
 
