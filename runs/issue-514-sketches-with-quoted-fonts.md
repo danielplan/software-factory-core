@@ -32,3 +32,20 @@ would refuse is kept), `warm-and-activity.test.ts` (a failed tool answer),
   The failure is matched to the step before it, so two draws called at once
   could mark the wrong one.
 - No company's change is needed, so no migration.
+
+## Refactor review
+
+Reviewed the whole diff against its callers: `tokensIn` (one caller,
+`productLook`), `describeEvent` (every Claude Code run, through `warm.ts`),
+`KeptSteps.took` (the explorer's talk) and the step words. The board's rule is
+kept once, in core (`fitsLookToken`); no copy is left in the server. No change
+made: nothing was duplicated, and each helper is used where it lives.
+
+Later (optional, not needed for this card):
+
+- A failed tool answer carries no tool name, so `KeptSteps` marks the draw step
+  before it. A failing tool that is not a kept step (for example a web look-up)
+  right after a successful draw would mark that draw as failed. Matching by
+  the tool call's id (`tool_use_id`) would remove this; it needs the id in the
+  activity line.
+- Other tools Doodle uses could get failed words the same way as `draw`.
