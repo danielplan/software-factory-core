@@ -7,6 +7,10 @@ import type { Made } from "./versions.ts";
 
 export type Way = { name: string; difference: string };
 
+// A way added as a variant, with the things on the board it is built from
+// (drawings, ideas, choices: an arrow from each to the prototype).
+export type VariantWay = Way & { basedOn?: string[] };
+
 // The prototype with only the kept variant, and the letters that went.
 export function keptIn(
   made: Made,

@@ -64,7 +64,7 @@ test("the prototype page has Doodle take content the product makes itself from w
     prototype,
     /words straight into the\s+screen in the team's language/,
   );
-  const before = 476;
+  const before = 480;
   const words = prototype.split(/\s+/).filter(Boolean).length;
   assert.ok(words <= before, `${String(words)} words`);
 });

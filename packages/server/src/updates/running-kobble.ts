@@ -49,3 +49,17 @@ export function runsAnOldKobble(from = import.meta.dirname): boolean {
   const onDisk = kobbleAround(from);
   return onDisk !== null && onDisk !== CORE_VERSION;
 }
+
+// True when the update changed the Kobble this process runs: the factory
+// runs from Kobble's own source inside the project it updates (Kobble's
+// own factory), and the changed files touch that source. A merged pull
+// request there changes no version, so without this the factory went on
+// running the old code after taking the new one.
+export function changesOwnSource(
+  project: string,
+  changed: string[],
+  from = import.meta.dirname,
+): boolean {
+  const inside = from.startsWith(join(project, "packages") + "/");
+  return inside && changed.some((file) => file.startsWith("packages/"));
+}

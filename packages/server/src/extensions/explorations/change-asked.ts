@@ -5,7 +5,7 @@
 import type { KobbleStore } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
 import { withThing } from "./board-things.ts";
-import { prototypeOf } from "./versions.ts";
+import { prototypeOf, withBasis } from "./versions.ts";
 import { workedOnAfter } from "./worked-variants.ts";
 
 // What the team asked, and the variant it is for when it is one's.
@@ -15,9 +15,12 @@ export function keepChangeAsked(
   store: KobbleStore,
   exploration: string,
   key: string,
+  basedOn: readonly string[] | undefined,
   ...[request, variant]: ChangeAsked
 ): string {
-  const board = store.board(exploration);
+  // What it is built from is joined first: a thing that is not on the board
+  // refuses before anything is kept.
+  const board = withBasis(store.board(exploration), key, basedOn);
   const made = prototypeOf(board, key);
   if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
   store.saveBoard(
