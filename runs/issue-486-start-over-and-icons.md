@@ -73,3 +73,60 @@ and exploration tests.
 
 - The pre-existing lint errors in `board-work.ts` (305 lines) and
   `connect-work.ts` (`workFor`, 61 lines) are not from this card.
+
+## Result (feature check)
+
+Built: on a running prototype, Bigger, Open in a new tab and Start over are
+icon buttons in one row in the picture's corner (the same row, without
+Bigger, in the Bigger panel's header); the box's bottom row keeps Pick this
+way and Show on your phone. Start over runs the company's `prototype.reset`
+in place of `start`, and is not shown without one.
+
+How to try it: open an exploration with a running prototype, hover its
+picture, click the round-arrow icon; the card shows its starting state, then
+the frame comes back on the start page. In a company with no
+`prototype.reset`, only Bigger and Open show.
+
+### Journeys
+
+1. **A person wants to start over a prototype.** Steps: Explorations → the
+   basket exploration → Start on prototype B. Happened: the card went to
+   its starting state ("Starting the prototype"), requests all 200. This copy
+   has no prototype setup for Acme and Doodle's work-out of one needs an AI
+   service, so it stayed starting: **no live prototype could be reached, so
+   Start over was not clicked through against a running server.**
+   ![starting state](factory/runs/issue-486-check-starting.png)
+2. **A person wants the icons on a prototype's picture.** Steps: a throwaway
+   page (removed) rendering the real `LiveScreen` with and without a reset
+   handler, hover the picture's corner. Happened: three round icons
+   (Bigger, Open, Start over) with the tooltip "Start over"; without a
+   handler only two. Open links have `target=_blank`, `rel=noreferrer` and
+   their words as aria-label.
+   ![the corner row](factory/runs/issue-486-check-corner.png)
+3. **A person wants Bigger and then Start over from the panel.** Steps:
+   click Bigger, look at the header, click Start over there. Happened: the
+   header has sizes, Open, Start over and Close; Start over ran once and
+   closed the panel. No console errors besides a missing favicon.
+   ![the panel](factory/runs/issue-486-check-panel.png)
+4. **The server side.** The tests for Start over (stop first, reset in place
+   of start, refused without reset, already-starting left alone, the route
+   and `canStartOver`), the upkeep card and the migration: 13 pass.
+
+Console on the Explorations pages: two hydration errors (a button inside a
+button in Sprocket's "Ask anything" dock), not from this card.
+
+### Not checked
+
+- Start over against a really running prototype, and the frame reloading on
+  the start page (needs a prototype that can start in this copy; the server
+  behaviour is covered by the tests above).
+- A phone's width on a real board (the throwaway page was fixed-width).
+- The it and de words were read in the catalogue, not on screen.
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+- Sprocket's dock nests a button in a button (hydration error on every page).
