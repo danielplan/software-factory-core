@@ -173,7 +173,8 @@ const TAKEN: readonly string[] = ["doing", "review", "done"];
 // taken as no.
 async function taken(cards: Cards, number: number): Promise<boolean> {
   try {
-    return TAKEN.includes((await cards.show(number)).stage);
+    const { stage } = await cards.show(number);
+    return stage !== null && TAKEN.includes(stage);
   } catch {
     return false;
   }

@@ -105,12 +105,16 @@ function withEnv(
     const filled = Object.fromEntries(
       Object.entries(env).map(([key, value]) => [
         key,
-        value.replaceAll("{copy}", copy),
+        value.replaceAll("{copy}", copy).replaceAll("{data}", dataOf(copy)),
       ]),
     );
     return { ...part, env: { ...part.env, ...filled } };
   });
 }
+
+// The copy's own data ("{data}": a product's database files), beside the
+// copy rather than in it, so its data is never committed with the work.
+const dataOf = (copy: string) => `${copy}-data`;
 
 // Each product with a fixed port moves to one of the copy's, counted down
 // from the last of its hundred (the first ones are its tests': E2E_PORT),
