@@ -35,7 +35,7 @@ scripts to a folder the browser refuses. Each mistake cost a failed call.
 
 ## Checks
 
-- `agents-and-copies.test.ts`: the browser's entry has `alwaysLoad`, another
+- `agents-browser.test.ts`: the browser's entry has `alwaysLoad`, another
   server's has none.
 - `copy-products.test.ts`: the section names the scratch folder.
 - `builder.test.ts`: the builder's turn starts with the browser's server
