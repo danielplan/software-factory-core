@@ -154,13 +154,16 @@ function mcpArgs(servers: Mcp[]) {
 }
 
 // Read-only: no editing tool at all, or, with an edit folder, no editing
-// inside the working copy itself (an Edit rule covers every editing tool;
-// relative to it), so edits land only in that folder.
+// inside the working copy itself (an Edit rule covers every editing tool),
+// so edits land only in that folder. The working copy is named by its full
+// path ("//" in Claude Code's rules): "./" counts from where the shell is
+// now, so once the agent went into its edit folder (cd), the rule shut
+// that folder too, and a prototype could not be finished.
 function disallowedFor(options: RunOptions): string[] {
   const deny = [...DISALLOWED, ...(options.deny ?? [])];
   if (!options.readOnly) return deny;
   if (!options.editFolder) return [...deny, ...READ_ONLY];
-  return [...deny, "NotebookEdit", "Edit(./**)"];
+  return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
 }
 
 // What an agent needs from Claude Code: one turn of a conversation (a real
