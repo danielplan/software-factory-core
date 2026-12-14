@@ -34,3 +34,19 @@ on the plan" and marks lines proposed; no think-it-through step; Tech says
 - No migration: the guide ships with the core.
 - "On screen" checks need a real Doodle conversation (a Claude key); not
   run here. The guide text is asserted by the test instead.
+
+## Refactor review
+
+Reviewed the diff of the guides, the plan tool's description, the guide loader
+(`doodleGuides`) and the docs against the card. No change needed: the guide
+change is words only, the one code change (the world guide as a third file)
+is a plain list entry, and no library or abstraction applies.
+
+## Later
+
+- The plan card's spec still labels a line left to Doodle `_Proposed:_`
+  (`card.ts`), while the hand-off spec guide for old explorations says
+  `_Left to the explorer:_`. Same meaning, two labels; one label would need a
+  change to what the builder reads and its tests, so it waits for its own card.
+- The coach guide is at 1,381 words, over the 1,200 limit but not growing;
+  more parts (the Expert, the plan) could move into their own guide files.
