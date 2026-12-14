@@ -154,6 +154,24 @@ test("a hand-off holds the card with an owner decision in the backlog and moves 
   ]);
 });
 
+test("a hand-off leaves a card the builder already took where it is", async () => {
+  const moved: string[] = [];
+  const cards = {
+    show: (number: number) =>
+      Promise.resolve({ number, stage: number === 9 ? "doing" : "todo" }),
+    move: (number: number, stage: string) => {
+      moved.push(`#${String(number)} to ${stage}`);
+      return Promise.resolve();
+    },
+    removeLabels: () => Promise.resolve(),
+  } as unknown as Cards;
+  await finishedCards(cards, [
+    { number: 9, text: CLOSED_PLAN },
+    { number: 10, text: CLOSED_PLAN },
+  ]);
+  assert.deepEqual(moved, ["#10 to todo"]);
+});
+
 test("handing off an idea whose plan leaves a decision: the card is in the backlog with the question, and Doodle says so", async () => {
   for (const [reply, asked] of [
     ["OWNER: Which currency?", true],

@@ -573,9 +573,9 @@ it out.
    first). A hand-off that fails on the way leaves its cards marked: they
    are not shown as ideas in Explorations, a marked card on the Factory
    board says **Hand-off not finished**, and handing off again finishes
-   them and takes the mark off (`hand-off-cards.ts`). A board kept on this
-   computer keeps the labels on its cards the same way. The builder leaves
-   a marked card in To do alone until the mark is off. The exploration's
+   them and takes the mark off (`hand-off-cards.ts`). A local board keeps
+   the labels too. The builder leaves a marked card alone; one it took just
+   before the mark went on stays In progress. The exploration's
    page says the last hand-off did not finish, and its button reads
    **Hand off again**.
    Handing off again writes each remembered card anew, title and text, as
