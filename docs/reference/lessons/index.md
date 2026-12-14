@@ -22,6 +22,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [The browser's tools for an agent](browser-tools-for-agents.md): the
+  tools' input rules in the prompt from the start, and where an agent's
+  scripts for the browser go.
 - [Steering a kobold](steering-a-kobold.md): when words told to a turn count as
   taken in, and what a turn's text is after they were.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner

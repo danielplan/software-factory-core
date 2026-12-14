@@ -11,7 +11,7 @@ import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { FACTORY_FOLDER } from "@software-factory/core";
+import { FACTORY_FOLDER, type Mcp } from "@software-factory/core";
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
 import { NPX } from "../programs.ts";
@@ -22,6 +22,14 @@ export class TestProblem extends Error {}
 
 // A browser a kobold uses through MCP, at its address.
 export type Browser = { url: string; close: () => void };
+
+// The browser as the MCP server a Claude Code session is started with. Its
+// tools come with their input rules in the prompt from the start: kept
+// behind Claude Code's tool search, an agent's first calls named the wrong
+// arguments and were refused (#441).
+export function browserMcp(url: string): Mcp {
+  return { name: "browser", url, headers: {}, alwaysLoad: true };
+}
 
 // How a test wants its browser: the folder its screenshots go to, and the
 // language and time zone of the person using it (it-IT, Europe/Rome), so

@@ -101,10 +101,12 @@ export function runsFolderOf(copy: string): string {
 // the copy and was refused (#387).
 export function screenshotsSection(copy: string, card: number): string {
   const shot = join(runsFolderOf(copy), `issue-${String(card)}-<what>.png`);
+  const scratch = join(copy, FACTORY_FOLDER, "scratch");
   return `## Your screenshots
 
 Take a screenshot with your browser's tools, never with a script or a test of the product: \`browser_navigate\` to the page, then \`browser_take_screenshot\` with \`filename\` set to its full path in the run's folder (\`${shot}\`). Look at it by opening that same path with Read.
-The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).`;
+The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).
+That holds for every file the browser reads or writes: a helper script for it (to run in the page, to upload) goes in your copy's scratch folder (\`${scratch}\`, which git ignores), never in a temporary folder.`;
 }
 
 // The prompt with where its screenshots go, when the turn has a browser.

@@ -9,7 +9,11 @@
 
 import type { Mcp } from "@software-factory/core";
 
-import type { Browser, BrowserWish } from "../../kobble/browser.ts";
+import {
+  type Browser,
+  type BrowserWish,
+  browserMcp,
+} from "../../kobble/browser.ts";
 
 // How long a turn waits for a browser starting, and how long a quiet
 // exploration keeps its browser.
@@ -59,7 +63,7 @@ export class DoodleBrowsers {
         setTimeout(done, this.waitMs, null).unref();
       }),
     ]);
-    return browser ? { name: "browser", url: browser.url, headers: {} } : null;
+    return browser ? browserMcp(browser.url) : null;
   }
 
   // Every browser closed (the extension stops).

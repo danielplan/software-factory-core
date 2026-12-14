@@ -34,6 +34,7 @@ test("an exploration keeps its one browser between turns; another gets its own",
     name: "browser",
     url: "http://localhost:1/mcp",
     headers: {},
+    alwaysLoad: true,
   });
   assert.deepEqual(again, first);
   assert.equal(other?.url, "http://localhost:2/mcp");
