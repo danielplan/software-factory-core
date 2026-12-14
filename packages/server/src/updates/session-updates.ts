@@ -67,6 +67,7 @@ export function updatesOf(
     },
     oldKobble: () => runsAnOldKobble(),
     ownSource: (changed) => changesOwnSource(project, changed),
+    buildPage: () => buildPage(project),
     // Before the factory starts again: an agent in a turn (any kobold) or
     // the builder on a card keeps it waiting (served.ts).
     working: () =>
@@ -242,4 +243,11 @@ function kobbleReleases(
     repository,
   );
   return "problem" in host ? null : host.releases;
+}
+
+// Kobble's page built from the source in `project` (Kobble's own factory).
+async function buildPage(project: string): Promise<void> {
+  await run("npm", ["run", "build", "-w", "packages/dashboard"], {
+    cwd: project,
+  });
 }

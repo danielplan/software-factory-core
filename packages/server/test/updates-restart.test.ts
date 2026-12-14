@@ -155,3 +155,24 @@ test("Kobble's own factory starts again when an update changed the source it run
   await afterUpdate({ ...docs.options, ownSource })(["docs/a.md"], docs.say);
   assert.deepEqual(docs.done, ["products"]);
 });
+
+test("Kobble's own factory builds its page again when an update changed the page's source", async () => {
+  const one = steps();
+  const built: string[] = [];
+  const ownSource = () => true;
+  const buildPage = async () => {
+    built.push("page");
+  };
+  await afterUpdate({ ...one.options, ownSource, buildPage })(
+    ["packages/dashboard/src/app.tsx"],
+    one.say,
+  );
+  assert.deepEqual(built, ["page"]);
+  assert.equal(one.said[0], "Building Kobble's page");
+  const two = steps();
+  await afterUpdate({ ...two.options, ownSource, buildPage })(
+    ["packages/server/src/app.ts"],
+    two.say,
+  );
+  assert.deepEqual(built, ["page"]);
+});

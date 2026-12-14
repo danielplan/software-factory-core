@@ -53,6 +53,10 @@ export type UpdatesOptions = {
   // Whether the update changed the Kobble source this factory runs from
   // (Kobble's own factory, running from its repository).
   ownSource?: (changed: string[]) => boolean;
+  // Builds Kobble's page (packages/dashboard/dist) from the source this
+  // factory runs from: a release brings it built, a source checkout does
+  // not, so its page stayed as last built by hand (14 Dec).
+  buildPage?: () => Promise<void>;
   // The factory starting again on the Kobble now installed; none where the
   // factory cannot.
   restartFactory?: () => Promise<void>;
@@ -83,6 +87,9 @@ export type UpdatesOptions = {
   everyMs?: number;
 };
 
+// Kobble's page's own source, whose change means building the page again.
+const isPageSource = (file: string) => file.startsWith("packages/dashboard/");
+
 // The files whose change means npm install.
 const PACKAGE_FILES = /(^|\/)package(-lock)?\.json$/;
 
@@ -96,6 +103,7 @@ type AfterOptions = Pick<
   | "newKobble"
   | "oldKobble"
   | "ownSource"
+  | "buildPage"
   | "restartFactory"
   | "restartRunning"
   | "working"
@@ -111,6 +119,10 @@ export function afterUpdate(options: AfterOptions): AfterUpdate {
       await options.install();
     }
     const own = options.ownSource?.(changed) === true;
+    if (own && options.buildPage && changed.some(isPageSource)) {
+      say("Building Kobble's page");
+      await options.buildPage();
+    }
     if (await startedAgain(options, packages, say, own)) return;
     say("Starting the products again");
     await options.restartRunning();
