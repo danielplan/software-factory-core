@@ -1,0 +1,7 @@
+// What the core's index passes on from Kobble's records, all of a file's
+// exports: a plan card's parts, a drawing's forms and an interview.
+
+export * from "./plan.ts";
+export * from "./drawing.ts";
+export * from "./interview-files.ts";
+export * from "./interview.ts";

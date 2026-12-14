@@ -11,7 +11,7 @@ import { Icon } from "./sieve-bits";
 
 export type MenuAct = SortGroup["kind"] | "dismiss";
 
-const KINDS: SortGroup["kind"][] = ["handoff", "explore", "later"];
+const KINDS: SortGroup["kind"][] = ["handoff", "explore"];
 
 export function ThingMenu({
   kind,

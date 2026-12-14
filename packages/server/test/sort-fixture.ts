@@ -69,6 +69,7 @@ export function inputOf(store: KobbleStore) {
     explorations: [{ id: "X-1", title: "The basket" }],
     cards: [{ number: 41, title: "Basket" }],
     handled: [],
+    dismissed: [],
     things: [],
   };
 }

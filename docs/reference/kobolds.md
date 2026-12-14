@@ -95,8 +95,8 @@ place in the sidebar: it lives only in the chat, its face drawn there
 - **Sieve** goes through the new signals when the team presses Go through
   them: things that one change answers, each to hand off (with Bolt's plan
   made first, or added to an open card that is the same), explore first
-  (the question to decide) or keep for later, the most urgent first. It
-  only suggests; a person decides, thing by thing
+  (the question to decide), the most urgent first, each a bug, wish or
+  feedback; it also reads interviews. It only suggests; a person decides
   ([decision 0052](../decisions/0052-sieve-goes-through-them-when-asked.md)).
   It is shown at work only while it goes through them; otherwise its card
   says how many new signals wait for you. It also matches the feedback

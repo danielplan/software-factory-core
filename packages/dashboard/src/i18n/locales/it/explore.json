@@ -15,17 +15,7 @@
   "exploreSignal": "Esplora un segnale",
   "ownIdea": "Parti da una tua idea",
   "beingExplored": "In esplorazione",
-  "nothingExplored": "Niente in esplorazione. Avviane una che aspetta.",
-  "waiting": "In attesa",
-  "nothingWaiting": "Niente in attesa",
-  "later": "Più tardi",
-  "laterAbout": "Concordate, ma il costruttore impiegherebbe più del limite che hai impostato nelle Impostazioni. Costruiscile ora, oppure continua a esplorare per renderle più piccole.",
-  "buildNow": "Costruisci ora",
-  "buildingNow": "Invio al costruttore…",
-  "exploreAgain": "Continua a esplorare",
-  "estimate": "Circa {{span}} per costruirla",
-  "keptSince": "in attesa dal {{date}}",
-  "keptLater": "Tenuta per più tardi: il costruttore impiegherebbe circa {{span}}, più del tuo limite.",
+  "nothingExplored": "Niente in esplorazione",
   "span": {
     "minutes": "{{low}}–{{high}} min",
     "hours": "{{low}}–{{high}} h",
@@ -35,9 +25,6 @@
   "dropped": "Lasciata",
   "start": "Avvia",
   "starting": "Avvio…",
-  "dropIt": "Lasciarla?",
-  "delete": "Elimina",
-  "cancel": "Annulla",
   "drop": "Lascia",
   "dropping": "Lascio…",
   "handOff": "Consegna {{key}}",
@@ -256,7 +243,6 @@
     "plan": "Pianificare i prossimi passi",
     "run": "Lavorarci su"
   },
-  "splitIt": "Dividi in {{count}} schede",
   "card": {
     "title": "Il piano finora",
     "areas": {
@@ -321,12 +307,13 @@
     "shrink": "Tienilo nella barra",
     "thinking": "Doodle sta pensando…",
     "ready": "Il piano è pronto da controllare",
-    "later": "Per dopo: aprilo sulla lavagna",
     "handed": "#{{number}} è in To do.",
     "done": "Fatto",
     "onBoard_one": "Doodle ha disegnato qualcosa da guardare",
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
     "waiting": "Doodle ti aspetta"
-  }
+  },
+  "livePicture": "Immagine dal vivo del prototipo",
+  "prototypeUpdated": "Prototipo · aggiornato {{when}}"
 }

@@ -39,7 +39,8 @@ import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
-import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
+import { type HandedOff, handOffAnswer } from "./hand-off-result.ts";
+import { moveOldStates } from "./old-states.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -109,7 +110,7 @@ export function servedExplorations(options: ExplorationsOptions) {
   const handOffs = new HandOffs(options.onChange);
   const handOffNow: HandOffNow = handOffRunner(
     handOffs,
-    { prototypes, keeper },
+    { prototypes },
     options,
   );
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
@@ -144,6 +145,9 @@ export function servedExplorations(options: ExplorationsOptions) {
     testRoute: button((body) => ({
       test: testPrototype(store(), options.testing(), body, making),
     })),
+    // What an earlier version left waiting or kept for later is moved on
+    // (old-states.ts), once the factory runs.
+    oldStates: () => moveOldStates(oldStatesOn(options, handOffNow)),
     close: () => {
       for (const one of [talks, keeper, prototypes, worked]) one.close();
     },
@@ -306,18 +310,14 @@ function buttonRoutes(
     }),
     ...situationRoutes(button, on, { id, key }),
     ...runRoutes(button, prototypes, on.keeper, { id, key }),
-    // Handed off, the exploration is done: its prototypes stop. Handed off
-    // again when kept for later: Build now, or Split it (split: true).
+    // Handed off, the exploration is done: its prototypes stop. Split it
+    // (split: true) hands it off as smaller cards.
     "POST /api/kobble/explorations/hand-off": button(
       async (body) =>
         await on.handOffNow(id(body), {
           split: (body as { split?: unknown } | null)?.split === true,
         }),
     ),
-    // Kept for later, explored again instead (to make it smaller).
-    "POST /api/kobble/explorations/explore-again": button((body) => {
-      exploreAgain(store(), id(body));
-    }),
   };
 }
 
@@ -333,5 +333,14 @@ export function branchParts(
 
 type HandOffNow = (
   id: string,
-  asked?: { split?: boolean },
+  asked?: { split?: boolean; planned?: boolean },
 ) => Promise<HandedOff>;
+
+// What moving on the old Waiting and Later needs (old-states.ts).
+function oldStatesOn(options: ExplorationsOptions, handOffNow: HandOffNow) {
+  return {
+    store: options.store,
+    signals: options.signals ?? (() => null),
+    plan: (id: string) => handOffNow(id, { planned: true }),
+  };
+}

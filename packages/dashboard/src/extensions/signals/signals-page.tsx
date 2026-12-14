@@ -9,7 +9,7 @@
 // picked signal are two screens, with a link back to the list.
 
 import { Link, useNavigate } from "react-router";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -28,6 +28,7 @@ import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
+import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
@@ -74,30 +75,54 @@ function Body({
 }>) {
   const t = useTranslation().t;
   const now = new Date();
+  const [adding, setAdding] = useState(false);
   const synced = data.sync.connected && (
     <Synced sync={data.sync} now={now} onSaid={onSaid} />
   );
   const { only, sent, filter } = useFeedbackFilter(data);
-  if (open === null && !only && data.signals.length > 0)
+  const add = (
+    <AddInterview open={adding} onOpenChange={setAdding} onSaid={onSaid} />
+  );
+  const going = data.interviews.some((one) => one.state !== "read");
+  if (open === null && !only && (data.signals.length > 0 || going))
     return (
-      <SieveView
-        data={data}
-        now={now}
-        right={synced}
-        above={filter && <div className="mb-4">{filter}</div>}
-        below={
-          !data.sync.connected && (
-            <div className="mt-4">
-              <BeforeLaunch app={app} tests={data.tests} empty={false} />
-            </div>
-          )
-        }
-        onSaid={onSaid}
-      />
+      <>
+        {add}
+        <SieveView
+          data={data}
+          now={now}
+          right={synced}
+          above={filter && <div className="mb-4">{filter}</div>}
+          below={
+            !data.sync.connected && (
+              <div className="mt-4">
+                <BeforeLaunch app={app} tests={data.tests} empty={false} />
+              </div>
+            )
+          }
+          onAdd={() => {
+            setAdding(true);
+          }}
+          onSaid={onSaid}
+        />
+      </>
     );
   return (
     <>
-      <Head title={t("shell.pages.signals")} right={synced} />
+      {add}
+      <Head
+        title={t("shell.pages.signals")}
+        right={
+          <>
+            {synced}
+            <AddButton
+              onClick={() => {
+                setAdding(true);
+              }}
+            />
+          </>
+        }
+      />
       <Shown
         data={data}
         app={app}
@@ -109,6 +134,20 @@ function Body({
         onSaid={onSaid}
       />
     </>
+  );
+}
+
+function AddButton({ onClick }: Readonly<{ onClick: () => void }>) {
+  const t = useTranslation().t;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#2a3042]"
+    >
+      <Plus aria-hidden className="size-[15px]" strokeWidth={2.2} />
+      {t("signals.add.button")}
+    </button>
   );
 }
 

@@ -49,7 +49,7 @@ and hands off only on the owner's go.
 
 | Request                                  | Body                       | What it does                                  |
 | ---------------------------------------- | -------------------------- | --------------------------------------------- |
-| `POST /api/kobble/explorations`          | `title`, `idea` (optional) | a new exploration, waiting: `{ exploration }` |
+| `POST /api/kobble/explorations`          | `title`, `idea` (optional) | a new open exploration: `{ exploration }`     |
 | `POST /api/kobble/explorations/start`    | `id`                       | Doodle begins on it                           |
 | `GET /api/kobble/exploration?id=<id>`    |                            | the exploration: its talk, board and hand-off |
 | `POST /api/kobble/explorations/say`      | `id`, `text`               | the owner's words to Doodle                   |

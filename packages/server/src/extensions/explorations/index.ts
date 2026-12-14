@@ -10,6 +10,8 @@ import { defineExtension } from "@software-factory/core";
 
 import { keptAll, usageOf } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
+import type { IdeasPlug } from "../../plugs/ideas.ts";
+import type { PersonasPlug } from "../../plugs/personas.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
@@ -48,6 +50,7 @@ export const extension = defineExtension({
 
 export function serve(host: Host): Served {
   const personas = () => host.plug("personas");
+  const signals = () => host.plug("signals");
   const explorations = servedExplorations({
     project: host.project,
     root: host.factory,
@@ -57,13 +60,13 @@ export function serve(host: Host): Served {
     pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,
     testing: () => host.plug("tests"),
-    signals: () => host.plug("signals"),
+    signals,
     browser: host.browser,
     onChange: () => {
       host.changed("explorations");
     },
   });
-  const resume = resumer(explorations, host.store);
+  const resume = resumer(explorations, host);
   const usage = () => usageOf(host.factory, host.project);
   return {
     routes: keptAll(explorationRoutes(explorations, usage)),
@@ -79,14 +82,7 @@ export function serve(host: Host): Served {
         personas,
         prototype: (id, key, persona) =>
           explorations.prototypes.address(id, key, persona),
-        // A persona's test of a prototype: what they ran into, back on it.
-        tested: (test, findings) => {
-          const name = personas()?.get(test.persona)?.name ?? "The test user";
-          tookTest(host.store(), test, { findings, name }, (id, words) => {
-            explorations.talks.personDid(id, words);
-          });
-          host.changed("explorations");
-        },
+        tested: testedOn(host, personas, explorations.talks),
       }),
       home: { blocks: () => homeBlocks(host) },
     },
@@ -94,6 +90,7 @@ export function serve(host: Host): Served {
       explorationsPlug({
         store: host.store,
         personas,
+        signals,
         talks: explorations.talks,
         changed: host.changed,
       }),
@@ -109,6 +106,21 @@ export function serve(host: Host): Served {
   };
 }
 
+// A persona's test of a prototype: what they ran into, back on it.
+function testedOn(
+  host: Host,
+  personas: () => PersonasPlug | null,
+  talks: { personDid: (id: string, words: string) => void },
+): IdeasPlug["tested"] {
+  return (test, findings) => {
+    const name = personas()?.get(test.persona)?.name ?? "The test user";
+    tookTest(host.store(), test, { findings, name }, (id, words) => {
+      talks.personDid(id, words);
+    });
+    host.changed("explorations");
+  };
+}
+
 // The open explorations' prototypes start again by themselves once the
 // server listens (their worlds answer there) and the extension runs.
 function resumer(
@@ -117,14 +129,30 @@ function resumer(
     prototypes: ExplorationPrototypes;
     close: () => void;
     checkSetup: () => void;
+    oldStates: () => Promise<string | null>;
   },
-  records: Host["store"],
+  host: Pick<Host, "store" | "changed">,
 ) {
+  const records = host.store;
   const { keeper } = explorations;
-  const ready = { listening: false, started: false, settled: false };
+  const ready = {
+    listening: false,
+    started: false,
+    settled: false,
+    moved: false,
+  };
   const resume = () => {
     if (!ready.listening || !ready.started) return;
     keeper.resume();
+    if (!ready.moved) {
+      ready.moved = true;
+      void explorations
+        .oldStates()
+        .then((moved) => {
+          if (moved) host.changed("explorations");
+        })
+        .catch(() => undefined);
+    }
     // Copies nobody needs any more go once the factory runs (upkeep.ts).
     explorations.prototypes.copyUpkeep.due();
   };

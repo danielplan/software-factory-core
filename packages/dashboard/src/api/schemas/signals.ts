@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import { TEST_STATUSES } from "../../../../core/src/kobble/persona-tests.ts";
+import { interviewSchema } from "../../../../core/src/kobble/interview.ts";
 import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
 import { sortGroupSchema } from "../../../../core/src/kobble/sort-schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
@@ -68,7 +69,16 @@ const sortingViewSchema = z.object({
   problem: z.string().nullable(),
 }) satisfies z.ZodType<ServedSorting>;
 
+// An interview being brought in or read, without what was said (it stays
+// on this computer), and what it is doing now ("Transcribing").
+const interviewViewSchema = z.object({
+  ...interviewSchema.omit({ text: true, signals: true }).shape,
+  signals: z.number(),
+  doing: z.string().nullable(),
+}) satisfies z.ZodType<Served["interviews"][number]>;
+
 export const signalsViewSchema = z.object({
+  interviews: z.array(interviewViewSchema),
   signals: z.array(signalRowSchema),
   counts: z.object({ new: z.number() }),
   sync: syncViewSchema,
@@ -83,6 +93,7 @@ export const handledSchema = z.object({
 export type SignalsView = z.infer<typeof signalsViewSchema>;
 export type TestNow = z.infer<typeof testNowSchema>;
 export type SignalRow = z.infer<typeof signalRowSchema>;
+export type InterviewView = z.infer<typeof interviewViewSchema>;
 export type SyncView = z.infer<typeof syncViewSchema>;
 export type SortingView = z.infer<typeof sortingViewSchema>;
 export type SortGroup = SortingView["groups"][number];

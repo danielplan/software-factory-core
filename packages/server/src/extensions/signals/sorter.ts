@@ -29,6 +29,8 @@ import {
   handOffToIssue,
 } from "./actions.ts";
 import { issuesOf } from "./issue-acts.ts";
+import { answered } from "./proposals.ts";
+import { dismissedOf, inBatches, keptOf, stillOpen } from "./sorter-helpers.ts";
 import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
 import {
   askSieve,
@@ -79,43 +81,6 @@ type SorterOptions = {
   // Done before Sieve reads the signals (the board's Backlog read in).
   prepare?: () => Promise<void>;
 };
-
-// The things as they stand now: only the signals still new, and only the
-// things with one left.
-function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
-  return sorting.groups
-    .map((group) => ({
-      ...group,
-      signals: group.signals.filter((id) => fresh.has(id)),
-    }))
-    .filter((group) => group.signals.length > 0);
-}
-
-// What a person did while Sieve read is kept: a thing done is gone (and
-// in Done), a thing moved keeps its kind. The new things stay.
-function keptOf(
-  planned: SortGroup[],
-  made: SortGroup[],
-  current: SortGroup[],
-): SortGroup[] {
-  const added = new Set(made.map((one) => one.id));
-  const now = new Map(current.map((one) => [one.id, one]));
-  return planned.flatMap((one) => {
-    if (added.has(one.id)) return [one];
-    const still = now.get(one.id);
-    return still ? [{ ...one, kind: still.kind, moved: still.moved }] : [];
-  });
-}
-
-// Each of the items, at most `size` at once.
-async function inBatches<T>(
-  items: T[],
-  size: number,
-  each: (item: T) => Promise<void>,
-): Promise<void> {
-  for (let at = 0; at < items.length; at += size)
-    await Promise.all(items.slice(at, at + size).map(each));
-}
 
 export class Sorter {
   private running: Promise<void> | null = null;
@@ -174,18 +139,36 @@ export class Sorter {
     return group;
   }
 
-  // The menu: the thing moves to another kind. Later goes to the end; Hand
-  // off has Bolt plan it now, unless it goes to an open card.
+  // The menu: the thing moves to another kind; Hand off has Bolt plan it
+  // now, unless it goes to an open card.
   move(id: string, kind: Kind): void {
     const group = this.thing(id);
-    this.change((groups) => {
-      const moved = { ...group, kind, moved: true };
-      const others = groups.filter((one) => one.id !== id);
-      if (kind === "later") return [...others, moved];
-      return groups.map((one) => (one.id === id ? moved : one));
-    });
+    this.change((groups) =>
+      groups.map((one) =>
+        one.id === id ? { ...group, kind, moved: true } : one,
+      ),
+    );
     if (kind === "handoff" && group.card === null && group.plan === null)
       void this.planOne(group);
+  }
+
+  // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
+  // changes the things, No only takes the proposal away. A thing that holds
+  // other signals after it has no plan: Bolt plans it again when it goes to
+  // Hand off.
+  answer(id: string, proposal: string, yes: boolean): void {
+    this.thing(id);
+    const before = new Set(this.view().groups.map((one) => one.id));
+    this.change((groups) => answered(groups, id, proposal, yes));
+    if (!yes) return;
+    for (const one of this.view().groups)
+      if (
+        (one.id === id || !before.has(one.id)) &&
+        one.kind === "handoff" &&
+        one.card === null &&
+        one.plan === null
+      )
+        void this.planOne(one);
   }
 
   // Hand off: the signals added to the open card it is the same as (the
@@ -250,7 +233,13 @@ export class Sorter {
 
   // The thing leaves, and the Done line says what became of it.
   private finish(group: SortGroup, did: Done["did"], to: string | null): Done {
-    const done: Done = { did, id: to, title: group.title };
+    // A thing dismissed keeps when, to know it when it is heard again.
+    const done: Done = {
+      did,
+      id: to,
+      title: group.title,
+      ...(did === "dismissed" ? { at: new Date().toISOString() } : {}),
+    };
     const store = this.records();
     const sorting = store.sorting();
     store.saveSorting({
@@ -313,9 +302,10 @@ export class Sorter {
       })),
       explorations: this.options
         .explorations()
-        .filter((one) => ["waiting", "exploring"].includes(one.status)),
+        .filter((one) => one.status === "exploring"),
       cards: this.options.cards(),
       handled: handledOf(all),
+      dismissed: dismissedOf(this.records().sorting()),
       things: things.map(({ id, title, kind }) => ({ id, title, kind })),
     };
   }

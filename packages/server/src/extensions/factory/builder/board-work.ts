@@ -22,7 +22,6 @@ import type {
 } from "../../../api.ts";
 import { type Card, type Cards } from "../../../cards/cards.ts";
 import {
-  asksIfItWorked,
   type BoardCard,
   decide,
   type Decision,
@@ -34,7 +33,7 @@ import {
 } from "./decide.ts";
 import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
-import { cardViewsOf } from "./card-views.ts";
+import { askingIfItWorked, cardViewsOf, estimatesOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
@@ -82,6 +81,8 @@ export type BoardWorkOptions = {
 export class BoardWork {
   private readonly options: BoardWorkOptions;
   private cards: CardView[] = [];
+  // The estimate on each Planned card, read with its text.
+  private estimates: ReadonlyMap<number, string> = new Map();
   // The pull requests the builder opened, by card, from the last reading.
   private seen = new SeenPullRequests();
   // The cards that ask "did it work?": closed or in Done at the last
@@ -258,6 +259,7 @@ export class BoardWork {
     try {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
+      this.estimates = await estimatesOf(listed, this.options.cards);
       this.show(listed);
       if (this.on.chat || this.on.build) await this.work(listed);
       else await this.signs.watch(listed, (cards) => this.snapshot(cards));
@@ -272,20 +274,12 @@ export class BoardWork {
   }
 
   private show(listed: Card[]): void {
-    const waiting = this.waiting();
-    this.asked = new Set(
-      listed
-        .filter((card) =>
-          asksIfItWorked({
-            ...card,
-            pullRequest: null,
-            awaitsAnswer: waiting.has(card.number),
-          }),
-        )
-        .map((card) => card.number),
-    );
-    this.cards = cardViewsOf(listed, this.seen, (number) =>
-      this.options.jobs.wasReverted(number),
+    this.asked = askingIfItWorked(listed, this.waiting());
+    this.cards = cardViewsOf(
+      listed,
+      this.seen,
+      (number) => this.options.jobs.wasReverted(number),
+      this.estimates,
     );
     this.problem = this.limit.words(this.now());
     this.read = this.now().toISOString();

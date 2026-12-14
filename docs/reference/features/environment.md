@@ -21,7 +21,7 @@ keeps it.
 | Shop, Orders    | Real products: the kit's starter laid under the files the demo has of its own (`product.json`, the Shop's theme with quoted fonts, the world). |
 | Board           | On this computer: Backlog (4), To do (2), Building (2), Review (2), Done (3).                                                                  |
 | Signals         | From every source: app, usage, errors, test, feedback and the board's Backlog.                                                                 |
-| Explorations    | Exploring, waiting and done (a drawing and a prototype on X-4), personas, persona tests, runs.                                                 |
+| Explorations    | Exploring and done (a drawing and a prototype on X-4), personas, persona tests, runs.                                                          |
 | Prototype setup | `prototype-start.mjs`: the Shop's live prototype on a free port.                                                                               |
 
 `npm run acme` starts Kobble on it (a fresh project made from it, next to the

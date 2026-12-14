@@ -44,8 +44,8 @@ is empty…"), press **Hand off**, then **Build now**. The chat shows no
 3. **A look queued before a hand-off.** Could not be clicked: the demo's
    Doodle answers too fast to catch a look waiting for it, and hand-off needs
    the chat to be quiet. Covered by the unit tests `a look that waited for
-   Doodle does not start once the exploration left exploring` and `a point
-   that arrives after the exploration left exploring is dropped` (all 10 in
+Doodle does not start once the exploration left exploring` and `a point
+that arrives after the exploration left exploring is dropped` (all 10 in
    `packages/server/test/expert.test.ts` pass).
 
 ### Fixed while checking

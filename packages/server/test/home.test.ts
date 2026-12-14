@@ -13,10 +13,10 @@ test("Home has the data of the installed extensions' blocks", async () => {
     const { blocks } = await factory.read<{
       blocks: Record<string, Record<string, unknown>>;
     }>("/api/home");
-    // The example's seven new signals, the two explorations being
+    // The example's seven new signals, the three explorations being
     // explored, and no board connected yet.
     assert.deepEqual(blocks.signals, { new: 7 });
-    assert.deepEqual(blocks.exploring, { count: 2 });
+    assert.deepEqual(blocks.exploring, { count: 3 });
     assert.equal(blocks.status?.connected, false);
     assert.deepEqual(blocks.reviews, { count: 0 });
   } finally {

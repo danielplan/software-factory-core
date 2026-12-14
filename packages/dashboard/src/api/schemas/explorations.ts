@@ -23,10 +23,7 @@ import {
   explorationSchema,
   thingSchema,
 } from "../../../../core/src/kobble/schemas.ts";
-import {
-  estimateSchema,
-  planCardSchema,
-} from "../../../../core/src/kobble/plan.ts";
+import { planCardSchema } from "../../../../core/src/kobble/plan.ts";
 import { houseRuleSchema } from "../../../../core/src/kobble/expert-records.ts";
 import type {
   ExplorationPage as ServedPage,
@@ -76,6 +73,11 @@ const explorationRowSchema = z.object({
     }),
   ),
   links: z.array(z.object({ from: z.string(), to: z.string() })),
+  // The live picture of its prototype, when one was taken.
+  picture: z
+    .object({ name: z.string(), at: z.string() })
+    .nullable()
+    .default(null),
   line: z.string().nullable(),
   busy: z.string().nullable(),
   making: z
@@ -84,9 +86,6 @@ const explorationRowSchema = z.object({
       doing: z.enum(DOING_KINDS).nullable(),
       since: z.string().nullable(),
     })
-    .nullable(),
-  kept: z
-    .object({ estimate: estimateSchema, since: z.string(), parts: z.number() })
     .nullable(),
   areas: z.object({
     product: areaStateSchema,
@@ -97,8 +96,6 @@ const explorationRowSchema = z.object({
 
 export const explorationsViewSchema = z.object({
   exploring: z.array(explorationRowSchema),
-  waiting: z.array(explorationRowSchema),
-  later: z.array(explorationRowSchema),
   done: z.array(explorationRowSchema),
 }) satisfies z.ZodType<Served>;
 

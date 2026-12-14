@@ -145,7 +145,7 @@ function cutOffBuilds(
   try {
     return store()
       .all("explorations")
-      .filter((one) => one.status === "waiting" || one.status === "exploring")
+      .filter((one) => one.status === "exploring")
       .map((exploration) => ({
         exploration,
         keys: [

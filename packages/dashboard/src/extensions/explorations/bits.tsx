@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { KINDS } from "./kinds";
 import { arrange } from "@/lib/layout";
+import { agoOf } from "@/lib/signals-view";
 import { areaOf } from "./view";
 
 export function Faces({
@@ -35,6 +36,38 @@ export function Faces({
 const MINI = { width: 150, height: 40 };
 
 export function Preview({ row }: Readonly<{ row: ExplorationRow }>) {
+  if (row.picture) return <Live row={row} picture={row.picture} />;
+  return <Board row={row} />;
+}
+
+// The running prototype's opening page, as the server last photographed it
+// (each time the prototype changes), with when.
+function Live({
+  row,
+  picture,
+}: Readonly<{
+  row: ExplorationRow;
+  picture: NonNullable<ExplorationRow["picture"]>;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <div className="relative h-[132px] overflow-hidden rounded-xl border border-border bg-white">
+      <img
+        src={`/api/kobble/explorations/version-picture?id=${encodeURIComponent(row.id)}&name=${picture.name}`}
+        alt={t("explore.livePicture")}
+        className="size-full object-cover object-top"
+      />
+      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-foreground/80 px-2 py-0.5 text-[11.5px] font-medium text-white">
+        {t("explore.prototypeUpdated", {
+          when: agoOf(picture.at, new Date(), t),
+        })}
+      </span>
+    </div>
+  );
+}
+
+// The board in small, while there is no prototype to show.
+function Board({ row }: Readonly<{ row: ExplorationRow }>) {
   const t = useTranslation().t;
   const places = useMiniPlaces(row);
   const area = areaOf([...places.values()], MINI);

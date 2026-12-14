@@ -46,6 +46,10 @@ export type FactoryCard = {
   hint: boolean;
   // A hand-off made it but did not finish: handing off again finishes it.
   unfinished: boolean;
+  // Agreed work waiting for Let in, shown above To do, with the builder's
+  // estimate from its text.
+  planned: boolean;
+  estimate: string | null;
   // In To do and kept waiting by the hold for the new Kobble.
   waitsForKobble: boolean;
   // Who builds it, while it is building: the account of the factory that
@@ -153,6 +157,8 @@ export function factoryView(
         resolving: clashes && (column === "todo" || column === "building"),
         hint: card.hint ?? false,
         unfinished: card.unfinished ?? false,
+        planned: card.planned ?? false,
+        estimate: card.estimate ?? null,
         waitsForKobble: keptWaiting(card, column),
         ...whileBuilding(card, column),
       },

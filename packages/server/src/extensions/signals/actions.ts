@@ -13,6 +13,7 @@ import {
 import { type Cards, withPlan } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
+import { cardSource, cardWords } from "./fix-plan.ts";
 import {
   dismissedIssues,
   handOffIssues,
@@ -37,9 +38,9 @@ const fixing = new Set<string>();
 // reproduce it, and its hidden mark.
 function told(signal: KobbleSignal): string[] {
   return [
-    signal.text,
+    cardWords(signal),
     "",
-    `From ${[signal.source === "app" ? "the app" : signal.source, signal.persona, signal.at.slice(0, 10)].filter(Boolean).join(", ")}.`,
+    `From ${[cardSource(signal), signal.persona, signal.at.slice(0, 10)].filter(Boolean).join(", ")}.`,
     "",
     ...(signal.repro ? [reproText(signal.repro), ""] : []),
     `<!-- factory:kobble signal=${signal.id} -->`,
@@ -83,7 +84,7 @@ export async function fixSignals(
   try {
     const body = toldAll(signals);
     const card = await cards().create(
-      plan?.title ?? titleOf(first.text),
+      plan?.title ?? titleOf(cardWords(first)),
       plan ? withPlan(body, plan.text) : body,
       "todo",
     );

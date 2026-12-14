@@ -14,6 +14,14 @@
     "done": "Merged or closed"
   },
   "nothingHere": "Nothing here",
+  "planned": {
+    "title": "Planned",
+    "means": "Agreed big work, kept back until you let it in",
+    "letIn": "Let in",
+    "estimate": "About {{time}} of building",
+    "letInWhy": "Let #{{number}} in: the builder takes it with the cards in To do",
+    "failed": "Could not let it in"
+  },
   "showAll": "Show all {{n}}",
   "readAgain": "Read it again",
   "openOn": "Open on {{site}}",

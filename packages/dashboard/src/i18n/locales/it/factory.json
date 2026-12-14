@@ -14,6 +14,14 @@
     "done": "Unita o chiusa"
   },
   "nothingHere": "Niente qui",
+  "planned": {
+    "title": "Pianificato",
+    "means": "Lavoro grande già concordato, tenuto da parte finché non lo fai entrare",
+    "letIn": "Fai entrare",
+    "estimate": "Circa {{time}} di lavoro",
+    "letInWhy": "Fai entrare #{{number}}: il costruttore lo prende insieme alle schede in Da fare",
+    "failed": "Non è stato possibile farla entrare"
+  },
   "showAll": "Mostra tutte e {{n}}",
   "readAgain": "Rileggi",
   "openOn": "Apri su {{site}}",

@@ -34,9 +34,7 @@ export {
   shownView,
 } from "./extensions/views.ts";
 export { fillsOf, type SlotState, slotsOf } from "./extensions/slots.ts";
-export * from "./extensions/flow.ts";
-export * from "./extensions/lines.ts";
-export * from "./extensions/stages.ts";
+export * from "./extensions/exports.ts";
 export {
   addPart,
   BUILD_STAGE,
@@ -119,8 +117,7 @@ export {
   saveCompany,
   type Templates,
 } from "./setup/factory-folder.ts";
-export * from "./setup/design-pages.ts";
-export * from "./setup/factory-ignored.ts";
+export * from "./setup/exports.ts";
 export {
   productSchema,
   readProduct,
@@ -226,8 +223,7 @@ export {
   type LiveEvent,
   type LiveExport,
 } from "./kobble/live.ts";
-export * from "./kobble/plan.ts";
-export * from "./kobble/drawing.ts";
+export * from "./kobble/exports.ts";
 export {
   type Already,
   type Board,

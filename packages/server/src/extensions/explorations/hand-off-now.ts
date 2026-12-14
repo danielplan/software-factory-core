@@ -1,18 +1,15 @@
 // A hand-off as the button and the kobold run it: the spec taken from the
 // plan card (or, without one, written, each step shown on the page),
 // compared with the builder's last built cards, then the card made and the
-// prototypes stopped. Over the team's limit it is kept for later instead:
-// its prototypes' copies stay, so it can be explored again; they stop
-// running until then.
+// prototypes stopped. Over the team's limit the card is Planned.
 
 import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
 import { ownerCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
 import type { HandOffs } from "./handing-off.ts";
-import type { HandedOff } from "./later.ts";
+import type { HandedOff } from "./hand-off-result.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
-import type { PrototypeKeeper } from "./keeper.ts";
 import type { ExplorationsOptions } from "./routes.ts";
 import { cardSpec, hasCard } from "./card.ts";
 import { type SpecWriter, specWriter } from "./spec-writer.ts";
@@ -33,9 +30,12 @@ export function cardWriter(
 
 export function handOffRunner(
   handOffs: HandOffs,
-  on: { prototypes: ExplorationPrototypes; keeper: PrototypeKeeper },
+  on: { prototypes: ExplorationPrototypes },
   options: ExplorationsOptions,
-): (id: string, asked?: { split?: boolean }) => Promise<HandedOff> {
+): (
+  id: string,
+  asked?: { split?: boolean; planned?: boolean },
+) => Promise<HandedOff> {
   return (id, asked = {}) =>
     handOffs.run(id, async ({ stage, step }) => {
       const write = cardWriter(
@@ -50,7 +50,6 @@ export function handOffRunner(
         }),
       );
       const handed = await handOff(options.store(), id, options.cards, write, {
-        // Only when a card is to be made: kept for later, none is.
         onCard: () => {
           stage("card");
         },
@@ -59,12 +58,11 @@ export function handOffRunner(
         ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
         limit: askOverMinutes(options.root),
         split: asked.split === true,
+        planned: asked.planned === true,
         ready: ownerCheck(options.claude, options.project),
       });
-      if (!handed.later) {
-        stage("prototypes");
-        await on.prototypes.removeAll(id);
-      } else await on.keeper.sweep();
+      stage("prototypes");
+      await on.prototypes.removeAll(id);
       return handed;
     });
 }

@@ -85,6 +85,10 @@ export type CardView = {
   // A hand-off made it but has not finished (its "factory: hand-off not
   // finished" label): handing off again finishes it.
   unfinished?: boolean;
+  // Agreed work waiting in To do for Let in (its "factory: planned" label),
+  // with the builder's estimate read from its text, when it has one.
+  planned?: boolean;
+  estimate?: string | null;
   // The team's stage that holds it (its "stage: …" label), when one does:
   // it is that piece of work's stage while it is not Done.
   held?: string | null;

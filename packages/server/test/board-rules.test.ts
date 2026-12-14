@@ -9,7 +9,11 @@ import {
   stuckOf,
   waitsForOwner,
 } from "../src/extensions/factory/builder/decide.ts";
-import { UNFINISHED_LABEL } from "../src/cards/cards.ts";
+import {
+  isPlanned,
+  PLANNED_LABEL,
+  UNFINISHED_LABEL,
+} from "../src/cards/cards.ts";
 import { type Message } from "../src/code-host.ts";
 import {
   isFactory,
@@ -199,6 +203,19 @@ test("a card whose hand-off has not finished waits in To do, not built", () => {
   assert.deepEqual(finished.jobs, [
     { lane: "build", kind: "build", number: 1 },
   ]);
+});
+
+test("a Planned card waits in To do: the builder skips it until Let in takes the label off", () => {
+  const planned = decide(
+    [card({ stage: "todo", labels: [PLANNED_LABEL] })],
+    none,
+  );
+  assert.deepEqual(planned.jobs, []);
+  assert.deepEqual(planned.moves, []);
+  assert.equal(isPlanned([PLANNED_LABEL, "type: feature"]), true);
+  assert.equal(isPlanned(["type: feature"]), false);
+  const letIn = decide([card({ stage: "todo", labels: [] })], none);
+  assert.deepEqual(letIn.jobs, [{ lane: "build", kind: "build", number: 1 }]);
 });
 
 test("a card an older builder left in To do with an open question goes to Backlog as stuck", () => {

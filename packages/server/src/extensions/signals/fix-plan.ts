@@ -62,6 +62,21 @@ export function momentOf(
   ].join("\n");
 }
 
+// What a card may say a signal said. An interview's signal says Sieve's
+// summary and that it is from an interview: never the person's words, and
+// no name.
+export function cardWords(signal: KobbleSignal): string {
+  return signal.source === "interview"
+    ? (signal.summary ?? "Something came up in an interview.")
+    : signal.text;
+}
+
+// Where a card says a signal comes from.
+export function cardSource(signal: KobbleSignal): string {
+  if (signal.source === "interview") return "an interview";
+  return signal.source === "app" ? "the app" : signal.source;
+}
+
 // A signal, and the test it came from when a test found it.
 export type Heard = { signal: KobbleSignal; test: PersonaTest | null };
 
@@ -71,14 +86,14 @@ function signalsText(heard: Heard[]): string[] {
   const [only] = heard;
   if (heard.length === 1 && only)
     return [
-      `The signal (${only.signal.type}, from ${only.signal.source}):\n${only.signal.text}`,
+      `The signal (${only.signal.type}, from ${cardSource(only.signal)}):\n${cardWords(only.signal)}`,
       momentOf(only.signal, only.test),
     ];
   return [
     `The team fixes these ${String(heard.length)} signals with one card:`,
     ...heard.map(({ signal, test }, index) =>
       [
-        `${String(index + 1)}. (${signal.type}, from ${signal.source}) ${signal.text}`,
+        `${String(index + 1)}. (${signal.type}, from ${cardSource(signal)}) ${cardWords(signal)}`,
         momentOf(signal, test),
       ]
         .filter(Boolean)

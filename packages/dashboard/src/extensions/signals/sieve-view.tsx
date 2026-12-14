@@ -4,13 +4,20 @@
 // wait in a box above the things, and Sieve goes through only those when
 // asked, adding them among the things.
 
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post, type SignalsView } from "@/api/client";
+import {
+  messageOf,
+  post,
+  type SignalRow,
+  type SignalsView,
+} from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 
+import { InterviewRows } from "./interview-rows";
 import { PlainList } from "./sieve-list";
+import { SourceChips } from "./source-chips";
 import { Things } from "./sieve-things";
 
 // Whether what Sieve made of them is there to show: gone through once,
@@ -18,12 +25,31 @@ import { Things } from "./sieve-things";
 const hasThings = (sorting: SignalsView["sorting"]) =>
   sorting.at !== null && (sorting.groups.length > 0 || sorting.done.length > 0);
 
+function SieveHead({
+  count,
+  right,
+}: Readonly<{ count: number; right: ReactNode }>) {
+  const t = useTranslation().t;
+  return (
+    <header className="mb-[18px] flex flex-wrap items-baseline gap-2.5">
+      <h1 className="m-0 text-[22px] font-semibold tracking-[-0.01em]">
+        {t("shell.pages.signals")}
+      </h1>
+      <span className="text-[14px] text-muted-foreground">
+        {t("signals.sieve.count", { count })}
+      </span>
+      <span className="ml-auto flex items-baseline gap-2.5">{right}</span>
+    </header>
+  );
+}
+
 export function SieveView({
   data,
   now,
   right,
   above,
   below,
+  onAdd,
   onSaid,
 }: Readonly<{
   data: SignalsView;
@@ -34,10 +60,13 @@ export function SieveView({
   above?: ReactNode;
   // What the page says under it (before launch: test more personas).
   below?: ReactNode;
+  // Opens the popup that puts something in for Sieve to read.
+  onAdd: () => void;
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
   const { sorting } = data;
+  const [source, setSource] = useState<SignalRow["source"] | null>(null);
   const sorted = hasThings(sorting);
   const go = () => {
     post("/api/kobble/signals/sort", {}).catch((error: unknown) => {
@@ -51,20 +80,19 @@ export function SieveView({
       since.length
     : data.signals.length;
   return (
-    <div className="mx-auto w-full max-w-[712px]">
-      <header className="mb-[18px] flex flex-wrap items-baseline gap-2.5">
-        <h1 className="m-0 text-[22px] font-semibold tracking-[-0.01em]">
-          {t("shell.pages.signals")}
-        </h1>
-        <span className="text-[14px] text-muted-foreground">
-          {t("signals.sieve.count", { count: left })}
-        </span>
-        <span className="ml-auto flex items-baseline gap-2.5">{right}</span>
-      </header>
+    <div className="mx-auto w-full max-w-[712px] min-w-0">
+      <SieveHead count={left} right={right} />
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
       {above}
+      <SourceChips
+        signals={data.signals}
+        source={source}
+        onPick={setSource}
+        onAdd={onAdd}
+      />
+      <InterviewRows interviews={data.interviews} />
       {sorted && since.length > 0 && (
         <PlainList
           signals={since}
@@ -79,15 +107,20 @@ export function SieveView({
           sorting={sorting}
           byId={new Map(data.signals.map((one) => [one.id, one]))}
           waiting={since.length > 0}
+          source={source}
           onSaid={onSaid}
         />
       ) : (
-        <PlainList
-          signals={data.signals}
-          reading={sorting.sorting}
-          now={now}
-          onGo={go}
-        />
+        data.signals.length > 0 && (
+          <PlainList
+            signals={data.signals.filter(
+              (one) => source === null || one.source === source,
+            )}
+            reading={sorting.sorting}
+            now={now}
+            onGo={go}
+          />
+        )
       )}
       {below}
     </div>

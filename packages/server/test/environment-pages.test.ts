@@ -53,7 +53,7 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
     );
     assert.ok(signals.signals.length >= 6);
 
-    // Explorations: open, waiting and done, with a drawing and a prototype.
+    // Explorations: open and done, with a drawing and a prototype.
     const explorations = await env.read<Record<string, { id: string }[]>>(
       "/api/kobble/explorations",
     );
@@ -65,9 +65,7 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
         ]),
       ),
       {
-        exploring: ["X-1", "X-2"],
-        waiting: ["X-3"],
-        later: [],
+        exploring: ["X-1", "X-2", "X-3"],
         done: ["X-4", "X-5"],
       },
     );

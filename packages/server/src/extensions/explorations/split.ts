@@ -1,10 +1,10 @@
 // Split it: a hand-off too big for one card (over the team's limit,
-// later.ts) is handed off as its parts (parts.ts), each a thin piece that
+// hand-off-result.ts) is handed off as its parts (parts.ts), each a thin piece that
 // works on its own, in the order to build. Each becomes a card in To do
 // that waits for the one before it (blocked by): the builder builds them
 // one after another, each with its own pull request, from the same agreed
 // prototype. Split on the first hand-off, it is made at once from the
-// spec just written, without being kept for later first.
+// spec just written, without being Planned first.
 
 import type { Exploration, KobbleStore } from "@software-factory/core";
 
@@ -15,7 +15,7 @@ import {
   type HandedOff,
   withoutLater,
   type Written,
-} from "./later.ts";
+} from "./hand-off-result.ts";
 import {
   finishedCards,
   replacedLeftovers,
@@ -118,7 +118,6 @@ export async function handOffSplit(
     work: first.number,
   });
   return {
-    later: false,
     issue: first.number,
     url: first.url,
     estimate: written.estimate,

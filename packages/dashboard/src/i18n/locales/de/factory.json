@@ -14,6 +14,14 @@
     "done": "Zusammengeführt oder geschlossen"
   },
   "nothingHere": "Hier ist nichts",
+  "planned": {
+    "title": "Geplant",
+    "means": "Vereinbarte große Arbeit, zurückgehalten, bis du sie hineinlässt",
+    "letIn": "Hineinlassen",
+    "estimate": "Etwa {{time}} Bauzeit",
+    "letInWhy": "#{{number}} hineinlassen: der Baumeister nimmt sie zusammen mit den Karten in „Zu erledigen“",
+    "failed": "Hineinlassen hat nicht geklappt"
+  },
   "showAll": "Alle {{n}} zeigen",
   "readAgain": "Neu lesen",
   "openOn": "Auf {{site}} öffnen",

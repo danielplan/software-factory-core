@@ -264,6 +264,9 @@ test("the computer's tools: installed with the system's own package manager wher
     [
       ["git", [["brew", "install", "git"]]],
       ["gh", [["brew", "install", "gh"]]],
+      // For interviews: the sound is pulled out and written down here.
+      ["ffmpeg", [["brew", "install", "ffmpeg"]]],
+      ["whisper", [["brew", "install", "whisper-cpp"]]],
     ],
   );
   assert.equal(computerTools("win32")[0]?.steps?.[0]?.[0], "winget");

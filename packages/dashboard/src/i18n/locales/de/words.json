@@ -12,7 +12,9 @@
     "errors": "Fehler",
     "test": "Mission",
     "feedback": "Feedback-Board",
-    "backlog": "Backlog"
+    "backlog": "Backlog",
+    "note": "Notiz",
+    "interview": "Interview"
   },
   "someone": "Jemand",
   "explore": "Erkunden",

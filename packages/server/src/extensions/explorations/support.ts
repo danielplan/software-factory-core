@@ -6,8 +6,9 @@ import type { KobbleStore } from "@software-factory/core";
 import { z } from "zod";
 
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
-import { newExploration, startExploration } from "./actions.ts";
+import { newExploration, parkIdea, startExploration } from "./actions.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 
 const idea = {
@@ -29,6 +30,8 @@ type On = {
   store: () => KobbleStore;
   // Personas' plug: the persona an idea is for must be there.
   personas: () => PersonasPlug | null;
+  // Signals' plug: a parked idea is kept there.
+  signals: () => SignalsPlug | null;
   talks: {
     window: { plan: (id: string) => void };
     begin: (id: string) => Promise<void>;
@@ -45,7 +48,7 @@ export function explorationsPlug(on: On): SupportPlug {
     handOffs: [
       listExplorations(on),
       exploreWithDoodle(on),
-      parkIdea(on),
+      parkIdeaTool(on),
       tellDoodle(on),
     ],
   };
@@ -86,18 +89,24 @@ function exploreWithDoodle(on: On) {
   });
 }
 
-function parkIdea(on: On) {
+function parkIdeaTool(on: On) {
   return handOff({
     name: "add_exploration",
     description:
-      "Parks an idea for later as an exploration waiting in Explorations › Waiting, without starting it. Only once the team agreed to what you will add.",
+      "Parks an idea for later as a signal in Signals, where the team decides what to do with it. Only once the team agreed to what you will add.",
     input: idea,
     run: (args) => {
-      const made = newExploration(on.store(), args, on.personas());
-      on.changed("explorations");
-      return {
-        said: `Added ${made.id} “${made.title}”, waiting in Explorations.`,
-      };
+      const said = parkIdea(
+        {
+          signals: on.signals,
+          personas: on.personas,
+          onChange: () => {
+            on.changed("signals");
+          },
+        },
+        args,
+      );
+      return { said };
     },
   });
 }

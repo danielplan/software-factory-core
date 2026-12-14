@@ -40,7 +40,10 @@ export const SIGNAL_TYPES = [
 // something" (app), how people use it, such as the assistant hitting
 // something it cannot do (usage), machine errors and failed automations
 // (errors), a persona test (test), a post on the public feedback board
-// (feedback), or an open issue in the board's Backlog (backlog).
+// (feedback), an open issue in the board's Backlog (backlog), a note a
+// person (or Doodle, parking a side idea) wrote down (note), or something
+// heard in an interview (interview: Sieve read the interview and made one
+// signal of each thing the person said).
 export const SIGNAL_SOURCES = [
   "app",
   "usage",
@@ -48,6 +51,8 @@ export const SIGNAL_SOURCES = [
   "test",
   "feedback",
   "backlog",
+  "note",
+  "interview",
 ] as const;
 export const SIGNAL_STATUSES = [
   "new",
@@ -102,6 +107,14 @@ export const kobbleSignalSchema = z.strictObject({
   // The issue it is, for a signal from the board's Backlog: its number,
   // title and address (its words are the title, then its text).
   issue: issueOfSchema.optional(),
+  // The interview it was heard in (an id of the interviews), for a signal
+  // from an interview: its words are what the person said.
+  interview: fileId.optional(),
+  // The part of the product it is about, as Sieve names it ("Export").
+  area: text.max(60).optional(),
+  // Sieve's one line of what was meant, for a signal from an interview: a
+  // card made of it carries this, never the person's name or words.
+  summary: text.max(200).optional(),
 });
 
 // later: agreed and its spec written, but the builder would need longer

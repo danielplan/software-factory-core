@@ -72,12 +72,6 @@ const ICONS: Record<string, ReactNode> = {
   explore: (
     <path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" />
   ),
-  later: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
   dismiss: <path d="M18 6 6 18M6 6l12 12" />,
   more: (
     <>
@@ -90,7 +84,7 @@ const ICONS: Record<string, ReactNode> = {
 
 export function Icon({
   name,
-}: Readonly<{ name: "handoff" | "explore" | "later" | "dismiss" | "more" }>) {
+}: Readonly<{ name: "handoff" | "explore" | "dismiss" | "more" }>) {
   return (
     <svg
       viewBox="0 0 24 24"

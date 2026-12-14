@@ -1,5 +1,5 @@
-// What a person does with an exploration: start one that waits, make a new
-// one for an idea of the team's, drop it, agree to a prototype (or take it
+// What a person does with an exploration: make a new one for an idea of the
+// team's, drop it, agree to a prototype (or take it
 // back), and hand off the agreed prototype: handoff.md beside it and a
 // GitHub issue on the connected board with the idea, the agreed
 // prototype's branch and what was learned.
@@ -15,17 +15,18 @@ import { z } from "zod";
 import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { openChoice } from "./choice-rules.ts";
 import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
 import {
   cardText,
   type HandedOff,
-  keepForLater,
   withoutLater,
   writeEstimated,
   type Written,
-} from "./later.ts";
+} from "./hand-off-result.ts";
+import { overLimit } from "./estimate.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
 import { handedOffCard } from "./hand-off-cards.ts";
@@ -38,20 +39,23 @@ export function explorationOf(store: KobbleStore, id: string): Exploration {
   return exploration;
 }
 
-// Not done with yet: waiting, explored, or kept for later.
+// Not done with yet: being explored.
 function open(store: KobbleStore, id: string): Exploration {
   const exploration = explorationOf(store, id);
-  if (!["waiting", "exploring", "later"].includes(exploration.status))
+  if (exploration.status !== "exploring")
     throw new Refused(`${id} is ${exploration.status} already.`);
   return exploration;
 }
 
-// Start: a waiting exploration is explored now. True when it just started.
+// Start: the exploration is explored now (one left in the old waiting
+// state, since the Waiting list is gone, is opened first). True when Doodle
+// may take its first look: it is being explored; Doodle's own first look
+// holds back when the talk has begun already.
 export function startExploration(store: KobbleStore, id: string): boolean {
-  const exploration = open(store, id);
-  if (exploration.status !== "waiting") return false;
-  store.put("explorations", { ...exploration, status: "exploring" });
-  return true;
+  const exploration = explorationOf(store, id);
+  if (exploration.status === "waiting")
+    store.put("explorations", { ...exploration, status: "exploring" });
+  return ["waiting", "exploring"].includes(exploration.status);
 }
 
 const newSchema = z.object({
@@ -62,7 +66,7 @@ const newSchema = z.object({
   issue: z.number().int().positive().optional(),
 });
 
-// New exploration: a team idea, no signal needed; it waits to be started.
+// New exploration: a team idea, no signal needed; it is explored at once.
 // The persona it is for, when one is named, must be there (Personas'
 // plug).
 export function newExploration(
@@ -85,7 +89,7 @@ export function newExploration(
   return store.put("explorations", {
     id: store.nextId("explorations"),
     title: titleOf(title),
-    status: "waiting",
+    status: "exploring",
     personas: persona ? [persona] : [],
     signals: [],
     heard: [],
@@ -96,15 +100,38 @@ export function newExploration(
   });
 }
 
-// Another idea, parked by the kobold from an exploration: waiting, as a New
-// exploration is; what the kobold is told.
+// Another idea, parked by the kobold from an exploration: a signal in
+// Signals, a note nobody has decided on yet; what the kobold is told.
 export function parkIdea(
-  on: { store: () => KobbleStore; onChange: () => void },
-  idea: { title: string; idea: string },
+  on: {
+    signals?: () => SignalsPlug | null;
+    personas?: () => PersonasPlug | null;
+    onChange: () => void;
+  },
+  idea: { title: string; idea: string; persona?: string },
+  now: Date = new Date(),
 ): string {
-  const parked = newExploration(on.store(), idea, null);
+  const persona = idea.persona ?? null;
+  if (persona && !on.personas?.()?.get(persona))
+    throw new Refused(`There is no persona “${persona}”.`);
+  const signals = on.signals?.();
+  if (!signals)
+    throw new Refused("Signals is not installed: nowhere to keep it.");
+  const [parked] = signals.report([
+    {
+      type: "idea",
+      source: "note",
+      sourceId: null,
+      customer: null,
+      persona,
+      at: now.toISOString(),
+      text: idea.idea.trim() || idea.title,
+      status: "new",
+      to: null,
+    },
+  ]);
   on.onChange();
-  return `Parked ${parked.id} “${parked.title}”, waiting in Explorations.`;
+  return `Parked “${idea.title}” as signal ${parked?.id ?? ""} in Signals; the team decides on it there.`;
 }
 
 // A fresh exploration, opened at once on its canvas: the team says its idea
@@ -154,9 +181,7 @@ export function dropExploration(store: KobbleStore, id: string): Exploration {
 // made, so an agreement that changed meanwhile is never lost. A prototype
 // that was never made (unmade.ts) is left out: nothing in it to build from.
 // The spec ends with an estimate of the builder's time (estimate.ts): over
-// the team's limit, no card is made yet; the exploration is kept for later
-// with its spec, and handing it off again (Build now) makes the card from
-// that spec, written again only when the board's agreement changed since.
+// the team's limit, the card is Planned (it waits in To do until Let in).
 export async function handOff(
   store: KobbleStore,
   id: string,
@@ -180,14 +205,10 @@ export async function handOff(
       ready: more.ready,
     });
   }
-  const later = keepForLater(
-    store,
-    exploration,
-    written,
-    agreedOf(agreed),
-    more,
-  );
-  if (later) return later;
+  // Longer than the team's limit (or one kept for later before Planned
+  // existed): the card is made as usual, marked Planned.
+  const planned =
+    more.planned === true || overLimit(written.estimate, more.limit ?? 0);
   more.onCard?.();
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
@@ -197,7 +218,7 @@ export async function handOff(
     connected,
     exploration,
     text,
-    more.ready,
+    { ready: more.ready, planned },
   );
   store.saveHandoff(
     id,
@@ -210,10 +231,10 @@ export async function handOff(
     work: card.number,
   });
   return {
-    later: false,
     issue: card.number,
     url: card.url,
     estimate: written.estimate,
+    ...(planned ? { planned } : {}),
     ...(waits.length > 0 ? { waits } : {}),
   };
 }
@@ -226,12 +247,14 @@ type HandOffMore = {
   unmade?: (board: Board) => string[];
   // The last cards the builder built (the Factory's plug), to estimate by.
   past?: () => Promise<PastBuild[]>;
-  // Minutes of building over which it is kept for later; 0 or none never.
+  // Minutes of building over which the card is Planned; 0 or none never.
   limit?: number;
+  // Planned whatever the estimate (an idea kept for later before Planned).
+  planned?: boolean;
   now?: Date;
-  // Told when the card is to be made (not when it is kept for later).
+  // Told when the card is to be made.
   onCard?: () => void;
-  // Kept for later with parts: handed off as their cards (split.ts).
+  // Handed off as parts, each a card waiting for the one before (split.ts).
   split?: boolean;
   // Reads a card's plan for what the owner still has to decide: such a card
   // waits in the backlog with the question, not in To do (readiness.ts).

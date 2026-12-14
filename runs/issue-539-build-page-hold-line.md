@@ -12,7 +12,7 @@ no sign on the waiting cards, no hold in the builder's view.
 - **Server**: `builder/hold.ts` (`Hold`) keeps the reason and the cards the
   rules would start but the hold keeps waiting (noted on each board reading).
   `BuilderView.hold` = `{ waitsFor: running card numbers, next: waiting card
-  numbers }`; `CardView.waitsForHold`; `FactoryView.hold` and
+numbers }`; `CardView.waitsForHold`; `FactoryView.hold` and
   `FactoryCard.waitsForKobble` (To do only). `BoardWork.hold(...)` now reads
   the board at once, so the cards are known as soon as the hold is set.
 - **Page**: `hold-line.tsx` / `hold-words.ts` (words through i18n in en, it,
@@ -28,8 +28,7 @@ no sign on the waiting cards, no hold in the builder's view.
 
 ## Not done / noticed
 
-- `npm run lint` fails on `packages/core/src/index.ts` (304 lines, limit
-  300) from main, not from this card.
+- `npm run lint` fails on `packages/core/src/index.ts` (304 lines, limit 300) from main, not from this card.
 
 ## Refactor review
 

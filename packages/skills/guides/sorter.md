@@ -10,15 +10,18 @@ helps you see whether signals have one cause or whether a change is clear
 
 You get the new signals (each with its id, type, where it came from and,
 for a test, the moment it happened), the open cards on the board, the
-open explorations, and the signals handled before with where they went.
-When you went through signals before, you also get the things already on
-the page (G-1, G-2 …, the first first): see "Things already there".
+open explorations, the signals handled before with where they went, and the
+things the team dismissed before (D-1, D-2 …, the last first). When you went
+through signals before, you also get the things already on the page (G-1,
+G-2 …, the first first): see "Things already there".
 
 ## Where signals come from
 
 A signal's source says where it came from: the live app (`app`, `usage`,
 `errors`), a persona's test (`test`), the feedback board (`feedback`), or
-`backlog`: an open issue the team or other people left in the board's
+`interview`: something a person said in an interview (what they said is
+the quote, `summary` one line of what they meant), a `note` the team wrote,
+or `backlog`: an open issue the team or other people left in the board's
 Backlog (a wish, a parked idea, a finding of a retrospective), shown with
 its number (`backlog, #41`): its first line is the issue's title, the rest
 its text. An issue is a signal like any other: put it together with other
@@ -56,9 +59,8 @@ The one question: is it clear enough to hand off?
   small letter because the page puts "To decide:" before it ("lines inside
   the quote form, or a list beside it?"). When an open exploration is about
   the same thing, name it in `exploration`.
-- **later**: worth keeping, but not now: one wish with little to go on,
-  or better judged after another thing is done. `why` says why, in one
-  line.
+
+There is no "later": what cannot be decided now is a question to explore.
 
 Never suggest dismissing: the team can do that themselves.
 
@@ -67,7 +69,7 @@ Never suggest dismissing: the team can do that themselves.
 The thing to take on first comes first: what breaks trust or loses
 people's work (wrong numbers, lost input, a step that does not work) and
 what belongs on an open card, then what slows them down every day, then
-the questions to explore and the wishes. Later comes last. Order by what
+the questions to explore and the wishes. Order by what
 it does to people, not by kind: a broken step to hand off comes before a
 question to explore.
 
@@ -77,7 +79,35 @@ When the page already has things, put a new signal that belongs to one of
 them in a thing with `joins` set to its id (its title, why and kind are
 then ignored: the signal is added there). A new thing that should be
 taken on before one already there names it in `before`; without it, a new
-thing goes before the ones kept for later. Leave both out otherwise.
+thing goes last. Leave both out otherwise.
+
+## Kind and area
+
+Each thing has a `type`: **bug** (something broken or wrong), **wish** (a
+person asks for something that is not there) or **feedback** (what people
+think or felt, with no change asked). Give it an `area`: the part of the
+product it is about, in one or two plain words ("Quotes", "Setup"), the same
+words for the same part every time.
+
+## Proposals
+
+You may propose a change to a thing already on the page, never make it: the
+team answers Yes or No. In `proposals` of a thing put:
+
+- **merge**: `with` is the id of another thing (G-2) that one change answers
+  too.
+- **split**: `signals` are the ones of this thing that need a change of
+  their own.
+- **rename**: `title` is a better title.
+
+Each has `act` and a `why` of one short line. Leave `proposals` empty when
+the page is right as it is.
+
+## Dismissed before
+
+When a thing is what the team dismissed before, set `again` to its id (D-3).
+It is still a thing: the page shows it as heard again, with when it was
+dismissed. Use it only for the same request, not a similar one.
 
 ## Words
 
@@ -97,6 +127,10 @@ End with the things and nothing else, as JSON:
       "why": "Clear what to do.",
       "signals": ["S-0018", "S-0010"],
       "kind": "handoff",
+      "type": "bug",
+      "area": "Setup",
+      "proposals": [],
+      "again": null,
       "card": null,
       "exploration": null,
       "joins": null,

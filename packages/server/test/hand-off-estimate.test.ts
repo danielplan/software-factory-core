@@ -3,9 +3,13 @@ import { test } from "node:test";
 
 import type { Board, KobbleStore } from "@software-factory/core";
 
-import type { Cards, CardDetail } from "../src/cards/cards.ts";
+import {
+  type Cards,
+  type CardDetail,
+  PLANNED_LABEL,
+} from "../src/cards/cards.ts";
+import { handOffAnswer } from "../src/extensions/explorations/hand-off-result.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
-import { exploreAgain } from "../src/extensions/explorations/later.ts";
 import {
   estimateLine,
   overLimit,
@@ -22,8 +26,8 @@ import { explorationsFactory } from "./explorations-factory.ts";
 
 // A hand-off's estimate: the spec writer compares the idea with the
 // builder's last built cards and ends the spec with an estimate line;
-// longer than the team's limit, the idea is kept for later until the team
-// says Build now (hand it off again) or explores it further.
+// longer than the team's limit, the card is Planned (it waits in To do until
+// the team says Let in).
 
 type Thing = Board["things"][number];
 
@@ -170,7 +174,7 @@ test("a hand-off within the limit goes to To do with its estimate on the card", 
     const made: string[] = [];
     const inputs: SpecInput[] = [];
     const past = [{ number: 63, title: "Small", minutes: 30 }];
-    const handed = await handOff(
+    await handOff(
       factory.store,
       "X-1",
       cardsInto(made),
@@ -181,7 +185,6 @@ test("a hand-off within the limit goes to To do with its estimate on the card", 
       { past: () => Promise.resolve(past), limit: 60 },
     );
     assert.deepEqual(inputs[0]?.past, past);
-    assert.equal(handed.later, false);
     assert.match(made[0] ?? "", /\*\*Estimate:\*\* about 20–40 minutes/);
     assert.doesNotMatch(made[0] ?? "", /ESTIMATE:/);
     assert.equal(
@@ -193,80 +196,43 @@ test("a hand-off within the limit goes to To do with its estimate on the card", 
   }
 });
 
-test("over the limit it is kept for later, then built from its spec on Build now", async () => {
+test("over the limit the card is made as usual, marked Planned", async () => {
   const factory = await explorationsFactory();
   try {
     agreeChoices(factory.store);
     const made: string[] = [];
-    let written = 0;
-    // The page shows "Making the card" only when one is made.
-    let cardsMade = 0;
-    const onCard = () => {
-      cardsMade++;
-    };
-    const write = () => {
-      written++;
-      return Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes`);
-    };
-    const handed = await handOff(factory.store, "X-1", cardsInto(made), write, {
-      limit: 60,
-      now: new Date("2026-11-29T10:00:00Z"),
-      onCard,
-    });
-    assert.deepEqual(handed, {
-      later: true,
-      estimate: { low: 90, high: 150, like: [] },
-      parts: 0,
-    });
-    assert.equal(made.length, 0);
-    assert.equal(cardsMade, 0);
-    const kept = factory.store.get("explorations", "X-1");
-    assert.deepEqual(
-      {
-        status: kept?.status,
-        since: kept?.later?.since,
-        spec: kept?.later?.spec,
+    const labelled: string[][] = [];
+    const cards = {
+      create: (_title: string, body: string) => {
+        made.push(body);
+        return Promise.resolve({ number: 52, url: "https://example.com/52" });
       },
-      { status: "later", since: "2026-11-29T10:00:00.000Z", spec: SPEC.trim() },
-    );
-
-    // Build now: handed off again, from the spec it has.
-    const built = await handOff(factory.store, "X-1", cardsInto(made), write, {
+      move: () => Promise.resolve(),
+      addLabels: (_number: number, labels: string[]) => {
+        labelled.push(labels);
+        return Promise.resolve();
+      },
+      removeLabels: () => Promise.resolve(),
+    } as unknown as Cards;
+    const write = () => Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes`);
+    const handed = await handOff(factory.store, "X-1", () => cards, write, {
       limit: 60,
-      onCard,
     });
-    assert.equal(built.later, false);
-    assert.equal(written, 1);
-    assert.equal(cardsMade, 1);
+    assert.equal(handed.planned, true);
+    assert.equal(handed.issue, 52);
+    assert.ok(labelled.flat().includes(PLANNED_LABEL));
     assert.match(made[0] ?? "", /about 1\.5–2\.5 hours of building/);
-    const done = factory.store.get("explorations", "X-1");
-    assert.deepEqual(
-      { status: done?.status, later: done?.later },
-      { status: "handed-off", later: undefined },
+    assert.equal(
+      factory.store.get("explorations", "X-1")?.status,
+      "handed-off",
     );
-  } finally {
-    await factory.close();
-  }
-});
+    assert.match(handOffAnswer(handed, 60), /Planned/);
 
-test("Keep exploring opens an idea kept for later again, without its spec", async () => {
-  const factory = await explorationsFactory();
-  try {
-    agreeChoices(factory.store);
-    assert.throws(
-      () => exploreAgain(factory.store, "X-1"),
-      /not kept for later/,
+    // Within the limit it is not Planned.
+    assert.equal(
+      handOffAnswer({ ...handed, planned: false }, 60).includes("Planned"),
+      false,
     );
-    await handOff(
-      factory.store,
-      "X-1",
-      cardsInto([]),
-      () => Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes`),
-      { limit: 60 },
-    );
-    const again = exploreAgain(factory.store, "X-1");
-    assert.equal(again.status, "exploring");
-    assert.equal(again.later, undefined);
   } finally {
     await factory.close();
   }

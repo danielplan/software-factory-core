@@ -7,7 +7,6 @@ import type { HandingOff } from "./handing-off.ts";
 import {
   type Board,
   type DoingKind,
-  type Estimate,
   type Exploration,
   type Face,
   faceOf,
@@ -27,6 +26,7 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
+import { type CardPicture, cardPicture } from "./card-picture.ts";
 import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
 
 const specOf = (card: PlanCard | null, board: Board) =>
@@ -45,6 +45,9 @@ export type ExplorationRow = Pick<
   // own words, whether it is agreed, and the arrows.
   things: { id: string; kind: Thing["kind"]; agreed: boolean; label: string }[];
   links: { from: string; to: string }[];
+  // The live picture of its prototype (card-picture.ts), instead of the
+  // board's preview; none while there is no prototype picture.
+  picture: CardPicture | null;
   // What is next, in one line from the kobold; none when it has nothing.
   line: string | null;
   // What the kobold is busy with here right now (making a prototype,
@@ -57,19 +60,12 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
-  // Kept for later: the builder's estimate, since when it waits, and how
-  // many cards it can be split into (0: none).
-  kept: { estimate: Estimate; since: string; parts: number } | null;
   // How far each part of the plan card is (card.ts).
   areas: Record<"product" | "uiux" | "tech", AreaState>;
 };
 
 export type ExplorationsView = {
   exploring: ExplorationRow[];
-  waiting: ExplorationRow[];
-  // Agreed, but longer to build than the team's limit: Build now, or
-  // explore it again.
-  later: ExplorationRow[];
   done: ExplorationRow[];
 };
 
@@ -182,26 +178,18 @@ export function explorationsView(
           label: labelOf(thing, exploration.idea),
         })),
       links: board.links.map(({ from, to }) => ({ from, to })),
+      picture: cardPicture(store.root, exploration.id, board),
       line:
         exploration.status === "exploring"
           ? lineOf(board, talk(exploration.id))
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
-      kept: exploration.later
-        ? {
-            estimate: exploration.later.estimate,
-            since: exploration.later.since,
-            parts: exploration.later.parts?.length ?? 0,
-          }
-        : null,
       areas: areasOf(store.card(exploration.id)),
     };
   });
   return {
     exploring: rows.filter((row) => row.status === "exploring"),
-    waiting: rows.filter((row) => row.status === "waiting"),
-    later: rows.filter((row) => row.status === "later"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
   };
 }

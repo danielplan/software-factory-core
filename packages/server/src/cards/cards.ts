@@ -173,6 +173,30 @@ export function isUnfinished(labels: string[]): boolean {
   return labels.includes(UNFINISHED_LABEL);
 }
 
+// Agreed work that is too big to build right now: it waits in To do with
+// this label, the builder leaves it alone, and Let in takes it off (the
+// Factory page shows it above To do).
+export const PLANNED_LABEL = "factory: planned";
+
+export function isPlanned(labels: string[]): boolean {
+  return labels.includes(PLANNED_LABEL);
+}
+
+// The builder's estimate a hand-off wrote on a card ("**Estimate:** about
+// 40–70 minutes of building"), in its words; none when the card has none.
+const ESTIMATE = "**Estimate:**";
+export function estimateOf(body: string): string | null {
+  const from = body.indexOf(ESTIMATE);
+  if (from < 0) return null;
+  const line = body.slice(from + ESTIMATE.length).split("\n")[0] ?? "";
+  const end = line.indexOf(" of building");
+  if (end < 0) return null;
+  return line
+    .slice(0, end)
+    .trim()
+    .replace(/^about /, "");
+}
+
 export function isStuck(labels: string[]): boolean {
   return labels.includes(STUCK_LABEL);
 }
@@ -182,7 +206,7 @@ export function typeOf(labels: string[]): CardType | null {
 }
 
 // What a card's labels mark, as the board shows it: the labels themselves,
-// its type, the stuck mark, an unfinished hand-off and the team's stage
+// its type, the stuck mark, an unfinished hand-off, a planned card and the team's stage
 // that holds it.
 export function marksOf(labels: string[]) {
   return {
@@ -190,6 +214,7 @@ export function marksOf(labels: string[]) {
     type: typeOf(labels),
     stuck: isStuck(labels),
     unfinished: isUnfinished(labels),
+    planned: isPlanned(labels),
     held: labelledStage(labels),
   };
 }

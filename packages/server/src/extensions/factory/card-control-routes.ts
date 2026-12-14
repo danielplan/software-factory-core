@@ -19,6 +19,7 @@ export function cardControlRoutes(
     "POST /api/work/pause": (body) => controls().pause(numberOf(body)),
     "POST /api/work/resume": (body) => controls().resume(numberOf(body)),
     "POST /api/work/carry-on": (body) => controls().carryOn(numberOf(body)),
+    "POST /api/work/let-in": (body) => controls().letIn(numberOf(body)),
     "POST /api/work/back-to-todo": (body) =>
       controls().backToTodo(numberOf(body)),
     "POST /api/work/take-back": (body) => controls().takeBack(numberOf(body)),
