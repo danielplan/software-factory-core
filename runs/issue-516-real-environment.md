@@ -130,3 +130,22 @@ tables, no packages, no database), so Orders reaches Running and the Shop's wait
 ends. `environment-orders.test.ts` starts it with the real launcher and the
 part the kit makes of the product; it fails with the old command (checked).
 The packages step (npm install in orders) is left out of that test (network).
+
+## Feature check (round 2)
+
+The change asked for is made: Acme's Orders now starts with no Docker and no database.
+
+### Journeys (again)
+
+5. **A person wants to start Acme's product (System).** Opened System, pressed Start all. Orders reached Running in under 20 seconds and `http://127.0.0.1:3000/health` answered `{"status":"ok"}`, `/api/products` gave the world's products. Pressing Stop on Orders stopped it (no program left, both parts "stopped"). The Shop did not start in this copy: it showed a Problem card, "Address 5173 is used by a program from another folder … Stop it there, then press Try again", because another project on this computer holds the kit's default port 5173. The message is the product's own and says what to do; the Shop's own start is covered by `environment-start.test.ts`, which passes (it picks a free port).
+   ![System with Orders running](factory/runs/issue-516-check-system-running.png)
+   No new console errors (the two nested-button errors of round 1 only).
+- Tests: environment-orders (new), environment, environment-check, environment-start: 8 of 8 pass.
+
+Not tried on screen: the Shop running behind Orders, because of port 5173 held by another program here.
+
+### Later
+
+- Acme's parts use the kits' default ports (Orders 3000, Shop 5173), so on a computer where another project holds them the System page shows that program in a Problem card; a port of their own for the demo would avoid it.
+- Stop does not answer while a start is still waiting for a part (launcher, not this branch).
+- The nested `<button>` console error in the Sprocket dock's face (not this branch).
