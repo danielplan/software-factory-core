@@ -34,6 +34,14 @@
   break a paragraph in a skill over several lines. A guide that was over its
   limit also may not be longer than its last commit: a replaced section had
   to end no longer than the old one (the coach guide, 1,409 words).
+- **A guide held by a word test and by the size check has no room for a new
+  rule.** Doodle's coach guide must stay under 1,500 words (a test) and may
+  not grow past its last commit (the size check), so a new bullet had to
+  replace words, and the made-up world section moved into its own guide file
+  (`exploration-world.md`, read every turn by `doodleGuides`) in the same
+  commit. Keep: count words (`wc -w`) while writing, before the commit hook
+  refuses it, and move a whole section that applies only sometimes
+  ([card 534](../../../runs/issue-534-doodle-finds-the-holes.md)).
 - **A test file at its limit shares its set-up before it grows.** New tests
   of the made-up world pushed `worlds.test.ts` over 400 lines. Keep: move the
   shared factory set-up to a helper (`world-factory.ts`) and the new tests to
