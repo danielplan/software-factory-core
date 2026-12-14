@@ -47,6 +47,10 @@ export const companySchema = z.object({
       by: z.literal("tinker").optional(),
       stop: z.string().min(1).optional(),
       remove: z.string().min(1).optional(),
+      // Starts the prototype again from a fresh demo, like `start` (it also
+      // prints FACTORY_URL=…), with its data made again: Start over on the
+      // prototype stops it and runs this in its place. None: no Start over.
+      reset: z.string().min(1).optional(),
       // Where the project keeps the demo every prototype starts from, from
       // the project's root ("scripts/prototype-plans", "examples/acme"): its
       // parts set up, made-up data, a made-up person signed in. The start

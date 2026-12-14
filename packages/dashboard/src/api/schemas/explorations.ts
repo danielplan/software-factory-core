@@ -194,6 +194,7 @@ export const explorationPageSchema = z.object({
   board: boardSchema,
   runs: z.array(versionRunSchema),
   canRun: z.boolean(),
+  canStartOver: z.boolean(),
   situations: z.object({
     names: z.array(
       z.object({ key: z.string(), name: z.string(), about: z.string() }),

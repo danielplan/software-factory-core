@@ -92,6 +92,9 @@ export type ExplorationPage = {
   // Whether a prototype can run here (the project names a start command):
   // without one, the board does not start its prototype by itself.
   canRun: boolean;
+  // Whether it can start over from fresh demo data (the project names a
+  // reset command): without one, the board has no Start over.
+  canStartOver: boolean;
   // The other made-up data the prototype can show (ordinary day, first
   // visit, a busy week) and the one it shows now: the switch on its frame.
   // None while no product names a world.
@@ -204,6 +207,7 @@ export function explorationPage(
   more: {
     runs: VersionRun[];
     canRun: boolean;
+    canStartOver: boolean;
     situations: ExplorationPage["situations"];
     talk: TalkView;
     handingOff: HandingOff | null;
@@ -231,6 +235,7 @@ export function explorationPage(
     board,
     runs: more.runs,
     canRun: more.canRun,
+    canStartOver: more.canStartOver,
     situations: more.situations,
     tests: Object.fromEntries(
       board.things.flatMap((made) => {

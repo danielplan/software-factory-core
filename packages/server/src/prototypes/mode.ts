@@ -12,14 +12,14 @@ import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 
-import type { DoingKind } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
-import { type Qr, qrOf } from "../qr.ts";
+import { qrOf } from "../qr.ts";
 import { failedWith, shortLine, whyOf } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
 import type { ModeOptions } from "./mode-options.ts";
 import { Refused } from "../refused.ts";
+import type { VersionRun } from "./version-run.ts";
 import {
   companyOf,
   phoneUrlIn,
@@ -28,55 +28,7 @@ import {
   versionWorkspace,
 } from "./copies.ts";
 
-export type RunState = "stopped" | "starting" | "running" | "failed";
-
-// A version as prototype mode knows it now.
-export type VersionRun = {
-  idea: string;
-  version: string;
-  state: RunState;
-  // Being made by the kobold now: it may run meanwhile, and the page
-  // reloads as the kobold changes it.
-  making: boolean;
-  // Where it runs, once the start command said so.
-  url: string | null;
-  // Where a phone on the same network opens it (Expo Go, or a browser),
-  // with the address as a QR code for the phone's camera; once the start
-  // command said so (FACTORY_PHONE_URL=…), none otherwise.
-  phone: { url: string; qr: Qr } | null;
-  // The same for each of its variants (?variant=B), when it has several:
-  // each variant has a box of its own on the board.
-  phones?: Record<string, { url: string; qr: Qr }>;
-  // The phones that follow the board now (opened from one of these
-  // addresses), and the variant they show; none while no phone does.
-  phoneLink?: { shows: string | null; phones: string[] };
-  // What the kobold is doing while it makes it, in a few words (for the
-  // kobold who talks with the team), the kind of that action (for the page,
-  // which words it), and since when it makes it.
-  activity: string | null;
-  doing: DoingKind | null;
-  since: string | null;
-  // What the kobold did while it made it, oldest first: its trace.
-  steps: string[];
-  // Why it stopped or could not start (the first line of its start's
-  // output that says what went wrong), or what is odd about it.
-  problem: string | null;
-  // The last lines its start command printed when it failed or crashed
-  // (up to 40), for Show more and for the kobolds; none otherwise.
-  output: string[];
-  // Why Doodle's build could not work out how to start the app, in plain words
-  // (the project has no start command); none otherwise.
-  startProblem: string | null;
-  // While it starts: the step it is on (its copy of the code made, Doodle's build
-  // working out how to start the app when the project has no start command,
-  // then the start command running), the start command's latest line, and
-  // since when.
-  start: {
-    step: "copy" | "setup" | "command";
-    line: string | null;
-    since: string;
-  } | null;
-};
+export type { RunState, VersionRun } from "./version-run.ts";
 
 // The last lines a failed command printed, to say why.
 const KEPT_LINES = 40;
@@ -174,10 +126,24 @@ export class PrototypeMode {
     }
   }
 
+  // Whether the project says how to start a prototype again from fresh
+  // data (its reset command in factory.json).
+  canStartOver(): boolean {
+    return this.resetOf() !== null;
+  }
+
+  private resetOf(): string | null {
+    try {
+      return companyOf(this.options.root).prototype?.reset ?? null;
+    } catch (error) {
+      if (error instanceof Refused) return null;
+      throw error;
+    }
+  }
+
   // Starts the version with the project's start command, in its copy (made
   // when it is not there yet). One that runs or starts is left as it is.
   async start(idea: string, version: string): Promise<VersionRun> {
-    const copy = this.copyOf(idea, version);
     const start = companyOf(this.options.root).prototype?.start;
     if (!start)
       throw new Refused(
@@ -185,15 +151,49 @@ export class PrototypeMode {
       );
     const now = this.runOf(idea, version);
     if (now.state === "running" || now.state === "starting") return now;
-    const since = new Date().toISOString();
+    this.showStarting(idea, version);
+    return this.bringUp(idea, version, start);
+  }
+
+  // Start over: what runs stops, and the project's reset command starts it
+  // again in the place of the start command, its data made again. It shows
+  // as starting at once; one that is starting already is left as it is.
+  async startOver(idea: string, version: string): Promise<VersionRun> {
+    const reset = this.resetOf();
+    if (!reset)
+      throw new Refused(
+        "This prototype cannot start over: the project has no reset command (prototype.reset in factory.json).",
+      );
+    const now = this.runOf(idea, version);
+    if (now.state === "starting") return now;
+    this.showStarting(idea, version);
+    const lines = await this.halt(idea, version);
+    if (lines) {
+      this.set(idea, version, { state: "failed", ...failedWith(lines) });
+      return this.runOf(idea, version);
+    }
+    return this.bringUp(idea, version, reset);
+  }
+
+  // The card's usual starting state, from the copy being made.
+  private showStarting(idea: string, version: string): void {
     this.set(idea, version, {
       state: "starting",
       url: null,
       phone: null,
       problem: null,
       startProblem: null,
-      start: { step: "copy", line: null, since },
+      start: { step: "copy", line: null, since: new Date().toISOString() },
     });
+  }
+
+  // The version's copy made, then `command` run in it.
+  private async bringUp(
+    idea: string,
+    version: string,
+    command: string,
+  ): Promise<VersionRun> {
+    const copy = this.copyOf(idea, version);
     const closings = this.closings;
     try {
       const workspace = await versionWorkspace(this.options.project, copy);
@@ -206,7 +206,7 @@ export class PrototypeMode {
       return this.runOf(idea, version);
     }
     // Closed while its copy was made: its command does not run.
-    if (closings === this.closings) this.launch(idea, version, copy, start);
+    if (closings === this.closings) this.launch(idea, version, copy, command);
     else this.set(idea, version, { state: "stopped", start: null });
     return this.runOf(idea, version);
   }
@@ -214,15 +214,10 @@ export class PrototypeMode {
   // Stops the version: what its start command left running, then the
   // project's stop command, if it has one.
   async stop(idea: string, version: string): Promise<void> {
-    const copy = this.copyOf(idea, version);
-    this.end(keyOf(idea, version));
-    const stop = companyOf(this.options.root).prototype?.stop;
-    if (stop && existsSync(copy.folder)) {
-      const { code, lines } = await this.finished(spawnIn(copy, stop));
-      if (code !== 0) {
-        this.set(idea, version, { state: "failed", ...failedWith(lines) });
-        return;
-      }
+    const lines = await this.halt(idea, version);
+    if (lines) {
+      this.set(idea, version, { state: "failed", ...failedWith(lines) });
+      return;
     }
     this.set(idea, version, {
       state: "stopped",
@@ -230,6 +225,17 @@ export class PrototypeMode {
       phone: null,
       problem: null,
     });
+  }
+
+  // What the version runs is ended, then the project's stop command run;
+  // the lines it printed when it failed, none when it went well.
+  private async halt(idea: string, version: string): Promise<string[] | null> {
+    const copy = this.copyOf(idea, version);
+    this.end(keyOf(idea, version));
+    const stop = companyOf(this.options.root).prototype?.stop;
+    if (!stop || !existsSync(copy.folder)) return null;
+    const { code, lines } = await this.finished(spawnIn(copy, stop));
+    return code === 0 ? null : lines;
   }
 
   // Tries a start command in the version's copy, beside whatever else runs:

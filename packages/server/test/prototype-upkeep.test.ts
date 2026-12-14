@@ -21,7 +21,11 @@ import {
 
 const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
 
-function acme(prototype?: { start: string; demo?: string }) {
+function acme(prototype?: {
+  start: string;
+  demo?: string;
+  reset?: string;
+}) {
   const folder = join(mkdtempSync(join(tmpdir(), "upkeep-")), "acme");
   cpSync(ACME, folder, { recursive: true });
   const root = join(folder, "factory");
@@ -52,8 +56,18 @@ test("a setup without its start or its demo says what it lacks", () => {
     setupMissing(acme({ start: "npm run proto" })) ?? "",
     /names no demo/,
   );
+  assert.match(
+    setupMissing(acme({ start: "npm run proto", demo: "examples" })) ?? "",
+    /no prototype reset command/,
+  );
   assert.equal(
-    setupMissing(acme({ start: "npm run proto", demo: "examples" })),
+    setupMissing(
+      acme({
+        start: "npm run proto",
+        demo: "examples",
+        reset: "npm run proto -- --reseed",
+      }),
+    ),
     null,
   );
 });
@@ -98,7 +112,7 @@ test("two reasons at once file one card, also while the board does not list it y
   assert.equal(await fileUpkeep(later.fake, "again", memory), 7);
 });
 
-test("once the factory runs, a setup that lacks its demo is filed", async () => {
+test("once the factory runs, a setup that lacks its demo or its reset is filed", async () => {
   const filed = board();
   // Its own memory: a card another test filed is not this board's.
   checkSetup({
@@ -108,9 +122,21 @@ test("once the factory runs, a setup that lacks its demo is filed", async () => 
   });
   await new Promise((done) => setTimeout(done, 20));
   assert.equal(filed.made.length, 1);
-  const kept = board();
+  const noReset = board();
   checkSetup({
     root: acme({ start: "npm run proto", demo: "examples" }),
+    cards: () => noReset.fake,
+    memory: newUpkeepMemory(),
+  });
+  await new Promise((done) => setTimeout(done, 20));
+  assert.equal(noReset.made.length, 1);
+  const kept = board();
+  checkSetup({
+    root: acme({
+      start: "npm run proto",
+      demo: "examples",
+      reset: "npm run proto -- --reseed",
+    }),
     cards: () => kept.fake,
     memory: newUpkeepMemory(),
   });
@@ -133,6 +159,7 @@ test("the card says what the setup must do", () => {
   for (const part of [
     /prototype\.start/,
     /prototype\.demo/,
+    /prototype\.reset/,
     /signed in/i,
     /frame/,
   ])

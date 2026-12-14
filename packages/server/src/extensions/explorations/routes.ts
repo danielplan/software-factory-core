@@ -242,6 +242,7 @@ function readRoutes(
       return explorationPage(store(), exploration, {
         runs: prototypes.runs(exploration.id),
         canRun: prototypes.mode.canStart(),
+        canStartOver: prototypes.mode.canStartOver(),
         situations: situationsShown(on.worlds, exploration.id),
         talk: talks.view(exploration.id),
         handingOff: handOffs.of(exploration.id),
@@ -306,6 +307,12 @@ function buttonRoutes(
       return {
         run: await prototypes.open(id(body), key(body), persona(body)),
       };
+    }),
+    // Start over: the prototype stops and starts again with its data made
+    // again from the demo.
+    "POST /api/kobble/explorations/start-over": button(async (body) => {
+      on.keeper.used(id(body), key(body));
+      return { run: await prototypes.startOver(id(body), key(body)) };
     }),
     // Handed off, the exploration is done: its prototypes stop. Handed off
     // again when kept for later: Build now, or Split it (split: true).
