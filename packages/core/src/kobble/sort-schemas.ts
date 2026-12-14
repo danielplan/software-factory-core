@@ -49,10 +49,13 @@ export const sortGroupSchema = z.strictObject({
   // What the signals share, as a short claim in plain words.
   title: text,
   // One plain line: why it is clear (hand off), the open question to decide
-  // (explore first), or why it can wait (later).
+  // (explore first).
   why: text,
   signals: z.array(text).min(1),
-  kind: z.enum(SORT_KINDS),
+  // A thing kept for later by an earlier version is a question to explore.
+  kind: z
+    .enum([...SORT_KINDS, "later"])
+    .transform((kind) => (kind === "later" ? "explore" : kind)),
   // What kind of request it is, and the part of the product it is about.
   type: z.enum(SORT_TYPES).default("feedback"),
   area: text.nullable().default(null),

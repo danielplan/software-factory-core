@@ -26,6 +26,7 @@ import { companyOf } from "./company-of.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
+import { onePagePerStage } from "./one-page-per-stage.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 
 export type UpgradeContext = {
@@ -190,6 +191,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A prototype can start over from fresh demo data: the factory names its reset command (prototype.reset in factory.json)",
     run: prototypeResetSaid,
+  },
+  {
+    version: "0.15.36",
+    about:
+      "Signals takes in interviews; Explorations shows only open boards: waiting ones become signals, ones kept for later Planned cards",
+    run: onePagePerStage,
   },
 ];
 
