@@ -79,3 +79,74 @@ comment on `spawnIn` now names the extra environment. No behaviour changed.
 Later: Doodle's `world` and `change_world` tools are still offered for a
 product without a world (they answer that there is none); they could be left
 out of its tools then.
+
+## Result (feature check)
+
+Checked in the running page and server on the example company (Acme), once
+as a person: the board of exploration X-1 with its two prototypes. Where the
+demo project lacked a case, I changed its own throwaway copy (the product's
+`world`, `prototype.situations` and a small stand-in start/reset script that
+prints the situation it was started in) and put it back afterwards. Nothing
+needed a key or an account.
+
+### How to try it
+
+- With a `world` in a product's `product.json` (Acme's Orders service): the
+  board's prototypes show the **Situation** row; click another situation.
+- Without a `world` and without `prototype.situations`: no row.
+- With `prototype.situations` (key + name) and `prototype.reset` in
+  `factory/factory.json`: the row lists them; click one and the prototype
+  starts again through `reset`, told `FACTORY_SITUATION=<key>`.
+
+### Journeys
+
+1. **A person with a `world` product switches the situation.** Steps: open
+   the exploration, click "A first visit" on prototype B. Happened: the
+   switch call answered 200, the page's situation became `first-visit`, the
+   highlighted button followed. Works as before. No console errors.
+   ![the board with a world's switch](factory/runs/issue-500-board-x1.png)
+   ![after switching](factory/runs/issue-500-world-switched.png)
+2. **A product that uses no situations.** Steps: removed `world` from the
+   product, reloaded the exploration. Happened: no Situation row on either
+   prototype; the cards lay out properly without it; the page's `situations`
+   is `{kind: null}`.
+   ![no switch](factory/runs/issue-500-no-switch.png)
+3. **A product with its own demo and `prototype.situations`.** Steps: with
+   the three situations named, the prototype came up in "An ordinary day";
+   clicked "A busy week" on B. Happened: the old process stopped, a new one
+   came up on a new address showing "Situation: busy-week, 42 orders", the
+   frame reloaded on its page, and the button stayed highlighted after
+   reloading the whole page. Clicking "A first visit" on prototype A (not
+   started yet) started it in that situation while B stayed in busy-week.
+   ![B in busy week](factory/runs/issue-500-own-switching.png)
+   ![A in first visit](factory/runs/issue-500-own-a-switched.png)
+4. **Start over keeps the situation.** Steps: Start over on B in busy-week.
+   Happened: it came up again as busy-week.
+5. **A reset that fails.** Steps: made `reset` exit with an error, clicked
+   "A first visit". Happened: the card shows "Doesn't start: seeding failed:
+   no database" with Try again and Show more; with `reset` working again,
+   Try again brought it up in first-visit.
+   ![the failed switch](factory/runs/issue-500-own-failed.png)
+
+The tests near the change pass (situation switch, worlds, start over, the
+company file, the page's rules, the skills' guides: 23).
+
+### Not checked
+
+- Doodle's real answers (no AI service here): only its turn-prompt note and
+  guide text were read, and the note is covered by `worlds.test.ts`.
+- The two console errors on Home ("a button cannot be inside a button" in the
+  Sprocket dock) are not from this branch.
+
+### Fixed while checking
+
+- The coach guide's "The made-up world" paragraph wrapped unevenly after the
+  rewrite; rewrapped, same words.
+
+### Later
+
+- Doodle's `world` and `change_world` tools are still offered for a product
+  without a world (see Refactor above).
+- A situation's short description (`about`) exists for a world's situations
+  but not for `prototype.situations` (key and name only); the board does not
+  show it, so nothing is lost today.
