@@ -270,4 +270,7 @@ export const drawingThingFields = {
   // one is picked, the others are set aside (aside), folded and greyed.
   way: z.enum(["A", "B", "C"]).optional(),
   aside: z.boolean().optional(),
+  // Two or three short lines under the drawing: what happens, and the
+  // trade-off. Every way has one; the draw tool keeps their limits.
+  caption: z.array(z.string()).min(2).max(3).optional(),
 };
