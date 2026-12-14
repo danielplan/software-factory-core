@@ -20,8 +20,7 @@ import { mergeMain, stillClashing } from "./main-merge.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
-  EXAMPLE_END,
-  isExample,
+  exampleOf,
   leftOut,
   settingsIn,
   stageAllButSettings,
@@ -342,8 +341,10 @@ export class Workspace {
       rmSync(join(this.path, file), { force: true });
     // A copy's own settings: from the project's examples, never the
     // owner's; a product's copy settings (copyEnv) come on top.
-    for (const example of settingsFiles.filter(isExample)) {
-      const own = join(this.path, example.slice(0, -EXAMPLE_END.length));
+    for (const example of settingsFiles) {
+      const made = exampleOf(example);
+      if (!made) continue;
+      const own = join(this.path, made);
       if (!existsSync(own)) copyFileSync(join(this.path, example), own);
     }
   }
