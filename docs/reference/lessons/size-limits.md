@@ -20,3 +20,10 @@
   commit was refused for a page that was over 1,200 words and had grown by 200. Keep: write the new text as a page of its own, move the neighbouring
   bullet that belongs with it there too, and leave a short pointer, so the
   old page ends shorter than before.
+- **A skill page over its limit is compared with its last commit, not with
+  main.** Adding a rule to a skill that was already over 1,200 words meant
+  cutting words elsewhere in it; a second commit that put two words back
+  was refused because the first commit had already brought it down by two.
+  Keep: count words (`wc -w`) against the last commit's count, and when
+  tightening for room, check that each cut keeps its rule: the cut wording
+  once dropped two rules until a review put them back.
