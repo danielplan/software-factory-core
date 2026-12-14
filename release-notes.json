@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.15.36",
+      "date": "2026-12-14",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "A stuck feature check goes on at the check.",
+            "text": "An answer to a card stuck in its feature check now resumes at the check, not at Implement, so the builder no longer repeats that the servers are down. When a copy's products don't start, the check stops before the agent runs and the card says why, with the end of the product's own output."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A prototype keeps its address when the factory restarts.",
+            "text": "After a restart in the middle of Doodle's turn, the prototype's running server is taken over instead of started a second time, and a start that fails says why instead of waiting with no address."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sketches are never refused for their words.",
+            "text": "Labels, captions and answers have no fixed length limits any more; only what keeps a sketch safe is checked. The ways are shown as prototypes, one under the other."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sketches take the full width and never scroll.",
+            "text": "A sketch wider than its place is scaled down to fit."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Expert no longer looks after a hand-off.",
+            "text": "A handed-off exploration never shows \"Expert is thinking…\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle finds the holes and asks.",
+            "text": "Doodle tries the chosen way with other data, other people and other moments, works out which tools do the work, and asks about what matters instead of filling it in as proposed. It fills a gap itself only when the team says so."
+          },
+          {
+            "kind": "New",
+            "title": "The Build page says why cards wait.",
+            "text": "While the factory waits to start on a new Kobble, the Build page says which card it waits for, and the cards in To do show that they wait."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "Un controllo della funzione bloccato riprende dal controllo.",
+            "text": "Una risposta a una scheda bloccata nel controllo della funzione ora riprende dal controllo, non da Implement, così il builder non ripete più che i server sono giù. Quando i prodotti di una copia non si avviano, il controllo si ferma prima che l'agente parta e la scheda dice perché, con le ultime righe dell'output del prodotto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un prototipo mantiene il suo indirizzo quando la factory riparte.",
+            "text": "Dopo un riavvio a metà del turno di Doodle, il server già in esecuzione del prototipo viene ripreso invece di essere avviato una seconda volta, e un avvio che fallisce dice perché invece di restare in attesa senza indirizzo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli schizzi non vengono più rifiutati per le parole.",
+            "text": "Etichette, didascalie e risposte non hanno più limiti fissi di lunghezza; si controlla solo ciò che mantiene uno schizzo sicuro. Le strade sono mostrate come prototipi, una sotto l'altra."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli schizzi occupano tutta la larghezza e non scorrono mai.",
+            "text": "Uno schizzo più largo del suo spazio viene ridotto per starci."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'Esperto non guarda più dopo un passaggio.",
+            "text": "Un'esplorazione passata alla factory non mostra mai \"L'Esperto sta pensando…\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle trova i buchi e chiede.",
+            "text": "Doodle prova la strada scelta con altri dati, altre persone e altri momenti, capisce quali strumenti fanno il lavoro e chiede ciò che conta invece di compilarlo come proposta. Riempie un buco da solo solo quando il team lo dice."
+          },
+          {
+            "kind": "New",
+            "title": "La pagina Build dice perché le schede aspettano.",
+            "text": "Mentre la factory aspetta di ripartire su un nuovo Kobble, la pagina Build dice quale scheda aspetta, e le schede in To do mostrano che aspettano."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Eine hängende Funktionsprüfung geht bei der Prüfung weiter.",
+            "text": "Eine Antwort auf eine Karte, die in der Funktionsprüfung hängt, setzt jetzt bei der Prüfung fort, nicht bei Implement, sodass der Builder nicht mehr wiederholt, dass die Server nicht laufen. Wenn die Produkte einer Kopie nicht starten, hält die Prüfung an, bevor der Agent läuft, und die Karte sagt warum, mit den letzten Zeilen der Ausgabe des Produkts."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Prototyp behält seine Adresse, wenn die Factory neu startet.",
+            "text": "Nach einem Neustart mitten in Doodles Zug wird der laufende Server des Prototyps übernommen statt ein zweites Mal gestartet, und ein Start, der fehlschlägt, sagt warum, statt ohne Adresse zu warten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Skizzen werden nie mehr wegen ihrer Wörter abgelehnt.",
+            "text": "Beschriftungen, Bildunterschriften und Antworten haben keine festen Längengrenzen mehr; geprüft wird nur, was eine Skizze sicher hält. Die Wege werden als Prototypen gezeigt, einer unter dem anderen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Skizzen nehmen die volle Breite ein und scrollen nie.",
+            "text": "Eine Skizze, die breiter als ihr Platz ist, wird passend verkleinert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Experte schaut nach einer Übergabe nicht mehr.",
+            "text": "Eine übergebene Erkundung zeigt nie \"Der Experte denkt nach…\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle findet die Lücken und fragt.",
+            "text": "Doodle probiert den gewählten Weg mit anderen Daten, anderen Personen und anderen Momenten aus, klärt, welche Werkzeuge die Arbeit machen, und fragt nach dem, was zählt, statt es als Vorschlag auszufüllen. Eine Lücke füllt es nur selbst, wenn das Team es sagt."
+          },
+          {
+            "kind": "New",
+            "title": "Die Build-Seite sagt, warum Karten warten.",
+            "text": "Während die Factory darauf wartet, mit einem neuen Kobble zu starten, sagt die Build-Seite, auf welche Karte sie wartet, und die Karten in To do zeigen, dass sie warten."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.35",
       "date": "2026-12-14",
       "notes": {
