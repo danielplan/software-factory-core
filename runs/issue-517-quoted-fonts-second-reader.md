@@ -56,6 +56,12 @@ could use it.
 
 Checked by a second reader, in a conversation of its own.
 
+**Owner's decision (2026-12-14):** the main flow could not be clicked through
+here, and the owner chose to go on to review: they will try Doodle's sketch
+live in X-18 at :4330 once this is merged and the factory has updated. The
+second reader re-read the diff and re-ran the 18 tests (all pass) and found
+nothing to change.
+
 **Could not test: the main flow (Doodle draws a sketch in a product whose
 fonts are quoted, and it shows on the board).** Doodle's draw tool is
 reached only through a Claude session the server starts for the talk, with a
