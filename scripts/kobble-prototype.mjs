@@ -1,18 +1,12 @@
 // Kobble's prototype start command (factory/factory.json), run in the
-// prototype's own copy of the core: that copy's server on a demo project
-// (a fresh copy of examples/acme, next to the copy), and Vite serving the
+// prototype's own copy of the core: that copy's server on the environment
+// (a fresh project made from examples/acme, next to the copy), and Vite serving the
 // copy's page with its data requests sent to that server, so every change
 // the kobold makes shows within a second. Prints FACTORY_URL=… once the
 // page answers; runs until the factory stops it.
 
 import { spawn, spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
@@ -45,31 +39,21 @@ function freePort() {
   });
 }
 
-// A fresh demo project each start: the example shop with its personas,
-// before launch (no signals yet).
+// A fresh environment each start: Kobble's own (examples/acme) made a
+// project, with its board (scripts/make-environment.ts), next to the copy.
 function demo() {
   const folder = `${copy}-demo`;
-  rmSync(folder, { recursive: true, force: true });
-  cpSync(join(copy, "examples", "acme"), folder, { recursive: true });
-  // Before launch: no signals yet, so the page starts empty.
-  rmSync(join(folder, "factory", "kobble", "signals"), {
-    recursive: true,
-    force: true,
-  });
-  for (const args of [
-    ["init", "-q", "-b", "main"],
-    ["add", "-A"],
+  const made = spawnSync(
+    process.execPath,
     [
-      "-c",
-      "user.name=Kobble",
-      "-c",
-      "user.email=kobble@localhost",
-      "commit",
-      "-qm",
-      "Demo",
+      "--experimental-strip-types",
+      "--disable-warning=ExperimentalWarning",
+      join(copy, "scripts", "make-environment.ts"),
+      folder,
     ],
-  ])
-    spawnSync("git", args, { cwd: folder });
+    { cwd: copy, stdio: "inherit" },
+  );
+  if (made.status !== 0) throw new Error("The environment was not made.");
   return folder;
 }
 

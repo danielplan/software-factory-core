@@ -32,5 +32,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Sketches and the product's look](sketches-and-the-products-look.md): the
   reader of a product's look keeps only what the board takes; a refused
   tool is shown as failed.
+- [Test where the parts meet](test-where-parts-meet.md): run tests that
+  cross parts in the real environment, with only the AI and GitHub faked.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page, starting it for a look, what the demo lacks.
