@@ -112,3 +112,12 @@ copy's server expects that shape, and the lessons page names the exception.
 One small change: `demo()` now only chooses between `madeBy` (the copy's
 `make-environment.ts`) and `madeTheOlderWay`, so each way reads on its own.
 No library covers this. Behaviour unchanged; the two start tests pass.
+
+## Knowledge base
+
+Written: the lessons page `test-where-parts-meet.md` says a command the
+project keeps (the prototype start) runs in a copy of any age, and must fall
+back when a file newer copies have is missing ([card 520](issue-520-keep-the-prototype-setup-working.md)).
+Nothing else changed: the prototypes page is over its size limit and may not
+grow, and no decision is new. The lesson is core's own (Kobble's start script),
+not one for every company.
