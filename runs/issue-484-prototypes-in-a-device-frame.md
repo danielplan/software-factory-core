@@ -143,3 +143,14 @@ Nothing needed.
   asked for it.
 - The tablet in a phone's frame reuses the phone's frame shape (the
   builder's note).
+
+## Knowledge base
+
+New page `docs/reference/features/prototype-bigger.md` (listed in the features
+index; the Bigger text left `prototypes.md`, which may not grow). One lesson in
+`docs/reference/lessons/trying-kobble-in-a-copy.md`: looking at a piece that
+needs a running prototype through a throwaway harness page. The design system
+needs no rule: the size switch is the board's existing segment control (a
+grey track, the chosen one white). Nothing for the core's kits: the lesson
+holds for any company, but only as a way of working (suggestion for the core:
+none beyond the lesson).
