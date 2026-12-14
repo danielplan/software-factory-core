@@ -272,3 +272,17 @@ test("the card's activity says how many screenshots the builder left", () => {
   assert.match(screenshotsActivity(none), /no screenshots/);
   assert.match(screenshotsActivity(none), /1 named in the run file: missing/);
 });
+
+// Where the factory keeps pictures (`factory/runs/`) and where the project
+// keeps its run files (`runs/`) can differ, as in Kobble's own repository.
+test("a run file in the project's runs/ is read although the pictures go to the factory's folder", () => {
+  const copy = copyWithRun("x", ["issue-7-list.png"]);
+  mkdirSync(join(copy, "runs"));
+  writeFileSync(
+    join(copy, "runs", "issue-7-list.md"),
+    "![gone](factory/runs/issue-7-gone.png) ![here](factory/runs/issue-7-list.png)",
+  );
+  const found = builderScreenshots(copy, 7);
+  assert.deepEqual(found.missing, ["factory/runs/issue-7-gone.png"]);
+  assert.equal(found.saved.length, 1);
+});

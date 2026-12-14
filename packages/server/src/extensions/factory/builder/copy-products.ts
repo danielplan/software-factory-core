@@ -5,7 +5,7 @@
 // and was refused (#381).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
@@ -122,34 +122,41 @@ export function withScreenshots(
 // The pictures the builder left for the card: those saved in the run's
 // folder (`issue-<card>-….png`), and those its run file names that are not
 // there (never saved, or not carried into the copy). The check was told
-// neither, and opened a missing one three times (#415).
+// neither, and opened a missing one three times (#415). The run file is
+// looked for in the factory's folder and in the project's own `runs/`.
 export function builderScreenshots(
   copy: string,
   card: number,
 ): { saved: string[]; missing: string[] } {
   const runs = runsFolderOf(copy);
   const own = `issue-${String(card)}-`;
-  const names = existsSync(runs)
-    ? readdirSync(runs).sort((a, b) => a.localeCompare(b))
-    : [];
-  const saved = names
-    .filter((name) => name.startsWith(own) && IMAGE.test(name))
-    .map((name) => join(runs, name));
-  const named = names
-    .filter((name) => name.startsWith(own) && name.endsWith(".md"))
-    .flatMap((name) =>
-      readFileSync(join(runs, name), "utf8")
-        .split(WORD_END)
-        .filter((word) => IMAGE.test(word)),
-    );
-  const missing = [...new Set(named)].filter(
+  const filesOf = (folder: string) =>
+    (existsSync(folder) ? readdirSync(folder) : [])
+      .filter((name) => name.startsWith(own))
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => join(folder, name));
+  const saved = filesOf(runs).filter((path) => IMAGE.test(path));
+  const named = [
+    ...new Set(
+      [join(copy, FACTORY_FOLDER, "runs"), join(copy, "runs")]
+        .flatMap(filesOf)
+        .filter((path) => path.endsWith(".md"))
+        .flatMap((path) =>
+          readFileSync(path, "utf8")
+            .split(WORD_END)
+            .filter((word) => IMAGE.test(word)),
+        ),
+    ),
+  ];
+  const places = (ref: string) => [
+    resolve(copy, ref),
+    resolve(copy, FACTORY_FOLDER, ref),
+    resolve(runs, ref),
+  ];
+  const missing = named.filter(
     (ref) =>
       !/^[a-z]+:\/\//i.test(ref) &&
-      ![
-        resolve(copy, ref),
-        resolve(runs, ref),
-        resolve(dirname(runs), ref),
-      ].some((path) => existsSync(path)),
+      !places(ref).some((path) => existsSync(path)),
   );
   return { saved, missing };
 }
