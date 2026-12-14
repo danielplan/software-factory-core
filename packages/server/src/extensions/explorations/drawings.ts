@@ -30,7 +30,7 @@ export type DrawingAct =
       caption?: string[];
     }
   | { act: "react"; id: string; reaction: DrawingReaction; words?: string }
-  // The team picks one of the ways: the others are set aside.
+  // The team picks one of the ways: the others are removed.
   | { act: "pick-way"; id: string };
 
 // A drawing changed, answered, or picked as the way (drawingActed).
@@ -40,7 +40,7 @@ export function isDrawingAct(act: { act: string }): act is DrawingActed {
   return ["redraw", "react", "pick-way"].includes(act.act);
 }
 
-type Way = "A" | "B" | "C";
+type Way = "A" | "B" | "C" | "D";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 
@@ -91,30 +91,37 @@ export function drawingActed(
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
 }
 
-// One way picked: it is agreed, the other ways still open are set aside.
+// One way picked: it is agreed and stays where it is; the other ways are
+// taken off the board with their arrows.
 function wayPicked(
   board: Board,
   thing: DrawingThing,
 ): { board: Board; said: string } {
   if (!thing.way) throw new Refused(`${thing.id} is not one of the ways.`);
-  const things = board.things.map((one) => {
-    if (one.kind !== "drawing" || !one.way) return one;
-    if (one.id === thing.id) {
-      const picked: DrawingThing = { ...one, reaction: "yes" };
-      delete picked.aside;
-      return picked;
-    }
-    return one.reaction === "yes"
-      ? { ...one, aside: true, reaction: undefined }
-      : { ...one, aside: true };
-  });
-  return { board: { ...board, things }, said: `Picked way ${thing.way}.` };
+  const others = board.things.filter(
+    (one) => one.kind === "drawing" && one.way && one.id !== thing.id,
+  );
+  const gone = new Set(others.map((one) => one.id));
+  const things = board.things
+    .filter(
+      (one) => !gone.has(one.id) && !(one.kind === "mark" && gone.has(one.on)),
+    )
+    .map((one) =>
+      one.id === thing.id ? { ...thing, reaction: "yes" as const } : one,
+    );
+  const links = board.links.filter(
+    (one) => !gone.has(one.from) && !gone.has(one.to),
+  );
+  return {
+    board: { things, links },
+    said: `Picked way ${thing.way}.`,
+  };
 }
 
 // Ways side by side that wait for the team to pick one: none picked yet.
 export function waysWaiting(board: Board): string | null {
   const ways = board.things.filter(
-    (one) => one.kind === "drawing" && one.way && !one.aside,
+    (one) => one.kind === "drawing" && one.way,
   );
   if (ways.length < 2) return null;
   if (ways.some((one) => one.kind === "drawing" && one.reaction === "yes"))

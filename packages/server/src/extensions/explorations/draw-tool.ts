@@ -30,7 +30,7 @@ const DESCRIPTION = [
   "Words are short labels, never sentences.",
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (2 to 4, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
-  "way A, B or C: one of two or three really different ways side by side, picked on the board with Pick this way; the others fold away. Each way needs its caption.",
+  "way A, B, C or D: one of two to four really different ways side by side, laid out in one row by the board and picked there with Pick this way; the others are removed. Each way needs its caption.",
   "caption: two or three short lines under the drawing (each at most 80 letters), what happens and the trade-off, as a person who never saw the chat would say it.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
@@ -73,7 +73,7 @@ function htmlAct(a: Args): Act {
     act: "drawing",
     title: needed(a, "title"),
     drawing,
-    ...(way ? { way: way as "A" | "B" | "C" } : {}),
+    ...(way ? { way: way as "A" | "B" | "C" | "D" } : {}),
     ...said,
     ...fromOf(a),
   };
@@ -125,7 +125,7 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .describe("Change this drawing (its id) in place."),
         title: z.string().min(1).max(80).optional().describe("A few words."),
         way: z
-          .enum(["A", "B", "C"])
+          .enum(["A", "B", "C", "D"])
           .optional()
           .describe("kind html: one of a few ways side by side."),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
