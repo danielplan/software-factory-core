@@ -5,6 +5,9 @@
 import {
   Bug,
   ChevronDown,
+  Compass,
+  Rocket,
+  X,
   FileText,
   Inbox,
   LoaderCircle,
@@ -20,6 +23,7 @@ import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { AddDialog } from "./add-dialog";
 import { SieveFace } from "./sieve-bits";
 
 type Kind = "bug" | "wish" | "feedback";
@@ -179,6 +183,8 @@ export function InterviewProto() {
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<Src | null>(null);
   const [said, say] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("Interview with Anna");
   const empty = state === "empty";
   const hasInterview =
     items.some((i) => i.src === "interview") || state === "nothing found";
@@ -246,13 +252,10 @@ export function InterviewProto() {
             size="sm"
             variant="outline"
             onClick={() => {
-              setReading(true);
+              setAdding(true);
             }}
           >
             <Plus /> Add
-          </Button>
-          <Button size="sm" variant="outline">
-            Connect
           </Button>
         </span>
       </div>
@@ -262,7 +265,7 @@ export function InterviewProto() {
           <SieveFace />
           {reading ? (
             <span aria-live="polite">
-              Reading <b>Interview with Anna</b>…
+              Reading <b>{name}</b>…
             </span>
           ) : (
             <p className="m-0 flex-1">
@@ -291,13 +294,17 @@ export function InterviewProto() {
 
         <div className="divide-y divide-line-soft">
           {shown.map((g) => (
-            <div key={g.id} className={cn(open === g.id && "bg-picked")}>
+            <div
+              key={g.id}
+              className={cn("group", open === g.id && "bg-picked")}
+            >
+              <div className="relative flex items-start">
               <button
                 type="button"
                 onClick={() => {
                   setOpen(open === g.id ? null : g.id);
                 }}
-                className="flex w-full items-start gap-3 px-5 py-[14px] text-left"
+                className="flex min-w-0 flex-1 items-start gap-3 px-5 py-[14px] text-left"
               >
                 <span
                   title={SRC[g.src].label}
@@ -341,6 +348,41 @@ export function InterviewProto() {
                   )}
                 />
               </button>
+              {open !== g.id && (
+                <div className="absolute top-1/2 right-11 flex -translate-y-1/2 gap-1 rounded-lg bg-panel/95 p-0.5 opacity-0 shadow-card transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-md:opacity-100">
+                  {(
+                    [
+                      [
+                        g.card ? `Add to ${g.card}` : "Hand off",
+                        <Rocket key="h" />,
+                        g.card
+                          ? `Added to ${g.card} (made up)`
+                          : "Handed off: about 25 minutes, goes to To do (made up)",
+                      ],
+                      [
+                        "Explore",
+                        <Compass key="e" />,
+                        "Exploration opened (made up)",
+                      ],
+                      ["Dismiss", <X key="d" />, "Dismissed (made up)"],
+                    ] as [string, ReactNode, string][]
+                  ).map(([label, icon, text]) => (
+                    <Button
+                      key={label}
+                      size="icon-xs"
+                      variant="ghost"
+                      title={label}
+                      aria-label={label}
+                      onClick={() => {
+                        done(g.id, text);
+                      }}
+                    >
+                      {icon}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              </div>
 
               {open === g.id && (
                 <div className="px-5 pb-4 pl-[66px]">
@@ -434,6 +476,17 @@ export function InterviewProto() {
           ))}
         </div>
       </div>
+
+      <AddDialog
+        open={adding}
+        onClose={() => {
+          setAdding(false);
+        }}
+        onAdd={(what) => {
+          setName(what);
+          setReading(true);
+        }}
+      />
 
       {said && (
         <button
