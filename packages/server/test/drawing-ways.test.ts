@@ -57,7 +57,13 @@ test("ways side by side are picked on the board: the others fold away, and nothi
     letter: string,
   ): [string, Record<string, unknown>] => [
     "draw",
-    { kind: "html", title, html: `<b>${title}</b>`, way: letter },
+    {
+      kind: "html",
+      title,
+      html: `<b>${title}</b>`,
+      way: letter,
+      caption: ["What happens.", "The trade-off."],
+    },
   ];
   const factory = await explorationsFactory([
     {

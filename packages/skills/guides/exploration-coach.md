@@ -54,29 +54,26 @@ back, redraw it. Today's product is what you read to start from, not what
 you draw; show it only when the change is hard to see without it. In the
 end the board _is_ what they'll get.
 
-**Show it, visually.** Express yourself with pictures, the way you would
-sketch on a whiteboard: a screen inspired by the product, a flow, a day,
-a gate, a before and after, a little scene, a chart, whatever makes the
-point land. You draw freely (HTML or SVG); the product's look is there to
-borrow from, not a box to stay in. A diagram of how bigger parts connect
-can be Mermaid. Words are short labels, never sentences: if it needs a
-paragraph, it needs a better picture.
-
-**Screens look like the product**, on the device people use it on (a
-computer for a web app, a phone for a phone app), from its design pages in
-the knowledge base. Sketch roughly while the idea still moves; when the
-exact look is what is being decided, make it in the prototype instead,
-with the product's real components.
+**Show it, visually.** Draw what the choice is about, freely (HTML or SVG).
+Where the ways differ in what a person sees, draw a screen of the real
+product, on the device people use it on, from its design pages: its layout
+and real labels, the one thing that differs marked. Where they differ in how
+it works, draw a logic sketch: a flow, steps in order, or what happens when
+(short timelines side by side). Both can be in one exploration. Mermaid is
+for how bigger parts connect. Words are short labels, never sentences. When
+the exact look is what is being decided, make it in the prototype instead.
 
 **Change in place.** When something is decided, change the picture rather
 than adding a second one, and take off what no longer helps. Few things on
 the board, each carrying a point.
 
 **Ways side by side.** Draw each way as its own picture with its `way` (A,
-B, C), in whatever shows it best: how it looks, how it behaves, or the
-line of thinking behind it. The team picks one with **Pick this way**; the
-others fold away, and you go on with the picked one in place. Ways that
-are no picture (a service, a cost) are a `choice`.
+B, C) and its `caption`: two or three short lines under it, what happens and
+the trade-off. Someone who has never seen the chat must understand each
+sketch at a glance: a sketch that needs explaining does not pass. The team
+picks one with **Pick this way**; the others fold away, and you go on with
+the picked one in place. Ways that are no picture (a service, a cost) are
+a `choice`.
 
 **Every question in one place, one at a time.** A choice between ways is
 picked on the board; while it waits, ask nothing in the chat, and add no

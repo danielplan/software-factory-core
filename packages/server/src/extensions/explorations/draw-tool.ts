@@ -9,6 +9,7 @@ import { z } from "zod";
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
+import { checkCaption } from "./drawing-caption.ts";
 import { checkHtml } from "./drawing-html.ts";
 import { FROM, fromOf } from "./from-input.ts";
 import type { PageAsked } from "./page-tool.ts";
@@ -23,10 +24,14 @@ const DESCRIPTION = [
   "Draw on the board, freely.",
   "html: HTML or SVG for a screen inspired by the product (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
   "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
+  "Draw what the choice is about: a screen of the real product (its layout and labels, the one thing that differs marked) where ways differ in what a person sees,",
+  "a logic sketch (a flow, steps in order, what happens when) where they differ in how it works.",
+  "Someone who never saw the chat must understand it at a glance.",
   "Words are short labels, never sentences.",
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (2 to 4, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
-  "way A, B or C: one of two or three really different ways side by side, picked on the board with Pick this way; the others fold away.",
+  "way A, B or C: one of two or three really different ways side by side, picked on the board with Pick this way; the others fold away. Each way needs its caption.",
+  "caption: two or three short lines under the drawing (each at most 80 letters), what happens and the trade-off, as a person who never saw the chat would say it.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
   "With id the drawing changes in place and its Looks right is cleared.",
@@ -46,25 +51,37 @@ function needed(a: Args, name: string): string {
   return value;
 }
 
+// A drawing in HTML or SVG: a new one (a way needs its caption), or the same
+// one drawn again.
+function htmlAct(a: Args): Act {
+  const drawing = {
+    form: "html" as const,
+    html: checkHtml(needed(a, "html")),
+  };
+  const id = text(a, "id");
+  const title = text(a, "title");
+  const caption = a.caption === undefined ? undefined : checkCaption(a.caption);
+  const said = caption ? { caption } : {};
+  if (id)
+    return { act: "redraw", id, ...(title ? { title } : {}), drawing, ...said };
+  const way = text(a, "way");
+  if (way && !caption)
+    throw new Refused(
+      "A way needs its caption: two or three short lines, what happens and the trade-off.",
+    );
+  return {
+    act: "drawing",
+    title: needed(a, "title"),
+    drawing,
+    ...(way ? { way: way as "A" | "B" | "C" } : {}),
+    ...said,
+    ...fromOf(a),
+  };
+}
+
 // The act a drawing is: a new one, or the same one drawn again.
 export function drawAct(a: Args): Act {
-  if (a.kind === "html") {
-    const drawing = {
-      form: "html" as const,
-      html: checkHtml(needed(a, "html")),
-    };
-    const id = text(a, "id");
-    const title = text(a, "title");
-    if (id) return { act: "redraw", id, ...(title ? { title } : {}), drawing };
-    const way = text(a, "way");
-    return {
-      act: "drawing",
-      title: needed(a, "title"),
-      drawing,
-      ...(way ? { way: way as "A" | "B" | "C" } : {}),
-      ...fromOf(a),
-    };
-  }
+  if (a.kind === "html") return htmlAct(a);
   const diagram = needed(a, "diagram");
   const id = text(a, "id");
   const title = text(a, "title");
@@ -112,6 +129,10 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .optional()
           .describe("kind html: one of a few ways side by side."),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
+        caption: z
+          .array(z.string())
+          .optional()
+          .describe("kind html: two or three short lines under the drawing."),
         diagram: z
           .string()
           .optional()

@@ -75,3 +75,23 @@
   matches phrases such as "Stop ends\s+the run and what you made stays", so
   a shorter rewording of the guide breaks a test; the guide also stays at
   480 words or fewer. Keep: cut words elsewhere and keep the pinned phrases.
+- **A guide that says "words straight into the screen" gets fixed text for
+  content the product makes.** Doodle typed the same three example questions
+  into the locale files for every business. Keep: the prototype guide has
+  the team's words go into the screen but content the product makes itself
+  (suggestions, defaults, examples, lists) come from the made-up world, the
+  setup or the AI, with the logic settled on the board first, and the
+  Expert's Product step 1 asks where each piece's content comes from and
+  whether it fits every business. When a prompt changes, ask where else the
+  same wording is made (the guide, its tests, the docs page). Both guides are
+  held to their word counts (the prototype guide 480, the Expert 1,533), so a
+  new rule replaces words ([card 497](../../../runs/issue-497-content-comes-from-where-it-is-made.md)).
+- **A limit on what Doodle writes is kept in its tool, and a way's caption is
+  one.** The draw tool refuses a way without its caption, and a caption that
+  is not two or three lines of at most 80 letters, with the reason (so Doodle
+  says it shorter), and never cuts a line with "…". The same words about a
+  loose ask ("a timing question, put the ways on the board") once gave **one**
+  timeline with the answers as chips and one caption for all; a plain ask for
+  three ways gave one sketch each. Keep: if that shows often, the guide's
+  "Ways side by side" line says ways that differ in how it works are one
+  picture each ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).

@@ -34,10 +34,14 @@ either and a policy that blocks the network (`drawing-frame.ts`).
 | data         | what the app has to keep, the new fields in blue                                                                                                                                                                                     |
 | play         | Doodle acts as the app a step at a time; the team clicks through                                                                                                                                                                     |
 
-Drawings are pictures first: each storyboard panel has a scene, two or
-three pictograms (who, where or with what, what happens: a person, a phone,
-a tick), and timeline points have icons, from a fixed set of Kobble's icons
-(`SCENE_ICONS`). Doodle never passes an invented figure off as a fact; when
+Drawings are understood at a glance
+([decision 0081](../../decisions/0081-ways-are-understandable-sketches-with-a-caption.md)):
+Doodle draws what the choice is about, a **screen** of the real product
+where the ways differ in what a person sees, a **logic sketch** (a flow,
+steps in order, what happens when) where they differ in how it works; one
+that needs explaining does not pass. (The older storyboards and timelines
+still show their pictograms, from a fixed set of Kobble's icons,
+`SCENE_ICONS`.) Doodle never passes an invented figure off as a fact; when
 a price, a limit or a count matters it says in the chat where it comes from.
 
 ## Answering a drawing
@@ -56,7 +60,10 @@ HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
 links. Doodle draws again with the answer.
 
 **Ways side by side.** When there are a few really different ways, Doodle
-draws each as its own drawing with its `way` (A, B, C). Its bar shows **Pick
+draws each as its own drawing with its `way` (A, B, C) and its `caption`:
+two or three short lines under it (at most 80 letters each), what happens
+and the trade-off. The `draw` tool refuses a way without one, or a line
+too long, and the board never cuts a line (`drawing-caption.ts`). Its bar shows **Pick
 this way** in place of Looks right; once one is picked, the others fold
 away greyed as **Not picked** (they can still be opened), and Doodle goes
 on with the picked one in place. While the ways wait, Doodle asks nothing in
