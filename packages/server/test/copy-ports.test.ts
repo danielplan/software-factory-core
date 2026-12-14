@@ -41,7 +41,7 @@ function copyWithApiAndWeb(): string {
     name: "Web",
     kind: "react-web-app",
     dependsOn: ["api"],
-    copyEnv: { API_PORT: "{port:api}" },
+    copyEnv: { API_PORT: "{port:api}", DATA: "{data}/db" },
   });
   return copy;
 }
@@ -56,11 +56,15 @@ function portsIn(copy: string) {
     api: portOf(api, parts, root),
     apiEnv: api.env?.PORT,
     webToApi: envOf(web, parts, root)?.API_PORT,
+    data: web.env?.DATA,
   };
 }
 
 test("each copy's server answers on its own port, and its page talks to it", () => {
-  const one = portsIn(copyWithApiAndWeb());
+  const copy = copyWithApiAndWeb();
+  const one = portsIn(copy);
+  // Its data beside the copy, never in it.
+  assert.equal(one.data, `${copy}-data/db`);
   const two = portsIn(copyWithApiAndWeb());
   assert.notEqual(one.api, 4300);
   assert.notEqual(one.api, two.api);
