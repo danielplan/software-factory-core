@@ -5,10 +5,8 @@
 // columns of a table, a row per point and a cell per option, with lines
 // between the rows and the columns; the chosen one softly green. A choice
 // answered in its own way (several, scope, order, amount) shows its own
-// answer (choice-answers.tsx). Its words are shown whole: an option's short
-// name and its one-line difference, the table's labels and cells wrapped;
-// only words longer than the kobold may write now (older boards) are folded,
-// with a More (more-text.tsx).
+// answer (choice-answers.tsx). Its words are shown whole, wrapped, however
+// long: an option's name and its line, the table's labels and cells.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
@@ -19,8 +17,6 @@ import { cn } from "@/lib/utils";
 import { AskExpert, OnOption } from "../expert/ask-expert";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
-import { MoreText } from "./more-text";
-import { MOST_CELL, MOST_DIFFERENCE } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 
@@ -138,11 +134,14 @@ function Difference({
 }: Readonly<{ option: Option; className?: string }>) {
   if (!option.difference) return null;
   return (
-    <MoreText
-      text={option.difference}
-      most={MOST_DIFFERENCE}
-      className={cn("text-[11.5px] text-muted-foreground", className)}
-    />
+    <span
+      className={cn(
+        "min-w-0 text-[11.5px] break-words text-muted-foreground",
+        className,
+      )}
+    >
+      {option.difference}
+    </span>
   );
 }
 
@@ -182,10 +181,9 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
                   tint(option.key),
                 )}
               >
-                <MoreText
-                  text={point.cells[option.key] ?? "—"}
-                  most={MOST_CELL}
-                />
+                <span className="break-words">
+                  {point.cells[option.key] ?? "—"}
+                </span>
               </td>
             ))}
           </tr>

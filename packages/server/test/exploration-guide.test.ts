@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
+import { OPENING } from "../src/extensions/explorations/opening.ts";
 import { VOICE_RULES } from "../src/extensions/explorations/turn-prompt.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
@@ -30,19 +31,44 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
-test("Doodle's ways are understood at a glance, as screens or logic sketches, each with a short caption", () => {
-  const coach = guide("exploration-coach.md");
-  assert.match(coach, /a screen of the real\s+product/);
-  assert.match(coach, /a logic sketch/);
-  assert.match(coach, /never\s+seen the chat/);
-  assert.match(coach, /needs explaining\s+does not pass/);
-  assert.match(coach, /`caption`/);
-  assert.doesNotMatch(coach, /pictogram/i);
+test("Doodle's ways are prototypes, logic and flows stay sketches, words go inside a sketch, long ones are never refused", () => {
+  const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
+  assert.match(coach, /each one a prototype of the real product/);
+  assert.match(coach, /Always propose prototypes, not only sketches/);
+  assert.match(
+    coach,
+    /`start` builds the first way, then `variant` adds each other way/,
+  );
+  assert.match(coach, /how it works, a flow, steps in order, what happens when/);
+  assert.match(coach, /never seen the chat/);
+  assert.match(
+    coach,
+    /Words that explain a sketch go inside it, never in a caption/,
+  );
+  assert.match(
+    coach,
+    /Short labels read best, but nothing is refused for length/,
+  );
+  assert.match(coach, /small icons inline as SVG shapes/);
+  assert.match(coach, /never icon fonts, linked files or web addresses/);
+  assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
-test("ways open up first, side by side in one row or one column, and narrow down on a pick: the others are removed", () => {
+test("a new exploration's first answer opens with prototype variants stacked under each other, each openable", () => {
+  const opening = OPENING.replace(/\s+/g, " ");
+  assert.match(
+    opening,
+    /two or three really different ways as prototypes, never only sketches/,
+  );
+  assert.match(opening, /adds each other as a variant/);
+  assert.match(opening, /stacks them one under the other, each openable/);
+  assert.match(opening, /logic and flows stay sketches beside the prototypes/);
+  assert.doesNotMatch(opening, /side by side/);
+});
+
+test("ways open up first, stacked under each other, and narrow down on a pick: the others are removed", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /in one row, or under each other in one column/);
+  assert.match(coach, /stacks them under each other, each one openable/);
   assert.match(coach, /never scattered over the board/);
   assert.match(
     coach,

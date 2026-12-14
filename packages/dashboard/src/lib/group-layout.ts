@@ -4,9 +4,10 @@
 // things are then laid out along their arrows (layout.ts). An arrow into a
 // group's thing counts as an arrow into the group. Boxes a person placed
 // stay where they are (around-placed.ts) and are never in a group's box.
-// The ways of one choice (a way drawn side by side with others) are laid out
-// by the board itself, never by where they were drawn: in one row, or in
-// one column when the row does not fit the board's width, with no frame.
+// The ways of one choice (a way drawn beside others) are laid out by the
+// board itself, never by where they were drawn: under each other in one
+// column, with no frame. So are the variants of one prototype, inside their
+// group.
 
 import { aroundPlaced } from "./around-placed.ts";
 import { arrange, type Box } from "./layout.ts";
@@ -18,6 +19,8 @@ export type GroupedBox = Box & {
   group?: string;
   // One of the ways of one choice (a drawing with its way).
   ways?: boolean;
+  // One variant of a prototype: with the others of its group, one column.
+  stacked?: boolean;
   // Where a person put it.
   place?: Point | null;
 };
@@ -35,19 +38,8 @@ export type Frame = {
 // title.
 export const FRAME = { pad: 20, title: 48, gap: 16 };
 
-// Room between the ways, and how far the view may zoom out to see a row of
-// them whole.
+// Room between boxes stacked in a column.
 const WAY_GAP = 24;
-const ROW_ZOOM = 0.5;
-const WIDE_BOARD = 2000;
-
-// How wide a row of ways may be for a board of this width (pixels; none
-// known yet, a wide one), to the nearest hundred so a window dragged by a
-// pixel lays nothing out again.
-export function roomForRow(boardWidth?: number): number {
-  if (!boardWidth) return WIDE_BOARD;
-  return Math.round(boardWidth / ROW_ZOOM / 100) * 100;
-}
 
 type Packed = {
   places: Map<string, Point>;
@@ -55,29 +47,26 @@ type Packed = {
   height: number;
 };
 
-// The ways of one choice in one row, top aligned, in their order; when the
-// row is wider than the room, one column instead, left aligned.
-function rowOf(boxes: Box[], room: number): Packed {
-  const gaps = WAY_GAP * Math.max(0, boxes.length - 1);
-  const across = boxes.reduce((sum, box) => sum + box.width, 0) + gaps;
-  const inRow = across <= room;
+// Boxes in one column, in their order, left aligned.
+function columnOf(boxes: Box[]): Packed {
   const places = new Map<string, Point>();
   let end = 0;
   for (const box of boxes) {
-    places.set(box.id, inRow ? { x: end, y: 0 } : { x: 0, y: end });
-    end += (inRow ? box.width : box.height) + WAY_GAP;
+    places.set(box.id, { x: 0, y: end });
+    end += box.height + WAY_GAP;
   }
-  const most = (side: (box: Box) => number) => Math.max(0, ...boxes.map(side));
   return {
     places,
-    width: inRow ? across : most((box) => box.width),
-    height: inRow ? most((box) => box.height) : end - WAY_GAP,
+    width: Math.max(0, ...boxes.map((box) => box.width)),
+    height: Math.max(0, end - WAY_GAP),
   };
 }
 
 // The things of one group, packed: where each goes from the group's
 // corner, and how big they are together.
-async function pack(boxes: Box[]): Promise<Packed> {
+async function pack(boxes: GroupedBox[]): Promise<Packed> {
+  if (boxes.length > 0 && boxes.every((box) => box.stacked))
+    return columnOf(boxes);
   const graph = await (
     await layoutKernel()
   ).layout({
@@ -88,7 +77,7 @@ async function pack(boxes: Box[]): Promise<Packed> {
       "elk.spacing.nodeNode": String(FRAME.gap),
       "elk.padding": "[top=0,left=0,bottom=0,right=0]",
     },
-    children: boxes.map((box) => ({ ...box })),
+    children: boxes.map(({ id, width, height }) => ({ id, width, height })),
   });
   const children = graph.children ?? [];
   const places = new Map<string, Point>(
@@ -105,7 +94,7 @@ async function pack(boxes: Box[]): Promise<Packed> {
 
 export const frameId = (title: string) => `group:${title}`;
 
-// The ways' row stands for them in the layout, as a group does, without a
+// The ways' column stands for them in the layout, as a group does, without a
 // frame.
 const WAYS = "ways:";
 
@@ -166,18 +155,17 @@ function framed(
   return frames;
 }
 
-// The ways of one choice, laid out as one row (or column) that stands for
-// them: none when there are none (or a person placed them).
-function wayRowOf(boxes: GroupedBox[], room: number) {
+// The ways of one choice, laid out as one column that stands for them: none
+// when there are none (or a person placed them).
+function wayColumnOf(boxes: GroupedBox[]) {
   const ways = boxes.filter((box) => box.ways && !box.place);
-  return { ids: ways.map((box) => box.id), row: rowOf(ways, room) };
+  return { ids: ways.map((box) => box.id), column: columnOf(ways) };
 }
 
 // Where each box's top left corner goes, and the frames of the groups.
 export async function arrangeGroups(
   boxes: GroupedBox[],
   arrows: { id: string; source: string; target: string }[],
-  room = WIDE_BOARD,
 ): Promise<{ places: Map<string, Point>; frames: Frame[] }> {
   const groups = groupsOf(boxes);
   const packed = new Map<string, Packed>();
@@ -185,7 +173,7 @@ export async function arrangeGroups(
   const ownerOf = new Map<string, string>();
   for (const [title, inside] of groups)
     for (const box of inside) ownerOf.set(box.id, frameId(title));
-  const ways = wayRowOf(boxes, room);
+  const ways = wayColumnOf(boxes);
   for (const id of ways.ids) ownerOf.set(id, WAYS);
   const owner = (id: string) => ownerOf.get(id) ?? id;
   const top: Box[] = [
@@ -196,7 +184,7 @@ export async function arrangeGroups(
       height: one.height + FRAME.pad + FRAME.title,
     })),
     ...(ways.ids.length > 0
-      ? [{ id: WAYS, width: ways.row.width, height: ways.row.height }]
+      ? [{ id: WAYS, width: ways.column.width, height: ways.column.height }]
       : []),
   ];
   const laidOut = await arrange(top, topArrows(arrows, owner));
@@ -207,7 +195,7 @@ export async function arrangeGroups(
   const places = new Map(at);
   const frames = framed(packed, top, at, places);
   const corner = at.get(WAYS) ?? { x: 0, y: 0 };
-  for (const [way, inner] of ways.row.places)
+  for (const [way, inner] of ways.column.places)
     places.set(way, { x: corner.x + inner.x, y: corner.y + inner.y });
   places.delete(WAYS);
   return { places, frames };

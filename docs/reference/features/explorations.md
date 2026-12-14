@@ -30,13 +30,12 @@ exploration's title and at most one line, set by Doodle's
 was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
-each option is a short title of a few words, at most 60 letters (a letter
+each option is a short title of a few words (a letter
 of the choice's own written in front, "B: Only when asked", is dropped,
 and a name that is only that letter is refused), with what it means kept
-apart in one short line under it, at most 90 letters (what you get or give
-up; longer is refused, and the trade-offs go in the table). The card shows
-these words whole; only longer words on older boards are folded to two
-lines with a **More**. Which option Doodle recommends is its
+apart in one short line under it (what you get or give up). Short is advice,
+never a refusal ([decision 0084](../../decisions/0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)):
+the card shows these words whole, wrapped. Which option Doodle recommends is its
 `recommended`, never written into the words ("My pick: …" is refused). One
 living diagram (Mermaid), drawn top to bottom with about ten boxes and at
 most four side by side (subgraphs too); the server refuses one with more
@@ -78,7 +77,7 @@ Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
-`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A to D for one of two to four ways side by side, picked with **Pick this way**,
+`draw` (HTML, Mermaid or a page; the same id draws it again; `way` A to D for one of two to four stacked ways, picked with **Pick this way**,
 [drawings](drawings.md)), `choice` (one
 open choice at a time, two or three ways, each with what it means), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
@@ -384,10 +383,9 @@ Expert can be split again later.
   layout or step (Doodle passes such a change on with `bigger`, and so are
   another way and digging deeper); a tech choice drawn on the board (a
   choice with `area: tech`, whose options differ in data, sign-in,
-  payments or outside services); and the team asking to hand off. Never
-  after a small fix. It waits while Doodle answers and looks, then posts,
-  once the chat is quiet; while it looks the chat shows **Expert is
-  thinking…**.
+  payments or outside services). Never after a small fix. It waits while
+  Doodle answers and looks, then posts, once the chat is quiet; while it
+  looks the chat shows **Expert is thinking…**, never in a closed one.
 - **At most one point.** In one moment it posts the one point the team
   would regret not hearing (it hurts the customers, or it is costly to
   change later). The bar is what will really happen to these

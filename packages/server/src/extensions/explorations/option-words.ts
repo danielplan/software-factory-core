@@ -1,21 +1,13 @@
 // The words of a choice's options and of a scale's marks, as the kobold
-// writes them: an option's difference is one short line, and none says
-// which one is recommended (that is the choice's `recommended`).
+// writes them: an option's difference is a short line (advice in Doodle's
+// guide, never a refusal), and none says which one is recommended (that is
+// the choice's `recommended`).
 
 import { Refused } from "../../refused.ts";
-
-// An option's difference is one line under its title: what you get or give up
-// with it, in plain words. Longer is refused: the trade-offs go in the choice's
-// table (its points), so the card stays quick to read.
-const MOST_DIFFERENCE = 90;
 
 export function differenceOf(given: string | undefined): string | undefined {
   const written = given?.trim();
   noPickWords(written);
-  if (written && written.length > MOST_DIFFERENCE)
-    throw new Refused(
-      `An option's difference is one short line (at most ${String(MOST_DIFFERENCE)} letters): what you get or give up with it, no examples. “${written.slice(0, MOST_DIFFERENCE)}…” is too long: shorten it, and put the trade-offs in the choice's points.`,
-    );
   return written;
 }
 

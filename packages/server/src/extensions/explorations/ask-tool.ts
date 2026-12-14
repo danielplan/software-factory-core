@@ -38,17 +38,15 @@ export function addAskTool(server: McpServer, on: AskTool): void {
         chips: z
           .array(
             z.object({
-              label: z.string().min(1).max(ASK_LIMITS.label),
-              line: z.string().max(ASK_LIMITS.line).optional(),
+              label: z.string().min(1),
+              line: z.string().optional(),
               icon: z.enum(ASK_ICONS).optional(),
             }),
           )
           .optional()
-          .describe(
-            `answers: the taps, each at most ${String(ASK_LIMITS.label)} letters.`,
-          ),
+          .describe("answers: the taps, short enough to read at a glance."),
         lines: z
-          .array(z.string().min(1).max(READY_LINES.line))
+          .array(z.string().min(1))
           .optional()
           .describe("ready: what they'll get."),
       },

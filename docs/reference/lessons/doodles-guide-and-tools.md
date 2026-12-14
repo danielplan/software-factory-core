@@ -96,12 +96,13 @@
   do instead, the prototype's own `?state=`). A page's switch, the route and
   that note all read one place (`ExplorationWorlds.kind()`), so they cannot
   disagree ([card 500](../../../runs/issue-500-situation-switch-only-when-used.md)).
-- **A limit on what Doodle writes is kept in its tool, and a way's caption is
-  one.** The draw tool refuses a way without its caption, and a caption that
-  is not two or three lines of at most 80 letters, with the reason (so Doodle
-  says it shorter), and never cuts a line with "…". The same words about a
-  loose ask ("a timing question, put the ways on the board") once gave **one**
-  timeline with the answers as chips and one caption for all; a plain ask for
-  three ways gave one sketch each. Keep: if that shows often, the guide's
-  "Ways side by side" line says ways that differ in how it works are one
-  picture each ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).
+- **A limit on what Doodle writes is kept in its tool only when it is safety or
+  structure.** Length limits (a label's words, a caption's lines, a tap's
+  letters) made Doodle cut words the team needed, so they are gone; the guide
+  says short labels are advice, and the tool still refuses a script, a frame, a
+  network address, a second open choice, one way only
+  ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)). A
+  loose ask for the ways once gave **one** timeline with the answers as chips.
+  Keep: if that shows often, the guide's line on ways says ways that differ in
+  how it works are one picture each
+  ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).

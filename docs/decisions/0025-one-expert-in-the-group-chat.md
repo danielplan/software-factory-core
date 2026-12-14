@@ -40,7 +40,7 @@ Chosen: one Expert in the chat, for now.
   product sums and cases, and the house rules.
 - **Only at the moments that matter, at most once each**: a new prototype;
   a change that is a new screen, layout or step; a tech choice drawn on the
-  board; the team asking to hand off. Never after a small fix. In one
+  board. Never after a small fix. In one
   moment it posts at most one point, the one the team would regret not
   hearing; what is below that bar is folded under it; when nothing clears
   the bar it posts nothing. It never repeats what the team decided. It

@@ -2,7 +2,7 @@
 // screens and tech together (guide expert.md). It jumps in by itself only at
 // the moments that matter, at most once per moment: a new prototype made, a
 // change that is a new screen, layout or step (Doodle's bigger path), a tech
-// choice drawn, the team asking to hand off; never after a small fix. Then
+// choice drawn; never after a small fix. Then
 // it posts at most one point, the one the team would regret not hearing,
 // resting on a rule from its rulebooks (no rule, no point), with what it
 // would change on the board (the team presses Do it, and it makes the
@@ -101,7 +101,7 @@ export class ExpertInChat {
   moment(id: string, moment: Moment, once: string): void {
     const store = this.on.store();
     if (!expertSettingsOf(store).speakUp) return;
-    if (store.get("explorations", id)?.status !== "exploring") return;
+    if (!this.exploring(id)) return;
     // While a question waits for the team, it does not jump in: one voice
     // at a time. The team can still ask it (@Expert).
     if (questionWaiting(this.on.talk(id))) return;
@@ -142,6 +142,12 @@ export class ExpertInChat {
     });
   }
 
+  // Whether the exploration is still being explored: the Expert looks and
+  // speaks only then.
+  private exploring(id: string): boolean {
+    return this.on.store().get("explorations", id)?.status === "exploring";
+  }
+
   private whenQuiet(id: string, then: () => void): void {
     if (!this.on.talk(id).working) {
       then();
@@ -153,6 +159,9 @@ export class ExpertInChat {
   // One look, in a conversation of its own that reads and changes nothing;
   // what it found is posted once the chat is quiet.
   private async look(id: string, moment: Moment): Promise<void> {
+    // What waited for the chat to be quiet may start after the exploration
+    // left "exploring" (handed off, closed): then it does not look.
+    if (!this.exploring(id)) return;
     this.looking.add(id);
     this.on.onChange();
     const session = randomUUID();
@@ -177,7 +186,10 @@ export class ExpertInChat {
     const answer = result.ok ? readAnswer(result.text) : null;
     this.whenQuiet(id, () => {
       this.looking.delete(id);
-      const pointed = this.post(id, moment, answer);
+      // No point arrives in a chat that is closed by now.
+      const pointed = this.exploring(id)
+        ? this.post(id, moment, answer)
+        : false;
       this.on.onChange();
       const after = this.afterLooks.get(id) ?? [];
       this.afterLooks.delete(id);

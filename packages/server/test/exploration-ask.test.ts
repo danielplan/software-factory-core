@@ -4,7 +4,6 @@ import { test } from "node:test";
 import type { Board } from "@software-factory/core";
 
 import {
-  ASK_LIMITS,
   askOf,
   READY_SHOWN,
   readyOf,
@@ -68,15 +67,25 @@ test("a question has two or three short, different answers", () => {
     refused({ chips: chips("A", "B", "C", "D") }),
     /2 to 3 short answers/,
   );
-  assert.throws(
-    refused({ chips: chips("x".repeat(ASK_LIMITS.label + 1), "B") }),
-    /at most 40 letters/,
-  );
   assert.throws(refused({ chips: chips("A", "A") }), /each answer different/);
-  assert.throws(
-    refused({ chips: [{ label: "A", line: "y".repeat(81) }, { label: "B" }] }),
-    /line at most 80/,
+  assert.throws(refused({ chips: chips("", "B") }), /each answer/);
+  // Any length: a long tap label and a long line are taken whole.
+  const long = askOf(
+    {
+      kind: "answers",
+      question: "Who?",
+      chips: [
+        { label: "x".repeat(200), line: "y".repeat(300) },
+        { label: "B" },
+      ],
+    },
+    none,
   );
+  assert.ok(long.kind === "answers");
+  const [chip] = long.chips;
+  assert.ok(chip);
+  assert.equal(chip.label.length, 200);
+  assert.equal(chip.line?.length, 300);
   assert.throws(
     () => askOf({ kind: "answers", chips: chips("A", "B") }, none),
     /say the question/,
@@ -94,10 +103,7 @@ test("ready shows what they'll get in two to four lines, and is refused while a 
   );
   assert.throws(() => readyOf(["One line"], none), /2 to 4 lines/);
   assert.throws(() => readyOf(["a", "b", "c", "d", "e"], none), /2 to 4 lines/);
-  assert.throws(
-    () => readyOf(["a", "x".repeat(161)], none),
-    /at most 160 letters/,
-  );
+  assert.deepEqual(readyOf(["a", "x".repeat(500)], none).kind, "ready");
 });
 
 test("Doodle asks with chips under its message; a tap is the person's message, folds it and cannot be repeated; it survives a reload", async () => {
