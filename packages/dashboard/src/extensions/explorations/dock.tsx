@@ -26,7 +26,11 @@ import { BoardProblem } from "./board/board-problem";
 import { useBoardDo } from "./board/frame";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
-import { toastHandedOff } from "./hand-off-toast";
+import {
+  type HandedOffAnswer,
+  toastAnswer,
+  toastHandedOff,
+} from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { AREAS, stateOf, SpecPart } from "./spec-part";
 import { ChatTab } from "./talk-panel";
@@ -257,16 +261,13 @@ function Plan({
   const press = (path: string, body: object) => {
     onProblem(null);
     setPending(path);
-    post<{ issue?: number } | null>(`/api/kobble/explorations/${path}`, {
+    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
       id: exploration.id,
       ...body,
     })
       .then((made) => {
         // Quiet: the window closes and a toast says where the card is.
-        if (path === "hand-off" && typeof made?.issue === "number") {
-          toastHandedOff(made.issue, t);
-          onDone();
-        }
+        if (path === "hand-off" && toastAnswer(made, t)) onDone();
       })
       .catch((error: unknown) => {
         // The window stays open, with the problem in plain words.

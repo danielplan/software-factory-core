@@ -55,7 +55,6 @@ export function specWriter(options: {
   project: string;
   root: string;
   store: () => KobbleStore;
-  onActivity?: (line: string) => void;
 }): SpecWriter {
   return async (input) => {
     const { exploration, summary, branch, past = [] } = input;
@@ -104,7 +103,7 @@ export function specWriter(options: {
       session: { id: randomUUID(), resume: false },
       once: true,
       timeLimitMs: TIME_LIMIT_MS,
-      onActivity: options.onActivity ?? (() => {}),
+      onActivity: () => {},
     });
     const spec = result.ok ? result.text.trim() : "";
     return spec.length >= LEAST_SPEC ? spec : null;

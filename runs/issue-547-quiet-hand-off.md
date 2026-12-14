@@ -37,6 +37,18 @@ from the builder's shell here).
 - `HandOffs` still refuses a second hand-off and keeps the button busy after
   a reload, so `handingOff` stays in the view as a boolean.
 
+## Refactor review
+
+Reviewed the whole diff against its callers (the dock, the page, the
+server's hand-off runner and the spec writer). Two small changes, no new
+behaviour: the spec writer's `onActivity` option had no caller left (only
+the hand-off's steps used it), so it is gone; the dock and the page both
+read the hand-off's answer the same way, now one helper (`toastAnswer` in
+`hand-off-toast.tsx`). Left as is: the two places that tell a card (the
+button's answer and the status change) are on purpose, one toast id joins
+them. Checks after: type check, lint, dead code, `spec-writer`,
+`handing-off` and `explorations-handoff` tests.
+
 ## Later
 
 - A card the readiness check holds in the backlog (the plan leaves an owner

@@ -23,7 +23,11 @@ import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing, missingWords } from "./hand-off-needs";
-import { toastHandedOff } from "./hand-off-toast";
+import {
+  type HandedOffAnswer,
+  toastAnswer,
+  toastHandedOff,
+} from "./hand-off-toast";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
@@ -127,13 +131,12 @@ function usePress(id: string, say: (text: string | null) => void) {
     say(null);
     // Split it is a hand-off too, but its own button spins.
     setPending("split" in body ? "split" : path);
-    post<{ issue?: number } | null>(`/api/kobble/explorations/${path}`, {
+    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
       id,
       ...body,
     })
       .then((made) => {
-        if (path === "hand-off" && typeof made?.issue === "number")
-          toastHandedOff(made.issue, t);
+        if (path === "hand-off") toastAnswer(made, t);
         if (path === "hand-off" || path === "drop") void navigate("/explore");
       })
       .catch((error: unknown) => {

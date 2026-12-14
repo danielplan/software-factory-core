@@ -24,3 +24,13 @@ export function toastHandedOff(number: number, t: TFunction) {
     ),
   });
 }
+
+// What the hand-off route answers with (the card's number as `issue`): the
+// toast, and whether there was a card to tell.
+export type HandedOffAnswer = { issue?: number } | null;
+
+export function toastAnswer(made: HandedOffAnswer, t: TFunction): boolean {
+  if (typeof made?.issue !== "number") return false;
+  toastHandedOff(made.issue, t);
+  return true;
+}
