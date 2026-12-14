@@ -28,6 +28,7 @@ import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
+import { InterviewProto } from "./interview-proto";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
@@ -40,6 +41,7 @@ export function SignalsPage({
   const { data, problem } = useSignals();
   const [said, say] = useState<string | null>(null);
   const t = useTranslation().t;
+  if (open === null) return <InterviewProto />;
   return (
     <>
       {problem && <ProblemBox title={t("signals.cannotRead")} text={problem} />}
