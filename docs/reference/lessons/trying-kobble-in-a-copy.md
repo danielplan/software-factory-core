@@ -62,3 +62,13 @@
   the next free id after the example's own (`examples/acme` holds X-1 to X-5
   now, and `explorations.test.ts` still expects X-4: that failure was there
   before card 530).
+- **A state the demo cannot make is shown by patching the server's answer in
+  the browser.** A hold for the new Kobble needs a card under way and an
+  update, so the screenshot came from `scripts/kobble-prototype.mjs` (the
+  demo project) with the browser's `page.route` changing the answer of
+  `/api/kobble/factory` (match it with a regular expression: the page asks it
+  with and without a query). The page lives at `/build`, not `#factory`. The
+  data shape stays covered by the server test; say in the run that the
+  picture is patched. Stop the script by its process ids (its parent, the
+  server and the page server)
+  ([card 539](../../../runs/issue-539-build-page-hold-line.md)).

@@ -24,6 +24,15 @@
     "building_many": "Costruisce {{count}} schede",
     "building_other": "Costruisce {{count}} schede"
   },
+  "hold": {
+    "waitsFor_one": "In attesa che {{cards}} finisca, poi parte il nuovo Kobble.",
+    "waitsFor_many": "In attesa che {{cards}} finiscano, poi parte il nuovo Kobble.",
+    "waitsFor_other": "In attesa che {{cards}} finiscano, poi parte il nuovo Kobble.",
+    "waitsForKobolds": "In attesa che i kobold finiscano, poi parte il nuovo Kobble.",
+    "next_one": "{{cards}} parte dopo.",
+    "next_many": "{{cards}} partono dopo.",
+    "next_other": "{{cards}} partono dopo."
+  },
   "notConnected": {
     "title": "Ancora nessuna bacheca collegata.",
     "text": "Il lavoro della fabbrica vive su una bacheca: correzioni e prototipi consegnati vanno nella colonna Da fare, e il costruttore li prende da lì.",
@@ -35,6 +44,8 @@
     "fromShort": "Da “{{title}}”",
     "hintWithBuilder": "Il tuo suggerimento è col costruttore",
     "fix": "Correzione",
+    "waitsForKobble": "Aspetta il nuovo Kobble",
+    "waitsForKobbleWhy": "Nessuna nuova scheda parte finché il nuovo Kobble non è attivo. Questa parte subito dopo.",
     "unfinished": "Consegna non finita",
     "unfinishedWhy": "La consegna si è fermata prima che questa scheda fosse pronta: consegnala di nuovo per finirla.",
     "builtHere": "Questo computer",

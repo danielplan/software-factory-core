@@ -56,6 +56,7 @@ export const cardViewSchema = z.object({
   sign: buildSignSchema.nullable().optional(),
   held: z.string().nullable().optional(),
   hint: z.boolean().optional(),
+  waitsForHold: z.boolean().optional(),
 }) satisfies z.ZodType<ServedCard>;
 
 // A card the builder is on, and its steps so far.
@@ -74,6 +75,10 @@ export const builderViewSchema = z.object({
   activity: z.string().nullable(),
   steps: z.array(z.string()),
   problem: z.string().nullable(),
+  hold: z
+    .object({ waitsFor: z.array(z.number()), next: z.array(z.number()) })
+    .nullable()
+    .optional(),
 }) satisfies z.ZodType<ServedBuilder>;
 
 export const coachInCardsViewSchema = z.object({

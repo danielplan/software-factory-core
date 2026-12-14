@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { type Claude, run } from "@software-factory/core";
 
+import { factoryView } from "../src/extensions/factory/factory-view.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
 import {
   markComment,
@@ -223,4 +224,74 @@ test("held for a new Kobble, the builder takes no new card and says why; let go,
   await settled(work);
   assert.notEqual(prompts.length, 0);
   assert.equal(work.view().builder.problem, null);
+});
+
+test("held for a new Kobble with a card running, the page's state says what it waits for and which cards wait; let go, both go", async () => {
+  const { copy } = await project();
+  const card = (title: string, file: string): Kept => ({
+    title,
+    stage: "todo",
+    body: withPlan(title, `Add ${file}.`),
+    comments: [],
+  });
+  const kept = new Map<number, Kept>([
+    [8, card("First", "FIRST.md")],
+    [9, card("Second", "SECOND.md")],
+    [10, card("Third", "THIRD.md")],
+  ]);
+  // The first turn stays open until it is let go: card 8 is running.
+  let release = () => {};
+  const gate = new Promise<void>((done) => {
+    release = done;
+  });
+  let first = true;
+  const claude: Claude = {
+    run: async (options) => {
+      if (first) {
+        first = false;
+        await gate;
+      }
+      writeFileSync(
+        join(options.cwd, "app", `${basename(options.cwd)}.md`),
+        "x",
+      );
+      return { ok: true, text: "Built.\nSTATUS: done" };
+    },
+  };
+  const { work } = setUp(kept, claude, copy, []);
+  const columns = () =>
+    factoryView(work.view(), { ideas: null, signals: null });
+  const waiting = () =>
+    columns()
+      .columns.flatMap((column) => column.cards)
+      .filter((one) => one.waitsForKobble)
+      .map((one) => one.number);
+  work.switch("build", true);
+  for (let i = 0; i < 200 && !work.busy(); i++)
+    await new Promise((done) => setTimeout(done, 25));
+  assert.equal(work.busy(), true);
+  assert.equal(columns().hold, null);
+  assert.deepEqual(waiting(), []);
+
+  work.hold("The new Kobble starts when the kobolds are done");
+  await work.refresh();
+  assert.deepEqual(columns().hold, { waitsFor: [8], next: [9, 10] });
+  assert.deepEqual(waiting(), [9, 10]);
+  assert.equal(
+    columns().problem,
+    null,
+    "the board's own problem is not the hold",
+  );
+
+  release();
+  for (let i = 0; i < 200 && work.busy(); i++)
+    await new Promise((done) => setTimeout(done, 25));
+  await work.refresh();
+  // The card that ran is done; nothing new started while held.
+  assert.deepEqual(columns().hold, { waitsFor: [], next: [9, 10] });
+  assert.equal(kept.get(9)?.stage, "todo");
+
+  work.hold(null);
+  assert.equal(columns().hold, null);
+  assert.deepEqual(waiting(), []);
 });

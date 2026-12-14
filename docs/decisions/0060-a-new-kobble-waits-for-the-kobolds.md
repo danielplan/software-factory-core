@@ -33,6 +33,13 @@ starts when the kobolds are done" and looks again every ten seconds. Once
 none is at work, the factory starts again. Should starting again fail, the
 builder takes cards again.
 
+The hold is shown (card #539, 14 Dec: on Kobble's own factory it held new
+cards for over half an hour with no sign anywhere): the Build page's state
+carries `hold` (the cards it waits for, the running jobs, and the ones that
+start after), the page says it in one quiet line at its top, and each To do
+card the hold keeps waiting wears "Waits for the new Kobble". Both go when
+the hold ends or the factory starts again.
+
 ### Consequences
 
 - Good, because no work is cut off by an update, and no card is left stuck

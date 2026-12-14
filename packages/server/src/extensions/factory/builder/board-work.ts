@@ -32,6 +32,7 @@ import {
   stuckCards,
   askingOf,
 } from "./decide.ts";
+import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
 import { cardViewsOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
@@ -113,7 +114,7 @@ export class BoardWork {
   readonly wait = new SharedWait();
   // Why no new job starts for now (a new Kobble waits for the jobs under
   // way to end); none: jobs start.
-  private held: string | null = null;
+  private readonly holding = new Hold();
 
   constructor(options: BoardWorkOptions) {
     this.options = options;
@@ -129,7 +130,9 @@ export class BoardWork {
       also: alsoBuilding.map(workingOf),
       activity: building?.steps.at(-1) ?? null,
       steps: building?.steps ?? [],
-      problem: this.laneProblem ?? this.held ?? this.wait.words(this.now()),
+      problem:
+        this.laneProblem ?? this.holding.words ?? this.wait.words(this.now()),
+      hold: this.holding.view(this.running.keys()),
     };
     const waiting = this.waiting();
     const signs = this.signs.of(this.options, this.now());
@@ -141,6 +144,7 @@ export class BoardWork {
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
         hint: this.hinted.has(card.number),
+        waitsForHold: this.holding.keeps(card.number),
       })),
       problem: this.problem,
       read: this.read,
@@ -190,9 +194,10 @@ export class BoardWork {
   // No new job starts while held (why, in words); the jobs under way go
   // on. Null takes jobs again.
   hold(why: string | null): void {
-    this.held = why;
+    this.holding.set(why);
     this.options.onChange();
-    if (why === null) void this.refresh();
+    // Read the board now, to know which cards the hold keeps waiting.
+    void this.refresh();
   }
 
   // True while a job is under way on a card.
@@ -306,7 +311,9 @@ export class BoardWork {
     this.decided = new Set(decision.asks);
     await this.apply(decision);
     const paused = this.wait.words(this.now()) !== null;
-    for (const next of paused || this.held ? [] : decision.jobs) {
+    const skipped = (job: Job) => !this.on[job.lane] || busy.has(job.number);
+    if (this.holding.note(decision.jobs, skipped)) this.options.onChange();
+    for (const next of paused || this.holding.words ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
       const place = this.on[next.lane]
         ? freePlace(this.inLane(next.lane), this.options.places?.() ?? 1)
