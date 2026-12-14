@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import {
   findProducts,
-  fitsLookToken,
+  drawableLookValue,
   type Product,
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
@@ -76,16 +76,11 @@ export function tokensIn(css: string): Look {
     for (const rule of block.split(";")) {
       const colon = rule.indexOf(":");
       const name = rule.slice(0, colon).trim();
-      // Quote marks around a font's name are taken off ("Inter Variable",
-      // sans-serif is the same font without them); the board refuses them.
-      const value = rule
-        .slice(colon + 1)
-        .replaceAll(/["']/g, "")
-        .trim();
       if (colon < 0 || !name.startsWith("--") || name in look) continue;
-      // Only what the board takes: one rule, the core's, so a token kept
-      // always fits the drawing it goes into.
-      if (!value || !fitsLookToken(name, value)) continue;
+      // Only what the board takes, as core's one rule makes it (quote marks
+      // off a font's name), so a token kept always fits the drawing.
+      const value = drawableLookValue(name, rule.slice(colon + 1));
+      if (value === null) continue;
       if (Object.keys(look).length >= MAX_TOKENS) break;
       look[name] = value;
     }

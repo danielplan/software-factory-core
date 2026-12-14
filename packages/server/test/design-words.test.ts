@@ -4,7 +4,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { designWords } from "../src/extensions/explorations/design-words.ts";
+import { drawingSchema } from "@software-factory/core";
+
+import {
+  designWords,
+  lookTokens,
+} from "../src/extensions/explorations/design-words.ts";
+import { drawnLikeTheProduct } from "../src/extensions/explorations/talk-things.ts";
 import {
   codeMaps,
   doodleSeesProduct,
@@ -98,4 +104,56 @@ test("Doodle sees the product and how it looks at each turn", () => {
   assert.match(seen, /## The product/);
   assert.match(seen, /## How the product looks/);
   assert.ok(seen.indexOf("## The product") < seen.indexOf("## How the"));
+});
+
+test("a quoted font in a design page's style file gives the look without the quote marks, and fits the board", () => {
+  const { project, root } = factory(["web/theme.css"]);
+  writeFileSync(
+    join(project, "web/theme.css"),
+    `:root {
+      --font-body: "Inter Variable", sans-serif;
+      --font-name: 'Fira Code', monospace;
+    }
+    :root { --odd: a\\b; --primary: #3156d8; }`,
+  );
+  const look = lookTokens(root, project);
+  assert.equal(look["--font-body"], "Inter Variable, sans-serif");
+  assert.equal(look["--font-name"], "Fira Code, monospace");
+  assert.equal(look["--primary"], "#3156d8");
+  assert.equal(look["--odd"], undefined);
+  assert.ok(
+    drawingSchema.safeParse({ form: "html", html: "<p>x</p>", tokens: look })
+      .success,
+  );
+  assert.match(designWords(root, project), /--font-body: Inter Variable, sans/);
+});
+
+test("Kobble's own dashboard theme gives a look a drawing keeps, saved as the board's schema wants", () => {
+  const project = join(import.meta.dirname, "../../..");
+  const root = mkdtempSync(join(tmpdir(), "design-words-own-"));
+  mkdirSync(join(root, "factory"), { recursive: true });
+  writeFileSync(
+    join(root, "factory/factory.json"),
+    JSON.stringify({
+      name: "Co",
+      tracker: "none",
+      design: ["packages/dashboard/src/index.css"],
+    }),
+  );
+  const look = lookTokens(join(root, "factory"), project);
+  assert.equal(
+    look["--font-body"],
+    "Inter Variable, Inter, system-ui, sans-serif",
+  );
+  const drawn = drawnLikeTheProduct(
+    {
+      act: "drawing",
+      title: "Order",
+      drawing: { form: "html", html: "<b>x</b>" },
+    },
+    look,
+  );
+  assert.ok(
+    drawingSchema.safeParse("drawing" in drawn && drawn.drawing).success,
+  );
 });
