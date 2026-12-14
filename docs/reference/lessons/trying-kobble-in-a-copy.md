@@ -53,3 +53,12 @@
   server was started with `PORT=… nohup node scripts/kobble-demo-server.mjs &`
   in one command and stopped by its process id
   ([card 487](../../../runs/issue-487-explorations-open-up-then-narrow-down.md)).
+- **The demo project can be made and started by hand on a port of your own.**
+  `node --experimental-strip-types scripts/make-environment.ts ../<copy>-demo-server`
+  makes it once; edit a board in it, then start the server on the folder with
+  `--port <your port> --no-open` (`kobble-demo-server.mjs` would make it fresh
+  again and wipe the board). The page of an exploration is `/explore/X-1`.
+  Stop it by the saved process id. A test that creates an exploration expects
+  the next free id after the example's own (`examples/acme` holds X-1 to X-5
+  now, and `explorations.test.ts` still expects X-4: that failure was there
+  before card 530).

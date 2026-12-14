@@ -30,3 +30,19 @@
   looked like a duplicate broke one (the hand-off line "They don't need to try a
   prototype first"). Keep: run the guide's test after each cut, and make the
   room by cutting what the tool descriptions already say.
+- **Taking a limit off the tool means looking at the board too.** Card 530
+  removed the tool's length refusals, but the choice card still folded an
+  option's line over 90 letters (and a cell over 120) to two lines with a
+  **More**, so the words the tool now accepts were clamped. The refactor step
+  found it. Keep: when a limit goes, search the page for where the same
+  number is used to cut or fold (`line-clamp`, `truncate`, a `MOST_…`
+  constant), and say it in the card's checks
+  ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
+- **Where new guide lines go when a page has no room.** The prototype guide is
+  held to 480 words by its tests, the coach guide to the length it had;
+  "ways are prototypes" went into the coach guide, with the caption lines
+  that were cut making the room. The first-turn prompt (`opening.ts`) is a
+  second place that says how Doodle opens: change it with the guide, with its
+  own test. A prototype a person placed by hand keeps its variants in a row
+  (`placeOfCard`); only the board's own layout stacks them
+  ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
