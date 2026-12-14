@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { PartPick, type PartPicked } from "./drawing-part";
-import { Aside, WayPick } from "./drawing-way";
+import { Aside, Caption, WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
@@ -68,6 +68,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
             <DrawingBody drawing={thing.drawing} />
           </PartPick>
         </SketchLook>
+        <Caption lines={thing.caption} />
       </Aside>
     </Frame>
   );

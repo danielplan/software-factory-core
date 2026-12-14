@@ -27,6 +27,16 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
+test("Doodle's ways are understood at a glance, as screens or logic sketches, each with a short caption", () => {
+  const coach = guide("exploration-coach.md");
+  assert.match(coach, /a screen of the real\s+product/);
+  assert.match(coach, /a logic sketch/);
+  assert.match(coach, /never\s+seen the chat/);
+  assert.match(coach, /needs explaining\s+does not pass/);
+  assert.match(coach, /`caption`/);
+  assert.doesNotMatch(coach, /pictogram/i);
+});
+
 test("the prototype page tells Doodle to build it itself, in the copy only, from its first answer", () => {
   const prototype = guide("exploration-prototype.md");
   assert.match(

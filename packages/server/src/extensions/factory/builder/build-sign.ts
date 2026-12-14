@@ -20,11 +20,11 @@ import {
   lastNote,
   OWNING_NOTES,
   ownerSpokeAfter,
-  pausedAt,
+  waitingPause,
 } from "./decide.ts";
 import { heldNow } from "./holds.ts";
 import type { Card } from "../../../cards/cards.ts";
-import { type Note, readNote, untilOf } from "./protocol.ts";
+import { type Note, readNote } from "./protocol.ts";
 
 // What this factory's own job on the card is doing now.
 export type LocalStep = {
@@ -63,6 +63,7 @@ function baseOf(here: boolean, start: Start, status: BuildStatus | null): Seen {
     step: null,
     session: null,
     until: null,
+    reason: null,
     here,
     computer: here ? null : status?.computer || null,
     account: here ? null : (start?.author ?? null),
@@ -117,11 +118,13 @@ function waitingSign(card: BoardCard, base: Seen, now: Date): BuildSign | null {
     since: (note && lastOf(note)?.at) || null,
   });
   if (heldNow(card)) return sign("held", "held");
-  if (pausedAt(card, now)) {
-    const paused = lastOf("paused");
-    const until = paused ? untilOf(paused.body) : null;
-    return { ...sign("paused", "paused"), until: until?.toISOString() ?? null };
-  }
+  const pause = waitingPause(card.thread, now);
+  if (pause)
+    return {
+      ...sign("paused", "paused"),
+      until: pause.until.toISOString(),
+      reason: pause.reason,
+    };
   const last = lastNote(card.thread, OWNING_NOTES);
   if (last && !ownerSpokeAfter(card.thread, OWNING_NOTES)) {
     if (WAITING.includes(last)) return sign("asks", last);

@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 
-import { buildSignSchema } from "./build-sign.ts";
+import { buildSignSchema, pauseReasonSchema } from "./build-sign.ts";
 import type { Asking as ServedAsking } from "../../../../server/src/api.ts";
 import type { CardPanel as ServedPanel } from "../../../../server/src/extensions/factory/factory-card.ts";
 import type {
@@ -97,6 +97,12 @@ export const cardPanelSchema = z.object({
   about: z.string(),
   plan: z.string().nullable(),
   status: z.string(),
+  pause: z
+    .object({
+      until: z.string(),
+      reason: pauseReasonSchema.nullable(),
+    })
+    .nullable(),
   said: z.array(
     z.object({
       by: z.enum(["factory", "person"]),

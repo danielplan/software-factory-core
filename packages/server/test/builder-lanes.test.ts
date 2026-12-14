@@ -5,9 +5,11 @@ import { test } from "node:test";
 
 import { type Claude, run } from "@software-factory/core";
 
+import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
 import {
   markComment,
   readNote,
+  reasonOf,
 } from "../src/extensions/factory/builder/protocol.ts";
 import { withPlan } from "../src/cards/cards.ts";
 import {
@@ -167,7 +169,7 @@ test("Claude's usage limit pauses the card where it is, and the lanes, until it 
       });
     },
   };
-  const { work } = setUp(kept, claude, copy, []);
+  const { work, board, jobs } = setUp(kept, claude, copy, []);
   work.switch("build", true);
   await settled(work);
   await work.refresh();
@@ -176,6 +178,16 @@ test("Claude's usage limit pauses the card where it is, and the lanes, until it 
   assert.match(last, /carries on with this card by itself/);
   assert.equal(kept.get(7)?.stage, "doing");
   assert.equal(tries, 1);
+  assert.match(work.view().builder.problem ?? "", /^Paused until/);
+  assert.equal(reasonOf(last), "usage-limit");
+
+  // Carry on now: the shared wait ends and the card tries again at once;
+  // the limit is still reached, so it pauses again.
+  const controls = new CardControls(board.cards, jobs.holds, work);
+  await controls.carryOn(7);
+  await settled(work);
+  assert.equal(tries, 2);
+  assert.equal(readNote(kept.get(7)?.comments.at(-1)?.body ?? ""), "paused");
   assert.match(work.view().builder.problem ?? "", /^Paused until/);
 });
 

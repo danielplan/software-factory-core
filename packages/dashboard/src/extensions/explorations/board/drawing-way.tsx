@@ -71,3 +71,20 @@ export function Aside({
     </div>
   );
 }
+
+// The caption under a drawing, a way above all: two or three short lines,
+// what happens and the trade-off, kept short where Doodle writes them.
+export function Caption({
+  lines,
+}: Readonly<{ lines: readonly string[] | undefined }>) {
+  if (!lines?.length) return null;
+  return (
+    <div className="mt-2 grid gap-0.5 border-t border-line-soft pt-2 text-[12.5px] leading-snug text-foreground-2">
+      {lines.map((line, at) => (
+        <p key={at} className="m-0 break-words">
+          {line}
+        </p>
+      ))}
+    </div>
+  );
+}

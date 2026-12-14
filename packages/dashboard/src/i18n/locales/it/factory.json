@@ -132,7 +132,7 @@
     "fixed": "Ha risposto alla revisione",
     "checksFailed": "Alcuni controlli falliscono ancora",
     "outOfSessions": "Sessioni finite",
-    "paused": "In pausa, limite d'uso",
+    "paused": "In pausa, riprende da sola",
     "replied": "Ha risposto",
     "didItWork": "Chiede se ha funzionato",
     "byHand": "Lavorata a mano",
@@ -229,7 +229,15 @@
     "pause": "Metti in pausa",
     "pausing": "Si ferma al prossimo punto sicuro",
     "resume": "Riprendi",
-    "backToTodo": "Rimetti in Da fare"
+    "backToTodo": "Rimetti in Da fare",
+    "line": "In pausa: {{reason}} · riprende da sola verso le {{time}}",
+    "lineNoReason": "In pausa, riprende da sola verso le {{time}}",
+    "carryOn": "Riprendi subito",
+    "reason": {
+      "usage-limit": "il limite d'uso di Claude è raggiunto",
+      "github-slow": "GitHub non ha risposto in tempo",
+      "github-limit": "il limite orario di GitHub è esaurito"
+    }
   },
   "sign": {
     "here": "Questo computer",
@@ -240,17 +248,17 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Ti chiede",
     "paused": "In pausa",
-    "pausedUntil": "In pausa fino alle {{time}}",
     "held": "Fermata",
     "stuck": "Bloccata",
     "no-sign": "Nessun segnale",
     "why": {
       "building": "In costruzione su {{where}}, dalle {{since}}. Ultimo segnale di vita alle {{last}}.",
       "asks": "Una domanda aspetta te. Costruita su {{where}}, ultimo segnale di vita alle {{last}}.",
-      "paused": "In pausa: il limite d'uso è stato raggiunto. Riprende da sola. Costruita su {{where}}.",
+      "paused": "In pausa. Riprende da sola verso le {{until}}. Costruita su {{where}}.",
       "held": "L'hai messa in pausa tu, dalle {{since}}. Riprendila, oppure rimettila in Da fare. Costruita su {{where}}.",
       "stuck": "Il costruttore si è fermato e ha bisogno di te, dalle {{since}}. Costruita su {{where}}.",
-      "no-sign": "Nessun segnale di vita da {{where}} dalle {{last}}: il computer potrebbe essere spento o in stop."
+      "no-sign": "Nessun segnale di vita da {{where}} dalle {{last}}: il computer potrebbe essere spento o in stop.",
+      "pausedFor": "In pausa: {{reason}}. Riprende da sola verso le {{until}}. Costruita su {{where}}."
     }
   }
 }

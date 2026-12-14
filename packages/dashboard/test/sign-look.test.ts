@@ -17,6 +17,7 @@ const sign = (over: Partial<BuildSign> = {}): BuildSign => ({
   step: null,
   session: null,
   until: null,
+  reason: null,
   here: true,
   computer: null,
   account: null,
@@ -55,13 +56,51 @@ test("each state says what it is in words, with its tint", () => {
   }
 });
 
-test("a pause says until when", () => {
-  const words = signWords(
-    sign({ state: "paused", until: "2026-12-12T17:30:00Z" }),
+test("a pause says its reason and when it carries on by itself", () => {
+  const until = "2026-12-12T17:45:00Z";
+  const reasons: [NonNullable<BuildSign["reason"]>, string][] = [
+    ["usage-limit", "Claude's usage limit is reached"],
+    ["github-slow", "GitHub didn't answer in time"],
+    ["github-limit", "GitHub's hourly limit is used up"],
+  ];
+  for (const [reason, words] of reasons) {
+    const said = signWords(sign({ state: "paused", until, reason }), en, time);
+    assert.equal(
+      said.label,
+      `Paused: ${words} · carries on by itself at about 17:45`,
+    );
+    assert.match(said.why, new RegExp(`^Paused: ${words}\\. .*17:45`));
+  }
+});
+
+test("a pause with no reason (written before it was kept) says only that it carries on", () => {
+  const said = signWords(
+    sign({ state: "paused", until: "2026-12-12T17:45:00Z" }),
     en,
     time,
   );
-  assert.match(words.label, /^Paused until /);
+  assert.equal(said.label, "Paused, carries on by itself at about 17:45");
+  assert.doesNotMatch(said.why, /usage limit/i);
+  assert.match(said.why, /17:45/);
+});
+
+test("every pause reason has words in every language", () => {
+  for (const locale of LOCALES) {
+    const t = messagesIn(locale);
+    for (const reason of [
+      "usage-limit",
+      "github-slow",
+      "github-limit",
+    ] as const) {
+      const said = signWords(
+        sign({ state: "paused", until: "2026-12-12T17:45:00Z", reason }),
+        t,
+        time,
+      );
+      assert.doesNotMatch(said.label, /factory\./);
+      assert.doesNotMatch(said.why, /factory\./);
+    }
+  }
 });
 
 test("where it is built: this computer, or the computer and the account", () => {

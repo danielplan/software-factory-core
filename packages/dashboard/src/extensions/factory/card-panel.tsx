@@ -231,6 +231,7 @@ function Body({
       building: panel.building,
       planned: panel.plan !== null,
       said: panel.said,
+      pause: panel.pause,
     },
     t,
   );
