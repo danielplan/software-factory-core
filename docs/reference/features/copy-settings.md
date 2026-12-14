@@ -23,8 +23,7 @@ It makes its own, and the builder's session gets what a script it runs needs.
 - **A file the copy lacks is named.** When a product ignores its `.env` in git
   and keeps no example, the builder's prompt lists the file, says the owner's
   is never brought and asks the builder to note, under **Noticed**, that the
-  team should add an example (`lacksSettingsExample`, `withMissingSettings`).
+  team should add an example (`withMissingSettings`; a copy made from an example always has the file).
   Only `.env` is looked at.
 
-Checked by `copy-settings.test.ts`, `settings-without-example.test.ts` and
-`copy-example-names.test.ts` (the core's tests).
+Checked by `copy-settings.test.ts` and, in the core, `copy-example-names.test.ts`.

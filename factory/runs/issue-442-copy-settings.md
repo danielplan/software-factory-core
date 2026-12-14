@@ -13,12 +13,11 @@ Card: https://github.com/danielplan/software-factory-core/issues/442
 
 ## Done
 
-- `core/src/copies/settings-files.ts`: `exampleOf` (the three example names), `lacksSettingsExample`
-  (`.env` ignored by git, absent, no example); `workspace.ts` makes the copy's files from any example.
-- `server/.../builder/copy-settings.ts`: `productSettingsOf`, `builderEnvOf`, `withMissingSettings`;
+- `core/src/copies/settings-files.ts`: `exampleOf` (the three example names), `workspace.ts` makes the copy's files from any example.
+- `server/.../builder/copy-settings.ts`: `productSettingsOf`, `builderEnvOf`, `withMissingSettings` (`.env` ignored by git and absent in the copy);
   `jobs.ts` uses them for the builder's prompt and session.
-- Tests: `core/test/settings-without-example.test.ts`, `agents-and-copies.test.ts`,
-  `server/test/copy-settings.test.ts`. Docs: `docs/reference/features/factory-checks.md`.
+- Tests: `core/test/copy-example-names.test.ts`,
+  `server/test/copy-settings.test.ts`. Docs: new page `docs/reference/features/copy-settings.md`.
 
 ## Checked
 

@@ -21,7 +21,7 @@ import {
 
 const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
 
-async function copyWith(ignored: boolean, example?: string): Promise<string> {
+async function copyWith(ignored: boolean, made?: string): Promise<string> {
   const copy = mkdtempSync(join(tmpdir(), "copy-settings-"));
   await run("git", ["init", "--quiet", copy]);
   const write = (path: string, text: string) => {
@@ -46,7 +46,8 @@ async function copyWith(ignored: boolean, example?: string): Promise<string> {
     copyEnv: { DATABASE_NAME: "api-{port:api}", DATA: "{data}/db" },
   });
   if (ignored) write("api/.gitignore", ".env\n");
-  if (example) write(`api/${example}`, "DATABASE_NAME=api\n");
+  // A copy made from an example has the settings file already.
+  if (made) write(`api/${made}`, "DATABASE_NAME=api\n");
   return copy;
 }
 
@@ -88,11 +89,8 @@ test("a product that ignores its settings file with no example is named in the p
   assert.ok(told.indexOf("api/.env") < told.indexOf("## Your answer"));
 });
 
-test("a product with an example, or that ignores nothing, adds nothing", async () => {
+test("a product whose copy has its settings file, or that ignores nothing, adds nothing", async () => {
   const prompt = "Your task";
-  for (const copy of [
-    await copyWith(true, ".env.sample"),
-    await copyWith(false),
-  ])
+  for (const copy of [await copyWith(true, ".env"), await copyWith(false)])
     assert.equal(await withMissingSettings(prompt, copy, available), prompt);
 });

@@ -1,8 +1,8 @@
 // A copy's settings files (.env, .env.test …): never the owner's, never
 // committed; the examples the project keeps (.env.example …) are.
 
-import { existsSync, readdirSync } from "node:fs";
-import { basename, join, sep } from "node:path";
+import { readdirSync } from "node:fs";
+import { basename, sep } from "node:path";
 
 import { run } from "../processes.ts";
 
@@ -61,21 +61,4 @@ export function settingsIn(folder: string): string[] {
         /(^|\/)\.env(\.[\w.-]+)?$/.test(path) &&
         !/(^|\/)(node_modules|\.git)\//.test(path),
     );
-}
-
-// Whether a product's folder in a copy should have a settings file (.env)
-// and cannot: the product's git ignores it, so the owner's is never brought
-// and nothing is committed to make it from, and the project keeps no example
-// of it (.env.example, .env.sample, .env.template). Said to the builder, who
-// would otherwise look for the file and find nothing.
-export async function lacksSettingsExample(folder: string): Promise<boolean> {
-  const settings = join(folder, ".env");
-  if (existsSync(settings)) return false;
-  if (EXAMPLE_ENDS.some((end) => existsSync(settings + end))) return false;
-  try {
-    await run("git", ["-C", folder, "check-ignore", "--quiet", ".env"]);
-    return true;
-  } catch {
-    return false;
-  }
 }

@@ -6,14 +6,15 @@
 // not the owner's; and when a product ignores a settings file the copy has
 // no example for, the builder is told, so it never looks for the owner's.
 
+import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
   type Available,
   envOf,
   FACTORY_FOLDER,
-  lacksSettingsExample,
   loadFactory,
+  run,
   type Product,
 } from "@software-factory/core";
 
@@ -58,6 +59,20 @@ export function builderEnvOf(
   };
 }
 
+// Whether a product's folder lacks its settings file (.env) and cannot have
+// one: git ignores it, so the owner's is never brought and nothing committed
+// makes it. The copy makes it from any example the project keeps (.env.example,
+// .env.sample, .env.template), so a copy without it has no example.
+async function lacksSettings(folder: string): Promise<boolean> {
+  if (existsSync(join(folder, ".env"))) return false;
+  try {
+    await run("git", ["-C", folder, "check-ignore", "--quiet", ".env"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The products whose settings file the copy lacks, as paths in the copy.
 async function lackingIn(
   copy: string,
@@ -67,7 +82,7 @@ async function lackingIn(
   if ("problem" in loaded) return [];
   const lacking = await Promise.all(
     loaded.products.map(async (product: Product) =>
-      (await lacksSettingsExample(product.folder))
+      (await lacksSettings(product.folder))
         ? [relative(copy, join(product.folder, ".env"))]
         : [],
     ),
