@@ -50,3 +50,24 @@ stayed `running` with no address, so the page could not open it.
   tried on Windows (no lsof there: no adoption, a start works as before).
 - The full `verify` was left to the factory. `check:borders:server` has 5
   violations in `environment/` that are not from this card.
+
+## Refactor review
+
+- Reviewed the whole diff against the card: `adopt.ts`, `mode.ts` (`start`,
+  `bringUp`, `setAddress`, the end of a start), `mode-trial.ts`, the launcher's
+  `portsRunningIn`, the tool path (`prototype-tool.ts` → `prototype-acts.ts` →
+  `makers.ts` → `routes.ts` → `address.ts`), and the callers of `PrototypeMode.start`
+  (`starting-up.ts`, the keeper) and of `trial`.
+- Responsibilities sit where they change: lsof lookups in the launcher, what a
+  server's address may be in `adopt.ts`, the board check in `address.ts`, the
+  tool only dispatches. `trial` moved out unchanged in behaviour. Nothing repeats a
+  rule, no library covers the lsof lookups, and no change was worth making.
+- Checked again: the prototype tests (55 pass), type check and lint pass.
+
+## Later
+
+- An adopted server is not a child of the factory, so `stop` and the keeper's idle
+  stop end it only through the project's `prototype.stop` command (without one it keeps
+  running, and the next start adopts it again).
+- `setAddress` on a run whose own start command is still running leaves that
+  command in place; if it then ends badly it marks the run failed.
