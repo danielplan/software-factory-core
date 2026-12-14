@@ -11,6 +11,7 @@ import {
   type ClaudeResult,
   type DoingKind,
   doingOf,
+  type Refusal,
   type RunOptions,
   type Stage,
   stageOf,
@@ -80,6 +81,7 @@ export class Talk {
   private cwd: string;
   private changed: () => void;
   private who: string;
+  private onRefused: ((refused: Refusal[]) => void) | undefined;
   // The steps it takes, kept in its words (only when asked for).
   private kept: KeptSteps | null = null;
 
@@ -89,6 +91,9 @@ export class Talk {
     onChange: () => void;
     // Who stops in the words of a failed turn ("The coach" by default).
     who?: string;
+    // What the turn's permissions refused, when it did (a bug of the
+    // factory's, never the team's to settle).
+    onRefused?: (refused: Refusal[]) => void;
     // A conversation to go on with, kept from before; `started` when it is
     // known whether Claude Code has it (otherwise: once the coach answered).
     kept?: {
@@ -102,6 +107,7 @@ export class Talk {
     this.cwd = options.cwd;
     this.changed = options.onChange;
     this.who = options.who ?? "The coach";
+    this.onRefused = options.onRefused;
     this.conversation = options.kept?.conversation ?? randomUUID();
     // Going on with a conversation once the coach has answered in it.
     this.started =
@@ -237,6 +243,7 @@ export class Talk {
     this.stopping = false;
     this.wasStopped = stopped;
     const soFar = this.soFar();
+    if (result.refused) this.onRefused?.(result.refused);
     this.keepConversation(result.ok, stopped);
     const reply = (
       stopped ? soFar : (this.kept?.answer(result.text) ?? result.text)

@@ -123,7 +123,7 @@ There is no button.
 - **Doodle builds only in the prototype's copy.** Its turn may Edit and
   Write only inside the copy (`editFolder`, `turn-prompt.ts`). Claude Code
   cannot limit Bash to a folder, so Bash is limited by a deny list instead
-  (`.env` files and the product's main checkout) and by Doodle's guide, which
+  (`.env` files, the main checkout, pushing) and by Doodle's guide, which
   has it run every command from the copy. The start command is told the
   product's folder in `FACTORY_PRODUCT`. Doodle builds on the model and
   effort of the "making prototypes" setting (Settings › AI models).

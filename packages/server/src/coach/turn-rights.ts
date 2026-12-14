@@ -10,6 +10,7 @@ export type TurnRights = Pick<
   | "readOnly"
   | "tools"
   | "deny"
+  | "allow"
   | "instructions"
   | "alsoMcp"
   | "editFolder"
