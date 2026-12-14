@@ -150,7 +150,11 @@ export {
   type Mcp,
   type RunOptions,
 } from "./agents/claude.ts";
-export { describeEvent, formatDuration } from "./agents/activity.ts";
+export {
+  describeEvent,
+  formatDuration,
+  TOOL_FAILED,
+} from "./agents/activity.ts";
 export { makerEffort, makerModel } from "./agents/model-setting.ts";
 export { withChosenModel } from "./agents/model-setting.ts";
 export {

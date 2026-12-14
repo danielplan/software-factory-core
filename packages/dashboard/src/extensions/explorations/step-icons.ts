@@ -26,6 +26,7 @@ const ICONS: Record<string, LucideIcon> = {
   point_at: Eye,
   draw: PenLine,
   redraw: PenLine,
+  draw_failed: PenLine,
   choice: ListChecks,
   decide: ListChecks,
   remove: Trash2,

@@ -32,6 +32,7 @@
   "wrap_up": "Said where things stand",
   "draw": "Drew a sketch",
   "redraw": "Changed a sketch",
+  "draw_failed": "Couldn't draw the sketch",
   "write_card": "Wrote on the plan card",
   "group_things": "Grouped things on the board",
   "choice": "Put a choice on the board",

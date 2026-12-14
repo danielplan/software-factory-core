@@ -6,6 +6,8 @@
 // "read"; changing a file is "edit" and a command "run" (Doodle building a
 // prototype); the same step twice in a row is kept once.
 
+import { TOOL_FAILED } from "@software-factory/core";
+
 export const TOOL_PREFIX = "Using mcp__setup__";
 // Claude Code reading or searching, as core's activity.ts puts it.
 export const SHOWN = /^(Reading|Searching|Looking)/;
@@ -108,6 +110,7 @@ export class KeptSteps {
   // Claude Code reported what it does: the words and steps to show when
   // that was a step, null when it was not (or the same step again).
   took(line: string): string | null {
+    if (line.startsWith(TOOL_FAILED)) return this.failed();
     const step = stepOf(line, this.live);
     if (!step) return null;
     const words = this.fresh().trim();
@@ -115,6 +118,15 @@ export class KeptSteps {
     if (!words && this.said.endsWith(mark(step))) return null;
     this.said = joined(this.said, words, mark(step));
     return this.said;
+  }
+
+  // A tool answered with an error: when the step before was a drawing, it
+  // is kept as one that failed ("Couldn't draw"), not as drawn.
+  private failed(): string | null {
+    const drawn = /<!-- step: draw( \| (?:(?!-->).)*?)? -->$/.exec(this.said);
+    if (!drawn) return null;
+    this.said = `${this.said.slice(0, drawn.index)}<!-- step: draw_failed${drawn[1] ?? ""} -->`;
+    return joined(this.said, this.fresh().trim());
   }
 
   // The turn's answer: with steps, what was shown (Claude Code's result

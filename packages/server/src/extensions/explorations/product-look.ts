@@ -8,7 +8,11 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { findProducts, type Product } from "@software-factory/core";
+import {
+  findProducts,
+  fitsLookToken,
+  type Product,
+} from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 // Where a product with a screen usually keeps its theme, from its folder.
@@ -22,8 +26,6 @@ const THEME_FILES = [
   "styles/globals.css",
 ];
 
-// A value the board may set: no URLs and nothing that ends the rule.
-const SAFE = /^[^;{}<>]*$/;
 const MAX_TOKENS = 400;
 
 export type Look = Record<string, string>;
@@ -74,9 +76,16 @@ export function tokensIn(css: string): Look {
     for (const rule of block.split(";")) {
       const colon = rule.indexOf(":");
       const name = rule.slice(0, colon).trim();
-      const value = rule.slice(colon + 1).trim();
+      // Quote marks around a font's name are taken off ("Inter Variable",
+      // sans-serif is the same font without them); the board refuses them.
+      const value = rule
+        .slice(colon + 1)
+        .replaceAll(/["']/g, "")
+        .trim();
       if (colon < 0 || !name.startsWith("--") || name in look) continue;
-      if (!SAFE.test(value) || /url\(/i.test(value) || !value) continue;
+      // Only what the board takes: one rule, the core's, so a token kept
+      // always fits the drawing it goes into.
+      if (!value || !fitsLookToken(name, value)) continue;
       if (Object.keys(look).length >= MAX_TOKENS) break;
       look[name] = value;
     }
