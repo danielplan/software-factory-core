@@ -13,6 +13,7 @@ import { Refused } from "../../refused.ts";
 import {
   cardText,
   type HandedOff,
+  type LeftAlone,
   withoutLater,
   type Written,
 } from "./hand-off-result.ts";
@@ -21,7 +22,6 @@ import {
   replacedLeftovers,
   startedCard,
 } from "./hand-off-cards.ts";
-import type { LeftAlone } from "./hand-off-seen.ts";
 import { partText } from "./parts.ts";
 import type { OwnerCheck, Waiting } from "../../cards/readiness.ts";
 

@@ -45,3 +45,12 @@ factory's.
 
 `npm run check:borders:server` reports five `server-core-not-to-extensions`
 violations in `environment/` (not touched here).
+
+## Refactor review
+
+Reviewed the diff against the card and its callers (page and list routes,
+`handOff`, split, `replacedLeftovers`). Two small changes: `LeftAlone` moved
+into `hand-off-result.ts` (it was an import cycle with `hand-off-seen.ts`),
+and two helpers only used in `hand-off-seen.ts` are no longer exported.
+No new behaviour; tests (55), tsc, eslint and knip pass. Nothing else worth
+splitting: each new function has one caller and one job.

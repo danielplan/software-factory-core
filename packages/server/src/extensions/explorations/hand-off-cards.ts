@@ -33,7 +33,8 @@ import {
   readyOrHold,
   type Waiting,
 } from "../../cards/readiness.ts";
-import { isBeingBuilt, type LeftAlone, leftAlone } from "./hand-off-seen.ts";
+import type { LeftAlone } from "./hand-off-result.ts";
+import { isBeingBuilt, leftAlone } from "./hand-off-seen.ts";
 
 type Wanted = {
   title: string;

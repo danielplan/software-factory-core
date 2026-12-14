@@ -9,12 +9,15 @@ import {
   reproText,
 } from "@software-factory/core";
 
+import type { Stage } from "../../api.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { estimateLine, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
 import type { Waiting } from "../../cards/readiness.ts";
-import type { LeftAlone } from "./hand-off-seen.ts";
 import { type HandOffPart, partsOf } from "./parts.ts";
+
+// A card a hand-off left as it was, and where it is (hand-off-seen.ts).
+export type LeftAlone = { number: number; stage: Stage | null };
 
 // Handed off as a card (or, split, as several: the first is `issue`).
 export type HandedOff = {

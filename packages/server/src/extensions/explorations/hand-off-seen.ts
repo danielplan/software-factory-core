@@ -10,7 +10,11 @@ import type { KobbleStore } from "@software-factory/core";
 
 import type { Stage } from "../../api.ts";
 import { type Card, type Cards, UNFINISHED_LABEL } from "../../cards/cards.ts";
-import { type HandedOff, withoutLater } from "./hand-off-result.ts";
+import {
+  type HandedOff,
+  type LeftAlone,
+  withoutLater,
+} from "./hand-off-result.ts";
 
 // The stages after To do: the builder has the card, or is done with it.
 const BEING_BUILT: readonly Stage[] = ["doing", "review", "done"];
@@ -24,12 +28,9 @@ export function isBeingBuilt({ stage, closed }: Place): boolean {
 }
 
 // To do or further along, or closed: no longer waiting in Backlog.
-export function isPastBacklog(place: Place): boolean {
+function isPastBacklog(place: Place): boolean {
   return isBeingBuilt(place) || place.stage === "todo";
 }
-
-// A card a hand-off left as it was, and where it is.
-export type LeftAlone = { number: number; stage: Stage | null };
 
 export function leftAlone({ number, stage, closed }: Card): LeftAlone {
   return { number, stage: closed ? "done" : stage };
@@ -37,7 +38,7 @@ export function leftAlone({ number, stage, closed }: Card): LeftAlone {
 
 // The exploration's remembered cards, when each is on the board and all are
 // past Backlog; none otherwise (also while it has no remembered cards).
-export function pastBacklog(
+function pastBacklog(
   store: KobbleStore,
   id: string,
   listed: Card[],
