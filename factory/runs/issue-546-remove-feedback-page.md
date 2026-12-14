@@ -93,3 +93,8 @@ Mia's "Feedback" signal in the example company), then Sprocket's "Send feedback"
 
 - `POST /api/feedback/persona` has no caller in the page any more (as the
   builder noted).
+
+## Learnings
+
+Written into docs/reference/languages.md: removing a word means removing every
+plural form in all three languages (Italian's `_many` was left behind once).
