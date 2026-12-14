@@ -108,26 +108,23 @@ export class PrototypeMode {
   // The start command the project names (written by the team, or worked
   // out by Doodle's build, kept as "tinker"), and who worked it out; none when there is none.
   startOf(): { command: string; by: "tinker" | null } | null {
-    try {
-      const prototype = companyOf(this.options.root).prototype;
-      return prototype
-        ? { command: prototype.start, by: prototype.by ?? null }
-        : null;
-    } catch (error) {
-      if (error instanceof Refused) return null;
-      throw error;
-    }
+    const prototype = this.setupOf();
+    return prototype
+      ? { command: prototype.start, by: prototype.by ?? null }
+      : null;
   }
 
   // Whether the project says how to start a prototype again from fresh
   // data (its reset command in factory.json).
   canStartOver(): boolean {
-    return this.resetOf() !== null;
+    return this.setupOf()?.reset !== undefined;
   }
 
-  private resetOf(): string | null {
+  // The company file's prototype commands; none when it names none or
+  // cannot be read.
+  private setupOf() {
     try {
-      return companyOf(this.options.root).prototype?.reset ?? null;
+      return companyOf(this.options.root).prototype ?? null;
     } catch (error) {
       if (error instanceof Refused) return null;
       throw error;
@@ -152,7 +149,7 @@ export class PrototypeMode {
   // again in the place of the start command, its data made again. It shows
   // as starting at once; one that is starting already is left as it is.
   async startOver(idea: string, version: string): Promise<VersionRun> {
-    const reset = this.resetOf();
+    const reset = this.setupOf()?.reset;
     if (!reset)
       throw new Refused(
         "This prototype cannot start over: the project has no reset command (prototype.reset in factory.json).",

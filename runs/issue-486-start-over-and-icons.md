@@ -55,6 +55,20 @@ bottom row, there was no reset and no `reset` key in the company file.
 ![The icons on the card, Start over's tooltip](factory/runs/issue-486-icons-card.png)
 ![The Bigger panel's header](factory/runs/issue-486-icons-bigger.png)
 
+## Refactor review
+
+Reviewed the whole diff against the plan and its callers: the icon row
+(one component, used in the card and the panel, nothing duplicated), the
+Start over path (page → `start-over` route → `ExplorationPrototypes` →
+`PrototypeMode.startOver`, which shares `bringUp`, `halt` and
+`showStarting` with start and stop), the upkeep and migration. One change:
+`startOf` and the new reset lookup each had their own try/catch around the
+company file; both now read it through `setupOf()` in `mode.ts` (no
+behaviour change). Left as it is: the thin `ExplorationPrototypes.startOver`
+(same shape as its neighbours) and `run-routes.ts` (two routes that share
+the keeper). Checks: type check, lint on the touched folders, 78 prototype
+and exploration tests.
+
 ## Later
 
 - The pre-existing lint errors in `board-work.ts` (305 lines) and
