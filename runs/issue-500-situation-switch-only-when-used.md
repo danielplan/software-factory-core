@@ -150,3 +150,11 @@ company file, the page's rules, the skills' guides: 23).
 - A situation's short description (`about`) exists for a world's situations
   but not for `prototype.situations` (key and name only); the board does not
   show it, so nothing is lost today.
+
+## Learnings
+
+Written to `docs/reference/lessons/doodles-guide-and-tools.md` (what a
+product has is told at the turn, not claimed by the guide) and
+`docs/reference/lessons/size-limits.md` (long prompt lines, sharing a test
+file's set-up before it grows). The feature's reference is in
+`docs/reference/features/prototype-start-over.md`.

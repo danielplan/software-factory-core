@@ -86,3 +86,13 @@
   same wording is made (the guide, its tests, the docs page). Both guides are
   held to their word counts (the prototype guide 480, the Expert 1,533), so a
   new rule replaces words ([card 497](../../../runs/issue-497-content-comes-from-where-it-is-made.md)).
+
+- **What a product has is told at the turn, not claimed by the guide.** The
+  guide said the team could switch the prototype between situations, true
+  only for a product with a made-up world; Doodle offered a switch that did
+  nothing. Keep: the guide's section applies "only when the turn's note says
+  so", and the turn prompt carries the fact (a "Situations:" line from
+  `situationsNote`: a world, the prototype's own demo, or none, with what to
+  do instead, the prototype's own `?state=`). A page's switch, the route and
+  that note all read one place (`ExplorationWorlds.kind()`), so they cannot
+  disagree ([card 500](../../../runs/issue-500-situation-switch-only-when-used.md)).
