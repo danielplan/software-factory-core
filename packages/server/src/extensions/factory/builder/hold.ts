@@ -4,9 +4,11 @@
 // the factory waits for and show it on those cards. Gone when the factory
 // starts again, or lets go.
 
+import type { BuilderView } from "../../../api.ts";
 import type { Job } from "./decide.ts";
 
-export type HoldView = { waitsFor: number[]; next: number[] };
+// What the builder's view says of the hold (api.ts).
+type HoldView = NonNullable<BuilderView["hold"]>;
 
 export class Hold {
   private why: string | null = null;

@@ -30,3 +30,16 @@ no sign on the waiting cards, no hold in the builder's view.
 
 - `npm run lint` fails on `packages/core/src/index.ts` (304 lines, limit
   300) from main, not from this card.
+
+## Refactor review
+
+Reviewed the diff (`builder/hold.ts`, `board-work.ts`, `factory-view.ts`,
+`hold-words.ts`, `hold-line.tsx`, `board-card.tsx`) against its callers. The
+hold's state is owned in one small class (`Hold`) and the page's words are
+kept apart from the component, so nothing needed splitting. One small change:
+`hold.ts` takes its view type from `api.ts` instead of repeating it. The
+`\u0001` slot in `hold-words.ts` is a small local trick to put links inside a
+translated sentence; the dashboard has no `<Trans>` use yet, so it stays local.
+
+Later: the `{ waitsFor, next }` shape is written out in four places (api.ts,
+factory-view.ts and the two zod schemas); the dashboard schemas must repeat it.
