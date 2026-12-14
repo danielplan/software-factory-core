@@ -221,3 +221,7 @@ Knowledge base: the docs changed with the code (`stuck-and-paused-cards.md`,
 `building-status.md`, `feature-check.md`); no new lesson, because the only trap
 (a check that is not given its server's address) is the factory's, not a kind of
 product's.
+
+## Refactor (third look, before the pull request)
+
+Looked at the whole card's diff once more against its callers (sign, panel, controls, route, page, stand-in board). Sizes are within the limits (largest touched file: `jobs.ts`, 389 lines; no code line over 300 characters; the one long line is the stand-in's text in `product.json`, which the size check accepts). No duplicated rule, no library to swap in, no code whose callers are gone. No change made. Checks: type check passes; the 48 tests near the change pass.
