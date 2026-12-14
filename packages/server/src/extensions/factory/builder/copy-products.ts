@@ -13,6 +13,7 @@ import type { BoardCard } from "./decide.ts";
 import { stepPrompt } from "./prompts.ts";
 import {
   copyParts,
+  ScreensDidNotStart,
   standInsOf,
   type Started,
   withCopyProducts,
@@ -25,7 +26,7 @@ import {
 
 // The products the factory starts, said for the copy, on the copy's own
 // ports (copy-servers.ts); those it `started` for the step with where they
-// answer or why they did not start. "" when it has none or its factory
+// answer. "" when it has none or its factory
 // cannot be read.
 export function productsSection(
   copy: string,
@@ -39,12 +40,10 @@ export function productsSection(
     .map((part) => {
       const name = `**${part.name}** (\`${part.id}\`)`;
       const now = started.find((one) => one.id === part.id);
-      if (now?.address)
+      if (now)
         return `- ${name}: running at ${now.address}, started by the factory from your copy`;
       const folder = relative(copy, resolve(root, part.folder ?? ".")) || ".";
       const command = `\`${(part.run ?? []).join(" ")}\` in \`${folder}\``;
-      if (now)
-        return `- ${name}: the factory could not start it (${now.problem ?? "it did not start"}); its command is ${command}`;
       const address = addressOf(part, parts, root);
       const at = address ? `, at ${address}` : "";
       const first = part.dependsOn.map((id) => "`" + id + "`").join(", ");
@@ -74,7 +73,7 @@ function standInsSection(
   started: Started[],
 ): string {
   const running = standInsOf(copy, available).filter((one) =>
-    started.some((now) => now.id === one.id && now.address),
+    started.some((now) => now.id === one.id),
   );
   if (running.length === 0) return "";
   const lines = running.map(
@@ -142,7 +141,8 @@ export async function ownStepPrompt(
 
 // The step's turn in its own conversation, its copy's products with a
 // screen running meanwhile, started and stopped by the factory
-// (copy-servers.ts).
+// (copy-servers.ts). When they do not start, the turn is not taken: `stopped`
+// says why, with what the products wrote.
 export async function ownStepTurn<A>(
   tools: Parameters<typeof ownStepPrompt>[0] & {
     onActivity: (line: string) => void;
@@ -154,18 +154,24 @@ export async function ownStepTurn<A>(
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
   conversation: { id: string; resume: boolean },
-): Promise<A> {
+): Promise<{ answer: A } | { stopped: string }> {
   const copy = (await tools.at.build()).path;
-  return await withCopyProducts(
-    copy,
-    tools.available,
-    tools.onActivity,
-    async (started) =>
-      tools.agent(
-        await ownStepPrompt(tools, step, input, conversation, started),
-        { ...conversation },
-      ),
-  );
+  try {
+    return await withCopyProducts(
+      copy,
+      tools.available,
+      tools.onActivity,
+      async (started) => ({
+        answer: await tools.agent(
+          await ownStepPrompt(tools, step, input, conversation, started),
+          { ...conversation },
+        ),
+      }),
+    );
+  } catch (error) {
+    if (error instanceof ScreensDidNotStart) return { stopped: error.message };
+    throw error;
+  }
 }
 
 // A turn's own browser, saving in its copy; one that did not start is

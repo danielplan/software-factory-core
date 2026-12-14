@@ -16,17 +16,20 @@ import {
   type Part,
   type Product,
 } from "@software-factory/core";
-import { Launcher } from "@software-factory/launcher";
+import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
 
-// A product the factory started for the step: where it answers, or why it
-// did not start.
-export type Started = {
-  id: string;
-  address: string | null;
-  problem: string | null;
-};
+// A product the factory started for the step, and where it answers.
+export type Started = { id: string; address: string };
+
+// The copy's products did not start: what the launcher said, and the last
+// lines each one wrote while starting. The step is not run (an agent shown
+// a copy that does not answer only guessed that "the servers are down",
+// with no reason), the card says why.
+export class ScreensDidNotStart extends Error {}
+
+const OUTPUT_LINES = 15;
 
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
@@ -183,18 +186,37 @@ export async function withScreens<T>(
     onActivity("Starting the copy's products to try them");
     for (const screen of screens) await launcher.start(screen.id);
     const state = launcher.state();
+    const failing = screens.filter(
+      (screen) =>
+        state.find((part) => part.id === screen.id)?.light !== "running",
+    );
+    if (failing.length > 0)
+      throw new ScreensDidNotStart(whyNot(state, failing));
     const started = screens.map((screen): Started => {
-      const now = state.find((part) => part.id === screen.id);
-      const running = now?.light === "running";
-      return {
-        id: screen.id,
-        address: running ? (now.link ?? null) : null,
-        problem: running ? null : (now?.problem?.title ?? "it did not start"),
-      };
+      const link = state.find((part) => part.id === screen.id)?.link;
+      return { id: screen.id, address: link ?? "" };
     });
     return await work(started);
   } finally {
     await launcher.stopAll();
     launcher.close();
   }
+}
+
+// Why the products did not start, as the card says it: the launcher's own
+// words for each part with a problem (a screen, or what it needs first) and
+// the tail of what it wrote.
+function whyNot(state: PartView[], failing: Part[]): string {
+  const problems = state.filter((part) => part.problem);
+  const lines = problems.map((part) => {
+    const { title, text, details } = part.problem as NonNullable<
+      PartView["problem"]
+    >;
+    const tail = details.slice(-OUTPUT_LINES).join("\n");
+    const said = tail ? `\n\n\`\`\`\n${tail}\n\`\`\`` : "";
+    return `- **${part.name}** (\`${part.id}\`): ${title}. ${text}${said}`;
+  });
+  const names = failing.map((part) => `**${part.name}**`).join(", ");
+  const why = lines.map((line) => `\n\n${line}`).join("");
+  return `The factory could not start the copy's products to check the feature (${names} did not answer), so the check did not run.${why}`;
 }

@@ -72,6 +72,21 @@ adds those settings only when it starts the product for the check
 them. The check's prompt lists the stand-ins that run, and the Result says
 the answers were stand-ins. The kits' lessons say how a product makes one.
 
+## When the products do not start
+
+The factory starts the products before the agent runs. When one does not
+answer, the step stops there and the agent is not run: the card says what the
+launcher reported and the last lines (15) of each failing product's start
+output, instead of a guessed "the servers are down". The owner's answer then
+resumes at the check, not at Implement: a job that ended with a step stopped
+for the owner goes on at that step once they answer, and the agent's steps
+before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
+`resumeAt` of `walkLine`). A copy's screen that does not start is
+`ScreensDidNotStart` (`builder/copy-servers.ts`)
+([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
+A product that makes its own folder inside a copy's `{data}` starts because
+the factory makes `{data}` itself first (`withEnv` in `builder/copy-servers.ts`).
+
 ## When no screen can be reached
 
 A check that has no address for the product cannot click anything: it says

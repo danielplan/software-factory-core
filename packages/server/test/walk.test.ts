@@ -153,3 +153,36 @@ test("work sent back passes by a step that runs once on its way to the check aga
   assert.deepEqual(ran, ["implement", "refactor", "try", "implement", "try"]);
   assert.deepEqual(result, { kind: "done" });
 });
+
+test("a walk resumed at a step does not run the agent's steps before it, and the check's sending work back still reaches Implement", async () => {
+  const line = orderFlow([
+    defineExtension({
+      id: "factory",
+      name: "Factory",
+      about: "x",
+      flow: [
+        step("take", { who: "runner" }),
+        step("implement"),
+        step("refactor", { once: true }),
+        step("try", { fail: { when: "bug", back: "implement", rounds: 1 } }),
+      ],
+    }),
+  ]);
+  const ran: string[] = [];
+  let tries = 0;
+  const result = await walkLine(
+    line,
+    (one) => {
+      ran.push(one.id);
+      if (one.id !== "try") return Promise.resolve({ kind: "pass" });
+      tries += 1;
+      return Promise.resolve(
+        tries === 1 ? { kind: "fail", report: "bug" } : { kind: "pass" },
+      );
+    },
+    "try",
+  );
+  // The runner's step runs again; Implement and Refactor did, before.
+  assert.deepEqual(ran, ["take", "try", "implement", "try"]);
+  assert.deepEqual(result, { kind: "done" });
+});
