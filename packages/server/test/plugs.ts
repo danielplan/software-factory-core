@@ -6,7 +6,7 @@ import type { KobbleStore } from "@software-factory/core";
 
 import { ideasOffer } from "../src/extensions/explorations/ideas.ts";
 import { personasOffer } from "../src/extensions/personas/index.ts";
-import { signalsOffer } from "../src/extensions/signals/index.ts";
+import { signalsOffer } from "../src/extensions/signals/offer.ts";
 import { testsOffer } from "../src/extensions/testing/index.ts";
 
 export function plugsOf(store: KobbleStore) {

@@ -7,17 +7,11 @@
 // exploration from Explorations' (`ideas`), a fix's card from the `tasks`
 // slot.
 
-import {
-  alreadyFor,
-  defineExtension,
-  type KobbleStore,
-} from "@software-factory/core";
+import { defineExtension } from "@software-factory/core";
 
 import type { Route } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
-import type { IdeasPlug } from "../../plugs/ideas.ts";
-import type { SignalsPlug } from "../../plugs/signals.ts";
 import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
 import {
@@ -28,7 +22,10 @@ import {
 } from "./actions.ts";
 import { BacklogSync } from "./backlog.ts";
 import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
-import { Sorter } from "./sorter.ts";
+import type { Interviews } from "./interviews.ts";
+import type { Sorter } from "./sorter.ts";
+import { signalsOffer } from "./offer.ts";
+import { interviewsOf, sorterOf } from "./wiring.ts";
 import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
@@ -56,63 +53,6 @@ export const extension = defineExtension({
   ],
 });
 
-// The signals, as other extensions reach them: new ones get their id and
-// the "already" check against the explorations (Explorations' plug) and the
-// signals there are.
-export function signalsOffer(
-  store: () => KobbleStore,
-  ideas: () => IdeasPlug | null,
-): SignalsPlug {
-  return {
-    all: () => store().all("signals"),
-    get: (id) => store().get("signals", id),
-    report: (reported) => {
-      const records = store();
-      const explorations = ideas()?.all() ?? [];
-      const signals = records.all("signals");
-      return reported.map((one) => {
-        const signal = records.put("signals", {
-          ...one,
-          id: records.nextId("signals"),
-          already: alreadyFor(one.text, explorations, signals),
-        });
-        signals.push(signal);
-        return signal;
-      });
-    },
-    change: (signal) => store().put("signals", signal),
-  };
-}
-
-// Sieve, given the other extensions' plugs and the Backlog read in first.
-function sorterOf(host: Host, backlog: BacklogSync): Sorter {
-  return new Sorter({
-    claude: host.claude,
-    project: host.project,
-    store: host.records,
-    explorations: () => host.plug("ideas")?.all() ?? [],
-    // The open cards on the board, as the builder last read it: not the
-    // Backlog's ideas, which are signals themselves.
-    cards: () => {
-      const work = host.plug("work");
-      const ideas = new Set((work?.ideas() ?? []).map((one) => one.number));
-      return (work?.view()?.cards ?? [])
-        .filter(
-          (card) =>
-            !card.closed && card.stage !== "done" && !ideas.has(card.number),
-        )
-        .map(({ number, title }) => ({ number, title }));
-    },
-    prepare: () => backlog.run(),
-    test: (id) => host.plug("tests")?.of([id])[0] ?? null,
-    plan: (heard) =>
-      planFix({ claude: host.claude, project: host.project }, { heard }),
-    changed: () => {
-      host.changed("signals");
-    },
-  });
-}
-
 export function serve(host: Host): Served {
   const ideas = () => host.plug("ideas");
   const backlog = new BacklogSync({
@@ -125,6 +65,7 @@ export function serve(host: Host): Served {
     },
   });
   const sorter = sorterOf(host, backlog);
+  const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
     settings: () => liveSettings(host.project),
@@ -134,7 +75,10 @@ export function serve(host: Host): Served {
   });
   return {
     routes: {
-      ...readRoutes(host, sync, sorter, backlog),
+      ...readRoutes(host, { sync, sorter, backlog, interviews }),
+      "POST /api/kobble/interviews": (body) => ({
+        interview: interviews.add(body),
+      }),
       ...liveRoutes(host, sync),
       ...buttonRoutes(host),
       ...groupRoutes(host, sorter),
@@ -174,10 +118,14 @@ export function serve(host: Host): Served {
 // Sieve's suggestions), the handled ones, and a sync now.
 function readRoutes(
   host: Host,
-  sync: LiveSync,
-  sorter: Sorter,
-  backlog: BacklogSync,
+  on: {
+    sync: LiveSync;
+    sorter: Sorter;
+    backlog: BacklogSync;
+    interviews: Interviews;
+  },
 ): Record<string, Route> {
+  const { sync, sorter, backlog, interviews } = on;
   const personas = () => host.plug("personas")?.all() ?? [];
   return {
     "GET /api/kobble/signals": () =>
@@ -189,6 +137,7 @@ function readRoutes(
           tests: host.plug("tests")?.now() ?? [],
           column: (issue) => host.plug("work")?.column(issue) ?? null,
           sorting: sorter.view(),
+          interviews: interviews.view(),
         });
       }),
     "POST /api/kobble/sync": async () => {

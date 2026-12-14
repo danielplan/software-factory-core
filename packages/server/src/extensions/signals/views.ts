@@ -10,6 +10,7 @@ import {
   signalRows,
 } from "../../kobble/signal-rows.ts";
 import type { TestNow } from "../../plugs/tests.ts";
+import type { InterviewView } from "./interviews.ts";
 import type { SortingView } from "./sorter.ts";
 import type { SyncView } from "./sync.ts";
 
@@ -22,6 +23,8 @@ export type SignalsView = {
   tests: TestNow[];
   // Sieve's suggestions for the new signals.
   sorting: SortingView;
+  // The interviews put in, the last first, with what is going on in each.
+  interviews: InterviewView[];
 };
 
 // What the page shows beside the signals, from the other extensions: none
@@ -32,6 +35,7 @@ export type Around = {
   // The column of an issue ("#41") on the board, in words.
   column: (issue: string) => string | null;
   sorting: SortingView;
+  interviews: InterviewView[];
 };
 
 export function signalsView(
@@ -51,6 +55,7 @@ export function signalsView(
     counts: { new: fresh.length },
     sync,
     tests: around.tests,
+    interviews: around.interviews,
     sorting: {
       ...around.sorting,
       done: around.sorting.done.map((one) => ({
