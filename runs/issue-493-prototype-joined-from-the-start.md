@@ -95,3 +95,23 @@ Nothing to fix.
 - The console shows a React error on every page: `<button>` inside `<button>`
   in Sprocket's closed bar (`SprocketAsk`/ "Meet Sprocket and the team" inside
   "Ask anything"). Not part of this card.
+
+## Knowledge base
+
+Already written in the build: the new page
+`docs/reference/features/prototype-based-on.md` (what `basedOn` does, what is
+not drawn yet), linked from the features index and from `prototypes.md`; the
+guide Doodle reads says to name every `basedOn`. Nothing else to change,
+because no look or rule for the design guide came out of it and the core has
+no lessons pages.
+
+Traps seen (kept here, with the run):
+
+- `check-size` counts words its own way (a few more than `wc -w`): a page
+  already over 1,200 words may not grow at all, so a new fact goes to a page
+  of its own with a link of fewer words than it replaces.
+- The board draws an arrow only between cards it lays out. The team's sketch
+  cards are on the personal layer (`board/mine/`), so an arrow from one is
+  saved but not drawn; Doodle's drawings, ideas and choices draw.
+- `prototypes.ts` sits at the 300-line lint limit: new start logic goes into
+  `plannedFrom` or `keepChangeAsked`, not into `start`.
