@@ -56,11 +56,8 @@ There is no button.
   (its code comes back as a commit on top, so git keeps everything). So
   the board only ever shows the path the team is on and the ideas compared
   now. Only the live ideas run (**Open**, **On your phone**, **Bigger**:
-  the prototype over the board's part of the page, a computer's page
-  zoomed in a little (125%, less on a narrow panel so it still lays out
-  1024 px wide), "Prototype" and its
-  name on top, closed by its X or Escape, with the chat beside it still in
-  view and in use, `prototype-stage.tsx`); the ones
+  the prototype over the board's part of the page, on a device's size to
+  switch between and never zoomed in: [Bigger](prototype-bigger.md)); the ones
   before are small pictures. Past four ideas on the path, the oldest fold
   into a stub ("3 earlier ideas") that lists their versions. The arrow from
   the choice the ideas answer meets the first idea's card. Under the lane a

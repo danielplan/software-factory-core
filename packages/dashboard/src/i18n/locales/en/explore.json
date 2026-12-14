@@ -107,6 +107,13 @@
   "prototype": "Prototype",
   "prototypePanel": "Prototype: {{title}}",
   "closePrototype": "Close the prototype",
+  "sizes": {
+    "label": "Screen size",
+    "phone": "Phone",
+    "tablet": "Tablet",
+    "laptop": "Laptop",
+    "desktop": "Desktop"
+  },
   "board": {
     "label": "The exploration's board",
     "remove": "Remove it",
