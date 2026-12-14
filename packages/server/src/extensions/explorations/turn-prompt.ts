@@ -63,10 +63,12 @@ function sinceLines(words: string[], who: string): string[] {
 // product cannot tell it (prices, services, rules, how others solve it); it
 // builds the prototype itself, in the prototype's copy: Edit and Write only
 // inside the idea's copies folder (the main checkout is read-only, a rule of
-// Claude Code's `--add-dir`), and Bash for the commands the build needs
-// there. Claude Code cannot limit Bash to a folder, so a command that names
-// the product's main checkout or a `.env` file is refused, and the guide
-// says to run every command in the copy.
+// Claude Code's `--add-dir`), and Bash for the commands a build needs there,
+// allowed so that none is judged or refused (the build tools, git, scripts,
+// and `sed`). Claude Code cannot limit Bash to a folder, so a command that
+// names the product's main checkout or a `.env` file is refused (and
+// `git push`, for everyone), and the guide says to run every command in the
+// copy. A refusal it still meets is Kobble's bug, never the team's to fix.
 export function rightsFor(on: {
   root: string;
   project: string;
@@ -81,16 +83,46 @@ export function rightsFor(on: {
     model: makerModel(on.root),
     effort: makerEffort(on.root),
     timeLimitMs: BUILD_WITHIN_MS,
+    allow: [
+      ...BUILD_COMMANDS.map((command) => `Bash(${command} *)`),
+      "Bash(./*)",
+    ],
     deny: [
       "Read(**/.env*)",
       "Edit(**/.env*)",
       "Write(**/.env*)",
-      "Bash(*.env*)",
+      ...envFileCommands(),
       `Bash(*${on.project}/*)`,
       `Bash(*${on.project} *)`,
       `Bash(*${on.project})`,
     ],
   };
+}
+
+// What a prototype's build runs: its packages and tools, git, scripts.
+const BUILD_COMMANDS = [
+  "cd",
+  "npm",
+  "npx",
+  "pnpm",
+  "yarn",
+  "git",
+  "node",
+  "sed",
+  "sh",
+  "bash",
+  "mkdir",
+  "cp",
+  "mv",
+];
+
+// A command that names a `.env` file: after a space, a slash, a quote or
+// `=`, or first. Never `process.env` or `import.meta.env` in a command,
+// which a build needs.
+function envFileCommands(): string[] {
+  return ["", "*/", "* ", '*"', "*'", "*="].map(
+    (before) => `Bash(${before}.env*)`,
+  );
 }
 
 const READING = ["Read", "Grep", "Glob", "WebSearch", "WebFetch"];

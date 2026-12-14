@@ -57,6 +57,7 @@ export function serve(host: Host): Served {
     pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,
     testing: () => host.plug("tests"),
+    signals: () => host.plug("signals"),
     browser: host.browser,
     onChange: () => {
       host.changed("explorations");

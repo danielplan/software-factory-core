@@ -25,6 +25,7 @@ function Screen({
   at,
   title,
   start,
+  startOver,
   making = false,
   picture,
 }: Readonly<{
@@ -32,6 +33,7 @@ function Screen({
   at: number;
   title: string;
   start: (() => Promise<unknown>) | null;
+  startOver: (() => Promise<unknown>) | null;
   making?: boolean;
   // Its newest picture, shown while it does not run.
   picture?: string | null;
@@ -39,7 +41,14 @@ function Screen({
   const t = useTranslation().t;
   const frame = useScreenFrame();
   if (run?.state === "running" && run.url)
-    return <LiveScreen url={run.url} title={title} making={making} />;
+    return (
+      <LiveScreen
+        url={run.url}
+        title={title}
+        making={making}
+        startOver={startOver}
+      />
+    );
   const starting = run?.state === "starting";
   return (
     <div
@@ -118,6 +127,7 @@ export function Shown({
   title,
   at,
   start,
+  startOver,
   picture = null,
 }: Readonly<{
   run: VersionRun | undefined;
@@ -125,6 +135,7 @@ export function Shown({
   title: string;
   at: number;
   start: (() => Promise<unknown>) | null;
+  startOver: (() => Promise<unknown>) | null;
   picture?: string | null;
 }>) {
   const live = run?.state === "running" && run.url !== null;
@@ -135,6 +146,7 @@ export function Shown({
       at={at}
       title={title}
       start={start}
+      startOver={startOver}
       making={run?.making === true}
       picture={picture}
     />

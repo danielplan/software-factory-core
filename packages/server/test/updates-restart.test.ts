@@ -140,3 +140,18 @@ test("nobody at work: the factory starts again at once; a failed start lets the 
   );
   assert.deepEqual(heldTwo, [WAITING_FOR_KOBOLDS, null]);
 });
+
+test("Kobble's own factory starts again when an update changed the source it runs from", async () => {
+  const own = steps();
+  const ownSource = (changed: string[]) =>
+    changed.some((file) => file.startsWith("packages/"));
+  await afterUpdate({ ...own.options, ownSource })(
+    ["packages/server/src/app.ts"],
+    own.say,
+  );
+  assert.deepEqual(own.done, ["factory"]);
+  // Only docs changed: the products start again, the factory stays.
+  const docs = steps();
+  await afterUpdate({ ...docs.options, ownSource })(["docs/a.md"], docs.say);
+  assert.deepEqual(docs.done, ["products"]);
+});

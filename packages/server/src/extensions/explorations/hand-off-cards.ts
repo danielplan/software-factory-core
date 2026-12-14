@@ -146,7 +146,11 @@ export async function replacedLeftovers(
 
 // The hand-off of these cards is finished: each in To do, the mark off,
 // unless its plan still leaves a decision to the owner (readiness.ts): that
-// card waits in the backlog with the question, and is told here.
+// card waits in the backlog with the question, and is told here. A card the
+// builder already took stays where it is: the card is made in To do and
+// marked unfinished a moment later, and a builder that read the board in
+// between started it; moving it after the owner check put a card being
+// built back in To do.
 export async function finishedCards(
   cards: Cards,
   handed: { number: number; text: string }[],
@@ -154,12 +158,26 @@ export async function finishedCards(
 ): Promise<Waiting> {
   const waits: Waiting = [];
   for (const { number, text } of handed) {
+    if (await taken(cards, number)) continue;
     const question = await readyOrHold(cards, number, text, check);
     if (question) waits.push({ number, question });
   }
   for (const { number } of handed)
     await cards.removeLabels?.(number, [UNFINISHED_LABEL]);
   return waits;
+}
+
+const TAKEN: readonly string[] = ["doing", "review", "done"];
+
+// Whether the builder has the card already; a board that cannot say is
+// taken as no.
+async function taken(cards: Cards, number: number): Promise<boolean> {
+  try {
+    const { stage } = await cards.show(number);
+    return stage !== null && TAKEN.includes(stage);
+  } catch {
+    return false;
+  }
 }
 
 // The hand-off's cards remembered on the exploration, read again each

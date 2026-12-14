@@ -2,11 +2,8 @@
 // it starts and its page answers (a short path: no pictures, no clicking
 // through; the team tries it).
 
-import {
-  answers,
-  type PrototypeMode,
-  type VersionRun,
-} from "../../prototypes/mode.ts";
+import { answers } from "../../prototypes/mode-process.ts";
+import type { PrototypeMode, VersionRun } from "../../prototypes/mode.ts";
 import { Refused } from "../../refused.ts";
 import { type Made, opensIn, statesIn, shownAddress } from "./versions.ts";
 

@@ -50,6 +50,17 @@ test("the prototype page tells Doodle to build it itself, in the copy only, from
   assert.doesNotMatch(guide("exploration-coach.md"), /Tinker/);
 });
 
+test("the prototype page tells Doodle to find another way, never to ask the team for permissions, and to keep the chat in product words, in no more words than before", () => {
+  const prototype = guide("exploration-prototype.md");
+  assert.match(prototype, /find another way inside the prototype/);
+  assert.match(prototype, /Never ask\s+the team to change settings or allow/);
+  assert.match(prototype, /never end with what you did\s+not try/);
+  assert.match(prototype, /Stop only when really stuck/);
+  assert.match(prototype, /40-word chat rule/);
+  const words = prototype.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= 480, `${String(words)} words`);
+});
+
 // Voice rules ride on the turn prompt of a spoken message only.
 
 test("the voice rules are in the turn prompt of a spoken message, never in the standing guide", () => {

@@ -9,5 +9,8 @@
       "does": "collect signals, explore them with the kobold, agree on prototypes and follow the builds"
     }
   ],
-  "dependsOn": ["server"]
+  "dependsOn": ["server"],
+  "copyEnv": {
+    "KOBBLE_API_PORT": "{port:server}"
+  }
 }

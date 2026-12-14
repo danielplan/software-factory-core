@@ -22,6 +22,7 @@ import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
+import { runRoutes } from "./run-routes.ts";
 import {
   dropExploration,
   explorationOf,
@@ -40,6 +41,8 @@ import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
+import { fileRefusals } from "./refusals.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
@@ -62,6 +65,8 @@ export type ExplorationsOptions = {
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
   testing: () => TestsPlug | null;
+  // Where a refusal of Doodle's permissions is filed (Signals' plug).
+  signals?: () => SignalsPlug | null;
   // Doodle's browser, to try the prototypes (doodle-browser.ts); none: it
   // only reads.
   browser?: StartBrowser;
@@ -83,7 +88,11 @@ const buttonOf =
 export function servedExplorations(options: ExplorationsOptions) {
   const { store } = options;
   const worlds = new ExplorationWorlds(options);
-  const talks = new ExplorationTalks({ ...options, worlds });
+  const talks = new ExplorationTalks({
+    ...options,
+    worlds,
+    refused: fileRefusals(options.signals ?? (() => null)),
+  });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
   // Keeps the open explorations' prototypes ready (keeper.ts).
   const keeper = new PrototypeKeeper({
@@ -242,6 +251,7 @@ function readRoutes(
       return explorationPage(store(), exploration, {
         runs: prototypes.runs(exploration.id),
         canRun: prototypes.mode.canStart(),
+        canStartOver: prototypes.mode.canStartOver(),
         situations: situationsShown(on.worlds, exploration.id),
         talk: talks.view(exploration.id),
         handingOff: handOffs.of(exploration.id),
@@ -301,12 +311,7 @@ function buttonRoutes(
         throw error;
       }
     }),
-    "POST /api/kobble/explorations/open": button(async (body) => {
-      on.keeper.used(id(body), key(body));
-      return {
-        run: await prototypes.open(id(body), key(body), persona(body)),
-      };
-    }),
+    ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Handed off
     // again when kept for later: Build now, or Split it (split: true).
     "POST /api/kobble/explorations/hand-off": button(
@@ -330,12 +335,6 @@ export function branchParts(
   return found?.[1] && found[2]
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;
-}
-
-// The persona a prototype is opened for, when one is.
-function persona(body: unknown): string | undefined {
-  const value = (body as { persona?: unknown } | null)?.persona;
-  return typeof value === "string" && value ? value : undefined;
 }
 
 type HandOffNow = (

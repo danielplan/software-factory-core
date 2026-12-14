@@ -104,9 +104,18 @@
   "more": "+{{n}} weitere",
   "waysComeHere": "hier kommen die Wege hin",
   "bigger": "Größer",
+  "openInTab": "In neuem Tab öffnen",
+  "startOver": "Neu beginnen",
   "prototype": "Prototyp",
   "prototypePanel": "Prototyp: {{title}}",
   "closePrototype": "Prototyp schließen",
+  "sizes": {
+    "label": "Bildschirmgröße",
+    "phone": "Handy",
+    "tablet": "Tablet",
+    "laptop": "Laptop",
+    "desktop": "Desktop"
+  },
   "board": {
     "label": "Das Board der Erkundung",
     "remove": "Entfernen",
@@ -188,7 +197,6 @@
     "zoomFit": "Einpassen",
     "empty": "{{name}} zeichnet hier, sobald es deine Idee versteht",
     "versions": {
-      "open": "Öffnen",
       "version": "Version {{n}}",
       "current": "Aktuell",
       "made": "Von Doodle gemacht",

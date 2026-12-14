@@ -9,7 +9,13 @@ import type { Board } from "@software-factory/core";
 import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { Refused } from "../../refused.ts";
-import { linked, type Option, nextLetter, withThing } from "./board-things.ts";
+import {
+  linked,
+  linkedFromAll,
+  type Option,
+  nextLetter,
+  withThing,
+} from "./board-things.ts";
 
 export type Made = Extract<Board["things"][number], { kind: "prototype" }>;
 
@@ -17,6 +23,18 @@ export function prototypeOf(board: Board, key: string): Made | null {
   for (const thing of board.things)
     if (thing.kind === "prototype" && thing.key === key) return thing;
   return null;
+}
+
+// The things a prototype is built from (sketches, ideas, choices), each with
+// an arrow to it: the prototype's card shows what it was meant to be from
+// the moment it is on the board, whatever happens to its build.
+export function withBasis(
+  board: Board,
+  key: string,
+  basedOn: readonly string[] | undefined,
+): Board {
+  const made = prototypeOf(board, key);
+  return made ? linkedFromAll(board, basedOn, made.id) : board;
 }
 
 // The prototype a choice's arrow leads to, when it has one.
