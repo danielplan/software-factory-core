@@ -23,7 +23,11 @@ import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing, missingWords } from "./hand-off-needs";
-import { HandingOff } from "./handing-off";
+import {
+  type HandedOffAnswer,
+  toastAnswer,
+  toastHandedOff,
+} from "./hand-off-toast";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
@@ -55,7 +59,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       });
   }, [waiting, id]);
   useLivePrototype(data);
-  useClosed(data?.exploration.status);
+  useClosed(data?.exploration);
   // On the canvas, Doodle draws again: it is no longer in Sprocket's window.
   useEffect(() => {
     post("/api/kobble/explorations/on-canvas", { id }).catch(() => undefined);
@@ -120,14 +124,19 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
 // not work is said over the canvas. Handed off or dropped, it is done: back
 // to the explorations.
 function usePress(id: string, say: (text: string | null) => void) {
+  const t = useTranslation().t;
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
   const press = (path: string, body: object) => {
     say(null);
     // Split it is a hand-off too, but its own button spins.
     setPending("split" in body ? "split" : path);
-    post(`/api/kobble/explorations/${path}`, { id, ...body })
-      .then(() => {
+    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
+      id,
+      ...body,
+    })
+      .then((made) => {
+        if (path === "hand-off") toastAnswer(made, t);
         if (path === "hand-off" || path === "drop") void navigate("/explore");
       })
       .catch((error: unknown) => {
@@ -141,15 +150,21 @@ function usePress(id: string, say: (text: string | null) => void) {
 }
 
 // Handed off or dropped while open (by the kobold too), it closes: back to
-// the explorations.
-function useClosed(status: string | undefined): void {
+// the explorations, and a hand-off says where its card is.
+function useClosed(exploration: Page["exploration"] | undefined): void {
+  const t = useTranslation().t;
+  const status = exploration?.status;
+  const work = exploration?.work;
   const was = useRef(status);
   const navigate = useNavigate();
   useEffect(() => {
     const open = (one: string | undefined) => one === "exploring";
-    if (open(was.current) && status && !open(status)) void navigate("/explore");
+    if (open(was.current) && status && !open(status)) {
+      if (status === "handed-off" && work) toastHandedOff(work, t);
+      void navigate("/explore");
+    }
     was.current = status;
-  }, [status, navigate]);
+  }, [status, work, navigate, t]);
 }
 
 // Hand off the agreed prototype, or, without one (an idea that changes no
@@ -176,7 +191,7 @@ function HandOffButton({
   // made are left out, as the server leaves them out.
   const missing = handOffMissing(board.things, page.unmade);
   const busy =
-    pending === "hand-off" || (page.handingOff !== null && pending !== "split");
+    pending === "hand-off" || (page.handingOff && pending !== "split");
   const words = useHandOffWords(page.exploration, key);
   return (
     <>
@@ -191,9 +206,7 @@ function HandOffButton({
       <Button
         size="pill-sm"
         busy={busy}
-        disabled={
-          missing !== null || pending !== null || page.handingOff !== null
-        }
+        disabled={missing !== null || pending !== null || page.handingOff}
         aria-describedby={missing ? "hand-off-missing" : undefined}
         onClick={() => {
           press("hand-off", {});
@@ -254,7 +267,6 @@ function TopBar({
             {pending === "drop" ? t("explore.dropping") : t("explore.drop")}
           </Button>
           <HandOffButton page={page} press={press} pending={pending} />
-          {page.handingOff && <HandingOff handing={page.handingOff} />}
         </>
       ) : (
         <span className="inline-flex h-[22px] items-center rounded-md bg-wash px-2.5 text-xs font-medium text-wash-foreground">

@@ -11,7 +11,6 @@ import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
-import { HandingOff } from "./handing-off";
 import { spanWords } from "./span-words";
 import { useHandOffWords } from "./unfinished-hand-off";
 
@@ -47,7 +46,7 @@ export function HandOffRow({
   const t = useTranslation().t;
   const { card, board } = page;
   const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off" || page.handingOff !== null;
+  const busy = pending === "hand-off" || page.handingOff;
   const words = useHandOffWords(page.exploration, "");
   return (
     <div className="grid flex-none gap-2 border-t border-line-soft bg-card px-4 py-3">
@@ -74,7 +73,6 @@ export function HandOffRow({
           {busy ? t("explore.handingOff") : words}
         </Button>
       </div>
-      {page.handingOff && <HandingOff handing={page.handingOff} />}
     </div>
   );
 }

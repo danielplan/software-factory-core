@@ -3,7 +3,6 @@
 // dropped) and one exploration with its board, its prototypes as they run,
 // their tests, and the conversation.
 
-import type { HandingOff } from "./handing-off.ts";
 import {
   type Board,
   type DoingKind,
@@ -105,8 +104,8 @@ export type ExplorationPage = {
   };
   tests: Record<string, TestResult | null>;
   talk: TalkView;
-  // Being handed off: since when, and what the spec writer does now.
-  handingOff: HandingOff | null;
+  // Being handed off now (quietly: the page only keeps its button busy).
+  handingOff: boolean;
   // Prototypes never made (their copy could not be made): Hand off does
   // not wait for them (unmade.ts).
   unmade: string[];
@@ -203,7 +202,7 @@ export function explorationPage(
     canStartOver: boolean;
     situations: ExplorationPage["situations"];
     talk: TalkView;
-    handingOff: HandingOff | null;
+    handingOff: boolean;
     unmade: string[];
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;

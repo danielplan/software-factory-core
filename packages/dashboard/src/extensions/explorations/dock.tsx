@@ -3,8 +3,9 @@
 // the bar, a line on how far it is; in the window, Doodle's chat with a
 // strip for the plan; wide, the chat beside the plan, the estimate and Hand
 // off. Something to see or compare (a prototype, choices) opens the canvas,
-// the same exploration on its own page. Handed off, the bar says where the
-// card is; dropped, the window is Sprocket's again.
+// the same exploration on its own page. Handed off, quietly (no progress
+// screen), the window closes and a toast says where the card is; dropped,
+// the window is Sprocket's again.
 
 import { ArrowUpRight, Minus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { type ExplorationPage, messageOf, post } from "@/api/client";
+import { handOffProblem } from "@/i18n/server-texts";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 import { Markdown } from "@/components/markdown";
@@ -24,6 +26,11 @@ import { BoardProblem } from "./board/board-problem";
 import { useBoardDo } from "./board/frame";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
+import {
+  type HandedOffAnswer,
+  toastAnswer,
+  toastHandedOff,
+} from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { AREAS, stateOf, SpecPart } from "./spec-part";
 import { ChatTab } from "./talk-panel";
@@ -36,7 +43,7 @@ export function ExplorationDock({ id, size, onSize, onDone }: DockProps) {
   );
   const navigate = useNavigate();
   const [problem, setProblem] = useState<string | null>(null);
-  useGone(data?.exploration.status, onDone);
+  useGone(data?.exploration, onDone);
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
   const toCanvas = () => {
@@ -86,7 +93,9 @@ export function ExplorationDock({ id, size, onSize, onDone }: DockProps) {
           )}
           <div className="flex min-h-0 flex-1">
             <Talk page={data} />
-            {size === "wide" && <Plan page={data} onProblem={setProblem} />}
+            {size === "wide" && (
+              <Plan page={data} onProblem={setProblem} onDone={onDone} />
+            )}
           </div>
         </ExpertLookingProvider>
       </ShowOnBoardProvider>
@@ -94,14 +103,23 @@ export function ExplorationDock({ id, size, onSize, onDone }: DockProps) {
   );
 }
 
-// Dropped while in the window (by Doodle too): the window is Sprocket's
-// again. Handed off, it stays in the bar with the card's number.
-function useGone(status: string | undefined, onDone: () => void) {
+// Dropped or handed off while in the window (by Doodle too): the window is
+// Sprocket's again; a hand-off says where its card is.
+function useGone(
+  exploration: ExplorationPage["exploration"] | undefined,
+  onDone: () => void,
+) {
+  const t = useTranslation().t;
+  const status = exploration?.status;
+  const work = exploration?.work;
   const was = useRef(status);
   useEffect(() => {
-    if (was.current && isOpen(was.current) && status === "dropped") onDone();
+    if (was.current && isOpen(was.current)) {
+      if (status === "handed-off" && work) toastHandedOff(work, t);
+      if (status === "dropped" || status === "handed-off") onDone();
+    }
     was.current = status;
-  }, [status, onDone]);
+  }, [status, work, onDone, t]);
 }
 
 // The window's top: who is in it, Open the canvas (wide), and back to the
@@ -229,10 +247,13 @@ function Talk({ page }: Readonly<{ page: ExplorationPage }>) {
 function Plan({
   page,
   onProblem,
+  onDone,
 }: Readonly<{
   page: ExplorationPage;
   onProblem: (text: string | null) => void;
+  onDone: () => void;
 }>) {
+  const t = useTranslation().t;
   const { exploration, card } = page;
   const act = useBoardDo(exploration.id);
   const [chosen, choose] = useState<string | null>(null);
@@ -240,9 +261,17 @@ function Plan({
   const press = (path: string, body: object) => {
     onProblem(null);
     setPending(path);
-    post(`/api/kobble/explorations/${path}`, { id: exploration.id, ...body })
+    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
+      id: exploration.id,
+      ...body,
+    })
+      .then((made) => {
+        // Quiet: the window closes and a toast says where the card is.
+        if (path === "hand-off" && toastAnswer(made, t)) onDone();
+      })
       .catch((error: unknown) => {
-        onProblem(messageOf(error));
+        // The window stays open, with the problem in plain words.
+        onProblem(handOffProblem(messageOf(error), t));
       })
       .finally(() => {
         setPending(null);

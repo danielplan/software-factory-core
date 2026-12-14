@@ -262,7 +262,7 @@ function readRoutes(
         canStartOver: prototypes.mode.canStartOver(),
         situations: situationsShown(on.worlds, exploration.id),
         talk: talks.view(exploration.id),
-        handingOff: handOffs.of(exploration.id),
+        handingOff: handOffs.has(exploration.id),
         unmade: unmadeIn(options.project, store().board(exploration.id)),
         personas: options.personas(),
         testing: options.testing(),
