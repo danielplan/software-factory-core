@@ -28,7 +28,7 @@ and talks only in the product's words. The first refusal itself (the read-only
   arguments Doodle gets the way Claude Code does (a refusal wins, a command runs
   when each of its parts matches an allowed one, an edit lands inside the
   `--add-dir`). Allowed: an edit in the copy after `cd` into it, `npm --prefix
-  <copy>`, `git -C <copy>`, `sed -i` on a copy file, `process.env` in `node -e`.
+<copy>`, `git -C <copy>`, `sed -i` on a copy file, `process.env` in `node -e`.
   Refused: edit in the main checkout (by full path or from a shell in it), `.env`
   read or edit, any command naming the main checkout, `git push` (also with `-C`).
 - **A refusal Doodle still meets is Kobble's bug, filed as a signal** (my
@@ -89,21 +89,22 @@ product, ask Doodle for a prototype that needs an install or a build, then
 break an import and watch it fix it itself.
 
 **Journeys** (what I did):
-1. *Doodle builds in its copy without a refusal.* Read the arguments Doodle
+
+1. _Doodle builds in its copy without a refusal._ Read the arguments Doodle
    gets (`rightsFor`, `allowedFor`, `disallowedFor`) and ran the test that
    evaluates them: an edit after `cd` into the copy, `npm --prefix`,
    `git -C`, `sed -i` on a copy file and `process.env` in `node -e` are
    allowed. Passes.
-2. *Doodle must not reach the owner's things.* The same test: an edit in the
+2. _Doodle must not reach the owner's things._ The same test: an edit in the
    main checkout (by full path or from a shell in it), a `.env` read or edit,
    any command naming the main checkout, `git push` (with or without `-C`)
    are refused. Passes.
-3. *A refusal still happens.* `doodle-refusals.test.ts`: it is filed once as a
+3. _A refusal still happens._ `doodle-refusals.test.ts`: it is filed once as a
    bug with the tool and the path, not without Signals, and the chat keeps
    only Doodle's own words. Passes.
-4. *The guide.* Word count 476 (was 480); it has the find-another-way, the
+4. _The guide._ Word count 476 (was 480); it has the find-another-way, the
    one-plain-line and the no-internals rules, and the test fails if it grows.
-5. *The screens around it.* Opened Home and Explorations in the dashboard
+5. _The screens around it._ Opened Home and Explorations in the dashboard
    (`factory/runs/issue-495-dashboard.png`, `…-explorations.png`): both load,
    nothing from this branch changes them.
 
@@ -118,6 +119,7 @@ owner (or the first real exploration) should watch for a refusal signal.
 **Fixed while checking:** nothing needed.
 
 **Later (outside this card):**
+
 - Both dashboard pages log a React error ("`<button>` cannot be a
   descendant of `<button>`") from the Sprocket bar at the bottom (the face's
   "Meet Sprocket and the team" button sits inside the "Ask anything" button).
@@ -126,3 +128,19 @@ owner (or the first real exploration) should watch for a refusal signal.
   main checkout by a relative path (`../..`) is no longer judged by auto mode;
   the deny rules match only the main checkout's full path. The card asked for
   these commands, so this is a known limit, not a defect.
+
+## Knowledge base
+
+Lessons: three new ones in `docs/reference/lessons/doodles-guide-and-tools.md`
+(a loose Bash refusal rule, refusals filed as signals, the guide tests pin
+phrases). `docs/reference/features/prototypes.md` and `kobolds.md` say what
+Doodle may run. No decision record: the choice to file a refusal as a signal
+through Signals' plug follows the existing plug rules.
+
+## Later
+
+- Suggestion for the factory core: none beyond the lessons above (they hold for
+  any company; they name nothing of one).
+- Uncertain until seen live: that Claude Code reads `Bash(* .env*)` and the
+  allow rules the way the test models them; the card's own check (a live
+  exploration with a broken import) was not run here.
