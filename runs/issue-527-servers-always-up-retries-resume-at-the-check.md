@@ -107,3 +107,10 @@ Nothing needed changing.
 - Pre-existing: Sprocket's closed dock nests a button in a button
   (`SprocketAsk` containing the face's button), a hydration warning in the
   console on every page.
+
+## Learnings
+
+Written to `docs/reference/lessons/resuming-a-stuck-card.md` (linked from the
+lessons index) and `docs/reference/features/feature-check.md`: where an answer
+goes on, why the check does not run without its products, and the `{data}`
+test trap. For the core's other users: nothing company-specific in them.
