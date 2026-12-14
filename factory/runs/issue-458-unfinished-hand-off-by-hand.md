@@ -54,3 +54,63 @@ into `hand-off-result.ts` (it was an import cycle with `hand-off-seen.ts`),
 and two helpers only used in `hand-off-seen.ts` are no longer exported.
 No new behaviour; tests (55), tsc, eslint and knip pass. Nothing else worth
 splitting: each new function has one caller and one job.
+
+## Feature check (round 1)
+
+Tried in the running product (Kobble's demo server and page). The factory's demo
+project has no exploration with a failed hand-off, so I made the state by
+writing the cards and `partCards` into the demo project's files (the only way:
+no screen makes a half-done hand-off); every step after that was clicked in the
+page. The AI service was not needed on these paths (the hand-off wrote one card
+with the plain summary).
+
+### Journeys
+
+1. **A person moved all of an unfinished hand-off's cards to To do by hand.**
+   Steps: three cards of X-3 put in To do in the board's files, open
+   Explorations. Happened: X-3 moved to "handed off" by itself, `handoff.md`
+   written, the "not finished" mark off each card, work = first card. Same
+   again for X-2 (one card in Backlog, one in To do: still "Hand off again";
+   then the Backlog card moved to To do and the page reloaded: header "Handed
+   off as #94", no Hand off button, the board shown as after a hand-off).
+   ![X-2 after its cards reached To do](factory/runs/issue-458-x2-settled.png)
+2. **A hand-off that really stopped part-way still offers Hand off again.**
+   X-1 (card #96 In progress, #97 Backlog): page says "The last hand-off did
+   not finish…", "Hand off again" is on.
+   ![X-1 unfinished](factory/runs/issue-458-x1-before.png)
+3. **Hand off again with a card In progress.** Pressed it on X-1. Happened:
+   #96 (In progress) kept its text and lost the unfinished mark; #97 (Backlog,
+   not wanted any more as the plan is one card) was closed as replaced; X-1
+   became handed off with #96 as its card. No failed requests. **Problem**: the
+   toast read "Card #96 is in To do" although #96 is In progress (see change 1).
+   ![the toast](factory/runs/issue-458-x1-result.png)
+4. **The page is open while the cards move on, then Hand off again is
+   pressed.** X-1 made unfinished again, page open, #96 → In progress and #97 →
+   To do in the files, pressed the button. Happened: the page had already seen
+   the exploration settled, the button answered 409 ("handed-off already", the
+   existing refusal, nothing written), the page went back to the list with the
+   same wrong toast.
+   ![after the stale press](factory/runs/issue-458-x1-stale.png)
+
+The console has only the nested-button hydration error in Sprocket's dock
+(`SprocketAsk`, not touched by this branch). The server tests of the branch
+(`hand-off-on-board.test.ts`, 7) pass. Not clicked: the `already` answer of the
+button (a press that arrives before the page has seen the settled state): only
+by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
+
+### Change list
+
+1. **The toast after a hand-off says "Card #N is in To do" for a card that is In
+   progress, in Review or Done.** Where: `packages/dashboard/src/extensions/explorations/hand-off-toast.tsx`
+   (`handedToast` in the three `explore.json`, shown by `toastAnswer` on the
+   button's answer and by `toastHandedOff` when the page sees the exploration
+   closed). Evidence: journeys 3 and 4: card #96 In progress, toast "Card #96 is
+   in To do". The card asks that Hand off again "says which card is already
+   being built"; on the button the person only gets this toast (the run file's
+   "the dashboard needs no change" holds for the status, not for this words).
+   Suggest: the button's answer already carries `leftAlone` (number and stage),
+   so say "Card #N is already being built; it was left as it is" when the
+   answer's first card is in it; for the page-seen path (no answer) use words
+   that do not name a stage ("Handed off as card #N"), or give the toast the
+   stage. Three languages, and `docs/reference/features/quiet-hand-off.md`
+   (it says the toast reads "Card #N is in To do").
