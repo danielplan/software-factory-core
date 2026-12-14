@@ -38,5 +38,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   tool is shown as failed.
 - [Test where the parts meet](test-where-parts-meet.md): run tests that
   cross parts in the real environment, with only the AI and GitHub faked.
+- [Building Kobble's page](building-the-page.md): a library's package in
+  backticks, toasts for what ends a screen, address parameters, state that
+  follows the address.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page, starting it for a look, what the demo lacks.

@@ -38,12 +38,8 @@
   },
   "handingOff": "Consegno…",
   "handOffNotOnBoard": "L'issue #{{number}} è stata creata, ma dopo l'attesa non è sulla bacheca: GitHub non l'ha aggiunta. Aggiungetela a mano alla bacheca, oppure consegnate di nuovo: si prosegue con quell'issue.",
-  "handOffStep": "Passo {{n}} di {{of}}",
-  "handOffStages": {
-    "spec": "Scrivo la specifica",
-    "card": "Creo la scheda sulla bacheca",
-    "prototypes": "Fermo i prototipi"
-  },
+  "handedToast": "La scheda #{{number}} è in To do",
+  "handedToastLink": "Vedi la scheda",
   "handedOffAs": "Consegnata come #{{number}}",
   "where": {
     "handedOff": "Consegnata alla Fabbrica",

@@ -199,7 +199,6 @@ export async function handOff(
   // on the first hand-off (the team said yes to splitting before it was
   // kept for later).
   if (more.split) {
-    more.onCard?.();
     return handOffSplit(store, connected, exploration, written, {
       prototype: agreed?.key,
       ready: more.ready,
@@ -209,7 +208,6 @@ export async function handOff(
   // existed): the card is made as usual, marked Planned.
   const planned =
     more.planned === true || overLimit(written.estimate, more.limit ?? 0);
-  more.onCard?.();
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
@@ -252,8 +250,6 @@ type HandOffMore = {
   // Planned whatever the estimate (an idea kept for later before Planned).
   planned?: boolean;
   now?: Date;
-  // Told when the card is to be made.
-  onCard?: () => void;
   // Handed off as parts, each a card waiting for the one before (split.ts).
   split?: boolean;
   // Reads a card's plan for what the owner still has to decide: such a card

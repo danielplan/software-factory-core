@@ -31,7 +31,6 @@ import type {
   ExplorationsView as Served,
   TestResult as ServedTest,
 } from "../../../../server/src/extensions/explorations/views.ts";
-import type { HandingOff as ServedHandingOff } from "../../../../server/src/extensions/explorations/handing-off.ts";
 import type { TalkView as ServedTalk } from "../../../../server/src/extensions/explorations/talk-view.ts";
 import type { VersionRun as ServedRun } from "../../../../server/src/prototypes/mode.ts";
 
@@ -174,12 +173,6 @@ const talkSchema = z.object({
   pointed: z.object({ thing: z.string(), times: z.number() }).nullable(),
 }) satisfies z.ZodType<ServedTalk>;
 
-const handingOffSchema = z.object({
-  since: z.string(),
-  stage: z.enum(["spec", "card", "prototypes"]),
-  steps: z.array(z.string()),
-}) satisfies z.ZodType<ServedHandingOff>;
-
 // What it heard, with each persona's name and face.
 const heardSchema = explorationSchema.shape.heard.element.extend({
   personaName: z.string().nullable(),
@@ -204,7 +197,7 @@ export const explorationPageSchema = z.object({
   }),
   tests: z.record(z.string(), testResultSchema.nullable()),
   talk: talkSchema,
-  handingOff: handingOffSchema.nullable(),
+  handingOff: z.boolean(),
   unmade: z.array(z.string()),
   card: planCardSchema.nullable(),
   spec: z.string().nullable(),

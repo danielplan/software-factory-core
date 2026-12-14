@@ -285,25 +285,6 @@
       transform: translateY(8px);
     }
   }
-  /* Doodle writing up a hand-off: lines filling in, the pencil moving. */
-  @keyframes write {
-    0% {
-      transform: scaleX(0);
-    }
-    45%,
-    100% {
-      transform: scaleX(1);
-    }
-  }
-  @keyframes scribble {
-    0%,
-    100% {
-      transform: translate(0, 0) rotate(0deg);
-    }
-    50% {
-      transform: translate(-3px, -1px) rotate(-8deg);
-    }
-  }
   /* What's new: a change fades in, a release opens and closes, and
      "Arriving by itself" has a soft light moving across it. All quick and
      gentle (docs/reference/design-system.md, Motion). */

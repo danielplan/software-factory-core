@@ -588,7 +588,7 @@ it out.
    is removed; its branch stays, and the builder starts from its code and
    look ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
 
-The page shows each step of the hand-off while it runs.
+A hand-off is quiet ([how](quiet-hand-off.md)).
 
 ## Rules that must hold
 

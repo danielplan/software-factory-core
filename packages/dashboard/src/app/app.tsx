@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BrowserRouter } from "react-router";
 
 import { useFactoryState } from "@/api/live";
+import { Toaster } from "@/components/ui/sonner";
 import { Dashboard } from "./router";
 
 import { setBrand } from "@/lib/brand";
@@ -41,6 +42,8 @@ export function App() {
         // React's transitions keeping the last one on screen.
         <BrowserRouter useTransitions={false}>
           <Dashboard state={state} />
+          {/* Once, here: a toast outlives the window that made it. */}
+          <Toaster />
         </BrowserRouter>
       )}
     </div>

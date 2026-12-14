@@ -1,7 +1,8 @@
 // A hand-off as the button and the kobold run it: the spec taken from the
-// plan card (or, without one, written, each step shown on the page),
-// compared with the builder's last built cards, then the card made and the
-// prototypes stopped. Over the team's limit the card is Planned.
+// plan card (or, without one, written), compared with the builder's last
+// built cards, then the card made and the prototypes stopped. It runs
+// quietly: the page shows no stages. Over the team's limit the card is
+// Planned.
 
 import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
@@ -37,7 +38,7 @@ export function handOffRunner(
   asked?: { split?: boolean; planned?: boolean },
 ) => Promise<HandedOff> {
   return (id, asked = {}) =>
-    handOffs.run(id, async ({ stage, step }) => {
+    handOffs.run(id, async () => {
       const write = cardWriter(
         options.store(),
         id,
@@ -46,13 +47,9 @@ export function handOffRunner(
           project: options.project,
           root: options.root,
           store: options.store,
-          onActivity: step,
         }),
       );
       const handed = await handOff(options.store(), id, options.cards, write, {
-        onCard: () => {
-          stage("card");
-        },
         testing: options.testing(),
         unmade: unmadeOf(options.project),
         ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
@@ -61,7 +58,6 @@ export function handOffRunner(
         planned: asked.planned === true,
         ready: ownerCheck(options.claude, options.project),
       });
-      stage("prototypes");
       await on.prototypes.removeAll(id);
       return handed;
     });
