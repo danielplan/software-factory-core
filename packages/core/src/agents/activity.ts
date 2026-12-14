@@ -11,6 +11,9 @@ export type ActivityEvent = {
       name?: string;
       text?: string;
       input?: Record<string, unknown>;
+      is_error?: boolean;
+      // A tool's answer: its words, or parts of them.
+      content?: string | { type?: string; text?: string }[];
     }[];
   };
 };
@@ -129,6 +132,7 @@ export function describeEvent(
   if (event.type === "system" && event.subtype === "init")
     return ["Getting started"];
   if (event.type === "result") return [describeResult(event)];
+  if (event.type === "user") return describeFailures(event);
   if (event.type !== "assistant") return [];
   return describeMessage(event, workspace);
 }
@@ -140,6 +144,23 @@ function describeMessage(event: ActivityEvent, workspace: string): string[] {
       lines.push(shorten(block.text.trim().replace(/\s+/g, " "), 160));
     if (block.type === "tool_use")
       lines.push(describeTool(block.name ?? "", block.input ?? {}, workspace));
+  }
+  return lines;
+}
+
+// A tool that answered with an error (its words say why): the line starts
+// with TOOL_FAILED, so whoever keeps the steps can show the one before as
+// failed.
+export const TOOL_FAILED = "A tool failed: ";
+
+function describeFailures(event: ActivityEvent): string[] {
+  const lines: string[] = [];
+  for (const block of event.message?.content ?? []) {
+    if (block.type !== "tool_result" || !block.is_error) continue;
+    const said = Array.isArray(block.content)
+      ? block.content.map((part) => part.text ?? "").join(" ")
+      : (block.content ?? "");
+    lines.push(TOOL_FAILED + shorten(said.trim().replace(/\s+/g, " "), 160));
   }
   return lines;
 }

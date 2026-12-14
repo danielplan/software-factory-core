@@ -155,3 +155,11 @@ test("the server's words are said again in the language shown, with what they na
   );
   assert.equal(updateReason("an unknown reason", it), "an unknown reason");
 });
+
+test("a sketch the board refused reads as not drawn, in every language", () => {
+  for (const locale of LOCALES) {
+    const steps = resources[locale].translation.steps;
+    assert.ok(steps.draw_failed, locale);
+    assert.notEqual(steps.draw_failed, steps.draw, locale);
+  }
+});

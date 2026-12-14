@@ -125,6 +125,12 @@ const lookValue = z
   .regex(/^[^;{}<>"'\\\n]*$/)
   .refine((value) => !/url\(|@import/i.test(value));
 
+// Whether a token of the product's look fits what a drawing may keep: the
+// one rule the board holds a drawing to, for whoever reads a product's theme.
+export function fitsLookToken(name: string, value: string): boolean {
+  return lookName.safeParse(name).success && lookValue.safeParse(value).success;
+}
+
 export const DRAWING_FORMS = [
   "html",
   "storyboard",

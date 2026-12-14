@@ -32,6 +32,7 @@
   "wrap_up": "Ha detto a che punto siamo",
   "draw": "Ha fatto uno schizzo",
   "redraw": "Ha cambiato uno schizzo",
+  "draw_failed": "Non è riuscito a fare lo schizzo",
   "write_card": "Ha scritto sul piano",
   "group_things": "Ha raggruppato cose sulla lavagna",
   "choice": "Ha messo una scelta sulla lavagna",

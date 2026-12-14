@@ -162,6 +162,38 @@ test("the explorer's words keep the steps it took between them, in order", async
   );
 });
 
+test("a sketch the board refused is kept as a step that failed, not as drawn", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Draw it", undefined, RIGHTS);
+  held.report("Using draw (setup): Grouped list");
+  assert.equal(talk.writing, "<!-- step: draw | Grouped list -->");
+  held.report("A tool failed: board.json does not fit");
+  assert.equal(talk.writing, "<!-- step: draw_failed | Grouped list -->");
+  // The same sketch tried again, and drawn this time.
+  held.report("Using draw (setup): Grouped list");
+  held.report("Using look at board (setup)");
+  // A tool that failed which is not a drawing stays the step it was.
+  held.report("A tool failed: no such thing");
+  held.write("Done.");
+  held.end({ ok: true, text: "Done." });
+  await turn;
+  assert.equal(
+    talk.messages.at(-1)?.text,
+    [
+      "<!-- step: draw_failed | Grouped list -->",
+      "<!-- step: draw | Grouped list -->",
+      "<!-- step: look_at_board -->",
+      "Done.",
+    ].join("\n\n"),
+  );
+});
+
 test("without kept steps, the answer is Claude Code's result as before", async () => {
   const held = reporting();
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });
