@@ -4,6 +4,7 @@
 // none. The comment's id is kept after the first lookup, so later edits
 // read nothing. A kept comment can also be taken away again (`drop`).
 
+import type { Cards } from "../../cards/cards.ts";
 import { answer } from "../../github-cli.ts";
 import type { Cli } from "../../github-cli.ts";
 import type { IssueText } from "./issue-card.ts";
@@ -22,6 +23,14 @@ export class KeptComments {
   constructor(cli: Cli, repository: string) {
     this.cli = cli;
     this.repository = repository;
+  }
+
+  // The two ways the cards offer to handle a comment of this account.
+  asCards(): Required<Pick<Cards, "keepComment" | "deleteComment">> {
+    return {
+      keepComment: (...args) => this.keep(...args),
+      deleteComment: (...args) => this.drop(...args),
+    };
   }
 
   async keep(
