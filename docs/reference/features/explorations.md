@@ -241,11 +241,10 @@ answers.
 
 Doodle's words keep the steps it took between them, where they happened:
 each a small grey line in the language shown ("Built the prototype",
-"Changed the prototype's code", "Looked at the board"), three or more in a
-row folded into one line ("4 steps") that opens. They show open while
-Doodle works, its edits and commands included, and stay afterwards. The server keeps them in its words as `<!-- step: name -->`
+"Looked at the board"), three or more in a row folded into one line ("4 steps") that opens. They show open while
+Doodle works and stay afterwards. The server keeps them in its words as `<!-- step: name -->`
 (`coach/kept-steps.ts`: a tool, reading, `edit` for a file changed, `run`
-for a command; Markdown shows nothing of them elsewhere, the voice leaves
+for a command, `draw_failed` for a sketch the board refused; Markdown shows nothing of them elsewhere, the voice leaves
 them out); the page words each step by its name (`steps.json`).
 
 The chat is built on shadcn's AI Elements patterns

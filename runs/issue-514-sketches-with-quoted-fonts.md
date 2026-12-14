@@ -101,3 +101,10 @@ gezeichnet" (German).
 - The browser console shows an error on every page of the page's dev build:
   "<button> cannot be a descendant of <button>" (the "Meet Sprocket" button
   in the sidebar); it is not from this card.
+
+## Knowledge base
+
+Lesson `docs/reference/lessons/sketches-and-the-products-look.md` (new, in the
+lessons index); the feature page `docs/reference/features/explorations.md`
+names the `draw_failed` step. Suggestion for the factory core: none, this is
+the core's own code.
