@@ -23,7 +23,7 @@ const way = z.object({
     .string()
     .optional()
     .describe(
-      "One line, at most 90 letters: what it means for the product, what you get or give up.",
+      "One short line (about 90 letters is easy to read, never refused): what it means for the product, what you get or give up.",
     ),
 });
 

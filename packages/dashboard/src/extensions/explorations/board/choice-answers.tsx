@@ -16,8 +16,7 @@ import { cn } from "@/lib/utils";
 import { Amount } from "./amount-answer";
 import { startOf } from "./amount-scale";
 import type { ThingNode } from "./nodes";
-import { MoreText } from "./more-text";
-import { cellsOf, MOST_DIFFERENCE } from "./option-text";
+import { cellsOf } from "./option-text";
 import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -98,8 +97,7 @@ function OptionWords({
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
   const cells = cellsOf(thing.points, option.key);
-  // Shown whole: the short name, its one-line difference and the table's
-  // cells; only an older, longer difference is folded, with a More.
+  // Shown whole, wrapped, however long: the name, its line and the cells.
   return (
     <span className="grid min-w-0 flex-1 gap-0.5 text-left">
       <span className="font-medium break-words">
@@ -110,11 +108,9 @@ function OptionWords({
       </span>
       {thing.recommended === option.key && <RecommendedBadge />}
       {option.difference && (
-        <MoreText
-          text={option.difference}
-          most={MOST_DIFFERENCE}
-          className="text-[11.5px] text-muted-foreground"
-        />
+        <span className="min-w-0 text-[11.5px] break-words text-muted-foreground">
+          {option.difference}
+        </span>
       )}
       {cells && (
         <span className="text-[11.5px] break-words text-faint">{cells}</span>

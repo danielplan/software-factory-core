@@ -66,3 +66,15 @@ layout, not seen with a live prototype.
 
 - Variants of a hand-placed prototype could stack too (needs the cards' heights
   where `movedTo` computes the drop).
+
+## Refactor
+
+Reviewed the diff against its callers (draw tool, asks, choice words, the
+board's cards and layout). One gap against the card: the choice card still
+folded an option's line over 90 letters (and a table cell over 120) to two
+lines with a **More** (`MoreText`), so a long way's line was clamped. Removed
+`more-text.tsx`, `folded`, `MOST_DIFFERENCE`/`MOST_CELL` and the two `more` /
+`less` words in the three languages; the card now wraps those words whole.
+Also: the choice tool's line advice no longer says a limit, and the feature
+page for explorations drops the old 60/90-letter wording. No new behaviour
+beyond the card.

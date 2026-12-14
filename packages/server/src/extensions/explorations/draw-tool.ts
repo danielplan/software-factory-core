@@ -121,7 +121,7 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
         way: z
           .enum(["A", "B", "C", "D"])
           .optional()
-          .describe("kind html: one of a few ways side by side."),
+          .describe("kind html: one of a few stacked ways."),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
         diagram: z
           .string()

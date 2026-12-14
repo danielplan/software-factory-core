@@ -30,13 +30,12 @@ exploration's title and at most one line, set by Doodle's
 was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option;
-each option is a short title of a few words, at most 60 letters (a letter
+each option is a short title of a few words (a letter
 of the choice's own written in front, "B: Only when asked", is dropped,
 and a name that is only that letter is refused), with what it means kept
-apart in one short line under it, at most 90 letters (what you get or give
-up; longer is refused, and the trade-offs go in the table). The card shows
-these words whole; only longer words on older boards are folded to two
-lines with a **More**. Which option Doodle recommends is its
+apart in one short line under it (what you get or give up). Short is advice,
+never a refusal ([decision 0084](../../decisions/0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)):
+the card shows these words whole, wrapped. Which option Doodle recommends is its
 `recommended`, never written into the words ("My pick: …" is refused). One
 living diagram (Mermaid), drawn top to bottom with about ten boxes and at
 most four side by side (subgraphs too); the server refuses one with more

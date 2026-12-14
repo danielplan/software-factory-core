@@ -1,4 +1,4 @@
-// One of a few ways side by side (way A to D): picked on its card, a
+// One of a few ways, stacked (way A to D): picked on its card, a
 // decision the team makes on the board and Doodle hears at once. Once one
 // is picked, the others are removed from the board.
 
