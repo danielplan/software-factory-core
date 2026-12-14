@@ -25,6 +25,10 @@ export function prototypeTool(
       const added = await makers().variant(id, prototype, way);
       return `Variant ${added.key} (“${way.name}”) added to prototype ${prototype}; build it in ${added.folder}, beside the others (which one shows is chosen by the page address, ?variant=${added.key}). The team switches between the variants on the board.`;
     },
+    address: (prototype, address) => {
+      const opens = makers().address(id, prototype, address);
+      return `Prototype ${prototype} now opens at ${opens}.`;
+    },
     keep: async (prototype, keep) => {
       const kept = await makers().keep(id, prototype, keep);
       const gone =

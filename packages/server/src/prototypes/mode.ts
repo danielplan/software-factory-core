@@ -14,11 +14,11 @@ import { stopTree } from "@software-factory/launcher";
 
 import { qrOf } from "../qr.ts";
 import { localAddress, runningFrom } from "./adopt.ts";
-import { failedWith, shortLine, whyOf } from "./start-errors.ts";
+import { tryStart } from "./mode-trial.ts";
+import { failedWith, shortLine } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
 import type { ModeOptions } from "./mode-options.ts";
 import {
-  answers,
   finished,
   keyOf,
   KEPT_LINES,
@@ -277,51 +277,27 @@ export class PrototypeMode {
     return code === 0 ? null : lines;
   }
 
-  // Tries a start command in the version's copy, beside whatever else runs:
-  // it must say where it runs (FACTORY_URL=…) and that address must answer.
-  // It is stopped again; nothing of it is kept. Why not, when it fails.
-  async trial(
+  // Tries a start command in the version's copy, beside whatever else runs
+  // (mode-trial.ts). It is stopped again; nothing of it is kept.
+  trial(
     idea: string,
     version: string,
     command: string,
     within = TRIAL_WITHIN_MS,
   ): Promise<{ ok: true } | { ok: false; why: string }> {
-    const copy = this.copyOf(idea, version);
-    await versionWorkspace(this.options.project, copy);
     const key = `${keyOf(idea, version)}#trial`;
-    const child = spawnIn(copy, command);
-    this.children.set(key, child);
-    const seen: { url: string | null; over: boolean } = {
-      url: null,
-      over: false,
-    };
-    const ended = finished(child, (line) => {
-      seen.url = urlIn(line) ?? seen.url;
-    });
-    void ended.then(() => {
-      seen.over = true;
-    });
-    const until = Date.now() + within;
-    let answered = false;
-    while (!seen.over && !answered && Date.now() < until) {
-      if (seen.url !== null) answered = await answers(seen.url);
-      if (!answered) await new Promise((done) => setTimeout(done, 400));
-    }
-    const ownEnd = seen.over;
-    this.end(key);
-    const { lines } = await ended;
-    if (answered) return { ok: true };
-    if (seen.url !== null)
-      return {
-        ok: false,
-        why: `It said it runs at ${seen.url}, but nothing answered there.`,
-      };
-    return {
-      ok: false,
-      why: ownEnd
-        ? whyOf(lines)
-        : `Nothing said where it runs within ${String(Math.round(within / 60_000))} minutes. ${lines.join("\n")}`.trim(),
-    };
+    return tryStart(
+      {
+        project: this.options.project,
+        copy: this.copyOf(idea, version),
+        hold: (child) => this.children.set(key, child),
+        end: () => {
+          this.end(key);
+        },
+      },
+      command,
+      within,
+    );
   }
 
   // What still runs is stopped with the factory.

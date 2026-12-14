@@ -17,6 +17,7 @@ import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 import { FileAnswer, type Route } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
+import { addressSet } from "./address.ts";
 import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
@@ -176,6 +177,8 @@ function makersFor(
       done(await prototypes.variant(explorationIn(id), prototype, way)),
     keep: async (id, prototype, keep) =>
       done(await prototypes.keep(explorationIn(id), prototype, keep)),
+    address: (id, prototype, address) =>
+      done(addressSet(prototypes.mode, store(), id, prototype, address)),
     finish: async (id, turn) => {
       await prototypes.finish(explorationIn(id), turn);
       options.onChange();

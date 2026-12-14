@@ -49,6 +49,9 @@ export type Makers = {
   variant: (id: string, prototype: string, way: VariantWay) => Promise<Variant>;
   // The kept variant as the baseline; the others are to go from the code.
   keep: (id: string, prototype: string, keep: string) => Promise<Kept>;
+  // Points a prototype's card at a server Doodle found running from its
+  // copy; refused when it is not one (prototype-tool.ts).
+  address: (id: string, prototype: string, address: string) => string;
   // The turn is over (answered, stopped or failed): what Doodle built is
   // committed, shared and checked; `problem` is why the turn failed.
   finish: (

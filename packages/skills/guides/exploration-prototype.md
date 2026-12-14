@@ -11,6 +11,10 @@ what you build, then the `prototype` tool.
   `variant` adds another way to compare (otherwise change one way in place);
   `keep` makes the one they picked the baseline and tells you which code to
   take out.
+  `address` points a prototype's card at where you found it running (its
+  server is up at an address the card does not know, or a start left it with
+  none); only a local address served from the prototype's own folder is
+  accepted, anything else is refused with why.
 - A hi-fi sketch is the prototype when the exact look is decided; rough ideas
   stay drawings on the board.
 - As minimal as possible: one place, from the product's own pieces (the most

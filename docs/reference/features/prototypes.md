@@ -141,9 +141,9 @@ There is no button.
   committed and checked like any turn's.
 - The prototype runs while it is made and opens on the page the change is
   on. Once Doodle's turn is done, a prototype that still runs and whose page
-  answers is left as it is (its page reloaded as Doodle changed it); only
+  answers is left as it is (reloaded as Doodle changed it); only
   one that stopped, crashed or does not answer is started again
-  (`runsAt` in `looks.ts`), in the background, without anyone opening it.
+  (`runsAt` in `looks.ts`), without anyone opening it.
 - **The prototypes of open explorations stay ready**
   ([decision 0028](../../decisions/0028-prototypes-stay-ready.md),
   `keeper.ts`). One keeps running once it is made, changed or opened,
@@ -159,7 +159,8 @@ There is no button.
   explorations' prototypes used most recently on this computer start again
   by themselves, within that number, in the background (when each was last
   used is kept beside its copy, `<copy>.used`). One that crashed after it
-  had come up is started again by itself, once.
+  had come up is started again by itself, once. Its [address](prototype-address.md)
+  survives a restart.
 - **Copies nobody needs any more are taken away**
   ([decision 0054](../../decisions/0054-unused-prototype-copies-are-taken-away.md),
   `packages/server/src/prototypes/upkeep.ts`). Each copy is a gigabyte or
