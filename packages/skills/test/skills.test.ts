@@ -51,6 +51,17 @@ test("the factory skill links to every other skill", () => {
     assert.ok(factory.includes(`(../${name}/SKILL.md)`), `links ${name}`);
 });
 
+test("resolve-conflicts tells a clash by hand from one in the line", () => {
+  const text = readFileSync(
+    join(skillsFolder, "resolve-conflicts", "SKILL.md"),
+    "utf8",
+  );
+  assert.ok(text.includes("Inside the factory's line, or by hand"));
+  assert.ok(text.includes("**Resolve**"), "suggests sending the card back");
+  assert.ok(text.includes("browser and end-to-end tests"), "full checks");
+  assert.ok(text.includes("Say which checks ran"), "says which ran");
+});
+
 test("a skill without frontmatter has an empty name and description", () => {
   const folder = mkdtempSync(join(tmpdir(), "skills-"));
   mkdirSync(join(folder, "bare"));
