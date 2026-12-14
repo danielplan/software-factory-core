@@ -52,3 +52,19 @@ what it wrote after), for every chat kobold, in en, de and it.
 - Not checked: a real Claude Code (no key here): the exact moment it takes
   words in is its next message; and the screens in a browser (no way to start
   the product with a stand-in Claude Code inside this turn).
+
+## Refactor review
+
+Reviewed the diff against the card and its callers: `WarmClaude` (taking in
+and `latest`), `Talk` (`heard`, `takenIn`, `ended`, `settleWaiting`), the views
+that serve `waiting` (coach, Sprocket, exploration; saved conversations never
+carry it) and the two chat renderers. Finding: no change needed. The split
+logic lives once on the server (`Talk`, `placed`) and once on the page
+(`waitingFrom`, used by both renderers); the files that grew were already
+split to stay under the size limits. No new behaviour, no code changed.
+
+## Later
+
+- A chat without kept steps still shows only the last message's words of a
+  turn that ends without being steered (Claude Code's result holds only the
+  last message); with steering, the words before the taking-in are now kept.
