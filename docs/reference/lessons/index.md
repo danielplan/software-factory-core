@@ -36,6 +36,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Sketches and the product's look](sketches-and-the-products-look.md): the
   reader of a product's look keeps only what the board takes; a refused
   tool is shown as failed.
+- [The skills outside the line](the-skills-outside-the-line.md): a skill
+  that leaves the checks to the line says what to do when a person uses it
+  by hand.
 - [Test where the parts meet](test-where-parts-meet.md): run tests that
   cross parts in the real environment, with only the AI and GitHub faked.
 - [Building Kobble's page](building-the-page.md): a library's package in

@@ -77,3 +77,7 @@ replaced at the next upgrade, as their marker says, so they were not edited.
 - The page logs a React error on load: the Sprocket dock puts a button (the
   face, "Meet Sprocket and the team") inside the "Ask anything" button, so
   HTML nesting is invalid (`SprocketAsk` / `Face`). Not from this card.
+
+## Knowledge base
+
+New lessons page `docs/reference/lessons/the-skills-outside-the-line.md`, listed in the lessons index.
