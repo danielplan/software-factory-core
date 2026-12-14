@@ -14,6 +14,7 @@ import {
   productsSection,
   runsFolderOf,
   screenshotsSection,
+  turnBrowser,
   withScreenshots,
 } from "../src/extensions/factory/builder/copy-products.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
@@ -171,9 +172,80 @@ test("a turn's screenshots go to the run's folder in its copy, by full path", ()
   // A ready way to take one and look at it (#400).
   assert.match(section, /`browser_take_screenshot` with `filename`/);
   assert.match(section, /with Read/);
-  // Only a turn with a browser hears it.
-  assert.equal(withScreenshots("Task", copy, 7, null), "Task");
-  assert.match(withScreenshots("Task", copy, 7, {}), /## Your screenshots/);
+  const shown = withScreenshots("Task", copy, 7, { browser: browser() });
+  assert.match(shown, /## Your screenshots/);
+  assert.doesNotMatch(shown, /No screenshots this turn/);
+});
+
+function browser() {
+  return { url: "http://localhost:1/mcp", close: () => {} };
+}
+
+// A turn whose browser did not start is told plainly what to do instead, so
+// it does not build a screenshot tool of its own (#421).
+test("a turn without a browser is told: no screenshots, say what you saw, build no tool, and say so in the Result", () => {
+  const copy = copyWithShop();
+  const prompt = withScreenshots("Task\n\n## Your answer\nEnd.", copy, 7, {
+    browser: null,
+    why: "it did not start",
+  });
+  assert.match(prompt, /## No screenshots this turn/);
+  assert.match(prompt, /it did not start/);
+  assert.match(prompt, /never write a script, a test or a temporary file/);
+  assert.match(prompt, /in words/);
+  assert.match(prompt, /in the Result/);
+  assert.doesNotMatch(prompt, /## Your screenshots/);
+  assert.ok(
+    prompt.indexOf("No screenshots") < prompt.indexOf("## Your answer"),
+  );
+});
+
+test("a browser that does not start is tried once more before the turn goes without", async () => {
+  const told: string[] = [];
+  let tries = 0;
+  const got = await turnBrowser(
+    {
+      browser: () => {
+        tries++;
+        return tries === 1
+          ? Promise.reject(new Error("no port"))
+          : Promise.resolve(browser());
+      },
+      wait: () => Promise.resolve(),
+    },
+    "/copy",
+    (line) => told.push(line),
+  );
+  assert.equal(tries, 2);
+  assert.ok(got.browser);
+  assert.deepEqual(told, []);
+});
+
+test("a browser that fails twice leaves the turn without one, and the activity says why", async () => {
+  const told: string[] = [];
+  let tries = 0;
+  const got = await turnBrowser(
+    {
+      browser: () => {
+        tries++;
+        return Promise.reject(new Error("no port"));
+      },
+      wait: () => Promise.resolve(),
+    },
+    "/copy",
+    (line) => told.push(line),
+  );
+  assert.equal(tries, 2);
+  assert.equal(got.browser, null);
+  assert.match(got.why, /no port/);
+  assert.equal(told.length, 1);
+  assert.match(told[0] ?? "", /No browser this turn.*no port/);
+});
+
+test("a factory with no browser at all says so to the turn too", async () => {
+  const got = await turnBrowser({}, "/copy", () => {});
+  assert.equal(got.browser, null);
+  assert.match(got.why, /no browser/);
 });
 
 test("a project whose factory keeps no runs folder saves in its own runs/", () => {
