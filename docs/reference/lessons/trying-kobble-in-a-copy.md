@@ -72,3 +72,12 @@
   picture is patched. Stop the script by its process ids (its parent, the
   server and the page server)
   ([card 539](../../../runs/issue-539-build-page-hold-line.md)).
+- **A run file and its pictures can be in different folders.** In Kobble's own
+  repository the run files are in `runs/` and the pictures the browser saves
+  in `factory/runs/`; a company's factory may keep both in one. Code that
+  looks for what a run file names reads both folders, and a picture is
+  called missing only when it is in none of the places a link can point to
+  (the copy's top folder, the factory folder, the pictures' folder). The
+  feature check is told which of the builder's pictures are in its copy and
+  which the run file names but are not there
+  ([card 415](../../../runs/issue-415-check-finds-builders-screenshots.md)).

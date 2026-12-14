@@ -90,3 +90,9 @@ Nothing.
 ### Not checked
 
 A live check run on a real card (the demo server does not run one).
+
+## Knowledge base
+
+Lesson added to `docs/reference/lessons/trying-kobble-in-a-copy.md`: run
+files and pictures can be in different folders. Nothing for the core's
+other kits: the lesson is already general.
