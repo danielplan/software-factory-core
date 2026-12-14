@@ -71,3 +71,60 @@ stayed `running` with no address, so the page could not open it.
   running, and the next start adopts it again).
 - `setAddress` on a run whose own start command is still running leaves that
   command in place; if it then ends badly it marks the run failed.
+
+## Result (feature check)
+
+Checked by a checker that did not build it. The card changes the server only
+(the prototype mode's start, the launcher's lookup of what runs in a folder,
+Doodle's `prototype` tool); no screen, no new words.
+
+**Could not click through:** the main flow (the factory restarting in the
+middle of Doodle's turn, then Doodle's `address` act) needs a real Doodle turn
+and a prototype copy with a vite server; the demo copy has neither. It was
+checked through the tests and the pages around it, never through a prototype
+opening in the browser.
+
+### How to try it
+
+On a factory with a prototype running: restart the factory mid-turn and start
+the prototype again; it opens at its address, with no "port already in use".
+Doodle can also call the `prototype` tool with `action: address` and the
+address it found.
+
+### Journeys
+
+1. **A restart, then a start of the same variant adopts the server.** Ran
+   `prototype-address.test.ts`: "a start after a restart adopts the server that
+   runs from the version's copy" passes (the run shows its url, state running).
+2. **A start that fails.** Same file: "a start that fails ends with a problem,
+   never with no address" passes. Read the end-of-start code in `mode.ts`: a
+   start ending with code 0 and no url now ends `failed` with a problem.
+3. **Doodle sets an address.** Same file: a server from the variant's copy
+   updates the card; another folder's program, a non-local address
+   (`https://example.com`) and one nothing serves are refused with why; the tool
+   answers where it opens or why not. All 4 tests pass; with the other
+   prototype tests, 80 of 80 pass.
+4. **The pages around it still work.** Opened Home and Explorations on the demo
+   server: they load, every request answers 200.
+   ![Home](factory/runs/issue-533-home.png)
+   ![Explorations](factory/runs/issue-533-explorations.png)
+   Console: 2 errors on every page, a `<button>` inside a `<button>` in
+   Sprocket's "Ask anything" bar (see Later; not in this branch's changes).
+
+### Not checked
+
+- A real prototype restart and a real `address` call (see above). Windows (no
+  lsof; the start works as before).
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+- Console error on every page: `<button>` nested in `<button>` (the face's
+  "Meet Sprocket and the team" button inside the "Ask anything" button in
+  `SprocketAsk`). Not from this card.
+- The card says a failed start sets `startProblem`; the builder sets
+  `state: failed` and `problem` instead, with a reason (see Decisions). A
+  sound choice, but the owner should know.
