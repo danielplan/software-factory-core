@@ -33,6 +33,8 @@ const factoryCardSchema = z.object({
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),
+  planned: z.boolean(),
+  estimate: z.string().nullable(),
   builtBy: z.object({ who: z.string(), here: z.boolean() }).nullable(),
   sign: buildSignSchema.nullable(),
 }) satisfies z.ZodType<ServedCard>;

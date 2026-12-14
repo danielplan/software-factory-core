@@ -33,7 +33,7 @@ import {
   askingOf,
 } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
-import { cardViewsOf } from "./card-views.ts";
+import { cardViewsOf, estimatesOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
@@ -81,6 +81,8 @@ export type BoardWorkOptions = {
 export class BoardWork {
   private readonly options: BoardWorkOptions;
   private cards: CardView[] = [];
+  // The estimate on each Planned card, read with its text.
+  private estimates: ReadonlyMap<number, string> = new Map();
   // The pull requests the builder opened, by card, from the last reading.
   private seen = new SeenPullRequests();
   // The cards that ask "did it work?": closed or in Done at the last
@@ -279,8 +281,11 @@ export class BoardWork {
         )
         .map((card) => card.number),
     );
-    this.cards = cardViewsOf(listed, this.seen, (number) =>
-      this.options.jobs.wasReverted(number),
+    this.cards = cardViewsOf(
+      listed,
+      this.seen,
+      (number) => this.options.jobs.wasReverted(number),
+      this.estimates,
     );
     this.problem = this.limit.words(this.now());
     this.read = this.now().toISOString();
@@ -293,6 +298,7 @@ export class BoardWork {
 
   private async work(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed);
+    this.estimates = estimatesOf(board);
     this.signs.note(board);
     this.notePullRequests(board);
     this.asking = askingOf(board);

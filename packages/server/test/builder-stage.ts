@@ -208,6 +208,18 @@ export function pretendBoard(kept: Map<number, Kept>) {
       if (c) c.body = withPlan(c.body, plan);
       return Promise.resolve();
     },
+    addLabels: (number, labels) => {
+      const c = kept.get(number);
+      if (c) c.labels = [...new Set([...(c.labels ?? []), ...labels])];
+      said.push(`#${String(number)} labelled ${labels.join(", ")}`);
+      return Promise.resolve();
+    },
+    removeLabels: (number, labels) => {
+      const c = kept.get(number);
+      if (c) c.labels = (c.labels ?? []).filter((one) => !labels.includes(one));
+      said.push(`#${String(number)} unlabelled ${labels.join(", ")}`);
+      return Promise.resolve();
+    },
   };
   return { cards, said };
 }

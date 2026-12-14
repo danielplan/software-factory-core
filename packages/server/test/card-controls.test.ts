@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { type Claude, run } from "@software-factory/core";
 
-import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { PLANNED_LABEL, STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
 import {
   markComment,
@@ -255,4 +255,43 @@ test("Carry on now refuses a card that is not paused; on a paused one it writes 
   assert.match(lastOf(four), /^Carry on now/);
   // The owner's word ended the pause: refused a second time.
   await assert.rejects(controls.carryOn(4), /is not paused/);
+});
+
+test("a Planned card waits in To do until Let in takes its label off; then the builder builds it", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      3,
+      {
+        title: "Big",
+        stage: "todo",
+        body: plan,
+        comments: [],
+        labels: [PLANNED_LABEL],
+      },
+    ],
+    [4, { title: "Small", stage: "todo", body: plan, comments: [] }],
+  ]);
+  const claude: Claude = {
+    run: (options) => {
+      writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
+    },
+    interrupt: () => false,
+  };
+  const { work, controls, board } = staged(kept, claude, copy, []);
+  const said = board.said;
+  await assert.rejects(controls.letIn(4), /is not Planned/);
+  work.switch("build", true);
+  await settled(work);
+  // The small card was built; the Planned one was left alone.
+  assert.equal(kept.get(4)?.stage, "review");
+  assert.equal(kept.get(3)?.stage, "todo");
+
+  await controls.letIn(3);
+  assert.ok(said.includes("#3 unlabelled factory: planned"));
+  assert.deepEqual(kept.get(3)?.labels, []);
+  await settled(work);
+  assert.equal(kept.get(3)?.stage, "review");
+  work.switch("build", false);
 });

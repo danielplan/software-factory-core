@@ -13,7 +13,12 @@ import { existsSync } from "node:fs";
 import { run } from "@software-factory/core";
 
 import type { StuckView } from "../../../api.ts";
-import { branchOf, type Cards } from "../../../cards/cards.ts";
+import {
+  branchOf,
+  type Cards,
+  isPlanned,
+  PLANNED_LABEL,
+} from "../../../cards/cards.ts";
 import { Refused } from "../../../refused.ts";
 import {
   BACK_ASK,
@@ -94,6 +99,18 @@ export class CardControls {
       throw new Refused(`#${String(number)} is not paused.`);
     await this.cards.comment(number, CARRY_ON_ASK);
     this.board.wait.clear();
+    this.changed();
+  }
+
+  // Let in: a Planned card (agreed work too big to build right now) loses
+  // its label and is in line in To do like any other card.
+  async letIn(number: number): Promise<void> {
+    const card = await this.cards.show(number);
+    if (card.stage !== "todo" || !isPlanned(card.labels))
+      throw new Refused(`#${String(number)} is not Planned.`);
+    if (!this.cards.removeLabels)
+      throw new Refused("This board cannot take a label off a card.");
+    await this.cards.removeLabels(number, [PLANNED_LABEL]);
     this.changed();
   }
 
