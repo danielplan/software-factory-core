@@ -18,6 +18,7 @@ import {
   DEVICE_HEIGHT,
   deviceFit,
   firstSize,
+  type Room,
   SIZE_WIDTH,
   type Size,
   sizesFor,
@@ -54,7 +55,7 @@ export function BiggerPanel({
       onClose={onClose}
       tools={<SizeSwitch sizes={sizesFor(kind)} size={size} onPick={setSize} />}
     >
-      <Room>
+      <Measured>
         {(room) =>
           kind === "phone" ? (
             <DeviceFrame url={url} title={title} size={size} room={room} />
@@ -62,7 +63,7 @@ export function BiggerPanel({
             <BrowserWindow url={url} title={title} size={size} room={room} />
           )
         }
-      </Room>
+      </Measured>
     </PrototypePanel>
   );
 }
@@ -104,10 +105,10 @@ function SizeSwitch({
   );
 }
 
-type Room = { width: number; height: number };
-
 // The panel's room for the device, measured and again when it changes.
-function Room({ children }: Readonly<{ children: (room: Room) => ReactNode }>) {
+function Measured({
+  children,
+}: Readonly<{ children: (room: Room) => ReactNode }>) {
   const [room, setRoom] = useState<Room>({ width: 0, height: 0 });
   const measured = useCallback((box: HTMLDivElement | null) => {
     if (!box) return;

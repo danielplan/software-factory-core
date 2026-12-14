@@ -34,7 +34,8 @@ export function firstSize(kind: ScreenKind): Size {
   return kind === "phone" ? "phone" : "laptop";
 }
 
-type Room = { width: number; height: number };
+// The room the panel has for the device, in pixels.
+export type Room = { width: number; height: number };
 
 // Never above 100%; nothing (0) until the room is measured.
 function fit(wanted: number): number {

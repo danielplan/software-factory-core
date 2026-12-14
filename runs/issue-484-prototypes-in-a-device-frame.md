@@ -59,3 +59,22 @@ small card and "Show on your phone" were not touched by the change.
 ## Company changes
 
 None: no extension point, file or command changed, so no migration.
+
+## Refactor review
+
+Reviewed the diff of the card (`bigger-sizes.ts`, `prototype-bigger.tsx`,
+`prototype-screen.tsx`, `prototype-stage.tsx`) against its callers
+(`LiveScreen` is the only user of `BiggerPanel`; `PrototypePanel`'s other
+callers do not pass `tools`). Responsibilities are split cleanly (pure fit
+maths in a tested module, layout in the component); no library fits what the
+code does (a `ResizeObserver` and a few styles), and no new package was added.
+One small change: the `Room` type was declared in both files and a component
+shared its name; it is now one exported type and the component is `Measured`.
+Checks after it: type check, lint, `knip`, the sizes' tests. No behaviour
+changed.
+
+## Later
+
+- The size could be remembered per exploration if the team asks for it.
+- The tablet in a phone's frame reuses the phone's dark frame class; a
+  tablet-shaped frame (smaller corner radius) would look more exact.
