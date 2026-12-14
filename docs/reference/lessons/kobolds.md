@@ -39,7 +39,7 @@
   that waited instead of failing (#413). Keep: the factory's Claude Code runs
   with a ten-minute shell limit, by default and at most
   (`BASH_DEFAULT_TIMEOUT_MS`, `BASH_MAX_TIMEOUT_MS`, `SHELL_LIMIT_MS` in
-  `agents/warm.ts`), and each builder turn's prompt ends with a "Your shell"
+  `agents/claude-process.ts`), and each builder turn's prompt ends with a "Your shell"
   section (`builder/shell-note.ts`): the limit, to pass a longer `timeout`
   for a long check and to split a long chain of commands, and which of
   `node`, `python3` and `python` really answer `--version` within five

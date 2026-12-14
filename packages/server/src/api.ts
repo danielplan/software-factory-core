@@ -282,6 +282,9 @@ export type Card = {
 // Expert, whose message carries its point (or the point it answers).
 export type CoachMessage = Omit<Said, "from"> & {
   from: "coach" | "owner" | "tinker" | "expert";
+  // The owner's words said while the kobold worked, not taken in yet: shown
+  // under its answer, with a mark, until it takes them in.
+  waiting?: true;
 };
 
 // The stages agreed work goes through, on the connected board (its

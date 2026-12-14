@@ -1,6 +1,7 @@
 {
   "send": "Send",
   "steer": "Send now: it joins the answer being written",
+  "waiting": "Waiting: the kobold takes it in at its next step",
   "stop": "Stop",
   "toEnd": "Go to the newest message",
   "ask": {

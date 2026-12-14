@@ -47,7 +47,9 @@ function heldClaude(can: { tell?: boolean; interrupt?: boolean }) {
     prompts,
     told,
     write: (text: string) => options?.onText?.(text),
-    end: (text: string) => ending?.({ ok: true, text }),
+    takeIn: (count = 1) => options?.onTakenIn?.(count),
+    end: (text: string, latest?: string) =>
+      ending?.({ ok: true, text, ...(latest === undefined ? {} : { latest }) }),
   };
 }
 
@@ -63,11 +65,81 @@ test("words said while the kobold answers go into its answer", async () => {
   assert.deepEqual(held.told, ["and round (attached)"]);
   held.end("Blue and round.");
   await turn;
+  // Never reported as taken in: it was in the turn, so it is not waiting.
   assert.deepEqual(
-    talk.messages.map((m) => m.text),
-    ["Make it blue", "and round", "Blue and round."],
+    talk.messages.map((m) => [m.text, m.waiting]),
+    [
+      ["Make it blue", undefined],
+      ["Blue and round.", undefined],
+      ["and round", undefined],
+    ],
   );
   assert.equal(held.prompts.length, 1);
+});
+
+test("words said while the kobold works wait under its answer, then sit where it took them in", async () => {
+  const held = heldClaude({ tell: true });
+  const talk = talkOn(held.claude);
+  const turn = talk.answer(talk.heard("Build it") ?? "", undefined, RIGHTS);
+  held.write("Looking at the page.");
+  talk.heard("make it blue");
+  // Waiting: the answer so far is still one piece, the words under it.
+  assert.deepEqual(
+    talk.messages.map((m) => [m.text, m.waiting]),
+    [
+      ["Build it", undefined],
+      ["make it blue", true],
+    ],
+  );
+  assert.equal(talk.writing, "Looking at the page.");
+  held.takeIn();
+  assert.deepEqual(
+    talk.messages.map((m) => [m.from, m.text, m.waiting]),
+    [
+      ["owner", "Build it", undefined],
+      ["coach", "Looking at the page.", undefined],
+      ["owner", "make it blue", undefined],
+    ],
+  );
+  assert.equal(talk.writing, "");
+  held.write("Blue it is.");
+  held.end("Looking at the page.\n\nBlue it is.", "Blue it is.");
+  await turn;
+  assert.deepEqual(
+    talk.messages.map((m) => m.text),
+    ["Build it", "Looking at the page.", "make it blue", "Blue it is."],
+  );
+});
+
+test("words taken in before the kobold wrote anything are not preceded by an empty answer", async () => {
+  const held = heldClaude({ tell: true });
+  const talk = talkOn(held.claude);
+  const turn = talk.answer(talk.heard("Build it") ?? "", undefined, RIGHTS);
+  talk.heard("blue please");
+  held.takeIn();
+  held.end("Blue.", "Blue.");
+  await turn;
+  assert.deepEqual(
+    talk.messages.map((m) => m.from),
+    ["owner", "owner", "coach"],
+  );
+});
+
+test("words taken in keep the steps the kobold took before them where they happened", async () => {
+  const held = heldClaude({ tell: true });
+  const talk = talkOn(held.claude);
+  talk.keepSteps();
+  const turn = talk.answer(talk.heard("Build it") ?? "", undefined, RIGHTS);
+  held.write("Reading the code.");
+  talk.heard("use blue");
+  held.takeIn();
+  held.write("Blue.");
+  held.end("Blue.", "Blue.");
+  await turn;
+  assert.deepEqual(
+    talk.messages.map((m) => m.text),
+    ["Build it", "Reading the code.", "use blue", "Blue."],
+  );
 });
 
 test("words that cannot join the answer are answered right after it", async () => {
@@ -75,9 +147,12 @@ test("words that cannot join the answer are answered right after it", async () =
   const talk = talkOn(held.claude);
   const turn = talk.answer(talk.heard("Make it blue") ?? "", undefined, RIGHTS);
   assert.equal(talk.heard("and round"), null);
+  assert.equal(talk.messages.at(-1)?.waiting, true);
   held.end("Blue.");
   await turn;
   assert.deepEqual(held.prompts, ["Make it blue", "and round"]);
+  // Waiting no more: it is being answered.
+  assert.equal(talk.messages.at(-1)?.waiting, undefined);
   assert.equal(talk.working, true);
   held.end("Round too.");
   await new Promise((resolve) => setImmediate(resolve));

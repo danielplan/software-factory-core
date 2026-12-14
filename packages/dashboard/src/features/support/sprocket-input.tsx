@@ -83,6 +83,7 @@ function Said({
         mine: message.from === "you",
         text: message.text,
         pictures: message.pictures,
+        waiting: message.waiting,
       }))}
       writing={support.writing}
       status={support.activity ?? t("support.thinking")}

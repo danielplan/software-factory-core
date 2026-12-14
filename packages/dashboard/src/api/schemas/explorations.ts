@@ -167,7 +167,8 @@ const saidSchema = z.object({
 
 // The conversation with the kobold, and Doodle.
 const talkSchema = z.object({
-  messages: z.array(saidSchema),
+  // The person's words are marked while the kobold has not taken them in.
+  messages: z.array(saidSchema.extend({ waiting: z.literal(true).optional() })),
   writing: z.string().nullable(),
   after: z.array(saidSchema),
   doing: z.enum(DOING_KINDS).nullable(),

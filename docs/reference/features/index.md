@@ -44,6 +44,7 @@ checked and what is open. Test files named without a folder are in
 | [Settings and updates](settings-and-updates.md)                 | The tabs of Settings, updates of the folder and of Kobble, the usage log                           | the core       | `/settings`         |
 | [After an update](after-an-update.md)                           | The factory and an open page starting again on the new Kobble                                      | the core       | `/settings`         |
 | [Setup](setup.md)                                               | Setting up a factory with the setup coach                                                          | the core       | before a factory    |
+| [Steering a kobold](steering.md)                                | Words said while a kobold works show where it took them in                                         | the core       | every chat          |
 | [Voice](voice.md)                                               | Talking instead of typing, on this computer                                                        | the core       | setup, explorations |
 | [The theme](theme.md)                                           | The company's look, in `factory/theme.css`                                                         | the core       | every page          |
 | [The knowledge base](knowledge-base.md)                         | Its shape, kept in every factory                                                                   | the core       | `docs/`             |

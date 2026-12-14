@@ -7,9 +7,14 @@ import type { DoingKind, KobbleStore, Said } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
+import { unmarked } from "../../coach/talk-parts.ts";
+
+// A message as the page shows it; the owner's words are marked while the
+// kobold has not taken them in.
+export type Spoken = Said & { waiting?: true };
 
 export type TalkView = {
-  messages: Said[];
+  messages: Spoken[];
   writing: string | null;
   // What Doodle's build said while Doodle answers: shown after the answer.
   after: Said[];
@@ -67,7 +72,7 @@ const IN_TALK = {
   expert: "expert",
 } as const;
 
-export function keptAs(message: CoachMessage): Said {
+export function keptAs(message: CoachMessage): Spoken {
   return { ...message, from: KEPT[message.from] };
 }
 
@@ -80,6 +85,6 @@ export function inTalk(message: Said): CoachMessage {
 export function talkKept(store: KobbleStore, id: string, talk: Talk): void {
   store.saveConversation(id, {
     session: talk.messages.some((m) => m.from === "coach") ? talk.id : null,
-    messages: talk.messages.map(keptAs),
+    messages: talk.messages.map((one) => keptAs(unmarked(one))),
   });
 }

@@ -70,7 +70,13 @@ const RIGHTS = {
 
 export type SupportView = {
   // A message of the person's may carry pictures (support-pictures.ts).
-  messages: { from: "kobold" | "you"; text: string; pictures?: string[] }[];
+  // The person's words wait, marked, until the kobold takes them in.
+  messages: {
+    from: "kobold" | "you";
+    text: string;
+    pictures?: string[];
+    waiting?: true;
+  }[];
   writing: string | null;
   activity: string | null;
   problem: string | null;
@@ -120,6 +126,7 @@ export class SupportTalk {
         from: m.from === "coach" ? "kobold" : "you",
         text: m.text,
         ...(m.pictures ? { pictures: m.pictures } : {}),
+        ...(m.waiting ? { waiting: true as const } : {}),
       })),
       writing: this.talk.writing,
       activity: this.talk.activity,
