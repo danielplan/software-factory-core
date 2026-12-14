@@ -38,7 +38,8 @@ export function copyParts(
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
   const place = placeOf(copy);
-  const parts = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
+  const moved = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
+  const parts = withCopyEnv(moved, loaded.products, copy);
   return options.standIns ? withStandIns(parts, loaded.products, copy) : parts;
 }
 
@@ -70,8 +71,36 @@ export function withStandIns(
   products: Pick<Product, "id" | "standIns">[],
   copy: string,
 ): Part[] {
+  return withEnv(
+    parts,
+    copy,
+    (id) => products.find((one) => one.id === id)?.standIns?.env,
+  );
+}
+
+// The products' copy settings (`copyEnv`) added to their parts' own, as
+// a working copy runs them: "{port:<id>}" (the launcher fills it in with
+// that product's port in the copy) points one product at another's, so
+// a copy's page talks to its own server, not to one on the usual port.
+export function withCopyEnv(
+  parts: Part[],
+  products: Pick<Product, "id" | "copyEnv">[],
+  copy: string,
+): Part[] {
+  return withEnv(
+    parts,
+    copy,
+    (id) => products.find((one) => one.id === id)?.copyEnv,
+  );
+}
+
+function withEnv(
+  parts: Part[],
+  copy: string,
+  envOf: (id: string) => Record<string, string> | undefined,
+): Part[] {
   return parts.map((part) => {
-    const env = products.find((one) => one.id === part.id)?.standIns?.env;
+    const env = envOf(part.id);
     if (!env || Object.keys(env).length === 0) return part;
     const filled = Object.fromEntries(
       Object.entries(env).map(([key, value]) => [

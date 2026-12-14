@@ -19,6 +19,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -46,7 +47,11 @@ const MOST = 120;
 export type CopyPlace = { number: number; port: number };
 
 // The copy's place, taken the first time it is asked for; none when every
-// place is held.
+// place is held. A place whose copy is gone is free again, and so is one a
+// copy in the temporary folder holds when a real copy (outside it) asks:
+// test copies left there took all 120 places on one computer, and Kobble's
+// own copies then started on the usual ports, one checked against another
+// copy's server.
 export function placeOf(
   copy: string,
   folder = placesFolder(),
@@ -59,8 +64,7 @@ export function placeOf(
     if (holder === copy) return numbered(Number(name));
   for (let number = 1; number <= MOST; number++) {
     const holder = held.get(String(number));
-    // An empty file is a place being taken right now.
-    if (holder === "" || (holder !== undefined && existsSync(holder))) continue;
+    if (!isFree(holder, copy)) continue;
     const file = join(folder, String(number));
     if (holder !== undefined) rmSync(file, { force: true });
     try {
@@ -71,6 +75,26 @@ export function placeOf(
     }
   }
   return null;
+}
+
+// An empty file is a place being taken right now.
+function isFree(holder: string | undefined, copy: string): boolean {
+  if (holder === undefined) return true;
+  if (holder === "") return false;
+  if (!existsSync(holder)) return true;
+  return inTemporary(holder) && !inTemporary(copy);
+}
+
+const inTemporary = (folder: string) =>
+  folder.startsWith(join(tmpdir(), "/")) ||
+  folder.startsWith(join(realpathOr(tmpdir()), "/"));
+
+function realpathOr(folder: string): string {
+  try {
+    return realpathSync(folder);
+  } catch {
+    return folder;
+  }
 }
 
 function holderOf(file: string): string {
