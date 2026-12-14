@@ -128,3 +128,11 @@ Nothing.
 - The card says a failed start sets `startProblem`; the builder sets
   `state: failed` and `problem` instead, with a reason (see Decisions). A
   sound choice, but the owner should know.
+
+## Knowledge base
+
+- New lessons page `docs/reference/lessons/running-prototypes.md` (the trap, how
+  whose-program-is-on-a-port is asked, testing with a real server, two test and
+  commit traps), listed in the lessons index; the feature page
+  `docs/reference/features/prototype-address.md` was written in the build.
+- For the factory core: this run is in the core itself, so nothing further.
