@@ -59,34 +59,20 @@ the browser for each state of the pages.
 - `?state=` is not built as a URL switch: the states show from the data
   (no signals, interview being read, nothing found, many groups).
 
-## Handoff (session 1)
+## Learnings
 
-Done and committed: slices 1, 2, 3 (Planned; Later/Waiting go; Sieve model,
-interviews server pipeline, guides, interview card words, installables) and
-slice 4's code (Signals page: `source-chips.tsx`, `add-interview.tsx`,
-`interview-rows.tsx`, `thing-row.tsx`, `thing-open.tsx`, `use-thing-act.ts`).
-
-Next, in order: (a) check the Signals page in the browser (screenshots to
-`factory/runs/issue-535-<what>.png`); (b) card picture of the running
-prototype on Explorations (server screenshot each time the prototype
-changes; dashboard shows it instead of the board preview); (c) migration in
-`packages/server/src/upgrade/migrations.ts` + `CORE_VERSION` bump (next after
-0.15.35): waiting explorations to signals; (d) docs: `docs/reference/features/
-{signals,sieve,explorations,factory}.md`, a decision record (0085+) for one
-page per stage, local Whisper and Planned; commits say `Docs: later` and
-`npm run check:docs-follow` must pass; (e) record-learnings, final answer.
-
-Traps: pre-existing red items (not mine): `packages/core/src/index.ts`
-eslint max-lines (303), `packages/core/test/factory.test.ts` acme `start`,
-knip `RunState` in `prototypes/mode.ts`.
+- A test stand-in that reads `args[args.indexOf("-of") + 1]` writes `-y.txt`
+  in the working folder when the flag is missing (index -1); check the index.
+- A docs page over 1200 words may not grow: split a new section off into a
+  page of its own, in the same commit.
 
 ## Status
 
-in progress
+done (every slice built and checked in tests; the pages were not looked at in a browser)
 
 ## Result
 
-(not yet)
+See the pull request description (the last answer of the run).
 
 ## Later
 
