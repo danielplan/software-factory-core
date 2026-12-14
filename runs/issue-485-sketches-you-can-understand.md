@@ -63,3 +63,40 @@ no test showed it, so `drawing-captions.test.ts` now does. No further change:
 the schema's 2 to 3 lines in core and the tool's limits in the server are two
 statements of one shape (the stored thing and what Doodle may write), kept
 apart on purpose so an old board never fails to read.
+
+## Result (feature check)
+
+**Could not test in the running product.** The main flow (a way drawn on the
+board with its caption, screen and logic sketches side by side) was not
+clicked through in this copy.
+
+- The prompt gave no address for this copy's server, and Kobble's page was not
+  started ("waiting for Kobble's server").
+- `http://127.0.0.1:5173` answers with another app (a Coval welcome page, no
+  Explorations route), not Kobble's page.
+- `http://127.0.0.1:4300` (the port in the server's `product.json`) serves a
+  page build (`index-DGRjkAMk.js`) that is not this copy's `packages/dashboard/dist`
+  (`index-DhqYpEVE.js`, built 13 Dec, before the caption change), so it is
+  another copy's server, not this one. Neither was used.
+- Doodle also needs a real Claude key to draw; the server declares no
+  stand-ins (`standIns` is absent in both `product.json` files), so what Doodle
+  would really draw (the bar: understood at a glance) is not checkable here.
+
+What was checked instead: the diff against the card (guide wording replaced,
+not grown; `caption` stored on the drawing, 2 or 3 lines of at most 80 letters
+refused with why, never cut; a way without its caption refused; the board's
+`Caption` under the drawing; decision 0081 and 0068 pointing to it), and
+`drawing-captions`, `drawing-ways` and `exploration-guide` tests: 13 pass. The
+builder's own screenshot of three ways with captions
+(`factory/runs/issue-485-ways-captions.png`) looks right: two timelines and one
+screen, each with two short lines under it, nothing cut off.
+
+What would make it testable: the factory starting this copy's server with the
+rebuilt page (`npm run build` in `packages/dashboard`) and giving its address,
+or a stand-in that lets a test exploration receive three drawn ways.
+
+### Noticed
+
+- The 5173 address answered with a Coval page: a company's product on a port the
+  factory may hand to this copy. Worth checking that nothing of it ends up in
+  the core.
