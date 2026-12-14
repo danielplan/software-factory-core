@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -65,6 +65,8 @@ test("each copy's server answers on its own port, and its page talks to it", () 
   const one = portsIn(copy);
   // Its data beside the copy, never in it.
   assert.equal(one.data, `${copy}-data/db`);
+  // The folder is there, so a product can make its own inside it.
+  assert.ok(existsSync(`${copy}-data`));
   const two = portsIn(copyWithApiAndWeb());
   assert.notEqual(one.api, 4300);
   assert.notEqual(one.api, two.api);

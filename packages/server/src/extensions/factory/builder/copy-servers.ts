@@ -6,6 +6,7 @@
 // of the copy's own place (copy-env.ts), so they never meet the owner's
 // app or another card's.
 
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -102,6 +103,10 @@ function withEnv(
   return parts.map((part) => {
     const env = envOf(part.id);
     if (!env || Object.keys(env).length === 0) return part;
+    // A product makes its own folders inside "{data}", not the folder
+    // itself (Coval's database could not start, 14 Dec): made here.
+    if (Object.values(env).some((value) => value.includes("{data}")))
+      mkdirSync(dataOf(copy), { recursive: true });
     const filled = Object.fromEntries(
       Object.entries(env).map(([key, value]) => [
         key,
