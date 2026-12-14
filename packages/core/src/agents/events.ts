@@ -4,6 +4,9 @@
 export type ClaudeResult = {
   ok: boolean;
   text: string;
+  // Only when words told in the turn were taken in: the answer written
+  // since (the last of them), where `text` is the whole turn's.
+  latest?: string;
   error?: string;
   // Claude's conversation id, to continue the same conversation later.
   session?: string;

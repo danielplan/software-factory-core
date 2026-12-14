@@ -58,6 +58,7 @@ export function CoachSprocket({
             messages={coach.messages.map((message) => ({
               mine: message.from === "owner",
               text: message.text,
+              waiting: message.waiting,
             }))}
             writing={coach.working ? (coach.writing ?? "") : null}
             status={doing ?? ""}
