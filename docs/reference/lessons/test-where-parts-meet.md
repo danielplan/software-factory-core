@@ -38,6 +38,13 @@
 - **One way to make the demo.** The demo server and its stand-in board once made
   their own project and board file; they now start from `make-environment.ts`
   and only add their paused cards. Keep: no second copy of how the demo is made.
+  The one exception is the prototype start (`scripts/kobble-prototype.mjs`),
+  which runs from the project's folder in a copy of any age: a copy cut before
+  `make-environment.ts` existed has none, and the start made it stop with
+  "Cannot find module" until it learned the older way (the copy's
+  `examples/acme` copied). Keep: a command the project keeps may use only what
+  every copy has, or must fall back
+  ([card 520](../../../runs/issue-520-keep-the-prototype-setup-working.md)).
 - **A recording is only real when a real run made it.** The first one
   (`recorded/doodle-draws-the-basket.json`) is written from the tool's shape and
   says `"origin": "shape"`; `npm run record` makes real ones. Mark what is not
