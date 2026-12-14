@@ -9,14 +9,14 @@ import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
-import type { Way } from "./deeper.ts";
+import type { VariantWay } from "./deeper.ts";
 import type { StartAsked } from "./makers.ts";
 
 // What the tool does, each answering with where to build and what to do
 // next.
 export type PrototypeTool = {
   start: (asked: StartAsked) => Promise<string>;
-  variant: (prototype: string, way: Way) => Promise<string>;
+  variant: (prototype: string, way: VariantWay) => Promise<string>;
   keep: (prototype: string, keep: string) => Promise<string>;
 };
 

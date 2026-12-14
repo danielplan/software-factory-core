@@ -28,7 +28,7 @@ import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
-import { type Way } from "./deeper.ts";
+import { type VariantWay } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
 import { plannedFrom } from "./one-way.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
@@ -169,7 +169,7 @@ export class ExplorationPrototypes {
   async variant(
     exploration: Exploration,
     key: string,
-    way: Way,
+    way: VariantWay,
   ): Promise<Variant> {
     await this.finishing.get(exploration.id);
     this.workable(exploration.id, key, true);

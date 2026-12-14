@@ -3,7 +3,7 @@
 // give them to it. Doodle builds in its own turn; the factory only makes the
 // copy and, once the turn is over, commits and checks what was built.
 
-import type { Way } from "./deeper.ts";
+import type { VariantWay, Way } from "./deeper.ts";
 
 // What `start` is asked: a choice's id, or the one way it is when there is
 // no choice to make (a new prototype); or the prototype to work on again.
@@ -14,7 +14,7 @@ export type StartAsked = {
   from?: string | Way;
   prototype?: string;
   options: string[];
-  // The things on the board it is built from (sketches, ideas …): an arrow
+  // The things on the board it is built from (drawings, ideas …): an arrow
   // from each, at once.
   basedOn?: string[];
   opens?: string;
@@ -46,7 +46,7 @@ export type Makers = {
   // running, the thing on the board.
   start: (id: string, asked: StartAsked) => Promise<Started>;
   // Another way added as a variant (its letter) to the prototype's copy.
-  variant: (id: string, prototype: string, way: Way) => Promise<Variant>;
+  variant: (id: string, prototype: string, way: VariantWay) => Promise<Variant>;
   // The kept variant as the baseline; the others are to go from the code.
   keep: (id: string, prototype: string, keep: string) => Promise<Kept>;
   // The turn is over (answered, stopped or failed): what Doodle built is

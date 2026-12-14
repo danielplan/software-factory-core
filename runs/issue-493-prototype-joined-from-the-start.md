@@ -42,3 +42,20 @@ had its arrow from the choice (`choicePrototype`). A prototype of one way
 ## Checks
 
 `prototype-based-on.test.ts` (new), the guide test, type check.
+
+## Refactor review
+
+Reviewed the whole diff against the plan and its callers (`start` in its three
+paths, `variant`, the tool, the board's arrows). One finding, fixed: `basedOn`
+sat on `Way`, which a one-way start also takes, where it would have been
+ignored without a word. It now lives on a new `VariantWay` (`deeper.ts`), used
+by the variant path only; a one-way start takes its `basedOn` at the top of
+the call, as the tool says. A comment said "sketches" where the tool says
+drawings. No change in behaviour; the 99 prototype and exploration tests, the
+type check and lint on the folder pass. Left alone: the arrows' code is small
+and in one place (`withBasis`), nothing else to share.
+
+## Later
+
+- Arrows to and from the team's own sketch cards (on the board's own layer)
+  are not drawn yet.

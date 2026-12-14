@@ -12,7 +12,7 @@ import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
-import { keptIn, type Way } from "./deeper.ts";
+import { keptIn, type VariantWay } from "./deeper.ts";
 import {
   asAt,
   choiceNote,
@@ -87,7 +87,11 @@ export class VersionKeeping {
 
   // Another way: a variant added to the prototype, to build in its copy
   // beside the others; the new variant's letter.
-  another(exploration: Exploration, key: string, way: Way): { key: string } {
+  another(
+    exploration: Exploration,
+    key: string,
+    way: VariantWay,
+  ): { key: string } {
     const { board, made } = this.free(exploration.id, key);
     const added = withVariant(fromCurrent(made), {
       key: freeVariant(board, made),
