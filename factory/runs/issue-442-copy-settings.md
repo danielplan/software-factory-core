@@ -26,3 +26,11 @@ Tests near the change, type check, eslint, prettier. No migration: nothing a com
 ## Later
 
 - Only `.env` is looked at for a missing example, not `.env.test` and the like.
+
+## Refactor review
+
+Reviewed the diff against the plan and its callers (`jobs.ts` is the only one). Findings, all small and
+behaviour-preserving, made: `productSettingsOf` builds its result with `Object.fromEntries` instead of
+`Object.assign` and a type cast; an unneeded type annotation and import removed; a stacked comment in
+`settings-files.ts` joined. Left as they are: the factory is loaded once per helper (cheap, once per turn);
+the check looks at `.env` only (under Later). Tests near the change, type check and eslint pass again.

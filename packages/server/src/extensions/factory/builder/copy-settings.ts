@@ -15,7 +15,6 @@ import {
   FACTORY_FOLDER,
   loadFactory,
   run,
-  type Product,
 } from "@software-factory/core";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
@@ -33,18 +32,16 @@ export function productSettingsOf(
   if ("problem" in loaded) return {};
   const parts = copyParts(copy, available);
   const root = join(copy, FACTORY_FOLDER);
-  return Object.assign(
-    {},
-    ...loaded.products.map((product) => {
+  return Object.fromEntries(
+    loaded.products.flatMap((product) => {
       const part = parts.find((one) => one.id === product.id);
       const filled = part ? envOf(part, parts, root) : undefined;
-      return Object.fromEntries(
-        Object.keys(product.copyEnv).flatMap((key) =>
-          filled?.[key] === undefined ? [] : [[key, filled[key]]],
-        ),
-      );
+      return Object.keys(product.copyEnv).flatMap((key) => {
+        const value = filled?.[key];
+        return value === undefined ? [] : [[key, value] as const];
+      });
     }),
-  ) as Record<string, string>;
+  );
 }
 
 // What the builder's session is told: the products' copy settings (a
@@ -81,7 +78,7 @@ async function lackingIn(
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
   const lacking = await Promise.all(
-    loaded.products.map(async (product: Product) =>
+    loaded.products.map(async (product) =>
       (await lacksSettings(product.folder))
         ? [relative(copy, join(product.folder, ".env"))]
         : [],

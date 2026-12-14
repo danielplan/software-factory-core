@@ -9,8 +9,8 @@ import { run } from "../processes.ts";
 // Settings files an older factory may have copied into a copy; removed when
 // found, so a job never runs with the owner's settings. The examples the
 // project keeps (.env.example, .env.test.example …) stay: a copy's own
-// settings start from them.
-// The usual names for an example: .env.example, .env.sample, .env.template.
+// settings start from them. The usual names for an example are .env.example,
+// .env.sample and .env.template.
 const EXAMPLE_ENDS = [".example", ".sample", ".template"];
 
 function isSettings(file: string): boolean {
