@@ -190,6 +190,7 @@ export {
   replySoFar,
   resultOf,
   type ClaudeResult,
+  type Refusal,
 } from "./agents/events.ts";
 export { stageAllButSettings } from "./copies/settings-files.ts";
 export {
