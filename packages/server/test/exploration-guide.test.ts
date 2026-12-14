@@ -61,6 +61,35 @@ test("the prototype page tells Doodle to find another way, never to ask the team
   assert.ok(words <= 480, `${String(words)} words`);
 });
 
+test("the prototype page has Doodle take content the product makes itself from where it is made, and settle that logic on the board first, in no more words than before", () => {
+  const prototype = guide("exploration-prototype.md");
+  assert.match(prototype, /content the product would\s+make itself/);
+  assert.match(
+    prototype,
+    /the made-up world's data, the business's setup, its AI\), never fixed\s+text/,
+  );
+  assert.match(prototype, /Settle undecided logic on the board first/);
+  assert.match(prototype, /source, rule, what shows when it doesn't fit/);
+  assert.doesNotMatch(
+    prototype,
+    /words straight into the\s+screen in the team's language/,
+  );
+  const before = 480;
+  const words = prototype.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= before, `${String(words)} words`);
+});
+
+test("the Expert asks where each piece's content comes from and whether it fits every business, in no more words than before", () => {
+  const expert = guide("expert.md");
+  assert.match(expert, /where each one's content comes\s+from/);
+  assert.match(
+    expert,
+    /fit every business the product is for \(one without sales, a new one with\s+no data\), not only this one/,
+  );
+  const words = expert.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= 1533, `${String(words)} words`);
+});
+
 // Voice rules ride on the turn prompt of a spoken message only.
 
 test("the voice rules are in the turn prompt of a spoken message, never in the standing guide", () => {
