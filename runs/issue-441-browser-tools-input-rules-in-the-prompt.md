@@ -47,6 +47,15 @@ scripts to a folder the browser refuses. Each mistake cost a failed call.
   the prompt and never deferred behind tool search"); an older Claude Code
   that does not know it ignores it and behaves as before.
 
+## Refactor review
+
+Reviewed the diff against its callers: the three places that make the browser's
+server entry (builder, Doodle, Mimic's test runs) now share `browserMcp`, so
+no other browser can be started without its tools loaded; `Mcp.alwaysLoad` is
+written only when set, so other servers' config is unchanged. Nothing to
+change. Tried naming `Mcp` instead of `ReturnType<typeof browserMcp>` in
+`testing/runs.ts`; that file sits at the 300-line lint limit, so it stayed.
+
 ## Later
 
 None.
