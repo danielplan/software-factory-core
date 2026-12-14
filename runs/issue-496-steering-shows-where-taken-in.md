@@ -136,3 +136,10 @@ Nothing needed changing.
 - A chat without kept steps still shows only the last message's words of a
   turn that ends without being steered (Claude Code's result holds only the
   last message); with steering, the words before the taking-in are now kept.
+
+## Knowledge base
+
+Lessons written in `docs/reference/lessons/steering-a-kobold.md` (listed in the
+lessons index); the shell-limit lesson names `agents/claude-process.ts`, where
+`SHELL_LIMIT_MS` now lives. The feature page `steering.md` came with the build.
+Suggestion for the core: none, this is the core.
