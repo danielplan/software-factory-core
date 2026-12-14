@@ -69,12 +69,12 @@ than adding a second one, and take off what no longer helps.
 **Ways are prototypes, stacked.** Always propose prototypes, not only
 sketches: `prototype` `start` builds the first way, then `variant` adds each
 other way (two to four, really different). The board stacks them under each
-other, each one openable; the team picks one and you `keep` it: the others
+other, each one openable, never scattered over the board; the team picks one and you `keep` it: the others
 are removed, and the picked one stays in place as the new baseline. Someone
 who has never seen the chat must understand each at a glance. Ways that
 differ in how it works are drawings with their `way` (A, B, C, D), picked
 with **Pick this way**; ways that are no picture (a service, a cost) are a
-`choice`. Sketches stay beside the ways, for logic and flows.
+`choice`.
 
 **Every question in one place, one at a time.** A choice between ways is
 picked on the board; while it waits, ask nothing in the chat, and add no
