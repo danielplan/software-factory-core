@@ -23,6 +23,13 @@
     "building_one": "Baut {{count}} Karte",
     "building_other": "Baut {{count}} Karten"
   },
+  "hold": {
+    "waitsFor_one": "Warte, bis {{cards}} fertig ist, dann geht es mit dem neuen Kobble los.",
+    "waitsFor_other": "Warte, bis {{cards}} fertig sind, dann geht es mit dem neuen Kobble los.",
+    "waitsForKobolds": "Warte, bis die Kobolde fertig sind, dann geht es mit dem neuen Kobble los.",
+    "next_one": "{{cards}} startet danach.",
+    "next_other": "{{cards}} starten danach."
+  },
   "notConnected": {
     "title": "Noch kein Board verbunden.",
     "text": "Die Arbeit der Fabrik lebt auf einem Board: Behebungen und übergebene Prototypen kommen in die Spalte Zu erledigen, und der Baumeister nimmt sie von dort.",
@@ -34,6 +41,8 @@
     "fromShort": "Aus „{{title}}\"",
     "hintWithBuilder": "Dein Hinweis ist beim Baumeister",
     "fix": "Behebung",
+    "waitsForKobble": "Wartet auf das neue Kobble",
+    "waitsForKobbleWhy": "Keine neue Karte startet, bis das neue Kobble läuft. Diese startet gleich danach.",
     "unfinished": "Übergabe nicht fertig",
     "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen.",
     "builtHere": "Dieser Computer",

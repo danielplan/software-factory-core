@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   CircleDashed,
   FlaskConical,
+  Hourglass,
   GitPullRequest,
   LoaderCircle,
   MessageCircle,
@@ -107,6 +108,15 @@ function Marks({
             className="size-3 flex-none"
           />
           {t("factory.card.hintWithBuilder")}
+        </span>
+      )}
+      {card.waitsForKobble && (
+        <span
+          title={t("factory.card.waitsForKobbleWhy")}
+          className="inline-flex items-center gap-1.5 rounded-md bg-wrong px-2 py-1 text-xs leading-snug font-medium text-wrong-foreground"
+        >
+          <Hourglass aria-hidden strokeWidth={2} className="size-3 flex-none" />
+          {t("factory.card.waitsForKobble")}
         </span>
       )}
       {card.unfinished && (
