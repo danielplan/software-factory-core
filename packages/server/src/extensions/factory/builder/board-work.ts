@@ -255,6 +255,7 @@ export class BoardWork {
     try {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
+      this.estimates = await estimatesOf(listed, this.options.cards);
       this.show(listed);
       if (this.on.chat || this.on.build) await this.work(listed);
       else await this.signs.watch(listed, (cards) => this.snapshot(cards));
@@ -298,7 +299,6 @@ export class BoardWork {
 
   private async work(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed);
-    this.estimates = estimatesOf(board);
     this.signs.note(board);
     this.notePullRequests(board);
     this.asking = askingOf(board);

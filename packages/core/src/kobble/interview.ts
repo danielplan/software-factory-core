@@ -2,10 +2,9 @@
 // a recording of a conversation, a video call, a document or pasted text.
 // Sieve reads what was said and makes one signal of each thing the person
 // asked, wished for or ran into. The interview stays on this computer with
-// the signals (signals/interviews/), and so does its file and transcript.
-
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+// the signals (signals/interviews/), and so does its file and transcript
+// (the file's keeping is in interview-files.ts: this file is read by the
+// page too, so it holds no file access).
 
 import { z } from "zod";
 
@@ -42,37 +41,3 @@ export const interviewSchema = z.strictObject({
   signals: z.array(fileId),
 });
 export type Interview = z.infer<typeof interviewSchema>;
-
-// Where an interview's uploaded file (a recording, a video, a document) is
-// kept on this computer, beside the signals: <kobble folder>/signals/
-// interviews/files/<id>/<name>.
-const FILE_NAME = /^\w[\w. -]*$/;
-const ID = /^I-\d{4,}$/;
-
-function fileOf(root: string, id: string, name: string): string | null {
-  if (!ID.test(id) || !FILE_NAME.test(name)) return null;
-  return join(root, "signals", "interviews", "files", id, name);
-}
-
-// Writes the file and says where; null when the name is not one it keeps.
-export function saveInterviewFile(
-  root: string,
-  id: string,
-  name: string,
-  bytes: Uint8Array,
-): string | null {
-  const file = fileOf(root, id, name);
-  if (!file) return null;
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, bytes);
-  return file;
-}
-
-export function interviewFile(
-  root: string,
-  id: string,
-  name: string,
-): string | null {
-  const file = fileOf(root, id, name);
-  return file && existsSync(file) ? file : null;
-}

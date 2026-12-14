@@ -80,7 +80,7 @@ export function SieveView({
       since.length
     : data.signals.length;
   return (
-    <div className="mx-auto w-full max-w-[712px]">
+    <div className="mx-auto w-full max-w-[712px] min-w-0">
       <SieveHead count={left} right={right} />
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />

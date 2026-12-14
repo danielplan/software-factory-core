@@ -295,3 +295,28 @@ test("a Planned card waits in To do until Let in takes its label off; then the b
   assert.equal(kept.get(3)?.stage, "review");
   work.switch("build", false);
 });
+
+test("a Planned card shows its estimate on the board, with the builder off", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      3,
+      {
+        title: "Big",
+        stage: "todo",
+        body: `${plan}\n\n**Estimate:** about 2.5–4.5 hours of building.`,
+        comments: [],
+        labels: [PLANNED_LABEL],
+      },
+    ],
+  ]);
+  const claude: Claude = {
+    run: () => Promise.resolve({ ok: true, text: "STATUS: done" }),
+    interrupt: () => false,
+  };
+  const { work } = staged(kept, claude, copy, []);
+  await work.refresh();
+  const card = work.view().cards.find((one) => one.number === 3);
+  assert.equal(card?.planned, true);
+  assert.equal(card.estimate, "2.5–4.5 hours");
+});

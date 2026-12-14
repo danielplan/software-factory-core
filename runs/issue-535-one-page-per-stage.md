@@ -83,8 +83,108 @@ done (every slice built and checked in tests; the pages were not looked at in a 
 
 ## Result
 
-See the pull request description (the last answer of the run).
+Checked in the running product (this copy's server and page, at a desktop
+width and at 390 px). There is no prototype for this card (`proto/X-20-a` is
+an unrelated one, as the plan says), so it was checked against the card's
+words and drawings. Sieve's and the interview's answers came from the demo
+project's own stand-ins.
+
+### What was built
+
+Signals is one list with chips per source (counts, tap to filter), Add, and
+Sieve's line; interviews (pasted text, a document, audio, video) are added in
+a popup and read into groups with a kind and an area; a row opens in place
+with Sieve's words, the quote and Hand off / Add to #N, Explore, Dismiss;
+Explorations lists open boards only; the Factory shows Planned above To do
+with Let in.
+
+### How to try it
+
+Signals → Add → paste some words of an interview → "Add and let Sieve read";
+open a group and Hand off, Explore or Dismiss it. Explorations: only open
+ones. Factory: a To do card labelled `factory: planned` shows under Planned
+with Let in.
+
+### Journeys
+
+1. **A person wants to open Signals and see what is waiting.** Steps: open
+   Signals. Happened: chips with counts (Backlog, Usage, In the app,
+   Mission), Add, Sieve's line, rows. First load was a **blank page** (see
+   fixed below); after that no console errors from the feature (the one
+   console error is a button inside a button in Sprocket's dock, not this
+   card's: see Noticed).
+   ![Signals](factory/runs/issue-535-signals.png)
+2. **A person wants to add an interview.** Steps: Add, paste text, "Add and
+   let Sieve read" (disabled while empty). Happened: "Pasted text · Sieve is
+   reading it…", then three signals under an Interview chip, then Sieve
+   sorted them into groups (the export one with kind Feedback, source
+   Interview).
+   ![Add popup](factory/runs/issue-535-add.png)
+   ![reading](factory/runs/issue-535-reading.png)
+   ![sorted](factory/runs/issue-535-sorted.png)
+3. **A person wants to decide a group.** Steps: open "People cannot find the
+   export" (Sieve's words, the quote, Add to #53), click Add to #53; click
+   Explore on the dark-look group; click Dismiss on the pick-up-points group.
+   Happened: each moved to Done with where it went (Added to #53,
+   Exploration X-6, Dismissed); Explore opened the exploration with "What we
+   heard"; the card text carries no name or words (the name is only in the
+   interview's own file).
+   ![open in place](factory/runs/issue-535-open.png)
+   ![after Add to #53](factory/runs/issue-535-added.png)
+   ![exploration started](factory/runs/issue-535-explore-started.png)
+   ![dismissed](factory/runs/issue-535-dismissed.png)
+4. **A person wants to see only what is being explored.** Steps: open
+   Explorations. Happened: one section, "Being explored", the cards as
+   today (board previews: no prototype in the demo); no Waiting or Later.
+   ![Explorations](factory/runs/issue-535-explorations.png)
+5. **A person wants to let planned work in.** Steps: (a Planned card made by
+   adding the label to a demo card, as no screen makes one without a
+   hand-off over the limit) Factory shows #48 under Planned above To do with
+   Let in; click Let in. Happened: the card joined To do as a plain card.
+   ![Planned](factory/runs/issue-535-planned.png)
+   ![after Let in](factory/runs/issue-535-let-in.png)
+6. **A person wants to use Signals on a phone.** Steps: 390 px wide, open
+   Signals and Add. Happened: see the first fix below; after it rows wrap,
+   quick actions are visible, the popup fits, no sideways scroll;
+   Explorations has no sideways scroll either.
+   ![phone, after the fix](factory/runs/issue-535-signals-phone-fixed.png)
+   ![Add on a phone](factory/runs/issue-535-add-phone.png)
+
+### Fixed while checking
+
+- **A blank page** (the whole dashboard): the page imported
+  `core/src/kobble/interview.ts`, which also held the file-keeping helpers
+  using `node:fs`; the browser refused it. The helpers moved into
+  `interview-files.ts` (same exports from the core).
+  ![blank](factory/runs/issue-535-blank.png)
+- **Sideways scroll on a phone**: long titles in Done made Signals' column
+  wider than the screen, cutting rows and hiding Add; `min-w-0` on the page's
+  column (`sieve-view.tsx`).
+  ![before](factory/runs/issue-535-signals-phone.png)
+- **A Planned card showed no estimate** unless the builder was on (and then
+  one reading late): the estimate was read only in the builder's work step,
+  after the page's cards were built. It is now read for Planned cards before
+  the cards are built (`estimatesOf` in `card-views.ts`), with a test
+  (`card-controls.test.ts`). Not seen in the browser: the demo server is not
+  restarted by my step, so only the test shows it.
+
+### Not checked
+
+- The estimate on a Planned card in the browser (above).
+- A recording (audio or video) through Whisper and ffmpeg: not installed on
+  the check's copy; the unit tests cover it with stand-ins.
+- The card picture of a prototype (the demo has no prototype running), the
+  "Dismissed, heard again" row and "nothing found in an interview" in the
+  browser; the tests cover them.
 
 ## Later
 
-(nothing yet)
+- The Add popup has no screenshot tile (the card's drawing lists one); the
+  builder noted it needs image reading.
+- A group made from an interview and a backlog item shows the first
+  signal's source only.
+
+## Noticed
+
+- Sprocket's dock puts a button inside a button (React hydration error on
+  every page: "<button> cannot be a descendant of <button>").

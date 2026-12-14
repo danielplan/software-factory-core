@@ -3,4 +3,5 @@
 
 export * from "./plan.ts";
 export * from "./drawing.ts";
+export * from "./interview-files.ts";
 export * from "./interview.ts";

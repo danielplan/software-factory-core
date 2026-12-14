@@ -5,11 +5,11 @@
 import type { CardView } from "../../../api.ts";
 import {
   type Card,
+  type Cards,
   estimateOf,
   isPlanned,
   marksOf,
 } from "../../../cards/cards.ts";
-import type { BoardCard } from "./decide.ts";
 import type { SeenPullRequests } from "./seen-pull-requests.ts";
 
 export function cardViewsOf(
@@ -35,12 +35,22 @@ export function cardViewsOf(
   );
 }
 
-// The estimate each Planned card carries in its text, by number.
-export function estimatesOf(board: BoardCard[]): Map<number, string> {
+// The estimate each Planned card carries in its text, by number: read for
+// these cards only, each time the board is read, so it shows with the
+// builder off too. A card whose text cannot be read has none shown.
+export async function estimatesOf(
+  listed: Card[],
+  cards: Cards,
+): Promise<Map<number, string>> {
   const found = new Map<number, string>();
-  for (const card of board) {
-    const estimate = isPlanned(card.labels) ? estimateOf(card.body) : null;
-    if (estimate) found.set(card.number, estimate);
-  }
+  await Promise.all(
+    listed
+      .filter((card) => isPlanned(card.labels))
+      .map(async (card) => {
+        const detail = await cards.show(card.number, card).catch(() => null);
+        const estimate = detail ? estimateOf(detail.body) : null;
+        if (estimate) found.set(card.number, estimate);
+      }),
+  );
   return found;
 }
