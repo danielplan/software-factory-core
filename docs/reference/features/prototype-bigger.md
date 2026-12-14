@@ -6,10 +6,17 @@
 
 ## What it does
 
-**Bigger** (on a running idea, next to **Open** and **On your phone**) opens the
-prototype in a panel over the board's part of the page, so the chat beside it
-stays in view and in use. "Prototype" and its name are on top; the panel is
-closed by its X or Escape (`prototype-stage.tsx`).
+**Bigger** is one of three small icon buttons in the top-right corner of a
+running prototype's picture (they show on hover, always on a touch screen):
+**Bigger**, **Open in a new tab** and **Start over**. Each has its words in a
+tooltip and as its label for a screen reader (`prototype-actions.tsx`). Bigger
+opens the prototype in a panel over the board's part of the page, so the chat
+beside it stays in view and in use. "Prototype" and its name are on top; the
+panel is closed by its X or Escape (`prototype-stage.tsx`). The panel's header
+has the same row without Bigger, which is bigger already: **Open in a new
+tab** and **Start over**. Starting over from the panel closes it, and the card
+shows its usual starting state. The box's bottom row keeps only **Pick this
+way** and **Show on your phone**.
 
 The prototype shows as it looks on a real device, never zoomed in:
 
@@ -34,10 +41,11 @@ fit, or a phone's 390 × 844 at half size), and so is **On your phone**.
 ## Where it lives
 
 `prototype-bigger.tsx` (the panel, the switch, the browser window and the
-device frame), `bigger-sizes.ts` (the sizes and how they are fitted, with
+device frame), `prototype-actions.tsx` (the icon row), `bigger-sizes.ts` (the sizes and how they are fitted, with
 `bigger-sizes.test.ts`), `prototype-screen.tsx` (the card's screen and the
 Bigger button), all under the dashboard's `extensions/explorations/board/`.
-Words: `explore.sizes` in the three languages.
+Words: `explore.sizes`, `explore.bigger`, `explore.openInTab` and
+`explore.startOver` in the three languages.
 
 ## Checked and not checked
 

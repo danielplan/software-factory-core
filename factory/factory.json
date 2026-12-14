@@ -17,6 +17,7 @@
   ],
   "prototype": {
     "start": "node \"$FACTORY_PROJECT/scripts/kobble-prototype.mjs\"",
+    "reset": "node \"$FACTORY_PROJECT/scripts/kobble-prototype.mjs\"",
     "demo": "examples/acme"
   },
   "design": [

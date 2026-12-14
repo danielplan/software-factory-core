@@ -26,6 +26,7 @@ import { companyOf } from "./company-of.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
+import { prototypeResetSaid } from "./prototype-reset.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -183,6 +184,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "The factory names its product's design pages (design in factory.json), found in the usual places",
     run: designPagesNamed,
+  },
+  {
+    version: "0.15.34",
+    about:
+      "A prototype can start over from fresh demo data: the factory names its reset command (prototype.reset in factory.json)",
+    run: prototypeResetSaid,
   },
 ];
 

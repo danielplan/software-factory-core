@@ -69,6 +69,10 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
     run,
     state,
     start: open && notes.reason === null ? tryStart : null,
+    startOver:
+      open && page.canStartOver
+        ? () => act("start-over", { key: thing.key })
+        : null,
     variants: whole.variants,
   });
   return (
@@ -151,6 +155,7 @@ function playOf(
       run: on.run,
       state: on.state,
       start: on.start,
+      startOver: on.startOver,
       pick,
       toPhone,
       acts,

@@ -327,6 +327,12 @@ export class ExplorationPrototypes {
     return this.startUp.open(exploration, key);
   }
 
+  // Start over: it stops and starts again with its data made again from the
+  // demo (the project's reset command); nothing else of it changes.
+  async startOver(exploration: string, key: string): Promise<VersionRun> {
+    return this.mode.startOver(exploration, key);
+  }
+
   // Where it runs, started and waited for (for a persona test).
   async address(exploration: string, key: string, persona?: string) {
     await this.open(exploration, key, persona);

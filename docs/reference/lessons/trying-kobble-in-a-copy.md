@@ -31,3 +31,9 @@
   process id. Keep: use it for a piece with few inputs, and say in the run
   that a real prototype was not tried
   ([card 484](../../../runs/issue-484-prototypes-in-a-device-frame.md)).
+- **A harness page's server can run past the command that starts it.**
+  Started as `(nohup vite … > log 2>&1 & echo $! > pid)` with a port of the
+  copy's own, it kept running for the browser calls that followed; it was
+  stopped with `kill $(cat pid)` and its files removed before the commit. Keep
+  the process id as soon as it starts
+  ([card 486](../../../runs/issue-486-start-over-and-icons.md)).

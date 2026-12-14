@@ -23,6 +23,7 @@ import {
   type Size,
   sizesFor,
 } from "./bigger-sizes";
+import { ScreenActions } from "./prototype-actions";
 import { PrototypePanel } from "./prototype-stage";
 import { Segment } from "./prototype-switches";
 import { BEZEL, FRAMES, frameClass, type ScreenKind } from "./screen-kind";
@@ -39,12 +40,14 @@ export function BiggerPanel({
   title,
   kind,
   note,
+  startOver,
   onClose,
 }: Readonly<{
   url: string;
   title: string;
   kind: ScreenKind;
   note?: ReactNode;
+  startOver: (() => unknown) | null;
   onClose: () => void;
 }>) {
   const [size, setSize] = useState<Size>(firstSize(kind));
@@ -53,7 +56,12 @@ export function BiggerPanel({
       title={title}
       note={note}
       onClose={onClose}
-      tools={<SizeSwitch sizes={sizesFor(kind)} size={size} onPick={setSize} />}
+      tools={
+        <>
+          <SizeSwitch sizes={sizesFor(kind)} size={size} onPick={setSize} />
+          <ScreenActions url={url} tone="header" onStartOver={startOver} />
+        </>
+      }
     >
       <Measured>
         {(room) =>
