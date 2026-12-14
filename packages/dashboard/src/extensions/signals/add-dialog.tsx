@@ -1,15 +1,12 @@
-// Prototype (made-up data): the Add popup on Signals. Two tabs: throw in
-// something (files, audio, pasted text) or choose sources from a ready-made
-// list. Anything outside the list is a factory card, not set up here.
+// Prototype (made-up data): the Add popup on Signals. Throw something in:
+// the kinds it takes are shown as tiles; drop files or paste text.
 
 import {
-  Check,
   FileAudio,
-  Inbox,
-  MessageSquareHeart,
-  SquarePlus,
-  FlaskConical,
-  RefreshCcw,
+  FileText,
+  Film,
+  Image,
+  MessageSquareText,
   Upload,
   X,
 } from "lucide-react";
@@ -23,61 +20,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-type Source = {
-  id: string;
-  name: string;
-  line: string;
-  icon: ReactNode;
-  tone: string;
-  on: boolean;
-};
-
-const READY: Source[] = [
-  {
-    id: "backlog",
-    name: "Code host issues",
-    line: "Open issues become signals",
-    icon: <Inbox />,
-    tone: "bg-[#8a91a3]/15 text-[#5f6678]",
-    on: true,
-  },
-  {
-    id: "app",
-    name: "Live app",
-    line: "Reports and errors from real use",
-    icon: <SquarePlus />,
-    tone: "bg-source-app/10 text-source-app",
-    on: true,
-  },
-  {
-    id: "board",
-    name: "Feedback board",
-    line: "Posts from your customers",
-    icon: <MessageSquareHeart />,
-    tone: "bg-[#8b8ff0]/12 text-[#6366d8]",
-    on: true,
-  },
-  {
-    id: "retro",
-    name: "Retrospectives",
-    line: "What the team learned after a build",
-    icon: <RefreshCcw />,
-    tone: "bg-[#0f7f8c]/10 text-[#0f7f8c]",
-    on: false,
-  },
-  {
-    id: "tests",
-    name: "Persona day tests",
-    line: "What the personas ran into",
-    icon: <FlaskConical />,
-    tone: "bg-source-test/10 text-source-test",
-    on: false,
-  },
-];
+const KINDS: { label: string; hint: string; icon: ReactNode; tone: string }[] =
+  [
+    {
+      label: "Interview",
+      hint: "mp3, m4a, wav",
+      icon: <FileAudio />,
+      tone: "bg-[#7a5af8]/12 text-[#6a47e0]",
+    },
+    {
+      label: "Video call",
+      hint: "mp4, mov",
+      icon: <Film />,
+      tone: "bg-[#e5484d]/10 text-[#e5484d]",
+    },
+    {
+      label: "Document",
+      hint: "PDF, Word, txt",
+      icon: <FileText />,
+      tone: "bg-[#3156d8]/10 text-[#3156d8]",
+    },
+    {
+      label: "Screenshot",
+      hint: "png, jpg",
+      icon: <Image />,
+      tone: "bg-[#1f9a6e]/10 text-[#1f9a6e]",
+    },
+    {
+      label: "Message",
+      hint: "chat, email, notes",
+      icon: <MessageSquareText />,
+      tone: "bg-[#e9a23b]/15 text-[#a8690f]",
+    },
+  ];
 
 export function AddDialog({
   open,
@@ -88,11 +66,9 @@ export function AddDialog({
   onClose: () => void;
   onAdd: (what: string) => void;
 }>) {
-  const [tab, setTab] = useState<"throw" | "sources">("throw");
   const [files, setFiles] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [over, setOver] = useState(false);
-  const [sources, setSources] = useState(READY);
   const pick = useRef<HTMLInputElement>(null);
   const take = (list: FileList | null) => {
     if (list)
@@ -100,9 +76,7 @@ export function AddDialog({
   };
   const ready = files.length > 0 || text.trim().length > 0;
   const go = () => {
-    onAdd(
-      files[0] ?? "Pasted notes",
-    );
+    onAdd(files[0] ?? "Pasted notes");
     setFiles([]);
     setText("");
     onClose();
@@ -115,163 +89,108 @@ export function AddDialog({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="max-w-[520px] gap-4">
+      <DialogContent className="max-w-[540px] gap-4">
         <DialogHeader>
-          <DialogTitle>Add to Signals</DialogTitle>
+          <DialogTitle>Throw something in</DialogTitle>
           <DialogDescription>
-            Sieve reads what you add and sorts it by request.
+            Sieve reads it and pulls out what people asked for.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex gap-1 rounded-lg bg-surface p-1 text-[13px] font-medium">
-          {(
-            [
-              ["throw", "Throw in"],
-              ["sources", "Sources"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setTab(id);
-              }}
-              className={cn(
-                "h-8 flex-1 rounded-md",
-                tab === id
-                  ? "bg-card shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {tab === "throw" ? (
-          <div className="grid gap-3">
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setOver(true);
-              }}
-              onDragLeave={() => {
-                setOver(false);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                setOver(false);
-                take(e.dataTransfer.files);
-              }}
-              className={cn(
-                "grid place-items-center gap-1 rounded-xl border-2 border-dashed border-border px-4 py-7 text-center",
-                over && "border-blue bg-picked",
-              )}
-            >
-              <span className="grid size-10 place-items-center rounded-full bg-wash text-wash-foreground">
-                <Upload className="size-5" />
-              </span>
-              <b className="text-[14px]">Drop an interview, notes or a document</b>
-              <span className="text-[12.5px] text-muted-foreground">
-                Audio, text, PDF or Word
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-1.5"
-                onClick={() => pick.current?.click()}
-              >
-                Choose files
-              </Button>
-              <input
-                ref={pick}
-                type="file"
-                multiple
-                hidden
-                onChange={(e) => {
-                  take(e.target.files);
-                }}
-              />
-            </div>
-
-            {files.map((f) => (
-              <div
-                key={f}
-                className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2 text-[13px]"
-              >
-                <FileAudio className="size-4 text-[#6a47e0]" />
-                <span className="flex-1 truncate">{f}</span>
-                <button
-                  type="button"
-                  aria-label="Remove"
-                  onClick={() => {
-                    setFiles((all) => all.filter((one) => one !== f));
-                  }}
-                >
-                  <X className="size-4 text-faint" />
-                </button>
-              </div>
-            ))}
-
-            <Textarea
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-              }}
-              placeholder="Or paste notes, a message or what a customer said"
-              className="min-h-[88px]"
-            />
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] text-muted-foreground">
-                Files stay on this computer.
-              </span>
-              <Button disabled={!ready} onClick={go}>
-                Add and let Sieve read
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-2">
-            {sources.map((s) => (
-              <label
-                key={s.id}
-                className="flex items-center gap-3 rounded-xl border border-border px-3.5 py-2.5"
-              >
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => {
+            setOver(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            take(e.dataTransfer.files);
+          }}
+          className={cn(
+            "grid gap-4 rounded-xl border-2 border-dashed border-border px-4 py-5 text-center",
+            over && "border-blue bg-picked",
+          )}
+        >
+          <div className="grid grid-cols-5 gap-2">
+            {KINDS.map((k) => (
+              <div key={k.label} className="grid justify-items-center gap-1">
                 <span
                   className={cn(
-                    "grid size-[34px] flex-none place-items-center rounded-full [&_svg]:size-[17px]",
-                    s.tone,
+                    "grid size-12 place-items-center rounded-2xl [&_svg]:size-6",
+                    k.tone,
                   )}
                 >
-                  {s.icon}
+                  {k.icon}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <b className="block text-[13.5px]">{s.name}</b>
-                  <span className="text-[12.5px] text-muted-foreground">
-                    {s.line}
-                  </span>
+                <b className="text-[12.5px]">{k.label}</b>
+                <span className="text-[11px] leading-tight text-muted-foreground">
+                  {k.hint}
                 </span>
-                {s.on && (
-                  <Check className="size-4 text-source-app" aria-hidden />
-                )}
-                <Switch
-                  checked={s.on}
-                  onCheckedChange={(on) => {
-                    setSources((all) =>
-                      all.map((one) =>
-                        one.id === s.id ? { ...one, on } : one,
-                      ),
-                    );
-                  }}
-                />
-              </label>
+              </div>
             ))}
-            <p className="m-1 text-[12px] text-muted-foreground">
-              Connected sources are brought in about every 30 minutes. Anything
-              else is a card for the factory.
-            </p>
           </div>
-        )}
+          <div className="grid justify-items-center gap-1.5">
+            <span className="flex items-center gap-1.5 text-[13.5px] font-medium">
+              <Upload className="size-4 text-muted-foreground" /> Drop them here
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => pick.current?.click()}
+            >
+              Choose files
+            </Button>
+            <input
+              ref={pick}
+              type="file"
+              multiple
+              hidden
+              onChange={(e) => {
+                take(e.target.files);
+              }}
+            />
+          </div>
+        </div>
+
+        {files.map((f) => (
+          <div
+            key={f}
+            className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2 text-[13px]"
+          >
+            <FileText className="size-4 text-muted-foreground" />
+            <span className="flex-1 truncate">{f}</span>
+            <button
+              type="button"
+              aria-label="Remove"
+              onClick={() => {
+                setFiles((all) => all.filter((one) => one !== f));
+              }}
+            >
+              <X className="size-4 text-faint" />
+            </button>
+          </div>
+        ))}
+
+        <Textarea
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+          }}
+          placeholder="Or paste a message, an email or what a customer said"
+          className="min-h-[80px]"
+        />
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] text-muted-foreground">
+            Files stay on this computer.
+          </span>
+          <Button disabled={!ready} onClick={go}>
+            Add and let Sieve read
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
