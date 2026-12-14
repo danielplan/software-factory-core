@@ -84,5 +84,5 @@
   Expert's Product step 1 asks where each piece's content comes from and
   whether it fits every business. When a prompt changes, ask where else the
   same wording is made (the guide, its tests, the docs page). Both guides are
-  held to their word counts (the prototype guide 476, the Expert 1,533), so a
+  held to their word counts (the prototype guide 480, the Expert 1,533), so a
   new rule replaces words ([card 497](../../../runs/issue-497-content-comes-from-where-it-is-made.md)).

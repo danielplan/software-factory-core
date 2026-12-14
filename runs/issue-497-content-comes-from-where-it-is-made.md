@@ -93,3 +93,12 @@ trims keep each rule, but the owner may want to look at them in the pull request
 Main's card #493 reworded the same bullets of the prototype guide. The merge keeps
 its `basedOn` wording and this card's rule; the guide was trimmed again to main's
 480 words (479 now), and the test's ceiling moved from 476 to 480 with it.
+
+## Refactor
+
+Reviewed the two guide edits, the two tests and the docs lines against the plan and
+the callers (the guides are read by Doodle's and the Expert's turn prompts; the
+tests pin their phrases and word counts). One fix: the lesson still named the
+prototype guide's old count (476); it says 480, as the test holds. Nothing else
+worth changing: no code, no new abstractions. Both guides stay at or under
+main's word counts.
