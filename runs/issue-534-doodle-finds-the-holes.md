@@ -128,3 +128,11 @@ check holds the file to):
 - The prototype's choice table (three tools with a cost row) is cramped in the
   board card: the option row and the Cost/Where rows do not line up. It is
   Doodle's drawing, not a product screen.
+
+## Knowledge base
+
+Decision 0085 and `explorations.md` were written in the build; a lesson on
+the guide's word limits is in `docs/reference/lessons/size-limits.md`. For the
+factory core: nothing company-specific here to suggest. Not seen: Doodle's
+real behaviour (needs a live exploration with a Claude key), so the new rules
+are tested by their wording only (uncertain until seen).
