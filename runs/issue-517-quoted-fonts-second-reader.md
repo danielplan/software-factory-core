@@ -51,3 +51,38 @@ asks). The checks near the change pass (18 tests, type check, lint).
 Later (optional): `LOOK_TOKENS_MOST` in core (`drawing.ts`) is exported but
 unused; `MOST_TOKENS` in `design-words.ts` says the same number (30) and
 could use it.
+
+## Result (feature check)
+
+Checked by a second reader, in a conversation of its own.
+
+**Could not test: the main flow (Doodle draws a sketch in a product whose
+fonts are quoted, and it shows on the board).** Doodle's draw tool is
+reached only through a Claude session the server starts for the talk, with a
+secret token only that session holds (`talks.ts`, `board-tools.ts`). The
+copy's demo product has no stand-in for Doodle's answer (the only stand-in,
+`KOBBLE_STAND_IN_BOARD`, is for the Factory board's paused cards), and no
+Claude key reaches this copy. I did not look for a way around that.
+
+What I did check:
+
+- The tests near the change: 18 of 18 pass (`drawable-look`, `design-words`,
+  `drawn-look`, `product-look`). They cover both readers, the last gate
+  (`drawnLikeTheProduct`) and Kobble's own dashboard theme → look → a drawing
+  the board's schema takes.
+- The diff against the card: one gate in core (`drawableLookValue`,
+  `drawableLook`) used by `tokensIn`, `lookOf` and `drawnLikeTheProduct`; no
+  second copy of the rule is left. It matches the card's plan.
+- The screens around it, in the running copy: Home and an exploration
+  (X-1) open and show the board, Doodle's panel and the chat. No failed
+  requests (all `/api` calls 200).
+  ![an exploration open](factory/runs/issue-517-exploration-open.png)
+
+Console: one error on every page load, a hydration warning
+("`<button>` cannot be a descendant of `<button>`" in the Sprocket bar's
+`SprocketAsk`). It is not from this change (nothing in the diff touches the
+page).
+
+What would make it testable: a stand-in the server declares for Doodle's
+tools (a scripted answer that calls the draw tool with a quoted font), or
+the owner trying it live in X-18 at :4330.
