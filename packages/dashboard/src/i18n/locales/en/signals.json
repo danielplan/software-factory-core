@@ -59,13 +59,11 @@
     "failed": "Sieve could not go through them",
     "kind": {
       "handoff": "Hand off",
-      "explore": "Explore first",
-      "later": "Later"
+      "explore": "Explore first"
     },
     "menu": {
       "handoff": "Hand off",
       "explore": "Explore",
-      "later": "Keep for later",
       "dismiss": "Dismiss"
     },
     "more": "Something else",
@@ -77,7 +75,6 @@
     "hasPlan": "{{why}} Bolt has a plan.",
     "planReady": "Bolt has a plan.",
     "planning": "Bolt is planning it…",
-    "keptLater": "You kept it for later.",
     "test": "{{name}}'s test",
     "quoteStep": "{{type}} · step {{number}}",
     "done": "Done",
@@ -113,7 +110,23 @@
     },
     "plusNew_one": "+{{count}} new",
     "plusNew_other": "+{{count}} new",
-    "withPlans": "The ones to hand off have a plan from Bolt."
+    "withPlans": "The ones to hand off have a plan from Bolt.",
+    "groupType": {
+      "bug": "Bug",
+      "wish": "Wish",
+      "feedback": "Feedback"
+    },
+    "said_one": "{{count}} signal",
+    "said_other": "{{count}} signals",
+    "again": "Dismissed on {{when}} · heard again from {{count}} people",
+    "yes": "Yes",
+    "no": "No",
+    "proposal": {
+      "merge": "Merge with another thing?",
+      "split_one": "Split {{count}} signal off?",
+      "split_other": "Split {{count}} signals off?",
+      "rename": "Rename it to “{{title}}”?"
+    }
   },
   "fixPlan": {
     "title": "Fix this",
@@ -136,5 +149,27 @@
     "title": "How to reproduce ({{n}} moments recorded)",
     "copy": "Copy as JSON",
     "copied": "Copied"
+  },
+  "add": {
+    "button": "Add",
+    "title": "Add something for Sieve to read",
+    "about": "This only throws things in. Sieve reads what is said and finds the separate things people asked for. It stays on this computer.",
+    "tiles": {
+      "audio": "Interview audio",
+      "video": "Video call",
+      "document": "Document",
+      "message": "Message"
+    },
+    "pickFile": "Choose a file",
+    "drop": "Drop a file here, or paste text below.",
+    "paste": "Paste what was said or written",
+    "remove": "Remove",
+    "go": "Add and let Sieve read"
+  },
+  "interview": {
+    "waiting": "Waiting its turn…",
+    "transcribing": "Being transcribed on this computer…",
+    "reading": "Sieve is reading it…",
+    "failed": "It could not be read."
   }
 }

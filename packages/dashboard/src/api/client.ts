@@ -25,7 +25,12 @@ export type { Light, PartView } from "./schemas/parts.ts";
 export type { KitView, ProductView } from "./schemas/products.ts";
 export type { FactoryState, State } from "./schemas/state.ts";
 export type { Board, CardView, StageMap, WorkView } from "./schemas/work.ts";
-export type { SignalRow, SignalsView, SyncView } from "./schemas/signals.ts";
+export type {
+  InterviewView,
+  SignalRow,
+  SignalsView,
+  SyncView,
+} from "./schemas/signals.ts";
 export type {
   PersonaPage as KobblePersonaPage,
   PersonaRow,

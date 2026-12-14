@@ -61,13 +61,11 @@
     "failed": "Sieve non è riuscito a esaminarli",
     "kind": {
       "handoff": "Da affidare",
-      "explore": "Prima da esplorare",
-      "later": "Più tardi"
+      "explore": "Prima da esplorare"
     },
     "menu": {
       "handoff": "Affida",
       "explore": "Esplora",
-      "later": "Tieni per dopo",
       "dismiss": "Scarta"
     },
     "more": "Altro",
@@ -79,7 +77,6 @@
     "hasPlan": "{{why}} Bolt ha un piano.",
     "planReady": "Bolt ha un piano.",
     "planning": "Bolt lo sta pianificando…",
-    "keptLater": "L'hai tenuto per dopo.",
     "test": "Il test di {{name}}",
     "quoteStep": "{{type}} · passo {{number}}",
     "done": "Fatto",
@@ -121,7 +118,25 @@
     "addedInto_many": "{{count}} a",
     "addedNew_many": "{{count}} come cose nuove",
     "plusNew_many": "+{{count}} nuovi",
-    "withPlans": "Quelle da affidare hanno un piano di Bolt."
+    "withPlans": "Quelle da affidare hanno un piano di Bolt.",
+    "groupType": {
+      "bug": "Errore",
+      "wish": "Desiderio",
+      "feedback": "Parere"
+    },
+    "said_one": "{{count}} segnalazione",
+    "said_other": "{{count}} segnalazioni",
+    "again": "Scartata il {{when}} · sentita di nuovo da {{count}} persone",
+    "yes": "Sì",
+    "no": "No",
+    "proposal": {
+      "merge": "Unire con un’altra cosa?",
+      "split_one": "Separare {{count}} segnalazione?",
+      "split_other": "Separare {{count}} segnalazioni?",
+      "rename": "Rinominarla “{{title}}”?",
+      "split_many": "Separare {{count}} segnalazioni?"
+    },
+    "said_many": "{{count}} segnalazioni"
   },
   "fixPlan": {
     "title": "Sistema questo",
@@ -144,5 +159,27 @@
     "title": "Come riprodurlo ({{n}} momenti registrati)",
     "copy": "Copia come JSON",
     "copied": "Copiato"
+  },
+  "add": {
+    "button": "Aggiungi",
+    "title": "Aggiungi qualcosa da far leggere a Sieve",
+    "about": "Qui si butta dentro e basta. Sieve legge quello che si dice e trova le richieste separate. Resta su questo computer.",
+    "tiles": {
+      "audio": "Audio di un’intervista",
+      "video": "Videochiamata",
+      "document": "Documento",
+      "message": "Messaggio"
+    },
+    "pickFile": "Scegli un file",
+    "drop": "Trascina qui un file, o incolla il testo qui sotto.",
+    "paste": "Incolla quello che è stato detto o scritto",
+    "remove": "Togli",
+    "go": "Aggiungi e lascia leggere a Sieve"
+  },
+  "interview": {
+    "waiting": "Aspetta il suo turno…",
+    "transcribing": "Si trascrive su questo computer…",
+    "reading": "Sieve la sta leggendo…",
+    "failed": "Non si è riusciti a leggerla."
   }
 }

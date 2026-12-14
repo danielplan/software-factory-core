@@ -59,13 +59,11 @@
     "failed": "Sieve konnte sie nicht durchgehen",
     "kind": {
       "handoff": "Übergeben",
-      "explore": "Erst erkunden",
-      "later": "Später"
+      "explore": "Erst erkunden"
     },
     "menu": {
       "handoff": "Übergeben",
       "explore": "Erkunden",
-      "later": "Für später behalten",
       "dismiss": "Verwerfen"
     },
     "more": "Etwas anderes",
@@ -77,7 +75,6 @@
     "hasPlan": "{{why}} Bolt hat einen Plan.",
     "planReady": "Bolt hat einen Plan.",
     "planning": "Bolt plant es…",
-    "keptLater": "Du hast es für später behalten.",
     "test": "Test von {{name}}",
     "quoteStep": "{{type}} · Schritt {{number}}",
     "done": "Erledigt",
@@ -113,7 +110,23 @@
     },
     "plusNew_one": "+{{count}} neu",
     "plusNew_other": "+{{count}} neu",
-    "withPlans": "Was übergeben werden kann, hat einen Plan von Bolt."
+    "withPlans": "Was übergeben werden kann, hat einen Plan von Bolt.",
+    "groupType": {
+      "bug": "Fehler",
+      "wish": "Wunsch",
+      "feedback": "Feedback"
+    },
+    "said_one": "{{count}} Signal",
+    "said_other": "{{count}} Signale",
+    "again": "Verworfen am {{when}} · erneut gehört von {{count}} Personen",
+    "yes": "Ja",
+    "no": "Nein",
+    "proposal": {
+      "merge": "Mit etwas anderem zusammenlegen?",
+      "split_one": "{{count}} Signal abtrennen?",
+      "split_other": "{{count}} Signale abtrennen?",
+      "rename": "Umbenennen in „{{title}}“?"
+    }
   },
   "fixPlan": {
     "title": "Das beheben",
@@ -136,5 +149,27 @@
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",
     "copy": "Als JSON kopieren",
     "copied": "Kopiert"
+  },
+  "add": {
+    "button": "Hinzufügen",
+    "title": "Etwas für Sieve zum Lesen hinzufügen",
+    "about": "Hier wirft man nur etwas hinein. Sieve liest, was gesagt wird, und findet die einzelnen Wünsche. Es bleibt auf diesem Computer.",
+    "tiles": {
+      "audio": "Interview-Audio",
+      "video": "Videoanruf",
+      "document": "Dokument",
+      "message": "Nachricht"
+    },
+    "pickFile": "Datei wählen",
+    "drop": "Datei hierher ziehen oder unten Text einfügen.",
+    "paste": "Einfügen, was gesagt oder geschrieben wurde",
+    "remove": "Entfernen",
+    "go": "Hinzufügen und von Sieve lesen lassen"
+  },
+  "interview": {
+    "waiting": "Wartet auf seine Reihe…",
+    "transcribing": "Wird auf diesem Computer abgeschrieben…",
+    "reading": "Sieve liest es…",
+    "failed": "Es konnte nicht gelesen werden."
   }
 }

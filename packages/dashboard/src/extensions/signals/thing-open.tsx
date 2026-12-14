@@ -1,0 +1,156 @@
+// A thing opened in place: what was said (the quotes), what Sieve proposes
+// (merge, split or rename, each with Yes and No: nothing changes until the
+// team says Yes), and the things to do with it: Hand off (or Add to #N),
+// Explore, Dismiss.
+
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
+import type { SignalRow } from "@/api/client";
+import type { SortGroup } from "@/api/schemas/signals";
+import { issueWords } from "@/lib/signals-view";
+
+import { BacklogFrom, PillButton } from "./sieve-bits";
+import { ThingMenu } from "./sieve-menu";
+import { useThingAct } from "./use-thing-act";
+
+// The thing's one line, by its kind and where Bolt's plan is.
+export function whyOf(
+  group: SortGroup,
+  planning: boolean,
+  t: TFunction,
+): string {
+  if (group.kind === "explore")
+    return group.moved
+      ? group.why
+      : t("signals.sieve.toDecide", { question: group.why });
+  if (group.card !== null)
+    return t("signals.sieve.plannedThere", { why: group.why });
+  if (planning) return t("signals.sieve.planning");
+  if (!group.plan) return group.why;
+  return group.moved
+    ? t("signals.sieve.planReady")
+    : t("signals.sieve.hasPlan", { why: group.why });
+}
+
+// The one button: Hand off, Add to #N (the open card it is the same as), or
+// Explore.
+export function buttonWords(group: SortGroup, t: TFunction): string {
+  if (group.kind !== "handoff") return t("signals.sieve.explore");
+  return group.card === null
+    ? t("signals.sieve.handOff")
+    : t("signals.sieve.addTo", { number: group.card });
+}
+
+export function ThingOpen({
+  group,
+  signals,
+  planning,
+  onSaid,
+}: Readonly<{
+  group: SortGroup;
+  signals: SignalRow[];
+  planning: boolean;
+  onSaid: (said: string) => void;
+}>) {
+  const t = useTranslation().t;
+  const { busy, act, pick, answer } = useThingAct(group, onSaid);
+  return (
+    <div className="border-t border-line-soft px-5 pt-3 pb-4">
+      <p className="m-0 text-[13.5px] text-muted-foreground">
+        {whyOf(group, planning, t)}
+      </p>
+      <Quotes signals={signals} fresh={group.fresh} />
+      {group.proposals.map((one) => (
+        <div
+          key={one.id}
+          className="mt-3 flex flex-wrap items-center gap-2.5 rounded-[12px] bg-wash px-[14px] py-2.5 text-[13.5px]"
+        >
+          <span className="min-w-0 flex-1">
+            <b className="font-semibold">
+              {t(`signals.sieve.proposal.${one.act}`, {
+                title: one.title ?? "",
+                count: one.signals.length,
+              })}
+            </b>{" "}
+            <span className="text-muted-foreground">{one.why}</span>
+          </span>
+          <PillButton
+            dark
+            disabled={busy}
+            onClick={() => {
+              answer(one.id, true);
+            }}
+          >
+            {t("signals.sieve.yes")}
+          </PillButton>
+          <PillButton
+            dark={false}
+            disabled={busy}
+            onClick={() => {
+              answer(one.id, false);
+            }}
+          >
+            {t("signals.sieve.no")}
+          </PillButton>
+        </div>
+      ))}
+      <div className="mt-[14px] flex items-center gap-2">
+        <span className="relative ml-auto flex items-center gap-1.5">
+          <ThingMenu kind={group.kind} disabled={busy} onPick={pick} />
+          <PillButton
+            dark
+            busy={busy}
+            disabled={busy || planning}
+            onClick={() => {
+              act(group.kind);
+            }}
+          >
+            {buttonWords(group, t)}
+          </PillButton>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Quotes({
+  signals,
+  fresh,
+}: Readonly<{ signals: SignalRow[]; fresh: string[] }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="mt-3 rounded-[12px] bg-surface px-[14px] py-1">
+      {signals.map((signal) => (
+        <div
+          key={signal.id}
+          className="flex gap-2.5 py-2.5 [&+&]:border-t [&+&]:border-[#eceef4]"
+        >
+          <span className="flex-1 text-[13.5px] leading-[1.45] text-[#3a4050]">
+            “{issueWords(signal)?.title ?? signal.text}”
+            <span className="mt-0.5 block text-[12px] text-faint">
+              {signal.issue && (
+                <>
+                  <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
+                  {" · "}
+                </>
+              )}
+              {signal.step
+                ? t("signals.sieve.quoteStep", {
+                    type: t(`signals.sieve.types.${signal.type}`),
+                    number: signal.step.number,
+                  })
+                : t(`signals.sieve.types.${signal.type}`)}
+              {fresh.includes(signal.id) && (
+                <span className="font-medium text-blue">
+                  {" · "}
+                  {t("signals.sieve.quoteNew")}
+                </span>
+              )}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
