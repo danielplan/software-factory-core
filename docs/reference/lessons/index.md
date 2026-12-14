@@ -24,5 +24,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   own that are not notes, what the board read keeps in its cache.
 - [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
   tools, not the guide; a drawing is untrusted code.
+- [Ways on the board](ways-on-the-board.md): the board places the ways,
+  a picked way is no longer one of them, old boards are still read, the
+  guide's length.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page, starting it for a look, what the demo lacks.

@@ -161,3 +161,15 @@ text was read against the plan and matches it.
   tiny there (the page's layout, not this card).
 - The console shows a nested-button warning in Sprocket's dock on every page
   (a button inside a button): not from this card.
+
+## Record learnings
+
+New lessons page `docs/reference/lessons/ways-on-the-board.md` (the board
+places the ways; a picked way is skipped by every count of ways; old boards are
+still read; the guide's length and pinned phrases) and one lesson on
+`trying-kobble-in-a-copy.md` (row or column by the window's width; the
+exploration's address). Decision 0082 and the feature pages were written with
+the build.
+
+Suggestion for the factory core: none; this is all about Kobble's own
+explorations.
