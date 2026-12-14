@@ -26,8 +26,9 @@ keeps it.
 
 `npm run acme` starts Kobble on it (a fresh project made from it, next to the
 copy; the builder is off, so nothing builds its made-up cards unless the owner
-switches it on). Orders needs its own packages and a database to start; only
-the Shop is started in the tests.
+switches it on). On the System page Orders starts with no Docker and no
+database: its `start` is `orders/pretend-orders.mjs`, which answers `/health`
+and the made-up world's tables, so the Shop behind it starts too.
 
 ## How it is made and checked
 
@@ -61,7 +62,7 @@ the tool's shape, marked `"origin": "shape"`, until a real one replaces it.
 
 ## What was checked, and what not
 
-Checked by tests: everything above, and the Shop's start (it installs its
-packages from the kit's lock file, so it is skipped, and said so, where
-packages cannot be installed). Not checked: Orders' start (it needs packages
-and a database), the builder in the environment.
+Checked by tests: everything above, Orders' start (the launcher, as the System
+page does, with its packages step left out), and the Shop's start (it installs
+its packages from the kit's lock file, so it is skipped, and said so, where
+packages cannot be installed). Not checked: the builder in the environment.

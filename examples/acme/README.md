@@ -16,7 +16,8 @@ the demo of its prototype setup, which the tests that cross parts run in.
   quoted fonts, the Orders' made-up world); the rest of each is its kit's
   starter, laid under them when the environment is made
   (`packages/server/src/environment/`), so they follow the kits. A file here
-  that copies one of the starter's fails the tests.
+  that copies one of the starter's fails the tests. Orders starts with
+  `pretend-orders.mjs` (no Docker, no database), so System can start it.
 - `prototype-start.mjs` starts the Shop's live prototype.
 - `live-export.json` is a made-up export of the live shop, to try the Signals
   page without a live app (see [the live export](../../docs/reference/live-export.md)).

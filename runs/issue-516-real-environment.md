@@ -121,3 +121,12 @@ Not checked: Testing, Releases and Personas pages (not named by the card); the D
 
 - Stop all and a part's Stop do nothing while the start is still waiting for the part to answer (launcher).
 - The nested `<button>` console error in the Sprocket dock's face.
+
+## Back from the check: Orders did not start
+
+Orders' `start` was the kit's real one, which waits for Postgres. Acme's
+`orders/product.json` now starts `pretend-orders.mjs` (`/health` and the world's
+tables, no packages, no database), so Orders reaches Running and the Shop's wait
+ends. `environment-orders.test.ts` starts it with the real launcher and the
+part the kit makes of the product; it fails with the old command (checked).
+The packages step (npm install in orders) is left out of that test (network).
