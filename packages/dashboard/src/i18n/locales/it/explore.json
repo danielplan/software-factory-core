@@ -108,6 +108,13 @@
   "prototype": "Prototipo",
   "prototypePanel": "Prototipo: {{title}}",
   "closePrototype": "Chiudi il prototipo",
+  "sizes": {
+    "label": "Dimensione dello schermo",
+    "phone": "Telefono",
+    "tablet": "Tablet",
+    "laptop": "Portatile",
+    "desktop": "Desktop"
+  },
   "board": {
     "label": "La lavagna dell'esplorazione",
     "remove": "Toglila",

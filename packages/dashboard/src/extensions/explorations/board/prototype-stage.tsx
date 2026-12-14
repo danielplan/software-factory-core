@@ -10,7 +10,6 @@ import {
   useContext,
   useEffect,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -32,37 +31,19 @@ export function PrototypeStage({
   );
 }
 
-// The stage's height, and again when it changes (the window's without one).
-export function useStageHeight(): number {
-  const stage = useContext(Stage);
-  return useSyncExternalStore(
-    (changed) => {
-      if (!stage) {
-        window.addEventListener("resize", changed);
-        return () => {
-          window.removeEventListener("resize", changed);
-        };
-      }
-      const watch = new ResizeObserver(changed);
-      watch.observe(stage);
-      return () => {
-        watch.disconnect();
-      };
-    },
-    () => stage?.clientHeight ?? window.innerHeight,
-  );
-}
-
 // A prototype over the board: "Prototype" and its name on top, closed by
 // its X or Escape.
 export function PrototypePanel({
   title,
   note,
+  tools,
   onClose,
   children,
 }: Readonly<{
   title: string;
   note?: ReactNode;
+  // Controls beside the close button (Bigger's size switch).
+  tools?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }>) {
@@ -91,14 +72,17 @@ export function PrototypePanel({
         </span>
         <span className="min-w-0 truncate font-semibold">{title}</span>
         {note}
-        <button
-          type="button"
-          aria-label={t("explore.closePrototype")}
-          onClick={onClose}
-          className="ml-auto inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <X aria-hidden className="size-4" />
-        </button>
+        <div className="ml-auto flex items-center gap-2">
+          {tools}
+          <button
+            type="button"
+            aria-label={t("explore.closePrototype")}
+            onClick={onClose}
+            className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        </div>
       </header>
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {children}
