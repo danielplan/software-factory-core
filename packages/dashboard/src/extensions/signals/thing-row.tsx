@@ -98,7 +98,7 @@ export function ThingRow({
   const [open, setOpen] = useState(false);
   const [first] = signals;
   const { busy, act } = useThingAct(group, onSaid);
-  const handOff = group.kind === "handoff" ? "handoff" : "explore";
+  const ready = group.kind === "handoff" && group.plan !== null;
   return (
     <article
       aria-label={group.title}
@@ -122,7 +122,7 @@ export function ThingRow({
             ) : (
               <span className="block size-[30px]" />
             )}
-            {group.kind === "handoff" && (
+            {ready && (
               <span
                 title={t("signals.sieve.ready")}
                 className="absolute -right-1 -bottom-1 grid size-[15px] place-items-center rounded-full bg-source-app text-white ring-2 ring-panel"
@@ -134,7 +134,7 @@ export function ThingRow({
           <ThingWords group={group} first={first} count={signals.length} />
         </button>
         <span className="flex items-center gap-1.5">
-          {group.kind === "handoff" && (
+          {ready && (
             <QuickAct
               label={buttonWords(group, t)}
               icon="handoff"

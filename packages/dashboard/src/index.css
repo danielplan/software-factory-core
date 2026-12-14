@@ -271,10 +271,6 @@
       transform: translateX(24px);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    --animate-thing-out: none;
-    --animate-thing-in: none;
-  }
   /* The three dots while Sieve reads. */
   --animate-reading: reading 1s infinite;
   @keyframes reading {

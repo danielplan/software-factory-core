@@ -35,7 +35,10 @@ export function Things({
     (group) => source === null || fromSource(group, byId, source),
   );
   const ready = shown.filter(
-    (group) => group.kind === "handoff" && !sorting.planning.includes(group.id),
+    (group) =>
+      group.kind === "handoff" &&
+      group.plan !== null &&
+      !sorting.planning.includes(group.id),
   );
   const handAll = () => {
     setAll(true);
