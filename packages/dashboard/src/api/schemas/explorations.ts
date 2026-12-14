@@ -73,6 +73,11 @@ const explorationRowSchema = z.object({
     }),
   ),
   links: z.array(z.object({ from: z.string(), to: z.string() })),
+  // The live picture of its prototype, when one was taken.
+  picture: z
+    .object({ name: z.string(), at: z.string() })
+    .nullable()
+    .default(null),
   line: z.string().nullable(),
   busy: z.string().nullable(),
   making: z

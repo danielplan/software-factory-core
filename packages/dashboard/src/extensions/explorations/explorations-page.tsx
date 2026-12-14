@@ -122,6 +122,7 @@ function exampleOf(e: TFunction): ExplorationRow {
         label: e("explore.example.b"),
       },
     ],
+    picture: null,
     links: [
       { from: "idea", to: "choice" },
       { from: "choice", to: "a" },

@@ -313,5 +313,7 @@
     "onBoard_many": "Doodle ha disegnato {{count}} cose da guardare",
     "onBoard_other": "Doodle ha disegnato {{count}} cose da guardare",
     "waiting": "Doodle ti aspetta"
-  }
+  },
+  "livePicture": "Immagine dal vivo del prototipo",
+  "prototypeUpdated": "Prototipo · aggiornato {{when}}"
 }

@@ -26,6 +26,7 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
+import { type CardPicture, cardPicture } from "./card-picture.ts";
 import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
 
 const specOf = (card: PlanCard | null, board: Board) =>
@@ -44,6 +45,9 @@ export type ExplorationRow = Pick<
   // own words, whether it is agreed, and the arrows.
   things: { id: string; kind: Thing["kind"]; agreed: boolean; label: string }[];
   links: { from: string; to: string }[];
+  // The live picture of its prototype (card-picture.ts), instead of the
+  // board's preview; none while there is no prototype picture.
+  picture: CardPicture | null;
   // What is next, in one line from the kobold; none when it has nothing.
   line: string | null;
   // What the kobold is busy with here right now (making a prototype,
@@ -174,6 +178,7 @@ export function explorationsView(
           label: labelOf(thing, exploration.idea),
         })),
       links: board.links.map(({ from, to }) => ({ from, to })),
+      picture: cardPicture(store.root, exploration.id, board),
       line:
         exploration.status === "exploring"
           ? lineOf(board, talk(exploration.id))

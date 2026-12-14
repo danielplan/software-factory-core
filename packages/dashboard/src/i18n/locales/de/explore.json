@@ -309,5 +309,7 @@
     "onBoard_one": "Doodle hat etwas zum Ansehen gezeichnet",
     "onBoard_other": "Doodle hat {{count}} Dinge zum Ansehen gezeichnet",
     "waiting": "Doodle wartet auf dich"
-  }
+  },
+  "livePicture": "Live-Bild des Prototyps",
+  "prototypeUpdated": "Prototyp · aktualisiert {{when}}"
 }

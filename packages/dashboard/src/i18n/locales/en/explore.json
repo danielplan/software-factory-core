@@ -309,5 +309,7 @@
     "onBoard_one": "Doodle drew something to look at",
     "onBoard_other": "Doodle drew {{count}} things to look at",
     "waiting": "Doodle is waiting for you"
-  }
+  },
+  "livePicture": "Live picture of the prototype",
+  "prototypeUpdated": "Prototype · updated {{when}}"
 }
