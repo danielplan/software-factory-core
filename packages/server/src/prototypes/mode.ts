@@ -36,7 +36,7 @@ import {
   versionWorkspace,
 } from "./copies.ts";
 
-export type { RunState, VersionRun } from "./version-run.ts";
+export type { VersionRun } from "./version-run.ts";
 
 // How long a start command Doodle's build proposes has to come up.
 const TRIAL_WITHIN_MS = 3 * 60_000;
