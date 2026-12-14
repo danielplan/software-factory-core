@@ -19,7 +19,7 @@ const POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
 const BASE = `
-html,body{margin:0}
+html,body{margin:0;overflow:hidden}
 body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:anywhere}
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
@@ -47,6 +47,13 @@ export function frameDocument(
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>:root{${tokens}}${BASE}</style></head><body>${html}</body></html>`;
+}
+
+// How much a sketch is scaled to fit its frame's width: one wider than the
+// frame shrinks to it (a sketch never scrolls), one that fits stays as drawn.
+export function fitScale(contentWidth: number, frameWidth: number): number {
+  if (contentWidth <= 0 || frameWidth <= 0) return 1;
+  return Math.min(1, frameWidth / contentWidth);
 }
 
 // The tags of the html, each from its < to its >.

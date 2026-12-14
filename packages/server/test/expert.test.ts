@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
-import type { Said } from "@software-factory/core";
+import type { KobbleStore, Said } from "@software-factory/core";
 
 import {
   lastJson,
@@ -9,7 +12,11 @@ import {
   pointProblem,
   readAnswer,
 } from "../src/extensions/explorations/expert-prompt.ts";
+import type { Talk } from "../src/coach/talk.ts";
+import { ExpertInChat } from "../src/extensions/explorations/expert.ts";
+import { inEnvironment } from "./environment.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { pretendClaude } from "./pretend-claude.ts";
 
 // The Expert in the exploration's chat: it jumps in only at the moments
 // that matter, with at most one point resting on a rule from its
@@ -288,6 +295,101 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
     assert.match(again?.prompt ?? "", /Say the same point again/);
     const [look, shorter] = factory.seen.slice(-2).map((one) => one.session);
     assert.deepEqual(shorter, { id: look?.id, resume: true });
+  } finally {
+    await factory.close();
+  }
+});
+
+test('handing off starts no Expert look: no "Expert is thinking…" on a plan that is a card already', async () => {
+  const pretend = pretendClaude([]);
+  const env = await inEnvironment(pretend.claude);
+  try {
+    const handed = await env.press("/api/kobble/explorations/hand-off", {
+      id: "X-1",
+    });
+    assert.equal(handed.status, 200, JSON.stringify(handed.body));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(
+      pretend.seen.some((run) => /Exploration X-1/.test(run.prompt)),
+      false,
+    );
+    const page = await env.read<{ expert: { thinking: boolean } }>(
+      "/api/kobble/exploration?id=X-1",
+    );
+    assert.equal(page.expert.thinking, false);
+  } finally {
+    await env.close();
+  }
+});
+
+test("a look that waited for Doodle does not start once the exploration left exploring", async () => {
+  const root = mkdtempSync(join(tmpdir(), "expert-closed-"));
+  let status = "exploring";
+  let working = true;
+  const asked: string[] = [];
+  const talk = {
+    get working() {
+      return working;
+    },
+    messages: [],
+    after: [],
+  };
+  const expert = new ExpertInChat({
+    claude: {
+      run: (options: { prompt: string }) => {
+        asked.push(options.prompt);
+        return Promise.resolve({ ok: false, text: "" });
+      },
+    },
+    project: root,
+    root,
+    store: () => ({ root, get: () => ({ status }) }) as unknown as KobbleStore,
+    talk: () => talk as unknown as Talk,
+    onChange: () => undefined,
+  });
+  try {
+    expert.moment("X-1", { kind: "choice", choice: "choice-1" }, "choice-1");
+    // Doodle is still answering: nothing looks yet.
+    assert.equal(expert.thinking("X-1"), false);
+    status = "handed-off";
+    working = false;
+    expert.quiet("X-1");
+    assert.equal(expert.thinking("X-1"), false);
+    assert.deepEqual(asked, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a point that arrives after the exploration left exploring is dropped", async () => {
+  const factory = await explorationsFactory(
+    [
+      changeTurn(true),
+      {
+        // The look is under way when the team hands the plan off.
+        calls: () => {
+          const now = factory.store.get("explorations", "X-1");
+          if (now)
+            factory.store.put("explorations", { ...now, status: "handed-off" });
+          return [];
+        },
+        reply: POINT,
+      },
+    ],
+    undefined,
+    true,
+  );
+  try {
+    await factory.press("/say", { id: "X-1", text: "Show a week" });
+    await until(
+      async () => factory.seen.length,
+      (seen) => seen === 2,
+    );
+    const page = await until(
+      () => factory.page("X-1"),
+      (now) => !now.expert.thinking,
+    );
+    assert.deepEqual(experts(page.talk.messages), []);
   } finally {
     await factory.close();
   }

@@ -27,3 +27,12 @@
 - **The Expert has no turn to steer.** What the person writes in an
   exploration's chat goes to Doodle; the Expert answers after it. A card
   that says "steer the Expert" means the group chat, which the same code shows.
+- **The Expert's look waits, so it asks again when it starts.** A look queues
+  until Doodle's turn ends, and a point is posted after a minute or two; the
+  exploration may be handed off meanwhile, and the chat then showed
+  "Expert is thinking…" on a plan that was already a card. The status
+  "exploring" is checked when the moment is triggered, when the look starts
+  and before its point is posted (`ExpertInChat.exploring`), and handing off
+  is no moment at all. To test the last check, flip the status from the
+  pretend Claude's `calls` function, which runs when the look's turn
+  begins ([card 531](../../../runs/issue-531-expert-and-hand-off.md)).

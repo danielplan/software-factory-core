@@ -383,10 +383,9 @@ Expert can be split again later.
   layout or step (Doodle passes such a change on with `bigger`, and so are
   another way and digging deeper); a tech choice drawn on the board (a
   choice with `area: tech`, whose options differ in data, sign-in,
-  payments or outside services); and the team asking to hand off. Never
-  after a small fix. It waits while Doodle answers and looks, then posts,
-  once the chat is quiet; while it looks the chat shows **Expert is
-  thinking…**.
+  payments or outside services). Never after a small fix. It waits while
+  Doodle answers and looks, then posts, once the chat is quiet; while it
+  looks the chat shows **Expert is thinking…**, never in a closed one.
 - **At most one point.** In one moment it posts the one point the team
   would regret not hearing (it hurts the customers, or it is costly to
   change later). The bar is what will really happen to these

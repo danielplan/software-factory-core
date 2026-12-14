@@ -23,3 +23,14 @@
   (`TOOL_FAILED`), and the step before it is kept as failed
   ("Couldn't draw the sketch"); only the draw tool is shown so far
   ([card 514](../../../runs/issue-514-sketches-with-quoted-fonts.md)).
+- **A sketch's frame never scrolls; one too wide is zoomed down.** A sketch with
+  fixed pixel widths overflowed its frame sideways, and the height taken from
+  the body's box missed the overflow, so both scrollbars showed. Keep: the
+  frame's page hides overflow, and `HtmlDrawing` measures the page's width as
+  drawn, zooms the body by `fitScale` (never above 1) and takes the frame's
+  height from the zoomed body, again whenever the body's size changes. The
+  Node tests have no layout, so only `fitScale` and the hidden overflow are
+  tested; what a wide sketch really looks like is seen on the board
+  ([card 532](../../../runs/issue-532-sketches-full-width.md)). Uncertain:
+  content placed outside the body's box (absolute, below it) is still not in
+  the height.
