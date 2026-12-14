@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.15.35",
+      "date": "2026-12-14",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "A copy's products start again.",
+            "text": "Since 0.15.34 a product that keeps its data in the copy's data folder (such as a database) could not start in a copy, because the folder was never made, and the feature check found no running product. The folder is now made before the products start."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sketches work when a product's font name has quote marks.",
+            "text": "A product whose design names its font in quote marks (such as \"Inter Variable\") had every sketch refused. Sketches are now drawn in the product's font, without the quote marks."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "I prodotti di una copia si avviano di nuovo.",
+            "text": "Dalla 0.15.34 un prodotto che tiene i suoi dati nella cartella dei dati della copia (ad esempio un database) non poteva avviarsi in una copia, perché la cartella non veniva mai creata, e il controllo della funzione non trovava nessun prodotto in esecuzione. Ora la cartella viene creata prima che i prodotti si avviino."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli schizzi funzionano quando il nome del carattere di un prodotto ha le virgolette.",
+            "text": "Un prodotto il cui design indica il carattere tra virgolette (ad esempio \"Inter Variable\") si vedeva rifiutare ogni schizzo. Ora gli schizzi sono disegnati nel carattere del prodotto, senza le virgolette."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Die Produkte einer Kopie starten wieder.",
+            "text": "Seit 0.15.34 konnte ein Produkt, das seine Daten im Datenordner der Kopie hält (etwa eine Datenbank), in einer Kopie nicht starten, weil der Ordner nie angelegt wurde, und die Funktionsprüfung fand kein laufendes Produkt. Der Ordner wird jetzt angelegt, bevor die Produkte starten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Skizzen funktionieren, wenn der Schriftname eines Produkts Anführungszeichen hat.",
+            "text": "Ein Produkt, dessen Design seine Schrift in Anführungszeichen nennt (etwa \"Inter Variable\"), bekam jede Skizze abgelehnt. Skizzen werden jetzt in der Schrift des Produkts gezeichnet, ohne die Anführungszeichen."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.34",
       "date": "2026-12-14",
       "notes": {

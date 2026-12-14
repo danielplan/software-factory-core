@@ -95,13 +95,14 @@ with the owner's agreement.
 
 ## How we test
 
+- **Cross-part tests** run in the real environment (the prototype demo).
 - HTTP tests build the app with test doubles for its services, without a
   database; they and the coverage floor are part of `npm run verify`.
 - Tests against a real database (`npm run test:integration`) run on a test
-  database of their own, one per working copy of the code, so copies testing
-  side by side never meet; they use unique identifiers and remove their own
+  database of their own, one per working copy;
+  they use unique identifiers and remove their own
   records; one journey makes its last step fail, to prove the transaction
-  rolls back. Each situation of the made-up world is written into it, so the
+  rolls back. Each made-up situation is written into it, so the
   database's own checks hold for it too.
 - A slow suite gets a **`recheck` script**: the checks of `verify` again
   with only the tests that failed last time, when the test tool can: the
