@@ -8,6 +8,9 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+Refined by [0081: Doodle's ways are sketches you can understand at a glance, with a short caption](0081-ways-are-understandable-sketches-with-a-caption.md):
+the pictogram sketches became understandable ones, as a screen or a logic sketch.
+
 ## Context and Problem Statement
 
 An exploration leaned on prototypes: most answers ended in Tinker making or
@@ -33,8 +36,9 @@ Chosen: Doodle draws first, on the board.
   one of nine forms: storyboard, timeline, rules, message, screen (a UI
   sketch in a phone or browser frame), screens (a flow of two to four),
   before and after, the data kept, a play-through. Doodle sends a few short words;
-  the board draws them, with pictograms on storyboard panels and timeline
-  points.
+  the board draws them (changed 14 Dec 2026: Doodle draws what the choice is
+  about, as an understandable sketch, a screen or a logic sketch, with a
+  short caption; the pictograms are gone, see 0081).
 - The board is only clicked; words go in the chat. **Every question is
   asked in one place, never both** (changed 11 Dec 2026: the team saw the
   same question on the board and in the chat): a choice between ways is

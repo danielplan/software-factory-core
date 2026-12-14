@@ -19,6 +19,22 @@ the builder carries on from the branch, like after the usage limit resets
 line again under Cards at once. A card in In progress with no job on it
 here is paused at once.
 
+## A card that waits for its pause to end
+
+A card paused by Claude's usage limit, by GitHub's hourly limit or by GitHub
+not answering in time says why: its pause note keeps the reason as a hidden
+mark beside the time (`software-factory:reason usage-limit`, `github-slow`
+or `github-limit`, written with `Paused`, `slowPause` and `overLimitPause`
+in `builder/usage-limit.ts`), and the page puts it in its own words: "Paused:
+Claude's usage limit is reached · carries on by itself at about 17:45". A
+pause written before the reason was kept has no reason and says "Paused,
+carries on by itself at about 17:45". **Carry on now**, where Resume sits on
+a card the owner paused, writes the owner's word on the card, which ends its
+pause, and ends the wait every card shares when there is one (Claude's or
+GitHub's limit, `BoardWork.wait`), so the factory tries again at once; when
+the limit is still reached, it pauses again with a new time. A card that is
+not paused refuses it (`builder/card-controls.ts`, `POST /api/work/carry-on`).
+
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).
 
@@ -63,7 +79,9 @@ puts its card here before the builder takes it: [ready cards](ready-cards.md).
 
 Checked by tests: Pause ending a session at once and the card waiting with
 its branch, its place freed; Resume; Back to To do; a card held by hand
-going to Stuck with its folder; Take it back on a clean copy, refused on one
+going to Stuck with its folder; Carry on now refused on a card that is not
+paused and ending the shared wait (`builder-lanes.test.ts`); the reasons on
+the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean copy, refused on one
 with changes; Close card (`card-controls.test.ts`); the panel's words
 (`card-view.test.ts`, `stuck-view.test.ts` in the page). Not tried by a
 test: the buttons in a browser. A factory that restarts forgets a Pause on

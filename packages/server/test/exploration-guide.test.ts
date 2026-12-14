@@ -27,6 +27,16 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
+test("Doodle's ways are understood at a glance, as screens or logic sketches, each with a short caption", () => {
+  const coach = guide("exploration-coach.md");
+  assert.match(coach, /a screen of the real\s+product/);
+  assert.match(coach, /a logic sketch/);
+  assert.match(coach, /never\s+seen the chat/);
+  assert.match(coach, /needs explaining\s+does not pass/);
+  assert.match(coach, /`caption`/);
+  assert.doesNotMatch(coach, /pictogram/i);
+});
+
 test("the prototype page tells Doodle to build it itself, in the copy only, from its first answer", () => {
   const prototype = guide("exploration-prototype.md");
   assert.match(
@@ -49,6 +59,35 @@ test("the prototype page tells Doodle to find another way, never to ask the team
   assert.match(prototype, /40-word chat rule/);
   const words = prototype.split(/\s+/).filter(Boolean).length;
   assert.ok(words <= 480, `${String(words)} words`);
+});
+
+test("the prototype page has Doodle take content the product makes itself from where it is made, and settle that logic on the board first, in no more words than before", () => {
+  const prototype = guide("exploration-prototype.md");
+  assert.match(prototype, /content the product would\s+make itself/);
+  assert.match(
+    prototype,
+    /the made-up world's data, the business's setup, its AI\), never fixed\s+text/,
+  );
+  assert.match(prototype, /Settle undecided logic on the board first/);
+  assert.match(prototype, /source, rule, what shows when it doesn't fit/);
+  assert.doesNotMatch(
+    prototype,
+    /words straight into the\s+screen in the team's language/,
+  );
+  const before = 480;
+  const words = prototype.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= before, `${String(words)} words`);
+});
+
+test("the Expert asks where each piece's content comes from and whether it fits every business, in no more words than before", () => {
+  const expert = guide("expert.md");
+  assert.match(expert, /where each one's content comes\s+from/);
+  assert.match(
+    expert,
+    /fit every business the product is for \(one without sales, a new one with\s+no data\), not only this one/,
+  );
+  const words = expert.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= 1533, `${String(words)} words`);
 });
 
 // Voice rules ride on the turn prompt of a spoken message only.

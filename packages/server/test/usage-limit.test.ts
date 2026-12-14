@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { Slow } from "../src/refused.ts";
+import {
+  markComment,
+  pausedComment,
+  reasonOf,
+  stripMarker,
+} from "../src/extensions/factory/builder/protocol.ts";
 import {
   clockOf,
+  overLimitPause,
+  Paused,
+  pauseOf,
+  pauseOn,
+  pausedText,
+  slowPause,
   usageLimitUntil,
 } from "../src/extensions/factory/builder/usage-limit.ts";
 
@@ -92,4 +105,34 @@ test("a paused card waits until the reset, or until the owner writes", async () 
     { body: "Go on now", at: "2" },
   ]);
   assert.equal(decide([answered], new Set(), before).jobs.length, 1);
+});
+
+test("each pause records its reason, beside its time, in its comment", () => {
+  const at = new Date("2026-11-18T18:52:00Z");
+  assert.throws(
+    () => {
+      pauseOn("You've hit your session limit", now);
+    },
+    (error) => error instanceof Paused && error.reason === "usage-limit",
+  );
+  const slow = slowPause(now);
+  const over = overLimitPause(at, new Date("2026-11-18T15:00:00Z"));
+  assert.equal(slow.reason, "github-slow");
+  assert.equal(over.reason, "github-limit");
+  assert.equal(
+    (pauseOf(new Slow("late"), now) as typeof slow).reason,
+    "github-slow",
+  );
+  for (const reason of [
+    "usage-limit",
+    "github-slow",
+    "github-limit",
+  ] as const) {
+    const body = pausedComment("Paused.", at, reason);
+    assert.equal(reasonOf(body), reason);
+    assert.equal(stripMarker(body), "Paused.");
+  }
+  // A pause written before the reason was kept has none.
+  assert.equal(reasonOf(pausedComment("Paused.", at)), null);
+  assert.equal(reasonOf(markComment(pausedText(at), "paused")), null);
 });

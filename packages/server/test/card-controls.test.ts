@@ -9,6 +9,7 @@ import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
 import {
   markComment,
+  pausedComment,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import {
@@ -24,9 +25,11 @@ const plan = withPlan("Say hello.", "Add HELLO.md.");
 // The board at work, with the owner's controls on its cards.
 function staged(...args: Parameters<typeof setUp>) {
   const made = setUp(...args);
-  const controls = new CardControls(made.board.cards, made.jobs.holds, () => {
-    void made.work.refresh();
-  });
+  const controls = new CardControls(
+    made.board.cards,
+    made.jobs.holds,
+    made.work,
+  );
   return { ...made, controls };
 }
 
@@ -200,4 +203,56 @@ test("a card held by hand is stuck with where; Take it back frees a clean copy a
   assert.equal(lastOf(seven), "Closed: it is done already.");
   assert.equal((await on(changed)).trim(), "factory/issue-7");
   work.switch("build", false);
+});
+
+test("Carry on now refuses a card that is not paused; on a paused one it writes the owner's word, ends the pause and the shared wait", async () => {
+  const { copy } = await project();
+  const started = {
+    author: "me",
+    body: markComment("The builder started on this card.", "started"),
+    at: now(),
+    where: "card" as const,
+  };
+  const until = new Date(Date.now() + 3_600_000);
+  const paused = {
+    author: "me",
+    body: pausedComment("Paused.", until, "usage-limit"),
+    at: now(),
+    where: "card" as const,
+  };
+  const kept = new Map<number, Kept>([
+    [3, { title: "Waits", stage: "doing", body: plan, comments: [started] }],
+    [
+      4,
+      {
+        title: "Paused",
+        stage: "doing",
+        body: plan,
+        comments: [started, paused],
+      },
+    ],
+    [5, { title: "Todo", stage: "todo", body: plan, comments: [] }],
+  ]);
+  const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
+  const made = staged(kept, claude, copy, []);
+  let ended = 0;
+  const controls = new CardControls(made.board.cards, made.jobs.holds, {
+    refresh: () => Promise.resolve(),
+    wait: {
+      clear: () => {
+        ended += 1;
+      },
+    },
+  });
+  await assert.rejects(controls.carryOn(3), /is not paused/);
+  await assert.rejects(controls.carryOn(5), /is not paused/);
+  assert.equal(ended, 0);
+
+  await controls.carryOn(4);
+  assert.equal(ended, 1);
+  const four = kept.get(4);
+  assert.equal(readNote(lastOf(four)), null);
+  assert.match(lastOf(four), /^Carry on now/);
+  // The owner's word ended the pause: refused a second time.
+  await assert.rejects(controls.carryOn(4), /is not paused/);
 });

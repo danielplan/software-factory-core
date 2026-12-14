@@ -131,7 +131,7 @@
     "fixed": "Answered the review",
     "checksFailed": "Some checks still fail",
     "outOfSessions": "Out of sessions",
-    "paused": "Paused, usage limit",
+    "paused": "Paused, it carries on by itself",
     "replied": "Replied",
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
@@ -225,7 +225,15 @@
     "pause": "Pause",
     "pausing": "Pausing at the next safe point",
     "resume": "Resume",
-    "backToTodo": "Back to To do"
+    "backToTodo": "Back to To do",
+    "line": "Paused: {{reason}} · carries on by itself at about {{time}}",
+    "lineNoReason": "Paused, carries on by itself at about {{time}}",
+    "carryOn": "Carry on now",
+    "reason": {
+      "usage-limit": "Claude's usage limit is reached",
+      "github-slow": "GitHub didn't answer in time",
+      "github-limit": "GitHub's hourly limit is used up"
+    }
   },
   "sign": {
     "here": "This computer",
@@ -236,17 +244,17 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Asks you",
     "paused": "Paused",
-    "pausedUntil": "Paused until {{time}}",
     "held": "Held",
     "stuck": "Stuck",
     "no-sign": "No sign",
     "why": {
       "building": "Building on {{where}}, since {{since}}. Last sign of life at {{last}}.",
       "asks": "A question waits for you. Built on {{where}}, last sign of life at {{last}}.",
-      "paused": "Paused, the usage limit was reached. It carries on by itself. Built on {{where}}.",
+      "paused": "Paused. It carries on by itself at about {{until}}. Built on {{where}}.",
       "held": "You paused it, since {{since}}. Resume it, or put it back in To do. Built on {{where}}.",
       "stuck": "The builder stopped and needs you, since {{since}}. Built on {{where}}.",
-      "no-sign": "No sign of life from {{where}} since {{last}}: its computer may be off or asleep."
+      "no-sign": "No sign of life from {{where}} since {{last}}: its computer may be off or asleep.",
+      "pausedFor": "Paused: {{reason}}. It carries on by itself at about {{until}}. Built on {{where}}."
     }
   }
 }

@@ -82,5 +82,9 @@ a port the copy's page needs was held by a program from another folder (the
 owner's own dev page), so the page did not start; and the prompt named the
 server's command but no address. Keep: the prompt lists an address for every
 product the step has to click, and a product's stand-ins are declared before a
-card relies on them (Kobble's own `product.json` declares none yet, so a flow
-behind its AI answers or the code host is still "couldn't test").
+card relies on them. Kobble's own server declares one: a made-up board for the
+demo project (`KOBBLE_STAND_IN_BOARD`, seeded by `scripts/kobble-demo-board.ts`
+with the real "This computer" board, cards in In progress paused for each
+reason), so a paused card can be clicked through. A flow behind its AI answers
+or the code host is still "couldn't test"
+([card 480](../../../runs/issue-480-paused-cards-real-reason.md)).

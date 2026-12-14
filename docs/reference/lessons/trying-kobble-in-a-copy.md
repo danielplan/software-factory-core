@@ -37,3 +37,11 @@
   stopped with `kill $(cat pid)` and its files removed before the commit. Keep
   the process id as soon as it starts
   ([card 486](../../../runs/issue-486-start-over-and-icons.md)).
+- **Without a real Claude key, put made-up drawings on a demo board.** The
+  demo project (`<copy>-demo-server/factory/kobble/explorations/X-n/board.json`)
+  takes a `drawing` thing as the draw tool stores it (`form: "html"`, `way`,
+  `caption`); the page reads it on the next load, no restart. A board opened
+  straight can look empty with one arrow: press Fit view first. The server
+  takes `PORT` from the copy's own range (`FACTORY_PORT`). Keep: say in the
+  run that these were made-up drawings, not what Doodle draws
+  ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).

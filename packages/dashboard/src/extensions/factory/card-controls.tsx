@@ -1,6 +1,8 @@
 // Under a building card's status line: Pause, which stops the builder at its
 // next safe point and keeps the card's copy and branch; once paused, Resume
-// (it carries on from the branch) or Back to To do (in line again).
+// (it carries on from the branch) or Back to To do (in line again). A card
+// that waits for a pause to end (a limit) has Carry on now: it tries again
+// at once.
 
 import { Pause, Play, Undo2 } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +12,7 @@ import { messageOf, post } from "@/api/client";
 import type { CardPanel } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
-import { isHeld } from "./card-view";
+import { controlsOf } from "./card-view";
 
 // Only on a card in In progress.
 export function CardControls({
@@ -19,11 +21,13 @@ export function CardControls({
 }: Readonly<{ panel: CardPanel; onSent: () => void }>) {
   const t = useTranslation().t;
   const { number } = panel;
-  const held = isHeld(panel.said);
+  const controls = controlsOf(panel);
   const [pausing, setPausing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const act = (what: "pause" | "resume" | "back-to-todo") => {
+  const [carrying, setCarrying] = useState(false);
+  const act = (what: "pause" | "resume" | "back-to-todo" | "carry-on") => {
     setProblem(null);
+    setCarrying(what === "carry-on");
     return post<{ pausing?: boolean } | null>(`/api/work/${what}`, {
       number,
     }).then(
@@ -33,15 +37,16 @@ export function CardControls({
         onSent();
       },
       (error: unknown) => {
+        setCarrying(false);
         setProblem(messageOf(error));
       },
     );
   };
-  if (!panel.building) return null;
+  if (controls === "none") return null;
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        {held ? (
+        {controls === "held" && (
           <>
             <Button size="pill-sm" onClick={() => act("resume")}>
               <Play aria-hidden className="size-3.5" />
@@ -56,7 +61,18 @@ export function CardControls({
               {t("factory.pause.backToTodo")}
             </Button>
           </>
-        ) : (
+        )}
+        {controls === "paused" && (
+          <Button
+            size="pill-sm"
+            busy={carrying}
+            onClick={() => act("carry-on")}
+          >
+            {!carrying && <Play aria-hidden className="size-3.5" />}
+            {t("factory.pause.carryOn")}
+          </Button>
+        )}
+        {controls === "running" && (
           <Button
             size="pill-sm"
             variant="outline"

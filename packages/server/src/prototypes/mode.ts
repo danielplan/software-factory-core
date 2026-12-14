@@ -25,6 +25,7 @@ import {
   spawnIn,
 } from "./mode-process.ts";
 import { Refused } from "../refused.ts";
+import { namedSituation, pickedSituation } from "./own-situations.ts";
 import type { VersionRun } from "./version-run.ts";
 import {
   companyOf,
@@ -120,6 +121,26 @@ export class PrototypeMode {
     return this.setupOf()?.reset !== undefined;
   }
 
+  // The situation a version runs in: the one last picked, else the first
+  // (own-situations.ts); none for a project that names none.
+  situationOf(idea: string, version: string): string | null {
+    return pickedSituation(this.options.root, this.runOf(idea, version));
+  }
+
+  // Switches a version to a situation: it starts again, as Start over does,
+  // with its data made for that one (the reset command told it in
+  // FACTORY_SITUATION). One that is starting is started again too.
+  async switchTo(
+    idea: string,
+    version: string,
+    situation: string,
+  ): Promise<VersionRun> {
+    this.set(idea, version, {
+      situation: namedSituation(this.options.root, situation),
+    });
+    return this.again(idea, version);
+  }
+
   // The company file's prototype commands; none when it names none or
   // cannot be read.
   private setupOf() {
@@ -149,13 +170,19 @@ export class PrototypeMode {
   // again in the place of the start command, its data made again. It shows
   // as starting at once; one that is starting already is left as it is.
   async startOver(idea: string, version: string): Promise<VersionRun> {
+    const now = this.runOf(idea, version);
+    if (now.state === "starting" && this.canStartOver()) return now;
+    return this.again(idea, version);
+  }
+
+  // The reset command run in the place of the start command, after the
+  // version is stopped.
+  private async again(idea: string, version: string): Promise<VersionRun> {
     const reset = this.setupOf()?.reset;
     if (!reset)
       throw new Refused(
         "This prototype cannot start over: the project has no reset command (prototype.reset in factory.json).",
       );
-    const now = this.runOf(idea, version);
-    if (now.state === "starting") return now;
     this.showStarting(idea, version);
     const lines = await this.halt(idea, version);
     if (lines) {
@@ -293,7 +320,13 @@ export class PrototypeMode {
     // One that is still there (a start stopped while its copy was made)
     // does not stay running unseen.
     this.end(key);
-    const child = spawnIn(copy, command);
+    // Told the situation it starts in, when the project names situations.
+    const situation = this.situationOf(idea, version);
+    const child = spawnIn(
+      copy,
+      command,
+      situation ? { FACTORY_SITUATION: situation } : {},
+    );
     this.children.set(key, child);
     const since = this.runOf(idea, version).start?.since;
     const step = (line: string | null) => ({

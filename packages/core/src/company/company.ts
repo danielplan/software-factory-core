@@ -57,7 +57,36 @@ export const companySchema = z.object({
       // command reads it; Doodle adds to it what a prototype needs and the
       // demo lacks, so the build carries it and the next prototype has it.
       demo: z.string().min(1).optional(),
+      // The situations a product with its own demo (no `world` folder in its
+      // product.json) offers its prototype, by key and name ("first-visit",
+      // "A first visit"): the board's situation switch lists them, the first
+      // is the one a prototype starts in. Switching runs `reset` with
+      // FACTORY_SITUATION=<key>, which makes the data for that situation.
+      // None: no switch (unless a product names a world).
+      situations: z
+        .array(
+          z.strictObject({
+            key: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+            name: z.string().min(1),
+          }),
+        )
+        .min(1)
+        .optional(),
     })
+    .refine((prototype) => !prototype.situations || prototype.reset, {
+      message:
+        "prototype.situations needs prototype.reset: switching a situation runs it, with FACTORY_SITUATION=<key>.",
+      path: ["situations"],
+    })
+    .refine(
+      ({ situations }) =>
+        new Set(situations?.map((one) => one.key)).size ===
+        (situations?.length ?? 0),
+      {
+        message: "prototype.situations names a key twice.",
+        path: ["situations"],
+      },
+    )
     .optional(),
   // The product's design pages, from the project's root: where its
   // components, colours, words and layouts are described, and the style
