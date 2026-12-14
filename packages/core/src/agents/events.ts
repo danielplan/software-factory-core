@@ -74,11 +74,12 @@ function refusalsOf(event: ClaudeEvent): Refusal[] {
 // The result event as a ClaudeResult; `errors` is what Claude printed as errors.
 export function resultOf(event: ClaudeEvent, errors = ""): ClaudeResult {
   const refused = refusalsOf(event);
-  const result = resultWithout(event, errors);
+  const result = answerOf(event, errors);
   return refused.length > 0 ? { ...result, refused } : result;
 }
 
-function resultWithout(event: ClaudeEvent, errors: string): ClaudeResult {
+// The answer or the error of the turn, without what was refused.
+function answerOf(event: ClaudeEvent, errors: string): ClaudeResult {
   return event.is_error
     ? {
         ok: false,

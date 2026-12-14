@@ -59,3 +59,14 @@ and talks only in the product's words. The first refusal itself (the read-only
 ## Company to do
 
 Nothing by hand: the rules and the guide come with the core.
+
+## Refactor review
+
+Reviewed the diff against its callers (`claudeArgs`, `WarmClaude`, `Talk`,
+`ExplorationTalks`, Signals' plug). The responsibilities sit where they belong
+(rules in core/`rightsFor`, filing in `refusals.ts`, Signals reached only
+through its plug); no file is near a size limit (`talk.ts` 381 lines, grew by 9).
+One small change: `resultOf`'s helper is named `answerOf`, for what it returns.
+Left as it is: the test's small matcher of Claude Code's rules (only that test
+needs it); a Bash refusal's command (200 characters at most) goes into a signal
+on the team's own board, not the public one.
