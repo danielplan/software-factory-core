@@ -19,7 +19,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
   the step the card stopped at; a check does not run without its products.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
-  code), and moving parts out before adding.
+  code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
 - [Steering a kobold](steering-a-kobold.md): when words told to a turn count as

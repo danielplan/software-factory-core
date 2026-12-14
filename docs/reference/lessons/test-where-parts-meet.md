@@ -53,3 +53,9 @@
   fails when code outside the owning extension names "cards" or "explorations"
   in a store call, so the environment asks small helpers of the local and
   explorations extensions (`stages-filled.ts`, `prototype-branches.ts`).
+- **A stand-in tool must check its arguments.** The Whisper test's fake
+  `run` read `args[args.indexOf("-of") + 1]`; for ffmpeg, which has no `-of`,
+  that was `-y`, and every run left a `-y.txt` in the working folder, which
+  then slipped into a commit. Keep: a stand-in acts only on the call it stands
+  in for, and the test run is followed by `git status`
+  ([card 535](../../../runs/issue-535-one-page-per-stage.md)).

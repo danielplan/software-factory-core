@@ -77,6 +77,8 @@ Checked: dashboard type check, lint and the words test. No other worthwhile
 change; a wider split (a shared "from" word helper between the row and Done)
 is not justified yet.
 
+Knowledge base: feature pages, decision 0085 and two lessons written.
+
 ## Status
 
 done (every slice built and checked in tests; the pages were not looked at in a browser)
@@ -183,6 +185,11 @@ with Let in.
   builder noted it needs image reading.
 - A group made from an interview and a backlog item shows the first
   signal's source only.
+- Streaming upload of big recordings (they go as base64 JSON now);
+  retrospectives as a source chip on Signals.
+- Suggestion for the factory core, in general terms: a test stand-in that
+  finds its argument with `indexOf` must handle -1 (see the lesson in
+  test-where-parts-meet).
 
 ## Noticed
 

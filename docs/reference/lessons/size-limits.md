@@ -47,3 +47,10 @@
   never happened. Keep: read the whole hook output, check `git log` after a
   commit, and write the run file before the docs that link it
   ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
+- **A page over the word limit may not grow, even for a new section.** Adding
+  Planned cards to the Factory page and the Explorations page's live picture
+  to its page failed the commit, and Sieve's guide hit it too. Keep: put the
+  new section on a page of its own (`planned-cards.md`, `explorations-page.md`,
+  `sieve-backlog.md`, the guide `read-interview.md`), link it from the old
+  page and the features index, and cut a few words next to the link
+  ([card 535](../../../runs/issue-535-one-page-per-stage.md)).
