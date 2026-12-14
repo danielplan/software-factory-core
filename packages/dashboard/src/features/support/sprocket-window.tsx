@@ -10,6 +10,7 @@
 
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 
 import { post } from "@/api/client";
 import {
@@ -130,21 +131,80 @@ export function SprocketWindow({
   const shrink = () => {
     setSize("bar");
   };
-  if (Dock && joined.id)
+  // While a plan is in the window, Send feedback opens a Report tab next to
+  // it; the plan stays mounted, so its chat is not lost.
+  const [view, setView] = useState<"plan" | "report">("plan");
+  const variant =
+    new URLSearchParams(window.location.search).get("variant") ?? "A";
+  useEffect(
+    () =>
+      onOpen(() => {
+        setView("report");
+      }),
+    [],
+  );
+  if (Dock && joined.id) {
+    const report = view === "report";
+    const tab = (on: boolean) =>
+      cn(
+        "rounded-full px-3 py-1 text-[12px] font-medium",
+        on
+          ? "bg-wash text-wash-foreground"
+          : "text-muted-foreground hover:text-foreground",
+      );
     return (
       <SprocketDock open={size !== "bar"} size={size} onShrink={shrink}>
-        <Dock
-          id={joined.id}
-          size={size}
-          onSize={setSize}
-          onDone={() => {
-            joined.clear();
-            setSize("bar");
-            void post("/api/kobble/support/new").catch(() => undefined);
-          }}
-        />
+        {size !== "bar" && variant === "A" && (
+          <div className="flex flex-none gap-1 border-b border-border px-3 py-2">
+            <button type="button" className={tab(!report)} onClick={() => { setView("plan"); }}>
+              Plan
+            </button>
+            <button type="button" className={tab(report)} onClick={() => { setView("report"); }}>
+              Report a bug
+            </button>
+          </div>
+        )}
+        {size !== "bar" && variant === "B" && (
+          <div className="flex flex-none justify-end border-b border-border px-3 py-1.5">
+            <button
+              type="button"
+              className="text-[12px] text-muted-foreground hover:text-foreground hover:underline"
+              onClick={() => { setView(report ? "plan" : "report"); }}
+            >
+              {report ? "← Back to the plan" : "Report a bug"}
+            </button>
+          </div>
+        )}
+        <div className={cn("flex min-h-0 flex-1 flex-col", report && "hidden")}>
+          <Dock
+            id={joined.id}
+            size={size}
+            onSize={setSize}
+            onDone={() => {
+              joined.clear();
+              setSize("bar");
+              void post("/api/kobble/support/new").catch(() => undefined);
+            }}
+          />
+        </div>
+        {report && (
+          <div className="mx-auto flex min-h-0 w-full max-w-[30rem] flex-1 flex-col">
+            {thread ? (
+              <Chat thread={thread} page={page} />
+            ) : (
+              <button
+                type="button"
+                className="m-4 rounded-lg border border-border p-3 text-left text-[13px]"
+                onClick={() => askMode(where, "now")}
+              >
+                Tell Sprocket what went wrong
+              </button>
+            )}
+          </div>
+        )}
       </SprocketDock>
     );
+  }
   const open = size !== "bar";
   return (
     <SprocketDock open={open} small={!telling(thread)} onShrink={shrink}>
