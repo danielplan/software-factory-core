@@ -14,7 +14,7 @@ import {
 } from "../src/extensions/factory/builder/protocol.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { finishedCards } from "../src/extensions/explorations/hand-off-cards.ts";
-import { handOffAnswer } from "../src/extensions/explorations/later.ts";
+import { handOffAnswer } from "../src/extensions/explorations/hand-off-result.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
 import { BOARD, pretendGitHub } from "./pretend-github.ts";
@@ -214,7 +214,6 @@ test("handing off an idea whose plan leaves a decision: the card is in the backl
         () => Promise.resolve(null),
         { ready: ownerCheck(claude, "/tmp") },
       );
-      assert.equal(handed.later, false);
       assert.deepEqual(
         done,
         asked

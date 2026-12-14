@@ -39,7 +39,10 @@ test("Doodle's ways are prototypes, logic and flows stay sketches, words go insi
     coach,
     /`start` builds the first way, then `variant` adds each other way/,
   );
-  assert.match(coach, /how it works, a flow, steps in order, what happens when/);
+  assert.match(
+    coach,
+    /how it works, a flow, steps in order, what happens when/,
+  );
   assert.match(coach, /never seen the chat/);
   assert.match(
     coach,

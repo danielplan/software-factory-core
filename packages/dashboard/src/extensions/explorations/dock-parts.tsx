@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
-import { spanWords } from "./later-row";
+import { spanWords } from "./span-words";
 import { useHandOffWords } from "./unfinished-hand-off";
 
 // Sprocket and Doodle side by side: Doodle joined Sprocket's window.
@@ -32,8 +32,7 @@ export function Faces({ size = 30 }: Readonly<{ size?: number }>) {
   );
 }
 
-export const isOpen = (status: string) =>
-  ["waiting", "exploring"].includes(status);
+export const isOpen = (status: string) => status === "exploring";
 
 // The estimate and Hand off, with what is still missing said beside it.
 export function HandOffRow({
@@ -98,7 +97,6 @@ export function BarLine({
   let line = t("explore.dock.waiting");
   if (!open && exploration.work)
     line = t("explore.dock.handed", { number: exploration.work });
-  else if (exploration.status === "later") line = t("explore.dock.later");
   else if (talk.writing !== null) line = t("explore.dock.thinking");
   else if (ready) line = t("explore.dock.ready");
   const words = (

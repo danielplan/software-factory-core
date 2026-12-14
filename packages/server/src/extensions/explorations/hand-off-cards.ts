@@ -21,6 +21,7 @@ import {
   type Cards,
   exploredLabel,
   isHandOffLabel,
+  PLANNED_LABEL,
   UNFINISHED_LABEL,
 } from "../../cards/cards.ts";
 import {
@@ -46,11 +47,14 @@ export async function startedCard(
   cards: Cards,
   exploration: Exploration,
   wanted: Wanted,
+  // Marked Planned as well: longer than the team's limit.
+  planned = false,
 ): Promise<{ number: number; url: string }> {
   const card = await filledIn(store, cards, exploration, wanted);
   await cards.addLabels?.(card.number, [
     exploredLabel(exploration.title),
     UNFINISHED_LABEL,
+    ...(planned ? [PLANNED_LABEL] : []),
   ]);
   return card;
 }
@@ -93,17 +97,18 @@ export async function handedOffCard(
   cards: Cards,
   exploration: Exploration,
   text: string,
-  check: OwnerCheck | undefined,
+  more: { ready?: OwnerCheck; planned?: boolean } = {},
 ): Promise<{
   card: { number: number; url: string };
   waits: Waiting;
 }> {
-  const card = await startedCard(store, cards, exploration, {
-    title: exploration.title,
-    text,
-    stage: "todo",
-    index: 0,
-  });
+  const card = await startedCard(
+    store,
+    cards,
+    exploration,
+    { title: exploration.title, text, stage: "todo", index: 0 },
+    more.planned === true,
+  );
   await replacedLeftovers(store, cards, exploration, {
     first: card.number,
     count: 1,
@@ -111,7 +116,7 @@ export async function handedOffCard(
   const waits = await finishedCards(
     cards,
     [{ number: card.number, text }],
-    check,
+    more.ready,
   );
   return { card, waits };
 }

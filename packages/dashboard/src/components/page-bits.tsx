@@ -10,7 +10,9 @@ import {
   FlaskConical,
   Inbox,
   MessageSquareHeart,
+  Mic,
   SquarePlus,
+  StickyNote,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +54,8 @@ const SOURCES: Record<SignalRow["source"], { icon: typeof Bug; tone: string }> =
       icon: MessageSquareHeart,
       tone: "bg-[#8b8ff0]/12 text-[#6366d8]",
     },
+    note: { icon: StickyNote, tone: "bg-[#e8b23a]/15 text-[#9a6b00]" },
+    interview: { icon: Mic, tone: "bg-[#2fa37a]/12 text-[#1f7d5c]" },
   };
 
 export function SourceIcon({

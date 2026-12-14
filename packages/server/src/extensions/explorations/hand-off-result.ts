@@ -1,37 +1,32 @@
-// Kept for later: a hand-off whose estimate (estimate.ts) is over the
-// team's limit makes no card yet. The exploration keeps its spec, its
-// estimate and what was agreed on the board then, until the team says
-// Build now (it is handed off again, from that spec) or Keep exploring
-// (it is explored again, and the spec written anew at the next hand-off).
+// What a hand-off made: its card (or, split, the first of its cards), and
+// how the kobold tells the team. A hand-off whose estimate (estimate.ts) is
+// over the team's limit makes its card as usual, marked Planned: it waits
+// in To do, shown above it on the Factory page, until the team says Let in.
 
 import {
   type Estimate,
   type Exploration,
-  type KobbleStore,
   reproText,
 } from "@software-factory/core";
 
 import type { PastBuild } from "../../plugs/work.ts";
-import { Refused } from "../../refused.ts";
-import { estimateLine, overLimit, spanOf, splitEstimate } from "./estimate.ts";
+import { estimateLine, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
 import type { Waiting } from "../../cards/readiness.ts";
 import { type HandOffPart, partsOf } from "./parts.ts";
 
-// Handed off as a card (or, split, as several: the first is `issue`), or
-// kept for later (over the limit), with the parts it could be split into.
-export type HandedOff =
-  | {
-      later: false;
-      issue: number;
-      url: string;
-      estimate: Estimate | null;
-      parts?: { number: number; url: string }[];
-      // The cards whose plan still leaves a decision to the owner: they wait
-      // in the backlog with the question, not in To do (readiness.ts).
-      waits?: Waiting;
-    }
-  | { later: true; estimate: Estimate; parts: number };
+// Handed off as a card (or, split, as several: the first is `issue`).
+export type HandedOff = {
+  issue: number;
+  url: string;
+  estimate: Estimate | null;
+  // Longer than the team's limit: the card is Planned, not yet in line.
+  planned?: boolean;
+  parts?: { number: number; url: string }[];
+  // The cards whose plan still leaves a decision to the owner: they wait
+  // in the backlog with the question, not in To do (readiness.ts).
+  waits?: Waiting;
+};
 
 export type Written = {
   spec: string;
@@ -43,17 +38,6 @@ export function withoutLater(exploration: Exploration): Exploration {
   const rest = { ...exploration };
   delete rest.later;
   return rest;
-}
-
-// Keep exploring: explored again (to make it smaller, say).
-export function exploreAgain(store: KobbleStore, id: string): Exploration {
-  const exploration = store.get("explorations", id);
-  if (exploration?.status !== "later")
-    throw new Refused(`${id} is not kept for later.`);
-  return store.put("explorations", {
-    ...withoutLater(exploration),
-    status: "exploring",
-  });
 }
 
 // The spec, written now with the last built cards to compare with, and its
@@ -68,32 +52,6 @@ export async function writeEstimated(
   if (!text) return { spec: input.summary, estimate: null };
   const { text: whole, parts } = partsOf(text);
   return { ...splitEstimate(whole), ...(parts.length > 0 ? { parts } : {}) };
-}
-
-// Kept for later when over the limit, unless it was already (handed off
-// again then means Build now); null when the card is to be made.
-export function keepForLater(
-  store: KobbleStore,
-  exploration: Exploration,
-  written: Written,
-  agreed: string,
-  more: { limit?: number; now?: Date },
-): HandedOff | null {
-  const { spec, estimate, parts = [] } = written;
-  if (exploration.status === "later" || estimate === null) return null;
-  if (!overLimit(estimate, more.limit ?? 0)) return null;
-  store.put("explorations", {
-    ...exploration,
-    status: "later",
-    later: {
-      spec,
-      estimate,
-      agreed,
-      since: (more.now ?? new Date()).toISOString(),
-      ...(parts.length > 0 ? { parts } : {}),
-    },
-  });
-  return { later: true, estimate, parts: parts.length };
 }
 
 // The card's text: the spec, its estimate in words, how to reproduce each
@@ -123,9 +81,6 @@ function waitingWords(waits: Waiting): string {
 
 // What Doodle hears after handing off on the team's yes.
 export function handOffAnswer(handed: HandedOff, limit: number): string {
-  if (handed.later) {
-    return `Kept for later: the builder would likely need ${spanOf(handed.estimate)}, longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder. No card is made yet. Tell the team, and ask: build it now as one card (hand it off again), or keep exploring to make it smaller (the Keep exploring button on the page)? Never offer splitting; split it only when they ask. It waits in Explorations › Later until they decide.`;
-  }
   const waits = waitingWords(handed.waits ?? []);
   if (handed.parts) {
     const cards = handed.parts.map((one) => "#" + String(one.number));
@@ -134,6 +89,14 @@ export function handOffAnswer(handed: HandedOff, limit: number): string {
   const time = handed.estimate
     ? ` The builder will likely need ${spanOf(handed.estimate)}.`
     : "";
+  if (handed.planned)
+    return [
+      `Handed off as #${String(handed.issue)} (${handed.url}), but as Planned:`,
+      `the builder would likely need longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder.${time}`,
+      "It waits above To do on the Factory page until the team presses Let in.",
+      "Tell the team; only if they ask to make it smaller, hand it off again split.",
+      "The exploration is closed.",
+    ].join(" ");
   if (handed.waits?.some((one) => one.number === handed.issue))
     return `Handed off as #${String(handed.issue)} (${handed.url}), but not in To do:${waits}${time} The exploration is closed.`;
   return `Handed off as #${String(handed.issue)} (${handed.url}), in To do: the builder takes it from there.${time} The exploration is closed.`;

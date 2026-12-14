@@ -136,7 +136,7 @@ async function openKobble(picked: string | null): Promise<string | null> {
     "/api/kobble/explorations",
     explorationsViewSchema,
   );
-  const found = [...list.waiting, ...list.exploring].find(
+  const found = list.exploring.find(
     (row) => row.title.toLowerCase() === picked.toLowerCase(),
   );
   if (!found) return null;

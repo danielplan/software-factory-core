@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { useBoardDo } from "./board/frame";
-import { spanWords } from "./later-row";
+import { spanWords } from "./span-words";
 import { decisionsOf, SpecDecisions } from "./spec-decisions";
 import { SpecNav } from "./spec-nav";
 import { AREAS, HEADING, SpecPart } from "./spec-part";
@@ -34,7 +34,7 @@ export function SpecView({
   const { card, exploration } = page;
   const act = useBoardDo(exploration.id);
   const [chosen, choose] = useState<string | null>(null);
-  const open = ["waiting", "exploring"].includes(exploration.status);
+  const open = exploration.status === "exploring";
   const decisions = decisionsOf(page.board.things);
   return (
     <Dialog

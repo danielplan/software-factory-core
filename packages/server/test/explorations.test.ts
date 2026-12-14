@@ -21,7 +21,7 @@ import { plugsOf } from "./plugs.ts";
 const PIXEL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
-test("the list: being explored with the board in small and the kobold's line, waiting, done", async () => {
+test("the list: being explored with the board in small and the kobold's line, done", async () => {
   const factory = await explorationsFactory();
   try {
     const view = await factory.read<ExplorationsView>(
@@ -46,7 +46,9 @@ test("the list: being explored with the board in small and the kobold's line, wa
       "Does his accountant need one invoice, or is one payment enough?",
     );
     assert.deepEqual(
-      view.waiting.map((row) => [row.id, row.personas.map((p) => p.name)]),
+      view.exploring
+        .filter((row) => row.id === "X-3")
+        .map((row) => [row.id, row.personas.map((p) => p.name)]),
       [["X-3", ["Noah"]]],
     );
     const page = await factory.page("X-1");
@@ -202,37 +204,6 @@ test("starting one, the kobold draws on the board with its tools and points at w
   }
 });
 
-test("another idea that comes up, the kobold parks it as an exploration of its own, waiting", async () => {
-  const factory = await explorationsFactory([
-    {
-      calls: [
-        [
-          "add_exploration",
-          {
-            title: "A shared marketplace",
-            idea: "Teams cannot share their extensions with each other.",
-          },
-        ],
-      ],
-      reply: "Parked it.",
-    },
-  ]);
-  try {
-    await factory.press("/start", { id: "X-3" });
-    await factory.settled("X-3");
-    assert.match(
-      factory.answers[0]?.[0] ?? "",
-      /Parked X-\d+ “A shared marketplace”/,
-    );
-    const view = await factory.read<ExplorationsView>(
-      "/api/kobble/explorations",
-    );
-    assert.ok(view.waiting.some((row) => row.title === "A shared marketplace"));
-  } finally {
-    await factory.close();
-  }
-});
-
 test("people agree, choose, add pictures and remove their own", async () => {
   const factory = await explorationsFactory();
   try {
@@ -304,7 +275,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
       idea: "People want a note.",
       persona: "mia",
     });
-    assert.equal((made.body.exploration as { id: string }).id, "X-4");
+    assert.equal((made.body.exploration as { id: string }).id, "X-6");
     assert.equal(
       (await factory.press("", { title: " " })).body.error,
       "Say what to explore.",
@@ -323,7 +294,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     );
     assert.deepEqual(
       view.done.map((row) => row.id),
-      ["X-2"],
+      ["X-2", "X-4", "X-5"],
     );
     await agree("prototype-a", false);
     assert.equal(
@@ -465,7 +436,6 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
       testing: plugsOf(factory.store).tests,
     });
     assert.deepEqual(answer, {
-      later: false,
       issue: 51,
       url: "https://example.com/51",
       estimate: null,

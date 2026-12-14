@@ -21,7 +21,7 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import { idleHours, prototypesAtOnce } from "./running-settings.ts";
 import { testingNow } from "./test-wait.ts";
 
-const OPEN = new Set(["waiting", "exploring"]);
+const OPEN = new Set(["exploring"]);
 const BUSY = new Set(["running", "starting"]);
 
 // How often the keeper looks for prototypes to stop.

@@ -223,7 +223,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
     // board does not ask to start one (it would only be refused).
     assert.equal(page.canRun, false);
 
-    // Nothing found: a new exploration, waiting.
+    // Nothing found: a new exploration.
     const made = await factory.press("/api/kobble/signals/explore", {
       id: "S-0014",
     });
@@ -232,7 +232,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
       {
         id: "X-6",
         title: "The assistant could not repeat last Monday's order",
-        status: "waiting",
+        status: "exploring",
         personas: ["bruno"],
         signals: ["S-0014"],
         heard: [

@@ -24,7 +24,6 @@ import {
   thingSchema,
 } from "../../../../core/src/kobble/schemas.ts";
 import {
-  estimateSchema,
   planCardSchema,
 } from "../../../../core/src/kobble/plan.ts";
 import { houseRuleSchema } from "../../../../core/src/kobble/expert-records.ts";
@@ -85,9 +84,6 @@ const explorationRowSchema = z.object({
       since: z.string().nullable(),
     })
     .nullable(),
-  kept: z
-    .object({ estimate: estimateSchema, since: z.string(), parts: z.number() })
-    .nullable(),
   areas: z.object({
     product: areaStateSchema,
     uiux: areaStateSchema,
@@ -97,8 +93,6 @@ const explorationRowSchema = z.object({
 
 export const explorationsViewSchema = z.object({
   exploring: z.array(explorationRowSchema),
-  waiting: z.array(explorationRowSchema),
-  later: z.array(explorationRowSchema),
   done: z.array(explorationRowSchema),
 }) satisfies z.ZodType<Served>;
 

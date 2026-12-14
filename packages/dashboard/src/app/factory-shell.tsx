@@ -108,10 +108,7 @@ function useSidebarParts(state: FactoryState, pages: ExtensionPage[]) {
   useSprocketMoves();
   const overall = overallOf(state.parts, t);
   const products = state.parts.filter((part) => part.area === "products");
-  const all = [
-    ...(explorations?.exploring ?? []),
-    ...(explorations?.waiting ?? []),
-  ];
+  const all = explorations?.exploring ?? [];
   return {
     pages: pages.map(({ id, sidebar: { Count, ...row } }) => ({
       page: id,

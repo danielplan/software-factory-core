@@ -28,8 +28,7 @@ import { Markdown } from "@/components/markdown";
 import { Faces, Preview } from "./bits";
 import { AreaMarks } from "./area-marks";
 import { KINDS, whereItIs } from "./kinds";
-import { LaterRow } from "./later-row";
-import { explorationPath, Waiting } from "./waiting-row";
+import { explorationPath } from "./paths";
 
 export function ExplorationsPage() {
   const t = useTranslation().t;
@@ -84,13 +83,7 @@ function Sub({ title, n }: Readonly<{ title: string; n: number }>) {
 }
 
 function isEmpty(view: ExplorationsView): boolean {
-  return (
-    view.exploring.length +
-      view.waiting.length +
-      view.later.length +
-      view.done.length ===
-    0
-  );
+  return view.exploring.length + view.done.length === 0;
 }
 
 // A board in small, for the picture of what an exploration is.
@@ -137,7 +130,6 @@ function exampleOf(e: TFunction): ExplorationRow {
     line: null,
     busy: null,
     making: null,
-    kept: null,
     areas: { product: "agreed", uiux: "proposed", tech: "missing" },
   };
 }
@@ -194,30 +186,6 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
         <p className="text-[13px] text-muted-foreground">
           {t("explore.nothingExplored")}
         </p>
-      )}
-      <Sub title={t("explore.waiting")} n={view.waiting.length} />
-      <div className={CARD}>
-        {view.waiting.map((row) => (
-          <Waiting key={row.id} row={row} />
-        ))}
-        {view.waiting.length === 0 && (
-          <p className="p-[18px] text-center text-muted-foreground">
-            {t("explore.nothingWaiting")}
-          </p>
-        )}
-      </div>
-      {view.later.length > 0 && (
-        <>
-          <Sub title={t("explore.later")} n={view.later.length} />
-          <p className="-mt-1 text-[13px] text-muted-foreground">
-            {t("explore.laterAbout")}
-          </p>
-          <div className={CARD}>
-            {view.later.map((row) => (
-              <LaterRow key={row.id} row={row} />
-            ))}
-          </div>
-        </>
       )}
       <Done rows={view.done} />
     </>

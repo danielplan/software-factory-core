@@ -40,7 +40,7 @@ test("the support kobold adds the persona and the exploration the team describes
           { title: "Nobody", idea: "None", persona: "nobody" },
         ],
       ],
-      reply: "Added Ana and the idea; it waits in Explorations.",
+      reply: "Added Ana and the idea; it is a signal in Signals.",
     },
   ]);
   // With Kobble's own extensions, whose plugs Sprocket hears.
@@ -64,13 +64,16 @@ test("the support kobold adds the persona and the exploration the team describes
     }
     const store = new KobbleStore(root);
     assert.equal(store.get("personas", "ana")?.place, "Bakery, Milan");
+    // An idea to keep is a signal, a note for Ana; no exploration is made.
     const added = store
-      .all("explorations")
-      .find((one) => one.title === "Weekly flour order");
+      .all("signals")
+      .find((one) => one.text.includes("forgets to reorder flour"));
     assert.ok(added);
-    assert.deepEqual(added.personas, ["ana"]);
-    assert.equal(added.status, "waiting");
-    assert.ok(!store.all("explorations").some((one) => one.title === "Nobody"));
+    assert.deepEqual(
+      [added.persona, added.source, added.status],
+      ["ana", "note", "new"],
+    );
+    assert.ok(!store.all("signals").some((one) => one.text === "None"));
     // It saw the personas there were, and why the last one was refused.
     const answers = pretend.answers[0] ?? [];
     assert.match(answers[0] ?? "", /noah/);

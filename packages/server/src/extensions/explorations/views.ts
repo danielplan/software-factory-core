@@ -7,7 +7,6 @@ import type { HandingOff } from "./handing-off.ts";
 import {
   type Board,
   type DoingKind,
-  type Estimate,
   type Exploration,
   type Face,
   faceOf,
@@ -57,19 +56,12 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
-  // Kept for later: the builder's estimate, since when it waits, and how
-  // many cards it can be split into (0: none).
-  kept: { estimate: Estimate; since: string; parts: number } | null;
   // How far each part of the plan card is (card.ts).
   areas: Record<"product" | "uiux" | "tech", AreaState>;
 };
 
 export type ExplorationsView = {
   exploring: ExplorationRow[];
-  waiting: ExplorationRow[];
-  // Agreed, but longer to build than the team's limit: Build now, or
-  // explore it again.
-  later: ExplorationRow[];
   done: ExplorationRow[];
 };
 
@@ -188,20 +180,11 @@ export function explorationsView(
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
-      kept: exploration.later
-        ? {
-            estimate: exploration.later.estimate,
-            since: exploration.later.since,
-            parts: exploration.later.parts?.length ?? 0,
-          }
-        : null,
       areas: areasOf(store.card(exploration.id)),
     };
   });
   return {
     exploring: rows.filter((row) => row.status === "exploring"),
-    waiting: rows.filter((row) => row.status === "waiting"),
-    later: rows.filter((row) => row.status === "later"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
   };
 }

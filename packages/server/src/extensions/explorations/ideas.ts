@@ -62,7 +62,7 @@ function handedOffAs(store: KobbleStore, one: Exploration, work: number) {
 }
 
 // A signal heard: added to the open exploration the "already" check found
-// for it, or a new exploration that waits to be started. The exploration
+// for it, or a new exploration. The exploration
 // keeps its own copy of what the signal says, since the signal file stays
 // on this computer.
 export function hearSignal(
@@ -74,8 +74,7 @@ export function hearSignal(
     signal.already?.kind === "exploration"
       ? store.get("explorations", signal.already.id)
       : null;
-  const open =
-    found && ["waiting", "exploring"].includes(found.status) ? found : null;
+  const open = found?.status === "exploring" ? found : null;
   const personas = signal.persona ? [signal.persona] : [];
   return store.put(
     "explorations",
@@ -89,7 +88,7 @@ export function hearSignal(
       : {
           id: store.nextId("explorations"),
           title: titleOf(signal.text),
-          status: "waiting",
+          status: "exploring",
           personas,
           signals: [signal.id],
           heard: [heardOf(signal)],

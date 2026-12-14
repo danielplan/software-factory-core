@@ -15,7 +15,6 @@ import {
 import { localCards } from "../src/extensions/local/cards.ts";
 import { githubCards } from "../src/extensions/github/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
-import { handOffAnswer } from "../src/extensions/explorations/later.ts";
 import { partsOf } from "../src/extensions/explorations/parts.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { BOARD, pretendGitHub } from "./pretend-github.ts";
@@ -104,68 +103,12 @@ test("the parts are read after SPLIT, each with its estimate; fewer than two is 
   assert.deepEqual(partsOf(SPEC), { text: SPEC, parts: [] });
 });
 
-test("kept for later with parts, Split it makes their cards, each waiting for the one before", async () => {
-  const factory = await explorationsFactory();
-  try {
-    agreeChoices(factory.store);
-    const done: Done = { made: [], titles: [], steps: [] };
-    const write = () =>
-      Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes\n${PARTS}`);
-    const kept = await handOff(factory.store, "X-1", recording(done), write, {
-      limit: 60,
-    });
-    assert.deepEqual(kept, {
-      later: true,
-      estimate: { low: 90, high: 150, like: [] },
-      parts: 2,
-    });
-    // Doodle never offers splitting: one card unless the team asks.
-    assert.match(handOffAnswer(kept, 60), /build it now as one card/);
-    assert.match(handOffAnswer(kept, 60), /Never offer splitting/);
-    assert.doesNotMatch(handOffAnswer(kept, 60), /recommended/);
-    const later = factory.store.get("explorations", "X-1")?.later;
-    assert.ok(later);
-    assert.equal(later.parts?.length, 2);
-    assert.doesNotMatch(later.spec, /SPLIT/);
-
-    const split = await handOff(factory.store, "X-1", recording(done), write, {
-      limit: 60,
-      split: true,
-    });
-    assert.deepEqual(done.steps, [
-      "create backlog",
-      "create backlog",
-      "#72 waits for #71",
-      "#71 to todo",
-      "#72 to todo",
-    ]);
-    assert.ok(!split.later);
-    assert.deepEqual(
-      split.parts?.map((one) => one.number),
-      [71, 72],
-    );
-    assert.match(done.titles[1] ?? "", /· 2: Paying from the kept basket$/);
-    assert.match(done.made[0] ?? "", /\*\*Part 1 of 2\.\*\*/);
-    assert.match(done.made[0] ?? "", /about 30–50 minutes of building/);
-    assert.match(done.made[0] ?? "", /The whole plan/);
-    assert.match(handOffAnswer(split, 60), /#71, #72/);
-    const closed = factory.store.get("explorations", "X-1");
-    assert.deepEqual(
-      { status: closed?.status, work: closed?.work, later: closed?.later },
-      { status: "handed-off", work: 71, later: undefined },
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
 test("without parts, Split it is refused", async () => {
   const factory = await explorationsFactory();
   try {
     agreeChoices(factory.store);
     const done: Done = { made: [], titles: [], steps: [] };
     const write = () => Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes`);
-    await handOff(factory.store, "X-1", recording(done), write, { limit: 60 });
     await assert.rejects(
       handOff(factory.store, "X-1", recording(done), write, {
         limit: 60,
@@ -178,7 +121,7 @@ test("without parts, Split it is refused", async () => {
   }
 });
 
-test("Split it on the first hand-off makes the parts' cards at once, not kept for later first", async () => {
+test("Split it on the first hand-off makes the parts' cards at once, not Planned first", async () => {
   const factory = await explorationsFactory();
   try {
     agreeChoices(factory.store);
@@ -189,7 +132,6 @@ test("Split it on the first hand-off makes the parts' cards at once, not kept fo
       limit: 60,
       split: true,
     });
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       [71, 72],
@@ -243,7 +185,6 @@ test("a split hand-off that fails after its cards are made carries on with them 
       ]);
 
     const split = await handOff(factory.store, "X-1", () => cards, write, more);
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       made,
@@ -279,7 +220,6 @@ test("on GitHub, the parts' cards are linked and moved while the board does not 
       () => Promise.resolve(SPLIT_SPEC),
       { limit: 60, split: true },
     );
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       [9, 10],
@@ -320,7 +260,6 @@ test("on GitHub, a split hand-off tried again after a failure makes no second se
       write,
       more,
     );
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       [9, 10],
@@ -356,7 +295,6 @@ test("a one-card hand-off is marked as its exploration's, and finished", async (
     agreeChoices(factory.store);
     const cards = localCards(() => factory.store);
     const handed = await handOff(factory.store, "X-1", () => cards);
-    assert.ok(!handed.later);
     const card = await cards.show(handed.issue);
     assert.equal(card.stage, "todo");
     assert.deepEqual(card.labels, [
@@ -402,7 +340,6 @@ test("a split tried again writes its cards anew: one text each, and the part's t
       /did not answer/,
     );
     const split = await handOff(factory.store, "X-1", () => cards, write, more);
-    assert.ok(!split.later);
     const [first, second] = split.parts ?? [];
     assert.ok(first && second);
     const one = await cards.show(first.number);
@@ -466,7 +403,6 @@ test("split into three, then tried again as two: the third card is closed as rep
     const split = await handOff(factory.store, "X-1", () => cards, write, more);
     const [first, second, third] = made;
     assert.ok(first && second && third);
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       [first, second],
@@ -504,7 +440,7 @@ test("a split that failed, then handed off as one card: the first card is that c
       factory.store.get("explorations", "X-1")?.partCards ?? [];
     assert.ok(first && second);
     const handed = await handOff(factory.store, "X-1", () => cards, write);
-    assert.equal(handed.later ? null : handed.issue, first);
+    assert.equal(handed.issue, first);
     const card = await cards.show(first);
     const title = factory.store.get("explorations", "X-1")?.title ?? "";
     assert.equal(card.title, title);
@@ -550,7 +486,6 @@ test("on GitHub, split into three then tried again as two: titles written anew, 
       write,
       more,
     );
-    assert.ok(!split.later);
     assert.deepEqual(
       split.parts?.map((one) => one.number),
       [9, 10],
@@ -581,7 +516,7 @@ test("on GitHub, a card brought onto the board on a retry is moved by its item w
     const handed = () => handOff(factory.store, "X-1", () => cards);
     await assert.rejects(handed(), /GitHub is down/);
     const done = await handed();
-    assert.equal(done.later ? null : done.issue, 9);
+    assert.equal(done.issue, 9);
     assert.equal(github.asked.issues.length, 1);
     assert.equal(github.issues.get(9)?.column, "Ready");
     assert.deepEqual(github.labels.get(9), [
