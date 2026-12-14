@@ -29,6 +29,35 @@ export function runsHere(port: number, folder: string): boolean {
   return within(running, mine) || within(mine, running);
 }
 
+// The ports whose programs run inside this folder (the copy of a prototype
+// the factory started before, say), lowest first; none when it cannot be
+// told. Stricter than runsHere: a program around the folder is not taken.
+export function portsRunningIn(folder: string): number[] {
+  const listening = new Map<string, number[]>();
+  let pid = "";
+  for (const line of (
+    ask(["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpn"]) ?? ""
+  ).split("\n")) {
+    if (line.startsWith("p")) pid = line.slice(1);
+    const port = Number(line.startsWith("n") ? line.split(":").at(-1) : "");
+    if (pid && port > 0)
+      listening.set(pid, [...(listening.get(pid) ?? []), port]);
+  }
+  if (listening.size === 0) return [];
+  const mine = real(resolve(folder));
+  const ports: number[] = [];
+  pid = "";
+  for (const line of (
+    ask(["-a", "-p", [...listening.keys()].join(","), "-d", "cwd", "-Fpn"]) ??
+    ""
+  ).split("\n")) {
+    if (line.startsWith("p")) pid = line.slice(1);
+    if (line.startsWith("n") && within(real(line.slice(1)), mine))
+      ports.push(...(listening.get(pid) ?? []));
+  }
+  return [...new Set(ports)].toSorted((a, b) => a - b);
+}
+
 function real(path: string): string {
   try {
     return realpathSync.native(path);
