@@ -80,3 +80,10 @@ trims keep each rule, but the owner may want to look at them in the pull request
 - The console shows two errors on every page, "In HTML, <button> cannot be a
   descendant of <button>" (a hydration warning in the Home/page shell); not
   from this branch, which changes no dashboard code.
+
+## Knowledge base
+
+- Lesson added to `docs/reference/lessons/doodles-guide-and-tools.md`: fixed
+  text for content the product makes, and the word counts that hold both
+  guides.
+- Suggestion for the factory core: none, the card is the core's own.

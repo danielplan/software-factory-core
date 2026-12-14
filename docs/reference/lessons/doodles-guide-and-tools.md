@@ -75,3 +75,14 @@
   matches phrases such as "Stop ends\s+the run and what you made stays", so
   a shorter rewording of the guide breaks a test; the guide also stays at
   480 words or fewer. Keep: cut words elsewhere and keep the pinned phrases.
+- **A guide that says "words straight into the screen" gets fixed text for
+  content the product makes.** Doodle typed the same three example questions
+  into the locale files for every business. Keep: the prototype guide has
+  the team's words go into the screen but content the product makes itself
+  (suggestions, defaults, examples, lists) come from the made-up world, the
+  setup or the AI, with the logic settled on the board first, and the
+  Expert's Product step 1 asks where each piece's content comes from and
+  whether it fits every business. When a prompt changes, ask where else the
+  same wording is made (the guide, its tests, the docs page). Both guides are
+  held to their word counts (the prototype guide 476, the Expert 1,533), so a
+  new rule replaces words ([card 497](../../../runs/issue-497-content-comes-from-where-it-is-made.md)).
