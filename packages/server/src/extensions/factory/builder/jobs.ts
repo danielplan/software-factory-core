@@ -21,7 +21,11 @@ import {
 
 import type { NewSignal } from "../../../plugs/signals.ts";
 
-import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
+import {
+  type Browser,
+  type BrowserWish,
+  browserMcp,
+} from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
 import { sessionEnvOf } from "./copy-env.ts";
@@ -363,9 +367,7 @@ export class Jobs {
           timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
           host: this.options.codeHost,
           now: this.now(),
-          browser: browser
-            ? { name: "browser", url: browser.url, headers: {} }
-            : null,
+          browser: browser ? browserMcp(browser.url) : null,
           env: sessionEnvOf(copy.path, this.options.available),
           ...(line
             ? {

@@ -22,6 +22,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
+- [The browser's tools for an agent](browser-tools-for-agents.md): the
+  tools' input rules in the prompt from the start, and where an agent's
+  scripts for the browser go.
 - [Steering a kobold](steering-a-kobold.md): when words told to a turn count as
   taken in, and what a turn's text is after they were.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
@@ -36,6 +39,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Sketches and the product's look](sketches-and-the-products-look.md): the
   reader of a product's look keeps only what the board takes; a refused
   tool is shown as failed.
+- [The skills outside the line](the-skills-outside-the-line.md): a skill
+  that leaves the checks to the line says what to do when a person uses it
+  by hand.
 - [Test where the parts meet](test-where-parts-meet.md): run tests that
   cross parts in the real environment, with only the AI and GitHub faked.
 - [Building Kobble's page](building-the-page.md): a library's package in

@@ -21,6 +21,7 @@ import {
   type App,
   type Browser,
   type BrowserWish,
+  browserMcp,
   TestProblem,
 } from "../../kobble/browser.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -288,7 +289,7 @@ export class TestRuns {
     const said = await this.ask(
       dayPrompt({ test, persona, app, shots, number, day, before }),
       {
-        mcp: { name: "browser", url: recorder.url, headers: {} },
+        mcp: browserMcp(recorder.url),
         onText: (text) => {
           const step = stepNumber(text);
           if (step) recorder.moment = before.length + step;
@@ -329,7 +330,7 @@ export class TestRuns {
   private async ask(
     prompt: string,
     more: {
-      mcp?: { name: string; url: string; headers: Record<string, string> };
+      mcp?: ReturnType<typeof browserMcp>;
       onText?: (text: string) => void;
       timeLimitMs?: number;
       Problem?: new (message: string) => Error;

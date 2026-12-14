@@ -39,6 +39,11 @@ export type Mcp = {
   name: string;
   url: string;
   headers: Record<string, string>;
+  // Its tools, with their input rules, are in the agent's prompt from the
+  // start. Claude Code otherwise keeps an MCP server's tools behind its tool
+  // search: the agent first calls a tool without knowing its arguments, and
+  // the call is refused (a browser's click, #441).
+  alwaysLoad?: boolean;
 };
 
 export type RunOptions = {
@@ -151,9 +156,9 @@ function allowedFor(options: RunOptions): string[] {
 // The MCP servers, and no other.
 function mcpArgs(servers: Mcp[]) {
   const mcpServers = Object.fromEntries(
-    servers.map(({ name, url, headers }) => [
+    servers.map(({ name, url, headers, alwaysLoad }) => [
       name,
-      { type: "http", url, headers },
+      { type: "http", url, headers, ...(alwaysLoad ? { alwaysLoad } : {}) },
     ]),
   );
   return [

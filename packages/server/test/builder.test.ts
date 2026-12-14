@@ -330,12 +330,12 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
       },
     ],
   ]);
-  const servers: (string | undefined)[] = [];
+  const servers: ({ url: string; alwaysLoad?: boolean } | undefined)[] = [];
   const firsts: string[] = [];
   const turnsIn: string[] = [];
   const savedIn: (string | undefined)[] = [];
   const { claude } = pretendClaude((options) => {
-    servers.push(options.mcp?.url);
+    servers.push(options.mcp);
     if (options.session?.resume === false) firsts.push(options.prompt);
     turnsIn.push(options.cwd);
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
@@ -357,8 +357,8 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   });
   work.switch("build", true);
   await settled(work);
-  assert.ok(servers.length > 0);
-  assert.equal(servers[0], "http://localhost:91/mcp");
+  assert.equal(servers[0]?.url, "http://localhost:91/mcp");
+  assert.equal(servers[0].alwaysLoad, true);
   assert.equal(savedIn[0], turnsIn[0]);
   // Each new conversation hears first that the card is approved work, and
   // to ask on the card when the session refuses what it needs.

@@ -32,6 +32,15 @@ clicked through to the end.
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".
 
+## The builder's screenshots
+
+The check's instructions list the screenshots the builder saved in the run's
+folder (`issue-<card>-….png`), or say there are none. A picture the run file
+names that is not in the copy is named as missing, so the check takes its own
+screenshot and does not try to open it again. The card's activity says how
+many the builder left (`The builder left 2 screenshots…`), so a later look
+back can tell whether the builder never saved them or the factory lost them.
+
 ## What it leaves
 
 The run file's Result has a **Journeys** list: each journey's steps, what
