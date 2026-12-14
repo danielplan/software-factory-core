@@ -1,0 +1,97 @@
+// What the builder's session is told about the copy's own settings. A copy
+// never gets the owner's settings files (decision 0015): it makes its own
+// from the examples the project keeps, and a product's copy settings
+// (`copyEnv`) come on top. The session gets those too, so a script the
+// builder runs (a seed script, a migration) reaches the copy's own database,
+// not the owner's; and when a product ignores a settings file the copy has
+// no example for, the builder is told, so it never looks for the owner's.
+
+import { join, relative } from "node:path";
+
+import {
+  type Available,
+  envOf,
+  FACTORY_FOLDER,
+  lacksSettingsExample,
+  loadFactory,
+  type Product,
+} from "@software-factory/core";
+
+import { beforeAnswer } from "../../../extension-guides.ts";
+import { sessionEnvOf } from "./copy-env.ts";
+import { copyParts } from "./copy-servers.ts";
+
+// The products' copy settings as the copy runs them: the copy's folder, its
+// data folder and the ports of its own place filled in. Later products' win
+// over earlier ones' when two name the same setting.
+export function productSettingsOf(
+  copy: string,
+  available: Available,
+): Record<string, string> {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return {};
+  const parts = copyParts(copy, available);
+  const root = join(copy, FACTORY_FOLDER);
+  return Object.assign(
+    {},
+    ...loaded.products.map((product) => {
+      const part = parts.find((one) => one.id === product.id);
+      const filled = part ? envOf(part, parts, root) : undefined;
+      return Object.fromEntries(
+        Object.keys(product.copyEnv).flatMap((key) =>
+          filled?.[key] === undefined ? [] : [[key, filled[key]]],
+        ),
+      );
+    }),
+  ) as Record<string, string>;
+}
+
+// What the builder's session is told: the products' copy settings (a
+// database address), under the test settings and the copy's place, which win.
+export function builderEnvOf(
+  copy: string,
+  available: Available,
+): Record<string, string> {
+  return {
+    ...productSettingsOf(copy, available),
+    ...sessionEnvOf(copy, available),
+  };
+}
+
+// The products whose settings file the copy lacks, as paths in the copy.
+async function lackingIn(
+  copy: string,
+  available: Available,
+): Promise<string[]> {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  const lacking = await Promise.all(
+    loaded.products.map(async (product: Product) =>
+      (await lacksSettingsExample(product.folder))
+        ? [relative(copy, join(product.folder, ".env"))]
+        : [],
+    ),
+  );
+  return lacking.flat();
+}
+
+// The prompt with a line for each settings file the copy lacks and cannot
+// make; unchanged when none.
+export async function withMissingSettings(
+  prompt: string,
+  copy: string,
+  available: Available,
+): Promise<string> {
+  const files = await lackingIn(copy, available);
+  if (files.length === 0) return prompt;
+  const list = files.map((file) => `- \`${file}\``).join("\n");
+  return beforeAnswer(
+    prompt,
+    `## Settings files this copy lacks
+
+The product ignores these settings files in git, and keeps no example to make them from (\`.env.example\`, \`.env.sample\` or \`.env.template\`). A copy never gets the owner's: the owner's is never brought, so do not look for it and do not read it from elsewhere on this computer.
+${list}
+
+What the copy's products need is in your session already (the copy's own ports and database names). Where something is still missing, work with what you have, and under **Noticed** ask the team to add an example settings file to the product.`,
+  );
+}

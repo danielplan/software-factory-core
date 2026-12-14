@@ -193,7 +193,10 @@ export {
   type ClaudeResult,
   type Refusal,
 } from "./agents/events.ts";
-export { stageAllButSettings } from "./copies/settings-files.ts";
+export {
+  lacksSettingsExample,
+  stageAllButSettings,
+} from "./copies/settings-files.ts";
 export {
   retryWhileLocked,
   Workspace,
