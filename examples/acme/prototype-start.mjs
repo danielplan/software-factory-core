@@ -43,7 +43,8 @@ const stop = () => {
 };
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
-app.on("exit", stop);
+// The Shop's app ending by itself is a failure, said as one.
+app.on("exit", (code) => process.exit(code ?? 1));
 
 const address = `http://127.0.0.1:${String(port)}/`;
 const until = Date.now() + 120_000;

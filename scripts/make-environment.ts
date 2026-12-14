@@ -15,6 +15,7 @@ import { makeEnvironment } from "../packages/server/src/environment/make.ts";
 import { openEnvironment } from "../packages/server/src/environment/open.ts";
 import { rememberBuilder } from "../packages/server/src/extensions/factory/builder/builder-switch.ts";
 import { copiesFolder } from "../packages/server/src/extensions/factory/builder/connect-work.ts";
+import { homeOf } from "../packages/server/src/prototypes/copies.ts";
 
 const into = process.argv[2];
 if (!into) {
@@ -28,7 +29,10 @@ const demo = join(
   "examples",
   "acme",
 );
-rmSync(folder, { recursive: true, force: true });
+// The project and what lives next to it (its prototypes' copies, the
+// builder's): a copy left from an earlier make belongs to a project that is gone.
+for (const gone of [folder, homeOf(folder), copiesFolder(folder)])
+  rmSync(gone, { recursive: true, force: true });
 makeEnvironment(demo, folder);
 await openEnvironment(folder);
 rememberBuilder(copiesFolder(folder), false);
