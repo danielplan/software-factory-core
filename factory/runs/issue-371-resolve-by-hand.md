@@ -21,6 +21,13 @@ checks before the push and says which ran. Inside the line nothing changes.
 Skills tests, prettier, docs-follow, check-size. The line's code is unchanged
 (the checks step already runs every check after the newest main is settled).
 
+## Refactor review
+
+Reviewed the skill's new section and its test against the plan: one section,
+no duplicated rule, no code touched, the line's code unchanged. The test checks
+four phrases of the skill only, which is as much as a text can be tested. No
+change made.
+
 ## Later
 
 Nothing found in the build line: the owner's comment says the same.
