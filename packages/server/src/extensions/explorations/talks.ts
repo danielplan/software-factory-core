@@ -25,6 +25,7 @@ import { handingOff } from "./hand-off-tool.ts";
 import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import { inTalk, talkKept, type TalkView, viewOf } from "./talk-view.ts";
+import { situationsNote } from "./making-words.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
@@ -275,7 +276,12 @@ export class ExplorationTalks {
       id,
       said,
       { did: news.words, expert },
-      { making, notStarting, ...(spokenIn ? { spokenIn } : {}) },
+      {
+        making,
+        notStarting,
+        situations: situationsNote(this.options.worlds.situationsOf(id)),
+        ...(spokenIn ? { spokenIn } : {}),
+      },
     );
     const answered = await talk.answer(prompt, spokenIn, {
       ...rightsFor({

@@ -26,7 +26,35 @@ show Start over (`canStartOver` on the exploration's page,
 `POST /api/kobble/explorations/start-over`).
 
 What the made-up world of a situation holds (the situations switch) is not
-reset by it: pick the situation again for that.
+reset by it: pick the situation again for that. A prototype with
+`prototype.situations` is told the situation it is in, so Start over keeps it.
+
+## Situations: how a product offers them
+
+The situation switch on a prototype's frame (an ordinary day, a first visit, a
+busy week) shows only for a product that changes with it. A product offers
+situations in one of two ways; with neither, there is no switch, and Doodle's
+turn prompt says the product has none (its guide's "The made-up world" then
+does not apply: it shows empty or busy screens with the prototype's own
+`?state=`).
+
+- **A `world` folder**: the product names a folder of situations as `world` in
+  its `product.json` (`<key>.json` each). The exploration's prototypes share
+  one live world they read through `FACTORY_WORLD_URL`; switching starts it
+  again from the situation ([Prototypes and made-up worlds](prototypes.md)).
+- **Its own demo**: `prototype.situations` in `factory/factory.json` lists
+  them, each a `key` (lower case letters, digits and dashes, for example
+  `first-visit`, `ordinary-day`, `busy-week`) and a `name` the team reads. It
+  needs `prototype.reset`. Switching stops the prototype and runs `reset` with
+  `FACTORY_SITUATION=<key>`, so `reset` makes the data for that situation
+  (the demo's rows of a first visit, of a busy week) before it prints
+  `FACTORY_URL=<address>`; the frame then loads again on its page. `start` is
+  told `FACTORY_SITUATION` too, the first situation by default, and a prototype
+  is in it again after the factory restarts. Switching is for each
+  prototype (`PrototypeMode.switchTo`; the run says its `situation`).
+
+A factory that names both gets the switch of its own situations; the world is
+still passed to the prototype.
 
 ## The setup the factory keeps
 

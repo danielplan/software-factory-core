@@ -50,14 +50,18 @@ export async function finished(
 // stopped with all it started), told which version and where. Not detached
 // on Windows: there a detached command gets a console window of its own,
 // its output never reaches Kobble and the preview stays on "Starting".
-export function spawnIn(copy: PrototypeCopy, command: string): ChildProcess {
+export function spawnIn(
+  copy: PrototypeCopy,
+  command: string,
+  more: Record<string, string> = {},
+): ChildProcess {
   return spawn(command, {
     cwd: existsSync(copy.folder) ? copy.folder : dirname(copy.folder),
     shell: true,
     detached: process.platform !== "win32",
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, ...copy.env },
+    env: { ...process.env, ...copy.env, ...more },
   });
 }
 

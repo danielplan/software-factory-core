@@ -23,7 +23,7 @@ what you build, then the `prototype` tool.
   the team only if it changes what they get.
 - Show every state (empty, a problem, long names, many items) from made-up
   data chosen by the page address: `?state=empty`, next to `?variant=B`, both
-  kept in links; name them in `states`. The made-up world (below) gives the
+  kept in links; name them in `states`. Any made-up world (below) gives the
   data. Made-up data says so. Say in `opens` where it opens, and open the
   change by itself when it sits behind a click.
 - The team's words reach you within seconds: answer in a few words and change

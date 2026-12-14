@@ -23,6 +23,7 @@ import { checkSetup } from "./prototype-upkeep.ts";
 import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import { runRoutes } from "./run-routes.ts";
+import { situationRoutes } from "./situation-route.ts";
 import {
   dropExploration,
   explorationOf,
@@ -202,8 +203,9 @@ function makersFor(
 
 // What the switch on the prototype's frame offers.
 function situationsShown(worlds: ExplorationWorlds, id: string) {
-  const { names, current } = worlds.situationsOf(id);
+  const { kind, names, current } = worlds.situationsOf(id);
   return {
+    kind,
     names: names.map(({ key, name, about }) => ({ key, name, about })),
     current,
   };
@@ -300,17 +302,7 @@ function buttonRoutes(
       const dropped = dropExploration(store(), field(body, "id"));
       await prototypes.removeAll(dropped.id);
     }),
-    // The prototype's made-up data, started again from another situation:
-    // every open prototype shows it within seconds (world-route.ts).
-    "POST /api/kobble/explorations/situation": button((body) => {
-      try {
-        on.worlds.start(id(body), field(body, "situation"));
-      } catch (error) {
-        if (error instanceof Error && !(error instanceof Refused))
-          throw new Refused(error.message);
-        throw error;
-      }
-    }),
+    ...situationRoutes(button, on, { id, key }),
     ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Handed off
     // again when kept for later: Build now, or Split it (split: true).
