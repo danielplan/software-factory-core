@@ -136,3 +136,64 @@ caption's limits sit once (`drawing-caption.ts`), the draw tool only calls it,
 the board only shows the lines, and the guide states the bar once where Doodle
 draws ways. Type check, lint on the touched folders and the three tests
 (16) pass.
+
+## Result (feature check, third try: the factory's own running copy)
+
+**Holds up.** The page (`http://127.0.0.1:20199/`) and server of this copy ran
+with the factory's screen; Doodle answered for real in the demo company, so the
+main flow was clicked through to the end with what Doodle itself drew.
+
+### Journeys
+
+1. **A person wants to understand each way of a UI question without the chat.**
+   Steps: Explorations, start the waiting exploration "Guests cannot tell if
+   the order went through". Happened: Doodle put three ways in a group, each a
+   screen with real labels (a confirmation page, an orders list with the new
+   order marked, an order tracker) and two lines under each: what happens and
+   the trade-off ("Smallest change; less of a moment of reassurance."). No
+   console errors beyond the one under Noticed, every request 200.
+   ![Three screens with captions](factory/runs/issue-485-three-screens.png)
+2. **A person wants to pick a way.** Steps: click Pick this way on A. Happened:
+   A showed "Picked" with its caption kept, B and C folded to a title and
+   "Show it", Doodle wrote the plan and asked its quick question.
+   ![After the pick](factory/runs/issue-485-picked.png)
+3. **A person wants to compare ways of a timing question.** Steps: ask "when
+   should the confirmation appear?" with three ways. Happened: three logic
+   sketches in a new group (tap to confirm, after payment, after the shop
+   accepts), each a short step flow with the differing step marked and the
+   caption under it, e.g. "Few seconds' wait; a safe, honest middle."
+   ![Three logic sketches with captions](factory/runs/issue-485-three-timelines.png)
+   ![One logic sketch, close up](factory/runs/issue-485-timelines-zoomed.png)
+4. **A person wants to see two screens of a UI question in another company
+   flow.** Steps: in "One invoice a month for businesses" ask for the two ways
+   as screens. Happened: a monthly invoice page and a checkout page, each with
+   three short lines (one was three lines, within the limit).
+   ![Two screens with captions](factory/runs/issue-485-doodle-reply.png)
+5. **A person reloads in the middle.** Steps: reload the board after the
+   drawings. Happened: all six drawings came back with their captions in the
+   same order; the picked way stayed picked.
+
+### What I did not check
+
+A phone's width (the board is a computer page). Which words Doodle chooses
+varies from run to run; I saw four runs, all within the caption limits.
+
+### Later
+
+- Asked loosely ("a timing question … put the ways on the board") in the
+  invoice exploration, Doodle drew **one** timeline with the three answers as
+  `data-choices` chips under it, and the caption was one for the whole
+  picture, not one per way
+  (`factory/runs/issue-485-timing-zoomed.png`). The guide allows it (an open
+  spot with clear answers), the picture still reads, and a clearer ask gave
+  three ways each with a caption (journey 3). If real use shows it often,
+  the guide's "Ways side by side" line could say that ways that differ in
+  how it works are one picture each, not chips.
+- The caption sits under the picture inside the card; on a very zoomed-out
+  board it is small, like the rest of the card.
+
+### Noticed
+
+- The console shows a React hydration error on every page: a button inside a
+  button in Sprocket's closed dock ("Meet Sprocket and the team" inside the
+  "Ask anything" button). It is not from this card.
