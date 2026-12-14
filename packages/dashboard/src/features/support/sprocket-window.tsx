@@ -112,14 +112,31 @@ function useJoined(setSize: (size: DockSize) => void) {
 const telling = (thread: Thread | null) =>
   thread !== null && !["choose", "ask", "sent"].includes(thread.step);
 
+// Made-up plan for the prototype (?state=plan): says so on its face.
+const DemoDock: ComponentType<DockProps> = () => (
+  <div className="flex-1 overflow-auto p-5 text-[13px]">
+    <p className="font-medium">Plan with Doodle (made-up, for trying)</p>
+    <p className="mt-2 text-muted-foreground">
+      Doodle: Which styling feels right? You are in the middle of this chat;
+      reporting a bug will not lose it.
+    </p>
+  </div>
+);
+const DEMO = new URLSearchParams(window.location.search).get("state") === "plan";
+
 export function SprocketWindow({
   page,
-  Dock,
+  Dock: RealDock,
 }: Readonly<{ page: Page; Dock?: ComponentType<DockProps> }>) {
+  const Dock = DEMO ? DemoDock : RealDock;
   const where = useTranslation().t(`shell.pages.${page}`);
   const [size, setSize] = useState<DockSize>("bar");
   const thread = useThread();
-  const joined = useJoined(setSize);
+  const real = useJoined(setSize);
+  const joined = DEMO ? { id: "demo", clear: real.clear } : real;
+  useEffect(() => {
+    if (DEMO) setSize("window");
+  }, []);
   const docked = Boolean(Dock && joined.id);
   useWindowKeys(page, where, thread !== null || docked, setSize);
   // The post the chat follows moved on the board: the kobold says so.
