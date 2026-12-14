@@ -63,3 +63,17 @@ tool's shape (no real AI here); Orders is not started in any test; the setup
 summary names the environment only through the setup-coach guide (README and
 setup.md are over their size limits); Signals, Explorations, Settings and
 System were checked through server routes, not on screen (Home and Factory were).
+
+## Refactor review
+
+Reviewed the environment code (make, open, check), `inEnvironment()`, the
+recorder and the scripts against their callers. One duplicate found and fixed:
+the demo server (`kobble-demo-server.mjs`) and its stand-in board script made
+their own project, git home and board file, which `openEnvironment` does; both
+now start from `make-environment.ts`, so the feature check's demo project is
+the same environment (products made whole from their starters), and the
+stand-in script only adds its four paused cards. No behaviour added.
+Checks: stand-in-board, environment and environment-check tests, typecheck,
+deadcode (only the old `RunState`).
+Later: Orders is still not started in any test; recordings are still only
+the one written from the tool's shape.
