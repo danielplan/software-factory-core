@@ -46,6 +46,9 @@ English.
   a number uses a context (`merged`, `merged_since`, called with
   `context: "since"`). Keep the plain, short tone; the same thing has the
   same word everywhere (the pages' names in `shell`).
+- **Removing a word**: take out every form of it in all three languages; a
+  counted word's Italian `_many` is easy to leave behind, and the test then
+  fails on the form its language lacks.
 - **A new area**: write `locales/<language>/<area>.json` in the three
   languages and add them to `resources.ts`.
 - **A new language**: add its code to `LOCALES` and its own name to

@@ -47,7 +47,6 @@ export function SieveView({
   data,
   now,
   right,
-  above,
   below,
   onAdd,
   onSaid,
@@ -56,8 +55,6 @@ export function SieveView({
   now: Date;
   // The live app's sync line, when there is one.
   right?: ReactNode;
-  // What else the page offers above the list (the feedback board's filter).
-  above?: ReactNode;
   // What the page says under it (before launch: test more personas).
   below?: ReactNode;
   // Opens the popup that puts something in for Sieve to read.
@@ -85,7 +82,6 @@ export function SieveView({
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
-      {above}
       <SourceChips
         signals={data.signals}
         source={source}

@@ -39,8 +39,8 @@ In the factory that reads the board (`FACTORY_FEEDBACK_READS=yes` in
 `factory/team.env`), every open post that is not the person's own arrives
 as a signal with the source `feedback`, once, every thirty minutes and at
 start. A kobold matches each new one to the persona it fits best, with a
-short reason, or leaves it with none; the team can change the match. On the
-Signals page, feedback is part of the one list, with a Feedback filter.
+short reason, or leaves it with none. On the Signals page they are ordinary
+signals in the one list, with no extras of their own.
 
 ## Where it lives
 
