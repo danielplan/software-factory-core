@@ -91,3 +91,63 @@ skills and their installed copies, the rule and the docs.
 - Left: `implement/SKILL.md` lost "Explain useful milestones." to stay under the
   page limit; it said nothing the rest of the skill does not.
   Checks: gallery and environment tests, eslint, tsc.
+
+## Result
+
+**Built:** the "Board gallery" exploration (X-6) in the demo, three skill changes
+(`implement`'s Reach, `check-feature`'s "What else it reaches", `demo`'s hard
+states), a rule in `AGENTS.md`, and the docs. **To try it:** open Explorations,
+then "Board gallery", and move around the board (zoom with the wheel, "Plan" for
+the long plan).
+
+### Journeys
+
+Reach: the card changes skill texts and demo data and loosens no limit, so the
+one screen in reach is the Explorations list and Home's "being explored" block
+(they now count X-6). Main's address was not given, so there is no side by side
+with main; I judged these two by the card and the diff.
+
+1. **A person wants to find the Board gallery.** Steps: Home, Explorations in
+   the sidebar, "Board gallery". Happened: it is listed with "1 prototype to
+   try" and Product/UI/UX "Proposed so far", Tech "Agreed"; Home says "4 being
+   explored". The page opened, all requests 200. *(In reach, not in the card:
+   the Explorations list and Home block; nothing looked broken.)*
+   ![the whole board](factory/runs/issue-567-gallery-full.png)
+2. **A person wants to see every kind of card at once.** Steps: open the board,
+   look at it whole, zoom into the sketch and the trade-off table. Happened: a
+   choice with a trade-off table (long names and lines, Expert notes,
+   Recommended, a picked option), a plain list choice, choices answered as
+   several, scope, order and amount, a sketch with an open spot and tappable
+   answers, three stacked ways, a prototype card, a Mermaid diagram and notes
+   are all there. The table shows the old layout bug of #566 (columns C and D
+   run into each other): the gallery exists to show this, it is not this card's.
+   ![the trade-off table](factory/runs/issue-567-gallery-tradeoff3.png)
+3. **A person wants to read the long plan.** Steps: "Plan" on the board.
+   Happened: Product, UI/UX, Tech and Testing sections, long lines, proposed
+   and agreed lines, a diagram; reads fine.
+   ![the long plan](factory/runs/issue-567-gallery-plan.png)
+
+Console: two errors on every page, "`<button>` cannot be a descendant of
+`<button>`" in the Sprocket bar (the face button inside the "Ask anything"
+button). Not from this branch (no dashboard code changed); see Noticed.
+Network: no failed request; one aborted prototype request while it loaded.
+
+Also: the gallery test, `environment-pages.test.ts` pass; the installed skill
+copies equal their sources.
+
+### Fixed while checking
+
+Nothing.
+
+### Not checked
+
+Main's own board (no address for main): the gallery was not compared with
+main. The prototype card was seen on the board but its prototype was not
+clicked through (the card changes none of it). The skills were read, not run
+in a factory.
+
+### Later
+
+- The trade-off table's column overlap with long lines (#566) is now visible in
+  the gallery.
+- The nested button in Sprocket's bar.
