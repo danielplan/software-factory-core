@@ -137,3 +137,8 @@ Nothing.
   by Reload; short and with its own button, so left as it is.
 - `explorationsView` calls `talk()` and `runs()` twice per exploration (two small
   file reads each); not worth changing at 12–36 ms for 30.
+
+## Learnings
+
+Written in `docs/reference/lessons/the-open-page.md` (new, listed in the lessons
+index). Suggestion for the factory core: none beyond it, it is already core.
