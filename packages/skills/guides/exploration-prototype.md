@@ -40,5 +40,5 @@ what you build, then the `prototype` tool.
   Do not commit or push. Hand off in a later
   answer, never in the one that builds.
 
-A prototype is never a condition for hand-off: With several variants and
+A prototype is never a condition for hand-off. With several variants and
 none picked, ask once which one (`hand_off` names it).

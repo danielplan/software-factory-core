@@ -35,3 +35,11 @@ that folder", which invites one.
   overwrites them.
 - The replay of X-22 needs a real Doodle conversation (a Claude key); not run
   here. The guide text and the prompt are asserted by tests instead.
+
+## Refactor review
+
+Reviewed the diff (three guides' text, `readyWords`, the docs line, the tests)
+against the plan and the callers of `readyWords` and `exploration-prototype.md`
+(`doodleGuides`, the word-count tests). The change is text only; no code
+structure to improve, no library involved. One fix: a stray capital after a
+colon in the guide's last paragraph. Checks: the three test files pass again.
