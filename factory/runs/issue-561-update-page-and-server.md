@@ -46,3 +46,15 @@ restart, see the cover, then the reload).
 
 `packages/server/src/extensions/factory/builder/jobs.ts` is 301 lines
 (limit 300): eslint max-lines fails on it, from before this card.
+
+## Refactor review
+
+Read the diff against the card and followed `PageFiles` through its two
+callers (`sendFile`, the stream's `page` event) and the restart through
+`announcingIn` into `assemble`. Responsibilities are clear (server: what is
+served and announced; page: `nextUpdate` is a pure step, `live.ts` only wires
+events); the empty `page` event keeps dev and headless factories from
+leaving a cover up. No library covers it (`node:fs` read once is the
+platform). Only change: `sendFile` got its missing header comment. A failed
+restart after "updating" leaves the cover up, as the card asks (it never
+gives up).

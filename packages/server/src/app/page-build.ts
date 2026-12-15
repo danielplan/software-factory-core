@@ -94,6 +94,8 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+// Answers a request for the page: the file asked for, else index.html (every
+// page address answers with it), from what the factory started with.
 export function sendFile(
   response: ServerResponse,
   page: PageFiles | null,
