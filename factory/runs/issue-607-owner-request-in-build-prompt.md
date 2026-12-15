@@ -20,3 +20,12 @@ Card: https://github.com/danielplan/software-factory-core/issues/607
   pull request is read only for cards in Doing or Review).
 - A not-open pull request is left out for a card in To do, so a merged one does
   not move the card to Done (what it did before).
+
+## Refactor
+
+Reviewed the diff (`prompts.ts`, `snapshot.ts`, the new test) against its
+callers: `buildPrompt` reuses `reviewTimeline` as the other prompts do, and the
+pull request lookup is one small local helper (`pullRequestOf`) that keeps
+`boardCard` under the complexity limit. A card in To do that was built before
+now also shows its open pull request in the board view and the seen-pull-
+requests record, which is accurate. No change worth making.
