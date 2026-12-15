@@ -213,7 +213,6 @@ const UNREACHABLE_WORDS = new RegExp(
     "ENETUNREACH",
     "EHOSTUNREACH",
     "ENETDOWN",
-    "EPIPE",
     "getaddrinfo",
     "Unable to connect to API",
     "fetch failed",

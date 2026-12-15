@@ -36,3 +36,14 @@ stop the build.
 
 - `eslint` reports `max-lines` (301 > 300) in `builder/jobs.ts`, a file this
   card does not touch.
+
+## Refactor review
+
+Reviewed `turn.ts`, `retry-unreachable.ts`, `usage-limit.ts` against their
+callers (`builderTurn` runs; `build-line.ts` marks a conversation resumable
+only after a successful turn, so a paused turn leaves it as it was).
+- Taken out `EPIPE` from the words for Claude out of reach: it is a local pipe
+  error (a tool or browser of the copy), not the way to Claude being gone.
+- Left as it is: the retry is one small module used by one caller, the
+  `unreachableWaitsMs` option is the same kind as `timeLimitMs` (a test sets it
+  to no wait). No new behaviour.
