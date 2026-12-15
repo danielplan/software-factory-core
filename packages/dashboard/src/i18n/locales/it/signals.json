@@ -36,8 +36,6 @@
     "nothingHandled": "Ancora niente di gestito"
   },
   "before": {
-    "sendMore": "Metti alla prova altre personas",
-    "toImprove": "per trovare cosa migliorare.",
     "afterLaunch": "Dopo il lancio,",
     "connectApp": "collega {{app}}",
     "toHear": "per sentire i clienti.",
@@ -46,18 +44,9 @@
     "inTest": "In test"
   },
   "sieve": {
-    "count": "{{count}} nuovi",
     "name": "Sieve",
-    "invite": "può esaminarli e dire cosa fare con ciascuno.",
     "go": "Esaminali",
-    "reading": "Sieve li sta leggendo",
-    "found": "Ho trovato {{things}} in {{signals}}.",
-    "things_one": "{{count}} cosa",
-    "things_many": "{{count}} cose",
-    "things_other": "{{count}} cose",
-    "signals_one": "{{count}} segnale",
-    "signals_many": "{{count}} segnali",
-    "signals_other": "{{count}} segnali",
+    "reading": "Sieve sta leggendo…",
     "failed": "Sieve non è riuscito a esaminarli",
     "menu": {
       "handoff": "Affida",
@@ -68,10 +57,6 @@
     "handOff": "Affida",
     "addTo": "Aggiungi a #{{number}}",
     "explore": "Esplora",
-    "toDecide": "Da decidere: {{question}}",
-    "plannedThere": "{{why}} Bolt l'ha pianificato lì.",
-    "hasPlan": "{{why}} Bolt ha un piano.",
-    "planReady": "Bolt ha un piano.",
     "planning": "Bolt lo sta pianificando…",
     "test": "Il test di {{name}}",
     "quoteStep": "{{type}} · passo {{number}}",
@@ -85,17 +70,6 @@
       "idea": "Idea",
       "question": "Domanda"
     },
-    "since": "da quando Sieve li ha esaminati.",
-    "goNew_one": "Esaminalo",
-    "goNew_other": "Esaminali",
-    "readingNew_one": "Sieve sta leggendo quello nuovo",
-    "readingNew_other": "Sieve sta leggendo quelli nuovi",
-    "added_one": "Ho aggiunto quello nuovo:",
-    "added_other": "Ho aggiunto i {{count}} nuovi:",
-    "addedInto_one": "uno a",
-    "addedInto_other": "{{count}} a",
-    "addedNew_one": "uno come cosa nuova",
-    "addedNew_other": "{{count}} come cose nuove",
     "quoteNew": "nuovo",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Apri la segnalazione #{{number}}",
@@ -108,20 +82,12 @@
     },
     "plusNew_one": "+{{count}} nuovo",
     "plusNew_other": "+{{count}} nuovi",
-    "goNew_many": "Esaminali",
-    "readingNew_many": "Sieve sta leggendo quelli nuovi",
-    "added_many": "Ho aggiunto i {{count}} nuovi:",
-    "addedInto_many": "{{count}} a",
-    "addedNew_many": "{{count}} come cose nuove",
     "plusNew_many": "+{{count}} nuovi",
-    "withPlans": "Quelle da affidare hanno un piano di Bolt.",
     "groupType": {
       "bug": "Errore",
       "wish": "Desiderio",
       "feedback": "Parere"
     },
-    "said_one": "{{count}} segnalazione",
-    "said_other": "{{count}} segnalazioni",
     "again": "Scartata il {{when}} · sentita di nuovo da {{count}} persone",
     "yes": "Sì",
     "no": "No",
@@ -132,9 +98,23 @@
       "rename": "Rinominarla “{{title}}”?",
       "split_many": "Separare {{count}} segnalazioni?"
     },
-    "said_many": "{{count}} segnalazioni",
-    "handOffAll": "Affida tutti i {{count}} pronti",
-    "ready": "Pronto: ha un piano chiaro"
+    "ready": "Pronto: ha un piano chiaro",
+    "newSignals_one": "{{count}} nuovo segnale",
+    "newSignals_many": "{{count}} nuovi segnali",
+    "newSignals_other": "{{count}} nuovi segnali",
+    "peopleSaid_one": "{{count}} persona l'ha detto",
+    "peopleSaid_many": "{{count}} persone l'hanno detto",
+    "peopleSaid_other": "{{count}} persone l'hanno detto",
+    "groupHandOff": "Pronte da affidare",
+    "groupExplore": "Da esplorare",
+    "handOffN": "Affida {{count}}",
+    "plan": {
+      "happens": "Cosa succede",
+      "why": "Perché",
+      "change": "Cosa cambia",
+      "check": "Come verifichiamo"
+    },
+    "alreadyOn": "Già su #{{number}}. Bolt l'ha pianificato lì."
   },
   "fixPlan": {
     "title": "Sistema questo",
@@ -159,7 +139,7 @@
     "copied": "Copiato"
   },
   "add": {
-    "button": "Aggiungi",
+    "button": "Aggiungi interviste o note",
     "title": "Aggiungi qualcosa da far leggere a Sieve",
     "about": "Qui si butta dentro e basta. Sieve legge quello che si dice e trova le richieste separate. Resta su questo computer.",
     "tiles": {

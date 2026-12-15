@@ -89,22 +89,33 @@ export function Icon({
     <svg
       viewBox="0 0 24 24"
       aria-hidden
-      className="size-[15px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+      className="size-[14px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
     >
       {ICONS[name]}
     </svg>
   );
 }
 
-// A round button: dark for the one to press first, soft grey for the rest.
+// How a pill looks: soft grey for the one to press first (Hand off, Yes),
+// white with an outline for the other (Explore, No), and blue only for what
+// starts Sieve's work or adds something to the page.
+export type PillTone = "grey" | "outline" | "blue";
+
+export const PILL_TONE: Record<PillTone, string> = {
+  grey: "bg-secondary text-foreground hover:bg-[#e7e8ee]",
+  outline: "border border-border bg-panel text-foreground hover:bg-hover",
+  blue: "bg-blue text-blue-foreground hover:bg-blue/90",
+};
+
+// A small round button.
 export function PillButton({
-  dark,
+  tone,
   busy = false,
   disabled = false,
   onClick,
   children,
 }: Readonly<{
-  dark: boolean;
+  tone: PillTone;
   busy?: boolean;
   disabled?: boolean;
   onClick: () => unknown;
@@ -116,10 +127,8 @@ export function PillButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-auto gap-[7px] rounded-full px-[15px] py-[7px] text-[13.5px] font-medium transition-[background] duration-[120ms]",
-        dark
-          ? "bg-foreground text-white hover:bg-[#2a3042]"
-          : "bg-secondary text-foreground hover:bg-[#e7e8ee]",
+        "h-auto gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-[background] duration-[120ms]",
+        PILL_TONE[tone],
       )}
     >
       {children}
