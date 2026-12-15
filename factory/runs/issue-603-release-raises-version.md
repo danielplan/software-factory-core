@@ -130,3 +130,10 @@ Nothing.
   (the builder noted it; the button is disabled while one runs).
 - The Home page logs a "button cannot be a descendant of button" hydration
   error (the kobolds' strip in the sidebar); not this card's.
+
+## Knowledge base
+
+The how-to (`make-a-release.md`) and the Releases reference page were brought
+in line during the build. New lesson on size limits (test files, long message
+lines, a feature page near its word limit). Nothing for the core's Later
+section: the release flow is specific to the core's own releases.
