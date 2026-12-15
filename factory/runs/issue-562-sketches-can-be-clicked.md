@@ -72,3 +72,59 @@ Reviewed the diff against the card, from the click in the frame
   (the `say` function is new each time); it is cheap and the check mark stays,
   so no ref was added.
 Checks: drawing tests (server), tsc, eslint, knip.
+
+## Result (feature check)
+
+**Built:** a spot of a sketch with `data-say="…"` can be clicked (or reached with
+Tab and pressed with Enter/Space); its words go to Doodle as the team's message,
+like a tapped answer. Doodle's tool description and guide say a sketch never holds
+options as plain boxes.
+
+**How to try it:** open an exploration whose board has a sketch drawn with
+`data-say` spots (Doodle draws them now; for the check one was put on the demo
+project's board by hand, as only Doodle can draw). Hover a spot (light accent
+tint, pointer), click it: a check shows on it and the words appear in the chat as
+the team's message; Doodle answers.
+
+### Journeys
+
+Checked against the real page (http://127.0.0.1:20198) and server; Doodle's
+answers were real (not a stand-in). The "Blocked script execution in
+about:srcdoc" console errors appear only at the moments the browser tool
+hovers or clicks inside the frame (its own helper script is refused by the
+sandbox); the page itself logged no errors and no request failed.
+
+1. **A person wants to answer by clicking a box in a sketch.** Steps: open
+   X-2, hover "B · Many projects, a switcher", click it. Happened: light
+   accent tint and pointer on hover, a check after the click, "We go with B:
+   many projects, a switcher" in the chat as the team's message (once), Doodle
+   answered it in the chat. ![hover](factory/runs/issue-562-hover.png)
+   ![after the click](factory/runs/issue-562-clicked.png)
+   ![Doodle's answer](factory/runs/issue-562-answer.png)
+2. **A person clicks something that is not a spot.** Steps: reload, click "Not
+   clickable row". Happened: nothing sent, no check; cursor stays plain.
+   ![nothing sent](factory/runs/issue-562-plain-click.png)
+3. **A person clicks inside a spot** (the bold word inside box A, and a
+   `<button data-say>`). Happened: the spot's words sent once, the whole box
+   got the check; the button spot has the pointer and role too.
+   ![child click](factory/runs/issue-562-child-click.png)
+4. **A person uses the keyboard.** Steps: focus box B, press Enter. Happened:
+   its words sent, check shown, a focus ring on the spot.
+   ![keyboard](factory/runs/issue-562-keyboard.png)
+5. **Answers drawn under the frame still work.** Steps: click "Fast"
+   (`data-choices`) beside the `data-say` spots. Happened: "On “…”, “Which
+   one?”: Fast." sent as before; frame still `sandbox="allow-same-origin"`.
+   ![choices](factory/runs/issue-562-choices.png)
+6. **After a reload** the checks are gone (they are not kept) and a click
+   sends again; the earlier messages stay in the chat.
+
+Not checked: a phone's width; a `data-say` containing `>` (known, noted by the
+builder); words in Italian/German (nothing new on screen was added).
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+- The check mark is not kept across a reload (the card does not ask for it).
