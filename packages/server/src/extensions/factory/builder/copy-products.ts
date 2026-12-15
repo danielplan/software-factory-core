@@ -122,6 +122,22 @@ Your browser did not start (${why}), so its tools are not there and you cannot t
 Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say in the Result that screenshots are missing because the browser did not start.`;
 }
 
+// What a turn that must look at a page says when it has no browser: the
+// check cannot do its work, so it is not run and the card waits for the owner
+// (blocked). Left to the agent, it fell back to the shell, took no
+// screenshots and still ended `done` (#606). Null when the turn has a
+// browser or needs none.
+export function browserMissing(
+  turn: TurnBrowser,
+  needed: boolean,
+): { status: "blocked"; text: string } | null {
+  if (turn.browser || !needed) return null;
+  return {
+    status: "blocked",
+    text: `The feature check could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was checked on screen, so the check did not run. Once the browser works, move the card back to To do.`,
+  };
+}
+
 // The prompt with where its screenshots go when the turn has a browser, or
 // what to do instead when it has none.
 export function withScreenshots(
@@ -254,6 +270,8 @@ export async function ownStepTurn<A>(
     agent: (
       prompt: string,
       conversation: { id: string; resume: boolean },
+      clashes: undefined,
+      needs: { browser: boolean },
     ) => Promise<A>;
   },
   step: Parameters<typeof stepPrompt>[1],
@@ -270,9 +288,12 @@ export async function ownStepTurn<A>(
       tools.available,
       tools.onActivity,
       async (started) => ({
+        // A copy with a screen is a copy with a page to look at.
         answer: await tools.agent(
           await ownStepPrompt(tools, step, input, conversation, started),
           { ...conversation },
+          undefined,
+          { browser: started.length > 0 },
         ),
       }),
     );
