@@ -1,13 +1,16 @@
 // A product's releases, through the code host (the `code` slot): the
 // vX.Y.Z tags there are, the past releases with their notes in each
 // language, the pull requests merged into the main branch since a tag,
-// the version the code on the main branch says, and making a release (a tag on the main branch's latest commit and a
-// release on it). Nothing is kept in the factory's files.
+// the version the code on the main branch says, raising it (a pull request
+// of its own, merged), and making a release (a tag on a commit, the main
+// branch's latest or the one that raised the version, and a release on it).
+// Nothing is kept in the factory's files.
 
 import { bodySections, type Language } from "@software-factory/core";
 
 import { typeOf } from "../../cards/cards.ts";
-import type { CodeReleases } from "../../code-host.ts";
+import type { CodeHost, CodeReleases } from "../../code-host.ts";
+import { Refused } from "../../refused.ts";
 import type { Merged } from "./notes.ts";
 import {
   type CodeVersions,
@@ -15,7 +18,13 @@ import {
   tagOf,
   VERSION_FILES,
   versionIn,
+  withCoreVersion,
 } from "./numbers.ts";
+
+// How often, and how long apart, main is read after the version's pull
+// request merged, until it says the new number.
+const READS = 5;
+const READ_EVERY_MS = 2000;
 
 // The why of a release made here, kept in its notes where a page can read
 // it back (a comment, so the code host does not show it).
@@ -40,10 +49,25 @@ export type Releases = {
   // The versions the code on the main branch says (codeVersion picks the
   // one that counts).
   declared: () => Promise<CodeVersions>;
-  make: (number: string, why: string | null, body: string) => Promise<void>;
+  // Raises the code's version to the number through a pull request, merges
+  // it and waits until main says it; the commit that merged it. Refused in
+  // plain words when it cannot be done.
+  raise: (number: string) => Promise<string>;
+  // The release: its tag on the commit (main's latest without one).
+  make: (
+    number: string,
+    why: string | null,
+    body: string,
+    commit?: string,
+  ) => Promise<void>;
 };
 
-export function productReleases(host: CodeReleases): Releases {
+export function productReleases(
+  code: CodeHost,
+  pause: (ms: number) => Promise<void> = (ms) =>
+    new Promise((resolve) => setTimeout(resolve, ms)),
+): Releases {
+  const host = code.releases;
   return {
     tags: () => host.tags("v"),
     past: async () => pastOf(await host.list()),
@@ -60,14 +84,51 @@ export function productReleases(host: CodeReleases): Releases {
             .find((type) => type !== null) ?? null,
       })),
     declared: () => declaredOn(host),
-    make: (number, why, body) =>
+    raise: (number) => raiseOn(code, number, pause),
+    make: (number, why, body, commit) =>
       host.create({
         tag: tagOf(number),
         title: number,
         body:
           (why ? `<!-- software-factory:why ${whyJson(why)} -->\n` : "") + body,
+        commit,
       }),
   };
+}
+
+// The pull request `Version x.y.z` that sets CORE_VERSION to the number, on a
+// branch of its own, merged; main is read until it says the number (a host
+// may take a moment to show a merge), and only then is the merge commit
+// given, the one to tag.
+async function raiseOn(
+  code: CodeHost,
+  number: string,
+  pause: (ms: number) => Promise<void>,
+): Promise<string> {
+  const { branchWith } = code.releases;
+  if (!branchWith || !code.merge)
+    throw new Refused(`${code.name} cannot raise the version from here.`);
+  const branch = `version-${number}`;
+  const title = `Version ${number}`;
+  await branchWith({
+    branch,
+    path: VERSION_FILES.core,
+    message: title,
+    edit: (text) => withCoreVersion(text, number),
+  });
+  const pull = await code.open({
+    branch,
+    base: await code.baseBranch(),
+    title,
+    body: `Raises CORE_VERSION to ${number}, the number of the release being made.`,
+    draft: false,
+  });
+  const commit = await code.merge(pull.number);
+  for (let read = 1; read <= READS; read++) {
+    if ((await declaredOn(code.releases)).core === number) return commit;
+    if (read < READS) await pause(READ_EVERY_MS);
+  }
+  throw new Refused(`${code.name} still shows the old version on main.`);
 }
 
 // The versions the files on the main branch say; none without a way to

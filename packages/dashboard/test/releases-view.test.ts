@@ -33,6 +33,7 @@ const ready = (over: Partial<Ready["coming"]>, last: string | null): Ready => ({
     ...over,
   },
   past: [],
+  raising: null,
   hook: false,
   after: null,
 });

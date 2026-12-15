@@ -60,6 +60,23 @@ export function packageNotes(kept, published) {
   return { releases: joinReleases(kept, published) };
 }
 
+// What stops publishing a tag: its CORE_VERSION is not the number of the
+// GitHub release it was made for (`released`, none when run by hand). The
+// step to fix is in the message: the version was never raised on main
+// before the tag was made.
+export function versionProblem(version, released) {
+  if (!released || released === version) return [];
+  return [
+    [
+      `The code at the tag says CORE_VERSION is ${version}, but the GitHub release is ${released}.`,
+      `Raise CORE_VERSION to ${released} in a pull request and merge it,`,
+      `move the tag v${released} onto the merge commit and push it,`,
+      "then run this again (docs/how-to/make-a-release.md).",
+      "The Releases page raises it itself before it makes the tag.",
+    ].join("\n"),
+  ];
+}
+
 // What stops a release: no notes for the version, or notes not in every
 // language. Empty when it is ready.
 export function notesProblems(releases, version) {

@@ -70,6 +70,15 @@ export function ComingRelease({ view }: Readonly<{ view: Connected }>) {
           </div>
           <ReleaseButton at={at} nothing={nothing} />
         </div>
+        {view.raising !== null && (
+          <p
+            role="status"
+            className="flex items-center gap-2 text-[13px] text-muted-foreground"
+          >
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            {t("releases.raising", { number: view.raising })}
+          </p>
+        )}
         {nothing && (
           <p className="text-[13px] text-muted-foreground">
             {t("releases.nothing", {

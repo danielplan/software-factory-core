@@ -5,8 +5,10 @@
 // branch (.release/, made for the run and removed after), commits it as
 // "Release <version>" and tags it release-<version>; with --push, pushes it
 // to the branch and pushes the tag. Kobble's own factory runs it as its
-// release.after hook (factory/factory.json) once Release is pressed. A project
-// then pins github:<owner>/software-factory-core#release-<version>.
+// release.after hook (factory/factory.json) once Release is pressed, with
+// FACTORY_VERSION the GitHub release's number, which the code's CORE_VERSION
+// must be too. A project then pins
+// github:<owner>/software-factory-core#release-<version>.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -18,6 +20,7 @@ import {
   notesProblems,
   packageNotes,
   publishedNotes,
+  versionProblem,
 } from "./kobble-notes.mjs";
 
 const here = resolve(import.meta.dirname, "..");
@@ -29,6 +32,11 @@ const version = /CORE_VERSION = "([^"]+)"/.exec(
 if (!version)
   throw new Error("No CORE_VERSION in packages/core/src/version.ts");
 const tag = `release-${version}`;
+
+// The hook says which GitHub release this is for (FACTORY_VERSION): the
+// tag's code must say that number.
+const wrong = versionProblem(version, process.env.FACTORY_VERSION);
+if (wrong.length > 0) throw new Error(wrong.join("\n"));
 
 // The notes of the release come first: no release without them, made on
 // Kobble's Releases page as the GitHub release v<version>, in every
@@ -54,7 +62,9 @@ const has = (args) => {
 };
 
 if (has(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`]))
-  throw new Error(`${tag} is there already: raise CORE_VERSION first.`);
+  throw new Error(
+    `${tag} is there already, so ${version} was published before. Raise CORE_VERSION in a pull request and make the release on the commit that has it (docs/how-to/make-a-release.md).`,
+  );
 
 // A working copy of its own, detached at the release branch as origin has
 // it, removed again at the end: no branch is checked out, so the release

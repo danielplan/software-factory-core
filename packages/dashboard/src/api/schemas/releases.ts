@@ -56,6 +56,7 @@ export const releasesViewSchema = z.discriminatedUnion("connected", [
       notes: notesSchema.nullable(),
     }),
     past: z.array(pastSchema),
+    raising: z.string().nullable(),
     hook: z.boolean(),
     after: z
       .object({

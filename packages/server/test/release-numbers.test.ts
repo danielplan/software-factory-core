@@ -11,6 +11,7 @@ import {
   nextNumber,
   numberOfTag,
   suggestedNumber,
+  unraisedVersion,
   versionIn,
   whyFits,
 } from "../src/extensions/releases/numbers.ts";
@@ -165,4 +166,21 @@ test("the code's release version: CORE_VERSION when ahead; package.json's only a
     codeVersion({ core: null, packageJson: null }, "0.3.2", tags),
     null,
   );
+});
+
+test("the code keeps an unraised version when CORE_VERSION is there and not ahead of the last release", () => {
+  const core = (version: string | null) => ({
+    core: version,
+    packageJson: "9.9.9",
+  });
+  // Equal to the last release: it says nothing as the number, yet the code
+  // keeps one, so a release has to raise it first.
+  assert.equal(codeVersion(core("0.15.37"), "0.15.37", ["v0.15.37"]), null);
+  assert.equal(unraisedVersion(core("0.15.37"), "0.15.37"), "0.15.37");
+  assert.equal(unraisedVersion(core("0.15.30"), "0.15.37"), "0.15.30");
+  // Ahead: it is the number, nothing to raise.
+  assert.equal(unraisedVersion(core("0.15.38"), "0.15.37"), null);
+  // The first release takes what the code says; no CORE_VERSION: not kept.
+  assert.equal(unraisedVersion(core("0.1.0"), null), null);
+  assert.equal(unraisedVersion(core(null), "0.15.37"), null);
 });
