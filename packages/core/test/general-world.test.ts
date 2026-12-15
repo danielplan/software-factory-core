@@ -76,6 +76,15 @@ test("empty has no rows at all; a first visit only what is there from the start"
   assert.deepEqual(rowsOf("first-visit", "catalogue"), base.tables.catalogue);
 });
 
+test("a world with no rows has only the states that differ", () => {
+  const blank = generalStates({ signed_in: {}, tables: {} }, NOW);
+  assert.deepEqual(Object.keys(blank), [
+    "everyday",
+    "service-failing",
+    "slow-load",
+  ]);
+});
+
 test("a first visit that would be the same as empty is left out", () => {
   const all = generalStates({ ...base, grows: undefined }, NOW);
   assert.equal("first-visit" in all, false);

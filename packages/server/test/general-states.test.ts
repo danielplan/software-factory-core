@@ -161,7 +161,7 @@ test("Doodle adds the states it finds: its own rows or the world's, a failing se
     // A state with the same key is replaced, not added twice.
     assert.deepEqual(
       page.situations.names.map((one) => one.key),
-      ["everyday", "first-week", "baker-down"],
+      ["everyday", "service-failing", "slow-load", "first-week", "baker-down"],
     );
   } finally {
     factory.close();

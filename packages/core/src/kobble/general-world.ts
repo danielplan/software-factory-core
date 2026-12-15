@@ -170,26 +170,27 @@ const DEFINITIONS: Definition[] = [
 ];
 
 // The states, the everyday one first, each started at `now` (its times are
-// written for that moment). A first visit that would be the same as empty
-// (everything grows) is left out: one is enough.
+// written for that moment). A state that would show the same as one before
+// it (a first visit when everything grows, every state of a world with no
+// rows) is left out: one is enough.
 export function generalStates(base: WorldBase, now: Date): States {
   const clock = now.toISOString();
-  const states: States = {
-    everyday: {
-      name: "An everyday day",
-      about: "A few made-up rows, as the screens usually show them.",
-      clock,
-      signed_in: { ...base.signed_in },
-      tables: base.tables,
-    },
+  const states: States = {};
+  const seen = new Set<string>();
+  const everyday: Definition = {
+    key: "everyday",
+    name: "An everyday day",
+    about: "A few made-up rows, as the screens usually show them.",
+    tables: (given) => given.tables,
   };
-  for (const { key, name, about, tables, flags } of DEFINITIONS) {
+  for (const { key, name, about, tables, flags } of [
+    everyday,
+    ...DEFINITIONS,
+  ]) {
     const made = tables(base);
-    if (
-      key === "first-visit" &&
-      JSON.stringify(made) === JSON.stringify(states.empty?.tables)
-    )
-      continue;
+    const same = JSON.stringify([made, flags ?? null]);
+    if (seen.has(same)) continue;
+    seen.add(same);
     states[key] = {
       name,
       about,

@@ -92,8 +92,9 @@ export class ExplorationWorlds {
     kind: "own" | "world";
     names: { key: string; name: string; about: string }[];
     current: string | null;
-    // Whether the product names situations of its own.
-    product: boolean;
+    // Whether the world still has no data of the product's own: the kobold
+    // has not made it yet.
+    blank: boolean;
   } {
     const kind = this.kind();
     if (kind === "own") {
@@ -102,7 +103,7 @@ export class ExplorationWorlds {
         name,
         about: "",
       }));
-      return { kind, names, current: names[0]?.key ?? null, product: false };
+      return { kind, names, current: names[0]?.key ?? null, blank: false };
     }
     const names = this.names(id);
     const current = this.options.store().world(id)?.situation;
@@ -110,7 +111,7 @@ export class ExplorationWorlds {
       kind,
       names,
       current: current ?? names[0]?.key ?? null,
-      product: this.offered(),
+      blank: !this.offered() && this.noTables(id),
     };
   }
 
@@ -120,9 +121,9 @@ export class ExplorationWorlds {
     const saved = this.options.store().world(id);
     if (saved) return saved;
     const first = this.situations.first() ?? Object.keys(this.kept(id))[0];
-    if (first) return this.start(id, first);
-    this.keep(id, { everyday: blank(this.now()) });
-    return this.start(id, "everyday");
+    if (!first)
+      throw new WorldRefused("The world has no state yet.", "missing");
+    return this.start(id, first);
   }
 
   // The world made from the product's own data: rows written in its own
@@ -152,9 +153,6 @@ export class ExplorationWorlds {
       throw new WorldRefused(
         `${key} is a situation of the product: give the state another key.`,
       );
-    const kept = this.kept(id);
-    if (Object.keys(kept).length === 0 && !this.offered())
-      this.keep(id, { everyday: blank(this.now()) });
     this.keep(id, {
       ...this.kept(id),
       [key]: { ...state, clock: this.now().toISOString() },
@@ -212,12 +210,27 @@ export class ExplorationWorlds {
     return this.options.store().saveWorld(id, changed);
   }
 
+  private noTables(id: string): boolean {
+    const everyday = this.kept(id).everyday;
+    return !everyday || Object.keys(everyday.tables).length === 0;
+  }
+
   private now(): Date {
     return this.options.now?.() ?? new Date();
   }
 
+  // The states kept for this exploration. A product with no situations of
+  // its own gets the blank general ones the first time they are asked for,
+  // until the kobold makes the world from the product's data: its screens
+  // can already show a failing service and a slow load.
   private kept(id: string): States {
-    return readStates(this.options.store(), id);
+    const kept = readStates(this.options.store(), id);
+    if (Object.keys(kept).length > 0 || this.offered()) return kept;
+    return saveStates(
+      this.options.store(),
+      id,
+      generalStates({ signed_in: {}, tables: {} }, this.now()),
+    );
   }
 
   private keep(id: string, states: States): void {
@@ -234,15 +247,4 @@ export class ExplorationWorlds {
       `There is no situation ${key}. The situations: ${keys.join(", ") || "none"}.`,
     );
   }
-}
-
-// What a world is before the kobold has made one: no data, nobody signed in.
-function blank(now: Date): Situation {
-  return {
-    name: "An everyday day",
-    about: "No made-up data yet.",
-    clock: now.toISOString(),
-    signed_in: {},
-    tables: {},
-  };
 }

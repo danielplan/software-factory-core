@@ -62,19 +62,21 @@ async function sayAndWait(
   }
 }
 
-test("a product with no world still has one: Doodle is told to make it, and the board has no choice until it has", async () => {
+test("a product with no world still has one: the board offers its states at once, and Doodle is told to make the world from the product's data", async () => {
   const factory = await worldFactory([{ calls: [], reply: "Fine." }]);
   try {
     withoutWorld(factory.project);
     const page = (await (
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
-    assert.deepEqual(page.situations, {
-      kind: "world",
-      names: [],
-      current: null,
-      switches: 0,
-    });
+    assert.equal(page.situations.kind, "world");
+    // Blank: no rows yet, so only the states that differ: the service
+    // failing and a slow load.
+    assert.deepEqual(
+      page.situations.names.map((one) => one.key),
+      ["everyday", "service-failing", "slow-load"],
+    );
+    assert.equal(page.situations.current, "everyday");
     await sayAndWait(factory, 1);
     const prompt = factory.seen[0]?.prompt ?? "";
     assert.match(prompt, /this product has no made-up world yet/);

@@ -36,7 +36,9 @@ from them (`generalStates` in `packages/core/src/kobble/general-world.ts`):
 | Slow load        | the same data, with `slow_ms: 6000`                                                             |
 | Old record       | what grows is more than a year old                                                              |
 
-Until Doodle has made it, the world is blank (one everyday state, no tables).
+Until Doodle has made it, the world is blank: no tables, so only the states that
+differ (everyday, service failing, slow load); a state that would show the same as
+an earlier one is always left out.
 `make_world` is refused for a product with situations of its own. `add_state`
 adds one more state (its rows, or the world's tables as they are; who is signed
 in; `failing`; `slow_ms`; `show` to switch to it now) and replaces a state with

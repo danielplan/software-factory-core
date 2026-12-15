@@ -103,12 +103,12 @@ export function notStartingNow(troubles: string[]): string[] {
 export function situationsNote(situations: {
   kind: "world" | "own";
   names: { key: string }[];
-  product: boolean;
+  blank: boolean;
 }): string {
   const { kind } = situations;
   const names = situations.names.map((one) => one.key);
   const guide = '"The made-up world" of your guide';
-  if (kind === "world" && !situations.product && names.length < 2)
+  if (kind === "world" && situations.blank)
     return [
       `(Situations: this product has no made-up world yet, and ${guide} applies:`,
       "make it now with `make_world`, from the product's own data, before you build a prototype;",
