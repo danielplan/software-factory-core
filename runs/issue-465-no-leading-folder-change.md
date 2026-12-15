@@ -87,3 +87,4 @@ running with nothing blocked, need live sessions with a Claude key.
 
 - The console on Home shows a React error: a `<button>` inside a `<button>`
   (Sprocket's "Ask anything" button holds the face's button). Not from this card.
+Knowledge base: lesson added in steering-a-kobold.md.
