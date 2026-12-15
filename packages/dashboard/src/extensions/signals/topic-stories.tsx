@@ -3,11 +3,16 @@
 // up, to show how the page would look; ?state=empty|first-visit|busy|
 // long-values|service-failing|slow-load shows the other states.
 
+import { Activity, FlaskConical, MessageSquareQuote, StickyNote } from "lucide-react";
 import { useEffect, useState } from "react";
+
+import { Icon } from "./sieve-bits";
+import { ThingGroup } from "./thing-group";
 
 type Kind = "User words" | "Team note" | "Test finding" | "App event";
 type Signal = { kind: Kind; words: string; where: string };
 type Issue = {
+  topic: string;
   title: string;
   about: string;
   fresh?: number;
@@ -16,6 +21,7 @@ type Issue = {
 
 const BASE: Issue[] = [
   {
+    topic: "Getting started",
     title: "The setup step is unclear",
     about: "New teams get stuck on step 2 of the setup and do not know what to click. A checklist is being considered.",
     fresh: 2,
@@ -27,6 +33,7 @@ const BASE: Issue[] = [
     ],
   },
   {
+    topic: "Board",
     title: "Cards are hard to find on the board",
     about: "People scroll to find a card and nobody uses the search. Search or a filter is still open.",
     fresh: 2,
@@ -37,6 +44,7 @@ const BASE: Issue[] = [
     ],
   },
   {
+    topic: "Getting started",
     title: "New teams do not see the example company",
     about: "Teams do not know there is a demo to look at. Showing Acme right after sign-up is proposed.",
     signals: [
@@ -45,6 +53,7 @@ const BASE: Issue[] = [
     ],
   },
   {
+    topic: "Builds",
     title: "Builds fail without saying why",
     about: "When a build stops, the card does not say what went wrong. A one-line reason is agreed.",
     signals: [
@@ -80,8 +89,29 @@ function build(state: string): Issue[] {
   return BASE;
 }
 
-const kinds = (issue: Issue) =>
-  [...new Set(issue.signals.map((one) => one.kind))].join(" · ");
+const KIND_ICON = {
+  "User words": MessageSquareQuote,
+  "Team note": StickyNote,
+  "Test finding": FlaskConical,
+  "App event": Activity,
+} as const;
+
+function KindIcons({ issue }: Readonly<{ issue: Issue }>) {
+  const kinds = [...new Set(issue.signals.map((one) => one.kind))];
+  return (
+    <span className="flex items-center gap-1.5 text-label">
+      {kinds.map((kind) => {
+        const Glyph = KIND_ICON[kind];
+        return (
+          <span key={kind} title={kind} role="img" aria-label={kind}>
+            <Glyph aria-hidden strokeWidth={2} className="size-[14px]" />
+          </span>
+        );
+      })}
+      <span className="text-[12px]">{issue.signals.length}</span>
+    </span>
+  );
+}
 
 function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
   const [open, setOpen] = useState(false);
@@ -98,6 +128,7 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
         >
           <span className="flex flex-wrap items-center gap-x-2">
             <span className="text-[14.5px] font-medium">{issue.title}</span>
+            <KindIcons issue={issue} />
             {issue.fresh && (
               <span className="rounded-full bg-wash px-2 py-px text-[11.5px] font-semibold text-blue">
                 +{issue.fresh} new
@@ -105,15 +136,14 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
             )}
           </span>
           <span className="block text-[13px] text-muted-foreground">{issue.about}</span>
-          <span className="block text-[12px] text-label">
-            {issue.signals.length} signals · {kinds(issue)}
-          </span>
         </button>
-        <button type="button" className="cursor-pointer rounded-full border border-border bg-panel px-3 py-1 text-[12.5px] font-medium">
-          Explore
+        <button type="button" title="Explore" aria-label="Explore" className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-panel px-2.5 text-[12.5px] font-medium hover:bg-hover">
+          <Icon name="explore" />
+          <span className="max-sm:hidden">Explore</span>
         </button>
-        <button type="button" className="cursor-pointer rounded-full bg-primary px-3 py-1 text-[12.5px] font-medium text-primary-foreground">
-          Hand off
+        <button type="button" title="Hand off" aria-label="Hand off" className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]">
+          <Icon name="handoff" />
+          <span className="max-sm:hidden">Hand off</span>
         </button>
       </div>
       {open && (
@@ -145,13 +175,13 @@ export function TopicStories() {
     };
   }, [state]);
 
-  const head = <h2 className="mt-6 mb-2.5 text-[13px] font-semibold text-label">Issues</h2>;
+  const head = <h2 className="sr-only">Signals</h2>;
   if (state === "service-failing") {
     return (
       <section>
         {head}
         <p className="rounded-[12px] border border-border bg-panel p-4 text-[13.5px]">
-          Sieve could not read the issues. What was there is kept. Try again in a moment.
+          Sieve could not read the signals. What was there is kept. Try again in a moment.
         </p>
       </section>
     );
@@ -170,7 +200,7 @@ export function TopicStories() {
       <section>
         {head}
         <p className="py-8 text-center text-muted-foreground">
-          No issues yet. Add an interview or notes, and Sieve lists what it finds.
+          No signals yet. Add an interview or notes, and Sieve lists what needs to change.
         </p>
       </section>
     );
@@ -178,11 +208,15 @@ export function TopicStories() {
   return (
     <section>
       {head}
-      <div className="grid gap-2">
-        {issues.map((issue) => (
-          <IssueRow key={issue.title} issue={issue} />
-        ))}
-      </div>
+      {[...new Set(issues.map((one) => one.topic))].map((topic) => (
+        <ThingGroup key={topic} title={topic}>
+          {issues
+            .filter((one) => one.topic === topic)
+            .map((issue) => (
+              <IssueRow key={issue.title} issue={issue} />
+            ))}
+        </ThingGroup>
+      ))}
     </section>
   );
 }

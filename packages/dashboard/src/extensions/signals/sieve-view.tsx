@@ -20,7 +20,6 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { SourceChips } from "./source-chips";
-import { Things } from "./sieve-things";
 import { TopicStories } from "./topic-stories";
 
 // Whether what Sieve made of them is there to show: gone through once,
@@ -88,15 +87,6 @@ export function SieveView({
         <NewStack signals={news} reading={sorting.sorting} onGo={go} />
       )}
       <TopicStories />
-      {sorted && (
-        <Things
-          sorting={sorting}
-          byId={new Map(data.signals.map((one) => [one.id, one]))}
-          waiting={news.length > 0}
-          source={source}
-          onSaid={onSaid}
-        />
-      )}
       {below}
     </div>
   );
