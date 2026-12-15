@@ -6,7 +6,21 @@ import { test } from "node:test";
 import { KobbleStore } from "@software-factory/core";
 
 import type { SupportView } from "../src/kobble/support.ts";
-import type { Press } from "../src/kobble/support-buttons.ts";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
+import {
+  type Button,
+  type Press,
+  pressButtons,
+} from "../src/kobble/support-buttons.ts";
+import type { Cards } from "../src/cards/cards.ts";
+import { Refused } from "../src/refused.ts";
+import {
+  detailOf,
+  type Shown,
+  withShown,
+} from "../src/kobble/support-shown.ts";
+import { boardButtons } from "../src/extensions/factory/support-board-buttons.ts";
 import { healthOf } from "../src/kobble/support-health.ts";
 import { OWN_BUTTONS } from "../src/kobble/support-tools.ts";
 import { pretendClaude } from "./pretend-claude.ts";
@@ -162,4 +176,81 @@ test("factory_health says the Kobble on disk is not the one running, and what pa
   );
   assert.match(idle, /## Parts\n\n\(none\)/);
   assert.match(idle, /No board connected/);
+});
+
+// A board that only knows the titles of its cards.
+const tracked = (show: (number: number) => Promise<{ title: string }>) => () =>
+  ({ show }) as unknown as Cards;
+
+test("a paused card is shown with its title; a card whose title cannot be read still is", async () => {
+  const pause = boardButtons(
+    tracked((number) =>
+      number === 87
+        ? Promise.resolve({ title: "Checkout redesign" })
+        : Promise.reject(new Error("Gone.")),
+    ),
+  ).find((one) => one.name === "pause_card") as Button;
+  assert.deepEqual(await pause.shown?.({ pausing: true }, { number: 87 }), {
+    kind: "paused",
+    number: 87,
+    detail: "Checkout redesign",
+  });
+  assert.deepEqual(await pause.shown?.({ pausing: false }, { number: 5 }), {
+    kind: "paused",
+    number: 5,
+    detail: "",
+  });
+  // Only a button that is worth a card has one.
+  const resume = boardButtons(() => {
+    throw new Error("Not read.");
+  }).find((one) => one.name === "resume_card");
+  assert.equal(resume?.shown, undefined);
+});
+
+test("what Sprocket did is written under its answer as a block for each, a few words on one line", () => {
+  assert.equal(withShown("Done.", []), "Done.");
+  assert.equal(
+    withShown("Done.", [
+      { kind: "signal", id: "S-0212", detail: "Export button hidden" },
+      { kind: "paused", number: 87, detail: "Checkout\n`redesign`" },
+    ]),
+    "Done.\n\n```did\nkind: signal\nid: S-0212\ndetail: Export button hidden\n```\n\n```did\nkind: paused\nnumber: 87\ndetail: Checkout redesign\n```",
+  );
+  // No words of its own: the cards stand alone.
+  assert.match(
+    withShown("", [{ kind: "paused", number: 1, detail: "x" }]),
+    /^```did/,
+  );
+  assert.ok(detailOf("word ".repeat(40)).length <= 60);
+});
+
+test("a card is shown only once the press worked", async () => {
+  const handlers = new Map<string, (args: unknown) => Promise<unknown>>();
+  const server = {
+    registerTool: (
+      name: string,
+      _meta: unknown,
+      run: (args: unknown) => Promise<unknown>,
+    ) => handlers.set(name, run),
+  } as unknown as McpServer;
+  const shown: Shown[] = [];
+  let works = false;
+  const pause = boardButtons(
+    tracked(() => Promise.resolve({ title: "Login" })),
+  ).filter((one) => one.name === "pause_card");
+  pressButtons(
+    server,
+    pause,
+    () =>
+      works
+        ? Promise.resolve({})
+        : Promise.reject(new Refused("Not building.")),
+    () => undefined,
+    (card) => shown.push(card),
+  );
+  await handlers.get("pause_card")?.({ number: 3 });
+  assert.deepEqual(shown, []);
+  works = true;
+  await handlers.get("pause_card")?.({ number: 3 });
+  assert.deepEqual(shown, [{ kind: "paused", number: 3, detail: "Login" }]);
 });

@@ -16,6 +16,11 @@
     "open": "Apri",
     "notAdded": "Non aggiunta"
   },
+  "did": {
+    "signal": "Segnale #{{number}} creato",
+    "paused": "Scheda {{number}} in pausa",
+    "open": "Apri"
+  },
   "carryOn": "Continua con quello che mi stavi dicendo",
   "askAnything": "Chiedi qualcosa"
 }

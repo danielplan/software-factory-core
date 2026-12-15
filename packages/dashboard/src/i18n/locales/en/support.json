@@ -16,6 +16,11 @@
     "open": "Open",
     "notAdded": "Not added"
   },
+  "did": {
+    "signal": "Signal #{{number}} made",
+    "paused": "Card {{number}} paused",
+    "open": "Open"
+  },
   "carryOn": "Carry on with what you were telling me",
   "askAnything": "Ask anything"
 }

@@ -73,3 +73,23 @@
   (`block px-2`), as `Difference` in
   `packages/dashboard/src/extensions/explorations/board/choice-node.tsx` is
   ([run](../../../factory/runs/issue-566-choice-option-line.md)).
+- **A card the card's words call "an action" may already be an existing
+  tool.** Card 577 asked for a card when Sprocket "makes a signal"; Sprocket
+  has no such tool, its `add_exploration` parks an idea as a signal and says
+  its number. Keep: before adding a tool for a card's words, read the plugs'
+  hand-offs (`support.ts` of each extension) for the one that already does it.
+- **What Sprocket did is shown from what the tool did, not from what Sprocket
+  wrote.** The tool says it (`Done.shown`, `Button.shown`), the talk writes a
+  `did` block at the end of the answer, and the chat draws it
+  (`packages/dashboard/src/lib/persona-proposal.ts`). Keep: the block holds
+  data only (the words are the page's, in three languages); a block
+  is stripped in `spoken()`, or a voice call reads it aloud;
+  the chat must not import an address helper from an extension, so
+  `signalPath` and `cardPath` live in `lib/routes.ts`
+  ([run](../../../factory/runs/issue-577-sprocket-action-cards.md),
+  [action cards](../features/sprocket-cards.md)).
+- **The lint limits shape the first design.** At most 5 parameters, 12
+  branches in a constructor and 60 lines in a function: a fourth option on
+  `plugInto` became one object, `Talk.finish` a field instead of a
+  constructor option, and a long list of buttons was split in two. Plan the
+  shape for them instead of finding out at the commit.

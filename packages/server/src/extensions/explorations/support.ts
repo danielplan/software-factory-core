@@ -8,8 +8,9 @@ import { z } from "zod";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
-import { newExploration, parkIdea, startExploration } from "./actions.ts";
+import { keepIdea, newExploration, startExploration } from "./actions.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
+import { detailOf } from "../../kobble/support-shown.ts";
 
 const idea = {
   title: z.string().min(1).describe("A few words."),
@@ -96,7 +97,7 @@ function parkIdeaTool(on: On) {
       "Parks an idea for later as a signal in Signals, where the team decides what to do with it. Only once the team agreed to what you will add.",
     input: idea,
     run: (args) => {
-      const said = parkIdea(
+      const { said, id } = keepIdea(
         {
           signals: on.signals,
           personas: on.personas,
@@ -106,7 +107,10 @@ function parkIdeaTool(on: On) {
         },
         args,
       );
-      return { said };
+      return {
+        said,
+        shown: { kind: "signal", id, detail: detailOf(args.title) },
+      };
     },
   });
 }

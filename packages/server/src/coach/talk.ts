@@ -75,6 +75,9 @@ export class Talk {
   private changed: () => void;
   private who: string;
   private onRefused: ((refused: Refusal[]) => void) | undefined;
+  // Changes the answer a turn ends with before it is kept: Sprocket adds
+  // the cards of what it did, also to an answer that failed or was empty.
+  finish: (reply: string) => string = (reply) => reply;
   // The steps it takes, kept in its words (only when asked for).
   private kept: KeptSteps | null = null;
 
@@ -247,7 +250,7 @@ export class Talk {
     const soFar = this.soFar();
     if (result.refused) this.onRefused?.(result.refused);
     this.keepConversation(result.ok, stopped);
-    const reply = this.replyOf(result, stopped, soFar);
+    const reply = this.finish(this.replyOf(result, stopped, soFar));
     if (reply)
       this.messages = placed(this.messages, { from: "coach", text: reply });
     this.settleWaiting(stopped);

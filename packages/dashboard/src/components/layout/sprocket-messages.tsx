@@ -4,7 +4,9 @@
 // setup coach's while Kobble is set up. Each persona Sprocket proposes shows
 // as its card (persona-card.tsx); the cards of its latest answer with cards
 // can be answered from the card, so with several, adding one leaves the
-// others' buttons (each card says once its persona is in Personas).
+// others' buttons (each card says once its persona is in Personas). What it
+// did (a signal made, a card paused) shows as a small card too
+// (action-card.tsx).
 
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +22,7 @@ import { Markdown } from "@/components/markdown";
 import { partsOf, proposalsIn } from "@/lib/persona-proposal";
 import { waitingFrom } from "@/lib/waiting-words";
 
+import { ActionCard } from "./action-card";
 import { PersonaCard } from "./persona-card";
 
 export type Said = {
@@ -121,8 +124,15 @@ function SprocketSaid({
   const t = useTranslation().t;
   return (
     <ChatTheirs>
-      {partsOf(text).map((part, at) =>
-        "proposal" in part ? (
+      {partsOf(text).map((part, at) => {
+        if ("did" in part) return <ActionCard key={at} did={part.did} />;
+        if ("text" in part)
+          return (
+            <div key={at} className="self-start">
+              <Markdown text={part.text} />
+            </div>
+          );
+        return (
           <PersonaCard
             key={at}
             proposal={part.proposal}
@@ -133,12 +143,8 @@ function SprocketSaid({
             }
             onChange={onChange}
           />
-        ) : (
-          <div key={at} className="self-start">
-            <Markdown text={part.text} />
-          </div>
-        ),
-      )}
+        );
+      })}
     </ChatTheirs>
   );
 }
@@ -147,13 +153,11 @@ function SprocketSaid({
 function Written({ text }: Readonly<{ text: string }>) {
   return (
     <>
-      {partsOf(text).map((part, at) =>
-        "proposal" in part ? (
-          <PersonaCard key={at} proposal={part.proposal} />
-        ) : (
-          <Markdown key={at} text={part.text} />
-        ),
-      )}
+      {partsOf(text).map((part, at) => {
+        if ("did" in part) return <ActionCard key={at} did={part.did} />;
+        if ("text" in part) return <Markdown key={at} text={part.text} />;
+        return <PersonaCard key={at} proposal={part.proposal} />;
+      })}
     </>
   );
 }
