@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
+import { explorationsPlug } from "../src/extensions/explorations/support.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
-// An idea that comes up while exploring is parked as a signal, not as an
+// An idea that comes up while exploring is kept as a signal, not as an
 // exploration of its own.
 
 test("another idea that comes up, the kobold parks it as a signal in Signals", async () => {
@@ -47,4 +48,24 @@ test("another idea that comes up, the kobold parks it as a signal in Signals", a
   } finally {
     await factory.close();
   }
+});
+
+test("Sprocket's guide and tools call a kept idea a signal, never a waiting exploration", () => {
+  const plug = explorationsPlug({
+    store: () => {
+      throw new Error("not needed");
+    },
+    personas: () => null,
+    signals: () => null,
+    talks: {
+      window: { plan: () => undefined },
+      begin: () => Promise.resolve(),
+      say: () => Promise.resolve(),
+    },
+    changed: () => undefined,
+  });
+  const park = plug.handOffs.find((one) => one.name === "add_exploration");
+  assert.match(plug.guide, /signal in Signals/);
+  assert.match(park?.description ?? "", /signal in Signals/);
+  assert.doesNotMatch(`${plug.guide} ${park?.description ?? ""}`, /Waiting/);
 });

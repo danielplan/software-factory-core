@@ -46,3 +46,14 @@
   command with `cd`, give full paths. The permissions stayed as they were
   ([card 465](../../../runs/issue-465-no-leading-folder-change.md)).
   Not seen run: a replay needs a real Doodle turn.
+- **When a place is removed, what a kobold is told still names it.** The
+  Waiting list left Explorations, but Sprocket's guide and Doodle's
+  `add_exploration` description kept saying an idea waits there, and the
+  step words said "a new exploration": the code already made a signal. A
+  kobold repeats what it is told to the team, so the old word sent people to
+  look for a list that was gone. Keep: when a place or state is removed,
+  search the guides, the tools' descriptions, the step words in every
+  language and the docs for its name, and give a test the guide and
+  description (`parked-idea.test.ts`: they say "signal in Signals" and never
+  "Waiting")
+  ([card 556](../../../runs/issue-556-kept-idea-is-a-signal.md)).

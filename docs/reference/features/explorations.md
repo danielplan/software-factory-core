@@ -84,8 +84,8 @@ a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-res
 [drawings](drawings.md)), `choice` (one
 open choice at a time, two or three ways, each with what it means), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
-`name_exploration`, `ask`, `call_expert`, `add_exploration` (park another
-idea as an exploration of its own), `plan`, `world`, `change_world` and
+`name_exploration`, `ask`, `call_expert`, `add_exploration` (keep another
+idea as a signal in Signals), `plan`, `world`, `change_world` and
 `hand_off`, plus the prototype tools Doodle builds with itself
 ([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)). The tools hold the limits
 and refuse in a sentence. It also puts **web pages** on the board (`add_web_page`): a link
@@ -348,7 +348,7 @@ Doodle keeps the idea in view while it changes:
   team asked to change on each prototype, in order (the first two and the
   last three once there are more than six). After about five changes,
   Doodle says in one line what moved since the first version and offers to
-  park a new direction as its own exploration (`add_exploration`), once.
+  keep a new direction as a signal in Signals (`add_exploration`), once.
 - **A conversation, one step at a time**
   ([decision 0042](../../decisions/0042-a-conversation-one-step-at-a-time.md)).
   Each answer of Doodle's does one thing: one question, or one thing
