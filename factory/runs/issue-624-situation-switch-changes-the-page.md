@@ -55,3 +55,19 @@ Card: https://github.com/danielplan/software-factory-core/issues/624
   unit tested, and the frame's address already carried `?state=`.
 - Doodle looking at each state is guidance in its guide, not a check.
 - The factory's full verify is left to the factory.
+
+## Refactor review
+
+Reviewed the diff against its callers (`PrototypeNode` → `Situations`, `States`,
+`situation-view.ts`; `worlds.ts` / `world-tools.ts` on the server). Files are
+within the size limits (worlds.ts 294, world-tools.ts 236 lines).
+
+- Changed: the "States: none" filter was in both `PrototypeNode` and `States`;
+  it now lives only in the node (one caller). Re-wrapped the header comment of
+  `world-tools.ts`. No behaviour change.
+- Left alone: `makeWorld`'s default `offer = []` against `generalStates`'s
+  "undefined = all" is a trap, but both are commented and tested
+  (`general-states.test.ts`), and `generalStates`'s own tests use the default.
+- Later: the world-read note is in memory, so after a factory restart the row is
+  hidden until a prototype polls again; keeping it in the exploration's files
+  would make it survive a restart, if that ever matters.

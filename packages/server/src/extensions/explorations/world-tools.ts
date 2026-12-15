@@ -2,12 +2,12 @@
 // `world` (the made-up world the exploration's prototypes share, or a
 // table's rows), `change_world` (rows, or start again from a situation),
 // `make_world` (the world of a product with none: rows in its own tables,
-// and the general states it offers, made from them) and `add_state` (one more state the
-// kobold found, with its rows and whether the service fails or is slow) and
-// `drop_state` (one that looks the same on the page, or is not handled).
-// Instant: every prototype shows the change the next time it asks (within a
-// few seconds), and nothing has to be made again. When to use them is in
-// the exploration coach's guide ("The made-up world").
+// and the general states it offers, made from them), `add_state` (one more
+// state the kobold found, with its rows and whether the service fails or is
+// slow) and `drop_state` (one that looks the same on the page, or is not
+// handled). Instant: every prototype shows the change the next time it asks
+// (within a few seconds), and nothing has to be made again. When to use them
+// is in the exploration coach's guide ("The made-up world").
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
