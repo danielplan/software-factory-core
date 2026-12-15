@@ -9,6 +9,8 @@ import { execFile } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { sep } from "node:path";
 
+import { alive, signal } from "../../../processes.ts";
+
 // How long a program asked to stop gets before it is killed outright.
 const GRACE_MS = 3_000;
 
@@ -61,23 +63,6 @@ function folders(): Promise<string> {
     );
   });
 }
-
-const alive = (pid: number) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const signal = (pid: number, name: NodeJS.Signals) => {
-  try {
-    process.kill(pid, name);
-  } catch {
-    // Already stopped.
-  }
-};
 
 // Stops what still runs inside the copy; says how many it stopped.
 export async function stopLeftovers(copy: string): Promise<number> {
