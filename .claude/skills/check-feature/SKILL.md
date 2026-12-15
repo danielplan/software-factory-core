@@ -31,24 +31,25 @@ only when its main flow was clicked through to the end.
 1. **Read first.** The card, the run file (its plan and the builder's
    notes) and the branch's changes (`git diff` against the base branch).
    Know what changed before you look at it.
-2. **Open the product.** The factory has started your copy's products
+2. **What else it reaches.** Read "Reach" in the run file and the diff. For each screen in reach that the card does not name, add a journey, and compare it with main ([journeys.md](journeys.md)). A change nobody meant is a finding.
+3. **Open the product.** The factory has started your copy's products
    with a screen before your step, on your copy's own ports, and stops
    them after it: your prompt lists their addresses. Never start them
-   yourself; nothing you start keeps running after its command ends.
+   yourself: nothing you start outlives its command.
    Work with your browser's tools (`browser_navigate`, `browser_click`,
    `browser_type`, `browser_console_messages`, `browser_network_requests`).
    When a product did not start, or you have no browser tools, say in the
    Result what you could not look at.
-3. **Write 3 to 6 journeys before you try anything**, each "a person
+4. **Write 3 to 6 journeys before you try anything**, each "a person
    wants to …", from the card: the main path, wrong or empty input,
    cancel and back, a reload in the middle, and the screens around it.
-4. **Walk each journey to its end** through the product's own screens,
+5. **Walk each journey to its end** through the product's own screens,
    starting where a person would, with different data (none, one, many,
    long text). **After every action** read the console and the failed
    requests and look at the screen for what broke. Keep a screenshot at
    the end of each journey and at any problem. How, in
    [journeys.md](journeys.md).
-5. **The bigger picture, then the details that matter.**
+6. **The bigger picture, then the details that matter.**
    - Does every part of what the card asks work, from where a person would
      start?
    - Does it fit the product: the same words, patterns and places as the
@@ -60,13 +61,12 @@ only when its main flow was clicked through to the end.
      phones, words written into the screen instead of the product's
      catalogue.
 
-   Weigh each one: report what a person using the product would notice or
-   be slowed by, not what only a ruler would.
+   Report what a person using the product would notice or be slowed by,
+   not what only a ruler would.
 
-6. **What needs a key or an account your copy lacks** (an AI service, the
+7. **What needs a key or an account your copy lacks** (an AI service, the
    code host): click it through against the **stand-ins** your prompt names
-   (journeys.md); with none, the main flow was not clicked through, which is
-   "Could not test" below.
+   (journeys.md); with none it is "Could not test" below.
 
 ## What you decide
 
@@ -75,8 +75,7 @@ only when its main flow was clicked through to the end.
   the run file: what was built, how to try it, the **Journeys**,
   what you did not check and why, and the small things under "Later".
   Commit, and end with `STATUS: done`.
-- **It needs only small changes**: make them yourself instead of sending
-  the work back, since a round back costs the builder, a refactor and
+- **It needs only small changes**: make them yourself, since a round back costs the builder, a refactor and
   another check. Small means a few lines each, in what the branch already
   changed, with no new behaviour: a word or a missing translation, spacing,
   alignment, a size or colour, a missed state's text, a console error with
@@ -110,8 +109,7 @@ for is made, then look at the feature once more as a whole, since a change
 can break what worked. Do not raise new nitpicks you let pass the first
 time; raise only what is new or what you missed and matters.
 
-Time follows the number of journeys; a small card stays short. A product that
-will not start after a second try is "Could not test".
+Time follows the number of journeys; a small card stays short.
 
 The Result's **Journeys** list (what each has) is in
 [journeys.md](journeys.md).

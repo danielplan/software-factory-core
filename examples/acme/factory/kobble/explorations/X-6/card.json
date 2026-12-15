@@ -1,0 +1,110 @@
+{
+  "product": [
+    {
+      "id": "l-1",
+      "text": "A person can send the basket they filled to their own email address.",
+      "agreed": true
+    },
+    {
+      "id": "l-2",
+      "text": "The basket that waits is kept on the server for thirty days after its last change, and a link in the email opens it on any device; the link works for one payment only, ends after seven days, and shows the basket as it was left, with prices as they are today and a note for each line whose price changed since",
+      "agreed": true
+    },
+    {
+      "id": "l-3",
+      "text": "The basket is shown with today's prices; a line whose price changed says so.",
+      "agreed": true
+    },
+    {
+      "id": "l-4",
+      "text": "Nothing about the person is kept except the address, and only until the basket ends.",
+      "agreed": false,
+      "why": "A shop with fewer data to look after has less to lose."
+    },
+    {
+      "id": "l-5",
+      "text": "A basket that ended is replaced by a friendly page that starts a new one.",
+      "agreed": false,
+      "shapes": true,
+      "why": "Another reasonable answer would change what the person sees."
+    }
+  ],
+  "uiux": [
+    {
+      "id": "l-6",
+      "text": "A button under the total reads Send me this basket.",
+      "agreed": true
+    },
+    {
+      "id": "l-7",
+      "text": "The email has the shop's name, the lines of the basket and one button, Open my basket.",
+      "agreed": true
+    },
+    {
+      "id": "l-8",
+      "text": "On a phone the button stays at the bottom of the screen while the basket scrolls.",
+      "agreed": true
+    },
+    {
+      "id": "l-9",
+      "text": "A line with a very long product name wraps to two rows and never pushes the price out of its column, also at a phone's width and in the biggest text size a phone allows.",
+      "agreed": false
+    }
+  ],
+  "tech": [
+    {
+      "id": "l-10",
+      "text": "The basket is kept in the Orders service's table for baskets, with a token for the link.",
+      "agreed": true
+    },
+    {
+      "id": "l-11",
+      "text": "The token is long, random and kept as a hash; the link carries the token itself.",
+      "agreed": true
+    },
+    {
+      "id": "l-12",
+      "text": "A daily job removes baskets that ended.",
+      "agreed": true
+    },
+    {
+      "id": "l-13",
+      "text": "The mail goes out through the mail service the shop already has, one message per basket.",
+      "agreed": true
+    }
+  ],
+  "testing": [
+    {
+      "id": "l-14",
+      "text": "A basket sent and opened shows the same lines and today's prices.",
+      "agreed": true
+    },
+    {
+      "id": "l-15",
+      "text": "A link used once does not open a second time.",
+      "agreed": true
+    },
+    {
+      "id": "l-16",
+      "text": "A link after seven days shows the page that starts a new basket.",
+      "agreed": true
+    }
+  ],
+  "pictures": [
+    {
+      "area": "product",
+      "title": "From the first item to the payment",
+      "diagram": "flowchart LR\n  A[Fills the basket] --> B[Sends it to the email]\n  B --> C[Opens the link]\n  C --> D[Pays]"
+    },
+    {
+      "area": "tech",
+      "title": "The states of a basket that waits, from new to ended, and why it ends",
+      "diagram": "stateDiagram-v2\n  [*] --> Open\n  Open --> Sent: send by email\n  Sent --> Paid: pay\n  Sent --> Ended: seven days\n  Open --> Ended: thirty days\n  Paid --> [*]\n  Ended --> [*]"
+    }
+  ],
+  "estimate": {
+    "low": 90,
+    "high": 180,
+    "like": []
+  }
+}

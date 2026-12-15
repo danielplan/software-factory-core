@@ -44,6 +44,11 @@ here reach every company with its next upgrade, so they are made with care.
 - Simple, clear and consistent language in code, comments and docs. The people
   who use a factory are not developers, but are curious and capable.
 - **Every word the dashboard shows goes through its words** (i18next, `packages/dashboard/src/i18n/locales/`), in English, Italian and German, screen-reader labels and tooltips too: see [languages](docs/reference/languages.md). The lint rule `i18next/no-literal-string` fails on words written straight into a screen.
+- **A change to board cards, or to what they may hold, is checked against
+  the Board gallery** (the demo's exploration "Board gallery",
+  `examples/acme/factory/kobble/explorations/X-6/`: every kind of card in its
+  hard states), on main and in the copy, whatever the card names. A new kind of
+  card, or a new limit or state, adds its hard case to the gallery.
 - Never loosen a check or add a lint-disabling comment without asking.
 - **What the core owns, it overwrites; customizations go through a declared
   place.** A file or value the core writes in a factory is written the same

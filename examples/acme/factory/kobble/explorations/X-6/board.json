@@ -1,0 +1,382 @@
+{
+  "things": [
+    {
+      "id": "idea",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "idea"
+    },
+    {
+      "id": "choice-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "How does the basket wait for the person until they come back to pay, and what do we do when they come back on another device or after a very long time?",
+      "options": [
+        {
+          "key": "A",
+          "name": "Keep the whole basket on the phone, in the browser's own storage, for thirty days after the last change, per device",
+          "difference": "Nothing to type and nothing to send; the basket is lost when the browser's storage is cleared, and it never follows the person to another device, so the evening laptop starts with an empty basket",
+          "expert": "Storage in the browser is cleared by many phones when space runs low, so thirty days is a hope, not a promise."
+        },
+        {
+          "key": "B",
+          "name": "Send a link by email that opens the same basket on any device, once the person has typed their address, without making an account",
+          "difference": "One tap sends a link that opens the basket on any device, for as long as the basket is kept on the server",
+          "expert": "A link in an email is a key to the basket: anyone who gets the mail can pay with it unless it ends after one use."
+        },
+        {
+          "key": "C",
+          "name": "Remind them at night",
+          "difference": "A reminder at 8 pm with what is in the basket"
+        },
+        {
+          "key": "D",
+          "name": "Sign-in first",
+          "difference": "Only people with an account have a basket that waits"
+        }
+      ],
+      "points": [
+        {
+          "label": "What the person does",
+          "cells": {
+            "A": "Nothing",
+            "B": "Types an address, opens a mail",
+            "C": "Nothing, reads a message at night",
+            "D": "Makes an account and signs in every time"
+          }
+        },
+        {
+          "label": "What it costs to build and to run every month, with the mail service included",
+          "cells": {
+            "A": "A day of work, no running cost at all",
+            "B": "Three days of work and a mail service whose price depends on how many baskets are sent; about forty euros a month at a thousand baskets",
+            "C": "Four days, and a message service per country",
+            "D": "A week, with the sign-in's own support work and the privacy page to write"
+          }
+        },
+        {
+          "label": "Where the data lives",
+          "cells": {
+            "A": "On the phone only",
+            "B": "On the server, for thirty days",
+            "C": "On the server, for a day",
+            "D": "On the server, for as long as the account"
+          }
+        },
+        {
+          "label": "What goes wrong",
+          "cells": {
+            "A": "The basket is gone without a word when the storage is cleared",
+            "B": "The mail lands in spam and the person never sees it",
+            "C": "A reminder at the wrong hour is a nuisance",
+            "D": "Many leave before they sign in"
+          }
+        }
+      ],
+      "chosen": "B",
+      "recommended": "B"
+    },
+    {
+      "id": "choice-2",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "Which payment methods do we show first?",
+      "options": [
+        {
+          "key": "A",
+          "name": "Card",
+          "difference": "Visa, Mastercard"
+        },
+        {
+          "key": "B",
+          "name": "Bank transfer",
+          "difference": "Paid before the order is sent"
+        },
+        {
+          "key": "C",
+          "name": "Pay on delivery",
+          "difference": "Cash to the courier"
+        }
+      ],
+      "chosen": null
+    },
+    {
+      "id": "choice-3",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "Which of these do we build now?",
+      "mode": "several",
+      "options": [
+        {
+          "key": "A",
+          "name": "A gift note",
+          "difference": "A line printed on the slip"
+        },
+        {
+          "key": "B",
+          "name": "A gift wrap",
+          "difference": "Paper and a ribbon, for a small fee"
+        },
+        {
+          "key": "C",
+          "name": "A hidden price",
+          "difference": "The price is left off the slip"
+        }
+      ],
+      "picked": ["A", "C"],
+      "chosen": null,
+      "area": "product"
+    },
+    {
+      "id": "choice-4",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "What goes into the first release of the gift options?",
+      "mode": "scope",
+      "options": [
+        {
+          "key": "A",
+          "name": "The note",
+          "difference": "One line on the slip"
+        },
+        {
+          "key": "B",
+          "name": "The wrap",
+          "difference": "A fee and a stock count for paper"
+        },
+        {
+          "key": "C",
+          "name": "A card to choose from a list of eight motifs, each with its own picture and print file",
+          "difference": "Pictures, print files and a way to add motifs later"
+        }
+      ],
+      "scope": {
+        "A": "now",
+        "B": "later",
+        "C": "not"
+      },
+      "chosen": null,
+      "area": "uiux"
+    },
+    {
+      "id": "choice-5",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "In what order do we build these?",
+      "mode": "order",
+      "options": [
+        {
+          "key": "A",
+          "name": "The note",
+          "difference": "One line on the slip"
+        },
+        {
+          "key": "B",
+          "name": "The wrap",
+          "difference": "A fee and a stock count"
+        },
+        {
+          "key": "C",
+          "name": "The hidden price",
+          "difference": "A switch on the order"
+        }
+      ],
+      "order": ["C", "A", "B"],
+      "chosen": null,
+      "area": "tech"
+    },
+    {
+      "id": "choice-6",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "choice",
+      "title": "How many days do we keep a basket that waits?",
+      "mode": "amount",
+      "options": [
+        {
+          "key": "A",
+          "name": "A short while",
+          "difference": "Fewer than a week"
+        },
+        {
+          "key": "B",
+          "name": "A long while",
+          "difference": "A month or more"
+        }
+      ],
+      "amount": {
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "unit": "days",
+        "value": 30,
+        "marks": [
+          {
+            "at": 1,
+            "says": "Only until tomorrow"
+          },
+          {
+            "at": 30,
+            "says": "A month, as most shops do"
+          },
+          {
+            "at": 60,
+            "says": "Two months, a lot of stored baskets"
+          }
+        ],
+        "recommended": 30
+      },
+      "chosen": null,
+      "area": "product"
+    },
+    {
+      "id": "drawing-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "The basket with its delivery day",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:340px\"><h3 style=\"margin:0 0 8px\">Your basket</h3><p style=\"margin:0 0 4px\">2 × Oat milk, 1 l</p><p style=\"margin:0 0 4px\">1 × Sourdough loaf</p><p style=\"margin:0 0 12px\"><strong>Total € 7,98</strong></p><div data-open=\"Delivery day\" data-choices=\"Next day|Pick a day|Same day\" style=\"padding:8px;margin-bottom:12px\">Arrives on a day we still have to choose</div><div data-say=\"We go with the button at the bottom\" style=\"padding:10px;text-align:center;background:var(--accent);color:#fff\">Send me this basket</div></div>",
+        "tokens": {
+          "--accent": "#2f6b3f"
+        }
+      }
+    },
+    {
+      "id": "drawing-2",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Way A: A line under the total",
+      "way": "A",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way A</h3><p style=\"margin:0\">Arrives Thursday, 19 November. Pick another day.</p></div>"
+      }
+    },
+    {
+      "id": "drawing-3",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Way B: A banner on top of the basket, with a very long line that wraps over several rows to show how the card holds a lot of words",
+      "way": "B",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way B</h3><p style=\"margin:0\">Your order arrives on Thursday, 19 November, if you pay before 6 pm today; later orders arrive on Friday.</p></div>"
+      }
+    },
+    {
+      "id": "drawing-4",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Way C: A step of its own",
+      "way": "C",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way C</h3><p style=\"margin:0\">Choose the day before the payment.</p></div>"
+      }
+    },
+    {
+      "id": "prototype-a",
+      "agreed": false,
+      "place": null,
+      "by": "person",
+      "kind": "prototype",
+      "key": "A",
+      "name": "Keep it on the phone, in the browser's storage, with a note when it is about to go",
+      "difference": "The basket stays in this phone's browser for 30 days",
+      "branch": "proto/X-6-a",
+      "tests": [],
+      "variants": [
+        {
+          "key": "A",
+          "name": "A line under the total",
+          "difference": "Arrives Thursday"
+        },
+        {
+          "key": "B",
+          "name": "A banner on top",
+          "difference": "Arrives Thursday, if paid before 6 pm"
+        }
+      ],
+      "variant": "A",
+      "opens": "/basket",
+      "states": ["empty", "one item", "many items", "a problem"],
+      "changes": [
+        "Make the line under the total shorter",
+        "Show the day in a smaller type"
+      ],
+      "history": [
+        {
+          "at": "2026-11-24T10:00:00.000Z",
+          "kind": "made",
+          "commit": "a1b2c3d",
+          "what": "Made the basket that waits, in two variants",
+          "said": "Both variants are in this copy; switch with ?variant=A or ?variant=B."
+        }
+      ]
+    },
+    {
+      "id": "diagram-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "diagram",
+      "title": "What happens from the first item to the payment, with the mail and the reminder in between",
+      "diagram": "flowchart LR\n  A[Fills the basket on the tram] --> B[Taps Send me this basket]\n  B --> C[Email with a link]\n  C --> D{Opens it within a day?}\n  D -->|Yes| E[Pays on the laptop]\n  D -->|No| F[Reminder at 8 pm]\n  F --> E"
+    },
+    {
+      "id": "note-1",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "note",
+      "text": "Most people who leave a basket come back within a day, on a different device than the one they left it on, and many of them never type their address if a field asks for it before they see the price."
+    }
+  ],
+  "links": [
+    {
+      "id": "link-1",
+      "from": "idea",
+      "to": "choice-1",
+      "label": ""
+    },
+    {
+      "id": "link-2",
+      "from": "choice-1",
+      "to": "prototype-a",
+      "label": "A"
+    },
+    {
+      "id": "link-3",
+      "from": "diagram-1",
+      "to": "prototype-a",
+      "label": "shows"
+    },
+    {
+      "id": "link-4",
+      "from": "note-1",
+      "to": "choice-1",
+      "label": ""
+    }
+  ]
+}

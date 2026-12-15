@@ -69,13 +69,14 @@ test("prototypes on other ports read and change the world, on the version they s
       changes: [{ table: "nothing", op: "add", row: {} }],
     });
     assert.equal(unknown.status, 400);
-    // Start again: the situation as it was.
+    // Start again: the situation as it was, on a newer version (the version
+    // never goes back to 1, so a prototype that polls sees the change).
     const reset = await fetch(`${factory.base}/api/kobble/world/X-1/reset`, {
       method: "POST",
       headers: LOCAL,
     });
     const again = (await reset.json()) as World;
-    assert.equal(again.version, 1);
+    assert.equal(again.version, 3);
     assert.equal(again.tables.basket_lines?.length, 2);
   } finally {
     factory.close();
@@ -181,6 +182,11 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
     assert.match(unknown ?? "", /There is no situation holidays/);
     assert.equal(again, "Give changes, or a situation to start again from.");
     assert.equal(factory.store.world("X-1")?.situation, "first-visit");
+    // Doodle's switch is a switch: the board loads its frames again too.
+    const shown = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.equal(shown.situations.switches, 1);
   } finally {
     factory.close();
   }

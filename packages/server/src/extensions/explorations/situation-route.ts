@@ -19,6 +19,7 @@ export function situationsShown(worlds: ExplorationWorlds, id: string) {
     kind,
     names: names.map(({ key, name, about }) => ({ key, name, about })),
     current,
+    switches: worlds.switches(id),
   };
 }
 
@@ -47,7 +48,7 @@ export function situationRoutes(
         };
       }
       try {
-        on.worlds.start(id(body), field(body, "situation"));
+        on.worlds.switchTo(id(body), field(body, "situation"));
       } catch (error) {
         if (error instanceof Error && !(error instanceof Refused))
           throw new Refused(error.message);

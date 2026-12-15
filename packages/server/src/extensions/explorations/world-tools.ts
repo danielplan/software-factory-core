@@ -56,7 +56,7 @@ export function addWorldTools(
         if (changes && situation)
           return "Give changes or a situation, not both.";
         if (situation) {
-          const world = worlds.start(id, situation);
+          const world = worlds.switchTo(id, situation);
           return `The world starts again from ${world.situation}.`;
         }
         if (!changes)
