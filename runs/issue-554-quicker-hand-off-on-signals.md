@@ -85,3 +85,73 @@ No other finding: the helpers are small and each has one job, the shared
 tile and motion rules already sit in one place, and no library covers any of
 it. Checked: type check, lint, dead code, `hand-off-ready.test.ts`. Still not
 looked at in a browser (no server can run in this session).
+
+## Result (feature check)
+
+Checked once in the running page and demo server, against prototype A's diff
+(`proto/X-24-a`) and the card. The sorted list needs Sieve's AI step, which the
+demo server has no stand-in for: "Go through them" never finished, so I wrote a
+made-up `signals/.sorting.json` in the demo project (6 things, two with a plan)
+and set demo signals back to "new" between rounds. Everything below ran against
+that, through the page's own buttons and the real routes.
+
+**What was built:** each sorted row shows its pills without hover (dark Hand off
+only when ready, grey Explore, small X for Dismiss), a green check on the icon of
+a ready row, "Hand off all N ready" beside Sieve's line (two or more ready),
+"Someone" and Backlog on the same round grey tile, rows slide out, press feedback.
+
+### Journeys
+
+1. **A person wants to see what is quick to do on the sorted list.** Open
+   Signals (unsorted: plain rows), press "Go through them", reload on the sorted
+   list. Happened: pills visible with no hover on all six rows; Hand off only on
+   the two with a plan; check only on those two icons; Someone/Backlog tiles
+   match. Matches the prototype's layout and words.
+   ![the sorted list](factory/runs/issue-554-sorted-list.png)
+2. **A person wants to dismiss one.** Pressed X on one row. Happened: POST
+   `group/dismiss` 200, the row went to Done as "Dismissed", counts dropped.
+   ![dismissed](factory/runs/issue-554-dismissed.png)
+3. **A person wants to explore one.** Pressed Explore on a Backlog row. Happened:
+   the row got `animate-thing-out` at the press, an exploration (X-6) opened on
+   Doodle's page; back on Signals the row sits in Done as "Exploration X-6".
+   ![exploration opened](factory/runs/issue-554-explored.png)
+4. **A person wants to hand off all that are ready.** Pressed "Hand off all 2
+   ready". Happened: both ready rows slid out together, two POSTs `group/handoff`
+   (one after the other) both 200, cards #50 and #54 under Done, the four
+   non-ready rows stayed, the bulk button went away.
+   ![after hand off all](factory/runs/issue-554-hand-off-all.png)
+5. **A person wants to hand off one, from the pill and from the opened row.**
+   Pill on the Pay button row: card #55, bulk button gone with one ready left.
+   Opened the other ready row and pressed its Hand off inside: it slid out and
+   became card #50 in Done, one POST.
+   ![one hand-off](factory/runs/issue-554-hand-off-one.png)
+   ![opened row](factory/runs/issue-554-opened-row.png)
+   ![end state](factory/runs/issue-554-after-open-hand-off.png)
+6. **A person wants to use it on a phone, with reduced motion.** At 390 px the
+   pills are icons only (still labelled), the check shows, Hand off all sits beside
+   Sieve's line; the list reads fine. With `prefers-reduced-motion` the rows'
+   animation computes to `none`.
+   ![phone](factory/runs/issue-554-phone.png)
+
+Console: only the Sprocket dock's "button inside a button" hydration error, on every
+page, from code this branch does not touch. No failed requests.
+
+### Not checked
+
+- The real Sieve sort (needs Claude); the failure path of Hand off all (a route that
+  answers an error) and the row coming back after a failed press: only covered by
+  the unit test, not clicked.
+- Hover-only behaviour on touch hardware.
+
+### Fixed while checking
+
+Nothing needed changing.
+
+### Later
+
+- On a phone, Sieve's line gets narrow beside the Hand off all pill (it wraps to
+  four lines). Fine, but the pill could drop under the line below `sm`.
+- The factory has no stand-in for Sieve's sort, so a sorted list cannot be reached in
+  a feature check without hand-writing `.sorting.json`; worth a stand-in in the
+  server's `product.json`.
+- Sprocket dock: a button inside a button (`SprocketAsk` around the face button).
