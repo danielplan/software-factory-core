@@ -156,8 +156,6 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
           <span className="mt-0.5 flex-none">
             <TypeIcon type={issue.type} />
           </span>
-            ))}
-          </span>
           <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2">
             <span className="text-[14.5px] font-medium">{issue.title}</span>
