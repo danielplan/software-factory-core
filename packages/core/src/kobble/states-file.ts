@@ -4,7 +4,10 @@
 // exploration, shared by its prototypes; they are never handed to the
 // builder, nor kept for later explorations.
 
-import { readExplorationFile, saveExplorationFile } from "./exploration-files.ts";
+import {
+  readExplorationFile,
+  saveExplorationFile,
+} from "./exploration-files.ts";
 import { type States, statesSchema } from "./general-world.ts";
 import { KobbleRefused } from "./files.ts";
 import type { KobbleStore } from "./store.ts";

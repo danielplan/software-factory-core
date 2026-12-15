@@ -24,9 +24,8 @@ what you build, then the `prototype` tool.
   the team only if it changes what they get.
 - Show every state, the cases found while thinking it through (empty, a
   problem, long names, many items), from made-up
-  data chosen by the page address: `?state=empty`, beside `?variant=B`; name them in `states`. The made-up world (below) gives the
-  data: each state is a state of the world, the screen built from its rows,
-  and a failing service or a slow load shows the problem or loading screen. Made-up data says so. Say in `opens` where it opens, and open the
+  data chosen by the page address: `?state=empty`, beside `?variant=B`; name them in `states`. Any made-up world (below) gives the
+  data. Made-up data says so. Say in `opens` where it opens, and open the
   change by itself when it sits behind a click.
 - The team's words reach you within seconds: answer in a few words and change
   the prototype in the same run. Stop ends the run and what you made stays.

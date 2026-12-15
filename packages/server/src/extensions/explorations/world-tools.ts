@@ -30,6 +30,17 @@ export function addWorldTools(
   worlds: ExplorationWorlds,
   id: string,
 ): void {
+  addLookTool(server, worlds, id);
+  addChangeTool(server, worlds, id);
+  addMakeTool(server, worlds, id);
+  addStateTool(server, worlds, id);
+}
+
+function addLookTool(
+  server: McpServer,
+  worlds: ExplorationWorlds,
+  id: string,
+): void {
   server.registerTool(
     "world",
     {
@@ -44,6 +55,13 @@ export function addWorldTools(
         return JSON.stringify(rows.slice(0, MOST_ROWS), null, 1);
       }),
   );
+}
+
+function addChangeTool(
+  server: McpServer,
+  worlds: ExplorationWorlds,
+  id: string,
+): void {
   server.registerTool(
     "change_world",
     {
@@ -73,6 +91,13 @@ export function addWorldTools(
         return `Changed ${tables.join(", ")}: the world is at version ${String(world.version)}.`;
       }),
   );
+}
+
+function addMakeTool(
+  server: McpServer,
+  worlds: ExplorationWorlds,
+  id: string,
+): void {
   server.registerTool(
     "make_world",
     {
@@ -105,6 +130,13 @@ export function addWorldTools(
           .join(", ")}.`;
       }),
   );
+}
+
+function addStateTool(
+  server: McpServer,
+  worlds: ExplorationWorlds,
+  id: string,
+): void {
   server.registerTool(
     "add_state",
     {

@@ -101,11 +101,16 @@ test("very long values stretch the texts, not the ids, times or kinds", () => {
 });
 
 test("a failing service and a slow load carry a flag next to the data", () => {
-  const states = generalStates(base, NOW);
-  assert.equal(states["service-failing"]?.failing, true);
-  assert.equal(states["service-failing"]?.slow_ms, undefined);
-  assert.equal(states["slow-load"]?.slow_ms, 6000);
-  assert.equal(states["slow-load"]?.failing, undefined);
+  const { "service-failing": failing, "slow-load": slow } = generalStates(
+    base,
+    NOW,
+  );
+  assert.ok(failing);
+  assert.ok(slow);
+  assert.equal(failing.failing, true);
+  assert.equal(failing.slow_ms, undefined);
+  assert.equal(slow.slow_ms, 6000);
+  assert.equal(slow.failing, undefined);
   assert.deepEqual(rowsOf("slow-load", "orders"), base.tables.orders);
 });
 
@@ -126,5 +131,8 @@ test("a started state carries its flags into the world", () => {
   const slow = states["slow-load"];
   assert.ok(slow);
   assert.equal(startWorld("slow-load", slow, NOW).slow_ms, 6000);
-  assert.equal("failing" in startWorld("empty", states.empty ?? failing, NOW), false);
+  assert.equal(
+    "failing" in startWorld("empty", states.empty ?? failing, NOW),
+    false,
+  );
 });

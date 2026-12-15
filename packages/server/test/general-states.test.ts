@@ -25,9 +25,7 @@ const TABLES = {
   people: [{ id: "p-1", name: "Mara" }],
 };
 
-async function turn(
-  calls: [string, Record<string, unknown>][],
-): Promise<{
+async function turn(calls: [string, Record<string, unknown>][]): Promise<{
   factory: Awaited<ReturnType<typeof worldFactory>>;
   got: string[];
 }> {
@@ -47,7 +45,7 @@ async function turn(
     if (page.talk.writing === null && factory.answers[0]) break;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  return { factory, got: factory.answers[0] ?? [] };
+  return { factory, got: factory.answers[0] };
 }
 
 test("Doodle makes the world from the product's rows; the states follow, and the board offers them", async () => {
@@ -68,8 +66,9 @@ test("Doodle makes the world from the product's rows; the states follow, and the
       /grows names tables that are not there: nothing/,
     );
     const world = factory.store.world("X-1");
-    assert.equal(world?.situation, "everyday");
-    assert.deepEqual(world?.signed_in, { member: "p-1" });
+    assert.ok(world);
+    assert.equal(world.situation, "everyday");
+    assert.deepEqual(world.signed_in, { member: "p-1" });
     const page = (await (
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
@@ -110,12 +109,12 @@ test("Doodle makes the world from the product's rows; the states follow, and the
     // The version only counts up: made, then five picks.
     assert.equal(back.version, 6);
     // The states stay in the exploration, not in the product.
-    assert.deepEqual(Object.keys(factory.store.world("X-1") ?? {}).sort(), [
-      "signed_in",
-      "situation",
-      "tables",
-      "version",
-    ]);
+    assert.deepEqual(
+      Object.keys(factory.store.world("X-1") ?? {}).sort((a, b) =>
+        a.localeCompare(b),
+      ),
+      ["signed_in", "situation", "tables", "version"],
+    );
   } finally {
     factory.close();
   }
@@ -153,8 +152,9 @@ test("Doodle adds the states it finds: its own rows or the world's, a failing se
     assert.match(got[1] ?? "", /the prototypes show it now/);
     assert.match(got[2] ?? "", /Added the state first-week/);
     const world = factory.store.world("X-1");
-    assert.equal(world?.situation, "baker-down");
-    assert.equal(world?.failing, true);
+    assert.ok(world);
+    assert.equal(world.situation, "baker-down");
+    assert.equal(world.failing, true);
     const page = (await (
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
@@ -207,14 +207,15 @@ test("a product with a world of its own keeps it: make_world is refused, add_sta
       if (page.talk.writing === null && factory.answers[0]) break;
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    const [made, clash, slow] = factory.answers[0] ?? [];
+    const [made, clash, slow] = factory.answers[0];
     assert.match(made ?? "", /This product has situations of its own/);
     assert.match(clash ?? "", /everyday is a situation of the product/);
     assert.match(slow ?? "", /Added the state slow/);
     const world = factory.store.world("X-1");
-    assert.equal(world?.situation, "slow");
-    assert.equal(world?.slow_ms, 3000);
-    assert.equal(world?.tables.basket_lines?.length, 2);
+    assert.ok(world);
+    assert.equal(world.situation, "slow");
+    assert.equal(world.slow_ms, 3000);
+    assert.equal(world.tables.basket_lines?.length, 2);
   } finally {
     factory.close();
   }

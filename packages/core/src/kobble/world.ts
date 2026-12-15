@@ -9,6 +9,8 @@
 
 import { z } from "zod";
 
+import { moved } from "./move-times.ts";
+
 const row = z.record(z.string(), z.unknown());
 const tables = z.record(z.string(), z.array(row));
 
@@ -67,11 +69,6 @@ export class WorldRefused extends Error {
   }
 }
 
-const DATE_TIME =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_MS = 86_400_000;
-
 // A situation started now: every time moved by as much as now is after its
 // clock, so "in an hour" stays in an hour; dates by whole days.
 export function startWorld(
@@ -88,29 +85,6 @@ export function startWorld(
     ...(situation.failing ? { failing: true } : {}),
     ...(situation.slow_ms ? { slow_ms: situation.slow_ms } : {}),
   };
-}
-
-// Every time in the value moved by `shift` milliseconds (dates by whole days).
-export function moved(value: unknown, shift: number): unknown {
-  if (typeof value === "string") return movedTime(value, shift);
-  if (Array.isArray(value)) return value.map((item) => moved(item, shift));
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, moved(item, shift)]),
-    );
-  return value;
-}
-
-function movedTime(text: string, shift: number): string {
-  if (DATE_TIME.test(text))
-    return new Date(Date.parse(text) + shift).toISOString();
-  if (DATE.test(text)) {
-    const days = Math.round(shift / DAY_MS);
-    return new Date(Date.parse(`${text}T00:00:00Z`) + days * DAY_MS)
-      .toISOString()
-      .slice(0, 10);
-  }
-  return text;
 }
 
 // The changes, made on the version seen (none: the version now), all or
@@ -184,7 +158,9 @@ export function worldText(world: World, situationName: string): string {
     .join(", ");
   const service = [
     world.failing ? "the service is failing" : "",
-    world.slow_ms ? `the service answers after ${String(world.slow_ms)} ms` : "",
+    world.slow_ms
+      ? `the service answers after ${String(world.slow_ms)} ms`
+      : "",
   ].filter(Boolean);
   return [
     `The made-up world (version ${String(world.version)}), started from the situation “${situationName}”.`,
