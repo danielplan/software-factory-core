@@ -136,7 +136,7 @@ function Difference({
   return (
     <span
       className={cn(
-        "min-w-0 text-[11.5px] break-words text-muted-foreground",
+        "block min-w-0 text-[11.5px] break-words text-muted-foreground",
         className,
       )}
     >
