@@ -25,6 +25,15 @@ Guidance only, no runtime check, as the card says.
   are brought in line with `packages/skills`.
 - Nothing else reads the moved board.md bullet (searched the tests).
 
+## Refactor review
+
+Reviewed the diff against its callers: the three installed copies of each
+changed skill file match `packages/skills`; the one reader of the moved
+board.md bullet is the new test; skill folders are replaced as a whole at an
+upgrade, so the new `from-a-prototype.md` needs no migration. The guide is
+within its word limit and no page grew. Nothing worth changing; no new
+behaviour.
+
 ## Done
 
 All four steps; the guide tests and the docs checks pass. No screens changed,
