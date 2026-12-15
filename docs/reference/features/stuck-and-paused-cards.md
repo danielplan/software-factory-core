@@ -45,8 +45,8 @@ as it keeps pausing, and moving it to To do by hand is not enough: the old
 start still comes first. When that computer cannot work (its usage limit
 is reached, it is switched off), **Build here** in the card's panel, shown
 only on a card in Building the board says another factory holds (the same
-claim that gives the card its account), beside the card's other controls,
-takes it over: it writes a note
+claim that gives the card its account, known to the page only while this
+factory's builder is on), beside the card's other controls, takes it over: it writes a note
 marked `moved-back`, "Taken over by \<account\>'s factory, from
 \<account\>'s", which lets go of the card, and moves the card to To do, so
 the next start, this factory's, is the claim. The other factory leaves it.

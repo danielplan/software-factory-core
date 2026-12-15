@@ -69,3 +69,7 @@ Words in Italian ("Costruisci qui") and German ("Hier bauen") are in the catalog
 - With the builder off, a card another computer holds shows no "built on <account>" line and no Build here (`SeenBuilders` is fed only in `BoardWork.work`, `board-work.ts`). Someone whose own builder is off, who wants to hand the card to this computer, has to switch it on first. Probably fine, but worth a card if people ask.
 - History shows "Moved back to To do" for a take-over; the note's own words ("Taken over by …", and that a branch has work) are only in the comment on the code host, not on the Factory page.
 - Unrelated, already on main: console error "`<button>` cannot be a descendant of `<button>`" from the Sprocket dock (`Face` button inside the "Ask anything" button).
+
+## Knowledge base
+
+Two lessons in `docs/reference/lessons/reading-the-board.md` (which notes let go of a card; the page knows who holds a card only while the builder is on), and a clause on `docs/reference/features/stuck-and-paused-cards.md`. `factory.md` is over its page limit, so it got nothing (the existing size lesson already covers that). No decision record: the choice to add Build here beside the other controls is in this run's Decisions.

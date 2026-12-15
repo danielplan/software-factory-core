@@ -30,7 +30,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's
-  own that are not notes, what the board read keeps in its cache.
+  own that are not notes, what the board read keeps in its cache, which
+  notes let go of a card, who holds a card.
 - [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
   tools, not the guide; a drawing is untrusted code.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
