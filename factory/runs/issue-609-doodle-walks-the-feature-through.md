@@ -130,3 +130,58 @@ Not changed by the checker: nothing, since all of the above is behaviour. Not
 tried: Doodle itself (a live AI, no stand-in here). Separate, noticed: the
 nested button in `SprocketAsk` (a `Face` button inside the ask button) logs two
 console errors on every exploration page; it deserves its own card.
+
+## Round 2: Hand off goes through Doodle (the owner's answer)
+
+Reach (who else shows or uses what changed): the three places that press Hand
+off (`HandOffButton` in `exploration-page.tsx`, `wrap-up.tsx`, Sprocket's
+window `dock-parts.tsx`) all call one helper, `pressHandOff` (`top-bar-press.ts`);
+the route `explorations/hand-off` stays (scripts, `environment-hand-off.test.ts`,
+the owner's command line) and still hands off at once. The `ready` ask is read by
+`voice-answer.ts` and `chat-ask.test.ts` (lines only: unchanged).
+
+Built, test first:
+
+1. **Hand off is a turn for Doodle.** New route
+   `POST /api/kobble/explorations/hand-off-check` (`talk-routes.ts`): refuses an
+   exploration that is not open, tells Doodle "they pressed Hand off: run your
+   readiness check …" (`personDid`) and says the team's words in the chat. Nothing
+   is handed off by it (`hand-off-check.test.ts`). The click on the page sends
+   `chat.ask.handOffCheck` ("Hand it off. Check the plan first.", in the three
+   languages); the team's yes to Doodle's `ready` card still hands off
+   (`hand_off`). The page closes when the exploration is handed off (`useClosed`,
+   `useGone`), as it already did for a hand-off by Doodle; the toast from the old
+   route's answer (`toastAnswer`) had no caller left and was removed.
+   Split stays with Doodle's `hand_off` tool (`split: true`): the page has no
+   Split button.
+2. **The summary is drawn.** The `ready` ask takes optional `journeys` (name,
+   steps with what each needs; at most 4 journeys of 8 steps) and `settled` (at
+   most 6): core `askSchema`, `readyOf` in `asks.ts` (limits refused with why),
+   the `ask` tool's input. `ready-journeys.tsx` draws them under the lines:
+   numbered steps with a "Needs" tag, then "Settled" with ticks. New words
+   (`chat.ask.handOffCheck`, `needs`, `settled`) in English, Italian, German.
+3. **Guide, docs.** `exploration-journeys.md`: Hand off is a turn for Doodle,
+   never the hand-off itself; the proposal is the drawn `ready` card; hand off
+   only on their yes (339 words, under 400). Decision 0093, `what-you-will-get.md`,
+   `quiet-hand-off.md`, and one phrase in `explorations.md` (same word count).
+4. **Board gallery:** not changed: no board card changed. The new card lives in
+   the chat, not on the board.
+
+Checked: `hand-off-check`, `ready-journeys`, `exploration-ask*`,
+`exploration-guide`, `doodle-tools` (server) and every dashboard test pass; type
+check, lint on the touched folders, knip, docs and size checks pass.
+`expert.test.ts` (5 tests) fails the same on main without this card, and
+`explorations.test.ts` "people agree, choose…" fails on the exploration number
+(see Round 1): not from this change.
+
+Not tried: the page in a browser (no address for this copy's products was given
+in this step, so no screenshots of the drawn card: its states to look at are
+no journeys, one journey with one step and no needs, four journeys of eight
+steps, a long step and a long need, only `settled`, narrow window in Sprocket's
+chat); Doodle itself on a past feature (no live AI here).
+
+## Later
+
+- The nested button in `SprocketAsk` (a `Face` button inside the ask button)
+  logs two console errors on every exploration page.
+- `explorations.md` and `exploration-coach.md` are over their size limits.

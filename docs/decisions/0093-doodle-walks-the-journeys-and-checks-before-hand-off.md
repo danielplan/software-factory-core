@@ -24,14 +24,15 @@ is missing?
 
 - A longer fixed list of problems to check.
 - Code that checks the plan before hand-off.
-- Doodle walks each journey and checks the plan itself, in its guide.
+- Doodle walks each journey and checks the plan itself, in its guide, with
+  Hand off sent to Doodle as a turn.
 
 ## Decision Outcome
 
 Chosen: the last one, in a guide of its own
 (`packages/skills/guides/exploration-journeys.md`), read at every turn with the
-main one, which is past its word limit and may not grow. No new service; the
-only code is the line that lists the guide.
+main one, which is past its word limit and may not grow. No new service. Code
+is only what carries the click to Doodle (below) and draws the summary.
 
 - **Walk the journeys.** Doodle draws the feature as journeys on the board:
   each step as a real person on today's install, with what it needs (tools,
@@ -44,12 +45,21 @@ only code is the line that lists the guide.
   this here.
 - **A readiness check before hand-off.** Every journey step is covered in
   UI/UX and in Tech, every Tech line names a real tool, and no Expert point is
-  open. Clicking Hand off runs it first; gaps are asked in the chat, and only a
-  plan that passes shows the summary of what they will get.
+  open. Hand off, in the top bar, the wrap-up and Sprocket's window, no longer
+  hands off at once: it sends Doodle a turn (`explorations/hand-off-check`),
+  which runs the check first. Gaps are asked in the chat, and only a plan that
+  passes shows the summary of what they will get; the team's yes to that
+  summary hands it off (Doodle's `hand_off`, as it already did). The owner
+  asked for this after seeing that a prompt alone could not reach a button that
+  never called Doodle.
+- **The summary is drawn.** The `ready` card may carry the journeys (each step
+  with what it needs) and what was settled, shown as numbered steps in the
+  chat, besides its two to four lines.
 - The new guide stays short (a test holds it under 400 words).
 
 ## Consequences
 
-A company has to do nothing: the guide ships with the core. Explorations have
+A company has to do nothing: the guide and the page ship with the core.
+The old route `explorations/hand-off` stays for scripts. Explorations have
 more questions before hand-off and fewer surprises after it. Whether Doodle
 follows the guide on a past feature is tried by hand, not by a test.

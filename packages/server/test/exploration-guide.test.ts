@@ -334,8 +334,16 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
     text,
     /\*\*Readiness check\.\*\* Before you say what they'll get, check the plan: every journey step is covered in UI\/UX and in Tech, every Tech line names a real tool \(never "an established service"\), and no Expert point is open/,
   );
-  assert.match(text, /Clicking Hand off runs it first/);
+  assert.match(text, /Hand off is a turn for you/);
+  assert.match(text, /never the hand-off itself/);
   assert.match(text, /A gap is asked in the chat/);
   assert.match(text, /only a plan that passes gets the summary/);
   assert.match(text, /\*\*Then propose\*\* the plan from the walk/);
+});
+
+test("Doodle draws what they'll get from the walk, and hands off only on their yes", () => {
+  const text = journeys();
+  assert.match(text, /ask tool, `ready`/);
+  assert.match(text, /`journeys` \(each step with what it needs\) and `settled`/);
+  assert.match(text, /hand it off only on their yes/);
 });

@@ -494,7 +494,7 @@ was), all in git.
 
 ## The hand-off
 
-**Hand off** (on the team's yes) needs the prototype to build (**Build
+**Hand off** (Doodle checks, then the team says yes) needs the prototype to build (**Build
 this**), with its variant chosen, when there is one; Product, UI/UX and
 Tech each with something on the plan card; and no line the team asked
 about still waiting on Doodle. An exploration with no plan card at all
@@ -510,7 +510,7 @@ rewrite the card ([kept changes](prototype-changes-kept.md)).
    ([decision 0085](../../decisions/0085-doodle-finds-the-holes-and-asks.md)),
    an empty part _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
-   `card.ts`, `cardWriter` in `hand-off-now.ts`). Doodle checks the plan, then shows what they get
+   `card.ts`, `cardWriter` in `hand-off-now.ts`). What they get is shown first
    ([what you'll get](what-you-will-get.md)). An older exploration with
    no card has a spec writer write it.
 2. It reads the board again before the card is made, and refuses when the
