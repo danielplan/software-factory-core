@@ -49,6 +49,15 @@ per build (`packages/dashboard/src/api/page-build.ts`,
 Because the factory announces the page it started with, that happens only
 once a factory that started with the new build answers.
 
+A page also asks for files later (the diagrams, the canvas layout), whose
+names change with every build. When one is gone because Kobble was rebuilt
+(Vite's `vite:preloadError`), the page reloads itself once, quietly, at the
+same address; the tab remembers the build it reloaded from, so a build that is
+really broken cannot loop. A second failure from the same build shows one
+line, "Kobble was updated.", with a **Reload** button, never an endless
+wait (`packages/dashboard/src/api/stale-build.ts`, `StaleNotice` in
+`packages/dashboard/src/app/stale-notice.tsx`).
+
 Before the factory starts again it sends an `updating` event. Open pages
 cover themselves: "Updating…" over everything, nothing can be clicked
 (`App` in `packages/dashboard/src/app/app.tsx`). The cover lifts when a
@@ -69,4 +78,6 @@ older), instead of only that it cannot read it (`unreadable` in
 `page-build.test.ts` (the factory keeps serving the page it started with when
 its files are replaced, and announces it; the page's cover and its reload,
 in the dashboard's too); the page's words in
-`packages/dashboard/test/unreadable-answer.test.ts`.
+`packages/dashboard/test/unreadable-answer.test.ts`; the reload of a failed
+file, once per build, then the notice, in
+`packages/dashboard/test/stale-build.test.ts`.
