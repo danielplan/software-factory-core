@@ -57,3 +57,29 @@ test("with no such comment it adds one", async () => {
   assert.equal(added.length, 1);
   assert.ok(added[0]?.includes("status one"));
 });
+
+test("it deletes the last matching comment through its id, and edits none after", async () => {
+  const { cli, calls } = cliWith([
+    { id: "IC_1", body: "status one" },
+    { id: "IC_2", body: "someone's words" },
+    { id: "IC_3", body: "status two" },
+  ]);
+  const cards = githubCards(cli, BOARD);
+  await cards.keepComment?.(3, "status three", isStatus);
+  await cards.deleteComment?.(3, isStatus);
+
+  const graphql = calls.filter((c) => c[0] === "api" && c[1] === "graphql");
+  assert.equal(graphql.length, 2);
+  assert.ok(
+    graphql[1]?.some((a) =>
+      a.startsWith("query=mutation($id: ID!) { deleteIssueComment"),
+    ),
+  );
+  assert.ok(graphql[1]?.includes("id=IC_3"));
+});
+
+test("deleting with no such comment does nothing", async () => {
+  const { cli, calls } = cliWith([{ id: "IC_2", body: "someone's words" }]);
+  await githubCards(cli, BOARD).deleteComment?.(3, isStatus);
+  assert.equal(calls.filter((c) => c[0] === "api").length, 0);
+});

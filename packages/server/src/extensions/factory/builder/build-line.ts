@@ -76,6 +76,9 @@ export type LineTools = {
   // is not run again when nothing was built since.
   passedBefore?: string[];
   me?: string; // this factory's name and its wait after a start (claim.ts)
+  // Takes the factory's status line off the card, when it leaves it to
+  // another factory.
+  dropStatus?: () => Promise<void>;
   wait?: (ms: number) => Promise<void>;
   // The pull request's description when the run before built and checked
   // everything and stopped only at opening it (build-runs.ts): the line

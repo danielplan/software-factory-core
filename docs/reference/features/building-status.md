@@ -45,16 +45,23 @@ the sign reads without the colour.
   gives another in Settings, under **This computer** (`FACTORY_COMPUTER_NAME`
   in `settings/factory.env`, never shared).
 - A write that fails never stops a build; the next one tries again.
+- **A factory that loses the claim takes its status away.** When two
+  factories take a card at the same moment, the one whose start is not first
+  deletes its own status comment and its own start comment before it leaves
+  the card, so the card shows one builder. Who won does not change: the
+  winner's start is first either way. A deletion that fails is noted in the
+  factory's activity, and the factory still leaves the card
+  (`builder/claim.ts`, `StatusKeeper.drop`).
 
 ## Where it lives
 
-| Part               | Where                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| The status comment | `packages/server/src/extensions/factory/builder/build-status.ts`, `status-keeper.ts`         |
-| The sign           | `builder/build-sign.ts`; `sign` on the board's cards (`api.ts`) and the Factory page's cards |
-| Editing a comment  | `Cards.keepComment`; GitHub: `packages/server/src/extensions/github/kept-comments.ts`        |
-| The computer name  | `packages/core/src/agents/computer-name.ts`                                                  |
-| The page           | `packages/dashboard/src/extensions/factory/` (`status-sign.tsx`, `sign-look.ts`)             |
+| Part               | Where                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| The status comment | `packages/server/src/extensions/factory/builder/build-status.ts`, `status-keeper.ts`                         |
+| The sign           | `builder/build-sign.ts`; `sign` on the board's cards (`api.ts`) and the Factory page's cards                 |
+| Editing a comment  | `Cards.keepComment`, `Cards.deleteComment`; GitHub: `packages/server/src/extensions/github/kept-comments.ts` |
+| The computer name  | `packages/core/src/agents/computer-name.ts`                                                                  |
+| The page           | `packages/dashboard/src/extensions/factory/` (`status-sign.tsx`, `sign-look.ts`)                             |
 
 ## Checked and not checked
 
@@ -64,7 +71,8 @@ two builders on one board, where the second factory shows the first one's
 step after its next reading, one comment edited and never duplicated, a
 failed write that does not stop the build, the sign only in Building
 (`build-status-shared.test.ts`); the comment edited in place through GitHub
-(`github-keep-comment.test.ts`); the words in each language
+(`github-keep-comment.test.ts`); the factory that loses a claim leaving
+neither status nor start on the card (`claim.test.ts`); the words in each language
 (`sign-look.test.ts` in the page); the computer's name (`computer-name.test.ts`
 in the core). Not tried by a test: the sign in a browser on two real
 computers.
