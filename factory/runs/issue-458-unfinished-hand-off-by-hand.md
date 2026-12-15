@@ -126,3 +126,10 @@ by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
    `explore.json`, `docs/reference/features/quiet-hand-off.md`. Checked: tsc,
    eslint, `i18n.test.ts`, knip, docs check. Not looked at in the browser again
    (a words change on a toast; the earlier journeys 3 and 4 show its places).
+
+## Refactor review (round 2)
+
+Looked again at what the change list added: `hand-off-toast.tsx` (one wording
+helper, one caller of each branch, the answer type matches the server's
+`LeftAlone`) and its words in three languages. Nothing worth changing; no
+code touched.
