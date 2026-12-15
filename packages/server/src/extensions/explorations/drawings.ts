@@ -89,6 +89,10 @@ export function drawingActed(
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
 }
 
+// A way of the set of technical ways, or of the set of product ways.
+const inSet = (one: DrawingThing, technical: boolean) =>
+  Boolean(one.way) && Boolean(one.technical) === technical;
+
 // One way picked: it is agreed and stays where it is; the other ways of its
 // set (the technical ways are a set apart) are taken off the board with
 // their arrows.
@@ -100,9 +104,8 @@ function wayPicked(
   const others = board.things.filter(
     (one) =>
       one.kind === "drawing" &&
-      one.way &&
       one.id !== thing.id &&
-      Boolean(one.technical) === Boolean(thing.technical),
+      inSet(one, Boolean(thing.technical)),
   );
   const gone = new Set(others.map((one) => one.id));
   const things = board.things
@@ -128,9 +131,8 @@ export function waysWaiting(board: Board): string | null {
     board.things.filter(
       (one) =>
         one.kind === "drawing" &&
-        one.way &&
         one.reaction !== "yes" &&
-        Boolean(one.technical) === technical,
+        inSet(one, technical),
     ).length >= 2;
   if (waiting(false)) return "the ways side by side";
   return waiting(true) ? "the technical ways side by side" : null;

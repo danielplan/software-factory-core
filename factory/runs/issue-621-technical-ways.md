@@ -77,3 +77,15 @@ feature check looks at the gallery.
 - A try that reads the product's real material is only a rule in the guide:
   nothing stops Doodle's Bash from writing to the live data. A real fence
   (a read-only copy of the data) would be a card of its own.
+
+## Refactor
+
+Reviewed the diff against its callers: the `draw` tool, `drawings.ts` (pick and
+waiting), `asks.ts` (a question refused while a set waits), the words Doodle
+reads (`drawing-words.ts`, `person-acts.ts`), the page's tag, and the guide
+with its tests. One change: the "same set of ways" test was written twice in
+`drawings.ts` (`wayPicked`, `waysWaiting`); it is now one helper, `inSet`.
+Behaviour is the same; `drawing-ways` and `exploration-ask-rules` tests, the
+type check and lint pass. Left as is: "technical way" is worded in three
+places (a Doodle note, a pick's words, the page's tag) in different words and
+languages, so one helper would not fit them. No library or kit row is needed.
