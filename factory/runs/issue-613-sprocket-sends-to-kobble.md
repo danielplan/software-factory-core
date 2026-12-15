@@ -124,3 +124,18 @@ Nothing.
   (`SprocketAsk` holds the Face's "Meet Sprocket" button).
 - Sprocket volunteered "your builder is switched off" after the Kobble send,
   unrelated to the card.
+
+## Knowledge base
+
+Decision 0092 records the split (Kobble's problems go to its repo, the
+product's stay signals), sending on its own, the switch, and its limits. The
+feature pages (`sprocket.md`, `sprocket-window.md`, `feedback-board.md`,
+`retrospectives.md`) were brought in line while building. Traps: two pages
+(`sprocket.md`, the Sprocket guide) sat at their size limits, so the new text
+went into `sprocket-window.md` and `support-kobold-kobble.md`; the core may
+not import an extension, so the shared words check moved to `feedback/`.
+
+## Later
+
+- A core setting for "Kobble's problems go to its board by themselves", so
+  Sprocket need not read Retrospectives' route.
