@@ -12,7 +12,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import { type Company, readCompany, Workspace } from "@software-factory/core";
+import {
+  changedFiles,
+  type Company,
+  readCompany,
+  Workspace,
+} from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { baseBranchOf } from "../base-branch.ts";
@@ -109,26 +114,40 @@ function envOf(project: string, branch: string, folder: string) {
 // An idea's copies, once it is handed off or dropped: each copy taken off
 // git's list of worktrees (its branch stays, on this computer and on
 // origin), then the idea's folder with what the project's commands left
-// beside them (a demo project, say).
-export function removeIdeaCopies(project: string, idea: string): void {
-  if (!/^[A-Za-z0-9][\w-]*$/.test(idea)) return;
+// beside them (a demo project, say). A copy with changes its branch does not
+// hold yet is never removed (decision 0091): it stays, with the idea's
+// folder, and its folder is named in what comes back.
+export async function removeIdeaCopies(
+  project: string,
+  idea: string,
+): Promise<string[]> {
+  if (!/^[A-Za-z0-9][\w-]*$/.test(idea)) return [];
   const folder = join(homeOf(project), idea);
-  if (!existsSync(folder)) return;
+  if (!existsSync(folder)) return [];
+  const unkept: string[] = [];
   for (const entry of readdirSync(folder)) {
     const copy = join(folder, entry);
     if (!existsSync(join(copy, ".git"))) continue;
+    // When git cannot say, the copy is taken as holding changes.
+    const changes = await changedFiles(copy).catch(() => ["?"]);
+    if (changes.length > 0) {
+      unkept.push(copy);
+      continue;
+    }
     try {
       git(project, ["worktree", "remove", "--force", copy]);
     } catch {
       // Removed with the folder below; prune forgets it.
     }
   }
+  if (unkept.length > 0) return unkept;
   rmSync(folder, { recursive: true, force: true });
   try {
     git(project, ["worktree", "prune"]);
   } catch {
     // Nothing to forget.
   }
+  return [];
 }
 
 // A version's copy as a working copy (core's Workspace), with the project's

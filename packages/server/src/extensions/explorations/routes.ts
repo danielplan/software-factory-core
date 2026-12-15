@@ -181,8 +181,9 @@ function makersFor(
     address: (id, prototype, address) =>
       done(addressSet(prototypes.mode, store(), id, prototype, address)),
     finish: async (id, turn) => {
-      await prototypes.finish(explorationIn(id), turn);
+      const kept = await prototypes.finish(explorationIn(id), turn);
       options.onChange();
+      return kept;
     },
     // Handed off by the kobold, on the team's yes: as the button does; not
     // while it builds a prototype (its copy goes with the hand-off).

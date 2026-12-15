@@ -8,6 +8,7 @@ import type { Exploration, KobbleStore } from "@software-factory/core";
 import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { runsAt } from "./looks.ts";
+import { changeOf, keysWithChanges } from "./keeping.ts";
 import { finishMaking, type Told } from "./made.ts";
 import { keepScreen } from "./prototype-screen.ts";
 import { cutOffIn, prototypeOf } from "./versions.ts";
@@ -36,19 +37,39 @@ type On = {
 };
 
 // Every prototype Doodle built in this exploration's turn, finished one
-// after the other, and no longer built.
+// after the other, and no longer built; then every other prototype whose
+// copy the turn changed without asking for it (the files of a copy are
+// Doodle's to change in any turn), kept the same way. The keys of what was
+// kept.
 export async function finishTurn(
   on: On,
   building: Map<string, Building>,
   exploration: Exploration,
   turn: Turn,
-): Promise<void> {
+): Promise<string[]> {
   const prefix = `${exploration.id}/`;
+  const kept: string[] = [];
   for (const [at, built] of [...building]) {
     if (!at.startsWith(prefix)) continue;
     building.delete(at);
-    await finishBuilt(on, exploration, at.slice(prefix.length), built, turn);
+    const key = at.slice(prefix.length);
+    kept.push(key);
+    await finishBuilt(on, exploration, key, built, turn);
   }
+  const left = await keysWithChanges(on, exploration.id, new Set(kept)).catch(
+    () => [] as string[],
+  );
+  for (const key of left) {
+    kept.push(key);
+    await finishBuilt(
+      on,
+      exploration,
+      key,
+      { change: changeOf(turn.said) },
+      turn,
+    );
+  }
+  return kept;
 }
 
 // A prototype built, or why not: whatever goes wrong in finishing it is

@@ -42,3 +42,14 @@
   `runs/issue-571-situation-switch-shows-new-data.md`.
 - **A world's times move with the clock.** A test that starts a situation
   twice and compares whole tables fails on `created_at`; compare row ids.
+- **Doodle changes a copy's files in any turn, not only when it asks for the
+  prototype.** Keeping only the prototypes the `prototype` tool started left a
+  chat change to a known copy uncommitted, and the hand-off removed the copy
+  with it. Keep: a turn's end looks at every copy of the exploration
+  (`keysWithChanges`), a hand-off keeps what is left and rewrites the card
+  before anything is handed off, and a copy with changes its branch lacks is
+  never removed ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md),
+  run `runs/issue-594-prototype-changes-kept.md`).
+- **`removeIdeaCopies` is async.** It asks git about each copy, so a caller or
+  a test that does not `await` it passes or fails by timing; lint's
+  no-floating-promises finds the ones left.

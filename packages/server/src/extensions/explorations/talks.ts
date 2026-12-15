@@ -39,6 +39,7 @@ import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTool } from "./prototype-acts.ts";
+import { followsTurn } from "./card-update.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -269,16 +270,15 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
-    const making = this.maker?.making(id) ?? [];
-    const notStarting = this.maker?.notStarting?.(id) ?? [];
+    const cardBefore = JSON.stringify(store.card(id));
     const prompt = turnPrompt(
       store,
       id,
       said,
       { did: news.words, expert },
       {
-        making,
-        notStarting,
+        making: this.maker?.making(id) ?? [],
+        notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ...(spokenIn ? { spokenIn } : {}),
       },
@@ -298,7 +298,7 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
-    await this.turnOver(id, talk, answered);
+    await this.turnOver(id, talk, answered, cardBefore);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
@@ -308,17 +308,22 @@ export class ExplorationTalks {
   }
 
   // What Doodle built in the turn is committed and checked, whether the turn
-  // was answered, stopped or failed: what it made stays. A change the Expert
-  // asked for that Doodle did not build is over.
+  // was answered, stopped or failed: what it made stays. A turn that changed
+  // a prototype leaves the card in line with it: when Doodle did not write
+  // the card in the turn, it is written now (card-update.ts). A change the
+  // Expert asked for that Doodle did not build is over.
   private async turnOver(
     id: string,
     talk: Talk,
     answered: boolean,
+    cardBefore: string,
   ): Promise<void> {
-    await this.maker?.finish(id, {
+    const kept = await this.maker?.finish(id, {
       said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
       problem: talk.problem,
     });
+    if (await followsTurn(this.options, id, { kept, cardBefore }))
+      this.options.onChange();
     this.does.prototypeDone(id, null, false);
     this.asking.turnEnded(id, answered);
   }

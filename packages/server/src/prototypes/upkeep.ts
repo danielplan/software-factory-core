@@ -129,7 +129,7 @@ async function removeFinished(
 ): Promise<void> {
   const folder = join(homeOf(options.project), idea);
   const size = await sizeOf(folder);
-  removeIdeaCopies(options.project, idea);
+  await removeIdeaCopies(options.project, idea);
   if (existsSync(folder)) return;
   tidied.removed.push(...inside.map((one) => one.path));
   tidied.freed += size;

@@ -499,12 +499,11 @@ this**), with its variant chosen, when there is one; Product, UI/UX and
 Tech each with something on the plan card; and no line the team asked
 about still waiting on Doodle. An exploration with no plan card at all
 (from before) needs an option picked instead. The button stays off until
-then, and says why in words beside it (a switched-off button shows no
-tooltip): the prototype, its variant, the plan's missing parts or the
-question Doodle still owes (`hand-off-needs.ts`, the same rules the server
+then and says why beside it (`hand-off-needs.ts`, the same rules the server
 refuses by). A prototype that was never made (its copy could not be made,
 so its branch is nowhere) holds nothing to build from: the hand-off leaves
-it out.
+it out. Every hand-off first keeps the prototypes' changes and has Doodle
+rewrite the card ([kept changes](prototype-changes-kept.md)).
 
 1. The plan card is the card: its four parts, a line
    the team left to Doodle marked _Proposed_

@@ -20,9 +20,9 @@ import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
+import { keepAllOf } from "./keeping.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
-import { withOwnBranch } from "./own-branch.ts";
 import type { Kept, StartAsked, Started, Variant } from "./makers.ts";
 import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
@@ -30,9 +30,8 @@ import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
 import { type VariantWay } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
-import { plannedFrom } from "./one-way.ts";
+import { startPlan } from "./start-plan.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import { keepChangeAsked } from "./change-asked.ts";
 import { addressOf } from "./address.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { notBusy } from "./workable.ts";
@@ -75,7 +74,7 @@ export class ExplorationPrototypes {
   private readonly building = new Map<string, Building>();
   // What is being committed and checked once a turn is over, by exploration:
   // Doodle's next turn starts on a prototype only after it.
-  private readonly finishing = new Map<string, Promise<void>>();
+  private readonly finishing = new Map<string, Promise<unknown>>();
 
   constructor(options: PrototypesOptions) {
     this.options = options;
@@ -120,41 +119,14 @@ export class ExplorationPrototypes {
   async start(exploration: Exploration, asked: StartAsked): Promise<Started> {
     await this.finishing.get(exploration.id);
     const store = this.options.store();
-    let key: string;
-    let change = asked.change?.trim() || undefined;
-    let fresh = false;
-    if (asked.prototype) {
-      key = asked.prototype.trim().toUpperCase();
-      this.workable(exploration.id, key, true);
-      keepChangeAsked(
-        store,
-        exploration.id,
-        key,
-        asked.basedOn,
-        change ?? "changed",
-        asked.variant,
-      );
-    } else {
-      if (!asked.from)
-        throw new Refused("Give a choice, a way, or the prototype.");
-      const planned = plannedFrom(store.board(exploration.id), exploration.id, {
-        ...asked,
-        from: asked.from,
-        keys: asked.options,
-      });
-      key = planned.key;
-      if (planned.change) {
-        this.workable(exploration.id, key, true);
-        change = planned.change;
-        store.saveBoard(exploration.id, planned.board);
-      } else {
-        fresh = true;
-        store.saveBoard(
-          exploration.id,
-          withOwnBranch(this.options.project, planned.board, key),
-        );
-      }
-    }
+    const { key, change, fresh } = startPlan(
+      { store, project: this.options.project },
+      exploration,
+      asked,
+      (one) => {
+        this.workable(exploration.id, one, true);
+      },
+    );
     const { opens, states } = asked;
     if (opens || states)
       this.mark(exploration.id, key, {
@@ -289,7 +261,7 @@ export class ExplorationPrototypes {
   finish(
     exploration: Exploration,
     turn: { said: string; problem: string | null },
-  ): Promise<void> {
+  ): Promise<string[]> {
     const done = finishTurn(this.finishOn(), this.building, exploration, turn);
     this.finishing.set(exploration.id, done);
     return done;
@@ -348,11 +320,18 @@ export class ExplorationPrototypes {
     released(this.mode, exploration, key);
   }
 
-  // Handed off or dropped: its prototypes stop and their copies go; the
-  // branches stay (the builder builds from the agreed one).
+  // A hand-off keeps everything first: each copy's changes committed and
+  // pushed to its branch; refused, saying why, when one cannot be.
+  async keepAll(exploration: string): Promise<void> {
+    await this.finishing.get(exploration);
+    await keepAllOf(this.options, exploration);
+  }
+
+  // Handed off or dropped: its prototypes stop and their copies go (not one
+  // with changes its branch lacks); the branches stay.
   async removeAll(exploration: string): Promise<void> {
     await stopRuns(this.mode, (run) => run.idea === exploration);
-    removeIdeaCopies(this.options.project, exploration);
+    await removeIdeaCopies(this.options.project, exploration);
   }
 
   close(): void {

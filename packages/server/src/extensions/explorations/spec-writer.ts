@@ -42,7 +42,7 @@ export type SpecInput = {
 export type SpecWriter = (input: SpecInput) => Promise<string | null>;
 
 // Who said it, as the spec writer reads the conversation.
-const SPEAKERS = {
+export const SPEAKERS = {
   kobold: "Explorer",
   you: "Team",
   // Doodle's own build messages (stored as "tinker").
@@ -111,7 +111,7 @@ export function specWriter(options: {
 }
 
 // The files the branch changed, since where it left the project's branch.
-function changesOf(project: string, branch: string): string {
+export function changesOf(project: string, branch: string): string {
   const git = (...args: string[]) =>
     execFileSync(GIT, args, {
       cwd: project,

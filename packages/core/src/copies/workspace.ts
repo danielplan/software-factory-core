@@ -20,6 +20,7 @@ import { mergeMain, stillClashing } from "./main-merge.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
+  changedFiles,
   exampleOf,
   leftOut,
   settingsIn,
@@ -203,6 +204,12 @@ export class Workspace {
       message,
     );
     return (await this.git("rev-parse", "HEAD")).trim();
+  }
+
+  // The files with changes not committed yet (never its settings files);
+  // empty when everything is kept on its branch.
+  async uncommitted(): Promise<string[]> {
+    return await changedFiles(this.path);
   }
 
   // What the branch changed against the base branch, file by file with how
