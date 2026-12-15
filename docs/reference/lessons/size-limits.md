@@ -89,3 +89,9 @@
   itself kept one short step that links it
   ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
   A line over 300 characters in a skill is refused too: one sentence a line.
+- **A rule for a skill that is over its limit goes where it is read.** The
+  plan's new rule went to `plan/with-prototypes.md` (read for a card on the
+  board) and the check's to a new `check-feature/limited.md`, so `SKILL.md`
+  ended no longer than before; the docs went to a page of their own
+  (`limited-feature-check.md`)
+  ([card 526](../../../factory/runs/issue-526-feature-check-limited.md)).

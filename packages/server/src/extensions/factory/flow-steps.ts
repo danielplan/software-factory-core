@@ -76,7 +76,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "check-feature",
     name: "Check the feature",
     about:
-      "A checker that did not build it, in a conversation of its own, uses the running product once like a person, clicking each flow the card adds through to the end: against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. Small things (a word, spacing, a missed translation) it changes itself; what needs more goes back to implementing as a change list; a feature it could not click through stops the card for the owner (couldn't test); it also leaves its journeys, screenshots and how to try it for the pull request.",
+      "A checker that did not build it, in a conversation of its own, uses the running product once like a person, clicking each flow the card adds through to the end: against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. Small things (a word, spacing, a missed translation) it changes itself; what needs more goes back to implementing as a change list; a flow that needs a signed-in account or a live AI service with no stand-in is checked as far as it goes (the check is limited, and the card waits for the owner in Review with what was not tried); a feature it could not click through for any other reason stops the card for the owner (couldn't test); it also leaves its journeys, screenshots and how to try it for the pull request.",
     phase: "test",
     who: "agent",
     icon: "eye",
@@ -84,7 +84,8 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     limit: "1 session a round",
     conversation: "own",
     fail: { when: "needs changes", back: "implement", rounds: 2 },
-    // Blocked: it could not click the main flow through to the end.
+    // Blocked: it could not click the main flow through to the end (a
+    // missing account or stand-in only limits the check instead).
     asksWhen: "couldn't test",
   },
   {

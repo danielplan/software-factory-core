@@ -1,7 +1,8 @@
 // The build line's last step: opens the card's pull request (or updates the
 // one there is) with Implement's description and the screenshots the branch
 // adds, says it is ready and moves the card to Review; or merges it, when
-// the team chose merge on green. A branch with no change from main has
+// the team chose merge on green (not when the feature check could only look
+// at part of the card: limited-check.ts). A branch with no change from main has
 // nothing to open: the builder found the card done already, says so, and
 // the card goes to Done (a pull request with no commits is refused by the
 // code host, and the card would be taken again and again). Each call to
@@ -14,6 +15,7 @@ import { changedFiles } from "./checks.ts";
 import type { Shell } from "./checks.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
+import { limitedCheckOf } from "./limited-check.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import type { Note } from "./protocol.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
@@ -61,13 +63,19 @@ export async function handOver(
     return false;
   }
   const url = await open(() => openOrUpdate(codeHost, card, description, at));
-  if (tools.mergeOnGreen?.() || askedToMerge(card)) {
+  // The owner's own "merge" still merges; merge on green does not, when the
+  // check could only look at part of the card.
+  const asked = askedToMerge(card);
+  const limited = asked ? null : limitedCheckOf(copy, card.number);
+  if (limited === null && (tools.mergeOnGreen?.() || asked)) {
     const made = await call(() => codeHost.find(branchOf(card.number)));
     if (made) return await merge(tools, copy, made);
   }
   await call(() =>
     tools.say(
-      `Built, and every check passes: ${url} is ready for your review.`,
+      limited === null
+        ? `Built, and every check passes: ${url} is ready for your review.`
+        : `Built, and every check passes, but the feature check could only look at part of it, so it is not merged by itself. ${url} waits for you in Review: try what the check could not, and say on the card what is broken, or merge it.\n\n${limited}`,
       "review-ready",
     ),
   );

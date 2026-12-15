@@ -23,13 +23,12 @@ clicked through to the end.
 - It looks at **what else the change reaches**: from the run file's "Reach"
   and the diff it adds a journey for each screen in reach that the card does
   not name, and compares a shared screen on main (the builder's `before`
-  picture, as the factory starts only the copy) and in the copy. A change
-  nobody meant is a finding.
+  picture, as the factory starts only the copy) and in the copy. A change nobody meant is a finding.
 - Time follows the number of journeys. A product that will not start after a
   second try is "couldn't test".
 - Each turn gets a browser of its own. When it does not start, the factory
   tries once more (`turnBrowser` in `builder/copy-products.ts`); when it
-  still does not, the card's activity says why, and the prompt says plainly:
+  still does not, the card's activity says why, and the prompt says:
   no screenshots this turn, describe what you saw in words, build no
   screenshot tool, and say in the Result that screenshots are missing
   because the browser did not start.
@@ -56,13 +55,14 @@ account), with how the owner tries it.
 
 ## Outcomes
 
-| It found                                                   | It ends                             | The card                                 |
-| ---------------------------------------------------------- | ----------------------------------- | ---------------------------------------- |
-| The feature holds up and the main flow was clicked through | `STATUS: done`                      | goes on                                  |
-| Changes it cannot make in a few lines                      | `STATUS: back` (the change list)    | goes back to Implement, up to two rounds |
-| The main flow could not be clicked through                 | `STATUS: blocked` ("couldn't test") | waits for the owner                      |
+| It found                                                   | It ends                                             | The card                                 |
+| ---------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
+| The feature holds up and the main flow was clicked through | `STATUS: done`                                      | goes on                                  |
+| Changes it cannot make in a few lines                      | `STATUS: back` (the change list)                    | goes back to Implement, up to two rounds |
+| It needs sign-in or live AI, no stand-in                   | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
+| The main flow could not be clicked through                 | `STATUS: blocked` ("couldn't test")                 | waits for the owner                      |
 
-The "couldn't test" outcome is `asksWhen` on the step
+"Couldn't test" is `asksWhen` on the step
 (`extensions/factory/flow-steps.ts`); the dashboard's step panel lists it.
 
 ## Stand-ins
@@ -96,8 +96,7 @@ the answers were stand-ins. The kits' lessons say how a product makes one.
 
 The factory starts the products before the agent runs. When one does not
 answer, the step stops there and the agent is not run: the card says what the
-launcher reported and the last lines (15) of each failing product's start
-output, instead of a guessed "the servers are down". The owner's answer then
+launcher reported and the last 15 lines of each failing product's output. The owner's answer then
 resumes at the check, not at Implement: a job that ended with a step stopped
 for the owner goes on at that step once they answer, and the agent's steps
 before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
@@ -121,5 +120,5 @@ card relies on them. Kobble's own server declares one: a made-up board for the
 demo project (`KOBBLE_STAND_IN_BOARD`, seeded by `scripts/kobble-demo-board.ts`
 with the real "This computer" board, cards in In progress paused for each
 reason), so a paused card can be clicked through. A flow behind its AI answers
-or the code host is still "couldn't test"
+or the code host is a [limited check](limited-feature-check.md)
 ([card 480](../../../runs/issue-480-paused-cards-real-reason.md)).
