@@ -14,7 +14,10 @@ When it is done:
 
 - The window in Sprocket's bar closes and Doodle goes away; the exploration
   page goes back to the explorations.
-- A toast says **Card #N is in To do**, with **See the card**, a link that
+- A toast says **Card #N is in To do** (**Card #N is already being built; it
+  was left as it is** when the hand-off left that card to the builder, and
+  **Handed off as card #N** when the page only saw the exploration closed:
+  the card may have moved on), with **See the card**, a link that
   opens the card's panel on the Build page (`/build?open=N`). It is shadcn's
   toast, Sonner (`components/ui/sonner.tsx`), mounted once at the app root
   (`app/app.tsx`), so it outlives the window that made it. The button and the

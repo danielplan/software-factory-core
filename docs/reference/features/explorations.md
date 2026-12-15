@@ -575,15 +575,8 @@ it out.
    before the mark went on stays In progress. The exploration's
    page says the last hand-off did not finish, and its button reads
    **Hand off again**.
-   Handing off again writes each remembered card anew, title and text, as
-   the hand-off is now (a card the factory made is its own: no second plan
-   added below the first); the Backlog issue an exploration started from
-   keeps its title and words, the plan added (or replaced) below them.
-   A hand-off tried again with fewer cards than before (split into fewer
-   parts, or one card now, Build now after a split that failed) carries on
-   with the first ones; each card left over is taken off the board and
-   closed as not planned, replaced by the hand-off's first card (a note on
-   both), its hand-off marks taken off, and forgotten.
+   Handing off again, and the board moving the cards on meanwhile:
+   [unfinished hand-off](unfinished-hand-off.md).
 5. The exploration keeps the card's number and closes. The prototype's copy
    is removed; its branch stays, and the builder starts from its code and
    look ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).

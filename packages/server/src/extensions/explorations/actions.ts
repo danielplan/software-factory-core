@@ -30,6 +30,7 @@ import { overLimit } from "./estimate.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
 import { handedOffCard } from "./hand-off-cards.ts";
+import { alreadyHandedOff } from "./hand-off-seen.ts";
 import type { OwnerCheck } from "../../cards/readiness.ts";
 import { NotFound, Refused } from "../../refused.ts";
 
@@ -180,6 +181,9 @@ export function dropExploration(store: KobbleStore, id: string): Exploration {
 // on the way to the builder. The board is read again before the card is
 // made, so an agreement that changed meanwhile is never lost. A prototype
 // that was never made (unmade.ts) is left out: nothing in it to build from.
+// A hand-off tried again first looks at its remembered cards on the board:
+// all past Backlog (moved on by hand), it is done, and nothing is written
+// (hand-off-seen.ts); one the builder has is never written again or closed.
 // The spec ends with an estimate of the builder's time (estimate.ts): over
 // the team's limit, the card is Planned (it waits in To do until Let in).
 export async function handOff(
@@ -192,6 +196,8 @@ export async function handOff(
   more: HandOffMore = {},
 ): Promise<HandedOff> {
   const exploration = open(store, id);
+  const settled = await alreadyHandedOff(store, cards, id);
+  if (settled) return settled;
   const agreed = madeToHandOff(store.board(id), more.unmade);
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
@@ -211,7 +217,7 @@ export async function handOff(
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
-  const { card, waits } = await handedOffCard(
+  const { card, waits, left } = await handedOffCard(
     store,
     connected,
     exploration,
@@ -234,6 +240,7 @@ export async function handOff(
     estimate: written.estimate,
     ...(planned ? { planned } : {}),
     ...(waits.length > 0 ? { waits } : {}),
+    ...(left.length > 0 ? { leftAlone: left } : {}),
   };
 }
 
