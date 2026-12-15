@@ -9,6 +9,7 @@ import {
   notProvenFor,
   notProvenIn,
   notProvenInProof,
+  provenOrStop,
   proofFor,
   proofIn,
 } from "../src/extensions/factory/builder/not-proven.ts";
@@ -200,4 +201,36 @@ test("the proof list rides on the review-ready note as a hidden mark", () => {
     ]),
     null,
   );
+});
+
+test("a check that says done with a promise not proven stops the card, unless it was a limited check", () => {
+  const stopped = provenOrStop(copyWith("issue-7-x.md", PROOF), 7);
+  assert.deepEqual(stopped && { ...stopped, text: "" }, {
+    kind: "stop",
+    text: "",
+    note: "blocked",
+  });
+  assert.match(
+    stopped?.kind === "stop" ? stopped.text : "",
+    /promises not proven/,
+  );
+  assert.match(
+    stopped?.kind === "stop" ? stopped.text : "",
+    /Picking it twice shows other data again/,
+  );
+  assert.equal(
+    provenOrStop(
+      copyWith(
+        "issue-7-x.md",
+        `${PROOF}\n### Feature check limited\n\nNeeds sign-in.\n`,
+      ),
+      7,
+    ),
+    null,
+  );
+  const proven = PROOF.replace(/Not proven\*\*/, "Proven**").replace(
+    "unclear",
+    "Proven, it says so.",
+  );
+  assert.equal(provenOrStop(copyWith("issue-7-x.md", proven), 7), null);
 });
