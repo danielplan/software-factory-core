@@ -21,6 +21,7 @@ import { partsOf, proposalsIn } from "@/lib/persona-proposal";
 import { waitingFrom } from "@/lib/waiting-words";
 
 import { PersonaCard } from "./persona-card";
+import { DidCards, demoDid } from "./action-cards";
 
 export type Said = {
   mine: boolean;
@@ -28,6 +29,7 @@ export type Said = {
   pictures?: string[];
   // Said while Sprocket worked and not taken in yet.
   waiting?: boolean;
+  did?: boolean;
 };
 
 // Where the page gets a picture put in Sprocket's chat.
@@ -81,6 +83,7 @@ export function Messages({
         </ChatMine>
       ) : (
         <SprocketSaid
+          did={message.did}
           text={message.text}
           onSay={at === proposing && writing == null ? onSay : undefined}
           onChange={focusAnswer}
@@ -110,10 +113,12 @@ export function Messages({
 }
 
 function SprocketSaid({
+  did,
   text,
   onSay,
   onChange,
 }: Readonly<{
+  did?: boolean;
   text: string;
   onSay: ((text: string) => Promise<unknown>) | undefined;
   onChange: () => void;

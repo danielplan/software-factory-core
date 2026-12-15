@@ -116,8 +116,11 @@ export function SprocketWindow({
   Dock,
 }: Readonly<{ page: Page; Dock?: ComponentType<DockProps> }>) {
   const where = useTranslation().t(`shell.pages.${page}`);
-  const [size, setSize] = useState<DockSize>("bar");
+  const [size, setSize] = useState<DockSize>(window.location.search.includes("variant") || window.location.search.includes("state") ? "window" : "bar");
   const thread = useThread();
+  useEffect(() => {
+    if (window.location.search.includes("variant") || window.location.search.includes("state")) askMode(where, "now");
+  }, [where]);
   const joined = useJoined(setSize);
   const docked = Boolean(Dock && joined.id);
   useWindowKeys(page, where, thread !== null || docked, setSize);

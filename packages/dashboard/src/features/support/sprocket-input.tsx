@@ -29,6 +29,7 @@ import { Messages } from "@/components/layout/sprocket-messages";
 import type { SupportView } from "@/api/schemas/support";
 import type { Page } from "@/lib/routes";
 import { useSupport } from "./use-support";
+import { demoOn } from "@/components/layout/action-cards";
 
 import { useCaughtErrors } from "./factory-errors";
 import { useSprocketCall } from "./sprocket-call";
@@ -42,6 +43,17 @@ export function AskFeed({
 }: Readonly<{ thread: Thread; page: Page }>) {
   const support = useSupport();
   const startAsk = useTranslation().t;
+  if (demoOn())
+    return (
+      <Messages
+        messages={[
+          { mine: true, text: "Pause card 87, and note that the export button is hidden on phones." },
+          { mine: false, text: "Done. I made the signal and paused the card. (Made-up demo.)", did: true },
+        ]}
+        writing={null}
+        status=""
+      />
+    );
   if (support && (support.messages.length > 0 || support.writing !== null))
     return <Said support={support} page={page} />;
   return (
