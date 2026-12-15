@@ -101,7 +101,6 @@ function Frame({
   onboarding?: boolean;
   children?: ReactNode;
 }>) {
-  const t = useTranslation().t;
   const { pathname } = useLocation();
   const place = onboarding
     ? { page: "connect" as const, open: null }
@@ -117,32 +116,41 @@ function Frame({
       open={shown.open}
       fill={place ? (extension?.fills?.(shown.open) ?? false) : false}
     >
-      {state.problems.length > 0 && (
-        <ProblemBox
-          title={t("shell.misfit")}
-          text={state.problems.join(" · ")}
-        />
-      )}
-      {state.unknownSettings.length > 0 && (
-        <ProblemBox
-          warning
-          title={t("shell.unknownSettings.title", {
-            count: state.unknownSettings.length,
-          })}
-          text={t("shell.unknownSettings.text", {
-            names: state.unknownSettings
-              .map((name) => `\`${name}\``)
-              .join(", "),
-            count: state.unknownSettings.length,
-          })}
-        />
-      )}
+      <Notices state={state} />
       {place ? (
         (children ?? <Outlet />)
       ) : (
         <NoPage why={noPageWhy(pathname, pages)} />
       )}
     </FactoryShell>
+  );
+}
+
+// What the factory's files say is wrong (red) or ignored (amber).
+function Notices({ state }: Readonly<{ state: FactoryState }>) {
+  const t = useTranslation().t;
+  const count = state.unknownSettings.length;
+  return (
+    <>
+      {state.problems.length > 0 && (
+        <ProblemBox
+          title={t("shell.misfit")}
+          text={state.problems.join(" · ")}
+        />
+      )}
+      {count > 0 && (
+        <ProblemBox
+          warning
+          title={t("shell.unknownSettings.title", { count })}
+          text={t("shell.unknownSettings.text", {
+            count,
+            names: state.unknownSettings
+              .map((name) => `\`${name}\``)
+              .join(", "),
+          })}
+        />
+      )}
+    </>
   );
 }
 

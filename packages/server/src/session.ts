@@ -251,11 +251,6 @@ export class Session {
     return this.factory?.problems ?? [];
   }
 
-  // Settings in factory.json this Kobble does not know, by full name.
-  unknownSettings(): string[] {
-    return this.factory?.unknownSettings ?? [];
-  }
-
   launcherOrRefuse(): Launcher {
     if (!this.launcher) throw new Refused("There is no factory open.");
     return this.launcher;

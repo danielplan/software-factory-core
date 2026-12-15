@@ -61,8 +61,10 @@
   "misfit": "Qualcosa nei file della fabbrica non torna",
   "unknownSettings": {
     "title_one": "Questo Kobble non conosce {{count}} impostazione in factory.json",
+    "title_many": "Questo Kobble non conosce {{count}} impostazioni in factory.json",
     "title_other": "Questo Kobble non conosce {{count}} impostazioni in factory.json",
     "text_one": "{{names}} non fa nulla. Potrebbe servire un aggiornamento di Kobble o una correzione del nome.",
+    "text_many": "{{names}} non fanno nulla. Potrebbe servire un aggiornamento di Kobble o una correzione del nome.",
     "text_other": "{{names}} non fanno nulla. Potrebbe servire un aggiornamento di Kobble o una correzione del nome."
   },
   "noPage": {

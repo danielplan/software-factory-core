@@ -138,9 +138,15 @@ export async function startWith(
     address: `http://localhost:${String(port)}`,
     port,
     token: appToken(factory),
-    unknownSettings: session.unknownSettings(),
+    unknownSettings: unknownSettingsOf(session),
     stop,
   };
+}
+
+// The settings in factory.json this Kobble dropped, as the state tells them.
+function unknownSettingsOf(session: Session): string[] {
+  const state = session.state();
+  return state.mode === "factory" ? state.unknownSettings : [];
 }
 
 // What the server takes from the start: its page (none headless), its
