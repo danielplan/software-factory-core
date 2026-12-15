@@ -201,9 +201,13 @@ test("Doodle hands off without a prototype, and asks once which one when several
     prototype,
     /With several variants and\s+none picked, ask once which one/,
   );
-  assert.match(coach, /They don't need to try a\s+prototype first/);
-  assert.doesNotMatch(coach, /only after they tried/i);
-  assert.doesNotMatch(coach, /never offer to hand off while several/i);
+  const handoff = guide("exploration-handoff.md");
+  assert.match(handoff, /They don't need to try a\s+prototype first/);
+  assert.doesNotMatch(coach + handoff, /only after they tried/i);
+  assert.doesNotMatch(
+    coach + handoff,
+    /never offer to hand off while several/i,
+  );
 });
 
 test("Doodle thinks the chosen way through against other data and situations, and asks about holes and tooling instead of filling them", () => {
@@ -230,7 +234,10 @@ test("Doodle thinks the chosen way through against other data and situations, an
   );
   assert.match(coach, /\*\*left to Doodle\*\* \(the team said so\)/);
   assert.match(coach, /A tooling choice without a named tool is not ready/);
-  assert.match(coach, /A hole still open: ask it in the chat first/);
+  assert.match(
+    guide("exploration-handoff.md").replace(/\s+/g, " "),
+    /A hole still open: ask it in the chat first/,
+  );
   assert.doesNotMatch(coach, /\*\*proposed\*\*/);
   assert.match(
     guide("exploration-prototype.md"),

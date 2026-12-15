@@ -121,8 +121,15 @@ export class KeptSteps {
   }
 
   // A tool answered with an error: when the step before was a drawing, it
-  // is kept as one that failed ("Couldn't draw"), not as drawn.
+  // is kept as one that failed ("Couldn't draw"), not as drawn; when it
+  // was a quick question the box refused, it is not kept at all (the team
+  // sees no "Asked you a quick question" for one that never reached them).
   private failed(): string | null {
+    const refused = /(?:\n\n)?<!-- step: ask -->$/.exec(this.said);
+    if (refused) {
+      this.said = this.said.slice(0, refused.index);
+      return joined(this.said, this.fresh().trim());
+    }
     const drawn = /<!-- step: draw( \| (?:(?!-->).)*?)? -->$/.exec(this.said);
     if (!drawn) return null;
     this.said = `${this.said.slice(0, drawn.index)}<!-- step: draw_failed${drawn[1] ?? ""} -->`;

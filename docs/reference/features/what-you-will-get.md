@@ -61,7 +61,8 @@ A card that once drew journeys, settled points or checks shows as its lines only
 `packages/server/src/extensions/explorations/` (`asks.ts`, `ask-tool.ts`,
 `actions.ts`), the chat card in
 `packages/dashboard/src/extensions/explorations/ask-widget.tsx`, its words in
-`chat.json`. Doodle's guides are `exploration-coach.md` and
+`chat.json`. Doodle's guides are `exploration-coach.md`,
+`exploration-handoff.md` (the Expert and the hand-off) and
 `exploration-journeys.md`.
 
 ## What was checked

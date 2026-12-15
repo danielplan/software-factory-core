@@ -194,6 +194,32 @@ test("a sketch the board refused is kept as a step that failed, not as drawn", a
   );
 });
 
+test("a quick question the box refused is not shown as asked", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Hello", undefined, RIGHTS);
+  held.report("Using look at board (setup)");
+  held.write("The board shows it.");
+  held.report("Using ask (setup)");
+  assert.match(talk.writing ?? "", /<!-- step: ask -->$/);
+  held.report("A tool failed: “the ways” is still waiting");
+  assert.equal(
+    talk.writing,
+    "<!-- step: look_at_board -->\n\nThe board shows it.",
+  );
+  // The question asked as words, and the box taking the next one.
+  held.write("The board shows it.\n\nWhich do you prefer?");
+  held.report("Using ask (setup)");
+  held.end({ ok: true, text: "Which do you prefer?" });
+  await turn;
+  assert.match(talk.messages.at(-1)?.text ?? "", /Which do you prefer\?/);
+});
+
 test("without kept steps, the answer is Claude Code's result as before", async () => {
   const held = reporting();
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });

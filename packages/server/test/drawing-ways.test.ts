@@ -134,6 +134,52 @@ test("ways side by side are picked on the board: the others are removed, and not
   }
 });
 
+test("when the team works on past unpicked ways, Doodle settles the pick itself and the question is not refused", async () => {
+  const factory = await explorationsFactory([
+    { calls: [way("A list", "A"), way("Tiles", "B")], reply: "Two ways." },
+    {
+      calls: [
+        [
+          "ask",
+          {
+            kind: "answers",
+            question: "Which colour?",
+            chips: [{ label: "Blue" }, { label: "Green" }],
+          },
+        ],
+        ["pick_way", { id: "drawing-2" }],
+        [
+          "ask",
+          {
+            kind: "answers",
+            question: "Which colour?",
+            chips: [{ label: "Blue" }, { label: "Green" }],
+          },
+        ],
+      ],
+      reply: "We're working in B, so I took B.",
+    },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    await factory.settled("X-3");
+    await factory.press("/say", { id: "X-3", text: "Let's change the tiles" });
+    const after = await factory.settled("X-3");
+    const [refused, picked, asked] = factory.answers[1] ?? [];
+    assert.match(refused ?? "", /still waiting.*pick_way/s);
+    assert.match(picked ?? "", /Picked way B/);
+    assert.doesNotMatch(asked ?? "", /still waiting/);
+    assert.deepEqual(
+      after.board.things.flatMap((one) =>
+        one.kind === "drawing" ? [[one.way, one.reaction]] : [],
+      ),
+      [["B", "yes"]],
+    );
+  } finally {
+    await factory.close();
+  }
+});
+
 test("up to four ways can open up side by side; a pick takes the others off with their arrows", async () => {
   const factory = await explorationsFactory([
     {
