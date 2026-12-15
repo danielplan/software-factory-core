@@ -189,3 +189,12 @@ Nothing.
 
 The `SprocketAsk` nested-button hydration error in the console is older than
 this card.
+
+## Knowledge base (record-learnings)
+
+`docs/reference/features/unfinished-hand-off.md` (new, in the features index)
+and `quiet-hand-off.md` follow the code. Two lessons added to
+`docs/reference/lessons/reading-the-board.md`: a record kept only by its own
+run drifts from the board; words naming a card's stage go stale. Both hold
+for any company: suggested for the core's rules as written (no company's
+names in them).
