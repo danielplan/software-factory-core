@@ -299,6 +299,9 @@ export const drawingThingFields = {
   // is picked, the others are removed. `aside` is from older boards, which
   // folded them away: the board no longer draws such a way.
   way: z.enum(["A", "B", "C", "D"]).optional(),
+  // A way that differs in how it is built (a pipeline, a data model), not in
+  // what a person sees: its set of ways is picked apart from the product ways.
+  technical: z.boolean().optional(),
   aside: z.boolean().optional(),
   // Lines under a drawing, from older boards: no longer written or shown
   // (the words go inside the sketch).

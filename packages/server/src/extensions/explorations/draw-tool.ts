@@ -25,7 +25,7 @@ const DESCRIPTION = [
   "html: HTML or SVG for a screen inspired by the product (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
   "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
   "Draw what the choice is about: a screen of the real product (its layout and labels, the one thing that differs marked) where ways differ in what a person sees,",
-  "a logic sketch (a flow, steps in order, what happens when) where they differ in how it works.",
+  "a logic sketch (a flow, steps in order, what happens when; for a technical way a pipeline, a data model, where the AI sits) where they differ in how it works.",
   "Someone who never saw the chat must understand it at a glance.",
   "Short labels read best, but nothing refuses a long one: the board wraps every word.",
   "Put any words that explain a sketch inside it (no separate caption).",
@@ -40,6 +40,7 @@ const DESCRIPTION = [
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
   "way A, B, C or D: a screen or a flow, for ways that differ in what a person sees or in how it works:",
   "one of two to four really different ways, stacked one under the other by the board and picked there with Pick this way; the others are removed.",
+  "technical true marks the ways of how it is built: they are a set of their own, so a pick there never removes the ways a person sees, nor the other way round.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
   "With id the drawing changes in place and its Looks right is cleared.",
@@ -74,6 +75,7 @@ function htmlAct(a: Args): Act {
     title: needed(a, "title"),
     drawing,
     ...(way ? { way: way as Way } : {}),
+    ...(way && a.technical === true ? { technical: true } : {}),
     ...fromOf(a),
   };
 }
@@ -127,6 +129,12 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .enum(["A", "B", "C", "D"])
           .optional()
           .describe("kind html: one of a few stacked ways."),
+        technical: z
+          .boolean()
+          .optional()
+          .describe(
+            "kind html, with a way: true for a technical way (how it is built), picked apart from the ways a person sees.",
+          ),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
         diagram: z
           .string()

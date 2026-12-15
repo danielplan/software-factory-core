@@ -6,6 +6,7 @@ import {
   spotAnswers,
 } from "../src/extensions/explorations/drawing-html.ts";
 import { waysWaiting } from "../src/extensions/explorations/drawings.ts";
+import { drawing, way } from "./drawing-ways-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with a drawing besides Looks right: tap an open spot's
@@ -78,19 +79,6 @@ test("an open spot's answers are read whole: any number, any length", () => {
     { open: "When", choices: ["A", long, "C", "D", "E", "F"] },
   ]);
 });
-
-const way = (
-  title: string,
-  letter: string,
-): [string, Record<string, unknown>] => [
-  "draw",
-  {
-    kind: "html",
-    title,
-    html: `<b>${title}</b>`,
-    way: letter,
-  },
-];
 
 test("ways side by side are picked on the board: the others are removed, and nothing is asked in the chat while they wait", async () => {
   const factory = await explorationsFactory([
@@ -224,17 +212,6 @@ test("up to four ways can open up side by side; a pick takes the others off with
 });
 
 test("a way picked earlier is the baseline, not one of the ways waiting: a new set of ways waits for its own pick", () => {
-  const drawing = (id: string, extra: Record<string, unknown>) =>
-    ({
-      id,
-      kind: "drawing",
-      agreed: false,
-      place: null,
-      by: "kobold",
-      title: id,
-      drawing: { form: "html", html: "<b>x</b>" },
-      ...extra,
-    }) as never;
   const picked = drawing("drawing-1", { way: "B", reaction: "yes" });
   const board = (...more: unknown[]) =>
     ({ things: [picked, ...more], links: [] }) as never;

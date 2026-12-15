@@ -37,6 +37,7 @@
   },
   "way": {
     "tag": "Via {{way}}",
+    "technicalTag": "Via tecnica {{way}}",
     "pick": "Scegli questa via",
     "picked": "Scelta"
   }

@@ -29,7 +29,7 @@ kind of board card in its hard states, so a check can see them all at once and
 reach them without making data: a choice with a trade-off table (long option
 names and lines, Expert notes, Recommended, a picked option), a plain list
 choice, choices answered as several, scope, order and amount, a sketch with
-open spots and tappable answers, stacked ways, a prototype card, a Mermaid
+open spots and tappable answers, stacked ways (product and technical), a prototype card, a Mermaid
 diagram, and a long plan. A change to board cards or to what they may hold is
 checked on it, on main and in the copy, and a new kind of card or a new limit
 adds its hard case to it (`packages/server/test/demo-board-gallery.test.ts`
