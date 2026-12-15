@@ -144,6 +144,7 @@ function SprocketSaid({
           </div>
         ),
       )}
+      {did && <DidCards items={demoDid} />}
     </ChatTheirs>
   );
 }
