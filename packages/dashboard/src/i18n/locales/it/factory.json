@@ -255,7 +255,8 @@
     "reason": {
       "usage-limit": "il limite d'uso di Claude è raggiunto",
       "github-slow": "GitHub non ha risposto in tempo",
-      "github-limit": "il limite orario di GitHub è esaurito"
+      "github-limit": "il limite orario di GitHub è esaurito",
+      "claude-unreachable": "Claude non è raggiungibile"
     }
   },
   "sign": {

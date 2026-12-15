@@ -10,7 +10,12 @@ export type BuildSign = {
   until: string | null;
   // Why it pauses (paused only; none in a pause written before the reason
   // was kept): the page says it in its own words.
-  reason: "usage-limit" | "github-slow" | "github-limit" | null;
+  reason:
+    | "usage-limit"
+    | "github-slow"
+    | "github-limit"
+    | "claude-unreachable"
+    | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).
   here: boolean;
