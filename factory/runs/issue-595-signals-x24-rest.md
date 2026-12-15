@@ -55,6 +55,18 @@ The card's agreed plan, built in place on today's Signals page
 - **Conversation.md** of X-24 is not in this copy (explorations stay out of git),
   so the card's text was the source.
 
+## Refactor review
+
+Reviewed the diff of the dashboard's Signals parts (`bf1ec7cb..HEAD`), their
+callers (`signals-page.tsx`, `sieve-view.tsx`, `sieve-things.tsx`) and the
+tests. The splits hold their own responsibilities: `thing-groups.ts` (logic,
+tested), `thing-group.tsx` (fold), `new-stack.tsx`, `thing-about.tsx`,
+`add-button.tsx` (one button for both states of the page), `PILL_TONE`
+shared by the pill and the quick actions. Changed: `SieveFace` lost its
+`small` size, which nothing used any more. No library fits the fold (a CSS
+grid transition plus `inert` is what the platform gives). Nothing else worth
+changing; no new behaviour. Checks: type check, lint, knip, format on the file.
+
 ## Result
 
 Built all of the card's UI; checked by `thing-groups.test.ts`, `i18n.test.ts`

@@ -12,17 +12,12 @@ import { cn } from "@/lib/utils";
 
 const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
 
-// Sieve in a round tile: 32px, or 26px small.
-export function SieveFace({ small = false }: Readonly<{ small?: boolean }>) {
+// Sieve in a round tile, 32px: only in the stack of new signals.
+export function SieveFace() {
   return (
-    <span
-      className={cn(
-        "grid flex-none place-items-center overflow-hidden rounded-full bg-surface",
-        small ? "size-[26px]" : "size-8",
-      )}
-    >
+    <span className="grid size-8 flex-none place-items-center overflow-hidden rounded-full bg-surface">
       <KoboldHead
-        size={small ? 24 : 30}
+        size={30}
         hat={sieve?.hat}
         color={sieve?.color}
         className="mt-0.5"
