@@ -1,6 +1,7 @@
 // The document a drawing in HTML or SVG is shown in (drawing-html.tsx): the
 // product's look as CSS variables, a policy that lets it load nothing from
-// outside, and the quiet mark for a spot still open.
+// outside, the quiet mark for a spot still open, and what a spot that says
+// something when clicked looks like.
 
 // The look a drawing can borrow: colours, the corner radius and the font.
 const TOKENS: Record<string, string> = {
@@ -25,6 +26,10 @@ body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--fon
 svg{max-width:100%;height:auto}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}
 [data-open]::after{content:attr(data-open);position:absolute;top:-9px;right:8px;padding:0 5px;background:var(--bg);color:var(--accent);font:600 10px/1.4 var(--font)}
+[data-say]{position:relative;cursor:pointer;border-radius:var(--radius);transition:background-color .2s}
+[data-say]:hover{background-color:color-mix(in srgb,var(--accent) 10%,transparent)}
+[data-say]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-say][data-said]::before{content:"\\2713";position:absolute;top:2px;right:6px;color:var(--accent);font:700 12px/1.4 var(--font)}
 `;
 
 // A token of the product's own is only a name and a short plain value.
@@ -95,4 +100,69 @@ export function spotsWithAnswers(
         .filter(Boolean);
       return open && choices.length > 1 ? [{ open, choices }] : [];
     });
+}
+
+// What the page needs of the frame's document to hear its spots.
+type Spot = {
+  dataset: { say?: string };
+  setAttribute(name: string, value: string): void;
+};
+type Heard = {
+  target: unknown;
+  key?: string;
+  preventDefault?: () => void;
+};
+export type SayDocument = {
+  addEventListener(
+    type: "click" | "keydown",
+    listener: (e: Heard) => void,
+  ): void;
+  removeEventListener(
+    type: "click" | "keydown",
+    listener: (e: Heard) => void,
+  ): void;
+  querySelectorAll(selector: string): Iterable<Spot>;
+};
+
+// The spot that says something (data-say) a click or key landed in, if any.
+// The frame has its own page, so what it holds is no `Element` of ours: it is
+// read by what it can do.
+function spotOf(target: unknown): Spot | null {
+  const closest = (target as { closest?: (s: string) => Spot | null } | null)
+    ?.closest;
+  return typeof closest === "function"
+    ? closest.call(target, "[data-say]")
+    : null;
+}
+
+// Listens on the frame's document (it runs no code of its own): a click on a
+// spot with data-say sends its words, once per click, and marks the spot as
+// said (a check, in the frame's styles). Each spot can be reached and pressed
+// with the keyboard too. Returns what stops the listening.
+export function watchSays(
+  doc: SayDocument,
+  say: (words: string) => void,
+): () => void {
+  for (const spot of doc.querySelectorAll("[data-say]")) {
+    spot.setAttribute("tabindex", "0");
+    spot.setAttribute("role", "button");
+  }
+  const hear = (event: Heard) => {
+    const spot = spotOf(event.target);
+    const words = spot?.dataset.say?.trim();
+    if (!spot || !words) return;
+    spot.setAttribute("data-said", "");
+    say(words);
+  };
+  const press = (event: Heard) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault?.();
+    hear(event);
+  };
+  doc.addEventListener("click", hear);
+  doc.addEventListener("keydown", press);
+  return () => {
+    doc.removeEventListener("click", hear);
+    doc.removeEventListener("keydown", press);
+  };
 }

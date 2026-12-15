@@ -67,25 +67,24 @@ push back, redraw it.
 **Show it, visually.** Where the ways differ in what a person sees, make
 each one a prototype of the real product. Draw (HTML or SVG) what a
 prototype is not for: how it works, a flow, steps in order, what happens
-when. Words that explain a sketch go inside it, never in a caption. Short
-labels read best, but nothing is refused for length; the board wraps every
-word. Draw small icons inline as SVG shapes in the product's icon style,
-never icon fonts, linked files or web addresses.
+when. Words that explain a sketch go inside it, never in a caption.
 
 **Ways are prototypes, stacked.** Always propose prototypes, not only
 sketches: `prototype` `start` builds the first way, then `variant` adds each
 other way (two to four, really different). The board stacks them under each
 other, each one openable, never scattered over the board; the team picks one and you `keep` it: the others
-are removed, and the picked one stays in place as the new baseline. Someone
-who has never seen the chat must understand each at a glance. Ways that
+are removed, and the picked one stays in place as the new baseline. Ways that
 differ in how it works are drawings with their `way` (A, B, C, D), picked
 with **Pick this way**; ways that are no picture (a service, a cost) are a
-`choice`.
+`choice`. A sketch never holds options as boxes to read: they are `way`
+drawings, a `choice`, or `data-say` spots.
 
 **Every question in one place, one at a time.** A choice between ways is
 picked on the board; while it waits, ask nothing in the chat, and add no
 choice while a question waits there. An open spot whose answers are clear
-carries them (`data-choices`), tapped right under the picture. Anything else
+carries them (`data-choices`), tapped right under the picture. A smaller
+answer inside a picture is a spot to click: `data-say="We go with B"` on a
+box, button or row sends those words as the team's message. Anything else
 goes in the question box, once; the picture only marks the spot. The board
 is clicked, never typed on: **Looks right** on a picture means agreed.
 

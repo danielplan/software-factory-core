@@ -61,7 +61,15 @@ with the question, and Doodle asks the same question in the chat's question
 box, one at a time. When the answers are clear, the spot carries them
 (`data-choices="Morning|Evening"`): they show under the frame
 to tap, said to Doodle at once ("On “Reminder”, “Delivery time”: Morning."),
-so the question is not asked in the chat too. A drawing has no script, but
+so the question is not asked in the chat too. A smaller answer drawn inside
+the picture is a spot that says something (`data-say="We go with B"` on any
+element): it shows it can be pressed (a pointer, a light accent tint on
+hover, a small check once clicked), and a click sends exactly those words to
+Doodle as the team's own message in the chat, like a tapped answer. The server
+only takes words the drawing carries, and the frame runs no code: the page
+listens for the click on the frame's document. A sketch never holds options
+as plain boxes to read: ways that differ in how it works are drawings with
+their `way`, ways that are no picture are a `choice`. A drawing has no script, but
 HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
 links. Doodle draws again with the answer.
 
