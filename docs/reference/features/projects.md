@@ -66,7 +66,10 @@ choices, later ones never change them.
   an event stream and the theme (`/theme.css`, with its files' addresses
   naming the project) included. The same rules decide who may reach it and who
   may press a button as before (`reach.ts`, `presser.ts`); the app API and
-  the owner's token only answer this computer.
+  the owner's token only answer this computer. The hub's own buttons (`add`,
+  `start`, `stop`, `remove`) follow `presser.ts` too, the owner token
+  included: the token is the one kept in the factory of the project the
+  command was started in (`software-factory owner-token` there).
 - **A restart** (an update on a new Kobble) starts the hub again with every
   project's running parts (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
 - **The page** (`packages/dashboard/src/api/project.ts`,
