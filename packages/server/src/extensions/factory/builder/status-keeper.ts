@@ -2,7 +2,8 @@
 // comment of build-status.ts): written when the step changes and again every
 // SIGN_EVERY_MS while the job works, as a sign of life the other computers
 // read. One comment per card, edited in place (Cards.keepComment). A write
-// that fails never stops a build: the next one tries again.
+// that fails never stops a build: the next one tries again. A factory that
+// loses the claim on a card takes its status away again (drop).
 
 import type { Cards } from "../../../cards/cards.ts";
 import {
@@ -25,7 +26,7 @@ type Live = {
 };
 
 export type KeeperTools = {
-  cards: Pick<Cards, "keepComment">;
+  cards: Pick<Cards, "keepComment" | "deleteComment">;
   // This factory's name (claim.ts); without one nothing is written.
   builder: string | undefined;
   computer: () => string;
@@ -78,6 +79,21 @@ export class StatusKeeper {
     const live = this.live.get(number);
     if (live?.timer) clearInterval(live.timer);
     this.live.delete(number);
+  }
+
+  // The job leaves the card to another factory: its status is taken away
+  // once the writes in flight have gone through, so none lands after. A
+  // failed deletion is thrown, for the caller to note.
+  async drop(number: number): Promise<void> {
+    const live = this.live.get(number);
+    this.end(number);
+    const { builder, cards } = this.tools;
+    if (!live?.written || !builder || !cards.deleteComment) return;
+    await live.writing;
+    await cards.deleteComment(
+      number,
+      (body) => readStatus(body)?.builder === builder,
+    );
   }
 
   // What the job on the card is doing, for the card's sign on this computer.

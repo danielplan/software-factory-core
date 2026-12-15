@@ -84,10 +84,15 @@ export function builderIdIn(folder: string): string {
 
 type Starting = {
   card: { number: number; stuck: boolean };
-  cards: Pick<Cards, "show" | "move" | "markStuck" | "assign">;
+  cards: Pick<
+    Cards,
+    "show" | "move" | "markStuck" | "assign" | "deleteComment"
+  >;
   say: (text: string, note: "started") => Promise<void>;
   onActivity: (line: string) => void;
   me?: string;
+  // Takes this factory's status line off the card (status-keeper.ts).
+  dropStatus?: () => Promise<void>;
   wait?: (ms: number) => Promise<void>;
   // Each call to the board, tried again when GitHub fails for a moment.
   call?: CodeHostCall;
@@ -103,8 +108,10 @@ export async function startCard(tools: Starting): Promise<string | null> {
   await call(() =>
     tools.say(me ? withBuilder(started, me) : started, "started"),
   );
-  if (me !== undefined && !(await firstToStart(tools, me)))
+  if (me !== undefined && !(await firstToStart(tools, me))) {
+    await leaveClaim(tools, me);
     return "Another factory started this card first.";
+  }
   if (card.stuck) await call(async () => cards.markStuck?.(card.number, false));
   // Who builds it, shown on the board; the build goes on without it.
   await cards.assign?.(card.number).catch((error: unknown) => {
@@ -130,4 +137,35 @@ async function firstToStart(tools: Starting, me: string): Promise<boolean> {
     `Another factory started card #${String(tools.card.number)} first: left to it`,
   );
   return false;
+}
+
+// The factory that lost takes away what it wrote when it took the card: its
+// status line and its start, so the card shows only the builder that has
+// it. Who won does not change: the winner's start is first with or without
+// this one. A deletion that fails is noted; the factory leaves the card all
+// the same.
+async function leaveClaim(tools: Starting, me: string): Promise<void> {
+  const { card, cards } = tools;
+  // Not tried again: a deletion that went through must not be repeated, or
+  // it would take an earlier start of this factory's away.
+  const attempts: [string, () => Promise<void>][] = [
+    ["status", async () => tools.dropStatus?.()],
+    [
+      "start",
+      async () =>
+        cards.deleteComment?.(
+          card.number,
+          (body) => readNote(body) === "started" && builderOf(body) === me,
+        ),
+    ],
+  ];
+  for (const [what, take] of attempts) {
+    try {
+      await take();
+    } catch (error) {
+      tools.onActivity(
+        `Could not take away its ${what} on card #${String(card.number)}: ${String(error)}`,
+      );
+    }
+  }
 }

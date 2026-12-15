@@ -24,6 +24,16 @@
   can edit comments as one account, and a card can be built on two computers
   in turn. Keep: the status names its factory (the claim's name), and a
   factory only edits and shows the one with that name.
+- **A factory writes to the card before it knows it won.** The status line
+  and the "started" comment go up at the first step, and the claim is checked
+  four seconds later, so the factory that loses has already written both.
+  Keep: the loser deletes its own two comments before it leaves
+  (`builder/claim.ts`, `StatusKeeper.drop`), and tries once only: a retry
+  could take an earlier round's start, which the winner's claim may stand on.
+  A failed deletion goes to the activity and the factory still leaves; a
+  second computer's status then stays until someone removes it (not measured
+  on real GitHub: only the test's stand-in board was used)
+  ([card 457](../../../factory/runs/issue-457-loser-takes-status-away.md)).
 - **A board that was not read, or does not list a card, is not a card that
   closed.** Signals keeps a signal for each Backlog issue and takes it away
   when the issue leaves the Backlog (`signals/backlog.ts`); reading "gone"
