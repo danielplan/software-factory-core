@@ -15,6 +15,8 @@ type Issue = {
   topic: string;
   title: string;
   about: string;
+  // A bug is clear enough to hand off; everything else is explored first.
+  bug?: boolean;
   fresh?: number;
   signals: Signal[];
 };
@@ -45,6 +47,16 @@ const BASE: Issue[] = [
   },
   {
     topic: "Getting started",
+    title: "The setup wizard crashes on step 2",
+    about: "The wizard stops with an error when a team picks a second repository.",
+    bug: true,
+    signals: [
+      { kind: "App event", words: "Setup wizard failed on step 2.", where: "Error #84" },
+      { kind: "Test finding", words: "Persona saw a blank page after step 2.", where: "Test T-12" },
+    ],
+  },
+  {
+    topic: "Getting started",
     title: "New teams do not see the example company",
     about: "Teams do not know there is a demo to look at. Showing Acme right after sign-up is proposed.",
     signals: [
@@ -56,6 +68,7 @@ const BASE: Issue[] = [
     topic: "Builds",
     title: "Builds fail without saying why",
     about: "When a build stops, the card does not say what went wrong. A one-line reason is agreed.",
+    bug: true,
     signals: [
       { kind: "App event", words: "Build stopped: no browser installed.", where: "Error #77" },
       { kind: "Team note", words: "Say in one line what went wrong.", where: "Backlog #40" },
@@ -141,10 +154,10 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
           <Icon name="explore" />
           <span className="max-sm:hidden">Explore</span>
         </button>
-        <button type="button" title="Hand off" aria-label="Hand off" className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]">
+        {issue.bug && (<button type="button" title="Hand off" aria-label="Hand off" className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]">
           <Icon name="handoff" />
           <span className="max-sm:hidden">Hand off</span>
-        </button>
+        </button>)}
       </div>
       {open && (
         <div className="grid gap-1.5 border-t border-border px-4 py-3">
@@ -208,18 +221,18 @@ export function TopicStories() {
   return (
     <section>
       {head}
-      {[...new Set(issues.map((one) => one.topic))].map((topic) => (
+      {[...new Set(issues.map((one) => one.topic))].map((topic, at) => (
         <ThingGroup
           key={topic}
           title={topic}
           action={
-            issues.filter((one) => one.topic === topic).length > 1 && (
+            at === 0 && issues.filter((one) => one.bug).length > 1 && (
               <button
                 type="button"
                 className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]"
               >
                 <Icon name="handoff" />
-                Hand off {issues.filter((one) => one.topic === topic).length}
+                Hand off {issues.filter((one) => one.bug).length}
               </button>
             )
           }
