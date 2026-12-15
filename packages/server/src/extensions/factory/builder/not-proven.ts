@@ -1,0 +1,197 @@
+// What was not proven for a card, read from what the agents wrote: the
+// feature check's Result in the run file (its proof list: one block for each
+// promise of the card, each with a verdict, and a "Not proven" section) and
+// the builder's pull request description (a "Not proven" section for what it
+// did not test and that touches a promise). The lines ride on the card's
+// review-ready note (protocol.ts), so Review shows them and Merge asks first.
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type { Message } from "../../../code-host.ts";
+import { runsFolderOf } from "./copy-products.ts";
+import { limitedCheckOf } from "./limited-check.ts";
+import {
+  notProvenOf,
+  proofOfNote,
+  readNote,
+  type Proof,
+  type ProofPromise,
+} from "./protocol.ts";
+import { sectionAfter } from "./run-sections.ts";
+import type { Outcome } from "./walk.ts";
+
+const NOT_PROVEN = /^#{2,4}\s+Not proven\s*$/im;
+const PROOF = /^#{2,4}\s+Proof\s*$/im;
+const NOTHING = /^(?:none|nothing|n\/a)\.?$/i;
+const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
+const PROMISE = /\*\*Promise:?\*?\*?:?\s*/i;
+const PICTURE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+
+export const NO_WORDS = "It does not say what was not proven.";
+
+// The lines a section holds: each item of a list, else the paragraph as one
+// line; "None." and the like hold nothing.
+export function linesOfSection(section: string): string[] {
+  const items: string[] = [];
+  const paragraph: string[] = [];
+  for (const raw of section.split("\n")) {
+    const line = raw.trim();
+    if (line === "") continue;
+    const bullet = BULLET.exec(line)?.[1];
+    const last = items.length - 1;
+    if (bullet !== undefined) items.push(bullet.trim());
+    else if (last >= 0) items[last] = `${items[last] ?? ""} ${line}`;
+    else paragraph.push(line);
+  }
+  const lines = items.length > 0 ? items : [paragraph.join(" ")];
+  return lines.filter((line) => line !== "" && !NOTHING.test(line));
+}
+
+// What a Markdown page says under its "Not proven" heading: null without the
+// heading, a line saying it names nothing when the heading is empty.
+function sectionLines(text: string): string[] | null {
+  const section = sectionAfter(text, NOT_PROVEN);
+  if (section === null) return null;
+  return section === "" ? [NO_WORDS] : linesOfSection(section);
+}
+
+// The run file(s) of a card, as text.
+function runTexts(copy: string, card: number): string[] {
+  const folder = runsFolderOf(copy);
+  if (!existsSync(folder)) return [];
+  const prefix = `issue-${String(card)}-`;
+  return readdirSync(folder)
+    .filter((name) => name.startsWith(prefix) && name.endsWith(".md"))
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => readFileSync(join(folder, name), "utf8"));
+}
+
+// One block of the proof list: the text from a "Promise" line to the next.
+function promiseOf(
+  block: string,
+  link: (file: string) => string,
+): ProofPromise {
+  const lines = block.split("\n");
+  const first = lines[0]?.trim() ?? "";
+  const verdictLine = lines.find((line) => /\*\*Verdict:?\*?\*?/i.test(line));
+  const said = (verdictLine ?? "")
+    .replace(/^.*?\*\*Verdict:?\*?\*?:?\s*/i, "")
+    .replace(/[*_]/g, "")
+    .trim();
+  const proven = /^proven\b/i.test(said);
+  const why = said.replace(/^(?:not proven|proven)\b[\s:.,—–-]*/i, "").trim();
+  const screenshots = [...block.matchAll(PICTURE)].flatMap((found) => {
+    const [, name = "", file] = found;
+    if (file === undefined) return [];
+    return [{ name, url: /^https?:/i.test(file) ? file : link(file) }];
+  });
+  return {
+    promise: first
+      .replace(/\*\*/g, "")
+      .replace(/^[-*\s]+/, "")
+      .trim(),
+    verdict: proven ? "proven" : "not-proven",
+    why,
+    screenshots,
+  };
+}
+
+// The check's proof list in the run file: its promises with verdicts and
+// screenshots; null when the Result has none. A verdict that does not say
+// "Proven" counts as not proven.
+export function proofFor(
+  copy: string,
+  card: number,
+  link: (file: string) => string = (file) => file,
+): Proof | null {
+  for (const text of runTexts(copy, card)) {
+    const section = sectionAfter(text, PROOF);
+    if (section === null) continue;
+    const parts = section.split(new RegExp(PROMISE.source, "i")).slice(1);
+    if (parts.length === 0) continue;
+    return { promises: parts.map((part) => promiseOf(part, link)) };
+  }
+  return null;
+}
+
+// The promises of a proof list whose verdict is not "Proven", a line each
+// (the promise, and why when it says).
+export function notProvenInProof(proof: Proof | null): string[] {
+  return (proof?.promises ?? [])
+    .filter((one) => one.verdict === "not-proven")
+    .map((one) => (one.why ? `${one.promise}: ${one.why}` : one.promise));
+}
+
+// What was not proven, in one line each: the promises whose verdict says so,
+// then what the check's Result and the builder's description list under
+// "Not proven", without repeats.
+export function notProvenFor(
+  copy: string,
+  card: number,
+  description: string,
+  proof: Proof | null = proofFor(copy, card),
+): string[] {
+  const lines = notProvenInProof(proof);
+  for (const text of [...runTexts(copy, card), description])
+    lines.push(...(sectionLines(text) ?? []));
+  return [...new Set(lines)];
+}
+
+// The last review-ready note's own marks: what it says was not proven, and
+// the proof list it carries.
+function lastReviewReady(
+  thread: readonly Pick<Message, "body">[],
+): Pick<Message, "body"> | undefined {
+  return thread.findLast((m) => readNote(m.body) === "review-ready");
+}
+
+export function notProvenIn(
+  thread: readonly Pick<Message, "body">[],
+): string[] {
+  const found = lastReviewReady(thread);
+  return found ? notProvenOf(found.body) : [];
+}
+
+export function proofIn(
+  thread: readonly Pick<Message, "body">[],
+): Proof | null {
+  const found = lastReviewReady(thread);
+  return found ? proofOfNote(found.body) : null;
+}
+
+// The numbers of the cards in Review whose last note says something was not
+// proven.
+export function unprovenCards(
+  board: readonly {
+    number: number;
+    stage: string | null;
+    thread: readonly Pick<Message, "body">[];
+  }[],
+): Set<number> {
+  return new Set(
+    board
+      .filter(
+        (card) =>
+          card.stage === "review" && notProvenIn(card.thread).length > 0,
+      )
+      .map((card) => card.number),
+  );
+}
+
+// A feature check ends "done" only when every promise of the card was
+// proven: when its own proof list says one is not, the card stops, whatever
+// its last line said (the check-feature skill). A limited check (it needs an
+// account or a live AI service the copy lacks) is the one exception: its
+// untried promises are the owner's to try in Review. null: let it pass.
+export function provenOrStop(copy: string, card: number): Outcome | null {
+  const unproven = notProvenInProof(proofFor(copy, card));
+  if (unproven.length === 0 || limitedCheckOf(copy, card) !== null) return null;
+  const what = unproven.length === 1 ? "a promise" : "promises";
+  const lines = unproven.map((line) => `- ${line}`).join("\n");
+  return {
+    kind: "stop",
+    text: `The feature check said it passed, but its own proof list leaves ${what} not proven:\n\n${lines}\n\nThe card waits for you: say what to do, or try it by hand.`,
+    note: "blocked",
+  };
+}

@@ -9,6 +9,7 @@ import type { Route } from "../../http.ts";
 import { branchOf, type Cards } from "../../cards/cards.ts";
 import type { PullRequests } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
+import { notProvenIn } from "./builder/not-proven.ts";
 import { MERGE_ASK } from "./builder/pull-requests.ts";
 
 type Merged = { merged: number } | { moved: "todo" };
@@ -21,7 +22,8 @@ export function mergeRoutes(
     "POST /api/kobble/factory/merge": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
       if (!Number.isInteger(number)) throw new Refused("Say which card.");
-      return await mergeOne(connected().cards, codeHost(), number);
+      const anyway = (body as { anyway?: unknown } | null)?.anyway === true;
+      return await mergeOne(connected().cards, codeHost(), number, anyway);
     },
     "POST /api/kobble/factory/merge-all": async () => {
       const { cards } = connected();
@@ -52,9 +54,17 @@ export async function mergeOne(
   cards: Cards,
   host: PullRequests,
   number: number,
+  anyway = false,
 ): Promise<Merged> {
   if (!host.merge)
     throw new Refused("Merge it where the code lives, on its own page.");
+  if (!anyway) {
+    const unproven = notProvenIn((await cards.show(number)).comments);
+    if (unproven.length > 0)
+      throw new Refused(
+        `#${String(number)} has something not proven: ${unproven.join(" ")} Look at it yourself, then merge it anyway.`,
+      );
+  }
   const pr = await host.find(branchOf(number));
   if (pr?.state !== "OPEN" || pr.draft)
     throw new Refused(`#${String(number)} has no pull request ready to merge.`);

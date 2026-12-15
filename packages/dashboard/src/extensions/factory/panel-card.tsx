@@ -27,6 +27,7 @@ import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
+import { ProofList } from "./proof-list";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
 
@@ -105,6 +106,7 @@ export function CardTab({
         </section>
       )}
       <PullRequest panel={panel} onMerged={onSent} />
+      <ProofList panel={panel} />
       {panel.about && (
         <section className="grid gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>

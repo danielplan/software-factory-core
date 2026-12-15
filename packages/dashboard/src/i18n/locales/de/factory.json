@@ -46,6 +46,7 @@
     "waitsForKobble": "Wartet auf das neue Kobble",
     "waitsForKobbleWhy": "Keine neue Karte startet, bis das neue Kobble läuft. Diese startet gleich danach.",
     "unfinished": "Übergabe nicht fertig",
+    "notProvenWhy": "Etwas, das diese Karte verspricht, wurde nicht am Bildschirm belegt: Sieh dir die Belegliste an, bevor du sie zusammenführst.",
     "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen.",
     "builtHere": "Dieser Computer",
     "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
@@ -57,6 +58,7 @@
     "clash": "Konflikt",
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
+    "notProven": "Nicht belegt",
     "unfinished": "Nicht fertig",
     "now": "Jetzt: {{step}}"
   },
@@ -245,6 +247,19 @@
   "autoMerge": {
     "on": "Wird selbst zusammengeführt, sobald die Prüfungen bestehen",
     "off": "Wartet, bis du zusammenführst"
+  },
+  "proof": {
+    "title": "Was belegt wurde",
+    "proven": "Belegt",
+    "notProven": "Nicht belegt",
+    "screenshot": "Bildschirmfoto: {{name}}",
+    "screenshotPlain": "Bildschirmfoto",
+    "all": "Es funktioniert wie gedacht: alle {{n}} Versprechen belegt.",
+    "some": "Nicht belegt: Versprechen {{which}}.",
+    "ask": "Auf dieser Karte ist etwas nicht belegt. Trotzdem zusammenführen?",
+    "anyway": "Trotzdem zusammenführen",
+    "cancel": "Abbrechen",
+    "lines": "Nicht belegt"
   },
   "mergeAll": {
     "button": "Alle zusammenführen",

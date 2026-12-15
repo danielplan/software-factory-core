@@ -30,6 +30,7 @@ const factoryCardSchema = z.object({
   pullRequest: z.string().nullable(),
   pullRequestState: z.enum(["open", "draft", "merged", "closed"]).nullable(),
   conflict: z.boolean(),
+  notProven: z.boolean(),
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),
@@ -107,6 +108,19 @@ export const cardPanelSchema = z.object({
     .object({
       until: z.string(),
       reason: pauseReasonSchema.nullable(),
+    })
+    .nullable(),
+  notProven: z.array(z.string()),
+  proof: z
+    .object({
+      promises: z.array(
+        z.object({
+          promise: z.string(),
+          verdict: z.enum(["proven", "not-proven"]),
+          why: z.string(),
+          screenshots: z.array(z.object({ name: z.string(), url: z.string() })),
+        }),
+      ),
     })
     .nullable(),
   said: z.array(

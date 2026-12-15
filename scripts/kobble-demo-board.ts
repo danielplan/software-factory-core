@@ -20,6 +20,9 @@ import { KobbleStore } from "@software-factory/core";
 import { withBuilder } from "../packages/server/src/extensions/factory/builder/claim.ts";
 import {
   markComment,
+  notProvenMark,
+  type Proof,
+  proofMark,
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
@@ -97,5 +100,84 @@ cards.forEach((card, index) => {
       ),
     ],
     at: ago(6),
+  });
+});
+
+// Two cards in Review, to see what the feature check proved: one with a
+// promise not proven (a yellow mark, Merge asks first), one with every
+// promise proven (the proof list only).
+const promise = (
+  text: string,
+  verdict: "proven" | "not-proven",
+  why: string,
+): Proof["promises"][number] => ({
+  promise: text,
+  verdict,
+  why,
+  screenshots: [],
+});
+const reviewed: { title: string; proof: Proof; unproven: string[] }[] = [
+  {
+    title: "Show the delivery date in the basket",
+    proof: {
+      promises: [
+        promise(
+          "The basket shows the delivery date next to each product.",
+          "proven",
+          "the date differs for the two shipping options.",
+        ),
+        promise(
+          "Picking another shipping option shows a different date.",
+          "not-proven",
+          "the demo page never reads the shipping options, so no other date can show.",
+        ),
+      ],
+    },
+    unproven: [
+      "Picking another shipping option shows a different date.: the demo page never reads the shipping options, so no other date can show.",
+    ],
+  },
+  {
+    title: "Round prices to the cent",
+    proof: {
+      promises: [
+        promise(
+          "A price of 4.999 shows as 5.00.",
+          "proven",
+          "seen in the basket.",
+        ),
+      ],
+    },
+    unproven: [],
+  },
+];
+reviewed.forEach((card, index) => {
+  // Numbers of their own, so the example's own cards stay.
+  const number = 900 + index;
+  const marks = [
+    ...(card.unproven.length > 0 ? [notProvenMark(card.unproven)] : []),
+    proofMark(card.proof),
+  ].join("\n");
+  store.put("cards", {
+    id: String(number),
+    number,
+    title: card.title,
+    body: "A made-up card for trying the review page.",
+    stage: "review",
+    labels: [],
+    closed: false,
+    onBoard: true,
+    waitsFor: [],
+    comments: [
+      {
+        author: "acme-owner",
+        body: markComment(
+          `Built, and every check passes.\n\n${marks}`,
+          "review-ready",
+        ),
+        at: ago(1),
+      },
+    ],
+    at: ago(8),
   });
 });

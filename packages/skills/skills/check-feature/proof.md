@@ -1,0 +1,89 @@
+# Proof: every promise of the card, one by one
+
+Read this with [check-feature](SKILL.md). A feature check passes on what a
+person **sees**, never on a stand-in for it. A reload, a rising version
+number or an API answer says the machinery ran; it does not say the screen
+shows the right thing. A check that counted those as success once let a
+change ship whose data never changed on screen.
+
+## 1. List the promises, before you test
+
+Write them as a numbered list in the Result, from the card, with nothing
+left out:
+
+- every line of "How we'll know";
+- every behaviour in "What to change";
+- every state the plan names (empty, loading, error, first visit, long text,
+  many items …);
+- the edge cases the plan names.
+
+One promise per line, in what the person must see or be able to do ("Picking
+a situation twice shows different data each time"), not in what the code does.
+
+## 2. Make a setup that can show each one
+
+Look at what each promise needs on screen: data that can change, a state that
+can be reached, a page that reads it. When the running setup cannot show it
+(a prototype that never reads the data, a state no screen reaches), make one
+that can: through the product's own screens and buttons first, made-up data
+where the real data lacks it, a demo page that reads the data for the check.
+When no setup can, the promise is Not proven (below). Never swap it for an
+easier one.
+
+## 3. A proof block for each promise
+
+```
+### Proof
+
+It works as intended: all 3 promises proven.
+
+1. **Promise:** Picking a situation twice shows different data each time.
+   - **Did:** Opened Home, picked "Late shift", then "Night", in the running page.
+   - **Saw:** The list changed from 4 rows (Ana, Bo …) to 2 (Ci, Dev).
+     ![Late shift](factory/runs/issue-<card>-late-shift.png)
+     ![Night](factory/runs/issue-<card>-night.png)
+   - **Verdict:** Proven: the two pictures show different rows.
+```
+
+- **Promise:** what the person must see or do, in one line.
+- **Did:** the exact steps, in the real running product.
+- **Saw:** what happened, with a screenshot, or the values you read from the
+  screen. When something changes, a screenshot **before and after**, and they
+  must really differ (look at both with Read; a different highlighted chip
+  with the same data is not a change in the data).
+- **Verdict:** begins with **Proven** or **Not proven**, then why in a line.
+  Anything else counts as Not proven.
+
+Each promise gets its block, in the order of the list. Screenshots are taken
+with the browser into the run's folder, as the rest of the check
+([journeys.md](journeys.md)).
+
+## 4. Say it plainly, first
+
+The Proof opens with one sentence, in these words, and nothing softer:
+
+- "It works as intended: all N promises proven."
+- "Not proven: promises 2 and 5."
+
+Never "passed, but not checked", never a "Not checked" list holding a promise
+of the card. A promise you did not prove is **Not proven**, and the card does
+not end `done`.
+
+## 5. What each ending means
+
+- **All proven:** `STATUS: done`.
+- **Not proven because the build is wrong** (the screen shows something else):
+  a change list with the promise and the evidence, `STATUS: back`.
+- **Not proven because nothing could show it** (no setup can, a browser tool
+  fails, the product will not start): `STATUS: blocked`, saying what would
+  make it provable. The owner decides.
+- **A limited check** ([limited.md](limited.md)) is the one case where a
+  promise Not proven goes with `done`: the promises behind an account or a
+  live service the copy lacks, each with how the owner tries it.
+
+The factory reads the Proof: a card whose Proof has a promise Not proven
+does not move on as `done` (except as limited), and in Review such a card
+shows a yellow mark with the list; Merge, Merge all and Sprocket's Merge ask
+first. The builder's own doubts ("not tested", "not opened in a browser") go
+under a `### Not proven` heading in the pull request's description and show
+there the same way.

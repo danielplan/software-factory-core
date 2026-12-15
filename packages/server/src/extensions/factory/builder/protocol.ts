@@ -146,14 +146,68 @@ export function notProvenMark(lines: readonly string[]): string {
 }
 
 export function notProvenOf(body: string): string[] {
-  const found = NOT_PROVEN.exec(body)?.[1];
+  const read = readMark(NOT_PROVEN, body);
+  return Array.isArray(read)
+    ? read.filter((one): one is string => typeof one === "string")
+    : [];
+}
+
+// The feature check's proof list, written in the same note:
+// <!-- software-factory:proof <JSON, URI-encoded> --> (not-proven.ts).
+// Each promise of the card with the check's verdict and its screenshots.
+export type ProofPromise = {
+  promise: string;
+  verdict: "proven" | "not-proven";
+  why: string;
+  screenshots: { name: string; url: string }[];
+};
+export type Proof = { promises: ProofPromise[] };
+
+const PROOF_MARK = /<!-- software-factory:proof (\S+) -->/;
+
+export function proofMark(proof: Proof): string {
+  return `<!-- software-factory:proof ${encodeURIComponent(JSON.stringify(proof))} -->`;
+}
+
+export function proofOfNote(body: string): Proof | null {
+  const read = readMark(PROOF_MARK, body);
+  if (typeof read !== "object" || read === null) return null;
+  const promises = (read as { promises?: unknown }).promises;
+  if (!Array.isArray(promises)) return null;
+  const kept = promises.flatMap((one): ProofPromise[] => {
+    const p = one as Partial<ProofPromise> | null;
+    if (!p || typeof p.promise !== "string") return [];
+    const shots = Array.isArray(p.screenshots) ? p.screenshots : [];
+    return [
+      {
+        promise: p.promise,
+        verdict: p.verdict === "proven" ? "proven" : "not-proven",
+        why: typeof p.why === "string" ? p.why : "",
+        screenshots: shots.flatMap((s: unknown) => {
+          const shot = s as { name?: unknown; url?: unknown } | null;
+          return typeof shot?.url === "string"
+            ? [
+                {
+                  name: typeof shot.name === "string" ? shot.name : "",
+                  url: shot.url,
+                },
+              ]
+            : [];
+        }),
+      },
+    ];
+  });
+  return kept.length > 0 ? { promises: kept } : null;
+}
+
+// What a hidden mark holds (its JSON, URI-encoded); nothing when it is
+// missing or damaged.
+function readMark(mark: RegExp, body: string): unknown {
+  const found = mark.exec(body)?.[1];
   try {
-    const read: unknown = found ? JSON.parse(decodeURIComponent(found)) : [];
-    return Array.isArray(read)
-      ? read.filter((one): one is string => typeof one === "string")
-      : [];
+    return found ? JSON.parse(decodeURIComponent(found)) : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -229,8 +283,12 @@ export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
   return withoutAsk(
-    text.replace(UNTIL, "").replace(REASON, "").replace(HELD_IN, "")
-      .replace(NOT_PROVEN, ""),
+    text
+      .replace(UNTIL, "")
+      .replace(REASON, "")
+      .replace(HELD_IN, "")
+      .replace(NOT_PROVEN, "")
+      .replace(PROOF_MARK, ""),
   ).trimEnd();
 }
 

@@ -10,13 +10,18 @@ has one is not limited. Then:
 
 - Do everything else you can: the pages that can be reached without it,
   the product's tests for the rest, a screenshot of each reachable state.
+  Every promise you can prove is proven in the Proof as usual
+  ([proof.md](proof.md)); a promise behind the account or the live service
+  is **Not proven** there, with "needs sign-in" (or the like) as the reason.
 - Never stop the run for it, never make an account (a sign-up, a database
   row, a token) and never look for a real key.
 - In the Result add a section **`### Feature check limited`**: the reason in
   one line (needs sign-in, needs live AI), then a list of the parts you could
   not try, each with how the owner tries it by hand.
   The factory reads this heading: the pull request is not merged by itself and
-  waits in Review with your list.
+  waits in Review with your list, and the promises Not proven show yellow
+  there, so Merge asks first. This is the only case where a promise Not
+  proven goes with `STATUS: done`.
   Write it only when the check was limited, never as part of a "holds up".
 - End with `STATUS: done`.
 

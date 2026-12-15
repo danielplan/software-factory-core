@@ -46,6 +46,7 @@
     "waitsForKobble": "Waits for the new Kobble",
     "waitsForKobbleWhy": "No new card starts until the new Kobble is running. This one starts right after.",
     "unfinished": "Hand-off not finished",
+    "notProvenWhy": "Something this card promises was not proven on screen: look at the proof list before you merge it.",
     "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it.",
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
@@ -57,6 +58,7 @@
     "clash": "Clash",
     "hint": "Hint sent",
     "waiting": "Waiting",
+    "notProven": "Not proven",
     "unfinished": "Not finished",
     "now": "Now: {{step}}"
   },
@@ -245,6 +247,19 @@
   "autoMerge": {
     "on": "Merges by itself once its checks pass",
     "off": "Waits for you to merge"
+  },
+  "proof": {
+    "title": "What was proven",
+    "proven": "Proven",
+    "notProven": "Not proven",
+    "screenshot": "Screenshot: {{name}}",
+    "screenshotPlain": "Screenshot",
+    "all": "It works as intended: all {{n}} promises proven.",
+    "some": "Not proven: promises {{which}}.",
+    "ask": "Something is not proven on this card. Merge it anyway?",
+    "anyway": "Merge anyway",
+    "cancel": "Cancel",
+    "lines": "Not proven"
   },
   "mergeAll": {
     "button": "Merge all",

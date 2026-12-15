@@ -8,10 +8,14 @@ import {
   linesOfSection,
   notProvenFor,
   notProvenIn,
+  notProvenInProof,
+  proofFor,
+  proofIn,
 } from "../src/extensions/factory/builder/not-proven.ts";
 import {
   markComment,
   notProvenMark,
+  proofMark,
   stripMarker,
 } from "../src/extensions/factory/builder/protocol.ts";
 
@@ -73,10 +77,7 @@ test("no run file, another card's file, no section or an empty one", () => {
 
 test("the mark rides on a review-ready note and is hidden from its text", () => {
   const lines = ["Data changing, 100% sure?", "Phone: <width>"];
-  const body = markComment(
-    `Built.\n\n${notProvenMark(lines)}`,
-    "review-ready",
-  );
+  const body = markComment(`Built.\n\n${notProvenMark(lines)}`, "review-ready");
   assert.equal(stripMarker(body), "Built.");
   const message = (text: string) => ({
     author: "factory",
@@ -86,12 +87,117 @@ test("the mark rides on a review-ready note and is hidden from its text", () => 
   });
   assert.deepEqual(notProvenIn([message(body)]), lines);
   assert.deepEqual(
-    notProvenIn([message(body), message(markComment("Built.", "review-ready"))]),
+    notProvenIn([
+      message(body),
+      message(markComment("Built.", "review-ready")),
+    ]),
     [],
   );
   assert.deepEqual(notProvenIn([message("A person's words")]), []);
   assert.deepEqual(
     notProvenIn([message(markComment(notProvenMark(["x"]), "blocked"))]),
     [],
+  );
+});
+
+const PROOF = `## Result
+
+### Proof
+
+Not proven: promises 2.
+
+1. **Promise:** Picking a situation shows its data.
+   - **Did:** Opened the page, picked "Late shift".
+   - **Saw:** The list changed. ![before](factory/runs/issue-7-before.png) ![after](factory/runs/issue-7-after.png)
+   - **Verdict:** Proven, the rows differ.
+
+2. **Promise:** Picking it twice shows other data again.
+   - **Did:** Picked "Night" after "Late shift".
+   - **Saw:** The same rows.
+   - **Verdict:** **Not proven** — the prototype never reads the world.
+
+3. **Promise:** An empty situation says so.
+   - **Saw:** Nothing.
+   - **Verdict:** unclear
+
+### Later
+
+- A small thing.
+`;
+
+test("the proof list gives each promise with verdict, why and screenshots", () => {
+  const proof = proofFor(
+    copyWith("issue-7-x.md", PROOF),
+    7,
+    (file) => `L/${file}`,
+  );
+  assert.ok(proof);
+  assert.equal(proof.promises.length, 3);
+  assert.deepEqual(proof.promises[0], {
+    promise: "Picking a situation shows its data.",
+    verdict: "proven",
+    why: "the rows differ.",
+    screenshots: [
+      { name: "before", url: "L/factory/runs/issue-7-before.png" },
+      { name: "after", url: "L/factory/runs/issue-7-after.png" },
+    ],
+  });
+  const [, second, third] = proof.promises;
+  assert.ok(second && third);
+  assert.equal(second.verdict, "not-proven");
+  assert.equal(second.why, "the prototype never reads the world.");
+  // A verdict that does not say Proven is not proven.
+  assert.equal(third.verdict, "not-proven");
+});
+
+test("no proof section, or no promise in it, is no proof list", () => {
+  assert.equal(proofFor(copyWith(null), 7), null);
+  assert.equal(
+    proofFor(copyWith("issue-7-x.md", "## Result\n\nFine."), 7),
+    null,
+  );
+  assert.equal(
+    proofFor(copyWith("issue-7-x.md", "### Proof\n\nSoon."), 7),
+    null,
+  );
+});
+
+test("a promise not proven is a line of what was not proven, with the builder's doubts", () => {
+  const copy = copyWith("issue-7-x.md", PROOF);
+  const proof = proofFor(copy, 7);
+  assert.deepEqual(notProvenInProof(proof), [
+    "Picking it twice shows other data again.: the prototype never reads the world.",
+    "An empty situation says so.: unclear",
+  ]);
+  assert.deepEqual(
+    notProvenFor(copy, 7, "### Not proven\n\n- Phone width, not opened."),
+    [...notProvenInProof(proof), "Phone width, not opened."],
+  );
+  assert.deepEqual(notProvenInProof(null), []);
+});
+
+test("every promise proven leaves nothing not proven", () => {
+  const copy = copyWith(
+    "issue-7-x.md",
+    "### Proof\n\n1. **Promise:** It works.\n   - **Verdict:** Proven.\n",
+  );
+  assert.deepEqual(notProvenFor(copy, 7, "Built it."), []);
+});
+
+test("the proof list rides on the review-ready note as a hidden mark", () => {
+  const proof = proofFor(copyWith("issue-7-x.md", PROOF), 7);
+  assert.ok(proof);
+  const body = markComment(`Built.\n\n${proofMark(proof)}`, "review-ready");
+  assert.equal(stripMarker(body), "Built.");
+  const thread = [
+    { author: "f", body, at: "2026-01-01", where: "card" as const },
+  ];
+  assert.deepEqual(proofIn(thread), proof);
+  assert.equal(proofIn([{ ...thread[0]!, body: "plain" }]), null);
+  assert.equal(
+    proofIn([
+      { ...thread[0]!, body: "x <!-- software-factory:proof %7Bnot-json -->" },
+    ]),
+    null,
   );
 });

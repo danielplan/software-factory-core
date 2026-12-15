@@ -1,4 +1,4 @@
-# The feature check passes only when the card's promise was seen
+# The feature check proves every promise of the card, one by one, or blocks
 
 Card [#623](https://github.com/danielplan/software-factory-core/issues/623).
 
@@ -6,23 +6,33 @@ Card [#623](https://github.com/danielplan/software-factory-core/issues/623).
 
 (The card's agreed plan.)
 
-- **The promise first.** check-feature writes in one line what the person must see, from "How we'll know" (else the title), before it checks.
-- **Passed only when seen.** `done` only when that was seen on screen; for a change on screen, before and after screenshots that really differ. A setup that cannot show it: make one that can, or `blocked` with the reason. Never `done` with the promise under "Not checked".
-- **Not proven shows at merge.** Anything under "Not checked" (the check) or "not tested" (the builder's PR) that touches the promise goes under a `Not proven` heading; the card in Review shows a yellow "Not proven" with the line; Merge, merge all and Sprocket's merge ask first.
-- Update the check-feature guide and its lesson.
+- **List every promise first.** The check writes the card's promises as a numbered list (each line of "How we'll know", each behaviour in "What to change", each state and edge case the plan names) before testing.
+- **Prove each one.** Per promise a block: Promise, Did, Saw (screenshot before/after that really differ, or values), Verdict (Proven / Not proven, and why). A reload, a version or an API answer is never proof.
+- **Says it plainly.** The Proof opens with "It works as intended: all N promises proven" or "Not proven: promises 2 and 5".
+- **Done only when all are proven.** One not proven: `back` (build wrong) or `blocked` (no setup can show it), never `done`; a setup that cannot show a promise is replaced by one that can, or blocks.
+- **Proof shows at merge.** The card in Review shows the proof list and a yellow mark for anything Not proven or a builder's "not tested" touching a promise; Merge (also merge all, Sprocket's) asks first.
+- Update the check-feature guide, add a lesson.
 
 ## Reach
 
-- Server: the review-ready note, the board's card view, the card panel, the merge route (and merge all), Sprocket's merge_card and look_at_card.
-- Dashboard: the board card's chip, the card panel, the Merge button (asks first), words in en/it/de.
-- Skills: check-feature (SKILL.md, journeys.md), the factory's board.md (the pull request's description), implement if it names the description.
-- Docs: a lesson, the feature pages on the board and merging, the Board gallery's hard case.
+- Server: `builder/not-proven.ts` (reads the run file's Proof and `### Not proven` sections, the builder's description), `builder/protocol.ts` (the `not-proven` and `proof` marks on the review-ready note), `builder/hand-over.ts` (writes them, no merge on green), `builder/build-line.ts` (a `done` check with a Not proven promise is stopped as blocked, except a limited check), `builder/board-work.ts` + `factory-view.ts` + `api.ts` (the board card's `notProven`), `factory-card.ts` (the panel's `notProven` and `proof`), `merge-routes.ts` (refuses without `anyway`; merge all skips), `support-board-buttons.ts` (Sprocket's `merge_card` input `anyway`), `flow-steps.ts` (the step's words).
+- Dashboard: the board card's yellow chip (`card-chip.ts`, `status-sign.tsx`), the card panel's proof list (`proof-list.tsx`, `proof-view.ts`), Merge asking first (`pull-request.tsx`), words in en/it/de.
+- Skills: check-feature (`SKILL.md`, new `proof.md`, `journeys.md`, `limited.md`), the factory's `board.md` (the description's `### Not proven`), demo; copies in `.claude/skills` and `.agents/skills`.
+- Docs: feature-check, merging, limited-feature-check pages; the lesson `prove-every-promise.md`.
+- Demo: `scripts/kobble-demo-board.ts` seeds two cards in Review (#900, #901) with a proof list, one with a promise not proven.
 
 ## Decisions
 
-- "Not proven" is a heading, `Not proven`, in the check's Result (run file) and in the builder's pull request description, like `Feature check limited`: the agent decides what touches the promise, the factory reads the section. It is kept in the card's review-ready note as a hidden mark, so the board, the panel and the merge read it from the card itself.
-- The server refuses Merge without `anyway` for a card that is Not proven, with the line; the dashboard asks first and then sends `anyway`; Sprocket's `merge_card` does the same. Merge all skips those cards and says why. Merge on green does not merge them either.
+- Two hidden marks on the review-ready note (like `until` and `held-in`): `not-proven` (the lines, drives the yellow mark and the merge ask) and `proof` (the list with screenshot links, for the panel). The note itself is where the board, the panel and the merge read it from, so nothing is stored apart.
+- A verdict that does not begin with "Proven" counts as Not proven.
+- The factory enforces the rule, not only the guide: `provenOrStop` turns a `done` check with a Not proven promise into `blocked`. A limited check is the one exception (its untried promises are the owner's to try in Review).
+- The Board gallery (X-6) holds the exploration board's cards, not the Factory page's, so it gets no hard case; the demo board's two Review cards do that job for the Factory page.
+- No migration: skills are replaced as a whole at every upgrade and nothing a company writes by hand changes. A company's next upgrade brings the new skill files.
+
+## Not seen
+
+I did not open the page in a browser this session (background commands are off, so a product I start does not outlive its command). The chip, the proof list and the Merge ask are covered by tests of their logic and by type check and lint; the feature check should look at the demo's cards #900 and #901 in Review.
 
 ## Handoff
 
-Work in progress.
+Built: server marks and reading, the guard, the merge refusal and Sprocket's `anyway`, the dashboard chip, proof list and ask, the skills, docs and lesson, the demo cards. Next: the checks, then the feature check.

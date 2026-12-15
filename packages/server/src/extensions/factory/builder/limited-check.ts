@@ -9,9 +9,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { runsFolderOf } from "./copy-products.ts";
+import { sectionAfter } from "./run-sections.ts";
 
 const HEADING = /^#{2,4}\s+Feature check limited\s*$/im;
-const ANY_HEADING = /^#{1,6}\s/m;
 
 // What the run file's limited-check section says (its reason and its list of
 // untried parts), or null when the check was not limited.
@@ -22,11 +22,8 @@ export function limitedCheckOf(copy: string, card: number): string | null {
   for (const name of readdirSync(folder).sort((a, b) => a.localeCompare(b))) {
     if (!name.startsWith(prefix) || !name.endsWith(".md")) continue;
     const text = readFileSync(join(folder, name), "utf8");
-    const start = HEADING.exec(text);
-    if (!start) continue;
-    const after = text.slice(start.index + start[0].length);
-    const end = ANY_HEADING.exec(after);
-    const section = (end ? after.slice(0, end.index) : after).trim();
+    const section = sectionAfter(text, HEADING);
+    if (section === null) continue;
     return section === "" ? "It does not say what was left." : section;
   }
   return null;

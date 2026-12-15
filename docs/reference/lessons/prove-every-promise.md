@@ -1,0 +1,47 @@
+# Lessons on proving every promise of a card
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: what went wrong when a card passed its feature check without anyone seeing what it promised, and what do we keep?
+
+- **A proxy is not the promise.** A card asked that switching the situation
+  show new data. Its check counted a reload, a rising world version and an API
+  answer as success, while its own report listed "Visible data change in the
+  frame" under "Not checked": the demo page never read the world, and the
+  before and after pictures differed only in the highlighted chip. The
+  step ended `done`, the pull request showed green, and the promise was
+  never seen. A card with no browser at all passed the same way before it.
+  Keep: the check lists every promise of the card first and proves each one
+  on screen, with the steps, what it saw (a screenshot before and after that
+  really differ) and a verdict; a reload, a version or an API answer is
+  never proof of what a person sees
+  (`check-feature/proof.md`).
+- **"Passed, but not checked" says nothing.** A report that holds the
+  card's main promise under "Not checked" and ends `done` is a pass nobody
+  can tell from a real one. Keep: the Proof opens with one plain sentence,
+  "It works as intended: all N promises proven" or "Not proven: promises 2
+  and 5", and a promise not proven never ends `done`: the build is wrong
+  (`back`) or no setup can show it (`blocked`).
+- **When the setup cannot show it, make one that can.** A prototype that
+  never reads the data cannot show data changing; picking harder does not
+  help. Keep: the check looks at what each promise needs on screen before it
+  walks anything, makes a setup that can show it (made-up data, a page that
+  reads it) or blocks, never swaps the promise for an easier one.
+- **The factory reads the proof, not the last line.** A checker's `done`
+  can be wrong, so the build line reads the run file's Proof and stops the
+  card as `blocked` when a promise says Not proven (`build-line.ts`,
+  `builder/not-proven.ts`); the limited check ([limited
+  check](../features/limited-feature-check.md)) is the one exception, as its
+  untried promises are the owner's to try. Keep: a rule that matters is
+  enforced where the work is handed on, not only written in a guide.
+- **Doubts must reach the one who merges.** A builder's "untested" or "not
+  opened in a browser" sat in the pull request's text while Review showed
+  green. Keep: what touches a promise goes under `### Not proven` in the
+  description; the proof list and those lines ride on the review-ready note,
+  so the card in Review shows a yellow mark and the proof (promise, verdict,
+  screenshot), and Merge, Merge all and Sprocket's Merge ask first
+  ([merging](../features/merging.md)).
+- **Not built, on purpose:** a verdict stored apart from the note (the note
+  already carries it with the card), and a Board gallery card for it: the
+  gallery holds the exploration board's cards, and this mark is on the
+  Factory page.
