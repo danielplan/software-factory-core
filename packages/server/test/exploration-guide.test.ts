@@ -341,9 +341,21 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
   assert.match(text, /\*\*Then propose\*\* the plan from the walk/);
 });
 
-test("Doodle draws what they'll get from the walk, and hands off only on their yes", () => {
+test("Doodle shows a few short lines of what they'll get and nothing else, and hands off only on their yes", () => {
   const text = journeys();
   assert.match(text, /ask tool, `ready`/);
-  assert.match(text, /`journeys` \(each step with what it needs\) and `settled`/);
+  assert.match(text, /at most four short lines/);
+  assert.match(text, /no journeys, needs, settled points or checks/);
+  assert.match(text, /they stay in the plan/);
+  assert.doesNotMatch(text, /`settled`|`checks`|`journeys`/);
   assert.match(text, /hand it off only on their yes/);
+});
+
+test("Doodle checks the summary against the latest decisions before showing it, and fixes a line that contradicts one", () => {
+  const text = journeys();
+  assert.match(
+    text,
+    /Before you show it, check each line against the latest decisions, in the chat and on the board/,
+  );
+  assert.match(text, /a line that contradicts one is fixed first/);
 });

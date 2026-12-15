@@ -13,21 +13,6 @@ export type AskTool = {
   ask: (asked: Asked) => string;
 };
 
-// The journeys drawn on a ready card: each with its steps and what they need.
-const journeysInput = z
-  .array(
-    z.object({
-      name: z.string().min(1),
-      steps: z.array(
-        z.object({ step: z.string().min(1), needs: z.string().optional() }),
-      ),
-    }),
-  )
-  .optional()
-  .describe(
-    "ready: the journeys you walked, each step with what it needs (shown as a drawing).",
-  );
-
 export function addAskTool(server: McpServer, on: AskTool): void {
   server.registerTool(
     "ask",
@@ -37,7 +22,8 @@ export function addAskTool(server: McpServer, on: AskTool): void {
         `answers: one question with ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps; their own words always count.`,
         "Never what a choice on the board decides.",
         `ready: when nothing open matters for the product, ${String(READY_LINES.min)} to ${String(READY_LINES.max)} lines of what they'll get, in the product's words.`,
-        "With the journeys you walked and what was settled, drawn for them.",
+        "Only the lines: the journeys, needs and settled points stay in the plan, not on the card.",
+        "Check every line against the latest decisions in the chat and on the board first; fix a line that contradicts one.",
         "It shows Hand off and Change something.",
         "Only after your readiness check passes. Refused while a choice is open.",
       ].join(" "),
@@ -67,13 +53,6 @@ export function addAskTool(server: McpServer, on: AskTool): void {
           .array(z.string().min(1))
           .optional()
           .describe("ready: what they'll get."),
-        journeys: journeysInput,
-        settled: z
-          .array(z.string().min(1))
-          .optional()
-          .describe(
-            "ready: what was settled along the way, one short point each.",
-          ),
       },
     },
     (args) => toolAnswer(() => on.ask(args)),
