@@ -14,9 +14,10 @@ import type { ExplorationWorlds } from "./worlds.ts";
 
 // What the switch on the prototype's frame offers.
 export function situationsShown(worlds: ExplorationWorlds, id: string) {
-  const { kind, names, current } = worlds.situationsOf(id);
+  const { kind, names, current, reads } = worlds.situationsOf(id);
   return {
     kind,
+    reads,
     names: names.map(({ key, name, about }) => ({ key, name, about })),
     current,
     switches: worlds.switches(id),
