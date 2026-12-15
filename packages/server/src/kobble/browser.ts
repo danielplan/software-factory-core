@@ -8,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { FACTORY_FOLDER, type Mcp } from "@software-factory/core";
@@ -55,6 +55,8 @@ export type App = { id: string; name: string; does: string };
 // The version used; npx keeps it once fetched.
 const PLAYWRIGHT_MCP = "@playwright/mcp@0.0.85";
 const READY_MS = 60_000;
+// Fetching Chromium once: about 150 MB.
+const INSTALL_MS = 10 * 60_000;
 
 // The products the factory starts with a web address: the apps a persona
 // can be sent into. None while the launcher cannot be read.
@@ -107,6 +109,8 @@ export async function appAddress(
 export async function playwrightBrowser(
   asked: BrowserWish = {},
 ): Promise<Browser> {
+  // A browser that is not there is found out now, not on the first page.
+  const choice = await usableBrowser();
   const { wish, own } = withOwnFolder(asked);
   const port = await freePort();
   // Through Node's own npx script, which Windows finds too.
@@ -116,6 +120,7 @@ export async function playwrightBrowser(
     PLAYWRIGHT_MCP,
     "--headless",
     "--isolated",
+    ...choice,
     "--port",
     String(port),
     ...browserOptions(wish),
@@ -148,6 +153,88 @@ export async function playwrightBrowser(
     );
   }
   return { url, close };
+}
+
+// Where each system keeps Google Chrome, the browser the MCP server opens
+// unless told another.
+export function chromeInstalled(
+  platform: NodeJS.Platform = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = homedir(),
+  exists: (file: string) => boolean = existsSync,
+): boolean {
+  const mac = "Google Chrome.app/Contents/MacOS/Google Chrome";
+  const windows = join("Google", "Chrome", "Application", "chrome.exe");
+  const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA];
+  const places: Record<string, string[]> = {
+    darwin: [join("/Applications", mac), join(home, "Applications", mac)],
+    win32: roots.flatMap((root) => (root ? [join(root, windows)] : [])),
+  };
+  const found = places[platform] ?? ["/opt/google/chrome/chrome"];
+  return found.some(exists);
+}
+
+// Chromium, Playwright's own build of it, fetched once and kept in its
+// cache: needs no administrator rights, unlike installing Chrome.
+let chromiumInstalled: Promise<void> | null = null;
+
+function installChromium(): Promise<void> {
+  chromiumInstalled ??= fetchChromium().catch((error: unknown) => {
+    chromiumInstalled = null;
+    throw error;
+  });
+  return chromiumInstalled;
+}
+
+function fetchChromium(): Promise<void> {
+  const { file, args } = resolveCommand([
+    NPX,
+    "--yes",
+    PLAYWRIGHT_MCP,
+    "install-browser",
+    "chromium",
+  ]);
+  return new Promise((done, fail) => {
+    const child = spawn(file, args, {
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+      timeout: INSTALL_MS,
+    });
+    let said = "";
+    const keep = (chunk: Buffer) => {
+      said = (said + chunk.toString()).slice(-600);
+    };
+    child.stdout.on("data", keep);
+    child.stderr.on("data", keep);
+    child.once("error", fail);
+    child.once("exit", (code) => {
+      if (code === 0) done();
+      else
+        fail(new Error(said.trim() || `it stopped with code ${String(code)}`));
+    });
+  });
+}
+
+// The options that give a browser that is there. Google Chrome when the
+// computer has it, as before; otherwise Chromium, installed here first. Told
+// plainly when that fails, with the command to run, never found out on the
+// first page the agent opens, when it falls back to the shell and carries on
+// without a picture (#606).
+export async function usableBrowser(
+  from: { chrome: () => boolean; install: () => Promise<void> } = {
+    chrome: () => chromeInstalled(),
+    install: installChromium,
+  },
+): Promise<string[]> {
+  if (from.chrome()) return [];
+  try {
+    await from.install();
+  } catch (error) {
+    throw new TestProblem(
+      `Tests need a browser, and this computer has no Chrome. Installing Chromium for them failed: ${error instanceof Error ? error.message : String(error)}. Install it by hand with: npx ${PLAYWRIGHT_MCP} install-browser chromium`,
+    );
+  }
+  return ["--browser", "chromium"];
 }
 
 // A browser asked for without a folder (Doodle's, in an exploration) gets

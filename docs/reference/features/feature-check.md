@@ -26,12 +26,9 @@ clicked through to the end.
   picture, as the factory starts only the copy) and in the copy. A change nobody meant is a finding.
 - Time follows the number of journeys. A product that will not start after a
   second try is "couldn't test".
-- Each turn gets a browser of its own. When it does not start, the factory
-  tries once more (`turnBrowser` in `builder/copy-products.ts`); when it
-  still does not, the card's activity says why, and the prompt says:
-  no screenshots this turn, describe what you saw in words, build no
-  screenshot tool, and say in the Result that screenshots are missing
-  because the browser did not start.
+- Each turn gets a browser of its own, made sure of before it starts. One
+  that is missing blocks the check instead of letting it pass unseen:
+  [the check's browser](feature-check-browser.md).
 - With a prototype it compares against the agreed variant; without one,
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".

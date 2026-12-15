@@ -55,11 +55,13 @@ export type LineTools = {
   available: Available;
   shell?: Shell;
   onActivity: (line: string) => void;
-  // An agent's turn on the card's branch, in the job's conversation.
+  // An agent's turn on the card's branch, in the job's conversation; one
+  // that `needs` a browser is not run without it, and answers blocked.
   agent: (
     prompt: string,
     conversation: Conversation,
     clashes?: string[],
+    needs?: { browser: boolean },
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
   // A long step goes on in its next session (the second, the third).

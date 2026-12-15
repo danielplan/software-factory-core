@@ -11,22 +11,9 @@
 // It never takes a card's branch from a copy that is not the factory's: a
 // person works on that card by hand.
 
-import {
-  type Available,
-  catchUpFlow,
-  type Claude,
-  type FlowLine,
-  type KobbleSignal,
-} from "@software-factory/core";
+import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
-import type { NewSignal } from "../../../plugs/signals.ts";
-
-import {
-  type Browser,
-  type BrowserWish,
-  browserMcp,
-} from "../../../kobble/browser.ts";
-import type { Cards } from "../../../cards/cards.ts";
+import { browserMcp } from "../../../kobble/browser.ts";
 import { copyName } from "./branches.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
@@ -35,66 +22,26 @@ import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
 import { whyFailed } from "./why-failed.ts";
-import type { CodeHost } from "../../../code-host.ts";
-import { changedFiles, type Shell } from "./checks.ts";
+import { changedFiles } from "./checks.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
-import { turnBrowser, withScreenshots } from "./copy-products.ts";
+import {
+  browserMissing,
+  turnBrowser,
+  withScreenshots,
+} from "./copy-products.ts";
 import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
 import { markComment, type Note } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
+import type { JobsOptions, ReadCopy } from "./jobs-options.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
 
-export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
-export type { BuildCopy } from "./turn.ts";
+export type { JobsOptions } from "./jobs-options.ts";
 export { copyName } from "./branches.ts";
-
-export type JobsOptions = {
-  cards: Cards;
-  // Where the code lives: branches and pull requests go there.
-  codeHost: CodeHost;
-  claude: Claude;
-  available: Available;
-  // The working copies of each lane; place 1 is "chat" and "build", the
-  // others "chat-2", "build-2" … (cards at once, each in a copy of its own).
-  copies: {
-    chat: (place: number) => Promise<ReadCopy>;
-    build: (place: number) => Promise<BuildCopy>;
-  };
-  shell?: Shell;
-  timeLimitMs?: number;
-  // The builder's model, read for each job; none: the factory's own.
-  model?: () => string | undefined;
-  // Whether the team chose merge on green, read for each pull request;
-  // none: it waits for review.
-  mergeOnGreen?: () => boolean;
-  // Signals' report, when it is installed (merge on green's failures).
-  signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
-  // The build line the card walks, read for each job: the installed
-  // extensions' line, or a team's line its labels choose (lines.ts); none:
-  // Factory's own.
-  flow?: (labels: string[]) => FlowLine | null;
-  // A browser of its own for each turn, headless and without a saved
-  // profile (Playwright's), to look at what it built, saving its
-  // screenshots in the card's copy; without one it gets none, never the
-  // person's own browser.
-  browser?: (wish?: BrowserWish) => Promise<Browser>;
-  // The file each job's run is kept in, step by step (build-runs.ts).
-  runs?: string;
-  now?: () => Date;
-  // This factory's name (claim.ts), written in its starts.
-  builder?: string;
-  // This computer's name, shown on the cards it builds (the status the
-  // builder keeps on a card, status-keeper.ts); none: "This computer".
-  computer?: () => string;
-  // How a wait is made (the start's settling, the tries again when GitHub
-  // fails for a moment); none: a real one. Tests give theirs.
-  wait?: (ms: number) => Promise<void>;
-};
 
 // Where one job works: its lane's copy, and how many cards there are at once.
 type Place = {
@@ -210,8 +157,12 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes) =>
-        this.agent(card, at, prompt, onActivity, { conversation, clashes }),
+      agent: (prompt, conversation, clashes, needs) =>
+        this.agent(card, at, prompt, onActivity, {
+          conversation,
+          clashes,
+          needsBrowser: needs?.browser ?? false,
+        }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
         this.status.session(card.number, n, of);
@@ -344,10 +295,17 @@ export class Jobs {
     at: Place,
     prompt: string,
     onActivity: (line: string) => void,
-    line?: { conversation: Conversation; clashes: string[] | undefined },
+    line?: {
+      conversation: Conversation;
+      clashes: string[] | undefined;
+      needsBrowser?: boolean;
+    },
   ) {
     const copy = await at.build();
     const opened = await turnBrowser(this.options, copy.path, onActivity);
+    // A turn that must look at a page does not run without one (#606).
+    const missing = browserMissing(opened, line?.needsBrowser ?? false);
+    if (missing) return missing;
     const { available } = this.options;
     const told = await withMissingSettings(prompt, copy.path, available);
     // Paused meanwhile: the session ends now, and the turn commits what it
