@@ -70,8 +70,8 @@ restart: both are gone.
    Steps: added `prototype.situationz` and `colour` to the demo project's
    `factory.json`, ran `software-factory` on it. Happened: it printed one
    `Warning: factory.json has "prototype.situationz", which this Kobble does
-   not know, so it does nothing. Upgrade Kobble (software-factory upgrade), or
-   check the spelling.` per name, then started normally (no error, not stopped).
+not know, so it does nothing. Upgrade Kobble (software-factory upgrade), or
+check the spelling.` per name, then started normally (no error, not stopped).
 2. **A person wants to see it on the page.** Steps: opened Home with the
    server's state saying two unknown settings. Happened: an amber notice above
    Home, "This Kobble does not know 2 settings in factory.json:
@@ -107,3 +107,16 @@ Nothing needed.
   `<button>` (the Sprocket face button inside the "Ask anything" button).
 - A running factory does not re-read `factory.json`; the warning appears at the
   next start (as for the other settings).
+
+## Knowledge base
+
+Reference page `docs/reference/factory-json.md` (written with the build); the
+design values say how a warning looks (amber `ProblemBox`); a new lessons page,
+`lessons/checking-the-core.md`, holds what this run learnt about running the
+core's checks. Uncertain: the 'few minutes' for the server tests is a guess
+from one run.
+
+## Later
+
+Nothing for the factory core beyond this card: these lessons are about the
+core itself.

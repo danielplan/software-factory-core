@@ -43,7 +43,11 @@ Text, from the strongest: `--foreground`, `--foreground-2`,
 | `--understand`, `--explore`, `--build`       | #e64f86, #e9a23b, #3156d8                   | the icons of Signals, Explorations, and Factory and Releases       |
 | `--persona-1` … `--persona-5`                | #fde7ef, #fff3df, #e9eeff, #e3f6f2, #f1ecff | each persona's soft colour, in order                               |
 | `--fresh`                                    | #e64f86                                     | the outline of something new                                       |
-| `--success`, `--warning`, `--destructive`    | #12a594, #e9a23b, #d9534f                   | seen scenes and lights; starting; problems                         |
+| `--success`, `--warning`, `--destructive`    | #12a594, #e9a23b, #d9534f                   | seen scenes and lights; starting, warnings; problems               |
+
+A problem is a soft red card, a warning (something that works but may not
+as meant, such as a setting Kobble does not know) a soft `--warning` one
+with a triangle: `ProblemBox`, with `warning`.
 
 States, each a background and its text: new (`--open`), solved, a story
 that didn't hold (`--wrong`), and the warm pair for an idea's ticket on

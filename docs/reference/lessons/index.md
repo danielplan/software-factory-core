@@ -14,6 +14,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
+- [Checking the core](checking-the-core.md): what `npm run verify` does not
+  check here, running the tests by package, the example company's test, lint limits.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
