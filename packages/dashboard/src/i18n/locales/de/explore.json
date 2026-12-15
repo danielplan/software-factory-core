@@ -39,6 +39,8 @@
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
   "handedToast": "Karte #{{number}} ist in To do",
+  "handedToastBuilding": "Karte #{{number}} ist schon in Arbeit; sie blieb, wie sie ist",
+  "handedToastSeen": "Übergeben als Karte #{{number}}",
   "handedToastLink": "Karte ansehen",
   "handedOffAs": "Übergeben als #{{number}}",
   "where": {

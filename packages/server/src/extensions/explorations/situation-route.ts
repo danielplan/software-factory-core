@@ -12,6 +12,16 @@ import type { PrototypeKeeper } from "./keeper.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 
+// What the switch on the prototype's frame offers.
+export function situationsShown(worlds: ExplorationWorlds, id: string) {
+  const { kind, names, current } = worlds.situationsOf(id);
+  return {
+    kind,
+    names: names.map(({ key, name, about }) => ({ key, name, about })),
+    current,
+  };
+}
+
 type Button = (act: (body: unknown) => unknown) => Route;
 
 export function situationRoutes(

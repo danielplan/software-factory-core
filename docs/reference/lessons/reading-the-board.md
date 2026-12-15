@@ -48,3 +48,14 @@
   unfinished cards) and leave out issues an exploration is linked to; never
   give Sieve the Backlog's issues as "open cards", or a signal is matched to
   its own issue (card 469, same run).
+- **A record kept only by the run that makes it drifts from the board.** An
+  exploration was marked handed off only at the end of its own hand-off run,
+  so cards a person moved to To do (or `gh project item-edit`) left it
+  "unfinished" and its Hand off again would rewrite a card the builder had.
+  Keep: a record that follows cards looks at the board when it is read
+  (`hand-off-seen.ts`), not while its own run works, and never on a board
+  that failed to read; a write that would change a card first asks where it is
+  and leaves one the builder has alone (card 458).
+- **Words that name where a card is go stale.** A toast said "in To do" for a
+  card In progress. Keep: say a stage only where the answer carries it; where
+  the page merely saw the change, use words that name none.
