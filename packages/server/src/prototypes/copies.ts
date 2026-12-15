@@ -115,7 +115,7 @@ function envOf(project: string, branch: string, folder: string) {
 // git's list of worktrees (its branch stays, on this computer and on
 // origin), then the idea's folder with what the project's commands left
 // beside them (a demo project, say). A copy with changes its branch does not
-// hold yet is never removed (decision 0052): it stays, with the idea's
+// hold yet is never removed (decision 0091): it stays, with the idea's
 // folder, and its folder is named in what comes back.
 export async function removeIdeaCopies(
   project: string,

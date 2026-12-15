@@ -1,17 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
 import { cardUpdater } from "../src/extensions/explorations/card-update.ts";
 import { EMPTY_CARD, writeLines } from "../src/extensions/explorations/card.ts";
-import { versionCopy } from "../src/prototypes/copies.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { inGit } from "./git-project.ts";
 import { standIn } from "./pretend-claude.ts";
-import { builds, made, prototypesOf, SERVER } from "./prototype-helpers.ts";
+import { builds, prototypesOf, SERVER } from "./prototype-helpers.ts";
 
 // Doodle writes the card from the whole conversation and the prototype as it
 // is now, at every hand-off and in a turn that changed the prototype.

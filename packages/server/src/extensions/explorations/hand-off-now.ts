@@ -61,7 +61,7 @@ export function handOffRunner(
       // First everything the prototypes hold is kept on their branches, then
       // Doodle writes the card from the whole conversation and the prototypes
       // as they are now, and only then is the hand-off written. Every time,
-      // not only when something looks stale (decision 0052).
+      // not only when something looks stale (decision 0091).
       await broughtUpToDate(id, {
         keep: (one) => on.prototypes.keepAll(one),
         hasCard: (one) => hasCard(options.store().card(one)),

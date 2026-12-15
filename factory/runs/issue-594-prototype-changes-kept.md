@@ -27,3 +27,21 @@ Card: https://github.com/danielplan/software-factory-core/issues/594
 - `Makers.finish` now answers the keys of the prototypes kept.
 - `finishTurn` users: `ExplorationPrototypes.finish` (every turn's end, and
   `pickUpCutOff` after a restart).
+
+## Done
+
+- Steps 1–5 are built and tested (`prototype-changes-kept`,
+  `card-follows-prototype`, `card-update`, `copy-uncommitted` tests pass; the
+  prototype and exploration tests around them pass: 245 of 246).
+- Docs: decision 0091, the explorations and prototype-versions feature pages,
+  the coach guide (`exploration-coach.md`) and `card-update.md`.
+- Lint's `max-lines` made two moves: `start-plan.ts` (what a start is about,
+  out of `ExplorationPrototypes.start`) and `followsTurn` in `card-update.ts`.
+
+## Traps
+
+- `explorations.test.ts` "people agree, choose, add pictures and remove their
+  own" fails on main too (X-7 instead of X-6): not this card's.
+- `npm run check:borders:server` has 5 violations in `environment/` on main
+  too: not this card's.
+- Decision numbers: the code once cited 0052 (Sieve) for this; it is 0091.

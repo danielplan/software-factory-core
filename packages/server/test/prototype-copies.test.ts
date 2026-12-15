@@ -18,7 +18,7 @@ import { inGit } from "./git-project.ts";
 // An exploration's copies go once it is handed off or dropped; its branches
 // stay.
 
-test("an exploration's copies and what was left beside them are removed; its branch stays", () => {
+test("an exploration's copies and what was left beside them are removed; its branch stays", async () => {
   const project = join(mkdtempSync(join(tmpdir(), "copies-")), "shop");
   mkdirSync(project);
   writeFileSync(join(project, "README.md"), "Shop\n");
@@ -28,13 +28,13 @@ test("an exploration's copies and what was left beside them are removed; its bra
   const copy = join(homeOf(project), "X-1", "a");
   git("worktree", "add", "--quiet", "-b", "proto/X-1-a", copy, "main");
   mkdirSync(join(homeOf(project), "X-1", "a-demo"));
-  removeIdeaCopies(project, "X-1");
+  await removeIdeaCopies(project, "X-1");
   assert.equal(existsSync(join(homeOf(project), "X-1")), false);
   assert.match(git("branch", "--list", "proto/X-1-a"), /proto\/X-1-a/);
   assert.doesNotMatch(git("worktree", "list"), /X-1/);
   // Nothing there, or a name that is not one: nothing happens.
-  removeIdeaCopies(project, "X-2");
-  removeIdeaCopies(project, "../shop");
+  await removeIdeaCopies(project, "X-2");
+  await removeIdeaCopies(project, "../shop");
   assert.ok(existsSync(project));
 });
 

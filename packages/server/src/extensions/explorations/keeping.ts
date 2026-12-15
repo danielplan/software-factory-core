@@ -1,5 +1,5 @@
 // Keeping what is in a prototype's copy on the prototype's branch (decision
-// 0052): Doodle changes the files of a copy in any turn, whether or not it
+// 0091): Doodle changes the files of a copy in any turn, whether or not it
 // asked for the prototype again, so a turn's end looks at every copy of the
 // exploration, and a hand-off keeps what is left before the copies go. The
 // copy is only a place to work in; the branch is where the work is.

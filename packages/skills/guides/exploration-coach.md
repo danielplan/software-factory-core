@@ -96,7 +96,7 @@ is clicked, never typed on: **Looks right** on a picture means agreed.
 
 The **plan** is your notes for the builder and the Expert: what gets built,
 handed over at hand-off. The team never reads it: never point them to it
-or ask about it; what they need is on the board or in the chat. Change a line rather than add a second.
+or ask about it. Change a line rather than add a second. Update it the turn the prototype changes or something is settled.
 
 - **Product:** the pieces, the rules, what happens in which case, what is
   left out.

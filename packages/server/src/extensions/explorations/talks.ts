@@ -39,7 +39,7 @@ import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTool } from "./prototype-acts.ts";
-import { type CardUpdate, cardUpdater } from "./card-update.ts";
+import { followsTurn } from "./card-update.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -77,11 +77,8 @@ export class ExplorationTalks {
   readonly window = new InWindow();
   // The kobold's browser in each exploration (doodle-browser.ts).
   private readonly browsers: DoodleBrowsers;
-  // Writes the card again from the conversation and the prototypes.
-  private readonly updateCard: CardUpdate;
   constructor(options: TalksOptions) {
     this.options = options;
-    this.updateCard = cardUpdater(options);
     this.browsers = new DoodleBrowsers(options.browser);
     this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
     this.expert = new ExpertInChat({
@@ -274,16 +271,14 @@ export class ExplorationTalks {
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
     const cardBefore = JSON.stringify(store.card(id));
-    const making = this.maker?.making(id) ?? [];
-    const notStarting = this.maker?.notStarting?.(id) ?? [];
     const prompt = turnPrompt(
       store,
       id,
       said,
       { did: news.words, expert },
       {
-        making,
-        notStarting,
+        making: this.maker?.making(id) ?? [],
+        notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ...(spokenIn ? { spokenIn } : {}),
       },
@@ -327,14 +322,8 @@ export class ExplorationTalks {
       said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
       problem: talk.problem,
     });
-    if (
-      (kept?.length ?? 0) > 0 &&
-      JSON.stringify(this.options.store().card(id)) === cardBefore
-    ) {
-      // Never thrown at the turn: the hand-off writes the card again.
-      await this.updateCard(id).catch(() => undefined);
+    if (await followsTurn(this.options, id, { kept, cardBefore }))
       this.options.onChange();
-    }
     this.does.prototypeDone(id, null, false);
     this.asking.turnEnded(id, answered);
   }

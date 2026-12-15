@@ -15,7 +15,7 @@ import {
   type Factory,
 } from "./prototype-helpers.ts";
 
-// Every prototype change is kept on the prototype's branch (decision 0052):
+// Every prototype change is kept on the prototype's branch (decision 0091):
 // Doodle's turn ends with whatever is in the copy committed and pushed, also
 // when the turn changed the copy without starting the prototype again, and
 // a hand-off keeps what is left before the copy goes.
@@ -83,7 +83,7 @@ test("a turn that changes the prototype's copy without starting it leaves a push
       const versions = made(factory, "A").history ?? [];
       assert.equal(versions.length, 2);
       assert.equal(versions[1]?.commit, after);
-      assert.match(versions[1]?.what ?? "", /Smaller buttons/);
+      assert.match(versions[1].what, /Smaller buttons/);
       // A turn that changed nothing keeps nothing.
       assert.deepEqual(
         await prototypes.finish(x1, { said: "Hello.", problem: null }),

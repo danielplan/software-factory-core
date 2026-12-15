@@ -32,6 +32,8 @@
   (`lane-words.ts`).
 - A variant chosen and a version gone back to are in the usage log
   (`variant-chosen`, `version-restored`).
+- **Every change is kept on the branch, every turn**
+  ([kept changes](prototype-changes-kept.md)).
 - The branch is pushed to origin once committed, so a teammate's computer
   opens it too; when it cannot be, the board says it is only on this
   computer. **Open** runs it with the product's prototype command, beside

@@ -49,6 +49,20 @@ const answerSchema = z.object({
 
 export type CardUpdate = (id: string) => Promise<void>;
 
+// After a turn: the card is written again when the turn kept prototype
+// changes and Doodle did not write the card in it. Never thrown at the turn
+// (the hand-off writes the card again); true when the card was written.
+export async function followsTurn(
+  on: { claude: Claude; project: string; store: () => KobbleStore },
+  id: string,
+  turn: { kept: readonly string[] | undefined; cardBefore: string },
+): Promise<boolean> {
+  if ((turn.kept?.length ?? 0) === 0) return false;
+  if (JSON.stringify(on.store().card(id)) !== turn.cardBefore) return false;
+  await cardUpdater(on)(id).catch(() => undefined);
+  return true;
+}
+
 export function cardUpdater(options: {
   claude: Claude;
   project: string;
@@ -106,8 +120,10 @@ export function cardUpdater(options: {
 
 // The card with the answer's lines written; null when it is no answer.
 function applied(card: PlanCard, text: string): PlanCard | null {
-  const json = /\{[\s\S]*\}/.exec(text)?.[0];
-  if (!json) return null;
+  const first = text.indexOf("{");
+  const last = text.lastIndexOf("}");
+  if (first < 0 || last < first) return null;
+  const json = text.slice(first, last + 1);
   try {
     const answer = answerSchema.parse(JSON.parse(json));
     let next = card;
