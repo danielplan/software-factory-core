@@ -54,7 +54,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   cross parts in the real environment, with only the AI and GitHub faked.
 - [Building Kobble's page](building-the-page.md): a library's package in
   backticks, toasts for what ends a screen, address parameters, state that
-  follows the address.
+  follows the address, a switch on the board's reading, lint's shape of a
+  hook, mocking the board for hard states.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page (a running factory keeps the one it started
   with), starting it for a look, what the demo lacks.

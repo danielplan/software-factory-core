@@ -141,3 +141,15 @@ Console: two errors on every page, both from the Sprocket dock at the foot ("a b
 - `/build?card=44` (the link Home's "Open" uses) does not open the panel; the same on main.
 - A card's "Now: Step: Take the card" reads the server's step line, which can lag behind the trace (the trace was already at step 10). Server side, outside this card.
 - The box above the board sends "**b**: Green" while a stuck card sends the answer text only; the same on main.
+
+## Learnings
+
+Written to `docs/reference/lessons/building-the-page.md` (a switch on the board's
+reading, lint's shape of a hook, splitting a panel, mocking the board for hard
+states, the Board gallery is the explorations board, a full index, prettier on a
+whole package, the shell can look at the page) and its index entry.
+
+Later: suggestion for the factory core, without a company's words: a demo
+environment's controls (the builder switch) act for real, so a check that drives
+them through the browser must mock or undo them; a stand-in board could also hold
+a card in each special state so the hard states need no mock.
