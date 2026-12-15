@@ -6,7 +6,15 @@
 
 ## What it does
 
-Before a hand-off Doodle shows one card in the chat, the question box's
+Before a hand-off Doodle first runs a **readiness check** on the plan: every
+journey step is covered in UI/UX and in Tech, every Tech line names a real
+tool, and no Expert point is open. A gap is asked in the chat, and only a plan
+that passes gets what follows. How it walks a feature's journeys, digs at each
+step and plans an Install offer for a missing tool is in
+[decision 0092](../../decisions/0092-doodle-walks-the-journeys-and-checks-before-hand-off.md)
+(a guide, no code; tried by hand, not by a test).
+
+Then Doodle shows one card in the chat, the question box's
 **ready** kind
 ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
 
@@ -39,7 +47,8 @@ and picks marked as shaping; they show as they were, answered ones folded.
 `packages/server/src/extensions/explorations/` (`asks.ts`, `ask-tool.ts`,
 `actions.ts`), the chat card in
 `packages/dashboard/src/extensions/explorations/ask-widget.tsx`, its words in
-`chat.json`. Doodle's guide is `exploration-coach.md`.
+`chat.json`. Doodle's guides are `exploration-coach.md` and
+`exploration-journeys.md`.
 
 ## What was checked
 

@@ -283,3 +283,58 @@ test("the builder's guides take a prototype's states as the full list and expect
   ).replace(/\s+/g, " ");
   assert.match(check, /every state the prototype lists, by its `\?state=`/);
 });
+
+// Card #609: Doodle walks a feature through as journeys, digs from each step,
+// plans an Install offer for a missing tool, and checks the plan is ready
+// before the summary of what the team gets. It lives in a guide of its own
+// (exploration-journeys.md), read at every turn with the main one, which may
+// not grow.
+
+const journeys = () => guide("exploration-journeys.md").replace(/\s+/g, " ");
+
+test("Doodle reads the journeys guide at every turn, beside the main one", async () => {
+  const { doodleGuides } =
+    await import("../src/extensions/explorations/turn-prompt.ts");
+  assert.ok(doodleGuides().includes(guide("exploration-journeys.md")));
+  const words = guide("exploration-journeys.md")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  assert.ok(words < 400, `${String(words)} words`);
+});
+
+test("Doodle walks the feature as journeys on today's install, one step at a time, with a red card per problem", () => {
+  const text = journeys();
+  assert.match(text, /\*\*Walk the journeys\.\*\*/);
+  assert.match(
+    text,
+    /Draw the feature on the board as journeys: each step as a real person on today's install, with what it needs under it \(tools, models, data, permissions\)/,
+  );
+  assert.match(text, /from both sides: UI\/UX .* and Tech/);
+  assert.match(text, /lead one step at a time and dig from the step itself/);
+  assert.match(text, /not from a fixed list/);
+  assert.match(
+    text,
+    /what if it isn't \(an install made before this, a missing tool or model, no data, a small computer\)/,
+  );
+  assert.match(text, /a red card beside its step on the board/);
+  assert.match(text, /the team taps what to do with it/);
+});
+
+test("Doodle plans an Install offer, with the steps by hand as the fallback, when a needed tool is missing on an existing install", () => {
+  assert.match(
+    journeys(),
+    /missing on an existing install, plan an \*\*Install\*\* offer \(the factory's setup installable\) instead of only an error, with the steps to fix it by hand listed when the install fails/,
+  );
+});
+
+test("Doodle runs a readiness check before the hand-off summary, also when Hand off is clicked, then proposes the plan", () => {
+  const text = journeys();
+  assert.match(
+    text,
+    /\*\*Readiness check\.\*\* Before you say what they'll get, check the plan: every journey step is covered in UI\/UX and in Tech, every Tech line names a real tool \(never "an established service"\), and no Expert point is open/,
+  );
+  assert.match(text, /Clicking Hand off runs it first/);
+  assert.match(text, /A gap is asked in the chat/);
+  assert.match(text, /only a plan that passes gets the summary/);
+  assert.match(text, /\*\*Then propose\*\* the plan from the walk/);
+});
