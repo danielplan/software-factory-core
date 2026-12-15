@@ -51,6 +51,18 @@ and the plugs, never another extension; the **app** puts them together. Both
 halves of Kobble, the server and the page, are laid out this way: see
 [one layout for both halves](one-layout-for-both-halves.md).
 
+## Several projects
+
+One Kobble serves every project on a computer's list: a **hub**
+(`packages/server/src/app/hub/`) answers the one page and the picker, and
+starts each project's factory, the same one an embedding app starts
+(`startFactory`), in the same process on a port only the hub reaches. A
+request names its project and is passed on unchanged, so each factory reads
+and writes only its own folder. What is set once for the computer (the AI
+models, the language …) lives in Kobble's home folder, not in a project
+([projects](../reference/features/projects.md),
+[decision 0089](../decisions/0089-one-kobble-serves-several-projects.md)).
+
 ## What an extension can bring
 
 An extension says what it **brings** (pages, Home blocks, kobolds, stages),

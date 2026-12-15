@@ -49,12 +49,50 @@ Checks, at the cheapest level:
 
 ## Done
 
-(nothing yet)
+- Core: the list of projects (`packages/core/src/projects/`), general
+  settings (`general: true` groups read and saved in Kobble's home folder;
+  `adoptGeneralSettings` takes a project's old choice over once). Tests:
+  `projects.test.ts`, `general-settings.test.ts`, the model, keeper and
+  usage-log tests moved to the general home.
+- Server: the hub (`packages/server/src/app/hub/`), `software-factory` starts
+  it (`--headless` still one project alone), `runningParts` on
+  `StartedFactory`, restart as a whole with `SOFTWARE_FACTORY_RESUME_PROJECTS`.
+  Tests: `hub.test.ts` (11).
+- Page: the picker, Add project (folder list or GitHub link), the gate for
+  no project / stopped project, every request naming the project
+  (`src/api/project.ts`), words in en/it/de, `project-address.test.ts`.
+- Demo Kobble (`scripts/kobble-demo-server.mjs`) has three projects in a home
+  folder of its own.
+- Docs: `docs/reference/features/projects.md`, decision 0089, blueprints,
+  README, factory-folder, settings pages.
+- Screenshots: `factory/runs/issue-572-*.png` (picker open, Portal, Add
+  project folder and refused link, not running, started setup).
+
+## Decisions made while building
+
+- Kobble's own routing: `?project=<id>` or `x-kobble-project`; no name means
+  the first running project (old addresses and scripts keep working).
+- Updates: each project keeps its own update session (the folder following
+  main, the Kobble pin PR); a restart is the hub's, as a whole.
+- Usage log on/off stays in `team.env` (the team's, shared by git); only its
+  folder is general. The builder's model stays in the builder group (per
+  project).
+- No migration in `migrations.ts`: nothing in a company's repository changes;
+  the first project and the general settings are made when Kobble starts.
 
 ## Handoff
 
-(nothing yet)
+Everything on the card's plan is built and checked except the full verify,
+which the factory runs.
 
 ## Later (noticed, not built)
 
-(nothing yet)
+- A phone that scans a prototype's code reaches the project's own port,
+  which only this computer reaches (the hub does not pass the phone route).
+- The signals' "fixing" set (`extensions/signals/actions.ts`) is by signal
+  id only, so two projects fixing the same id at once wait for each other.
+- The wordmark in setup still shows the folder's name, not the project's.
+- Stop is only an API button (`POST /api/projects/stop`), the picker has no
+  Stop yet.
+- `packages/server/src/extensions/factory/builder/jobs.ts` is 301 lines
+  (eslint max-lines 300) on this branch's main already.
