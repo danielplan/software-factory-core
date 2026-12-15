@@ -85,7 +85,26 @@ Checks, at the cheapest level:
 Everything on the card's plan is built and checked except the full verify,
 which the factory runs.
 
+## Refactor review
+
+Reviewed the hub (`app/hub/`), the list of projects and general settings in
+core, `bin/command.ts` and the picker, against the plan and their callers.
+The page already uses the kit's libraries (react-query, Radix popover); the
+hub's folders, proxy and badges each have one job; nothing else to split.
+Changed, no new behaviour:
+
+- `hub.ts`: the project a request names is read once; the theme case is one
+  function. A project whose factory stopped between the lookup and the theme
+  fetch rejected inside `void answer(...)` (an unhandled rejection that could
+  end the process); it now answers an empty look, like a project not running.
+- `bin/command.ts`: the project count is read once.
+
+Checked: `hub.test.ts` (10), eslint on the hub and command, `tsc --noEmit`.
+
 ## Later (noticed, not built)
+
+- `renameProject` (core, `projects.ts`) has no caller yet: the picker cannot
+  rename a project. Keep it for that, or drop it.
 
 - A phone that scans a prototype's code reaches the project's own port,
   which only this computer reaches (the hub does not pass the phone route).

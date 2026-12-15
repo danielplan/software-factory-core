@@ -91,11 +91,10 @@ async function answer(
     send(response, 403, { error: "Not here." });
     return;
   }
-  const port = portOf(context, projectAsked(incoming, url));
-  if (port === null && isTheme(url)) {
-    // A project that does not run has no look of its own yet.
-    response.writeHead(200, { "content-type": "text/css; charset=utf-8" });
-    response.end("");
+  const asked = projectAsked(incoming, url);
+  const port = portOf(context, asked);
+  if (isTheme(url)) {
+    await sendTheme(response, port, asked);
     return;
   }
   if (port === null) {
@@ -104,28 +103,44 @@ async function answer(
     });
     return;
   }
-  const asked = projectAsked(incoming, url);
-  if (isTheme(url) && asked !== null) await sendTheme(response, port, asked);
-  else passOn(incoming, response, port, url);
+  passOn(incoming, response, port, url);
 }
 
 // A project's theme, with the files it names asked for from the same
-// project (its logo's address in the stylesheet carries the project).
+// project (its logo's address in the stylesheet carries the project). A
+// project that does not run, or stops meanwhile, has no look of its own.
 async function sendTheme(
   response: ServerResponse,
-  port: number,
-  project: string,
+  port: number | null,
+  project: string | null,
 ): Promise<void> {
-  const theme = await fetch(`http://127.0.0.1:${String(port)}/theme.css`);
-  const css = (await theme.text()).replaceAll(
-    "/api/theme/file?",
-    `/api/theme/file?${PROJECT_PARAM}=${encodeURIComponent(project)}&`,
-  );
-  response.writeHead(theme.status, {
+  const theme =
+    port === null
+      ? null
+      : await fetch(`http://127.0.0.1:${String(port)}/theme.css`).catch(
+          () => null,
+        );
+  const css = await named(theme, project);
+  response.writeHead(theme?.status ?? 200, {
     "content-type": "text/css; charset=utf-8",
     "cache-control": "no-store",
   });
   response.end(css);
+}
+
+// The stylesheet's text; its files asked for from the project that is named
+// (a request naming none gets the stylesheet as the first project has it).
+async function named(
+  theme: Response | null,
+  project: string | null,
+): Promise<string> {
+  const css = (await theme?.text()) ?? "";
+  return project === null
+    ? css
+    : css.replaceAll(
+        "/api/theme/file?",
+        `/api/theme/file?${PROJECT_PARAM}=${encodeURIComponent(project)}&`,
+      );
 }
 
 function isTheme(url: URL): boolean {

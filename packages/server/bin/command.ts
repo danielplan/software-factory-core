@@ -161,8 +161,9 @@ async function startForAll(): Promise<void> {
   }
   hub = result;
   const opened = result.opening ? `, opening ${result.opening.name}` : "";
+  const count = listProjects().length;
   console.log(
-    `Kobble for ${String(listProjects().length)} project${listProjects().length === 1 ? "" : "s"}${opened}: ${result.address}`,
+    `Kobble for ${String(count)} project${count === 1 ? "" : "s"}${opened}: ${result.address}`,
   );
   const onDevices = deviceAddress(reach, result.port);
   if (onDevices)
