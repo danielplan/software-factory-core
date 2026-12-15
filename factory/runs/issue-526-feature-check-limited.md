@@ -36,3 +36,8 @@ Found: the hand-over asked `askedToMerge` twice (now once); the limited-check gu
 No split or new abstraction: `limitedCheckOf` is the only reader and stays small.
 Checks: `merge-on-green` and `limited-check` tests (10 pass), type check, lint on the changed file.
 Later: a stored "limited" field and per-part "Confirmed" buttons (see above); `builder/jobs.ts` is 301 lines against the 300 limit before this card.
+
+## Learnings recorded
+
+New lessons page `docs/reference/lessons/what-the-check-cannot-try.md` (plan early, no account made, a stale heading holds a card back) and a bullet in `size-limits.md`.
+Suggestion for the factory core: none beyond this card, which is core already.
