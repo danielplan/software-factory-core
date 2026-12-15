@@ -77,6 +77,7 @@ export async function startHub(
     routes,
     page: options.page === undefined ? PAGE : options.page,
     port: options.port ?? 4300,
+    opening,
     ...(options.reach ? { reach: options.reach } : {}),
   });
   let port: number;

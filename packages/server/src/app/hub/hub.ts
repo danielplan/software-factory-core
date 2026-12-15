@@ -13,13 +13,18 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
+import { join } from "node:path";
 
-import { listProjects } from "@software-factory/core";
+import {
+  FACTORY_FOLDER,
+  listProjects,
+  type Project,
+} from "@software-factory/core";
 
 import { readBody, type Route, send } from "../../http.ts";
 import { statusOf } from "../../refused.ts";
 import { PageFiles, sendFile } from "../page-build.ts";
-import { PAGE_HEADER } from "../presser.ts";
+import { mayPress } from "../presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -44,6 +49,10 @@ type Options = {
   page: string | null;
   port: number;
   reach?: Reach;
+  // The project the command was started in: its factory keeps the owner
+  // token that lets the owner's own assistant press the buttons. None: the
+  // first project on the list.
+  opening?: Project | null;
 };
 
 export function startHubServer(options: Options): HubServer {
@@ -78,7 +87,7 @@ async function answer(
   if (!admit(incoming, response, url, context.reach)) return;
   const own = context.routes[`${incoming.method ?? "GET"} ${url.pathname}`];
   if (own) {
-    await answerRoute(incoming, response, url, own);
+    await answerRoute(incoming, response, url, own, context);
     return;
   }
   if (!url.pathname.startsWith("/api/") && !isTheme(url)) {
@@ -162,8 +171,12 @@ async function answerRoute(
   response: ServerResponse,
   url: URL,
   route: Route,
+  context: Context,
 ): Promise<void> {
-  if (incoming.method === "POST" && incoming.headers[PAGE_HEADER] !== "1") {
+  if (
+    incoming.method === "POST" &&
+    !mayPress(incoming, url, ownerReach(context))
+  ) {
     send(response, 403, { error: "Only the factory's page may." });
     return;
   }
@@ -174,4 +187,16 @@ async function answerRoute(
     const message = error instanceof Error ? error.message : String(error);
     send(response, statusOf(error), { error: message });
   }
+}
+
+// Where the owner token is kept: the factory of the project the command was
+// started in, else of the first project on the list. A hub with no project
+// has none, so only the page may press.
+function ownerReach(context: Context): { factory: () => string } {
+  return {
+    factory: () => {
+      const project = context.opening ?? listProjects(context.home)[0];
+      return join(project?.folder ?? context.home, FACTORY_FOLDER);
+    },
+  };
 }
