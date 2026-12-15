@@ -47,13 +47,25 @@ export function AddProject({
     }
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setProblem(null);
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("projects.addTitle")}</DialogTitle>
           <DialogDescription>{t("projects.addAbout")}</DialogDescription>
         </DialogHeader>
-        <WayChoice way={way} onChange={setWay} />
+        <WayChoice
+          way={way}
+          onChange={(next) => {
+            setWay(next);
+            setProblem(null);
+          }}
+        />
         {way === "folder" ? (
           <FolderBrowser view={view} problem={unreadable} onGo={setPath} />
         ) : (

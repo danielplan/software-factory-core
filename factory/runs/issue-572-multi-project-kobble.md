@@ -115,3 +115,76 @@ Checked: `hub.test.ts` (10), eslint on the hub and command, `tsc --noEmit`.
   Stop yet.
 - `packages/server/src/extensions/factory/builder/jobs.ts` is 301 lines
   (eslint max-lines 300) on this branch's main already.
+
+## Result (check-feature)
+
+Checked once in the running demo Kobble (three projects: Acme, Portal, Notes
+stopped), against the prototype `proto/X-26-a` (a picker under the project name
+with colour, badges, "Not running" and "Add a project") and the card.
+
+### What was built, how to try it
+
+A picker under the project name lists the projects (colour tile, name, cards
+building and signals as small badges, "Start" on a stopped one, "Add project").
+Switching sends every request with `?project=<id>` (kept per tab). Add project
+takes a folder (with a folder browser and a path field) or a GitHub link.
+Try: open Kobble, click the project name, pick Portal, reload, pick Notes and
+press Start, then Add project.
+
+### Journeys
+
+1. **A person wants to switch between two running projects.** Steps: open
+   Kobble (Acme), open the picker, pick Portal, open Signals, reload.
+   Happened: the sidebar, title and counts turned to Portal (its board shows
+   4 to build, Acme 9); every request named `?project=portal`; after the
+   reload Portal was still open. ![picker](factory/runs/issue-572-check-picker.png)
+   ![Portal](factory/runs/issue-572-check-portal.png)
+2. **A person wants to open a project that is not running.** Steps: picker,
+   Notes, Start. Happened: "Notes is not running" with Start, then the setup
+   of that folder opened with Notes in the picker. The wordmark above the
+   picker shows the folder's name (known, in Later).
+   ![not running](factory/runs/issue-572-check-notes.png)
+   ![started](factory/runs/issue-572-check-notes-started.png)
+3. **A person wants to add a project from a link, wrongly.** Steps: Add
+   project, A GitHub link, type "not a link", Fetch and add. Happened: the
+   dialog stays open with "That is not a link to a GitHub repository." (409,
+   expected). ![bad link](factory/runs/issue-572-check-link-bad.png)
+4. **A person wants to add a folder.** Steps: Add project, A folder on this
+   computer, typed the path of an empty folder, Use this folder. Happened:
+   the project joined the list and its setup ("What do you want to build?")
+   opened. ![added](factory/runs/issue-572-check-added.png)
+   Problem found here: see "Fixed while checking".
+5. **In reach, not in the card: Settings, AI models.** Looked at on Acme: it
+   says "Set once on this computer: the same for every project."; the
+   builder's model stays in the builder group. Not compared with main (no
+   picture of main).
+   ![models](factory/runs/issue-572-check-models.png)
+
+Not clicked: a GitHub link that really fetches (needs the network and an
+account), the one-project state, a phone's width, the Italian and German
+words (read in the catalogue only), two tabs on two projects at once, and
+two builders running at once (covered by the hub tests, not clicked).
+
+### Fixed while checking
+
+- Add project: the red message of a refused link stayed when changing to the
+  folder tab (and when the dialog was closed and opened again), where it did
+  not belong. It is now cleared on both (`add-project.tsx`). Checked with
+  eslint, `tsc` and the hub tests; not looked at again in the browser,
+  because the demo server stopped answering (below).
+
+### Could not look at again, and noticed
+
+- **The demo server stopped answering** about 20 seconds after the folder
+  project `check-project` was added (every `/api/projects` returned 500 and
+  then the page said "The factory did not answer"; port 20099 had no
+  process). I did not see an error and could not restart it, so the cause is
+  unknown: it may be the new project's start, or the demo ending. The builder
+  or the factory's checks should try "add a folder, wait a minute, open the
+  picker" once, and check that a project's factory that fails or exits never
+  takes the hub down (`ProjectsHost`, `app/hub/`).
+- The console shows a React "button inside a button" error from Sprocket's
+  ask bar (`Face` inside a button); this branch does not touch it, so it
+  predates the card.
+- `~/.software-factory/general/settings/factory.env` exists on this computer
+  from before my tests ran; I did not create it on purpose.
