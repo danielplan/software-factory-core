@@ -8,10 +8,8 @@
 import {
   ArrowUpRight,
   CircleDashed,
-  FlaskConical,
   Hourglass,
   GitPullRequest,
-  LoaderCircle,
   MessageCircle,
 } from "lucide-react";
 import { createContext, use } from "react";
@@ -20,8 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { FactoryCard } from "@/api/client";
 import { cn } from "@/lib/utils";
 
-import { TypeChip } from "@/components/card-type";
-import { BuiltBy } from "./built-by";
+import { TYPES } from "@/components/card-type";
 import { StatusSign } from "./status-sign";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 
@@ -52,43 +49,48 @@ export function Card({
         open(card.number);
       }}
     >
+      <span className="flex w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
+        <span className="inline-flex flex-none items-center gap-1">
+          <TypeMark type={card.type ?? null} />#{card.number}
+          {card.type && !card.sign && (
+            <span className="whitespace-nowrap">· {t(`factory.types.${card.type}`)}</span>
+          )}
+        </span>
+        <StatusSign card={card} />
+      </span>
+      <span className="text-[13px] leading-[1.35] font-semibold">
+        {card.title}
+      </span>
       {building && (
         <span
           aria-hidden
-          className="absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-blue/15"
+          className="h-1 w-full overflow-hidden rounded-full bg-blue/15"
         >
-          <span className="block h-full w-2/5 bg-blue motion-safe:animate-run-light" />
+          <span className="block h-full w-2/5 rounded-full bg-blue motion-safe:animate-run-light" />
         </span>
       )}
-      <StatusSign card={card} />
-      <span className="flex w-full items-center gap-2 text-xs text-muted-foreground">
-        #{card.number}
-        {building && !card.sign && (
-          <span className="ml-auto inline-flex items-center gap-1 font-medium text-blue">
-            <LoaderCircle aria-hidden className="size-3 animate-spin" />
-            {t("factory.card.building")}
-          </span>
-        )}
-      </span>
-      <span className="text-[13px] leading-[1.35] font-medium">
-        {card.title}
-      </span>
       <Marks card={card} building={building} />
-      {(card.type ?? card.fix) && (
-        <span className="flex w-full min-w-0 flex-wrap gap-1.5">
-          <TypeChip type={card.type ?? null} />
-          {card.fix && (
-            <span className="inline-flex h-[22px] items-center rounded-md bg-type-bug/10 px-2.5 text-xs font-medium text-type-bug">
-              {t("factory.card.fix")}
-            </span>
-          )}
+      {card.fix && (
+        <span className="text-xs font-medium text-type-bug">
+          {t("factory.card.fix")}
         </span>
       )}
-      <Origin card={card} />
-      {!card.sign && <BuiltBy card={card} />}
       <PullRequest card={card} building={building} />
     </div>
   );
+}
+
+// The type as a small coloured icon beside the number.
+const TYPE_COLOUR = {
+  bug: "text-type-bug",
+  feature: "text-blue",
+  improvement: "text-[#0d7a6d]",
+} as const;
+
+function TypeMark({ type }: Readonly<{ type: "bug" | "feature" | "improvement" | null }>) {
+  const shown = TYPES.find((one) => one.id === type);
+  if (!shown) return null;
+  return <shown.Icon aria-hidden className={cn("size-3", TYPE_COLOUR[shown.id])} />;
 }
 
 // What the card is marked with: the owner's hint with the builder, a
@@ -195,26 +197,10 @@ function PullRequestLink({
       )}
     >
       <GitPullRequest aria-hidden className="size-3.5" />
-      {t("factory.panel.pullRequest")}
+      {state === "merged"
+        ? t("factory.prStates.merged")
+        : t("factory.panel.pullRequest")}
       <ArrowUpRight aria-hidden className="size-3 opacity-60" />
     </a>
-  );
-}
-
-// The exploration a card was handed off from, as one quiet line; nothing
-// when the card has its title already.
-function Origin({ card }: Readonly<{ card: FactoryCard }>) {
-  const t = useTranslation().t;
-  if (!card.from || card.from.title === card.title) return null;
-  return (
-    <span
-      title={t("factory.card.from", { title: card.from.title })}
-      className="flex w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-    >
-      <FlaskConical aria-hidden strokeWidth={2} className="size-3 flex-none" />
-      <span className="truncate">
-        {t("factory.card.fromShort", { title: card.from.title })}
-      </span>
-    </span>
   );
 }
