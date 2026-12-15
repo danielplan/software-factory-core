@@ -45,3 +45,22 @@ Card: https://github.com/danielplan/software-factory-core/issues/594
 - `npm run check:borders:server` has 5 violations in `environment/` on main
   too: not this card's.
 - Decision numbers: the code once cited 0052 (Sieve) for this; it is 0091.
+
+## Refactor review
+
+Reviewed the whole diff against main: `keeping.ts`, `finishing.ts`,
+`card-update.ts`, `hand-off-now.ts`, `prototypes.ts`, `start-plan.ts`,
+`copies.ts` and the core's `changedFiles` / `Workspace.uncommitted()`, with
+their callers (`ExplorationPrototypes.finish`, `keepAll`, `removeAll`, the
+talk's `turnOver`, `pickUpCutOff`). Nothing was changed: no behaviour is
+duplicated, the keeping has one place (`keeping.ts`) used by the turn's end
+and the hand-off, and the card writing has one place (`cardUpdater`) used by
+both the hand-off and the turn. No library covers any of it (git calls
+through the core's own `Workspace`).
+
+Later (optional, not needed now):
+- The core has two ways in to the same check: `changedFiles(folder)` (used by
+  `removeIdeaCopies`, which only has a folder) and `Workspace.uncommitted()`.
+  Both are one line apart; if a third caller appears, keep only one.
+- `explorations.md` and `exploration-coach.md` are past the size limits (they
+  did not grow); splitting them by question would help parallel work.
