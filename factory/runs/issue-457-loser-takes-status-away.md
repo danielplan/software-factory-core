@@ -93,3 +93,11 @@ Also run: claim, keep-comment and status tests (10 pass), `tsc --noEmit`
 ### Later
 
 (see the builder's notes above)
+
+## Knowledge base
+
+The feature page (`docs/reference/features/building-status.md`) was updated
+in the build. Added a lesson to `docs/reference/lessons/reading-the-board.md`:
+a factory writes to the card before it knows it won, so the loser deletes its
+own two comments, once only. Suggestion for the factory core: none (this is
+the core's own builder).
