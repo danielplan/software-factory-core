@@ -106,3 +106,38 @@ check, knip, 309 dashboard unit tests pass.
 Later (not done): `Answers` (waiting-card.tsx) and `QuickPicks` (stuck-picks.tsx)
 are two looks of one "pick sends at once" rule; if a third place needs it, share
 the sending state.
+
+## Result (feature check)
+
+Checked once in the running copy (page at 127.0.0.1:20098, demo server), by a checker that did not build it, against the card's text and drawings (the prototype only has the quiet card, and the card's words decide the rest).
+
+**What was built:** the redesigned Factory page: quiet board cards with one chip for special cases, column heads without subtitles, settings where needed, the builder as one pill, a card panel with Live / Card / Activity tabs, equal-height stuck cards and suggested answers that send on a click.
+
+**How to try it:** open Factory from the sidebar. Switch Bolt on in the pill (quick clicks), open a building card (Live tab opens first), a Review card (Card / Activity), the gear at the head of Review, and "How it builds" at the head of Building.
+
+### Journeys
+
+1. **A person wants to see the board and read it at a glance.** Steps: sidebar, Factory. Happened: plain cards show number, type icon and title only; Building cards show a blue "Building · N min" chip, a strip and "Now: …"; column heads show icon, name, count; "How it builds" at the head of Building, gear at the head of Review, Read it again beside the pill. No failed requests. ![the board](factory/runs/issue-581-check-board.png)
+2. **A person wants to switch the builder on and off, quickly.** Steps: click the switch 3 times in a row, wait 6 s. Happened: it followed every click at once, stayed on the asked position (on) and the board confirmed it; the pill read "Bolt · Building 1 card" and card #48 moved to Building. Off state: "zz", "Bolt is not working · Cards in To do wait", no banner. ![builder on](factory/runs/issue-581-check-builder-on.png)
+3. **A person wants to follow what the builder does on a card.** Steps: click the building card #48. Happened: the panel opens on Live (pulsing dot), stage line, Bolt's face with "Bolt is working on it", the dark trace with no box around it, then Pause left and "See where it is on the line" right; Activity shows the history and "See what it's doing". A card with no agent (#46 with the builder off) has only Card and Activity. ![Live tab](factory/runs/issue-581-check-live.png) ![Activity](factory/runs/issue-581-check-activity.png)
+4. **A person wants to review a card and change the Review settings.** Steps: gear at the head of Review, open #44. Happened: the menu shows "Waits for you to merge" and Merge all; the panel has Card and Activity. The demo's Review cards have no pull request, so the pull-request link, "Merged", the clash border and the foot box for a change were looked at with a made-up board (a browser-side mock of the read, nothing in the repository): the clash card showed the red border and "Clash" chip, a very long title wrapped, a card with no type showed no icon, a merged one said "Merged". ![review settings](factory/runs/issue-581-check-review-settings.png) ![hard cases](factory/runs/issue-581-check-mock-tall.png)
+5. **A person wants to answer a stuck or waiting card with a suggested answer.** Steps (answer request slowed by the mock): click a suggested answer on a stuck card; the same in the box above the board, then click the other answer while it sends. Happened: one request only, the picked option showed a spinner, the others dimmed and locked. Real stuck cards (the demo builder got stuck on #48 and #49 once it was switched on) have equal height with the action row pinned to the foot: Send and let it try again on the left, small icon buttons on the right. ![stuck](factory/runs/issue-581-check-pick-sending.png) ![box](factory/runs/issue-581-check-box-sending.png)
+6. **A person wants to use it on a phone, and open a card by a link.** Phone width (390): pill, stuck cards and board fit. ![phone](factory/runs/issue-581-check-phone.png)
+
+Console: two errors on every page, both from the Sprocket dock at the foot ("a button cannot be a descendant of a button"), in code this branch did not change.
+
+### Fixed while checking
+
+- The Paused chip showed the whole pause sentence ("Paused: Claude's usage limit · carries on by itself at …"), cut off at the card's edge; the card asks for one or two words. The chip now says "Paused" (the hover keeps the sentence). `card-chip.ts`, with a test. ![paused chips](factory/runs/issue-581-check-paused-chip.png)
+
+### Not checked
+
+- The Review card's "ask for a change" box fixed at the foot of Activity, and the pull request link in the panel: no demo card in Review has a pull request. The code was read, not clicked.
+- The panel's "needs you" answers (the third place picks send): the same component as the box above the board, which was clicked.
+- Motion (hover lift, bob, pop-in, turning gear) was not judged in still pictures.
+
+### Later
+
+- `/build?card=44` (the link Home's "Open" uses) does not open the panel; the same on main.
+- A card's "Now: Step: Take the card" reads the server's step line, which can lag behind the trace (the trace was already at step 10). Server side, outside this card.
+- The box above the board sends "**b**: Green" while a stuck card sends the answer text only; the same on main.

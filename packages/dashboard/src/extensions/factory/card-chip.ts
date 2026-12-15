@@ -47,6 +47,9 @@ function signLabel(
   minutes: number | null,
   t: TFunction,
 ): string {
+  // A pause's own line ("Paused: Claude's usage limit · carries on by itself
+  // at about 17:45") is a sentence: the chip says "Paused", the hover the rest.
+  if (state === "paused") return t("factory.sign.paused");
   if (state !== "building") return words;
   return minutes === null
     ? t("factory.chip.building")

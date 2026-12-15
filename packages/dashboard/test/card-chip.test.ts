@@ -103,3 +103,21 @@ test("a build sign comes before the card's marks", () => {
   assert.ok(chip);
   assert.equal(chip.kind, "stuck");
 });
+
+test("a paused card's chip says Paused; the reason is in the hover", () => {
+  const chip = chipOf(
+    card({
+      sign: sign({
+        state: "paused",
+        reason: "usage-limit",
+        until: "2026-12-15T16:45:00Z",
+      }),
+    }),
+    false,
+    en,
+    NOW,
+  );
+  assert.ok(chip);
+  assert.equal(chip.label, "Paused");
+  assert.match(chip.title, /Paused: /);
+});
