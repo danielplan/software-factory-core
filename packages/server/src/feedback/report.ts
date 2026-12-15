@@ -84,13 +84,17 @@ export async function report(
   version: string,
   input: ReportInput,
 ): Promise<Reported> {
-  const title = scrubbed(input.title.trim(), words).slice(0, 200);
-  const what = scrubbed(input.what.trim(), words);
-  const expected = scrubbed(input.expected.trim(), words);
-  if (!title || !what) throw new Refused("Say what Kobble did.");
-  const takenOut =
-    [title, what, expected].join("\n") !==
-    [input.title.trim(), input.what.trim(), input.expected.trim()].join("\n");
+  const said = [input.title, input.what, input.expected].map((text) =>
+    text.trim(),
+  );
+  const [cleanTitle = "", what = "", expected = ""] = said.map((text) =>
+    scrubbed(text, words),
+  );
+  if (!cleanTitle || !what) throw new Refused("Say what Kobble did.");
+  const title = cleanTitle.slice(0, 200);
+  const takenOut = [cleanTitle, what, expected].some(
+    (text, at) => text !== said[at],
+  );
   const same = similarPost(await board.posts(), title);
   if (same) {
     await board.thumb(same.number);

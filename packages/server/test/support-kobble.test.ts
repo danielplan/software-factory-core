@@ -256,3 +256,15 @@ test("the report route reads the board, then posts on the core's repository with
     rmSync(project, { recursive: true, force: true });
   }
 });
+
+test("a long title is cut, and that is not something taken out", async () => {
+  const { board, sent } = boardWith([]);
+  const done = await report(board, WORDS, "1.2.3", {
+    kind: "bug",
+    title: "A very long title ".repeat(20),
+    what: "It is long.",
+    expected: "",
+  });
+  assert.equal(sent[0]?.title.length, 200);
+  assert.equal(done.takenOut, false);
+});

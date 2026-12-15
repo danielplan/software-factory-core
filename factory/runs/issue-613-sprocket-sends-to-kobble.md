@@ -50,5 +50,10 @@ Sprocket recognises a problem as Kobble's in a real conversation.
 
 ## Refactor
 
-The shared check lives in `feedback/`, the retrospectives' `publicPost` keeps
-only what is theirs. No other change worth making.
+Reviewed the diff against its callers: the shared words check lives in
+`feedback/`, so the core imports no extension, and Retrospectives'
+`publicPost` keeps only what is its own. Sprocket reaches the sending switch
+through the page's own route, as it does for every button; no new coupling.
+One defect fixed: a title over 200 characters was cut after the check and
+then counted as "something was taken out"; the comparison is now made before
+the cut (test added). Nothing else worth changing.
