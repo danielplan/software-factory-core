@@ -155,5 +155,21 @@ test("the frame shows that a spot can be pressed: a pointer, an accent tint on h
   const doc = frameDocument('<b data-say="We go with B">B</b>');
   assert.match(doc, /\[data-say\]\{[^}]*cursor:pointer/);
   assert.match(doc, /\[data-say\]:hover\{[^}]*var\(--accent\)/);
-  assert.match(doc, /\[data-say\]\[data-said\]::before/);
+  assert.match(doc, /\[data-say\]\[data-said\]::after/);
+});
+
+test("the check of a said spot sits beside its label, in the flow, never over it", () => {
+  const doc = frameDocument('<b data-say="We go with B">B</b>');
+  const check = /\[data-say\]\[data-said\]::after\{([^}]*)\}/.exec(doc)?.[1];
+  assert.ok(check, "the check has a rule");
+  assert.doesNotMatch(check, /position:\s*absolute/);
+  assert.match(check, /margin-left/);
+  assert.doesNotMatch(doc, /\[data-said\]::before/);
+});
+
+test("a sketch that is not clickable (a way waiting for its pick) shows no pointer, hover or check on its spots", () => {
+  const doc = frameDocument('<b data-say="We go with B">B</b>', {}, false);
+  assert.doesNotMatch(doc, /\[data-say\]/);
+  assert.doesNotMatch(doc, /cursor:pointer/);
+  assert.ok(doc.includes('<b data-say="We go with B">B</b>'));
 });
