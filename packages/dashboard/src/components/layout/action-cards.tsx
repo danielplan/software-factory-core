@@ -11,8 +11,8 @@ export type Did = {
 };
 
 export const demoDid: Did[] = [
-  { kind: "signal", title: "Signal #212 made", detail: "“Export button is hidden on small screens” · Bug" },
-  { kind: "pause", title: "Card 87 paused", detail: "Builder stopped · Checkout redesign" },
+  { kind: "signal", title: "Signal #212 made", detail: "Export button hidden · Bug" },
+  { kind: "pause", title: "Card 87 paused", detail: "Checkout redesign" },
   { kind: "move", title: "Card 91 moved to To do", detail: "From Waiting · Dark mode" },
   { kind: "ask", title: "Doodle asked to explore", detail: "“Weekly digest email”" },
 ];
