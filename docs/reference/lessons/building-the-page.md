@@ -32,32 +32,6 @@
   feature page for explorations could not take the quiet hand-off's
   paragraph, so it has a page of its own and a link; see
   [size limits](size-limits.md).
-- **A row that leaves slides out from the press, not from its removal.**
-  The list refresh can drop the row before the server's answer arrives,
-  which cuts a slide that waits for it. Keep: the row's hook sets
-  "leaving" at the click (`use-thing-act.ts`), the row takes
-  `animate-thing-out` at once and goes back to `animate-thing-in` if the
-  call fails. Under reduced motion `index.css` turns every animation off, so
-  the row simply stays until the list drops it
-  ([run](../../../runs/issue-554-quicker-hand-off-on-signals.md)).
-- **One row, one acting hook.** The opened part of a Signals row made its
-  own `useThingAct`, so a press inside it did not slide the row out and the
-  pills stayed usable, so a second press could hand off twice. Keep: the row
-  creates the hook once and hands it down (`acting`)
-  ([run](../../../runs/issue-554-quicker-hand-off-on-signals.md)).
-- **A prototype's button can do less than the card says.** The agreed
-  prototype's Explore on a Hand off row only moved it to Explore first, so
-  the row never left; the card said it opens an exploration. Keep: read what
-  each prototype button calls, compare with the card's words, and say any
-  difference in the run.
-- **Bulk actions on the board's cards run one after the other.** Each hand-off
-  makes a card and rewrites Sieve's file; Hand off N calls the route once
-  per ready thing in a loop and stops at the first failure
-  (`hand-off-ready.ts`), not with `Promise.all`.
-- **New animations go to `motion.css`, not `index.css`.** `index.css` is far
-  over the size limit and may not grow; Tailwind's `@theme` block works in an
-  imported file. The shared rules are on
-  [motion and quick actions](../design-motion.md).
 - **A type check that hangs may be the machine, not the code.** With other
   copies busy (load average above 20) `tsc` ran past 8 minutes twice, then
   finished in 12 seconds alone. Run it by itself again before suspecting a

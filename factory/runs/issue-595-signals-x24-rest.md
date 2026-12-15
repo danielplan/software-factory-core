@@ -160,3 +160,22 @@ shows a number; the card says no counts on the page.
   to it later; the card says "no N new counts" about the page's totals, so it was
   left, but the owner may want it gone too.
 - Sprocket's bar has a button inside a button (console error on every page).
+
+## Knowledge base (record-learnings)
+
+- `docs/reference/design-lists.md` (new, linked from `design-system.md`): the rule for a list of sorted cards
+  (own compact cards, folding groups, grey and outlined pills, one blue
+  button, no counts, a stack for a pile of new things).
+- `docs/reference/lessons/signals-rows.md` (new, split from
+  `building-the-page.md`, which was over 1,200 words): the row lessons, plus
+  two from this run (a design chat that was never saved is not built; Hand
+  off N counts only what is ready). Listed in the lessons index.
+- Already updated by the build: `design-motion.md`, `sieve.md`,
+  `sieve-rows.md`, `signals.md`.
+
+## Later (for the factory core, written without names)
+
+- Suggestion: a design shaped over many rounds in an exploration's chat must be
+  written to the card (or saved on the prototype branch) before the card is
+  built; the chat is not in git, so a build can only use what the card quotes.
+  The cause of the unsaved rounds was handed off separately; unverified here.
