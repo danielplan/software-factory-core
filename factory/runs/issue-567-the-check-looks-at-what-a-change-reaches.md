@@ -90,4 +90,4 @@ skills and their installed copies, the rule and the docs.
   library or boundary question; the gallery has no word of a company.
 - Left: `implement/SKILL.md` lost "Explain useful milestones." to stay under the
   page limit; it said nothing the rest of the skill does not.
-Checks: gallery and environment tests, eslint, tsc.
+  Checks: gallery and environment tests, eslint, tsc.
