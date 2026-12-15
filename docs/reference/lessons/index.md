@@ -34,6 +34,10 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [What the feature check cannot try](what-the-check-cannot-try.md): say a
   needed sign-in or live AI at the plan step, never make an account, a stale
   heading holds a card back.
+- [Interviews: Whisper and Sieve's reading](interviews-and-whisper.md):
+  Whisper repeats itself on long recordings unless it gets no earlier text
+  (`-mc 0`), the guide counts the team's remarks too and copies quotes exactly,
+  the tests never run the real model.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
   code), moving parts out before adding, and a new section on a page of its own.
 - [Processes Kobble starts](leaving-nothing-running.md): a restart through a
