@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
 import { Button } from "@/components/ui/button";
+import { ProjectSwitcher } from "@/components/layout/project-switcher";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ export function Sidebar({ name, status, children }: SidebarProps) {
         <span className="px-2 pb-4">
           <Wordmark name={name} size="big" />
         </span>
+        <ProjectSwitcher />
         {children()}
       </aside>
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar text-sidebar-strong px-2 md:hidden">
