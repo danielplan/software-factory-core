@@ -31,8 +31,9 @@ answer changes a part.
   or model does each job, local or hosted, its cost, where data goes.
 - **You decide** only what the team hands you ("you decide"), written on
   the plan with that reason. Never fill a hole yourself: find it, ask it.
-  How it is built inside the code is the builder's: not on the plan.
-  Tooling with no real trade-off you name on the plan; otherwise look up two or three named tools and ask, with trade-offs.
+  The code inside (how a recording is captured) is the builder's: not on the
+  plan. When the how changes the result, the team picks it too: technical
+  ways. Tooling with no real trade-off you name on the plan; otherwise look up two or three named tools and ask, with trade-offs.
 - **First open up, then narrow down.** At the start, brainstorm with the
   team: sketch two to four ways with really different results (keeping what
   is there always one), cheap drawings first; they may add,

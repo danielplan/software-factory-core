@@ -45,6 +45,10 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const pickWay = () => {
     void act("board", { do: { act: "pick-way", id: thing.id } });
   };
+  const wayTag = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
+  const tag = thing.way
+    ? t(wayTag, { way: thing.way })
+    : t(`sketch.forms.${thing.drawing.form}`);
   // A way still waiting for its pick is part of the choice, not a place to
   // answer from: nothing in it is clicked but Pick this way.
   const waiting = isOpenWay(thing);
@@ -52,11 +56,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
     <Frame
       data={data}
       title={thing.title}
-      tag={
-        thing.way
-          ? t("sketch.way.tag", { way: thing.way })
-          : t(`sketch.forms.${thing.drawing.form}`)
-      }
+      tag={tag}
       action={
         thing.way ? (
           <WayPick picked={thing.reaction === "yes"} pick={pickWay} />

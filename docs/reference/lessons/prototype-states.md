@@ -34,7 +34,7 @@
   (`offer`), looks at each one against the everyday one, and drops a look-alike
   (`drop_state`). Keep: a new way a page can show a situation is added to
   `offered` in `situation-view.ts`, or the switch hides it
-  ([decision 0094](../../decisions/0094-a-situation-is-offered-only-when-the-page-shows-it.md),
+  ([decision 0095](../../decisions/0095-a-situation-is-offered-only-when-the-page-shows-it.md),
   [card 624](../../../factory/runs/issue-624-situation-switch-changes-the-page.md)).
 - **The state row on a demo prototype shows once something has read the
   world.** In the demo, X-1 has two prototypes and none fetches the world, so

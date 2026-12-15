@@ -37,7 +37,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/624
   `exploration-guide.test.ts`. Step words for `make_world`, `add_state`,
   `drop_state` in en/it/de.
 - Server tests updated and added for `offer`, `drop_state`, `reads`.
-- Docs: `prototype-states.md`, `prototype-start-over.md`, a lesson, decision 0094.
+- Docs: `prototype-states.md`, `prototype-start-over.md`, a lesson, decision 0095.
 
 ## Looked at in the browser
 
