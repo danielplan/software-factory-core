@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -301,4 +301,38 @@ test("merge on green: when main moved on while the card was built, it is built a
   assert.equal(card?.stage, "done");
   assert.ok(await onMain(folder, "app/HELLO.md"));
   assert.ok(await onMain(folder, "OTHER.md"));
+});
+
+test("merge on green: a feature check that could only look at part of it leaves the card in Review for the owner", async () => {
+  const { copy, folder } = await project();
+  const kept = aCard();
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    const runs = join(options.cwd, "factory", "runs");
+    mkdirSync(runs, { recursive: true });
+    writeFileSync(
+      join(runs, "issue-2-a-greeting.md"),
+      "# A greeting\n\n## Result\n\n### Feature check limited\n\nNeeds sign-in: the copy has no signed-in account.\n\nNot tried: the greeting after sign-in.\n\n### Later\n\nNothing.\n",
+    );
+    return "Added a greeting.\nSTATUS: done";
+  });
+  const host = merging(folder);
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  const card = kept.get(2);
+  assert.equal(card?.stage, "review");
+  assert.deepEqual(
+    card.comments.map((c) => readNote(c.body)),
+    ["started", "review-ready"],
+  );
+  assert.match(card.comments[1]?.body ?? "", /could only look at part/);
+  assert.match(card.comments[1]?.body ?? "", /greeting after sign-in/);
+  assert.doesNotMatch(card.comments[1]?.body ?? "", /Nothing\./);
+  assert.notEqual(host.prs.made[0]?.state, "MERGED");
+  assert.ok(!(await onMain(folder, "app/HELLO.md")));
 });

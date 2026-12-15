@@ -15,6 +15,11 @@ When the plan is for a card on the board (the `factory` skill picked it), the pe
   the goal and the journey, the screens, a section **What in the prototype is final** (and what is only a stand-in, such as made-up data or a shortcut to a screen), the parts touched and the choices with their reasons, the checks, and what is out of scope or still open.
   Name the places in the code.
 - **A plan that outgrows its card.** When the plan touches the product's core concepts (its primitives) or many parts across products, ask the person whether to split it into cards that depend on each other, or to keep it together; record the choice.
+- **Say early what the feature check cannot try.**
+  Decide whether the card's main flow needs a signed-in account or a live AI service to be tried (a change to what the product's AI assistant says is one), and compare it with the stand-ins the product declares (`standIns` in its `product.json`) and the accounts its settings make.
+  When the check would have no stand-in, write **Feature check limited: needs sign-in** (or **needs live AI**) in the plan's Testing, with the reason and what the owner will try by hand.
+  A product that has the stand-in is not limited.
+  The check never stops the run for it and never makes an account; the card waits for the owner in Review (`check-feature`).
 - **Check the board before agreeing.** Read the other cards (`card list`, `card show`): which does this plan depend on, replace or change? Propose the relations to the person and, with their yes, set them (`card depends`, `card replace`) or comment on a card the plan changes.
 - **Only the person's agreement makes it ready.** When they say they agree:
   commit the prototype on its branch ("Prototype for #<number>"), push it (`git push -u origin factory/issue-<number>`), write the plan into a file, and run `npx software-factory card agree <number> --plan-file <file> --prototype factory/issue-<number>`.
