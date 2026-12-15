@@ -20,6 +20,10 @@ clicked through to the end.
 - After every action it reads the browser's console and the failed network
   requests and looks at the screen for error text, jumps, overlaps, cut-off
   or doubled text, controls that do nothing and wrong states.
+- It looks at **what else the change reaches**: from the run file's "Reach"
+  and the diff it adds a journey for each screen in reach that the card does
+  not name, and compares a shared screen on main and in the copy. A change
+  nobody meant is a finding.
 - Time follows the number of journeys. A product that will not start after a
   second try is "couldn't test".
 - Each turn gets a browser of its own. When it does not start, the factory

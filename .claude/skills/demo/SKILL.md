@@ -10,4 +10,8 @@ This skill guides the agent's verification and delivery. Show the working result
 3. **Say what you did not check.** Never report a check as passed if it did not run.
 4. **Write the "Result" section** of the run file: what was built, how to try it, what was not checked, the commit.
 
+A product's demo data (what its prototypes and checks start from) covers the hard states its screens meet: none, one, many, long words, an old record.
+Then a check can reach each state without making data, and the same data shows a screen on main and in a copy.
+When a change adds a state or loosens a limit, add that case to the demo data in the same change.
+
 Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and implementation corrections to `implement`.

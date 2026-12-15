@@ -65,7 +65,7 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
         ]),
       ),
       {
-        exploring: ["X-1", "X-2", "X-3"],
+        exploring: ["X-1", "X-2", "X-3", "X-6"],
         done: ["X-4", "X-5"],
       },
     );
@@ -74,6 +74,16 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
     }>("/api/kobble/exploration?id=X-4");
     const kinds = done.board.things.map((thing) => thing.kind);
     assert.ok(kinds.includes("drawing") && kinds.includes("prototype"));
+    // The Board gallery opens like any exploration, with its cards.
+    const gallery = await env.read<{
+      board: { things: { kind: string }[] };
+    }>("/api/kobble/exploration?id=X-6");
+    assert.deepEqual(
+      [...new Set(gallery.board.things.map((thing) => thing.kind))].sort(
+        (a, b) => a.localeCompare(b),
+      ),
+      ["choice", "diagram", "drawing", "idea", "note", "prototype"],
+    );
 
     // Factory: a card in every stage of the board.
     const factory = await env.read<{
