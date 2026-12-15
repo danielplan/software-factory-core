@@ -110,3 +110,17 @@ Nothing.
 
 - The console shows an existing React warning ("button cannot be a
   descendant of button", Sprocket's dock on Home); not from this card.
+
+## Learnings
+
+Two lessons written in `docs/reference/lessons/running-prototypes.md`: a
+polled version cannot show a restart that keeps it (and the push that fixes
+it), and a world's times move with the clock in tests.
+
+## Later
+
+Suggestion for the factory core (already core): the kits' pretend backends
+(React web app, Expo) refresh only when the world's version changes; with the
+version counting up they now do on a switch, but a prototype whose page does
+not read the world at all (own data in code) has nothing to refresh: the
+board's frame reload covers it only for the page, not for state held in code.

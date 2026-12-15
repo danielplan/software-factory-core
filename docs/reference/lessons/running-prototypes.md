@@ -32,3 +32,13 @@
   before" and the commit was not made; check `git log` after committing. A
   page already over its limit may not grow: put a new fact on a page of its
   own and link it.
+- **A prototype that polls a version cannot see a restart that keeps it.** The
+  shared world started again at version 1, so a switch on an unchanged world
+  looked like no change and the frames kept old data. Keep: the version only
+  counts up (`ExplorationWorlds.start`), and a pick also tells the board
+  (`situations.switches`, the frames' `key`, `switch-reload.ts`) to load each
+  frame again; polling is for other devices. Every way of picking a
+  situation (the frame, Doodle's `change_world`) goes through `switchTo`, run
+  `runs/issue-571-situation-switch-shows-new-data.md`.
+- **A world's times move with the clock.** A test that starts a situation
+  twice and compares whole tables fails on `created_at`; compare row ids.
