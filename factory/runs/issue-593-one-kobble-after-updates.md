@@ -45,3 +45,17 @@ Card: https://github.com/danielplan/software-factory-core/issues/593
 - Not run: a real self-update by hand (needs a published release); the
   supervisor, restart and stop were run by the tests and by a started
   `software-factory --port` (one supervisor, one worker, SIGTERM ends both).
+
+## Refactor
+
+Reviewed the supervisor, the relay stop and both sweeps against their callers.
+Changed: `old-kobbles.ts` filtered the candidates twice (a separate exported
+`oldKobbles` repeated the filter); it now filters once. No behaviour change;
+`old-kobbles.test.ts`, `supervisor.test.ts`, type check, lint and knip pass.
+Left as is: the small `alive`/`signal` helpers are shared through
+`processes.ts`; the relay's process group stays in `github-cli.ts` (its only
+user).
+
+## Later
+
+- `jobs.ts` is one line over the lint limit on main (not from this card).

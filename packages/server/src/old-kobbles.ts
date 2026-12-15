@@ -10,12 +10,7 @@ import { execFile } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { basename } from "node:path";
 
-import {
-  itsOwn,
-  listPrograms,
-  stopPrograms,
-  type Program,
-} from "./processes.ts";
+import { itsOwn, listPrograms, stopPrograms } from "./processes.ts";
 
 // The port Kobble listens on when none is given.
 const DEFAULT_PORT = 4300;
@@ -44,24 +39,6 @@ export function portOfKobble(command: string): number | null {
     else if (!word.startsWith("--") && !isFolder(word)) return null;
   }
   return Number.isInteger(port) ? port : null;
-}
-
-// The Kobbles of this folder and port in a list, apart from `own`.
-export function oldKobbles(
-  programs: Program[],
-  port: number,
-  own: Set<number>,
-  folderOf: (pid: number) => string | null,
-  folder: string,
-): number[] {
-  return programs
-    .filter(
-      (one) =>
-        !own.has(one.pid) &&
-        portOfKobble(one.command) === port &&
-        folderOf(one.pid) === folder,
-    )
-    .map((one) => one.pid);
 }
 
 const LSOF = ["/usr/sbin/lsof", "/usr/bin/lsof"].find((path) =>
@@ -106,24 +83,20 @@ export async function stopOldKobbles(
   }
   const programs = await listPrograms();
   const own = itsOwn(programs, pid);
+  // The Kobbles of this port that are not this one's own, and the ones
+  // among them that run in this folder.
   const candidates = programs
     .filter((one) => !own.has(one.pid) && portOfKobble(one.command) === port)
     .map((one) => one.pid);
   const where = await folders(candidates);
-  const old = oldKobbles(
-    programs,
-    port,
-    own,
-    (found) => {
-      const at = where.get(found);
-      try {
-        return at ? realpathSync(at) : null;
-      } catch {
-        return null;
-      }
-    },
-    here,
-  );
+  const old = candidates.filter((found) => {
+    const at = where.get(found);
+    try {
+      return at !== undefined && realpathSync(at) === here;
+    } catch {
+      return false;
+    }
+  });
   await stopPrograms(old);
   return old.length;
 }
