@@ -89,3 +89,44 @@ Doodle in the chat to hand it off.
 Doodle itself (a live AI, no stand-in in this copy): whether it walks the
 journeys, digs, plans an Install offer and runs the check on a past feature
 (speech interviews). The card's Testing line is left to Doodle.
+
+## Owner's answer to round 1 (2026-12-15)
+
+"When handed off it should look into the plan and propose the final summary of
+the plan, maybe this could be visual?" So the card's Product line stands (Hand
+off runs the check first) and its Tech line ("only the prompt, no code") does
+not: the click has to reach Doodle. This needs code, not a few lines.
+
+## Change list (round 1, back to implementing)
+
+1. **Hand off goes through Doodle.** The top bar's **Hand off**
+   (`HandOffButton`, `exploration-page.tsx`, `press("hand-off", {})`) and the
+   wrap-up's Hand off (`wrap-up.tsx:53`) call `POST /api/kobble/explorations/hand-off`
+   (`routes.ts:310`), which runs `handOffNow` at once. Make the click send
+   Doodle a turn instead (as the "what you'll get" card does, `ask-widget.tsx`
+   ~148: `answer(["yes"], …)`): Doodle runs the readiness check from
+   `exploration-journeys.md` on the plan, asks any gap in the chat, and only a
+   plan that passes gets the summary. The exploration is handed off when the
+   team agrees to that summary, not by the first click. Keep the server's own
+   guard (`handOffMissing`) and the existing agreed-prototype rules.
+   Evidence: code read in the check; the button was not pressed (it makes a
+   real card in the copy's demo).
+2. **The summary of the plan is visual.** The owner asks the final summary to
+   be shown visually: after the check passes, Doodle's proposal ("what you'll
+   get") shows as a card or board view (the journeys with their steps, what
+   each needs, what was settled) rather than only two to four lines of text.
+   Use what the dashboard already has for Doodle's cards (the ask widget, the
+   board's things) and the react-web-app kit; all words through i18next in
+   English, Italian and German.
+3. **Tests and words to follow.** A test that the click sends the turn and does
+   not hand off by itself; update `exploration-journeys.md` ("Clicking Hand off
+   runs it first" becomes true) and the docs pages the change touches; add the
+   case to the Board gallery if a board card changes (AGENTS.md); a migration
+   is not needed unless a company must change something by hand.
+4. **Decide at build time:** the top bar's Hand off with Split (`split: true`)
+   should keep working through the same path.
+
+Not changed by the checker: nothing, since all of the above is behaviour. Not
+tried: Doodle itself (a live AI, no stand-in here). Separate, noticed: the
+nested button in `SprocketAsk` (a `Face` button inside the ask button) logs two
+console errors on every exploration page; it deserves its own card.
