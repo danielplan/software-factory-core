@@ -34,7 +34,7 @@ test("the example company: its products, their kits, the parts and settings they
   const orders = factory.products.find((p) => p.id === "orders");
   assert.deepEqual(orders?.commands, {
     verify: "npm run verify",
-    start: "npm run start:dev",
+    start: "node pretend-orders.mjs",
     checkWorld: "node check-world.mjs",
   });
   assert.equal(orders.folder, join(ACME, "..", "orders"));

@@ -59,6 +59,12 @@
   "closed": "Das Fenster der Fabrik scheint geschlossen. Starte sie neu mit software-factory.",
   "opening": "Die Fabrik öffnet sich…",
   "misfit": "Etwas in den Dateien der Fabrik passt nicht",
+  "unknownSettings": {
+    "title_one": "Dieses Kobble kennt {{count}} Einstellung in factory.json nicht",
+    "title_other": "Dieses Kobble kennt {{count}} Einstellungen in factory.json nicht",
+    "text_one": "{{names}} bewirkt nichts. Vielleicht braucht es ein Upgrade von Kobble oder eine Korrektur der Schreibweise.",
+    "text_other": "{{names}} bewirken nichts. Vielleicht braucht es ein Upgrade von Kobble oder eine Korrektur der Schreibweise."
+  },
   "noPage": {
     "title": "Unter {{address}} gibt es keine Seite",
     "extension": "Die Erweiterung, die diese Seite gebracht hat, ist nicht mehr da.",

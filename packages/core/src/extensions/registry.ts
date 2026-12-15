@@ -40,6 +40,9 @@ export type Factory = {
   settings: SettingGroup[];
   guides: Guide[];
   problems: string[];
+  // Settings in factory.json this Kobble does not know, by full name
+  // ("prototype.situations"): a warning, not a problem; the rest works.
+  unknownSettings: string[];
 };
 
 export function assembleFactory(
@@ -98,6 +101,7 @@ export function assembleFactory(
     settings,
     guides,
     problems,
+    unknownSettings: [],
   };
 }
 

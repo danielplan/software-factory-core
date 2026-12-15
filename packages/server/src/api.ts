@@ -181,6 +181,8 @@ export type State =
       parts: ServedPart[];
       settings: GroupView[];
       problems: string[];
+      // Settings in factory.json this Kobble does not know, by full name.
+      unknownSettings: string[];
       kits: KitView[];
       jobs: Job[];
       ideas: IdeaView[];

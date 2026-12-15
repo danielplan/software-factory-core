@@ -43,6 +43,7 @@ export function loadFactory(
     ...factory,
     parts,
     problems: [...found.problems, ...team.problems, ...factory.problems],
+    unknownSettings: read.unknown,
   };
 }
 
