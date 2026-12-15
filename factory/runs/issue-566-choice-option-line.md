@@ -19,3 +19,14 @@ Card: https://github.com/danielplan/software-factory-core/issues/566
 Type check and eslint on the two files pass. Not seen in the browser: no
 server or dashboard was running in this session, and background commands are
 off, so no choice with long option lines could be opened.
+
+## Refactor
+
+Reviewed the two-file diff and the other users of `Difference` and
+`RecommendedBadge` (`OptionRow` grid, the answers in choice-answers.tsx and
+amount-answer.tsx): no other sparkle icon is left on a recommendation, and a
+block in the row's grid changes nothing. No worthwhile change; none made.
+
+## Later
+
+Nothing.
