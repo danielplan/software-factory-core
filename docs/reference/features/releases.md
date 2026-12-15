@@ -40,6 +40,17 @@ tags and releases.
   patch is suggested. The first release is `0.1.0`. The team can change the
   number; it must be `x.y.z`, higher than the last, and not a tag that
   exists.
+- **A code that keeps its version but did not raise it.** In the core's
+  own repository, a `CORE_VERSION` not ahead of the last release says no
+  number, yet the tag must not go on main as it is: it would carry the old
+  number. **Release** then raises it first: the page says "Raising the
+  version in the code to x.y.z" (the server's `raising`), opens the pull
+  request `Version x.y.z` on the branch `version-x.y.z` (one left by an
+  earlier try is used again), merges it, waits until main says the number,
+  and tags that merge commit. If any of it fails, the release is refused
+  ("The code still says 0.15.37. Raise CORE_VERSION to 0.15.38 first." and
+  what the host said) and nothing is tagged. Code already ahead makes no
+  pull request; a host that cannot merge (this computer's) makes no releases.
 - **The reason** beside the number is the kobold's, shown only when it fits
   how the number goes up (patch, minor or major, which the page shows too):
   a reason for a minor never stands beside a patch. When it does not fit
@@ -74,7 +85,8 @@ tags and releases.
   `release.after` has it run once the release is made, in a clean copy of
   the code at the release's tag (`<project>-factory-copies/release`,
   removed afterwards), told `FACTORY_VERSION`, `FACTORY_TAG` and
-  `FACTORY_PROJECT`. A line under the coming release says it runs, ran, or
+  `FACTORY_PROJECT`. Kobble's own hook refuses a tag whose `CORE_VERSION`
+  is not `FACTORY_VERSION`, saying which step to fix. A line under the coming release says it runs, ran, or
   failed with its last lines and **Run again**
   ([decision 0061](../../decisions/0061-a-project-hooks-into-its-releases.md)).
   Kobble's own factory publishes the core's package with it.

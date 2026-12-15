@@ -101,3 +101,11 @@
   ([card 599](../../../factory/runs/issue-599-prototype-states.md)).
   A guide a model reads every turn has a word limit in a test too (Doodle's
   prototype page, 480): a new rule there is paid for by trimming old words.
+
+- **A test file has the limit too, and a long message line counts.** ESLint
+  stops a test file past 600 lines: the stand-in GitHub of the Releases
+  tests moved to `test/releases-world.ts` so new tests could have a file of
+  their own. A message built as one 300-character string in a script, and a
+  feature page that grew from 1,009 to 1,213 words, stopped the commit:
+  split the message into lines and trim the text
+  ([card 603](../../../factory/runs/issue-603-release-raises-version.md)).

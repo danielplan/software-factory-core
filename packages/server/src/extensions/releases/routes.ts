@@ -29,6 +29,7 @@ import {
   codeVersion,
   lastNumber,
   suggestedNumber,
+  unraisedVersion,
   whyFits,
 } from "./numbers.ts";
 import {
@@ -48,6 +49,9 @@ type Options = {
   claude: Claude;
   // Tells the page that releases changed.
   changed: (what: string) => void;
+  // Waits this long (ms) between two readings of the code host; only the
+  // tests change it.
+  pause?: (ms: number) => Promise<void>;
 };
 
 export type ReleasesView =
@@ -76,6 +80,9 @@ export type ReleasesView =
         notes: ReleaseNotes | null;
       };
       past: Past[];
+      // The number the release in the making raises the code's version to
+      // (a pull request of its own, merged first); none otherwise.
+      raising: string | null;
       // Whether the project runs its own release.after hook once a release
       // is made, and how the last one went (release-hook.ts); none yet.
       hook: boolean;
@@ -91,6 +98,7 @@ async function releasesView(
   one: ReturnType<typeof releasesFor>,
   judge: Judge,
   hook: ReleaseHook,
+  raising: string | null,
 ): Promise<ReleasesView> {
   if ("problem" in one) return { connected: false, problem: one.problem };
   const { releases } = one;
@@ -110,6 +118,7 @@ async function releasesView(
       notes: coming.notes,
     },
     past,
+    raising,
     hook: hook.declared(),
     after: hook.shown(),
   };
@@ -123,6 +132,12 @@ export function releasesRoutes(options: Options): Record<string, Route> {
     changed: options.changed,
   });
   const kept = keptVersions();
+  // The number whose version pull request goes through now, told to the page.
+  let raising: string | null = null;
+  const tellRaising = (number: string | null) => {
+    raising = number;
+    options.changed("releases");
+  };
   // `fresh`: the code's version read again, not the one read a moment ago.
   const found = (fresh: boolean) =>
     releasesFor(options, factory, (repository, releases) =>
@@ -134,7 +149,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
     return one.releases;
   };
   return {
-    "GET /api/releases": () => releasesView(found(false), judge, hook),
+    "GET /api/releases": () => releasesView(found(false), judge, hook, raising),
     // Prepare the release: the kobold reads what was merged and suggests
     // the number, now and only now.
     "POST /api/releases/prepare": async () => {
@@ -155,6 +170,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
         releasesOf(),
         judge,
         field(body, "number"),
+        tellRaising,
       );
       options.changed("releases");
       hook.start(number);
@@ -183,6 +199,7 @@ async function makeRelease(
   releases: Releases,
   judge: Judge,
   wanted: string,
+  tellRaising: (number: string | null) => void,
 ): Promise<string> {
   const coming = await comingRelease(releases, judge, false);
   if (coming.merged.length === 0) throw new Refused(nothingFor(coming.last));
@@ -192,12 +209,42 @@ async function makeRelease(
     (await judge.judge(coming.last, coming.merged, coming.declared));
   const fits =
     judged !== null && whyFits(judged.act, bumpOf(number, coming.last));
+  // The tag must carry the number: a code that still says the last
+  // release's is raised first, and the tag goes on what that merged.
+  const commit =
+    coming.keeps === null
+      ? undefined
+      : await raiseVersion(releases, number, coming.keeps, tellRaising);
   await releases.make(
     number,
     fits ? judged.why : null,
     bodyOf(judged?.notes ?? listedNotes(coming.merged), coming.merged),
+    commit,
   );
   return number;
+}
+
+// Raises the code's version to the number (releases.raise), the page told
+// while it goes through. When that cannot be done, the release is refused
+// and nothing is tagged.
+async function raiseVersion(
+  releases: Releases,
+  number: string,
+  was: string,
+  tellRaising: (number: string | null) => void,
+): Promise<string> {
+  tellRaising(number);
+  try {
+    return await releases.raise(number);
+  } catch (error) {
+    const why = error instanceof Error ? error.message.trim() : "";
+    const reason = why ? ` Raising it here did not work: ${why}` : "";
+    throw new Refused(
+      `The code still says ${was}. Raise CORE_VERSION to ${number} first.${reason}`,
+    );
+  } finally {
+    tellRaising(null);
+  }
 }
 
 function nothingFor(last: string | null): string {
@@ -220,6 +267,9 @@ async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
     releases.declared(),
   ]);
   const declared = codeVersion(said, last, tags);
+  // What the code says when it keeps a version it did not raise since the
+  // last release; none otherwise.
+  const keeps = unraisedVersion(said, last);
   const asked = merged.length > 0 && ask;
   const judged = asked
     ? await judge.judge(last, merged, declared)
@@ -235,6 +285,7 @@ async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
     last,
     merged,
     declared,
+    keeps,
     next,
     why: fits ? judged.why : null,
     notes: judged?.notes ?? null,
@@ -296,7 +347,7 @@ function releasesFor(
     board.repository,
   );
   if ("problem" in host) return host;
-  const releases = productReleases(host.releases);
+  const releases = productReleases(host, options.pause);
   return {
     repository: board.repository,
     releases: {

@@ -48,7 +48,11 @@ export function githubReleases(
       ]);
       return ran.code === 0 ? ran.out : null;
     },
-    create: async ({ tag, title, body }) => {
+    branchWith: async (change) => {
+      const base = await baseBranch();
+      await branchWith(cli, gh, repository, base, change);
+    },
+    create: async ({ tag, title, body, commit }) => {
       await gh([
         "release",
         "create",
@@ -56,7 +60,7 @@ export function githubReleases(
         "--repo",
         repository,
         "--target",
-        await baseBranch(),
+        commit ?? (await baseBranch()),
         "--title",
         title,
         "--notes",
@@ -64,6 +68,81 @@ export function githubReleases(
       ]);
     },
   };
+}
+
+type Change = Parameters<NonNullable<CodeReleases["branchWith"]>>[0];
+
+// A branch of its own from the base branch's latest commit, with one file
+// changed in a commit of its own, made through the API (no copy of the
+// repository is needed). A branch there already is moved to the base first.
+async function branchWith(
+  cli: Cli,
+  gh: Gh,
+  repository: string,
+  base: string,
+  change: Change,
+): Promise<void> {
+  await branchFromBase(cli, gh, repository, base, change.branch);
+  const file = `repos/${repository}/contents/${change.path}`;
+  const text = await gh([
+    "api",
+    `${file}?ref=${base}`,
+    "-H",
+    "Accept: application/vnd.github.raw",
+  ]);
+  const blob = (
+    await gh(["api", `${file}?ref=${base}`, "--jq", ".sha"])
+  ).trim();
+  await gh([
+    "api",
+    file,
+    "--method",
+    "PUT",
+    "-f",
+    `message=${change.message}`,
+    "-f",
+    `content=${Buffer.from(change.edit(text), "utf8").toString("base64")}`,
+    "-f",
+    `branch=${change.branch}`,
+    "-f",
+    `sha=${blob}`,
+  ]);
+}
+
+// The branch at the base branch's latest commit: made, or moved there when
+// it is there already (an earlier try left it).
+async function branchFromBase(
+  cli: Cli,
+  gh: Gh,
+  repository: string,
+  base: string,
+  branch: string,
+): Promise<void> {
+  const head = (name: string) => `repos/${repository}/git/ref/heads/${name}`;
+  const sha = (await gh(["api", head(base), "--jq", ".object.sha"])).trim();
+  const there = await cli.run(["api", head(branch), "--jq", ".object.sha"]);
+  if (there.code === 0)
+    await gh([
+      "api",
+      `repos/${repository}/git/refs/heads/${branch}`,
+      "--method",
+      "PATCH",
+      "-f",
+      `sha=${sha}`,
+      "-F",
+      "force=true",
+    ]);
+  else
+    await gh([
+      "api",
+      `repos/${repository}/git/refs`,
+      "--method",
+      "POST",
+      "-f",
+      `ref=refs/heads/${branch}`,
+      "-f",
+      `sha=${sha}`,
+    ]);
 }
 
 const lines = (text: string) =>

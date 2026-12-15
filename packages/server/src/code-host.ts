@@ -95,12 +95,23 @@ export type CodeReleases = {
   // be read. A host without it gives no version from the code, and the
   // next number follows the tags alone.
   fileOnMain?: (path: string) => Promise<string | null>;
-  // A release: the tag on the main branch's latest commit, and the notes
-  // on it.
+  // A new branch from the main branch's latest commit (one left by an
+  // earlier try is made again) with one file changed: `edit` gets the file's
+  // text there and gives the new text. A host without it cannot raise a
+  // version for a release.
+  branchWith?: (change: {
+    branch: string;
+    path: string;
+    message: string;
+    edit: (text: string) => string;
+  }) => Promise<void>;
+  // A release: the tag on the commit (the main branch's latest without
+  // one), and the notes on it.
   create: (release: {
     tag: string;
     title: string;
     body: string;
+    commit?: string;
   }) => Promise<void>;
 };
 

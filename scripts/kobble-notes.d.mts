@@ -19,3 +19,7 @@ export function notesProblems(
   releases: KeptRelease[],
   version: string,
 ): string[];
+export function versionProblem(
+  version: string,
+  released: string | undefined,
+): string[];

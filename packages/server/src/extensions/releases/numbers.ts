@@ -134,6 +134,29 @@ export function codeVersion(
   return next.includes(version) ? version : null;
 }
 
+// The version the code keeps although nobody raised it since the last
+// release (the core's CORE_VERSION, not ahead of the last release); none
+// otherwise. It says nothing as the number (codeVersion), but a release must
+// not be tagged on main as it is, for the tag would carry the old number:
+// Release raises it first, through a pull request.
+export function unraisedVersion(
+  said: CodeVersions,
+  last: string | null,
+): string | null {
+  return said.core !== null && aheadOf(said.core, last) === null
+    ? said.core
+    : null;
+}
+
+// The core's version file with CORE_VERSION set to the number; refused when
+// the file keeps none there.
+export function withCoreVersion(text: string, number: string): string {
+  const version = /\bCORE_VERSION(\s*=\s*)"[^"]+"/;
+  if (!version.test(text))
+    throw new Refused(`${VERSION_FILES.core} has no CORE_VERSION to raise.`);
+  return text.replace(version, `CORE_VERSION$1"${number}"`);
+}
+
 function jsonVersion(text: string): string | null {
   try {
     const read = JSON.parse(text) as { version?: unknown };

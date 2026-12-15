@@ -3,6 +3,7 @@
   "coming": "Das kommende Release",
   "releaseNow": "Release {{number}}",
   "releasing": "Wird veröffentlicht…",
+  "raising": "Die Version im Code wird auf {{number}} angehoben",
   "prepare": "Release vorbereiten",
   "preparing": "Lese, was zusammengeführt wurde…",
   "prepareAbout": "Der Kobold liest, was zusammengeführt wurde, schlägt die Nummer vor und schreibt die Notizen, erst wenn du auf Vorbereiten drückst.",

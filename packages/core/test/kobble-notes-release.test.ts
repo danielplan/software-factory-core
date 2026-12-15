@@ -7,6 +7,7 @@ import {
   notesProblems,
   packageNotes,
   publishedNotes,
+  versionProblem,
 } from "../../../scripts/kobble-notes.mjs";
 import { releaseBody } from "../src/release-notes.ts";
 
@@ -57,4 +58,17 @@ test("a release needs its notes on GitHub, in every language", () => {
       "The notes of v0.20.0 on GitHub lack the ",
     ],
   );
+});
+
+test("a tag whose CORE_VERSION is not the release's number is refused, with the step to fix", () => {
+  assert.deepEqual(versionProblem("0.15.38", "0.15.38"), []);
+  // Run by hand, with no release to compare to.
+  assert.deepEqual(versionProblem("0.15.38", undefined), []);
+  const said = versionProblem("0.15.37", "0.15.38").join("\n");
+  assert.match(
+    said,
+    /CORE_VERSION is 0\.15\.37, but the GitHub release is 0\.15\.38/,
+  );
+  assert.match(said, /Raise CORE_VERSION to 0\.15\.38/);
+  assert.match(said, /move the tag v0\.15\.38/);
 });
