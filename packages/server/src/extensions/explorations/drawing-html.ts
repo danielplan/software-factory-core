@@ -100,18 +100,18 @@ function textRuns(html: string): string[] {
   }
 }
 
+// A text with its entities (&amp;, &quot; …) written as the letters they stand for.
+function decoded(text: string): string {
+  return text.replaceAll(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (found) => {
+    return ENTITIES[found] ?? found;
+  });
+}
+
 // The text a person reads in a drawing, one piece per run between tags
 // (what style, scripts, comments and the tags themselves hide is not text).
 export function labelsOf(html: string): string[] {
   return textRuns(withoutElements(withoutComments(html)))
-    .map((one) =>
-      one
-        .replaceAll(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (found) => {
-          return ENTITIES[found] ?? found;
-        })
-        .replaceAll(/\s+/g, " ")
-        .trim(),
-    )
+    .map((one) => decoded(one).replaceAll(/\s+/g, " ").trim())
     .filter(Boolean);
 }
 
@@ -162,6 +162,16 @@ export function spotAnswers(
         .filter(Boolean);
       return name ? [{ open: name, choices: words }] : [];
     });
+}
+
+// The words each spot that says something when clicked carries
+// (data-say="We go with B"), in the drawing's order. A click on it sends
+// exactly these words to Doodle as the team's message.
+export function saysOf(html: string): string[] {
+  return tagsOf(html)
+    .filter((tag) => tag.toLowerCase().includes("data-say="))
+    .map((tag) => decoded(attrOf(tag, "data-say")))
+    .filter(Boolean);
 }
 
 // The drawing, when it is safe to show: HTML or SVG that cannot run or reach
