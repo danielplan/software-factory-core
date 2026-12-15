@@ -14,6 +14,15 @@ with the states by name; one tap swaps the data and every open prototype
 follows. Doodle decides which states exist: it makes every state it finds while
 thinking the idea through, without the team picking each one.
 
+A prototype shows the **whole page** the change sits on, not only the changed
+part, and **every state** found (empty, busy, long values, a problem, slow,
+first visit), each opening by its `?state=` address. Doodle's guide
+(`exploration-prototype.md`) says so, and the builder's (`factory/board.md`,
+`factory/from-a-prototype.md`, `check-feature`) takes the prototype's states as
+the full list to build and check, not a start. Guidance only: no check enforces
+it. The guides are installed copies the core overwrites at every upgrade, so
+no migration is needed.
+
 A product may name a folder of situations as its `world` in `product.json`
 (`<key>.json`: `name`, `about`, `clock`, `signed_in`, `tables`), and a
 `checkWorld` command that checks them against its own schema
