@@ -52,8 +52,7 @@ off have a plan from Bolt." when there is one), and each thing is a row: its
 source's icon, its title, its kind of request, the area, where it came from
 and how many said it. Tapping the row opens it in place: the signals as
 quotes (type and step), Sieve's proposals, and the buttons. The quick
-actions (Hand off, Explore, Dismiss) show when the pointer is on a row, and
-always on a phone:
+actions are on the row itself ([the row](sieve-rows.md)):
 
 - **Hand off** makes the card in To do with Bolt's plan as its agreed
   plan, at once, with every signal's mark. **Add to #N** (the open card
@@ -61,9 +60,9 @@ always on a phone:
   comment instead. Either way the signals go to that card. A card made of
   an interview's signals carries Sieve's one-line summary and "from an
   interview", never the person's words, name or the interview's title.
-- **Explore** puts them all into one exploration (the open one Sieve
-  named, else a new one named after the thing) and opens it, so Doodle
-  starts from the signals.
+- **Explore** (on any thing, whichever way Sieve judged it) puts them all
+  into one exploration (the open one Sieve named, else a new one named
+  after the thing) and opens it, so Doodle starts from the signals.
 - The **⋯ menu** moves the thing to the other way on (Hand off, Explore),
   or **Dismiss**. Moved to Hand off, Bolt plans it then ("Bolt is
   planning it…").
@@ -116,7 +115,8 @@ with issues in it acts on the issues themselves: see
 through them, the things and what is done with them), `issue-acts.ts` (the
 buttons on issues), `backlog.ts` (the Backlog read in), `proposals.ts` (Yes
 and No); the page `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`,
-`thing-row.tsx`, `thing-open.tsx`); the guides
+`thing-row.tsx`, `thing-open.tsx`; the row's quick actions: [the row](sieve-rows.md));
+the guides
 `packages/skills/guides/sorter.md` and `read-interview.md`.
 
 ## Checked and not checked

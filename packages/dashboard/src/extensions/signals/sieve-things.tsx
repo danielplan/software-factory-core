@@ -7,9 +7,11 @@ import { useTranslation } from "react-i18next";
 import type { SignalRow } from "@/api/client";
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
-import { SieveFace } from "./sieve-bits";
+import { readyOf } from "./hand-off-ready";
+import { Icon, PillButton, SieveFace } from "./sieve-bits";
 import { DoneList, SieveSaid } from "./sieve-done";
 import { ThingRow } from "./thing-row";
+import { useHandOffAll } from "./use-hand-off-all";
 
 export function Things({
   sorting,
@@ -32,6 +34,11 @@ export function Things({
   const shown = groups.filter(
     (group) => source === null || fromSource(group, byId, source),
   );
+  const ready = readyOf(shown, sorting.planning);
+  const handAll = useHandOffAll(
+    ready.map((group) => group.id),
+    onSaid,
+  );
   return (
     <>
       {groups.length === 0 ? (
@@ -51,6 +58,14 @@ export function Things({
               {" · "}
               <SieveSaid groups={groups} signals={signals} />
             </p>
+            {ready.length > 1 && (
+              <span className="ml-auto animate-thing-in">
+                <PillButton dark busy={handAll.busy} onClick={handAll.go}>
+                  <Icon name="handoff" />
+                  {t("signals.sieve.handOffAll", { count: ready.length })}
+                </PillButton>
+              </span>
+            )}
           </div>
           <div className="overflow-hidden rounded-[16px] border border-border bg-panel">
             {shown.map((group) => (
@@ -59,6 +74,7 @@ export function Things({
                 group={group}
                 signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
                 planning={sorting.planning.includes(group.id)}
+                leaving={handAll.busy && ready.includes(group)}
                 onSaid={onSaid}
               />
             ))}

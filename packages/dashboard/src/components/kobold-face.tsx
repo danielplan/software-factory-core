@@ -236,17 +236,6 @@ export function PersonaFace({
   );
 }
 
-// Someone no persona stands for: an empty tile.
-export function NoFace({ size = 36 }: Readonly<{ size?: number }>) {
-  return (
-    <span
-      aria-hidden
-      className="flex-none bg-surface-2"
-      style={{ width: size, height: size, borderRadius: size * 0.28 }}
-    />
-  );
-}
-
 // Kobble's own kobold, with its floppy cap; the other kobolds (lib/kobolds.ts)
 // with the hat of their job.
 export function KoboldHead({

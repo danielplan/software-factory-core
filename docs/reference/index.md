@@ -25,7 +25,8 @@
 
 ## The page
 
-- [The design system](design-system.md): the frame, pieces, faces and motion.
+- [The design system](design-system.md): the frame, pieces and faces.
+- [Motion and quick actions](design-motion.md): how a page moves, and what a row offers.
 - [The design values](design-values.md): type, colours, corners, shadows.
 - [Languages](languages.md): every word in English, Italian and German.
 

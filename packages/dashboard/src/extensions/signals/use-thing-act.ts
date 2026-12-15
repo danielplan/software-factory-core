@@ -1,7 +1,9 @@
 // What a thing's buttons do: Hand off / Explore / Dismiss, moving it to
 // the other kind, and answering one of Sieve's proposals with Yes or No.
 // Explore opens the exploration right away: its page starts an exploring
-// one, so Doodle begins from the signals.
+// one, so Doodle begins from the signals. A thing that goes (handed off,
+// explored, dismissed) starts to slide away at the click, and comes back
+// when it did not go.
 
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -11,11 +13,15 @@ import type { SortDone, SortGroup } from "@/api/schemas/signals";
 
 import type { MenuAct } from "./sieve-menu";
 
+const GOES = new Set(["handoff", "explore", "dismiss"]);
+
 export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const act = (route: string, body: Record<string, unknown> = {}) => {
     setBusy(true);
+    setLeaving(GOES.has(route));
     post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
       group: group.id,
       ...body,
@@ -27,6 +33,7 @@ export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
       },
       (error: unknown) => {
         setBusy(false);
+        setLeaving(false);
         onSaid(messageOf(error));
       },
     );
@@ -38,5 +45,5 @@ export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const answer = (proposal: string, yes: boolean) => {
     act("proposal", { proposal, yes });
   };
-  return { busy, act, pick, answer };
+  return { busy, leaving, act, pick, answer };
 }

@@ -122,7 +122,9 @@
       "split_one": "Split {{count}} signal off?",
       "split_other": "Split {{count}} signals off?",
       "rename": "Rename it to “{{title}}”?"
-    }
+    },
+    "handOffAll": "Hand off all {{count}} ready",
+    "ready": "Ready: has a clear plan"
   },
   "fixPlan": {
     "title": "Fix this",
