@@ -39,3 +39,14 @@ at in the browser by me (the factory's check-feature does).
 `eslint` finds `packages/server/src/extensions/factory/builder/jobs.ts` at
 301 lines (limit 300), not from this card. `npm test` as a whole runs longer
 than ten minutes here; run it in parts.
+
+## Refactor review
+
+Reviewed the diff against the card and its callers: `readCompany` (its other
+callers read `"company" in read`, so the added `unknown` field is harmless),
+`Factory.unknownSettings` (set only by `loadFactory`; `assembleFactory` gives
+`[]`), the state, `startFactory`'s result, the command's warning lines, and
+the dashboard notice. The key-diff is one small local function; no library
+does it better (zod's `strict` would refuse the file, not warn). The notices
+already sit in their own component after the builder's complexity fix. Nothing
+worth changing; no wider recommendations.
