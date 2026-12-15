@@ -69,3 +69,17 @@ with a long title (the second line is cut to one line).
 The server's border check reports five violations in `environment/open.ts`
 and `environment/check.ts` (core reaching into extensions); none is in a
 file this card touched.
+
+## Refactor review
+
+Followed a card from the tool (`add_exploration`, `pause_card`) through
+`Done.shown` / `Button.shown`, `SupportTools.shown`, `SupportTalk.finish` and
+the `did` block to `partsOf` and `ActionCard`. One change: `partsOf` built a
+throw-away object to tell the two block kinds apart; it now makes the card
+or nothing (`orNull`), same behaviour, tests unchanged. Checked and left
+alone: the `Talk.finish` field (a field, not a constructor option, since
+the constructor was at its complexity limit; only Sprocket sets it), the
+split of `boardButtons` into `pauseCard` and the rest (the only button
+that needs the board), and the new docs page (the old one is at its word
+limit). Nothing else worth changing. Later: `hand-off-toast.tsx` has its own
+`/build?open=` address that could use `cardPath` from `lib/routes.ts`.

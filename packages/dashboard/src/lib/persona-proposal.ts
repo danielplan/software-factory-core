@@ -69,6 +69,9 @@ function proposalIn(block: string): Proposal | null {
   return { name, place: found.place ?? "", about: found.about ?? "" };
 }
 
+const orNull = <T, R>(one: T | null, make: (one: T) => R): R | null =>
+  one ? make(one) : null;
+
 export function partsOf(text: string): Part[] {
   const parts: Part[] = [];
   const said = (words: string) => {
@@ -87,16 +90,13 @@ export function partsOf(text: string): Part[] {
     }
     const block = inside.slice(0, closing);
     const end = opening.index + opening[0].length + closing + 3;
-    const part =
-      opening[1] === "did"
-        ? { did: didIn(block) }
-        : { proposal: proposalIn(block) };
-    if ("did" in part && part.did) {
+    const did = opening[1] === "did";
+    const card: Part | null = did
+      ? orNull(didIn(block), (one) => ({ did: one }))
+      : orNull(proposalIn(block), (one) => ({ proposal: one }));
+    if (card) {
       said(rest.slice(0, opening.index));
-      parts.push({ did: part.did });
-    } else if ("proposal" in part && part.proposal) {
-      said(rest.slice(0, opening.index));
-      parts.push({ proposal: part.proposal });
+      parts.push(card);
     } else said(rest.slice(0, end));
     rest = rest.slice(end);
   }
