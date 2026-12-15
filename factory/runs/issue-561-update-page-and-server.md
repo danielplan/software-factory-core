@@ -58,3 +58,83 @@ leaving a cover up. No library covers it (`node:fs` read once is the
 platform). Only change: `sendFile` got its missing header comment. A failed
 restart after "updating" leaves the cover up, as the card asks (it never
 gives up).
+
+## Result (check-feature)
+
+**What was built:** the server keeps the page it started with in memory and
+announces that build; before it restarts it sends an `updating` event; an open
+page covers itself with "Updating…" (nothing behind it can be clicked or
+focused) and reloads or lifts the cover only once a server that started
+afterwards answers.
+
+**How to try it:** under a running factory, rebuild the page
+(`npm --prefix packages/dashboard run build`): the running server still
+serves and announces the old build. Start an update that restarts the factory
+with a page open: the cover comes up, stays while the server is away and lifts
+(or the page reloads once, when the new server has another build).
+
+### Journeys
+
+How the update was made: Kobble's demo server cannot restart itself (no
+`restartFactory`), so the restart was played in the browser: the page's own
+files came from the rebuilt `dist`, its `/api/events` stream was scripted at
+network level (`updating`, then connection refused, then an answer with the
+same or another build) and all other `/api` calls went to the real server.
+
+1. **A person works, then the page is updated under it (server half).**
+   Steps: open the page from the running server (build `index-BBApleoV.js`),
+   rebuild the page's files on disk (the old files are gone, a new
+   `index-MqByvPdb.js` is there), ask the same running server for `/`, the
+   old asset and `/api/events`. Happened: it still served the old
+   `index.html` and old asset (200) and announced the old build; the new
+   file's path answers with `index.html` (not part of what it started with).
+2. **A person creates an exploration before the update.** Steps: Explorations,
+   New exploration. Happened: X-6 opened, all `/api` calls 200. The two
+   console errors (a `<button>` inside a `<button>` in Sprocket's closed bar)
+   are from before this branch.
+   ![normal page](factory/runs/issue-561-normal.png)
+3. **The factory says it restarts and is away.** Steps: `updating` event, then
+   the stream refuses connections for 12+ seconds, mouse clicks on the sidebar,
+   Tab and Enter. Happened: a full cover with a spinner and "Updating…";
+   the address did not change, focus stayed on the page's body, the content
+   behind it is `inert`; the cover was still there after the 12 seconds and
+   many refused retries (it does not give up).
+   ![cover](factory/runs/issue-561-cover.png)
+   ![cover on the built page](factory/runs/issue-561-updating-real-page.png)
+4. **The old server answers right after "updating".** Steps: a `page` event
+   straight after `updating`, before the connection dropped. Happened: the
+   cover stayed (it lifts only after the connection dropped once).
+5. **The new server starts with the same build.** Steps: stream answers again
+   with the page's own build. Happened: the cover lifted, the document was not
+   reloaded, no cover left, the page worked (clicks, navigation).
+6. **The new server starts with another build.** Steps: same, but the stream
+   announces `index-NEXT.js`. Happened: the cover stayed while the server was
+   away, then the page reloaded exactly once (one document request, the
+   per-build marker set, no loop) and showed no cover.
+7. **A person creates an exploration after the update.** Steps: from the
+   reloaded page, Explorations, New exploration. Happened: it opened
+   (X-6), no cover, no failed requests.
+   ![after the update](factory/runs/issue-561-after-update.png)
+   The "window seems closed" line in this picture comes from my scripted
+   stream, which closes after every answer; a real stream stays open.
+
+Also run: the server and dashboard `page-build` tests (12 pass).
+
+### Not checked
+
+- A real restart of the factory through an update (the demo server has no
+  restart; the stream was scripted instead, the server's announcing is
+  covered by `server/test/page-build.test.ts`).
+- The cover in Italian and German (the words are in the catalogue; the
+  i18n tests pass) and at a phone's width.
+- The card's "proposed" way (the page asks for the server's API version) was
+  not built, by the builder's decision above.
+
+### Later
+
+- If the restart fails after "updating" (the old server then keeps running
+  and its stream never drops), the cover stays until the page is reloaded by
+  hand. The card asks for a cover that never gives up, so this is as asked;
+  worth a line to the owner.
+- `packages/server/src/extensions/factory/builder/jobs.ts` is 301 lines
+  (above, from before this card).
