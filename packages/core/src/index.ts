@@ -253,11 +253,20 @@ export {
   worldFolder,
 } from "./kobble/situations.ts";
 export {
+  generalStates,
+  stateKey,
+  type States,
+  statesSchema,
+  type WorldBase,
+} from "./kobble/general-world.ts";
+export {
   changeWorld,
   startWorld,
+  type Situation,
   type World,
   type WorldChange,
   worldChangeSchema,
+  worldSchema,
   WorldRefused,
   worldText,
 } from "./kobble/world.ts";

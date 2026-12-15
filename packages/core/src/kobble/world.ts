@@ -12,6 +12,14 @@ import { z } from "zod";
 const row = z.record(z.string(), z.unknown());
 const tables = z.record(z.string(), z.array(row));
 
+// What a state may say about the service behind the screens, next to its
+// data: that it is failing (the prototype shows its problem screen), or how
+// long it takes to answer in milliseconds (its loading screen).
+const service = {
+  failing: z.boolean().optional(),
+  slow_ms: z.number().int().min(1).max(60_000).optional(),
+};
+
 // A situation as the product keeps it: <key>.json in its world folder.
 export const situationSchema = z.strictObject({
   name: z.string().trim().min(1),
@@ -22,6 +30,7 @@ export const situationSchema = z.strictObject({
   // a role): the row id of each.
   signed_in: z.record(z.string(), z.string()),
   tables,
+  ...service,
 });
 
 // The world as the prototypes see it, and as it is kept (world.json beside
@@ -31,6 +40,7 @@ export const worldSchema = z.strictObject({
   version: z.number().int().min(1),
   signed_in: z.record(z.string(), z.string()),
   tables,
+  ...service,
 });
 
 // One change a prototype or the kobold makes: a row added, changed (by its
@@ -75,10 +85,13 @@ export function startWorld(
     version: 1,
     signed_in: { ...situation.signed_in },
     tables: moved(situation.tables, shift) as World["tables"],
+    ...(situation.failing ? { failing: true } : {}),
+    ...(situation.slow_ms ? { slow_ms: situation.slow_ms } : {}),
   };
 }
 
-function moved(value: unknown, shift: number): unknown {
+// Every time in the value moved by `shift` milliseconds (dates by whole days).
+export function moved(value: unknown, shift: number): unknown {
   if (typeof value === "string") return movedTime(value, shift);
   if (Array.isArray(value)) return value.map((item) => moved(item, shift));
   if (value && typeof value === "object")
@@ -169,8 +182,13 @@ export function worldText(world: World, situationName: string): string {
   const signedIn = Object.entries(world.signed_in)
     .map(([who, id]) => `${who}: ${id}`)
     .join(", ");
+  const service = [
+    world.failing ? "the service is failing" : "",
+    world.slow_ms ? `the service answers after ${String(world.slow_ms)} ms` : "",
+  ].filter(Boolean);
   return [
     `The made-up world (version ${String(world.version)}), started from the situation “${situationName}”.`,
+    ...(service.length > 0 ? [`In this state: ${service.join("; ")}.`] : []),
     `Signed in: ${signedIn || "nobody"}.`,
     `Tables with rows: ${counts.join(", ") || "none"}.`,
     `Empty tables: ${empty.join(", ") || "none"}.`,
