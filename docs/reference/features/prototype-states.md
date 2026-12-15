@@ -58,6 +58,7 @@ loads the data again.
 
 ## Rules
 
+- Why: [decision 0089](../../decisions/0089-every-exploration-has-a-world-made-from-general-states.md).
 - The world is versioned: a change made on an older version is refused, and the
   version only counts up, even when it starts again. The prototypes ask for it
   every few seconds, for other devices' changes.
