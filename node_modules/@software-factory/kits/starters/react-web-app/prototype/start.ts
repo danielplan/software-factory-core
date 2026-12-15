@@ -17,7 +17,7 @@ import { situations } from "./situations.ts";
 // the prototype maker's change (prototype/reloads.ts). The page then tells
 // the factory around it which situations it has.
 
-async function backendFor(refresh: () => void): Promise<{
+async function backendFor(refresh: (another: boolean) => void): Promise<{
   backend: PretendBackend;
   current: string;
 }> {
@@ -52,7 +52,9 @@ async function startPretend(handler: Handler) {
   });
 }
 
-export async function startPrototype(refresh: () => void = () => undefined) {
+export async function startPrototype(
+  refresh: (another: boolean) => void = () => undefined,
+) {
   followReloads();
   const { backend, current } = await backendFor(refresh);
   await startPretend(pretendHandler("/api/*", () => backend));

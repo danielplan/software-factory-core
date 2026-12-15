@@ -54,9 +54,12 @@ A prototype is the real app running in the browser against the pretend backend, 
 
 When the factory gives several devices (or several apps) one made-up world, it starts the prototype with `FACTORY_WORLD_URL` set; the prototype scripts hand it to the page as `VITE_FACTORY_WORLD_URL`. The pretend backend then uses that world instead of `prototype/situations.ts` (`prototype/world.ts`, `prototype/shared-world.ts`):
 
-- `GET <url>` answers `{ situation, version, signed_in, tables }`; the app's items are `tables.items`, checked by the app as it checks the real backend.
+- `GET <url>` answers `{ situation, version, signed_in, tables, failing?, slow_ms? }`; the app's items are `tables.items`, checked by the app as it checks the real backend.
 - A change is `POST <url>` with `{ version, changes: [{ table, op: "add" | "change" | "remove", row }] }`. A stale version is refused with 409: the world is read again and the change tried again, a few times at most.
 - Every 2 seconds the world is read again; when its version changed, the pretend backend takes the new tables and the screens load their data again, so every device sees the same world.
 - The message to the factory says `world: true` and `current` is the world's situation.
+- A state can carry `failing: true` or `slow_ms: <milliseconds>` next to its tables.
+  The pretend backend then refuses every request with 503 (the app's problem screen) or answers after that long (its loading screen).
+  Another state starts the screens from loading again; a change inside the same state only loads the data again.
 
 Without `FACTORY_WORLD_URL` nothing changes: the situations decide.

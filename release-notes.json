@@ -1,6 +1,423 @@
 {
   "releases": [
     {
+      "version": "0.15.37",
+      "date": "2026-12-15",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Explorations shows only open explorations.",
+            "text": "Waiting and Later are gone, and the empty page says there is nothing being explored. An idea kept for later is now a signal in Signals, and Sprocket and Doodle say so too."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals no longer has feedback extras.",
+            "text": "The Feedback board filter and the list of posts you sent are gone. Signals that come from feedback now look like any other signal."
+          },
+          {
+            "kind": "Changed",
+            "title": "A quieter hand-off.",
+            "text": "Handing off no longer shows a progress screen. The window closes and a short message says the card is in To do, with a link to it."
+          },
+          {
+            "kind": "Changed",
+            "title": "A redesigned Factory page.",
+            "text": "Board cards are quieter, the builder is a single pill and a card's panel has tabs. A suggested answer is sent with one click."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle starts with sketches.",
+            "text": "Doodle now opens an exploration with two to four sketched ways. It offers a prototype once you pick a way, or builds one when you ask."
+          },
+          {
+            "kind": "Changed",
+            "title": "Cards that need a sign-in or a live AI get a limited check.",
+            "text": "Such a card no longer stops the run at the feature check. It gets a limited check and waits for you in Review, with what to try by hand."
+          },
+          {
+            "kind": "Changed",
+            "title": "The feature check looks at every screen a change reaches.",
+            "text": "Screens a change can reach are now compared on main and in the copy, so side effects on other screens are caught."
+          },
+          {
+            "kind": "New",
+            "title": "Planned cards.",
+            "text": "A hand-off over the team's time limit now makes a Planned card, shown above To do with its estimate. The builder leaves it alone until you press Let in."
+          },
+          {
+            "kind": "New",
+            "title": "Quick actions on Signals rows.",
+            "text": "Each sorted row has Hand off, Explore and dismiss right on it, and ready rows get a green check. With two or more ready, you can hand them all off at once."
+          },
+          {
+            "kind": "New",
+            "title": "Build here.",
+            "text": "A card that another computer's factory is building has a Build here button, so you can take it over on your own computer."
+          },
+          {
+            "kind": "New",
+            "title": "Several projects and repositories in one Kobble.",
+            "text": "One Kobble can now hold several projects, and a project can span more than one repository."
+          },
+          {
+            "kind": "New",
+            "title": "Clickable sketches.",
+            "text": "Doodle can make parts of a sketch clickable. A click sends that answer to Doodle as your message."
+          },
+          {
+            "kind": "New",
+            "title": "Prototypes show their states with data.",
+            "text": "Every prototype now has a State row, with states such as empty, busy, very long values or a failing service. This works even for products without made-up data of their own."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket shows its actions as cards.",
+            "text": "When Sprocket makes a signal or pauses a card, a small card with an Open link appears under its answer."
+          },
+          {
+            "kind": "New",
+            "title": "A warning for unknown settings.",
+            "text": "Kobble now warns about any setting in factory.json it does not know, naming it, so a typo no longer goes unnoticed."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An open page survives an update.",
+            "text": "While Kobble updates, an open page shows Updating… and works again afterwards, instead of talking to an older server or waiting forever."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Explorations list loads quickly.",
+            "text": "The list no longer waits on the board for finished explorations."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builds survive a lost connection.",
+            "text": "When Claude cannot be reached, for example after the computer slept, the build waits and carries on instead of failing."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Switching a situation shows its data.",
+            "text": "Picking a situation now shows that situation's data in every open prototype."
+          },
+          {
+            "kind": "Fixed",
+            "title": "No more Hand off again for finished hand-offs.",
+            "text": "An exploration whose cards reached To do another way now counts as handed off."
+          },
+          {
+            "kind": "Fixed",
+            "title": "No leftover Building on line.",
+            "text": "A factory that loses a card to another one no longer leaves its Building on line on the card."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder works on the copy's own data.",
+            "text": "Seed scripts and migrations the builder runs now reach the copy's own database, not yours."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Fewer refused commands, and no false bug reports.",
+            "text": "Doodle and the builder no longer run commands the rules refuse. Expected refusals are no longer filed as bugs on Signals."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Browser tools work from the first try.",
+            "text": "Agents now get the browser tools' rules from the start, so their first clicks and snapshots no longer go wrong."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshots in the feature check.",
+            "text": "The feature check now knows which of the builder's screenshots exist and has a ready way to take its own, instead of hanging."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Full checks after conflicts settled by hand.",
+            "text": "When merge conflicts are settled by hand, the product's full checks are now run again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Choices line up in the trade-off table.",
+            "text": "An option's line now lines up under its title, and Recommended is a plain word without sparkles."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Explorations mostra solo le esplorazioni aperte.",
+            "text": "In attesa e Più tardi non ci sono più, e la pagina vuota dice che non si sta esplorando nulla. Un'idea tenuta per dopo ora è un segnale in Signals, e Sprocket e Doodle lo dicono."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals non ha più gli extra del feedback.",
+            "text": "Il filtro della bacheca feedback e l'elenco dei post inviati non ci sono più. I segnali che arrivano dal feedback ora appaiono come tutti gli altri."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un passaggio più discreto.",
+            "text": "Passare un lavoro non mostra più una schermata di avanzamento. La finestra si chiude e un breve messaggio dice che la scheda è in Da fare, con un link."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pagina Factory è rinnovata.",
+            "text": "Le schede sulla bacheca sono più sobrie, il builder è un'unica pastiglia e il pannello di una scheda ha delle schede. Una risposta suggerita si invia con un clic."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle comincia con gli schizzi.",
+            "text": "Doodle ora apre un'esplorazione con da due a quattro strade schizzate. Propone un prototipo quando ne scegli una, o lo costruisce quando lo chiedi."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schede che richiedono un accesso o un'IA dal vivo hanno un controllo limitato.",
+            "text": "Una scheda così non ferma più il lavoro al controllo della funzione. Riceve un controllo limitato e ti aspetta in Revisione, con cosa provare a mano."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il controllo della funzione guarda ogni schermata che una modifica raggiunge.",
+            "text": "Le schermate che una modifica può raggiungere ora vengono confrontate su main e nella copia, così si notano gli effetti su altre schermate."
+          },
+          {
+            "kind": "New",
+            "title": "Schede pianificate.",
+            "text": "Un passaggio oltre il limite di tempo del team ora crea una scheda Pianificata, mostrata sopra Da fare con la sua stima. Il builder la lascia stare finché non la fai entrare."
+          },
+          {
+            "kind": "New",
+            "title": "Azioni rapide sulle righe di Signals.",
+            "text": "Ogni riga ordinata ha direttamente le azioni per passare, esplorare e scartare, e le righe pronte hanno una spunta verde. Con due o più pronte puoi passarle tutte insieme."
+          },
+          {
+            "kind": "New",
+            "title": "Costruisci qui.",
+            "text": "Una scheda che la factory di un altro computer sta costruendo ha un pulsante per prenderla in carico sul tuo computer."
+          },
+          {
+            "kind": "New",
+            "title": "Più progetti e repository in un solo Kobble.",
+            "text": "Un solo Kobble ora può contenere più progetti, e un progetto può stare in più di un repository."
+          },
+          {
+            "kind": "New",
+            "title": "Schizzi cliccabili.",
+            "text": "Doodle può rendere cliccabili parti di uno schizzo. Un clic manda quella risposta a Doodle come tuo messaggio."
+          },
+          {
+            "kind": "New",
+            "title": "I prototipi mostrano i loro stati con dati.",
+            "text": "Ogni prototipo ora ha una riga Stato, con stati come vuoto, pieno, valori molto lunghi o un servizio che non risponde. Funziona anche per i prodotti senza dati inventati propri."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket mostra le sue azioni come schede.",
+            "text": "Quando Sprocket crea un segnale o mette in pausa una scheda, sotto la risposta compare una piccola scheda con un link per aprirla."
+          },
+          {
+            "kind": "New",
+            "title": "Un avviso per le impostazioni sconosciute.",
+            "text": "Kobble ora avvisa di ogni impostazione in factory.json che non conosce, nominandola, così un errore di battitura non passa più inosservato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una pagina aperta sopravvive a un aggiornamento.",
+            "text": "Mentre Kobble si aggiorna, una pagina aperta mostra Aggiornamento… e poi torna a funzionare, invece di parlare con un server vecchio o aspettare all'infinito."
+          },
+          {
+            "kind": "Fixed",
+            "title": "L'elenco di Explorations si carica in fretta.",
+            "text": "L'elenco non aspetta più la bacheca per le esplorazioni finite."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I lavori resistono a una connessione persa.",
+            "text": "Quando Claude non è raggiungibile, per esempio dopo che il computer ha dormito, il lavoro aspetta e continua invece di fallire."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cambiare situazione mostra i suoi dati.",
+            "text": "Scegliere una situazione ora mostra i suoi dati in ogni prototipo aperto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Niente più passa di nuovo per i passaggi conclusi.",
+            "text": "Un'esplorazione le cui schede sono arrivate in Da fare per altra via ora conta come passata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nessuna riga In costruzione dimenticata.",
+            "text": "Una factory che perde una scheda a favore di un'altra non lascia più la sua riga In costruzione sulla scheda."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il builder lavora sui dati della copia.",
+            "text": "Gli script di dati iniziali e le migrazioni che il builder esegue ora raggiungono il database della copia, non il tuo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Meno comandi rifiutati e niente falsi bug.",
+            "text": "Doodle e il builder non eseguono più comandi che le regole rifiutano. I rifiuti previsti non vengono più segnalati come bug in Signals."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli strumenti del browser funzionano al primo colpo.",
+            "text": "Gli agenti ora ricevono subito le regole degli strumenti del browser, così i primi clic e le prime istantanee non vanno più storti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshot nel controllo della funzione.",
+            "text": "Il controllo della funzione ora sa quali screenshot del builder esistono e ha un modo pronto per farne di propri, invece di bloccarsi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Controlli completi dopo conflitti risolti a mano.",
+            "text": "Quando i conflitti di unione vengono risolti a mano, i controlli completi del prodotto ora vengono eseguiti di nuovo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le scelte si allineano nella tabella dei pro e contro.",
+            "text": "La riga di un'opzione ora si allinea sotto il suo titolo, e Consigliato è una parola semplice senza scintille."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Explorations zeigt nur offene Erkundungen.",
+            "text": "Wartend und Später gibt es nicht mehr, und die leere Seite sagt, dass gerade nichts erkundet wird. Eine für später aufgehobene Idee ist jetzt ein Signal in Signals, und Sprocket und Doodle sagen das auch."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals hat keine Feedback-Extras mehr.",
+            "text": "Der Filter für das Feedback-Board und die Liste deiner gesendeten Beiträge sind weg. Signale aus Feedback sehen jetzt aus wie alle anderen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine ruhigere Übergabe.",
+            "text": "Eine Übergabe zeigt keinen Fortschrittsbildschirm mehr. Das Fenster schließt sich, und eine kurze Meldung sagt, dass die Karte in Zu erledigen ist, mit einem Link dorthin."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Factory-Seite ist neu gestaltet.",
+            "text": "Karten auf dem Board sind ruhiger, der Builder ist eine einzelne Pille, und das Kartenfenster hat Reiter. Eine vorgeschlagene Antwort wird mit einem Klick gesendet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle beginnt mit Skizzen.",
+            "text": "Doodle eröffnet eine Erkundung jetzt mit zwei bis vier skizzierten Wegen. Einen Prototyp bietet Doodle an, sobald du einen Weg wählst, oder baut ihn, wenn du darum bittest."
+          },
+          {
+            "kind": "Changed",
+            "title": "Karten, die eine Anmeldung oder eine echte KI brauchen, bekommen eine eingeschränkte Prüfung.",
+            "text": "So eine Karte hält den Lauf bei der Funktionsprüfung nicht mehr an. Sie bekommt eine eingeschränkte Prüfung und wartet in Review auf dich, mit dem, was du von Hand ausprobieren sollst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Funktionsprüfung schaut auf jeden Bildschirm, den eine Änderung erreicht.",
+            "text": "Bildschirme, die eine Änderung erreichen kann, werden jetzt auf main und in der Kopie verglichen, damit Nebenwirkungen auf anderen Bildschirmen auffallen."
+          },
+          {
+            "kind": "New",
+            "title": "Geplante Karten.",
+            "text": "Eine Übergabe über dem Zeitlimit des Teams erzeugt jetzt eine geplante Karte, die mit ihrer Schätzung über Zu erledigen steht. Der Builder lässt sie liegen, bis du sie hereinlässt."
+          },
+          {
+            "kind": "New",
+            "title": "Schnelle Aktionen in den Zeilen von Signals.",
+            "text": "Jede sortierte Zeile hat Übergeben, Erkunden und Verwerfen direkt in der Zeile, und fertige Zeilen bekommen einen grünen Haken. Sind zwei oder mehr fertig, kannst du alle auf einmal übergeben."
+          },
+          {
+            "kind": "New",
+            "title": "Hier bauen.",
+            "text": "Eine Karte, die die Factory eines anderen Computers baut, hat eine Schaltfläche, mit der du sie auf deinem eigenen Computer übernimmst."
+          },
+          {
+            "kind": "New",
+            "title": "Mehrere Projekte und Repositorys in einem Kobble.",
+            "text": "Ein Kobble kann jetzt mehrere Projekte enthalten, und ein Projekt kann sich über mehr als ein Repository erstrecken."
+          },
+          {
+            "kind": "New",
+            "title": "Anklickbare Skizzen.",
+            "text": "Doodle kann Teile einer Skizze anklickbar machen. Ein Klick schickt diese Antwort als deine Nachricht an Doodle."
+          },
+          {
+            "kind": "New",
+            "title": "Prototypen zeigen ihre Zustände mit Daten.",
+            "text": "Jeder Prototyp hat jetzt eine Zeile Zustand, mit Zuständen wie leer, voll, sehr lange Werte oder ein ausgefallener Dienst. Das klappt auch bei Produkten ohne eigene ausgedachte Daten."
+          },
+          {
+            "kind": "New",
+            "title": "Sprocket zeigt seine Aktionen als Karten.",
+            "text": "Wenn Sprocket ein Signal anlegt oder eine Karte pausiert, erscheint unter der Antwort eine kleine Karte mit einem Link zum Öffnen."
+          },
+          {
+            "kind": "New",
+            "title": "Eine Warnung bei unbekannten Einstellungen.",
+            "text": "Kobble warnt jetzt bei jeder Einstellung in factory.json, die es nicht kennt, und nennt sie, damit ein Tippfehler nicht mehr unbemerkt bleibt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine offene Seite übersteht ein Update.",
+            "text": "Während Kobble sich aktualisiert, zeigt eine offene Seite Wird aktualisiert… und funktioniert danach wieder, statt mit einem älteren Server zu reden oder ewig zu warten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Liste in Explorations lädt schnell.",
+            "text": "Die Liste wartet bei abgeschlossenen Erkundungen nicht mehr auf das Board."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builds überstehen eine verlorene Verbindung.",
+            "text": "Wenn Claude nicht erreichbar ist, etwa nachdem der Computer geschlafen hat, wartet der Build und macht weiter, statt zu scheitern."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Wechsel der Situation zeigt ihre Daten.",
+            "text": "Wählst du eine Situation, zeigt jetzt jeder offene Prototyp ihre Daten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kein erneutes Übergeben bei abgeschlossenen Übergaben mehr.",
+            "text": "Eine Erkundung, deren Karten auf anderem Weg in Zu erledigen angekommen sind, gilt jetzt als übergeben."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Keine zurückgelassene Zeile Wird gebaut mehr.",
+            "text": "Eine Factory, die eine Karte an eine andere verliert, lässt ihre Zeile Wird gebaut nicht mehr auf der Karte stehen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Builder arbeitet mit den Daten der Kopie.",
+            "text": "Skripte für Startdaten und Migrationen, die der Builder ausführt, erreichen jetzt die eigene Datenbank der Kopie, nicht deine."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Weniger abgelehnte Befehle und keine falschen Fehlermeldungen.",
+            "text": "Doodle und der Builder führen keine Befehle mehr aus, die die Regeln ablehnen. Erwartete Ablehnungen landen nicht mehr als Fehler in Signals."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Browser-Werkzeuge klappen beim ersten Mal.",
+            "text": "Agenten bekommen die Regeln der Browser-Werkzeuge jetzt von Anfang an, sodass die ersten Klicks und Momentaufnahmen nicht mehr schiefgehen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bildschirmfotos in der Funktionsprüfung.",
+            "text": "Die Funktionsprüfung weiß jetzt, welche Bildschirmfotos des Builders es gibt, und hat einen fertigen Weg, eigene zu machen, statt hängen zu bleiben."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Volle Prüfungen nach von Hand gelösten Konflikten.",
+            "text": "Werden Merge-Konflikte von Hand gelöst, laufen die vollen Prüfungen des Produkts jetzt noch einmal."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Optionen stehen in der Abwägungstabelle sauber untereinander.",
+            "text": "Die Zeile einer Option steht jetzt bündig unter ihrem Titel, und Empfohlen ist ein schlichtes Wort ohne Glitzer."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.36",
       "date": "2026-12-14",
       "notes": {
