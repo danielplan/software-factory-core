@@ -54,3 +54,38 @@ in that list) and the size limits. The change made: the test imports
 not inside the test. Nothing else worth changing: the new guide is small and
 has one job; the coach guide and `explorations.md` stay over their limits and
 could be split (later, not part of this card).
+
+## Feature check (round 1)
+
+Checked by a conversation that did not build it.
+
+### Journeys
+
+1. **A person opens an exploration to hand it off** (X-1, "The basket is empty
+   when people come back to pay"). Steps: Home, Continue, the exploration page
+   with its board, Doodle's chat and the top bar's **Hand off B**. Happened: the
+   page loads, no failed requests. The console shows two errors (a button inside
+   a button in Sprocket's dock), in code this branch does not touch.
+   ![the exploration before hand-off](factory/runs/issue-609-exploration-x1.png)
+2. **A person presses Hand off.** Not pressed (it would make a card in the copy's
+   demo), read in the code instead: `HandOffButton` (`exploration-page.tsx`)
+   posts `explorations/hand-off`, which `routes.ts` hands to `handOffNow` with no
+   Doodle turn. So the readiness check cannot run on this click; the wrap-up's
+   Hand off (`wrap-up.tsx`) does the same. Only the **Hand off on Doodle's "what
+   you'll get" card** (`ask-widget.tsx`) sends "yes" to Doodle, and that card
+   comes after the summary the check should come before.
+
+### Finding
+
+The card's Product and Testing lines say clicking Hand off first runs the
+check, asks gaps in the chat, and shows the summary only after. The card's Tech
+line says only Doodle's prompt changes, no code. They cannot both hold: the
+top-bar button never reaches Doodle. The guide's sentence "Clicking Hand off runs
+it first" is therefore not true of the button; it holds only when the team tells
+Doodle in the chat to hand it off.
+
+### Not tried
+
+Doodle itself (a live AI, no stand-in in this copy): whether it walks the
+journeys, digs, plans an Install offer and runs the check on a past feature
+(speech interviews). The card's Testing line is left to Doodle.
