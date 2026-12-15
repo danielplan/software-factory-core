@@ -44,3 +44,18 @@ Tests: `release-numbers.test.ts`, `releases.test.ts`, a publish-release test.
 
 All five steps built; focused tests, type check, lint of the touched files,
 knip, docs checks pass. The full verify is the factory's.
+
+## Refactor review
+
+Reviewed the whole diff against its callers (`routes.ts` → `product-releases.ts`
+→ the GitHub host, the page, `publish-release.mjs`). Nothing needed a split:
+the host owns the branch and file change, `product-releases.ts` owns the
+version pull request and the wait for main, `routes.ts` owns the refusal and
+the page's `raising` state. Standards: the GitHub CLI the host already uses,
+no new library. One small change: the route's page-state callback was called
+`raise`, like `releases.raise`; now `tellRaising`.
+
+Later (optional, not needed): `raising` is one value per factory, so two
+Release presses at once would share it (the page disables the button while one
+runs); a host other than GitHub fills `branchWith` and `merge` to make
+releases.

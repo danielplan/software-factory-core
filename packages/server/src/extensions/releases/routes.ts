@@ -134,7 +134,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
   const kept = keptVersions();
   // The number whose version pull request goes through now, told to the page.
   let raising: string | null = null;
-  const raise = (number: string | null) => {
+  const tellRaising = (number: string | null) => {
     raising = number;
     options.changed("releases");
   };
@@ -170,7 +170,7 @@ export function releasesRoutes(options: Options): Record<string, Route> {
         releasesOf(),
         judge,
         field(body, "number"),
-        raise,
+        tellRaising,
       );
       options.changed("releases");
       hook.start(number);
@@ -199,7 +199,7 @@ async function makeRelease(
   releases: Releases,
   judge: Judge,
   wanted: string,
-  raise: (number: string | null) => void,
+  tellRaising: (number: string | null) => void,
 ): Promise<string> {
   const coming = await comingRelease(releases, judge, false);
   if (coming.merged.length === 0) throw new Refused(nothingFor(coming.last));
@@ -214,7 +214,7 @@ async function makeRelease(
   const commit =
     coming.keeps === null
       ? undefined
-      : await raiseVersion(releases, number, coming.keeps, raise);
+      : await raiseVersion(releases, number, coming.keeps, tellRaising);
   await releases.make(
     number,
     fits ? judged.why : null,
@@ -231,9 +231,9 @@ async function raiseVersion(
   releases: Releases,
   number: string,
   was: string,
-  raise: (number: string | null) => void,
+  tellRaising: (number: string | null) => void,
 ): Promise<string> {
-  raise(number);
+  tellRaising(number);
   try {
     return await releases.raise(number);
   } catch (error) {
@@ -243,7 +243,7 @@ async function raiseVersion(
       `The code still says ${was}. Raise CORE_VERSION to ${number} first.${reason}`,
     );
   } finally {
-    raise(null);
+    tellRaising(null);
   }
 }
 
