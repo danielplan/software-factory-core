@@ -36,6 +36,9 @@ export type HubStart = {
   // Starts Kobble again on a new version, with the parts that run, by
   // project id (the command gives it).
   restart?: (resume: Record<string, string[]>) => Promise<void>;
+  // Stops what an earlier Kobble left running for the port it listens on,
+  // once it does (the command gives it; none in the tests).
+  clearOld?: (port: number) => Promise<void>;
   // Fetches a repository from a link (git clone; a stand-in in the tests).
   fetcher?: Fetcher;
   standIns?: Parameters<typeof startWith>[1];
@@ -87,6 +90,7 @@ export async function startHub(
       ],
     };
   }
+  await options.clearOld?.(port).catch(() => undefined);
   await startAll();
   return {
     ok: true,

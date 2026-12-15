@@ -23,9 +23,22 @@ the factory starts again on the new Kobble:
 
 Either way it waits until no kobold is at work
 ([decision 0060](../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
-The factory starts again in the same window: the old process lets go of
-its port and waits for the new one (`again` in
-`packages/server/bin/command.ts`). One Kobble serves every project
+The factory starts again in the same window, and leaves nothing behind. The
+process started in the window is only a supervisor
+(`packages/server/src/supervisor.ts`): it runs Kobble as a worker with a
+channel to talk over. To start again, the worker lets go of its port and its
+products, tells the supervisor what to start the next one with and ends
+(`again` in `packages/server/bin/run-factory.ts`), and the supervisor starts
+the next. However many updates run, there is one supervisor and one Kobble;
+Ctrl+C or closing the window stops the worker, then the supervisor. A worker
+that ends without asking to start again ends the supervisor too. On start,
+Kobble stops what earlier versions left: Kobbles of the same folder and port
+that no longer serve (`old-kobbles.ts`; the window's own chain is never
+touched) and GitHub relays whose port nobody listens on any more, or that no
+program started any more (`relay-leftovers.ts`). The relay itself runs in a process group of its own,
+and stopping it ends the whole group, by force after a few seconds
+(`github-cli.ts`, `relay-stop.test.ts`): `gh` starts the `gh-webhook`
+extension, which would otherwise live on and forward every event twice. One Kobble serves every project
 ([projects](projects.md)), so it starts again as a whole: every project's
 factory stops, and the new Kobble starts them again with the parts that ran
 in each (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
@@ -74,6 +87,8 @@ older), instead of only that it cannot read it (`unreadable` in
 
 ## Checked
 
+`supervisor.test.ts` (three restarts leave one supervisor and one worker),
+`old-kobbles.test.ts` and `stale-relays.test.ts` (what is stopped, what stays),
 `running-kobble.test.ts`, `updates-restart.test.ts` and
 `page-build.test.ts` (the factory keeps serving the page it started with when
 its files are replaced, and announces it; the page's cover and its reload,
