@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { proofSummary } from "./proof-view";
 
 export function ProofList({ panel }: Readonly<{ panel: CardPanel }>) {
-  const t = useTranslation().t;
+  const { t, i18n } = useTranslation();
   const summary = proofSummary(panel.proof);
   if (!summary && panel.notProven.length === 0) return null;
   return (
@@ -25,8 +25,13 @@ export function ProofList({ panel }: Readonly<{ panel: CardPanel }>) {
       {summary && (
         <p className="text-[13px] font-medium">
           {summary.notProven.length === 0
-            ? t("factory.proof.all", { n: summary.count })
-            : t("factory.proof.some", { which: summary.notProven.join(", ") })}
+            ? t("factory.proof.all", { count: summary.count })
+            : t("factory.proof.some", {
+                count: summary.notProven.length,
+                which: new Intl.ListFormat(i18n.language, {
+                  type: "conjunction",
+                }).format(summary.notProven.map(String)),
+              })}
         </p>
       )}
       {panel.notProven.length > 0 && (

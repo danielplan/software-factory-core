@@ -134,7 +134,7 @@ const reviewed: { title: string; proof: Proof; unproven: string[] }[] = [
       ],
     },
     unproven: [
-      "Picking another shipping option shows a different date.: the demo page never reads the shipping options, so no other date can show.",
+      "Picking another shipping option shows a different date: the demo page never reads the shipping options, so no other date can show.",
     ],
   },
   {

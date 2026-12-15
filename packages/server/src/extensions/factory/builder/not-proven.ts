@@ -107,7 +107,11 @@ export function proofFor(
 export function notProvenInProof(proof: Proof | null): string[] {
   return (proof?.promises ?? [])
     .filter((one) => one.verdict === "not-proven")
-    .map((one) => (one.why ? `${one.promise}: ${one.why}` : one.promise));
+    .map((one) => {
+      // "Picks twice." and "why" read "Picks twice: why", not "twice.: why".
+      const promise = one.promise.trim().replace(/[.:;!?]$/, "");
+      return one.why ? `${promise}: ${one.why}` : one.promise;
+    });
 }
 
 // What was not proven, in one line each: the promises whose verdict says so,

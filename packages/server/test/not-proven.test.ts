@@ -166,8 +166,8 @@ test("a promise not proven is a line of what was not proven, with the builder's 
   const copy = copyWith("issue-7-x.md", PROOF);
   const proof = proofFor(copy, 7);
   assert.deepEqual(notProvenInProof(proof), [
-    "Picking it twice shows other data again.: the prototype never reads the world.",
-    "An empty situation says so.: unclear",
+    "Picking it twice shows other data again: the prototype never reads the world.",
+    "An empty situation says so: unclear",
   ]);
   assert.deepEqual(
     notProvenFor(copy, 7, "### Not proven\n\n- Phone width, not opened."),
