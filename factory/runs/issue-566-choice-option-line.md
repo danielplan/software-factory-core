@@ -76,3 +76,11 @@ Nothing needed.
 ## Later
 
 Nothing.
+
+## Learnings
+
+Knowledge base: one lesson added to `docs/reference/lessons/building-the-page.md`
+(padding on an inline `<span>` in a table head pads only its first line; make
+wrapping padded text a block). The design guide names no badge icon, so no
+rule changed. Not for the core's kits: it is a general CSS trap, already
+written without a company's names.
