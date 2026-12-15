@@ -30,6 +30,15 @@
   looked like a duplicate broke one (the hand-off line "They don't need to try a
   prototype first"). Keep: run the guide's test after each cut, and make the
   room by cutting what the tool descriptions already say.
+- **A pick nobody taps blocks everything.** Ways stay "waiting" until the
+  team taps **Pick this way**, and the team often works on in the prototype
+  instead: every quick question was refused for the rest of the chat, and
+  hand-off asked for the tap too (card 625, a real chat). Keep: a pick the team
+  worked past is settled by Doodle (`pick_way`, said in one line); only a real
+  open choice is asked. The coach guide was over its size limit, so the
+  Expert and the hand-off moved into `exploration-handoff.md` (read every turn
+  by `doodleGuides`) to make room; a refused tool call is dropped from the
+  steps shown (`kept-steps.ts`), as a failed sketch is marked.
 - **Taking a limit off the tool means looking at the board too.** Card 530
   removed the tool's length refusals, but the choice card still folded an
   option's line over 90 letters (and a cell over 120) to two lines with a
