@@ -43,3 +43,24 @@ is two small file reads (talk, board), nothing worth changing.
 
 The notice on screen in the browser: a started page cannot outlive a command
 in this session, so only its code, words and tests were checked.
+
+## Refactor review
+
+Reviewed the diff against the card and its callers (`main.tsx` → `watchFailedFiles`,
+`App` → `StaleNotice`, `settleExplorations` and its two callers, `layoutKernel`).
+
+- **Fixed (a defect):** when several files of one build fail together, the second
+  event found the build already remembered and showed the notice while the page
+  was reloading. `watchFailedFiles` now keeps that it is reloading and swallows
+  the others; test "files failing together reload once and show no notice
+  meanwhile". The existing once-per-build test now reopens the page with the
+  same tab storage, as a real reload does.
+- No other change: the helpers are small and local, no library is added (Vite's
+  own event is the standard), and `page-build.ts` (reload for the build the
+  factory serves) and `stale-build.ts` (reload for a failed file) stay apart
+  because they answer different events.
+
+## Later
+
+- `explorationsView` calls `talk()` and `runs()` twice per exploration (two small
+  file reads each); not worth changing at 12–36 ms for 30.

@@ -52,18 +52,37 @@ function page(build: string | null, stored: Record<string, string> = {}) {
 }
 
 test("a failed dynamic import reloads once per build id, then shows the notice", () => {
-  const { fail, reloads, noticed, stop } = page("/assets/index-a.js");
+  const tab = {};
+  const { fail, reloads, stop } = page("/assets/index-a.js", tab);
   try {
     const first = fail();
     assert.equal(reloads.length, 1);
     assert.equal(first.defaultPrevented, true);
     assert.equal(staleNoticeShown(), false);
-    // The reload brought the same build, still failing: no second reload.
+  } finally {
+    stop();
+  }
+  // The reload brought the same build, still failing (the tab remembers).
+  const again = page("/assets/index-a.js", tab);
+  try {
+    const second = again.fail();
+    assert.equal(again.reloads.length, 0);
+    assert.equal(second.defaultPrevented, false);
+    assert.equal(again.noticed.length, 1);
+    assert.equal(staleNoticeShown(), true);
+  } finally {
+    again.stop();
+  }
+});
+
+test("files failing together reload once and show no notice meanwhile", () => {
+  const { fail, reloads, noticed, stop } = page("/assets/index-c.js");
+  try {
+    fail();
     const second = fail();
     assert.equal(reloads.length, 1);
-    assert.equal(second.defaultPrevented, false);
-    assert.equal(noticed.length, 1);
-    assert.equal(staleNoticeShown(), true);
+    assert.equal(second.defaultPrevented, true);
+    assert.equal(noticed.length, 0);
   } finally {
     stop();
   }

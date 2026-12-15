@@ -47,7 +47,13 @@ function showNotice(): void {
 // Listens for failed files of the page: the first one of a build reloads it,
 // any later one says Kobble was updated.
 export function watchFailedFiles(on: Watched): void {
+  let reloading = false;
   on.events.addEventListener("vite:preloadError", (event) => {
+    // Several files fail together: the page is already starting again.
+    if (reloading) {
+      event.preventDefault();
+      return;
+    }
     const build = on.build() ?? "";
     try {
       if (
@@ -63,6 +69,7 @@ export function watchFailedFiles(on: Watched): void {
       return;
     }
     // The failed import is not an error of its own: the page starts again.
+    reloading = true;
     event.preventDefault();
     on.reload();
   });
