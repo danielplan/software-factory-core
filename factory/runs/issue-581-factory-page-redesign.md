@@ -47,8 +47,46 @@ each state in the browser; `npm run verify` once at the end.
 
 ## Done
 
-(nothing yet)
+All seven slices, in `packages/dashboard/src/extensions/factory/`:
+
+1. Quiet board cards: `board-card.tsx`, `status-sign.tsx` (the chip), `card-chip.ts`
+   (what chip a card gets, minutes of a build).
+2. Column heads (icon, name, count), `review-settings.tsx` (Auto-merge, Merge all),
+   `HowItBuildsButton` in `flow-dialog.tsx`, Read it again as an icon.
+3. `builder-pill.tsx` (Bolt, `bolt.tsx`), `held-switch.ts`; the switch reads the live
+   state (`useFactoryState`), because the board's view only changes at the next read.
+4. Panel: `card-panel.tsx`, `panel-tabs.tsx`, `panel-tab.ts`, `panel-live.tsx`,
+   `panel-card.tsx`, `card-menu.tsx` (old `delete-card.tsx`, `run-link.tsx` removed).
+5. Stuck cards: `stuck-cards.tsx`, `stuck-close.tsx` (`StuckFoot`), `stuck-picks.tsx`.
+6. Suggested answers send at once: `stuck-picks.tsx`, `waiting-card.tsx` (`Answers`).
+7. Words in en/it/de (`factory.chip.*`, `factory.panel.tabs.*` and others; the unused
+   `means`, `card.fix`, `card.fromShort`, `card.building` are gone). Docs: new page
+   `docs/reference/features/factory-cards.md`, and the status sign, merging, kobolds,
+   stuck-and-paused and factory pages follow.
+
+Tests: `card-chip.test.ts`, `held-switch.test.ts`, `panel-tab.test.ts`; the whole
+dashboard unit suite (309 tests), lint, type check, dependency check and knip pass.
+
+## Decisions and differences
+
+- **Board gallery (X-6)**: it holds the cards of the _explorations_ board (choices,
+  sketches, plans), not the Factory board's cards, so a change to the Factory board's
+  cards cannot be checked on it. The Factory page's hard states were looked at in the
+  browser with a made-up board (a mocked read of the board in the page, nothing
+  shipped): very long title, no type, building with no steps yet, paused, asking
+  (Hint sent), waiting for the new Kobble, a clashing pull request, builder off, stuck
+  cards of different lengths. Screenshots: `issue-581-*.png` in this folder.
+- The stage line in the Live tab shows the sign (chip), a dot for each session when the
+  sign has them, and the sign's one-sentence meaning (the drawing's separate
+  sub-titles per state come from that sentence).
+- "Now: …" on a card is the builder's latest step (`builder.now`); a card whose build
+  sign says Building but that this computer does not build still gets the strip.
+- The `Origin` and `Built by` lines moved to the panel's Card tab (the `from` data came
+  with the board card, no server change).
+- The prototype branch `proto/X-32-a` only had the quiet card; its title weight, the
+  chip colours and the type icon were taken from it; the card text decided the rest.
 
 ## Handoff
 
-(nothing yet)
+Nothing left in the plan. Not done: the made-up trace steps of the prototype's
+`?state=live` were never brought in (prototype-only).

@@ -13,32 +13,18 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
 import { queryClient, useRead } from "@/api/query";
-import type { FactoryCard } from "@/api/schemas/factory";
 import {
   type CardPanel as Panel,
   cardPanelSchema,
 } from "@/api/schemas/factory";
 import { type CardType, TypeMenu } from "@/components/card-type";
 
-import type { Waiting } from "./answer-text";
 import { CardMenu } from "./card-menu";
 import { type Chip, chipOf } from "./card-chip";
-import type { Place } from "./card-view";
-import { Tabbed } from "./panel-tabs";
+import { type Known, Tabbed } from "./panel-tabs";
 import { StatusSign } from "./status-sign";
 
-// What the board knows of a card already (factory-page.tsx): the card itself
-// (its title shows while its panel loads, its sign, where it came from and
-// whose factory builds it), the column it is in, what the builder did on it
-// so far, the question it waits on (the same one the box above the columns
-// shows) and whether an agent works on it right now.
-export type Known = {
-  card: FactoryCard | null;
-  place: Place | null;
-  trace: string[];
-  waiting: Waiting | null;
-  working: boolean;
-};
+export type { Known };
 
 export function CardPanel({
   number,

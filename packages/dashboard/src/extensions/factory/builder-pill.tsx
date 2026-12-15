@@ -11,6 +11,7 @@ import type { TFunction } from "i18next";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useFactoryState } from "@/api/live";
 import type { FactoryView } from "@/api/schemas/factory";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +87,13 @@ function Pill({
   press: (path: string, body?: object) => void;
 }>) {
   const t = useTranslation().t;
-  const [on, flip] = useHeldSwitch(view.builder.on, (next) => {
+  // The switch's position comes from the live state, which changes at once
+  // when it is flipped; the board's own reading comes only with the next read.
+  const { state } = useFactoryState();
+  const actual =
+    (state?.mode === "factory" ? state.work?.builder.on : undefined) ??
+    view.builder.on;
+  const [on, flip] = useHeldSwitch(actual, (next) => {
     press("/api/builder", { on: next });
   });
   const name = BOLT_NAME;

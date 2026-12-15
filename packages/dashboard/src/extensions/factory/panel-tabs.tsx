@@ -9,21 +9,28 @@ import { useTranslation } from "react-i18next";
 import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { cn } from "@/lib/utils";
 
+import type { FactoryCard } from "@/api/schemas/factory";
+import type { Waiting } from "./answer-text";
 import type { Chip } from "./card-chip";
+import type { Place } from "./card-view";
 import { ChangeBox } from "./change-box";
 import { History } from "./card-history";
-import type { Known } from "./card-panel";
 import { CardTab } from "./panel-card";
+import { type Tab, tabOf } from "./panel-tab";
 import { Live } from "./panel-live";
 
-export type Tab = "live" | "card" | "activity";
-
-// The tab to show: the owner's own choice; none yet: Live while an agent
-// works, else Card. Live is gone once the agent is.
-export function tabOf(chosen: Tab | null, working: boolean): Tab {
-  if (chosen === "live" && !working) return "card";
-  return chosen ?? (working ? "live" : "card");
-}
+// What the board knows of a card already (factory-page.tsx): the card itself
+// (its title shows while its panel loads, its sign, where it came from and
+// whose factory builds it), the column it is in, what the builder did on it
+// so far, the question it waits on (the same one the box above the columns
+// shows) and whether an agent works on it right now.
+export type Known = {
+  card: FactoryCard | null;
+  place: Place | null;
+  trace: string[];
+  waiting: Waiting | null;
+  working: boolean;
+};
 
 // The three tabs and what each holds.
 export function Tabbed({
