@@ -33,6 +33,7 @@ type Options = {
 export class ExplorationWorlds {
   private readonly options: Options;
   private readonly situations: Situations;
+  private readonly switched = new Map<string, number>();
 
   constructor(options: Options) {
     this.options = options;
@@ -96,11 +97,34 @@ export class ExplorationWorlds {
     return this.start(id, first);
   }
 
-  // Starts the world again from a situation.
+  // Starts the world again from a situation. The version keeps counting up
+  // (never back to 1), so a prototype that only polls the world always sees
+  // that it changed, even when it starts again in the situation it was in.
   start(id: string, key: string): World {
     const situation = this.situations.get(key);
     const now = this.options.now?.() ?? new Date();
-    return this.options.store().saveWorld(id, startWorld(key, situation, now));
+    const before = this.options.store().world(id)?.version ?? 0;
+    return this.options
+      .store()
+      .saveWorld(id, {
+        ...startWorld(key, situation, now),
+        version: before + 1,
+      });
+  }
+
+  // The team picked a situation: the world starts again from it, and every
+  // open prototype frame on the board is told to load its page again
+  // (`switches`), so it never depends on the prototype noticing a version.
+  switchTo(id: string, key: string): World {
+    const world = this.start(id, key);
+    this.switched.set(id, this.switches(id) + 1);
+    return world;
+  }
+
+  // How many times the team switched this exploration's situation since the
+  // factory started: the board loads its frames again when it grows.
+  switches(id: string): number {
+    return this.switched.get(id) ?? 0;
   }
 
   // Back to the start of the situation it is in.

@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { ScreenActions } from "./prototype-actions";
 import { BiggerPanel } from "./prototype-bigger";
 import { frameClass, useScreenFrame } from "./screen-kind";
+import { useFrameKey } from "./switch-reload";
 
 export function LiveScreen({
   url,
@@ -30,6 +31,7 @@ export function LiveScreen({
 }>) {
   const t = useTranslation().t;
   const frame = useScreenFrame();
+  const reload = useFrameKey();
   const [big, setBig] = useState(false);
   const close = useCallback(() => {
     setBig(false);
@@ -54,6 +56,7 @@ export function LiveScreen({
         style={frame.shown}
       >
         <iframe
+          key={reload}
           title={t("explore.board.running", { title })}
           src={url}
           className="origin-top-left border-0 bg-card"
