@@ -52,11 +52,12 @@ test("a job's line is an activity event; an unchanged state is sent once", async
     const told = await messages(stream, (all) =>
       all.some((one) => one.data.includes("Editing a file")),
     );
+    // First the build served (empty: this page has none), then the changes.
     assert.deepEqual(
       told.map((one) => one.event),
-      ["state", "activity", "activity"],
+      ["page", "state", "activity", "activity"],
     );
-    assert.deepEqual(JSON.parse(told[2]?.data ?? ""), {
+    assert.deepEqual(JSON.parse(told[3]?.data ?? ""), {
       number: 2,
       activity: "Editing a file",
       steps: ["Reading", "Editing a file"],

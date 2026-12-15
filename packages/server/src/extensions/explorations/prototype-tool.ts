@@ -143,9 +143,10 @@ export function addPrototypeTool(server: McpServer, tool: PrototypeTool): void {
     {
       description: [
         "The prototype's copy of the code: you build the prototype yourself, in your own turn, with Edit, Write and Bash in that copy only.",
+        "A prototype costs time and money, so start one only after a direction is picked (and the team said yes to trying it) or when the team asks for one; open up with drawings first.",
         "`start` makes the copy (on the board at once, with an arrow from each thing in `basedOn`, such as the drawing it makes real) and answers with its folder and where it runs; then build there, and say in a line what you made when you are done.",
         "Hi-fi sketches are built here too: when the exact look is what is being decided, make that screen in the prototype with the product's real components; rough ideas stay drawings.",
-        "`variant` only when comparing different versions of the same thing in the app makes sense; `keep` when the team picked one.",
+        "`variant` only for a detail that needs trying in the real product, not to compare ways (those are drawings); `keep` when the team picked one.",
       ].join(" "),
       inputSchema: input,
     },

@@ -4,13 +4,20 @@
 // there to borrow from as CSS variables. A spot still open (data-open) is
 // marked quietly in place; one that carries answers (data-choices) has them
 // under the frame to tap, said to Doodle at once; the others Doodle asks in
-// the chat's question box.
+// the chat's question box. A spot that says something (data-say) is clicked:
+// the page listens on the frame's document and says those words to Doodle as
+// the team's own; the frame runs no code of its own.
 
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { fitScale, frameDocument, spotsWithAnswers } from "./drawing-frame";
-import { PartChoices } from "./drawing-part";
+import {
+  fitScale,
+  frameDocument,
+  spotsWithAnswers,
+  watchSays,
+} from "./drawing-frame";
+import { PartChoices, Say } from "./drawing-part";
 
 export function HtmlDrawing({
   html,
@@ -21,6 +28,7 @@ export function HtmlDrawing({
   const [height, setHeight] = useState(120);
   // Counts the frame's loads: its body is a new one each time.
   const [loads, setLoads] = useState(0);
+  const say = use(Say);
   useEffect(() => {
     const body = frame.current?.contentDocument?.body;
     if (!body) return;
@@ -41,12 +49,18 @@ export function HtmlDrawing({
       watch.disconnect();
     };
   }, [loads]);
+  useEffect(() => {
+    const doc = frame.current?.contentDocument;
+    if (!doc || !say) return;
+    return watchSays(doc, say);
+  }, [loads, say]);
   return (
     <iframe
       ref={frame}
       title={t("sketch.frame")}
       // Scripts stay off (no allow-scripts): the page only reads the
-      // frame's height, which same-origin lets it do safely.
+      // frame's height and listens for clicks on its spots (data-say), which
+      // same-origin lets it do safely.
       sandbox="allow-same-origin"
       srcDoc={frameDocument(html, tokens)}
       onLoad={() => {
