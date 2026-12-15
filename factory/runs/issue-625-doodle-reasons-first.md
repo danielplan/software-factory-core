@@ -22,3 +22,15 @@ Card: https://github.com/danielplan/software-factory-core/issues/625
 ## Not checked
 
 Replaying X-36's messages against a live Doodle needs the owner's AI key.
+
+## Refactor review
+
+Reviewed the diff (tools, ask refusal, kept steps, guides, tests, docs)
+against its callers. No new behaviour. Small changes: the ask refusal reads
+as one `waiting` value; a comment in `turn-prompt.ts` is wrapped.
+
+Later (optional): when an `ask` that succeeded is followed by a second,
+different `ask` that the box refuses, the step before it is dropped from the
+chat steps although the first question still shows under the answer; the
+steps are only a display, so it was left. `docs/reference/features/explorations.md`
+(6,384 words) still lacks `pick_way` in its tool list and needs splitting first.

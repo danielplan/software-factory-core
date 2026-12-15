@@ -158,7 +158,8 @@ export const VOICE_RULES = [
 ].join("\n");
 
 // Doodle's guide, read at every turn: how it works (exploration-coach.md),
-// the Expert and the hand-off (exploration-handoff.md), how it walks a feature's journeys and checks the plan before a hand-off
+// the Expert and the hand-off (exploration-handoff.md), how it walks a
+// feature's journeys and checks the plan before a hand-off
 // (exploration-journeys.md), how it builds the prototype
 // (exploration-prototype.md) and how it keeps the made-up world
 // (exploration-world.md).

@@ -281,9 +281,10 @@ export class Asking {
     const ask = askOf(asked, board);
     const choice = openChoice(board)?.title;
     const ways = choice ? null : waysWaiting(board);
-    if (choice ?? ways)
+    const waiting = choice ?? ways;
+    if (waiting)
       throw new Refused(
-        `“${choice ?? ways}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.` +
+        `“${waiting}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.` +
           (ways ? WAYS_WORKED_ON : ""),
       );
     const kept = this.asked.get(id);
