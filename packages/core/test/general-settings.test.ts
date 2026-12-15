@@ -78,7 +78,10 @@ test("the first project's old choices become the general ones, once", () => {
   const second = project("FACTORY_MAKER_MODEL=opus\nFACTORY_LANGUAGE=de\n");
   const groups: SettingGroup[] = [modelSettings, languageSettings];
   const adopted = adoptGeneralSettings(groups, first);
-  assert.deepEqual(adopted.sort(), ["FACTORY_LANGUAGE", "FACTORY_MAKER_MODEL"]);
+  assert.deepEqual(
+    adopted.toSorted((a, b) => a.localeCompare(b)),
+    ["FACTORY_LANGUAGE", "FACTORY_MAKER_MODEL"],
+  );
   assert.equal(makerModel(second), "haiku");
   assert.equal(languageChoice(second), "it");
   // A project that comes later does not change what is general.

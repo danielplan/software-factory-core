@@ -36,7 +36,14 @@ import { startServer } from "./server.ts";
 
 // Kobble's page, built (packages/dashboard/dist, bundled the same way in a
 // release).
-const PAGE = join(import.meta.dirname, "..", "..", "..", "dashboard", "dist");
+export const PAGE = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "dashboard",
+  "dist",
+);
 
 export type FactoryStart = {
   // The project: its factory folder (factory/) is used.
@@ -79,6 +86,8 @@ export type StartedFactory = {
   // Settings in factory.json this Kobble does not know, by full name
   // ("prototype.situations"): it dropped them; a warning, not a failure.
   unknownSettings: string[];
+  // The parts running now, by id: what to start again after a new Kobble.
+  runningParts: () => string[];
   // Stops what the factory started (its parts, its background work, its
   // agents) and lets go of the port.
   stop: () => Promise<void>;
@@ -139,6 +148,7 @@ export async function startWith(
     port,
     token: appToken(factory),
     unknownSettings: unknownSettingsOf(session),
+    runningParts: () => runningPartsOf(session),
     stop,
   };
 }
@@ -160,6 +170,19 @@ function serverOptions(options: FactoryStart) {
       ? { restartFactory: options.restartFactory }
       : {}),
   };
+}
+
+// The ids of the parts running now.
+function runningPartsOf(session: Session): string[] {
+  try {
+    return session
+      .launcherOrRefuse()
+      .state()
+      .filter((part) => part.light === "running")
+      .map((part) => part.id);
+  } catch {
+    return [];
+  }
 }
 
 // Starts the parts that ran before the factory started again.

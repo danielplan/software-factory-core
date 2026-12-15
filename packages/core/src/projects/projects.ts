@@ -39,6 +39,8 @@ export const projectSchema = z.object({
   name: z.string().min(1),
   folder: z.string().min(1),
   color: z.string().min(1),
+  // Stopped from the page: it stays stopped when Kobble starts again.
+  stopped: z.boolean().optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 
@@ -79,7 +81,9 @@ function slug(name: string): string {
   const base = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .split("-")
+    .filter(Boolean)
+    .join("-");
   return base || "project";
 }
 
@@ -98,9 +102,13 @@ export function addProject(
   if (known) return known;
   const shown = name?.trim() || nameOf(where);
   const base = slug(shown);
+  const taken = new Set(projects.map((one) => one.id));
   let id = base;
-  for (let n = 2; projects.some((one) => one.id === id); n++)
+  let n = 2;
+  while (taken.has(id)) {
     id = `${base}-${String(n)}`;
+    n += 1;
+  }
   const project: Project = {
     id,
     name: shown,
@@ -120,6 +128,23 @@ export function renameProject(home: string, id: string, name: string): void {
       one.id === id ? { ...one, name: shown } : one,
     ),
   );
+}
+
+// Whether the project starts with Kobble (a stopped one waits to be started).
+export function setStopped(home: string, id: string, stopped: boolean): void {
+  keep(
+    home,
+    listProjects(home).map((one) =>
+      one.id === id ? withStopped(one, stopped) : one,
+    ),
+  );
+}
+
+function withStopped(project: Project, stopped: boolean): Project {
+  const { id, name, folder, color } = project;
+  return stopped
+    ? { id, name, folder, color, stopped }
+    : { id, name, folder, color };
 }
 
 // Takes the project off the list; its folder stays as it is.
