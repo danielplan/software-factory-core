@@ -17,6 +17,7 @@ import {
 } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 
+import { AddButton } from "./add-button";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { SourceChips } from "./source-chips";
@@ -72,12 +73,18 @@ export function SieveView({
     : data.signals;
   return (
     <div className="mx-auto w-full max-w-[712px] min-w-0">
-      <SieveHead right={right} />
+      <SieveHead
+        right={
+          <>
+            {right}
+            <AddButton onClick={onAdd} />
+          </>
+        }
+      />
       <SourceChips
         signals={sorted ? data.signals : []}
         source={source}
         onPick={setSource}
-        onAdd={onAdd}
       />
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />

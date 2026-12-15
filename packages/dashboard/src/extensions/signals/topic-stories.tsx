@@ -209,7 +209,21 @@ export function TopicStories() {
     <section>
       {head}
       {[...new Set(issues.map((one) => one.topic))].map((topic) => (
-        <ThingGroup key={topic} title={topic}>
+        <ThingGroup
+          key={topic}
+          title={topic}
+          action={
+            issues.filter((one) => one.topic === topic).length > 1 && (
+              <button
+                type="button"
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]"
+              >
+                <Icon name="handoff" />
+                Hand off {issues.filter((one) => one.topic === topic).length}
+              </button>
+            )
+          }
+        >
           {issues
             .filter((one) => one.topic === topic)
             .map((issue) => (

@@ -9,18 +9,14 @@ import type { SignalRow } from "@/api/client";
 import { SourceIcon } from "@/components/page-bits";
 import { cn } from "@/lib/utils";
 
-import { AddButton } from "./add-button";
-
 export function SourceChips({
   signals,
   source,
   onPick,
-  onAdd,
 }: Readonly<{
   signals: SignalRow[];
   source: SignalRow["source"] | null;
   onPick: (source: SignalRow["source"] | null) => void;
-  onAdd: () => void;
 }>) {
   const t = useTranslation().t;
   return (
@@ -42,7 +38,6 @@ export function SourceChips({
           {t(`words.sources.${kind}`)}
         </button>
       ))}
-      <AddButton onClick={onAdd} />
     </div>
   );
 }
