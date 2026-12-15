@@ -61,12 +61,14 @@ export function Card({
       <span className="flex w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
         <TypeMark type={card.type} />
         <span className="flex-none">#{card.number}</span>
-        {chip && <StatusSign chip={chip} />}
+        {chip && <StatusSign chip={chip} className="ml-auto" />}
       </span>
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
-      {building && <Building now={now} />}
+      {(building || card.sign?.state === "building") && (
+        <Building now={now ?? ""} />
+      )}
       <PullRequest card={card} building={building} />
     </div>
   );

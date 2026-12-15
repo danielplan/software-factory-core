@@ -1,4 +1,4 @@
-// Who builds a card in Building: the account of the factory that took it,
+// Who builds a card in Building, in its panel: the account of the factory that took it,
 // as initials and the account, or "This computer" for this factory's own;
 // the whole sentence on hover. Several factories may build from one board (the owner's
 // computer and a teammate's).
@@ -20,9 +20,8 @@ export function accountInitials(who: string): string {
     .slice(0, 2);
 }
 
-export function BuiltBy({ card }: Readonly<{ card: FactoryCard }>) {
+export function BuiltBy({ by }: Readonly<{ by: FactoryCard["builtBy"] }>) {
   const t = useTranslation().t;
-  const by = card.builtBy;
   if (!by) return null;
   const line = by.here ? t("factory.card.builtHere") : by.who;
   return (

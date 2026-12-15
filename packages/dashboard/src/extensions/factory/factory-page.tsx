@@ -96,25 +96,19 @@ export function FactoryPage({
   );
 }
 
-// What the board knows of a card already.
+// What the board knows of a card already: the card, its column, what the
+// builder did on it so far, the question it waits on, and whether an agent
+// works on it now.
 function knownOf(view: FactoryView | null | undefined, number: number): Known {
   const column = view?.columns.find((one) =>
     one.cards.some((card) => card.number === number),
   );
-  const card = column?.cards.find((one) => one.number === number);
   return {
-    title: card?.title ?? null,
+    card: column?.cards.find((one) => one.number === number) ?? null,
     place: column?.id ?? null,
-    builtBy: card?.builtBy ?? null,
-    ...beside(view, number),
-  };
-}
-
-// What the builder did on it so far, and the question it waits on.
-function beside(view: FactoryView | null | undefined, number: number) {
-  return {
     trace: view?.builder.trace[number] ?? [],
     waiting: view?.waiting.find((one) => one.number === number) ?? null,
+    working: view ? number in view.builder.now : false,
   };
 }
 

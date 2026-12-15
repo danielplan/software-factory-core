@@ -41,14 +41,18 @@ const ICONS: Record<ChipKind, LucideIcon> = {
   unfinished: CircleDashed,
 };
 
-export function StatusSign({ chip }: Readonly<{ chip: Chip }>) {
+export function StatusSign({
+  chip,
+  className,
+}: Readonly<{ chip: Chip; className?: string }>) {
   const Icon = ICONS[chip.kind];
   return (
     <span
       title={chip.title}
       className={cn(
-        "ml-auto inline-flex h-5 min-w-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium motion-safe:animate-pop",
+        "inline-flex h-5 min-w-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium motion-safe:animate-pop",
         LOOK[chip.tint],
+        className,
       )}
     >
       <Icon

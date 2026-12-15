@@ -75,6 +75,15 @@
   "panel": {
     "close": "Chiudi",
     "cardLabel": "Scheda #{{number}}",
+    "more": "Altro",
+    "working": "{{name}} ci sta lavorando",
+    "sessions": "Sessione {{n}} di {{of}}",
+    "tabs": {
+      "label": "Schede della scheda",
+      "live": "In diretta",
+      "card": "Scheda",
+      "activity": "Attività"
+    },
     "asksFor": "Cosa chiede",
     "plan": "Il piano concordato",
     "pullRequest": "Pull request",

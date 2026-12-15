@@ -9,16 +9,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { FactoryView } from "@/api/schemas/factory";
-import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
+import { BOLT_NAME, BoltFace } from "./bolt";
 import { useHeldSwitch } from "./held-switch";
-
-const BOLT = KOBOLDS.find((one) => one.id === "builder");
 
 export function Builder({
   view,
@@ -92,7 +89,7 @@ function Pill({
   const [on, flip] = useHeldSwitch(view.builder.on, (next) => {
     press("/api/builder", { on: next });
   });
-  const name = BOLT?.name ?? "";
+  const name = BOLT_NAME;
   return (
     <label
       className={cn(
@@ -101,11 +98,9 @@ function Pill({
       )}
     >
       <span className="relative grid size-6 flex-none place-items-center">
-        <KoboldHead
+        <BoltFace
           size={24}
           asleep={!on}
-          hat={BOLT?.hat ?? "trucker"}
-          color={BOLT?.color}
           className={cn(
             "transition-opacity",
             !on && "opacity-50",

@@ -72,6 +72,15 @@
   "panel": {
     "close": "Schließen",
     "cardLabel": "Karte #{{number}}",
+    "more": "Mehr",
+    "working": "{{name}} arbeitet daran",
+    "sessions": "Sitzung {{n}} von {{of}}",
+    "tabs": {
+      "label": "Karten-Reiter",
+      "live": "Live",
+      "card": "Karte",
+      "activity": "Aktivität"
+    },
     "asksFor": "Worum sie bittet",
     "plan": "Der vereinbarte Plan",
     "pullRequest": "Pull Request",

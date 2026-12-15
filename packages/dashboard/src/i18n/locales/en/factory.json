@@ -72,6 +72,15 @@
   "panel": {
     "close": "Close",
     "cardLabel": "Card #{{number}}",
+    "more": "More",
+    "working": "{{name}} is working on it",
+    "sessions": "Session {{n}} of {{of}}",
+    "tabs": {
+      "label": "Card tabs",
+      "live": "Live",
+      "card": "Card",
+      "activity": "Activity"
+    },
     "asksFor": "What it asks for",
     "plan": "The agreed plan",
     "pullRequest": "Pull request",

@@ -197,7 +197,7 @@ export function HowItBuildsButton() {
       onClick={() => {
         void navigate("/build/flow");
       }}
-      className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+      className="inline-flex h-6 items-center gap-1 rounded-md whitespace-nowrap px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
     >
       <Workflow aria-hidden className="size-3.5" />
       {t("factory.flow.open")}
