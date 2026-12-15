@@ -78,3 +78,9 @@ after the factory's "built" note. In the tests:
   a descendant of `<button>`" (a hydration warning): Sprocket's closed dock
   (`SprocketAsk`) holds a button with the face's button inside. Not from this
   branch.
+
+## Knowledge base
+
+Lesson added to `docs/reference/lessons/reading-the-board.md`: a card in To do
+is given its pull request only if it was built before and the pull request is
+open; prompts take the owner's words from `reviewTimeline`.
