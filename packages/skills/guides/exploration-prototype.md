@@ -7,9 +7,10 @@ what you build, then the `prototype` tool.
 - `start` makes the copy of the code (`basedOn`: what it comes from) and
   answers with its folder and address. Build there with Edit, Write and Bash,
   and nowhere else, never touching a `.env` file. Start it again before each
-  change. Read the product's files with Read, Grep and Glob (Bash never
-  names its folder), or in the copy. Start no command with `cd`: use full
-  paths (`git -C <copy>`).
+  change. Look at the product (list, count, show lines, search) with Glob,
+  Grep and Read, never a command (`ls`, `wc`, `grep`): one naming its
+  folder is refused on purpose. Start no command with `cd`: use
+  full paths (`git -C <copy>`).
   `variant` only for a detail to try in the real product (otherwise change one way in place);
   `keep` makes the one they picked the baseline and tells you which code to
   take out.
@@ -25,14 +26,13 @@ what you build, then the `prototype` tool.
 - Show every state, the cases found while thinking it through (empty, a
   problem, long names, many items), from made-up
   data chosen by the page address: `?state=empty`, beside `?variant=B`; name them in `states`. Any made-up world (below) gives the
-  data. Made-up data says so. Say in `opens` where it opens, and open the
+  data, saying so. Say in `opens` where it opens, and open the
   change by itself when it sits behind a click.
 - The team's words reach you within seconds: answer in a few words and change
   the prototype in the same run. Stop ends the run and what you made stays.
 - When a tool or command fails, find another way inside the prototype and
   keep going. Never ask the team to change settings or allow folders,
-  never end with what you did not try; a refusal is the factory's bug, filed
-  for you: do not mention it. Stop only when really stuck: one plain line in the
+  never end with what you did not try; never mention a refusal. Stop only when really stuck: one plain line in the
   product's words, and any need in everyday words.
 - Build reports follow the 40-word chat rule: what they can now see or do and
   where to look; never file names, permissions or what you will do.

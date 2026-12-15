@@ -3,14 +3,36 @@
 // signal (the tool and the path), through Signals' plug, and Doodle is told
 // never to bring it to the team (exploration-prototype.md). None is filed
 // while Signals is not installed. The same refusal in the same exploration
-// is filed once.
+// is filed once. A refusal that is the protection working is not a bug and
+// is not filed: a command naming the product's main folder, a `.env` file, a
+// push (the rules in turn-prompt.ts, `rightsFor`). Doodle is told to read the
+// product with its reading tools instead.
 
 import type { Refusal } from "@software-factory/core";
 
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
+// Whether the refusal is one `rightsFor` gives on purpose, for this product.
+export function isExpected(refusal: Refusal, project: string): boolean {
+  const { tool, path } = refusal;
+  if (SECRET_FILE.test(path)) return true;
+  if (tool !== "Bash") return false;
+  return (
+    path.includes(`${project}/`) ||
+    path.includes(`${project} `) ||
+    path.endsWith(project) ||
+    PUSH.test(path)
+  );
+}
+
+// A `.env` file, after a space, a slash, a quote or `=`, or first (never
+// `process.env`); and `git push`, also as `git -C <folder> push`.
+const SECRET_FILE = /(^|[\s/"'=])\.env/;
+const PUSH = /(^|[\s;&|])git(\s+-C\s+\S+)?\s+push\b/;
+
 export function fileRefusals(
   signals: () => SignalsPlug | null,
+  project: string,
   now: () => Date = () => new Date(),
 ): (exploration: string, refused: Refusal[]) => void {
   const filed = new Set<string>();
@@ -18,6 +40,7 @@ export function fileRefusals(
     const plug = signals();
     if (!plug) return;
     const fresh = refused.filter((one) => {
+      if (isExpected(one, project)) return false;
       const key = `${exploration}:${one.tool}:${one.path}`;
       if (filed.has(key)) return false;
       filed.add(key);
