@@ -15,6 +15,7 @@ import { answerMcp, toolAnswer } from "../mcp.ts";
 import { Refused } from "../refused.ts";
 import { type Button, button, type Press } from "./support-buttons.ts";
 import { healthOf } from "./support-health.ts";
+import { sendToKobble } from "./support-kobble.ts";
 import { plugInto, type SupportPlug } from "./support-plug.ts";
 import type { Shown } from "./support-shown.ts";
 
@@ -90,7 +91,7 @@ function serverFor(on: SupportTools): McpServer {
     },
     () => toolAnswer(() => healthOf(on.press)),
   );
-  plugInto(server, [...on.plugs, ownButtons()], on);
+  plugInto(server, [...on.plugs, ownButtons(on.press)], on);
   return server;
 }
 
@@ -175,13 +176,15 @@ export const OWN_BUTTONS: Button[] = [
   }),
 ];
 
-// Kobble's own buttons, plugged in as a plug of no extension: always there.
-function ownButtons(): SupportPlug {
+// Kobble's own buttons, and sending what is wrong with Kobble to its own
+// repository (support-kobble.ts), plugged in as a plug of no extension:
+// always there.
+function ownButtons(press: Press): SupportPlug {
   return {
     extension: "kobble",
     pages: [],
     guide: "",
-    handOffs: [],
+    handOffs: [sendToKobble(press)],
     buttons: OWN_BUTTONS,
   };
 }

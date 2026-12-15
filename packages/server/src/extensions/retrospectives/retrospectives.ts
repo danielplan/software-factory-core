@@ -22,7 +22,8 @@ import type { Claude } from "@software-factory/core";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
 import { lookBack as askKobold, type Place, type Seen } from "./look-back.ts";
-import { publicPost, type TeamWords } from "./public-text.ts";
+import type { TeamWords } from "../../feedback/team-words.ts";
+import { publicPost } from "./public-text.ts";
 import {
   type Run,
   runDigest,

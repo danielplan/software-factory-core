@@ -13,7 +13,7 @@ import {
   type TeamWords,
   teamsIn,
   teamWordsOf,
-} from "../src/extensions/retrospectives/public-text.ts";
+} from "../src/feedback/team-words.ts";
 import { Retrospectives } from "../src/extensions/retrospectives/retrospectives.ts";
 import {
   type Run,

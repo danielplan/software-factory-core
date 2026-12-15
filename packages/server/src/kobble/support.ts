@@ -69,6 +69,10 @@ const RIGHTS = {
   ],
 };
 
+// Its guide, in two files: how it guides, and what is wrong with Kobble
+// itself (it goes to Kobble's repository, never a signal).
+const GUIDES = ["support-kobold.md", "support-kobold-kobble.md"];
+
 export type SupportView = {
   // A message of the person's may carry pictures (support-pictures.ts).
   // The person's words wait, marked, until the kobold takes them in.
@@ -162,7 +166,10 @@ export class SupportTalk {
       guides.length === 0
         ? ""
         : `\n\n## Your team's own guides\n\nRead the one that fits before you answer about it:\n\n${list}`;
-    return `${readFileSync(join(guidesFolder, "support-kobold.md"), "utf8")}\n\n${plugsGuide(this.options.plugs())}${own}`;
+    const guide = GUIDES.map((file) =>
+      readFileSync(join(guidesFolder, file), "utf8"),
+    ).join("\n\n");
+    return `${guide}\n\n${plugsGuide(this.options.plugs())}${own}`;
   }
 
   // The person pressed Stop while the kobold answered.

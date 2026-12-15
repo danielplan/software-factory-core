@@ -24,6 +24,17 @@ before Send.
 own problems here as bugs by themselves, in general words only, never the
 team's names, paths or trace lines.
 
+**Sprocket** also sends to the board, with `send_to_kobble` (a kind, a
+title, what Kobble did and what was expected): on its own when it finds
+something wrong with Kobble itself while helping, in one line with the
+post's link, and when someone asks it to. Only Kobble's own problems go
+here; a problem with the product the team builds stays a signal. The route
+`POST /api/feedback/report` takes the words out that are the team's (names,
+paths, emails, addresses, keys, quoted code: `team-words.ts`), reads the
+board, and gives a 👍 to an open post whose title says the same
+(`report.ts`) instead of making a second one. Where the team switched
+sending off on the Retrospectives page, Sprocket asks first.
+
 A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
 `· wish`). GitHub drops the labels of someone who may not change the
 repository, so that line carries the kind, and it is how the board tells
@@ -44,18 +55,18 @@ signals in the one list, with no extras of their own.
 
 ## Where it lives
 
-| Part             | Where                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| The server       | `packages/server/src/feedback/`: `board.ts`, `routes.ts`, `arrivals.ts` (posts as signals, through Signals' plug) |
-| The window       | `packages/dashboard/src/features/support/`: `tell-kobold.ts`, `factory-errors.ts`                                 |
-| The page's reads | `packages/dashboard/src/api/feedback-board.ts`                                                                    |
+| Part             | Where                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The server       | `packages/server/src/feedback/`: `board.ts`, `routes.ts`, `report.ts` (what Sprocket sends), `team-words.ts`, `arrivals.ts` (posts as signals, through Signals' plug) |
+| The window       | `packages/dashboard/src/features/support/`: `tell-kobold.ts`, `factory-errors.ts`                                                                                     |
+| The page's reads | `packages/dashboard/src/api/feedback-board.ts`                                                                                                                        |
 
 The routes: `GET /api/feedback`, `POST /api/feedback/send`,
-`POST /api/feedback/thumb`, `POST /api/feedback/persona`.
+`POST /api/feedback/thumb`, `POST /api/feedback/report`, `POST /api/feedback/persona`.
 
 ## Checked and not checked
 
 Checked by tests: posts, thumbs, where each stands, arrivals as signals
-(`feedback.test.ts`). The board runs no host's tools itself
+(`feedback.test.ts`), Sprocket's report: the post, a 👍 for the same one, what is the team's taken out, asking first when sending is off (`support-kobble.test.ts`). The board runs no host's tools itself
 ([decision 0032](../../decisions/0032-setup-plug-and-code-host-only.md));
 GitHub's issues are `packages/server/src/extensions/github/issues.ts`.

@@ -31,6 +31,13 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
   as Sprocket says it; one hard to undo or seen outside Kobble (close,
   merge, take back, back to To do, ask for a change, stop a part, update) only after a yes to the exact action, one yes per press. A yes to
   merge is the owner's Merge click.
+- **What is wrong with Kobble itself** goes to Kobble's own repository, as
+  a post on [the feedback board](feedback-board.md): `send_to_kobble`,
+  never a signal (signals are about the product the team builds). Sprocket
+  sends it on its own when it finds it while helping, and when asked, and
+  says so in one line with the link; a post that says the same gets a 👍
+  instead. The team's names, paths and secrets are taken out first. Where
+  the team switched Kobble's problems off (Retrospectives), it asks first.
 - **A release and a setting** stay the team's to do on their page:
   Sprocket takes them there and says what to press.
 - **Something Kobble cannot do**, which would be an extension, is handed on
@@ -87,37 +94,17 @@ again.
 
 ## Sprocket's window
 
-The bar at the bottom of every page is a small "Ask anything" pill; a
-click (or ⌘J) opens the window on a new question, where the person types. "Send feedback" in the sidebar and "Report this error" open the same
-window, on the feedback post's talk: a wish or something wrong about Kobble
-goes to [the feedback board](feedback-board.md).
-
-The window's box is the same as in every chat with a kobold: pictures can
-be pasted, dropped or chosen (kept in the factory's
-`kobble/support-pictures/`, which git ignores, and Sprocket looks at them),
-and the microphone starts a voice call with Sprocket.
-
-A change to the product, small or large, Sprocket hands to Doodle at once,
-and it is planned in the same window
-([decision 0062](../../decisions/0062-a-change-is-planned-in-sprockets-window.md)):
-Doodle joins, its chat and a strip for the plan show, and the window grows
-wide to check the plan and hand it off. Doodle keeps the canvas in the
-background as it would on the canvas page: **Open the canvas** opens the
-exploration's page, with all of it there. The window shows that button
-itself, with a row counting what Doodle drew; Doodle says what it drew but
-never names the button, and once the team is on the canvas it hears so
-with each turn (`ON_CANVAS` in `in-window.ts`), so the window's habit of
-pointing there does not carry over. An extension draws
-its work in the window through its page's `Dock` (`lib/page-module.ts`); the
-explorations one is `extensions/explorations/dock.tsx`.
+A pill at the bottom of every page (or ⌘J) opens the window; pictures, the
+microphone and planning a change with Doodle in it are on
+[Sprocket's window](sprocket-window.md).
 
 ## Where it lives
 
 | Part             | Where                                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprocket         | `packages/server/src/kobble/support.ts`, `packages/server/src/kobble/support-tools.ts`, `support-health.ts`, `support-buttons.ts`                                   |
+| Sprocket         | `packages/server/src/kobble/support.ts`, `packages/server/src/kobble/support-tools.ts`, `support-health.ts`, `support-buttons.ts`, `support-kobble.ts`              |
 | Its plug         | `packages/server/src/kobble/support-plug.ts`; each extension's `support.ts`                                                                                         |
-| Its guide        | `packages/skills/guides/support-kobold.md`                                                                                                                          |
+| Its guide        | `packages/skills/guides/support-kobold.md`, `support-kobold-kobble.md`                                                                                              |
 | The window       | `packages/dashboard/src/features/support/`                                                                                                                          |
 | The bar          | `packages/dashboard/src/components/layout/sprocket-dock.tsx`, shared with setup                                                                                     |
 | A persona's card | `packages/dashboard/src/components/layout/persona-card.tsx`, `packages/dashboard/src/components/persona-tile.tsx`, `packages/dashboard/src/lib/persona-proposal.ts` |

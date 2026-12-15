@@ -68,12 +68,15 @@ The kobold writes a factory finding's words for the public board: which
 step, check, hook, skill or guide, time limit, or missing file or tool,
 in general terms, with no names, paths, data, people or quoted code of the
 product (`look-back.ts`). Before sending, `public-text.ts` checks the
-words against the team's own, read from its factory: the company's name
+words with the board's own check (`feedback/team-words.ts`, shared with
+what Sprocket sends) against the team's own, read from its factory: the company's name
 and its brand's, its products' names and ids, their folders, the project's
 path and folder name, the home folder; and against any email, web address,
-path on this computer or quoted code. Sent by itself, a finding with any
+path on this computer, key or password, or quoted code. Sent by itself, a finding with any
 of these is refused and waits on the page; sent by the team with **Send to
-Kobble**, they are replaced by `[taken out]`.
+Kobble**, they are replaced by `[taken out]`. The same switch tells
+[Sprocket](sprocket.md) whether it may send what it finds wrong with Kobble
+on its own.
 
 ## Rules that must hold
 
