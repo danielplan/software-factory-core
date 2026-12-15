@@ -9,16 +9,25 @@ import { run } from "../processes.ts";
 // Settings files an older factory may have copied into a copy; removed when
 // found, so a job never runs with the owner's settings. The examples the
 // project keeps (.env.example, .env.test.example …) stay: a copy's own
-// settings start from them.
-export const EXAMPLE_END = ".example";
+// settings start from them. The usual names for an example are .env.example,
+// .env.sample and .env.template.
+const EXAMPLE_ENDS = [".example", ".sample", ".template"];
 
 function isSettings(file: string): boolean {
   const name = basename(file);
   return name === ".env" || name.startsWith(".env.");
 }
 
-export function isExample(file: string): boolean {
-  return isSettings(file) && file.endsWith(EXAMPLE_END);
+function isExample(file: string): boolean {
+  return exampleOf(file) !== null;
+}
+
+// The settings file an example makes (.env.sample makes .env), or null when
+// the file is not an example.
+export function exampleOf(file: string): string | null {
+  if (!isSettings(file)) return null;
+  const end = EXAMPLE_ENDS.find((one) => file.endsWith(one));
+  return end ? file.slice(0, -end.length) : null;
 }
 
 export function leftOut(file: string): boolean {

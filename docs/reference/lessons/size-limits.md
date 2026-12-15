@@ -71,3 +71,8 @@
   added to a long function goes into a helper. `hold-line.ts` beside
   `hold-line.tsx` made the import resolve to the wrong one
   ([card 539](../../../runs/issue-539-build-page-hold-line.md)).
+- **`packages/core/src/index.ts` sits at the 300-line lint limit.** A new
+  export there fails `max-lines`, however short. Ask first whether the
+  caller needs the core at all: a check that only the server uses can live
+  in the server, using what the core already exports
+  ([card 442](../../../factory/runs/issue-442-copy-settings.md)).

@@ -22,6 +22,12 @@ clicked through to the end.
   or doubled text, controls that do nothing and wrong states.
 - Time follows the number of journeys. A product that will not start after a
   second try is "couldn't test".
+- Each turn gets a browser of its own. When it does not start, the factory
+  tries once more (`turnBrowser` in `builder/copy-products.ts`); when it
+  still does not, the card's activity says why, and the prompt says plainly:
+  no screenshots this turn, describe what you saw in words, build no
+  screenshot tool, and say in the Result that screenshots are missing
+  because the browser did not start.
 - With a prototype it compares against the agreed variant; without one,
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".

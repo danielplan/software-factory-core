@@ -81,3 +81,12 @@
   feature check is told which of the builder's pictures are in its copy and
   which the run file names but are not there
   ([card 415](../../../runs/issue-415-check-finds-builders-screenshots.md)).
+- **A copy has its own settings, never the owner's.** A copy makes its
+  settings files from the project's examples (`.env.example`, `.env.sample`,
+  `.env.template`); a product that ignores its `.env` and keeps no example
+  leaves the copy without one, and a script that reads it fails on a login.
+  The builder's session gets each product's `copyEnv` (its database name,
+  ports and data folder) in its environment, and its prompt names the file a
+  copy lacks. Because a copy made from an example always has the file, "no
+  `.env` in the copy" is enough to say no example exists
+  ([card 442](../../../factory/runs/issue-442-copy-settings.md)).
