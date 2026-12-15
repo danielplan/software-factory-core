@@ -62,20 +62,20 @@ around it; the real case (a computer without Chrome) was not tried.
 
 **Journeys**
 
-1. *The factory wants to give the check a browser on a computer with Chrome.*
+1. _The factory wants to give the check a browser on a computer with Chrome._
    `chromeInstalled`/`usableBrowser` tests: nothing is installed, the server
    starts as before. Pass. Also this very check ran with a working browser.
-2. *…on a computer without Chrome.* Test: Playwright's Chromium is installed
+2. _…on a computer without Chrome._ Test: Playwright's Chromium is installed
    once and the server starts with `--browser chromium`. `npx @playwright/mcp@0.0.85
-   install-browser chromium --dry-run` names the build and the cache folder it
+install-browser chromium --dry-run` names the build and the cache folder it
    would use. A real download was not run (this computer has Chrome).
-3. *…when the install fails.* Test: a `TestProblem` with the reason and the
+3. _…when the install fails._ Test: a `TestProblem` with the reason and the
    command to run by hand. Pass.
-4. *A feature check whose copy has a screen and no browser.* Test: the turn is
+4. _A feature check whose copy has a screen and no browser._ Test: the turn is
    not run, answers `blocked` with why, and says to move the card back to To do
    when the browser works. A check whose copy has no screen is not blocked.
    Pass (unit test; not through a full `Jobs` run, as the builder also notes).
-5. *The screens around it* (the dashboard in the copy's page): loads, no new
+5. _The screens around it_ (the dashboard in the copy's page): loads, no new
    console errors from this change
    ![the dashboard loads](factory/runs/issue-606-dashboard-loads.png).
 
@@ -92,3 +92,9 @@ the unit test.
 **Later:** the two lines removed from the `check-feature` skill ("Time follows
 the number of journeys", "Report what a person would notice") are not about
 this card; harmless, but they are a change nobody asked for.
+
+## Learnings
+
+Written into `docs/reference/lessons/browser-tools-for-agents.md`. For the
+core's maintainer: nothing company-specific; the lesson already holds for any
+company.

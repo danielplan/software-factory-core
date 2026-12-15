@@ -33,6 +33,20 @@
   the Result that the browser did not start. The card's activity names the
   reason. Not seen live with a real agent: tested through the prompt and
   `turnBrowser` only ([card 421](../../../factory/runs/issue-421-no-screenshot-tool.md)).
+- **A missing Chrome was found out on the first page, and the check passed
+  unseen.** The MCP server counts as started once it answers, and opens
+  Google Chrome only on the first page, so with no Chrome the agent's browser
+  calls failed, it fell back to the shell and ended `done` with no
+  screenshot (core issue #606). Keep: `usableBrowser`
+  (`packages/server/src/kobble/browser.ts`) runs before the server starts:
+  Chrome when the computer has it, otherwise Playwright's Chromium, installed
+  once (`install-browser chromium`, which needs no administrator rights;
+  Chrome's own installer does). And a turn that needs a page
+  (`ownStepTurn`: the copy has a product with a screen) with no browser is
+  not run: `browserMissing` answers blocked. The agent is not trusted to say
+  `blocked` itself, though the skill says so too. Not tried on a computer
+  without Chrome: only `--dry-run` and tests
+  ([card 606](../../../factory/runs/issue-606-feature-check-needs-a-browser.md)).
 - **Not yet seen live.** `alwaysLoad` was read from Claude Code 2.1.347's
   own text and tested as the config the factory writes
   (`packages/core/test/agents-browser.test.ts`), not seen in a running
