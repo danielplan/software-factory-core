@@ -26,3 +26,16 @@ known settings work as before. The reference page says so.
 
 No migration: nothing a company has to change by hand. Arrays of objects
 report the key without an index.
+
+## Checked
+
+tsc, prettier, knip, depcruise, docs-follow, core (207), dashboard (286) and
+server (1085) tests pass. The example company's factory test expected an old
+start command for Orders (changed in b3140424); fixed in passing. Not looked
+at in the browser by me (the factory's check-feature does).
+
+## Noticed
+
+`eslint` finds `packages/server/src/extensions/factory/builder/jobs.ts` at
+301 lines (limit 300), not from this card. `npm test` as a whole runs longer
+than ten minutes here; run it in parts.
