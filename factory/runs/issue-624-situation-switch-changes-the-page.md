@@ -26,4 +26,32 @@ Card: https://github.com/danielplan/software-factory-core/issues/624
 
 ## Done
 
-(see below as the work goes)
+- Server (earlier session): `offer` on `make_world`, `drop_state`, `reads` on
+  the page's situations (`worlds.noteRead`), blank world has only everyday.
+- Dashboard: `situation-view.ts` (`offered`, `otherStates`, `stateOf`); the
+  state row offers only the situations the page shows; picking one opens the
+  page at `?state=<key>` when it names it; the sample-data row keeps the
+  other states. Tests: `packages/dashboard/test/situation-view.test.ts`.
+- Doodle's guide (`exploration-world.md`): one way in, `offer`, look at each
+  state against the everyday one, `drop_state`; pinned in
+  `exploration-guide.test.ts`. Step words for `make_world`, `add_state`,
+  `drop_state` in en/it/de.
+- Server tests updated and added for `offer`, `drop_state`, `reads`.
+- Docs: `prototype-states.md`, `prototype-start-over.md`, a lesson, decision 0094.
+
+## Looked at in the browser
+
+- X-1 (demo): no prototype read the world yet, so no switch:
+  ![no switch](factory/runs/issue-624-no-switch.png)
+- After a prototype fetched the world, the three situations show:
+  ![the switch](factory/runs/issue-624-switch-shown.png)
+- Picking "A first visit" moves the world (`current: first-visit`, `switches: 1`):
+  ![picked](factory/runs/issue-624-picked.png)
+
+## Not done / not tried
+
+- No real prototype that reads `?state=` was run end to end (the demo has
+  none with a situation key among its states); `stateOf` and `offered` are
+  unit tested, and the frame's address already carried `?state=`.
+- Doodle looking at each state is guidance in its guide, not a check.
+- The factory's full verify is left to the factory.

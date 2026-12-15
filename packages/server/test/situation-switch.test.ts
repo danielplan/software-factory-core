@@ -70,12 +70,13 @@ test("a product with no world still has one: the board offers its states at once
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
     assert.equal(page.situations.kind, "world");
-    // Blank: no rows yet, so only the states that differ: the service
-    // failing and a slow load.
+    // Blank: no rows yet, and nothing offered but the everyday one until
+    // Doodle makes the world: no switch to show. Nothing has read it yet.
     assert.deepEqual(
       page.situations.names.map((one) => one.key),
-      ["everyday", "service-failing", "slow-load"],
+      ["everyday"],
     );
+    assert.equal(page.situations.reads, false);
     assert.equal(page.situations.current, "everyday");
     await sayAndWait(factory, 1);
     const prompt = factory.seen[0]?.prompt ?? "";
@@ -111,6 +112,7 @@ test("a product with a world is told so, and a product with situations of its ow
         { key: "first-visit", name: "A first visit", about: "" },
       ],
       current: "ordinary-day",
+      reads: true,
       switches: 0,
     });
     assert.match(

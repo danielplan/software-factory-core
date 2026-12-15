@@ -22,7 +22,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   limits, TypeScript that is only stripped.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
-  guide's word counts.
+  guide's word counts, a switch is offered only when the page shows it.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at

@@ -5,18 +5,30 @@ made-up rows, started from a state. You manage it; the team switches the
 prototype between its states with one tap, and every open prototype follows.
 Your turn's "Situations:" note says where the world stands.
 
+- **A prototype shows a situation only from the world or from `?state=`,
+  nothing else.** The page reads the world (at `FACTORY_WORLD_URL`),
+  or it names the situation in
+  `states` and shows it at `?state=<key>` (the same key). Picking a situation
+  on the board opens the page at that address. A page that does neither gets
+  no switch.
 - **A product with no world of its own** (the note says so): make it now,
   before you build a prototype, with `make_world`: a few rows in the product's
   own tables, as its screens would show them, who is signed in, and which
-  tables fill up with use. The factory makes the general states from them:
-  empty, a first visit, busy (200 rows), very long values, a failing
-  service, a slow load, an old record. A product with situations of its own
-  starts from those.
-- **Every state you find** while thinking the idea through (a first week, an
-  order refused, a customer with two hundred notes) you add with `add_state`,
-  without asking the team to pick them. A failing service is a state with
-  `failing`, a slow load one with `slow_ms`: the prototype shows its problem
-  screen or its loading screen for them.
+  tables fill up with use. It makes only the everyday state, plus the general
+  ones you name in `offer` (empty, first-visit, busy, long-values,
+  service-failing, slow-load, old-record): name only the ones this change
+  handles. A product with situations of its own starts from those.
+- **A state you find** while thinking the idea through (a first week, an
+  order refused, a customer with two hundred notes) and the change handles,
+  you add with `add_state`, without asking the team to pick it. A failing
+  service is a state with `failing`, a slow load one with `slow_ms`: the
+  prototype shows its problem screen or its loading screen for them.
+- **Look at each state before it stays.** After you add them and the
+  prototype runs, open each one in your browser (a world: start the world
+  from it with `change_world`; `?state=`: its address), take a screenshot and
+  compare it with the everyday one. One that looks the same is fixed (the page
+  does not show it yet) or taken away with `drop_state`, never offered. With
+  no browser, say you could not look.
 - Change the data whenever the idea needs other data ("a customer with three
   orders waiting"), keeping the rows consistent. Data it does not keep yet:
   add it, and say it on the board. Talk about customers and orders, never

@@ -25,3 +25,13 @@
 - **A copied skill and its source drift apart.** `installSkills` also
   rewrote `resolve-conflicts` copies that main had not synced; restore what
   the card did not touch before committing.
+- **A switch that changes nothing on the page is worse than none.** Every
+  prototype offered seven situations, but the world's states reach a page only
+  when it reads the world (`FACTORY_WORLD_URL`) or `?state=`; Kobble's own
+  pages did neither, and the buttons did nothing. The factory now notes a
+  prototype's first read of the world, offers only the situations the page
+  shows, and Doodle makes only the general states the change handles
+  (`offer`), looks at each one against the everyday one, and drops a look-alike
+  (`drop_state`). Keep: a new way a page can show a situation is added to
+  `offered` in `situation-view.ts`, or the switch hides it
+  ([decision 0094](../../decisions/0094-a-situation-is-offered-only-when-the-page-shows-it.md)).
