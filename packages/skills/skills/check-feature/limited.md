@@ -22,4 +22,5 @@ has one is not limited. Then:
 
 When the owner finds an untried part broken, they say so on the card; it comes
 back to the builder as a change to make, and waits for the owner again after
-the next check.
+the next check. When that check is no longer limited (the owner or a stand-in
+now covers it), take the section out of the Result.

@@ -28,3 +28,11 @@ and pull request already carry the list. Review this with the owner.
 
 Reach: the hand-over (every card on merge on green), the check's and plan's
 guides. Nothing on the dashboard.
+
+## Refactor review
+
+Reviewed: `limited-check.ts`, its one caller `hand-over.ts`, the skills' guides and the docs pages.
+Found: the hand-over asked `askedToMerge` twice (now once); the limited-check guide did not say to remove the section when a later check is no longer limited, which would keep a card from merging on green by a stale heading (said now).
+No split or new abstraction: `limitedCheckOf` is the only reader and stays small.
+Checks: `merge-on-green` and `limited-check` tests (10 pass), type check, lint on the changed file.
+Later: a stored "limited" field and per-part "Confirmed" buttons (see above); `builder/jobs.ts` is 301 lines against the 300 limit before this card.

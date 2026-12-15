@@ -65,8 +65,9 @@ export async function handOver(
   const url = await open(() => openOrUpdate(codeHost, card, description, at));
   // The owner's own "merge" still merges; merge on green does not, when the
   // check could only look at part of the card.
-  const limited = askedToMerge(card) ? null : limitedCheckOf(copy, card.number);
-  if (limited === null && (tools.mergeOnGreen?.() || askedToMerge(card))) {
+  const asked = askedToMerge(card);
+  const limited = asked ? null : limitedCheckOf(copy, card.number);
+  if (limited === null && (tools.mergeOnGreen?.() || asked)) {
     const made = await call(() => codeHost.find(branchOf(card.number)));
     if (made) return await merge(tools, copy, made);
   }
