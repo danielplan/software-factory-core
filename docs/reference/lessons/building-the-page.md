@@ -66,3 +66,10 @@
   copies busy (load average above 20) `tsc` ran past 8 minutes twice, then
   finished in 12 seconds alone. Run it by itself again before suspecting a
   loop.
+- **Padding on an inline `<span>` in a table head pads only its first line.**
+  An option's line in a choice's trade-off table ran against the column's
+  divider from its second line on, while the same words in a grid looked
+  right. Keep: a piece of text that wraps and carries padding is a block
+  (`block px-2`), as `Difference` in
+  `packages/dashboard/src/extensions/explorations/board/choice-node.tsx` is
+  ([run](../../../factory/runs/issue-566-choice-option-line.md)).
