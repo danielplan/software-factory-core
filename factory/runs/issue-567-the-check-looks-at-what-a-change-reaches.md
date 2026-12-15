@@ -110,8 +110,8 @@ with main; I judged these two by the card and the diff.
 1. **A person wants to find the Board gallery.** Steps: Home, Explorations in
    the sidebar, "Board gallery". Happened: it is listed with "1 prototype to
    try" and Product/UI/UX "Proposed so far", Tech "Agreed"; Home says "4 being
-   explored". The page opened, all requests 200. *(In reach, not in the card:
-   the Explorations list and Home block; nothing looked broken.)*
+   explored". The page opened, all requests 200. _(In reach, not in the card:
+   the Explorations list and Home block; nothing looked broken.)_
    ![the whole board](factory/runs/issue-567-gallery-full.png)
 2. **A person wants to see every kind of card at once.** Steps: open the board,
    look at it whole, zoom into the sketch and the trade-off table. Happened: a
@@ -151,3 +151,13 @@ in a factory.
 - The trade-off table's column overlap with long lines (#566) is now visible in
   the gallery.
 - The nested button in Sprocket's bar.
+
+## Learnings recorded
+
+Lessons in `checking-the-core.md` (the no-company test reads the demo's data,
+a new demo exploration changes a pinned list, the skills' installed copies)
+and `size-limits.md` (a skill near its limit gets a page of its own);
+`feature-check.md` says how main is seen in the check.
+
+Later, a suggestion for the core's maintainer: the factory could start main
+beside the copy for the check (see Later above).

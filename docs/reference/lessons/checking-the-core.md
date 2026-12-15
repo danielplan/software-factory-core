@@ -30,3 +30,20 @@
   itself. Keep: declare the field and assign it in the constructor; no
   enums or namespaces either
   ([card 561](../../../factory/runs/issue-561-update-page-and-server.md)).
+- **The "no company" test reads the example company's data too.** A made-up
+  line in the demo ("cash to the driver") failed it on a word it keeps out of
+  the core. Keep: after adding data to `examples/acme/`, run
+  `packages/core/test/no-company.test.ts` and
+  `npm run check:records`; pick plain words ("courier"). A file in a copy's
+  git-ignored `factory/scratch/` is read by it too, so remove a script you
+  made there
+  ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
+- **A new demo exploration changes a list a test pins.** The Explorations
+  list in `environment-pages.test.ts` names every demo exploration. Keep: add
+  the new one there, in the same change.
+- **The skills a project reads are copies.** `.claude/skills` and
+  `.agents/skills` are tracked and replaced by `installSkills`; copying a file
+  by hand leaves the two out of step. Keep: after editing
+  `packages/skills/skills/`, run `installSkills(process.cwd())`
+  (`packages/server/src/install-skills.ts`) and keep out the copies of skills
+  you did not touch.
