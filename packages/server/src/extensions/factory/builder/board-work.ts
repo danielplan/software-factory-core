@@ -46,7 +46,7 @@ import {
   type Running,
   workingOf,
 } from "./running.ts";
-import { unprovenCards } from "./not-proven.ts";
+import { unprovenCards, unprovenIn } from "./not-proven.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -95,7 +95,6 @@ export class BoardWork {
   private stuck: StuckView[] = [];
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
-  // The cards in Review whose last note says something was not proven.
   private unproven = new Set<number>();
   private unplaced = new Unplaced();
   private readonly signs = new BuildSigns();
@@ -264,8 +263,11 @@ export class BoardWork {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
       this.estimates = await estimatesOf(listed, this.options.cards);
+      const worked = this.on.chat || this.on.build;
+      if (!worked)
+        this.unproven = await unprovenIn(listed, (c) => this.snapshot(c));
       this.show(listed);
-      if (this.on.chat || this.on.build) await this.work(listed);
+      if (worked) await this.work(listed);
       else await this.signs.watch(listed, (cards) => this.snapshot(cards));
     } catch (error) {
       this.problem = this.limit.refused(error, this.now()) ?? messageOf(error);

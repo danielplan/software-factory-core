@@ -5,7 +5,9 @@
 // did not test and that touches a promise). The lines ride on the card's
 // review-ready note (protocol.ts), so Review shows them and Merge asks first.
 
+import type { Card } from "../../../cards/cards.ts";
 import type { Message } from "../../../code-host.ts";
+import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
 import {
   notProvenOf,
@@ -162,6 +164,16 @@ export function unprovenCards(
       )
       .map((card) => card.number),
   );
+}
+
+// The same for the listed cards, reading only those in Review: while the
+// builder is off the board is not worked, but Review still shows the mark.
+export async function unprovenIn(
+  listed: Card[],
+  read: (cards: Card[]) => Promise<BoardCard[]>,
+): Promise<Set<number>> {
+  const review = listed.filter((card) => card.stage === "review");
+  return unprovenCards(await read(review));
 }
 
 // A feature check ends "done" only when every promise of the card was
