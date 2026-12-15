@@ -279,25 +279,12 @@ integration tests.
 
 ## Made-up worlds
 
-A product may name a folder of situations as its `world` in `product.json`
-(`<key>.json`: `name`, `about`, `clock`, `signed_in`, `tables`), and a
-`checkWorld` command that checks them against its own schema
-(`software-factory check` runs it).
-
-Each exploration's prototypes share one world, kept as `world.json` beside
-the exploration. It starts from the first situation, or a persona's, with
-every time moved to now. It is versioned: a change made on an older version
-is refused, and the version only counts up, even when the world starts again.
-The prototypes get `FACTORY_WORLD_URL`, where they `GET` the world and `POST`
-changes, so devices share it live. Doodle can look at the world and
-change it (`look_at_world`, `world_rows`, `change_world`, `use_situation`).
-The team switches it in one click: the frame on the board has a **Situation**
-row with the situations by name, shown when a product names more than one
-(`situations` on the exploration page, `POST
-/api/kobble/explorations/situation`). A switch replaces everything, Doodle's
-rows too, and the board loads every open prototype frame again
-(`situations.switches` grows); the prototypes ask for the world every few
-seconds, for other devices' changes. No world, no switch ([situations](prototype-start-over.md)).
+Every exploration's prototypes share one made-up world, kept beside the
+exploration, shown in as many states as Doodle finds (empty, a first visit,
+busy, very long values, a failing service, a slow load, an old record): one
+tap on the frame's **State** row swaps the data. A product with no world gets
+one on the fly. [Made-up worlds and the states of a prototype](prototype-states.md)
+has the rest.
 
 ## Rules that must hold
 
@@ -317,7 +304,7 @@ seconds, for other devices' changes. No world, no switch ([situations](prototype
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Building   | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `prototype-tool.ts`, `prototype-acts.ts`, `finishing.ts`, `workable.ts`, `building.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                                           |
 | History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `phone-links.ts`, `phone-route.ts`                                                                                                                                                                                                       |
-| The worlds | `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`, `world-route.ts`; `packages/core/src/kobble/world.ts`, `packages/core/src/kobble/situations.ts`                                                                                                                                                                                                                                                                                                                   |
+| The worlds | [Prototype states](prototype-states.md#where-it-lives)                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's lane `prototype-node.tsx`; its ideas `ideas.ts`, where they go `lane.ts`, the room each takes `lane-size.ts`, the ideas gone on from `idea-boxes.tsx`, the live ones and lines `lane-boxes.tsx` (a live tip is its screen and its row of buttons, nothing more), the screens `prototype-view.tsx` and their kind `screen-kind.ts`, the versions listed `prototype-history.tsx`; how it runs: `prototype-run-state.tsx`) |
