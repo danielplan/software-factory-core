@@ -27,5 +27,6 @@
   "noneAbout": "Wähle einen Ordner auf diesem Computer oder füge einen GitHub-Link ein, dann lädt Kobble das Repository.",
   "notRunning": "{{name}} läuft nicht",
   "couldNotStart": "{{name}} konnte nicht starten",
-  "notRunningAbout": "Starte es, um seine Signale, das Board und die Kobolde zu sehen."
+  "notRunningAbout": "Starte es, um seine Signale, das Board und die Kobolde zu sehen.",
+  "path": "Der Pfad des Ordners"
 }

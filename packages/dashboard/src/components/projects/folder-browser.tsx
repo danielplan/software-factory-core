@@ -10,6 +10,7 @@ import { messageOf } from "@/api/client";
 import { getChecked } from "@/api/query";
 import { type FoldersView, foldersSchema } from "@/api/schemas/projects";
 import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 // The folder to look into now (null: the home folder) and what it holds.
@@ -68,12 +69,7 @@ export function FolderBrowser({
         >
           <ArrowUp aria-hidden className="size-4" />
         </button>
-        <span
-          className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted-foreground"
-          title={view?.path}
-        >
-          {view?.path ?? "…"}
-        </span>
+        <PathField path={view?.path ?? ""} onGo={onGo} />
       </div>
       {problem && (
         <p role="alert" className="text-[12.5px] text-destructive">
@@ -117,5 +113,32 @@ export function FolderBrowser({
         ))}
       </ul>
     </div>
+  );
+}
+
+// The folder's path, which can be written or pasted: Enter goes there.
+function PathField({
+  path,
+  onGo,
+}: Readonly<{ path: string; onGo: (path: string) => void }>) {
+  const t = useTranslation().t;
+  const [written, setWritten] = useState<string | null>(null);
+  return (
+    <Input
+      aria-label={t("projects.path")}
+      value={written ?? path}
+      className="min-w-0 flex-1 font-mono text-[12px]"
+      onChange={(event) => {
+        setWritten(event.target.value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || !written?.trim()) return;
+        onGo(written.trim());
+        setWritten(null);
+      }}
+      onBlur={() => {
+        setWritten(null);
+      }}
+    />
   );
 }

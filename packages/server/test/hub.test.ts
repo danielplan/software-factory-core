@@ -314,3 +314,79 @@ test("what is private stays in its project, and what is general is the same in e
   });
   await started.stop();
 });
+
+test("the folders of this computer can be listed, saying which are repositories or have a factory", async () => {
+  const home = aHome();
+  const parent = mkdtempSync(join(tmpdir(), "hub-folders-"));
+  mkdirSync(join(parent, "shop", ".git"), { recursive: true });
+  mkdirSync(join(parent, "portal", "factory"), { recursive: true });
+  writeFileSync(join(parent, "portal", "factory", "factory.json"), "{}");
+  mkdirSync(join(parent, ".hidden"));
+  mkdirSync(join(parent, "notes"));
+  const started = await hub({ home });
+  const listing = (await asked(
+    started.address,
+    `/api/projects/folders?path=${encodeURIComponent(parent)}`,
+  )) as {
+    path: string;
+    folders: { name: string; repository: boolean; factory: boolean }[];
+  };
+  assert.deepEqual(
+    listing.folders.map((one) => [one.name, one.repository, one.factory]),
+    [
+      ["notes", false, false],
+      ["portal", false, true],
+      ["shop", true, false],
+    ],
+  );
+  const missing = await fetch(
+    `${started.address}/api/projects/folders?path=${encodeURIComponent(join(parent, "nowhere"))}`,
+  );
+  assert.equal(missing.status, 409);
+  await started.stop();
+});
+
+test("each project has its own look, and the files its theme names come from the same project", async () => {
+  const home = aHome();
+  const shop = aProject("shop", []);
+  const portal = aProject("portal", []);
+  writeFileSync(
+    join(portal, "factory", "theme.css"),
+    ':root { --logo: url("/api/theme/file?path=logo.svg"); }\n',
+  );
+  const started = await hub({ home, open: shop });
+  const portalId = (
+    (await (
+      await pressed(started.address, "/api/projects/add", { folder: portal })
+    ).json()) as { id: string }
+  ).id;
+  const plain = await (
+    await fetch(
+      `${started.address}/theme.css?project=${started.opening?.id ?? ""}`,
+    )
+  ).text();
+  assert.doesNotMatch(plain, /--logo/);
+  const own = await (
+    await fetch(`${started.address}/theme.css?project=${portalId}`)
+  ).text();
+  assert.match(
+    own,
+    new RegExp(`/api/theme/file\\?project=${portalId}&path=logo.svg`),
+  );
+  await started.stop();
+});
+
+test("a page's stream of changes reaches it through the hub, for the project it names", async () => {
+  const home = aHome();
+  const started = await hub({ home, open: aProject("shop", []) });
+  const stream = await fetch(
+    `${started.address}/api/events?project=${started.opening?.id ?? ""}`,
+  );
+  assert.equal(stream.headers.get("content-type"), "text/event-stream");
+  const reader = stream.body?.getReader();
+  assert.ok(reader);
+  const first = new TextDecoder().decode((await reader.read()).value);
+  assert.match(first, /: connected/);
+  await reader.cancel();
+  await started.stop();
+});

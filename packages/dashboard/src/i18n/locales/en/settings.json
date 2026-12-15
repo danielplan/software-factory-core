@@ -58,5 +58,6 @@
   "productKeys": {
     "about": "The keys your products need from outside, such as a sign-in with Google or a payment service. Each is kept only on this computer, in the product's own settings, and no AI ever sees it.",
     "none": "No product needs a key yet. When the builder adds something that does, it shows here and above the Factory's board."
-  }
+  },
+  "general": "Set once on this computer: the same for every project."
 }

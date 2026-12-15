@@ -27,5 +27,6 @@
   "noneAbout": "Pick a folder on this computer, or paste a GitHub link and Kobble fetches the repository.",
   "notRunning": "{{name}} is not running",
   "couldNotStart": "{{name}} could not start",
-  "notRunningAbout": "Start it to see its signals, board and kobolds."
+  "notRunningAbout": "Start it to see its signals, board and kobolds.",
+  "path": "The folder's path"
 }

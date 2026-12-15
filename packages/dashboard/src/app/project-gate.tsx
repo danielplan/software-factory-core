@@ -95,7 +95,7 @@ function NotRunning({ project }: Readonly<{ project: ProjectView }>) {
   const why = problem ?? project.problem;
   return (
     <Centered>
-      <div className="w-full text-left">
+      <div className="flex w-56 flex-col text-left">
         <ProjectPicker />
       </div>
       <ProjectTile name={project.name} color={project.color} size={48} />

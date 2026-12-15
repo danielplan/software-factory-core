@@ -29,5 +29,6 @@
   "noneAbout": "Scegli una cartella su questo computer, oppure incolla un link GitHub e Kobble scarica il repository.",
   "notRunning": "{{name}} non è in esecuzione",
   "couldNotStart": "{{name}} non si è avviato",
-  "notRunningAbout": "Avvialo per vedere i suoi segnali, la board e i kobold."
+  "notRunningAbout": "Avvialo per vedere i suoi segnali, la board e i kobold.",
+  "path": "Il percorso della cartella"
 }
