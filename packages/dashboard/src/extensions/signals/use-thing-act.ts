@@ -15,6 +15,8 @@ import type { MenuAct } from "./sieve-menu";
 
 const GOES = new Set(["handoff", "explore", "dismiss"]);
 
+export type ThingActing = ReturnType<typeof useThingAct>;
+
 export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);

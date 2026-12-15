@@ -100,7 +100,8 @@ export function ThingRow({
 }>) {
   const [open, setOpen] = useState(false);
   const [first] = signals;
-  const { busy, leaving: going, act } = useThingAct(group, onSaid);
+  const acting = useThingAct(group, onSaid);
+  const { busy, leaving: going, act } = acting;
   const ready = isReady(group, planning);
   return (
     <article
@@ -141,7 +142,7 @@ export function ThingRow({
           group={group}
           signals={signals}
           planning={planning}
-          onSaid={onSaid}
+          acting={acting}
         />
       )}
     </article>

@@ -12,7 +12,7 @@ import { issueWords } from "@/lib/signals-view";
 
 import { BacklogFrom, PillButton } from "./sieve-bits";
 import { ThingMenu } from "./sieve-menu";
-import { useThingAct } from "./use-thing-act";
+import type { ThingActing } from "./use-thing-act";
 
 // The thing's one line, by its kind and where Bolt's plan is.
 export function whyOf(
@@ -46,15 +46,17 @@ export function ThingOpen({
   group,
   signals,
   planning,
-  onSaid,
+  acting,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
   planning: boolean;
-  onSaid: (said: string) => void;
+  // The row's own (use-thing-act.ts), so one press at a time and the whole
+  // row slides away.
+  acting: ThingActing;
 }>) {
   const t = useTranslation().t;
-  const { busy, act, pick, answer } = useThingAct(group, onSaid);
+  const { busy, act, pick, answer } = acting;
   return (
     <div className="border-t border-line-soft px-5 pt-3 pb-4">
       <p className="m-0 text-[13.5px] text-muted-foreground">

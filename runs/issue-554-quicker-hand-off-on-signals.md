@@ -72,3 +72,16 @@ applied to today's main), then changed where the card says otherwise.
 
 - Nothing in the page changes what the server's `handoff` route does when a
   thing's plan is missing; Hand off all never sends one.
+
+## Refactor review
+
+Reviewed the diff against the card and the callers (`ThingRow`, `ThingOpen`,
+`Things`, `useThingAct`, `hand-off-ready.ts`). One change made: the opened
+row (`ThingOpen`) made its own `useThingAct`, so Hand off pressed inside it
+did not slide the row out and left the pills usable while it ran (a second
+press could hand the same thing off again). The row now passes its one
+`useThingAct` down (`acting`); `onSaid` is no longer a prop of `ThingOpen`.
+No other finding: the helpers are small and each has one job, the shared
+tile and motion rules already sit in one place, and no library covers any of
+it. Checked: type check, lint, dead code, `hand-off-ready.test.ts`. Still not
+looked at in a browser (no server can run in this session).
