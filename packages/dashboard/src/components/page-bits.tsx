@@ -9,6 +9,7 @@ import {
   ChevronRight,
   FlaskConical,
   Inbox,
+  User,
   MessageSquareHeart,
   Mic,
   SquarePlus,
@@ -18,7 +19,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Face, SignalRow } from "@/api/client";
-import { KoboldHead, NoFace, PersonaFace } from "@/components/kobold-face";
+import { KoboldHead, PersonaFace } from "@/components/kobold-face";
 import { cn } from "@/lib/utils";
 
 // A white card: radius 20px, a hairline ring.
@@ -43,13 +44,17 @@ export function Head({
   );
 }
 
+// The grey round tile of a source with no colour of its own (the Backlog)
+// and of someone no persona stands for: the same tile, each with its glyph.
+const GREY_TILE = "bg-[#8a91a3]/15 text-[#5f6678]";
+
 const SOURCES: Record<SignalRow["source"], { icon: typeof Bug; tone: string }> =
   {
     app: { icon: SquarePlus, tone: "bg-source-app/10 text-source-app" },
     usage: { icon: Activity, tone: "bg-source-usage/10 text-source-usage" },
     errors: { icon: Bug, tone: "bg-source-errors/10 text-source-errors" },
     test: { icon: FlaskConical, tone: "bg-source-test/10 text-source-test" },
-    backlog: { icon: Inbox, tone: "bg-[#8a91a3]/15 text-[#5f6678]" },
+    backlog: { icon: Inbox, tone: GREY_TILE },
     feedback: {
       icon: MessageSquareHeart,
       tone: "bg-[#8b8ff0]/12 text-[#6366d8]",
@@ -107,7 +112,16 @@ export function FaceOf({
   return face ? (
     <PersonaFace face={face} size={size} />
   ) : (
-    <NoFace size={size} />
+    <span
+      aria-hidden
+      style={{ width: size, height: size }}
+      className={cn(
+        "grid flex-none place-items-center rounded-full",
+        GREY_TILE,
+      )}
+    >
+      <User aria-hidden strokeWidth={2} style={{ width: size / 2 }} />
+    </span>
   );
 }
 

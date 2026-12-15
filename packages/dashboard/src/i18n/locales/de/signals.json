@@ -122,7 +122,9 @@
       "split_one": "{{count}} Signal abtrennen?",
       "split_other": "{{count}} Signale abtrennen?",
       "rename": "Umbenennen in „{{title}}“?"
-    }
+    },
+    "handOffAll": "Alle {{count}} bereiten übergeben",
+    "ready": "Bereit: hat einen klaren Plan"
   },
   "fixPlan": {
     "title": "Das beheben",

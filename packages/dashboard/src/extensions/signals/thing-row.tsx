@@ -1,7 +1,8 @@
 // A thing as one row of the list: its source's icon, its title, its kind
 // (bug, wish, feedback), the part of the product, where it came from and
 // how many said it. Tapping the row opens it in place (thing-open.tsx);
-// the quick actions show on hover (always on a phone). A thing the team
+// the quick actions (Hand off when its plan is clear, Explore, Dismiss) are
+// always there, and a green check on its icon says it is ready. A thing the team
 // dismissed before says when, and how many said it since.
 
 import { useState } from "react";
@@ -13,8 +14,9 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { SourceIcon } from "@/components/page-bits";
 import { cn } from "@/lib/utils";
 
-import { Icon } from "./sieve-bits";
-import { buttonWords, ThingOpen } from "./thing-open";
+import { isReady } from "./hand-off-ready";
+import { ThingOpen } from "./thing-open";
+import { QuickActions, ReadyMark } from "./thing-quick";
 import { useThingAct } from "./use-thing-act";
 
 const TYPE_TONE: Record<SortGroup["type"], string> = {
@@ -86,22 +88,28 @@ export function ThingRow({
   group,
   signals,
   planning,
+  leaving = false,
   onSaid,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
   planning: boolean;
+  // Handed off along with all the ready ones: sliding away already.
+  leaving?: boolean;
   onSaid: (said: string) => void;
 }>) {
-  const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   const [first] = signals;
-  const { busy, act } = useThingAct(group, onSaid);
-  const handOff = group.kind === "handoff" ? "handoff" : "explore";
+  const acting = useThingAct(group, onSaid);
+  const { busy, leaving: going, act } = acting;
+  const ready = isReady(group, planning);
   return (
     <article
       aria-label={group.title}
-      className="group animate-thing-in border-b border-line-soft last:border-b-0"
+      className={cn(
+        "group border-b border-line-soft last:border-b-0",
+        going || leaving ? "animate-thing-out" : "animate-thing-in",
+      )}
     >
       <div className="flex items-center gap-3 px-5 py-3 hover:bg-hover">
         <button
@@ -112,75 +120,31 @@ export function ThingRow({
           }}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
         >
-          {first ? (
-            <SourceIcon source={first.source} size={30} />
-          ) : (
-            <span className="size-[30px]" />
-          )}
+          <span className="relative flex-none">
+            {first ? (
+              <SourceIcon source={first.source} size={30} />
+            ) : (
+              <span className="block size-[30px]" />
+            )}
+            {ready && <ReadyMark />}
+          </span>
           <ThingWords group={group} first={first} count={signals.length} />
         </button>
-        <span className="flex items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-          <QuickAct
-            label={buttonWords(group, t)}
-            icon={handOff}
-            disabled={busy || planning}
-            onClick={() => {
-              act(group.kind);
-            }}
-          />
-          {group.kind === "handoff" && (
-            <QuickAct
-              label={t("signals.sieve.explore")}
-              icon="explore"
-              disabled={busy}
-              onClick={() => {
-                act("move", { kind: "explore" });
-              }}
-            />
-          )}
-          <QuickAct
-            label={t("signals.sieve.menu.dismiss")}
-            icon="dismiss"
-            disabled={busy}
-            onClick={() => {
-              act("dismiss");
-            }}
-          />
-        </span>
+        <QuickActions
+          group={group}
+          ready={ready}
+          disabled={busy || leaving}
+          act={act}
+        />
       </div>
       {open && (
         <ThingOpen
           group={group}
           signals={signals}
           planning={planning}
-          onSaid={onSaid}
+          acting={acting}
         />
       )}
     </article>
-  );
-}
-
-function QuickAct({
-  label,
-  icon,
-  disabled,
-  onClick,
-}: Readonly<{
-  label: string;
-  icon: "handoff" | "explore" | "dismiss";
-  disabled: boolean;
-  onClick: () => void;
-}>) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"
-    >
-      <Icon name={icon} />
-    </button>
   );
 }

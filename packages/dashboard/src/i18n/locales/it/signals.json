@@ -132,7 +132,9 @@
       "rename": "Rinominarla “{{title}}”?",
       "split_many": "Separare {{count}} segnalazioni?"
     },
-    "said_many": "{{count}} segnalazioni"
+    "said_many": "{{count}} segnalazioni",
+    "handOffAll": "Affida tutti i {{count}} pronti",
+    "ready": "Pronto: ha un piano chiaro"
   },
   "fixPlan": {
     "title": "Sistema questo",
