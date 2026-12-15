@@ -1,53 +1,12 @@
-// Sieve's line over the things, and Done under them, as the agreed sketch
-// (v8) draws them: after going through new ones, Sieve says where it put
-// them; Done is a row per thing, the last first, with its kind's icon, its
-// title and where it went.
+// Done, under the things: a row per thing, the last first, with its kind's
+// icon, its title and where it went.
 
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
-import type { SortDone, SortGroup } from "@/api/schemas/signals";
+import type { SortDone } from "@/api/schemas/signals";
 
 import { Icon } from "./sieve-bits";
-
-// Sieve's line: what it found, or, after going through new ones, where it
-// put them.
-export function SieveSaid({
-  groups,
-  signals,
-}: Readonly<{ groups: SortGroup[]; signals: number }>) {
-  const t = useTranslation().t;
-  const touched = groups.filter((one) => one.fresh.length > 0);
-  if (touched.length === 0)
-    return (
-      <>
-        {t("signals.sieve.found", {
-          things: t("signals.sieve.things", { count: groups.length }),
-          signals: t("signals.sieve.signals", { count: signals }),
-        })}
-        {groups.some((one) => one.kind === "handoff" && one.card === null) &&
-          ` ${t("signals.sieve.withPlans")}`}
-      </>
-    );
-  const added = touched.reduce((all, one) => all + one.fresh.length, 0);
-  const made = touched.filter((one) => one.fresh.length === one.signals.length);
-  const joined = touched.filter((one) => !made.includes(one));
-  const inNew = made.reduce((all, one) => all + one.fresh.length, 0);
-  return (
-    <>
-      {t("signals.sieve.added", { count: added })}{" "}
-      {joined.map((one, index) => (
-        <span key={one.id}>
-          {index > 0 && ", "}
-          {t("signals.sieve.addedInto", { count: one.fresh.length })}{" "}
-          <i>{one.title}</i>
-        </span>
-      ))}
-      {joined.length > 0 && inNew > 0 && ", "}
-      {inNew > 0 && t("signals.sieve.addedNew", { count: inNew })}.
-    </>
-  );
-}
 
 const DONE_ICON: Record<SortDone["did"], "handoff" | "explore" | "dismiss"> = {
   card: "handoff",

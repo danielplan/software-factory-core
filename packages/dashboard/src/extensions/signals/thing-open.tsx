@@ -1,4 +1,5 @@
-// A thing opened in place: what was said (the quotes), what Sieve proposes
+// A thing opened in place: what it says about itself (thing-about.tsx),
+// what was said (the quotes), what Sieve proposes
 // (merge, split or rename, each with Yes and No: nothing changes until the
 // team says Yes), and the things to do with it: Hand off (or Add to #N),
 // Explore, Dismiss.
@@ -12,25 +13,29 @@ import { issueWords } from "@/lib/signals-view";
 
 import { BacklogFrom, PillButton } from "./sieve-bits";
 import { ThingMenu } from "./sieve-menu";
+import { PlanLines, WhoSaid } from "./thing-about";
 import type { ThingActing } from "./use-thing-act";
 
-// The thing's one line, by its kind and where Bolt's plan is.
-export function whyOf(
-  group: SortGroup,
-  planning: boolean,
-  t: TFunction,
-): string {
-  if (group.kind === "explore")
-    return group.moved
-      ? group.why
-      : t("signals.sieve.toDecide", { question: group.why });
+// What the thing says about itself, by its kind and where Bolt's plan is:
+// who said it (to explore), the card it is already on, Bolt planning it, the
+// plan's lines, or Sieve's one line when there is no plan.
+function About({
+  group,
+  signals,
+  planning,
+}: Readonly<{ group: SortGroup; signals: SignalRow[]; planning: boolean }>) {
+  const t = useTranslation().t;
+  const line = "m-0 text-[13.5px] text-muted-foreground";
+  if (group.kind === "explore") return <WhoSaid signals={signals} />;
   if (group.card !== null)
-    return t("signals.sieve.plannedThere", { why: group.why });
-  if (planning) return t("signals.sieve.planning");
-  if (!group.plan) return group.why;
-  return group.moved
-    ? t("signals.sieve.planReady")
-    : t("signals.sieve.hasPlan", { why: group.why });
+    return (
+      <p className={line}>
+        {t("signals.sieve.alreadyOn", { number: group.card })}
+      </p>
+    );
+  if (planning) return <p className={line}>{t("signals.sieve.planning")}</p>;
+  if (!group.plan) return <p className={line}>{group.why}</p>;
+  return <PlanLines plan={group.plan} />;
 }
 
 // The one button: Hand off, Add to #N (the open card it is the same as), or
@@ -58,10 +63,8 @@ export function ThingOpen({
   const t = useTranslation().t;
   const { busy, act, pick, answer } = acting;
   return (
-    <div className="border-t border-line-soft px-5 pt-3 pb-4">
-      <p className="m-0 text-[13.5px] text-muted-foreground">
-        {whyOf(group, planning, t)}
-      </p>
+    <div className="border-t border-line-soft px-4 pt-3 pb-3.5">
+      <About group={group} signals={signals} planning={planning} />
       <Quotes signals={signals} fresh={group.fresh} />
       {group.proposals.map((one) => (
         <div
@@ -78,7 +81,7 @@ export function ThingOpen({
             <span className="text-muted-foreground">{one.why}</span>
           </span>
           <PillButton
-            dark
+            tone="grey"
             disabled={busy}
             onClick={() => {
               answer(one.id, true);
@@ -87,7 +90,7 @@ export function ThingOpen({
             {t("signals.sieve.yes")}
           </PillButton>
           <PillButton
-            dark={false}
+            tone="outline"
             disabled={busy}
             onClick={() => {
               answer(one.id, false);
@@ -101,7 +104,7 @@ export function ThingOpen({
         <span className="relative ml-auto flex items-center gap-1.5">
           <ThingMenu kind={group.kind} disabled={busy} onPick={pick} />
           <PillButton
-            dark
+            tone={group.kind === "handoff" ? "grey" : "outline"}
             busy={busy}
             disabled={busy || planning}
             onClick={() => {

@@ -1,6 +1,6 @@
-// What a thing's row offers without opening it: the pills (Hand off, dark,
-// only when its plan is clear; Explore, grey) and a small X for Dismiss, and
-// the green check on its icon that says it is ready.
+// What a thing's card offers without opening it: the pills (Hand off, grey
+// and first, only when its plan is clear; Explore, outlined) and a small X
+// for Dismiss, and the green check on its icon that says it is ready.
 
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import type { SortGroup } from "@/api/schemas/signals";
 
 import { cn } from "@/lib/utils";
 
-import { Icon } from "./sieve-bits";
+import { Icon, PILL_TONE, type PillTone } from "./sieve-bits";
 import { buttonWords } from "./thing-open";
 
 export function ReadyMark() {
@@ -39,12 +39,12 @@ export function QuickActions({
 }>) {
   const t = useTranslation().t;
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex items-center gap-1">
       {ready && (
         <QuickAct
           label={buttonWords(group, t)}
           icon="handoff"
-          dark
+          tone="grey"
           disabled={disabled}
           onClick={() => {
             act("handoff");
@@ -54,6 +54,7 @@ export function QuickActions({
       <QuickAct
         label={t("signals.sieve.explore")}
         icon="explore"
+        tone="outline"
         disabled={disabled}
         onClick={() => {
           act("explore");
@@ -67,7 +68,7 @@ export function QuickActions({
         onClick={() => {
           act("dismiss");
         }}
-        className="grid size-8 place-items-center rounded-full text-faint transition-[background,transform] duration-150 hover:bg-secondary hover:text-foreground active:scale-90 disabled:opacity-50"
+        className="grid size-7 place-items-center rounded-full text-faint transition-[background,transform] duration-150 hover:bg-secondary hover:text-foreground active:scale-90 disabled:opacity-50"
       >
         <Icon name="dismiss" />
       </button>
@@ -78,13 +79,13 @@ export function QuickActions({
 function QuickAct({
   label,
   icon,
-  dark = false,
+  tone,
   disabled,
   onClick,
 }: Readonly<{
   label: string;
   icon: "handoff" | "explore";
-  dark?: boolean;
+  tone: PillTone;
   disabled: boolean;
   onClick: () => void;
 }>) {
@@ -96,10 +97,8 @@ function QuickAct({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-[background,transform] duration-150 active:scale-95 disabled:opacity-50",
-        dark
-          ? "bg-foreground text-white hover:bg-[#2a3042]"
-          : "bg-secondary text-foreground hover:bg-[#e7e8ee]",
+        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium transition-[background,transform] duration-150 active:scale-95 disabled:opacity-50",
+        PILL_TONE[tone],
       )}
     >
       <Icon name={icon} />

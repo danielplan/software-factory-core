@@ -1,7 +1,8 @@
 /* Motion shared by the pages, as rules every page uses (docs/reference/
    design-system.md, Motion): a row coming in fades and rises a little, a row
-   that goes (handed off, explored, dismissed) slides away. Both are off
-   under prefers-reduced-motion (index.css turns every animation off). */
+   that goes (handed off, explored, dismissed) slides away; the stack of new
+   signals shuffles while Sieve reads it. All are off under
+   prefers-reduced-motion (index.css turns every animation off). */
 @theme inline {
   /* A row coming in. */
   --animate-thing-in: thing-in 0.3s ease-out both;
@@ -17,6 +18,40 @@
     to {
       opacity: 0;
       transform: translateX(24px);
+    }
+  }
+  /* The stack of new signals while Sieve reads: the two cards behind slide
+     out and back in turn, like a pile being shuffled, and a soft light
+     sweeps across the front card. */
+  --animate-stack-back-a: stack-back-a 1.8s ease-in-out infinite;
+  @keyframes stack-back-a {
+    0%,
+    50%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(18px);
+    }
+  }
+  --animate-stack-back-b: stack-back-b 1.8s ease-in-out infinite;
+  @keyframes stack-back-b {
+    0%,
+    50%,
+    100% {
+      transform: translateX(0);
+    }
+    75% {
+      transform: translateX(-18px);
+    }
+  }
+  --animate-stack-sweep: stack-sweep 1.8s ease-in-out infinite;
+  @keyframes stack-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 }

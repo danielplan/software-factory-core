@@ -2,8 +2,9 @@
 // the first signals come from the personas, sent to live a few days in the
 // app from Testing. While nothing came in yet: the personas' face tiles
 // beside a plain app screen, one sentence and one button to Testing. The
-// personas in a test now, each with the moment they are at. Connecting the live app is a
-// line for after launch, which opens how to connect it.
+// personas in a test now, each with the moment they are at. Connecting the
+// live app is a line for after launch on the empty page, which opens how to
+// connect it; with signals in there is no such line.
 
 import { Link } from "react-router";
 import { Send } from "lucide-react";
@@ -32,39 +33,32 @@ export function BeforeLaunch({
 }: Readonly<{ app: string; tests: TestNow[]; empty: boolean }>) {
   const [connecting, setConnecting] = useState(false);
   if (connecting) return <ConnectSignals app={app} />;
+  if (!empty && tests.length === 0) return null;
   return (
     <div className="grid gap-4">
       {tests.length > 0 && <InTests tests={tests} />}
       {tests.length === 0 && empty && <NoCustomersYet />}
-      <ConnectLater
-        app={app}
-        more={!empty}
-        onConnect={() => {
-          setConnecting(true);
-        }}
-      />
+      {empty && (
+        <ConnectLater
+          app={app}
+          onConnect={() => {
+            setConnecting(true);
+          }}
+        />
+      )}
     </div>
   );
 }
 
-// "After launch, connect <app>", after "Send more personas" once there are
-// signals.
+// "After launch, connect <app>", on the empty page only: with signals in
+// there is no line about it.
 function ConnectLater({
   app,
-  more,
   onConnect,
-}: Readonly<{ app: string; more: boolean; onConnect: () => void }>) {
+}: Readonly<{ app: string; onConnect: () => void }>) {
   const t = useTranslation().t;
   return (
     <p className="mx-1 mt-2 text-[12.5px] text-muted-foreground">
-      {more && (
-        <>
-          <Link to={testingPath()} className="font-semibold text-blue">
-            {t("signals.before.sendMore")}
-          </Link>{" "}
-          {t("signals.before.toImprove")}{" "}
-        </>
-      )}
       {t("signals.before.afterLaunch")}{" "}
       <button
         type="button"

@@ -36,8 +36,6 @@
     "nothingHandled": "Noch nichts erledigt"
   },
   "before": {
-    "sendMore": "Weitere Personas testen",
-    "toImprove": "um zu finden, was besser werden kann.",
     "afterLaunch": "Nach dem Start:",
     "connectApp": "verbinde {{app}},",
     "toHear": "um von Kunden zu hören.",
@@ -46,16 +44,9 @@
     "inTest": "Im Test"
   },
   "sieve": {
-    "count": "{{count}} neu",
     "name": "Sieve",
-    "invite": "kann sie durchgehen und sagen, was mit jedem zu tun ist.",
     "go": "Durchgehen",
-    "reading": "Sieve liest sie",
-    "found": "Ich habe {{things}} in {{signals}} gefunden.",
-    "things_one": "{{count}} Sache",
-    "things_other": "{{count}} Sachen",
-    "signals_one": "{{count}} Signal",
-    "signals_other": "{{count}} Signalen",
+    "reading": "Sieve liest…",
     "failed": "Sieve konnte sie nicht durchgehen",
     "menu": {
       "handoff": "Übergeben",
@@ -66,10 +57,6 @@
     "handOff": "Übergeben",
     "addTo": "Zu #{{number}} hinzufügen",
     "explore": "Erkunden",
-    "toDecide": "Zu entscheiden: {{question}}",
-    "plannedThere": "{{why}} Bolt hat es dort geplant.",
-    "hasPlan": "{{why}} Bolt hat einen Plan.",
-    "planReady": "Bolt hat einen Plan.",
     "planning": "Bolt plant es…",
     "test": "Test von {{name}}",
     "quoteStep": "{{type}} · Schritt {{number}}",
@@ -83,17 +70,6 @@
       "idea": "Idee",
       "question": "Frage"
     },
-    "since": "seit Sieve sie durchgegangen ist.",
-    "goNew_one": "Durchgehen",
-    "goNew_other": "Durchgehen",
-    "readingNew_one": "Sieve liest das neue",
-    "readingNew_other": "Sieve liest die neuen",
-    "added_one": "Ich habe das neue eingeordnet:",
-    "added_other": "Ich habe die {{count}} neuen eingeordnet:",
-    "addedInto_one": "eins zu",
-    "addedInto_other": "{{count}} zu",
-    "addedNew_one": "eins als neue Sache",
-    "addedNew_other": "{{count}} als neue Sachen",
     "quoteNew": "neu",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Issue #{{number}} öffnen",
@@ -106,14 +82,11 @@
     },
     "plusNew_one": "+{{count}} neu",
     "plusNew_other": "+{{count}} neu",
-    "withPlans": "Was übergeben werden kann, hat einen Plan von Bolt.",
     "groupType": {
       "bug": "Fehler",
       "wish": "Wunsch",
       "feedback": "Feedback"
     },
-    "said_one": "{{count}} Signal",
-    "said_other": "{{count}} Signale",
     "again": "Verworfen am {{when}} · erneut gehört von {{count}} Personen",
     "yes": "Ja",
     "no": "Nein",
@@ -123,8 +96,21 @@
       "split_other": "{{count}} Signale abtrennen?",
       "rename": "Umbenennen in „{{title}}“?"
     },
-    "handOffAll": "Alle {{count}} bereiten übergeben",
-    "ready": "Bereit: hat einen klaren Plan"
+    "ready": "Bereit: hat einen klaren Plan",
+    "newSignals_one": "{{count}} neues Signal",
+    "newSignals_other": "{{count}} neue Signale",
+    "peopleSaid_one": "{{count}} Person hat es gesagt",
+    "peopleSaid_other": "{{count}} Personen haben es gesagt",
+    "groupHandOff": "Bereit zur Übergabe",
+    "groupExplore": "Zum Erkunden",
+    "handOffN": "{{count}} übergeben",
+    "plan": {
+      "happens": "Was passiert",
+      "why": "Warum",
+      "change": "Was sich ändert",
+      "check": "Wie wir es prüfen"
+    },
+    "alreadyOn": "Schon auf #{{number}}. Bolt hat es dort geplant."
   },
   "fixPlan": {
     "title": "Das beheben",
@@ -149,7 +135,7 @@
     "copied": "Kopiert"
   },
   "add": {
-    "button": "Hinzufügen",
+    "button": "Interviews oder Notizen hinzufügen",
     "title": "Etwas für Sieve zum Lesen hinzufügen",
     "about": "Hier wirft man nur etwas hinein. Sieve liest, was gesagt wird, und findet die einzelnen Wünsche. Es bleibt auf diesem Computer.",
     "tiles": {
