@@ -84,3 +84,79 @@ state was shown by answering the page's request with `sorting: true` (the
 three animations run; with reduced motion all three are `none`).
 Not tried: Hand off N and Go through them against the real server (they need
 Bolt and Sieve, a Claude key and the board).
+
+## Check (feature check, a checker that did not build it)
+
+Checked against the card's text (no prototype), in the running copy (demo
+project Acme, desktop 1280 and phone 390). Sieve and Hand off ran for real
+in the demo project: no stand-in was needed. The two "Add and let Sieve read"
+and "Go through them" runs finished; Hand off 2 made cards #50 and #54.
+
+### Journeys
+
+1. **A person wants to go through the new signals.** Steps: open Signals
+   from the sidebar (7 new), click Go through them. Happened: one stack (a card
+   with two peeking behind it) with Sieve's face, "7 new signals", the source
+   icons and a blue Go through them; no list of signals; no counts. Click:
+   "Sieve is reading…" replaced the count and button, the back cards shifted
+   and a blue light swept the front card; no pulsing dots. When Sieve was done
+   the stack went and the sorted page showed. No console errors from the page.
+   ![the stack](factory/runs/issue-595-check-first.png)
+   ![reading](factory/runs/issue-595-check-after-wait.png)
+2. **A person wants to see what was sorted and hand it off.** Steps: look at
+   the sorted page, filter by Backlog, clear it, click Hand off 2. Happened:
+   filter chips sit under the title with the blue Add interviews or notes beside
+   them, no counts; two groups "Ready to hand off" (grey Hand off, outlined
+   Explore, small X, green check on the icon) and "To explore"; second line is the
+   source and "2 people said it"; Hand off 2 sits at the right of the Ready title,
+   shows only while two or more are ready (gone with the Backlog filter, which left
+   one) and sent both at once with no question (two POSTs, both 200): both appear
+   under Done as Card #50 and #54, the Ready group went away with them, and the
+   chips of the sources that were gone went too.
+   ![sorted](factory/runs/issue-595-check-sorted.png)
+   ![filtered](factory/runs/issue-595-check-filter.png)
+   ![after Hand off 2](factory/runs/issue-595-check-handoff.png)
+3. **A person wants to read a thing before deciding.** Steps: open a ready
+   thing and a thing to explore. Happened: the ready one shows What happens / Why /
+   What changes / How we check it, then the quote; the explore one shows "1 person
+   said it" with the face, then the quote; no "To decide" line, no "Bolt has a
+   plan" sentence. Opening one does not close the other.
+   ![opened](factory/runs/issue-595-check-open.png)
+4. **A person wants to fold a group.** Steps: click the To explore title.
+   Happened: the cards fold away and the chevron turns; clicking again opens.
+   ![folded](factory/runs/issue-595-check-folded.png)
+5. **A person wants to add a note after a sort.** Steps: Add interviews or
+   notes, paste text, Add and let Sieve read. Happened: the stack came back above
+   the groups with "Sieve is reading…", then two new things appeared (one with a
+   plan in Ready, one to explore) with a "+1 new" mark; Explore on a thing with an
+   exploration opened /explore/X-1 and Back came back; the dismiss X moved a thing
+   to Done as Dismissed.
+   ![stack above the cards](factory/runs/issue-595-check-stack-after-sort.png)
+   ![after the second sort](factory/runs/issue-595-check-after-second-sort.png)
+   ![dismissed](factory/runs/issue-595-check-dismissed.png)
+6. **A person wants to use it on a phone (390 wide).** Happened: same order,
+   groups fold, buttons show only their icons, cards wrap long titles, nothing
+   overflows.
+   ![phone](factory/runs/issue-595-check-phone.png)
+
+Console: only two errors, both from Sprocket's closed bar (a button inside a
+button), which this card does not touch; no failed requests.
+
+Reach: the sidebar's Signals count (7, then 4) is unchanged by the card and still
+shows a number; the card says no counts on the page.
+
+### Not checked
+
+- Reduced motion for the stack (relied on the builder's note that all three
+  animations are `none`); the reading state itself was seen moving.
+- "Bolt is planning it…" on a card (Bolt planned too fast to catch).
+- The card's "page test" is the logic test `thing-groups.test.ts` (the dashboard
+  has view-model tests, no component tests); the screen was clicked through
+  instead.
+
+### Later (not worth a round)
+
+- Each card still carries the older "+1 new" mark when Sieve joined a signal
+  to it later; the card says "no N new counts" about the page's totals, so it was
+  left, but the owner may want it gone too.
+- Sprocket's bar has a button inside a button (console error on every page).
