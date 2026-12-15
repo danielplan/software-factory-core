@@ -18,6 +18,11 @@ export const PartPick = createContext<((picked: PartPicked) => void) | null>(
   null,
 );
 
+// Given by the drawing's card: words said to Doodle as the team's own, from
+// a spot of a sketch that says something (data-say). None: the sketch is only
+// shown.
+export const Say = createContext<((words: string) => void) | null>(null);
+
 // While the team tries a flow: go to another screen of it. None: the
 // screens are all shown, side by side.
 export const GoTo = createContext<((screen: number) => void) | null>(null);

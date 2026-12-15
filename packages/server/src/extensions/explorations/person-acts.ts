@@ -19,7 +19,7 @@ import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
-import { pickedPartWords, reactionWords } from "./drawings.ts";
+import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
@@ -31,6 +31,14 @@ const partActSchema = z.object({
   screen: z.number().int().min(0).max(3).optional(),
   part: z.number().int().min(0).max(15),
   picked: z.string().trim().min(1),
+});
+
+// A click on a spot of a sketch that says something (data-say): its words,
+// said to the kobold as the team's own (drawings.ts, saidWords).
+const sayActSchema = z.object({
+  act: z.literal("say"),
+  id: z.string(),
+  words: z.string().trim().min(1),
 });
 
 const actSchema = z.discriminatedUnion("act", [
@@ -64,6 +72,7 @@ const actSchema = z.discriminatedUnion("act", [
   z.object({ act: z.literal("pick-way"), id: z.string() }),
   // A tap on a part of a screen sketch (drawings.ts, partWords).
   partActSchema,
+  sayActSchema,
   z.object({
     act: z.literal("change"),
     id: z.string(),
@@ -118,6 +127,10 @@ export function personActs(
     throw new Refused("That is not something the board does.");
   if (parsed.data.act === "part") {
     void talks.say(id, pickedPartWords(store.board(id), parsed.data));
+    return;
+  }
+  if (parsed.data.act === "say") {
+    void talks.say(id, saidWords(store.board(id), parsed.data));
     return;
   }
   const act: Act = parsed.data;

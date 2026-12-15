@@ -34,3 +34,16 @@
   ([card 532](../../../runs/issue-532-sketches-full-width.md)). Uncertain:
   content placed outside the body's box (absolute, below it) is still not in
   the height.
+- **A click in a sketch is heard by the page, and the frame's nodes are not
+  ours.** A spot with `data-say` says its words when clicked, with the frame
+  still without scripts. Keep: `watchSays` (`drawing-frame.ts`) listens on the
+  frame's document and reads the clicked node by what it can do (`closest`),
+  never `instanceof Element`, which is false across the frame's own page. The
+  server accepts only words the drawing carries (`saysOf`), compared as the
+  browser reads them: it decodes every entity (`&apos;`, `&#8217;`), or a
+  spot with one would be refused on click. A `>` inside a `data-say` or
+  `data-choices` still cuts the server's tag reading short (uncertain how
+  often Doodle writes one). The dashboard's tests have no DOM, so the click
+  is tested against a small stand-in for the document; hover, pointer and
+  the check were not seen by the builder (no running server in its session)
+  ([card 562](../../../factory/runs/issue-562-sketches-can-be-clicked.md)).

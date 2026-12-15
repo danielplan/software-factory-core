@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
-import { PartPick, type PartPicked } from "./drawing-part";
+import { PartPick, type PartPicked, Say } from "./drawing-part";
 import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
@@ -38,6 +38,10 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const picked = (part: PartPicked) => {
     void act("board", { do: { act: "part", id: thing.id, ...part } });
   };
+  // A spot of an HTML sketch that says something, clicked (drawing-html.tsx).
+  const said = (words: string) => {
+    void act("board", { do: { act: "say", id: thing.id, words } });
+  };
   const pickWay = () => {
     void act("board", { do: { act: "pick-way", id: thing.id } });
   };
@@ -60,7 +64,9 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
     >
       <SketchLook value={data.page.look}>
         <PartPick value={picked}>
-          <DrawingBody drawing={thing.drawing} />
+          <Say value={said}>
+            <DrawingBody drawing={thing.drawing} />
+          </Say>
         </PartPick>
       </SketchLook>
     </Frame>
