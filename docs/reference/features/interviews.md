@@ -22,6 +22,11 @@ feedback) and area ([decision 0086](../../decisions/0086-one-page-per-stage.md))
   the first time a recording is added, to `~/.software-factory/models`
   (`SOFTWARE_FACTORY_MODELS` changes the place).
 
+Whisper is run with `-mc 0`: it is not given the earlier text as a hint for the
+next stretch. By default one repeat ("Yeah. Yeah.") feeds itself and a long
+recording loses much of its rest (a 47-minute walk-through came out as 3,187
+words; with `-mc 0` it is 6,749, in about 4 minutes on an M-series Mac).
+
 The work runs in the background: a row at the top of the list says "Being
 transcribed on this computer…" and then "Sieve is reading it…"; one that
 could not be read says why (for example that ffmpeg is not installed). When
@@ -31,7 +36,12 @@ Sieve found nothing about the product, the interview says so.
 
 Sieve reads the interview alone (guide `packages/skills/guides/read-interview.md`)
 and answers each item as a short quote, one line of what was meant, a kind
-and an area; only what is about the product the team builds. Each item
+and an area; only what is about the product the team builds. The guide expects
+a raw transcript (no speaker names, repeats, misheard words); counts what a
+person sees, does, misses or finds hard, from a customer or from the team
+walking through the product, bugs too; asks Sieve to read the whole text, the
+second half as much as the first; and wants each quote copied exactly, never
+stitched, with the summary saying only what the quote backs. Each item
 becomes a signal from the source `interview` that names the interview
 (`interview`, `summary`, `area`). The signals are then gone through with the
 others, so they show grouped.
@@ -58,7 +68,7 @@ the record in `packages/core/src/kobble/interview.ts`; the Add popup in
 
 Checked by tests: text becoming signals that name the interview, audio
 transcribed with a failure said on the interview, Whisper run with stand-in
-tools (the model downloaded once), documents and Sieve's answer
+tools (the model downloaded once, `-mc 0` passed), documents and Sieve's answer
 (`interviews.test.ts`), and a card carrying only the summary
 (`interview-card.test.ts`). Not checked: a real recording with the real
 Whisper model, how well Sieve reads a real interview, and a screenshot as an

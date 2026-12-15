@@ -215,3 +215,23 @@ test("Whisper runs here: the sound is pulled out with ffmpeg, the model is downl
     /Whisper is not installed/,
   );
 });
+
+test("Whisper is not fed its earlier text as a hint (-mc 0), so a repeat cannot feed itself through a long recording", async () => {
+  const models = mkdtempSync(join(tmpdir(), "models-"));
+  writeFileSync(join(models, MODEL_FILE), "model");
+  let args: string[] = [];
+  const tools = {
+    models,
+    has: () => Promise.resolve(true),
+    run: (program: string, given: string[]) => {
+      if (program === "whisper-cli") {
+        args = given;
+        writeFileSync(`${given[given.indexOf("-of") + 1] ?? ""}.txt`, "Hi.");
+      }
+      return Promise.resolve();
+    },
+    download: () => Promise.resolve(),
+  };
+  await whisperTranscriber(tools)(join(models, "a.mp3"), () => undefined);
+  assert.equal(args[args.indexOf("-mc") + 1], "0");
+});
