@@ -31,13 +31,13 @@ export function NewStack({
   return (
     <section
       aria-label={t("signals.newSignals")}
-      className="relative mb-5 pb-3.5 animate-thing-in"
+      className="relative mb-5 pb-[18px] animate-thing-in"
     >
       <span
         aria-hidden
         className={cn(
           CARD,
-          "absolute inset-x-6 top-3 bottom-0 bg-surface",
+          "absolute inset-x-6 top-5 bottom-0 shadow-[0_1px_2px_rgba(20,24,40,0.06)]",
           reading && "animate-stack-back-b",
         )}
       />
@@ -45,7 +45,7 @@ export function NewStack({
         aria-hidden
         className={cn(
           CARD,
-          "absolute inset-x-3 top-1.5 bottom-1.5",
+          "absolute inset-x-3 top-2 bottom-[9px] shadow-[0_1px_2px_rgba(20,24,40,0.06)]",
           reading && "animate-stack-back-a",
         )}
       />

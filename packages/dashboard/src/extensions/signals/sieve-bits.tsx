@@ -1,13 +1,11 @@
 // What Sieve's view on the Signals page shares: Sieve's face in its round
-// tile, the persona's, the kinds' icons (as drawn in the agreed sketch),
-// the two buttons, and a signal's type in its colour.
+// tile, the kinds' icons (as drawn in the agreed sketch) and the pills.
 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
-import { FaceOf, SourceIcon } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
 import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
@@ -31,18 +29,6 @@ export function SieveFace({ small = false }: Readonly<{ small?: boolean }>) {
       />
     </span>
   );
-}
-
-// A persona's face, the same size as Sieve's; for an issue from the
-// board's Backlog, its source's icon.
-export function PersonaOf({
-  signal,
-  small = false,
-}: Readonly<{ signal: SignalRow | undefined; small?: boolean }>) {
-  const size = small ? 26 : 32;
-  if (signal?.source === "backlog")
-    return <SourceIcon source="backlog" size={size} />;
-  return <FaceOf face={signal?.personaFace ?? null} size={size} />;
 }
 
 // "Backlog · #12", a link that opens the issue.
@@ -133,22 +119,5 @@ export function PillButton({
     >
       {children}
     </Button>
-  );
-}
-
-const TYPE_COLOUR: Record<SignalRow["type"], string> = {
-  bug: "text-type-bug",
-  request: "text-type-request",
-  idea: "text-type-request",
-  feedback: "text-[#c7841f]",
-  question: "text-[#c7841f]",
-};
-
-export function TypeWord({ type }: Readonly<{ type: SignalRow["type"] }>) {
-  const t = useTranslation().t;
-  return (
-    <span className={cn("text-[12px] font-medium", TYPE_COLOUR[type])}>
-      {t(`signals.sieve.types.${type}`)}
-    </span>
   );
 }

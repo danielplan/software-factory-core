@@ -51,7 +51,7 @@
   each prototype button calls, compare with the card's words, and say any
   difference in the run.
 - **Bulk actions on the board's cards run one after the other.** Each hand-off
-  makes a card and rewrites Sieve's file; Hand off all calls the route once
+  makes a card and rewrites Sieve's file; Hand off N calls the route once
   per ready thing in a loop and stops at the first failure
   (`hand-off-ready.ts`), not with `Promise.all`.
 - **New animations go to `motion.css`, not `index.css`.** `index.css` is far

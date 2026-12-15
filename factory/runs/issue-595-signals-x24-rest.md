@@ -1,0 +1,74 @@
+# Card #595: Signals page: the rest of the X-24 design
+
+Card: https://github.com/danielplan/software-factory-core/issues/595
+
+## Plan and checks
+
+The card's agreed plan, built in place on today's Signals page
+(`packages/dashboard/src/extensions/signals/`). No new routes or data.
+
+1. Logic apart from the components, tested: `thing-groups.ts` (the two groups,
+   Hand off N's count, who said a thing, a card's second line, the stack's
+   sources) in `test/thing-groups.test.ts`.
+2. Words in the three languages (`signals.json`): the new texts in, the unused
+   ones (counts, Sieve's "I found N things" line, "To decide", "Bolt has a
+   plan.", "Test more personas") out.
+3. Cards, groups, stack, open card, chips and Add, as the card lists.
+4. Docs: `sieve.md`, `sieve-rows.md`, `signals.md`, `design-motion.md`, the
+   lesson line on Hand off N.
+5. Looked at on screen, desktop and phone, with both groups and a stack.
+
+## Reach
+
+- `PillButton` (`sieve-bits.tsx`) is used only by the Signals page; its `dark`
+  prop became `tone` (grey, outline, blue).
+- `signals.add.button` is used by the top button on every state of the page
+  (sieve view and the signal-picked page): now one shared `AddButton`.
+- `BeforeLaunch` is used by the sieve view and by the picked-signal page;
+  with signals in it shows only the personas in a test, never the
+  "Test more personas… connect Acme" line (the line stays on the empty page).
+- `animate-reading` (three pulsing dots) was only used by Sieve's list; gone
+  from `index.css`. New animations are in `motion.css`.
+- Nothing else shows `signals.sieve.*` words that were removed.
+
+## Decisions (cheap to change, not in the plan)
+
+- **Which group a thing is in:** by kind. All things to hand off are in
+  **Ready to hand off**, including one Bolt is still planning (its card says
+  "Bolt is planning it…" in place of the source line, and has no Hand off
+  button yet) and one that is already on a card ("Add to #N" when opened).
+  **Hand off N** counts only the ready ones (a plan, Bolt not planning it).
+- **"Bolt is planning it…"** shows on the thing's own card, not in the stack:
+  Bolt plans after Sieve has sorted, so the stack is gone by then.
+- **Chip counts removed too** ("no counts anywhere"). Chips keep their order
+  of first appearance. With nothing sorted yet there is nothing to filter, so
+  no chips show; Add interviews or notes stands alone.
+- **The stack ignores the filter:** it always shows the real count, as
+  Go through them reads all of them.
+- **People:** a persona counts once however often they said it; a signal from
+  no persona is one person ("N people said it").
+- **The "Test more personas…" line:** removed whenever signals are in, the
+  connect-the-app sentence with it; the empty page keeps it.
+- **"Dismissed on … heard again from N"** stays on the card (it is rare and
+  says something the team needs).
+- **Quotes** stay in the opened card under the plan lines / faces.
+- **Conversation.md** of X-24 is not in this copy (explorations stay out of git),
+  so the card's text was the source.
+
+## Result
+
+Built all of the card's UI; checked by `thing-groups.test.ts`, `i18n.test.ts`
+(three languages, same keys), type check, lint, knip, docs check.
+
+![The sorted page: stack above two groups](factory/runs/issue-595-sorted.png)
+![The stack](factory/runs/issue-595-stack.png)
+![Opened cards: plan lines, already on a card, faces and count](factory/runs/issue-595-open.png)
+![Phone](factory/runs/issue-595-phone-reading.png)
+![Phone with To explore folded](factory/runs/issue-595-phone-folded.png)
+
+Looked at in the browser (the copy's demo project with a made-up sorting
+file): the stack, both groups, folding, opened cards, the phone. The reading
+state was shown by answering the page's request with `sorting: true` (the
+three animations run; with reduced motion all three are `none`).
+Not tried: Hand off N and Go through them against the real server (they need
+Bolt and Sieve, a Claude key and the board).
