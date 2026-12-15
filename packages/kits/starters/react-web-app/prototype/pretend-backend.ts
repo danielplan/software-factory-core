@@ -4,7 +4,9 @@
 // (prototype/situations.ts), or from the factory's shared world when there
 // is one (prototype/shared-world.ts), and then writes its changes there too.
 // A new request of the app gets its answer here, the way the real backend
-// will answer it, refusals included.
+// will answer it, refusals included. A state may say the service is failing
+// (every request is refused with 503) or slow (every answer waits `slow_ms`),
+// so the app's problem screen and loading screen can be seen.
 
 import { normalDay, type Data } from "./situations.ts";
 import type { Change } from "./world.ts";
@@ -18,8 +20,11 @@ export type PretendBackend = {
     body?: unknown,
   ) => Promise<Answer | undefined>;
   // The data starts again from this, as when the shared world changed.
-  replace: (data: Data) => void;
+  replace: (data: Data, service?: Service) => void;
 };
+
+// How the service behaves in a state: as usual, or failing, or slow.
+export type Service = { failing?: boolean; slow_ms?: number };
 
 // Where the changes go besides the pretend backend's own copy.
 type Store = { write: (changes: Change[]) => Promise<void> };
@@ -33,11 +38,16 @@ function newItemOf(body: unknown): NewItem | undefined {
   return { name: name.trim(), note: typeof note === "string" ? note : "" };
 }
 
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export function pretendBackend(
   start: Data = normalDay(),
   store?: Store,
+  startService: Service = {},
 ): PretendBackend {
   let data = structuredClone(start);
+  let service = startService;
 
   async function add(body: unknown): Promise<Answer> {
     const fields = newItemOf(body);
@@ -56,17 +66,31 @@ export function pretendBackend(
     return { status: 201, body: item };
   }
 
-  function answer(method: string, path: string, body?: unknown) {
-    if (path !== "/api/items") return Promise.resolve(undefined);
-    if (method === "GET") return Promise.resolve({ status: 200, body: data });
+  async function answer(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<Answer | undefined> {
+    if (path !== "/api/items") return undefined;
+    if (service.slow_ms) await wait(service.slow_ms);
+    if (service.failing)
+      return {
+        status: 503,
+        body: {
+          error: "service_unavailable",
+          message: "The service is not answering.",
+        },
+      };
+    if (method === "GET") return { status: 200, body: data };
     if (method === "POST") return add(body);
-    return Promise.resolve(undefined);
+    return undefined;
   }
 
   return {
     answer,
-    replace: (next) => {
+    replace: (next, nextService = {}) => {
       data = structuredClone(next);
+      service = nextService;
     },
   };
 }

@@ -27,19 +27,25 @@ Doodle builds a version itself, in the chat, with its `prototype` tool: the guid
 
 ## The made-up world
 
-A product without a `world` has no world to share and no situation switch,
-unless its factory names `situations` for its prototype (`prototype.situations` in `factory/factory.json`):
+Every exploration has a made-up world, unless the product's factory names `situations` for its prototype (`prototype.situations` in `factory/factory.json`):
 then the board's switch runs the reset command with `FACTORY_SITUATION=<key>`,
 and the prototype's own demo makes its data for that situation.
-Without either, a prototype shows other states with its own `?state=`.
 
-When a product names a made-up world (its `world` in `product.json`: a folder of situations, `<key>.json` with `name`, `about`, `clock`, `signed_in` and `tables`), the prototypes of an exploration share one live world instead of each keeping its own made-up data. The start command is told where it is, `FACTORY_WORLD_URL`:
+The prototypes of an exploration share one live world instead of each keeping its own made-up data.
+It starts from the product's own situations (its `world` in `product.json`: a folder of situations, `<key>.json` with `name`, `about`, `clock`, `signed_in` and `tables`).
+A product with none gets one on the fly: the kobold makes it from the product's own data
+(`make_world`: rows in its own tables, who is signed in, which tables grow with use),
+and the factory makes the general states from them
+(empty, first visit, busy, very long values, a failing service, a slow load, an old record).
+The kobold adds every state it finds while thinking the idea through (`add_state`).
+The states stay in the exploration (`world.json`, `states.json`); the builder never gets them.
+The start command is told where the world is, `FACTORY_WORLD_URL`:
 
-- `GET` it for `{situation, version, signed_in, tables}`, and again every few seconds, so a change in another tab or device shows;
+- `GET` it for `{situation, version, signed_in, tables, failing?, slow_ms?}`, and again every few seconds, so a change in another tab or device shows;
 - `POST` `{version, changes: [{table, op: "add" | "change" | "remove", row}]}` with the version you read; rows are found by their `id`. The answer is the new world; 409 means it changed meanwhile: read it again and redo the change;
 - `POST <url>/reset` starts it again from its situation.
 
-The prototype reads its data from the world, signs in as `signed_in` says, and writes back what it changes, so the other prototypes see it. When a screen needs data the world does not have yet:
+The prototype reads its data from the world, signs in as `signed_in` says, and writes back what it changes, so the other prototypes see it. `failing` means the service behind the screens fails: the prototype answers its data requests with an error and shows its problem screen. `slow_ms` means it answers after that many milliseconds: it shows its loading screen meanwhile. When a screen needs data the world does not have yet:
 
 - data the product keeps already: read it from its table;
 - something new: add it as a column of the table it belongs to (the kobold can put it in the world's rows); do not change the product's situations, which follow its real data: the build makes it real there.

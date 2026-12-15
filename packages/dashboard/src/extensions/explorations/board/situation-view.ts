@@ -1,15 +1,14 @@
-// What the situation switch on a prototype shows: whether it is there at all
-// (only for a product that changes with situations, and with a choice) and
-// the situation this prototype is in.
+// What the state row on a prototype shows: whether it is there at all (every
+// product has states, once there is a choice) and the state this prototype
+// is in.
 
 import type { ExplorationPage, VersionRun } from "@/api/client";
 
-// A product that uses no situations has no switch, and one situation is no
-// choice.
+// One state is no choice.
 export function switchShown(
   situations: ExplorationPage["situations"],
 ): boolean {
-  return situations.kind !== null && situations.names.length > 1;
+  return situations.names.length > 1;
 }
 
 // A world is shared by the exploration's prototypes; a prototype with its

@@ -4,7 +4,7 @@
 // writes its changes and looks again every two seconds, so a change made on
 // one shows on the others.
 //
-//   GET  <url> → { situation, version, signed_in, tables }
+//   GET  <url> → { situation, version, signed_in, tables, failing?, slow_ms? }
 //   POST <url>   { version, changes: [{ table, op, row }] }
 //                → 409 when the version is stale: read again and retry.
 
@@ -16,6 +16,10 @@ export type World = {
   version: string | number;
   signed_in: Record<string, string>;
   tables: Record<string, Row[]>;
+  /** The service is failing in this state: the app shows its problem screen. */
+  failing?: boolean;
+  /** The service answers only after this many milliseconds: its loading screen. */
+  slow_ms?: number;
 };
 
 export type Change = {

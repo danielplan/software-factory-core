@@ -66,7 +66,8 @@ The factory may give several prototypes one made-up world to share, so a change 
 - it reads the world with `GET <url>`, which answers `{ situation, version, signed_in, tables }`; the items are `tables.items`, checked by the app's own schema when it reads them;
 - it writes each change with `POST <url>` and `{ version, changes: [{ table, op: "add" | "change" | "remove", row }] }`; a `409` means the version was stale, so it reads the world again and retries (three tries at most);
 - it looks at the world every two seconds and, when the version changed, takes its data and has the app read its answers again;
-- the page's message says `world: true` and names the world's situation.
+- the page's message says `world: true` and names the world's situation;
+- `failing` or `slow_ms` in a state: it answers 503, or late.
 
 When the app gets a new kind of record, read its table in `prototype/start.ts` and write its changes from the pretend backend's route.
 

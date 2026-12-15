@@ -12,6 +12,10 @@ import type { Change } from './world';
 // factory's shared world (prototype/world.ts); a change is also sent to the
 // shared world when there is one (`saveChangesWith`).
 //
+// A state may say the service is failing (every request is refused with 503)
+// or slow (every answer waits `slow_ms`), so the app's problem screen and
+// loading screen can be seen (`setService`).
+//
 // The starter has two made-up routes, GET and POST /api/items. Replace them
 // with the routes the new app needs, in the backend's own shapes.
 export const pretendApi = 'https://api.example.invalid';
@@ -24,14 +28,38 @@ export type Data = {
   calls: string[];
 };
 
+/** How the service behaves in a state: as usual, failing, or slow. */
+export type Service = { failing?: boolean; slow_ms?: number };
+
 let data: Data = { items: [], calls: [] };
+let service: Service = {};
 let save: ((changes: Change[]) => Promise<void>) | null = null;
 let made = 0;
 
 /** Puts the pretend backend's data in place; returns it. */
 export function setData(next: Omit<Data, 'calls'>): Data {
   data = { ...next, calls: [] };
+  service = {};
   return data;
+}
+
+/** Makes the service fail or answer late, or as usual again. */
+export function setService(next: Service) {
+  service = next;
+}
+
+async function throughService(answer: () => Response | Promise<Response>) {
+  if (service.slow_ms)
+    await new Promise((resolve) => setTimeout(resolve, service.slow_ms));
+  if (service.failing)
+    return HttpResponse.json(
+      {
+        error: 'service_unavailable',
+        message: 'The service is not answering.',
+      },
+      { status: 503 },
+    );
+  return answer();
 }
 
 /** Changes the data in place, keeping the requests made so far. */
@@ -82,9 +110,11 @@ async function addItem(request: globalThis.Request) {
 /** Every route of the pretend backend, for MSW. */
 export const pretendHandlers = [
   http.get(`${pretendApi}/api/items`, () =>
-    HttpResponse.json({ items: data.items }),
+    throughService(() => HttpResponse.json({ items: data.items })),
   ),
-  http.post(`${pretendApi}/api/items`, ({ request }) => addItem(request)),
+  http.post(`${pretendApi}/api/items`, ({ request }) =>
+    throughService(() => addItem(request)),
+  ),
 ];
 
 /** Notes a request the app made in the data's calls, as "METHOD /path". */

@@ -1,6 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { pretendBackend } from "../prototype/pretend-backend.ts";
-import { fromWorld, sharedWorldBackend } from "../prototype/shared-world.ts";
+import {
+  fromWorld,
+  serviceOf,
+  sharedWorldBackend,
+} from "../prototype/shared-world.ts";
 import { worldLink, type World } from "../prototype/world.ts";
 
 // The shared made-up world: the pretend backend reads its tables from the
@@ -154,4 +158,63 @@ test("the pretend backend adds an item and refuses one without a name", async ()
   expect(list?.body).toMatchObject({ items: [{ name: "One", note: "" }] });
   expect(await backend.answer("DELETE", "/api/items")).toBeUndefined();
   expect(await backend.answer("GET", "/api/other")).toBeUndefined();
+});
+
+test("a failing service refuses every request, a slow one answers late", async () => {
+  vi.useFakeTimers();
+  const failing = pretendBackend({ items: [] }, undefined, { failing: true });
+  expect(await failing.answer("GET", "/api/items")).toMatchObject({
+    status: 503,
+    body: { error: "service_unavailable" },
+  });
+  expect(
+    (await failing.answer("POST", "/api/items", { name: "A" }))?.status,
+  ).toBe(503);
+  const slow = pretendBackend({ items: [] }, undefined, { slow_ms: 6000 });
+  let answered = false;
+  const pending = slow.answer("GET", "/api/items").then((answer) => {
+    answered = true;
+    return answer;
+  });
+  await vi.advanceTimersByTimeAsync(5999);
+  expect(answered).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect((await pending)?.status).toBe(200);
+  // Another state starts it as usual again.
+  failing.replace({ items: [] });
+  expect((await failing.answer("GET", "/api/items"))?.status).toBe(200);
+});
+
+test("the service's behaviour comes from the world's flags", () => {
+  expect(serviceOf(worldAt(1, []))).toEqual({});
+  expect(serviceOf({ ...worldAt(1, []), failing: true })).toEqual({
+    failing: true,
+  });
+  expect(serviceOf({ ...worldAt(1, []), slow_ms: 4000 })).toEqual({
+    slow_ms: 4000,
+  });
+});
+
+test("another state starts the screens from loading, a change in the same state only loads again", async () => {
+  vi.useFakeTimers();
+  const factory = fakeFactory(worldAt(1, ["A"]));
+  vi.stubGlobal("fetch", factory.fetchFn);
+  const refresh = vi.fn();
+  const shared = await sharedWorldBackend(URL_, refresh);
+  factory.set(worldAt(2, ["A", "B"]));
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(refresh).toHaveBeenLastCalledWith(false);
+  factory.set({
+    ...worldAt(3, ["A"]),
+    situation: "service-failing",
+    failing: true,
+  });
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(refresh).toHaveBeenLastCalledWith(true);
+  expect((await shared.backend.answer("GET", "/api/items"))?.status).toBe(503);
+  factory.set(worldAt(4, ["A"]));
+  await vi.advanceTimersByTimeAsync(2000);
+  shared.stop();
+  expect(refresh).toHaveBeenLastCalledWith(true);
+  expect((await shared.backend.answer("GET", "/api/items"))?.status).toBe(200);
 });

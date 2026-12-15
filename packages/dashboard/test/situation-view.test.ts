@@ -11,14 +11,9 @@ const names = [
   { key: "busy-week", name: "A busy week", about: "" },
 ];
 
-test("the switch shows only for a product that changes with situations, and with a choice", () => {
+test("the state row shows for every product, once there is a choice", () => {
   assert.equal(
-    switchShown({ kind: null, names: [], current: null, switches: 0 }),
-    false,
-  );
-  // Names without a way to use them show nothing.
-  assert.equal(
-    switchShown({ kind: null, names, current: null, switches: 0 }),
+    switchShown({ kind: "world", names: [], current: null, switches: 0 }),
     false,
   );
   assert.equal(
