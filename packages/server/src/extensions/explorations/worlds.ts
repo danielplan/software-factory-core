@@ -149,7 +149,7 @@ export class ExplorationWorlds {
     state: Omit<Situation, "clock">,
     show: boolean,
   ): World | null {
-    if (this.situations.names().some((one) => one.key === key))
+    if (this.isProductKey(key))
       throw new WorldRefused(
         `${key} is a situation of the product: give the state another key.`,
       );
@@ -210,6 +210,10 @@ export class ExplorationWorlds {
     return this.options.store().saveWorld(id, changed);
   }
 
+  private isProductKey(key: string): boolean {
+    return this.situations.names().some((one) => one.key === key);
+  }
+
   private noTables(id: string): boolean {
     const everyday = this.kept(id).everyday;
     return !everyday || Object.keys(everyday.tables).length === 0;
@@ -240,8 +244,7 @@ export class ExplorationWorlds {
   private situationFor(id: string, key: string): Situation {
     const kept = this.kept(id)[key];
     if (kept) return kept;
-    if (this.situations.names().some((one) => one.key === key))
-      return this.situations.get(key);
+    if (this.isProductKey(key)) return this.situations.get(key);
     const keys = this.names(id).map((one) => one.key);
     throw new WorldRefused(
       `There is no situation ${key}. The situations: ${keys.join(", ") || "none"}.`,

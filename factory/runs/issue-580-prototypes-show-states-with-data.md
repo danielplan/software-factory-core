@@ -78,6 +78,18 @@ app:
   record shows dates in November 2025:
   ![very long values](factory/runs/issue-580-long.png)
 
+## Refactor review
+
+Followed the states from `make_world`/`add_state` (world-tools.ts) through
+`ExplorationWorlds` (worlds.ts, states-file.ts) to the page's `situations`
+and the kits' pretend backends. One small change: the "is this a key of the
+product's own situations" test was written twice in worlds.ts; it is one
+private `isProductKey`. No behaviour change (worlds, situation-switch and
+general-states tests, tsc, eslint). Left as they are: `serviceOf` exists in
+both starters on purpose (each starter is a product of its own, with no shared
+code); reading `kept()` writes the blank states the first time, a side effect
+of a read that keeps the row there for every product from the first look.
+
 ## Not checked
 
 - Doodle really calling `make_world` and `add_state` with a real Claude: the
