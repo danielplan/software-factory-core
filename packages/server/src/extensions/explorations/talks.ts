@@ -39,6 +39,7 @@ import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTool } from "./prototype-acts.ts";
+import { type CardUpdate, cardUpdater } from "./card-update.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -76,8 +77,11 @@ export class ExplorationTalks {
   readonly window = new InWindow();
   // The kobold's browser in each exploration (doodle-browser.ts).
   private readonly browsers: DoodleBrowsers;
+  // Writes the card again from the conversation and the prototypes.
+  private readonly updateCard: CardUpdate;
   constructor(options: TalksOptions) {
     this.options = options;
+    this.updateCard = cardUpdater(options);
     this.browsers = new DoodleBrowsers(options.browser);
     this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
     this.expert = new ExpertInChat({
@@ -269,6 +273,7 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
+    const cardBefore = JSON.stringify(store.card(id));
     const making = this.maker?.making(id) ?? [];
     const notStarting = this.maker?.notStarting?.(id) ?? [];
     const prompt = turnPrompt(
@@ -298,7 +303,7 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
-    await this.turnOver(id, talk, answered);
+    await this.turnOver(id, talk, answered, cardBefore);
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
@@ -308,17 +313,28 @@ export class ExplorationTalks {
   }
 
   // What Doodle built in the turn is committed and checked, whether the turn
-  // was answered, stopped or failed: what it made stays. A change the Expert
-  // asked for that Doodle did not build is over.
+  // was answered, stopped or failed: what it made stays. A turn that changed
+  // a prototype leaves the card in line with it: when Doodle did not write
+  // the card in the turn, it is written now (card-update.ts). A change the
+  // Expert asked for that Doodle did not build is over.
   private async turnOver(
     id: string,
     talk: Talk,
     answered: boolean,
+    cardBefore: string,
   ): Promise<void> {
-    await this.maker?.finish(id, {
+    const kept = await this.maker?.finish(id, {
       said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
       problem: talk.problem,
     });
+    if (
+      (kept?.length ?? 0) > 0 &&
+      JSON.stringify(this.options.store().card(id)) === cardBefore
+    ) {
+      // Never thrown at the turn: the hand-off writes the card again.
+      await this.updateCard(id).catch(() => undefined);
+      this.options.onChange();
+    }
     this.does.prototypeDone(id, null, false);
     this.asking.turnEnded(id, answered);
   }

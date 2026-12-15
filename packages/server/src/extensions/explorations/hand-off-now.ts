@@ -13,6 +13,7 @@ import type { HandedOff } from "./hand-off-result.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import type { ExplorationsOptions } from "./routes.ts";
 import { cardSpec, hasCard } from "./card.ts";
+import { cardUpdater } from "./card-update.ts";
 import { type SpecWriter, specWriter } from "./spec-writer.ts";
 import { unmadeOf } from "./unmade.ts";
 
@@ -29,6 +30,23 @@ export function cardWriter(
   };
 }
 
+// What every hand-off does before it writes anything: keeps the prototypes'
+// changes, then rewrites the card (the card the explorer wrote while the
+// team talked, which a turn may have left behind). An exploration with no
+// card yet gets its spec written from the whole conversation at hand-off.
+// What cannot be kept or written stops the hand-off.
+export async function broughtUpToDate(
+  id: string,
+  on: {
+    keep: (id: string) => Promise<void>;
+    hasCard: (id: string) => boolean;
+    rewrite: (id: string) => Promise<void>;
+  },
+): Promise<void> {
+  await on.keep(id);
+  if (on.hasCard(id)) await on.rewrite(id);
+}
+
 export function handOffRunner(
   handOffs: HandOffs,
   on: { prototypes: ExplorationPrototypes },
@@ -37,8 +55,18 @@ export function handOffRunner(
   id: string,
   asked?: { split?: boolean; planned?: boolean },
 ) => Promise<HandedOff> {
+  const updateCard = cardUpdater(options);
   return (id, asked = {}) =>
     handOffs.run(id, async () => {
+      // First everything the prototypes hold is kept on their branches, then
+      // Doodle writes the card from the whole conversation and the prototypes
+      // as they are now, and only then is the hand-off written. Every time,
+      // not only when something looks stale (decision 0052).
+      await broughtUpToDate(id, {
+        keep: (one) => on.prototypes.keepAll(one),
+        hasCard: (one) => hasCard(options.store().card(one)),
+        rewrite: updateCard,
+      });
       const write = cardWriter(
         options.store(),
         id,
