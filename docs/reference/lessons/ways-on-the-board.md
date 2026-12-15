@@ -59,3 +59,17 @@
   card's text said "no new tests", but the old assertions had to be rewritten.
   Not changed: `skills/kobble/SKILL.md` still tells an outside chat to try ways
   "side by side as prototypes".
+- **A pick removes every other way, so a second set of ways needs its own
+  flag.** `pick-way` took off all drawings with a `way`, so technical ways
+  beside product ways would have deleted each other, and a second round of ways
+  would have taken off the baseline picked before it. A way may now be
+  `technical`, and a pick (`wayPicked`) and the wait for a pick (`waysWaiting`,
+  which refuses a chat question) work on one set at a time. Keep: a new kind of
+  way is a flag on the same drawing, never a second tool, and the pick, the
+  waiting rule and the words Doodle reads change together. A guide sentence
+  that says what Doodle may do (open technical ways beside product ways) is
+  checked against the code that does it first. The tries themselves are only
+  a rule in `exploration-technical-ways.md` (a copy of the material, writes in
+  the copy only): nothing in code fences Doodle's Bash from the live data
+  ([card 621](../../../factory/runs/issue-621-technical-ways.md),
+  [decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)).

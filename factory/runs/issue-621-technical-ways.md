@@ -156,3 +156,14 @@ Nothing to fix: no small thing found.
 - The nested button error in the console on every page ("`<button>` cannot be a
   descendant of `<button>`", in the Sprocket dock: the face button inside the
   "Ask anything" button) is not from this branch; it was there before.
+
+## Record learnings
+
+Knowledge base: one lesson added to `docs/reference/lessons/ways-on-the-board.md`
+(a pick removed every other way, so a second set of ways needs its own flag; the
+tries are a guide rule only). Decision 0094, `drawings.md` and `environment.md`
+were brought in line in the build step.
+
+Suggestion for the core in general terms (already core): when a guide sentence
+says what an AI may do on a shared board, check the code that does it first;
+here the pick would have deleted the other set.
