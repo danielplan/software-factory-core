@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { inProject } from "@/api/project";
+
 import { Frame } from "./frame";
 import type { ThingNode } from "./nodes";
 
@@ -59,7 +61,9 @@ export function FileNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const { thing, page } = data;
   if (thing.kind !== "file") return null;
-  const address = `/api/kobble/explorations/file?id=${encodeURIComponent(page.exploration.id)}&name=${encodeURIComponent(thing.file)}`;
+  const address = inProject(
+    `/api/kobble/explorations/file?id=${encodeURIComponent(page.exploration.id)}&name=${encodeURIComponent(thing.file)}`,
+  );
   const shape = shapeOfFile(thing.type, thing.title);
   const Icon = shape.icon;
   const end = ending(thing.title);

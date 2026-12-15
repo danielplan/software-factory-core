@@ -27,7 +27,7 @@ import {
   type Reach,
   THIS_COMPUTER,
 } from "../reach.ts";
-import { passOn, projectAsked } from "./proxy.ts";
+import { passOn, PROJECT_PARAM, projectAsked } from "./proxy.ts";
 import type { ProjectsHost } from "./projects-host.ts";
 
 export type HubServer = {
@@ -104,7 +104,28 @@ async function answer(
     });
     return;
   }
-  passOn(incoming, response, port, url);
+  const asked = projectAsked(incoming, url);
+  if (isTheme(url) && asked !== null) await sendTheme(response, port, asked);
+  else passOn(incoming, response, port, url);
+}
+
+// A project's theme, with the files it names asked for from the same
+// project (its logo's address in the stylesheet carries the project).
+async function sendTheme(
+  response: ServerResponse,
+  port: number,
+  project: string,
+): Promise<void> {
+  const theme = await fetch(`http://127.0.0.1:${String(port)}/theme.css`);
+  const css = (await theme.text()).replaceAll(
+    "/api/theme/file?",
+    `/api/theme/file?${PROJECT_PARAM}=${encodeURIComponent(project)}&`,
+  );
+  response.writeHead(theme.status, {
+    "content-type": "text/css; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  response.end(css);
 }
 
 function isTheme(url: URL): boolean {

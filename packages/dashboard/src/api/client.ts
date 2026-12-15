@@ -3,6 +3,7 @@
 // state and its stream of changes are in live.ts.
 
 import { i18n } from "../i18n/messages.ts";
+import { inProject } from "./project.ts";
 
 // The kinds of records the server answers with, as their schemas read
 // them (schemas/): every type is inferred from its zod schema.
@@ -99,7 +100,7 @@ const CORE_HEADER = "x-kobble-core";
 export async function getWithCore(
   path: string,
 ): Promise<{ body: unknown; core: string | null }> {
-  const response = await fetch(path);
+  const response = await fetch(inProject(path));
   return {
     body: await answerOf<unknown>(response),
     core: response.headers.get(CORE_HEADER),
@@ -127,7 +128,7 @@ export function unreadable(
 
 export async function post<T>(path: string, body: unknown = {}): Promise<T> {
   return answerOf<T>(
-    await fetch(path, {
+    await fetch(inProject(path), {
       method: "POST",
       headers: { "content-type": "application/json", [PAGE_HEADER]: "1" },
       body: JSON.stringify(body),

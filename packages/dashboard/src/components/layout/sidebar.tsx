@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
+import { ProjectPicker } from "@/components/projects/project-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,9 +36,10 @@ export function Sidebar({ name, status, children }: SidebarProps) {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col gap-0.5 overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-strong px-3 pt-4 pb-3 md:flex">
-        <span className="px-2 pb-4">
+        <span className="px-2 pb-3">
           <Wordmark name={name} size="big" />
         </span>
+        <ProjectPicker />
         {children()}
       </aside>
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar text-sidebar-strong px-2 md:hidden">
@@ -53,9 +55,14 @@ export function Sidebar({ name, status, children }: SidebarProps) {
           </DialogTrigger>
           <DialogContent className="top-0 left-0 flex h-full w-[264px] max-w-[85vw] translate-x-0 translate-y-0 flex-col gap-0.5 rounded-none border-0 bg-sidebar text-sidebar-strong px-4 pt-[22px] pb-4 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:max-w-[85vw]">
             <DialogTitle className="sr-only">{t("shell.menu")}</DialogTitle>
-            <span className="px-2 pb-4">
+            <span className="px-2 pb-3">
               <Wordmark name={name} size="big" />
             </span>
+            <ProjectPicker
+              onGo={() => {
+                setOpen(false);
+              }}
+            />
             {children(() => {
               setOpen(false);
             })}

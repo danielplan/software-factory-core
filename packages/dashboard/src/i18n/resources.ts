@@ -14,6 +14,7 @@ import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
 import meetEn from "./locales/en/meet.json" with { type: "json" };
 import personasEn from "./locales/en/personas.json" with { type: "json" };
+import projectsEn from "./locales/en/projects.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
 import retrospectivesEn from "./locales/en/retrospectives.json" with { type: "json" };
 import settingsEn from "./locales/en/settings.json" with { type: "json" };
@@ -40,6 +41,7 @@ import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
 import meetIt from "./locales/it/meet.json" with { type: "json" };
 import personasIt from "./locales/it/personas.json" with { type: "json" };
+import projectsIt from "./locales/it/projects.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
 import retrospectivesIt from "./locales/it/retrospectives.json" with { type: "json" };
 import settingsIt from "./locales/it/settings.json" with { type: "json" };
@@ -66,6 +68,7 @@ import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
 import meetDe from "./locales/de/meet.json" with { type: "json" };
 import personasDe from "./locales/de/personas.json" with { type: "json" };
+import projectsDe from "./locales/de/projects.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
 import retrospectivesDe from "./locales/de/retrospectives.json" with { type: "json" };
 import settingsDe from "./locales/de/settings.json" with { type: "json" };
@@ -94,6 +97,7 @@ const en = {
   market: marketEn,
   meet: meetEn,
   personas: personasEn,
+  projects: projectsEn,
   releases: releasesEn,
   retrospectives: retrospectivesEn,
   settings: settingsEn,
@@ -122,6 +126,7 @@ const it = {
   market: marketIt,
   meet: meetIt,
   personas: personasIt,
+  projects: projectsIt,
   releases: releasesIt,
   retrospectives: retrospectivesIt,
   settings: settingsIt,
@@ -150,6 +155,7 @@ const de = {
   market: marketDe,
   meet: meetDe,
   personas: personasDe,
+  projects: projectsDe,
   releases: releasesDe,
   retrospectives: retrospectivesDe,
   settings: settingsDe,
