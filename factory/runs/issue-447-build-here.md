@@ -31,3 +31,9 @@ Not looked at in a browser: no background commands here, so a server could not b
 ## Later
 
 - The top-of-board "Take over N paused cards" button (the card leaves it out).
+
+## Refactor review
+
+Reviewed the whole diff against the plan and its callers (`CardControls` is made in `connect-work.ts` and the tests; `controlsOf` and `canBuildHere` are used by `card-controls.tsx` only; `whoBuilds` now takes any thread with authors, so the server's card read fits it).
+One defect found and fixed: a card in To do after Build here or Back to To do read "Moved back to planning" in its status line and History (the `moved-back` note's words), though it is in line to be built. The factory writes no other `moved-back` note, so the words now say "Moved back to To do" (English, Italian, German, and the server's status line). Left as they are: the take-over note's words are English only, like every other note the factory writes on the card; `branchPushed` and `takenOverText` stay local to their files (one caller each).
+Tests near the change, type checks and eslint pass again.

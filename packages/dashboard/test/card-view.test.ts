@@ -133,7 +133,7 @@ test("the other places a card can be have their own words", () => {
   assert.equal(line([factory("plan-agreed")], null).words, "Ready to build");
   assert.equal(
     line([factory("moved-back")], null).words,
-    "Moved back to planning",
+    "Moved back to To do",
   );
   assert.equal(
     line([factory("paused")], "building", {}).words,
