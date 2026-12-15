@@ -6,7 +6,10 @@ import { test } from "node:test";
 import { guidesFolder } from "@software-factory/skills";
 
 import { OPENING } from "../src/extensions/explorations/opening.ts";
-import { VOICE_RULES } from "../src/extensions/explorations/turn-prompt.ts";
+import {
+  doodleGuides,
+  VOICE_RULES,
+} from "../src/extensions/explorations/turn-prompt.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's guide is one short file (card #466): how a team really thinks an
@@ -292,9 +295,7 @@ test("the builder's guides take a prototype's states as the full list and expect
 
 const journeys = () => guide("exploration-journeys.md").replace(/\s+/g, " ");
 
-test("Doodle reads the journeys guide at every turn, beside the main one", async () => {
-  const { doodleGuides } =
-    await import("../src/extensions/explorations/turn-prompt.ts");
+test("Doodle reads the journeys guide at every turn, beside the main one", () => {
   assert.ok(doodleGuides().includes(guide("exploration-journeys.md")));
   const words = guide("exploration-journeys.md")
     .split(/\s+/)

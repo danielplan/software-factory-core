@@ -13,8 +13,8 @@ No code, no new service.
    dig at each step from the step itself, plan an Install offer with manual
    steps when a needed tool is missing on an existing install, and run a
    readiness check at hand-off (every step covered in UI/UX and Tech, every
-   Tech line a real tool, no Expert point open) before the summary. The guide
-   stays under 1,500 words.
+   Tech line a real tool, no Expert point open) before the summary. The new guide
+   stays under 400 words.
 2. The guide: a new `exploration-journeys.md`, listed in `doodleGuides()`
    (`turn-prompt.ts`), so it is read at every turn.
 3. Decision 0092, the decisions index, and the `what-you-will-get` page.
@@ -44,3 +44,13 @@ Checked: `exploration-guide.test.ts`, `exploration-ask-rules.test.ts`,
 (X-7 not X-6), which this change does not touch. Not tried: Doodle on a past
 feature (speech interviews), which needs a live Doodle (the card's Testing line
 is left to Doodle).
+
+## Refactor
+
+Reviewed the diff (new guide, its line in `doodleGuides()`, the tests, decision
+0092, two doc pages) against its one caller (the turn prompt reads every guide
+in that list) and the size limits. The change made: the test imports
+`doodleGuides` at the top like the file's other import from `turn-prompt.ts`,
+not inside the test. Nothing else worth changing: the new guide is small and
+has one job; the coach guide and `explorations.md` stay over their limits and
+could be split (later, not part of this card).
