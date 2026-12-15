@@ -54,7 +54,7 @@ Follow the guide's "Building" section and the \`implement\` skill.
 You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${change}${back}
 ${copyLine(copy)}
 
-${cardText(card)}
+${cardText(card, reviewTimeline(card))}
 
 ${answer("done", "blocked", "continue", "already-done")}
 

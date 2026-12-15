@@ -14,9 +14,10 @@ import {
 } from "../../../cards/cards.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
-import type { PullRequests } from "../../../code-host.ts";
+import type { Message, PullRequests } from "../../../code-host.ts";
 import { type BuildStatus, readStatus } from "./build-status.ts";
 import { takenByAnother } from "./claim.ts";
+import { readNote } from "./protocol.ts";
 
 const READ: readonly (string | null)[] = [
   "planning",
@@ -124,10 +125,6 @@ async function boardCard(
     READ.includes(card.stage) || (plain.stuck && card.stage === "backlog");
   if (card.closed || !read) return plain;
   const detail = await kept.of(card, cards, builder);
-  const found =
-    card.stage === "doing" || card.stage === "review"
-      ? await pullRequests.find(branchOf(card.number))
-      : null;
   // The builders' status comments are not part of the conversation.
   const statuses: BuildStatus[] = [];
   const thread = detail.comments.flatMap((c) => {
@@ -135,6 +132,7 @@ async function boardCard(
     if (status) statuses.push(status);
     return status ? [] : [{ ...c, where: "card" as const }];
   });
+  const found = await pullRequestOf(card, thread, pullRequests);
   return {
     ...plain,
     body: detail.body,
@@ -147,4 +145,22 @@ async function boardCard(
         found.state === "OPEN" ? await pullRequests.said(found.number) : [],
     },
   };
+}
+
+// The card's pull request, where the builder works on it: in Doing and
+// Review. A card in To do that was built before is asked for a change: its
+// pull request is open still, and what the owner said there is part of the
+// ask. (One that is not open changes nothing for a card in To do.)
+async function pullRequestOf(
+  card: Card,
+  thread: Message[],
+  pullRequests: PullRequests,
+) {
+  const builtBefore =
+    card.stage === "todo" &&
+    thread.some((m) => readNote(m.body) === "review-ready");
+  if (card.stage !== "doing" && card.stage !== "review" && !builtBefore)
+    return null;
+  const found = await pullRequests.find(branchOf(card.number));
+  return builtBefore && found?.state !== "OPEN" ? null : found;
 }
