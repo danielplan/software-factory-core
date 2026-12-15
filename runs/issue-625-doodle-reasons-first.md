@@ -91,3 +91,5 @@ Nothing.
 - The branch is behind main (#627 was merged since): the factory's merge of main
   brings it in; the guides `exploration-coach.md` and `exploration-journeys.md`
   are both touched by #627 and this card, so look at that merge.
+
+Knowledge base: lessons (ways on the board) and the what-you-will-get page updated; nothing else to record.

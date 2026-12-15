@@ -35,10 +35,15 @@
   instead: every quick question was refused for the rest of the chat, and
   hand-off asked for the tap too (card 625, a real chat). Keep: a pick the team
   worked past is settled by Doodle (`pick_way`, said in one line); only a real
-  open choice is asked. The coach guide was over its size limit, so the
+  open choice is asked. A refusal Doodle reads names the way out (the `ask`
+  refusal for waiting ways says "settle it yourself with `pick_way`"), or it
+  repeats itself, as it did four times. The coach guide was over its size limit, so the
   Expert and the hand-off moved into `exploration-handoff.md` (read every turn
   by `doodleGuides`) to make room; a refused tool call is dropped from the
-  steps shown (`kept-steps.ts`), as a failed sketch is marked.
+  steps shown (`kept-steps.ts`), as a failed sketch is marked; the guide's
+  new rules are pinned in `exploration-guide-chat.test.ts`, since the old
+  guide test file was near its size limit
+  ([card 625](../../../runs/issue-625-doodle-reasons-first.md)).
 - **Taking a limit off the tool means looking at the board too.** Card 530
   removed the tool's length refusals, but the choice card still folded an
   option's line over 90 letters (and a cell over 120) to two lines with a
