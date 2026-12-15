@@ -18,6 +18,7 @@ import {
   mergesOnGreen,
   parallelCards,
   readCompany,
+  run,
   Workspace,
 } from "@software-factory/core";
 
@@ -26,6 +27,7 @@ import type { Browser } from "../../../kobble/browser.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { cardFlow, installedFlow } from "../../../lines.ts";
 import { Refused } from "../../../refused.ts";
+import type { Cards } from "../../../cards/cards.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
 import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
@@ -131,8 +133,7 @@ export function workFor(settings: WorkSettings):
     found.repository,
   );
   if ("problem" in codeHost) return codeHost;
-  const pullRequests = codeHost;
-  const copyOf = copyMaker(project, copies, pullRequests);
+  const copyOf = copyMaker(project, copies, codeHost);
   // The factory's name: two factories on one board never build one card.
   const builder = builderIdIn(copies);
   const jobs = new Jobs({
@@ -155,8 +156,8 @@ export function workFor(settings: WorkSettings):
     cards: found.cards,
     // Worktrees beside the project whose pull request was merged go.
     pullRequests: sweepingAfterMerges(
-      pullRequests,
-      sweepFor(project, pullRequests, [copies, homeOf(project)], (path) =>
+      codeHost,
+      sweepFor(project, codeHost, [copies, homeOf(project)], (path) =>
         cardCopyIn(project, path),
       ),
     ),
@@ -169,8 +170,37 @@ export function workFor(settings: WorkSettings):
     ...builderSwitchIn(copies),
     ...(waiting ? { waiting } : {}),
   });
-  const controls = new CardControls(found.cards, jobs.holds, work);
+  const controls = controlsFor(found.cards, jobs, work, codeHost, project);
   return { work, repository: found.repository, codeHost, controls };
+}
+
+// The owner's controls on the cards, with this factory's name, account and
+// how to see whether another factory pushed a card's branch.
+function controlsFor(
+  cards: Cards,
+  jobs: Jobs,
+  work: BoardWork,
+  codeHost: CodeHost,
+  project: string,
+): CardControls {
+  return new CardControls(cards, jobs.holds, work, {
+    me: builderIdIn(copiesFolder(project)),
+    account: () => codeHost.signedIn?.() ?? Promise.resolve(null),
+    pushed: (branch) => branchPushed(project, branch),
+  });
+}
+
+// Whether the card's branch is on the code host: another factory pushed work
+// on it (git never asks for a password here).
+async function branchPushed(project: string, branch: string): Promise<boolean> {
+  const listed = await run(
+    "git",
+    ["-C", project, "ls-remote", "--heads", "origin", branch],
+    {
+      env: { GIT_TERMINAL_PROMPT: "0" },
+    },
+  );
+  return listed.trim() !== "";
 }
 
 // What the builder reads again for each job, as the factory's files are

@@ -73,7 +73,7 @@ const STATUS: Partial<Record<Note, string>> = {
   failed: "The builder could not finish: comment to let it try again",
   started: "The builder is building it",
   progress: "The builder is building it, session by session",
-  "moved-back": "Moved back to Planning",
+  "moved-back": "Moved back to To do",
   "review-ready": "Built: the pull request is ready for your review",
   merged: "Built and merged: every check passed",
   fixed: "Review comments answered",

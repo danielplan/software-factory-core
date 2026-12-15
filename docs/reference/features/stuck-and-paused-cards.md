@@ -43,6 +43,9 @@ each time (`builder/turn.ts`); when Claude is still out of reach, the card
 pauses for 10 minutes with the work kept, and carries on by itself. Any other
 error of a run still stops the build.
 
+A card another computer's factory holds, and cannot work on, is taken over
+with **Build here**: [taking over a card](taking-over-a-card.md).
+
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).
 

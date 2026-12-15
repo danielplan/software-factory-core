@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
 import { queryClient, useRead } from "@/api/query";
+import type { FactoryCard } from "@/api/schemas/factory";
 import {
   type CardPanel as Panel,
   cardPanelSchema,
@@ -40,13 +41,22 @@ import { AskForm } from "./waiting-card";
 import { ChangeBox } from "./change-box";
 import { LineAndRun } from "./run-link";
 
+// What the board knows of a card already (factory-page.tsx): its title,
+// shown while its panel loads, the column it is in, what the builder did on
+// it so far, the question it waits on (the same one the box above the columns
+// shows) and whose factory builds it.
+export type Known = {
+  title: string | null;
+  place: Place | null;
+  trace: string[];
+  waiting: Waiting | null;
+  builtBy: FactoryCard["builtBy"];
+};
+
 export function CardPanel({
   number,
   site,
-  title,
-  place,
-  trace,
-  waiting,
+  known,
   onClose,
   onDelete,
 }: Readonly<{
@@ -54,14 +64,7 @@ export function CardPanel({
   // The site the board lives on (GitHub, Jira), where the card opens too;
   // none for a board kept on this computer.
   site: string | null;
-  // Shown at once, from the board, while the rest loads.
-  title: string | null;
-  // The board's column it is in, when the board shows it.
-  place: Place | null;
-  // What the builder did on it so far, while it builds.
-  trace: string[];
-  // The question it waits on, as the box above the columns shows it.
-  waiting: Waiting | null;
+  known: Known;
   onClose: () => void;
   onDelete: () => void;
 }>) {
@@ -106,9 +109,7 @@ export function CardPanel({
         {panel ? (
           <Body
             panel={panel}
-            place={place}
-            trace={trace}
-            waiting={waiting}
+            known={known}
             // The answer is on the card now: read it again, so its bubble
             // and the new status show.
             onSent={() => {
@@ -116,7 +117,7 @@ export function CardPanel({
             }}
           />
         ) : (
-          !problem && <Loading title={title} />
+          !problem && <Loading title={known.title} />
         )}
         {panel && (
           <DeleteCard
@@ -212,18 +213,15 @@ const WHERE: Record<Where, LucideIcon> = {
 // the History.
 function Body({
   panel,
-  place,
-  trace,
-  waiting,
+  known,
   onSent,
 }: Readonly<{
   panel: Panel;
-  place: Place | null;
-  trace: string[];
-  waiting: Waiting | null;
+  known: Known;
   onSent: () => void;
 }>) {
   const t = useTranslation().t;
+  const { place, trace, waiting, builtBy } = known;
   const open = openAsk(panel.said);
   const status = statusOf(
     {
@@ -249,7 +247,7 @@ function Body({
           <Where aria-hidden className={ICON} />
           {status.words}
         </p>
-        <CardControls panel={panel} onSent={onSent} />
+        <CardControls panel={panel} builtBy={builtBy} onSent={onSent} />
         <LineAndRun
           number={panel.number}
           line={panel.line}

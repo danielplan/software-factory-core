@@ -1,6 +1,7 @@
 // The owner's controls on one card from the Factory page, with no terminal
 // and no GitHub: Pause, Resume and Back to To do on a card that is building
-// (holds.ts), Carry on now on one that waits for a pause to end; Take it
+// (holds.ts), Carry on now on one that waits for a pause to end; Build here
+// on one another computer's factory holds (it takes the card over); Take it
 // back and Close card on a stuck one. Take it back is for a card whose
 // branch is open by hand in a copy outside the factory's (by-hand.ts): that
 // copy, when it has nothing uncommitted, is detached at its commit, as the
@@ -31,6 +32,7 @@ import {
 import { withoutStatus } from "./build-status.ts";
 import { waitingPause } from "./decide.ts";
 import { heldInOf, markComment, readNote } from "./protocol.ts";
+import { whoBuilds } from "./who-builds.ts";
 
 const TAKE_BACK_ASK =
   "Take it back: build it from its branch, which is free again.";
@@ -46,15 +48,25 @@ export type CloseWhy = keyof typeof CLOSED;
 type Board = { refresh(): Promise<void>; wait: { clear(): void } };
 type Thread = readonly { body: string }[];
 
+// This factory, for Build here: its name on the board (the claim's), the
+// account it works as, and whether a card's branch is on the code host.
+export type Self = {
+  me?: string;
+  account?: () => Promise<string | null>;
+  pushed?: (branch: string) => Promise<boolean>;
+};
+
 export class CardControls {
   private readonly cards: Cards;
   private readonly holds: Holds;
   private readonly board: Board;
+  private readonly self: Self;
 
-  constructor(cards: Cards, holds: Holds, board: Board) {
+  constructor(cards: Cards, holds: Holds, board: Board, self: Self = {}) {
     this.cards = cards;
     this.holds = holds;
     this.board = board;
+    this.self = self;
   }
 
   // The board is read again after each control.
@@ -114,12 +126,44 @@ export class CardControls {
     this.changed();
   }
 
-  // Back to To do: in line again, under Cards at once.
+  // Back to To do: in line again, under Cards at once. The note lets go of
+  // the card (claim.ts): the next factory to start it has it.
   async backToTodo(number: number): Promise<void> {
     await this.pausedOrRefuse(number);
-    await this.cards.comment(number, BACK_ASK);
+    await this.cards.comment(number, markComment(BACK_ASK, "moved-back"));
     await this.cards.move(number, "todo");
     this.changed();
+  }
+
+  // Build here: a card another computer's factory holds (it is paused, or
+  // switched off) is taken over. The note lets go of the card, so no start
+  // comes before this factory's, and the card goes to To do, where this
+  // factory builds it next. What the other factory pushed is built on.
+  async buildHere(number: number): Promise<void> {
+    const card = await this.cards.show(number);
+    const by = whoBuilds(
+      { stage: card.stage, thread: withoutStatus(card.comments) },
+      this.self.me,
+    );
+    if (by === null || by.here)
+      throw new Refused(`#${String(number)} is not held by another factory.`);
+    await this.cards.comment(
+      number,
+      markComment(await this.takenOverText(number, by.who), "moved-back"),
+    );
+    await this.cards.move(number, "todo");
+    this.changed();
+  }
+
+  private async takenOverText(number: number, from: string): Promise<string> {
+    const account = (await this.self.account?.().catch(() => null)) ?? null;
+    const branch = branchOf(number);
+    const pushed = await this.self.pushed?.(branch).catch(() => false);
+    const taker = account ? `${account}'s` : "this computer's";
+    const text = `Taken over by ${taker} factory, from ${from}'s.`;
+    return pushed
+      ? `${text} Its branch \`${branch}\` has work already: the build carries on from it.`
+      : text;
   }
 
   // Take it back: the copy holding its branch by hand let go of it (only

@@ -59,3 +59,20 @@
 - **Words that name where a card is go stale.** A toast said "in To do" for a
   card In progress. Keep: say a stage only where the answer carries it; where
   the page merely saw the change, use words that name none.
+- **A note lets go of a card only when it is not a report.** The claim is the
+  first `started` note since the factory's last note that is not a report
+  (`claim.ts`: `started`, `progress`, `paused`, `held` and `replied` only
+  report), so a card another factory paused stayed its own for as long as it
+  paused, moving it to To do by hand did nothing, and Back to To do wrote a
+  comment with no note mark. Keep: a control that hands a card over writes a
+  marked `moved-back` note (Build here, Back to To do), and a new note kind
+  says on purpose whether it is a report. Its words on the page are those of
+  the note, so they say where the card is now ("Moved back to To do", not
+  "to planning")
+  ([card 447](../../../factory/runs/issue-447-build-here.md)).
+- **The page knows who holds a card only while the builder is on.** The
+  holder (`builtBy`) is read from the thread by the builder's work
+  (`SeenBuilders`, `board-work.ts`), so with the builder off a card another
+  computer holds shows neither its account nor Build here. Keep: test a
+  control that depends on it with the builder on, and say so in the stand-in
+  text (same card).
