@@ -48,3 +48,31 @@
   unfinished cards) and leave out issues an exploration is linked to; never
   give Sieve the Backlog's issues as "open cards", or a signal is matched to
   its own issue (card 469, same run).
+- **A record kept only by the run that makes it drifts from the board.** An
+  exploration was marked handed off only at the end of its own hand-off run,
+  so cards a person moved to To do (or `gh project item-edit`) left it
+  "unfinished" and its Hand off again would rewrite a card the builder had.
+  Keep: a record that follows cards looks at the board when it is read
+  (`hand-off-seen.ts`), not while its own run works, and never on a board
+  that failed to read; a write that would change a card first asks where it is
+  and leaves one the builder has alone (card 458).
+- **Words that name where a card is go stale.** A toast said "in To do" for a
+  card In progress. Keep: say a stage only where the answer carries it; where
+  the page merely saw the change, use words that name none.
+- **A note lets go of a card only when it is not a report.** The claim is the
+  first `started` note since the factory's last note that is not a report
+  (`claim.ts`: `started`, `progress`, `paused`, `held` and `replied` only
+  report), so a card another factory paused stayed its own for as long as it
+  paused, moving it to To do by hand did nothing, and Back to To do wrote a
+  comment with no note mark. Keep: a control that hands a card over writes a
+  marked `moved-back` note (Build here, Back to To do), and a new note kind
+  says on purpose whether it is a report. Its words on the page are those of
+  the note, so they say where the card is now ("Moved back to To do", not
+  "to planning")
+  ([card 447](../../../factory/runs/issue-447-build-here.md)).
+- **The page knows who holds a card only while the builder is on.** The
+  holder (`builtBy`) is read from the thread by the builder's work
+  (`SeenBuilders`, `board-work.ts`), so with the builder off a card another
+  computer holds shows neither its account nor Build here. Keep: test a
+  control that depends on it with the builder on, and say so in the stand-in
+  text (same card).

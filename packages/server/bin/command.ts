@@ -110,6 +110,10 @@ if (!result.ok) {
   process.exit(1);
 }
 started = result;
+for (const name of result.unknownSettings)
+  console.warn(
+    `Warning: factory.json has "${name}", which this Kobble does not know, so it does nothing. Upgrade Kobble (software-factory upgrade), or check the spelling.`,
+  );
 
 console.log(
   `The software factory for ${project}: ${result.address}${headless ? " (headless: its API only)" : ""}`,

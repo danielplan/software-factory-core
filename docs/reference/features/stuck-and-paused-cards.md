@@ -21,11 +21,12 @@ here is paused at once.
 
 ## A card that waits for its pause to end
 
-A card paused by Claude's usage limit, by GitHub's hourly limit or by GitHub
-not answering in time says why: its pause note keeps the reason as a hidden
-mark beside the time (`software-factory:reason usage-limit`, `github-slow`
-or `github-limit`, written with `Paused`, `slowPause` and `overLimitPause`
-in `builder/usage-limit.ts`), and the page puts it in its own words: "Paused:
+A card paused by Claude's usage limit, by GitHub's hourly limit, by GitHub
+not answering in time or by Claude being out of reach says why: its pause
+note keeps the reason as a hidden mark beside the time
+(`software-factory:reason usage-limit`, `github-slow`, `github-limit` or
+`claude-unreachable`, written with `Paused`, `slowPause`, `overLimitPause`
+and `unreachablePause` in `builder/usage-limit.ts`), and the page puts it in its own words: "Paused:
 Claude's usage limit is reached · carries on by itself at about 17:45". A
 pause written before the reason was kept has no reason and says "Paused,
 carries on by itself at about 17:45". **Carry on now**, where Resume sits on
@@ -34,6 +35,16 @@ pause, and ends the wait every card shares when there is one (Claude's or
 GitHub's limit, `BoardWork.wait`), so the factory tries again at once; when
 the limit is still reached, it pauses again with a new time. A card that is
 not paused refuses it (`builder/card-controls.ts`, `POST /api/work/carry-on`).
+
+Claude out of reach (an address lookup that failed, a connection that
+dropped, as after the computer slept) is not a failed build: the turn waits
+30 seconds, 2 minutes and 5 minutes and goes on in the same conversation
+each time (`builder/turn.ts`); when Claude is still out of reach, the card
+pauses for 10 minutes with the work kept, and carries on by itself. Any other
+error of a run still stops the build.
+
+A card another computer's factory holds, and cannot work on, is taken over
+with **Build here**: [taking over a card](taking-over-a-card.md).
 
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).

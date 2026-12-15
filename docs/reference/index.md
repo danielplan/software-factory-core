@@ -18,6 +18,8 @@
 - [The kobolds](kobolds.md): their names, jobs, guides and tools.
 - [The factory folder](factory-folder.md): what a company's factory keeps in
   its project, and what goes into git.
+- [factory.json](factory-json.md): what Kobble does with a setting in it that
+  it does not know.
 - [Versions](versions.md): which number a release gets, and how a project
   pins and takes one.
 - [The software-factory command](the-command.md): its commands and options,
@@ -25,7 +27,8 @@
 
 ## The page
 
-- [The design system](design-system.md): the frame, pieces, faces and motion.
+- [The design system](design-system.md): the frame, pieces and faces.
+- [Motion and quick actions](design-motion.md): how a page moves, and what a row offers.
 - [The design values](design-values.md): type, colours, corners, shadows.
 - [Languages](languages.md): every word in English, Italian and German.
 

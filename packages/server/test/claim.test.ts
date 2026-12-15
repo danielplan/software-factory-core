@@ -74,6 +74,22 @@ test("the first start since the factory last let go of the card names who has it
   assert.equal(takenByAnother([startBy("a")], undefined), false);
 });
 
+test("a take-over note and Back to To do end the claim: the next start wins, and the card is no longer another factory's", () => {
+  const taken = [
+    startBy("other"),
+    note("Taken over by mate's factory.", "moved-back"),
+  ];
+  assert.equal(claimOf(taken), undefined);
+  assert.equal(takenByAnother(taken, "me"), false);
+  // The next start wins, from then on the card is the other factory's to leave.
+  assert.equal(claimOf([...taken, startBy("me")]), "me");
+  assert.equal(takenByAnother([...taken, startBy("me")], "other"), true);
+  // A paused card stays the other factory's: only the take-over lets go.
+  const paused = [startBy("other"), note("Paused.", "paused")];
+  assert.equal(takenByAnother(paused, "me"), true);
+  assert.equal(takenByAnother([...paused, message("Back")], "me"), true);
+});
+
 test("a factory's name is made once and kept beside its copies", async () => {
   const folder = await mkdtemp(join(tmpdir(), "claim-"));
   try {

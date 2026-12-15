@@ -14,10 +14,13 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
+- [Checking the core](checking-the-core.md): what `npm run verify` does not
+  check here, running the tests by package, the example company's test, lint limits.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
-  the step the card stopped at; a check does not run without its products.
+  the step the card stopped at; a check does not run without its products;
+  Claude out of reach is waited out.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
   code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
@@ -30,7 +33,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's
-  own that are not notes, what the board read keeps in its cache.
+  own that are not notes, what the board read keeps in its cache, which
+  notes let go of a card, who holds a card.
 - [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
   tools, not the guide; a drawing is untrusted code.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,

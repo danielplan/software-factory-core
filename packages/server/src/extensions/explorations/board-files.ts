@@ -10,8 +10,10 @@ import { extname } from "node:path";
 import type { KobbleStore, Thing } from "@software-factory/core";
 import { z } from "zod";
 
+import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import { FileAnswer } from "../../http.ts";
 import { Refused } from "../../refused.ts";
+import { explorationOf } from "./actions.ts";
 import { newId, withThing } from "./board-things.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
@@ -108,4 +110,15 @@ export function fileAnswer(store: KobbleStore, id: string, name: string) {
   return new FileAnswer(file, "application/octet-stream", {
     download: thing?.title ?? name,
   });
+}
+
+// A picture of the exploration, as the page is given it.
+export function pictureAnswer(
+  store: KobbleStore,
+  id: string,
+  name: string,
+): FileAnswer {
+  const file = store.ownFile(explorationOf(store, id).id, "pictures", name);
+  if (!file) throw new Refused("There is no such picture.");
+  return new FileAnswer(file, PICTURE_TYPES[extname(file)] ?? "image/png");
 }

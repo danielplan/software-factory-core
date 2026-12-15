@@ -126,7 +126,7 @@
     "reviewReady": "Ready for your review",
     "fixed": "Review comments answered",
     "planAgreed": "Ready to build",
-    "movedBack": "Moved back to planning",
+    "movedBack": "Moved back to To do",
     "paused": "Paused, it carries on by itself",
     "byHand": "Someone works on it by hand",
     "done": "Done",
@@ -142,7 +142,7 @@
     "blocked": "Stopped, waits for you",
     "failed": "Could not finish",
     "started": "Started building",
-    "movedBack": "Moved back to planning",
+    "movedBack": "Moved back to To do",
     "reviewReady": "Checks passed",
     "merged": "Checks passed, merged",
     "fixed": "Answered the review",
@@ -245,11 +245,14 @@
     "backToTodo": "Back to To do",
     "line": "Paused: {{reason}} · carries on by itself at about {{time}}",
     "lineNoReason": "Paused, carries on by itself at about {{time}}",
+    "buildHere": "Build here",
+    "buildHereWhy": "{{who}}'s factory holds this card. Build here moves it to To do, so this computer's factory builds it next, from its branch if it has one.",
     "carryOn": "Carry on now",
     "reason": {
       "usage-limit": "Claude's usage limit is reached",
       "github-slow": "GitHub didn't answer in time",
-      "github-limit": "GitHub's hourly limit is used up"
+      "github-limit": "GitHub's hourly limit is used up",
+      "claude-unreachable": "Claude could not be reached"
     }
   },
   "sign": {

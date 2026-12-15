@@ -30,6 +30,7 @@ export function factoryView(
   | "products"
   | "settings"
   | "problems"
+  | "unknownSettings"
   | "board"
   | "addOns"
   | "stages"
@@ -43,6 +44,7 @@ export function factoryView(
     products: factory.products.map(productView),
     settings: factory.settings.map((group) => groupView(group, root)),
     problems: [...factory.problems, ...lines.problems],
+    unknownSettings: factory.unknownSettings,
     board: readBoard(root),
     addOns: extensions.map((extension) => ({
       id: extension.id,

@@ -117,17 +117,7 @@ person's words are a `--wash` bubble with only their name. The box that waits
 for the owner is framed in `--warning` and looks the same above the columns
 and in the panel (`waiting-card.tsx`, `card-panel.tsx`).
 
-## Motion
+## Motion and quick actions
 
-Motion helps a person see what changed; it never makes them wait.
-
-- **Quick and gentle:** 150–250 ms, an ease-out curve. Nothing bounces or
-  loops without a reason.
-- **What may move:** something opening or closing (a release in Settings ›
-  Updates, a **More**), something coming in (changes fading in one after
-  another, 40 ms apart, the first eight), a spinner while the product works
-  (**Try again** while it checks), and a soft light on something that happens
-  by itself ("Arriving by itself").
-- **Nothing moves under `prefers-reduced-motion`:** `index.css` turns every
-  animation off and shortens every transition, so each piece must read well
-  standing still.
+How a page moves, and the actions on a row of a list: [motion and quick
+actions](design-motion.md).

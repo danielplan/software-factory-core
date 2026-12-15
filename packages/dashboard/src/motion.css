@@ -1,0 +1,22 @@
+/* Motion shared by the pages, as rules every page uses (docs/reference/
+   design-system.md, Motion): a row coming in fades and rises a little, a row
+   that goes (handed off, explored, dismissed) slides away. Both are off
+   under prefers-reduced-motion (index.css turns every animation off). */
+@theme inline {
+  /* A row coming in. */
+  --animate-thing-in: thing-in 0.3s ease-out both;
+  @keyframes thing-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  /* A thing handed off or explored slides away. */
+  --animate-thing-out: thing-out 0.35s ease-in forwards;
+  @keyframes thing-out {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+}

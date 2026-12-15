@@ -10,8 +10,23 @@ import { toast } from "sonner";
 // Where the card is on the Build page: its panel opens.
 const cardAddress = (number: number) => `/build?open=${String(number)}`;
 
-export function toastHandedOff(number: number, t: TFunction) {
-  toast(t("explore.handedToast", { number }), {
+// Where the card is, as far as the caller knows: in To do (a hand-off just
+// made), already with the builder (the hand-off left it as it was), or not
+// known (the page saw the exploration closed: the card may have moved on).
+type Where = "todo" | "building" | "unknown";
+
+function toastWords(where: Where, number: number, t: TFunction): string {
+  if (where === "todo") return t("explore.handedToast", { number });
+  if (where === "building") return t("explore.handedToastBuilding", { number });
+  return t("explore.handedToastSeen", { number });
+}
+
+export function toastHandedOff(
+  number: number,
+  t: TFunction,
+  where: Where = "unknown",
+) {
+  toast(toastWords(where, number, t), {
     id: `handed-off-${String(number)}`,
     duration: 8000,
     action: (
@@ -27,10 +42,19 @@ export function toastHandedOff(number: number, t: TFunction) {
 
 // What the hand-off route answers with (the card's number as `issue`): the
 // toast, and whether there was a card to tell.
-export type HandedOffAnswer = { issue?: number } | null;
+// `leftAlone` names the cards the hand-off did not write because the builder
+// has them.
+export type HandedOffAnswer = {
+  issue?: number;
+  leftAlone?: { number: number; stage: string | null }[];
+} | null;
 
 export function toastAnswer(made: HandedOffAnswer, t: TFunction): boolean {
   if (typeof made?.issue !== "number") return false;
-  toastHandedOff(made.issue, t);
+  const issue = made.issue;
+  const building = made.leftAlone?.some(
+    (one) => one.number === issue && one.stage !== "todo",
+  );
+  toastHandedOff(issue, t, building ? "building" : "todo");
   return true;
 }

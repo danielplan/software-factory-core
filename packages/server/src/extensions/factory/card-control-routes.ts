@@ -1,6 +1,7 @@
 // The owner's controls on a card, from the Factory page
 // (builder/card-controls.ts): Pause, Resume and Back to To do on a card that
-// is building, Carry on now on a paused one; Take it back and Close card on a stuck one.
+// is building, Carry on now on a paused one, Build here on a card another
+// computer's factory holds; Take it back and Close card on a stuck one.
 
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
@@ -22,6 +23,7 @@ export function cardControlRoutes(
     "POST /api/work/let-in": (body) => controls().letIn(numberOf(body)),
     "POST /api/work/back-to-todo": (body) =>
       controls().backToTodo(numberOf(body)),
+    "POST /api/work/build-here": (body) => controls().buildHere(numberOf(body)),
     "POST /api/work/take-back": (body) => controls().takeBack(numberOf(body)),
     "POST /api/work/close": (body) => {
       const why = (body as { why?: unknown } | null)?.why;

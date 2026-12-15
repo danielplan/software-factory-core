@@ -135,6 +135,7 @@ test("what Doodle is told when the copy is ready: where to build, where it runs,
     /build in \/work\/shop-prototypes\/X-1\/a, on the branch proto\/X-1-a/,
   );
   assert.match(words, /runs at http:\/\/localhost:5301\/orders/);
+  assert.match(words, /full paths, never starting one with a folder change/);
   assert.match(words, /do not commit or push yourself/);
   assert.doesNotMatch(words, /starts from the demo/);
   // The demo every prototype starts from, when the project keeps one.

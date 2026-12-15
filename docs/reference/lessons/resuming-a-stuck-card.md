@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
-**Type:** Reference · Answers: where does a card's job go on after the owner answers, and why does the check not guess?
+**Type:** Reference · Answers: where does a card's job go on after the owner answers or a pause, and why does the check not guess?
 
 - **An answer goes on at the step the card stopped at.** A job that ended with
   a step stopped for the owner is recorded in `build-runs.json`; the next job
@@ -24,3 +24,16 @@
   own folder inside `{data}` is made by the product, never `{data}`: test
   with a start command that makes it without `recursive`
   ([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
+- **A run that could not reach Claude is waited out, not failed.** After the
+  computer slept, a run ended with a lookup error and the whole step was lost.
+  `retryingUnreachable` (`builder/retry-unreachable.ts`) tries again after 30
+  seconds, 2 and 5 minutes; then `pauseOn` pauses only that card
+  (`claude-unreachable`). Two traps: a retry goes on in the conversation only
+  once it has answered (`--resume` of one that never began fails, and
+  `--session-id` of one that exists is refused), so the run says when it
+  answered; and a pause must not mark the conversation as resumable
+  (`build-line.ts` does it only after a success). Keep: a new pause reason
+  goes in four places (`PAUSE_REASONS`, the sign's type, the page's schema,
+  the words in every language) and gets a card on the stand-in board
+  (`scripts/kobble-demo-board.ts`) so a check can see it
+  ([card 479](../../../factory/runs/issue-479-claude-unreachable.md)).

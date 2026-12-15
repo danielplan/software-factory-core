@@ -129,7 +129,7 @@
     "reviewReady": "Pronta per la tua revisione",
     "fixed": "Commenti della revisione risolti",
     "planAgreed": "Pronta da costruire",
-    "movedBack": "Tornata alla pianificazione",
+    "movedBack": "Rimessa in Da fare",
     "paused": "In pausa, riprende da sola",
     "byHand": "Qualcuno ci lavora a mano",
     "done": "Fatta",
@@ -145,7 +145,7 @@
     "blocked": "Fermo, aspetta te",
     "failed": "Non è riuscito a finire",
     "started": "Ha iniziato a costruire",
-    "movedBack": "Tornata alla pianificazione",
+    "movedBack": "Rimessa in Da fare",
     "reviewReady": "Controlli superati",
     "merged": "Controlli superati, unita",
     "fixed": "Ha risposto alla revisione",
@@ -251,11 +251,14 @@
     "backToTodo": "Rimetti in Da fare",
     "line": "In pausa: {{reason}} · riprende da sola verso le {{time}}",
     "lineNoReason": "In pausa, riprende da sola verso le {{time}}",
+    "buildHere": "Costruisci qui",
+    "buildHereWhy": "La fabbrica di {{who}} ha questa scheda. Costruisci qui la sposta in Da fare, così la fabbrica di questo computer la costruisce per prima, dal suo branch se ne ha uno.",
     "carryOn": "Riprendi subito",
     "reason": {
       "usage-limit": "il limite d'uso di Claude è raggiunto",
       "github-slow": "GitHub non ha risposto in tempo",
-      "github-limit": "il limite orario di GitHub è esaurito"
+      "github-limit": "il limite orario di GitHub è esaurito",
+      "claude-unreachable": "Claude non è raggiungibile"
     }
   },
   "sign": {

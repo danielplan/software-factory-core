@@ -36,3 +36,24 @@
   is no moment at all. To test the last check, flip the status from the
   pretend Claude's `calls` function, which runs when the look's turn
   begins ([card 531](../../../runs/issue-531-expert-and-hand-off.md)).
+- **No command starts with a folder change.** Every session runs in Claude's
+  auto mode, whose check reviews a command without its leading `cd`; the
+  shell has moved since, so the check cannot say what would run and blocks
+  it. Doodle met this and a second refusal from its own rules: any Bash
+  naming the product's main folder is refused (`rightsFor`), and its guide
+  never said how to read that folder otherwise. The guides now say: read the
+  product with Read, Grep and Glob (or the same files in the copy), start no
+  command with `cd`, give full paths. The permissions stayed as they were
+  ([card 465](../../../runs/issue-465-no-leading-folder-change.md)).
+  Not seen run: a replay needs a real Doodle turn.
+- **When a place is removed, what a kobold is told still names it.** The
+  Waiting list left Explorations, but Sprocket's guide and Doodle's
+  `add_exploration` description kept saying an idea waits there, and the
+  step words said "a new exploration": the code already made a signal. A
+  kobold repeats what it is told to the team, so the old word sent people to
+  look for a list that was gone. Keep: when a place or state is removed,
+  search the guides, the tools' descriptions, the step words in every
+  language and the docs for its name, and give a test the guide and
+  description (`parked-idea.test.ts`: they say "signal in Signals" and never
+  "Waiting")
+  ([card 556](../../../runs/issue-556-kept-idea-is-a-signal.md)).

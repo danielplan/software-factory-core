@@ -35,6 +35,7 @@ export const stateSchema = z.discriminatedUnion("mode", [
     parts: z.array(partViewSchema),
     settings: z.array(groupViewSchema),
     problems: z.array(z.string()),
+    unknownSettings: z.array(z.string()),
     kits: z.array(kitViewSchema),
     jobs: z.array(jobSchema),
     ideas: z.array(ideaViewSchema),

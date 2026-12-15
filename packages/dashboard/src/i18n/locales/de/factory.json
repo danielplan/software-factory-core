@@ -126,7 +126,7 @@
     "reviewReady": "Bereit für deine Prüfung",
     "fixed": "Prüfkommentare beantwortet",
     "planAgreed": "Bereit zum Bauen",
-    "movedBack": "Zurück in die Planung",
+    "movedBack": "Zurück in Zu erledigen",
     "paused": "Pausiert, macht von selbst weiter",
     "byHand": "Jemand arbeitet von Hand daran",
     "done": "Fertig",
@@ -142,7 +142,7 @@
     "blocked": "Angehalten, wartet auf dich",
     "failed": "Konnte nicht fertig werden",
     "started": "Mit dem Bauen begonnen",
-    "movedBack": "Zurück in die Planung",
+    "movedBack": "Zurück in Zu erledigen",
     "reviewReady": "Prüfungen bestanden",
     "merged": "Prüfungen bestanden, zusammengeführt",
     "fixed": "Die Prüfung beantwortet",
@@ -245,11 +245,14 @@
     "backToTodo": "Zurück in Zu erledigen",
     "line": "Pausiert: {{reason}} · macht von selbst weiter gegen {{time}}",
     "lineNoReason": "Pausiert, macht von selbst weiter gegen {{time}}",
+    "buildHere": "Hier bauen",
+    "buildHereWhy": "Die Fabrik von {{who}} hat diese Karte. Hier bauen schiebt sie nach Zu erledigen, damit die Fabrik dieses Computers sie als Nächstes baut, wenn möglich von ihrem Branch aus.",
     "carryOn": "Jetzt weitermachen",
     "reason": {
       "usage-limit": "Claudes Nutzungslimit ist erreicht",
       "github-slow": "GitHub hat nicht rechtzeitig geantwortet",
-      "github-limit": "Das Stundenlimit von GitHub ist aufgebraucht"
+      "github-limit": "Das Stundenlimit von GitHub ist aufgebraucht",
+      "claude-unreachable": "Claude war nicht erreichbar"
     }
   },
   "sign": {

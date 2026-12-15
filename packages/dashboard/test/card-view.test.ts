@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import {
+  canBuildHere,
   controlsOf,
   noteLine,
   openAsk,
@@ -132,7 +133,7 @@ test("the other places a card can be have their own words", () => {
   assert.equal(line([factory("plan-agreed")], null).words, "Ready to build");
   assert.equal(
     line([factory("moved-back")], null).words,
-    "Moved back to planning",
+    "Moved back to To do",
   );
   assert.equal(
     line([factory("paused")], "building", {}).words,
@@ -277,4 +278,14 @@ test("Carry on now shows only on a card that waits for a pause to end", () => {
     "held",
   );
   assert.equal(controlsOf({ building: false, pause, said }), "none");
+});
+
+test("Build here shows only on a card in In progress that another computer's factory holds, whatever it is doing", () => {
+  const theirs = { who: "mate", here: false };
+  const mine = { who: "owner", here: true };
+  assert.equal(canBuildHere({ building: true }, theirs), true);
+  assert.equal(canBuildHere({ building: true }, mine), false);
+  assert.equal(canBuildHere({ building: true }, null), false);
+  // Not in In progress: nobody holds it, so there is nothing to take over.
+  assert.equal(canBuildHere({ building: false }, theirs), false);
 });
