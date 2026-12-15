@@ -31,9 +31,10 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   be picked, `ask` is refused; while a question waits in the chat, a new
   choice is refused. An open spot of a drawing whose answers are clear
   carries them (`data-choices`), tapped under the drawing and said to
-  Doodle at once, so it is not asked in the chat too. A spot drawn in the
-  picture with `data-say="…"` says those words as the team's message when
-  clicked ([drawings](drawings.md)).
+  Doodle at once, so it is not asked in the chat too. A real question to the
+  team drawn in the picture with `data-say="…"` says those words as the team's
+  message when clicked, but not inside a way still waiting for its pick
+  ([drawings](drawings.md)).
 - **On the board**: choices between ways the product could go, with
   their trade-offs; decisions worth seeing again at hand-off; what the
   Expert checks against; prototypes, diagrams, the plan; numbers that

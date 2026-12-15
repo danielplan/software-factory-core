@@ -58,6 +58,13 @@ test("Doodle's ways are sketches first, a prototype follows the pick or when the
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
+test("data-say is only for a real question to the team, never for the screen being drawn", () => {
+  const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
+  assert.match(coach, /A real question to the team/);
+  assert.match(coach, /The screen you draw is never one/);
+  assert.match(coach, /plain picture, even when they look like options/);
+});
+
 test("a new exploration's first answer opens with sketches stacked under each other, a prototype only after a pick or when asked", () => {
   const opening = OPENING.replace(/\s+/g, " ");
   assert.match(

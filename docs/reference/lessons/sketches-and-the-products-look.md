@@ -47,3 +47,13 @@
   is tested against a small stand-in for the document; hover, pointer and
   the check were not seen by the builder (no running server in its session)
   ([card 562](../../../factory/runs/issue-562-sketches-can-be-clicked.md)).
+- **Only a real question is clickable, and the frame's styles follow what the
+  page listens for.** Doodle drew a way's own screen (answer chips) with
+  `data-say`, so the picture answered the team's chat while the pick waited.
+  Keep: `data-say` is for a question to the team, never for the screen drawn
+  (tool description and guide say so); a way still waiting for its pick gets
+  no `Say` or `PartPick` (`drawing-node.tsx`), and `frameDocument(…, false)`
+  leaves out the pointer, hover and check, so nothing looks pressable that is
+  not. The said check is an `::after` in the flow, after the label: an
+  absolute one lay over the label of a short chip
+  ([card 626](../../../factory/runs/issue-626-only-real-questions-are-clickable.md)).
