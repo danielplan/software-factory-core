@@ -17,6 +17,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
+- [The states of a prototype](prototype-states.md): states that look the same
+  are left out, a slow state needs the screens to start from loading, the
+  guide's word counts.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
