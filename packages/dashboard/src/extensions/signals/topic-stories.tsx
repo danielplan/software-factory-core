@@ -129,8 +129,12 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
           }}
           className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
         >
-          <span className="mt-0.5 flex-none">
-            <SourceIcon source={sourceOf(issue.signals[0])} size={30} />
+          <span className="mt-0.5 flex flex-none -space-x-2" title="Where it came from">
+            {[...new Set(issue.signals.map(sourceOf))].slice(0, 3).map((source) => (
+              <span key={source} className="rounded-full ring-2 ring-panel">
+                <SourceIcon source={source} size={28} />
+              </span>
+            ))}
           </span>
           <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2">
