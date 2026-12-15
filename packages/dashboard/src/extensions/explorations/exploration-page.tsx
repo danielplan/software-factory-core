@@ -23,17 +23,13 @@ import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing, missingWords } from "./hand-off-needs";
-import {
-  type HandedOffAnswer,
-  toastAnswer,
-  toastHandedOff,
-} from "./hand-off-toast";
+import { toastHandedOff } from "./hand-off-toast";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
 import { PlanButton } from "./plan-dialog";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
-import { TopBarPress } from "./top-bar-press";
+import { pressHandOff, TopBarPress } from "./top-bar-press";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
@@ -121,23 +117,21 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
 }
 
 // A button of the top bar: its work runs (the button shows busy), what did
-// not work is said over the canvas. Handed off or dropped, it is done: back
-// to the explorations.
+// not work is said over the canvas. Dropped, it is done: back to the
+// explorations. Hand off is a turn for Doodle (its check, then what they'll
+// get): the page closes when the exploration is handed off (useClosed).
 function usePress(id: string, say: (text: string | null) => void) {
-  const t = useTranslation().t;
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
   const press = (path: string, body: object) => {
     say(null);
-    // Split it is a hand-off too, but its own button spins.
-    setPending("split" in body ? "split" : path);
-    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
+    setPending(path);
+    post(`/api/kobble/explorations/${path}`, {
       id,
       ...body,
     })
-      .then((made) => {
-        if (path === "hand-off") toastAnswer(made, t);
-        if (path === "hand-off" || path === "drop") void navigate("/explore");
+      .then(() => {
+        if (path === "drop") void navigate("/explore");
       })
       .catch((error: unknown) => {
         say(messageOf(error));
@@ -190,8 +184,7 @@ function HandOffButton({
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
   const missing = handOffMissing(board.things, page.unmade);
-  const busy =
-    pending === "hand-off" || (page.handingOff && pending !== "split");
+  const busy = pending === "hand-off-check" || page.handingOff;
   const words = useHandOffWords(page.exploration, key);
   return (
     <>
@@ -209,7 +202,7 @@ function HandOffButton({
         disabled={missing !== null || pending !== null || page.handingOff}
         aria-describedby={missing ? "hand-off-missing" : undefined}
         onClick={() => {
-          press("hand-off", {});
+          pressHandOff(press, t);
         }}
       >
         <Send aria-hidden />

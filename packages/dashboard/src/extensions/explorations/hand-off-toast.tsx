@@ -39,22 +39,3 @@ export function toastHandedOff(
     ),
   });
 }
-
-// What the hand-off route answers with (the card's number as `issue`): the
-// toast, and whether there was a card to tell.
-// `leftAlone` names the cards the hand-off did not write because the builder
-// has them.
-export type HandedOffAnswer = {
-  issue?: number;
-  leftAlone?: { number: number; stage: string | null }[];
-} | null;
-
-export function toastAnswer(made: HandedOffAnswer, t: TFunction): boolean {
-  if (typeof made?.issue !== "number") return false;
-  const issue = made.issue;
-  const building = made.leftAlone?.some(
-    (one) => one.number === issue && one.stage !== "todo",
-  );
-  toastHandedOff(issue, t, building ? "building" : "todo");
-  return true;
-}

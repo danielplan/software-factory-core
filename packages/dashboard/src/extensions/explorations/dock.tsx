@@ -26,11 +26,7 @@ import { BoardProblem } from "./board/board-problem";
 import { useBoardDo } from "./board/frame";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
-import {
-  type HandedOffAnswer,
-  toastAnswer,
-  toastHandedOff,
-} from "./hand-off-toast";
+import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { AREAS, stateOf, SpecPart } from "./spec-part";
 import { ChatTab } from "./talk-panel";
@@ -93,9 +89,7 @@ export function ExplorationDock({ id, size, onSize, onDone }: DockProps) {
           )}
           <div className="flex min-h-0 flex-1">
             <Talk page={data} />
-            {size === "wide" && (
-              <Plan page={data} onProblem={setProblem} onDone={onDone} />
-            )}
+            {size === "wide" && <Plan page={data} onProblem={setProblem} />}
           </div>
         </ExpertLookingProvider>
       </ShowOnBoardProvider>
@@ -247,11 +241,9 @@ function Talk({ page }: Readonly<{ page: ExplorationPage }>) {
 function Plan({
   page,
   onProblem,
-  onDone,
 }: Readonly<{
   page: ExplorationPage;
   onProblem: (text: string | null) => void;
-  onDone: () => void;
 }>) {
   const t = useTranslation().t;
   const { exploration, card } = page;
@@ -261,14 +253,12 @@ function Plan({
   const press = (path: string, body: object) => {
     onProblem(null);
     setPending(path);
-    post<HandedOffAnswer>(`/api/kobble/explorations/${path}`, {
+    post(`/api/kobble/explorations/${path}`, {
       id: exploration.id,
       ...body,
     })
-      .then((made) => {
-        // Quiet: the window closes and a toast says where the card is.
-        if (path === "hand-off" && toastAnswer(made, t)) onDone();
-      })
+      // Hand off is a turn for Doodle, answered in the chat beside; the
+      // window closes (useGone) once the exploration is handed off.
       .catch((error: unknown) => {
         // The window stays open, with the problem in plain words.
         onProblem(handOffProblem(messageOf(error), t));
