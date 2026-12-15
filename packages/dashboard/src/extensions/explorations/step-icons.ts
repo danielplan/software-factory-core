@@ -29,6 +29,7 @@ const ICONS: Record<string, LucideIcon> = {
   draw_failed: PenLine,
   choice: ListChecks,
   decide: ListChecks,
+  pick_way: ListChecks,
   remove: Trash2,
   arrange: GitBranch,
   plan: ClipboardList,

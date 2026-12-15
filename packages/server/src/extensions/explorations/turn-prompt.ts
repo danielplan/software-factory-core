@@ -56,7 +56,7 @@ export function turnPrompt(
     ")",
     `(${cardText(store.card(id))})`,
     "",
-    "(Think it through as your guide says, update the board and the plan, then answer in a line or two; a question goes in the question box.)",
+    "(Think it through as your guide says, update the board and the plan, then answer in a line or two, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
@@ -158,13 +158,15 @@ export const VOICE_RULES = [
 ].join("\n");
 
 // Doodle's guide, read at every turn: how it works (exploration-coach.md),
-// how it walks a feature's journeys and checks the plan before a hand-off
+// the Expert and the hand-off (exploration-handoff.md), how it walks a
+// feature's journeys and checks the plan before a hand-off
 // (exploration-journeys.md), how it builds the prototype
 // (exploration-prototype.md) and how it keeps the made-up world
 // (exploration-world.md).
 export function doodleGuides(): string {
   return [
     "exploration-coach.md",
+    "exploration-handoff.md",
     "exploration-journeys.md",
     "exploration-prototype.md",
     "exploration-world.md",
