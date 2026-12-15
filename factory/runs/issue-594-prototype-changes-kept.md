@@ -64,3 +64,30 @@ Later (optional, not needed now):
   Both are one line apart; if a third caller appears, keep only one.
 - `explorations.md` and `exploration-coach.md` are past the size limits (they
   did not grow); splitting them by question would help parallel work.
+
+## Result (feature check)
+
+### Feature check limited
+
+Reason: the hand-off rewrites the card with a live AI (Doodle) and keeping pushes to a real git remote; the demo has no stand-in for either, and clicking "Hand off" in the demo would change its data. The server side was checked through its tests instead. Not tried by hand (how the owner tries each):
+
+- A chat turn that changes a prototype: in an exploration with a prototype, ask Doodle for a change, then `git log proto/X-n-a` on origin shows a new pushed commit and the card's lines follow.
+- Hand-off with an uncommitted change in the prototype's copy: edit a file in the copy, press "Hand off", check the branch holds it and `handoff.md` has the newer card lines.
+- A refused push at hand-off: the hand-off stops with the plain line "The hand-off stopped. Prototype … could not be kept …".
+
+### What was built
+Every turn's end commits and pushes every prototype copy with changes; a hand-off keeps first, then rewrites the card, then hands off; a copy with uncommitted changes is never removed; the card is rewritten in a turn that changed the prototype when Doodle did not write it. No new screens.
+
+### Journeys
+1. **A person wants to open an exploration and its plan card.** Steps: Explorations, "The basket is empty…" (X-1), the board loads, press Plan. Happened: board, chat, Plan card all show as before; no console errors, all `/api` requests 200. (The two hydration errors on Home, a button in a button in Sprocket's closed bar, are on code this branch does not touch.)
+   ![the exploration](factory/runs/issue-594-exploration.png)
+   ![the plan card](factory/runs/issue-594-plan-card.png)
+2. **A person wants a chat change kept on the branch / a hand-off to keep first and rewrite the card / a copy with changes not to be removed.** Not clicked (limited, above). Run instead: `prototype-changes-kept`, `card-follows-prototype`, `card-update`, `copy-uncommitted`, `prototype-copies` tests: 13 of 13 pass, covering each line of the card's Testing section (turn commit + push, hand-off keeps first and stops with a plain line on refusal, card written in the turn, card rewritten at every hand-off before anything is handed off, copy not removed while uncommitted).
+
+Screens in reach (the exploration board, Plan card) were looked at; nothing changed there (no dashboard files changed). Not compared with main (no dashboard change). `check:docs-follow` passes.
+
+### Fixed while checking
+Nothing.
+
+### Later
+- `changedFiles` and `Workspace.uncommitted()` do the same check (the builder noted it).
