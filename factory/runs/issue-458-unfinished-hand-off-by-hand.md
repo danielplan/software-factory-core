@@ -122,7 +122,7 @@ by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
    is** when the answer's `leftAlone` names the first card at a stage past To
    do; **Handed off as card #N** when the page only saw the exploration closed
    (the card may have moved on). `hand-off-toast.tsx` (`toastHandedOff(number,
-   t, where)`), `handedToastBuilding` and `handedToastSeen` in the three
+t, where)`), `handedToastBuilding` and `handedToastSeen` in the three
    `explore.json`, `docs/reference/features/quiet-hand-off.md`. Checked: tsc,
    eslint, `i18n.test.ts`, knip, docs check. Not looked at in the browser again
    (a words change on a toast; the earlier journeys 3 and 4 show its places).

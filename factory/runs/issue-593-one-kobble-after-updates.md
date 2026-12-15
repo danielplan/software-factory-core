@@ -75,7 +75,7 @@ on); Ctrl+C or closing the window ends all of them.
 ### Journeys
 
 1. **A person starts Kobble in a window.** Steps: real `software-factory .
-   --port 20251 --no-open --local` in a fresh project with its own
+--port 20251 --no-open --local` in a fresh project with its own
    `SOFTWARE_FACTORY_HOME`. Happened: `ps` showed exactly two processes, the
    supervisor and a worker whose parent is the supervisor; the page answered
    HTTP 200; the log held the two usual lines. No errors.
@@ -104,7 +104,7 @@ on); Ctrl+C or closing the window ends all of them.
 ### Not checked
 
 - A real self-update (needs a published release) and a real `gh webhook
-  forward` relay (needs a signed-in `gh`): both covered by the tests only.
+forward` relay (needs a signed-in `gh`): both covered by the tests only.
   By hand once, as the card says: after two self-updates `ps` should show one
   supervisor, one worker and one relay per project.
 - The run file's decision stands: after an update from an older Kobble, the
@@ -118,3 +118,5 @@ Nothing needed changing.
 
 - The Sprocket dock puts a button inside a button (`SprocketAsk` with the
   `Face` button), a React hydration warning on every page load.
+
+Knowledge base: lesson added (docs/reference/lessons/leaving-nothing-running.md).

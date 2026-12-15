@@ -71,7 +71,7 @@ Reviewed the diff against the card, from the click in the frame
 - Left: the page effect re-attaches the listener when the card re-renders
   (the `say` function is new each time); it is cheap and the check mark stays,
   so no ref was added.
-Checks: drawing tests (server), tsc, eslint, knip.
+  Checks: drawing tests (server), tsc, eslint, knip.
 
 ## Result (feature check)
 
