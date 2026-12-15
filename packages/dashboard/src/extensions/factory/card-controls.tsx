@@ -2,32 +2,43 @@
 // next safe point and keeps the card's copy and branch; once paused, Resume
 // (it carries on from the branch) or Back to To do (in line again). A card
 // that waits for a pause to end (a limit) has Carry on now: it tries again
-// at once.
+// at once. A card another computer's factory holds also has Build here: it
+// is taken over, and this computer's factory builds it next.
 
-import { Pause, Play, Undo2 } from "lucide-react";
+import { ArrowDownToLine, Pause, Play, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
-import type { CardPanel } from "@/api/schemas/factory";
+import type { CardPanel, FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
-import { controlsOf } from "./card-view";
+import { canBuildHere, controlsOf } from "./card-view";
 
 // Only on a card in In progress.
 export function CardControls({
   panel,
+  builtBy,
   onSent,
-}: Readonly<{ panel: CardPanel; onSent: () => void }>) {
+}: Readonly<{
+  panel: CardPanel;
+  // Whose factory holds the card, from the board.
+  builtBy: FactoryCard["builtBy"];
+  onSent: () => void;
+}>) {
   const t = useTranslation().t;
   const { number } = panel;
   const controls = controlsOf(panel);
+  const takeOver = canBuildHere(panel, builtBy);
   const [pausing, setPausing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [carrying, setCarrying] = useState(false);
-  const act = (what: "pause" | "resume" | "back-to-todo" | "carry-on") => {
+  // The control waiting for the server's answer.
+  const [waiting, setWaiting] = useState<string | null>(null);
+  const act = (
+    what: "pause" | "resume" | "back-to-todo" | "carry-on" | "build-here",
+  ) => {
     setProblem(null);
-    setCarrying(what === "carry-on");
+    setWaiting(what === "carry-on" || what === "build-here" ? what : null);
     return post<{ pausing?: boolean } | null>(`/api/work/${what}`, {
       number,
     }).then(
@@ -37,7 +48,7 @@ export function CardControls({
         onSent();
       },
       (error: unknown) => {
-        setCarrying(false);
+        setWaiting(null);
         setProblem(messageOf(error));
       },
     );
@@ -46,29 +57,23 @@ export function CardControls({
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        {controls === "held" && (
-          <>
-            <Button size="pill-sm" onClick={() => act("resume")}>
-              <Play aria-hidden className="size-3.5" />
-              {t("factory.pause.resume")}
-            </Button>
-            <Button
-              size="pill-sm"
-              variant="outline"
-              onClick={() => act("back-to-todo")}
-            >
-              <Undo2 aria-hidden className="size-3.5" />
-              {t("factory.pause.backToTodo")}
-            </Button>
-          </>
+        {takeOver && (
+          <BuildHere
+            who={builtBy?.who}
+            busy={waiting === "build-here"}
+            onClick={() => act("build-here")}
+          />
         )}
+        {controls === "held" && <HeldButtons act={act} />}
         {controls === "paused" && (
           <Button
             size="pill-sm"
-            busy={carrying}
+            busy={waiting === "carry-on"}
             onClick={() => act("carry-on")}
           >
-            {!carrying && <Play aria-hidden className="size-3.5" />}
+            {waiting !== "carry-on" && (
+              <Play aria-hidden className="size-3.5" />
+            )}
             {t("factory.pause.carryOn")}
           </Button>
         )}
@@ -86,5 +91,52 @@ export function CardControls({
       </div>
       {problem && <p className="text-xs text-destructive">{problem}</p>}
     </div>
+  );
+}
+
+// A card the owner paused: carry on from its branch, or put it in line again.
+function HeldButtons({
+  act,
+}: Readonly<{ act: (what: "resume" | "back-to-todo") => unknown }>) {
+  const t = useTranslation().t;
+  return (
+    <>
+      <Button size="pill-sm" onClick={() => act("resume")}>
+        <Play aria-hidden className="size-3.5" />
+        {t("factory.pause.resume")}
+      </Button>
+      <Button
+        size="pill-sm"
+        variant="outline"
+        onClick={() => act("back-to-todo")}
+      >
+        <Undo2 aria-hidden className="size-3.5" />
+        {t("factory.pause.backToTodo")}
+      </Button>
+    </>
+  );
+}
+
+// A card another computer's factory holds: this computer's builds it next.
+function BuildHere({
+  who,
+  busy,
+  onClick,
+}: Readonly<{
+  who: string | undefined;
+  busy: boolean;
+  onClick: () => unknown;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <Button
+      size="pill-sm"
+      busy={busy}
+      title={t("factory.pause.buildHereWhy", { who })}
+      onClick={onClick}
+    >
+      {!busy && <ArrowDownToLine aria-hidden className="size-3.5" />}
+      {t("factory.pause.buildHere")}
+    </Button>
   );
 }

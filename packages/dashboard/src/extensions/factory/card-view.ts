@@ -186,6 +186,15 @@ export function controlsOf(
   return panel.pause ? "paused" : "running";
 }
 
+// Build here, beside those: on a card in In progress another computer's
+// factory holds (the board's builtBy), to take it over.
+export function canBuildHere(
+  panel: Pick<CardPanel, "building">,
+  builtBy: { here: boolean } | null,
+): boolean {
+  return panel.building && builtBy?.here === false;
+}
+
 // Building: which session of the builder's it is in, or paused by the
 // owner while in In progress.
 function buildingOf(

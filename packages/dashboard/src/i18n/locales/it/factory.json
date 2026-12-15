@@ -251,6 +251,8 @@
     "backToTodo": "Rimetti in Da fare",
     "line": "In pausa: {{reason}} · riprende da sola verso le {{time}}",
     "lineNoReason": "In pausa, riprende da sola verso le {{time}}",
+    "buildHere": "Costruisci qui",
+    "buildHereWhy": "La fabbrica di {{who}} ha questa scheda. Costruisci qui la sposta in Da fare, così la fabbrica di questo computer la costruisce per prima, dal suo branch se ne ha uno.",
     "carryOn": "Riprendi subito",
     "reason": {
       "usage-limit": "il limite d'uso di Claude è raggiunto",

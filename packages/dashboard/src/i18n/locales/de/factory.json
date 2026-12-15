@@ -245,6 +245,8 @@
     "backToTodo": "Zurück in Zu erledigen",
     "line": "Pausiert: {{reason}} · macht von selbst weiter gegen {{time}}",
     "lineNoReason": "Pausiert, macht von selbst weiter gegen {{time}}",
+    "buildHere": "Hier bauen",
+    "buildHereWhy": "Die Fabrik von {{who}} hat diese Karte. Hier bauen schiebt sie nach Zu erledigen, damit die Fabrik dieses Computers sie als Nächstes baut, wenn möglich von ihrem Branch aus.",
     "carryOn": "Jetzt weitermachen",
     "reason": {
       "usage-limit": "Claudes Nutzungslimit ist erreicht",

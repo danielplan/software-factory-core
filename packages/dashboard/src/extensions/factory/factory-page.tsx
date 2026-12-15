@@ -28,7 +28,7 @@ import { CARD } from "@/components/page-bits";
 
 import { OpenCard } from "./board-card";
 import { Column } from "./board-column";
-import { CardPanel } from "./card-panel";
+import { CardPanel, type Known } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
@@ -89,7 +89,7 @@ export function FactoryPage({
         <CardPanel
           number={open}
           site={away?.site ?? null}
-          {...knownOf(data, open)}
+          known={knownOf(data, open)}
           onClose={() => {
             setOpen(null);
           }}
@@ -102,16 +102,23 @@ export function FactoryPage({
   );
 }
 
-// What the board knows of a card already: its title, shown while its panel
-// loads, its column, what the builder did on it so far and the question it
-// waits on (the same one the box above the columns shows).
-function knownOf(view: FactoryView | null | undefined, number: number) {
+// What the board knows of a card already.
+function knownOf(view: FactoryView | null | undefined, number: number): Known {
   const column = view?.columns.find((one) =>
     one.cards.some((card) => card.number === number),
   );
+  const card = column?.cards.find((one) => one.number === number);
   return {
-    title: column?.cards.find((card) => card.number === number)?.title ?? null,
+    title: card?.title ?? null,
     place: column?.id ?? null,
+    builtBy: card?.builtBy ?? null,
+    ...beside(view, number),
+  };
+}
+
+// What the builder did on it so far, and the question it waits on.
+function beside(view: FactoryView | null | undefined, number: number) {
+  return {
     trace: view?.builder.trace[number] ?? [],
     waiting: view?.waiting.find((one) => one.number === number) ?? null,
   };

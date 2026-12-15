@@ -159,7 +159,8 @@ export class CardControls {
     const account = (await this.self.account?.().catch(() => null)) ?? null;
     const branch = branchOf(number);
     const pushed = await this.self.pushed?.(branch).catch(() => false);
-    const text = `Taken over by ${account ? `${account}'s` : "this computer's"} factory, from ${from}'s.`;
+    const taker = account ? `${account}'s` : "this computer's";
+    const text = `Taken over by ${taker} factory, from ${from}'s.`;
     return pushed
       ? `${text} Its branch \`${branch}\` has work already: the build carries on from it.`
       : text;

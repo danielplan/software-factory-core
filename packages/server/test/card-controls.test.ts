@@ -138,7 +138,7 @@ test("a paused card in In progress waits; Back to To do puts it in line again; o
   await controls.backToTodo(3);
   // Back to To do lets go of the card, so the next start is the claim.
   assert.equal(readNote(lastOf(three)), "moved-back");
-  assert.equal(claimOf(three?.comments ?? []), undefined);
+  assert.equal(claimOf(three.comments), undefined);
   await settled(work);
   assert.equal(three.stage, "review");
   await assert.rejects(controls.pause(3), /is not building/);
@@ -327,7 +327,7 @@ test("Build here: a card another factory holds gets a take-over note and goes to
   assert.equal(readNote(lastOf(three)), "moved-back");
   assert.match(lastOf(three), /Taken over by owner's factory/);
   assert.doesNotMatch(lastOf(three), /branch/);
-  assert.equal(claimOf(three?.comments ?? []), undefined);
+  assert.equal(claimOf(three.comments), undefined);
 
   await controls.buildHere(6);
   const six = kept.get(6);

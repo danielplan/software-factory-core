@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import {
+  canBuildHere,
   controlsOf,
   noteLine,
   openAsk,
@@ -277,4 +278,14 @@ test("Carry on now shows only on a card that waits for a pause to end", () => {
     "held",
   );
   assert.equal(controlsOf({ building: false, pause, said }), "none");
+});
+
+test("Build here shows only on a card in In progress that another computer's factory holds, whatever it is doing", () => {
+  const theirs = { who: "mate", here: false };
+  const mine = { who: "owner", here: true };
+  assert.equal(canBuildHere({ building: true }, theirs), true);
+  assert.equal(canBuildHere({ building: true }, mine), false);
+  assert.equal(canBuildHere({ building: true }, null), false);
+  // Not in In progress: nobody holds it, so there is nothing to take over.
+  assert.equal(canBuildHere({ building: false }, theirs), false);
 });
