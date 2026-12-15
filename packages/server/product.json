@@ -12,7 +12,7 @@
     }
   ],
   "standIns": {
-    "about": "The demo project has a made-up board kept on this computer (the real \"This computer\" board, seeded by scripts/kobble-demo-board.ts) with four cards in In progress, each waiting for a pause to end: Claude's usage limit, GitHub too slow, GitHub's hourly limit, and one with no reason (an older pause). They are taken by another computer's builder, so no Claude session starts on them; the shared wait (Claude's or GitHub's limit) is not set, so Carry on now only writes the owner's comment. Each also has Build here: it takes the card over (a note, and the card to To do), and this copy's builder then starts it, so click it only in a copy whose builder has nothing to run. Nothing reaches GitHub.",
+    "about": "The demo project has a made-up board kept on this computer (the real \"This computer\" board, seeded by scripts/kobble-demo-board.ts) with four cards in In progress, each waiting for a pause to end: Claude's usage limit, GitHub too slow, GitHub's hourly limit, and one with no reason (an older pause). They are taken by another computer's builder, so no Claude session starts on them; the shared wait (Claude's or GitHub's limit) is not set, so Carry on now only writes the owner's comment. Each also has Build here once the builder is switched on (the page learns who holds a card only while it is on): it takes the card over (a note, and the card to To do), and this copy's builder then starts it, so switch the builder on and click it only in a copy that has nothing to run. Nothing reaches GitHub.",
     "env": { "KOBBLE_STAND_IN_BOARD": "1" }
   },
   "commands": {
