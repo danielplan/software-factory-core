@@ -55,22 +55,6 @@
   refused. Keep: wait for the prototype's run to exist first, then for it to
   stop being made ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).
 
-- **A Bash refusal rule is a text match, so a loose one refuses the build.**
-  `Bash(*.env*)` kept Doodle out of `.env` files but also refused any command
-  with `process.env` or `import.meta.env` in it. Keep: match `.env` only at
-  the start of a command or after a space, `/`, a quote or `=`, and allow the
-  build's commands (`npm`, `npx`, `git`, `node`, `sed`, scripts) by name so
-  auto mode never judges them. `git -C <folder> push` slips past
-  `Bash(git push *)`, so it has its own rule. The test judges the arguments
-  Doodle gets the way Claude Code does (`doodle-builds.test.ts`); it models
-  Claude Code's matching, so it is not proof that the installed version reads
-  the rules the same way (uncertain until seen in a live exploration)
-  ([card 495](../../../runs/issue-495-doodle-gets-things-done.md)).
-- **A refusal Doodle still meets is Kobble's bug, and Claude Code lists it.**
-  The result event has `permission_denials` (tool and input); the server files
-  each as a signal and Doodle never tells the team (`refusals.ts`). Keep: add
-  to the guide's "never ask for permissions" line only with the matching
-  rule, so the guide never hides a rule that is still too tight.
 - **Guide tests pin phrases and line breaks.** `exploration-guide.test.ts`
   matches phrases such as "Stop ends\s+the run and what you made stays", so
   a shorter rewording of the guide breaks a test; the guide also stays at

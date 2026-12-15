@@ -92,7 +92,7 @@ export function servedExplorations(options: ExplorationsOptions) {
   const talks = new ExplorationTalks({
     ...options,
     worlds,
-    refused: fileRefusals(options.signals ?? (() => null)),
+    refused: fileRefusals(options.signals ?? (() => null), options.project),
   });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
   // Keeps the open explorations' prototypes ready (keeper.ts).

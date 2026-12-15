@@ -235,11 +235,13 @@ test("Doodle thinks the chosen way through against other data and situations, an
 // Card #465: a command the permissions refuse for naming the product's folder,
 // and a command that starts with a folder change, cost Doodle a step.
 
-test("the prototype page has Doodle read the product with its reading tools or in the copy, and start no command with a folder change", () => {
+test("the prototype page has Doodle look at the product with its reading tools, never a command, and start no command with a folder change", () => {
   const prototype = guide("exploration-prototype.md").replace(/\s+/g, " ");
   assert.match(
     prototype,
-    /Read the product's files with Read, Grep and Glob \(Bash never names its folder\), or in the copy/,
+    /Look at the product \(list, count, show lines, search\) with Glob, Grep and Read, never a command/,
   );
+  assert.match(prototype, /one naming its folder is refused on purpose/);
+  assert.doesNotMatch(prototype, /a refusal is the factory's bug/);
   assert.match(prototype, /Start no command with `cd`: use full paths/);
 });
