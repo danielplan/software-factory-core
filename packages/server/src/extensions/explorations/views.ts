@@ -101,6 +101,10 @@ export type ExplorationPage = {
     kind: "world" | "own" | null;
     names: { key: string; name: string; about: string }[];
     current: string | null;
+    // Whether a prototype reads the made-up world: when none does (and the
+    // prototype's own `?state=` is all there is), the world's situations
+    // change nothing on its page.
+    reads: boolean;
     // How often the team switched the shared world's situation: when it
     // grows, the board loads each prototype frame again.
     switches: number;

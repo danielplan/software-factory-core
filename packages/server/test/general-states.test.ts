@@ -10,8 +10,19 @@ import { worldFactory } from "./world-factory.ts";
 
 // A product with no world of its own gets one on the fly: Doodle makes it
 // from the product's own rows (`make_world`), the factory makes the general
-// states from them, and Doodle adds every state it finds (`add_state`), a
-// failing service and a slow load among them.
+// states it offers from them (only the ones the change handles), and Doodle
+// adds the states it finds (`add_state`) and drops one that looks the same on
+// the page (`drop_state`).
+
+const ALL = [
+  "empty",
+  "first-visit",
+  "busy",
+  "long-values",
+  "service-failing",
+  "slow-load",
+  "old-record",
+];
 
 const TABLES = {
   notes: [
@@ -52,7 +63,12 @@ test("Doodle makes the world from the product's rows; the states follow, and the
   const { factory, got } = await turn([
     [
       "make_world",
-      { tables: TABLES, signed_in: { member: "p-1" }, grows: ["notes"] },
+      {
+        tables: TABLES,
+        signed_in: { member: "p-1" },
+        grows: ["notes"],
+        offer: ALL,
+      },
     ],
     ["make_world", { tables: TABLES, grows: ["nothing"] }],
   ]);
@@ -161,8 +177,87 @@ test("Doodle adds the states it finds: its own rows or the world's, a failing se
     // A state with the same key is replaced, not added twice.
     assert.deepEqual(
       page.situations.names.map((one) => one.key),
-      ["everyday", "service-failing", "slow-load", "first-week", "baker-down"],
+      ["everyday", "first-week", "baker-down"],
     );
+  } finally {
+    factory.close();
+  }
+});
+
+test("make_world offers no general state unless asked: the everyday one, and only the ones named", async () => {
+  const { factory, got } = await turn([
+    ["make_world", { tables: TABLES, grows: ["notes"] }],
+    ["make_world", { tables: TABLES, offer: ["busy", "holidays"] }],
+    ["make_world", { tables: TABLES, grows: ["notes"], offer: ["busy"] }],
+  ]);
+  try {
+    assert.match(got[0] ?? "", /Made the world .*with the states: everyday\b/);
+    assert.match(got[1] ?? "", /not general ones: holidays/);
+    assert.match(got[2] ?? "", /Made the world/);
+    const page = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.deepEqual(
+      page.situations.names.map((one) => one.key),
+      ["everyday", "busy"],
+    );
+  } finally {
+    factory.close();
+  }
+});
+
+test("drop_state takes a state away: the board no longer offers it, never the everyday one", async () => {
+  const { factory, got } = await turn([
+    ["make_world", { tables: TABLES, offer: ["empty", "slow-load"] }],
+    ["add_state", { key: "first-week", name: "A first week", about: "Two." }],
+    [
+      "add_state",
+      {
+        key: "baker-down",
+        name: "Down",
+        about: "Fails.",
+        failing: true,
+        show: true,
+      },
+    ],
+    ["drop_state", { key: "empty" }],
+    ["drop_state", { key: "baker-down" }],
+    ["drop_state", { key: "everyday" }],
+    ["drop_state", { key: "never-there" }],
+  ]);
+  try {
+    assert.match(got[3] ?? "", /Dropped the state empty/);
+    assert.match(got[4] ?? "", /Dropped the state baker-down/);
+    assert.match(got[5] ?? "", /not a state that can be dropped/);
+    assert.match(got[6] ?? "", /not a state that can be dropped/);
+    const page = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.deepEqual(
+      page.situations.names.map((one) => one.key),
+      ["everyday", "slow-load", "first-week"],
+    );
+    // The world was showing the dropped state: it is back to everyday.
+    assert.equal(factory.store.world("X-1")?.situation, "everyday");
+  } finally {
+    factory.close();
+  }
+});
+
+test("the board learns that a prototype reads the world when one asks for it", async () => {
+  const { factory } = await turn([
+    ["make_world", { tables: TABLES, offer: ["empty"] }],
+  ]);
+  try {
+    const reads = async () =>
+      (
+        (await (
+          await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+        ).json()) as ExplorationPage
+      ).situations.reads;
+    assert.equal(await reads(), false);
+    await factory.world("X-1");
+    assert.equal(await reads(), true);
   } finally {
     factory.close();
   }

@@ -281,6 +281,27 @@ test("the prototype page has Doodle show the whole page and every state found, e
   assert.ok(words <= 480, `${String(words)} words`);
 });
 
+// Card #624: a situation shows on a prototype only when its page reads the
+// world or `?state=`, and Doodle looks at each before it is offered.
+
+test("the world page has Doodle offer only situations the page shows, from the world or ?state=, and look at each one against the everyday one", () => {
+  const world = guide("exploration-world.md").replace(/\s+/g, " ");
+  assert.match(
+    world,
+    /shows a situation only from the world or from `\?state=`, nothing else/,
+  );
+  assert.match(
+    world,
+    /Picking a situation on the board opens the page at that address/,
+  );
+  assert.match(world, /A page that does neither gets no switch/);
+  assert.match(world, /`offer`/);
+  assert.match(world, /name only the ones this change handles/);
+  assert.match(world, /Look at each state before it stays/);
+  assert.match(world, /compare it with the everyday one/);
+  assert.match(world, /`drop_state`, never offered/);
+});
+
 test("the builder's guides take a prototype's states as the full list and expect the whole page", () => {
   const factory = (name: string) =>
     readFileSync(

@@ -47,3 +47,9 @@
   `packages/skills/skills/`, run `installSkills(process.cwd())`
   (`packages/server/src/install-skills.ts`) and keep out the copies of skills
   you did not touch.
+- **`prettier --write` on a whole folder touches files the card did not.**
+  Main holds files that fail `prettier --check` (card 624 saw
+  `docs/reference/lessons/browser-tools-for-agents.md` and
+  `packages/dashboard/src/app/project-gate.tsx`), so a folder-wide write put
+  unrelated changes in the diff. Keep: write only the files the card changed,
+  and restore the rest with `git checkout` before committing.

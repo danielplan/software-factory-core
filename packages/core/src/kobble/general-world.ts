@@ -169,11 +169,21 @@ const DEFINITIONS: Definition[] = [
   },
 ];
 
+// The keys of the general states after the everyday one: what the kobold
+// can offer.
+export const GENERAL_KEYS = DEFINITIONS.map(({ key }) => key);
+
 // The states, the everyday one first, each started at `now` (its times are
 // written for that moment). A state that would show the same as one before
 // it (a first visit when everything grows, every state of a world with no
-// rows) is left out: one is enough.
-export function generalStates(base: WorldBase, now: Date): States {
+// rows) is left out: one is enough. `offer` names the general states to
+// make beside the everyday one (a change that handles only some of them
+// offers only those); without it, all of them.
+export function generalStates(
+  base: WorldBase,
+  now: Date,
+  offer?: readonly string[],
+): States {
   const clock = now.toISOString();
   const states: States = {};
   const seen = new Set<string>();
@@ -185,7 +195,7 @@ export function generalStates(base: WorldBase, now: Date): States {
   };
   for (const { key, name, about, tables, flags } of [
     everyday,
-    ...DEFINITIONS,
+    ...DEFINITIONS.filter(({ key }) => !offer || offer.includes(key)),
   ]) {
     const made = tables(base);
     const same = JSON.stringify([made, flags ?? null]);

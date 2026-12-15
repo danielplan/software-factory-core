@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
 import { Situations } from "./prototype-situations";
-import { situationOf } from "./situation-view";
+import { otherStates, situationOf, stateOf } from "./situation-view";
 import { States } from "./prototype-states";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
@@ -58,9 +58,15 @@ function testWords(
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
-  const [state, setState] = useState("");
+  const [picked, setPicked] = useState("");
   if (thing.kind !== "prototype") return null;
   const run = page.runs.find((one) => one.version === thing.key);
+  // Older prototypes kept the maker's "States: none" as a state.
+  const states = (thing.states ?? []).filter((name) => name !== "none");
+  const current = situationOf(page.situations, run);
+  // The page opens at the situation the prototype is in, when it names it
+  // as a state (?state=), unless one of its other states was picked.
+  const state = stateOf(page.situations, states, picked, current);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
@@ -99,12 +105,18 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       </ScreenContext>
       <Situations
         situations={page.situations}
-        current={situationOf(page.situations, run)}
+        states={states}
+        current={current}
         onPick={(situation) => {
+          setPicked("");
           void act("situation", { key: thing.key, situation });
         }}
       />
-      <States states={thing.states ?? []} shown={state} onPick={setState} />
+      <States
+        states={otherStates(page.situations, states)}
+        shown={picked}
+        onPick={setPicked}
+      />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
       <div className="flex min-h-7 items-center justify-between gap-2 empty:hidden">

@@ -31,17 +31,19 @@ reset by it: pick the situation again for that. A prototype with
 
 ## Situations: how a product offers them
 
-The state row on a prototype's frame (an ordinary day, a first visit, a busy
-week, a failing service) shows for every product. A product offers its states
-in one of three ways; the project's own situations come first.
+The state row on a prototype's frame (an ordinary day, a first visit, a
+busy week, a failing service) shows when the page shows them: it reads the
+world, or it names them as `?state=` (a prototype that does neither shows no
+row). A product offers its states in one of three ways; the project's own
+situations come first.
 
 - **A `world` folder**: the product names a folder of situations as `world` in
   its `product.json` (`<key>.json` each). The exploration's prototypes share
   one live world they read through `FACTORY_WORLD_URL`; switching starts it
   again from the situation ([Made-up worlds and states](prototype-states.md)).
 - **No world of its own**: Doodle makes one from the product's data, with the
-  general states (empty, first visit, busy, long values, failing, slow, old
-  record) and every state it finds ([Made-up worlds and states](prototype-states.md)).
+  general states the change handles (empty, first visit, busy, long values,
+  failing, slow, old record: only the ones it names) and the states it finds ([Made-up worlds and states](prototype-states.md)).
 - **Its own demo**: `prototype.situations` in `factory/factory.json` lists
   them, each a `key` (lower case letters, digits and dashes, for example
   `first-visit`, `ordinary-day`, `busy-week`) and a `name` the team reads. It
