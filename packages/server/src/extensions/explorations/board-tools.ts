@@ -39,7 +39,7 @@ export type BoardTools = {
   rename: (change: { title?: string; idea?: string }) => string;
   // Puts a web page on the board, photographed in the background.
   addPage: (asked: PageAsked) => string;
-  // Parks another idea as an exploration of its own, waiting.
+  // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
   // Asks the Expert, on the team's word.
   askExpert: (asked: string) => string;
