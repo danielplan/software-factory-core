@@ -53,3 +53,22 @@ the words in the chat as the team's message).
 `npm run lint` fails on `max-lines` in
 `packages/server/src/extensions/factory/builder/jobs.ts` (301 lines): not from
 this card.
+
+## Refactor review
+
+Reviewed the diff against the card, from the click in the frame
+(`watchSays`) through the `say` act to `saidWords`.
+
+- Fixed: the server decoded only six entities in a `data-say`, while the
+  browser decodes them all, so words with `&apos;`, `&#8217;` or `&#x27;` would
+  have been refused when clicked. `decoded` (drawing-html.ts) now reads numeric
+  entities and `&apos;` too (test added; `labelsOf` shares it and reads them
+  more correctly).
+- Left (later): `tagsOf` ends a tag at the first `>`, so a `data-say` (or
+  `data-choices`) with a `>` inside its words is not found by the server and a
+  click on it is refused. It was so before this card, for `data-choices`.
+  `tagsOf`/`attrOf` are also written twice (server and page), as before.
+- Left: the page effect re-attaches the listener when the card re-renders
+  (the `say` function is new each time); it is cheap and the check mark stays,
+  so no ref was added.
+Checks: drawing tests (server), tsc, eslint, knip.

@@ -55,6 +55,7 @@ const ENTITIES: Record<string, string> = {
   "&gt;": ">",
   "&quot;": '"',
   "&#39;": "'",
+  "&apos;": "'",
   "&nbsp;": " ",
 };
 
@@ -100,11 +101,21 @@ function textRuns(html: string): string[] {
   }
 }
 
-// A text with its entities (&amp;, &quot; …) written as the letters they stand for.
+// A text with its entities (&amp;, &quot;, &#8217; …) written as the letters
+// they stand for, as the browser reads them: a spot's words are compared with
+// what the page sends.
 function decoded(text: string): string {
-  return text.replaceAll(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (found) => {
-    return ENTITIES[found] ?? found;
-  });
+  return text.replaceAll(
+    /&(?:amp|lt|gt|quot|apos|nbsp|#\d{1,7}|#x[\da-f]{1,6});/gi,
+    (found) => {
+      const code = /^&#(x?)([\da-f]+);$/i.exec(found);
+      if (!code) return ENTITIES[found.toLowerCase()] ?? found;
+      const point = Number.parseInt(code[2] ?? "", code[1] ? 16 : 10);
+      return point > 0 && point <= 0x10ffff
+        ? String.fromCodePoint(point)
+        : found;
+    },
+  );
 }
 
 // The text a person reads in a drawing, one piece per run between tags

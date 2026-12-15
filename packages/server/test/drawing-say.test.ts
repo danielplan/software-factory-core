@@ -30,6 +30,11 @@ test("the words of a drawing's data-say spots are read in its order, with their 
     saysOf('<b data-say="Tom &amp; Jerry &quot;win&quot;">x</b>'),
     ['Tom & Jerry "win"'],
   );
+  // Read as the browser reads them, so the page's words match.
+  assert.deepEqual(
+    saysOf('<b data-say="We&apos;re in, it&#8217;s B &#x1F44D;">x</b>'),
+    ["We're in, it’s B 👍"],
+  );
 });
 
 test("a click on a data-say spot is said to Doodle as the team's own words; words the drawing does not carry are refused", async () => {
