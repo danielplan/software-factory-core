@@ -30,3 +30,18 @@ Card: https://github.com/danielplan/software-factory-core/issues/626
 - Docs: drawings.md, exploration-questions.md, lesson.
 - Tests: drawing-frame.test.ts (check in the flow, no styles when not clickable),
   exploration-guide.test.ts.
+
+## Checked
+
+Tests: drawing-frame (dashboard), exploration-guide, doodle-tools, exploration-ask-rules,
+drawing-say (server), tsc for both packages, eslint on the changed files.
+
+Looked at in the browser (the frame's own document, made by `frameDocument`, with short, long,
+flex-button and block chips, all said): the check sits after each label, nothing overlaps; the
+same frame with `clickable` false shows no pointer, tint or check.
+
+![chips with the check after their labels, and the same chips in a waiting way](factory/runs/issue-626-check-and-waiting-way.png)
+
+Not looked at: the running board with the Board gallery (the build session cannot keep a server
+running). The feature check should open the gallery's waiting ways (X-6): "Next day" in Way A must do
+nothing on click, and the basket sketch's chips show the check after the label.
