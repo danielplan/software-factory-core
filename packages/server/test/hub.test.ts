@@ -13,68 +13,10 @@ import { test } from "node:test";
 import { listProjects } from "@software-factory/core";
 
 import { PAGE_HEADER } from "../src/app/presser.ts";
-import { startHub } from "../src/app/hub/start.ts";
+import { aHome, aProject, hub } from "./hub-helpers.ts";
 
 // One Kobble for several projects: each keeps its own records and its own
 // factory; the page and its address are shared.
-
-const standIns = {
-  cli: {
-    run: () => Promise.resolve({ code: 1, out: "", err: "" }),
-    start: () => ({ answer: () => {}, done: Promise.resolve(1) }),
-  },
-};
-const claude = { run: () => Promise.resolve({ ok: true, text: "" }) };
-
-function aHome() {
-  return mkdtempSync(join(tmpdir(), "hub-home-"));
-}
-
-// A project with a factory and these signals (one text each, all new).
-function aProject(name: string, signals: string[]): string {
-  const folder = join(mkdtempSync(join(tmpdir(), "hub-project-")), name);
-  const factory = join(folder, "factory");
-  mkdirSync(join(factory, "kobble", "signals"), { recursive: true });
-  writeFileSync(
-    join(factory, "factory.json"),
-    JSON.stringify({ name, extensions: ["signals"] }),
-  );
-  signals.forEach((text, index) => {
-    const id = `S-${String(index + 1).padStart(4, "0")}`;
-    writeFileSync(
-      join(factory, "kobble", "signals", `${id}.json`),
-      JSON.stringify({
-        id,
-        type: "request",
-        source: "app",
-        sourceId: null,
-        customer: null,
-        persona: null,
-        at: "2026-12-01T10:00:00.000Z",
-        text,
-        status: "new",
-        to: null,
-        already: null,
-      }),
-    );
-  });
-  return folder;
-}
-
-async function hub(
-  options: Partial<Parameters<typeof startHub>[0]> & { home: string },
-) {
-  const started = await startHub({
-    port: 0,
-    page: null,
-    factory: { claude },
-    standIns,
-    fetcher: () => Promise.resolve(),
-    ...options,
-  });
-  assert.ok(started.ok, JSON.stringify(started));
-  return started;
-}
 
 type Listed = {
   projects: {

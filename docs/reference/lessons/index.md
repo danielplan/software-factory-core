@@ -36,6 +36,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   heading holds a card back.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
   code), moving parts out before adding, and a new section on a page of its own.
+- [Processes Kobble starts](leaving-nothing-running.md): a restart through a
+  supervisor, a relay stopped as a group, sweeps that spare their own window.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
   stage.
 - [The browser's tools for an agent](browser-tools-for-agents.md): the

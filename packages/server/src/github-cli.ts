@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 
 import { GH } from "./programs.ts";
+import { type RelayScope, stopStaleRelays } from "./relay-leftovers.ts";
 import { hiccup, OverLimit, overLimit, Refused, Slow } from "./refused.ts";
 import { stopAfter } from "./time-limit.ts";
 
@@ -26,6 +27,9 @@ export type Cli = {
     // Ends a program that keeps running (gh webhook forward).
     stop?: () => void;
   };
+  // Stops the relays an earlier Kobble left running for this board, before
+  // this one starts its own (the real CLI only).
+  clearRelays?: (scope: RelayScope) => Promise<void>;
 };
 
 // What the CLI wrote, or, when it failed, why, refused in its words. When
@@ -51,11 +55,14 @@ export function ownerOf(repository: string): string {
 const ANSWER_WITHIN = 60_000;
 
 // The GitHub CLI on this computer.
-export function realCli(within = ANSWER_WITHIN): Cli {
+// (`program` is only for the tests, to run a stand-in.)
+export function realCli(within = ANSWER_WITHIN, program = GH): Cli {
   return {
     run: (args) =>
       new Promise((resolve, reject) => {
-        const child = spawn(GH, args, { stdio: ["ignore", "pipe", "pipe"] });
+        const child = spawn(program, args, {
+          stdio: ["ignore", "pipe", "pipe"],
+        });
         let out = "";
         let err = "";
         let stopped = false;
@@ -80,25 +87,91 @@ export function realCli(within = ANSWER_WITHIN): Cli {
           });
         });
       }),
-    start: (args, onLine) => {
-      const child = spawn(GH, args, { stdio: ["pipe", "pipe", "pipe"] });
-      const read = (chunk: Buffer) => {
-        for (const line of chunk.toString().split("\n")) onLine(line);
-      };
-      child.stdout.on("data", read);
-      child.stderr.on("data", read);
-      return {
-        answer: (text) => child.stdin.write(text),
-        stop: () => child.kill("SIGINT"),
-        done: new Promise((resolve) => {
-          child.on("error", () => {
-            resolve(1);
-          });
-          child.on("close", (code) => {
-            resolve(code ?? 1);
-          });
-        }),
-      };
+    clearRelays: async (scope) => {
+      await stopStaleRelays(scope);
+    },
+    start: (args, onLine) => startForever(program, args, onLine),
+  };
+}
+
+// A program that keeps running (gh webhook forward), with its lines and a
+// way to stop it.
+function startForever(
+  program: string,
+  args: string[],
+  onLine: (line: string) => void,
+): ReturnType<Cli["start"]> {
+  // In a process group of its own, so that stopping it reaches what it
+  // starts too (`gh webhook forward` runs the gh-webhook extension, a
+  // process that would otherwise live on and forward events twice).
+  const alone = process.platform !== "win32";
+  const child = spawn(program, args, {
+    stdio: ["pipe", "pipe", "pipe"],
+    detached: alone,
+  });
+  const group = alone && child.pid !== undefined ? keepGroup(child.pid) : null;
+  const read = (chunk: Buffer) => {
+    for (const line of chunk.toString().split("\n")) onLine(line);
+  };
+  child.stdout.on("data", read);
+  child.stderr.on("data", read);
+  return {
+    answer: (text) => child.stdin.write(text),
+    stop: () => {
+      if (group) group.stop();
+      else child.kill("SIGINT");
+    },
+    done: new Promise((resolve) => {
+      child.on("error", () => {
+        resolve(1);
+      });
+      // gh ended: what it started goes with it.
+      child.on("exit", () => {
+        group?.stop();
+      });
+      child.on("close", (code) => {
+        resolve(code ?? 1);
+      });
+    }),
+  };
+}
+
+// How long a group asked to stop gets before it is killed outright.
+const GROUP_GRACE_MS = 3_000;
+
+// The process groups still running, ended with Kobble itself so none is
+// left when it ends without stopping them.
+const groups = new Set<number>();
+
+const signalGroup = (pid: number, name: NodeJS.Signals): boolean => {
+  try {
+    process.kill(-pid, name);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+process.on("exit", () => {
+  for (const pid of groups) signalGroup(pid, "SIGKILL");
+});
+
+// A program started in its own process group: `stop` asks the whole group
+// to end, and kills what is still there after a few seconds.
+function keepGroup(pid: number): { stop: () => void } {
+  groups.add(pid);
+  let asked = false;
+  return {
+    stop: () => {
+      if (asked) return;
+      asked = true;
+      // Whatever is left of the group is gone, or killed, after the wait.
+      if (signalGroup(pid, "SIGINT"))
+        setTimeout(() => {
+          signalGroup(pid, "SIGKILL");
+          groups.delete(pid);
+        }, GROUP_GRACE_MS).unref();
+      else groups.delete(pid);
     },
   };
 }

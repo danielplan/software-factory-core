@@ -133,6 +133,11 @@ export class Signals {
     const events = this.moves
       ? [...REPOSITORY_EVENTS, PROJECT_EVENT]
       : REPOSITORY_EVENTS;
+    // What an earlier Kobble left forwarding for this board goes first.
+    await cli
+      .clearRelays?.({ repository, organisation: this.moves })
+      .catch(() => undefined);
+    if (this.isStopped()) return;
     let said = "";
     const running = cli.start(
       [
