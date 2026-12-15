@@ -114,3 +114,15 @@ by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
    that do not name a stage ("Handed off as card #N"), or give the toast the
    stage. Three languages, and `docs/reference/features/quiet-hand-off.md`
    (it says the toast reads "Card #N is in To do").
+
+## Change list, round 1 made
+
+1. The toast now says where the card is: **Card #N is in To do** after a
+   hand-off just made; **Card #N is already being built; it was left as it
+   is** when the answer's `leftAlone` names the first card at a stage past To
+   do; **Handed off as card #N** when the page only saw the exploration closed
+   (the card may have moved on). `hand-off-toast.tsx` (`toastHandedOff(number,
+   t, where)`), `handedToastBuilding` and `handedToastSeen` in the three
+   `explore.json`, `docs/reference/features/quiet-hand-off.md`. Checked: tsc,
+   eslint, `i18n.test.ts`, knip, docs check. Not looked at in the browser again
+   (a words change on a toast; the earlier journeys 3 and 4 show its places).
