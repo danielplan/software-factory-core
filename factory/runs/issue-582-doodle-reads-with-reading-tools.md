@@ -23,3 +23,7 @@ Knowledge base: nothing more to change, because the one page that describes this
 ## Later
 
 - Keep `isExpected` (refusals.ts) in step with the deny rules in `rightsFor` (turn-prompt.ts): a new deny rule there needs its twin here, or its refusals arrive as bugs again.
+
+## Refactor review
+
+Reviewed the diff (`refusals.ts`, `routes.ts`, `turn-prompt.ts`, the guide, tests) against its one caller (`servedExplorations`). One change: `isExpected` is local to `refusals.ts` (no other caller; the unused-code check flags an unused export). Nothing else worth changing: the rules are two small patterns beside the function that uses them; a shared module with `rightsFor` would add coupling for no second user. Checks: refusals tests, type check, knip.

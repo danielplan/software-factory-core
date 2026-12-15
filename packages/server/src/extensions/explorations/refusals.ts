@@ -13,7 +13,7 @@ import type { Refusal } from "@software-factory/core";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
 // Whether the refusal is one `rightsFor` gives on purpose, for this product.
-export function isExpected(refusal: Refusal, project: string): boolean {
+function isExpected(refusal: Refusal, project: string): boolean {
   const { tool, path } = refusal;
   if (SECRET_FILE.test(path)) return true;
   if (tool !== "Bash") return false;
