@@ -7,12 +7,6 @@
     "review": "Prüfen",
     "done": "Erledigt"
   },
-  "means": {
-    "todo": "Wartet darauf, gebaut zu werden",
-    "building": "Der Baumeister ist dran",
-    "review": "Wartet auf deine Prüfung",
-    "done": "Zusammengeführt oder geschlossen"
-  },
   "nothingHere": "Hier ist nichts",
   "planned": {
     "title": "Geplant",
@@ -23,11 +17,14 @@
     "failed": "Hineinlassen hat nicht geklappt"
   },
   "showAll": "Alle {{n}} zeigen",
+  "reviewSettings": "Einstellungen für Prüfen",
   "readAgain": "Neu lesen",
   "openOn": "Auf {{site}} öffnen",
   "builder": {
-    "on": "Der Baumeister nimmt Karten aus Zu erledigen",
-    "off": "Der Baumeister ist aus",
+    "on": "Nimmt Karten aus Zu erledigen",
+    "off": "{{name}} arbeitet nicht · Karten in Zu erledigen warten",
+    "zz": "zz",
+    "switch": "{{name}} arbeitet an Karten",
     "building_one": "Baut {{count}} Karte",
     "building_other": "Baut {{count}} Karten"
   },
@@ -56,6 +53,15 @@
     "builtHere": "Dieser Computer",
     "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
     "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}"
+  },
+  "chip": {
+    "building": "Im Bau",
+    "buildingFor": "Im Bau · {{minutes}} Min.",
+    "clash": "Konflikt",
+    "hint": "Hinweis gesendet",
+    "waiting": "Wartet",
+    "unfinished": "Nicht fertig",
+    "now": "Jetzt: {{step}}"
   },
   "types": {
     "label": "Art",

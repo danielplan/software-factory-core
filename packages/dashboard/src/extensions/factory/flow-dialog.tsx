@@ -13,7 +13,6 @@ import type { FactoryState } from "@/api/client";
 import { useRead } from "@/api/query";
 import { runsViewSchema, type TeamLineView } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -162,7 +161,8 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   );
 }
 
-// The button in the header, and the dialog it opens.
+// The dialog "How it builds" opens (/build/flow); its button sits at the head
+// of Building (HowItBuildsButton).
 export function HowItBuilds({
   state,
   open,
@@ -170,31 +170,37 @@ export function HowItBuilds({
   const t = useTranslation().t;
   const navigate = useNavigate();
   return (
-    <>
-      <Button
-        variant="ring"
-        size="pill"
-        onClick={() => {
-          void navigate("/build/flow");
-        }}
-      >
-        <Workflow aria-hidden className="size-4" />
-        {t("factory.flow.open")}
-      </Button>
-      <Dialog
-        open={open}
-        onOpenChange={(still) => {
-          if (!still) void navigate("/build");
-        }}
-      >
-        <DialogContent className="max-h-[92vh] gap-3 rounded-[20px] sm:max-w-[min(1280px,94vw)]">
-          <DialogTitle className="flex items-center gap-2 text-[17px]">
-            <Workflow aria-hidden className="size-[18px]" />
-            {t("factory.flow.title")}
-          </DialogTitle>
-          <FlowLine state={state} />
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog
+      open={open}
+      onOpenChange={(still) => {
+        if (!still) void navigate("/build");
+      }}
+    >
+      <DialogContent className="max-h-[92vh] gap-3 rounded-[20px] sm:max-w-[min(1280px,94vw)]">
+        <DialogTitle className="flex items-center gap-2 text-[17px]">
+          <Workflow aria-hidden className="size-[18px]" />
+          {t("factory.flow.title")}
+        </DialogTitle>
+        <FlowLine state={state} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// A small labelled button at the head of Building.
+export function HowItBuildsButton() {
+  const t = useTranslation().t;
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigate("/build/flow");
+      }}
+      className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+    >
+      <Workflow aria-hidden className="size-3.5" />
+      {t("factory.flow.open")}
+    </button>
   );
 }

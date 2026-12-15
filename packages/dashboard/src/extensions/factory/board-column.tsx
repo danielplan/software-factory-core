@@ -1,18 +1,19 @@
-// One column of the Factory board: its name and what it means, and its
-// cards, each rising in after the one above; Done shows its latest cards,
-// the rest under Show all. To do shows the Planned cards above its own
-// (planned-cards.tsx). Review has the auto-merge switch and Merge all.
+// One column of the Factory board: its icon, name and count (no subtitle),
+// and its cards, each rising in after the one above; Done shows its latest
+// cards, the rest under Show all. To do shows the Planned cards above its own
+// (planned-cards.tsx). Building has "How it builds" at its head; Review has
+// its settings (Auto-merge, Merge all) in a small dropdown.
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
 
-import { AutoMerge } from "./auto-merge";
 import { Card } from "./board-card";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
-import { MergeAll } from "./merge-all";
+import { HowItBuildsButton } from "./flow-dialog";
 import { PlannedCards } from "./planned-cards";
+import { ReviewSettings } from "./review-settings";
 
 const DONE_SHOWN = 6;
 
@@ -40,14 +41,16 @@ export function Column({
         borderColor: `color-mix(in srgb, ${colour} 16%, #e6e6ea)`,
       }}
     >
-      <header className="grid gap-0.5 px-3.5 pt-3 pb-2.5">
+      <header className="flex items-center gap-2 px-3.5 pt-3 pb-2.5">
         <h2 className="flex items-center gap-2 text-[13px] font-semibold">
           <ColumnIcon column={column.id} />
           <span style={{ color: colour }}>
             {t(`factory.columns.${column.id}`)}
           </span>
+          {/* The count pops when it changes. */}
           <span
-            className="ml-auto grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-[11px] font-semibold"
+            key={own.length}
+            className="grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-[11px] font-semibold motion-safe:animate-pop"
             style={{
               color: colour,
               backgroundColor: `color-mix(in srgb, ${colour} 14%, transparent)`,
@@ -56,11 +59,12 @@ export function Column({
             {own.length}
           </span>
         </h2>
-        <p className="pl-[23px] text-xs text-muted-foreground">
-          {t(`factory.means.${column.id}`)}
-        </p>
-        {column.id === "review" && <AutoMerge />}
-        {column.id === "review" && column.cards.length > 0 && <MergeAll />}
+        <span className="ml-auto flex items-center gap-1">
+          {column.id === "building" && <HowItBuildsButton />}
+          {column.id === "review" && (
+            <ReviewSettings cards={column.cards.length} />
+          )}
+        </span>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {column.id === "todo" && <PlannedCards cards={planned} />}

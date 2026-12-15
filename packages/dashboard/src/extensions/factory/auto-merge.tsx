@@ -28,8 +28,8 @@ export function AutoMerge() {
     });
   };
   return (
-    <div className="grid gap-1 pt-1.5 pl-[23px]">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+    <div className="grid gap-1">
+      <label className="flex items-center gap-2 text-[13px]">
         <Switch checked={merging.on} onCheckedChange={choose} />
         {merging.on ? t("factory.autoMerge.on") : t("factory.autoMerge.off")}
       </label>

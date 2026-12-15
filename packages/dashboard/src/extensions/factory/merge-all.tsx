@@ -42,7 +42,7 @@ export function MergeAll() {
     );
   };
   return (
-    <div className="grid gap-1 pt-1.5 pl-[23px]">
+    <div className="grid gap-1">
       <button
         type="button"
         disabled={busy}

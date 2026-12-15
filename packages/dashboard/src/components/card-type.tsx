@@ -13,17 +13,26 @@ export const TYPES: {
   id: CardType;
   Icon: typeof Bug;
   tint: string;
+  // The icon's own colour, where it stands alone (beside a card's number).
+  ink: string;
 }[] = [
-  { id: "bug", Icon: Bug, tint: "bg-[#fdecec] text-[#b42318]" },
+  {
+    id: "bug",
+    Icon: Bug,
+    tint: "bg-[#fdecec] text-[#b42318]",
+    ink: "text-type-bug",
+  },
   {
     id: "feature",
     Icon: Sparkles,
     tint: "bg-wash text-wash-foreground",
+    ink: "text-blue",
   },
   {
     id: "improvement",
     Icon: TrendingUp,
     tint: "bg-[#e6f6f3] text-[#0d7a6d]",
+    ink: "text-[#0d7a6d]",
   },
 ];
 

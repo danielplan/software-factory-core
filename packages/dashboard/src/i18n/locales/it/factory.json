@@ -7,12 +7,6 @@
     "review": "Da rivedere",
     "done": "Fatto"
   },
-  "means": {
-    "todo": "Aspetta di essere costruita",
-    "building": "Ci sta lavorando il costruttore",
-    "review": "Aspetta la tua revisione",
-    "done": "Unita o chiusa"
-  },
   "nothingHere": "Niente qui",
   "planned": {
     "title": "Pianificato",
@@ -23,11 +17,14 @@
     "failed": "Non è stato possibile farla entrare"
   },
   "showAll": "Mostra tutte e {{n}}",
+  "reviewSettings": "Impostazioni di Da rivedere",
   "readAgain": "Rileggi",
   "openOn": "Apri su {{site}}",
   "builder": {
-    "on": "Il costruttore prende le schede da Da fare",
-    "off": "Il costruttore è spento",
+    "on": "Prende le schede da Da fare",
+    "off": "{{name}} non lavora · Le schede in Da fare aspettano",
+    "zz": "zz",
+    "switch": "{{name}} lavora sulle schede",
     "building_one": "Costruisce {{count}} scheda",
     "building_many": "Costruisce {{count}} schede",
     "building_other": "Costruisce {{count}} schede"
@@ -59,6 +56,15 @@
     "builtHere": "Questo computer",
     "builtElsewhere": "Costruita sul computer di {{who}}",
     "builtHereWhy": "Costruita su questo computer, come {{who}}"
+  },
+  "chip": {
+    "building": "In costruzione",
+    "buildingFor": "In costruzione · {{minutes}} min",
+    "clash": "Conflitto",
+    "hint": "Suggerimento inviato",
+    "waiting": "In attesa",
+    "unfinished": "Non finita",
+    "now": "Ora: {{step}}"
   },
   "types": {
     "label": "Tipo",
