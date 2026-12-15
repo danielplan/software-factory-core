@@ -89,3 +89,70 @@ Behaviour is the same; `drawing-ways` and `exploration-ask-rules` tests, the
 type check and lint pass. Left as is: "technical way" is worded in three
 places (a Doodle note, a pick's words, the page's tag) in different words and
 languages, so one helper would not fit them. No library or kit row is needed.
+
+## Feature check
+
+Checked by a second conversation, in the running copy (Kobble's page on its own
+port, the demo company), against the card's plan and the diff. No prototype on
+this card. Reach: the things that read a drawing's `way` (the tag, the Pick
+button, Doodle's words for a pick, the waiting check); only the Board gallery
+holds technical ways, so that is the screen looked at.
+
+### Journeys
+
+1. **A person wants to see technical ways beside the product ways.** Steps:
+   Explorations, open "Board gallery", zoom into the column of ways. Happened:
+   the three product ways (tagged "Way A/B/C") and two technical ways (tagged
+   "Technical way A/B") stand in one column; the very long title of technical
+   way B wraps over rows without cutting or overlapping; the Pick button shows
+   on all five. No new console error, no failed request.
+   ![technical ways beside product ways](factory/runs/issue-621-gallery-ways.png)
+2. **A person wants to pick a technical way.** Steps: press "Pick this way" on
+   technical way B. Happened: technical way B shows "Picked", technical way A is
+   gone, the three product ways are still there with their Pick buttons; the
+   header still says a choice is open (right: the product ways wait); Doodle got
+   "I pick the technical way B: …" in the chat.
+   ![after picking a technical way](factory/runs/issue-621-picked-technical.png)
+3. **A person wants to pick a product way after that.** Steps: press "Pick this
+   way" on Way A. Happened: Way A and technical way B both show "Picked"; Ways B
+   and C are gone; no Pick button is left; Doodle got "I pick way A: …". The
+   pick of one set did not touch the other.
+   ![both sets picked](factory/runs/issue-621-picked-both.png)
+4. **A person wants to see what the card leaves alone (in reach, not in the
+   card).** The product ways of the gallery look and pick as before ("Way A" tag,
+   one set); the other cards of the gallery are unchanged. The catalogue test
+   (`i18n.test.ts`) passes: the new tag word exists in English, Italian and
+   German. Not compared with main side by side (no picture of main).
+
+### Feature check limited
+
+Needs a live AI (Doodle). The card's main promise is Doodle's behaviour, which
+the copy cannot run: no stand-in is declared. Not tried:
+
+- **Doodle opens technical ways unasked** on a feature whose result depends on
+  the how (an AI pipeline, a data model), and **opens none on a plain UI
+  feature.** Try it: start an exploration for each kind of idea and watch the
+  board after Doodle's first drawings.
+- **Doodle builds a small try per way in the exploration's copy, runs them on
+  the same input and draws the results side by side with numbers on top.** Try
+  it: say yes to the offer to try the ways; check that nothing in the live
+  product's data changes.
+- **A mix of ways tried as a new way**, and **the hand-off carrying the picked
+  way and its try result on the Tech line.**
+- The Italian and German tag was checked through the catalogue test only, not
+  on screen (the page's language is the browser's, and the copy's browser is
+  English).
+
+What was checked here instead: the board with technical ways and the two picks
+above in the browser, and the tests `drawing-ways`, `exploration-technical-ways`,
+`demo-board-gallery` and the dashboard's `i18n` (all pass).
+
+### Fixed while checking
+
+Nothing to fix: no small thing found.
+
+### Later
+
+- The nested button error in the console on every page ("`<button>` cannot be a
+  descendant of `<button>`", in the Sprocket dock: the face button inside the
+  "Ask anything" button) is not from this branch; it was there before.
