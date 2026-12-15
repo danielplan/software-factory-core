@@ -5,6 +5,8 @@
 
 import { useEffect, useState } from "react";
 
+import { Bug, Lightbulb, MessageSquareHeart } from "lucide-react";
+
 import type { SignalRow } from "@/api/client";
 import { SourceIcon } from "@/components/page-bits";
 
@@ -19,6 +21,8 @@ type Issue = {
   about: string;
   // A bug is clear enough to hand off; everything else is explored first.
   bug?: boolean;
+  // What kind of change it is; a bug is also what can be handed off.
+  type: "bug" | "wish" | "feedback";
   // The longer explanation, free text: the agent decides what to say and how.
   detail: string;
   signals: Signal[];
@@ -28,6 +32,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "The setup step is unclear",
+    type: "feedback",
     detail: "Teams reach step 2 of the setup and stop: the screen does not say what to click, so some leave before they see a prototype. Four sources agree: a user in a talk, the setup wizard's error log, a persona test and a backlog note. The persona test also skipped the checklist that is being considered. Decide what the first screen should say, then try the checklist with the persona that left.",
     about: "New teams get stuck on step 2 of the setup and do not know what to click. A checklist is being considered.",
     signals: [
@@ -40,6 +45,7 @@ const BASE: Issue[] = [
   {
     topic: "Board",
     title: "Cards are hard to find on the board",
+    type: "feedback",
     detail: "People scroll through every column to find one card, and the search is never used. A user said it took a minute, the usage shows 14 board visits and no search, and a persona gave up looking in Done. Explore search against a filter before building either.",
     about: "People scroll to find a card and nobody uses the search. Search or a filter is still open.",
     signals: [
@@ -51,6 +57,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "The setup wizard crashes on step 2",
+    type: "bug",
     detail: "The wizard shows an error and a blank page after step 2 when a team picks a second repository. Every team that adds two repositories hits it, so it blocks the first prototype for them. Clear enough to build: hand it off with the error and the persona test attached.",
     about: "The wizard stops with an error when a team picks a second repository.",
     bug: true,
@@ -62,6 +69,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "New teams do not see the example company",
+    type: "wish",
     detail: "Teams do not know there is a demo company to look at, so they start from an empty page. One user asked for a demo and the team already proposed showing Acme after sign-up. Explore where and when to show Acme, and whether a team can hide it later.",
     about: "Teams do not know there is a demo to look at. Showing Acme right after sign-up is proposed.",
     signals: [
@@ -72,6 +80,7 @@ const BASE: Issue[] = [
   {
     topic: "Builds",
     title: "Builds fail without saying why",
+    type: "bug",
     detail: "When a build stops, the card shows no reason, so the team has to dig for the cause. The error log shows a build stopped for a missing browser, and the team already agreed a one-line reason should show. Clear enough to build: show the reason on the card in one line.",
     about: "When a build stops, the card does not say what went wrong. A one-line reason is agreed.",
     bug: true,
@@ -116,6 +125,21 @@ const sourceOf = (one: Signal): SignalRow["source"] => {
   return one.where.startsWith("Usage") ? "usage" : "errors";
 };
 
+const TYPE_LOOK = {
+  bug: { icon: Bug, tone: "bg-type-bug/10 text-type-bug", label: "Bug" },
+  wish: { icon: Lightbulb, tone: "bg-type-request/10 text-type-request", label: "Wish" },
+  feedback: { icon: MessageSquareHeart, tone: "bg-type-feedback/10 text-type-feedback", label: "Feedback" },
+} as const;
+
+function TypeIcon({ type }: Readonly<{ type: Issue["type"] }>) {
+  const { icon: Glyph, tone, label } = TYPE_LOOK[type];
+  return (
+    <span title={label} role="img" aria-label={label} className={"grid size-[30px] place-items-center rounded-full " + tone}>
+      <Glyph aria-hidden strokeWidth={2} className="size-[15px]" />
+    </span>
+  );
+}
+
 function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
   const [open, setOpen] = useState(false);
   return (
@@ -129,11 +153,9 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
           }}
           className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
         >
-          <span className="mt-0.5 flex flex-none -space-x-2" title="Where it came from">
-            {[...new Set(issue.signals.map(sourceOf))].slice(0, 3).map((source) => (
-              <span key={source} className="rounded-full ring-2 ring-panel">
-                <SourceIcon source={source} size={28} />
-              </span>
+          <span className="mt-0.5 flex-none">
+            <TypeIcon type={issue.type} />
+          </span>
             ))}
           </span>
           <span className="min-w-0 flex-1">
