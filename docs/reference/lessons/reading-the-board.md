@@ -76,3 +76,14 @@
   computer holds shows neither its account nor Build here. Keep: test a
   control that depends on it with the builder on, and say so in the stand-in
   text (same card).
+- **A card is given its pull request only where the board reads it.** The
+  snapshot (`snapshot.ts`, `pullRequestOf`) finds the pull request for cards
+  in Doing and Review, so a card in To do had none, and the build prompt,
+  which lists the card's and the pull request's comments together
+  (`reviewTimeline`), missed what the owner wrote on the pull request when
+  they asked for a change. Keep: a card in To do that was built before (it
+  has a `review-ready` note) reads its pull request when it is open; one that
+  is not open stays out, or a merged one would move the card to Done instead
+  of building the change. Any prompt that shows the owner's words takes them
+  from `reviewTimeline`, never from the card's thread alone
+  ([card 607](../../../factory/runs/issue-607-owner-request-in-build-prompt.md)).
