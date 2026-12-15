@@ -136,6 +136,27 @@ export function heldInOf(body: string): string | null {
   }
 }
 
+// What a review-ready note says was not proven, written in its comment:
+// <!-- software-factory:not-proven <JSON list, URI-encoded> -->
+// (not-proven.ts).
+const NOT_PROVEN = /<!-- software-factory:not-proven (\S+) -->/;
+
+export function notProvenMark(lines: readonly string[]): string {
+  return `<!-- software-factory:not-proven ${encodeURIComponent(JSON.stringify(lines))} -->`;
+}
+
+export function notProvenOf(body: string): string[] {
+  const found = NOT_PROVEN.exec(body)?.[1];
+  try {
+    const read: unknown = found ? JSON.parse(decodeURIComponent(found)) : [];
+    return Array.isArray(read)
+      ? read.filter((one): one is string => typeof one === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 // A question in a shape the Factory page can answer: what the card is
 // about, where the factory is, the question in plain words, two to four
 // answers each with what it means in practice, and the factory's
@@ -208,7 +229,8 @@ export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
   return withoutAsk(
-    text.replace(UNTIL, "").replace(REASON, "").replace(HELD_IN, ""),
+    text.replace(UNTIL, "").replace(REASON, "").replace(HELD_IN, "")
+      .replace(NOT_PROVEN, ""),
   ).trimEnd();
 }
 
