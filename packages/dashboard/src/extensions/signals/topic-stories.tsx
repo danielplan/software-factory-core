@@ -3,8 +3,10 @@
 // up, to show how the page would look; ?state=empty|first-visit|busy|
 // long-values|service-failing|slow-load shows the other states.
 
-import { Activity, FlaskConical, MessageSquareQuote, StickyNote } from "lucide-react";
 import { useEffect, useState } from "react";
+
+import type { SignalRow } from "@/api/client";
+import { SourceIcon } from "@/components/page-bits";
 
 import { Icon } from "./sieve-bits";
 import { ThingGroup } from "./thing-group";
@@ -102,26 +104,22 @@ function build(state: string): Issue[] {
   return BASE;
 }
 
-const KIND_ICON = {
-  "User words": MessageSquareQuote,
-  "Team note": StickyNote,
-  "Test finding": FlaskConical,
-  "App event": Activity,
-} as const;
+// The page's own source icon for each kind of signal.
+const sourceOf = (one: Signal): SignalRow["source"] => {
+  if (one.kind === "User words") return "interview";
+  if (one.kind === "Team note") return "note";
+  if (one.kind === "Test finding") return "test";
+  return one.where.startsWith("Usage") ? "usage" : "errors";
+};
 
 function KindIcons({ issue }: Readonly<{ issue: Issue }>) {
-  const kinds = [...new Set(issue.signals.map((one) => one.kind))];
+  const seen = new Map(issue.signals.map((one) => [one.kind, one]));
   return (
-    <span className="flex items-center gap-1.5 text-label">
-      {kinds.map((kind) => {
-        const Glyph = KIND_ICON[kind];
-        return (
-          <span key={kind} title={kind} role="img" aria-label={kind}>
-            <Glyph aria-hidden strokeWidth={2} className="size-[14px]" />
-          </span>
-        );
-      })}
-      <span className="text-[12px]">{issue.signals.length}</span>
+    <span className="flex items-center gap-1">
+      {[...seen.values()].map((one) => (
+        <SourceIcon key={one.kind} source={sourceOf(one)} size={18} />
+      ))}
+      <span className="text-[12px] text-label">{issue.signals.length}</span>
     </span>
   );
 }
@@ -137,8 +135,12 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
           onClick={() => {
             setOpen(!open);
           }}
-          className="min-w-0 flex-1 cursor-pointer text-left"
+          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
         >
+          <span className="mt-0.5 flex-none">
+            <SourceIcon source={sourceOf(issue.signals[0])} size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2">
             <span className="text-[14.5px] font-medium">{issue.title}</span>
             <KindIcons issue={issue} />
@@ -149,6 +151,7 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
             )}
           </span>
           <span className="block text-[13px] text-muted-foreground">{issue.about}</span>
+          </span>
         </button>
         <button type="button" title="Explore" aria-label="Explore" className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-panel px-2.5 text-[12.5px] font-medium hover:bg-hover">
           <Icon name="explore" />
@@ -162,12 +165,15 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
       {open && (
         <div className="grid gap-1.5 border-t border-border px-4 py-3">
           {issue.signals.map((one) => (
-            <p key={one.words + one.where} className="m-0 text-[13px]">
-              “{one.words}”
-              <span className="block text-[12px] text-muted-foreground">
-                {one.kind} · {one.where}
-              </span>
-            </p>
+            <div key={one.words + one.where} className="flex items-start gap-2.5 text-[13px]">
+              <SourceIcon source={sourceOf(one)} size={22} />
+              <p className="m-0 min-w-0">
+                “{one.words}”
+                <span className="block text-[12px] text-muted-foreground">
+                  {one.kind} · {one.where}
+                </span>
+              </p>
+            </div>
           ))}
         </div>
       )}
