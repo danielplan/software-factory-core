@@ -52,3 +52,43 @@ null"; it now says it took too long. Nothing else worth changing.
 
 Later: a test through `Jobs` that a copy with a screen and no browser ends
 blocked needs a copy whose screen really starts.
+
+## Feature check
+
+Checked by a checker that did not build it. The change has no screen of its
+own: it is how the factory gets a browser for the feature check and what it
+does when there is none. So the check is of the code, its tests and the product
+around it; the real case (a computer without Chrome) was not tried.
+
+**Journeys**
+
+1. *The factory wants to give the check a browser on a computer with Chrome.*
+   `chromeInstalled`/`usableBrowser` tests: nothing is installed, the server
+   starts as before. Pass. Also this very check ran with a working browser.
+2. *…on a computer without Chrome.* Test: Playwright's Chromium is installed
+   once and the server starts with `--browser chromium`. `npx @playwright/mcp@0.0.85
+   install-browser chromium --dry-run` names the build and the cache folder it
+   would use. A real download was not run (this computer has Chrome).
+3. *…when the install fails.* Test: a `TestProblem` with the reason and the
+   command to run by hand. Pass.
+4. *A feature check whose copy has a screen and no browser.* Test: the turn is
+   not run, answers `blocked` with why, and says to move the card back to To do
+   when the browser works. A check whose copy has no screen is not blocked.
+   Pass (unit test; not through a full `Jobs` run, as the builder also notes).
+5. *The screens around it* (the dashboard in the copy's page): loads, no new
+   console errors from this change
+   ![the dashboard loads](factory/runs/issue-606-dashboard-loads.png).
+
+Also run: the two test files (22 pass), `npm run typecheck`, eslint on the
+three changed server files, `check:docs-follow`. The skill's source and its two
+copies are identical.
+
+Not checked: a real run on a computer without Chrome (install, then
+screenshots); an install that times out; Windows and Linux Chrome paths beyond
+the unit test.
+
+**Fixed while checking:** nothing needed.
+
+**Later:** the two lines removed from the `check-feature` skill ("Time follows
+the number of journeys", "Report what a person would notice") are not about
+this card; harmless, but they are a change nobody asked for.
