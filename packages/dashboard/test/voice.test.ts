@@ -244,6 +244,13 @@ test("what of an answer can be said, and how it sounds", () => {
     ),
     "I've put two products on the canvas\na shop\nNext",
   );
+  // A card Sprocket's answer ends with is seen, not said.
+  assert.equal(
+    spoken(
+      "Paused it.\n\n```did\nkind: paused\nnumber: 87\ndetail: Login\n```",
+    ),
+    "Paused it.",
+  );
 });
 
 test("what stops the coach's voice", () => {

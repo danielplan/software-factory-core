@@ -28,6 +28,7 @@ import { plugsGuide, type SupportPlug } from "./support-plug.ts";
 import type { Press } from "./support-buttons.ts";
 import type { SupportTools } from "./support-tools.ts";
 import { inLanguage } from "../language.ts";
+import { type Shown, withShown } from "./support-shown.ts";
 
 // It reads the project's files and its git history: what another branch
 // holds (a card's run, on the builder's branch), what changed and when. The
@@ -107,6 +108,8 @@ export class SupportTalk {
   private toolsUrl = "";
   private went: SupportView["went"] = null;
   private joined: SupportView["joined"] = null;
+  // What it did this turn that gets a card under its answer.
+  private shown: Shown[] = [];
   private readonly options: SupportOptions;
   readonly pictures: SupportPictures;
 
@@ -187,6 +190,9 @@ export class SupportTalk {
         this.options.onChange();
       },
       press: this.options.press,
+      shown: (shown) => {
+        this.shown.push(shown);
+      },
     };
   }
 
@@ -195,6 +201,7 @@ export class SupportTalk {
     if (this.talk.working) return;
     this.talk = this.fresh();
     this.joined = null;
+    this.shown = [];
     this.options.onChange();
   }
 
@@ -204,6 +211,11 @@ export class SupportTalk {
       cwd: this.options.project,
       onChange: this.options.onChange,
     });
+    talk.finish = (reply) => {
+      const cards = this.shown;
+      this.shown = [];
+      return withShown(reply, cards);
+    };
     if (this.toolsUrl) talk.serveToolsAt(this.toolsUrl);
     return talk;
   }

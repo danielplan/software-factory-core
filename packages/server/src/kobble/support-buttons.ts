@@ -10,6 +10,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z, type ZodRawShape } from "zod";
 
 import { toolAnswer } from "../mcp.ts";
+import type { Shown } from "./support-shown.ts";
 
 // Presses a route of the server's ("POST /api/work/pause") with a body, at
 // an address when the route reads one (/api/parts/web/restart); answers
@@ -35,6 +36,12 @@ export type Button = {
   did: (answer: unknown, args: Record<string, unknown>) => string;
   // Where the person is taken after, if anywhere.
   to?: string;
+  // The card shown under Sprocket's answer, when this is something worth
+  // one (support-shown.ts); looked up after the press worked.
+  shown?: (
+    answer: unknown,
+    args: Record<string, unknown>,
+  ) => Promise<Shown | null> | Shown | null;
 };
 
 export const ASK =
@@ -51,10 +58,14 @@ export function button<Shape extends ZodRawShape>(made: {
   asks: boolean;
   did: (answer: unknown, args: z.infer<z.ZodObject<Shape>>) => string;
   to?: string;
+  shown?: (
+    answer: unknown,
+    args: z.infer<z.ZodObject<Shape>>,
+  ) => Promise<Shown | null> | Shown | null;
 }): Button {
   const input = made.input ?? ({} as Shape);
   const typed = (args: Record<string, unknown>) => z.object(input).parse(args);
-  const { path } = made;
+  const { path, shown } = made;
   return {
     name: made.name,
     description: `${made.description}${made.asks ? ASK : TELL}`,
@@ -65,16 +76,18 @@ export function button<Shape extends ZodRawShape>(made: {
     asks: made.asks,
     did: (answer, args) => made.did(answer, typed(args)),
     ...(made.to ? { to: made.to } : {}),
+    ...(shown ? { shown: (answer, args) => shown(answer, typed(args)) } : {}),
   };
 }
 
 // The buttons, as Sprocket's tools: each presses its route, says what it
-// did, and takes the person where it says.
+// did, shows its card if it has one, and takes the person where it says.
 export function pressButtons(
   server: McpServer,
   buttons: Button[],
   press: Press,
   go: (to: string) => void,
+  show: (shown: Shown) => void = () => undefined,
 ): void {
   for (const one of buttons)
     server.registerTool(
@@ -88,6 +101,8 @@ export function pressButtons(
             one.path?.(args),
           );
           const said = one.did(answer, args);
+          const card = await one.shown?.(answer, args);
+          if (card) show(card);
           if (!one.to) return said;
           go(one.to);
           return `${said} They are now at ${one.to}.`;
