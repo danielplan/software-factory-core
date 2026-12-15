@@ -133,3 +133,59 @@ Looked again at what the change list added: `hand-off-toast.tsx` (one wording
 helper, one caller of each branch, the answer type matches the server's
 `LeftAlone`) and its words in three languages. Nothing worth changing; no
 code touched.
+
+## Feature check (round 2): Result
+
+Checked again in the running product (Kobble's demo server and page) by a
+checker that did not build it. The change list of round 1 is made. No screen
+makes a half-done hand-off, so I wrote the cards and `partCards` into the demo
+project's files; every step after that was clicked in the page. The AI service
+was not needed on these paths.
+
+### What was built
+
+An exploration whose remembered cards are all past Backlog reads as handed off
+when the page or list looks at it; "Hand off again" never rewrites or closes a
+card that is In progress, in Review or Done, and the toast says so.
+
+### How to try it
+
+Make an exploration with `partCards` (two cards) in the demo project, put the
+cards in To do, and open Explorations: it moves to "handed off". Or leave one
+card In progress and one in Backlog, press "Hand off again" on its page.
+
+### Journeys
+
+1. **A person moved all of an unfinished hand-off's cards to To do by hand.**
+   Steps: X-3 with cards #98 and #99 (both in To do, both marked "hand-off not
+   finished"), open Explorations. Happened: X-3 left "Being explored" and
+   counts under "handed off"; its page shows "Handed off as #98" and no Hand
+   off button; the unfinished mark is off both cards; `handoff.md` written. No
+   console errors on its page.
+   ![X-3 settled](factory/runs/issue-458-check-x3.png)
+2. **A hand-off that really stopped still offers Hand off again.** Steps: X-1
+   with #96 In progress and #97 in Backlog, open it. Happened: "The last
+   hand-off did not finish…" and "Hand off again" is there.
+3. **Hand off again with a card In progress.** Steps: press "Hand off again" on
+   X-1. Happened: #96 kept its text and lost the unfinished mark, #97 (not
+   wanted any more) was closed as replaced, X-1 became handed off with #96 as
+   its card, and the list showed the toast "Card #96 is already being built; it
+   was left as it is" (the change of round 1: before, it said "in To do"). The
+   request answered 200. Console: only the nested-button hydration error in
+   Sprocket's dock, not touched by this branch.
+   ![the toast](factory/runs/issue-458-check-toast2.png)
+
+Not clicked: the toast's wording "Handed off as card #N" (the page saw the
+exploration closed while open; by tests and round 1's screenshots of the
+place), Doodle's wording of what was left alone (needs the AI service), the
+"See the card" link (the toast closed before I could click it; not changed by
+this branch). `hand-off-on-board.test.ts`: 7 pass.
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+The `SprocketAsk` nested-button hydration error in the console is older than
+this card.
