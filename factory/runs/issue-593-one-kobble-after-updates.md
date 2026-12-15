@@ -59,3 +59,62 @@ user).
 ## Later
 
 - `jobs.ts` is one line over the lint limit on main (not from this card).
+
+## Result (feature check)
+
+Built: a supervisor process (the one started in the window) that starts
+Kobble as a worker over IPC and starts the next worker on a restart; the
+GitHub relay stopped as a whole process group; leftover relays and old
+Kobbles of the same folder and port cleared on start. No screens or words
+change (the card says "No new words"); the diff touches no dashboard file.
+
+How to try it: run `software-factory --port <p>` and look at `ps`: one
+supervisor with one worker child (and one relay per project once GitHub is
+on); Ctrl+C or closing the window ends all of them.
+
+### Journeys
+
+1. **A person starts Kobble in a window.** Steps: real `software-factory .
+   --port 20251 --no-open --local` in a fresh project with its own
+   `SOFTWARE_FACTORY_HOME`. Happened: `ps` showed exactly two processes, the
+   supervisor and a worker whose parent is the supervisor; the page answered
+   HTTP 200; the log held the two usual lines. No errors.
+2. **A person presses Ctrl+C / closes the window.** Steps: SIGINT, and
+   separately SIGTERM, to the supervisor. Happened: worker and supervisor
+   both gone within 4 s, port freed, nothing left in `ps`.
+3. **The supervisor is killed hard (SIGKILL).** Happened: the worker saw the
+   channel close, stopped and ended; no process and no listener left.
+4. **Three updates in a row.** Run by the tests, not live (a real update
+   needs a published release): `supervisor.test.ts` restarts three times and
+   finds one worker, a child of the supervisor, each time; a worker ending
+   without a restart message ends the supervisor with its code.
+5. **The relay stops completely.** By the tests: `relay-stop.test.ts` (a fake
+   `gh` that starts a helper, also one that ignores SIGINT: the group is gone,
+   the second after the 3 s kill) and `stale-relays.test.ts` /
+   `old-kobbles.test.ts` (a relay on a closed port, or with the system as
+   parent, is stopped; a live one, another repository's and the process's own
+   chain are left alone). All 12 tests pass.
+6. **In reach, not in the card: Kobble's page.** Opened the page against the
+   factory's server: Home loads with its board and sidebar, nothing changed.
+   ![the page after the change](factory/runs/issue-593-page-still-works.png)
+   Console shows a "<button> cannot be a descendant of <button>" hydration
+   warning in the Sprocket dock; it is in code this branch does not touch
+   (see Later).
+
+### Not checked
+
+- A real self-update (needs a published release) and a real `gh webhook
+  forward` relay (needs a signed-in `gh`): both covered by the tests only.
+  By hand once, as the card says: after two self-updates `ps` should show one
+  supervisor, one worker and one relay per project.
+- The run file's decision stands: after an update from an older Kobble, the
+  older chain in that window stays until the window ends.
+
+### Fixed while checking
+
+Nothing needed changing.
+
+### Later
+
+- The Sprocket dock puts a button inside a button (`SprocketAsk` with the
+  `Face` button), a React hydration warning on every page load.
