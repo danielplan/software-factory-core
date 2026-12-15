@@ -28,7 +28,6 @@ import {
 } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { copyName } from "./branches.ts";
-import { sessionEnvOf } from "./copy-env.ts";
 import { BuildLine, type Conversation } from "./build-line.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf } from "./build-runs.ts";
@@ -44,6 +43,7 @@ import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import { turnBrowser, withScreenshots } from "./copy-products.ts";
+import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
 import { markComment, type Note } from "./protocol.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
@@ -347,7 +347,8 @@ export class Jobs {
   ) {
     const copy = await at.build();
     const opened = await turnBrowser(this.options, copy.path, onActivity);
-    const browser = opened.browser;
+    const { available } = this.options;
+    const told = await withMissingSettings(prompt, copy.path, available);
     // Paused meanwhile: the session ends now, and the turn commits what it
     // left before the job stops.
     const stop = () =>
@@ -359,16 +360,16 @@ export class Jobs {
           copy,
           card,
           prompt: withGuides(
-            withScreenshots(prompt, copy.path, card.number, opened),
-            guidesFor(copy.path, this.options.available, "builder"),
+            withScreenshots(told, copy.path, card.number, opened),
+            guidesFor(copy.path, available, "builder"),
           ),
           onActivity,
           model: this.options.model?.(),
           timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
           host: this.options.codeHost,
           now: this.now(),
-          browser: browser ? browserMcp(browser.url) : null,
-          env: sessionEnvOf(copy.path, this.options.available),
+          browser: opened.browser ? browserMcp(opened.browser.url) : null,
+          env: builderEnvOf(copy.path, available),
           ...(line
             ? {
                 conversation: line.conversation,
@@ -379,7 +380,7 @@ export class Jobs {
         }),
       );
     } finally {
-      browser?.close();
+      opened.browser?.close();
     }
   }
 
