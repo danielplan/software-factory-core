@@ -17,7 +17,7 @@ import {
   spotsWithAnswers,
   watchSays,
 } from "./drawing-frame";
-import { PartChoices, Say } from "./drawing-part";
+import { PartChoices, PartPick, Say } from "./drawing-part";
 
 export function HtmlDrawing({
   html,
@@ -62,7 +62,7 @@ export function HtmlDrawing({
       // frame's height and listens for clicks on its spots (data-say), which
       // same-origin lets it do safely.
       sandbox="allow-same-origin"
-      srcDoc={frameDocument(html, tokens)}
+      srcDoc={frameDocument(html, tokens, say !== null)}
       onLoad={() => {
         setLoads((n) => n + 1);
       }}
@@ -74,8 +74,10 @@ export function HtmlDrawing({
 
 // The answers of the drawing's open spots, each under its name, to tap.
 export function SpotAnswers({ html }: Readonly<{ html: string }>) {
+  const pick = use(PartPick);
   const spots = spotsWithAnswers(html);
-  if (spots.length === 0) return null;
+  // A sketch that is only shown (a way waiting for its pick) has none to tap.
+  if (spots.length === 0 || !pick) return null;
   return (
     <div className="grid gap-1.5 pt-2">
       {spots.map((spot, at) => (

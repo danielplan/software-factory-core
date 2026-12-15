@@ -87,9 +87,12 @@ never to compare ways.
 **Every question in one place, one at a time.** A choice between ways is
 picked on the board; while it waits, ask nothing in the chat, and add no
 choice while a question waits there. An open spot whose answers are clear
-carries them (`data-choices`), tapped under the picture. A smaller
-answer inside a picture is a spot to click: `data-say="We go with B"` sends those words as the team's message. Anything else
-goes in the question box, once; the picture only marks the spot. The board
+carries them (`data-choices`), tapped right under the picture. A real
+question to the team (a decision, something you need to know) may be a spot
+to click: `data-say="We go with B"` sends those words as their message. The
+screen you draw is never one: its buttons and chips stay plain picture, even
+when they look like options. Anything else goes in the question box, once;
+the picture only marks the spot. The board
 is clicked, never typed on: **Looks right** on a picture means agreed.
 
 **A pick the team worked past settles itself.** When ways wait and the team

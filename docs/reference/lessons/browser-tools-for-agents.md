@@ -54,3 +54,12 @@
   behaves as before. Check the first feature check's log after a release:
   its first browser calls should not be refused for a missing input format
   ([card 441](../../../runs/issue-441-browser-tools-input-rules-in-the-prompt.md)).
+- **A piece of the page can be looked at without a server, but not through a
+  file.** The browser refuses `file:` addresses, and `browser_run_code_unsafe`
+  has neither `require` nor `import`, so a page written to the scratch folder
+  cannot be opened. Keep: print the piece's output with `node
+  --experimental-strip-types` (a sketch frame's document from `frameDocument`,
+  say), then put it into `about:blank` with `browser_evaluate` (an `iframe`
+  with `srcdoc`) and take the screenshot there. It shows the styles of one
+  part, never the board around it, so say so in the run
+  ([card 626](../../../factory/runs/issue-626-only-real-questions-are-clickable.md)).

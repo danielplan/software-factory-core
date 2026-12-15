@@ -19,7 +19,7 @@ const HAND_OFF_NEWS = [
   "pressed Hand off: run your readiness check on the plan first",
   "(every journey step covered in UI/UX and Tech, every Tech line names a real tool, no Expert point open),",
   "ask any gap in the chat,",
-  "and show what they'll get (the ask tool, ready, with the journeys) only when the plan passes;",
+  "and show what they'll get (the ask tool, ready: a few short lines and nothing else, each checked against the latest decisions) only when the plan passes;",
   "hand it off only on their yes to that",
 ].join(" ");
 

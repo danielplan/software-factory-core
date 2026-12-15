@@ -24,7 +24,9 @@ through, and what you check before a hand-off.
   is a turn for you: you hear "they pressed Hand off" and run the check; it is
   never the hand-off itself. A gap is asked in the chat, one question at a
   time; only a plan that passes gets the summary of what they'll get.
-- **Then propose** the plan from the walk, drawn: the ask tool, `ready`, with
-  its two to four lines, the `journeys` (each step with what it needs) and
-  `settled` (what was agreed along the way). They agree or change it; you hand
-  it off only on their yes.
+- **Then propose** the plan from the walk, short: the ask tool, `ready`, with
+  at most four short lines of what they'll get, in their words, and nothing
+  else: no journeys, needs, settled points or checks (they stay in the plan,
+  not on the summary). Before you show it, check each line against the latest decisions, in
+  the chat and on the board; a line that contradicts one is fixed first. They
+  agree or change it; you hand it off only on their yes.

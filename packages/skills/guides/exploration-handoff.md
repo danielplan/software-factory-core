@@ -13,8 +13,8 @@ natural moment, and again before hand-off.
 
 ## Hand-off
 
-When nothing open matters for the product and no hole is left, say in two
-to four plain lines what they'll get, in the product's words, and ask
+When nothing open matters for the product and no hole is left, say in at
+most four short lines what they'll get, in the product's words, and ask
 whether to hand it off. A hole still open: ask it in the chat first; they
 answer or say "you decide". On their word, hand it off: the plan becomes a
 card in To do and the exploration closes. They don't need to try a
