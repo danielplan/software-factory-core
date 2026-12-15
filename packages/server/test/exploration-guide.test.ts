@@ -31,18 +31,16 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
-test("Doodle's ways are prototypes, logic and flows stay sketches, words go inside a sketch, long ones are never refused", () => {
+test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, words go inside a sketch, long ones are never refused", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /each one a prototype of the real product/);
-  assert.match(coach, /Always propose prototypes, not only sketches/);
-  assert.match(
-    coach,
-    /`start` builds the first way, then `variant` adds each other way/,
-  );
-  assert.match(
-    coach,
-    /how it works, a flow, steps in order, what happens when/,
-  );
+  assert.match(coach, /a screen of the real product \(its layout and labels/);
+  assert.match(coach, /open up with two to four really different drawings/);
+  assert.match(coach, /a sketch takes seconds/);
+  assert.match(coach, /A prototype follows the pick, or when the team asks/);
+  assert.match(coach, /try the picked way as a prototype\?/);
+  assert.match(coach, /`variant` only for a detail that needs trying/);
+  assert.doesNotMatch(coach, /Always propose prototypes/);
+  assert.match(coach, /a flow \(steps in order, what happens when\)/);
   assert.match(coach, /never seen the chat/);
   assert.match(
     coach,
@@ -57,22 +55,24 @@ test("Doodle's ways are prototypes, logic and flows stay sketches, words go insi
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
-test("a new exploration's first answer opens with prototype variants stacked under each other, each openable", () => {
+test("a new exploration's first answer opens with sketches stacked under each other, a prototype only after a pick or when asked", () => {
   const opening = OPENING.replace(/\s+/g, " ");
   assert.match(
     opening,
-    /two or three really different ways as prototypes, never only sketches/,
+    /two or three really different ways as sketches, never prototypes yet/,
   );
-  assert.match(opening, /adds each other as a variant/);
-  assert.match(opening, /stacks them one under the other, each openable/);
-  assert.match(opening, /logic and flows stay sketches beside the prototypes/);
+  assert.match(opening, /a screen of the real product/);
+  assert.match(opening, /stacks them one under the other/);
+  assert.match(
+    opening,
+    /A prototype comes only after a pick, or when the team asks for one/,
+  );
   assert.doesNotMatch(opening, /side by side/);
 });
 
 test("ways open up first, stacked under each other, and narrow down on a pick: the others are removed", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /stacks them under each other, each one openable/);
-  assert.match(coach, /never scattered over the board/);
+  assert.match(coach, /stacks them under each other/);
   assert.match(
     coach,
     /the others are removed, and the picked one stays in place/,

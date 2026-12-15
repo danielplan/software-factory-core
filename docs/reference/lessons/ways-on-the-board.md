@@ -41,8 +41,21 @@
 - **Where new guide lines go when a page has no room.** The prototype guide is
   held to 480 words by its tests, the coach guide to the length it had;
   "ways are prototypes" went into the coach guide, with the caption lines
-  that were cut making the room. The first-turn prompt (`opening.ts`) is a
+  that were cut making the room (card 563 later made the ways sketches again,
+  see below). The first-turn prompt (`opening.ts`) is a
   second place that says how Doodle opens: change it with the guide, with its
   own test. A prototype a person placed by hand keeps its variants in a row
   (`placeOfCard`); only the board's own layout stacks them
   ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
+- **The way to open is a rule in four places, not one.** Card 563 made the
+  ways sketches first and a prototype only after a pick or on request
+  ([decision 0088](../../decisions/0088-doodle-explores-with-sketches-first.md)).
+  The rule lives in the coach guide, the first-turn prompt (`opening.ts`), the
+  `draw` description and the `prototype` description, and the guide's tests pin
+  the old phrases ("Always propose prototypes", "as prototypes, never only
+  sketches"): change all four together and the tests with them, or Doodle gets
+  two opposite orders. The coach guide could not grow (1,381 words), so the
+  new paragraph was made by shortening the "Show it, visually" one. The
+  card's text said "no new tests", but the old assertions had to be rewritten.
+  Not changed: `skills/kobble/SKILL.md` still tells an outside chat to try ways
+  "side by side as prototypes".

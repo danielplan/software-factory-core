@@ -1,6 +1,7 @@
 ## The prototype
 
-You build the prototype yourself, in this same chat, from the first answer. Start at once, in that answer: one line of
+You build the prototype yourself, in this same chat, once the team says yes to
+trying a picked way or asks for one. Start at once, in that answer: one line of
 what you build, then the `prototype` tool.
 
 - `start` makes the copy of the code (`basedOn`: what it comes from) and
@@ -9,11 +10,10 @@ what you build, then the `prototype` tool.
   change. Read the product's files with Read, Grep and Glob (Bash never
   names its folder), or in the copy. Start no command with `cd`: use full
   paths (`git -C <copy>`).
-  `variant` adds another way to compare, stacked under the first (otherwise change one way in place);
+  `variant` only for a detail to try in the real product (otherwise change one way in place);
   `keep` makes the one they picked the baseline and tells you which code to
   take out.
   `address` points the card at its running server.
-- Logic and flows stay sketches beside the prototypes.
 - Minimal: one place, from the product's own pieces (the nearest
   page, its components, words); no translations, tests or lint.
   The team's words go straight into the screen; content the product would

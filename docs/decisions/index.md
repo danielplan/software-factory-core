@@ -92,3 +92,4 @@ one choice each, with the options considered and the reasons.
 - [0085: Doodle finds the holes and asks, instead of filling them as Proposed](0085-doodle-finds-the-holes-and-asks.md)
 - [0086: One page per stage: Signals collects, Explorations shows open boards, Factory shows Planned](0086-one-page-per-stage.md)
 - [0087: The factory serves the page it started with, and the page waits for the new one](0087-the-factory-serves-the-page-it-started-with.md)
+- [0088: Doodle explores with sketches first; prototypes come after a pick or when asked](0088-doodle-explores-with-sketches-first.md)
