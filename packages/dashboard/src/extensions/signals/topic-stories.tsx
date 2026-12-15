@@ -35,8 +35,8 @@ const KIND_TONE: Record<Kind, string> = {
 const BASE: Topic[] = [
   {
     name: "Getting started",
-    goal: "A new team reaches its first prototype without help.",
-    round: "A test finding challenges the checklist idea: the persona skipped it.",
+    goal: "A new team gets to its first prototype without help.",
+    round: "a test challenges the checklist idea.",
     threads: [
       {
         title: "The setup step is unclear",
@@ -67,7 +67,7 @@ const BASE: Topic[] = [
   {
     name: "Board",
     goal: "Cards are easy to find and easy to understand.",
-    round: "Two new app events joined the thread about finding cards.",
+    round: "two app events joined.",
     threads: [
       {
         title: "Cards are hard to find",
@@ -245,15 +245,12 @@ function TopicCard({ topic, start }: Readonly<{ topic: Topic; start: boolean }>)
       </button>
       {open && (
         <div className="grid gap-2.5 border-t border-border px-4 py-3">
-          <p className="m-0 text-[13.5px]">
-            <span className="font-semibold">We want to change: </span>
+          <p className="m-0 text-[13.5px] text-muted-foreground">
             {topic.goal}
+            {topic.round && (
+              <span className="text-blue"> · New: {topic.round}</span>
+            )}
           </p>
-          {topic.round && (
-            <p className="m-0 rounded-[8px] bg-wash px-3 py-1.5 text-[12.5px] text-wash-foreground">
-              This round: {topic.round}
-            </p>
-          )}
           {topic.threads.map((thread) => (
             <ThreadView key={thread.title} thread={thread} />
           ))}
