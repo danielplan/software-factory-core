@@ -15,7 +15,7 @@ where it lays the ways out in a row. Changes the limits of
 [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md)
 and of the question box.
 
-Partly superseded by [0087: Doodle explores with sketches first](0087-doodle-explores-with-sketches-first.md)
+Partly superseded by [0088: Doodle explores with sketches first](0088-doodle-explores-with-sketches-first.md)
 where it makes the ways prototypes.
 
 ## Context and Problem Statement

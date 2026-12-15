@@ -49,7 +49,7 @@
   ([card 530](../../../runs/issue-530-sketches-no-fixed-word-limits.md)).
 - **The way to open is a rule in four places, not one.** Card 563 made the
   ways sketches first and a prototype only after a pick or on request
-  ([decision 0087](../../decisions/0087-doodle-explores-with-sketches-first.md)).
+  ([decision 0088](../../decisions/0088-doodle-explores-with-sketches-first.md)).
   The rule lives in the coach guide, the first-turn prompt (`opening.ts`), the
   `draw` description and the `prototype` description, and the guide's tests pin
   the old phrases ("Always propose prototypes", "as prototypes, never only

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { CORE_VERSION } from "@software-factory/core";
 
-import { cacheOf, pageBuild } from "../src/app/page-build.ts";
+import { announcingIn, cacheOf, PageFiles } from "../src/app/page-build.ts";
 import { stage } from "./stage.ts";
 
 // After a factory update the browser never keeps the old page: index.html
@@ -18,41 +18,112 @@ test("index.html is asked for again; the hashed files are kept for good", () => 
   assert.equal(cacheOf(page, join(page, "index.html")), "no-cache");
   assert.equal(cacheOf(page, join(page, "favicon.svg")), "no-cache");
   assert.match(cacheOf(page, join(page, "assets", "index-a1.js")), /immutable/);
-  assert.equal(pageBuild(null), null);
 });
 
+const OLD =
+  '<script type="module" crossorigin src="/assets/index-old1.js"></script>';
+const NEW =
+  '<script type="module" crossorigin src="/assets/index-new1.js"></script>';
+
+async function heard(base: string, wanted: string): Promise<string> {
+  const stop = new AbortController();
+  const events = await fetch(`${base}/api/events`, { signal: stop.signal });
+  const reader = events.body?.getReader();
+  assert.ok(reader);
+  let said = "";
+  while (!said.includes(wanted)) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    said += new TextDecoder().decode(value);
+  }
+  stop.abort();
+  return said;
+}
+
 test("the page is served with its cache rules, and the stream says its build", async () => {
-  const staged = await stage();
-  const page = join(staged.home, "page");
-  writeFileSync(
-    join(page, "index.html"),
-    '<script type="module" crossorigin src="/assets/index-new1.js"></script>',
+  const staged = await stage(
+    undefined,
+    {},
+    undefined,
+    [],
+    undefined,
+    false,
+    undefined,
+    {
+      "index.html": NEW,
+      "assets/index-new1.js": "new code",
+    },
   );
-  mkdirSync(join(page, "assets"));
-  writeFileSync(join(page, "assets", "index-new1.js"), "");
+  const page = join(staged.home, "page");
   try {
     const home = await fetch(`${staged.base}/explore/X-1`);
     assert.equal(home.headers.get("cache-control"), "no-cache");
     await home.text();
     const code = await fetch(`${staged.base}/assets/index-new1.js`);
     assert.match(code.headers.get("cache-control") ?? "", /immutable/);
-    await code.text();
-    assert.equal(pageBuild(page), "/assets/index-new1.js");
-
-    const stop = new AbortController();
-    const events = await fetch(`${staged.base}/api/events`, {
-      signal: stop.signal,
-    });
-    const reader = events.body?.getReader();
-    assert.ok(reader);
-    let said = "";
-    while (!said.includes("data: /assets/index-new1.js")) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      said += new TextDecoder().decode(value);
-    }
+    assert.equal(await code.text(), "new code");
+    assert.equal(new PageFiles(page).build(), "/assets/index-new1.js");
+    const said = await heard(staged.base, "data: /assets/index-new1.js");
     assert.match(said, /event: page\ndata: \/assets\/index-new1.js/);
-    stop.abort();
+  } finally {
+    staged.session.close();
+    staged.server.close();
+  }
+});
+
+// An update replaces the page's files before the factory starts again; the
+// factory that runs still serves, and announces, the page it started with,
+// so an open page never talks to an older server (issue #561).
+test("files replaced under a running server do not change the page it serves", async () => {
+  const staged = await stage(
+    undefined,
+    {},
+    undefined,
+    [],
+    undefined,
+    false,
+    undefined,
+    {
+      "index.html": OLD,
+      "assets/index-old1.js": "old code",
+    },
+  );
+  const page = join(staged.home, "page");
+  try {
+    writeFileSync(join(page, "index.html"), NEW);
+    rmSync(join(page, "assets", "index-old1.js"));
+    writeFileSync(join(page, "assets", "index-new1.js"), "new code");
+    const home = await fetch(`${staged.base}/explore/X-1`);
+    assert.equal(await home.text(), OLD);
+    const code = await fetch(`${staged.base}/assets/index-old1.js`);
+    assert.equal(await code.text(), "old code");
+    const said = await heard(staged.base, "data: /assets/index-old1.js");
+    assert.match(said, /data: \/assets\/index-old1.js/);
+    assert.doesNotMatch(said, /index-new1/);
+  } finally {
+    staged.session.close();
+    staged.server.close();
+  }
+});
+
+test("a page built after the server started is served once it is there", async () => {
+  const staged = await stage(
+    undefined,
+    {},
+    undefined,
+    [],
+    undefined,
+    false,
+    undefined,
+    {},
+  );
+  try {
+    const before = await fetch(`${staged.base}/`);
+    assert.equal(before.status, 503);
+    await before.text();
+    writeFileSync(join(staged.home, "page", "index.html"), NEW);
+    const after = await fetch(`${staged.base}/`);
+    assert.equal(await after.text(), NEW);
   } finally {
     staged.session.close();
     staged.server.close();
@@ -71,4 +142,48 @@ test("every answer of the API says which Kobble the server runs", async () => {
     staged.session.close();
     staged.server.close();
   }
+});
+
+test("every open page hears that the factory starts again, before it does", async () => {
+  const said: string[] = [];
+  const options = announcingIn(
+    {
+      restartFactory: (resume: string[]) => {
+        said.push(`restart ${resume.join(",")}`);
+        return Promise.resolve();
+      },
+    },
+    (event) => said.push(event),
+  );
+  await options.restartFactory(["web"]);
+  assert.deepEqual(said, ["event: updating\ndata: now\n\n", "restart web"]);
+  // No way to start again (the tests): nothing to announce.
+  assert.deepEqual(
+    announcingIn({}, () => {}),
+    {},
+  );
+});
+
+test("a factory with no built page still says so when the stream connects", async () => {
+  const staged = await stage(
+    undefined,
+    {},
+    undefined,
+    [],
+    undefined,
+    false,
+    undefined,
+    {},
+  );
+  try {
+    const said = await heard(staged.base, "event: page\ndata: \n\n");
+    assert.match(said, /event: page\ndata: \n\n/);
+  } finally {
+    staged.session.close();
+    staged.server.close();
+  }
+});
+
+test("a page that is not built has no build", () => {
+  assert.equal(new PageFiles("/no/such/page").build(), null);
 });

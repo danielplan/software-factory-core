@@ -24,3 +24,9 @@
   the limit fails the lint with one added line; the same goes for a
   function's complexity. Keep: when a screen's frame grows, move the part
   into a component of its own instead of adding to it.
+- **The tests run TypeScript with its types only stripped.** A class with a
+  parameter property (`constructor(readonly folder: string)`) fails with
+  `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`, in the tests and in the factory
+  itself. Keep: declare the field and assign it in the constructor; no
+  enums or namespaces either
+  ([card 561](../../../factory/runs/issue-561-update-page-and-server.md)).

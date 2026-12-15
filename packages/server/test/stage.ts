@@ -6,7 +6,7 @@ import type { TrackerSetup } from "../src/connect/tracker-setup.ts";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import {
   type Claude,
@@ -100,6 +100,8 @@ export async function stage(
   kobble = false,
   // The kits the factory knows; the stand-in web kit by default.
   kits: Kit[] = [web],
+  // The files of the built page, as they are when the server starts.
+  pageFiles: Record<string, string> = { "index.html": "<p>The factory</p>" },
 ) {
   // Named after this test run, so its end can tell what it left running
   // (scripts/test-setup.mjs).
@@ -114,7 +116,10 @@ export async function stage(
   const session = sessionOf(project, claude, addOns, trackers, kobble, kits);
   const page = join(home, "page");
   mkdirSync(page);
-  writeFileSync(join(page, "index.html"), "<p>The factory</p>");
+  for (const [file, text] of Object.entries(pageFiles)) {
+    mkdirSync(dirname(join(page, file)), { recursive: true });
+    writeFileSync(join(page, file), text);
+  }
   // Port 0: the system picks a free one.
   const { server, changed, activity } = startServer({
     session,

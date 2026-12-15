@@ -76,3 +76,10 @@
   caller needs the core at all: a check that only the server uses can live
   in the server, using what the core already exports
   ([card 442](../../../factory/runs/issue-442-copy-settings.md)).
+- **A guide already over its word limit may not grow, and its tests pin
+  sentences.** Doodle's guide (`exploration-coach.md`) is past 1,200 words, so
+  two lines about `data-say` needed words cut elsewhere; a first cut removed
+  sentences `exploration-guide.test.ts` pins. Keep: look for the sentences a
+  test pins before cutting, and cut asides the tool's description already says
+  or that repeat a line elsewhere in the guide
+  ([card 562](../../../factory/runs/issue-562-sketches-can-be-clicked.md)).
