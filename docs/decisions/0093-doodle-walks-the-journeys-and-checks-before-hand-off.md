@@ -52,9 +52,12 @@ is only what carries the click to Doodle (below) and draws the summary.
   summary hands it off (Doodle's `hand_off`, as it already did). The owner
   asked for this after seeing that a prompt alone could not reach a button that
   never called Doodle.
-- **The summary is drawn.** The `ready` card may carry the journeys (each step
-  with what it needs) and what was settled, shown as numbered steps in the
-  chat, besides its two to four lines.
+- **The summary is short.** The `ready` card holds at most four short lines of
+  what they get, and Doodle checks it against the latest decisions before
+  showing it. At first it also drew the journeys (each step with what it
+  needs) and every settled point; that was too long to read before pressing
+  Hand off, and once contradicted a decision. Journeys, needs, settled points
+  and checks stay in the plan now, for the builder and Doodle.
 - The new guide stays short (a test holds it under 400 words).
 
 ## Consequences

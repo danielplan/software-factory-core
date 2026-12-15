@@ -29,29 +29,13 @@ export const ASK_LIMITS = { chips: { min: 2, max: 3 } };
 // What you'll get (ready): 2 to 4 lines, in the product's own words.
 export const READY_LINES = { min: 2, max: 4 };
 
-// The journeys drawn on the ready card: how many, and how many steps each.
-export const READY_JOURNEYS = { journeys: 4, steps: 8, settled: 6 };
-
-export type ReadyJourney = {
-  name: string;
-  steps: { step: string; needs?: string }[];
-};
-
-// The ready card as kept under Doodle's message: the lines Doodle gave, and
-// the journeys and settled points drawn beside them. Refused with why while
-// a choice is open on the board, or when the lines do not fit.
-export function readyOf(
-  lines: string[],
-  board: Board,
-  drawn: { journeys?: ReadyJourney[]; settled?: string[] } = {},
-): Ask {
+// The ready card as kept under Doodle's message: only the lines Doodle gave.
+// Refused with why while a choice is open on the board, or when the lines do
+// not fit.
+export function readyOf(lines: string[], board: Board): Ask {
   const given = lines.map((one) => one.trim()).filter(Boolean);
   const { min, max } = READY_LINES;
   const open = openChoice(board);
-  const journeys = (drawn.journeys ?? []).map(journeyOf);
-  const settled = (drawn.settled ?? [])
-    .map((one) => one.trim())
-    .filter(Boolean);
   refuseAny({
     ...(open
       ? {
@@ -61,48 +45,12 @@ export function readyOf(
     ...(given.length < min || given.length > max
       ? { lines: `give ${String(min)} to ${String(max)} lines` }
       : {}),
-    ...drawnRefused(journeys, settled),
   });
   return {
     id: `ask-${randomUUID().slice(0, 8)}`,
     kind: "ready",
     lines: given,
-    ...(journeys.length > 0 ? { journeys } : {}),
-    ...(settled.length > 0 ? { settled } : {}),
   };
-}
-
-function journeyOf(journey: ReadyJourney): ReadyJourney {
-  return {
-    name: journey.name.trim(),
-    steps: journey.steps
-      .map((one) => {
-        const needs = one.needs?.trim();
-        return { step: one.step.trim(), ...(needs ? { needs } : {}) };
-      })
-      .filter((one) => one.step),
-  };
-}
-
-// Why the drawing does not fit: too many journeys or settled points, a
-// journey with no name or no steps, too many steps.
-function drawnRefused(
-  journeys: ReadyJourney[],
-  settled: string[],
-): Record<string, string> {
-  const limits = READY_JOURNEYS;
-  const refused: Record<string, string> = {};
-  if (journeys.length > limits.journeys)
-    refused["journeys"] = `give at most ${String(limits.journeys)} journeys`;
-  if (journeys.some((one) => !one.name))
-    refused["name"] = "each journey needs its name";
-  if (journeys.some((one) => one.steps.length === 0))
-    refused["steps"] = "each journey needs its steps";
-  else if (journeys.some((one) => one.steps.length > limits.steps))
-    refused["steps"] = `at most ${String(limits.steps)} steps a journey`;
-  if (settled.length > limits.settled)
-    refused["settled"] = `at most ${String(limits.settled)} settled points`;
-  return refused;
 }
 
 // What Doodle gives the `ask` tool.
@@ -113,19 +61,13 @@ export type Asked = {
   chips?: Chip[];
   several?: boolean;
   lines?: string[];
-  journeys?: ReadyJourney[];
-  settled?: string[];
 };
 
 // The question as kept under Doodle's message, from what it gave; refused
 // with why when it does not fit (too few or too many answers).
 // `ready` is readyOf's, which needs the board.
 export function askOf(asked: Asked, board: Board): Ask {
-  if (asked.kind === "ready")
-    return readyOf(asked.lines ?? [], board, {
-      ...(asked.journeys ? { journeys: asked.journeys } : {}),
-      ...(asked.settled ? { settled: asked.settled } : {}),
-    });
+  if (asked.kind === "ready") return readyOf(asked.lines ?? [], board);
   const id = `ask-${randomUUID().slice(0, 8)}`;
   const question = asked.question?.trim() ?? "";
   const chips = (asked.chips ?? []).map((chip) => ({
