@@ -19,6 +19,11 @@ allows, so you never spend a turn on a command it refuses.
 - Commit in your copy as you go (`git add`, `git commit`): the build line
   expects it, the git hooks run, and the owner reviews every commit in the
   pull request.
+- Never start a command with a folder change (`cd <folder> && …`). The
+  auto-mode check that reviews each command sees it without the `cd`, and the
+  shell has moved since, so it cannot say what would run and blocks it. Run
+  from the folder the session starts in, or give full paths (`git -C <folder>`,
+  `npm --prefix <folder>`). The same goes for the feature check.
 - Change files with the editing tools, never with `sed -i`, `perl -i` or a
   shell append (`>>`): the computer is a Mac, whose `sed` differs from
   Linux's, an append to a page can be refused, and a tool that edits in

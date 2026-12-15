@@ -231,3 +231,15 @@ test("Doodle thinks the chosen way through against other data and situations, an
   assert.match(spec, /goes back to the chat as questions/);
   assert.doesNotMatch(spec, /Start each such line with _Proposed:_/);
 });
+
+// Card #465: a command the permissions refuse for naming the product's folder,
+// and a command that starts with a folder change, cost Doodle a step.
+
+test("the prototype page has Doodle read the product with its reading tools or in the copy, and start no command with a folder change", () => {
+  const prototype = guide("exploration-prototype.md").replace(/\s+/g, " ");
+  assert.match(
+    prototype,
+    /Read the product's files with Read, Grep and Glob \(Bash never names its folder\), or in the copy/,
+  );
+  assert.match(prototype, /Start no command with `cd`: use full paths/);
+});
