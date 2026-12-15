@@ -1,11 +1,11 @@
 // The plan card of an exploration: the kobold writes it while the team
-// talks (its `plan` tool), one part of the plan
-// at a time (product, UI/UX, tech, testing), each line agreed by the team,
-// left to Doodle by them ("you decide", with why), or Doodle's own idea,
-// which holds back any hand-off until the team has answered it. What is
-// still missing is its agenda: the kobold reads it with the board every turn. The team agrees to a proposed line or questions any
-// line on the page. At hand-off the card is the spec (cardSpec), as the
-// kobold wrote it.
+// talks (its `plan` tool), one part of the plan at a time (product, UI/UX,
+// tech, testing), each line agreed by the team, left to Doodle by them
+// ("you decide", with why), or Doodle's own idea, which holds back any
+// hand-off until the team has answered it. What is still missing is its
+// agenda: the kobold reads it with the board every turn. The team agrees to
+// a proposed line or questions any line on the page. At hand-off the card is
+// the spec (cardSpec), as the kobold wrote it.
 
 import {
   ASKED_AREAS,
