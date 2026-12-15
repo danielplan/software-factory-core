@@ -82,3 +82,7 @@ Nothing.
 - The browser console on every page shows two React errors: a `<button>`
   nested in a `<button>` in the Sprocket bar ("Ask anything" holding "Meet
   Sprocket and the team"). Not part of this card; seen on main too.
+
+## Knowledge base
+
+Added the lesson page `docs/reference/lessons/interviews-and-whisper.md` (Whisper's self-feeding repeats and `-mc 0`, the guide's wider reading, the tests never running the real model) and listed it in the lessons index.
