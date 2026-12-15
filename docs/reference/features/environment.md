@@ -21,8 +21,20 @@ keeps it.
 | Shop, Orders    | Real products: the kit's starter laid under the files the demo has of its own (`product.json`, the Shop's theme with quoted fonts, the world). |
 | Board           | On this computer: Backlog (4), To do (2), Building (2), Review (2), Done (3).                                                                  |
 | Signals         | From every source: app, usage, errors, test, feedback and the board's Backlog.                                                                 |
-| Explorations    | Exploring and done (a drawing and a prototype on X-4), personas, persona tests, runs.                                                          |
+| Explorations    | Exploring and done (a drawing and a prototype on X-4), the **Board gallery** (X-6, below), personas, persona tests, runs.                      |
 | Prototype setup | `prototype-start.mjs`: the Shop's live prototype on a free port.                                                                               |
+
+The **Board gallery** (`explorations/X-6`) is one exploration holding every
+kind of board card in its hard states, so a check can see them all at once and
+reach them without making data: a choice with a trade-off table (long option
+names and lines, Expert notes, Recommended, a picked option), a plain list
+choice, choices answered as several, scope, order and amount, a sketch with
+open spots and tappable answers, stacked ways, a prototype card, a Mermaid
+diagram, and a long plan. A change to board cards or to what they may hold is
+checked on it, on main and in the copy, and a new kind of card or a new limit
+adds its hard case to it (`packages/server/test/demo-board-gallery.test.ts`
+keeps it whole). A card's feature check does this through "What else it
+reaches" ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
 
 `npm run acme` starts Kobble on it (a fresh project made from it, next to the
 copy; the builder is off, so nothing builds its made-up cards unless the owner

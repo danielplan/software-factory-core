@@ -83,3 +83,9 @@
   test pins before cutting, and cut asides the tool's description already says
   or that repeat a line elsewhere in the guide
   ([card 562](../../../factory/runs/issue-562-sketches-can-be-clicked.md)).
+- **A skill page near its limit gets a page of its own for the new part.**
+  `implement` and `check-feature` sat at 1,196 to 1,199 words, so the detail
+  went to `implement/reach.md` and `check-feature/journeys.md`, and the skill
+  itself kept one short step that links it
+  ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
+  A line over 300 characters in a skill is refused too: one sentence a line.

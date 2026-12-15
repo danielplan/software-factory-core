@@ -10,6 +10,38 @@ reload in the middle, and the screens around it (the list it adds to, the
 page that links to it, the step after it). A small card has three; a large
 one up to six. Say them in one line each before you start.
 
+## What else it reaches
+
+A card is checked where it says it changes, and also where it can change
+without saying so. Do this after reading the run file and the diff, before the
+journeys above are final.
+
+- **Find the screens in reach.** Start from "Reach" in the run file, then check
+  it against the diff: data whose limits loosened (longer words, more items, a
+  new state) shows on every screen that prints it; a shared component or style
+  shows on every screen that uses it. Search the code for the field or the
+  component, as the builder should have. A screen the builder missed is a
+  finding too. "Reach: nothing beyond the card" with a diff that says
+  otherwise is the same.
+- **One journey for each screen in reach that the card does not name**, in the
+  same shape as the others ("a person wants to see the basket with a long
+  product name"). Start where a person would, with data that meets the hard
+  case: long words, many items, the new state. When the product's demo data
+  holds such cases (a gallery, a long record), use it rather than making data.
+- **Main against the copy, side by side**, for a shared screen: the same
+  screen, the same data and the same width, then look at both pictures
+  together. Main's picture is the builder's `issue-<card>-before-<screen>.png`
+  in the run's folder, or main's address when your prompt names one. When
+  neither exists, say in the Result that it was not compared with main, and
+  judge the copy by the card and the diff.
+- **Judge, do not diff pixels.** What would a person notice: text cut off or
+  wrapping oddly, a column pushed out, an overlap, a state that looks broken,
+  something moved, missing or doubled. A shifted pixel is not a finding.
+- **Anything that changed without the card meaning it is a finding:** fix it in
+  place when it is small (a few lines, in what the branch changed), otherwise
+  send it back in the change list. The Result says which screens were looked at
+  and which were not.
+
 ## Walking them
 
 - Start where a person would start, not from a direct link.
@@ -69,3 +101,7 @@ One entry per journey you walked:
 Each has its steps, what happened (with what you saw in the console and the
 network), and a screenshot of its end, and of any problem. Problems found are
 listed with steps to reproduce and a screenshot, as in a change list.
+
+A journey for a screen in reach that the card does not name says so ("in
+reach, not in the card"), names the screenshots of main and of the copy side
+by side, and says what differs and whether the card meant it.
