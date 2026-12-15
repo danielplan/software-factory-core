@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { spanWords } from "./span-words";
+import { pressHandOff } from "./top-bar-press";
 import { useHandOffWords } from "./unfinished-hand-off";
 
 // Sprocket and Doodle side by side: Doodle joined Sprocket's window.
@@ -46,7 +47,7 @@ export function HandOffRow({
   const t = useTranslation().t;
   const { card, board } = page;
   const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off" || page.handingOff;
+  const busy = pending === "hand-off-check" || page.handingOff;
   const words = useHandOffWords(page.exploration, "");
   return (
     <div className="grid flex-none gap-2 border-t border-line-soft bg-card px-4 py-3">
@@ -66,7 +67,7 @@ export function HandOffRow({
           busy={busy}
           disabled={missing !== null || pending !== null || busy}
           onClick={() => {
-            press("hand-off", {});
+            pressHandOff(press, t);
           }}
         >
           <Send aria-hidden />

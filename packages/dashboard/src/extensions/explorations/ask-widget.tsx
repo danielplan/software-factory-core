@@ -23,6 +23,8 @@ import { Choices } from "@/components/ai-elements/choices";
 import { heardChoices, heardYes } from "@/lib/voice/heard-choice";
 
 import { type Ask, foldedWords, pickedWords } from "./ask-words";
+import { readyJourneyWords } from "./ready-drawn";
+import { ReadyJourneys } from "./ready-journeys";
 import { useHeardInCall } from "./talk-call";
 
 type Answers = Extract<Ask, { kind: "answers" }>;
@@ -129,12 +131,14 @@ function ReadyAsk({
   const t = useTranslation().t;
   const heard = useHeardInCall();
   const { sending, problem, answer } = useAnswer(id, ask);
+  const drawn = readyJourneyWords(ask);
   return (
     <Confirmation>
       <ConfirmationTitle
         label={t("chat.ask.whatYouGet")}
         title={<ResultLines lines={ask.lines} />}
       />
+      {drawn && <ReadyJourneys drawn={drawn} />}
       <ConfirmationActions>
         <ConfirmationAction
           kind="send"

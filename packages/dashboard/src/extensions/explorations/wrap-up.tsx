@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
 import { SpecView } from "./spec-view";
-import { TopBarPress } from "./top-bar-press";
+import { pressHandOff, TopBarPress } from "./top-bar-press";
 
 type Wrap = NonNullable<ExplorationPage["talk"]["messages"][number]["wrap"]>;
 
@@ -50,7 +50,7 @@ export function WrapUp({
             disabled={missing !== null || top.pending !== null}
             title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {
-              top.press("hand-off", {});
+              pressHandOff(top.press, t);
             }}
           >
             {t("explore.wrap.build")}

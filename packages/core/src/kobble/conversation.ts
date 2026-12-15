@@ -199,6 +199,18 @@ const askChipSchema = z.object({
   line: z.string().max(ASK_LIMITS.line).optional(),
   icon: z.enum(ASK_ICONS).optional(),
 });
+const readyJourneySchema = z.object({
+  name: z.string().min(1),
+  steps: z
+    .array(
+      z.object({
+        step: z.string().min(1),
+        needs: z.string().min(1).optional(),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
 export const askSchema = z.discriminatedUnion("kind", [
   z.object({
     id: z.string(),
@@ -230,6 +242,10 @@ export const askSchema = z.discriminatedUnion("kind", [
     id: z.string(),
     kind: z.literal("ready"),
     lines: z.array(z.string().min(1)).min(2).max(4),
+    // Drawn beside the lines (after the readiness check): the journeys with
+    // what each step needs, and what was settled along the way.
+    journeys: z.array(readyJourneySchema).max(4).optional(),
+    settled: z.array(z.string().min(1)).max(6).optional(),
     answered: z
       .object({ picked: z.array(z.string()) })
       .or(z.object({ own: z.literal(true) }))
