@@ -194,6 +194,7 @@ export const explorationPageSchema = z.object({
       z.object({ key: z.string(), name: z.string(), about: z.string() }),
     ),
     current: z.string().nullable(),
+    switches: z.number(),
   }),
   tests: z.record(z.string(), testResultSchema.nullable()),
   talk: talkSchema,
