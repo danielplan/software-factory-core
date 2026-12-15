@@ -114,6 +114,23 @@ test("the gallery has stacked ways: several drawings, each its own way", () => {
   assert.ok(new Set(ways).size >= 3, "three ways side by side");
 });
 
+test("the gallery has technical ways beside the ways a person sees: their own set, one with a very long title", () => {
+  const technical = drawings().filter((drawing) => drawing.technical);
+  assert.ok(technical.length >= 2, "two technical ways side by side");
+  assert.ok(
+    technical.every((drawing) => drawing.way),
+    "each with its way",
+  );
+  assert.ok(
+    technical.some((drawing) => drawing.title.length > 80),
+    "a long title",
+  );
+  assert.ok(
+    drawings().some((drawing) => drawing.way && !drawing.technical),
+    "product ways stay beside them",
+  );
+});
+
 test("the gallery has a prototype card, a Mermaid diagram and a long plan", () => {
   assert.ok(gallery);
   const kinds = new Set(things().map((thing) => thing.kind));

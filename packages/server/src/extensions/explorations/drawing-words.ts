@@ -12,7 +12,7 @@ export function drawingLine(head: string, thing: DrawingThing): string {
   const said = thing.reaction ? ` The team said: ${thing.reaction}.` : "";
   const way = wayWords(thing);
   if (way)
-    return `${head}: ${thing.title} (way ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}`;
+    return `${head}: ${thing.title} (${thing.technical ? "technical way" : "way"} ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}`;
   return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
 }
 
