@@ -285,18 +285,19 @@ A product may name a folder of situations as its `world` in `product.json`
 (`software-factory check` runs it).
 
 Each exploration's prototypes share one world, kept as `world.json` beside
-the exploration. It starts from the first situation, or from a persona's
-when a test or a prototype opened for it starts it, with every time moved
-to now. It is versioned: a change made on an older version is refused. The
-prototypes' start command gets `FACTORY_WORLD_URL`, where they `GET` the
-world and `POST` changes, so tabs and devices share it live. Doodle can look
-at the world and change it (`look_at_world`, `world_rows`, `change_world`,
-`use_situation`). The team switches it in one click: the prototype's frame
-on the board has a **Situation** row with the product's situations by name
-(an ordinary day, a first visit, a busy week), shown when a product names
-more than one (`situations` on the exploration page, `POST
-/api/kobble/explorations/situation`). The prototypes ask for the world
-every few seconds, so every open one shows the new data soon. No world, no switch ([situations](prototype-start-over.md)).
+the exploration. It starts from the first situation, or a persona's, with
+every time moved to now. It is versioned: a change made on an older version
+is refused, and the version only counts up, even when the world starts again.
+The prototypes get `FACTORY_WORLD_URL`, where they `GET` the world and `POST`
+changes, so devices share it live. Doodle can look at the world and
+change it (`look_at_world`, `world_rows`, `change_world`, `use_situation`).
+The team switches it in one click: the frame on the board has a **Situation**
+row with the situations by name, shown when a product names more than one
+(`situations` on the exploration page, `POST
+/api/kobble/explorations/situation`). A switch replaces everything, Doodle's
+rows too, and the board loads every open prototype frame again
+(`situations.switches` grows); the prototypes ask for the world every few
+seconds, for other devices' changes. No world, no switch ([situations](prototype-start-over.md)).
 
 ## Rules that must hold
 

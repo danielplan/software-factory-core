@@ -3,6 +3,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import type { World } from "@software-factory/core";
+
 import type { ExplorationPage } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
 import { worldFactory } from "./world-factory.ts";
@@ -67,7 +69,12 @@ test("a product that uses no situations shows no switch, and Doodle is told so",
     const page = (await (
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
-    assert.deepEqual(page.situations, { kind: null, names: [], current: null });
+    assert.deepEqual(page.situations, {
+      kind: null,
+      names: [],
+      current: null,
+      switches: 0,
+    });
     await sayAndWait(factory, 1);
     const prompt = factory.seen[0]?.prompt ?? "";
     assert.match(prompt, /Situations: this product has none/);
@@ -102,6 +109,7 @@ test("a product with a world is told so, and a product with situations of its ow
         { key: "first-visit", name: "A first visit", about: "" },
       ],
       current: "ordinary-day",
+      switches: 0,
     });
     assert.match(
       factory.seen.at(-1)?.prompt ?? "",
@@ -161,6 +169,62 @@ test("switching a situation starts the prototype again through its reset command
     });
     assert.equal(refused.status, 409);
     assert.equal((await run())?.situation, "first-visit");
+  } finally {
+    factory.close();
+  }
+});
+
+test("switching the situation twice on an unchanged world: the version rises each time, a prototype that polls gets the other data, and the board is told to load its frames again", async () => {
+  const factory = await worldFactory();
+  try {
+    const poll = async () =>
+      (await (await factory.world("X-1")).json()) as World;
+    const page = async () =>
+      (
+        (await (
+          await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+        ).json()) as ExplorationPage
+      ).situations;
+    const pick = (situation: string) =>
+      factory.post("/api/kobble/explorations/situation", {
+        id: "X-1",
+        situation,
+      });
+    const ids = (world: World) =>
+      (world.tables.basket_lines ?? []).map((row) => row.id);
+    const first = await poll();
+    assert.equal(first.version, 1);
+    assert.equal((await page()).switches, 0);
+    // A row Doodle added: the switch starts fresh, so it goes.
+    await factory.world("X-1", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        version: 1,
+        changes: [{ table: "basket_lines", op: "remove", row: { id: "b-1" } }],
+      }),
+    });
+    assert.equal((await pick("first-visit")).status, 200);
+    const other = await poll();
+    assert.equal(other.situation, "first-visit");
+    assert.equal(other.version, 3);
+    assert.notDeepEqual(ids(other), ids(first));
+    assert.equal((await page()).switches, 1);
+    // Back to the same situation twice: a new version each time, the data
+    // as the situation made it.
+    assert.equal((await pick("first-visit")).status, 200);
+    const again = await poll();
+    assert.equal(again.version, 4);
+    assert.deepEqual(ids(again), ids(other));
+    assert.equal((await page()).switches, 2);
+    assert.equal((await pick("everyday")).status, 200);
+    const back = await poll();
+    assert.equal(back.version, 5);
+    assert.deepEqual(ids(back), ids(first));
+    // A refused switch changes nothing.
+    assert.equal((await pick("holidays")).status, 409);
+    assert.equal((await poll()).version, 5);
+    assert.equal((await page()).switches, 3);
   } finally {
     factory.close();
   }

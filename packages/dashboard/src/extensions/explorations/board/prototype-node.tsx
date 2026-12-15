@@ -31,6 +31,7 @@ import { type Lane, laneOf } from "./lane";
 import type { Made } from "./history-rows";
 import { laneSize, laneWidth } from "./lane-size";
 import { ScreenContext } from "./screen-kind";
+import { SwitchContext } from "./switch-reload";
 import { LaneLines, LiveTip, type Tip } from "./lane-boxes";
 import { Earlier, FrozenBox } from "./idea-boxes";
 import { RunState } from "./prototype-run-state";
@@ -92,7 +93,9 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       }
     >
       <ScreenContext value={thing.screen}>
-        <LaneArea lane={lane} tip={tip} acts={acts} />
+        <SwitchContext value={page.situations.switches}>
+          <LaneArea lane={lane} tip={tip} acts={acts} />
+        </SwitchContext>
       </ScreenContext>
       <Situations
         situations={page.situations}

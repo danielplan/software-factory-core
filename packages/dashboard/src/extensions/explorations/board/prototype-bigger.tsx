@@ -27,6 +27,7 @@ import { ScreenActions } from "./prototype-actions";
 import { PrototypePanel } from "./prototype-stage";
 import { Segment } from "./prototype-switches";
 import { BEZEL, FRAMES, frameClass, type ScreenKind } from "./screen-kind";
+import { useFrameKey } from "./switch-reload";
 
 const ICONS = {
   phone: Smartphone,
@@ -149,6 +150,7 @@ type Shown = Readonly<{
 
 // A page in a plain browser window: a thin top bar, the page below it.
 function BrowserWindow({ url, title, size, room }: Shown) {
+  const reload = useFrameKey();
   const fit = browserFit(SIZE_WIDTH[size], room);
   if (fit.scale === 0) return null;
   return (
@@ -170,6 +172,7 @@ function BrowserWindow({ url, title, size, room }: Shown) {
         style={{ height: fit.shown.height - BROWSER_BAR }}
       >
         <iframe
+          key={reload}
           title={title}
           src={url}
           className="origin-top-left border-0 bg-card"
@@ -184,6 +187,7 @@ function BrowserWindow({ url, title, size, room }: Shown) {
 // as a whole when the panel is not big enough, so the app keeps its layout
 // (never a shorter phone, which hid what is at the bottom).
 function DeviceFrame({ url, title, size, room }: Shown) {
+  const reload = useFrameKey();
   const page = {
     width: SIZE_WIDTH[size],
     height: DEVICE_HEIGHT[size] ?? FRAMES.phone.page.height,
@@ -199,6 +203,7 @@ function DeviceFrame({ url, title, size, room }: Shown) {
       style={fit.shown}
     >
       <iframe
+        key={reload}
         title={title}
         src={url}
         className="origin-top-left border-0 bg-card"
