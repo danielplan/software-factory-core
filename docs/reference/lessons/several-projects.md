@@ -40,3 +40,17 @@ the traps met building it ([card 572](../../../factory/runs/issue-572-multi-proj
   was not found (it may have been the demo ending). Whoever touches
   `ProjectsHost` tries "add a folder, wait a minute, open the picker", and
   checks that a project that fails or exits never takes the hub down.
+- **The hub's buttons take one owner token: the first project's.** The hub
+  has no token of its own; `ownerReach` (`packages/server/src/app/hub/hub.ts`)
+  reads the owner token from the factory of the project the command was
+  started in, else the first on the list. The token of a project added later
+  presses that project's own buttons, not the hub's (`add`, `start`, `stop`,
+  `remove`). Keep: say so when telling an assistant which token to use
+  (`software-factory owner-token` in the first project's folder); a new hub
+  button needs nothing more, `answerRoute` asks `mayPress` for every POST
+  (run [issue-592](../../../factory/runs/issue-592-owner-token-hub.md)).
+- **A hub test that fails before `stop()` hangs the run.** The hub's server
+  and its projects' factories keep the process alive, so one failed assertion
+  left `node --test` waiting until the shell's 10 minutes ran out, with no
+  failure shown. Keep: run a new hub test with `timeout 240` in front, and
+  read its first failure rather than waiting.

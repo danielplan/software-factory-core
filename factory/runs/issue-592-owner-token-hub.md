@@ -67,3 +67,5 @@ Nothing.
 - The page logs a React error on every load: a `<button>` inside a `<button>`
   in the Sprocket dock ("Meet Sprocket and the team" inside "Ask anything",
   `SprocketAsk`). Not from this card.
+
+Knowledge base: a lesson in `several-projects.md` (the hub takes the first project's owner token; a failed hub test hangs until stopped).
