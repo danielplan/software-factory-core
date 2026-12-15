@@ -90,3 +90,14 @@
   copy lacks. Because a copy made from an example always has the file, "no
   `.env` in the copy" is enough to say no example exists
   ([card 442](../../../factory/runs/issue-442-copy-settings.md)).
+- **A running factory keeps the page it started with.** The server reads
+  the dashboard's `dist/` once, when it starts (`PageFiles`), so a page
+  built afterwards is not served, and an open page does not reload onto it,
+  until the factory starts again. That is the point: an update replaces the
+  files before the restart, and the old server must not serve the new page.
+  Keep: after `npm run build` in `packages/dashboard`, start the copy's
+  factory again before looking; a page built before the first start is
+  still picked up. A test that changes the page's files writes them
+  before `stage()` (its `pageFiles` argument), not after it
+  ([card 561](../../../factory/runs/issue-561-update-page-and-server.md),
+  [decision 0087](../../decisions/0087-the-factory-serves-the-page-it-started-with.md)).

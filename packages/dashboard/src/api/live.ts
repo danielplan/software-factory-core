@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 
 import { seedActivity, takeActivity } from "./activity";
 import { messageOf, RequestProblem } from "./client";
-import { followBuild } from "./page-build";
+import { followBuild, nextUpdate, type Update } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
 import { type State, stateSchema } from "./schemas/state";
 
@@ -31,14 +31,17 @@ function took(data: string): void {
 }
 
 // The factory's state: null until the first answer; `connected` false while
-// the server is away; `problem` when its answer could not be read.
+// the server is away; `problem` when its answer could not be read;
+// `updating` from the factory's "updating" until a new one answers.
 export function useFactoryState(): {
   state: State | null;
   connected: boolean;
   problem: string | null;
+  updating: boolean;
 } {
   const query = useQuery({ queryKey: STATE_KEY, queryFn: readState });
   const [connected, setConnected] = useState(true);
+  const [update, setUpdate] = useState<Update>("none");
   useEffect(() => {
     // EventSource tries again by itself when the connection drops.
     const events = new EventSource("/api/events");
@@ -57,12 +60,19 @@ export function useFactoryState(): {
     events.addEventListener("kobble-changed", () => {
       void readAgain();
     });
-    // After a factory update: an open page on the old build reloads.
+    // The factory starts again on a new Kobble: the page covers itself.
+    events.addEventListener("updating", () => {
+      setUpdate((now) => nextUpdate(now, "updating"));
+    });
+    // After a factory update: an open page on the old build reloads (its
+    // cover stays until it has), one on the new build lifts its cover.
     events.addEventListener("page", (event: MessageEvent<string>) => {
-      followBuild(event.data);
+      if (!followBuild(event.data))
+        setUpdate((now) => nextUpdate(now, "served"));
     });
     events.onerror = () => {
       setConnected(false);
+      setUpdate((now) => nextUpdate(now, "dropped"));
     };
     return () => {
       events.close();
@@ -76,5 +86,6 @@ export function useFactoryState(): {
     state: query.data ?? null,
     connected: connected && (error === null || answered),
     problem: answered && !query.data ? messageOf(error) : null,
+    updating: update !== "none",
   };
 }

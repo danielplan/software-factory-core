@@ -5,14 +5,14 @@
 // this computer uses the API under /api/app/ with the factory's app token
 // instead (app-api.ts).
 
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   createServer,
   type IncomingMessage,
   type Server,
   type ServerResponse,
 } from "node:http";
-import { extname, join, normalize, sep } from "node:path";
+import { extname } from "node:path";
 
 import { PICTURE_TYPES } from "../coach/pictures.ts";
 import { sendTheme, THEME_ROUTES } from "../theme.ts";
@@ -26,7 +26,7 @@ import type { Session } from "../session.ts";
 import { activityTo, type Started, whenStateChanges } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
-import { cacheOf, pageBuild } from "./page-build.ts";
+import { announcingIn, PageFiles, sendFile } from "./page-build.ts";
 import { mayPress } from "./presser.ts";
 import {
   admit,
@@ -38,16 +38,6 @@ import {
 
 // A picture from the project that a setup card shows.
 const PICTURE = "/api/setup/picture";
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-  ".json": "application/json",
-  ".woff2": "font/woff2",
-};
 
 export function startServer(options: {
   session: Session;
@@ -88,7 +78,7 @@ export function startServer(options: {
     session,
     tell,
     { stateChanged: changed, activity: activityTo(watchers) },
-    options,
+    announcingIn(options, tell),
   );
   reconcile = app.reconcile;
   const appReach = appReachOf(session.options.project, app);
@@ -101,13 +91,16 @@ export function startServer(options: {
     ...app.routes,
     ...lanRoutes(reach, options.port),
   });
+  // The page as it is now: an update replaces its files before the factory
+  // starts again, so the factory keeps what it started with.
+  const page = options.page === null ? null : new PageFiles(options.page);
   const server = createServer((incoming, response) => {
     void answer(incoming, response, {
       routes,
       watchers,
       answers: app.answers(),
       supportTools: app.supportTools,
-      page: options.page,
+      page,
       session,
       reach,
       appReach,
@@ -198,7 +191,7 @@ type Context = {
   // What the installed extensions answer themselves.
   answers: ReturnType<ReturnType<typeof assemble>["answers"]>;
   supportTools: Parameters<typeof answerAgentTools>[3]["supportTools"];
-  page: string | null;
+  page: PageFiles | null;
   session: Session;
   reach: Reach;
   appReach: AppReach;
@@ -224,7 +217,7 @@ async function answer(
     return;
   }
   if (url.pathname === "/api/events") {
-    stream(response, context, pageBuild(context.page));
+    stream(response, context);
   } else if (own) {
     await own.answer(incoming, response, url);
   } else if (isAgentTools(incoming, url)) {
@@ -268,8 +261,7 @@ async function answerApi(
 
 function stream(
   response: ServerResponse,
-  context: Pick<Context, "watchers">,
-  build: string | null,
+  context: Pick<Context, "watchers" | "page">,
 ): void {
   response.writeHead(200, {
     "content-type": "text/event-stream",
@@ -279,40 +271,10 @@ function stream(
   context.watchers.add(response);
   response.on("close", () => context.watchers.delete(response));
   response.write(": connected\n\n");
-  // The build served now: a page on an older one reloads itself.
-  if (build) response.write(`event: page\ndata: ${build}\n\n`);
-}
-
-function sendFile(
-  response: ServerResponse,
-  page: string | null,
-  path: string,
-): void {
-  if (page === null) {
-    response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-    response.end(
-      "This factory runs headless: its page is not served. Its API is under /api.",
-    );
-    return;
-  }
-  const wanted = normalize(join(page, decodeURIComponent(path)));
-  const inside = wanted === page || wanted.startsWith(page + sep);
-  const file =
-    inside && existsSync(wanted) && statSync(wanted).isFile()
-      ? wanted
-      : join(page, "index.html");
-  if (!existsSync(file)) {
-    response.writeHead(503, { "content-type": "text/plain; charset=utf-8" });
-    response.end(
-      "The web interface is not built yet: run npm run build in packages/dashboard.",
-    );
-    return;
-  }
-  response.writeHead(200, {
-    "content-type": TYPES[extname(file)] ?? "application/octet-stream",
-    "cache-control": cacheOf(page, file),
-  });
-  response.end(readFileSync(file));
+  // The build served now: a page on an older one reloads itself. Said
+  // empty when there is none, so a page covered for an update still hears
+  // that a factory answers again.
+  response.write(`event: page\ndata: ${context.page?.build() ?? ""}\n\n`);
 }
 
 function sendPicture(

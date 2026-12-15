@@ -15,7 +15,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
-  check here, running the tests by package, the example company's test, lint limits.
+  check here, running the tests by package, the example company's test, lint
+  limits, TypeScript that is only stripped.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
@@ -52,4 +53,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   backticks, toasts for what ends a screen, address parameters, state that
   follows the address.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
-  server's port and built page, starting it for a look, what the demo lacks.
+  server's port and built page (a running factory keeps the one it started
+  with), starting it for a look, what the demo lacks.

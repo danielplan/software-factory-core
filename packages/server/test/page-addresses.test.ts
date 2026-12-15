@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 
 import { stage } from "./stage.ts";
@@ -10,12 +8,20 @@ import { stage } from "./stage.ts";
 // answer as they always did.
 
 test("a deep address answers with the page; /api and files answer as before", async () => {
-  const staged = await stage();
-  const page = join(staged.home, "page");
   const index = '<div id="root"></div>';
-  writeFileSync(join(page, "index.html"), index);
-  mkdirSync(join(page, "assets"));
-  writeFileSync(join(page, "assets", "index-a1.js"), "console.log(1);");
+  const staged = await stage(
+    undefined,
+    {},
+    undefined,
+    [],
+    undefined,
+    false,
+    undefined,
+    {
+      "index.html": index,
+      "assets/index-a1.js": "console.log(1);",
+    },
+  );
   try {
     for (const address of [
       "/explore/X-17",

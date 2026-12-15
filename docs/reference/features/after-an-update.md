@@ -29,15 +29,29 @@ its port and waits for the new one (`restartFactory` in
 
 ## An open page
 
-An open page shows the new Kobble by itself. The factory serves
-`index.html` with `Cache-Control: no-cache` (asked for again every time)
-and the built files under `assets/`, whose names carry their content's
-hash, as immutable. When the page's stream of changes connects again after
-the factory restarted, the factory says which build it serves; a page still
-on an older one reloads itself, once per build
-(`packages/server/src/app/page-build.ts`,
-`packages/dashboard/src/api/page-build.ts`;
+An open page shows the new Kobble by itself, and never talks to an older
+factory. The factory serves `index.html` with `Cache-Control: no-cache`
+(asked for again every time) and the built files under `assets/`, whose
+names carry their content's hash, as immutable. It reads the page's files
+once, when it starts, and serves those from memory: an update replaces the
+files on disk before the factory starts again, and the factory still
+running must not serve (or announce) the new page with its old answers
+(`PageFiles` in `packages/server/src/app/page-build.ts`,
+[decision 0087](../../decisions/0087-the-factory-serves-the-page-it-started-with.md)).
+
+When the page's stream of changes connects, the factory says which build it
+serves (a `page` event); a page still on an older one reloads itself, once
+per build (`packages/dashboard/src/api/page-build.ts`,
 [decision 0039](../../decisions/0039-an-open-page-follows-the-update.md)).
+Because the factory announces the page it started with, that happens only
+once a factory that started with the new build answers.
+
+Before the factory starts again it sends an `updating` event. Open pages
+cover themselves: "Updating…" over everything, nothing can be clicked
+(`App` in `packages/dashboard/src/app/app.tsx`). The cover lifts when a
+factory answers again after the connection dropped, the page having
+reloaded first if that factory serves another build. It never gives up: if
+the new factory never comes up, the cover stays.
 
 Every answer of the factory's API says the Kobble it runs (the
 `x-kobble-core` header, `packages/server/src/http.ts`). A page that cannot
@@ -49,5 +63,7 @@ older), instead of only that it cannot read it (`unreadable` in
 ## Checked
 
 `running-kobble.test.ts`, `updates-restart.test.ts` and
-`page-build.test.ts`; the page's words in
+`page-build.test.ts` (the factory keeps serving the page it started with when
+its files are replaced, and announces it; the page's cover and its reload,
+in the dashboard's too); the page's words in
 `packages/dashboard/test/unreadable-answer.test.ts`.

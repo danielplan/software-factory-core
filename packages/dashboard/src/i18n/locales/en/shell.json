@@ -58,6 +58,7 @@
   },
   "closed": "The factory's window seems closed. Start it again with software-factory.",
   "opening": "Opening the factory…",
+  "updating": "Updating…",
   "misfit": "Something in the factory's files does not fit",
   "unknownSettings": {
     "title_one": "This Kobble does not know {{count}} setting in factory.json",
