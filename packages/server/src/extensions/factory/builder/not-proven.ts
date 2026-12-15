@@ -214,7 +214,7 @@ export function provenOrStop(copy: string, card: number): Outcome | null {
 function stopped(why: string): Outcome {
   return {
     kind: "stop",
-    text: `The feature check said it passed, but ${why}.\n\nThe card waits for you: say what to do, or try it by hand.`,
+    text: `The feature check said it passed, but ${why.replace(/\.$/, "")}.\n\nThe card waits for you: say what to do, or try it by hand.`,
     note: "blocked",
   };
 }
