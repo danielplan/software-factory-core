@@ -127,6 +127,7 @@ test("each pause records its reason, beside its time, in its comment", () => {
     "usage-limit",
     "github-slow",
     "github-limit",
+    "claude-unreachable",
   ] as const) {
     const body = pausedComment("Paused.", at, reason);
     assert.equal(reasonOf(body), reason);

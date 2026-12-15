@@ -196,10 +196,58 @@ export function pauseOf(error: unknown, now: Date): unknown {
   return error;
 }
 
-// The run's error as a pause when it is Claude's usage limit.
+// How long a card waits when Claude could not be reached (a lookup that
+// failed, a connection that dropped, often right after the computer woke
+// from sleep) and the build's own tries did not help.
+export const UNREACHABLE_WAIT_MS = 10 * 60_000;
+
+// Claude Code's and Node's words for the way to Claude being gone: an
+// address lookup that failed, a connection that dropped or timed out.
+const UNREACHABLE_WORDS = new RegExp(
+  [
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "ECONNRESET",
+    "ECONNREFUSED",
+    "ETIMEDOUT",
+    "ENETUNREACH",
+    "EHOSTUNREACH",
+    "ENETDOWN",
+    "getaddrinfo",
+    "Unable to connect to API",
+    "fetch failed",
+    "socket hang up",
+    "network is unreachable",
+    "Could not resolve host",
+    "API Error: (Connection error|Request timed out)",
+  ].join("|"),
+  "i",
+);
+
+// Whether a run's error says Claude could not be reached.
+export function unreachable(error: string | undefined): boolean {
+  return UNREACHABLE_WORDS.test(error ?? "");
+}
+
+// Claude could not be reached, and asking again did not help: only this
+// card waits, and the work done so far is kept.
+export function unreachablePause(now: Date): Paused {
+  const until = new Date(now.getTime() + UNREACHABLE_WAIT_MS);
+  return new Paused(
+    until,
+    `Paused: Claude could not be reached (the network may be down, or the computer just woke up). The factory carries on with this card by itself at about ${clockOf(until)}, in the same conversation; what is done so far is kept. Nothing to do; a comment here makes it try sooner.`,
+    true,
+    "Claude could not be reached",
+    "claude-unreachable",
+  );
+}
+
+// The run's error as a pause when it is Claude's usage limit, or Claude out
+// of reach.
 export function pauseOn(error: string | undefined, now: Date): void {
   const until = usageLimitUntil(error ?? "", now);
   if (until) throw new Paused(until);
+  if (unreachable(error)) throw unreachablePause(now);
 }
 
 export function pausedText(until: Date): string {

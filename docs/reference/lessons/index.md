@@ -17,7 +17,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
-  the step the card stopped at; a check does not run without its products.
+  the step the card stopped at; a check does not run without its products;
+  Claude out of reach is waited out.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
   code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
