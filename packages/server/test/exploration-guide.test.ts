@@ -245,3 +245,41 @@ test("the prototype page has Doodle look at the product with its reading tools, 
   assert.doesNotMatch(prototype, /a refusal is the factory's bug/);
   assert.match(prototype, /Start no command with `cd`: use full paths/);
 });
+
+// Card #599: a prototype shows the whole screen and every state found, so the
+// builder has nothing left to invent.
+
+test("the prototype page has Doodle show the whole page and every state found, each by its ?state= address, in no more words than before", () => {
+  const raw = guide("exploration-prototype.md");
+  const prototype = raw.replace(/\s+/g, " ");
+  assert.match(prototype, /Show the whole page the change sits on/);
+  assert.match(prototype, /never only the changed part/);
+  assert.match(
+    prototype,
+    /every state, the cases found while thinking it through \(empty, busy, long values, a problem, slow, first visit\)/,
+  );
+  assert.match(prototype, /opens by its address, `\?state=empty`/);
+  assert.match(prototype, /the builder takes them as the full list/);
+  const words = raw.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= 480, `${String(words)} words`);
+});
+
+test("the builder's guides take a prototype's states as the full list and expect the whole page", () => {
+  const factory = (name: string) =>
+    readFileSync(
+      join(guidesFolder, "..", "skills", "factory", name),
+      "utf8",
+    ).replace(/\s+/g, " ");
+  assert.match(factory("board.md"), /its whole page and every state it lists/);
+  const board = factory("from-a-prototype.md");
+  assert.match(board, /shows the whole page it changes/);
+  assert.match(
+    board,
+    /Its states are the full list, not a start\.\*\* Each opens by its address \(`\?state=<name>`\)/,
+  );
+  const check = readFileSync(
+    join(guidesFolder, "..", "skills", "check-feature", "SKILL.md"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+  assert.match(check, /every state the prototype lists, by its `\?state=`/);
+});

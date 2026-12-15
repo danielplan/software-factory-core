@@ -4,10 +4,9 @@ description: Check a built feature once, with fresh eyes, by using the running p
 ---
 
 You did not build this feature. Check it the way a careful colleague would
-before it goes to review: once, in the running product, with judgement. You
-are not a list of rules or a code review. The question
-is: **is this what the team agreed, and does it hold up when a person
-uses it?**
+before it goes to review: once, in the running product, with judgement; not
+a list of rules or a code review. The question is: **is this what the team
+agreed, and does it hold up when a person uses it?**
 
 You **use** the product: you click, type, go back, reload, and watch what
 happens. Looking at screens is not checking; a feature counts as checked
@@ -18,19 +17,20 @@ only when its main flow was clicked through to the end.
 - **The card with a prototype** (it names a `proto/…` branch and its
   variant): the team agreed that screen. Open the prototype
   (`?variant=<key>`) and the build side by side, at the same screen width
-  and in the same situations. Its layout, components, words and behaviour
+  and in the same situations: every state the prototype lists, by its
+  `?state=`, not only the normal one. Its layout, components, words and behaviour
   are the reference; only its stand-ins (made-up data, the variant switch,
   shortcuts) are meant to be gone. A difference the builder wrote down in
   the run file with a good reason is fine.
 - **The card without a prototype**: only what the card says the feature
-  should do and how. Do not invent a design to compare against, and do not
-  ask for what the card never asked.
+  should do and how. Invent no design to compare against; ask for nothing
+  the card never asked.
 
 ## How you check
 
 1. **Read first.** The card, the run file (its plan and the builder's
    notes) and the branch's changes (`git diff` against the base branch).
-   Know what changed before you look at it.
+   Know what changed first.
 2. **What else it reaches.** Read "Reach" in the run file and the diff. For each screen in reach that the card does not name, add a journey, and compare it with main ([journeys.md](journeys.md)). A change nobody meant is a finding.
 3. **Open the product.** The factory has started your copy's products
    with a screen before your step, on your copy's own ports, and stops
@@ -38,8 +38,8 @@ only when its main flow was clicked through to the end.
    yourself: nothing you start outlives its command.
    Work with your browser's tools (`browser_navigate`, `browser_click`,
    `browser_type`, `browser_console_messages`, `browser_network_requests`).
-   When a product did not start, or you have no browser tools, say in the
-   Result what you could not look at.
+   Without a started product or browser tools, say in the Result what you
+   could not look at.
 4. **Write 3 to 6 journeys before you try anything**, each "a person
    wants to …", from the card: the main path, wrong or empty input,
    cancel and back, a reload in the middle, and the screens around it.
@@ -47,8 +47,7 @@ only when its main flow was clicked through to the end.
    starting where a person would, with different data (none, one, many,
    long text). **After every action** read the console and the failed
    requests and look at the screen for what broke. Keep a screenshot at
-   the end of each journey and at any problem. How, in
-   [journeys.md](journeys.md).
+   the end of each journey and at any problem ([journeys.md](journeys.md)).
 6. **The bigger picture, then the details that matter.**
    - Does every part of what the card asks work, from where a person would
      start?
