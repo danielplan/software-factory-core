@@ -259,6 +259,7 @@ export {
   statesSchema,
   type WorldBase,
 } from "./kobble/general-world.ts";
+export { readStates, saveStates } from "./kobble/states-file.ts";
 export {
   changeWorld,
   startWorld,

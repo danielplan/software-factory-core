@@ -62,7 +62,7 @@ async function sayAndWait(
   }
 }
 
-test("a product that uses no situations shows no switch, and Doodle is told so", async () => {
+test("a product with no world still has one: Doodle is told to make it, and the board has no choice until it has", async () => {
   const factory = await worldFactory([{ calls: [], reply: "Fine." }]);
   try {
     withoutWorld(factory.project);
@@ -70,15 +70,15 @@ test("a product that uses no situations shows no switch, and Doodle is told so",
       await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
     ).json()) as ExplorationPage;
     assert.deepEqual(page.situations, {
-      kind: null,
+      kind: "world",
       names: [],
       current: null,
       switches: 0,
     });
     await sayAndWait(factory, 1);
     const prompt = factory.seen[0]?.prompt ?? "";
-    assert.match(prompt, /Situations: this product has none/);
-    assert.match(prompt, /`\?state=`/);
+    assert.match(prompt, /this product has no made-up world yet/);
+    assert.match(prompt, /`make_world`/);
   } finally {
     factory.close();
   }
@@ -94,7 +94,7 @@ test("a product with a world is told so, and a product with situations of its ow
     await say();
     assert.match(
       factory.seen[0]?.prompt ?? "",
-      /Situations: this product has a made-up world/,
+      /Situations: this exploration has a made-up world/,
     );
     withoutWorld(factory.project);
     nameSituations(factory.root, factory.base);

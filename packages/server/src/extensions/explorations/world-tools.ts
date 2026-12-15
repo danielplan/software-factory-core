@@ -1,6 +1,9 @@
 // The kobold's world tools, next to its board tools on the same MCP server:
 // `world` (the made-up world the exploration's prototypes share, or a
-// table's rows) and `change_world` (rows, or start again from a situation).
+// table's rows), `change_world` (rows, or start again from a situation),
+// `make_world` (the world of a product with none: rows in its own tables,
+// and the general states made from them) and `add_state` (one more state the
+// kobold found, with its rows and whether the service fails or is slow).
 // Instant: every prototype shows the change the next time it asks (within a
 // few seconds), and nothing has to be made again. When to use them is in
 // the exploration coach's guide ("The made-up world").
@@ -8,6 +11,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   KobbleRefused,
+  stateKey,
   worldChangeSchema,
   WorldRefused,
   worldText,
@@ -17,6 +21,9 @@ import { z } from "zod";
 import type { ExplorationWorlds } from "./worlds.ts";
 
 const MOST_ROWS = 200;
+
+const rows = z.array(z.record(z.string(), z.unknown()));
+const tablesOf = z.record(z.string().min(1), rows);
 
 export function addWorldTools(
   server: McpServer,
@@ -66,11 +73,84 @@ export function addWorldTools(
         return `Changed ${tables.join(", ")}: the world is at version ${String(world.version)}.`;
       }),
   );
+  server.registerTool(
+    "make_world",
+    {
+      description: [
+        "Make the made-up world of a product that has none: write a few rows in the product's own tables",
+        "(`tables`, by their own names and columns, rows consistent with each other, times as of now),",
+        "who is signed in, and which tables fill up with use",
+        "(`grows`: what a person makes; the others are what is there from the start).",
+        "The factory makes the general states from them: empty, first visit, busy (200 rows), very long values, a failing service, a slow load, an old record, next to the everyday one the rows are. Call it once, early, before the prototype is built.",
+      ].join(" "),
+      inputSchema: {
+        tables: tablesOf,
+        signed_in: z.record(z.string(), z.string()).optional(),
+        grows: z.array(z.string()).optional(),
+      },
+    },
+    ({ tables, signed_in, grows }) =>
+      said(() => {
+        const unknown = (grows ?? []).filter((one) => !(one in tables));
+        if (unknown.length > 0)
+          return `grows names tables that are not there: ${unknown.join(", ")}.`;
+        const world = worlds.makeWorld(id, {
+          tables,
+          signed_in: signed_in ?? {},
+          grows,
+        });
+        return `Made the world (version ${String(world.version)}) with the states: ${worlds
+          .names(id)
+          .map((one) => one.key)
+          .join(", ")}.`;
+      }),
+  );
+  server.registerTool(
+    "add_state",
+    {
+      description: [
+        "Add a state the prototypes can show, found while thinking the idea through (a team member's first week, an order refused, a customer with two hundred notes): every one you find, without asking.",
+        "`tables`: its rows in the product's own tables (none: the world's tables now); a state with the same key is replaced.",
+        "`failing`: the service behind the screens fails (the prototype shows its problem screen); `slow_ms`: it answers after that long (its loading screen).",
+        "`show`: switch the prototypes to it now.",
+      ].join(" "),
+      inputSchema: {
+        key: stateKey,
+        name: z.string().trim().min(1),
+        about: z.string(),
+        tables: tablesOf.optional(),
+        signed_in: z.record(z.string(), z.string()).optional(),
+        failing: z.boolean().optional(),
+        slow_ms: z.number().int().min(1).max(60_000).optional(),
+        show: z.boolean().optional(),
+      },
+    },
+    ({ key, name, about, tables, signed_in, failing, slow_ms, show }) =>
+      said(() => {
+        const now = worlds.world(id);
+        const world = worlds.addState(
+          id,
+          key,
+          {
+            name,
+            about,
+            signed_in: signed_in ?? now.signed_in,
+            tables: tables ?? now.tables,
+            ...(failing ? { failing } : {}),
+            ...(slow_ms ? { slow_ms } : {}),
+          },
+          show ?? false,
+        );
+        return world
+          ? `Added the state ${key}; the prototypes show it now (version ${String(world.version)}).`
+          : `Added the state ${key}: the board's switch offers it.`;
+      }),
+  );
 }
 
 function lookAt(worlds: ExplorationWorlds, id: string): string {
   const world = worlds.world(id);
-  const names = worlds.names();
+  const names = worlds.names(id);
   const name =
     names.find((one) => one.key === world.situation)?.name ?? world.situation;
   const situations = names

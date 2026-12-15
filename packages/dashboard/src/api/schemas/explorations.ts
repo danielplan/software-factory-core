@@ -189,7 +189,7 @@ export const explorationPageSchema = z.object({
   canRun: z.boolean(),
   canStartOver: z.boolean(),
   situations: z.object({
-    kind: z.enum(["world", "own"]).nullable(),
+    kind: z.enum(["world", "own"]),
     names: z.array(
       z.object({ key: z.string(), name: z.string(), about: z.string() }),
     ),

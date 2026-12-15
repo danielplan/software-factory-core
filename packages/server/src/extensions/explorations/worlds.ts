@@ -5,15 +5,27 @@
 // prototypes (world-route.ts) and by the kobold's world tools
 // (world-tools.ts), and started again on request. The prototypes ask for
 // it again every few seconds, so every tab and device sees each change.
+//
+// Every exploration has a world. A product that names situations (its
+// `world` folder) starts from them; any other product's world is made by the
+// kobold from the product's own data and the factory's general states
+// (core's kobble/general-world.ts), kept beside the world (states.json): the
+// kobold adds the states it finds while thinking the idea through. The
+// states stay in the exploration; the builder never gets them.
 
 import {
   changeWorld,
   findProducts,
+  generalStates,
   type KobbleStore,
-  type SituationName,
+  readStates,
+  saveStates,
+  type Situation,
   Situations,
   startWorld,
+  type States,
   type World,
+  type WorldBase,
   type WorldChange,
   WorldRefused,
 } from "@software-factory/core";
@@ -40,34 +52,48 @@ export class ExplorationWorlds {
     this.situations = new Situations(() => findProducts(options.root).products);
   }
 
-  // Whether any product has a made-up world to share.
+  // Whether a product names situations of its own (a `world` folder).
   offered(): boolean {
     return this.situations.first() !== null;
   }
 
-  names(): SituationName[] {
-    return this.situations.names();
+  // The situations by name: the product's own first, then the states the
+  // kobold made for this exploration.
+  names(id: string): { key: string; name: string; about: string }[] {
+    const kept = Object.entries(this.kept(id)).map(([key, state]) => ({
+      key,
+      name: state.name,
+      about: state.about,
+    }));
+    return [...this.situations.names(), ...kept].map(
+      ({ key, name, about }) => ({ key, name, about }),
+    );
   }
 
   // How the product changes with a situation: "own" when the project names
   // situations for its prototype's own demo (`prototype.situations`: each
-  // prototype starts again through its reset command), "world" when a
-  // product has a world folder (the exploration's shared made-up world),
-  // none when it uses none: then there is nothing to switch, and the board
-  // shows no switch. The project's own situations come first: a team that
-  // names them says the prototype reads them.
-  kind(): "own" | "world" | null {
-    if (ownSituations(this.options.root).length > 0) return "own";
-    return this.offered() ? "world" : null;
+  // prototype starts again through its reset command), "world" for any other
+  // product: the exploration's shared made-up world, from the product's own
+  // situations or the states the kobold made. The project's own situations
+  // come first: a team that names them says the prototype reads them.
+  kind(): "own" | "world" {
+    return ownSituations(this.options.root).length > 0 ? "own" : "world";
+  }
+
+  // Whether the prototypes are told where the world is.
+  shared(): boolean {
+    return this.kind() === "world" || this.offered();
   }
 
   // The made-up data a prototype can show, in one click: the situations by
   // name and the one it shows now (for "own", the first: each prototype
-  // keeps its own, on its run). None while the product uses none.
+  // keeps its own, on its run).
   situationsOf(id: string): {
-    kind: "own" | "world" | null;
+    kind: "own" | "world";
     names: { key: string; name: string; about: string }[];
     current: string | null;
+    // Whether the product names situations of its own.
+    product: boolean;
   } {
     const kind = this.kind();
     if (kind === "own") {
@@ -76,33 +102,72 @@ export class ExplorationWorlds {
         name,
         about: "",
       }));
-      return { kind, names, current: names[0]?.key ?? null };
+      return { kind, names, current: names[0]?.key ?? null, product: false };
     }
-    if (kind === null) return { kind, names: [], current: null };
-    const names = this.names();
+    const names = this.names(id);
     const current = this.options.store().world(id)?.situation;
-    return { kind, names, current: current ?? names[0]?.key ?? null };
+    return {
+      kind,
+      names,
+      current: current ?? names[0]?.key ?? null,
+      product: this.offered(),
+    };
   }
 
-  // The world now; the first situation's the first time.
+  // The world now; the first situation's the first time, or, when nothing
+  // gives one yet, a blank world the kobold fills in.
   world(id: string): World {
     const saved = this.options.store().world(id);
     if (saved) return saved;
-    const first = this.situations.first();
-    if (!first)
+    const first = this.situations.first() ?? Object.keys(this.kept(id))[0];
+    if (first) return this.start(id, first);
+    this.keep(id, { everyday: blank(this.now()) });
+    return this.start(id, "everyday");
+  }
+
+  // The world made from the product's own data: rows written in its own
+  // tables, and the general states (empty, first visit, busy, very long
+  // values, a failing service, a slow load, an old record) made from them.
+  // Refused for a product with situations of its own: it adds states
+  // instead (`addState`).
+  makeWorld(id: string, base: WorldBase): World {
+    if (this.offered())
       throw new WorldRefused(
-        "No product has a made-up world yet: a product names its folder of situations as its “world” in product.json.",
-        "missing",
+        "This product has situations of its own: use add_state for more states.",
       );
-    return this.start(id, first);
+    this.keep(id, generalStates(base, this.now()));
+    return this.switchTo(id, "everyday");
+  }
+
+  // One more state, found while thinking the idea through: its rows in the
+  // product's own tables, who is signed in, and whether the service fails or
+  // is slow. A state with the same key is replaced.
+  addState(
+    id: string,
+    key: string,
+    state: Omit<Situation, "clock">,
+    show: boolean,
+  ): World | null {
+    if (this.situations.names().some((one) => one.key === key))
+      throw new WorldRefused(
+        `${key} is a situation of the product: give the state another key.`,
+      );
+    const kept = this.kept(id);
+    if (Object.keys(kept).length === 0 && !this.offered())
+      this.keep(id, { everyday: blank(this.now()) });
+    this.keep(id, {
+      ...this.kept(id),
+      [key]: { ...state, clock: this.now().toISOString() },
+    });
+    return show ? this.switchTo(id, key) : null;
   }
 
   // Starts the world again from a situation. The version keeps counting up
   // (never back to 1), so a prototype that only polls the world always sees
   // that it changed, even when it starts again in the situation it was in.
   start(id: string, key: string): World {
-    const situation = this.situations.get(key);
-    const now = this.options.now?.() ?? new Date();
+    const situation = this.situationFor(id, key);
+    const now = this.now();
     const before = this.options.store().world(id)?.version ?? 0;
     return this.options.store().saveWorld(id, {
       ...startWorld(key, situation, now),
@@ -137,7 +202,8 @@ export class ExplorationWorlds {
     const named = persona
       ? this.options.personas()?.get(persona)?.situation
       : undefined;
-    if (named && this.offered()) this.start(id, named);
+    if (named && this.names(id).some((one) => one.key === named))
+      this.start(id, named);
   }
 
   // Changes made on the version seen (none: whatever it is now).
@@ -145,4 +211,38 @@ export class ExplorationWorlds {
     const changed = changeWorld(this.world(id), seen, changes);
     return this.options.store().saveWorld(id, changed);
   }
+
+  private now(): Date {
+    return this.options.now?.() ?? new Date();
+  }
+
+  private kept(id: string): States {
+    return readStates(this.options.store(), id);
+  }
+
+  private keep(id: string, states: States): void {
+    saveStates(this.options.store(), id, states);
+  }
+
+  private situationFor(id: string, key: string): Situation {
+    const kept = this.kept(id)[key];
+    if (kept) return kept;
+    if (this.situations.names().some((one) => one.key === key))
+      return this.situations.get(key);
+    const keys = this.names(id).map((one) => one.key);
+    throw new WorldRefused(
+      `There is no situation ${key}. The situations: ${keys.join(", ") || "none"}.`,
+    );
+  }
+}
+
+// What a world is before the kobold has made one: no data, nobody signed in.
+function blank(now: Date): Situation {
+  return {
+    name: "An everyday day",
+    about: "No made-up data yet.",
+    clock: now.toISOString(),
+    signed_in: {},
+    tables: {},
+  };
 }

@@ -108,17 +108,17 @@ test("only pages on this computer reach the world, and only an exploration's", a
       (await factory.world("X-1", { method: "DELETE" })).status,
       405,
     );
-    // No product with a world: there is none to share.
+    // No product with a world: the exploration still has one, blank until
+    // the kobold makes it from the product's data.
     writeFileSync(
       join(factory.project, "orders", "product.json"),
       JSON.stringify({ id: "orders", name: "Orders", kind: "x" }),
     );
-    const none = await factory.world("X-3");
-    assert.equal(none.status, 404);
-    assert.match(
-      ((await none.json()) as { error: string }).error,
-      /No product has a made-up world yet/,
-    );
+    const blank = await factory.world("X-3");
+    assert.equal(blank.status, 200);
+    const world = (await blank.json()) as World;
+    assert.equal(world.situation, "everyday");
+    assert.deepEqual(world.tables, {});
   } finally {
     factory.close();
   }
