@@ -94,3 +94,10 @@ Nothing.
 ### Later
 
 - An element with both `data-open` and `data-say` loses its open label once said (the builder's note above).
+
+## Learnings
+
+Written: the lesson on `data-say` and the frame's styles
+(`sketches-and-the-products-look.md`); the way to look at a frame without a server
+(`browser-tools-for-agents.md`). Both are general, not only this company's: suggested for the core's
+maintainer as is (they name no company).
