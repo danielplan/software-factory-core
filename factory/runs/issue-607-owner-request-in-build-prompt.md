@@ -29,3 +29,52 @@ pull request lookup is one small local helper (`pullRequestOf`) that keeps
 `boardCard` under the complexity limit. A card in To do that was built before
 now also shows its open pull request in the board view and the seen-pull-
 requests record, which is accurate. No change worth making.
+
+## Result
+
+### What was built
+
+The build run's prompt now shows the conversation as card comments and pull
+request comments together, in time order (`reviewTimeline`), as the fix-checks
+and merge-clash prompts do. A card in To do that was built before (it has a
+`review-ready` note) now reads its open pull request, so the owner's words
+there reach the prompt. Server-only; no screen changed.
+
+### How to try it
+
+Build a card, ask for a change in a comment on its pull request, move the card
+to To do and read the next build run's prompt: the owner's message is there
+after the factory's "built" note. In the tests:
+`node --experimental-strip-types --test-isolation=none --test packages/server/test/builder-change-prompt.test.ts`.
+
+### Journeys
+
+1. **The builder is started again after a change asked for on the pull
+   request.** Run with the card in To do, a `review-ready` note and an open
+   pull request holding the owner's comment: the prompt holds "The factory
+   (you, earlier)" and then "The owner on the pull request" with the message.
+   Run through the test file, not by clicking: the demo has no code host, so a
+   real pull request could not be made. 3 of 3 tests and the 12 builder tests
+   in `builder.test.ts` pass.
+2. **The same ask on the card.** Still in the prompt, in order. Passes.
+3. **A pull request that is not open (closed).** Adds nothing to a card in To
+   do and does not move it to Done. Passes.
+4. **In reach, not in the card: the Factory board.** Opened the page from the
+   start, board loads with To do, Building, Review and Done as before; no
+   failed requests. ![the Factory board](factory/runs/issue-607-factory-board.png)
+   Not compared with main: the change touches no screen, and the board shows
+   a pull request link on any card that has one (`board-card.tsx`), so a To do
+   card with an open pull request shows its link, which is accurate.
+
+### What was not checked
+
+- A real change request against a real pull request on the code host: the demo
+  has no code host, so the replay in the card's "How we'll know" is covered by
+  the tests only.
+
+### Later
+
+- Noticed: opening the dashboard logs two console errors, "`<button>` cannot be
+  a descendant of `<button>`" (a hydration warning): Sprocket's closed dock
+  (`SprocketAsk`) holds a button with the face's button inside. Not from this
+  branch.
