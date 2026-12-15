@@ -7,12 +7,6 @@
     "review": "Review",
     "done": "Done"
   },
-  "means": {
-    "todo": "Waiting to be built",
-    "building": "The builder is on it",
-    "review": "Waiting for your review",
-    "done": "Merged or closed"
-  },
   "nothingHere": "Nothing here",
   "planned": {
     "title": "Planned",
@@ -23,11 +17,14 @@
     "failed": "Could not let it in"
   },
   "showAll": "Show all {{n}}",
+  "reviewSettings": "Review settings",
   "readAgain": "Read it again",
   "openOn": "Open on {{site}}",
   "builder": {
-    "on": "The builder takes cards from To do",
-    "off": "The builder is off",
+    "on": "Takes cards from To do",
+    "off": "{{name}} is not working · Cards in To do wait",
+    "zz": "zz",
+    "switch": "{{name}} works on cards",
     "building_one": "Building {{count}} card",
     "building_other": "Building {{count}} cards"
   },
@@ -44,11 +41,8 @@
     "connect": "Connect a board"
   },
   "card": {
-    "building": "Building",
     "from": "From the exploration “{{title}}”",
-    "fromShort": "From “{{title}}”",
     "hintWithBuilder": "Your hint is with the builder",
-    "fix": "Fix",
     "waitsForKobble": "Waits for the new Kobble",
     "waitsForKobbleWhy": "No new card starts until the new Kobble is running. This one starts right after.",
     "unfinished": "Hand-off not finished",
@@ -56,6 +50,15 @@
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
     "builtHereWhy": "Built on this computer, as {{who}}"
+  },
+  "chip": {
+    "building": "Building",
+    "buildingFor": "Building · {{minutes}} min",
+    "clash": "Clash",
+    "hint": "Hint sent",
+    "waiting": "Waiting",
+    "unfinished": "Not finished",
+    "now": "Now: {{step}}"
   },
   "types": {
     "label": "Type",
@@ -66,6 +69,15 @@
   "panel": {
     "close": "Close",
     "cardLabel": "Card #{{number}}",
+    "more": "More",
+    "working": "{{name}} is working on it",
+    "sessions": "Session {{n}} of {{of}}",
+    "tabs": {
+      "label": "Card tabs",
+      "live": "Live",
+      "card": "Card",
+      "activity": "Activity"
+    },
     "asksFor": "What it asks for",
     "plan": "The agreed plan",
     "pullRequest": "Pull request",

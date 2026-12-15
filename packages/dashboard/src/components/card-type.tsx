@@ -1,5 +1,6 @@
-// A card's type, as a chip on the board and as a chip with a menu in its panel: what
-// kind of work it is, each with its colour and icon.
+// A card's type, as a chip (in lists) and as a chip with a menu in a card's
+// panel: what kind of work it is, each with its colour and icon. On a Factory
+// board card it is only the small coloured icon (`ink`).
 
 import { Bug, Check, ChevronDown, Sparkles, TrendingUp } from "lucide-react";
 import { useState } from "react";
@@ -13,17 +14,26 @@ export const TYPES: {
   id: CardType;
   Icon: typeof Bug;
   tint: string;
+  // The icon's own colour, where it stands alone (beside a card's number).
+  ink: string;
 }[] = [
-  { id: "bug", Icon: Bug, tint: "bg-[#fdecec] text-[#b42318]" },
+  {
+    id: "bug",
+    Icon: Bug,
+    tint: "bg-[#fdecec] text-[#b42318]",
+    ink: "text-type-bug",
+  },
   {
     id: "feature",
     Icon: Sparkles,
     tint: "bg-wash text-wash-foreground",
+    ink: "text-blue",
   },
   {
     id: "improvement",
     Icon: TrendingUp,
     tint: "bg-[#e6f6f3] text-[#0d7a6d]",
+    ink: "text-[#0d7a6d]",
   },
 ];
 

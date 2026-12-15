@@ -32,10 +32,6 @@
   feature page for explorations could not take the quiet hand-off's
   paragraph, so it has a page of its own and a link; see
   [size limits](size-limits.md).
-- **The builder's shell cannot look at the page.** It cannot keep a server
-  running while the browser tools open it, so a builder step could only
-  type-check, lint and test; the screens were left to the feature check.
-  Uncertain whether this is the same in every copy.
 - **A row that leaves slides out from the press, not from its removal.**
   The list refresh can drop the row before the server's answer arrives,
   which cuts a slide that waits for it. Keep: the row's hook sets
@@ -73,6 +69,43 @@
   (`block px-2`), as `Difference` in
   `packages/dashboard/src/extensions/explorations/board/choice-node.tsx` is
   ([run](../../../factory/runs/issue-566-choice-option-line.md)).
+- **A switch on the board's reading bounces back.** The Factory view
+  (`/api/kobble/factory?read=…`) changes only when the board is read again,
+  so a switch driven by its `builder.on` fell back to the old position after
+  a click. Keep: the builder pill takes the position from the live state
+  (`useFactoryState`), which changes at once, and holds the asked position
+  for 4 seconds (`held-switch.ts`)
+  ([run](../../../factory/runs/issue-581-factory-page-redesign.md)).
+- **The React lint rules shape a hook.** `react-hooks/purity` refuses
+  `Date.now()` in a render and `react-hooks/set-state-in-effect` refuses a
+  state set in an effect. Keep: let go of a hold by comparing in the render
+  (`if (held === actual) setHeld(null)`) and by a timer's callback, and test
+  the rule as a plain function.
+- **A page piece of 80 lines or 12 branches fails lint, and a type imported
+  back from its parent makes a cycle.** The card panel had to be split into
+  head, tabs and bodies, and the shared `Known` type moved to the child
+  (`panel-tabs.tsx`). Keep: split by what changes together at the start, and
+  run `npm run check:borders:dashboard` with lint.
+- **A mocked board read shows the hard states.** The demo board has no Hint
+  sent, Clash or Waiting card. Keep: in the browser, answer
+  `/api/kobble/factory?*` from a `page.route` that edits the real answer
+  (more cards, `builder.now`, `stuck`), and match requests with a regular
+  expression: the page adds `?project=acme`, so `**/api/builder` matched
+  nothing and the click reached the demo's real builder, which started a
+  made-up card. Mock the switch's post too, or turn it off again.
+- **The Board gallery (X-6) is the explorations board's cards**, not the
+  Factory board's. A change to the Factory's cards is looked at with a mocked
+  read, as above ([environment](../features/environment.md)).
+- **A new row can push a full index over its limit.** One row in
+  `features/index.md` took it from 1,186 to 1,205 words. Keep: link a new
+  page from its feature page and leave the index alone when it is near the
+  limit.
+- **`prettier --write` on a whole package changes files the card never
+  touched.** Run it on the folders the card changes.
+- **The builder's shell can look at the page.** One command that starts the
+  demo server and Vite (`nohup`, the copy's own ports) and waits with `curl
+--retry` leaves them up for the browser tools; see
+  [trying Kobble in a copy](trying-kobble-in-a-copy.md).
 - **A card the card's words call "an action" may already be an existing
   tool.** Card 577 asked for a card when Sprocket "makes a signal"; Sprocket
   has no such tool, its `add_exploration` parks an idea as a signal and says

@@ -6,16 +6,18 @@
 
 ## What it does
 
-Every card in **Building** starts with one status sign: a small coloured
-dot and a few words. Under it is where the card is built, **This computer**
-or the other computer's name and account ("Michele's Mac · SebastianoDruda").
-Hovering shows the whole sentence: since when, and the last sign of life.
-Cards in To do, Review and Done have no sign. The words always say it, so
-the sign reads without the colour.
+Every card in **Building** has one status sign: a small chip, top right, an
+icon (the Building hammer is blue and bobs) and a few words. Hovering shows
+the whole sentence, where the card is built (**This computer** or the other
+computer's name and account, "Michele's Mac · SebastianoDruda"), since when
+and the last sign of life. The column names the stage, so cards in To do,
+Review and Done show a chip only for a special case ([the
+Factory](factory.md)). The words always say it, so the sign reads without the
+colour.
 
 | Sign                       | When                                                                                                                     | Tint  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
-| **Building · \<step\>**    | the builder works (Implement 2/3 is its second session of three)                                                         | blue  |
+| **Building · N min**       | the builder works, for N minutes (its step is the card's "Now: …" line; the sessions are in the panel's stage line)      | blue  |
 | **Asks you**               | a question waits for the owner                                                                                           | amber |
 | **Paused: \<reason\> · …** | Claude's usage limit, GitHub's hourly limit or GitHub too slow, and when it carries on by itself (Carry on now: at once) | amber |
 | **Held**                   | the owner paused it (Resume, or Back to To do)                                                                           | grey  |

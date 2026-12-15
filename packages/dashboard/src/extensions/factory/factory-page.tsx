@@ -1,17 +1,16 @@
 // Factory: the connected board, in four columns (To do, Building,
-// Review, Done). Each card has its number and title, and either the
-// exploration and prototype it was handed off from (it opens it) or a red
-// Fix chip. The builder, which builds the cards in To do, has a quiet line
-// and its switch in the header; "Read it again" reads the board now. Above
+// Review, Done). Each card has its number, type and title, and a small chip
+// only in a special case (board-card.tsx). The builder, which builds the
+// cards in To do, is one pill with its switch in the header
+// (builder-pill.tsx), with "Read it again" as an icon beside it. Above
 // the columns, what waits for the owner: the builder's questions, the keys
 // the products need from the owner (Needs setup) and the cards it got stuck
 // on (Stuck). Without a board, the page says so and
-// leads to connecting one. "How it builds" in the header opens the build
-// line the builder follows (/build/flow, flow-dialog.tsx).
+// leads to connecting one. "How it builds", at the head of Building, opens
+// the build line the builder follows (/build/flow, flow-dialog.tsx).
 
 import { Link } from "react-router";
-import type { TFunction } from "i18next";
-import { ArrowUpRight, LoaderCircle, Plug, RefreshCw } from "lucide-react";
+import { LoaderCircle, Plug } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,13 +19,12 @@ import { elsewhereOf } from "@/lib/board-place";
 import { PageHead } from "@/components/layout/page-head";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { type Read, useRead } from "@/api/query";
 import { type FactoryView, factoryViewSchema } from "@/api/schemas/factory";
-import { cn } from "@/lib/utils";
 import { CARD } from "@/components/page-bits";
 
 import { OpenCard } from "./board-card";
+import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
@@ -73,14 +71,10 @@ export function FactoryPage({
       <PageHead
         title={t("shell.pages.build")}
         actions={
-          <>
-            <HowItBuilds state={state} open={tab === "flow"} />
-            {data?.connected && (
-              <Builder view={data} press={press} away={away} />
-            )}
-          </>
+          data?.connected && <Builder view={data} press={press} away={away} />
         }
       />
+      <HowItBuilds state={state} open={tab === "flow"} />
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
       <OpenCard value={setOpen}>
         {data && <Board view={without(data, gone)} products={state.products} />}
@@ -102,25 +96,19 @@ export function FactoryPage({
   );
 }
 
-// What the board knows of a card already.
+// What the board knows of a card already: the card, its column, what the
+// builder did on it so far, the question it waits on, and whether an agent
+// works on it now.
 function knownOf(view: FactoryView | null | undefined, number: number): Known {
   const column = view?.columns.find((one) =>
     one.cards.some((card) => card.number === number),
   );
-  const card = column?.cards.find((one) => one.number === number);
   return {
-    title: card?.title ?? null,
+    card: column?.cards.find((one) => one.number === number) ?? null,
     place: column?.id ?? null,
-    builtBy: card?.builtBy ?? null,
-    ...beside(view, number),
-  };
-}
-
-// What the builder did on it so far, and the question it waits on.
-function beside(view: FactoryView | null | undefined, number: number) {
-  return {
     trace: view?.builder.trace[number] ?? [],
     waiting: view?.waiting.find((one) => one.number === number) ?? null,
+    working: view ? number in view.builder.now : false,
   };
 }
 
@@ -174,76 +162,6 @@ function Columns({ view }: Readonly<{ view: FactoryView }>) {
       ))}
     </div>
   );
-}
-
-// The builder's quiet line and switch, Read it again, and the board where
-// it lives, when that is elsewhere.
-function Builder({
-  view,
-  press,
-  away,
-}: Readonly<{
-  view: FactoryView;
-  press: (path: string, body?: object) => void;
-  away: { href: string; site: string } | null;
-}>) {
-  const t = useTranslation().t;
-  const [reading, setReading] = useState(false);
-  return (
-    <>
-      <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-        <Switch
-          checked={view.builder.on}
-          onCheckedChange={(on) => {
-            press("/api/builder", { on });
-          }}
-        />
-        {view.builder.working && (
-          <LoaderCircle
-            aria-hidden
-            className="size-3.5 flex-none animate-spin text-blue"
-          />
-        )}
-        {builderWords(view.builder, t)}
-      </label>
-      <Button
-        variant="ring"
-        size="pill"
-        onClick={() => {
-          setReading(true);
-          setTimeout(() => {
-            setReading(false);
-          }, 900);
-          press("/api/work/refresh");
-        }}
-      >
-        <RefreshCw
-          aria-hidden
-          strokeWidth={2}
-          className={cn("size-[15px]", reading && "animate-spin")}
-        />
-        {t("factory.readAgain")}
-      </Button>
-      {away && (
-        <Button asChild variant="ring" size="pill">
-          <a href={away.href} target="_blank" rel="noreferrer">
-            {t("factory.openOn", { site: away.site })}{" "}
-            <ArrowUpRight aria-hidden className="size-4" />
-          </a>
-        </Button>
-      )}
-    </>
-  );
-}
-
-function builderWords(builder: FactoryView["builder"], m: TFunction): string {
-  // Only how many cards are at work; which one and what it does is on the
-  // cards and in their panels.
-  if (builder.working)
-    return m("factory.builder.building", {
-      count: Math.max(builder.cards.length, 1),
-    });
-  return builder.on ? m("factory.builder.on") : m("factory.builder.off");
 }
 
 function NotConnected() {

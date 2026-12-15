@@ -1,33 +1,32 @@
-// A card on the Factory board, opened beside it on a click; while the
-// builder is on it, only its small Building mark and its light (what it does
-// step by step is in the card's panel); handed back from Stuck, that
-// the owner's hint is with the builder; left by a hand-off that did not
-// finish, that it is not finished; when its pull request clashes with
-// main, Resolve; in Building, whose factory builds it (built-by.tsx).
+// A card on the Factory board, opened beside it on a click. A quiet card: its
+// number with the type as a small coloured icon (its name on hover), its
+// title, and only for a special case one small chip top right (building,
+// asking, paused, a hint sent, waiting, a clash: status-sign.tsx). The column
+// names the stage. While the builder is on it, a thin strip runs and one
+// line says what it does now (the step by step is in the card's panel). The
+// exploration it came from and who builds it are in its panel, not here.
+// With a pull request: its link, and Resolve when it clashes with main.
 
-import {
-  ArrowUpRight,
-  CircleDashed,
-  FlaskConical,
-  Hourglass,
-  GitPullRequest,
-  LoaderCircle,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowUpRight, GitPullRequest } from "lucide-react";
 import { createContext, use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryCard } from "@/api/client";
+import { TYPES } from "@/components/card-type";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-import { TypeChip } from "@/components/card-type";
-import { BuiltBy } from "./built-by";
-import { StatusSign } from "./status-sign";
+import { chipOf } from "./card-chip";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
+import { StatusSign } from "./status-sign";
 
-// A card on the board: it rises in after the ones above it, lifts under the
-// pointer, and a click opens it beside the board (card-panel.tsx). While it
-// is being built, a light runs along its top and it says Building.
+// A card on the board: it rises in after the ones above it, lifts a little
+// under the pointer and presses down on a click (with motion allowed); a
+// click opens it beside the board (card-panel.tsx).
 export function Card({
   card,
   at,
@@ -36,6 +35,7 @@ export function Card({
   const t = useTranslation().t;
   const open = use(OpenCard);
   const building = now !== null;
+  const chip = chipOf(card, building, t);
   return (
     <div
       role="button"
@@ -46,90 +46,66 @@ export function Card({
           open(card.number);
         }
       }}
-      className="relative flex flex-none cursor-pointer flex-col items-start gap-1.5 overflow-hidden rounded-lg border border-border bg-card px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:border-[#d4d4da] motion-safe:animate-rise"
+      className={cn(
+        "flex flex-none cursor-pointer flex-col items-start gap-1.5 rounded-lg border bg-card px-3 py-2.5 text-left",
+        "transition-[border-color,box-shadow,transform] duration-150 ease-out hover:border-[#d4d4da]",
+        "motion-safe:animate-rise motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-card",
+        "motion-safe:active:translate-y-0 motion-safe:active:scale-[0.985]",
+        card.conflict ? "border-type-bug/50" : "border-border",
+      )}
       style={{ animationDelay: `${String(Math.min(at, 8) * 45)}ms` }}
       onClick={() => {
         open(card.number);
       }}
     >
-      {building && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-blue/15"
-        >
-          <span className="block h-full w-2/5 bg-blue motion-safe:animate-run-light" />
-        </span>
-      )}
-      <StatusSign card={card} />
-      <span className="flex w-full items-center gap-2 text-xs text-muted-foreground">
-        #{card.number}
-        {building && !card.sign && (
-          <span className="ml-auto inline-flex items-center gap-1 font-medium text-blue">
-            <LoaderCircle aria-hidden className="size-3 animate-spin" />
-            {t("factory.card.building")}
-          </span>
-        )}
+      <span className="flex w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
+        <TypeMark type={card.type} />
+        <span className="flex-none">#{card.number}</span>
+        {chip && <StatusSign chip={chip} className="ml-auto" />}
       </span>
-      <span className="text-[13px] leading-[1.35] font-medium">
+      <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
-      <Marks card={card} building={building} />
-      {(card.type ?? card.fix) && (
-        <span className="flex w-full min-w-0 flex-wrap gap-1.5">
-          <TypeChip type={card.type ?? null} />
-          {card.fix && (
-            <span className="inline-flex h-[22px] items-center rounded-md bg-type-bug/10 px-2.5 text-xs font-medium text-type-bug">
-              {t("factory.card.fix")}
-            </span>
-          )}
-        </span>
-      )}
-      <Origin card={card} />
-      {!card.sign && <BuiltBy card={card} />}
+      {chip?.kind === "building" && <Building now={now ?? ""} />}
       <PullRequest card={card} building={building} />
     </div>
   );
 }
 
-// What the card is marked with: the owner's hint with the builder, a
-// hand-off that did not finish.
-function Marks({
-  card,
-  building,
-}: Readonly<{ card: FactoryCard; building: boolean }>) {
+// The card's type as a small coloured icon beside its number; its name is
+// the tooltip (and the icon's label), no word on the card.
+function TypeMark({ type }: Readonly<{ type: FactoryCard["type"] }>) {
+  const t = useTranslation().t;
+  const shown = TYPES.find((one) => one.id === type);
+  if (!shown) return null;
+  const name = t(`factory.types.${shown.id}`);
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span role="img" aria-label={name} className="inline-flex flex-none">
+          <shown.Icon aria-hidden className={cn("size-3.5", shown.ink)} />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{name}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+// While the builder is on the card: a thin strip with a light running along
+// it, and what it does now in one line (nothing yet before its first step).
+function Building({ now }: Readonly<{ now: string }>) {
   const t = useTranslation().t;
   return (
     <>
-      {card.hint && !building && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2 py-1 text-xs leading-snug font-medium text-wash-foreground">
-          <MessageCircle
-            aria-hidden
-            strokeWidth={2}
-            className="size-3 flex-none"
-          />
-          {t("factory.card.hintWithBuilder")}
-        </span>
-      )}
-      {card.waitsForKobble && (
-        <span
-          title={t("factory.card.waitsForKobbleWhy")}
-          className="inline-flex items-center gap-1.5 rounded-md bg-wrong px-2 py-1 text-xs leading-snug font-medium text-wrong-foreground"
-        >
-          <Hourglass aria-hidden strokeWidth={2} className="size-3 flex-none" />
-          {t("factory.card.waitsForKobble")}
-        </span>
-      )}
-      {card.unfinished && (
-        <span
-          title={t("factory.card.unfinishedWhy")}
-          className="inline-flex items-center gap-1.5 rounded-md bg-type-bug/10 px-2 py-1 text-xs leading-snug font-medium text-type-bug"
-        >
-          <CircleDashed
-            aria-hidden
-            strokeWidth={2}
-            className="size-3 flex-none"
-          />
-          {t("factory.card.unfinished")}
+      <span
+        aria-hidden
+        className="h-1 w-full overflow-hidden rounded-full bg-blue/15"
+      >
+        <span className="block h-full w-2/5 rounded-full bg-blue motion-safe:animate-run-light" />
+      </span>
+      {now && (
+        <span className="w-full truncate text-xs text-muted-foreground">
+          {t("factory.chip.now", { step: now })}
         </span>
       )}
     </>
@@ -173,7 +149,7 @@ const PR_LOOKS: Record<PrLook, string> = {
 type PrLook = "open" | "draft" | "merged" | "closed" | "conflict";
 
 // The card's pull request, a click away, without opening the card, in the
-// colour of its state.
+// colour of its state; a merged one says Merged on the link.
 function PullRequestLink({
   url,
   state,
@@ -195,26 +171,10 @@ function PullRequestLink({
       )}
     >
       <GitPullRequest aria-hidden className="size-3.5" />
-      {t("factory.panel.pullRequest")}
+      {state === "merged"
+        ? t("factory.prStates.merged")
+        : t("factory.panel.pullRequest")}
       <ArrowUpRight aria-hidden className="size-3 opacity-60" />
     </a>
-  );
-}
-
-// The exploration a card was handed off from, as one quiet line; nothing
-// when the card has its title already.
-function Origin({ card }: Readonly<{ card: FactoryCard }>) {
-  const t = useTranslation().t;
-  if (!card.from || card.from.title === card.title) return null;
-  return (
-    <span
-      title={t("factory.card.from", { title: card.from.title })}
-      className="flex w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-    >
-      <FlaskConical aria-hidden strokeWidth={2} className="size-3 flex-none" />
-      <span className="truncate">
-        {t("factory.card.fromShort", { title: card.from.title })}
-      </span>
-    </span>
   );
 }
