@@ -1,6 +1,108 @@
 {
   "releases": [
     {
+      "version": "0.15.39",
+      "date": "2026-12-15",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Sprocket can tell Kobble what is wrong.",
+            "text": "When something about Kobble is broken or missing, Sprocket can post it on Kobble's public feedback board. It first looks for a matching post and adds a 👍 to it instead of making a second one. Company, product and folder names, emails, keys and passwords are taken out before anything is sent."
+          },
+          {
+            "kind": "Changed",
+            "title": "Hand off goes through Doodle first.",
+            "text": "Pressing Hand off now asks Doodle to run its readiness check before anything is handed off. Doodle then shows a drawn summary of what you will get, and your yes hands it off."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Change requests on a pull request reach the builder.",
+            "text": "When you asked for a change on a pull request after a card was built, the next build run did not see your request and stopped. It now starts with your request."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The feature check works without Chrome.",
+            "text": "If a computer has no Google Chrome, Kobble now installs a browser of its own once, so the feature check can really open the product. If that fails, the message says why and what to run by hand."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Long interview recordings keep their second half.",
+            "text": "In a long recording, the transcript could get stuck repeating itself and lose the rest. The transcription now avoids this, so the second half of the interview is kept."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve reads interviews more widely.",
+            "text": "Sieve now copes with raw transcripts that have repeats and misheard names. It reads the whole text, counts what people see, do, miss or find hard (bugs too), and backs each item with one exact quote."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Sprocket può segnalare a Kobble cosa non va.",
+            "text": "Quando qualcosa di Kobble non funziona o manca, Sprocket può pubblicarlo sulla bacheca pubblica dei feedback di Kobble. Prima cerca un post simile e gli aggiunge un 👍 invece di crearne un secondo. Nomi di aziende, prodotti e cartelle, email, chiavi e password vengono tolti prima dell'invio."
+          },
+          {
+            "kind": "Changed",
+            "title": "Hand off passa prima da Doodle.",
+            "text": "Premendo Hand off, Doodle esegue prima il suo controllo di prontezza e solo dopo si consegna il lavoro. Doodle mostra un riepilogo disegnato di ciò che riceverete, e il vostro sì lo consegna."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le richieste di modifica su una pull request arrivano al costruttore.",
+            "text": "Se dopo la costruzione di una scheda chiedevate una modifica su una pull request, l'esecuzione successiva non vedeva la richiesta e si fermava. Ora parte con la vostra richiesta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo della funzione funziona anche senza Chrome.",
+            "text": "Se un computer non ha Google Chrome, Kobble ora installa una volta un browser tutto suo, così il controllo della funzione può davvero aprire il prodotto. Se non riesce, il messaggio dice perché e quale comando eseguire a mano."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le registrazioni lunghe delle interviste mantengono la seconda metà.",
+            "text": "In una registrazione lunga la trascrizione poteva ripetersi all'infinito e perdere il resto. Ora questo non succede più e la seconda metà dell'intervista resta."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve legge le interviste in modo più ampio.",
+            "text": "Sieve ora gestisce trascrizioni grezze con ripetizioni e nomi sentiti male. Legge tutto il testo, conta ciò che le persone vedono, fanno, non trovano o trovano difficile (anche i bug) e sostiene ogni punto con una citazione esatta."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Sprocket kann Kobble melden, was nicht stimmt.",
+            "text": "Wenn an Kobble etwas kaputt ist oder fehlt, kann Sprocket das auf Kobbles öffentlichem Feedback-Board melden. Zuerst sucht es nach einem passenden Beitrag und gibt ihm ein 👍, statt einen zweiten anzulegen. Firmen-, Produkt- und Ordnernamen, E-Mails, Schlüssel und Passwörter werden vor dem Senden entfernt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Hand off läuft zuerst über Doodle.",
+            "text": "Wenn ihr Hand off drückt, macht Doodle zuerst seine Bereitschaftsprüfung, erst danach wird etwas übergeben. Doodle zeigt eine gezeichnete Zusammenfassung dessen, was ihr bekommt, und euer Ja übergibt es."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Änderungswünsche an einer Pull Request erreichen den Builder.",
+            "text": "Wenn ihr nach dem Bauen einer Karte eine Änderung an der Pull Request gewünscht habt, sah der nächste Build-Lauf den Wunsch nicht und hörte auf. Er startet jetzt mit eurem Wunsch."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Funktionsprüfung klappt auch ohne Chrome.",
+            "text": "Hat ein Computer kein Google Chrome, installiert Kobble jetzt einmal einen eigenen Browser, damit die Funktionsprüfung das Produkt wirklich öffnen kann. Scheitert das, sagt die Meldung warum und welcher Befehl von Hand auszuführen ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lange Interview-Aufnahmen behalten ihre zweite Hälfte.",
+            "text": "Bei einer langen Aufnahme konnte sich das Transkript ständig wiederholen und den Rest verlieren. Das passiert jetzt nicht mehr, und die zweite Hälfte des Interviews bleibt erhalten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve liest Interviews weiter gefasst.",
+            "text": "Sieve kommt jetzt mit rohen Transkripten zurecht, die Wiederholungen und falsch verstandene Namen enthalten. Es liest den ganzen Text, zählt, was Menschen sehen, tun, vermissen oder schwierig finden (auch Fehler), und belegt jeden Punkt mit einem genauen Zitat."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.38",
       "date": "2026-12-15",
       "notes": {

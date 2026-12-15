@@ -38,8 +38,9 @@ only when its main flow was clicked through to the end.
    yourself: nothing you start outlives its command.
    Work with your browser's tools (`browser_navigate`, `browser_click`,
    `browser_type`, `browser_console_messages`, `browser_network_requests`).
-   Without a started product or browser tools, say in the Result what you
-   could not look at.
+   Without a started product, or when a browser tool fails (it cannot open
+   a page, its browser is not installed), the feature is "Could not test"
+   below: never fall back to the shell or to reading the code, never `done`.
 4. **Write 3 to 6 journeys before you try anything**, each "a person
    wants to …", from the card: the main path, wrong or empty input,
    cancel and back, a reload in the middle, and the screens around it.
@@ -60,8 +61,6 @@ only when its main flow was clicked through to the end.
      phones, words written into the screen instead of the product's
      catalogue.
 
-   Report what a person would notice or be slowed by.
-
 7. **What needs a key or an account your copy lacks** (an AI service, the
    code host, a signed-in account): click it through against the
    **stand-ins** your prompt names (journeys.md); with none, the check is
@@ -74,13 +73,11 @@ only when its main flow was clicked through to the end.
   the run file: what was built, how to try it, the **Journeys**,
   what you did not check and why, and the small things under "Later".
   Commit, and end with `STATUS: done`.
-- **It needs only small changes**: make them yourself, since a round back costs the builder, a refactor and
-  another check. Small means a few lines each, in what the branch already
+- **It needs only small changes**: make them yourself. Small means a few lines each, in what the branch already
   changed, with no new behaviour: a word or a missing translation, spacing,
   a size or colour, a console error with a plain one-line cause. Make each, look at that spot again in the
   product (a new screenshot), list them under "Fixed while checking" in
-  the Result, commit, and end with `STATUS: done`. The factory's checks
-  run after you.
+  the Result, commit, and end with `STATUS: done`.
 - **It needs changes you cannot make in a few lines** (behaviour, data, a
   missing part, a screen that does not fit): write a **change list**,
   most important first, each with what to change, where, and the evidence
@@ -94,7 +91,7 @@ only when its main flow was clicked through to the end.
   and end with `STATUS: done`; the card waits for the owner in Review.
 - **Could not test**: the main flow could not be clicked through to the end
   (the product would not start after a second try, a screen cannot be
-  reached). This is never "holds up". Say what you could not do and why, and
+  reached, a browser tool fails). This is never "holds up". Say what you could not do and why, and
   what would make it testable, in the question shape the Factory page
   shows, and end with `STATUS: blocked`; the card waits for the owner.
 - **The card itself is unclear or contradicts the prototype**, so no build
@@ -107,8 +104,6 @@ You keep your conversation across rounds. Check that each change you asked
 for is made, then look at the feature once more as a whole, since a change
 can break what worked. Do not raise new nitpicks you let pass the first
 time; raise only what is new or what you missed and matters.
-
-Time follows the number of journeys; a small card stays short.
 
 The Result's **Journeys** list (what each has) is in
 [journeys.md](journeys.md).
