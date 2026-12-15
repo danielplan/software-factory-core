@@ -42,6 +42,10 @@ Reviewed the diff against its callers (hand-over, build line, board work, merge 
 - `not-proven.ts` holds the run-file reading, the thread reading and `provenOrStop`; split the proof parsing out if a second format ever needs it.
 - The Merge ask and the proof list both print the not-proven lines; share one small component if a third place needs them.
 
+## Knowledge base
+
+The lesson `docs/reference/lessons/prove-every-promise.md` (with its two lessons from the check's round 1), the pages `feature-check.md`, `feature-check-proof.md`, `merging.md` and `limited-feature-check.md`, and the guide `check-feature/proof.md` say what was built. The design guide gets no rule: the chip uses the existing amber tint, and `design-system.md` is over its page limit already.
+
 ## Handoff
 
 Round 1's change list is made (the checker's own commits already fixed the board chip, the wording and the stray full stop). Change 1: `provenOrStop` (`builder/not-proven.ts`) now stops a `done` check as `blocked` when its Result has no `### Proof`, when its proof list has a promise Not proven, or when the Result lists anything under `### Not checked` or `### Not proven`; a limited check is excused all but the missing Proof. Review reads `### Not checked` like `### Not proven` (`notProvenFor`). `builder/check-ends.ts` holds the step's ends: a branch that changes nothing has nothing to prove, so its check is skipped. Tests: `not-proven.test.ts` (a #571-shaped report, Not checked, limited), `proof-hand-over.test.ts` (the whole line stops on such a report). The builder tests' pretend checks now leave a Proof (`builder-stage.ts`: `leaveProof`, `withProof`). The guide (`proof.md`) and the docs say it. Change 2 (the chip after a server restart) is for the next check to look at on #900 and #901.

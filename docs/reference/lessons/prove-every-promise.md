@@ -35,6 +35,19 @@
   check](../features/limited-feature-check.md)) is the one exception, as its
   untried promises are the owner's to try. Keep: a rule that matters is
   enforced where the work is handed on, not only written in a guide.
+- **Test the guard on the shape of the failure, not on the rule.** The first
+  guard stopped only a Proof that said Not proven, so a report shaped like
+  #571's (no Proof at all, the promise under "Not checked") still ended
+  `done`; the feature check of this very card found it. Keep: the test
+  writes the old report and runs the whole line on it
+  (`test/proof-hand-over.test.ts`), and the Result has no "Not checked" list
+  at all ([card 623](../../../factory/runs/issue-623-promise-seen-not-proven.md)).
+- **A stricter step changes every test that fakes it.** Once a check needs a
+  Proof, each pretend check that answered `done` was stopped. Keep: the test
+  helpers leave a one-promise Proof when a pretend check wrote no run file of
+  its own (`test/pretend-check.ts`, used by `pretendClaude` and `setUp`), and
+  the factory skips the check on a branch that changes nothing, as there is
+  nothing to prove (`builder/check-ends.ts`).
 - **Doubts must reach the one who merges.** A builder's "untested" or "not
   opened in a browser" sat in the pull request's text while Review showed
   green. Keep: what touches a promise goes under `### Not proven` in the
