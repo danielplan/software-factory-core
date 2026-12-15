@@ -74,9 +74,10 @@ export function HtmlDrawing({
 
 // The answers of the drawing's open spots, each under its name, to tap.
 export function SpotAnswers({ html }: Readonly<{ html: string }>) {
+  const pick = use(PartPick);
   const spots = spotsWithAnswers(html);
   // A sketch that is only shown (a way waiting for its pick) has none to tap.
-  if (spots.length === 0 || !use(PartPick)) return null;
+  if (spots.length === 0 || !pick) return null;
   return (
     <div className="grid gap-1.5 pt-2">
       {spots.map((spot, at) => (

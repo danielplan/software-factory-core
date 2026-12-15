@@ -45,3 +45,15 @@ same frame with `clickable` false shows no pointer, tint or check.
 Not looked at: the running board with the Board gallery (the build session cannot keep a server
 running). The feature check should open the gallery's waiting ways (X-6): "Next day" in Way A must do
 nothing on click, and the basket sketch's chips show the check after the label.
+
+## Refactor review
+
+Reviewed the diff from `DrawingNode` (`isOpenWay`, `Say` / `PartPick` null) through `HtmlDrawing`
+(`frameDocument(..., say !== null)`) and `SpotAnswers`. One owner per rule: the node decides
+whether a sketch can be answered from, the frame's styles and the listener follow the same `Say`
+context, so they cannot disagree. No new abstraction needed.
+
+- Changed: `SpotAnswers` reads `PartPick` before its early return (no conditional hook call).
+- Later: an element with both `data-open` and `data-say` loses its open label's `::after` once
+  said (the said check wins). Doodle rarely draws both; left.
+Checks: tsc (dashboard), eslint on the file, drawing-frame test.
