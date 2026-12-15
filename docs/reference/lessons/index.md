@@ -28,6 +28,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
   the step the card stopped at; a check does not run without its products;
   Claude out of reach is waited out.
+- [The page left open](the-open-page.md): a rebuild takes the files an open
+  page still asks for (reload once per build, then say so), a failed load is
+  not kept, a list reads the board only for open work.
 - [What the feature check cannot try](what-the-check-cannot-try.md): say a
   needed sign-in or live AI at the plan step, never make an account, a stale
   heading holds a card back.

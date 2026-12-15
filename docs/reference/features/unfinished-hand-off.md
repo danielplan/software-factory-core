@@ -11,8 +11,10 @@ and its button reads **Hand off again**.
 
 The board can move the cards on without the hand-off: a person moves
 them, or `gh project item-edit` does. So when an exploration's page or
-list is read (not while its hand-off runs), an exploration with
-remembered cards looks at them on the board: when every one is in To do
+list is read (not while its hand-off runs), an exploration still being
+explored with remembered cards looks at them on the board (a done one has
+nothing to settle, and the board is read over the network, so the list does
+not read it for the done ones): when every one is in To do
 or further along (or closed), it counts as handed off: its status
 becomes handed off, its first card is its `work`, `handoff.md` says so,
 its prototypes are taken away as after a hand-off, and the mark comes

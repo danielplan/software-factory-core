@@ -10,6 +10,7 @@ import { Dashboard } from "./router";
 import { setBrand } from "@/lib/brand";
 
 import { ProjectGate } from "./project-gate";
+import { StaleNotice } from "./stale-notice";
 
 // The whole page: the dashboard (it asks for the company first when there
 // is none), a line at the top while the factory's window is closed, and a
@@ -41,6 +42,7 @@ function FactoryApp() {
           {t("shell.updating")}
         </div>
       )}
+      <StaleNotice />
       {!connected && (
         <div
           role="alert"

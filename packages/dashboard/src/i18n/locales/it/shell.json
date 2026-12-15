@@ -59,6 +59,10 @@
   "closed": "La finestra della fabbrica sembra chiusa. Riavviala con software-factory.",
   "opening": "Apro la fabbrica…",
   "updating": "Aggiornamento in corso…",
+  "stale": {
+    "text": "Kobble è stato aggiornato.",
+    "reload": "Ricarica"
+  },
   "misfit": "Qualcosa nei file della fabbrica non torna",
   "unknownSettings": {
     "title_one": "Questo Kobble non conosce {{count}} impostazione in factory.json",
