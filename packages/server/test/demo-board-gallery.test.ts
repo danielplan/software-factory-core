@@ -4,6 +4,12 @@ import { test } from "node:test";
 
 import { KobbleStore, type Thing } from "@software-factory/core";
 
+import {
+  checkHtml,
+  openSpots,
+  saysOf,
+  spotAnswers,
+} from "../src/extensions/explorations/drawing-html.ts";
 import { ACME } from "./kobble-factory.ts";
 
 // Kobble's demo holds one exploration with every kind of board card in its
@@ -82,14 +88,23 @@ test("the gallery has a plain list choice and one of each way to answer", () => 
 });
 
 test("the gallery has a sketch with open spots and tappable answers", () => {
-  const sketch = drawings().find((drawing) =>
-    htmlOf(drawing).includes("data-open"),
+  // Read the way the server reads a sketch, so what the page offers to tap
+  // is what the gallery holds.
+  const sketch = drawings().find(
+    (drawing) => openSpots(htmlOf(drawing)).length > 0,
   );
   assert.ok(sketch, "a sketch with an open spot");
-  // Answers to tap are two or more, split by a bar: data-choices="A|B".
-  const answers = htmlOf(sketch).split('data-choices="')[1]?.split('"')[0];
-  assert.ok((answers ?? "").split("|").length >= 2, "answers to tap");
-  assert.ok(htmlOf(sketch).includes('data-say="'), "a spot that says");
+  const answers = spotAnswers(htmlOf(sketch));
+  assert.ok(
+    answers.some((spot) => spot.choices.length >= 2),
+    "answers to tap",
+  );
+  assert.ok(saysOf(htmlOf(sketch)).length > 0, "a spot that says");
+  assert.equal(
+    checkHtml(htmlOf(sketch)),
+    htmlOf(sketch),
+    "a sketch Doodle may draw",
+  );
 });
 
 test("the gallery has stacked ways: several drawings, each its own way", () => {

@@ -74,3 +74,20 @@ limit of what the board holds and touches no shared component.
 Tests: `demo-board-gallery.test.ts`, `environment-pages.test.ts`,
 `environment.test.ts`; `npm run check:records` (the demo's records hold).
 Not looked at in a browser by me: the Board gallery's page, see the check.
+
+## Refactor review
+
+Reviewed the diff against the card: the gallery's data, its test, the three
+skills and their installed copies, the rule and the docs.
+
+- Fixed: the gallery test checked the sketch with string splitting. It now reads
+  the sketch with the server's own readers (`openSpots`, `spotAnswers`,
+  `saysOf`, `checkHtml`), so it holds only while the page can offer what the
+  gallery says it holds, and a sketch Doodle could not draw would fail it.
+- Checked, no change: the installed skill copies equal their sources (same
+  function an upgrade uses); no page is over its word limit (`implement` 1199,
+  `check-feature` 1196, `feature-check.md` 1181); no code was added, so no
+  library or boundary question; the gallery has no word of a company.
+- Left: `implement/SKILL.md` lost "Explain useful milestones." to stay under the
+  page limit; it said nothing the rest of the skill does not.
+Checks: gallery and environment tests, eslint, tsc.
