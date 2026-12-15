@@ -41,11 +41,8 @@
     "connect": "Connect a board"
   },
   "card": {
-    "building": "Building",
     "from": "From the exploration “{{title}}”",
-    "fromShort": "From “{{title}}”",
     "hintWithBuilder": "Your hint is with the builder",
-    "fix": "Fix",
     "waitsForKobble": "Waits for the new Kobble",
     "waitsForKobbleWhy": "No new card starts until the new Kobble is running. This one starts right after.",
     "unfinished": "Hand-off not finished",

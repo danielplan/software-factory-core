@@ -15,15 +15,17 @@ The board's Backlog is not agreed work: its open cards are
 a row find it so (a card just made is added to the board a
 moment before its column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
 above the columns, and the keys the products need from the owner in **Needs
-setup** (below). The builder's switch is at the top.
+setup** (below). The builder is one small pill at the top: Bolt's face, his
+name with what he does ("Building 1 card") and the switch, which answers at
+once and holds the asked position until the board confirms it (4 seconds
+at most); off, his face is faded with "zz" and it says "Cards in To do wait".
+**Read it again** is an icon beside it.
 
 **Planned** cards wait above To do until **Let in**: see
 [planned cards](planned-cards.md).
 
-A card says where it came from (an exploration, with its agreed prototype,
-or a fixed signal). A card at work shows only its small Building mark and light; the header says
-how many cards are building, not which step.
-
+A board card is quiet: its number, the type as a small icon, its title, and
+a small chip only for a special case ([cards and their panel](factory-cards.md)).
 The page's words follow the connected board: a board on GitHub (or Jira)
 has **Open on GitHub** in the header and on each card's panel; a board kept
 on this computer has none, since this page is the board
@@ -32,23 +34,14 @@ yet" and leads to connecting one. Connecting a board takes effect at once:
 the builder reads it as soon as both board.json and the company file name it
 (`builder/connect-work.ts`), with no restart.
 
-A card opens in a side panel in a few parts, top to bottom: its head (number,
-the type as a chip that opens the three types, the title and one plain
-status line with an icon, such as "Building, session 2 of 3", "Waiting for
-your answer" or "Ready for your review"); **Needs you**, only while the
-builder asks something, with its suggested answers, an own-answer box, Send
-and Talk it through; the pull request; **What it asks for** (and the agreed
-plan, folded); and **History**, a timeline by day with one short line per
-builder note and a person's words as a bubble. "See what it's doing" in the
-History's heading opens the builder's steps inside the panel, and Delete is
-at the foot. A card in Building has **Pause** under its status line, and a
-paused one **Resume** and **Back to To do**. The status line and the note lines come from the factory's
-notes on the card (`note` on each message of the card's read) and the board's
-column (`card-view.ts`).
+A card opens in a side panel with three tabs, Live, Card and Activity: [cards
+and their panel](factory-cards.md).
 
 A card's question is answered the same way in the panel and in the box above
-the columns (`AskForm`): the answer is posted on the card as if written on
-GitHub, and the question leaves both. The box's head is one line (number,
+the columns (`AskForm`): picking a suggested answer sends it at once (the
+others dim until it is on the card), an own answer uses the box and Send. The
+answer is posted on the card as if written on GitHub, and the question leaves
+both. The box's head is one line (number,
 title, **Open card**, which opens the panel).
 
 Merging a card's work into main, by **Merge** or by itself once its checks
@@ -56,7 +49,7 @@ pass: [Merging](merging.md).
 
 ### How it builds
 
-**How it builds**, in the page's header, opens the build line in a large
+**How it builds**, at the head of Building, opens the build line in a large
 dialog (`/build/flow`): what the
 builder does to a card from To do to Review, step by step, left to right in
 five phases (Prepare, Build, Verify, Test, Hand over). An agent step

@@ -41,11 +41,8 @@
     "connect": "Ein Board verbinden"
   },
   "card": {
-    "building": "Im Bau",
     "from": "Aus der Erkundung „{{title}}\"",
-    "fromShort": "Aus „{{title}}\"",
     "hintWithBuilder": "Dein Hinweis ist beim Baumeister",
-    "fix": "Behebung",
     "waitsForKobble": "Wartet auf das neue Kobble",
     "waitsForKobbleWhy": "Keine neue Karte startet, bis das neue Kobble läuft. Diese startet gleich danach.",
     "unfinished": "Übergabe nicht fertig",

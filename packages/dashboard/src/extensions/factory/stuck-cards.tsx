@@ -11,7 +11,6 @@
 
 import {
   ArrowUpRight,
-  Check,
   CircleAlert,
   MessageCircleQuestion,
   Play,
@@ -29,7 +28,8 @@ import { cn } from "@/lib/utils";
 
 import { reasonOf, type Stuck, stuckFor } from "@/lib/stuck-view";
 
-import { StuckWaysOn } from "./stuck-close";
+import { IconAction, StuckFoot } from "./stuck-close";
+import { QuickPicks } from "./stuck-picks";
 
 export const STUCK_COLOUR = "#d9534f";
 
@@ -61,7 +61,7 @@ export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
           {t("builder.stuck.count", { count: shown.length })}
         </span>
       </h2>
-      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-stretch gap-2 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((one) => (
           <StuckCard
             key={one.number}
@@ -77,8 +77,9 @@ export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
   );
 }
 
-// One stuck card: number, how long, title, why; then the builder's
-// suggested answers, the box and Send.
+// One stuck card, all the same height: number and how long on top, title,
+// why; then the builder's suggested answers (a click sends one), the box, and
+// at the foot Send on the left and small icon buttons on the right.
 // The card's number, linked to the card, and how long it has been stuck.
 function StuckHead({ one, now }: Readonly<{ one: Stuck; now: Date }>) {
   const t = useTranslation().t;
@@ -108,7 +109,9 @@ function StuckCard({
 }: Readonly<{ one: Stuck; now: Date; onSent: () => void }>) {
   const t = useTranslation().t;
   const [hint, write] = useState("");
-  const [sending, setSending] = useState(false);
+  // Sending, and the key of the suggested answer on its way (none for words
+  // written in the box).
+  const [sending, setSending] = useState<{ key: string | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const said = hint.trim();
   // Out of sessions, not stuck on anything: Continue needs no words, a hint
@@ -116,31 +119,31 @@ function StuckCard({
   const carryOn = one.note === "out-of-sessions";
   const sent = said || (carryOn ? t("builder.stuck.carryOn") : "");
   const label = carryOn ? t("builder.stuck.continue") : t("builder.stuck.send");
-  const send = () => {
-    setSending(true);
+  const send = (text: string, key: string | null) => {
+    setSending({ key });
     setProblem(null);
-    post("/api/work/answer", { number: one.number, text: sent }).then(
+    post("/api/work/answer", { number: one.number, text }).then(
       onSent,
       (error: unknown) => {
-        setSending(false);
+        setSending(null);
         setProblem(messageOf(error));
       },
     );
   };
   return (
-    <article className="flex flex-col gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 motion-safe:animate-rise">
+    <article className="flex h-full flex-col gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 motion-safe:animate-rise">
       <StuckHead one={one} now={now} />
-      <p className="text-[13px] leading-[1.35] font-medium">{one.title}</p>
-      <div className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
-        <CircleAlert
-          aria-hidden
-          className="mt-px size-3.5 flex-none"
-          style={{ color: STUCK_COLOUR }}
-        />
-        <Markdown text={reasonOf(one, t)} inline />
-      </div>
+      <p className="text-[13px] leading-[1.35]">{one.title}</p>
+      <Reason one={one} />
       {one.ask && one.ask.answers.length > 0 && (
-        <QuickPicks ask={one.ask} said={said} onPick={write} />
+        <QuickPicks
+          ask={one.ask}
+          sending={sending?.key ?? null}
+          // A suggested answer goes at once, as the answer.
+          onPick={(key, answer) => {
+            send(answer, key);
+          }}
+        />
       )}
       <textarea
         aria-label={t("builder.stuck.answerOn", { n: one.number })}
@@ -157,19 +160,68 @@ function StuckCard({
         className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
       />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="pill-sm" busy={sending} disabled={!sent} onClick={send}>
-          {carryOn ? (
-            <Play aria-hidden className="size-3.5" />
-          ) : (
-            <Send aria-hidden className="size-3.5" />
-          )}
-          {sending ? t("builder.stuck.sending") : label}
-        </Button>
-        <AskSprocket one={one} said={said} empty={write} />
-      </div>
-      <StuckWaysOn one={one} onDone={onSent} />
+      <StuckFoot
+        one={one}
+        onDone={onSent}
+        lead={
+          <SendButton
+            carryOn={carryOn}
+            label={label}
+            sending={sending !== null}
+            disabled={!sent}
+            onClick={() => {
+              send(sent, null);
+            }}
+          />
+        }
+        ask={<AskSprocket one={one} said={said} empty={write} />}
+      />
     </article>
+  );
+}
+
+// Send (or Continue, for a card that only ran out of sessions): it spins
+// while the answer goes.
+function SendButton({
+  carryOn,
+  label,
+  sending,
+  disabled,
+  onClick,
+}: Readonly<{
+  carryOn: boolean;
+  label: string;
+  sending: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}>) {
+  const t = useTranslation().t;
+  const Icon = carryOn ? Play : Send;
+  return (
+    <Button
+      size="pill-sm"
+      busy={sending}
+      disabled={disabled || sending}
+      onClick={onClick}
+    >
+      {!sending && <Icon aria-hidden className="size-3.5" />}
+      {sending ? t("builder.stuck.sending") : label}
+    </Button>
+  );
+}
+
+// Why it is stuck, in one plain line.
+function Reason({ one }: Readonly<{ one: Stuck }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
+      <CircleAlert
+        aria-hidden
+        className="mt-px size-3.5 flex-none"
+        style={{ color: STUCK_COLOUR }}
+      />
+      <Markdown text={reasonOf(one, t)} inline />
+    </div>
   );
 }
 
@@ -182,9 +234,8 @@ function AskSprocket({
 }: Readonly<{ one: Stuck; said: string; empty: (text: string) => void }>) {
   const t = useTranslation().t;
   return (
-    <Button
-      size="pill-sm"
-      variant="outline"
+    <IconAction
+      label={t("builder.stuck.ask")}
       onClick={() => {
         askSupport(
           t("builder.stuck.askAbout", {
@@ -197,57 +248,7 @@ function AskSprocket({
         empty("");
       }}
     >
-      <MessageCircleQuestion aria-hidden className="size-3.5" />
-      {t("builder.stuck.ask")}
-    </Button>
-  );
-}
-
-// The builder's suggested answers, as quick picks that fill the box.
-function QuickPicks({
-  ask,
-  said,
-  onPick,
-}: Readonly<{
-  ask: NonNullable<Stuck["ask"]>;
-  said: string;
-  onPick: (answer: string) => void;
-}>) {
-  const t = useTranslation().t;
-  return (
-    <div
-      role="radiogroup"
-      aria-label={t("builder.stuck.pick")}
-      className="mt-1 grid gap-1"
-    >
-      {ask.answers.map((pick) => {
-        const on = said === pick.answer;
-        return (
-          <button
-            key={pick.key}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            title={pick.means || undefined}
-            onClick={() => {
-              onPick(pick.answer);
-            }}
-            className={cn(
-              "flex items-start gap-2 rounded-lg border bg-card px-2.5 py-1.5 text-left text-xs",
-              on ? "border-foreground/40 bg-wash" : "border-border",
-            )}
-          >
-            <span className="w-3 font-semibold">{pick.key}</span>
-            <span className="flex-1 leading-snug">{pick.answer}</span>
-            {ask.suggested === pick.key && !on && (
-              <span className="rounded-full bg-panel px-1.5 py-px text-[11px] text-muted-foreground">
-                {t("builder.stuck.suggested")}
-              </span>
-            )}
-            {on && <Check aria-hidden className="size-3.5 flex-none" />}
-          </button>
-        );
-      })}
-    </div>
+      <MessageCircleQuestion aria-hidden />
+    </IconAction>
   );
 }

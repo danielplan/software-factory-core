@@ -8,8 +8,8 @@
 
 import {
   ArrowUpRight,
-  Check,
   CircleHelp,
+  LoaderCircle,
   MessagesSquare,
   Send,
   Star,
@@ -59,21 +59,21 @@ export function AskForm({
   onSent,
 }: Readonly<{ waiting: Waiting; mark?: boolean; onSent?: () => void }>) {
   const t = useTranslation().t;
-  const [picked, pick] = useState<string | null>(null);
   const [own, write] = useState("");
-  const [sending, setSending] = useState(false);
+  // Sending, and which suggested answer is on its way (none for an own one).
+  const [sending, setSending] = useState<{ key: string | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const { ask } = waiting;
-  const said = answerText(waiting, picked, own);
-  const send = () => {
-    setSending(true);
+  const said = answerText(waiting, null, own);
+  const send = (text: string, key: string | null) => {
+    setSending({ key });
     setProblem(null);
-    post("/api/work/answer", { number: waiting.number, text: said }).then(
+    post("/api/work/answer", { number: waiting.number, text }).then(
       () => {
         onSent?.();
       },
       (error: unknown) => {
-        setSending(false);
+        setSending(null);
         setProblem(messageOf(error));
       },
     );
@@ -94,10 +94,10 @@ export function AskForm({
       {ask && ask.answers.length > 0 && (
         <Answers
           ask={ask}
-          picked={own.trim() ? null : picked}
+          sending={sending}
+          // A suggested answer goes at once, as the answer.
           onPick={(key) => {
-            pick(key);
-            write("");
+            send(answerText(waiting, key, ""), key);
           }}
         />
       )}
@@ -109,7 +109,6 @@ export function AskForm({
           value={own}
           onChange={(event) => {
             write(event.target.value);
-            if (event.target.value.trim()) pick(null);
           }}
           rows={3}
           className={FIELD_AREA}
@@ -117,8 +116,15 @@ export function AskForm({
       </label>
       {problem && <p className="text-[13px] text-destructive">{problem}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button size="pill" busy={sending} disabled={!said} onClick={send}>
-          <Send aria-hidden />
+        <Button
+          size="pill"
+          busy={sending !== null}
+          disabled={!said || sending !== null}
+          onClick={() => {
+            send(said, null);
+          }}
+        >
+          {!sending && <Send aria-hidden />}
           {sending ? t("factory.waiting.sending") : t("factory.waiting.send")}
         </Button>
         <TalkItThrough waiting={waiting} onProblem={setProblem} />
@@ -180,39 +186,42 @@ function WaitingHead({ waiting }: Readonly<{ waiting: Waiting }>) {
   );
 }
 
+// The suggested answers: a click sends one at once. The picked one shows a
+// spinner; the others dim and lock until the answer is on the card.
 function Answers({
   ask,
-  picked,
+  sending,
   onPick,
 }: Readonly<{
   ask: NonNullable<Waiting["ask"]>;
-  picked: string | null;
+  sending: { key: string | null } | null;
   onPick: (key: string) => void;
 }>) {
   const t = useTranslation().t;
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label={t("factory.waiting.pick")}
+      aria-busy={sending !== null}
       className="grid gap-2"
     >
       <p className="text-[13px] text-muted-foreground">
         {t("factory.waiting.pick")}
       </p>
       {ask.answers.map((one) => {
-        const on = picked === one.key;
+        const on = sending?.key === one.key;
         return (
           <button
             key={one.key}
             type="button"
-            role="radio"
-            aria-checked={on}
+            disabled={sending !== null}
             onClick={() => {
               onPick(one.key);
             }}
             className={cn(
-              "flex items-start gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-left text-[13px]",
+              "flex items-start gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-left text-[13px] transition-opacity",
               on ? "border-foreground/40 bg-wash" : "border-border",
+              sending && !on && "opacity-50",
             )}
           >
             <span className="w-4 font-semibold">{one.key}</span>
@@ -226,13 +235,13 @@ function Answers({
                 </span>
               )}
             </span>
-            {ask.suggested === one.key && (
+            {ask.suggested === one.key && !on && (
               <span className="inline-flex items-center gap-1 text-xs text-faint">
                 <Star aria-hidden className="size-3" />
                 {t("factory.waiting.suggested")}
               </span>
             )}
-            {on && <Check aria-hidden className="size-4" />}
+            {on && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
           </button>
         );
       })}

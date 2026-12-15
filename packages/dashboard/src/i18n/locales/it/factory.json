@@ -44,11 +44,8 @@
     "connect": "Collega una bacheca"
   },
   "card": {
-    "building": "In costruzione",
     "from": "Dall'esplorazione “{{title}}”",
-    "fromShort": "Da “{{title}}”",
     "hintWithBuilder": "Il tuo suggerimento è col costruttore",
-    "fix": "Correzione",
     "waitsForKobble": "Aspetta il nuovo Kobble",
     "waitsForKobbleWhy": "Nessuna nuova scheda parte finché il nuovo Kobble non è attivo. Questa parte subito dopo.",
     "unfinished": "Consegna non finita",
