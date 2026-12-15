@@ -250,7 +250,7 @@
       "title": "The basket with its delivery day",
       "drawing": {
         "form": "html",
-        "html": "<div style=\"padding:12px;max-width:340px\"><h3 style=\"margin:0 0 8px\">Your basket</h3><p style=\"margin:0 0 4px\">2 × Oat milk, 1 l</p><p style=\"margin:0 0 4px\">1 × Sourdough loaf</p><p style=\"margin:0 0 12px\"><strong>Total € 7,98</strong></p><div data-open=\"Delivery day\" data-choices=\"Next day|Pick a day|Same day\" style=\"padding:8px;margin-bottom:12px\">Arrives on a day we still have to choose</div><div data-say=\"We go with the button at the bottom\" style=\"padding:10px;text-align:center;background:var(--accent);color:#fff\">Send me this basket</div></div>",
+        "html": "<div style=\"padding:12px;max-width:340px\"><h3 style=\"margin:0 0 8px\">Your basket</h3><p style=\"margin:0 0 4px\">2 × Oat milk, 1 l</p><p style=\"margin:0 0 4px\">1 × Sourdough loaf</p><p style=\"margin:0 0 12px\"><strong>Total € 7,98</strong></p><div data-open=\"Delivery day\" data-choices=\"Next day|Pick a day|Same day\" style=\"padding:8px;margin-bottom:12px\">Arrives on a day we still have to choose</div><p style=\"margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px\"><span data-say=\"We go with a short label\" style=\"padding:2px 8px;border:1px solid var(--line)\">Install</span><span data-say=\"We go with a long label\" style=\"padding:2px 8px;border:1px solid var(--line)\">Offer to install it for them, with the steps to follow</span></p><div data-say=\"We go with the button at the bottom\" style=\"padding:10px;text-align:center;background:var(--accent);color:#fff\">Send me this basket</div></div>",
         "tokens": {
           "--accent": "#2f6b3f"
         }
@@ -266,7 +266,7 @@
       "way": "A",
       "drawing": {
         "form": "html",
-        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way A</h3><p style=\"margin:0\">Arrives Thursday, 19 November. Pick another day.</p></div>"
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way A</h3><p style=\"margin:0\">Arrives Thursday, 19 November. Pick another day.</p><p style=\"margin:8px 0 0\"><span data-say=\"We go with the next day\" style=\"display:inline-block;padding:2px 8px;border:1px solid var(--line)\">Next day</span></p></div>"
       }
     },
     {

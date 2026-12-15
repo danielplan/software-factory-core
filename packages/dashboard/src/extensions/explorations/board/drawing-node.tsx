@@ -20,7 +20,7 @@ import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
-import type { Thing, ThingNode } from "./nodes";
+import { isOpenWay, type Thing, type ThingNode } from "./nodes";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
@@ -49,6 +49,9 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const tag = thing.way
     ? t(wayTag, { way: thing.way })
     : t(`sketch.forms.${thing.drawing.form}`);
+  // A way still waiting for its pick is part of the choice, not a place to
+  // answer from: nothing in it is clicked but Pick this way.
+  const waiting = isOpenWay(thing);
   return (
     <Frame
       data={data}
@@ -63,8 +66,8 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       }
     >
       <SketchLook value={data.page.look}>
-        <PartPick value={picked}>
-          <Say value={said}>
+        <PartPick value={waiting ? null : picked}>
+          <Say value={waiting ? null : said}>
             <DrawingBody drawing={thing.drawing} />
           </Say>
         </PartPick>

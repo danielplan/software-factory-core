@@ -6,6 +6,7 @@ import {
   spotAnswers,
 } from "../src/extensions/explorations/drawing-html.ts";
 import { waysWaiting } from "../src/extensions/explorations/drawings.ts";
+import { drawing, way } from "./drawing-ways-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with a drawing besides Looks right: tap an open spot's
@@ -79,19 +80,6 @@ test("an open spot's answers are read whole: any number, any length", () => {
   ]);
 });
 
-const way = (
-  title: string,
-  letter: string,
-): [string, Record<string, unknown>] => [
-  "draw",
-  {
-    kind: "html",
-    title,
-    html: `<b>${title}</b>`,
-    way: letter,
-  },
-];
-
 test("ways side by side are picked on the board: the others are removed, and nothing is asked in the chat while they wait", async () => {
   const factory = await explorationsFactory([
     {
@@ -129,6 +117,52 @@ test("ways side by side are picked on the board: the others are removed, and not
       one.kind === "drawing" ? [[one.way, one.reaction]] : [],
     );
     assert.deepEqual(ways, [["B", "yes"]]);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("when the team works on past unpicked ways, Doodle settles the pick itself and the question is not refused", async () => {
+  const factory = await explorationsFactory([
+    { calls: [way("A list", "A"), way("Tiles", "B")], reply: "Two ways." },
+    {
+      calls: [
+        [
+          "ask",
+          {
+            kind: "answers",
+            question: "Which colour?",
+            chips: [{ label: "Blue" }, { label: "Green" }],
+          },
+        ],
+        ["pick_way", { id: "drawing-2" }],
+        [
+          "ask",
+          {
+            kind: "answers",
+            question: "Which colour?",
+            chips: [{ label: "Blue" }, { label: "Green" }],
+          },
+        ],
+      ],
+      reply: "We're working in B, so I took B.",
+    },
+  ]);
+  try {
+    await factory.press("/start", { id: "X-3" });
+    await factory.settled("X-3");
+    await factory.press("/say", { id: "X-3", text: "Let's change the tiles" });
+    const after = await factory.settled("X-3");
+    const [refused, picked, asked] = factory.answers[1] ?? [];
+    assert.match(refused ?? "", /still waiting.*pick_way/s);
+    assert.match(picked ?? "", /Picked way B/);
+    assert.doesNotMatch(asked ?? "", /still waiting/);
+    assert.deepEqual(
+      after.board.things.flatMap((one) =>
+        one.kind === "drawing" ? [[one.way, one.reaction]] : [],
+      ),
+      [["B", "yes"]],
+    );
   } finally {
     await factory.close();
   }
@@ -176,19 +210,6 @@ test("up to four ways can open up side by side; a pick takes the others off with
     await factory.close();
   }
 });
-
-// A drawing as the board keeps it, for the tests of what waits for a pick.
-const drawing = (id: string, extra: Record<string, unknown>) =>
-  ({
-    id,
-    kind: "drawing",
-    agreed: false,
-    place: null,
-    by: "kobold",
-    title: id,
-    drawing: { form: "html", html: "<b>x</b>" },
-    ...extra,
-  }) as never;
 
 test("a way picked earlier is the baseline, not one of the ways waiting: a new set of ways waits for its own pick", () => {
   const picked = drawing("drawing-1", { way: "B", reaction: "yes" });
@@ -278,82 +299,4 @@ test("a board kept with captions still opens: the old field is read, never writt
   } finally {
     await factory.close();
   }
-});
-
-// Card #621: technical ways (a pipeline, a data model, where the AI sits)
-// stand beside the ways a person sees, and each set is picked on its own.
-
-const technical = (
-  title: string,
-  letter: string,
-): [string, Record<string, unknown>] => {
-  const [tool, args] = way(title, letter);
-  return [tool, { ...args, technical: true }];
-};
-
-test("technical ways stand beside product ways, each set picked on its own: a pick never takes the other set off the board", async () => {
-  const factory = await explorationsFactory([
-    {
-      calls: [
-        way("A list", "A"),
-        way("Tiles", "B"),
-        technical("Flat rows", "A"),
-        technical("Codebook", "B"),
-      ],
-      reply: "Two ways to see it, two to build it.",
-    },
-    { calls: [], reply: "Tiles." },
-    { calls: [], reply: "Codebook." },
-  ]);
-  try {
-    await factory.press("/start", { id: "X-3" });
-    await factory.settled("X-3");
-    const left = async (id: string) => {
-      await factory.press("/board", { id: "X-3", do: { act: "pick-way", id } });
-      const after = await factory.settled("X-3");
-      return after.board.things.flatMap((one) =>
-        one.kind === "drawing" ? [one.title] : [],
-      );
-    };
-    assert.deepEqual(await left("drawing-2"), [
-      "Tiles",
-      "Flat rows",
-      "Codebook",
-    ]);
-    assert.match(factory.seen.at(-1)?.prompt ?? "", /I pick way B: Tiles\./);
-    assert.deepEqual(await left("drawing-4"), ["Tiles", "Codebook"]);
-    assert.match(
-      factory.seen.at(-1)?.prompt ?? "",
-      /I pick the technical way B: Codebook\./,
-    );
-    assert.match(
-      factory.seen.at(-1)?.prompt ?? "",
-      /Codebook \(technical way B, picked: work on this one\)/,
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
-test("each set of ways waits for its own pick: one way of each kind is not a pair", () => {
-  const board = (...things: unknown[]) => ({ things, links: [] }) as never;
-  assert.equal(
-    waysWaiting(
-      board(
-        drawing("drawing-1", { way: "A" }),
-        drawing("drawing-2", { way: "A", technical: true }),
-      ),
-    ),
-    null,
-  );
-  assert.equal(
-    waysWaiting(
-      board(
-        drawing("drawing-1", { way: "A", reaction: "yes" }),
-        drawing("drawing-2", { way: "A", technical: true }),
-        drawing("drawing-3", { way: "B", technical: true }),
-      ),
-    ),
-    "the technical ways side by side",
-  );
 });

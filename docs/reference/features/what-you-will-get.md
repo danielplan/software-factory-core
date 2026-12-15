@@ -22,11 +22,16 @@ Then Doodle shows one card in the chat, the question box's
 **ready** kind
 ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
 
-- two to four lines of what the person will see and be able to do when it is
-  done, in the product's own words (not the plan);
-- **drawn from the walk** (optional): each journey as numbered steps with what
-  the step **needs** under it, and what was **settled** along the way
-  (`ready-journeys.tsx`; `journeys` and `settled` of the `ask` tool);
+- two to four short lines of what the person will see and be able to do when
+  it is done, in the product's own words (not the plan);
+- nothing else: the card fits one screen without scrolling, the lines and
+  the two buttons. The journeys with their needs, what was settled and the
+  checks stay in the plan, for the builder and Doodle, never on this card;
+- **checked first:** before showing it, Doodle checks every line against the
+  latest decisions in the chat and on the board, and fixes a line that
+  contradicts one (its guide, `exploration-journeys.md`, pinned by
+  `exploration-guide.test.ts`; that Doodle does it is tried by hand, the code
+  enforces only the limits, `asks.ts`);
 - **Hand off**, which says yes and Doodle hands it off (its `hand_off` tool),
   and **Change something**, which puts the cursor in the chat.
 
@@ -49,19 +54,21 @@ tests or internals is ever asked.
 
 Older explorations may hold cards of the earlier kinds (`confirm`, `result`)
 and picks marked as shaping; they show as they were, answered ones folded.
+A card that once drew journeys, settled points or checks shows as its lines only.
 
 ## Where it lives
 
 `packages/server/src/extensions/explorations/` (`asks.ts`, `ask-tool.ts`,
 `actions.ts`), the chat card in
 `packages/dashboard/src/extensions/explorations/ask-widget.tsx`, its words in
-`chat.json`. Doodle's guides are `exploration-coach.md` and
+`chat.json`. Doodle's guides are `exploration-coach.md`,
+`exploration-handoff.md` (the Expert and the hand-off) and
 `exploration-journeys.md`.
 
 ## What was checked
 
 `hand-off-check.test.ts` (the press is a turn for Doodle and hands nothing
-off), `ready-journeys.test.ts` (the drawn card and its limits),
+off), `ready-card.test.ts` (the card and its limits),
 `hand-off-press.test.ts` (the click, the words in every language),
 `doodle-tools.test.ts` and `exploration-ask*.test.ts` (the limits, the ready
 kind, the hold), `hand-off-needs.test.ts`, `chat-ask.test.ts`. Doodle's own
