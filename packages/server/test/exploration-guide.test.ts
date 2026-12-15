@@ -44,7 +44,7 @@ test("Doodle's ways are sketches first, a prototype follows the pick or when the
   assert.match(coach, /`variant` only for a detail that needs trying/);
   assert.doesNotMatch(coach, /Always propose prototypes/);
   assert.match(coach, /a flow \(steps in order, what happens when\)/);
-  assert.match(coach, /never seen the chat/);
+  assert.match(coach, /never saw the chat/);
   assert.match(
     coach,
     /Words that explain a sketch go inside it, never in a caption/,
@@ -213,7 +213,10 @@ test("Doodle thinks the chosen way through against other data and situations, an
     coach,
     /Bring cases that change the design to the board one at a time/,
   );
-  assert.match(coach, /decide the obvious ones and write them on the plan/);
+  assert.match(
+    coach,
+    /asked with your pick, never written on the plan as your own/,
+  );
   assert.match(coach, /Never fill a hole yourself: find it, ask it/);
   assert.match(coach, /which service or model does each job, local or hosted/);
   assert.match(coach, /look up two or three named tools and ask/);
@@ -334,6 +337,9 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
     text,
     /\*\*Readiness check\.\*\* Before you say what they'll get, check the plan: every journey step is covered in UI\/UX and in Tech, every Tech line names a real tool \(never "an established service"\), and no Expert point is open/,
   );
+  assert.match(text, /no line is DOODLE'S IDEA \(unconfirmed\)/);
+  assert.match(text, /"I assumed N things; let's go through them"/);
+  assert.match(text, /Yes, Change, or "you decide"/);
   assert.match(text, /Hand off is a turn for you/);
   assert.match(text, /never the hand-off itself/);
   assert.match(text, /A gap is asked in the chat/);
@@ -344,6 +350,9 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
 test("Doodle draws what they'll get from the walk, and hands off only on their yes", () => {
   const text = journeys();
   assert.match(text, /ask tool, `ready`/);
-  assert.match(text, /`journeys` \(each step with what it needs\) and `settled`/);
+  assert.match(
+    text,
+    /`journeys` \(each step with what it needs\) and `settled`/,
+  );
   assert.match(text, /hand it off only on their yes/);
 });

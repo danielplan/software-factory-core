@@ -16,6 +16,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { openChoice } from "./choice-rules.ts";
+import { ideasHeldBack } from "./card.ts";
 import { waysWaiting } from "./drawings.ts";
 
 type Ask = NonNullable<Said["ask"]>;
@@ -274,6 +275,10 @@ export class Asking {
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
     const board = this.on.store().board(id);
+    // Nothing is shown as ready while Doodle's own ideas are unanswered.
+    const held =
+      asked.kind === "ready" ? ideasHeldBack(this.on.store().card(id)) : null;
+    if (held) throw new Refused(held);
     const ask = askOf(asked, board);
     const choice = openChoice(board)?.title ?? waysWaiting(board);
     if (choice)

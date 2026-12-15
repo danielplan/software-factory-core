@@ -217,7 +217,7 @@ export class ExplorationTalks {
       },
       prototype: prototypes,
       handOff: handingOff(
-        () => this.options.store().board(id),
+        { store: () => this.options.store(), id },
         (act) => this.act(id, act, "kobold"),
         ({ split }) => this.makers().handOff(id, split),
       ),

@@ -167,12 +167,13 @@ It has four parts: **Product** (the concept: the main pieces and how they
 work together, the rules, what happens in which case, what is left out),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
 keys live, cost, limits) and **Testing** (how the builder checks it;
-Doodle writes it alone and never asks). Each line is **agreed** (the team
-decided it) or **proposed** by Doodle, with why. Each part shows how far it is: agreed, proposed so
-far, or not talked about yet; the Explorations list shows the same three
-marks on each exploration.
+Doodle writes it). A line is **agreed** (the team
+decided it), **left to Doodle** (the team said "you decide") or **Doodle's
+idea**, which holds the hand-off ([decision 0094](../../decisions/0094-doodles-assumptions-hold-the-hand-off.md)).
+A part shows how far it is (agreed, proposed, not talked about yet), as the
+Explorations list does.
 
-- Doodle writes it with `plan` (lines as `decided` or `proposed` with why,
+- Doodle writes it with `plan` (lines `decided` or `youDecide`, with why,
   a part at a time; its answer carries the past builds and the team's
   limit when it estimates; over the limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to

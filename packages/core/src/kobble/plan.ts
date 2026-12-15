@@ -108,6 +108,10 @@ const lineSchema = z.strictObject({
   // see before the hand-off, never decided by the builder.
   shapes: z.boolean().optional(),
   questioned: z.boolean().optional(),
+  // The team said "you decide" about this line: Doodle's own on purpose
+  // (its why is their words). A line that is neither agreed nor handed over
+  // is Doodle's idea, and held for the team before any hand-off.
+  handedOver: z.boolean().optional(),
 });
 
 // A picture on the plan card: a Mermaid diagram (a flow, a sequence, the

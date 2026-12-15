@@ -11,6 +11,7 @@ import type { ExplorationPage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 import { AreaMarks } from "./area-marks";
+import { doodlesIdeaCount } from "./doodles-ideas";
 import { stateOf } from "./spec-part";
 import { SpecView } from "./spec-view";
 
@@ -26,6 +27,7 @@ function areasOfCard(card: ExplorationPage["card"]) {
 export function PlanButton({ page }: Readonly<{ page: ExplorationPage }>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
+  const ideas = doodlesIdeaCount(page.card);
   return (
     <>
       <Button
@@ -38,6 +40,17 @@ export function PlanButton({ page }: Readonly<{ page: ExplorationPage }>) {
         <ClipboardList aria-hidden />
         {t("explore.card.open")}
         <AreaMarks areas={areasOfCard(page.card)} compact />
+        {ideas > 0 && (
+          <span
+            title={t("explore.card.ideas", { count: ideas })}
+            className="inline-flex min-w-4 items-center justify-center rounded-full bg-[#fdf1d8] px-1 text-[11px] font-semibold text-[#8a5a12]"
+          >
+            {ideas}
+            <span className="sr-only">
+              {t("explore.card.ideas", { count: ideas })}
+            </span>
+          </span>
+        )}
       </Button>
       {open && (
         <SpecView

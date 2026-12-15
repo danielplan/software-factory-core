@@ -98,3 +98,4 @@ one choice each, with the options considered and the reasons.
 - [0091: Prototype changes are kept every turn, and the card follows them](0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md)
 - [0092: What is wrong with Kobble itself goes to Kobble's repo, never a signal](0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)
 - [0093: Doodle walks the journeys, digs from each step, and checks the plan before hand-off](0093-doodle-walks-the-journeys-and-checks-before-hand-off.md)
+- [0094: Doodle's assumptions hold the hand-off until the team answers them](0094-doodles-assumptions-hold-the-hand-off.md)
