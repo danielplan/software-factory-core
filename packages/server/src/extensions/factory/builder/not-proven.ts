@@ -20,6 +20,7 @@ import { runTexts, sectionAfter } from "./run-sections.ts";
 import type { Outcome } from "./walk.ts";
 
 const NOT_PROVEN = /^#{2,4}\s+Not proven\s*$/im;
+const NOT_CHECKED = /^#{2,4}\s+Not checked\s*$/im;
 const PROOF = /^#{2,4}\s+Proof\s*$/im;
 const NOTHING = /^(?:none|nothing|n\/a)\.?$/i;
 const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
@@ -115,8 +116,8 @@ export function notProvenInProof(proof: Proof | null): string[] {
 }
 
 // What was not proven, in one line each: the promises whose verdict says so,
-// then what the check's Result and the builder's description list under
-// "Not proven", without repeats.
+// then what the check's Result lists under "Not proven" or "Not checked" and
+// the builder's description under "Not proven", without repeats.
 export function notProvenFor(
   copy: string,
   card: number,
@@ -124,8 +125,15 @@ export function notProvenFor(
   proof: Proof | null = proofFor(copy, card),
 ): string[] {
   const lines = notProvenInProof(proof);
-  for (const text of [...runTexts(copy, card), description])
+  const runs = runTexts(copy, card);
+  for (const text of [...runs, description])
     lines.push(...(sectionLines(text) ?? []));
+  // What the check's Result lists as not checked is read the same way: it is
+  // what #571's report hid its main promise under.
+  for (const text of runs) {
+    const section = sectionAfter(text, NOT_CHECKED);
+    if (section !== null) lines.push(...linesOfSection(section));
+  }
   return [...new Set(lines)];
 }
 
@@ -181,18 +189,32 @@ export async function unprovenIn(
 }
 
 // A feature check ends "done" only when every promise of the card was
-// proven: when its own proof list says one is not, the card stops, whatever
-// its last line said (the check-feature skill). A limited check (it needs an
-// account or a live AI service the copy lacks) is the one exception: its
-// untried promises are the owner's to try in Review. null: let it pass.
+// proven: the card stops, whatever its last line said, when its Result has no
+// Proof, when its proof list says a promise is not proven, or when it lists
+// something as not checked (the check-feature skill). A limited check (it
+// needs an account or a live AI service the copy lacks) is excused the last
+// two: its untried promises are the owner's to try in Review. null: let it
+// pass.
 export function provenOrStop(copy: string, card: number): Outcome | null {
-  const unproven = notProvenInProof(proofFor(copy, card));
-  if (unproven.length === 0 || limitedCheckOf(copy, card) !== null) return null;
-  const what = unproven.length === 1 ? "a promise" : "promises";
-  const lines = unproven.map((line) => `- ${line}`).join("\n");
+  const proof = proofFor(copy, card);
+  if (proof === null)
+    return stopped(
+      "its Result has no Proof (a `### Proof` with a block for each promise of the card), so nothing says what was seen",
+    );
+  if (limitedCheckOf(copy, card) !== null) return null;
+  const lines = notProvenFor(copy, card, "", proof);
+  if (lines.length === 0) return null;
+  const what = lines.length === 1 ? "something" : "things";
+  const list = lines.map((line) => `- ${line}`).join("\n");
+  return stopped(
+    `its Result leaves ${what} not proven or not checked:\n\n${list}`,
+  );
+}
+
+function stopped(why: string): Outcome {
   return {
     kind: "stop",
-    text: `The feature check said it passed, but its own proof list leaves ${what} not proven:\n\n${lines}\n\nThe card waits for you: say what to do, or try it by hand.`,
+    text: `The feature check said it passed, but ${why}.\n\nThe card waits for you: say what to do, or try it by hand.`,
     note: "blocked",
   };
 }

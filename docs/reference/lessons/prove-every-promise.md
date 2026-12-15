@@ -29,7 +29,8 @@
   reads it) or blocks, never swaps the promise for an easier one.
 - **The factory reads the proof, not the last line.** A checker's `done`
   can be wrong, so the build line reads the run file's Proof and stops the
-  card as `blocked` when a promise says Not proven (`build-line.ts`,
+  card as `blocked` when there is no Proof, a promise says Not proven, or the
+  Result lists something under "Not checked" (the shape of #571's report) (`build-line.ts`,
   `builder/not-proven.ts`); the limited check ([limited
   check](../features/limited-feature-check.md)) is the one exception, as its
   untried promises are the owner's to try. Keep: a rule that matters is

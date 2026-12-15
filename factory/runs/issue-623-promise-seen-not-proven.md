@@ -44,7 +44,7 @@ Reviewed the diff against its callers (hand-over, build line, board work, merge 
 
 ## Handoff
 
-Built: server marks and reading, the guard, the merge refusal and Sprocket's `anyway`, the dashboard chip, proof list and ask, the skills, docs and lesson, the demo cards. Next: the checks, then the feature check.
+Round 1's change list is made (the checker's own commits already fixed the board chip, the wording and the stray full stop). Change 1: `provenOrStop` (`builder/not-proven.ts`) now stops a `done` check as `blocked` when its Result has no `### Proof`, when its proof list has a promise Not proven, or when the Result lists anything under `### Not checked` or `### Not proven`; a limited check is excused all but the missing Proof. Review reads `### Not checked` like `### Not proven` (`notProvenFor`). `builder/check-ends.ts` holds the step's ends: a branch that changes nothing has nothing to prove, so its check is skipped. Tests: `not-proven.test.ts` (a #571-shaped report, Not checked, limited), `proof-hand-over.test.ts` (the whole line stops on such a report). The builder tests' pretend checks now leave a Proof (`builder-stage.ts`: `leaveProof`, `withProof`). The guide (`proof.md`) and the docs say it. Change 2 (the chip after a server restart) is for the next check to look at on #900 and #901.
 
 ## Feature check (round 1)
 

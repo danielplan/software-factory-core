@@ -15,8 +15,11 @@ of what a person sees (`check-feature/proof.md`;
 [lesson](../lessons/prove-every-promise.md)).
 
 The factory reads the Proof (`builder/not-proven.ts`). A check that ends
-`done` with a promise Not proven is stopped as `blocked`
-(`build-line.ts`), except a [limited check](limited-feature-check.md). What is
+`done` with no Proof, with a promise Not proven, or with anything listed under
+"Not checked" is stopped as `blocked` (`build-line.ts`), except that a
+[limited check](limited-feature-check.md) is excused all but the Proof; the
+Result's "Not checked" lines show in Review like "Not proven". A branch that
+changes nothing has nothing to prove, so its check is skipped. What is
 Not proven (the check's promises and the builder's `### Not proven` lines in the
 pull request's description) rides on the card's review-ready note: the card
 in Review shows a yellow "Not proven" mark and the proof list (promise,

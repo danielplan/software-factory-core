@@ -65,9 +65,9 @@ The Proof opens with one sentence, in these words, and nothing softer:
 - "It works as intended: all N promises proven."
 - "Not proven: promises 2 and 5."
 
-Never "passed, but not checked", never a "Not checked" list holding a promise
-of the card. A promise you did not prove is **Not proven**, and the card does
-not end `done`.
+Never "passed, but not checked". The Result always has this Proof, and has no
+"Not checked" list: a promise you did not prove is **Not proven** in the
+Proof, never a line under "Not checked", and the card does not end `done`.
 
 ## 5. What each ending means
 
@@ -81,8 +81,10 @@ not end `done`.
   promise Not proven goes with `done`: the promises behind an account or a
   live service the copy lacks, each with how the owner tries it.
 
-The factory reads the Proof: a card whose Proof has a promise Not proven
-does not move on as `done` (except as limited), and in Review such a card
+The factory reads the Proof: a card whose Result has no Proof, whose Proof has
+a promise Not proven, or whose Result lists anything under "Not checked" or
+"Not proven", does not move on as `done` (a limited check is excused all but
+the missing Proof), and in Review such a card
 shows a yellow mark with the list; Merge, Merge all and Sprocket's Merge ask
 first. The builder's own doubts ("not tested", "not opened in a browser") go
 under a `### Not proven` heading in the pull request's description and show

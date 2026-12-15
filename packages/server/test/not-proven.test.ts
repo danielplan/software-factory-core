@@ -212,7 +212,7 @@ test("a check that says done with a promise not proven stops the card, unless it
   });
   assert.match(
     stopped?.kind === "stop" ? stopped.text : "",
-    /promises not proven/,
+    /not proven or not checked/,
   );
   assert.match(
     stopped?.kind === "stop" ? stopped.text : "",
@@ -233,4 +233,66 @@ test("a check that says done with a promise not proven stops the card, unless it
     "Proven, it says so.",
   );
   assert.equal(provenOrStop(copyWith("issue-7-x.md", proven), 7), null);
+});
+
+const ALL_PROVEN =
+  "## Result\n\n### Proof\n\n1. **Promise:** It works.\n   - **Verdict:** Proven, seen.\n";
+const stoppedText = (copy: string) => {
+  const outcome = provenOrStop(copy, 7);
+  return outcome?.kind === "stop" ? outcome.text : null;
+};
+
+test("a report shaped like #571's, with no Proof and the promise under Not checked, stops the card", () => {
+  const report =
+    "## Result\n\n### Journeys\n\n1. Reloaded the page.\n\n### Not checked\n\n- Visible data change in the frame: the demo prototype never reads the world.\n";
+  assert.match(stoppedText(copyWith("issue-7-x.md", report)) ?? "", /no Proof/);
+  // No run file at all is no Proof either.
+  assert.match(stoppedText(copyWith(null)) ?? "", /no Proof/);
+  // Even a limited check needs its Proof.
+  assert.match(
+    stoppedText(
+      copyWith(
+        "issue-7-x.md",
+        `${report}\n### Feature check limited\n\nNeeds sign-in.\n`,
+      ),
+    ) ?? "",
+    /no Proof/,
+  );
+});
+
+test("a Not checked list in a check's Result stops the card, unless it holds nothing or the check was limited", () => {
+  const listed = `${ALL_PROVEN}\n### Not checked\n\n- Phone width.\n`;
+  const text = stoppedText(copyWith("issue-7-x.md", listed)) ?? "";
+  assert.match(text, /Phone width/);
+  assert.equal(
+    provenOrStop(
+      copyWith(
+        "issue-7-x.md",
+        `${listed}\n### Feature check limited\n\nNeeds sign-in.\n`,
+      ),
+      7,
+    ),
+    null,
+  );
+  assert.equal(
+    provenOrStop(
+      copyWith("issue-7-x.md", `${ALL_PROVEN}\n### Not checked\n\nNone.\n`),
+      7,
+    ),
+    null,
+  );
+  assert.equal(provenOrStop(copyWith("issue-7-x.md", ALL_PROVEN), 7), null);
+});
+
+test("what the Result lists under Not checked is read like Not proven in Review", () => {
+  const copy = copyWith(
+    "issue-7-x.md",
+    `${ALL_PROVEN}\n### Not checked\n\n- Phone width.\n`,
+  );
+  assert.deepEqual(notProvenFor(copy, 7, ""), ["Phone width."]);
+  // The builder's own description has no such heading.
+  assert.deepEqual(
+    notProvenFor(copyWith(null), 7, "### Not checked\n\n- Phone width."),
+    [],
+  );
 });

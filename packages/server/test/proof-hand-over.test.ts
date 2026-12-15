@@ -108,3 +108,32 @@ test("merge on green: what the builder says is not proven leaves the card in Rev
   assert.equal(proofIn(card.comments)?.promises.length, 1);
   assert.notEqual(host.prs.made[0]?.state, "MERGED");
 });
+
+test("a feature check that says done on a report like #571's, no Proof and the promise under Not checked, stops the card", async () => {
+  const { copy } = await project();
+  const kept = aCard();
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    const runs = join(options.cwd, "factory", "runs");
+    mkdirSync(runs, { recursive: true });
+    writeFileSync(
+      join(runs, "issue-2-a-greeting.md"),
+      "# A greeting\n\n## Result\n\n### Journeys\n\n1. Reloaded the page.\n\n### Not checked\n\n- The greeting changes on screen: the page never reads the name.\n",
+    );
+    return "Done.\nSTATUS: done";
+  });
+  const host = neverMerging();
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  const card = kept.get(2);
+  assert.notEqual(card?.stage, "review");
+  const last = card?.comments.at(-1)?.body ?? "";
+  assert.equal(readNote(last), "blocked");
+  assert.match(last, /no Proof/);
+  assert.equal(host.prs.made.length, 0);
+});

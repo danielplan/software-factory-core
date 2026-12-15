@@ -33,7 +33,7 @@ import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
 import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
-import { provenOrStop } from "./not-proven.ts";
+import { nothingToCheck, provenOr } from "./check-ends.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
@@ -178,6 +178,8 @@ export class BuildLine {
       );
       return passed();
     }
+    if (step.id === "check-feature" && (await nothingToCheck(this.tools)))
+      return passed();
     this.passedBefore.clear();
     const conversation = this.own.get(step.id) ?? {
       id: randomUUID(),
@@ -190,9 +192,9 @@ export class BuildLine {
       return { kind: "stop", text: turn.stopped, note: "failed" };
     this.own.set(step.id, { ...conversation, resume: true });
     const outcome = outcomeOf(turn.answer);
-    if (outcome.kind !== "pass" || step.id !== "check-feature") return outcome;
-    const copy = (await this.tools.at.build()).path;
-    return provenOrStop(copy, this.tools.card.number) ?? outcome;
+    return step.id === "check-feature"
+      ? await provenOr(this.tools, outcome)
+      : outcome;
   }
 
   // Whether the step passed in the job the factory closed on, and this job
