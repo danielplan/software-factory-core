@@ -1,8 +1,8 @@
 // What waits for the owner above the columns: a card the factory stopped on
 // with a question. Its head is one line (number, title, Open card); under it
 // the question in plain words and its answers (each with what it means, the
-// factory's suggestion tagged); the owner picks one or writes their own and
-// sends it, which posts it on the card as if written on GitHub. "Talk it
+// factory's suggestion tagged); the owner picks one (it is sent at once) or
+// writes their own and sends it; either posts it on the card as if written on GitHub. "Talk it
 // through" opens the question as an exploration with the kobold. The same
 // question and answers are in the card's panel (AskForm).
 

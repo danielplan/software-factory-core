@@ -1,4 +1,4 @@
-// Merge all, at the head of Review: every card there goes into main. One
+// Merge all, in the settings menu at the head of Review: every card there goes into main. One
 // that clashes goes back to To do, where the builder settles the clash and
 // merges it by itself; what happened is said in a line.
 

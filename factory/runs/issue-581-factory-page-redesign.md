@@ -90,3 +90,19 @@ dashboard unit suite (309 tests), lint, type check, dependency check and knip pa
 
 Nothing left in the plan. Not done: the made-up trace steps of the prototype's
 `?state=live` were never brought in (prototype-only).
+
+## Refactor review
+
+Reviewed the diff against the card and its callers (board card, columns, panel,
+stuck cards, waiting box). No new library; Popover, Tabs and Tooltip are radix-ui.
+Pure rules sit in `.ts` files with tests (`card-chip.ts`, `held-switch.ts`,
+`panel-tab.ts`); no file is over the limits; no dependency cycle (one found while
+building and fixed: `Known` now lives in `panel-tabs.tsx`). Small changes made: the
+building strip follows the chip's kind (one rule, not two), and the file headers
+that still described the old places (Review's switch and Merge all, picks that
+fill a box) now say where they are and that a pick sends. Checks: lint, type
+check, knip, 309 dashboard unit tests pass.
+
+Later (not done): `Answers` (waiting-card.tsx) and `QuickPicks` (stuck-picks.tsx)
+are two looks of one "pick sends at once" rule; if a third place needs it, share
+the sending state.

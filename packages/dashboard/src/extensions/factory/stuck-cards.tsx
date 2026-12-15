@@ -3,7 +3,7 @@
 // "Waiting for you". They wait in the board's Backlog, apart from the new
 // ideas there. Each says why in one plain line and for how long. The way on
 // is helping the builder: answer it or give it a hint (its suggested answers,
-// when it asked, are quick picks) and send. The reply goes into the card's
+// when it asked, are quick picks that send at once) or write one and send. The reply goes into the card's
 // conversation, and the card goes to To do, where it says "Your hint is with
 // the builder". Or ask Sprocket about it first: its conversation opens about
 // the card (with the question typed here), it looks at the card and its

@@ -1,5 +1,6 @@
-// A card's type, as a chip on the board and as a chip with a menu in its panel: what
-// kind of work it is, each with its colour and icon.
+// A card's type, as a chip (in lists) and as a chip with a menu in a card's
+// panel: what kind of work it is, each with its colour and icon. On a Factory
+// board card it is only the small coloured icon (`ink`).
 
 import { Bug, Check, ChevronDown, Sparkles, TrendingUp } from "lucide-react";
 import { useState } from "react";

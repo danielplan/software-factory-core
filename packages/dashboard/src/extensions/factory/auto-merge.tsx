@@ -1,4 +1,4 @@
-// Merge by itself, at the head of Review: the team's choice of what happens
+// Merge by itself, in the settings menu at the head of Review (review-settings.tsx): the team's choice of what happens
 // when a card passes its checks, the builder's setting of the same name in
 // Settings (merge-switch.ts, decision 0022). On, the builder merges a card's
 // pull request as soon as every check passes, checks main again and takes
