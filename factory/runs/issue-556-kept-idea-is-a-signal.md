@@ -17,3 +17,16 @@ for later is a signal in Signals, never a waiting exploration. The step text
 
 ## Checked
 Nearby tests, lint on the touched files, type check, prettier.
+
+## Refactor review
+Reviewed the diff against the card and the callers (`parkIdea` in `actions.ts`,
+used by Sprocket's plug and Doodle's talks). No code structure change needed:
+the wording changes are in the places that say it, and one test covers the
+guide and tool description. No leftover "Explorations › Waiting" in code,
+docs or step texts.
+
+## Later
+- The dashboard's Signals words say "{{id}} is waiting in Explorations" after
+  **Explore** on a signal (`locales/*/words.json`, `done.waiting`). Explorations
+  no longer has a Waiting list, so that line may be out of date too; not part
+  of this card.
