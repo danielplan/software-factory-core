@@ -26,8 +26,14 @@ export function GroupCard({
   group,
   state,
 }: Readonly<{ group: GroupView; state: FactoryState }>) {
+  const t = useTranslation().t;
   return (
     <Topic title={group.name} about={group.about}>
+      {group.general && (
+        <p className="text-[12.5px] text-muted-foreground">
+          {t("settings.general")}
+        </p>
+      )}
       <GroupForm group={group} state={state} />
     </Topic>
   );

@@ -16,6 +16,7 @@ import { Refused } from "../refused.ts";
 import { type Button, button, type Press } from "./support-buttons.ts";
 import { healthOf } from "./support-health.ts";
 import { plugInto, type SupportPlug } from "./support-plug.ts";
+import type { Shown } from "./support-shown.ts";
 
 export type SupportTools = {
   token: string;
@@ -28,6 +29,8 @@ export type SupportTools = {
   join: (exploration: string) => void;
   // Presses a route of the server's, as the page's button does.
   press: Press;
+  // Something worth a card under its answer was done (support-shown.ts).
+  shown: (shown: Shown) => void;
 };
 
 // Kobble's own pages, there whatever is installed: Home, System, the
@@ -87,7 +90,7 @@ function serverFor(on: SupportTools): McpServer {
     },
     () => toolAnswer(() => healthOf(on.press)),
   );
-  plugInto(server, [...on.plugs, ownButtons()], on.go, on.join, on.press);
+  plugInto(server, [...on.plugs, ownButtons()], on);
   return server;
 }
 

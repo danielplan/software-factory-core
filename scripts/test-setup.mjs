@@ -40,6 +40,15 @@ after(() => {
   rmSync(mainChecks, { recursive: true, force: true });
 });
 
+// Kobble's home folder (its list of projects, what is set once for every
+// project) is a folder of this run's own too: a test never reads or changes
+// the computer's.
+const home = mkdtempSync(join(tmpdir(), "kobble-home-test-"));
+process.env.SOFTWARE_FACTORY_HOME = home;
+after(() => {
+  rmSync(home, { recursive: true, force: true });
+});
+
 // A test that starts programs stops them, also when it fails: programs left
 // running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)
 // pile up across runs, each holding a port. At the end of the run, any still

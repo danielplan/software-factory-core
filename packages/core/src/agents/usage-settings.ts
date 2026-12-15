@@ -5,7 +5,6 @@
 
 import { dirname, join, basename, isAbsolute } from "node:path";
 
-import { readSettings } from "../parts/addresses.ts";
 import {
   readGroup,
   saveGroup,
@@ -46,6 +45,7 @@ export const usageFolderSettings: SettingGroup = {
   about: "Where this computer keeps its usage log, when the log is on.",
   file: PERSONAL_FILE,
   usedBy: [],
+  general: true,
   fields: [
     {
       key: USAGE_FOLDER_KEY,
@@ -59,9 +59,7 @@ export const usageFolderSettings: SettingGroup = {
 // The usage log's folder when it is on; none when it is off.
 export function usageFolder(root: string, project: string): string | null {
   if (readGroup(usageSettings, root)[USAGE_KEY] !== "on") return null;
-  const asked = readSettings(root, usageFolderSettings.file)[
-    USAGE_FOLDER_KEY
-  ]?.trim();
+  const asked = readGroup(usageFolderSettings, root)[USAGE_FOLDER_KEY]?.trim();
   if (asked) return isAbsolute(asked) ? asked : join(project, asked);
   return join(dirname(project), `${basename(project)}-usage`);
 }
@@ -77,6 +75,7 @@ export const updateSettings: SettingGroup = {
     "Bringing the newest version from GitHub into this folder, without git, once the work is merged.",
   file: PERSONAL_FILE,
   usedBy: [],
+  general: true,
   fields: [
     {
       key: UPDATE_KEY,
@@ -93,7 +92,7 @@ export const updateSettings: SettingGroup = {
 };
 
 export function updatesByItself(root: string): boolean {
-  return readSettings(root, updateSettings.file)[UPDATE_KEY] !== "off";
+  return readGroup(updateSettings, root)[UPDATE_KEY] !== "off";
 }
 
 export function chooseUpdatesByItself(root: string, on: boolean): void {

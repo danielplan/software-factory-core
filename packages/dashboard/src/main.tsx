@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { inProject, onProjectChange } from "@/api/project";
 import { queryClient } from "@/api/query";
 import { App } from "@/app/app";
 import { chosenLocale } from "@/i18n/locale";
@@ -37,9 +38,18 @@ const followChoice = () => {
 
 // The company's theme (the server's /theme.css, empty without one), last,
 // so its variables win over the factory's own.
+// Another project opened: nothing read for the last one is shown for it.
+onProjectChange(() => {
+  queryClient.clear();
+});
+
 const theme = document.createElement("link");
 theme.rel = "stylesheet";
-theme.href = "/theme.css";
+theme.href = inProject("/theme.css");
+// Each project has its own look: another project opened, its theme.
+onProjectChange(() => {
+  theme.href = inProject("/theme.css");
+});
 theme.addEventListener("load", () => {
   followChoice();
   followLogo();

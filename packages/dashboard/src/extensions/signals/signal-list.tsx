@@ -6,14 +6,12 @@ import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import { Markdown } from "@/components/markdown";
+import { signalPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 import { CARD, FaceOf, SourceIcon, TypeChip } from "@/components/page-bits";
 import { StepOf } from "./step";
 import { whoOf } from "@/lib/signals-view";
-
-export const signalPath = (id: string | null) =>
-  id ? `/signals/${encodeURIComponent(id)}` : "/signals";
 
 export function SignalList({
   all,

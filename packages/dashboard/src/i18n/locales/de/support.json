@@ -16,6 +16,11 @@
     "open": "Öffnen",
     "notAdded": "Nicht hinzugefügt"
   },
+  "did": {
+    "signal": "Signal #{{number}} erstellt",
+    "paused": "Karte {{number}} pausiert",
+    "open": "Öffnen"
+  },
   "carryOn": "Weiter mit dem, was du mir erzählt hast",
   "askAnything": "Frag etwas"
 }

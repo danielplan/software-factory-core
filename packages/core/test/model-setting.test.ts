@@ -7,6 +7,7 @@ import { test } from "node:test";
 import {
   checkChanges,
   type Claude,
+  generalRoot,
   makerEffort,
   makerModel,
   type RunOptions,
@@ -32,23 +33,29 @@ function recorder() {
   return { seen, claude };
 }
 
-function factoryWith(model?: string) {
+// A project's folder; the models are general, so they are chosen in the
+// computer's own home (a fresh one here), the same for any project.
+function factoryWith() {
   const root = mkdtempSync(join(tmpdir(), "model-"));
   mkdirSync(join(root, "settings"));
-  if (model !== undefined)
-    writeFileSync(
-      join(root, "settings", "factory.env"),
-      `FACTORY_CLAUDE_MODEL=${model}\n`,
-    );
   return root;
+}
+
+function choose(text: string) {
+  process.env.SOFTWARE_FACTORY_HOME = mkdtempSync(
+    join(tmpdir(), "model-home-"),
+  );
+  mkdirSync(join(generalRoot(), "settings"), { recursive: true });
+  writeFileSync(join(generalRoot(), "settings", "factory.env"), text);
 }
 
 test("a run uses the chosen model, read again on every run", async () => {
   const { seen, claude } = recorder();
-  let root: string | null = factoryWith("opus");
+  const root = factoryWith();
   const chosen = withChosenModel(claude, () => root);
+  choose("FACTORY_CLAUDE_MODEL=opus\n");
   await chosen.run(base);
-  root = factoryWith("sonnet");
+  choose("FACTORY_CLAUDE_MODEL=sonnet\n");
   await chosen.run(base);
   assert.deepEqual(
     seen.map((o) => o.model),
@@ -58,9 +65,11 @@ test("a run uses the chosen model, read again on every run", async () => {
 
 test("with no model chosen, no factory yet, or a model the run names, nothing is added", async () => {
   const { seen, claude } = recorder();
+  choose("");
   await withChosenModel(claude, () => factoryWith()).run(base);
   await withChosenModel(claude, () => null).run(base);
-  await withChosenModel(claude, () => factoryWith("opus")).run({
+  choose("FACTORY_CLAUDE_MODEL=opus\n");
+  await withChosenModel(claude, () => factoryWith()).run({
     ...base,
     model: "haiku",
   });
@@ -80,30 +89,21 @@ test("the models are picked from a list: the account's default, Opus, Sonnet or 
 });
 
 test("prototypes are made with Sonnet unless someone picked another model", () => {
+  choose("");
   assert.equal(makerModel(null), "sonnet");
   assert.equal(makerModel(factoryWith()), "sonnet");
-  const root = factoryWith("opus");
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_CLAUDE_MODEL=opus\nFACTORY_MAKER_MODEL=haiku\n",
-  );
-  assert.equal(makerModel(root), "haiku");
+  choose("FACTORY_CLAUDE_MODEL=opus\nFACTORY_MAKER_MODEL=haiku\n");
+  assert.equal(makerModel(factoryWith()), "haiku");
 });
 
 test("the maker thinks less than the kobolds who talk: medium unless someone chose another", () => {
+  choose("");
   assert.equal(makerEffort(null), "medium");
   assert.equal(makerEffort(factoryWith()), "medium");
-  const root = factoryWith();
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_MAKER_EFFORT=low\n",
-  );
-  assert.equal(makerEffort(root), "low");
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_MAKER_EFFORT=whatever\n",
-  );
-  assert.equal(makerEffort(root), "medium");
+  choose("FACTORY_MAKER_EFFORT=low\n");
+  assert.equal(makerEffort(factoryWith()), "low");
+  choose("FACTORY_MAKER_EFFORT=whatever\n");
+  assert.equal(makerEffort(factoryWith()), "medium");
 });
 
 test("the chosen model keeps telling a conversation in the middle of a turn", () => {
@@ -140,15 +140,9 @@ test("the kobolds who talk think it through: high unless chosen, read again on e
   const chosen = withChosenModel(claude, () => root);
   await chosen.run(base);
   root = factoryWith();
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_TALK_EFFORT=xhigh\n",
-  );
+  choose("FACTORY_TALK_EFFORT=xhigh\n");
   await chosen.run(base);
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_TALK_EFFORT=nonsense\n",
-  );
+  choose("FACTORY_TALK_EFFORT=nonsense\n");
   await chosen.run(base);
   await chosen.run({ ...base, effort: "low" });
   assert.deepEqual(

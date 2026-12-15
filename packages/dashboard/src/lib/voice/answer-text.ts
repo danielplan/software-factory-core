@@ -18,12 +18,13 @@ export function sayable(
 }
 
 // The coach's written reply as it sounds: Markdown marks, links' addresses,
-// emoji and the steps kept between its words are left out, since they are
-// not said.
+// emoji, the steps kept between its words and the cards of what Sprocket did
+// are left out, since they are not said.
 export function spoken(text: string): string {
   return (
     text
       .replace(/<!-- step: [^>]*? -->/g, "")
+      .replace(/```did\n[\s\S]*?```/g, "")
       // A link's address goes; its words stay (the bracket below).
       .replace(/\]\([^)\s]*\)/g, "")
       .replace(/[*_`#>[\]]/g, "")

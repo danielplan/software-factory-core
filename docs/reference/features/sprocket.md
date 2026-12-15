@@ -80,7 +80,8 @@ where, about), and a strip with **Add** and **Change something** that, once
 answered, says whether it was added. Sprocket writes it as a `persona` block
 (name, place, about). A persona always has a made-up first name, never a
 role; the place line says who they are and where (Startup founder · NOI
-Techpark, Bolzano). **Ask Sprocket** on a stuck card opens the conversation about it.
+Techpark, Bolzano). A signal it made and a card it paused show as a small
+card too ([action cards](sprocket-cards.md)). **Ask Sprocket** on a stuck card opens the conversation about it.
 The conversation lives while the factory runs; **New conversation** starts
 again.
 

@@ -11,7 +11,7 @@ import { ASK, card, cardNumber } from "../../kobble/support-buttons.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import { Refused } from "../../refused.ts";
 import type { SupportCards } from "./card-look.ts";
-import { BOARD_BUTTONS } from "./support-board-buttons.ts";
+import { boardButtons } from "./support-board-buttons.ts";
 
 const GUIDE = [
   "**Factory** (`/build`): the board (Backlog, To do, In progress, Review, Done).",
@@ -64,7 +64,7 @@ export function factoryPlug(
       }),
       ...tidying(board),
     ],
-    buttons: BOARD_BUTTONS,
+    buttons: boardButtons(board),
   };
 }
 

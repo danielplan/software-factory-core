@@ -12,12 +12,20 @@ import { z, type ZodRawShape } from "zod";
 
 import { toolAnswer } from "../mcp.ts";
 import { type Button, type Press, pressButtons } from "./support-buttons.ts";
+import type { Shown } from "./support-shown.ts";
 
 // What a hand-off did, and where it takes the person (an address in the
 // page, /explore/X-3), if anywhere; or the exploration it starts in
 // Sprocket's own window (`join`), where the person plans it with Doodle
 // without leaving the page they are on.
-export type Done = { said: string; to?: string; join?: string };
+// A hand-off that made something worth a card under Sprocket's answer says
+// so (`shown`, support-shown.ts).
+export type Done = {
+  said: string;
+  to?: string;
+  join?: string;
+  shown?: Shown;
+};
 
 export type HandOff = {
   name: string;
@@ -60,16 +68,23 @@ export function handOff<Shape extends ZodRawShape>(made: {
 export function plugInto(
   server: McpServer,
   plugs: SupportPlug[],
-  go: (to: string) => void,
-  join: (exploration: string) => void = () => undefined,
-  press?: Press,
+  on: {
+    go: (to: string) => void;
+    join?: (exploration: string) => void;
+    press?: Press;
+    shown?: (shown: Shown) => void;
+  },
 ): void {
+  const { go, press } = on;
+  const join = on.join ?? (() => undefined);
+  const show = on.shown ?? (() => undefined);
   if (press)
     pressButtons(
       server,
       plugs.flatMap((plug) => plug.buttons ?? []),
       press,
       go,
+      show,
     );
   for (const hand of plugs.flatMap((plug) => plug.handOffs))
     server.registerTool(
@@ -78,6 +93,7 @@ export function plugInto(
       (args: unknown) =>
         toolAnswer(async () => {
           const done = await hand.run(args);
+          if (done.shown) show(done.shown);
           if (done.join) {
             join(done.join);
             return `${done.said} It goes on in your window: say nothing more, Doodle talks with them now.`;

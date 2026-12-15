@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { KobbleStore } from "@software-factory/core";
+import { generalRoot, KobbleStore } from "@software-factory/core";
 
 import {
   notStartingIn,
@@ -80,7 +80,10 @@ function factoryWith(settings: string) {
     join(root, "factory.json"),
     JSON.stringify({ name: "Shop", prototype: { start: "true" } }),
   );
-  writeFileSync(join(root, "settings", "prototypes.env"), settings);
+  // How many prototypes run is general: this computer's, in Kobble's home.
+  process.env.SOFTWARE_FACTORY_HOME = join(parent, "home");
+  mkdirSync(join(generalRoot(), "settings"), { recursive: true });
+  writeFileSync(join(generalRoot(), "settings", "prototypes.env"), settings);
   cpSync(join(ACME, "factory", "kobble"), join(root, "kobble"), {
     recursive: true,
   });

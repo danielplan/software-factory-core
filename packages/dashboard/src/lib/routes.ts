@@ -60,6 +60,13 @@ export function personaPath(id?: string): string {
   return id ? `/personas/${encodeURIComponent(id)}` : "/personas";
 }
 
+// A signal's page (/signals/<id>), or the list.
+export const signalPath = (id: string | null) =>
+  id ? `/signals/${encodeURIComponent(id)}` : "/signals";
+
+// A card on the Factory board, opened (/build?open=<number>).
+export const cardPath = (number: number) => `/build?open=${String(number)}`;
+
 // A test's page (/testing/<id>), a new test (/testing/new, for a persona
 // when given), or the list.
 export function testingPath(

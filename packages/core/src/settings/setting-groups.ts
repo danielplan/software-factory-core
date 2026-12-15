@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { readSettings } from "../parts/addresses.ts";
+import { generalRoot } from "../projects/home.ts";
 import { keepTeamFile, TEAM_FILE } from "./team-file.ts";
 
 export const settingFieldSchema = z.object({
@@ -45,6 +46,9 @@ export const settingGroupSchema = z.object({
   formerly: z.string().min(1).optional(),
   // The parts that read it when they start (one file can serve several).
   usedBy: z.array(z.string()),
+  // Set once on this computer, the same for every project: the file is in
+  // Kobble's home folder (projects/home.ts), not in the project's factory.
+  general: z.boolean().optional(),
   fields: z.array(settingFieldSchema).min(1),
 });
 
@@ -61,13 +65,47 @@ export type GroupView = Omit<SettingGroup, "fields"> & {
 // null for a value means: take it out of the file, so the default counts.
 export type Changes = Record<string, string | null>;
 
+// Where the group's file is looked for: the project's factory folder, or
+// Kobble's home folder for a general group.
+function placeOf(group: SettingGroup, root: string): string {
+  return group.general ? generalRoot() : root;
+}
+
 // The group's values: its file's, and for the settings that file does not
 // set, what the file it was saved in before says.
 export function readGroup(
   group: SettingGroup,
   root: string,
 ): Record<string, string> {
-  return { ...formerValues(group, root), ...readSettings(root, group.file) };
+  const where = placeOf(group, root);
+  return {
+    ...formerValues(group, where),
+    ...readSettings(where, group.file),
+  };
+}
+
+// A project's own old choices for the general groups become the general
+// ones, for the settings the general file does not set yet (the first
+// project that comes brings its choices; later ones do not change them).
+// The names of the settings taken over.
+export function adoptGeneralSettings(
+  groups: SettingGroup[],
+  root: string,
+): string[] {
+  const adopted: string[] = [];
+  for (const group of groups.filter((one) => one.general)) {
+    const set = readGroup(group, root);
+    const own = readSettings(root, group.file);
+    const take = Object.fromEntries(
+      group.fields
+        .filter((field) => field.key in own && !(field.key in set))
+        .map((field) => [field.key, own[field.key] ?? ""]),
+    );
+    if (Object.keys(take).length === 0) continue;
+    saveGroup(group, root, take);
+    adopted.push(...Object.keys(take));
+  }
+  return adopted;
 }
 
 export function groupView(group: SettingGroup, root: string): GroupView {
@@ -129,16 +167,17 @@ export function saveGroup(
   root: string,
   changes: Changes,
 ): void {
-  const moved = formerValues(group, root);
-  const now = readSettings(root, group.file);
+  const where = placeOf(group, root);
+  const moved = formerValues(group, where);
+  const now = readSettings(where, group.file);
   const kept = Object.fromEntries(
     Object.entries(moved).filter(([key]) => !(key in now)),
   );
-  if (group.file === TEAM_FILE) keepTeamFile(root);
-  changeFile(join(root, group.file), { ...kept, ...changes });
+  if (group.file === TEAM_FILE) keepTeamFile(where);
+  changeFile(join(where, group.file), { ...kept, ...changes });
   if (group.formerly && Object.keys(moved).length > 0)
     changeFile(
-      join(root, group.formerly),
+      join(where, group.formerly),
       Object.fromEntries(Object.keys(moved).map((key) => [key, null])),
     );
 }
@@ -146,7 +185,7 @@ export function saveGroup(
 // Moves what the file it was saved in before still has to the group's own
 // file; the settings moved.
 export function moveFormerValues(group: SettingGroup, root: string): string[] {
-  const moved = Object.keys(formerValues(group, root));
+  const moved = Object.keys(formerValues(group, placeOf(group, root)));
   if (moved.length > 0) saveGroup(group, root, {});
   return moved;
 }
