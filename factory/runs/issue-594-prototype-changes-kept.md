@@ -91,3 +91,12 @@ Nothing.
 
 ### Later
 - `changedFiles` and `Workspace.uncommitted()` do the same check (the builder noted it).
+
+## Record learnings
+
+Lessons: two bullets in `docs/reference/lessons/running-prototypes.md` (a copy
+changes in any turn; `removeIdeaCopies` is async). Decision 0091 and the
+feature page `prototype-changes-kept.md` were written in the build.
+
+Later, for the factory core: nothing company-specific here; the lessons above
+are general.
