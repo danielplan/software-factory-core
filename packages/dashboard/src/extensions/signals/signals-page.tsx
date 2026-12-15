@@ -1,6 +1,6 @@
 // Signals: what the live app reported, typed by where it came from (bug,
-// feature request, feedback). The new ones as a plain list that Sieve can
-// go through (sieve-view.tsx). A signal's own address (/signals/<id>) shows
+// feature request, feedback). The new ones as one stack that Sieve can go
+// through (sieve-view.tsx). A signal's own address (/signals/<id>) shows
 // the list with the one picked beside it, with Fix, Explore (or Add to an
 // exploration it is already about) and Dismiss. A handled signal leaves the
 // list; it stays on its persona and, once explored, on its exploration. The
@@ -8,7 +8,7 @@
 // list and the picked signal are two screens, with a link back to the list.
 
 import { Link, useNavigate } from "react-router";
-import { ChevronLeft, Plus } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,6 +21,7 @@ import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
+import { AddButton } from "./add-button";
 import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
@@ -83,10 +84,10 @@ function Body({
         {add}
         <SieveView
           data={data}
-          now={now}
           right={synced}
           below={
-            !data.sync.connected && (
+            !data.sync.connected &&
+            data.tests.length > 0 && (
               <div className="mt-4">
                 <BeforeLaunch app={app} tests={data.tests} empty={false} />
               </div>
@@ -117,20 +118,6 @@ function Body({
       />
       <Shown data={data} app={app} open={open} now={now} onSaid={onSaid} />
     </>
-  );
-}
-
-function AddButton({ onClick }: Readonly<{ onClick: () => void }>) {
-  const t = useTranslation().t;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#2a3042]"
-    >
-      <Plus aria-hidden className="size-[15px]" strokeWidth={2.2} />
-      {t("signals.add.button")}
-    </button>
   );
 }
 

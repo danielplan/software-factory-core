@@ -119,5 +119,5 @@ and in the panel (`waiting-card.tsx`, `card-panel.tsx`).
 
 ## Motion and quick actions
 
-How a page moves, and the actions on a row of a list: [motion and quick
-actions](design-motion.md).
+How a page moves, and a row's actions: [motion](design-motion.md); lists of
+cards: [lists](design-lists.md).

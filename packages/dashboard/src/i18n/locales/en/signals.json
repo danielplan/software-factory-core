@@ -36,8 +36,6 @@
     "nothingHandled": "Nothing handled yet"
   },
   "before": {
-    "sendMore": "Test more personas",
-    "toImprove": "to find what to improve.",
     "afterLaunch": "After launch,",
     "connectApp": "connect {{app}}",
     "toHear": "to hear from customers.",
@@ -46,16 +44,9 @@
     "inTest": "In a test"
   },
   "sieve": {
-    "count": "{{count}} new",
     "name": "Sieve",
-    "invite": "can go through these and say what to do with each.",
     "go": "Go through them",
-    "reading": "Sieve is reading them",
-    "found": "I found {{things}} in {{signals}}.",
-    "things_one": "{{count}} thing",
-    "things_other": "{{count}} things",
-    "signals_one": "{{count}} signal",
-    "signals_other": "{{count}} signals",
+    "reading": "Sieve is reading…",
     "failed": "Sieve could not go through them",
     "menu": {
       "handoff": "Hand off",
@@ -66,10 +57,6 @@
     "handOff": "Hand off",
     "addTo": "Add to #{{number}}",
     "explore": "Explore",
-    "toDecide": "To decide: {{question}}",
-    "plannedThere": "{{why}} Bolt planned it there.",
-    "hasPlan": "{{why}} Bolt has a plan.",
-    "planReady": "Bolt has a plan.",
     "planning": "Bolt is planning it…",
     "test": "{{name}}'s test",
     "quoteStep": "{{type}} · step {{number}}",
@@ -83,17 +70,6 @@
       "idea": "Idea",
       "question": "Question"
     },
-    "since": "since Sieve went through them.",
-    "goNew_one": "Go through it",
-    "goNew_other": "Go through them",
-    "readingNew_one": "Sieve is reading the new one",
-    "readingNew_other": "Sieve is reading the new ones",
-    "added_one": "I added the new one:",
-    "added_other": "I added the {{count}} new ones:",
-    "addedInto_one": "one to",
-    "addedInto_other": "{{count}} to",
-    "addedNew_one": "one as a new thing",
-    "addedNew_other": "{{count}} as new things",
     "quoteNew": "new",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Open issue #{{number}}",
@@ -106,14 +82,11 @@
     },
     "plusNew_one": "+{{count}} new",
     "plusNew_other": "+{{count}} new",
-    "withPlans": "The ones to hand off have a plan from Bolt.",
     "groupType": {
       "bug": "Bug",
       "wish": "Wish",
       "feedback": "Feedback"
     },
-    "said_one": "{{count}} signal",
-    "said_other": "{{count}} signals",
     "again": "Dismissed on {{when}} · heard again from {{count}} people",
     "yes": "Yes",
     "no": "No",
@@ -123,8 +96,21 @@
       "split_other": "Split {{count}} signals off?",
       "rename": "Rename it to “{{title}}”?"
     },
-    "handOffAll": "Hand off all {{count}} ready",
-    "ready": "Ready: has a clear plan"
+    "ready": "Ready: has a clear plan",
+    "newSignals_one": "{{count}} new signal",
+    "newSignals_other": "{{count}} new signals",
+    "peopleSaid_one": "{{count}} person said it",
+    "peopleSaid_other": "{{count}} people said it",
+    "groupHandOff": "Ready to hand off",
+    "groupExplore": "To explore",
+    "handOffN": "Hand off {{count}}",
+    "plan": {
+      "happens": "What happens",
+      "why": "Why",
+      "change": "What changes",
+      "check": "How we check it"
+    },
+    "alreadyOn": "Already on #{{number}}. Bolt planned it there."
   },
   "fixPlan": {
     "title": "Fix this",
@@ -149,7 +135,7 @@
     "copied": "Copied"
   },
   "add": {
-    "button": "Add",
+    "button": "Add interviews or notes",
     "title": "Add something for Sieve to read",
     "about": "This only throws things in. Sieve reads what is said and finds the separate things people asked for. It stays on this computer.",
     "tiles": {

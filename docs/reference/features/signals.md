@@ -8,10 +8,11 @@
 
 A signal is one thing heard: a bug, an idea or a question, in the words of
 whoever said it. Signals is the first stage of the work: it collects
-everything not yet decided, from every source, in one list
-([decision 0086](../../decisions/0086-one-page-per-stage.md)). Above the list
-are a chip for each kind of source with how many it brought (tap one to see
-only those) and **Add**. **Add** opens a popup that only throws things in:
+everything not yet decided, from every source, in one place
+([decision 0086](../../decisions/0086-one-page-per-stage.md)). Under the
+title are a chip for each kind of source (tap one to see only the things
+from it; no counts) with **Add interviews or notes**, the page's one blue
+button, beside them. **Add interviews or notes** opens a popup that only throws things in:
 tiles for an interview's audio, a video call, a document or a message, files
 dropped on it or text pasted, and one button, **Add and let Sieve read**.
 There is no sources tab and no setting for sources: every source is brought
@@ -98,7 +99,7 @@ Sprocket can also send a signal on, to the builder or to Doodle.
 | The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `fix-plan.ts` (Bolt's plan), `sort.ts` and `sorter.ts` (Sieve), `interviews.ts` (interviews), `index.ts` (its plug) |
 | Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                                                      |
 | Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                                                 |
-| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`: the list and Sieve's things)                                                                                                                                                                                       |
+| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`, `new-stack.tsx`: the stack of new signals and Sieve's things)                                                                                                                                                      |
 
 ## Checked and not checked
 

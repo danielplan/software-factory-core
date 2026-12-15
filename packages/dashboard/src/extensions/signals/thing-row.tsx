@@ -1,12 +1,12 @@
-// A thing as one row of the list: its source's icon, its title, its kind
-// (bug, wish, feedback), the part of the product, where it came from and
-// how many said it. Tapping the row opens it in place (thing-open.tsx);
-// the quick actions (Hand off when its plan is clear, Explore, Dismiss) are
-// always there, and a green check on its icon says it is ready. A thing the team
+// A thing as a small card of its own: its source's icon, its title, its kind
+// (bug, wish, feedback), and under it where it came from and, when more
+// than one, how many people said it. Tapping the card opens it in place
+// (thing-open.tsx); the quick actions (Hand off when its plan is clear,
+// Explore, Dismiss) are always there, and a green check on its icon says it
+// is ready. Bolt still planning it says so under the title. A thing the team
 // dismissed before says when, and how many said it since.
 
 import { useState } from "react";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -15,6 +15,7 @@ import { SourceIcon } from "@/components/page-bits";
 import { cn } from "@/lib/utils";
 
 import { isReady } from "./hand-off-ready";
+import { fromWords } from "./thing-groups";
 import { ThingOpen } from "./thing-open";
 import { QuickActions, ReadyMark } from "./thing-quick";
 import { useThingAct } from "./use-thing-act";
@@ -25,21 +26,14 @@ const TYPE_TONE: Record<SortGroup["type"], string> = {
   feedback: "bg-type-feedback/10 text-type-feedback",
 };
 
-// Whose test it was, or where the signals came from.
-export function fromOf(first: SignalRow | undefined, t: TFunction): string {
-  if (first?.personaName)
-    return t("signals.sieve.test", { name: first.personaName });
-  return first ? t(`words.sources.${first.source}`) : "";
-}
-
 function ThingWords({
   group,
-  first,
-  count,
+  signals,
+  planning,
 }: Readonly<{
   group: SortGroup;
-  first: SignalRow | undefined;
-  count: number;
+  signals: SignalRow[];
+  planning: boolean;
 }>) {
   const { t, i18n } = useTranslation();
   return (
@@ -61,13 +55,7 @@ function ThingWords({
         )}
       </span>
       <span className="block text-[12.5px] text-muted-foreground">
-        {[
-          group.area,
-          fromOf(first, t),
-          t("signals.sieve.said", { count: count }),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+        {planning ? t("signals.sieve.planning") : fromWords(signals, t)}
       </span>
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#9a6b00]">
@@ -107,11 +95,11 @@ export function ThingRow({
     <article
       aria-label={group.title}
       className={cn(
-        "group border-b border-line-soft last:border-b-0",
+        "group overflow-hidden rounded-[14px] border border-border bg-panel",
         going || leaving ? "animate-thing-out" : "animate-thing-in",
       )}
     >
-      <div className="flex items-center gap-3 px-5 py-3 hover:bg-hover">
+      <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-hover">
         <button
           type="button"
           aria-expanded={open}
@@ -128,7 +116,7 @@ export function ThingRow({
             )}
             {ready && <ReadyMark />}
           </span>
-          <ThingWords group={group} first={first} count={signals.length} />
+          <ThingWords group={group} signals={signals} planning={planning} />
         </button>
         <QuickActions
           group={group}
