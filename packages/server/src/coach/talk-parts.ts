@@ -14,7 +14,7 @@ const TOOL_LINES: Record<string, string> = {
   configure: "Setting up the factory",
   list_personas: "Looking at the personas",
   add_persona: "Adding the persona",
-  add_exploration: "Adding the exploration",
+  add_exploration: "Keeping the idea as a signal",
 };
 
 // A line of what Claude Code does, as the owner sees it; null to skip.
