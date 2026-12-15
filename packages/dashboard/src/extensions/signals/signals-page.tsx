@@ -21,6 +21,7 @@ import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
+import { GroupedView } from "./grouped-view";
 import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
@@ -75,6 +76,7 @@ function Body({
   const add = (
     <AddInterview open={adding} onOpenChange={setAdding} onSaid={onSaid} />
   );
+  if (data.signals.length > 0) return <GroupedView data={data} />;
   const going = data.interviews.some((one) => one.state !== "read");
   if (open === null && (data.signals.length > 0 || going))
     return (
