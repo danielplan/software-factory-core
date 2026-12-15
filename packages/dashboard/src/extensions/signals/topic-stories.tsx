@@ -19,8 +19,8 @@ type Issue = {
   about: string;
   // A bug is clear enough to hand off; everything else is explored first.
   bug?: boolean;
-  // The longer explanation shown when it is open: what happens, why, what is next.
-  detail: { what: string; why: string; next: string };
+  // The longer explanation, free text: the agent decides what to say and how.
+  detail: string;
   signals: Signal[];
 };
 
@@ -28,11 +28,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "The setup step is unclear",
-    detail: {
-      what: "Teams reach step 2 of the setup and stop: the screen does not say what to click, so some leave before they see a prototype.",
-      why: "Four sources agree: a user in a talk, the setup wizard's error log, a persona test and a backlog note. The persona test also skipped the checklist that is being considered.",
-      next: "Decide what the first screen should say, then try the checklist with the persona that left.",
-    },
+    detail: "Teams reach step 2 of the setup and stop: the screen does not say what to click, so some leave before they see a prototype. Four sources agree: a user in a talk, the setup wizard's error log, a persona test and a backlog note. The persona test also skipped the checklist that is being considered. Decide what the first screen should say, then try the checklist with the persona that left.",
     about: "New teams get stuck on step 2 of the setup and do not know what to click. A checklist is being considered.",
     signals: [
       { kind: "User words", words: "I didn't know what to click.", where: "Talk with Mira, 12:40" },
@@ -44,11 +40,7 @@ const BASE: Issue[] = [
   {
     topic: "Board",
     title: "Cards are hard to find on the board",
-    detail: {
-      what: "People scroll through every column to find one card, and the search is never used.",
-      why: "A user said it took a minute, the usage shows 14 board visits and no search, and a persona gave up looking in Done.",
-      next: "Explore search against a filter before building either.",
-    },
+    detail: "People scroll through every column to find one card, and the search is never used. A user said it took a minute, the usage shows 14 board visits and no search, and a persona gave up looking in Done. Explore search against a filter before building either.",
     about: "People scroll to find a card and nobody uses the search. Search or a filter is still open.",
     signals: [
       { kind: "User words", words: "I scrolled for a minute to find my card.", where: "Talk with Jonas, 08:12" },
@@ -59,11 +51,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "The setup wizard crashes on step 2",
-    detail: {
-      what: "The wizard shows an error and a blank page after step 2 when a team picks a second repository.",
-      why: "Every team that adds two repositories hits it, so it blocks the first prototype for them.",
-      next: "Clear enough to build: hand it off with the error and the persona test attached.",
-    },
+    detail: "The wizard shows an error and a blank page after step 2 when a team picks a second repository. Every team that adds two repositories hits it, so it blocks the first prototype for them. Clear enough to build: hand it off with the error and the persona test attached.",
     about: "The wizard stops with an error when a team picks a second repository.",
     bug: true,
     signals: [
@@ -74,11 +62,7 @@ const BASE: Issue[] = [
   {
     topic: "Getting started",
     title: "New teams do not see the example company",
-    detail: {
-      what: "Teams do not know there is a demo company to look at, so they start from an empty page.",
-      why: "One user asked for a demo and the team already proposed showing Acme after sign-up.",
-      next: "Explore where and when to show Acme, and whether a team can hide it later.",
-    },
+    detail: "Teams do not know there is a demo company to look at, so they start from an empty page. One user asked for a demo and the team already proposed showing Acme after sign-up. Explore where and when to show Acme, and whether a team can hide it later.",
     about: "Teams do not know there is a demo to look at. Showing Acme right after sign-up is proposed.",
     signals: [
       { kind: "User words", words: "Is there a demo I can look at?", where: "Talk with Mira, 21:05" },
@@ -88,11 +72,7 @@ const BASE: Issue[] = [
   {
     topic: "Builds",
     title: "Builds fail without saying why",
-    detail: {
-      what: "When a build stops, the card shows no reason, so the team has to dig for the cause.",
-      why: "The error log shows a build stopped for a missing browser, and the team already agreed a one-line reason should show.",
-      next: "Clear enough to build: show the reason on the card in one line.",
-    },
+    detail: "When a build stops, the card shows no reason, so the team has to dig for the cause. The error log shows a build stopped for a missing browser, and the team already agreed a one-line reason should show. Clear enough to build: show the reason on the card in one line.",
     about: "When a build stops, the card does not say what went wrong. A one-line reason is agreed.",
     bug: true,
     signals: [
@@ -136,15 +116,6 @@ const sourceOf = (one: Signal): SignalRow["source"] => {
   return one.where.startsWith("Usage") ? "usage" : "errors";
 };
 
-function Part({ label, text }: Readonly<{ label: string; text: string }>) {
-  return (
-    <p className="m-0 text-[13px]">
-      <span className="font-semibold">{label}: </span>
-      {text}
-    </p>
-  );
-}
-
 function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
   const [open, setOpen] = useState(false);
   return (
@@ -179,9 +150,7 @@ function IssueRow({ issue }: Readonly<{ issue: Issue }>) {
       </div>
       {open && (
         <div className="grid gap-2 border-t border-border px-4 py-3">
-          <Part label="What is going on" text={issue.detail.what} />
-          <Part label="Why we think so" text={issue.detail.why} />
-          <Part label="What to do next" text={issue.detail.next} />
+          <p className="m-0 text-[13px] whitespace-pre-line">{issue.detail}</p>
           <p className="m-0 mt-1 text-[12px] font-semibold text-label">What we heard</p>
           {issue.signals.map((one) => (
             <div key={one.words + one.where} className="flex items-start gap-2.5 text-[13px]">
