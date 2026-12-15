@@ -11,7 +11,7 @@ import {
   type Thing,
 } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
-import { spotAnswers } from "./drawing-html.ts";
+import { saysOf, spotAnswers } from "./drawing-html.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 
 export type DrawingAct =
@@ -158,6 +158,19 @@ export function pickedPartWords(board: Board, act: PartPick): string {
     throw new Refused("Pick one of the part's answers.");
   const which = drawing.form === "screens" ? " (" + screen.screen + ")" : "";
   return `On “${title}”${which}, “${partName(part)}”: ${act.picked}.`;
+}
+
+// A click on a spot of a drawing in HTML that says something (data-say): its
+// words, as they are, said in the conversation as the team's own. Only words
+// the drawing carries count.
+export function saidWords(
+  board: Board,
+  act: { id: string; words: string },
+): string {
+  const { drawing } = drawingOf(board, act.id);
+  if (drawing.form !== "html" || !saysOf(drawing.html).includes(act.words))
+    throw new Refused("That is not something this drawing says.");
+  return act.words;
 }
 
 // An open spot's answer in a drawing in HTML (data-choices), by its place
