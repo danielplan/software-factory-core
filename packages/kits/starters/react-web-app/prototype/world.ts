@@ -12,6 +12,11 @@ export type World = {
   version: string | number;
   signed_in: Record<string, string>;
   tables: Record<string, Row[]>;
+  // The service behind the screens, in this state: failing (the app shows
+  // its problem screen), or answering only after `slow_ms` (its loading
+  // screen).
+  failing?: boolean;
+  slow_ms?: number;
 };
 
 export type Change = {
