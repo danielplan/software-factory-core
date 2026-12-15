@@ -137,3 +137,13 @@ Nothing.
   shows "normal" as pressed: it only holds the other states, so this is right,
   but a person may read it as "the data is normal". Worth a look when the
   first real `?state=` prototype exists.
+
+## Learnings recorded
+
+- `docs/reference/lessons/prototype-states.md`: how to see the state row in the
+  demo (one world fetch), and the switch-that-does-nothing lesson (earlier).
+- `docs/reference/lessons/checking-the-core.md`: `prettier --write` on a folder
+  touches unrelated files.
+- Decision 0094 and `prototype-states.md` (feature page) written in the build.
+- For the factory core: nothing company-specific in this card; both lessons
+  hold for any company using the core, and are written without company names.
