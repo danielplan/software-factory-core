@@ -17,7 +17,7 @@ No code, no new service.
    stays under 400 words.
 2. The guide: a new `exploration-journeys.md`, listed in `doodleGuides()`
    (`turn-prompt.ts`), so it is read at every turn.
-3. Decision 0092, the decisions index, and the `what-you-will-get` page.
+3. Decision 0093, the decisions index, and the `what-you-will-get` page.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ is left to Doodle).
 ## Refactor
 
 Reviewed the diff (new guide, its line in `doodleGuides()`, the tests, decision
-0092, two doc pages) against its one caller (the turn prompt reads every guide
+0093, two doc pages) against its one caller (the turn prompt reads every guide
 in that list) and the size limits. The change made: the test imports
 `doodleGuides` at the top like the file's other import from `turn-prompt.ts`,
 not inside the test. Nothing else worth changing: the new guide is small and

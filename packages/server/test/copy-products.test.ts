@@ -11,6 +11,7 @@ import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
 import {
   builderScreenshots,
   ownStepPrompt,
+  browserMissing,
   ownStepTurn,
   productsSection,
   runsFolderOf,
@@ -253,6 +254,20 @@ test("a factory with no browser at all says so to the turn too", async () => {
   const got = await turnBrowser({}, "/copy", () => {});
   assert.equal(got.browser, null);
   assert.match(got.why, /no browser/);
+});
+
+// A feature check with no browser used to fall back to the shell, take no
+// screenshots and still end `done`, unseen (#606).
+test("a turn that must look at a page and has no browser is not run: it answers blocked, with why", () => {
+  const none = { browser: null, why: "Chrome is not installed" };
+  const answer = browserMissing(none, true);
+  assert.ok(answer);
+  assert.equal(answer.status, "blocked");
+  assert.match(answer.text, /Chrome is not installed/);
+  assert.match(answer.text, /did not run/);
+  // Not when the turn needs no page, or has its browser.
+  assert.equal(browserMissing(none, false), null);
+  assert.equal(browserMissing({ browser: browser() }, true), null);
 });
 
 test("a project whose factory keeps no runs folder saves in its own runs/", () => {

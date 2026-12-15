@@ -5,7 +5,11 @@
 
 import { join } from "node:path";
 
-import { type Claude, FACTORY_FOLDER } from "@software-factory/core";
+import {
+  type Claude,
+  CORE_VERSION,
+  FACTORY_FOLDER,
+} from "@software-factory/core";
 
 import { type CodeHosts, kobbleHome } from "../code-host.ts";
 import type { Route } from "../http.ts";
@@ -15,6 +19,8 @@ import type { SignalsPlug } from "../plugs/signals.ts";
 import { Refused } from "../refused.ts";
 import { FeedbackArrivals } from "./arrivals.ts";
 import { FeedbackBoard, KINDS, type Kind, type Post } from "./board.ts";
+import { report } from "./report.ts";
+import { teamWordsOf, type TeamWords } from "./team-words.ts";
 
 export type FeedbackView = {
   board: string;
@@ -65,9 +71,35 @@ export function feedbackRoutes(options: Options) {
   });
   const routes = {
     ...boardRoutes(board, changed),
+    ...reportRoute(board, changed, () => teamWordsOf(project, factory)),
     ...personaRoute(options),
   };
   return { routes, arrivals };
+}
+
+// What Sprocket sends about Kobble itself: checked for the team's words and
+// secrets, and a 👍 on a post that says the same (report.ts).
+function reportRoute(
+  board: FeedbackBoard,
+  changed: () => void,
+  words: () => TeamWords,
+): Record<string, Route> {
+  return {
+    "POST /api/feedback/report": async (body) => {
+      const kind = field(body, "kind");
+      if (!KINDS.includes(kind as Kind))
+        throw new Refused("Say whether it is a bug or a wish.");
+      const expected = (body as { expected?: unknown }).expected;
+      const done = await report(board, words(), CORE_VERSION, {
+        kind: kind as Kind,
+        title: field(body, "title"),
+        what: field(body, "what"),
+        expected: typeof expected === "string" ? expected : "",
+      });
+      changed();
+      return done;
+    },
+  };
 }
 
 // Changing or removing the persona the kobold matched to a post.

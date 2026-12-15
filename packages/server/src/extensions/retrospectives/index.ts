@@ -11,7 +11,7 @@ import { CORE_VERSION, defineExtension } from "@software-factory/core";
 
 import { FeedbackBoard } from "../../feedback/board.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
-import { teamWordsOf } from "./public-text.ts";
+import { teamWordsOf } from "../../feedback/team-words.ts";
 import { Retrospectives } from "./retrospectives.ts";
 import { retrospectivesRoutes } from "./routes.ts";
 import {

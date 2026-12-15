@@ -123,6 +123,10 @@ export function whisperTranscriber(tools: Tools = realTools()): Transcriber {
         sound,
         "-l",
         "auto",
+        // No earlier text as a hint for the next stretch: with it, one repeat
+        // ("Yeah. Yeah.") feeds itself and a long recording loses its rest.
+        "-mc",
+        "0",
         "-nt",
         "-otxt",
         "-of",
