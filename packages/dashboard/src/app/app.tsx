@@ -1,4 +1,4 @@
-import { WifiOff } from "lucide-react";
+import { Loader2, WifiOff } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter } from "react-router";
@@ -10,9 +10,11 @@ import { Dashboard } from "./router";
 import { setBrand } from "@/lib/brand";
 
 // The whole page: the dashboard (it asks for the company first when there
-// is none), and a line at the top while the factory's window is closed.
+// is none), a line at the top while the factory's window is closed, and a
+// full cover while the factory updates: nothing can be clicked until the new
+// factory answers (api/page-build.ts).
 export function App() {
-  const { state, connected, problem } = useFactoryState();
+  const { state, connected, problem, updating } = useFactoryState();
   const t = useTranslation().t;
   const company = state?.mode === "factory" ? state.company : null;
   useEffect(() => {
@@ -20,6 +22,15 @@ export function App() {
   }, [company?.name, company?.brand]);
   return (
     <div className="min-h-dvh bg-ground">
+      {updating && (
+        <div
+          role="alert"
+          className="fixed inset-0 z-[100] flex items-center justify-center gap-2 bg-ground text-muted-foreground"
+        >
+          <Loader2 className="size-5 animate-spin" aria-hidden />
+          {t("shell.updating")}
+        </div>
+      )}
       {!connected && (
         <div
           role="alert"
@@ -39,12 +50,15 @@ export function App() {
       )}
       {state && (
         // Normal addresses (/explore/X-1); a page shows at once, without
-        // React's transitions keeping the last one on screen.
-        <BrowserRouter useTransitions={false}>
-          <Dashboard state={state} />
-          {/* Once, here: a toast outlives the window that made it. */}
-          <Toaster />
-        </BrowserRouter>
+        // React's transitions keeping the last one on screen. Inert while
+        // the cover is up: no click, no key reaches it.
+        <div inert={updating}>
+          <BrowserRouter useTransitions={false}>
+            <Dashboard state={state} />
+            {/* Once, here: a toast outlives the window that made it. */}
+            <Toaster />
+          </BrowserRouter>
+        </div>
       )}
     </div>
   );
