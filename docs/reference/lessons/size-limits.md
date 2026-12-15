@@ -95,3 +95,9 @@
   ended no longer than before; the docs went to a page of their own
   (`limited-feature-check.md`)
   ([card 526](../../../factory/runs/issue-526-feature-check-limited.md)).
+  The same for `factory/board.md` (1,686 words): the whole "built from the
+  prototype" bullet moved to `factory/from-a-prototype.md` with the new rules,
+  and board.md kept a line that links it
+  ([card 599](../../../factory/runs/issue-599-prototype-states.md)).
+  A guide a model reads every turn has a word limit in a test too (Doodle's
+  prototype page, 480): a new rule there is paid for by trimming old words.
