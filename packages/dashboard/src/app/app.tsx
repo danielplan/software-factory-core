@@ -9,11 +9,21 @@ import { Dashboard } from "./router";
 
 import { setBrand } from "@/lib/brand";
 
+import { ProjectGate } from "./project-gate";
+
 // The whole page: the dashboard (it asks for the company first when there
 // is none), a line at the top while the factory's window is closed, and a
 // full cover while the factory updates: nothing can be clicked until the new
 // factory answers (api/page-build.ts).
 export function App() {
+  return (
+    <ProjectGate>
+      <FactoryApp />
+    </ProjectGate>
+  );
+}
+
+function FactoryApp() {
   const { state, connected, problem, updating } = useFactoryState();
   const t = useTranslation().t;
   const company = state?.mode === "factory" ? state.company : null;

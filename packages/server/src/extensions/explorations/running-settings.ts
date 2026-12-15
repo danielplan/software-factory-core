@@ -27,6 +27,7 @@ export const runningSettings: SettingGroup = {
     "The prototypes of open explorations are kept running, so they are ready when you open them. How many this computer runs at once, how long one nobody uses keeps running, and when its copy of the code is taken away to free the disk.",
   file: "settings/prototypes.env",
   usedBy: [],
+  general: true,
   fields: [
     {
       key: AT_ONCE_KEY,

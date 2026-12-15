@@ -24,8 +24,11 @@ the factory starts again on the new Kobble:
 Either way it waits until no kobold is at work
 ([decision 0060](../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
 The factory starts again in the same window: the old process lets go of
-its port and waits for the new one (`restartFactory` in
-`packages/server/bin/command.ts`).
+its port and waits for the new one (`again` in
+`packages/server/bin/command.ts`). One Kobble serves every project
+([projects](projects.md)), so it starts again as a whole: every project's
+factory stops, and the new Kobble starts them again with the parts that ran
+in each (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
 
 ## An open page
 

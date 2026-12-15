@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationRow, Face } from "@/api/client";
+import { inProject } from "@/api/project";
 import { PersonaFace } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,9 @@ function Live({
   return (
     <div className="relative h-[132px] overflow-hidden rounded-xl border border-border bg-white">
       <img
-        src={`/api/kobble/explorations/version-picture?id=${encodeURIComponent(row.id)}&name=${picture.name}`}
+        src={inProject(
+          `/api/kobble/explorations/version-picture?id=${encodeURIComponent(row.id)}&name=${picture.name}`,
+        )}
         alt={t("explore.livePicture")}
         className="size-full object-cover object-top"
       />

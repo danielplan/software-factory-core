@@ -6,13 +6,14 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { KobbleStore, usageFolder } from "@software-factory/core";
+import { generalRoot, KobbleStore, usageFolder } from "@software-factory/core";
 
 import { LoggedStore } from "../src/kobble/logged-store.ts";
 import { UsageLog } from "../src/kobble/usage-log.ts";
@@ -48,16 +49,19 @@ test("the usage log is off by default, on with the team's setting, next to the p
     "FACTORY_USAGE_LOG=on\n",
   );
   assert.equal(usageFolder(root, project), `${project}-usage`);
+  // The folder is general: this computer's, in Kobble's home, for every project.
+  process.env.SOFTWARE_FACTORY_HOME = join(project, "..", "home");
+  mkdirSync(join(generalRoot(), "settings"), { recursive: true });
+  const general = join(generalRoot(), "settings", "factory.env");
+  writeFileSync(general, "FACTORY_USAGE_FOLDER=study\n");
   writeFileSync(
     join(root, "settings", "factory.env"),
-    "FACTORY_USAGE_LOG=on\nFACTORY_USAGE_FOLDER=study\n",
+    "FACTORY_USAGE_LOG=on\n",
   );
   assert.equal(usageFolder(root, project), join(project, "study"));
   // Switched on for the team in team.env; the folder stays this computer's.
-  writeFileSync(
-    join(root, "settings", "factory.env"),
-    "FACTORY_USAGE_FOLDER=mine\n",
-  );
+  rmSync(join(root, "settings", "factory.env"));
+  writeFileSync(general, "FACTORY_USAGE_FOLDER=mine\n");
   assert.equal(usageFolder(root, project), null);
   writeFileSync(join(root, "team.env"), "FACTORY_USAGE_LOG=on\n");
   assert.equal(usageFolder(root, project), join(project, "mine"));

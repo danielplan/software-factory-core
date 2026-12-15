@@ -42,6 +42,9 @@ src/api/                talking to the server: the requests (client.ts),
 src/components/ui/      shadcn's pieces, as generated
 src/components/ai-elements/  shadcn's AI Elements patterns: every chat with a
                         kobold (Doodle's group chat, Sprocket, the setup coach)
+src/components/projects/  the project picker under the project's name, its
+                        Add project dialog and the folder list; every
+                        request names the open project (api/project.ts)
 src/components/layout/  the frame every page sits in, setup's too
                         (shell.tsx), the sidebar, the page's head,
                         Sprocket's bar, a problem's box

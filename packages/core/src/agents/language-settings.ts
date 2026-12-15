@@ -3,8 +3,11 @@
 // team.env), chosen in Settings › Language. The kobolds answer in the
 // language the dashboard shows.
 
-import { readSettings } from "../parts/addresses.ts";
-import { saveGroup, type SettingGroup } from "../settings/setting-groups.ts";
+import {
+  readGroup,
+  saveGroup,
+  type SettingGroup,
+} from "../settings/setting-groups.ts";
 import { PERSONAL_FILE } from "../settings/team-file.ts";
 
 export const LANGUAGES = ["en", "it", "de"] as const;
@@ -21,6 +24,7 @@ export const languageSettings: SettingGroup = {
   about: "The language Kobble speaks on this computer.",
   file: PERSONAL_FILE,
   usedBy: [],
+  general: true,
   fields: [
     {
       key: LANGUAGE_KEY,
@@ -43,7 +47,7 @@ export function isLanguageChoice(value: unknown): value is LanguageChoice {
 }
 
 export function languageChoice(root: string): LanguageChoice {
-  const saved = readSettings(root, languageSettings.file)[LANGUAGE_KEY];
+  const saved = readGroup(languageSettings, root)[LANGUAGE_KEY];
   return isLanguageChoice(saved) ? saved : "browser";
 }
 
