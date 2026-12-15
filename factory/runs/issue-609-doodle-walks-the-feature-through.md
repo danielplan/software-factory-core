@@ -185,3 +185,50 @@ chat); Doodle itself on a past feature (no live AI here).
 - The nested button in `SprocketAsk` (a `Face` button inside the ask button)
   logs two console errors on every exploration page.
 - `explorations.md` and `exploration-coach.md` are over their size limits.
+
+## Feature check (round 2)
+
+Checked by a conversation that did not build it, in the copy's running product
+(its Doodle is live there). Each change asked in round 1 is made.
+
+### Journeys
+
+1. **Hand off pressed on a ready exploration (X-1).** Pressing the top bar's
+   Hand off sent "Hand it off. Check the plan first." to Doodle; nothing was handed
+   off. The page stayed open, no failed requests, no new console errors. Doodle
+   wrote on the plan, found a gap (nothing named who sends the basket email),
+   put a choice on the board, said it would check again and show the summary
+   after. ![after the click](factory/runs/issue-609-after-hand-off-click.png)
+   ![the gap, asked on the board](factory/runs/issue-609-doodle-after-wait.png)
+2. **The gaps are asked one at a time.** Picking Resend: Doodle re-checked, added
+   an "Email fails" state and held the hand-off for an open Expert point
+   ([picture](factory/runs/issue-609-summary.png)); then the last open point
+   (how long the link works) as a question with taps
+   ([picture](factory/runs/issue-609-summary2.png)). Only then did it hand off. This
+   run's own message said "Now hand it off", which counts as their go-ahead, so
+   X-1 went through without the drawn card (it is now handed off in the copy's demo).
+3. **The drawn summary (X-2).** Told to decide the rest and show what they'll
+   get, Doodle showed the card in the chat: lines, the journey as numbered steps
+   with a "Needs" tag each, "Settled" with ticks, then Hand off and Change
+   something. Reads well in the narrow chat; long lines wrap.
+   ![the drawn summary](factory/runs/issue-609-x2-after.png)
+4. **Hand off not allowed yet (X-2 before).** With a choice open the button is
+   switched off and says why ("A choice is still open on the board: decide it
+   first"). ![disabled](factory/runs/issue-609-x2.png)
+
+Tests near the change pass (`hand-off-check`, `ready-journeys`,
+`exploration-guide`, dashboard `hand-off-press`: 28 of 28).
+
+### Not checked
+
+- Doodle's Install offer for a missing tool and a past feature (speech
+  interviews on an old install): the card's Testing line leaves it to Doodle; the
+  basket example never needed a tool, so no Install offer showed.
+- The wrap-up's and Sprocket window's Hand off (same helper, `pressHandOff`).
+- Italian and German words of the new card, by eye.
+- Pressing Hand off on the drawn card (its yes) on X-2, to keep that demo card.
+
+### Later
+
+- The nested button in `SprocketAsk` still logs two console errors on every page.
+- `explorations.md` and `exploration-coach.md` are over their size limits.
