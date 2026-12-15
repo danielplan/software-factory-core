@@ -232,3 +232,20 @@ Tests near the change pass (`hand-off-check`, `ready-journeys`,
 
 - The nested button in `SprocketAsk` still logs two console errors on every page.
 - `explorations.md` and `exploration-coach.md` are over their size limits.
+
+## Record learnings
+
+Knowledge base: one lesson added (`docs/reference/lessons/doodles-guide-and-tools.md`:
+a guide sentence about a button is true only if the button reaches Doodle).
+Decision 0093, `what-you-will-get.md`, `quiet-hand-off.md` and `explorations.md`
+were brought in line in the build step. The lesson holds for any company's
+factory, so it is a suggestion for the core in general terms: when a card
+says "only the prompt changes", follow every click it names to the route it
+calls before building.
+
+### Later (seen in this run)
+
+- `expert.test.ts` fails 5 tests (an extra Doodle turn: `seen.length` 2, not 1)
+  on main without this card; the cause was not looked into. Several server test
+  files run together in one process (`--test-isolation=none`) can also fail
+  where each passes alone.

@@ -90,3 +90,15 @@
   Keep: if that shows often, the guide's line on ways says ways that differ in
   how it works are one picture each
   ([card 485](../../../runs/issue-485-sketches-you-can-understand.md)).
+
+- **A guide can only promise what the page lets reach Doodle.** The card said
+  "only the prompt changes" yet wanted the Hand off click to run Doodle's
+  check, and the buttons called the server's hand-off at once, so the guide's
+  "Clicking Hand off runs it first" was false until the check read the click's
+  path. Keep: before a guide sentence names a button, follow that button to
+  the route it calls. Hand off, anywhere, is a turn for Doodle
+  (`hand-off-check`, `pressHandOff`; Doodle hears it as news, `personDid`) and
+  only the team's yes to its ready card hands off; the old route stays for
+  scripts. A new rule with its own guide (`exploration-journeys.md`, listed in
+  `doodleGuides()`) leaves the main guide at its limit
+  ([card 609](../../../factory/runs/issue-609-doodle-walks-the-feature-through.md)).
