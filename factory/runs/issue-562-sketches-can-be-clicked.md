@@ -24,7 +24,10 @@ drawings, a `choice`, or `data-say` spots).
   marks the spot `data-said`, and makes spots reachable by keyboard (tabindex,
   role=button, Enter/Space). `HtmlDrawing` attaches it after each load.
   Frame styles: pointer, hover tint (accent, 10%), a check (`::before`) once said.
-- Words: draw-tool description and `exploration-coach.md` (The board).
+- Words: draw-tool description and `exploration-coach.md` (The board). The
+  guide was already over its word limit and may not grow, so a few asides
+  went (edge-case examples, a repeated hand-off line, "bring your own view",
+  the default-limit example); sentences its tests pin stay.
 - Docs: `drawings.md`, `exploration-questions.md`.
 
 ## Checked
