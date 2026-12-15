@@ -33,6 +33,15 @@ Card [#623](https://github.com/danielplan/software-factory-core/issues/623).
 
 I did not open the page in a browser this session (background commands are off, so a product I start does not outlive its command). The chip, the proof list and the Merge ask are covered by tests of their logic and by type check and lint; the feature check should look at the demo's cards #900 and #901 in Review.
 
+## Refactor
+
+Reviewed the diff against its callers (hand-over, build line, board work, merge route, panel, dashboard). One change: reading a card's run files was written twice (`limited-check.ts` and `not-proven.ts`); both now use `runTexts` in `run-sections.ts`, and `limited-check.ts` shrank to its heading. `reviewReadyNote` takes `Proof | null` instead of `ReturnType<typeof proofFor>`. No behaviour change; the not-proven, limited-check, hand-over and merge tests, lint and knip pass.
+
+## Later
+
+- `not-proven.ts` holds the run-file reading, the thread reading and `provenOrStop`; split the proof parsing out if a second format ever needs it.
+- The Merge ask and the proof list both print the not-proven lines; share one small component if a third place needs them.
+
 ## Handoff
 
 Built: server marks and reading, the guard, the merge refusal and Sprocket's `anyway`, the dashboard chip, proof list and ask, the skills, docs and lesson, the demo cards. Next: the checks, then the feature check.

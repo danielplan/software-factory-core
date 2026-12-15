@@ -5,11 +5,7 @@
 // did not test and that touches a promise). The lines ride on the card's
 // review-ready note (protocol.ts), so Review shows them and Merge asks first.
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import type { Message } from "../../../code-host.ts";
-import { runsFolderOf } from "./copy-products.ts";
 import { limitedCheckOf } from "./limited-check.ts";
 import {
   notProvenOf,
@@ -18,7 +14,7 @@ import {
   type Proof,
   type ProofPromise,
 } from "./protocol.ts";
-import { sectionAfter } from "./run-sections.ts";
+import { runTexts, sectionAfter } from "./run-sections.ts";
 import type { Outcome } from "./walk.ts";
 
 const NOT_PROVEN = /^#{2,4}\s+Not proven\s*$/im;
@@ -54,17 +50,6 @@ function sectionLines(text: string): string[] | null {
   const section = sectionAfter(text, NOT_PROVEN);
   if (section === null) return null;
   return section === "" ? [NO_WORDS] : linesOfSection(section);
-}
-
-// The run file(s) of a card, as text.
-function runTexts(copy: string, card: number): string[] {
-  const folder = runsFolderOf(copy);
-  if (!existsSync(folder)) return [];
-  const prefix = `issue-${String(card)}-`;
-  return readdirSync(folder)
-    .filter((name) => name.startsWith(prefix) && name.endsWith(".md"))
-    .sort((a, b) => a.localeCompare(b))
-    .map((name) => readFileSync(join(folder, name), "utf8"));
 }
 
 // One block of the proof list: the text from a "Promise" line to the next.

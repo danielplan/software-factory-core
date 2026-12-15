@@ -3,6 +3,11 @@
 // factory can read what a step said under it (limited-check.ts,
 // not-proven.ts).
 
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { runsFolderOf } from "./copy-products.ts";
+
 const ANY_HEADING = /^#{1,6}\s/m;
 
 // The text under the first heading that matches, trimmed; null when no
@@ -13,4 +18,16 @@ export function sectionAfter(text: string, heading: RegExp): string | null {
   const after = text.slice(start.index + start[0].length);
   const end = ANY_HEADING.exec(after);
   return (end ? after.slice(0, end.index) : after).trim();
+}
+
+// The text of each run file of a card (`issue-<card>-….md` in the run's
+// folder), in name order; none when the copy has none.
+export function runTexts(copy: string, card: number): string[] {
+  const folder = runsFolderOf(copy);
+  if (!existsSync(folder)) return [];
+  const prefix = `issue-${String(card)}-`;
+  return readdirSync(folder)
+    .filter((name) => name.startsWith(prefix) && name.endsWith(".md"))
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => readFileSync(join(folder, name), "utf8"));
 }

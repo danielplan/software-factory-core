@@ -18,7 +18,7 @@ import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import { notProvenFor, proofFor } from "./not-proven.ts";
-import { notProvenMark, proofMark, type Note } from "./protocol.ts";
+import { notProvenMark, type Proof, proofMark, type Note } from "./protocol.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -120,7 +120,7 @@ function reviewReadyNote(
   url: string,
   limited: string | null,
   notProven: string[],
-  proof: ReturnType<typeof proofFor>,
+  proof: Proof | null,
 ): string {
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
