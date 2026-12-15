@@ -31,17 +31,17 @@ reset by it: pick the situation again for that. A prototype with
 
 ## Situations: how a product offers them
 
-The situation switch on a prototype's frame (an ordinary day, a first visit, a
-busy week) shows only for a product that changes with it. A product offers
-situations in one of two ways; with neither, there is no switch, and Doodle's
-turn prompt says the product has none (its guide's "The made-up world" then
-does not apply: it shows empty or busy screens with the prototype's own
-`?state=`).
+The state row on a prototype's frame (an ordinary day, a first visit, a busy
+week, a failing service) shows for every product. A product offers its states
+in one of three ways; the project's own situations come first.
 
 - **A `world` folder**: the product names a folder of situations as `world` in
   its `product.json` (`<key>.json` each). The exploration's prototypes share
   one live world they read through `FACTORY_WORLD_URL`; switching starts it
-  again from the situation ([Prototypes and made-up worlds](prototypes.md)).
+  again from the situation ([Made-up worlds and states](prototype-states.md)).
+- **No world of its own**: Doodle makes one from the product's data, with the
+  general states (empty, first visit, busy, long values, failing, slow, old
+  record) and every state it finds ([Made-up worlds and states](prototype-states.md)).
 - **Its own demo**: `prototype.situations` in `factory/factory.json` lists
   them, each a `key` (lower case letters, digits and dashes, for example
   `first-visit`, `ordinary-day`, `busy-week`) and a `name` the team reads. It

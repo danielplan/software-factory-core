@@ -30,7 +30,7 @@ export function copyOfVersion(
     env: {
       ...copy.env,
       ...(product === null ? {} : { FACTORY_PRODUCT: product || "." }),
-      ...(worldUrl && on.worlds.offered()
+      ...(worldUrl && on.worlds.shared()
         ? { FACTORY_WORLD_URL: `${worldUrl}/${exploration}` }
         : {}),
     },

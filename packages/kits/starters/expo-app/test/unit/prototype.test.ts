@@ -10,6 +10,7 @@ import {
   pretendServer,
   saveChangesWith,
   setData,
+  setService,
 } from '../pretend-backend';
 
 // The prototype's pretend backend takes changes, and joins the factory's
@@ -118,4 +119,29 @@ test('the app hears when the made-up data changes, until it stops listening', ()
   stop();
   prototypeDataChanged();
   expect(listener).toHaveBeenCalledTimes(1);
+});
+
+test('a state with a failing or slow service makes the pretend backend answer so', async () => {
+  jest.useFakeTimers();
+  try {
+    setData({ items: [] });
+    setService({ failing: true });
+    expect((await add({ name: 'Paper' })).status).toBe(503);
+    setService({ slow_ms: 6000 });
+    let status = 0;
+    const pending = add({ name: 'Paper' }).then((response) => {
+      status = response.status;
+    });
+    await jest.advanceTimersByTimeAsync(5999);
+    expect(status).toBe(0);
+    await jest.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(status).toBe(201);
+    // A new start of the data is as usual again.
+    setService({ failing: true });
+    setData({ items: [] });
+    expect((await add({ name: 'Paper' })).status).toBe(201);
+  } finally {
+    jest.useRealTimers();
+  }
 });

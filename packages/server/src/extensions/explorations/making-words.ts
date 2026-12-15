@@ -95,33 +95,35 @@ export function notStartingNow(troubles: string[]): string[] {
     : [];
 }
 
-// What Doodle is told of situations at each turn: whether this product
-// changes with them (a made-up world, or situations its project names for the
-// prototype's own demo), so its guide's "The made-up world" applies only then.
-// Without them, an empty or busy screen is shown with the prototype's own
-// `?state=`.
+// What Doodle is told of situations at each turn: every exploration has a
+// made-up world, so its guide's "The made-up world" applies, except for a
+// product whose project names situations for the prototype's own demo. A
+// product with no situations of its own has a world Doodle makes from the
+// product's data (`make_world`), then adds the states it finds.
 export function situationsNote(situations: {
-  kind: "world" | "own" | null;
+  kind: "world" | "own";
   names: { key: string }[];
+  blank: boolean;
 }): string {
   const { kind } = situations;
   const names = situations.names.map((one) => one.key);
   const guide = '"The made-up world" of your guide';
-  const state = "empty or busy screens with the prototype's own `?state=`";
+  if (kind === "world" && situations.blank)
+    return [
+      `(Situations: this product has no made-up world yet, and ${guide} applies:`,
+      "make it now with `make_world`, from the product's own data, before you build a prototype;",
+      "then add every state you find while thinking the idea through with `add_state`.)",
+    ].join(" ");
   if (kind === "world")
     return [
-      `(Situations: this product has a made-up world, so ${guide} applies.`,
-      `The team can switch the prototype between its situations: ${names.join(", ")}.)`,
-    ].join(" ");
-  if (kind === "own")
-    return [
-      "(Situations: this product has no made-up world to change;",
-      "its prototype has its own demo, which the team can switch to",
-      `${names.join(", ")}. ${guide} does not apply,`,
-      `and you cannot change that data: show ${state}.)`,
+      `(Situations: this exploration has a made-up world, so ${guide} applies.`,
+      `The team can switch the prototype between its states: ${names.join(", ")}.`,
+      "Add every state you find while thinking the idea through with `add_state`.)",
     ].join(" ");
   return [
-    "(Situations: this product has none, so the board has no situation switch",
-    `and ${guide} does not apply. Show ${state}.)`,
+    "(Situations: this product has no made-up world to change;",
+    "its prototype has its own demo, which the team can switch to",
+    `${names.join(", ")}. ${guide} does not apply,`,
+    "and you cannot change that data: show empty or busy screens with the prototype's own `?state=`.)",
   ].join(" ");
 }

@@ -104,14 +104,25 @@ export function newExploration(
 // Another idea, parked by the kobold from an exploration: a signal in
 // Signals, a note nobody has decided on yet; what the kobold is told.
 export function parkIdea(
-  on: {
-    signals?: () => SignalsPlug | null;
-    personas?: () => PersonasPlug | null;
-    onChange: () => void;
-  },
+  on: Parking,
   idea: { title: string; idea: string; persona?: string },
   now: Date = new Date(),
 ): string {
+  return keepIdea(on, idea, now).said;
+}
+
+type Parking = {
+  signals?: () => SignalsPlug | null;
+  personas?: () => PersonasPlug | null;
+  onChange: () => void;
+};
+
+// The same, with the signal it made: Sprocket shows it as a card.
+export function keepIdea(
+  on: Parking,
+  idea: { title: string; idea: string; persona?: string },
+  now: Date = new Date(),
+): { said: string; id: string } {
   const persona = idea.persona ?? null;
   if (persona && !on.personas?.()?.get(persona))
     throw new Refused(`There is no persona “${persona}”.`);
@@ -132,7 +143,11 @@ export function parkIdea(
     },
   ]);
   on.onChange();
-  return `Parked “${idea.title}” as signal ${parked?.id ?? ""} in Signals; the team decides on it there.`;
+  const id = parked?.id ?? "";
+  return {
+    said: `Parked “${idea.title}” as signal ${id} in Signals; the team decides on it there.`,
+    id,
+  };
 }
 
 // A fresh exploration, opened at once on its canvas: the team says its idea

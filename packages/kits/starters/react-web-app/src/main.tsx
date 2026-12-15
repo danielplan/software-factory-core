@@ -10,11 +10,17 @@ const queryClient = new QueryClient({
 });
 // Prototype mode only (npm run prototype): the pretend backend starts in the
 // browser before the app; when the shared world changes, the screens load
-// their data again. The real build drops this branch and every file behind
-// it.
+// their data again, and from loading when it is another state (a failing or
+// slow service shows its problem or loading screen). The real build drops
+// this branch and every file behind it.
 if (import.meta.env.MODE === "prototype") {
   const { startPrototype } = await import("../prototype/start.ts");
-  await startPrototype(() => void queryClient.invalidateQueries());
+  await startPrototype(
+    (another) =>
+      void (another
+        ? queryClient.resetQueries()
+        : queryClient.invalidateQueries()),
+  );
 }
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");

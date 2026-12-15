@@ -74,6 +74,15 @@ test("the support kobold adds the persona and the exploration the team describes
       ["ana", "note", "new"],
     );
     assert.ok(!store.all("signals").some((one) => one.text === "None"));
+    // The signal it made shows as a card under its answer; the persona
+    // added and the refused idea show none.
+    const view = (await (
+      await fetch(`${staged.base}/api/kobble/support`)
+    ).json()) as SupportView;
+    assert.equal(
+      view.messages[1]?.text,
+      `Added Ana and the idea; it is a signal in Signals.\n\n\`\`\`did\nkind: signal\nid: ${added.id}\ndetail: Weekly flour order\n\`\`\``,
+    );
     // It saw the personas there were, and why the last one was refused.
     const answers = pretend.answers[0] ?? [];
     assert.match(answers[0] ?? "", /noah/);

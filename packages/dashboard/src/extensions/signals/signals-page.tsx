@@ -16,7 +16,7 @@ import type { SignalRow, SignalsView } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { cn } from "@/lib/utils";
 
-import { signalPath, SignalList } from "./signal-list";
+import { SignalList } from "./signal-list";
 import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, Head, Toast } from "@/components/page-bits";
@@ -25,6 +25,7 @@ import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
+import { signalPath } from "@/lib/routes";
 import { nextAfter, shownOf, syncLine } from "@/lib/signals-view";
 
 export function SignalsPage({

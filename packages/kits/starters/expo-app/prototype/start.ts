@@ -8,6 +8,7 @@ import {
   replaceItems,
   saveChangesWith,
   setData,
+  setService,
   type Item,
 } from './pretend-backend';
 import {
@@ -40,14 +41,22 @@ export const announcement = (current: string, world = false) => ({
 // with its own schema when it reads them, as it would the real backend's.
 const itemsOf = (world: World) => (world.tables.items ?? []) as Item[];
 
+/** What the world says of the service: failing, slow, or as usual. */
+const serviceOf = (world: World) => ({
+  ...(world.failing ? { failing: true } : {}),
+  ...(world.slow_ms ? { slow_ms: world.slow_ms } : {}),
+});
+
 /** Fills the pretend backend from the shared world and follows its changes. */
 async function joinWorld(url: string, changed: () => void) {
   const link = worldLink(url);
   const world = await link.read();
   setData({ items: itemsOf(world) });
+  setService(serviceOf(world));
   saveChangesWith(link.write);
   const stop = link.follow((next) => {
     replaceItems(itemsOf(next));
+    setService(serviceOf(next));
     changed();
   });
   return { current: world.situation, stop };

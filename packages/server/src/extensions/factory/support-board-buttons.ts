@@ -5,7 +5,9 @@
 
 import { z } from "zod";
 
+import type { Cards } from "../../cards/cards.ts";
 import { button, card, cardNumber } from "../../kobble/support-buttons.ts";
+import { detailOf } from "../../kobble/support-shown.ts";
 
 const why = z
   .enum(["done", "not-needed"])
@@ -14,7 +16,18 @@ const why = z
 const merged = (answer: unknown) =>
   typeof answer === "object" && answer !== null && "merged" in answer;
 
-export const BOARD_BUTTONS = [
+// A card's title where it is tracked, for the card Sprocket shows; none when
+// it cannot be read (the press worked, so no card is lost for it).
+async function titleOf(board: () => Cards, number: number): Promise<string> {
+  try {
+    return detailOf((await board().show(number)).title);
+  } catch {
+    return "";
+  }
+}
+
+// Pause shows a card, so it names the card; the others need no board.
+const pauseCard = (board: () => Cards) =>
   button({
     name: "pause_card",
     description:
@@ -24,7 +37,14 @@ export const BOARD_BUTTONS = [
     asks: false,
     did: (_a, { number }) => `Pausing ${card(number)}.`,
     to: "/build",
-  }),
+    shown: async (_a, { number }) => ({
+      kind: "paused",
+      number,
+      detail: await titleOf(board, number),
+    }),
+  });
+
+const OTHER_BUTTONS = [
   button({
     name: "resume_card",
     description: "The builder carries on with a paused card (Resume).",
@@ -127,4 +147,9 @@ export const BOARD_BUTTONS = [
     did: (_a, { on }) =>
       on ? "The builder takes cards again." : "The builder takes no new card.",
   }),
+];
+
+export const boardButtons = (board: () => Cards) => [
+  pauseCard(board),
+  ...OTHER_BUTTONS,
 ];
