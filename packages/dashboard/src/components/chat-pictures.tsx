@@ -16,6 +16,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
+import { inProject } from "@/api/project";
 import { Button } from "@/components/ui/button";
 
 import { cn } from "@/lib/utils";
@@ -185,9 +186,14 @@ export function SentPictures({
   return (
     <div className={cn("flex flex-wrap justify-end gap-1.5", className)}>
       {pictures.map((name, at) => (
-        <a key={name} href={address(name)} target="_blank" rel="noreferrer">
+        <a
+          key={name}
+          href={inProject(address(name))}
+          target="_blank"
+          rel="noreferrer"
+        >
           <img
-            src={address(name)}
+            src={inProject(address(name))}
             alt={t("chat.pictures.one", { n: at + 1 })}
             className="max-h-40 max-w-[220px] rounded-lg border border-border object-cover"
           />

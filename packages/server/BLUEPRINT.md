@@ -6,7 +6,8 @@
   (`packages/kits/rules/typescript-package/conventions.md`), and to the
   same shared → features → app layout as the page.
 - **Promises:** it answers only requests addressed to this computer, and
-  buttons only from its own page; the paths of its routes and the files of
+  buttons only from its own page; each project's records are read and
+  written only by that project's own factory; the paths of its routes and the files of
   the records stay as they are; an extension removed takes away everything
   it plugged in, and nothing else breaks.
 - **Checks:** the core's `npm run verify` at the top of the repository,
@@ -20,6 +21,7 @@
 | Core       | `src/`, outside `extensions/` and `app/` | what every factory has: the session and setup (`src/session.ts`, `src/coach/`), Kobble's records (`src/kobble/records.ts`), Sprocket (`src/kobble/support.ts`), updates, the feedback board, the plugs (`src/plugs/`) and the slots' types |
 | Extensions | `src/extensions/<id>/`                   | one folder each: factory, explorations, signals, personas, releases, retrospectives (installed by the team), and the add-ons github and jira                                                                                               |
 | App        | `src/app/`                               | the assembly: the list of modules (`src/app/modules.ts`), the host each is served with, the plug board, the core's routes, the HTTP server                                                                                                 |
+| Hub        | `src/app/hub/`                           | one Kobble for several projects: the page and the list of projects, each project's factory started on a port only the hub reaches, requests passed on by `?project=<id>`; `--headless` starts one project alone                            |
 | Command    | `bin/`                                   | the software-factory command, which starts the server with the modules                                                                                                                                                                     |
 
 An extension's `index.ts` gives its declaration (`extension`) and

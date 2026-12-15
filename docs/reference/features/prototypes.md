@@ -154,8 +154,8 @@ There is no button.
   with the factory. At most a few run at once (Settings › Prototypes,
   "Prototypes running at once", 3): when another starts, the one used
   longest ago stops, never one Doodle is at work on or a persona is
-  testing. These settings are each computer's own
-  (`settings/prototypes.env`). When the factory starts again, the open
+  testing. These settings are the computer's own
+  (`general/settings/prototypes.env`). When the factory starts again, the open
   explorations' prototypes used most recently on this computer start again
   by themselves, within that number, in the background (when each was last
   used is kept beside its copy, `<copy>.used`). One that crashed after it

@@ -30,6 +30,7 @@ export const groupViewSchema = z.object({
   file: z.string(),
   formerly: z.string().optional(),
   usedBy: z.array(z.string()),
+  general: z.boolean().optional(),
   fields: z.array(settingViewSchema),
 }) satisfies z.ZodType<ServedGroup>;
 

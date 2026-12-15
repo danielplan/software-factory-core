@@ -58,5 +58,6 @@
   "productKeys": {
     "about": "Die Schlüssel, die deine Produkte von außen brauchen, etwa für die Anmeldung mit Google oder einen Zahlungsdienst. Jeder bleibt nur auf diesem Computer, in den Einstellungen des Produkts, und keine KI sieht ihn je.",
     "none": "Noch braucht kein Produkt einen Schlüssel. Fügt der Builder etwas hinzu, das einen braucht, erscheint er hier und über dem Board der Factory."
-  }
+  },
+  "general": "Einmal für diesen Computer festgelegt: gilt für jedes Projekt."
 }

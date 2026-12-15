@@ -1,0 +1,131 @@
+// Starts Kobble for the projects on this computer's list: the hub on one
+// port, and each project's factory (startWith, as an app that embeds one
+// project starts it) on a port of its own that only the hub reaches. The
+// project the command was started in is put on the list first, so a team
+// that used one factory before finds it as the first project, nothing
+// done by hand.
+
+import { addProject, kobbleHome, type Project } from "@software-factory/core";
+import { PAGE, type FactoryStart, startWith } from "../start.ts";
+import { THIS_COMPUTER, type Reach } from "../reach.ts";
+import { cloneWithGit, type Fetcher } from "./fetch-repo.ts";
+import { startHubServer } from "./hub.ts";
+import { ProjectsHost } from "./projects-host.ts";
+import { hubRoutes } from "./routes.ts";
+
+export type HubStart = {
+  // Kobble's home folder, where the list is kept. None: the computer's.
+  home?: string;
+  port?: number;
+  reach?: Reach;
+  // The folder the command was started in: it joins the list when it is
+  // not on it, and its page opens first.
+  open?: string | null;
+  // Without the page, for the tests.
+  page?: string | null;
+  // What each project's factory is started with: the extensions that run,
+  // the app's own kits and modules, Claude Code (one for each project when
+  // none is given).
+  factory?: Pick<FactoryStart, "only" | "kits" | "extensions" | "claude">;
+  // The parts each project had running before Kobble started again, by
+  // project id.
+  resume?: Record<string, string[]>;
+  // The same for the project the command started in, from a Kobble that
+  // kept only one project's list (the one before projects).
+  resumeOpening?: string[];
+  // Starts Kobble again on a new version, with the parts that run, by
+  // project id (the command gives it).
+  restart?: (resume: Record<string, string[]>) => Promise<void>;
+  // Fetches a repository from a link (git clone; a stand-in in the tests).
+  fetcher?: Fetcher;
+  standIns?: Parameters<typeof startWith>[1];
+};
+
+export type StartedHub = {
+  ok: true;
+  address: string;
+  port: number;
+  // The project the command started in; none when there was no folder.
+  opening: Project | null;
+  // The token of a project's factory, for its API under /api/app/.
+  tokenOf: (id: string) => string | null;
+  stop: () => Promise<void>;
+};
+
+export async function startHub(
+  options: HubStart,
+): Promise<StartedHub | { ok: false; problems: string[] }> {
+  const home = options.home ?? kobbleHome();
+  const opening = options.open ? addProject(home, options.open) : null;
+  const host = hostFor(options);
+  const { routes, startAll } = hubRoutes({
+    home,
+    host,
+    fetcher: options.fetcher ?? cloneWithGit,
+    opening: () => opening?.id ?? null,
+    resume: (id) =>
+      options.resume?.[id] ??
+      (id === opening?.id ? options.resumeOpening : undefined) ??
+      [],
+  });
+  const hub = startHubServer({
+    home,
+    host,
+    routes,
+    page: options.page === undefined ? PAGE : options.page,
+    port: options.port ?? 4300,
+    ...(options.reach ? { reach: options.reach } : {}),
+  });
+  let port: number;
+  try {
+    port = await hub.listening;
+  } catch (error) {
+    return {
+      ok: false,
+      problems: [
+        `Kobble cannot listen: ${error instanceof Error ? error.message : String(error)}`,
+      ],
+    };
+  }
+  await startAll();
+  return {
+    ok: true,
+    address: `http://localhost:${String(port)}`,
+    port,
+    opening,
+    tokenOf: (id) => host.reach(id)?.token ?? null,
+    stop: async () => {
+      await host.stopAll();
+      hub.server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        hub.server.close(() => {
+          resolve();
+        });
+      });
+    },
+  };
+}
+
+// The projects' factories, each started the way an app that embeds one
+// project starts it, on a port only the hub reaches.
+function hostFor(options: HubStart): ProjectsHost {
+  return new ProjectsHost((project, resume, all) =>
+    startWith(
+      {
+        project: project.folder,
+        port: 0,
+        reach: THIS_COMPUTER,
+        resume,
+        ...options.factory,
+        // Kobble starts again as a whole, with what ran in every project.
+        restartFactory: async (running) => {
+          await options.restart?.({
+            ...all.runningParts(),
+            [project.id]: running,
+          });
+        },
+      },
+      options.standIns ?? {},
+    ),
+  );
+}

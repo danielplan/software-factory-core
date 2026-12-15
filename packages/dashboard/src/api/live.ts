@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 
 import { seedActivity, takeActivity } from "./activity";
 import { messageOf, RequestProblem } from "./client";
+import { inProject, useCurrentProject } from "./project";
 import { followBuild, nextUpdate, type Update } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
 import { type State, stateSchema } from "./schemas/state";
@@ -39,12 +40,13 @@ export function useFactoryState(): {
   problem: string | null;
   updating: boolean;
 } {
+  const project = useCurrentProject();
   const query = useQuery({ queryKey: STATE_KEY, queryFn: readState });
   const [connected, setConnected] = useState(true);
   const [update, setUpdate] = useState<Update>("none");
   useEffect(() => {
     // EventSource tries again by itself when the connection drops.
-    const events = new EventSource("/api/events");
+    const events = new EventSource(inProject("/api/events", project));
     events.onmessage = (event: MessageEvent<string>) => {
       took(event.data);
       setConnected(true);
@@ -77,7 +79,7 @@ export function useFactoryState(): {
     return () => {
       events.close();
     };
-  }, []);
+  }, [project]);
   // The server not answering at all is the window being closed; an answer
   // it gave that cannot be read is a problem.
   const { error } = query;

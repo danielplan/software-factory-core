@@ -15,13 +15,14 @@ tabs, one shown at a time, each at its own address (`/settings/<tab>`):
 | Stages        | the order of the stages; a clash between two is asked here                                                                                     |
 | AI models     | a model for talking, one for making prototypes and one for the builder; thinking before talking and before making; the builder's cards at once |
 | Updates       | taking the newest work from GitHub, upgrading to a newer Kobble, What's new                                                                    |
-| This computer | the language Kobble speaks here; the desktop start                                                                                             |
+| This computer | the language; the desktop start                                                                                                                |
 | Advanced      | the factory's own programs, and every other settings group: the usage log, the team's own extensions, an extension's settings                  |
 
 A settings group has a topic, its `.env` file and its fields. The team's
 settings are in `factory/team.env`, in git; each person's own, with their
 secrets, in `factory/settings/`, not in git (see
-[the factory folder](../factory-folder.md#settings)).
+[the factory folder](../factory-folder.md#settings));
+`general` ones: [projects](projects.md).
 
 ## Updates
 

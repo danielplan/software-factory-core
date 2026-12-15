@@ -93,3 +93,4 @@ one choice each, with the options considered and the reasons.
 - [0086: One page per stage: Signals collects, Explorations shows open boards, Factory shows Planned](0086-one-page-per-stage.md)
 - [0087: The factory serves the page it started with, and the page waits for the new one](0087-the-factory-serves-the-page-it-started-with.md)
 - [0088: Doodle explores with sketches first; prototypes come after a pick or when asked](0088-doodle-explores-with-sketches-first.md)
+- [0089: One Kobble serves several projects, each kept in its own folder](0089-one-kobble-serves-several-projects.md)
