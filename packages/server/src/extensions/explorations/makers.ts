@@ -53,11 +53,13 @@ export type Makers = {
   // copy; refused when it is not one (prototype-tool.ts).
   address: (id: string, prototype: string, address: string) => string;
   // The turn is over (answered, stopped or failed): what Doodle built is
-  // committed, shared and checked; `problem` is why the turn failed.
+  // committed, shared and checked, whether it asked for the prototype or
+  // changed its copy on its own (the keys of the prototypes kept);
+  // `problem` is why the turn failed.
   finish: (
     id: string,
     turn: { said: string; problem: string | null },
-  ) => Promise<void>;
+  ) => Promise<string[]>;
   // Hands the exploration off, as the Hand off button does.
   handOff: (id: string, split?: boolean) => Promise<string>;
   // A thing taken off the board, when a prototype: refused while Doodle

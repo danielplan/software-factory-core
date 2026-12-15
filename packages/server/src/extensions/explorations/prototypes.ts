@@ -20,6 +20,7 @@ import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { Refused } from "../../refused.ts";
+import { keepAllOf } from "./keeping.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import { withOwnBranch } from "./own-branch.ts";
@@ -289,9 +290,12 @@ export class ExplorationPrototypes {
   finish(
     exploration: Exploration,
     turn: { said: string; problem: string | null },
-  ): Promise<void> {
+  ): Promise<string[]> {
     const done = finishTurn(this.finishOn(), this.building, exploration, turn);
-    this.finishing.set(exploration.id, done);
+    this.finishing.set(
+      exploration.id,
+      done.then(() => undefined),
+    );
     return done;
   }
 
@@ -348,11 +352,20 @@ export class ExplorationPrototypes {
     released(this.mode, exploration, key);
   }
 
+  // A hand-off keeps everything first: each copy's changes committed and
+  // pushed to its branch, which the builder builds from. Refused, saying
+  // why, when one cannot be kept.
+  async keepAll(exploration: string): Promise<void> {
+    await this.finishing.get(exploration);
+    await keepAllOf(this.options, exploration);
+  }
+
   // Handed off or dropped: its prototypes stop and their copies go; the
-  // branches stay (the builder builds from the agreed one).
+  // branches stay (the builder builds from the agreed one). A copy with
+  // changes its branch does not hold stays too.
   async removeAll(exploration: string): Promise<void> {
     await stopRuns(this.mode, (run) => run.idea === exploration);
-    removeIdeaCopies(this.options.project, exploration);
+    await removeIdeaCopies(this.options.project, exploration);
   }
 
   close(): void {
