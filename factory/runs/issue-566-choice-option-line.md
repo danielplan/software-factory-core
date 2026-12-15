@@ -27,6 +27,52 @@ Reviewed the two-file diff and the other users of `Difference` and
 amount-answer.tsx): no other sparkle icon is left on a recommendation, and a
 block in the row's grid changes nothing. No worthwhile change; none made.
 
+## Result (check-feature)
+
+**Built:** in a choice's trade-off table the option's line sits under the
+option's name on every line, in line with the Expert note; "Recommended" is a
+plain word in its tint, with no sparkle icon.
+
+**How to try it:** open an exploration whose choice has points (a table of
+trade-offs), with long option lines, an Expert note and a recommendation.
+The demo project has none, so I added points, a third option, long lines and
+a recommendation to the demo choice on exploration X-2 (a throwaway copy of the
+board, restored afterwards).
+
+### Journeys
+
+1. **A person wants to read a choice with trade-offs.** Steps: Explorations,
+   open "One invoice a month for businesses", read the table (three options,
+   one with a 150-character line, two with Expert notes, one recommended).
+   Happened: every line of an option's line starts at the same left edge as the
+   Recommended pill and the Expert note's edge (measured: the lines are
+   `display: block`, padded 8px each side), none runs against the divider;
+   "Recommended" has no icon. No console errors.
+   ![the table](factory/runs/issue-566-table-after.png)
+2. **A person wants to pick an option in the table.** Steps: click the head of
+   option C. Happened: the column took its chosen tint with the check mark,
+   the line stayed aligned, the pick was sent (200) and the kobold answered.
+   No console errors, no failed requests.
+   ![option C chosen](factory/runs/issue-566-table-chosen.png)
+3. **A person wants the same choice as a list (no points).** Steps: took the
+   points away and reloaded. Happened: the list looks as before, with the
+   Recommended pill without icon next to option A.
+   ![the list](factory/runs/issue-566-list.png)
+
+Not checked: a phone's width (the board is not used on phones); a choice
+answered through the chat or an amount answer, which use the same badge (read
+in code: no icon left).
+
+### Fixed while checking
+
+Nothing needed.
+
+### Noticed
+
+- On every page, the console shows a React error: a `<button>` ("Meet Sprocket
+  and the team") inside another `<button>` (the "Ask anything" bar of the
+  Sprocket window). Not from this card.
+
 ## Later
 
 Nothing.
