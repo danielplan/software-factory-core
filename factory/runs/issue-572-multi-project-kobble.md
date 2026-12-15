@@ -188,3 +188,5 @@ two builders running at once (covered by the hub tests, not clicked).
   predates the card.
 - `~/.software-factory/general/settings/factory.env` exists on this computer
   from before my tests ran; I did not create it on purpose.
+
+Knowledge base: the traps of this card are in `docs/reference/lessons/several-projects.md`; the feature page `docs/reference/features/projects.md` and decision 0089 were written while building.

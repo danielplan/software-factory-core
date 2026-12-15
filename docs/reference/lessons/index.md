@@ -9,6 +9,9 @@ it, with the decision it led to. A rule of a feature is not a lesson: it
 belongs on its [feature page](../features/index.md). The kits keep their own
 lessons (`packages/kits/rules/<kit>/lessons.md`).
 
+- [Several projects in one Kobble](several-projects.md): general settings
+  are read through their group, tests keep their own Kobble home, the hub's
+  handlers never reject, every address names the project.
 - [Working on the core](working-on-the-core.md): docs, the knowledge base's
   shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
