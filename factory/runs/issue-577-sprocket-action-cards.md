@@ -83,3 +83,61 @@ split of `boardButtons` into `pauseCard` and the rest (the only button
 that needs the board), and the new docs page (the old one is at its word
 limit). Nothing else worth changing. Later: `hand-off-toast.tsx` has its own
 `/build?open=` address that could use `cardPath` from `lib/routes.ts`.
+
+## Result (feature check)
+
+Checked in the running copy with a real Sprocket (it answered live; no stand-ins
+were needed). Both cards show, Open reaches the right page, other actions show
+no card. Nothing needed changing.
+
+**How to try it:** open Sprocket (⌘J), ask it to "park the idea … as a signal"
+and to "pause card 1". Click Open on each card.
+
+### Journeys
+
+1. **A person wants to park an idea as a signal.** Steps: open Sprocket, ask it
+   to park "Export button hidden" as a signal. Happened: its answer, then a
+   card "Signal #12 made" / "Export button hidden" with a flag icon and Open.
+   No console errors from it, no failed requests.
+   ![the signal card](factory/runs/issue-577-signal-card.png)
+2. **A person wants to go to the signal.** Steps: click Open on that card.
+   Happened: `/signals/S-0012` opened with the new signal selected.
+   ![the signal opened](factory/runs/issue-577-signal-open.png)
+3. **A person wants to pause a card.** Steps: ask "Please pause card 1" on
+   Factory. Happened: the answer, then "Card 1 paused" / "Show the delivery date
+   in the basket" with a pause icon and Open. Open went to `/build?open=1`
+   with card #1's panel open (Sprocket's window stays open and covers part of
+   the panel; it does so on every page).
+   ![the pause card](factory/runs/issue-577-pause-card.png)
+   ![the card opened](factory/runs/issue-577-pause-open.png)
+4. **A person wants nothing odd when Sprocket does not make or pause.** Steps:
+   "Pause card 999" (refused: no card), a plain question about personas (no
+   card), "Resume card 1" (done, plain words, no card). Happened: no card in
+   any of the three.
+5. **A person wants the cards to still be there after a reload.** Steps: reload,
+   reopen Sprocket. Happened: both cards (#12 and Card 1) still under their
+   answers.
+6. **A person wants it on a phone, with a long title.** Steps: 390 px wide, ask
+   for a signal with a 150-character title. Happened: "Signal #13 made", the
+   second line cut to one line with "…" (server keeps at most 60 characters),
+   Open stays on the right, nothing runs out of the card.
+   ![long title, phone width](factory/runs/issue-577-long-narrow.png)
+
+### Not checked
+
+- Dark look: the page does not follow the system's colour setting here, so I did
+  not see it; the card uses the page's colour tokens like the persona card.
+- Side by side with prototype A (`proto/X-29-a`) was not done: its markup and
+  classes are taken over as the builder wrote; the screens match the card's text
+  (icon, title, short second line with no separator, Open, no Undo).
+- The Italian and German words were not clicked through (the files carry them).
+
+### Noticed (not this card's)
+
+- Console error on every page: a button inside a button in the closed "Ask
+  anything" bar (`SprocketAsk` holding the kobold's face button). Not in this
+  branch's diff.
+
+### Fixed while checking
+
+Nothing.
