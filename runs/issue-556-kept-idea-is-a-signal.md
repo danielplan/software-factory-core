@@ -3,11 +3,13 @@
 Card: https://github.com/danielplan/software-factory-core/issues/556
 
 ## Agreed plan
+
 Sprocket's guide and Doodle's `add_exploration` description say an idea kept
 for later is a signal in Signals, never a waiting exploration. The step text
 (en, it, de) and the docs say the same. The tool keeps its name.
 
 ## Done
+
 - `explorations/support.ts` guide, `idea-tool.ts` description and comments,
   `board-tools.ts` comment.
 - Step text in `steps.json` (en, it, de).
@@ -16,9 +18,11 @@ for later is a signal in Signals, never a waiting exploration. The step text
   description say signal and never "Waiting".
 
 ## Checked
+
 Nearby tests, lint on the touched files, type check, prettier.
 
 ## Refactor review
+
 Reviewed the diff against the card and the callers (`parkIdea` in `actions.ts`,
 used by Sprocket's plug and Doodle's talks). No code structure change needed:
 the wording changes are in the places that say it, and one test covers the
@@ -26,6 +30,7 @@ guide and tool description. No leftover "Explorations › Waiting" in code,
 docs or step texts.
 
 ## Later
+
 - The dashboard's Signals words say "{{id}} is waiting in Explorations" after
   **Explore** on a signal (`locales/*/words.json`, `done.waiting`). Explorations
   no longer has a Waiting list, so that line may be out of date too; not part
@@ -58,11 +63,13 @@ Signals shows it.
    ![Explorations](factory/runs/issue-556-sprocket-open.png)
 
 ### Fixed while checking
+
 - The dock's live line for the tool said "Adding the exploration"
   (`packages/server/src/coach/talk-parts.ts`); now "Keeping the idea as a
   signal".
 
 ### Not checked
+
 - Doodle's own step line ("Kept an idea as a signal", it, de): it shows only
   in a running Doodle conversation, which the demo does not have; checked by
   reading the catalogues and the test only.
@@ -70,5 +77,10 @@ Signals shows it.
   the shell); they are not from this card.
 
 ### Later
+
 - `words.json` `done.waiting` ("{{id}} is waiting in Explorations") after
   Explore on a signal may be out of date (the builder noted it too).
+
+## Knowledge base
+
+Added a lesson to `docs/reference/lessons/steering-a-kobold.md`: when a place is removed, search what kobolds are told for its name.
