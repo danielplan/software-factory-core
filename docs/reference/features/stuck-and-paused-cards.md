@@ -21,11 +21,12 @@ here is paused at once.
 
 ## A card that waits for its pause to end
 
-A card paused by Claude's usage limit, by GitHub's hourly limit or by GitHub
-not answering in time says why: its pause note keeps the reason as a hidden
-mark beside the time (`software-factory:reason usage-limit`, `github-slow`
-or `github-limit`, written with `Paused`, `slowPause` and `overLimitPause`
-in `builder/usage-limit.ts`), and the page puts it in its own words: "Paused:
+A card paused by Claude's usage limit, by GitHub's hourly limit, by GitHub
+not answering in time or by Claude being out of reach says why: its pause
+note keeps the reason as a hidden mark beside the time
+(`software-factory:reason usage-limit`, `github-slow`, `github-limit` or
+`claude-unreachable`, written with `Paused`, `slowPause`, `overLimitPause`
+and `unreachablePause` in `builder/usage-limit.ts`), and the page puts it in its own words: "Paused:
 Claude's usage limit is reached · carries on by itself at about 17:45". A
 pause written before the reason was kept has no reason and says "Paused,
 carries on by itself at about 17:45". **Carry on now**, where Resume sits on
@@ -35,28 +36,15 @@ GitHub's limit, `BoardWork.wait`), so the factory tries again at once; when
 the limit is still reached, it pauses again with a new time. A card that is
 not paused refuses it (`builder/card-controls.ts`, `POST /api/work/carry-on`).
 
-## A card another computer's factory holds
+Claude out of reach (an address lookup that failed, a connection that
+dropped, as after the computer slept) is not a failed build: the turn waits
+30 seconds, 2 minutes and 5 minutes and goes on in the same conversation
+each time (`builder/turn.ts`); when Claude is still out of reach, the card
+pauses for 10 minutes with the work kept, and carries on by itself. Any other
+error of a run still stops the build.
 
-Several factories may build from one board, and the claim is the first
-`started` note since the factory last let go of the card
-([the factory](factory.md)). A pause, a progress line or a held note only
-report, so a card another factory paused stays that factory's for as long
-as it keeps pausing, and moving it to To do by hand is not enough: the old
-start still comes first. When that computer cannot work (its usage limit
-is reached, it is switched off), **Build here** in the card's panel, shown
-only on a card in Building the board says another factory holds (the same
-claim that gives the card its account, known to the page only while this
-factory's builder is on), beside the card's other controls, takes it over: it writes a note
-marked `moved-back`, "Taken over by \<account\>'s factory, from
-\<account\>'s", which lets go of the card, and moves the card to To do, so
-the next start, this factory's, is the claim. The other factory leaves it.
-When the other factory had pushed the card's branch, the note says so, and
-the build carries on from that branch as for any card whose branch is on the
-code host. Work that was not pushed, left on the other computer, is not
-moved. **Back to To do** on a card the owner paused writes the same mark,
-so it lets go of the card too. A card this factory holds, or one nobody
-holds, refuses it (`builder/card-controls.ts`, `POST /api/work/build-here`).
-A company writes no hidden comment by hand any more.
+A card another computer's factory holds, and cannot work on, is taken over
+with **Build here**: [taking over a card](taking-over-a-card.md).
 
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).
@@ -105,11 +93,7 @@ its branch, its place freed; Resume; Back to To do; a card held by hand
 going to Stuck with its folder; Carry on now refused on a card that is not
 paused and ending the shared wait (`builder-lanes.test.ts`); the reasons on
 the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean copy, refused on one
-with changes; Close card (`card-controls.test.ts`); Build here on a card
-another factory holds, refused on one this factory holds or nobody does, the
-branch said when it was pushed, and the claim gone after a take-over or Back
-to To do (`card-controls.test.ts`, `claim.test.ts`); Build here shown only on
-such a card (`card-view.test.ts`); the panel's words
+with changes; Close card (`card-controls.test.ts`); the panel's words
 (`card-view.test.ts`, `stuck-view.test.ts` in the page). Not tried by a
 test: the buttons in a browser. A factory that restarts forgets a Pause on
 its way ([decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).

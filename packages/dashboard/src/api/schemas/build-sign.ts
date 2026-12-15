@@ -10,6 +10,7 @@ export const pauseReasonSchema = z.enum([
   "usage-limit",
   "github-slow",
   "github-limit",
+  "claude-unreachable",
 ]);
 
 export const buildSignSchema = z.object({

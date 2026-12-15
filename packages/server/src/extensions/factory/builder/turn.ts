@@ -4,7 +4,9 @@
 // left committed through the repository's own git hooks, so a question or a
 // review continues from it. Nothing is pushed here: only work whose checks
 // pass goes where the code lives (jobs.ts). Claude's usage limit ends the
-// turn as a pause.
+// turn as a pause; Claude out of reach (a lookup that failed after the
+// computer slept) is waited out a few times in the same conversation, then
+// it is a pause too.
 
 import { randomUUID } from "node:crypto";
 
@@ -18,6 +20,7 @@ import type { BoardCard } from "./decide.ts";
 import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
+import { retryingUnreachable } from "./retry-unreachable.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -58,6 +61,8 @@ export type TurnOptions = {
   clashes?: string[];
   // What its session is told about the copy (copy-env.ts).
   env?: Record<string, string>;
+  // How long to wait before each new try when Claude cannot be reached.
+  unreachableWaitsMs?: number[];
 };
 
 // Times a turn that stopped halfway is told to carry on.
@@ -81,8 +86,12 @@ export async function builderTurn(
     id: randomUUID(),
     resume: false,
   };
-  const turn = (text: string, again: boolean) =>
-    runIn(options, id, text, again);
+  const turn = retryingUnreachable(
+    (text, again, answering) => runIn(options, id, text, again, answering),
+    resume,
+    options.onActivity,
+    options.unreachableWaitsMs,
+  );
   let result = await turn(prompt, resume);
   // A turn that ends without its status line stopped halfway (waiting for
   // something it left running, say): the same conversation goes on.
@@ -127,6 +136,7 @@ function runIn(
   id: string,
   prompt: string,
   resume: boolean,
+  onAnswering: () => void,
 ) {
   return options.claude.run({
     cwd: options.copy.path,
@@ -135,7 +145,10 @@ function runIn(
     session: { id, resume },
     once: true,
     timeLimitMs: options.timeLimitMs,
-    onActivity: options.onActivity,
+    onActivity: (line) => {
+      onAnswering();
+      options.onActivity(line);
+    },
     ...(options.model ? { model: options.model } : {}),
     ...(options.browser ? { mcp: options.browser } : {}),
     ...(options.env ? { env: options.env } : {}),

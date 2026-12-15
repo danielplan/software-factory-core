@@ -36,3 +36,13 @@
   is no moment at all. To test the last check, flip the status from the
   pretend Claude's `calls` function, which runs when the look's turn
   begins ([card 531](../../../runs/issue-531-expert-and-hand-off.md)).
+- **No command starts with a folder change.** Every session runs in Claude's
+  auto mode, whose check reviews a command without its leading `cd`; the
+  shell has moved since, so the check cannot say what would run and blocks
+  it. Doodle met this and a second refusal from its own rules: any Bash
+  naming the product's main folder is refused (`rightsFor`), and its guide
+  never said how to read that folder otherwise. The guides now say: read the
+  product with Read, Grep and Glob (or the same files in the copy), start no
+  command with `cd`, give full paths. The permissions stayed as they were
+  ([card 465](../../../runs/issue-465-no-leading-folder-change.md)).
+  Not seen run: a replay needs a real Doodle turn.

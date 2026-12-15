@@ -86,6 +86,7 @@ export const PAUSE_REASONS = [
   "usage-limit",
   "github-slow",
   "github-limit",
+  "claude-unreachable",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 

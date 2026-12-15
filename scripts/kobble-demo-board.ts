@@ -43,6 +43,8 @@ const WORDS: Record<PauseReason, string> = {
     "GitHub didn't answer in time. The card carries on by itself in a moment.",
   "github-limit":
     "GitHub's hourly limit is used up. The card carries on by itself when it resets.",
+  "claude-unreachable":
+    "Claude could not be reached. The card carries on by itself in a moment.",
 };
 const OTHER_COMPUTER = "the-other-computer";
 const store = new KobbleStore(factory);
@@ -55,6 +57,11 @@ const cards: { title: string; reason: PauseReason | null; hours: number }[] = [
   { title: "Let a shopper save a wish list", reason: "github-slow", hours: 1 },
   { title: "Round prices to the cent", reason: "github-limit", hours: 2 },
   { title: "Fix the stock count after a return", reason: null, hours: 3 },
+  {
+    title: "Send a mail when an order ships",
+    reason: "claude-unreachable",
+    hours: 0.2,
+  },
 ];
 cards.forEach((card, index) => {
   const number = index + 1;

@@ -24,6 +24,16 @@
   can edit comments as one account, and a card can be built on two computers
   in turn. Keep: the status names its factory (the claim's name), and a
   factory only edits and shows the one with that name.
+- **A factory writes to the card before it knows it won.** The status line
+  and the "started" comment go up at the first step, and the claim is checked
+  four seconds later, so the factory that loses has already written both.
+  Keep: the loser deletes its own two comments before it leaves
+  (`builder/claim.ts`, `StatusKeeper.drop`), and tries once only: a retry
+  could take an earlier round's start, which the winner's claim may stand on.
+  A failed deletion goes to the activity and the factory still leaves; a
+  second computer's status then stays until someone removes it (not measured
+  on real GitHub: only the test's stand-in board was used)
+  ([card 457](../../../factory/runs/issue-457-loser-takes-status-away.md)).
 - **A board that was not read, or does not list a card, is not a card that
   closed.** Signals keeps a signal for each Backlog issue and takes it away
   when the issue leaves the Backlog (`signals/backlog.ts`); reading "gone"
@@ -38,6 +48,17 @@
   unfinished cards) and leave out issues an exploration is linked to; never
   give Sieve the Backlog's issues as "open cards", or a signal is matched to
   its own issue (card 469, same run).
+- **A record kept only by the run that makes it drifts from the board.** An
+  exploration was marked handed off only at the end of its own hand-off run,
+  so cards a person moved to To do (or `gh project item-edit`) left it
+  "unfinished" and its Hand off again would rewrite a card the builder had.
+  Keep: a record that follows cards looks at the board when it is read
+  (`hand-off-seen.ts`), not while its own run works, and never on a board
+  that failed to read; a write that would change a card first asks where it is
+  and leaves one the builder has alone (card 458).
+- **Words that name where a card is go stale.** A toast said "in To do" for a
+  card In progress. Keep: say a stage only where the answer carries it; where
+  the page merely saw the change, use words that name none.
 - **A note lets go of a card only when it is not a report.** The claim is the
   first `started` note since the factory's last note that is not a report
   (`claim.ts`: `started`, `progress`, `paused`, `held` and `replied` only
