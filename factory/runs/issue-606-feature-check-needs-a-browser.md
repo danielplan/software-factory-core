@@ -41,3 +41,14 @@ Not looked at in a browser: there is no screen in this change. The install
 itself was checked with `install-browser chromium --dry-run` (it names the
 build it would fetch); a real download on a computer without Chrome was not
 tried here, which has Chrome.
+
+## Refactor
+
+Reviewed the diff against its callers (`playwrightBrowser`'s other users, the
+build line's agent tool, the skills). Structure is fine: the install, the
+check and the block each sit in one place and the rest is wiring. One small
+fix: an install stopped by its 10-minute limit said "it stopped with code
+null"; it now says it took too long. Nothing else worth changing.
+
+Later: a test through `Jobs` that a copy with a screen and no browser ends
+blocked needs a copy whose screen really starts.

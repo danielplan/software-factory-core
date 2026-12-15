@@ -207,10 +207,16 @@ function fetchChromium(): Promise<void> {
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
     child.once("error", fail);
-    child.once("exit", (code) => {
+    child.once("exit", (code, signal) => {
       if (code === 0) done();
       else
-        fail(new Error(said.trim() || `it stopped with code ${String(code)}`));
+        fail(
+          new Error(
+            signal
+              ? `it took longer than ${String(INSTALL_MS / 60_000)} minutes and was stopped`
+              : said.trim() || `it stopped with code ${String(code)}`,
+          ),
+        );
     });
   });
 }
