@@ -21,3 +21,12 @@ Card: https://github.com/danielplan/software-factory-core/issues/611
 A real long recording with the real Whisper model, and how the new guide reads
 a real interview. The card's own measurements (6,749 words, no loops, 97
 items, 96 of 97 quotes word-for-word) were made by the planner, not here.
+
+## Refactor
+
+Reviewed the diff (`transcribe.ts`, the new test, the guide, `interviews.md`)
+against its callers: `whisperTranscriber` is the one place whisper-cli is
+called, so `-mc 0` sits where every recording passes; Sieve's reader loads the
+guide from the skills package, so nothing else reads it. The new test builds
+its own small tools stub rather than sharing the first test's, which is kept
+local on purpose (the two test different things). No change worth making.
