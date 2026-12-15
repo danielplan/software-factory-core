@@ -31,6 +31,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [The page left open](the-open-page.md): a rebuild takes the files an open
   page still asks for (reload once per build, then say so), a failed load is
   not kept, a list reads the board only for open work.
+- [What the feature check cannot try](what-the-check-cannot-try.md): say a
+  needed sign-in or live AI at the plan step, never make an account, a stale
+  heading holds a card back.
 - [Size limits](size-limits.md): the three limits (files, pages, lines of
   code), moving parts out before adding, and a new section on a page of its own.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
@@ -47,6 +50,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   notes let go of a card, who holds a card.
 - [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
   tools, not the guide; a drawing is untrusted code.
+- [Doodle's permissions and refusals](doodles-permissions.md): Bash rules are
+  text matches, which refusals are filed as bugs.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
   a picked way is no longer one of them, old boards are still read, the
   guide's length.

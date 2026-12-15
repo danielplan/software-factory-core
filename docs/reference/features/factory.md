@@ -169,15 +169,15 @@ card instead of looking for a way around it.
    then **Check the feature**
    (`check-feature`): every card on the default line is checked once (a
    [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
-   build it, in a conversation of its own, by using the running product
+   build it, in its own conversation, using the running product
    like a person ([the feature check](feature-check.md)): journeys
-   clicked through to the end, errors hunted. A feature it could not click
-   through ends `STATUS: blocked` ("couldn't test") and the card waits for
-   the owner. What needs changes goes back to Implement as a change list
+   clicked through to the end, errors hunted. A flow needing a sign-in or
+   live AI with no stand-in makes it [limited](limited-feature-check.md); one
+   it could not click through otherwise ends `STATUS: blocked`. What needs changes goes back to Implement as a change list
    (`STATUS: back`), up to two rounds. When the factory closed on a job
-   after its check passed (a restart), the next job on the card skips the
-   check as long as Implement and Refactor commit nothing new
-   (`build-runs.json` keeps each step's start and end).
+   after its check passed (a restart), the next job skips the
+   check while Implement and Refactor commit nothing new
+   (`build-runs.json`).
 4. **Record learnings** (`record-learnings`), and one more round when the
    branch still owes the knowledge base (`knowledge-kept.ts`).
 5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
@@ -194,7 +194,7 @@ card instead of looking for a way around it.
    request: the builder found the card done already, says so with what it
    found ("nothing-to-change"), and the card goes to Done. It never merges, unless the team chose **merge on
    green** (Settings › Builder, "When a card passes its checks"): then it
-   merges its own pull request, the card goes to Done ("merged"), and it
+   merges its own pull request, the card goes to Done ("merged", unless the check was limited), and it
    checks main again at the commit that merged it, with the checks of the
    products the card changed. When main fails there, it takes the change
    back out through a pull request of its own, merged at once

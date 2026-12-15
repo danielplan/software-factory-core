@@ -5,7 +5,7 @@ description: Check a built feature once, with fresh eyes, by using the running p
 
 You did not build this feature. Check it the way a careful colleague would
 before it goes to review: once, in the running product, with judgement. You
-are not a list of rules and not a second review of the code. The question
+are not a list of rules or a code review. The question
 is: **is this what the team agreed, and does it hold up when a person
 uses it?**
 
@@ -61,12 +61,12 @@ only when its main flow was clicked through to the end.
      phones, words written into the screen instead of the product's
      catalogue.
 
-   Report what a person using the product would notice or be slowed by,
-   not what only a ruler would.
+   Report what a person would notice or be slowed by.
 
 7. **What needs a key or an account your copy lacks** (an AI service, the
-   code host): click it through against the **stand-ins** your prompt names
-   (journeys.md); with none it is "Could not test" below.
+   code host, a signed-in account): click it through against the
+   **stand-ins** your prompt names (journeys.md); with none, the check is
+   limited ([limited.md](limited.md)).
 
 ## What you decide
 
@@ -78,8 +78,7 @@ only when its main flow was clicked through to the end.
 - **It needs only small changes**: make them yourself, since a round back costs the builder, a refactor and
   another check. Small means a few lines each, in what the branch already
   changed, with no new behaviour: a word or a missing translation, spacing,
-  alignment, a size or colour, a missed state's text, a console error with
-  a plain one-line cause. Make each, look at that spot again in the
+  a size or colour, a console error with a plain one-line cause. Make each, look at that spot again in the
   product (a new screenshot), list them under "Fixed while checking" in
   the Result, commit, and end with `STATUS: done`. The factory's checks
   run after you.
@@ -91,13 +90,14 @@ only when its main flow was clicked through to the end.
   nitpicks. Make the small ones yourself as above and list only the rest.
   Add it to the run file, commit, and end with `STATUS: back`; the builder makes the
   changes and you check again.
+- **A limited check**: the main flow needs a signed-in account or a live AI
+  with no stand-in. It never stops the run: follow [limited.md](limited.md)
+  and end with `STATUS: done`; the card waits for the owner in Review.
 - **Could not test**: the main flow could not be clicked through to the end
   (the product would not start after a second try, a screen cannot be
-  reached, a flow needs a key or an account and has no stand-in). This is
-  never "holds up". Say what you could not do and why, what you did try,
-  and what would make it testable (a stand-in the product could declare, a
-  setting), in the question shape the Factory page shows, and end with
-  `STATUS: blocked`; the card waits for the owner.
+  reached). This is never "holds up". Say what you could not do and why, and
+  what would make it testable, in the question shape the Factory page
+  shows, and end with `STATUS: blocked`; the card waits for the owner.
 - **The card itself is unclear or contradicts the prototype**, so no build
   could be right: say what is unclear and end with `STATUS: blocked`; the
   team is asked on the card.

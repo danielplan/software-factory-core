@@ -76,7 +76,9 @@ function sinceLines(words: string[], who: string): string[] {
 // and `sed`). Claude Code cannot limit Bash to a folder, so a command that
 // names the product's main checkout or a `.env` file is refused (and
 // `git push`, for everyone), and the guide says to run every command in the
-// copy. A refusal it still meets is Kobble's bug, never the team's to fix.
+// copy, and to look at the product with its reading tools. Those refusals are
+// the protection working and are not filed; any other refusal is Kobble's
+// bug, never the team's to fix (refusals.ts).
 export function rightsFor(on: {
   root: string;
   project: string;

@@ -78,10 +78,10 @@ key or an account (an AI service's answer, the code host) when the product
 declares some (`standIns` in its `product.json`); your prompt lists them
 under your copy's products. Click the flows behind them through to the end
 against those answers, and say in the Result that the answers were
-stand-ins. Never look for a real key. With no stand-ins, check what the
-product does around the service (what it would send, how it handles an
-answer through its tests, what a person sees while the key is not set) and
-say that the main flow was not clicked through: that is "Could not test".
+stand-ins. Never look for a real key or make an account. With no
+stand-ins, check what the product does around the service (what it would
+send, how it handles an answer through its tests, what a person sees while
+the key is not set) and make the check limited ([limited.md](limited.md)).
 "Not tried live" holds only what truly needs the owner (a real payment, a
 real outside account), with how they try it.
 
