@@ -128,3 +128,7 @@ Nothing.
 ### Later
 
 - The check mark is not kept across a reload (the card does not ask for it).
+
+## Knowledge base
+
+Two lessons: `sketches-and-the-products-look.md` (the click, the frame's own nodes, entities) and `size-limits.md` (a guide over its limit, tests that pin sentences). The feature pages were changed in the build. Suggestion for the factory core: none beyond these, they are written without any company.
