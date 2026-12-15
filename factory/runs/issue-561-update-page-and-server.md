@@ -138,3 +138,9 @@ Also run: the server and dashboard `page-build` tests (12 pass).
   worth a line to the owner.
 - `packages/server/src/extensions/factory/builder/jobs.ts` is 301 lines
   (above, from before this card).
+
+## Knowledge base
+
+Lessons: `trying-kobble-in-a-copy.md` (a running factory keeps its page),
+`checking-the-core.md` (types only stripped). Already written in the
+build: `after-an-update.md`, decision 0087.
