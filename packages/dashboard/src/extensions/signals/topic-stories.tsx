@@ -246,17 +246,6 @@ export function TopicStories() {
   return (
     <section>
       {head}
-      {issues.filter((one) => one.bug).length > 1 && (
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-2.5 text-[12.5px] font-medium hover:bg-[#e7e8ee]"
-          >
-            <Icon name="handoff" />
-            Hand off all {issues.filter((one) => one.bug).length} bugs
-          </button>
-        </div>
-      )}
       {[...new Set(issues.map((one) => one.topic))].map((topic) => (
         <ThingGroup key={topic} title={topic}>
           {issues
@@ -267,5 +256,22 @@ export function TopicStories() {
         </ThingGroup>
       ))}
     </section>
+  );
+}
+
+// The one button for the whole page, beside Add interviews or notes.
+export function HandOffAll() {
+  const state = new URLSearchParams(window.location.search).get("state") ?? "everyday";
+  if (state === "service-failing" || state === "slow-load") return null;
+  const bugs = build(state).filter((one) => one.bug).length;
+  if (bugs < 2) return null;
+  return (
+    <button
+      type="button"
+      className="inline-flex h-8 cursor-pointer items-center gap-1.5 self-center rounded-full bg-secondary px-3 text-[12.5px] font-medium hover:bg-[#e7e8ee]"
+    >
+      <Icon name="handoff" />
+      Hand off {bugs} bugs
+    </button>
   );
 }
