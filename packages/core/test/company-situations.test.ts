@@ -57,3 +57,22 @@ test("situations without a reset command, a key twice, an empty list or a key a 
     /situations/,
   );
 });
+
+// A setting this Kobble does not know is dropped by the schema; it is listed
+// by its full name, so the team can be told (an older Kobble, a misspelling).
+test("a setting the company file has and this Kobble does not know is listed by its full name", () => {
+  const found = read({ ...START, situationz: [], deep: { more: 1 } });
+  assert.ok("company" in found);
+  assert.deepEqual(found.unknown, ["prototype.situationz", "prototype.deep"]);
+  const top = join(mkdtempSync(join(tmpdir(), "company-")), "factory.json");
+  writeFileSync(top, JSON.stringify({ name: "Shop", colour: "red" }));
+  const read2 = readCompany(top);
+  assert.ok("company" in read2);
+  assert.deepEqual(read2.unknown, ["colour"]);
+});
+
+test("a company file with only known settings lists none", () => {
+  const found = read(START);
+  assert.ok("company" in found);
+  assert.deepEqual(found.unknown, []);
+});

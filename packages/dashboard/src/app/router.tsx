@@ -123,6 +123,20 @@ function Frame({
           text={state.problems.join(" · ")}
         />
       )}
+      {state.unknownSettings.length > 0 && (
+        <ProblemBox
+          warning
+          title={t("shell.unknownSettings.title", {
+            count: state.unknownSettings.length,
+          })}
+          text={t("shell.unknownSettings.text", {
+            names: state.unknownSettings
+              .map((name) => `\`${name}\``)
+              .join(", "),
+            count: state.unknownSettings.length,
+          })}
+        />
+      )}
       {place ? (
         (children ?? <Outlet />)
       ) : (

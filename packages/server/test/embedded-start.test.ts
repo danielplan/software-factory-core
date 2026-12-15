@@ -143,6 +143,26 @@ test("only the extensions named run, whatever the company file says", async () =
   await started.stop();
 });
 
+test("a setting the installed Kobble does not know is dropped, said, and the factory still starts", async () => {
+  const folder = project({
+    prototype: { start: "npm start", situationz: [] },
+  });
+  const started = await start({ project: folder });
+  assert.ok(started.ok, JSON.stringify(started));
+  assert.deepEqual(started.unknownSettings, ["prototype.situationz"]);
+  const state = (await (
+    await fetch(`${started.address}/api/state`)
+  ).json()) as { unknownSettings: string[]; problems: string[] };
+  assert.deepEqual(state.unknownSettings, ["prototype.situationz"]);
+  assert.deepEqual(state.problems, []);
+  await started.stop();
+  // Spelt right, or removed: nothing is said.
+  const fine = await start({ project: project() });
+  assert.ok(fine.ok, JSON.stringify(fine));
+  assert.deepEqual(fine.unknownSettings, []);
+  await fine.stop();
+});
+
 test("what keeps an embedded factory from starting comes back in plain words", async () => {
   const empty = mkdtempSync(join(tmpdir(), "embedded-"));
   const none = await start({ project: empty });

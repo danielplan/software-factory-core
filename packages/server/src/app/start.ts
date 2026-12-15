@@ -76,6 +76,9 @@ export type StartedFactory = {
   // The factory's app token, for its API under /api/app/ (sent as
   // Authorization: Bearer <token>).
   token: string;
+  // Settings in factory.json this Kobble does not know, by full name
+  // ("prototype.situations"): it dropped them; a warning, not a failure.
+  unknownSettings: string[];
   // Stops what the factory started (its parts, its background work, its
   // agents) and lets go of the port.
   stop: () => Promise<void>;
@@ -135,6 +138,7 @@ export async function startWith(
     address: `http://localhost:${String(port)}`,
     port,
     token: appToken(factory),
+    unknownSettings: session.unknownSettings(),
     stop,
   };
 }

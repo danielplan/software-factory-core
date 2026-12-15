@@ -122,10 +122,13 @@ export type Company = z.infer<typeof companySchema>;
 
 export const COMPANY_FILE = "factory.json";
 
-// The company file, or why it cannot be read.
+// The company file, or why it cannot be read. `unknown` names, in full
+// ("prototype.situations"), each setting in the file this Kobble does not know:
+// the schema drops it without a word, so a team on an older Kobble than its
+// file was written for (or one that misspelt a name) is told.
 export function readCompany(
   file: string,
-): { company: Company } | { problem: string } {
+): { company: Company; unknown: string[] } | { problem: string } {
   let data: unknown;
   try {
     data = JSON.parse(readFileSync(file, "utf8"));
@@ -134,6 +137,24 @@ export function readCompany(
   }
   const parsed = companySchema.safeParse(data);
   return parsed.success
-    ? { company: parsed.data }
+    ? { company: parsed.data, unknown: droppedKeys(data, parsed.data, "") }
     : { problem: `${file}: ${z.prettifyError(parsed.error)}` };
+}
+
+// The names in what was written that are not in what the schema kept.
+function droppedKeys(written: unknown, kept: unknown, path: string): string[] {
+  if (Array.isArray(written))
+    return written.flatMap((one, index) =>
+      droppedKeys(one, Array.isArray(kept) ? kept[index] : undefined, path),
+    );
+  if (typeof written !== "object" || written === null) return [];
+  const keptObject = (
+    typeof kept === "object" && kept !== null ? kept : {}
+  ) as Record<string, unknown>;
+  return Object.entries(written).flatMap(([key, value]) => {
+    const name = path ? `${path}.${key}` : key;
+    return key in keptObject
+      ? droppedKeys(value, keptObject[key], name)
+      : [name];
+  });
 }
