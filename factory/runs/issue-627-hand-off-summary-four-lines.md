@@ -78,3 +78,20 @@ tested, but no live turn was tried. A phone's width was not tried. The optional
 **Noticed.** The page logs a console error on every load: a `<button>` inside a
 `<button>` in the closed Sprocket bar (`Face` button inside `SprocketAsk`). It is
 not from this card.
+
+## Knowledge base
+
+Already updated with the build: `docs/reference/features/what-you-will-get.md`
+(the card is the lines and two buttons; the line check against the latest
+decisions) and decision 0093 ("The summary is short"). Nothing more to change:
+no new rule for how things look, no trap beyond what those pages say.
+
+Seen in the run: the first session built a one-line "checks" block on the
+card before the plan said the card shows nothing else; it was removed. When
+a summary may hold something besides its lines, the card's plan says so.
+
+## Later
+
+- The optional quiet "Details" link that opens the plan from the card is not
+  built.
+- Not looked at in a browser: how the card looks on a real exploration (X-36).
