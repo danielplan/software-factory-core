@@ -72,12 +72,12 @@ place in the sidebar: it lives only in the chat, its face drawn there
 - **Doodle** changes its exploration's board, and builds the prototype
   itself, in the prototype's own copy of the code on its own branch
   ([decision 0080](../decisions/0080-doodle-builds-the-prototype-itself.md)).
-  Edit and Write work only in that copy (`editFolder`), and the commands a
-  build needs (npm, npx, git, node, sed, scripts) run there unjudged, so a
-  build never meets a refusal. Bash is refused for `.env` files, the
-  product's main checkout and any `git push`, and the guide has Doodle run
-  every command from the copy, find another way when something fails, and
-  never bring permissions to the team. A refusal it still meets is Kobble's
+  Edit and Write work only in that copy (`editFolder`), and the build's
+  commands (npm, git, node, scripts) run there unjudged. Bash is refused for
+  `.env` files, the product's main checkout and any `git push`, and the guide
+  has Doodle read the product with its reading tools, run commands in the
+  copy by full paths (never starting with `cd`), find another way when
+  something fails, and never bring permissions to the team. A refusal it still meets is Kobble's
   bug: it is filed as a signal (tool and path), once per exploration.
   Content the product makes comes from made-up data, setup or AI, never
   fixed text. It thinks first and draws one living picture
