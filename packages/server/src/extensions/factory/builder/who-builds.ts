@@ -5,18 +5,20 @@
 // who has the card even when the card's assignees still name earlier ones.
 
 import type { Cards } from "../../../cards/cards.ts";
-import type { Message } from "../../../code-host.ts";
 import { builderOf, claimingStart } from "./claim.ts";
 import type { BoardCard } from "./decide.ts";
 
 export type BuiltBy = { who: string; here: boolean };
 
 export function whoBuilds(
-  card: Pick<BoardCard, "stage" | "thread">,
+  card: {
+    stage: string | null;
+    thread: readonly { author: string; body: string }[];
+  },
   me: string | undefined,
 ): BuiltBy | null {
   if (card.stage !== "doing") return null;
-  const start: Message | undefined = claimingStart(card.thread);
+  const start = claimingStart(card.thread);
   if (!start?.author) return null;
   const claim = builderOf(start.body);
   // A start that names no factory is an older factory's, taken as this

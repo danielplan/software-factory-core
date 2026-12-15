@@ -8,6 +8,10 @@ import { type Claude, run } from "@software-factory/core";
 import { PLANNED_LABEL, STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
 import {
+  claimOf,
+  withBuilder,
+} from "../src/extensions/factory/builder/claim.ts";
+import {
   markComment,
   pausedComment,
   readNote,
@@ -132,6 +136,9 @@ test("a paused card in In progress waits; Back to To do puts it in line again; o
   assert.equal(three?.stage, "doing");
 
   await controls.backToTodo(3);
+  // Back to To do lets go of the card, so the next start is the claim.
+  assert.equal(readNote(lastOf(three)), "moved-back");
+  assert.equal(claimOf(three?.comments ?? []), undefined);
   await settled(work);
   assert.equal(three.stage, "review");
   await assert.rejects(controls.pause(3), /is not building/);
@@ -255,6 +262,77 @@ test("Carry on now refuses a card that is not paused; on a paused one it writes 
   assert.match(lastOf(four), /^Carry on now/);
   // The owner's word ended the pause: refused a second time.
   await assert.rejects(controls.carryOn(4), /is not paused/);
+});
+
+test("Build here: a card another factory holds gets a take-over note and goes to To do; its branch is said when it was pushed", async () => {
+  const { copy } = await project();
+  const started = (who: string) => ({
+    author: "mate",
+    body: markComment(
+      withBuilder("The builder started on this card.", who),
+      "started",
+    ),
+    at: now(),
+    where: "card" as const,
+  });
+  const paused = {
+    author: "mate",
+    body: markComment("Paused.", "paused"),
+    at: now(),
+    where: "card" as const,
+  };
+  const kept = new Map<number, Kept>([
+    [
+      3,
+      {
+        title: "Theirs",
+        stage: "doing",
+        body: plan,
+        comments: [started("f-2"), paused],
+      },
+    ],
+    [
+      4,
+      { title: "Mine", stage: "doing", body: plan, comments: [started("f-1")] },
+    ],
+    [5, { title: "Todo", stage: "todo", body: plan, comments: [] }],
+    [
+      6,
+      {
+        title: "Pushed",
+        stage: "doing",
+        body: plan,
+        comments: [started("f-2")],
+      },
+    ],
+  ]);
+  const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
+  const made = staged(kept, claude, copy, []);
+  const controls = new CardControls(
+    made.board.cards,
+    made.jobs.holds,
+    { refresh: () => Promise.resolve(), wait: { clear: () => undefined } },
+    {
+      me: "f-1",
+      account: () => Promise.resolve("owner"),
+      pushed: (branch) => Promise.resolve(branch === "factory/issue-6"),
+    },
+  );
+  await assert.rejects(controls.buildHere(4), /not held by another/);
+  await assert.rejects(controls.buildHere(5), /not held by another/);
+
+  await controls.buildHere(3);
+  const three = kept.get(3);
+  assert.equal(three?.stage, "todo");
+  assert.equal(readNote(lastOf(three)), "moved-back");
+  assert.match(lastOf(three), /Taken over by owner's factory/);
+  assert.doesNotMatch(lastOf(three), /branch/);
+  assert.equal(claimOf(three?.comments ?? []), undefined);
+
+  await controls.buildHere(6);
+  const six = kept.get(6);
+  assert.match(lastOf(six), /factory\/issue-6/);
+  assert.match(lastOf(six), /carries on from/);
 });
 
 test("a Planned card waits in To do until Let in takes its label off; then the builder builds it", async () => {

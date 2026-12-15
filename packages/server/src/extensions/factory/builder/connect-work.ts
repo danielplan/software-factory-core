@@ -18,6 +18,7 @@ import {
   mergesOnGreen,
   parallelCards,
   readCompany,
+  run,
   Workspace,
 } from "@software-factory/core";
 
@@ -169,8 +170,25 @@ export function workFor(settings: WorkSettings):
     ...builderSwitchIn(copies),
     ...(waiting ? { waiting } : {}),
   });
-  const controls = new CardControls(found.cards, jobs.holds, work);
+  const controls = new CardControls(found.cards, jobs.holds, work, {
+    me: builder,
+    account: () => codeHost.signedIn?.() ?? Promise.resolve(null),
+    pushed: (branch) => branchPushed(project, branch),
+  });
   return { work, repository: found.repository, codeHost, controls };
+}
+
+// Whether the card's branch is on the code host: another factory pushed work
+// on it (git never asks for a password here).
+async function branchPushed(project: string, branch: string): Promise<boolean> {
+  const listed = await run(
+    "git",
+    ["-C", project, "ls-remote", "--heads", "origin", branch],
+    {
+      env: { GIT_TERMINAL_PROMPT: "0" },
+    },
+  );
+  return listed.trim() !== "";
 }
 
 // What the builder reads again for each job, as the factory's files are
