@@ -56,20 +56,8 @@ own working copy; it has its own settings files, made from the examples.
   whether its problem still happens (`STATUS: already-done`), and whether a
   step of its plan is still the owner's call (stop at the start, ask,
   `STATUS: blocked`).
-- **A card with a prototype is built from the prototype.** When the card
-  names a prototype branch (`proto/…`) and its variant, the team agreed
-  that screen: start from its code, not from the card's words. Fetch the
-  branch (`git fetch origin <branch>`), read what it changed
-  (`git diff origin/main...origin/<branch>`) and bring the agreed variant's
-  files into the product, keeping its layout, components, styles, words and
-  behaviour. Replace only its stand-ins: the made-up data (the real data
-  instead), the variant switch and the other variants, words written into
-  the screen (into the catalogue), shortcuts; then add the states, tests
-  and checks. Open the prototype and your build side by side
-  (`?variant=<key>`) and make them look the same before you call it done;
-  say any difference you had to make in the run, with why. A card that says
-  the prototype is "not the reference" or "only a sketch" while naming one
-  is wrong: ask on the card instead of guessing.
+- **A card with a prototype is built from the prototype**, its whole page and
+  every state it lists: [from-a-prototype.md](from-a-prototype.md) says how.
 - Commit as you go (`git commit` only); leave nothing uncommitted.
 - Install packages where they are missing before running anything.
 - Check lightly while you build, fully once. While building, run the tests

@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.15.38",
+      "date": "2026-12-15",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "The owner's assistant can press the hub's buttons.",
+            "text": "Add project, Start, Stop and Take off the list now also work with the owner token, the same way a project's own buttons do. The buttons on the page work as before."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A self-update no longer leaves anything behind.",
+            "text": "When Kobble updates itself, the new version now replaces the running one instead of an idle copy staying behind it."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Signals page follows the rest of its new design.",
+            "text": "The Signals page now looks and works the way the new design describes it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Prototype changes made in the chat reach the builder.",
+            "text": "When you change a prototype in the chat, the change is now saved and passed on, so the builder gets the prototype as you left it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes show the whole page and every state.",
+            "text": "A prototype now shows the whole page the change sits on, not only the changed part, and every state worth seeing, such as empty, busy or a problem. The builder treats that list of states as complete."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "L'assistente del titolare può premere i pulsanti dell'hub.",
+            "text": "Aggiungi progetto, Avvia, Ferma e Togli dall'elenco ora funzionano anche con il token del titolare, come i pulsanti di un progetto. I pulsanti della pagina funzionano come prima."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un aggiornamento automatico non lascia più nulla dietro di sé.",
+            "text": "Quando Kobble si aggiorna da solo, la nuova versione sostituisce quella in esecuzione, invece di lasciare dietro una copia inattiva."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pagina Segnali segue il resto del suo nuovo design.",
+            "text": "La pagina Segnali ora ha l'aspetto e il funzionamento descritti dal nuovo design."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le modifiche a un prototipo fatte in chat arrivano al costruttore.",
+            "text": "Quando cambi un prototipo in chat, la modifica ora viene salvata e passata avanti, così il costruttore riceve il prototipo come l'hai lasciato."
+          },
+          {
+            "kind": "Changed",
+            "title": "I prototipi mostrano tutta la pagina e ogni stato.",
+            "text": "Un prototipo ora mostra l'intera pagina su cui cade la modifica, non solo la parte cambiata, e ogni stato utile da vedere, come vuoto, occupato o con un problema. Il costruttore considera quell'elenco di stati completo."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Der Assistent des Eigentümers kann die Knöpfe des Hubs drücken.",
+            "text": "Projekt hinzufügen, Starten, Stoppen und Von der Liste nehmen funktionieren jetzt auch mit dem Token des Eigentümers, genau wie die Knöpfe eines Projekts. Die Knöpfe auf der Seite funktionieren wie bisher."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Selbst-Update lässt nichts mehr zurück.",
+            "text": "Wenn sich Kobble selbst aktualisiert, ersetzt die neue Version jetzt die laufende, statt dass eine ungenutzte Kopie zurückbleibt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Seite Signale folgt dem Rest ihres neuen Designs.",
+            "text": "Die Seite Signale sieht jetzt so aus und funktioniert so, wie das neue Design es beschreibt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Änderungen an einem Prototyp aus dem Chat erreichen den Builder.",
+            "text": "Wenn du im Chat einen Prototyp änderst, wird die Änderung jetzt gespeichert und weitergegeben, sodass der Builder den Prototyp so bekommt, wie du ihn verlassen hast."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen zeigen die ganze Seite und jeden Zustand.",
+            "text": "Ein Prototyp zeigt jetzt die ganze Seite, auf der die Änderung sitzt, nicht nur den geänderten Teil, und jeden sehenswerten Zustand, etwa leer, beschäftigt oder mit einem Problem. Der Builder behandelt diese Liste von Zuständen als vollständig."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.37",
       "date": "2026-12-15",
       "notes": {
