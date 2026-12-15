@@ -37,6 +37,7 @@
   },
   "way": {
     "tag": "Weg {{way}}",
+    "technicalTag": "Technischer Weg {{way}}",
     "pick": "Diesen Weg nehmen",
     "picked": "Gewählt"
   }

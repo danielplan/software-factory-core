@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  GENERAL_KEYS,
   generalStates,
   startWorld,
   statesSchema,
@@ -57,6 +58,23 @@ test("the general states come in a fixed order, the base first", () => {
     "old-record",
   ]);
   assert.deepEqual(rowsOf("everyday", "orders"), base.tables.orders);
+});
+
+test("only the states offered are made, the everyday one always", () => {
+  assert.deepEqual(Object.keys(generalStates(base, NOW, [])), ["everyday"]);
+  assert.deepEqual(
+    Object.keys(generalStates(base, NOW, ["busy", "empty", "nothing"])),
+    ["everyday", "empty", "busy"],
+  );
+  assert.deepEqual(GENERAL_KEYS, [
+    "empty",
+    "first-visit",
+    "busy",
+    "long-values",
+    "service-failing",
+    "slow-load",
+    "old-record",
+  ]);
 });
 
 test("every state fits what a prototype and the store read", () => {

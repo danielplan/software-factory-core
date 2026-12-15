@@ -25,3 +25,24 @@
 - **A copied skill and its source drift apart.** `installSkills` also
   rewrote `resolve-conflicts` copies that main had not synced; restore what
   the card did not touch before committing.
+- **A switch that changes nothing on the page is worse than none.** Every
+  prototype offered seven situations, but the world's states reach a page only
+  when it reads the world (`FACTORY_WORLD_URL`) or `?state=`; Kobble's own
+  pages did neither, and the buttons did nothing. The factory now notes a
+  prototype's first read of the world, offers only the situations the page
+  shows, and Doodle makes only the general states the change handles
+  (`offer`), looks at each one against the everyday one, and drops a look-alike
+  (`drop_state`). Keep: a new way a page can show a situation is added to
+  `offered` in `situation-view.ts`, or the switch hides it
+  ([decision 0095](../../decisions/0095-a-situation-is-offered-only-when-the-page-shows-it.md),
+  [card 624](../../../factory/runs/issue-624-situation-switch-changes-the-page.md)).
+- **The state row on a demo prototype shows once something has read the
+  world.** In the demo, X-1 has two prototypes and none fetches the world, so
+  the row is hidden. One `curl` of `/api/kobble/world/X-1` stands in for a
+  running prototype: after a reload of `/explore/X-1` the row shows the
+  situations, and a click moves the world (`current` and `switches` in
+  `/api/kobble/exploration?id=X-1`). The page's dev server took a port of the
+  copy's own with `vite --port <port>` although its config says 4301
+  (`strictPort`), with `KOBBLE_API_PORT` set to the copy's server. Not tried
+  this way: a page that reads `?state=`, since no demo prototype runs; say so
+  in the run ([card 624](../../../factory/runs/issue-624-situation-switch-changes-the-page.md)).

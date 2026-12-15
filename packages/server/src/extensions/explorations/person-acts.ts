@@ -158,9 +158,9 @@ export function personActs(
 function pickedWords(act: Act, board: ReturnType<KobbleStore["board"]>) {
   if (act.act === "pick-way") {
     const way = board.things.find((one) => one.id === act.id);
-    return way?.kind === "drawing" && way.way
-      ? `I pick way ${way.way}: ${way.title}.`
-      : null;
+    if (way?.kind !== "drawing" || !way.way) return null;
+    const kind = way.technical ? "the technical way" : "way";
+    return `I pick ${kind} ${way.way}: ${way.title}.`;
   }
   if (act.act !== "choose" || !act.option) return null;
   const choice = board.things.find((one) => one.id === act.id);

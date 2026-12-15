@@ -2,14 +2,16 @@
 // `world` (the made-up world the exploration's prototypes share, or a
 // table's rows), `change_world` (rows, or start again from a situation),
 // `make_world` (the world of a product with none: rows in its own tables,
-// and the general states made from them) and `add_state` (one more state the
-// kobold found, with its rows and whether the service fails or is slow).
-// Instant: every prototype shows the change the next time it asks (within a
-// few seconds), and nothing has to be made again. When to use them is in
-// the exploration coach's guide ("The made-up world").
+// and the general states it offers, made from them), `add_state` (one more
+// state the kobold found, with its rows and whether the service fails or is
+// slow) and `drop_state` (one that looks the same on the page, or is not
+// handled). Instant: every prototype shows the change the next time it asks
+// (within a few seconds), and nothing has to be made again. When to use them
+// is in the exploration coach's guide ("The made-up world").
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
+  GENERAL_KEYS,
   KobbleRefused,
   stateKey,
   worldChangeSchema,
@@ -34,6 +36,7 @@ export function addWorldTools(
   addChangeTool(server, worlds, id);
   addMakeTool(server, worlds, id);
   addStateTool(server, worlds, id);
+  addDropTool(server, worlds, id);
 }
 
 function addLookTool(
@@ -106,24 +109,31 @@ function addMakeTool(
         "(`tables`, by their own names and columns, rows consistent with each other, times as of now),",
         "who is signed in, and which tables fill up with use",
         "(`grows`: what a person makes; the others are what is there from the start).",
-        "The factory makes the general states from them: empty, first visit, busy (200 rows), very long values, a failing service, a slow load, an old record, next to the everyday one the rows are. Call it once, early, before the prototype is built.",
+        "`offer`: the general states to make from them, next to the everyday one the rows are: only the ones this change handles",
+        `(${GENERAL_KEYS.join(", ")}; none by default). Call it once, early, before the prototype is built.`,
       ].join(" "),
       inputSchema: {
         tables: tablesOf,
         signed_in: z.record(z.string(), z.string()).optional(),
         grows: z.array(z.string()).optional(),
+        offer: z.array(z.string()).optional(),
       },
     },
-    ({ tables, signed_in, grows }) =>
+    ({ tables, signed_in, grows, offer }) =>
       said(() => {
         const unknown = (grows ?? []).filter((one) => !(one in tables));
         if (unknown.length > 0)
           return `grows names tables that are not there: ${unknown.join(", ")}.`;
-        const world = worlds.makeWorld(id, {
-          tables,
-          signed_in: signed_in ?? {},
-          grows,
-        });
+        const unoffered = (offer ?? []).filter(
+          (one) => !GENERAL_KEYS.includes(one),
+        );
+        if (unoffered.length > 0)
+          return `offer names states that are not general ones: ${unoffered.join(", ")}. The general states: ${GENERAL_KEYS.join(", ")}.`;
+        const world = worlds.makeWorld(
+          id,
+          { tables, signed_in: signed_in ?? {}, grows },
+          offer,
+        );
         return `Made the world (version ${String(world.version)}) with the states: ${worlds
           .names(id)
           .map((one) => one.key)
@@ -176,6 +186,26 @@ function addStateTool(
         return world
           ? `Added the state ${key}; the prototypes show it now (version ${String(world.version)}).`
           : `Added the state ${key}: the board's switch offers it.`;
+      }),
+  );
+}
+
+function addDropTool(
+  server: McpServer,
+  worlds: ExplorationWorlds,
+  id: string,
+): void {
+  server.registerTool(
+    "drop_state",
+    {
+      description:
+        "Take a state away again: one that looks the same as the everyday one on the page, or that the page does not handle. The team's board then no longer offers it. Never the everyday one.",
+      inputSchema: { key: stateKey },
+    },
+    ({ key }) =>
+      said(() => {
+        worlds.dropState(id, key);
+        return `Dropped the state ${key}: the board no longer offers it.`;
       }),
   );
 }

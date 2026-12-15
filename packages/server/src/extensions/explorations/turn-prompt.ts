@@ -168,6 +168,7 @@ export function doodleGuides(): string {
     "exploration-coach.md",
     "exploration-handoff.md",
     "exploration-journeys.md",
+    "exploration-technical-ways.md",
     "exploration-prototype.md",
     "exploration-world.md",
   ]

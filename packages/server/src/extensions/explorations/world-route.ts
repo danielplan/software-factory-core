@@ -55,7 +55,12 @@ export async function answerWorld(
   };
   const asked = `${incoming.method ?? "GET"}${reset ? " reset" : ""}`;
   if (asked === "OPTIONS" || asked === "OPTIONS reset") answer(204, null);
-  else if (asked === "GET") refusedOr(answer, () => worlds.world(id));
+  else if (asked === "GET")
+    refusedOr(answer, () => {
+      const world = worlds.world(id);
+      worlds.noteRead(id);
+      return world;
+    });
   else if (asked === "POST reset") refusedOr(answer, () => worlds.reset(id));
   else if (asked === "POST") await change(incoming, answer, worlds, id);
   else answer(405, { error: "Not that way." });
