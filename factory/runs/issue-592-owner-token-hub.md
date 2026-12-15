@@ -14,3 +14,15 @@ Card: https://github.com/danielplan/software-factory-core/issues/592
 3. Docs: one line in `docs/reference/features/projects.md` (the hub).
 
 No new words, no migration (nothing a company must change by hand).
+
+## Refactor review
+
+Reviewed: the diff to `hub.ts` and `start.ts`, its callers (`answer` → `answerRoute`;
+`startHub` is the only place that starts the hub server), `presser.ts`
+(`mayPress`, reused as is, no second copy of the rule) and the tests.
+Findings: none that change the work. The check is one rule in one place
+(`presser.ts`); `ownerReach` is a small local helper with one caller, so it
+stays in `hub.ts`. A hub with no project falls back to a folder under Kobble's
+home, which holds no token, so only the page may press (same as before).
+Checks: `hub.test.ts` and `hub-owner-token.test.ts` pass, type check, lint
+and format clean.
