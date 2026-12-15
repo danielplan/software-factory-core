@@ -103,3 +103,7 @@ stand-in board has one now: "Send a mail when an order ships").
 ### Later
 
 - None.
+
+## Knowledge base
+
+- Lesson added to `docs/reference/lessons/resuming-a-stuck-card.md` (Claude out of reach: when a retry can resume, a pause never marks a conversation resumable, where a new pause reason goes). The feature page was updated in the build.
