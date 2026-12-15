@@ -21,6 +21,7 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   pullRequest: null,
   pullRequestState: null,
   conflict: false,
+  notProven: false,
   resolving: false,
   hint: false,
   unfinished: false,
@@ -120,4 +121,17 @@ test("a paused card's chip says Paused; the reason is in the hover", () => {
   assert.ok(chip);
   assert.equal(chip.label, "Paused");
   assert.match(chip.title, /Paused: /);
+});
+
+test("a card in Review with something not proven shows a yellow mark", () => {
+  const chip = chipOf(card({ notProven: true }), false, en, NOW);
+  assert.ok(chip);
+  assert.equal(chip.kind, "not-proven");
+  assert.equal(chip.tint, "amber");
+  assert.equal(chip.label, "Not proven");
+  // The mark outranks a clash: the clash box shows beside it.
+  assert.equal(
+    chipOf(card({ notProven: true, conflict: true }), false, en, NOW)?.kind,
+    "not-proven",
+  );
 });

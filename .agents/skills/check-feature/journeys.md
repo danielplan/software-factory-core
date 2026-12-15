@@ -64,12 +64,11 @@ journeys above are final.
   with Read to look at it. Never write a script or edit a test to take one.
 - **No browser this turn.** When your prompt says the browser did not
   start (under "No screenshots this turn"), there are no browser tools and
-  no screenshots: write each journey with what you saw in words (the
-  steps, what happened) by reading the code and running the product's
-  tests, and leave the picture out. Never build a screenshot tool of your
-  own: nothing it makes is worth the time it takes. Say in the Result that
-  the screenshots are missing because the browser did not start, and that
-  a journey not clicked through is "Could not test".
+  no screenshots. Reading the code and running the product's tests do not
+  prove what a person sees ([proof.md](proof.md)): every promise about the
+  screen is **Not proven**, and the check ends `STATUS: blocked`, saying
+  that the browser did not start and what would make it testable. Never build
+  a screenshot tool of your own: nothing it makes is worth the time it takes.
 
 ## Stand-ins
 
@@ -86,6 +85,10 @@ the key is not set) and make the check limited ([limited.md](limited.md)).
 real outside account), with how they try it.
 
 ## The Result's Journeys
+
+The Result's **Proof** ([proof.md](proof.md)) comes first: it holds each
+promise of the card with its verdict. The Journeys below say how you walked
+the product to get there, with the console and the network.
 
 One entry per journey you walked:
 

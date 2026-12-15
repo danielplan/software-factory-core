@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 
 import type { Stage } from "../src/api.ts";
+import { leaveProof, withProof } from "./pretend-check.ts";
 import {
   BoardWork,
   type BoardWorkOptions,
@@ -297,6 +298,7 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
       prompts.push(options.prompt);
       options.onActivity("Reading");
       const text = turn(options);
+      leaveProof(options, text);
       return Promise.resolve(
         text === null
           ? { ok: false, text: "", error: "spawn claude ENOENT" }
@@ -337,7 +339,7 @@ export function setUp(
   const jobs = new Jobs({
     cards: board.cards,
     codeHost: prs.pullRequests,
-    claude,
+    claude: withProof(claude),
     available,
     runs,
     copies: {

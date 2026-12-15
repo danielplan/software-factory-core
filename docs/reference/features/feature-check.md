@@ -8,7 +8,8 @@ The check is a step of the build line (`check-feature`, after Refactor): a
 checker that did not build the feature, in a conversation of its own, uses
 the running product once. It is not a second review of the code and not a
 look at screens: a feature counts as checked only when its main flow was
-clicked through to the end.
+clicked through to the end and every promise of the card was proven on screen
+([the proof](feature-check-proof.md)).
 
 ## What it does
 
@@ -52,12 +53,12 @@ account), with how the owner tries it.
 
 ## Outcomes
 
-| It found                                                   | It ends                                             | The card                                 |
-| ---------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| The feature holds up and the main flow was clicked through | `STATUS: done`                                      | goes on                                  |
-| Changes it cannot make in a few lines                      | `STATUS: back` (the change list)                    | goes back to Implement, up to two rounds |
-| It needs sign-in or live AI, no stand-in                   | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
-| The main flow could not be clicked through                 | `STATUS: blocked` ("couldn't test")                 | waits for the owner                      |
+| It found                                                                   | It ends                                             | The card                                 |
+| -------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
+| Every promise proven, main flow clicked through                            | `STATUS: done`                                      | goes on                                  |
+| Changes it cannot make in a few lines, a promise not proven                | `STATUS: back` (the change list)                    | goes back to Implement, up to two rounds |
+| It needs sign-in or live AI, no stand-in                                   | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
+| The main flow could not be clicked through, or no setup can show a promise | `STATUS: blocked` ("couldn't test")                 | waits for the owner                      |
 
 "Couldn't test" is `asksWhen` on the step
 (`extensions/factory/flow-steps.ts`); the dashboard's step panel lists it.

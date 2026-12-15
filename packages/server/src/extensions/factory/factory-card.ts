@@ -11,9 +11,11 @@ import { waitingPause } from "./builder/decide.ts";
 import {
   type Note,
   type PauseReason,
+  type Proof,
   readNote,
   stripMarker,
 } from "./builder/protocol.ts";
+import { notProvenIn, proofIn } from "./builder/not-proven.ts";
 import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
@@ -56,6 +58,11 @@ export type CardPanel = {
     text: string;
     at: string;
   }[];
+  // In Review: what the last review-ready note says was not proven, a line
+  // each, and the feature check's proof list (each promise with its verdict
+  // and screenshots). Merge asks first when something is not proven.
+  notProven: string[];
+  proof: Proof | null;
   pullRequest: {
     url: string;
     state: string;
@@ -192,6 +199,8 @@ function panelOf(
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),
     pause: pauseShown(card, comments),
+    notProven: card.stage === "review" ? notProvenIn(comments) : [],
+    proof: card.stage === "review" ? proofIn(comments) : null,
     said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,

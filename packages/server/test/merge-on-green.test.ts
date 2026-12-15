@@ -312,7 +312,7 @@ test("merge on green: a feature check that could only look at part of it leaves 
     mkdirSync(runs, { recursive: true });
     writeFileSync(
       join(runs, "issue-2-a-greeting.md"),
-      "# A greeting\n\n## Result\n\n### Feature check limited\n\nNeeds sign-in: the copy has no signed-in account.\n\nNot tried: the greeting after sign-in.\n\n### Later\n\nNothing.\n",
+      "# A greeting\n\n## Result\n\n### Proof\n\n1. **Promise:** The greeting shows after sign-in.\n   - **Verdict:** Not proven, needs sign-in.\n\n### Feature check limited\n\nNeeds sign-in: the copy has no signed-in account.\n\nNot tried: the greeting after sign-in.\n\n### Later\n\nNothing.\n",
     );
     return "Added a greeting.\nSTATUS: done";
   });

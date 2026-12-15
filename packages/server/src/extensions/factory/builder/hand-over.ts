@@ -17,7 +17,8 @@ import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
-import type { Note } from "./protocol.ts";
+import { notProvenFor, proofFor } from "./not-proven.ts";
+import { notProvenMark, type Proof, proofMark, type Note } from "./protocol.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -64,20 +65,24 @@ export async function handOver(
   }
   const url = await open(() => openOrUpdate(codeHost, card, description, at));
   // The owner's own "merge" still merges; merge on green does not, when the
-  // check could only look at part of the card.
+  // check could only look at part of the card, or left a promise not proven.
   const asked = askedToMerge(card);
+  const branch = branchOf(card.number);
+  const proof = proofFor(copy, card.number, (file) =>
+    codeHost.fileLink(branch, file),
+  );
+  const notProven = notProvenFor(copy, card.number, description, proof);
   const limited = asked ? null : limitedCheckOf(copy, card.number);
-  if (limited === null && (tools.mergeOnGreen?.() || asked)) {
-    const made = await call(() => codeHost.find(branchOf(card.number)));
+  if (
+    limited === null &&
+    (asked || notProven.length === 0) &&
+    (tools.mergeOnGreen?.() || asked)
+  ) {
+    const made = await call(() => codeHost.find(branch));
     if (made) return await merge(tools, copy, made);
   }
   await call(() =>
-    tools.say(
-      limited === null
-        ? `Built, and every check passes: ${url} is ready for your review.`
-        : `Built, and every check passes, but the feature check could only look at part of it, so it is not merged by itself. ${url} waits for you in Review: try what the check could not, and say on the card what is broken, or merge it.\n\n${limited}`,
-      "review-ready",
-    ),
+    tools.say(reviewReadyNote(url, limited, notProven, proof), "review-ready"),
   );
   await call(() => cards.move(card.number, "review"));
   return false;
@@ -107,3 +112,43 @@ async function merge(
   );
   return merged === "reverted";
 }
+
+// The note that says the pull request waits in Review: what was not
+// proven and the proof list ride on it as hidden marks, so the card shows
+// them and Merge asks first.
+function reviewReadyNote(
+  url: string,
+  limited: string | null,
+  notProven: string[],
+  proof: Proof | null,
+): string {
+  const marks = [
+    ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
+    ...(proof ? [proofMark(proof)] : []),
+  ].join("\n");
+  const parts: string[] = [];
+  if (limited === null && notProven.length === 0) {
+    parts.push(
+      `Built, and every check passes: ${url} is ready for your review.`,
+    );
+  } else {
+    const why = [
+      ...(limited === null
+        ? []
+        : ["the feature check could only look at part of it"]),
+      ...(notProven.length === 0 ? [] : ["not everything was proven"]),
+    ].join(" and ");
+    const ask =
+      "try what was not proven, and say on the card what is broken, or merge it anyway";
+    parts.push(
+      `Built, and every check passes, but ${why}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`,
+    );
+  }
+  if (notProven.length > 0)
+    parts.push(`**Not proven**\n\n${bulletsOf(notProven)}`);
+  if (limited !== null) parts.push(limited);
+  return [...parts, marks].filter(Boolean).join("\n\n");
+}
+
+const bulletsOf = (lines: string[]) =>
+  lines.map((line) => `- ${line}`).join("\n");
