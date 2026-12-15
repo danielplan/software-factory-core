@@ -70,6 +70,11 @@ applied to today's main), then changed where the card says otherwise.
 
 ## Later
 
+- Suggestion for the factory core, in general terms: for the React web-app
+  kit, a list's rows that leave should slide out from the press and share
+  one acting hook between the row and its opened part; a bulk action over
+  items that each change shared state should run them in a loop, not
+  side by side.
 - Nothing in the page changes what the server's `handoff` route does when a
   thing's plan is missing; Hand off all never sends one.
 
