@@ -83,10 +83,12 @@ export async function settleOnBoard(
   return found;
 }
 
-// Looks at the board for these explorations (those with remembered cards
-// only, one reading for all) and settles each one whose cards are past
-// Backlog, then tells `settled` (the prototypes stop). A board that cannot
-// be read changes nothing; a hand-off under way is left to itself.
+// Looks at the board for these explorations (the open ones with remembered
+// cards only, one reading for all: a done exploration has nothing to settle,
+// and the board is read over the network) and settles each one whose cards
+// are past Backlog, then tells `settled` (the prototypes stop). A board
+// that cannot be read changes nothing; a hand-off under way is left to
+// itself.
 export async function settleExplorations(
   on: {
     store: () => KobbleStore;
@@ -100,6 +102,7 @@ export async function settleExplorations(
   const open = ids.filter(
     (id) =>
       !on.handingOff(id) &&
+      store.get("explorations", id)?.status === "exploring" &&
       (store.get("explorations", id)?.partCards?.length ?? 0) > 0,
   );
   if (open.length === 0) return;
