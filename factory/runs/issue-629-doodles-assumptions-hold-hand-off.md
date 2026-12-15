@@ -142,3 +142,5 @@ Covered by tests (all pass): `plan-card.test.ts`, `doodle-tools.test.ts`,
 - The Hand off button stays enabled on a plan with unconfirmed lines (it works
   as a turn for Doodle, as the card asked); a hint on the button could say
   "N ideas to go through". Not asked, left to the team.
+
+Knowledge base: lessons in docs/reference/lessons/doodles-plan-lines.md; decision 0094 and the two feature pages were written in the build.
