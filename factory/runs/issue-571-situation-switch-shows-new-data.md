@@ -42,3 +42,15 @@ Not seen in a browser: the frame remount is a `key` on the iframe, covered
 only by types, not by a DOM test (the dashboard tests have no DOM library).
 The feature check should pick a situation twice and see the prototype show the
 other data without a reload.
+
+## Refactor review
+
+Followed the change from the pick (`situation-route.ts`) through
+`ExplorationWorlds.switchTo` to the page's `situations.switches` and the frame
+keys. One finding, fixed: Doodle's `change_world` with a situation
+(`world-tools.ts`) also starts the world from a situation, but used `start`,
+so the board was not told; it now uses `switchTo` (test in `worlds.test.ts`).
+The world's reset route and a persona's start keep `start`: they are not a
+pick, and a polling prototype sees their new version. Nothing else to change:
+the context + `key` is the smallest way to remount a frame, and the three
+frames share `useFrameKey`.

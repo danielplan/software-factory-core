@@ -182,6 +182,11 @@ test("the kobold looks at the world, reads rows, changes them and starts again",
     assert.match(unknown ?? "", /There is no situation holidays/);
     assert.equal(again, "Give changes, or a situation to start again from.");
     assert.equal(factory.store.world("X-1")?.situation, "first-visit");
+    // Doodle's switch is a switch: the board loads its frames again too.
+    const shown = (await (
+      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
+    ).json()) as ExplorationPage;
+    assert.equal(shown.situations.switches, 1);
   } finally {
     factory.close();
   }

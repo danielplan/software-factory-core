@@ -104,24 +104,23 @@ export class ExplorationWorlds {
     const situation = this.situations.get(key);
     const now = this.options.now?.() ?? new Date();
     const before = this.options.store().world(id)?.version ?? 0;
-    return this.options
-      .store()
-      .saveWorld(id, {
-        ...startWorld(key, situation, now),
-        version: before + 1,
-      });
+    return this.options.store().saveWorld(id, {
+      ...startWorld(key, situation, now),
+      version: before + 1,
+    });
   }
 
-  // The team picked a situation: the world starts again from it, and every
-  // open prototype frame on the board is told to load its page again
-  // (`switches`), so it never depends on the prototype noticing a version.
+  // A situation is picked (by the team, or by Doodle): the world starts again
+  // from it, and every open prototype frame on the board is told to load its
+  // page again (`switches`), so it never depends on a prototype noticing a
+  // version.
   switchTo(id: string, key: string): World {
     const world = this.start(id, key);
     this.switched.set(id, this.switches(id) + 1);
     return world;
   }
 
-  // How many times the team switched this exploration's situation since the
+  // How many times a situation was switched in this exploration's situation since the
   // factory started: the board loads its frames again when it grows.
   switches(id: string): number {
     return this.switched.get(id) ?? 0;
