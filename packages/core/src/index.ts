@@ -118,6 +118,18 @@ export {
   type Templates,
 } from "./setup/factory-folder.ts";
 export * from "./setup/exports.ts";
+export { generalRoot, kobbleHome } from "./projects/home.ts";
+export {
+  addProject,
+  FETCHED_FOLDER,
+  listProjects,
+  PROJECT_COLORS,
+  projectFromLink,
+  projectsFile,
+  removeProject,
+  renameProject,
+  type Project,
+} from "./projects/projects.ts";
 export {
   productSchema,
   readProduct,
@@ -129,6 +141,7 @@ export {
   changeEnvText,
   checkChanges,
   checkGroups,
+  adoptGeneralSettings,
   groupView,
   moveFormerValues,
   readGroup,

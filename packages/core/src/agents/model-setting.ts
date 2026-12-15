@@ -4,8 +4,7 @@
 // is in its own group (builder-settings.ts). Each person's own (settings/,
 // not shared): which models one can use depends on one's Claude account.
 
-import { readSettings } from "../parts/addresses.ts";
-import type { SettingGroup } from "../settings/setting-groups.ts";
+import { readGroup, type SettingGroup } from "../settings/setting-groups.ts";
 import { PERSONAL_FILE } from "../settings/team-file.ts";
 import type { Claude, Effort, RunOptions } from "./claude.ts";
 
@@ -38,6 +37,7 @@ export const modelSettings: SettingGroup = {
     "Which model the factory's own Claude Code runs use, for each kind of work.",
   file: PERSONAL_FILE,
   usedBy: [],
+  general: true,
   fields: [
     {
       key: MODEL_KEY,
@@ -88,29 +88,27 @@ export const modelSettings: SettingGroup = {
 
 // The model for talking; none means the account's default.
 function talkingModel(root: string): string | undefined {
-  return readSettings(root, modelSettings.file)[MODEL_KEY]?.trim() || undefined;
+  return readGroup(modelSettings, root)[MODEL_KEY]?.trim() || undefined;
 }
 
 // The model that makes prototypes: Sonnet unless someone chose another.
 export function makerModel(root: string | null): string {
   if (!root) return MAKER_DEFAULT;
-  const value = readSettings(root, modelSettings.file)[MAKER_MODEL_KEY];
+  const value = readGroup(modelSettings, root)[MAKER_MODEL_KEY];
   return value?.trim() || MAKER_DEFAULT;
 }
 
 // How hard the maker thinks: medium unless someone chose another.
 export function makerEffort(root: string | null): Effort {
   if (!root) return MAKER_EFFORT_DEFAULT;
-  const value = readSettings(root, modelSettings.file)[
-    MAKER_EFFORT_KEY
-  ]?.trim();
+  const value = readGroup(modelSettings, root)[MAKER_EFFORT_KEY]?.trim();
   return EFFORTS.find((one) => one === value) ?? MAKER_EFFORT_DEFAULT;
 }
 
 // How hard the kobolds who talk think: high unless someone chose another.
 function talkingEffort(root: string | null): Effort {
   if (!root) return TALK_EFFORT_DEFAULT;
-  const value = readSettings(root, modelSettings.file)[TALK_EFFORT_KEY]?.trim();
+  const value = readGroup(modelSettings, root)[TALK_EFFORT_KEY]?.trim();
   return EFFORTS.find((one) => one === value) ?? TALK_EFFORT_DEFAULT;
 }
 
