@@ -18,7 +18,7 @@ known settings work as before. The reference page says so.
 - Dashboard: an amber notice above the page (`ProblemBox warning`) with
   words in en/it/de (`shell.unknownSettings`). A warning, not a problem:
   `problems` would stop a headless start.
-- Docs: `docs/reference/factory-folder.md`.
+- Docs: `docs/reference/factory-json.md`.
 - Tests: `company-situations.test.ts` (listing), `embedded-start.test.ts`
   (start says it, state has it, no problem, nothing said once removed).
 
