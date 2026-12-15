@@ -138,6 +138,14 @@ export const planCardSchema = z.strictObject({
 export type Estimate = z.infer<typeof estimateSchema>;
 export type PlanCard = z.infer<typeof planCardSchema>;
 export type PlanLine = z.infer<typeof lineSchema>;
+
+// Doodle's idea: a line the team neither agreed nor handed over with "you
+// decide". Any hand-off waits until there is none.
+export function isDoodlesIdea(
+  line: Pick<PlanLine, "agreed" | "handedOver">,
+): boolean {
+  return !line.agreed && !line.handedOver;
+}
 export type PlanPicture = z.infer<typeof pictureSchema>;
 export type PlanArea = (typeof PLAN_AREAS)[number];
 

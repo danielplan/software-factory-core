@@ -56,3 +56,14 @@ through the lines in a real conversation, and how the amber tag and count look
   pictures and remove their own" fails on main too (`X-7` instead of `X-6`).
 - `hand-off-check.test.ts` is flaky when run in one process with many other
   test files (passes alone).
+
+## Refactor
+
+Reviewed the diff against its callers (Doodle's `plan`, `ask` and `hand_off`
+tools, the page's plan lines and Plan button). One change: the rule "not
+agreed and not handed over" was written twice (server `card.ts`, page
+`doodles-ideas.ts`); it is now core's `isDoodlesIdea` (`kobble/plan.ts`),
+used by both, so the two cannot drift. The long header comment of `card.ts`
+was rewrapped. Nothing else worth changing: the hold sits at the two places
+Doodle can reach the summary and the hand-off, and the scripts' route is
+left alone on purpose (see Reach).

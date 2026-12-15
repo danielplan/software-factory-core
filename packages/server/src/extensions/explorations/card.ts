@@ -2,8 +2,8 @@
 // talks (its `plan` tool), one part of the plan
 // at a time (product, UI/UX, tech, testing), each line agreed by the team,
 // left to Doodle by them ("you decide", with why), or Doodle's own idea,
-// which holds back any hand-off until the team has answered it. What is still missing is its agenda: the kobold reads it with
-// the board every turn. The team agrees to a proposed line or questions any
+// which holds back any hand-off until the team has answered it. What is
+// still missing is its agenda: the kobold reads it with the board every turn. The team agrees to a proposed line or questions any
 // line on the page. At hand-off the card is the spec (cardSpec), as the
 // kobold wrote it.
 
@@ -15,6 +15,7 @@ import {
   type PlanArea,
   type PlanCard,
   type PlanLine,
+  isDoodlesIdea,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -181,9 +182,7 @@ export function lineWords(card: PlanCard, act: LineAct): string {
 // The lines Doodle thought of itself: not agreed by the team and not handed
 // over by them ("you decide"), in every part of the plan, testing too.
 export function doodlesIdeas(card: PlanCard | null): PlanLine[] {
-  return PLAN_AREAS.flatMap((area) => card?.[area] ?? []).filter(
-    (one) => !one.agreed && !one.handedOver,
-  );
+  return PLAN_AREAS.flatMap((area) => card?.[area] ?? []).filter(isDoodlesIdea);
 }
 
 // Why nothing is handed off yet, when Doodle's own ideas are still open;
