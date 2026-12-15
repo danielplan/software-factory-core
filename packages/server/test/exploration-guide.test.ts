@@ -58,6 +58,13 @@ test("Doodle's ways are sketches first, a prototype follows the pick or when the
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
+test("data-say is only for a real question to the team, never for the screen being drawn", () => {
+  const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
+  assert.match(coach, /A real question to the team/);
+  assert.match(coach, /The screen you draw is never one/);
+  assert.match(coach, /plain picture, even when they look like options/);
+});
+
 test("a new exploration's first answer opens with sketches stacked under each other, a prototype only after a pick or when asked", () => {
   const opening = OPENING.replace(/\s+/g, " ");
   assert.match(
@@ -194,9 +201,13 @@ test("Doodle hands off without a prototype, and asks once which one when several
     prototype,
     /With several variants and\s+none picked, ask once which one/,
   );
-  assert.match(coach, /They don't need to try a\s+prototype first/);
-  assert.doesNotMatch(coach, /only after they tried/i);
-  assert.doesNotMatch(coach, /never offer to hand off while several/i);
+  const handoff = guide("exploration-handoff.md");
+  assert.match(handoff, /They don't need to try a\s+prototype first/);
+  assert.doesNotMatch(coach + handoff, /only after they tried/i);
+  assert.doesNotMatch(
+    coach + handoff,
+    /never offer to hand off while several/i,
+  );
 });
 
 test("Doodle thinks the chosen way through against other data and situations, and asks about holes and tooling instead of filling them", () => {
@@ -223,7 +234,10 @@ test("Doodle thinks the chosen way through against other data and situations, an
   );
   assert.match(coach, /\*\*left to Doodle\*\* \(the team said so\)/);
   assert.match(coach, /A tooling choice without a named tool is not ready/);
-  assert.match(coach, /A hole still open: ask it in the chat first/);
+  assert.match(
+    guide("exploration-handoff.md").replace(/\s+/g, " "),
+    /A hole still open: ask it in the chat first/,
+  );
   assert.doesNotMatch(coach, /\*\*proposed\*\*/);
   assert.match(
     guide("exploration-prototype.md"),
@@ -341,9 +355,21 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
   assert.match(text, /\*\*Then propose\*\* the plan from the walk/);
 });
 
-test("Doodle draws what they'll get from the walk, and hands off only on their yes", () => {
+test("Doodle shows a few short lines of what they'll get and nothing else, and hands off only on their yes", () => {
   const text = journeys();
   assert.match(text, /ask tool, `ready`/);
-  assert.match(text, /`journeys` \(each step with what it needs\) and `settled`/);
+  assert.match(text, /at most four short lines/);
+  assert.match(text, /no journeys, needs, settled points or checks/);
+  assert.match(text, /they stay in the plan/);
+  assert.doesNotMatch(text, /`settled`|`checks`|`journeys`/);
   assert.match(text, /hand it off only on their yes/);
+});
+
+test("Doodle checks the summary against the latest decisions before showing it, and fixes a line that contradicts one", () => {
+  const text = journeys();
+  assert.match(
+    text,
+    /Before you show it, check each line against the latest decisions, in the chat and on the board/,
+  );
+  assert.match(text, /a line that contradicts one is fixed first/);
 });

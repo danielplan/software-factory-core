@@ -1,7 +1,8 @@
 // Doodle's board tools that sort out what is there rather than add to it
 // (served with the others, board-tools.ts): decide (record the team's
-// answer), remove, arrange (an arrow, a group, a point), and agree (the
-// prototype the team will build).
+// answer), pick_way (settle ways the team worked on past), remove, arrange
+// (an arrow, a group, a point), and agree (the prototype the team will
+// build).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -39,6 +40,18 @@ export const ARRANGE_TOOLS: BoardTool[] = [
         };
       return { act: "answer", id: String(id), ...answer };
     },
+  },
+  {
+    name: "pick_way",
+    description: [
+      "Settle ways the team never tapped Pick this way on, because they went on past them:",
+      "the way a prototype is built on, or the way they keep working in, is the pick.",
+      "The others are removed.",
+      'Say so in one line ("We\'re working in B, so I took B"); never ask them to tap it.',
+      "Not for a real open choice between ways: that stays theirs.",
+    ].join(" "),
+    input: { id: z.string().describe("The drawing of that way.") },
+    act: (a) => ({ act: "pick-way", id: String(a.id) }),
   },
   {
     name: "remove",
