@@ -91,3 +91,4 @@ one choice each, with the options considered and the reasons.
 - [0084: Sketches have no word limits, the ways are stacked prototypes, and there is no caption](0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)
 - [0085: Doodle finds the holes and asks, instead of filling them as Proposed](0085-doodle-finds-the-holes-and-asks.md)
 - [0086: One page per stage: Signals collects, Explorations shows open boards, Factory shows Planned](0086-one-page-per-stage.md)
+- [0087: Doodle explores with sketches first; prototypes come after a pick or when asked](0087-doodle-explores-with-sketches-first.md)
