@@ -98,6 +98,73 @@ of a read that keeps the row there for every product from the first look.
   Go (only its unit tests).
 - The full `verify` (the factory runs it).
 
+## Result of the feature check
+
+Checked by a second conversation that did not build it. Held up; no change
+was needed. Against the card's text (it names no prototype).
+
+What was built: every exploration has a made-up world; a product with none
+shows the State row at once with the general states, Doodle fills the world
+with `make_world` and `add_state`, and a state can carry a failing or slow
+flag that the starters' pretend backends act on.
+
+How to try it: open an exploration with a running prototype, tap Service
+failing or Slow load in the State row under the prototype; both prototypes
+follow within seconds. (To see a product with no world in the demo, take the
+`world` line out of `orders/product.json` in the demo project.)
+
+### Journeys
+
+1. **A person opens a prototype of a product that has its own world.** Steps:
+   Explorations, "The basket is empty…", wait for prototype B to start.
+   Happened: the row is called State and offers the product's own states (An
+   everyday evening, A first visit, Monday for a bakery); tapping each
+   restarts the frame and changes the world (`world.json` showed the chosen
+   situation). The demo's starter frame itself shows "No items yet" in every
+   state, because it asks `/api/items`, which this world has no table for
+   (nothing this card changed). No console errors.
+   ![a product with its own world](factory/runs/issue-580-x1-running.png)
+2. **A person opens a prototype of a product with no world** (the `world` line
+   taken out of the demo's orders product). Steps: Explorations, Board
+   gallery. Happened: the State row shows at once with "An everyday day,
+   Service failing, Slow load".
+   ![the State row of a product with no world](factory/runs/issue-580-x6-noworld.png)
+3. **A person taps Service failing, then Slow load, then back.** Steps: tap
+   each in the row. Happened: Service failing showed "The data could not be
+   loaded" with a "Try again" button after 1.6 seconds (`/api/items`
+   answered 503; the only console errors are those 503s, as meant); Slow load
+   showed "Loading…" for about 6 seconds, then the data; the everyday day
+   brought "No items yet" again within 3 seconds.
+4. **A person has two prototypes open and taps once.** Steps: Explorations,
+   the basket (A and B started), tap Service failing. Happened: both frames
+   showed the error screen within 4 seconds.
+5. **A person reloads in the middle.** Steps: reload the page while in
+   Service failing. Happened: the row still has Service failing chosen, the
+   world is still `service-failing` and both frames show the error screen.
+   ![after a reload, still failing](factory/runs/issue-580-reload-failing.png)
+6. **In reach, not in the card: the states of a product that has a world.**
+   Same as journey 1: the product's own states come first, nothing doubled,
+   only the row's label changed (Situation → State, also in Italian and
+   German). Compared with the card's wording and the diff, not with a picture
+   of main (the builder made none).
+
+Also run: `general-world`, `general-states`, `worlds`, `situation-switch`,
+`situation-view` tests: 25 of 25 passed.
+
+### Not checked
+
+- The Busy (200 items), Very long values and Old record states in the browser:
+  they exist only after Doodle makes the world, and the demo's Doodle cannot
+  call tools; the builder's screenshots above show them (written in as
+  `make_world` writes them), I only ran the tests behind them.
+- The phone app starter, a real Claude calling `make_world` and `add_state`.
+
+### Later
+
+- The console shows "a button cannot be a descendant of a button" (React
+  hydration) from Sprocket's dock on every page: `SprocketAsk` holds the
+  face's button; not in this card's diff.
+
 ## Noticed
 
 - Failing before this card, untouched by it: `no-company.test.ts` (a "driver"
