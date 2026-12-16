@@ -31,8 +31,8 @@
   enums or namespaces either
   ([card 561](../../../factory/runs/issue-561-update-page-and-server.md)).
 - **The "no company" test reads the example company's data too.** A made-up
-  line in the demo ("cash to the driver") failed it on a word it keeps out of
-  the core. Keep: after adding data to `examples/acme/`, run
+  line in the demo (a delivery line with one of its words) failed it on a
+  word it keeps out of the core. Keep: after adding data to `examples/acme/`, run
   `packages/core/test/no-company.test.ts` and
   `npm run check:records`; pick plain words ("courier"). A file in a copy's
   git-ignored `factory/scratch/` is read by it too, so remove a script you

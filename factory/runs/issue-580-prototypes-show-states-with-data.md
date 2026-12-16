@@ -167,8 +167,8 @@ Also run: `general-world`, `general-states`, `worlds`, `situation-switch`,
 
 ## Noticed
 
-- Failing before this card, untouched by it: `no-company.test.ts` (a "driver"
-  in `docs/reference/lessons/checking-the-core.md`), `kits.test.ts` ("the
+- Failing before this card, untouched by it: `no-company.test.ts` (a word
+  the test keeps out, in `docs/reference/lessons/checking-the-core.md`), `kits.test.ts` ("the
   example company's factory, with the core's kits": start command), the
   explorations test expecting X-6 as the next id, and the server borders
   check (`environment/` reaching extensions).
