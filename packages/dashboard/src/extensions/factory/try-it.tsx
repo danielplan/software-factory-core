@@ -122,10 +122,12 @@ function Steps({
     const next = { ...verdicts, [step.id]: verdict };
     setVerdicts(next);
     tryIt.touch();
-    // Every step works: the owner's word that it works, as "I tried it".
+    // Every step works: the owner's word that it works, as "I tried it" (a card
+    // with an answer; one with no feature check has none to change).
     if (
       panel.steps.every((one) => next[one.id] === "works") &&
-      panel.answer?.kind !== "ready"
+      panel.answer !== null &&
+      panel.answer.kind !== "ready"
     )
       post("/api/kobble/factory/tried", { number: panel.number }).then(
         () => {
