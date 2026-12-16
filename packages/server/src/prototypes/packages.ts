@@ -17,6 +17,8 @@ import { dirname, join } from "node:path";
 import { run } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import { cloneFolder } from "../copy-on-write.ts";
+
 const PACKAGES = "node_modules";
 
 // The clones still being made, by copy: whoever uses the copy waits for them.
@@ -85,13 +87,4 @@ async function packageFolders(copy: string): Promise<string[]> {
     .map((file) => dirname(file))
     .map((folder) => (folder === "." ? "" : folder));
   return [...new Set(folders)];
-}
-
-// Copy-on-write: `cp -c` on a Mac (APFS clonefile), `--reflink=always` on
-// Linux. Fails where the disk cannot, instead of a slow full copy.
-async function cloneFolder(from: string, to: string): Promise<void> {
-  if (process.platform === "darwin") await run("cp", ["-cR", from, to]);
-  else if (process.platform === "linux")
-    await run("cp", ["-R", "--reflink=always", from, to]);
-  else throw new Error("No copy-on-write copies here.");
 }

@@ -23,3 +23,35 @@ export async function runningIn(): Promise<string[]> {
     if (word.startsWith("/")) found.push(word);
   return found;
 }
+
+// A program that installs packages: its words say so (`npm ci`,
+// `node …/npm-cli.js install`, `pnpm add x`).
+const INSTALLER =
+  /(?:^|[\s/])(?:npm|npx|pnpm|yarn|bun)(?:-cli\.js)?\s+(?:-\S+\s+)*(?:ci|install|i|add|update|remove|uninstall|rebuild)(?:\s|$)/;
+
+// The folders where packages are being installed right now: where the
+// installing programs run. Where that cannot be told, everywhere ("/"), so
+// nothing is taken from any folder on a guess.
+export async function installingIn(): Promise<string[]> {
+  if (process.platform === "win32") return [];
+  const listed = await run("ps", ["-Ao", "pid=,command="]).catch(() => "");
+  const pids = listed
+    .split("\n")
+    .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
+    .filter((found) => found !== null && INSTALLER.test(found[2] ?? ""))
+    .map((found) => found?.[1] ?? "");
+  if (pids.length === 0) return [];
+  const cwd = await run("lsof", [
+    "-a",
+    "-d",
+    "cwd",
+    "-Fn",
+    "-p",
+    pids.join(","),
+  ]).catch(() => "");
+  const folders = cwd
+    .split("\n")
+    .filter((line) => line.startsWith("n/"))
+    .map((line) => line.slice(1));
+  return folders.length > 0 ? folders : ["/"];
+}
