@@ -23,11 +23,20 @@ state's colour (see [the design system](../design-system.md#pieces)).
 
 ## When something is not proven
 
-A card whose last review-ready note says something was not proven (a promise
-the feature check could not prove, or a line under `### Not proven` in the
-builder's description: `builder/not-proven.ts`) shows a yellow "Not proven"
-mark on its board card and the proof list in its panel (`proof-list.tsx`). It
-is not merged on green. **Merge** in the panel asks first and lists the lines
+A card whose last review-ready note says something was not seen (a promise
+the feature check did not prove, or the owner's word that no proof is needed:
+`builder/not-proven.ts`, read back in `builder/not-seen.ts`) shows a yellow
+chip on its board card that says how much ("1 of 10 not seen"), with one
+short line under the title saying what, in the product's words ("The Live
+tab with a real builder at work", and "and 2 more" when there are several).
+Its panel lists each, above the pull request (`not-seen.tsx`): what, why in a
+few words, and how to try it; what was proven is folded under it with its
+pictures (`proof-list.tsx`). Only the check's Proof decides: the builder's
+own doubts (its `### Not proven` list) are given to the check to settle, so
+one it proved is no mark; a card whose line has no feature check shows the
+builder's list instead, and a card already in Review follows the same rule
+from the proof kept on its note. It is not merged on green. **Merge** in the
+panel asks first and lists the lines
 ("Merge anyway" or Cancel); the server refuses a merge without `anyway` and
 answers with the lines (`merge-routes.ts`), so the page's ask is not the only
 guard. **Merge all** leaves such cards alone and says why. Sprocket's

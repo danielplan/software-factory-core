@@ -86,9 +86,13 @@ function NotSeenLine({
   const t = useTranslation().t;
   const more = seen.count - 1;
   return (
-    <span className="w-full text-xs leading-[1.4] break-words text-muted-foreground">
-      {seen.line}
-      {more > 0 && ` ${t("factory.card.notSeenMore", { count: more })}`}
+    <span className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
+      <span>{seen.line}</span>
+      {more > 0 && (
+        <span className="font-medium">
+          {t("factory.card.notSeenMore", { count: more })}
+        </span>
+      )}
     </span>
   );
 }
