@@ -87,3 +87,60 @@ links). One small change: the options type shared by `drawn` and `pictureDrawing
 `DrawingWork` type. No behaviour change; tests, tsc, eslint clean. Left as is: `shownDrawings`
 and `agreedDrawings` (two uses each, different callers), the render's own timeout (the browser
 command has none).
+
+## Check (feature check, round 1)
+
+How: in the running page, an exploration "X-7" (a made-up copy of the stage-line exploration, made in
+the copy's own demo project: a picked way, a drawing without a way, one set aside, one turned down,
+a plan card for the stage line) was handed off through Doodle in the chat (its only way; no direct
+route), which made card #902. Doodle is a live AI, so it rewrote part of the board on the way.
+The card's text, the kept pictures and the board were then looked at side by side.
+
+### Proof
+
+Not proven: promises 1, 4, 6 and 7.
+
+1. **Promise:** At hand-off every drawing that shows what was agreed goes with the card as a picture, with its title and its labels as text under it.
+   - **Did:** Picked Way A on the board, asked Doodle to hand it off; opened the card #902 text (`handoff.md`) and the two kept pictures.
+   - **Saw:** Two pictures were kept (`pictures/drawing-1-….png`, `drawing-2-….png`), each under its title with "Labels in the drawing: …" under it. But the picture of Way A is not the drawing: the board draws the current step "Build" as a green rounded chip, the done step grey, the next ones dashed (the drawing says so in its own words: "the current one is green"); the picture shows "Build" in black on white, no green, no round chips, no dashed borders, in another font. The drawing's colours, radius and font come from its `tokens` (`var(--primary)`, `var(--border)` …) and from the board's base look, which the picture's page does not have.
+     ![the board](factory/runs/issue-641-x7-after.png)
+     ![the kept picture of Way A](factory/runs/issue-641-picture-way-a.png)
+   - **Verdict:** Not proven: the picture of an agreed drawing loses the look that was agreed (the very thing the card is about).
+2. **Promise:** Drawings of ways that were not picked stay out.
+   - **Did:** The same hand-off: a drawing set aside and one turned down ("no") on the board; picking Way A removed the other ways (the board does that).
+   - **Saw:** Neither the set-aside nor the turned-down drawing is on the card, in words or as a picture; only the diagram, the drawing without a way and Way A are.
+   - **Verdict:** Proven: for what the board allows (a way not picked is removed by the pick; Doodle refuses to hand off before one is).
+3. **Promise:** The card names its exploration and where to read it.
+   - **Did:** Opened card #902 in the Factory page, scrolled to its end.
+   - **Saw:** "Explored in X-7: read `factory/kobble/explorations/X-7/` (conversation.md, board.json, pictures/) when the card leaves something open."
+     ![the card](factory/runs/issue-641-card-bottom.png)
+   - **Verdict:** Proven.
+4. **Promise:** The card's page on GitHub shows the picture.
+   - **Did:** The copy's board is the local one, so `pictureLink` is not set; looked at the card in Kobble's Factory page instead.
+   - **Saw:** The card text has the path `factory/kobble/explorations/X-7/pictures/…png` as the image; Kobble's own card view draws nothing for it (an empty gap under the drawing's title, and the Mermaid diagram as code). The GitHub link itself (`blob/HEAD/<path>?raw=true`) cannot be opened here.
+   - **Verdict:** Not proven: needs a GitHub board with the exploration's folder on the default branch; the owner tries it on a real hand-off.
+5. **Promise:** The hand-off explains each named part of a screen in one line.
+   - **Did:** Read the card made by the hand-off.
+   - **Saw:** "The stage line sits at the top of the Live tab as a row of chips", "The chips: one per step of the card, in order, each with the step's name", one line each for a done, the current and a coming step, and the tabs.
+   - **Verdict:** Proven: with a live AI writing it, once; it is the explorer's wording, not code.
+6. **Promise:** The builder looks in the exploration first and builds what it settles without asking; asks once, with a suggested answer, when it does not.
+   - **Saw:** This is the builder's behaviour from `implement/unclear.md` and `factory/first-look.md`; the copy's installed skills do not have the change yet, and no setup in the running product shows a builder following it.
+   - **Verdict:** Not proven: only a later run of a builder with the new skills shows it.
+7. **Promise:** The check compares with the drawings, and a part that is there but empty is not proven.
+   - **Saw:** Wording in `check-feature/drawings.md` and `proof.md`, not in the product. This check was made with the installed (old) copy of the skill.
+   - **Verdict:** Not proven: only a later check with the new skill shows it.
+
+### Change list
+
+1. **The picture of a drawing must look as the board draws it** (promise 1; blocks done).
+   - Where: `packages/server/src/extensions/explorations/drawing-pictures.ts` (`page()`), and the board's document in `packages/dashboard/src/extensions/explorations/board/drawing-frame.ts` (`frameDocument`: the base tokens `--bg --text --accent --line --radius --font`, the drawing's own `tokens`, the base style).
+   - What: `drawn()` renders `page(html)` with no tokens and no base style, and drops `thing.drawing.tokens`. Give the picture the same document the board shows: one shared function (the dashboard and the server must not each keep a copy of the tokens and the base style; put it where both may import, the core's published API, and let the dashboard use it too), called with the drawing's tokens and `clickable` false. Put the drawing's tokens into the picture's file name hash too, or a picture kept by an earlier hand-off hides a changed look.
+   - Evidence: steps above; `issue-641-picture-way-a.png` (black "Build", no chips) against the board's Way A (green rounded "Build", dashed next steps) in `issue-641-x7-after.png`. A drawing that uses only the base tokens (like X-6's basket drawing, `var(--line)`, `var(--accent)`) loses them the same way.
+   - Test: a drawing with a token (`--primary:#2f6b3f`) and a `var(--primary)` fill, drawn by the real browser command: a pixel of the picture is green.
+2. Small, with it: the card shows "title, labels", but the plan says "its title and one line on what it shows". Either the explorer's line under the title (a field the drawing already has for it: `caption`, now unused) or say in the run file that the title is that line.
+
+### Noticed
+
+- Kobble's own card panel shows no picture for an image in a card's text (an empty gap), and shows a Mermaid diagram as code. Only the GitHub page shows them. Not from this card.
+- Promises 6 and 7 are wording in skills: no later round of this check can prove them in the running product either. The owner decides whether they count as proven by reading the skill text (as the unit tests do).
+- Console on every page: React "<button> cannot be a descendant of <button>" from Sprocket's closed dock (`SprocketAsk` and its `Face`), before this card.
