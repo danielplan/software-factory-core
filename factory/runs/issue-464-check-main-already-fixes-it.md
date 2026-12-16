@@ -142,3 +142,10 @@ Nothing.
 
 - A low-numbered card (like #464, taken when main was at #650) always gets the agent look, since every pull request above its number counts (the newest 30 are listed); the look's cost is by the card's age, not by how related the newer pull requests are. The card knows no creation date, as the builder noted.
 - Hydration errors on every page: a button inside a button in Sprocket's closed bar (not this card's code).
+
+## Learnings
+
+Written to `docs/reference/lessons/a-new-step-in-the-build-line.md` (what a new step touches,
+the 300-line limit of `build-line.ts`, a stop that must not repeat, "made after the card" by
+number, `blocked` against `nothing-to-change`); listed in the lessons index. The size traps
+were already in `size-limits.md`. Nothing here is a suggestion for a kit.
