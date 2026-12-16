@@ -238,3 +238,12 @@ Not proven: promise 5.
 - Kobble's own card panel draws no image and shows Mermaid as code (before this card).
 - Console, every page: React "<button> cannot be a descendant of <button>" from Sprocket's dock (before this card).
 - The demo copy's explorations X-7 and X-8 and cards #902, #903 are made-up check data in the copy's own demo project, not in the repository.
+
+## Knowledge base (record learnings)
+
+- New lessons page `docs/reference/lessons/agreed-reaches-the-builder.md` (listed in the lessons index): the
+  picture is made in the board's own document, check it side by side with the board, a short drawing's
+  picture is tall, skill wording is proven only as far as it leads a reader, what the code host shows is not
+  Kobble's, a general fallback names its case.
+- New row in the features index for `agreed-reaches-builder.md` (the page itself was written with the build).
+- Nothing for the design guide, the decisions or a kit; no lesson marked for the core (this is the core).
