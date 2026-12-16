@@ -1,6 +1,303 @@
 {
   "releases": [
     {
+      "version": "0.15.40",
+      "date": "2026-12-16",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Explorations open up technical ways too.",
+            "text": "When the how changes the result, such as quality, cost or what is hard to undo, Doodle now draws technical ways next to the ones you see. A plain screen change gets none."
+          },
+          {
+            "kind": "Changed",
+            "title": "The hand-off summary is short.",
+            "text": "The \"What you'll get\" card shows only two to four short lines and the Hand off and Change something buttons. The details stay in the plan."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Only real questions in a sketch can be clicked.",
+            "text": "A sketch no longer looks pressable when it is only a picture, and the check icon no longer covers the label."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle thinks first and asks last.",
+            "text": "When the team keeps working past ways still waiting for a pick, Doodle takes the way you are working in and says so in one line. It no longer goes silent."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle's own ideas wait for your yes.",
+            "text": "Nothing is handed off while a line of the plan is only Doodle's idea. You confirm it, or tell Doodle to decide."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The situation switch on a prototype only offers what works.",
+            "text": "A situation button now appears only when the page can show it, so no button does nothing."
+          },
+          {
+            "kind": "Changed",
+            "title": "The feature check proves every promise.",
+            "text": "It lists each promise of the card and proves them one by one in the running product, with a before and after picture. If one is not proven, the check says which."
+          },
+          {
+            "kind": "New",
+            "title": "The feature check can sign in and use the real AI.",
+            "text": "A product can give the check a made-up login and a way to bring its real AI into a situation made for the feature. It can also make up what surrounds the change, and says so in the proof."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The not-proven mark is right.",
+            "text": "It now says what was not proven."
+          },
+          {
+            "kind": "New",
+            "title": "Signals are grouped in topics.",
+            "text": "The Signals page shows signals in folding topic groups, each with a short description. Sieve files every new quote into a signal and a topic."
+          },
+          {
+            "kind": "Changed",
+            "title": "A building card shows its step.",
+            "text": "The chip on a card being built names the step it is on and how long it has been there."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Factory page redraws only what changed.",
+            "text": "The board stays on screen while it is read again, and only the cards that changed are redrawn. If a read fails, you see the last board and a quiet note."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle's question stands alone.",
+            "text": "Nothing Doodle writes after its question is shown, and the \"Asked you a quick question\" line is gone from the chat. Technical ideas are taken seriously."
+          },
+          {
+            "kind": "Changed",
+            "title": "What was agreed in an exploration reaches the builder.",
+            "text": "The builder gets what the team settled, and gaps in it are asked about before building."
+          },
+          {
+            "kind": "Changed",
+            "title": "A card already fixed on main is not built again.",
+            "text": "A new step checks whether main already fixes the card. If it does, the card goes back to the team and nothing is built."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshots in pull requests keep loading.",
+            "text": "Links to the factory's pictures and files now keep opening after the branch is deleted."
+          },
+          {
+            "kind": "New",
+            "title": "A card in Review says what to do next.",
+            "text": "It shows one answer, such as Ready to merge or Try this first, with one main button. What was proven and what was not seen are folded below."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card moves to Building by itself.",
+            "text": "On a board without events, the card, its chip and its stage line now follow the builder without reading the board again."
+          },
+          {
+            "kind": "New",
+            "title": "A card's text shows pictures and diagrams.",
+            "text": "The card view in Kobble shows the pictures in \"What it asks for\" and the plan, and draws Mermaid diagrams."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Le esplorazioni aprono anche strade tecniche.",
+            "text": "Quando il come cambia il risultato, ad esempio qualità, costo o ciò che è difficile da annullare, Doodle disegna strade tecniche accanto a quelle che si vedono. Una semplice modifica di schermata non ne ha."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il riepilogo della consegna è breve.",
+            "text": "La scheda \"Cosa riceverai\" mostra solo due-quattro righe brevi e i pulsanti per consegnare e per cambiare qualcosa. I dettagli restano nel piano."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Negli schizzi si possono cliccare solo le domande vere.",
+            "text": "Uno schizzo non sembra più cliccabile quando è solo un'immagine, e l'icona di spunta non copre più l'etichetta."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle ragiona prima e chiede per ultimo.",
+            "text": "Quando il team continua a lavorare oltre strade ancora in attesa di scelta, Doodle prende quella su cui state lavorando e lo dice in una riga. Non resta più in silenzio."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le idee di Doodle aspettano il vostro sì.",
+            "text": "Non si consegna nulla finché una riga del piano è solo un'idea di Doodle. La confermate voi, oppure dite a Doodle di decidere."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il cambio di situazione su un prototipo offre solo ciò che funziona.",
+            "text": "Un pulsante di situazione compare solo se la pagina può mostrarla, quindi nessun pulsante resta senza effetto."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il controllo della funzione prova ogni promessa.",
+            "text": "Elenca ogni promessa della scheda e le prova una per una nel prodotto in funzione, con un'immagine prima e dopo. Se una non è provata, dice quale."
+          },
+          {
+            "kind": "New",
+            "title": "Il controllo della funzione può accedere e usare la vera IA.",
+            "text": "Un prodotto può dare al controllo un accesso inventato e un modo per portare la sua vera IA in una situazione pensata per la funzione. Può anche inventare ciò che circonda la modifica, e lo dichiara nella prova."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il segno di \"non provato\" è corretto.",
+            "text": "Ora dice che cosa non è stato provato."
+          },
+          {
+            "kind": "New",
+            "title": "I segnali sono raggruppati per argomento.",
+            "text": "La pagina Segnali mostra i segnali in gruppi di argomento che si aprono e si chiudono, ciascuno con una breve descrizione. Sieve archivia ogni nuova citazione in un segnale e in un argomento."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scheda in costruzione mostra il suo passo.",
+            "text": "L'etichetta sulla scheda in costruzione indica il passo in cui si trova e da quanto tempo."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pagina Factory ridisegna solo ciò che è cambiato.",
+            "text": "La bacheca resta visibile mentre viene letta di nuovo, e solo le schede cambiate vengono ridisegnate. Se una lettura fallisce, vedete l'ultima bacheca e una nota discreta."
+          },
+          {
+            "kind": "Changed",
+            "title": "La domanda di Doodle sta da sola.",
+            "text": "Ciò che Doodle scrive dopo la domanda non viene mostrato, e la riga \"Ti ha fatto una domanda veloce\" non compare più nella chat. Le idee tecniche sono prese sul serio."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ciò che è stato concordato in un'esplorazione arriva al costruttore.",
+            "text": "Il costruttore riceve ciò che il team ha deciso, e le lacune vengono chieste prima di costruire."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scheda già risolta su main non viene costruita di nuovo.",
+            "text": "Un nuovo passo controlla se main risolve già la scheda. Se sì, la scheda torna al team e non si costruisce nulla."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli screenshot nelle pull request continuano a caricarsi.",
+            "text": "I link alle immagini e ai file della factory continuano ad aprirsi anche dopo che il ramo è stato eliminato."
+          },
+          {
+            "kind": "New",
+            "title": "Una scheda in Review dice cosa fare dopo.",
+            "text": "Mostra una sola risposta, come \"Pronta da unire\" o \"Prova prima questo\", con un solo pulsante principale. Ciò che è stato provato e ciò che non è stato visto sono ripiegati sotto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda passa da sola a Building.",
+            "text": "Su una bacheca senza eventi, la scheda, la sua etichetta e la riga del passo ora seguono il costruttore senza rileggere la bacheca."
+          },
+          {
+            "kind": "New",
+            "title": "Il testo di una scheda mostra immagini e diagrammi.",
+            "text": "La vista della scheda in Kobble mostra le immagini in \"Cosa chiede\" e nel piano, e disegna i diagrammi Mermaid."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Erkundungen öffnen auch technische Wege.",
+            "text": "Wenn das Wie das Ergebnis verändert, etwa Qualität, Kosten oder was sich schwer rückgängig machen lässt, zeichnet Doodle technische Wege neben die sichtbaren. Eine einfache Änderung an einem Bildschirm bekommt keine."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Übergabe-Zusammenfassung ist kurz.",
+            "text": "Die Karte \"Was du bekommst\" zeigt nur zwei bis vier kurze Zeilen und die Knöpfe zum Übergeben und zum Ändern. Die Einzelheiten bleiben im Plan."
+          },
+          {
+            "kind": "Fixed",
+            "title": "In Skizzen lassen sich nur echte Fragen anklicken.",
+            "text": "Eine Skizze sieht nicht mehr klickbar aus, wenn sie nur ein Bild ist, und das Häkchen verdeckt die Beschriftung nicht mehr."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle denkt zuerst und fragt zuletzt.",
+            "text": "Arbeitet das Team an Wegen vorbei, die noch auf eine Wahl warten, nimmt Doodle den Weg, in dem ihr arbeitet, und sagt das in einer Zeile. Doodle schweigt nicht mehr."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodles eigene Ideen warten auf euer Ja.",
+            "text": "Es wird nichts übergeben, solange eine Zeile des Plans nur Doodles Idee ist. Ihr bestätigt sie oder sagt Doodle, dass es entscheiden soll."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Situationswechsel an einem Prototyp bietet nur an, was funktioniert.",
+            "text": "Ein Situationsknopf erscheint nur, wenn die Seite die Situation zeigen kann, sodass kein Knopf ins Leere läuft."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Funktionsprüfung belegt jedes Versprechen.",
+            "text": "Sie listet jedes Versprechen der Karte auf und belegt sie eines nach dem anderen im laufenden Produkt, mit einem Bild davor und danach. Ist eines nicht belegt, sagt die Prüfung welches."
+          },
+          {
+            "kind": "New",
+            "title": "Die Funktionsprüfung kann sich anmelden und die echte KI nutzen.",
+            "text": "Ein Produkt kann der Prüfung eine ausgedachte Anmeldung geben und einen Weg, seine echte KI in eine Situation für die Funktion zu bringen. Sie kann auch erfinden, was die Änderung umgibt, und sagt das im Beleg."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Das Zeichen für \"nicht belegt\" stimmt.",
+            "text": "Es sagt jetzt, was nicht belegt wurde."
+          },
+          {
+            "kind": "New",
+            "title": "Signale sind nach Themen gruppiert.",
+            "text": "Die Seite Signale zeigt Signale in aufklappbaren Themengruppen, jeweils mit einer kurzen Beschreibung. Sieve ordnet jedes neue Zitat einem Signal und einem Thema zu."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Karte im Bau zeigt ihren Schritt.",
+            "text": "Das Etikett auf einer Karte im Bau nennt den Schritt, in dem sie ist, und wie lange schon."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Factory-Seite zeichnet nur neu, was sich geändert hat.",
+            "text": "Das Board bleibt sichtbar, während es neu gelesen wird, und nur geänderte Karten werden neu gezeichnet. Schlägt ein Lesen fehl, seht ihr das letzte Board und einen leisen Hinweis."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodles Frage steht allein.",
+            "text": "Was Doodle nach der Frage schreibt, wird nicht gezeigt, und die Zeile \"Hat dir eine kurze Frage gestellt\" erscheint nicht mehr im Chat. Technische Ideen werden ernst genommen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Was in einer Erkundung vereinbart wurde, erreicht den Bauer.",
+            "text": "Der Bauer bekommt, was das Team festgelegt hat, und Lücken werden vor dem Bauen erfragt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine auf main schon behobene Karte wird nicht noch einmal gebaut.",
+            "text": "Ein neuer Schritt prüft, ob main die Karte schon behebt. Wenn ja, geht die Karte zurück ans Team und es wird nichts gebaut."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Screenshots in Pull Requests laden weiter.",
+            "text": "Links zu den Bildern und Dateien der Factory öffnen sich auch dann noch, wenn der Branch gelöscht wurde."
+          },
+          {
+            "kind": "New",
+            "title": "Eine Karte in Review sagt, was als Nächstes zu tun ist.",
+            "text": "Sie zeigt eine einzige Antwort, etwa \"Bereit zum Zusammenführen\" oder \"Probiere zuerst dies\", mit einem Hauptknopf. Was belegt wurde und was nicht gesehen wurde, ist darunter eingeklappt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte wechselt von selbst zu Building.",
+            "text": "Auf einem Board ohne Ereignisse folgen die Karte, ihr Etikett und die Schrittzeile jetzt dem Bauer, ohne dass das Board neu gelesen werden muss."
+          },
+          {
+            "kind": "New",
+            "title": "Der Text einer Karte zeigt Bilder und Diagramme.",
+            "text": "Die Kartenansicht in Kobble zeigt die Bilder in \"Was sie verlangt\" und im Plan und zeichnet Mermaid-Diagramme."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.39",
       "date": "2026-12-15",
       "notes": {
