@@ -37,7 +37,9 @@ answer is never proof of what a person sees: the proof is the screen.
 3. **Open the product.** The factory has started your copy's products
    with a screen before your step, on your copy's own ports, and stops
    them after it: your prompt lists their addresses. Never start them
-   yourself: nothing you start outlives its command.
+   yourself: nothing you start outlives its command. A stand-in you make
+   for a promise ([mocks.md](mocks.md)) is yours to start and to
+   stop again before your turn ends.
    Work with your browser's tools (`browser_navigate`, `browser_click`,
    `browser_type`, `browser_console_messages`, `browser_network_requests`).
    Without a started product, or when a browser tool fails (it cannot open
@@ -48,8 +50,10 @@ answer is never proof of what a person sees: the proof is the screen.
    behaviour in "What to change", each state the plan names (empty, error,
    first visit …) and each edge case. Nothing in the card goes unlisted.
    Then check that the setup can show each one (data that can change, a page
-   that reads it): when it cannot, make a setup that can, or the promise
-   will end "Not proven".
+   that reads it): when it cannot, make a setup that can, **mocking what
+   surrounds the change where the real thing is hard to set up**
+   ([mocks.md](mocks.md)), or the promise will end "Not proven". What the
+   card itself changes is never mocked.
 5. **Write 3 to 6 journeys before you try anything**, each "a person
    wants to …", from the card and its promises: the main path, wrong or empty input,
    cancel and back, a reload in the middle, and the screens around it.
@@ -72,8 +76,10 @@ answer is never proof of what a person sees: the proof is the screen.
 
 8. **What needs a key or an account your copy lacks** (an AI service, the
    code host, a signed-in account): click it through against the
-   **stand-ins** your prompt names (journeys.md); with none, the check is
-   limited ([limited.md](limited.md)).
+   **stand-ins** your prompt names (journeys.md), or against a mock of your
+   own where that is easier ([mocks.md](mocks.md)); with neither, the check
+   is limited ([limited.md](limited.md)). Real keys and accounts are never
+   looked for.
 
 ## What you decide
 
@@ -86,8 +92,11 @@ In short:
   checking", `STATUS: done`.
 - **Changes you cannot make in a few lines**, or a promise not proven because
   the build is wrong: a change list, `STATUS: back`.
-- **A promise not proven that no setup can show**, or a flow you could not
-  click through: `STATUS: blocked`. A promise not proven is never `done`.
+- **A promise not proven that no setup can show** (a mock too), or a flow you
+  could not click through: `STATUS: blocked`. A promise not proven is never
+  `done`, except the ones the owner said need no proof ([owner.md](owner.md)): read what they wrote on the card since your last stop.
+- **Only the formatting of your Proof is wrong**: the factory tells you what,
+  in this conversation. Fix the text, check nothing again, `STATUS: done`.
 - **A limited check** ([limited.md](limited.md)): `STATUS: done`; the card
   waits in Review.
 - **The card itself is unclear**: `STATUS: blocked`.

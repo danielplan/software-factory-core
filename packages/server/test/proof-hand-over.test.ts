@@ -143,10 +143,14 @@ const NO_VERDICTS =
 const FIXED =
   "# A greeting\n\n## Result\n\n### Proof\n\n1. The page greets.\n   - **Verdict:** Proven, seen.\n";
 
+const sessions: string[] = [];
+
 // A pretend check that writes `first` as its Result, and `then` when it is
 // asked to fix the Proof's text.
 function checkWriting(first: string, then: string) {
   return pretendClaude((options) => {
+    if (/Check the feature|Fix the Proof's text/.test(options.prompt))
+      sessions.push(options.session?.id ?? "");
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     const runs = join(options.cwd, "factory", "runs");
     mkdirSync(runs, { recursive: true });
@@ -157,6 +161,7 @@ function checkWriting(first: string, then: string) {
 }
 
 test("a Proof the factory cannot read goes back to the checker once, in its conversation, and the card goes on when it is fixed", async () => {
+  sessions.length = 0;
   const { copy } = await project();
   const kept = aCard();
   const { claude, prompts } = checkWriting(NO_VERDICTS, FIXED);
@@ -170,6 +175,15 @@ test("a Proof the factory cannot read goes back to the checker once, in its conv
   assert.equal(asked.length, 1);
   assert.match(asked[0] ?? "", /Verdict/);
   assert.match(asked[0] ?? "", /do not check the feature again/i);
+  // The check is told to read the owner's words since its last stop.
+  const check = prompts.find((p) => p.includes("Check the feature")) ?? "";
+  assert.match(
+    check,
+    /what the owner wrote on the card since you last stopped/,
+  );
+  // It is told in the checker's own conversation.
+  assert.equal(sessions.length, 2);
+  assert.equal(sessions[1], sessions[0]);
   assert.equal(kept.get(2)?.stage, "review");
 });
 

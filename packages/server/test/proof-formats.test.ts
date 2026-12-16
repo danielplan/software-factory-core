@@ -173,3 +173,27 @@ test("a Proof waived for all promises needs no Proof, and Review says the owner 
   assert.match(lines[0] ?? "", /^The owner said no proof is needed: /);
   assert.match(lines[0] ?? "", /no need for a proof in this case/);
 });
+
+test("a promise proven with a mock shows the mock's name beside its verdict", () => {
+  const proof = proofFor(
+    copyWith(`### Proof
+
+1. **Promise:** The line shows the count of merged changes.
+   - **Did:** Opened Settings with the count changed in the browser's answer.
+   - **Mocked:** the answer's count (7), changed in the browser; the line is the card's own.
+   - **Saw:** "7 changes merged".
+   - **Verdict:** Proven: the line shows the count.
+2. **Promise:** It greets.
+   - **Verdict:** Proven.
+`),
+    7,
+  );
+  assert.deepEqual(
+    proof?.promises.map((one) => one.why),
+    [
+      "the line shows the count. Mocked: the answer's count (7), changed in the browser; the line is the card's own.",
+      "",
+    ],
+  );
+  assert.equal(proof.promises[0]?.verdict, "proven");
+});

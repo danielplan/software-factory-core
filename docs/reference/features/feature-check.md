@@ -89,6 +89,8 @@ adds those settings only when it starts the product for the check
 `withCopyProducts`); the owner's app and the builder's own runs never get
 them. The check's prompt lists the stand-ins that run, and the Result says
 the answers were stand-ins. The kits' lessons say how a product makes one.
+Where they do not reach, the check may mock what surrounds the change
+([proof](feature-check-proof.md)).
 
 ## When the products do not start
 

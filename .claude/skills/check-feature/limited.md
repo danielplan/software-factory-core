@@ -6,7 +6,9 @@ account or a live AI service and your copy has no stand-in for it.
 The product declares its stand-ins (`standIns` in its `product.json`) and your
 prompt lists those that run. The plan may have said "Feature check limited"
 already; check it against the stand-ins you were given, since a product that
-has one is not limited. Then:
+has one is not limited. Try a mock of your own too ([mocks.md](mocks.md)): a
+flow you can show with a made-up stand-in for the service is proven, not
+limited. Only what no stand-in and no mock can show is limited. Then:
 
 - Do everything else you can: the pages that can be reached without it,
   the product's tests for the rest, a screenshot of each reachable state.

@@ -24,11 +24,13 @@ a situation twice shows different data each time"), not in what the code does.
 
 Look at what each promise needs on screen: data that can change, a state that
 can be reached, a page that reads it. When the running setup cannot show it
-(a prototype that never reads the data, a state no screen reaches), make one
-that can: through the product's own screens and buttons first, made-up data
-where the real data lacks it, a demo page that reads the data for the check.
-When no setup can, the promise is Not proven (below). Never swap it for an
-easier one.
+(a prototype that never reads the data, a state no screen reaches, something
+that needs a release, a remote or a certain time), make one that can: through
+the product's own screens and buttons first, made-up data where the real data
+lacks it, a demo page that reads the data for the check, and, where the real
+thing is hard to set up, **a mock of what surrounds the change**
+([mocks.md](mocks.md)). When no setup can,
+the promise is Not proven (below). Never swap it for an easier one.
 
 ## 3. A proof block for each promise
 
@@ -39,6 +41,7 @@ It works as intended: all 3 promises proven.
 
 1. **Promise:** Picking a situation twice shows different data each time.
    - **Did:** Opened Home, picked "Late shift", then "Night", in the running page.
+   - **Mocked:** (only when you made a stand-in, [mocks.md](mocks.md)) what, and how it differs from the real thing.
    - **Saw:** The list changed from 4 rows (Ana, Bo …) to 2 (Ci, Dev).
      ![Late shift](factory/runs/issue-<card>-late-shift.png)
      ![Night](factory/runs/issue-<card>-night.png)
@@ -51,8 +54,16 @@ It works as intended: all 3 promises proven.
   screen. When something changes, a screenshot **before and after**, and they
   must really differ (look at both with Read; a different highlighted chip
   with the same data is not a change in the data).
+- **Mocked:** only when you made a stand-in for what surrounds the change.
 - **Verdict:** begins with **Proven** or **Not proven**, then why in a line.
   Anything else counts as Not proven.
+
+Write the Proof as the example shows: a numbered list, one item for each
+promise, each with a `- **Verdict:**` line, and no heading between the items.
+The factory reads the label **Promise:** and, without it, a numbered item with
+a Verdict. When it cannot read the Proof, it tells you what is wrong in your
+conversation: fix only the text (keep your findings and verdicts, check
+nothing again) and end `STATUS: done`.
 
 Each promise gets its block, in the order of the list. Screenshots are taken
 with the browser into the run's folder, as the rest of the check
@@ -76,15 +87,18 @@ Proof, never a line under "Not checked", and the card does not end `done`.
   a change list with the promise and the evidence, `STATUS: back`.
 - **Not proven because nothing could show it** (no setup can, a browser tool
   fails, the product will not start): `STATUS: blocked`, saying what would
-  make it provable. The owner decides.
+  make it provable. The owner decides. First try a mock of its surroundings
+  ([mocks.md](mocks.md)); the owner's word ([owner.md](owner.md)) lets it go on.
 - **A limited check** ([limited.md](limited.md)) is the one case where a
   promise Not proven goes with `done`: the promises behind an account or a
   live service the copy lacks, each with how the owner tries it.
 
-The factory reads the Proof: a card whose Result has no Proof, whose Proof has
+The factory reads the Proof: a card whose Result has no Proof (nothing under
+`### Proof` at all, and no word from the owner), whose Proof has
 a promise Not proven, or whose Result lists anything under "Not checked" or
 "Not proven", does not move on as `done` (a limited check is excused all but
-the missing Proof), and in Review such a card
+the missing Proof, and a Result with "Proof waived by the owner" is excused
+all of it), and in Review such a card
 shows a yellow mark with the list; Merge, Merge all and Sprocket's Merge ask
 first. The builder's own doubts ("not tested", "not opened in a browser") go
 under a `### Not proven` heading in the pull request's description and show

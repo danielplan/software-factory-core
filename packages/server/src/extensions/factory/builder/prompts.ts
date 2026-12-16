@@ -106,9 +106,11 @@ ${answer("done", "blocked")}`;
 // Where the step stands: in the builder's conversation, or in its own.
 function whose(own: { own: boolean; again: boolean }): string {
   if (!own.own) return "in the same conversation as the card's earlier steps.";
+  const owner =
+    " Read what the owner wrote on the card since you last stopped: it may say a proof is not needed (the `check-feature` skill, proof.md).";
   if (own.again)
-    return "and the builder has worked on what you sent back. Check that each change you asked for is made, then the feature once more as a whole.";
-  return "in a conversation of your own: you did not build this. Read the card, the run file and the branch's changes (`git diff` against the base branch) before you try it.";
+    return `and the builder has worked on what you sent back. Check that each change you asked for is made, then the feature once more as a whole.${owner}`;
+  return `in a conversation of your own: you did not build this. Read the card, the run file and the branch's changes (\`git diff\` against the base branch) before you try it.${owner}`;
 }
 
 // The newest main clashes with the card's branch: settled first.

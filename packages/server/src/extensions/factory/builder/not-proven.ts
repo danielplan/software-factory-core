@@ -25,6 +25,7 @@ const PROOF = /^#{2,4}\s+Proof\s*$/im;
 const NOTHING = /^(?:none|nothing|n\/a)\.?$/i;
 const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
 const PROMISE = /\*\*Promise:?\*?\*?:?\s*/i;
+const MOCKED = /\*\*Mocked:?\*?\*?:?\s*/i;
 const VERDICT = /\*\*Verdict:?\*?\*?/i;
 const WAIVED = /^#{2,4}\s+Proof waived by the owner\s*$/im;
 // An item of a numbered list at the start of a line, and a bullet under it.
@@ -98,7 +99,13 @@ function promiseOf(
     .replace(/[*_]/g, "")
     .trim();
   const proven = /^proven\b/i.test(said);
-  const why = said.replace(/^(?:not proven|proven)\b[\s:.,—–-]*/i, "").trim();
+  const verdictWhy = said
+    .replace(/^(?:not proven|proven)\b[\s:.,—–-]*/i, "")
+    .trim();
+  // What the check made up around the change, named beside the verdict.
+  const mockLine = lines.find((line) => MOCKED.test(line));
+  const mock = mockLine?.replace(/^.*?\*\*Mocked:?\*?\*?:?\s*/i, "").trim();
+  const why = mock ? `${verdictWhy} Mocked: ${mock.trim()}`.trim() : verdictWhy;
   const screenshots = [...block.matchAll(PICTURE)].flatMap((found) => {
     const [, name = "", file] = found;
     if (file === undefined) return [];

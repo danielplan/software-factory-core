@@ -59,3 +59,17 @@
   already carries it with the card), and a Board gallery card for it: the
   gallery holds the exploration board's cards, and this mark is on the
   Factory page.
+- **A formatting slip is not a missing proof.** A check wrote a full Proof,
+  six promises each with a Verdict, but without the word "Promise:" in front
+  of each, and the factory said "its Result has no Proof", twice; the owner
+  wrote that no proof was needed and the next check was stopped for the same
+  reason. Keep: the factory reads a numbered list with Verdicts too; what it
+  still cannot read goes back to the checker once, in its conversation, with
+  what is wrong, to fix the text only; only a Result with really no Proof
+  stops the card, and says so.
+- **When the real thing is hard to set up, mock its surroundings.** The same
+  card needed a release and a remote the check's copy never has. Keep: the
+  check makes a stand-in for what surrounds the change (never for what the
+  card changes), names it, and the promise is Proven with the mock beside it;
+  and the owner's word that a proof is not needed counts, judged by the
+  checker and shown in Review as not proven.
