@@ -1,6 +1,6 @@
 // Factory's build line: what the builder does to a card from To do to
 // Review, step by step (core flow-step.ts). The runner takes the card and
-// syncs it with main; the agent implements it and refactors it; a checker
+// syncs it with main; the agent looks whether main already fixed it, implements it and refactors it; a checker
 // with fresh eyes, in a conversation of its own, checks the feature once;
 // the agent records what it learned; the runner runs the checks on all of
 // it and opens the pull request. A conflict and red checks each have a
@@ -47,6 +47,21 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     limit: "1 session a round",
     fixes: { step: "sync", when: "conflict", rounds: 2 },
     fail: { when: "can't resolve", ask: true },
+  },
+  {
+    id: "check-main",
+    name: "Check if main fixes it",
+    about: [
+      "Looks whether a card merged on the newest main since this card was made already fixed what it is about, so nothing is built twice.",
+      "Only when something was merged since (a plain look at main's history); then a short look at those cards.",
+      "A match sends the card back to the team, naming the card that fixed it.",
+    ].join(" "),
+    phase: "prepare",
+    who: "agent",
+    icon: "eye",
+    skill: "check-main",
+    limit: "1 short turn, only when needed",
+    fail: { when: "already fixed", ask: true },
   },
   {
     id: "implement",

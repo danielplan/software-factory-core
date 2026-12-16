@@ -71,8 +71,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   work.switch("build", true);
   await settled(work);
 
-  // The card's run is kept step by step: the checks failed once, were
-  // fixed, and passed.
+  // The run is kept step by step: the checks failed once, then passed.
   const kept2 = readRuns(runs).find((one) => one.card === 2);
   assert.ok(kept2);
   assert.deepEqual(
@@ -80,6 +79,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
     [
       "take:passed",
       "sync:passed",
+      "check-main:passed",
       "implement:passed",
       "refactor:passed",
       "check-feature:passed",

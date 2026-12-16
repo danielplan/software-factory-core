@@ -31,6 +31,7 @@ test("every skill has a name, matching its folder, and a description", () => {
       "factory",
       "kobble",
       ...LOOP,
+      "check-main",
       "persona-test",
       "understand",
       "upgrade-factory",

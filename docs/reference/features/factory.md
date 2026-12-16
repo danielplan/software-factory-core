@@ -154,13 +154,12 @@ card instead of looking for a way around it.
    packages follow main's lock file: `npm ci` runs when they are missing or
    were installed from another lock file (its hash is kept in
    `node_modules/.factory-installed`; `installIfStale` in
-   `builder/checks.ts`), so the agent never works on an old install, such
-   as an old Kobble after main pinned a new one. An install that stops on
+   `builder/checks.ts`), so the agent never works on an old install. An install that stops on
    links leading round in a circle (`ELOOP`) removes the copy's
    `node_modules` folders and installs once more. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
    pins, or a newer one, is said done ("nothing-to-change") and goes to Done
-   without a conversation (`builder/upgrade-card.ts`).
+   without a conversation (`builder/upgrade-card.ts`). Then [**Check if main fixes it**](main-check.md) before Implement.
 2. **Implement** (`implement`), test-first. The card's text is the plan
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
    card with a prototype starts from the prototype's code and look

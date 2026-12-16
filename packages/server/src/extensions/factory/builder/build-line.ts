@@ -23,6 +23,7 @@ import { doubtsIn } from "./not-proven.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import type { MergeTools } from "./merge-on-green.ts";
+import { lookAtMain } from "./main-check.ts";
 import { onNewestMain } from "./newest-main.ts";
 import {
   buildPrompt,
@@ -41,7 +42,7 @@ import { Paused, pauseOf } from "./usage-limit.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
-import type { Outcome, StepInput } from "./walk.ts";
+import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
 
 export type Answer = { status: string; text: string };
 
@@ -99,17 +100,6 @@ const passed = (): Outcome => ({ kind: "pass" });
 // times, a minute each at most.
 const OPEN_WITHIN_MS = 4 * 60_000;
 
-// An agent's answer as the step's outcome.
-function outcomeOf(answer: Answer): Outcome {
-  if (answer.status === "done") return passed();
-  if (answer.status === "back") return { kind: "fail", report: answer.text };
-  return {
-    kind: "stop",
-    text: answer.text,
-    note: answer.status === "blocked" ? "blocked" : "failed",
-  };
-}
-
 export class BuildLine {
   // The check is given what Implement said it did not prove.
   private readonly tools: LineTools & { doubts: () => string[] };
@@ -155,6 +145,8 @@ export class BuildLine {
     if (step.id === "take") return await this.take();
     if (step.id === "sync") return await this.sync();
     if (step.id === "resolve-conflicts") return await this.resolve();
+    if (step.id === "check-main")
+      return await lookAtMain(this.tools, step, (prompt) => this.turn(prompt));
     if (step.id === "implement") {
       this.builtFrom ??= await this.head();
       return await this.implement(input);
