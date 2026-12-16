@@ -38,3 +38,12 @@ export function endsWithStep(text: string): boolean {
   const last = cut(text, () => true).at(-1);
   return last !== undefined && "steps" in last;
 }
+
+// A turn of only a question keeps the question's words as its message (the
+// server never leaves a message empty): the box under it asks the same, so
+// the page does not draw the words a second time.
+export function withoutQuestion(text: string, question: string): string {
+  const [only, ...rest] = piecesOf(text);
+  const same = only && "words" in only && only.words === question.trim();
+  return same && rest.length === 0 ? "" : text;
+}

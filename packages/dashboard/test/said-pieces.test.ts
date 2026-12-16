@@ -5,6 +5,7 @@ import { resources } from "../src/i18n/resources.ts";
 import {
   endsWithStep,
   piecesOf,
+  withoutQuestion,
 } from "../src/extensions/explorations/said-pieces.ts";
 
 // Doodle's question stands alone: the step "Asked you a quick question" is
@@ -55,4 +56,16 @@ test("no language has a line for the hidden step", () => {
     const steps = resources[locale].translation.steps as Record<string, string>;
     assert.equal(steps["ask"], undefined, locale);
   }
+});
+
+test("a message that only says its question's words is not drawn twice", () => {
+  const question = "Who is it for?";
+  assert.equal(
+    withoutQuestion("<!-- step: ask -->\n\nWho is it for?", question),
+    "",
+  );
+  assert.equal(withoutQuestion("Who is it for?", question), "");
+  // Words that say more stay.
+  const more = "It counts the board as new.\n\nWho is it for?";
+  assert.equal(withoutQuestion(more, question), more);
 });

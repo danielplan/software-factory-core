@@ -76,3 +76,112 @@ code does. Nothing else worth changing.
 
 - `packages/server/test/explorations.test.ts` "people agree, choose, add
   pictures and remove their own" fails on main too (`X-7` instead of `X-6`).
+
+## Result (feature check)
+
+Checked by a checker that did not build it, in the running page (copy's
+page at its own port) on a made-up exploration "X-37" put into the copy's demo
+project, with Doodle's messages in both forms (old: the `ask` step line and
+words after the question; new: explanation, then the question). There is no
+stand-in for the AI, so a live Doodle turn was not run (see the limited
+check below).
+
+### What was built
+
+Doodle's question is the last thing in the chat: no "Asked you a quick
+question" line (also in old conversations), words after a shown question are
+dropped on the server (live and kept), and two guide changes (a turn ends
+with words or a question; a technical idea is a clue, no technical quiz).
+
+### How to try it
+
+Open an exploration whose conversation holds a question: the question is
+under Doodle's explanation with nothing under it and no line saying it asked.
+
+### Proof
+
+Not proven: promise 5 (needs a live Doodle), and the live half of promise 3
+(the screen while Doodle writes). Promises 1, 2 and 4's file wording are
+below.
+
+1. **Promise:** The question is the last thing in the chat; what needs
+   explaining comes before it.
+   - **Did:** Opened X-37 (new-form turn: explanation, question with taps).
+   - **Saw:** The explanation, then the question and its two taps and
+     "Own words…", nothing under it.
+     ![new form](factory/runs/issue-642-x37-question-only.png)
+   - **Verdict:** Proven for a kept turn, after a reload. (Live: Not proven,
+     see 3.)
+2. **Promise:** Nothing says that Doodle asked; a turn with only a question
+   shows alone, with no empty message around it.
+   - **Did:** Opened X-37 with an old turn (`<!-- step: ask -->` mark) and a
+     turn of only a question. Before the fix below, the question showed twice
+     (its words as the message, then the box's heading).
+   - **Saw:** No "Asked you a quick question" anywhere. The question-only
+     turn shows the question once, with its taps, and no empty bubble.
+     ![before: shown twice](factory/runs/issue-642-x37-chat-asks.png)
+     ![after](factory/runs/issue-642-x37-question-only.png)
+     ![old turn](factory/runs/issue-642-x37-old-turn.png)
+   - **Verdict:** Proven.
+3. **Promise:** Words after a shown question are dropped, live and kept; a
+   refused question followed by plain words keeps the words.
+   - **Did:** Ran `talk-steps.test.ts` (12 pass) and `exploration-ask.test.ts`
+     (6 pass): words after the question dropped live and kept, steps after
+     it kept, refused one keeps the words. A live turn could not be run.
+   - **Saw:** Tests pass; no screen of a live turn.
+   - **Verdict:** Not proven on screen (needs a live Doodle); the tests cover
+     the server side.
+4. **Promise:** X-37 opened again: no "Asked you a quick question", and in new
+   turns nothing under the question.
+   - **Did:** Opened the made-up X-37 with old and new turns (screenshots above).
+   - **Saw:** No line in the old turn (its stored words after the question
+     still show: they are saved text, which the card does not ask to rewrite);
+     nothing under the question in the new turn.
+   - **Verdict:** Proven.
+5. **Promise:** Doodle on X-37's situation names the cause in the code, says
+   what React state would and wouldn't fix, and asks nothing about settings.
+   - **Did:** Read the new guide `exploration-technical-ideas.md` and the
+     guide tests (pass).
+   - **Saw:** The wording is there; how Doodle behaves is a model's
+     behaviour and no live AI runs in this copy.
+   - **Verdict:** Not proven: needs a live Doodle.
+
+### Journeys
+
+1. **A person wants to read a conversation with a question.** Steps: open
+   Explorations, X-37, scroll the chat. Happened: old and new turns as above;
+   no console errors, all `/api` requests 200.
+2. **A person wants a question that has nothing else around it.** Steps: the
+   question-only turn in X-37. Happened: shown twice before the fix, once
+   after.
+3. **Screens in reach, not in the card:** the voice call and `lineOf` read a
+   message's words; they were read in the diff, not tried (no microphone, no
+   live turn).
+
+Console: two errors on Home about a button inside a button in Sprocket's
+dock: not part of this branch.
+
+### Fixed while checking
+
+- A turn of only a question showed its question twice (the message's words,
+  then the box's heading); the page no longer draws words that only say the
+  question (`withoutQuestion` in `said-pieces.ts`, used in
+  `talk-messages.tsx`, with a test).
+
+### Feature check limited
+
+Needs a live AI service (no stand-in for Doodle). Not tried live, with how
+the owner tries each by hand:
+
+- Words after a question dropped while Doodle writes (nothing flashes up and
+  disappears): in an exploration, ask Doodle something that makes it ask a
+  question, and watch the chat while it writes.
+- X-37's situation ("Cant we just use react state for this"): ask it and read
+  whether Doodle names the cause, says what React state would and wouldn't
+  fix, and asks nothing about settings.
+- The question words in a voice call.
+
+### Later
+
+- `Writing` while the turn is live shows the doing line until something is
+  drawn; not seen live.

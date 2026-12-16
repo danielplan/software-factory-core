@@ -26,7 +26,7 @@ import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
 import { SentPictures } from "./chat-pictures";
 import { Said } from "./said";
-import { endsWithStep, piecesOf } from "./said-pieces";
+import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
@@ -115,7 +115,13 @@ function Message({
   if (message.from === "kobold")
     return (
       <ChatTheirs>
-        <Said text={message.text} />
+        <Said
+          text={
+            message.ask?.kind === "answers"
+              ? withoutQuestion(message.text, message.ask.question)
+              : message.text
+          }
+        />
         {message.ask && (
           <AskWidget
             id={page.exploration.id}
