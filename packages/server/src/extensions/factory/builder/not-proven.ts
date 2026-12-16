@@ -207,12 +207,15 @@ export function waivedOf(copy: string, card: number): string | null {
   return null;
 }
 
-// What a not-proven promise says on a line: its short words (else the
-// promise), and why when it says.
-export function promiseLine(one: ProofPromise): string {
-  // "Picks twice." and "why" read "Picks twice: why", not "twice.: why".
-  const what = (one.short || one.promise).trim().replace(/[.:;!?]$/, "");
-  return one.why ? `${what}: ${one.why}` : what;
+// What a not-proven promise is about: its short words, else the promise,
+// without a closing mark ("Picks twice." and "why" read "Picks twice: why").
+export function whatOf(one: ProofPromise): string {
+  return (one.short || one.promise).trim().replace(/[.:;!?]$/, "");
+}
+
+// The same with why, when it says, as one line.
+function promiseLine(one: ProofPromise): string {
+  return one.why ? `${whatOf(one)}: ${one.why}` : whatOf(one);
 }
 
 // The promises of a proof list whose verdict is not "Proven", a line each.

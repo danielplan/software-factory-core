@@ -41,6 +41,10 @@ Card [#648](https://github.com/danielplan/software-factory-core/issues/648).
 - A real feature check writing `Look at:` and `Try it:` lines: that is the checker's judgement, seen only in the next real check.
 - #643, #640, #638 and #636 as they are now, run through the real reader: #636's Result (in its run file) reads as three promises not proven, each whole; the other three were not run.
 
+## Refactor
+
+Reviewed the diff against its callers: the server's reading (`not-proven.ts` reads the check's Result, new `not-seen.ts` reads the note back for the board, the panel and Merge), the check's prompt (`doubtsSection`, read lazily through the build line's tools so `build-line.ts` stays under its line limit), and the dashboard (`card-chip.ts`, `board-card.tsx`, `not-seen.tsx`, `proof-list.tsx`). One change: `whatOf` in `not-proven.ts` names what a promise is about (short words, else the promise, no closing mark) and both the mark's lines and `not-seen.ts` use it, instead of calling the line builder with `why` blanked. Nothing else needed changing: each rule has one place, no file is near a limit, and no new library was needed. Tests, `tsc`, eslint and `knip` pass again.
+
 ## Later
 
 - The check lists the card's promises in the card's order, and the board shows the first not-proven one as "the most important": if the order is not the importance, the check could say which. Not built.

@@ -8,7 +8,7 @@
 import type { Card } from "../../../cards/cards.ts";
 import type { Message } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { OWNER_WAIVED, promiseLine } from "./not-proven.ts";
+import { OWNER_WAIVED, whatOf } from "./not-proven.ts";
 import {
   notProvenOf,
   proofOfNote,
@@ -46,7 +46,7 @@ export function notSeenOf(proof: Proof | null, lines: string[]): NotSeen {
   const items = proof.promises
     .filter((one) => one.verdict === "not-proven")
     .map((one): NotSeenItem => ({
-      what: promiseLine({ ...one, why: "" }),
+      what: whatOf(one),
       why: one.why,
       tryIt: one.tryIt,
     }));
