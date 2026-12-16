@@ -30,7 +30,11 @@ const factoryCardSchema = z.object({
   pullRequest: z.string().nullable(),
   pullRequestState: z.enum(["open", "draft", "merged", "closed"]).nullable(),
   conflict: z.boolean(),
-  notProven: z.boolean(),
+  // In Review with something not seen: how many, of how many promises (null
+  // without a proof list) and the first one's words.
+  notSeen: z
+    .object({ count: z.number(), of: z.number().nullable(), line: z.string() })
+    .nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),
@@ -110,7 +114,10 @@ export const cardPanelSchema = z.object({
       reason: pauseReasonSchema.nullable(),
     })
     .nullable(),
-  notProven: z.array(z.string()),
+  // What was not seen: what, why in a few words, and how to try it.
+  notSeen: z.array(
+    z.object({ what: z.string(), why: z.string(), tryIt: z.string() }),
+  ),
   proof: z
     .object({
       promises: z.array(
@@ -118,6 +125,8 @@ export const cardPanelSchema = z.object({
           promise: z.string(),
           verdict: z.enum(["proven", "not-proven"]),
           why: z.string(),
+          short: z.string(),
+          tryIt: z.string(),
           screenshots: z.array(z.object({ name: z.string(), url: z.string() })),
         }),
       ),

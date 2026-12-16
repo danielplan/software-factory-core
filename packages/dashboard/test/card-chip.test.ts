@@ -21,7 +21,7 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   pullRequest: null,
   pullRequestState: null,
   conflict: false,
-  notProven: false,
+  notSeen: null,
   resolving: false,
   hint: false,
   unfinished: false,
@@ -196,15 +196,49 @@ test("asking and stuck chips say it in words, with no dot", () => {
   }
 });
 
-test("a card in Review with something not proven shows a yellow mark", () => {
-  const chip = chipOf(card({ notProven: true }), false, en, NOW);
+const seen = (count: number, of: number | null) => ({
+  count,
+  of,
+  line: "The Live tab with a real builder at work",
+});
+
+test("a card in Review with something not seen shows a yellow mark that says how much", () => {
+  const chip = chipOf(card({ notSeen: seen(1, 10) }), false, en, NOW);
   assert.ok(chip);
   assert.equal(chip.kind, "not-proven");
   assert.equal(chip.tint, "amber");
-  assert.equal(chip.label, "Not proven");
+  assert.equal(chip.label, "1 of 10 not seen");
+  assert.ok(!chip.title.includes("·"));
+  assert.equal(
+    chipOf(card({ notSeen: seen(3, 6) }), false, en, NOW)?.label,
+    "3 of 6 not seen",
+  );
+  // Without a proof list there is no total to count in.
+  assert.equal(
+    chipOf(card({ notSeen: seen(2, null) }), false, en, NOW)?.label,
+    "2 not seen",
+  );
   // The mark outranks a clash: the clash box shows beside it.
   assert.equal(
-    chipOf(card({ notProven: true, conflict: true }), false, en, NOW)?.kind,
+    chipOf(card({ notSeen: seen(1, 2), conflict: true }), false, en, NOW)?.kind,
     "not-proven",
+  );
+});
+
+test("the mark is said in Italian and German too, with the right plural", () => {
+  const it = chipOf(
+    card({ notSeen: seen(1, 10) }),
+    false,
+    messagesIn("it"),
+    NOW,
+  );
+  assert.equal(it?.label, "1 su 10 non visto");
+  assert.equal(
+    chipOf(card({ notSeen: seen(3, 6) }), false, messagesIn("it"), NOW)?.label,
+    "3 su 6 non visti",
+  );
+  assert.equal(
+    chipOf(card({ notSeen: seen(3, 6) }), false, messagesIn("de"), NOW)?.label,
+    "3 von 6 nicht gesehen",
   );
 });
