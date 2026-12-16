@@ -249,13 +249,11 @@ export function runningOf(
     (part) => movable(part) && !isScreen(part) && up.has(part.id),
   );
   return [
-    ...parts.filter(isScreen).map(
-      (screen): Started => ({
-        id: screen.id,
-        address: links.get(screen.id) ?? "",
-        screen: true,
-      }),
-    ),
+    ...parts.filter(isScreen).map((screen): Started => ({
+      id: screen.id,
+      address: links.get(screen.id) ?? "",
+      screen: true,
+    })),
     ...behind.flatMap((part): Started[] => {
       const address = addressOf(part, parts, root);
       return address ? [{ id: part.id, address, screen: false }] : [];

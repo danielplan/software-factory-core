@@ -90,7 +90,10 @@ test("the screens run while the step works, at their address, and stop after it"
           ["api", false],
         ],
       );
-      assert.equal(started[1]?.address, `http://127.0.0.1:${String(first + 98)}`);
+      assert.equal(
+        started[1]?.address,
+        `http://127.0.0.1:${String(first + 98)}`,
+      );
       const address = started[0]?.address ?? "";
       assert.equal(address, `http://127.0.0.1:${String(first + 99)}/`);
       addresses.push(address);
