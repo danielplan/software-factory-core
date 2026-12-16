@@ -19,7 +19,12 @@ import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { Refused } from "../../refused.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
-import { ConnectedWork, copiesFolder } from "./builder/connect-work.ts";
+import {
+  ConnectedWork,
+  copiesFolder,
+  copyMaker,
+} from "./builder/connect-work.ts";
+import { inCopyOfMain } from "./builder/try-copy.ts";
 import { supportCards } from "./card-look.ts";
 import { cardPictureRoute } from "./card-picture.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
@@ -73,7 +78,7 @@ function workOf(host: Host): ConnectedWork {
 
 export function serve(host: Host): Served {
   const work = workOf(host);
-  const offer = workOffer(work, new PastBuilds(host.cards));
+  const offer = workOffer(work, new PastBuilds(host.cards), host);
   const following = followed(host, work);
   return {
     routes: {
@@ -126,7 +131,11 @@ export function serve(host: Host): Served {
 }
 
 // The board work, as the core and the other extensions reach it.
-function workOffer(work: ConnectedWork, past: PastBuilds): WorkPlug {
+function workOffer(
+  work: ConnectedWork,
+  past: PastBuilds,
+  host: Host,
+): WorkPlug {
   return {
     view: () => work.view(),
     answer: (number, said) => work.orRefuse().answer(number, said),
@@ -140,6 +149,18 @@ function workOffer(work: ConnectedWork, past: PastBuilds): WorkPlug {
       work.builder()?.hold(why);
     },
     busy: () => work.builder()?.busy() ?? false,
+    // The copy Sieve tries a bug out in: a folder of its own beside the
+    // builder's, on the newest main (try-copy.ts).
+    inCopy: async (use, onActivity) => {
+      const copyOf = copyMaker(host.project, copiesFolder(host.project), {
+        baseBranch: () => baseBranchFor(host.project, work.hostOrNull()),
+      });
+      return await inCopyOfMain(
+        { workspace: await copyOf("tryout"), available: host.available },
+        use,
+        onActivity,
+      );
+    },
   };
 }
 

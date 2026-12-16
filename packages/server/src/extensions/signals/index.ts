@@ -25,7 +25,8 @@ import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
-import { interviewsOf, sorterOf } from "./wiring.ts";
+import { interviewsOf, sortingOf } from "./wiring.ts";
+import { tryOutRoutes } from "./try-out-routes.ts";
 import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
@@ -64,7 +65,7 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
-  const sorter = sorterOf(host, backlog);
+  const { sorter, tries } = sortingOf(host, backlog);
   const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
@@ -82,18 +83,11 @@ export function serve(host: Host): Served {
       ...liveRoutes(host, sync),
       ...buttonRoutes(host),
       ...groupRoutes(host, sorter),
+      ...tryOutRoutes(host, tries),
     },
     offers: {
       signals: signalsOffer(host.store, ideas),
-      home: {
-        blocks: () => ({
-          signals: {
-            new: (host.records()?.all("signals") ?? []).filter(
-              (one) => one.status === "new",
-            ).length,
-          },
-        }),
-      },
+      home: { blocks: () => ({ signals: { new: newSignals(host) } }) },
     },
     support: () =>
       supportPlug({
@@ -104,6 +98,7 @@ export function serve(host: Host): Served {
         changed: host.changed,
       }),
     start: () => {
+      tries.recover();
       sync.start();
       backlog.start();
     },
@@ -113,6 +108,11 @@ export function serve(host: Host): Served {
     },
   };
 }
+
+// How many signals are new, for Home's block.
+const newSignals = (host: Host): number =>
+  (host.records()?.all("signals") ?? []).filter((one) => one.status === "new")
+    .length;
 
 // The new signals (with the personas' names, the tests going on and
 // Sieve's suggestions), the handled ones, and a sync now.
