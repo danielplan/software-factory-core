@@ -156,3 +156,8 @@ The builder's doubts: the real disk and the clock: used a real short disk, and t
 
 - **Answer:** Ready to merge
 - **Say:** The factory now looks at the disk before it makes a copy and tidies the copies of every project, closed or not. On a real nearly full disk a card waited in To do with its reason and the free space on the card, then started by itself once there was room; a prototype said it could not be made for the same reason. One thing to know: on Kobble's page a waiting card in To do only says "Paused, it carries on by itself"; the full words are on the card itself.
+
+## Learnings
+
+- Written to `docs/reference/lessons/build-copies-and-packages.md` (a room check of a folder not made yet, what a closed factory can tidy, the border between core and extension for the tidying, a wait said once, "never remove" and a nearly full disk). The rules are on `features/disk-room.md` and decision 0100.
+- Suggestion for the factory core: none beyond this card (it is the core).
