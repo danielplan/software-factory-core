@@ -113,6 +113,18 @@ export const productSchema = z.object({
       env: z.record(z.string(), z.string()).default({}),
     })
     .optional(),
+  // The real AI, where its working copy reaches one without a key of its
+  // own (the computer's signed-in `claude`): `about` says which AI the copy
+  // uses and what it reaches, `how` how to bring it into a situation that
+  // shows the feature (what to make first, where to talk to it). The
+  // feature check names both in its prompt and uses the real AI for a card
+  // that touches it, instead of calling the card limited.
+  realAi: z
+    .object({
+      about: z.string().min(1),
+      how: z.string().min(1),
+    })
+    .optional(),
   // The keys it needs from its owner (setupNeedSchema).
   setup: z.array(setupNeedSchema).default([]),
 });

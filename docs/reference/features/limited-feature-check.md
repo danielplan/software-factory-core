@@ -32,6 +32,11 @@ test") after the whole build, with the card stopped for the owner
 - **A broken part** is told on the card; it goes back to To do like any
   change the owner asks for, is built again and checked again.
 
+Where the copy reaches the real AI (`realAi` in the product's `product.json`),
+an AI is no reason to be limited: the check uses it for real
+([the real AI](feature-check-copy.md#the-real-ai)).
+A product that declares none and needs a key stays limited as above.
+
 Not built: a stored "limited" field on the card and a "Confirmed" button for
 each untried part. The section in the card's comment and the pull request is
 what the owner works from.

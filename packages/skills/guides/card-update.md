@@ -27,6 +27,11 @@ changed and the words of each change kept on it. You do not read the code.
   with its `why`. Never present something as agreed that nobody said.
 - **Keep what is still true, as it is.** Do not reword lines nothing
   changed, and leave the areas nothing changed out of your answer.
+- **Name and explain the parts of a screen.** Explain each named part of a
+  screen in one line ("the stage line: the card's steps in order, the
+  current one lit up"), also a part the drawings on the board show that no
+  line explains yet. A card that only says "the stage line" leaves the builder
+  to guess.
 - **The prototype shows the design.** What its branch changed is the screen
   the team worked on: every change to what the person sees or does is on
   the card in a line, so the builder, who builds from the card and the

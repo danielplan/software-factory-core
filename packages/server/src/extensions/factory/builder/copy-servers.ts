@@ -68,6 +68,28 @@ export function standInsOf(
   );
 }
 
+// The products that say their copy reaches the real AI, with what it is and
+// how to bring it into a situation that shows a feature (`realAi`).
+export function realAiOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string; how: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.realAi
+      ? [
+          {
+            id: product.id,
+            name: product.name,
+            about: product.realAi.about,
+            how: product.realAi.how,
+          },
+        ]
+      : [],
+  );
+}
+
 // The products' stand-in settings added to their parts' own ("{copy}" is
 // the copy's folder).
 export function withStandIns(

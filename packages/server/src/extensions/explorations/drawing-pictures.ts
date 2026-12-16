@@ -1,0 +1,133 @@
+// The drawings that show what was agreed, as pictures for the card. A drawing
+// in HTML or SVG says most in how it looks, and its labels alone lose that
+// (the stage line of #581 reached the builder as "✓ | 🔨 | 3 | 4"). At
+// hand-off each such drawing is drawn by the browser the factory already
+// uses and kept in the exploration's pictures/ folder, where the builder
+// reads it and the card's page links to it. The ways not picked, and drawings
+// the team turned down, are left out. A drawing that cannot be drawn stays as
+// its labels, and the card says so.
+
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import {
+  type Board,
+  FACTORY_FOLDER,
+  frameDocument,
+  HTML_DRAWING_WIDTH,
+  type KobbleStore,
+  KOBBLE_FOLDER,
+  type Thing,
+} from "@software-factory/core";
+
+import type { Photograph } from "../../kobble/usage-pictures.ts";
+
+type DrawingThing = Extract<Thing, { kind: "drawing" }>;
+type HtmlDrawing = Extract<DrawingThing["drawing"], { form: "html" }>;
+
+// A drawing's picture: its file in the exploration's pictures/ folder and
+// the address the card shows it from.
+export type Pictured = Map<string, { file: string; link: string }>;
+
+// The board's drawings that show what was agreed: not one set aside, not
+// one the team turned down, and of the ways side by side only the picked one.
+export function shownDrawings(board: Board | undefined): DrawingThing[] {
+  return (board?.things ?? []).filter(
+    (one): one is DrawingThing =>
+      one.kind === "drawing" &&
+      !one.aside &&
+      one.reaction !== "no" &&
+      (!one.way || one.reaction === "yes"),
+  );
+}
+
+// Those drawn in HTML or SVG: the ones a picture says more than words about.
+export function agreedDrawings(board: Board | undefined): DrawingThing[] {
+  return shownDrawings(board).filter((one) => one.drawing.form === "html");
+}
+
+// Where a picture is kept, from the project's folder.
+export function pictureWhere(exploration: string, file: string): string {
+  return `${FACTORY_FOLDER}/${KOBBLE_FOLDER}/explorations/${exploration}/pictures/${file}`;
+}
+
+// A browser that starts for the first time may fetch itself: long enough for
+// that, but a hand-off never waits for ever.
+const DRAW_MS = 60_000;
+
+// As wide as the board draws a drawing, then as tall as it is.
+const SIZE = `${String(HTML_DRAWING_WIDTH)},800`;
+
+// What drawing one picture needs: where it is kept, the browser, and how long
+// the browser may take.
+type DrawingWork = {
+  store: KobbleStore;
+  exploration: string;
+  photograph: Photograph;
+  waitMs?: number;
+};
+
+// One drawing's picture in the exploration's folder (the one kept by an
+// earlier hand-off when the drawing is the same).
+async function drawn(
+  on: DrawingWork,
+  thing: DrawingThing,
+  drawing: HtmlDrawing,
+): Promise<string> {
+  // The board's own document for the drawing, not clickable, and its hash
+  // follows all of it: the drawing's tokens too.
+  const document = frameDocument(drawing.html, drawing.tokens, false);
+  const hash = createHash("sha1").update(document).digest("hex").slice(0, 8);
+  const name = `${thing.id}-${hash}.png`;
+  if (on.store.ownFile(on.exploration, "pictures", name)) return name;
+  const folder = mkdtempSync(join(tmpdir(), "drawing-"));
+  try {
+    const file = join(folder, "drawing.html");
+    writeFileSync(file, document);
+    const shot = join(folder, "drawing.png");
+    const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
+    await Promise.race([
+      on.photograph(pathToFileURL(file).href, shot, SIZE, true),
+      new Promise<never>((_, reject) => {
+        limit.addEventListener("abort", () => {
+          reject(new Error("The browser took too long."));
+        });
+      }),
+    ]);
+    // Named from the drawing, so a hand-off again finds it.
+    return on.store.saveOwn(
+      on.exploration,
+      "pictures",
+      name,
+      readFileSync(shot),
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
+// left out (its labels carry it).
+export async function pictureDrawings(
+  on: DrawingWork & {
+    board: Board | undefined;
+    // The address a picture is shown from on the card; none: its path.
+    link?: (path: string) => string;
+  },
+): Promise<Pictured> {
+  const made: Pictured = new Map();
+  for (const thing of agreedDrawings(on.board)) {
+    if (thing.drawing.form !== "html") continue;
+    try {
+      const file = await drawn(on, thing, thing.drawing);
+      const path = pictureWhere(on.exploration, file);
+      made.set(thing.id, { file, link: on.link ? on.link(path) : path });
+    } catch {
+      // Left as its labels.
+    }
+  }
+  return made;
+}

@@ -75,8 +75,9 @@ export function cardText(
   const repros = exploration.heard.flatMap((one) =>
     one.repro ? [`\n\n${reproText(one.repro)}`] : [],
   );
+  const explored = `Explored in ${exploration.id}: read \`factory/kobble/explorations/${exploration.id}/\` (conversation.md, board.json, pictures/) when the card leaves something open.`;
   const mark = `<!-- factory:kobble exploration=${exploration.id} prototype=${prototype ?? "none"} -->`;
-  return `${written.spec}${told}${repros.join("")}\n\n${mark}`;
+  return `${written.spec}${told}${repros.join("")}\n\n${explored}\n\n${mark}`;
 }
 
 // What Doodle tells the team of cards held for an answer: each waits in the

@@ -11,6 +11,9 @@ promise that would otherwise need the owner's computer or a live service.
 - **What the card itself changes is never mocked.** It runs for real and you
   see it working; the mock only stands where the change's surroundings are.
   A promise whose own code was replaced by a mock is Not proven.
+- **The AI is not mocked where the real one is there** ([real-ai.md](real-ai.md)):
+  only the outside world around it (the code host, a release, Claude's
+  usage limit being reached).
 - **Say what was mocked** in the promise's block, on a line `- **Mocked:**`
   (what, and how it differs from the real thing). The promise is then
   **Proven**, with the mock named beside the verdict: the Review page shows
@@ -25,4 +28,3 @@ promise that would otherwise need the owner's computer or a live service.
   own process id; never stop what the factory started (the products).
 - A promise a mock cannot show either (it needs a real payment, a live outside
   account) is Not proven: see [proof.md](proof.md) and [limited.md](limited.md).
-
