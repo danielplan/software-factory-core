@@ -14,6 +14,9 @@ Read this with [check-feature](SKILL.md).
   set up, make a mock first ([mocks.md](mocks.md)): a promise seen so is
   Proven, with the mock named. Never move a promise to "Not checked" and end with `done`: the
   factory reads your Proof and stops the card when it says Not proven.
+- **Every ending that leaves the card for the owner in Review** (a limited
+  check, the owner's word, a fault left after one round back) ends the Result
+  with the owner's answer, `### Next step`: [answer.md](answer.md).
 - **It needs only small changes**: make them yourself. Small means a few lines each, in what the branch already
   changed, with no new behaviour: a word or a missing translation, spacing,
   a size or colour, a console error with a plain one-line cause. Make each, look at that spot again in the
