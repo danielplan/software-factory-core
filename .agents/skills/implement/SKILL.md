@@ -9,14 +9,16 @@ Keep test commands, file layout and debugging mechanics out of what you say unle
 
 Build into the structure in the product's `BLUEPRINT.md` and the conventions for its kind (its kit's rules, printed by `npx software-factory rules <product>`, and the company's own), keeping its promises. Use the library the kit's libraries table names for each job. When a job has no row (in the kit's table or the blueprint's `## Libraries`), choose what the platform gives, then a widely used, maintained library, and add the row with why to the blueprint in the same change; never write your own for it without a row that says why no library fits. The factory's checks refuse a package no table names that the branch adds. Choose routine files and modules within those parts yourself. If a new responsibility, user-visible behavior or technology is needed, return to `plan` for that choice before building it.
 
-Build the checks in the run's check plan, each at the cheapest level that shows it works: a unit test, then the server's tests, and a browser test only for what nothing cheaper can show: one of the product's few core journeys (signing in, making and finding its main things), or what lives only in the browser (keyboard and focus, dragging, a layout that must not move). Wording, formatting, sums, rules, permissions and what the server keeps are unit or server tests, even when a person sees them on a screen; looks, sizes and contrast are checked by eye in the run. Before writing a browser test, look whether a unit or server test already shows the same thing, and add a step to an existing journey rather than a new test. Every test runs in every later `verify` that needs it, so a slow one costs every card after it: a browser test over ten seconds says why in a comment, and one that repeats another test is not added. A product with many browser tests runs only the ones a change needs (its kit's rules say how). Never take screenshots inside a test: nothing looks at them and they slow every run; take them with the browser for the run's report. A check that cannot run yet (no device, no database) stays written down as unverified; never report it as passed.
+Build the checks in the run's check plan, each at the cheapest level that shows it works: a unit test, then the server's tests, and a browser test only for what nothing cheaper can show ([checks.md](checks.md)).
 
 When the code shows the behaviour is made somewhere other than the plan names, change it at its real place and say so on the card; never add the change beside it.
 
 Before building, make sure there is something to build: other work may have fixed the problem or added the feature since the request was made.
 Spend a few minutes: try the problem as described (the narrowest test, the code it names, the product when cheap to start), or look for the feature where it belongs.
 When the problem no longer happens or the feature is there already, build nothing and say what you tried and saw; in the factory, end with `STATUS: already-done`.
-When you are not sure, build as asked.
+When you are not sure there is something to build, build as asked.
+
+**When the card is unclear, look, then ask** ([unclear.md](unclear.md)): a name it does not explain, a part the prototype lacks, a drawing that differs from the text. Read the exploration, then build what it settles or ask on the card.
 
 **List what the change reaches** before you build ([reach.md](reach.md)): the other places that show the data you change, the other users of a shared part. Write it in the run file under "Reach"; the check reads it.
 

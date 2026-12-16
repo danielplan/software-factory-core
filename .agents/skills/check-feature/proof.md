@@ -34,6 +34,16 @@ the real AI, in a situation made for it ([real-ai.md](real-ai.md)): its
 `- **Saw:**` quotes what was said. When no setup can,
 the promise is Not proven (below). Never swap it for an easier one.
 
+### A part that is there but empty
+
+A promise about a screen is proven with real content from the running product: the data, rows or steps the promise is about, on screen. A part
+that is present but empty (a line with no steps, a list with no rows, a panel
+with only its title) is Not proven, however well it is drawn: "the stage
+line is on screen" does not prove the stage line. When the setup has no
+content for it, make one that has ([mocks.md](mocks.md)), or the promise
+ends Not proven. A promise a drawing of the exploration shows is compared
+with that drawing.
+
 ## 3. A proof block for each promise
 
 ```

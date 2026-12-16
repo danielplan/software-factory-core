@@ -57,6 +57,40 @@ test("the check is told which stand-ins run, and only for products it started", 
   assert.doesNotMatch(productsSection(copy, available, []), /Stand-ins/);
 });
 
+test("the check is given the stand-in sign-in to use once, and never to make an account", () => {
+  const copy = copyWithShop();
+  const write = (standIns: object) => {
+    writeFileSync(
+      join(copy, "shop", "product.json"),
+      JSON.stringify({
+        id: "shop",
+        name: "Shop",
+        kind: "react-web-app",
+        port: 4711,
+        standIns,
+      }),
+    );
+  };
+  const started = [{ id: "shop", address: "http://127.0.0.1:20099/" }];
+  write({
+    about: "A made-up user is made when the product starts.",
+    env: { PRETEND_USER: "1" },
+    signIn: { user: "check@example.test", password: "made-up-pass-1" },
+  });
+  const running = productsSection(copy, available, started);
+  assert.match(running, /sign-in/i);
+  assert.match(running, /check@example\.test/);
+  assert.match(running, /made-up-pass-1/);
+  // Tried once; when it fails the check is limited, and no account is made.
+  assert.match(running, /once/);
+  assert.match(running, /limited/i);
+  assert.match(running, /never make an account/i);
+  // Only for a started product, and only when the product declares one.
+  assert.doesNotMatch(productsSection(copy, available, []), /check@example/);
+  write({ about: "A fake board.", env: {} });
+  assert.doesNotMatch(productsSection(copy, available, started), /sign-in/i);
+});
+
 test("the check is told when a product's copy has the real AI, and how to bring it into a situation", () => {
   const copy = copyWithShop();
   writeFileSync(

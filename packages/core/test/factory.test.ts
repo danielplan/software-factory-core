@@ -193,6 +193,28 @@ test("a product may declare the stand-ins the feature check switches on", () => 
   assert.ok("problem" in readProduct(file));
 });
 
+test("a product may declare a made-up sign-in the feature check's agent signs in with", () => {
+  const root = mkdtempSync(join(tmpdir(), "stand-in-sign-in-"));
+  const file = join(root, "product.json");
+  const base = { id: "a", name: "A", kind: "react-web-app" };
+  const standIns = { about: "A made-up user exists.", env: { PRETEND_USER: "1" } };
+  writeFileSync(file, JSON.stringify({ ...base, standIns }));
+  const without = readProduct(file);
+  assert.ok("product" in without);
+  assert.equal(without.product.standIns?.signIn, undefined);
+  const signIn = { user: "check@example.test", password: "made-up-pass-1" };
+  writeFileSync(file, JSON.stringify({ ...base, standIns: { ...standIns, signIn } }));
+  const read = readProduct(file);
+  assert.ok("product" in read);
+  assert.deepEqual(read.product.standIns?.signIn, signIn);
+  // A login needs both its user and its password.
+  writeFileSync(
+    file,
+    JSON.stringify({ ...base, standIns: { ...standIns, signIn: { user: "x" } } }),
+  );
+  assert.ok("problem" in readProduct(file));
+});
+
 test("a product may say its copy reaches the real AI, and how to bring it into a situation", () => {
   const root = mkdtempSync(join(tmpdir(), "real-ai-"));
   const file = join(root, "product.json");

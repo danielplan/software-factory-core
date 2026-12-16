@@ -24,6 +24,7 @@ answer is never proof of what a person sees: the proof is the screen.
   are the reference; only its stand-ins (made-up data, the variant switch,
   shortcuts) are meant to be gone. A difference the builder wrote down in
   the run file with a good reason is fine.
+- **The drawings of the exploration** (the card names it): they count as what was agreed, like the prototype ([drawings.md](drawings.md)).
 - **The card without a prototype**: only what the card says the feature
   should do and how. Invent no design to compare against; ask for nothing
   the card never asked.
