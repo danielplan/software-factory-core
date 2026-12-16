@@ -220,6 +220,99 @@ test("a quick question the box refused is not shown as asked", async () => {
   assert.match(talk.messages.at(-1)?.text ?? "", /Which do you prefer\?/);
 });
 
+test("words after a quick question that was shown are dropped, live and kept; steps after it stay", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Hello", undefined, RIGHTS);
+  held.write("It reads the board again each time.");
+  held.report("Using ask (setup)");
+  const asked = "It reads the board again each time.\n\n<!-- step: ask -->";
+  assert.equal(talk.writing, asked);
+  // What Doodle writes after the question never shows, not even live.
+  held.write("It reads the board again each time.\n\nQuestion's shown above.");
+  assert.equal(talk.writing, asked);
+  // Board and plan work after it is still kept.
+  held.report("Using write card (setup)");
+  assert.equal(talk.writing, `${asked}\n\n<!-- step: write_card -->`);
+  held.write("Question's shown above. Tap one.");
+  assert.equal(talk.writing, `${asked}\n\n<!-- step: write_card -->`);
+  held.end({ ok: true, text: "Question's shown above. Tap one." });
+  await turn;
+  assert.equal(
+    talk.messages.at(-1)?.text,
+    `${asked}\n\n<!-- step: write_card -->`,
+  );
+  // The next turn starts over: its words show again.
+  const again = talk.answer("More", undefined, RIGHTS);
+  held.write("Thanks.");
+  assert.equal(talk.writing, "Thanks.");
+  held.end({ ok: true, text: "Thanks." });
+  await again;
+  assert.equal(talk.messages.at(-1)?.text, "Thanks.");
+});
+
+test("a turn of only a question keeps no words, and words after a refused question stay", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const only = talk.answer("Hello", undefined, RIGHTS);
+  held.report("Using ask (setup)");
+  held.write("Tap one.");
+  held.end({ ok: true, text: "Tap one." });
+  await only;
+  assert.equal(talk.messages.at(-1)?.text, "<!-- step: ask -->");
+  const refused = talk.answer("Again", undefined, RIGHTS);
+  held.report("Using ask (setup)");
+  held.report("A tool failed: “the ways” is still waiting");
+  held.write("Which do you prefer?");
+  assert.equal(talk.writing, "Which do you prefer?");
+  held.end({ ok: true, text: "Which do you prefer?" });
+  await refused;
+  assert.equal(talk.messages.at(-1)?.text, "Which do you prefer?");
+});
+
+test("a question that says what it asks (its words come with the step) is handled the same", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Hello", undefined, RIGHTS);
+  held.write("It reads the board again.");
+  held.report("Using ask (setup): Which do you prefer?");
+  held.write("It reads the board again.\n\nQuestion's shown above.");
+  assert.equal(
+    talk.writing,
+    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
+  );
+  held.end({ ok: true, text: "Question's shown above." });
+  await turn;
+  assert.equal(
+    talk.messages.at(-1)?.text,
+    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
+  );
+  // Refused: not shown as asked, and the words that follow stay.
+  const refused = talk.answer("Again", undefined, RIGHTS);
+  held.report("Using ask (setup): Which do you prefer?");
+  held.report("A tool failed: “the ways” is still waiting");
+  held.write("Which do you prefer?");
+  assert.equal(talk.writing, "Which do you prefer?");
+  held.end({ ok: true, text: "Which do you prefer?" });
+  await refused;
+  assert.equal(talk.messages.at(-1)?.text, "Which do you prefer?");
+});
+
 test("without kept steps, the answer is Claude Code's result as before", async () => {
   const held = reporting();
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });

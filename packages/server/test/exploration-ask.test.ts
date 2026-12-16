@@ -132,7 +132,9 @@ test("Doodle asks with chips under its message; a tap is the person's message, f
     const asked = await factory.settled("X-3");
     const doodle = asked.talk.messages.at(-1)!;
     assert.equal(doodle.from, "kobold");
-    assert.match(doodle.text, /^<!-- step: ask -->\s+What/);
+    // The words written after the question were dropped: the question is
+    // the last thing, and it stands alone.
+    assert.equal(doodle.text, "<!-- step: ask -->\n\nWhat should be better?");
     const ask = doodle.ask;
     assert.ok(ask?.kind === "answers");
     assert.equal(ask.chips.length, 2);

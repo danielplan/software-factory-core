@@ -8,12 +8,16 @@ import { guidesFolder } from "@software-factory/skills";
 const guide = (name: string) => readFileSync(join(guidesFolder, name), "utf8");
 
 // Card #625: what going through a real chat showed Doodle doing wrong.
+// Card #642: the question is the last thing, and a technical idea is a clue.
 
-test("Doodle thinks first and asks last, ends every turn with words, checks the page before saying done, and says big changes back", () => {
+test("Doodle thinks first and asks last, ends every turn with words or a question and writes nothing after it, checks the page before saying done, and says big changes back", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
   assert.match(coach, /\*\*Think and explain first, ask last:\*\*/);
   assert.match(coach, /If the box refuses it, ask in plain words/);
-  assert.match(coach, /\*\*Every turn ends with words\*\*/);
+  assert.match(coach, /\*\*Every turn ends with words or a question,\*\*/);
+  assert.match(coach, /\*\*The question is the last thing:\*\*/);
+  assert.match(coach, /after it write nothing/);
+  assert.match(coach, /never say you asked/);
   assert.match(coach, /look that it loads before you say \*\*done\*\*/);
   assert.match(coach, /say it after the work, not before/);
   assert.match(coach, /\*\*Say it back\.\*\*/);
