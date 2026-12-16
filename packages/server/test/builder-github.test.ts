@@ -383,7 +383,7 @@ test("built again with its pull request open, the description stays and what the
     said: () => Promise.resolve([]),
   };
   const url = await openOrUpdate(
-    { ...prs, fileLink: (branch, path) => `${branch}/${path}` },
+    { ...prs, fileLink: (commit, path) => `${commit}/${path}` },
     { number: 4, title: "A card" },
     "Brought in main and resolved the clash in a.ts.",
   );

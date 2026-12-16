@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, Mcp } from "@software-factory/core";
 
-import { commitTurn } from "./branches.ts";
+import { commitTurn, headOf } from "./branches.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
@@ -116,14 +116,27 @@ export async function builderTurn(
   return read.status
     ? {
         status: read.status,
-        text: linkRepositoryFiles(read.text, (path) =>
-          options.host.fileLink(branch, path),
-        ),
+        text: await linkedIn(options.host, copy.path, read.text),
       }
     : {
         status: "failed",
         text: `${read.text}\n\nThe builder stopped ${String(NUDGES + 1)} times without finishing.`,
       };
+}
+
+// The files an answer names, linked in the commit the turn ended on (what
+// it left is committed by now): later commits go on top of it, so it stays
+// on the pushed branch, and still opens once the branch is deleted. A copy
+// with no commit yet has nothing to link to: the paths stay as written.
+async function linkedIn(
+  host: Pick<CodeHost, "fileLink">,
+  folder: string,
+  text: string,
+): Promise<string> {
+  const commit = await headOf(folder).catch(() => null);
+  return commit
+    ? linkRepositoryFiles(text, (path) => host.fileLink(commit, path))
+    : text;
 }
 
 // One run of Claude Code in the card's copy, in the conversation `id`; a

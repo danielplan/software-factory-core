@@ -11,6 +11,7 @@
 import type { Cards } from "../../../cards/cards.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
+import { headOf } from "./branches.ts";
 import { changedFiles } from "./checks.ts";
 import type { Shell } from "./checks.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
@@ -68,8 +69,11 @@ export async function handOver(
   // check could only look at part of the card, or left a promise not proven.
   const asked = askedToMerge(card);
   const branch = branchOf(card.number);
+  // The proof pictures are linked in the commit that was pushed, so they
+  // open after the branch is deleted.
+  const pushed = await headOf(copy);
   const proof = proofFor(copy, card.number, (file) =>
-    codeHost.fileLink(branch, file),
+    codeHost.fileLink(pushed, file),
   );
   const notProven = notProvenFor(copy, card.number, description, proof);
   const limited = asked ? null : limitedCheckOf(copy, card.number);

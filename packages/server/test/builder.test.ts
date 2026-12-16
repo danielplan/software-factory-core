@@ -13,7 +13,9 @@ import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import {
   type Kept,
+  linkedCommit,
   now,
+  origin,
   pretendClaude,
   project,
   settled,
@@ -21,7 +23,7 @@ import {
 } from "./builder-stage.ts";
 
 test("the builder builds a card in To do: checks, one fix, a pull request, review", async () => {
-  const { source, copy, folder } = await project();
+  const { copy, folder } = await project();
   const kept = new Map<number, Kept>([
     [
       2,
@@ -104,27 +106,24 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   const pr = prs.made[0];
   assert.equal(pr?.draft, false);
   assert.match(pr.body, /Closes #2\./);
-  assert.match(pr.body, /blob\/factory\/issue-2\/app\/HELLO\.md/);
-  // The screenshots the branch adds are shown, not only named.
-  assert.match(
-    pr.body,
-    /## Screenshots\n\n!\[greeting\]\(https:\/\/github\.com\/o\/r\/blob\/factory\/issue-2\/app\/greeting\.png\?raw=true\)/,
+  // Every link names a commit, never the branch: the branch is deleted when
+  // the pull request is merged, the commit stays on the pull request.
+  assert.doesNotMatch(pr.body, /blob\/factory\//);
+  const hello = linkedCommit(pr.body, "app/HELLO.md");
+  const picture = linkedCommit(pr.body, "app/greeting.png");
+  assert.ok(hello, "the step's own link names a commit");
+  assert.ok(picture, "the screenshot is shown from a commit");
+  // Each commit is on the branch that was pushed and holds its file, and
+  // still does once the branch is gone.
+  const held = origin(folder);
+  const branch = "factory/issue-2";
+  assert.equal(await held.show(branch, hello, "app/HELLO.md"), "Hello");
+  assert.equal(
+    await held.show(branch, picture, "app/greeting.png"),
+    "a picture",
   );
-  const pushed = await run("git", [
-    "-C",
-    source,
-    "show",
-    "origin/factory/issue-2:app/HELLO.md",
-  ]).catch(async () => {
-    await run("git", ["-C", source, "fetch", "--quiet", "origin"]);
-    return run("git", [
-      "-C",
-      source,
-      "show",
-      "origin/factory/issue-2:app/HELLO.md",
-    ]);
-  });
-  assert.equal(pushed, "Hello");
+  await held.deleteBranch(branch);
+  assert.equal(await held.showNow(hello, "app/HELLO.md"), "Hello");
 
   // The card shows its pull request; the builder kept its steps.
   await work.refresh();

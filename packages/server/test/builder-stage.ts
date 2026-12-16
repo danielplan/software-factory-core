@@ -244,7 +244,7 @@ export function pretendPullRequests() {
   const pullRequests: CodeHost = {
     name: "GitHub",
     originProblem: (folder) => github.originProblem(folder),
-    fileLink: (branch, path) => github.fileLink(branch, path),
+    fileLink: (commit, path) => github.fileLink(commit, path),
     // The builder makes no release.
     releases: github.releases,
     baseBranch: () => Promise.resolve("main"),
@@ -367,4 +367,29 @@ export function setUp(
     ...told,
   });
   return { work, board, prs, checks, runs, jobs };
+}
+
+// The commit a link to `path` names in a text: a full commit id, never a
+// branch; null when no link names one.
+export function linkedCommit(text: string, path: string): string | null {
+  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`/blob/([0-9a-f]{40})/${escaped}`).exec(text)?.[1] ?? null;
+}
+
+// The project's origin (the board's repository): a file as a commit has it,
+// which must be one the branch holds; and the branch deleted, as when its
+// pull request is merged.
+export function origin(folder: string) {
+  const git = (...args: string[]) =>
+    run("git", ["-C", join(folder, "origin.git"), ...args]);
+  return {
+    show: async (branch: string, commit: string, path: string) => {
+      await git("merge-base", "--is-ancestor", commit, branch);
+      return await git("show", `${commit}:${path}`);
+    },
+    deleteBranch: async (branch: string) =>
+      await git("branch", "--delete", "--force", branch),
+    showNow: async (commit: string, path: string) =>
+      await git("show", `${commit}:${path}`),
+  };
 }
