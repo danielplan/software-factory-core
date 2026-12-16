@@ -92,3 +92,11 @@ It works as intended: all 7 promises proven.
 
 - The first real use is the next card that builds a signed-in feature: the builder adds the login and the check signs in on a real page. No product in this repository has a sign-in, so that was only rehearsed on a pretend page (promise 4).
 - The console error "button cannot be a descendant of button" from the Sprocket bar is not this card's (see Noticed).
+
+## Learnings
+
+Knowledge base: written in the build step and checked again here (`check-docs` holds): the lesson "A sign-in the agent may not make is a sign-in the product declares" (`docs/reference/lessons/what-the-check-cannot-try.md`), the new section "A stand-in sign-in" in `docs/reference/features/feature-check-copy.md`, and lines in `limited-feature-check.md`, `factory-folder.md` and the three kits' lessons. No decision record (the decisions index is at its size limit, as the run for #649 noted).
+
+## Later
+
+- Suggestion for the factory core (already core, written without any company): the first card that builds a signed-in feature in a product with no `standIns.signIn` is the first real use of the stand-in sign-in; look at its Proof to see whether "sign in once, then limited" is followed, and whether the kits' lesson says enough about how a product creates the user.
