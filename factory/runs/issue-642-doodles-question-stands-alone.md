@@ -51,6 +51,17 @@ language), `exploration-guide-chat.test.ts` and
 - The step is kept in the words (it is how a refused question is told apart)
   and hidden on the page, so old and new conversations read the same.
 
+## Refactor
+
+Reviewed the diff against its callers (`Talk.keepSteps` in Doodle's chat, the
+chat's `Said` and `Writing`, the guides Doodle reads). The server's flag
+(`asked`) sits in the one class that keeps a turn's words, and the page's cut
+sits in one file used by both ways the chat draws words; nothing else reaches
+either. The step pattern is written once on the server and once in the page,
+as before (the page cannot import the server). One change: a comment in
+`kept-steps.ts` still spoke of the line that is gone; it now says what the
+code does. Nothing else worth changing.
+
 ## Not proven
 
 - How well Doodle follows the two new guide rules in a real chat (naming the

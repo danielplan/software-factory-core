@@ -134,8 +134,8 @@ export class KeptSteps {
 
   // A tool answered with an error: when the step before was a drawing, it
   // is kept as one that failed ("Couldn't draw"), not as drawn; when it
-  // was a quick question the box refused, it is not kept at all (the team
-  // sees no "Asked you a quick question" for one that never reached them).
+  // was a quick question the box refused, it is not kept at all (the words
+  // that follow stay, as they are the question asked in plain words).
   private failed(): string | null {
     const refused = /(?:\n\n)?<!-- step: ask(?: \| (?:(?!-->).)*?)? -->$/.exec(
       this.said,
