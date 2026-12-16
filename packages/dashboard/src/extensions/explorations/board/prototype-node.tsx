@@ -60,6 +60,9 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const act = useBoardDo(page.exploration.id);
   const [picked, setPicked] = useState("");
+  // A click on the moment already shown opens it again: the team may have
+  // changed the page inside the frame since.
+  const [again, setAgain] = useState(0);
   if (thing.kind !== "prototype") return null;
   const run = page.runs.find((one) => one.version === thing.key);
   // Older prototypes kept the maker's "States: none" as a state.
@@ -107,7 +110,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       }
     >
       <ScreenContext value={thing.screen}>
-        <SwitchContext value={page.situations.switches}>
+        <SwitchContext value={page.situations.switches + again}>
           <LaneArea lane={lane} tip={tip} acts={acts} />
         </SwitchContext>
       </ScreenContext>
@@ -115,6 +118,8 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
         entries={entries}
         shown={shown}
         onPick={(one: Entry) => {
+          if (one.kind === "moment" && one.key === shown)
+            setAgain((count) => count + 1);
           setPicked(one.key);
           if (one.kind === "data")
             void act("situation", {
