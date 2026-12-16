@@ -29,7 +29,7 @@ const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 test("one question per answer: the same one again is not asked twice, another is refused", () => {
   const talk = { messages: [] } as unknown as Talk;
   const asking = new Asking({
-    store: () => ({ board: () => none }) as never,
+    store: () => ({ board: () => none, card: () => null }) as never,
     talk: () => talk,
     onChange: () => undefined,
   });
@@ -58,7 +58,7 @@ test("one question per answer: the same one again is not asked twice, another is
 test("the question comes last: board and plan changes after it in the same answer are refused", () => {
   const talk = { messages: [] } as unknown as Talk;
   const asking = new Asking({
-    store: () => ({ board: () => none }) as never,
+    store: () => ({ board: () => none, card: () => null }) as never,
     talk: () => talk,
     onChange: () => undefined,
   });

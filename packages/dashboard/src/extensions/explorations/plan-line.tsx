@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { useBoardDo } from "./board/frame";
+import { isDoodlesIdea } from "./doodles-ideas";
 
 export type Line = NonNullable<ExplorationPage["card"]>["product"][number];
 type Act = ReturnType<typeof useBoardDo>;
@@ -142,15 +143,21 @@ function LineActions({
 
 function LineWords({ line, open }: Readonly<{ line: Line; open: boolean }>) {
   const t = useTranslation().t;
+  const idea = isDoodlesIdea(line);
   const proposed = open && !line.agreed;
   return (
     <>
       <span className={cn(proposed && "text-muted-foreground")}>
         {line.text}
       </span>
-      {proposed && !line.questioned && (
-        <span className={cn(TAG, "text-muted-foreground")}>
+      {idea && !line.questioned && (
+        <span className={cn(TAG, "bg-[#fdf1d8] text-[#8a5a12]")}>
           {t("explore.card.proposed")}
+        </span>
+      )}
+      {line.handedOver && !line.agreed && !line.questioned && (
+        <span className={cn(TAG, "text-muted-foreground")}>
+          {t("explore.card.handedOver")}
         </span>
       )}
       {line.questioned && (
@@ -158,7 +165,7 @@ function LineWords({ line, open }: Readonly<{ line: Line; open: boolean }>) {
           {t("explore.card.questioned")}
         </span>
       )}
-      {proposed && line.why && (
+      {!line.agreed && line.why && (
         <span className="block text-[12.5px] text-faint">{line.why}</span>
       )}
     </>

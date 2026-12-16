@@ -35,19 +35,22 @@ Then Doodle shows one card in the chat, the question box's
 - **Hand off**, which says yes and Doodle hands it off (its `hand_off` tool),
   and **Change something**, which puts the cursor in the chat.
 
-What the team did not decide, Doodle decided and wrote on the plan as
-_proposed_; it is not asked again. Nothing about code structure, naming,
-tests or internals is ever asked.
+What the team did not decide, Doodle asks: a plan line it thought of itself
+is **Doodle's idea** and holds the hand-off until the team answers it
+([decision 0096](../../decisions/0096-doodles-assumptions-hold-the-hand-off.md)).
+Nothing about code structure, naming or internals is ever asked.
 
 ## The rules
 
-- **The hold:** a hand-off is refused only while a choice is open
-  (`prototypeToHandOff`, `actions.ts`, at Doodle's `hand_off`); the Hand off
+- **The hold:** a hand-off is refused while a choice is open
+  (`prototypeToHandOff`, `actions.ts`) or a plan line is Doodle's idea
+  (`ideasHeldBack`, `card.ts`; at Doodle's `hand_off`); the Hand off
   button stays off and says why (`hand-off-needs.ts`). The route
   `explorations/hand-off` (scripts) hands off at once, as before.
 - **Showing it:** Doodle's `ask` with kind `ready` (`ask-tool.ts`,
   `asks.ts`), the last step before a hand-off; it is refused while ways or
-  a choice wait on the board. A prototype is never needed first.
+  a choice wait on the board, or while a line is Doodle's idea. A prototype
+  is never needed first.
 - **The builder** never decides one of these itself: it asks on the card.
 - **The owner's assistant** shows the result before `card agree` (the
   `kobble` skill).

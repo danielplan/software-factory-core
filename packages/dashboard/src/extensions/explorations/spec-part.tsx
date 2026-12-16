@@ -1,6 +1,7 @@
 // A part of the spec (product, UI/UX, tech, testing): its heading with how
 // far it is, its lines (a click opens what can be done with one,
-// plan-line.tsx) and its pictures.
+// plan-line.tsx; testing's too: they are Doodle's, so the team answers them)
+// and its pictures.
 
 import { useTranslation } from "react-i18next";
 
@@ -78,7 +79,7 @@ export function SpecPart({
             <PlanLine
               key={line.id}
               line={line}
-              open={open && area !== "testing"}
+              open={open}
               chosen={chosen === line.id}
               onChoose={(now) => {
                 onChoose(now ? line.id : null);

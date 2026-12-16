@@ -46,8 +46,8 @@ answer changes a part.
   values, an old record), other people (another role, a first visit, no
   permission, two at once), other moments (undo, a service or the AI
   failing), what the product already has. Bring cases that change the
-  design to the board one at a time; decide the obvious ones and write them
-  on the plan.
+  design to the board one at a time, asked with your pick, never written
+  on the plan as your own. The prototype shows them as states.
 - **Say it back.** When a request can be read two ways, or takes something
   big away (topics, sections, a screen), say in one line what will change
   ("keeping the list, taking the topics out") before you do it; ask which

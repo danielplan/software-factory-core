@@ -59,6 +59,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   notes let go of a card, who holds a card.
 - [Doodle's guide and tools](doodles-guide-and-tools.md): limits in the
   tools, not the guide; a drawing is untrusted code.
+- [Doodle's plan lines](doodles-plan-lines.md): a line's three kinds, the
+  hand-off hold sits in Doodle's tools, a new line field passes four places.
 - [Doodle's permissions and refusals](doodles-permissions.md): Bash rules are
   text matches, which refusals are filed as bugs.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,

@@ -12,8 +12,10 @@ import {
   areasOf,
   cardSpec,
   cardText,
+  doodlesIdeas,
   EMPTY_CARD,
   hasCard,
+  ideasHeldBack,
   lineAct,
   lineWords,
   withEstimate,
@@ -223,4 +225,54 @@ test("the plan never holds the hand-off back: only a choice still open on the bo
     },
   );
   assert.equal(hasCard(card), true);
+});
+
+test("a line is Doodle's own only when the team handed it over; any other line it thought of is held for the team", () => {
+  let card = writeLines(EMPTY_CARD, "tech", [
+    { text: "Email via Resend", agreed: true },
+    { text: "Sieve round before the build", why: "seems right" },
+    { text: "Key kept on the server", handedOver: true, why: "you decide" },
+  ]);
+  card = writeLines(card, "testing", [{ text: "A test sends one" }]);
+  assert.deepEqual(card.tech[2], {
+    id: "l-3",
+    text: "Key kept on the server",
+    agreed: false,
+    handedOver: true,
+    why: "you decide",
+  });
+  // Doodle's idea: not decided, not handed over (testing counts too).
+  assert.deepEqual(
+    doodlesIdeas(card).map((one) => one.id),
+    ["l-2", "l-4"],
+  );
+  assert.match(
+    cardText(card),
+    /l-2 \(DOODLE'S IDEA, not confirmed; why: seems right\)/,
+  );
+  assert.match(cardText(card), /l-3 \(left to you by the team/);
+  assert.match(
+    cardText(card),
+    /Doodle's ideas not confirmed by the team: l-2, l-4/,
+  );
+  const held = ideasHeldBack(card);
+  assert.match(held ?? "", /I assumed 2 things; let's go through them/);
+  assert.match(held ?? "", /Yes, Change, or "you decide"/);
+
+  // Each answered: the team's Yes agrees it, "you decide" hands it over.
+  card = lineAct(card, { act: "agree", lines: ["l-2"] });
+  assert.deepEqual(card.tech[1], {
+    id: "l-2",
+    text: "Sieve round before the build",
+    agreed: true,
+  });
+  card = writeLines(card, "testing", [{ id: "l-4", handedOver: true }]);
+  assert.deepEqual(doodlesIdeas(card), []);
+  assert.equal(ideasHeldBack(card), null);
+  assert.equal(ideasHeldBack(null), null);
+  // Once the team agrees, nothing stays of "left to Doodle".
+  assert.equal(
+    writeLines(card, "tech", [{ id: "l-3", agreed: true }]).tech[2]?.handedOver,
+    undefined,
+  );
 });

@@ -43,7 +43,16 @@ const PLAN_INPUT = {
       z.object({
         id: z.string().optional().describe("A line to change (l-3)."),
         text: z.string().optional().describe("One short line."),
-        decided: z.boolean().optional(),
+        decided: z
+          .boolean()
+          .optional()
+          .describe("true when the team decided this line."),
+        youDecide: z
+          .boolean()
+          .optional()
+          .describe(
+            'true only when the team said "you decide" about this line (their words as why). Never for a line you thought of.',
+          ),
         why: z
           .string()
           .optional()
@@ -72,16 +81,17 @@ export function addPlanTool(server: McpServer, on: CardTools): void {
     "plan",
     {
       description:
-        "Your notes for the builder and the Expert, a part at a time (area): add lines (no id), change them (id) or remove them, in the same turn something is decided. decided is true when the team decided it; a line the team left to you (they said \"you decide\") is decided false, with that as why. Never fill a hole yourself: ask it first. estimate: the builder's minutes, from the past builds like it, which this answer carries with the team's limit; null takes it off. parts only when the team asked to split. The answer is the whole plan.",
+        'Your notes for the builder and the Expert, a part at a time (area): add lines (no id), change them (id) or remove them, in the same turn something is decided. decided is true when the team decided it. A line is yours only when the team said "you decide" about it (youDecide true, their words as why). Any other line you thought of is DOODLE\'S IDEA: it holds back the hand-off until the team has answered it (Yes, Change, or "you decide"). Never fill a hole yourself: ask it first. estimate: the builder\'s minutes, from the past builds like it, which this answer carries with the team\'s limit; null takes it off. parts only when the team asked to split. The answer is the whole plan.',
       inputSchema: PLAN_INPUT,
     },
     (args) =>
       toolAnswer(() =>
         on.plan({
           ...(args.area ? { area: args.area } : {}),
-          lines: (args.lines ?? []).map(({ decided, ...line }) => ({
+          lines: (args.lines ?? []).map(({ decided, youDecide, ...line }) => ({
             ...line,
             ...(decided === undefined ? {} : { agreed: decided }),
+            ...(youDecide === undefined ? {} : { handedOver: youDecide }),
           })),
           remove: args.remove ?? [],
           ...(args.estimate === undefined

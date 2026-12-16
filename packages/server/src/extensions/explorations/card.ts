@@ -1,10 +1,11 @@
 // The plan card of an exploration: the kobold writes it while the team
-// talks (its `plan` tool), one part of the plan
-// at a time (product, UI/UX, tech, testing), each line agreed or proposed
-// (with why). What is still missing is its agenda: the kobold reads it with
-// the board every turn. The team agrees to a proposed line or questions any
-// line on the page. At hand-off the card is the spec (cardSpec), as the
-// kobold wrote it.
+// talks (its `plan` tool), one part of the plan at a time (product, UI/UX,
+// tech, testing), each line agreed by the team, left to Doodle by them
+// ("you decide", with why), or Doodle's own idea, which holds back any
+// hand-off until the team has answered it. What is still missing is its
+// agenda: the kobold reads it with the board every turn. The team agrees to
+// a proposed line or questions any line on the page. At hand-off the card is
+// the spec (cardSpec), as the kobold wrote it.
 
 import {
   ASKED_AREAS,
@@ -14,6 +15,7 @@ import {
   type PlanArea,
   type PlanCard,
   type PlanLine,
+  isDoodlesIdea,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -45,6 +47,8 @@ export type LineIn = {
   id?: string;
   text?: string;
   agreed?: boolean;
+  // The team said "you decide" (their words are the why).
+  handedOver?: boolean;
   why?: string;
 };
 
@@ -84,6 +88,8 @@ function lineOf(line: PlanLine, change: LineIn): PlanLine {
   if (!agreed) {
     const why = change.why?.trim() ?? line.why;
     if (why) next.why = why;
+    // Handed over stays until the team agrees or Doodle says otherwise.
+    if (change.handedOver ?? line.handedOver) next.handedOver = true;
   }
   // A line the team questioned is answered once the kobold changes it.
   return next;
@@ -173,8 +179,37 @@ export function lineWords(card: PlanCard, act: LineAct): string {
   return "agreed to card lines " + act.lines.map(named).join(", ");
 }
 
+// The lines Doodle thought of itself: not agreed by the team and not handed
+// over by them ("you decide"), in every part of the plan, testing too.
+export function doodlesIdeas(card: PlanCard | null): PlanLine[] {
+  return PLAN_AREAS.flatMap((area) => card?.[area] ?? []).filter(isDoodlesIdea);
+}
+
+// Why nothing is handed off yet, when Doodle's own ideas are still open;
+// null when there are none.
+export function ideasHeldBack(card: PlanCard | null): string | null {
+  const ideas = doodlesIdeas(card);
+  const [one] = ideas;
+  if (!one) return null;
+  const many = ideas.length > 1;
+  const ids = ideas.map((idea) => idea.id).join(", ");
+  return [
+    `I assumed ${String(ideas.length)} ${many ? "things" : "thing"}; let's go through ${many ? "them" : "it"} (${ids}):`,
+    "the plan holds lines the team never answered.",
+    'Ask them one at a time with your pick: each Yes, Change, or "you decide".',
+    "Nothing is handed off before, and no summary of what they'll get is shown.",
+  ].join(" ");
+}
+
+function stateWords(line: PlanLine): string {
+  if (line.agreed) return "agreed";
+  return line.handedOver
+    ? "left to you by the team"
+    : "DOODLE'S IDEA, not confirmed";
+}
+
 function lineText(line: PlanLine): string {
-  const state = line.agreed ? "agreed" : "proposed";
+  const state = stateWords(line);
   const why = line.why ? `; why: ${line.why}` : "";
   const asked = line.questioned ? "; QUESTIONED by the team" : "";
   return `  - ${line.id} (${state}${why}${asked}): ${line.text}`;
@@ -206,6 +241,7 @@ export function cardText(card: PlanCard | null): string {
   const questioned = PLAN_AREAS.flatMap((area) => now[area]).filter(
     (one) => one.questioned,
   );
+  const ideas = doodlesIdeas(card);
   const openWords = open.map(
     (area) => AREA_NAMES[area] + " (" + areaState(card, area) + ")",
   );
@@ -216,6 +252,11 @@ export function cardText(card: PlanCard | null): string {
     open.length > 0
       ? `Still open: ${openWords.join(", ")}.`
       : "Nothing open: every part is agreed.",
+    ...(ideas.length > 0
+      ? [
+          `Doodle's ideas not confirmed by the team: ${ideas.map((one) => one.id).join(", ")}: ask them, one at a time, before any hand-off.`,
+        ]
+      : []),
     ...(questioned.length > 0
       ? [
           `Questioned by the team: ${questioned.map((one) => one.id).join(", ")}: take them up first.`,
