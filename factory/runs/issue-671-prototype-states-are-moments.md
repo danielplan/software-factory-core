@@ -20,7 +20,7 @@ Design (decided here, the card leaves the shape open):
   longer offers all.
 - Doodle's guides say how to list moments, build the way in, open every
   moment before it is ready and keep them right on a change.
-- Decision 0101 replaces the parts of 0090 and 0095 that treat states as data.
+- Decision 0102 replaces the parts of 0090 and 0095 that treat states as data.
 
 Checks (cheapest first):
 
@@ -50,7 +50,7 @@ All the plan's steps are built:
 4. Guides: `exploration-states.md` (new), `exploration-prototype.md` and
    `exploration-world.md`, the builder's `from-a-prototype.md` and
    `check-feature` (and their installed copies).
-5. Decision 0101, docs (`prototype-moments.md`, `prototype-states.md`,
+5. Decision 0102, docs (`prototype-moments.md`, `prototype-states.md`,
    `prototypes.md`) and a lesson.
 
 ## Seen
@@ -97,7 +97,7 @@ feature (a name and an address in the running prototype); a click only changes
 the frame's address. Sets of made-up data show only when Doodle named them for
 the feature, also for a project with its own demo. Doodle has a `states` action
 and a guide to list the moments, build the way in, open each one and keep them
-right. Decision 0101 replaces the data parts of 0090 and 0095.
+right. Decision 0102 replaces the data parts of 0090 and 0095.
 
 ### How to try it
 
@@ -178,9 +178,9 @@ Not proven: promises 1, 4, 7 and 8. They are about what a live Doodle does, and 
     - **Did:** Made them as above, in the run's folder.
     - **Saw:** Fifteen pictures in `factory/runs/issue-671-*.png`: the five moments, the data cases, the own demo cases, an old board's states, a prototype not started, the Board gallery.
     - **Verdict:** Proven: made and linked here (the factory carries them to the pull request).
-12. **Promise:** Decision 0101 replaces the parts of 0090 and 0095 that treat states as data.
-    - **Did:** Opened decision 0101 and decisions 0090 and 0095.
-    - **Saw:** 0101 says it replaces those parts; 0090 and 0095 each begin with a note "Partly superseded by decision 0101". `check:docs-follow` passes.
+12. **Promise:** Decision 0102 replaces the parts of 0090 and 0095 that treat states as data.
+    - **Did:** Opened decision 0102 and decisions 0090 and 0095.
+    - **Saw:** 0102 says it replaces those parts; 0090 and 0095 each begin with a note "Partly superseded by decision 0102". `check:docs-follow` passes.
     - **Verdict:** Proven: read in the files.
 
 ### Journeys

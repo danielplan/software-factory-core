@@ -96,8 +96,10 @@ here reach every company with its next upgrade, so they are made with care.
 
 ## Commands
 
-At the root: `npm install` once, then `npm run verify` (format, lint, type
-check, unused code, copy-paste, tests with coverage, the docs check).
+At the root: `npm install` once, then `npm run verify` (the type check, the
+lint and the tests the change can reach, then the docs check; the format is
+checked by the git hooks; `npm run deadcode`, `duplicates` and `test:coverage`
+run on their own). A card that changes Kobble runs the same check.
 One test file: `node --experimental-strip-types --test-isolation=none --test packages/core/test/some.test.ts`.
 
 The git hooks (`lefthook.yml`) run the checks on commit and push; never bypass
