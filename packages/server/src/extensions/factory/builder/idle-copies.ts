@@ -68,7 +68,7 @@ export async function emptyIdleCopies(
     if (taken || !(await emptied(path))) continue;
     done.emptied.push(path);
     (settings.say ?? ((line) => process.stdout.write(`${line}\n`)))(
-      `Emptied ${path}: no card for a day, so its installed packages and build went.`,
+      `Emptied ${path}: no card used it lately, so its installed packages and build went.`,
     );
   }
   return done;
@@ -171,6 +171,8 @@ export function emptyingIdle(options: {
   // The names of the copies the factory works in now.
   working: () => string[];
   now?: () => number;
+  // After how long unused a copy is idle (a day when not given).
+  after?: number;
 }): () => Promise<void> {
   return async () => {
     await emptyIdleCopies({
@@ -184,6 +186,7 @@ export function emptyingIdle(options: {
       working: () =>
         options.working().map((name) => join(options.copies, name)),
       ...(options.now ? { now: options.now } : {}),
+      ...(options.after === undefined ? {} : { after: options.after }),
     });
   };
 }

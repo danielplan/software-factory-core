@@ -4,10 +4,16 @@
 // running. Looked at when the factory starts (index.ts) and before a
 // prototype is made or opened (prototypes.ts).
 
-import type { KobbleStore } from "@software-factory/core";
+import { join } from "node:path";
+
+import {
+  FACTORY_FOLDER,
+  hasFactory,
+  KobbleStore,
+} from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
-import { CopyUpkeep } from "../../prototypes/upkeep.ts";
+import { CopyUpkeep, type UpkeepOptions } from "../../prototypes/upkeep.ts";
 import { removeAfterDays } from "./running-settings.ts";
 
 const BUSY = new Set(["running", "starting"]);
@@ -29,6 +35,20 @@ export function upkeepOf(
         ),
     days: () => removeAfterDays(options.root),
   });
+}
+
+// The upkeep of a project whose factory is closed (the hub looks after its
+// copies, app/hub/tidy-projects.ts): the same rules, with the days the
+// project's own settings say, and nothing the factory is making or running.
+export function closedProjectUpkeep(project: string): UpkeepOptions {
+  const root = join(project, FACTORY_FOLDER);
+  const store = hasFactory(root) ? new KobbleStore(root) : null;
+  return {
+    project,
+    finished: (idea) => (store ? finishedIn(() => store, idea) : false),
+    busy: () => false,
+    days: () => removeAfterDays(root),
+  };
 }
 
 // An exploration handed off or dropped, whose copies all go.

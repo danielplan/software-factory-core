@@ -1,0 +1,2 @@
+/Volumes/Kobble662b -> The copy for the upgrade could not be made: there is not enough room on the disk: 4.8 GB is free, and Kobble needs 10.0 GB to make a copy of the code and install its packages. It has tidied the copies nobody uses; more room comes from emptying the trash or deleting what you no longer need.
+/Volumes/Kobble662 -> the upgrade's copy goes ahead

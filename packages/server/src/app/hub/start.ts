@@ -12,6 +12,7 @@ import { cloneWithGit, type Fetcher } from "./fetch-repo.ts";
 import { startHubServer } from "./hub.ts";
 import { ProjectsHost } from "./projects-host.ts";
 import { hubRoutes } from "./routes.ts";
+import { ProjectsTidying, type TidyingOptions } from "./tidy-projects.ts";
 
 export type HubStart = {
   // Kobble's home folder, where the list is kept. None: the computer's.
@@ -42,6 +43,9 @@ export type HubStart = {
   // Fetches a repository from a link (git clone; a stand-in in the tests).
   fetcher?: Fetcher;
   standIns?: Parameters<typeof startWith>[1];
+  // How the hub tidies the projects' copies (tidy-projects.ts); false: it
+  // does not (the tests of other parts).
+  tidying?: Partial<Omit<TidyingOptions, "home">> | false;
 };
 
 export type StartedHub = {
@@ -93,6 +97,7 @@ export async function startHub(
   }
   await options.clearOld?.(port).catch(() => undefined);
   await startAll();
+  const tidying = tidyingOf(home, options.tidying);
   return {
     ok: true,
     address: `http://localhost:${String(port)}`,
@@ -100,6 +105,7 @@ export async function startHub(
     opening,
     tokenOf: (id) => host.reach(id)?.token ?? null,
     stop: async () => {
+      tidying?.stop();
       await host.stopAll();
       hub.server.closeAllConnections();
       await new Promise<void>((resolve) => {
@@ -109,6 +115,17 @@ export async function startHub(
       });
     },
   };
+}
+
+// The hub's tidying of every known project's copies, started now.
+function tidyingOf(
+  home: string,
+  options: HubStart["tidying"],
+): ProjectsTidying | null {
+  if (options === false) return null;
+  const tidying = new ProjectsTidying({ home, ...options });
+  tidying.start();
+  return tidying;
 }
 
 // The projects' factories, each started the way an app that embeds one

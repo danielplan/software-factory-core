@@ -115,9 +115,10 @@ export class Jobs {
       if (pause) onPause(pause);
       // Over GitHub's limit the note may not get through: the card carries
       // on all the same once the pause ends (its last note is "started").
-      await this.options.cards
-        .comment(card.number, error.comment())
-        .catch(() => undefined);
+      if (!error.quiet)
+        await this.options.cards
+          .comment(card.number, error.comment())
+          .catch(() => undefined);
       return { pause };
     } finally {
       this.at.delete(at.name);
@@ -186,6 +187,7 @@ export class Jobs {
       },
       dropStatus: () => this.status.drop(card.number),
       byHand: () => byHand(card, at, this.options.cards),
+      ...(this.options.room ? { room: this.options.room } : {}),
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
       ...this.passedOn(),

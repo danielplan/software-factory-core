@@ -15,6 +15,7 @@ import {
   FACTORY_FOLDER,
   hasFactory,
   type Kit,
+  kobbleHome,
   WarmClaude,
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
@@ -22,6 +23,7 @@ import { templateFolder } from "@software-factory/knowledge-base";
 import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { appToken } from "../app-token.ts";
+import { noteFactory } from "../known-folders.ts";
 import { forgetRunning, keepRunning } from "../owner/running.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
@@ -142,6 +144,8 @@ export async function startWith(
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
   keepRunning(factory, port);
+  // The hub tidies this project's copies while its factory is closed.
+  noteFactory(kobbleHome(), options.project);
   return {
     ok: true,
     address: `http://localhost:${String(port)}`,

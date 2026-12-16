@@ -70,6 +70,11 @@ choices, later ones never change them.
   `start`, `stop`, `remove`) follow `presser.ts` too, the owner token
   included: the token is the one kept in the factory of the project the
   command was started in (`software-factory owner-token` there).
+- **Tidying** (`packages/server/src/app/hub/tidy-projects.ts`): the hub
+  also tidies the copies of every project on its list and of every project
+  whose factory ran on this computer (`factories.json`, which a factory
+  writes in the home folder), once an hour, while that project's factory is
+  closed ([room on the disk](disk-room.md)).
 - **A restart** (an update on a new Kobble) starts the hub again with every
   project's running parts (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
 - **The page** (`packages/dashboard/src/api/project.ts`,

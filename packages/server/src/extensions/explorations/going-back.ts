@@ -3,7 +3,8 @@
 // of its branch, so every later version stays in its history and can be
 // gone back to as well. Then it is pushed, like any version.
 
-import { git, versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
+import { git, versionCopy } from "../../prototypes/copies.ts";
+import { versionWorkspace } from "../../prototypes/workspace.ts";
 import { Refused } from "../../refused.ts";
 import { notShared } from "./making-words.ts";
 import type { Made } from "./versions.ts";

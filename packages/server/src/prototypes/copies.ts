@@ -16,13 +16,10 @@ import {
   changedFiles,
   type Company,
   readCompany,
-  Workspace,
 } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
-import { baseBranchOf } from "../base-branch.ts";
 import { Refused } from "../refused.ts";
-import { bringPackages } from "./packages.ts";
 
 export type PrototypeCopy = {
   // What it is, in words: "card #7", "version B of “wish”".
@@ -148,54 +145,6 @@ export async function removeIdeaCopies(
     // Nothing to forget.
   }
   return [];
-}
-
-// A version's copy as a working copy (core's Workspace), with the project's
-// installed packages: made when it is not there yet, on the version's branch (this computer's, else the one a
-// teammate pushed to origin), or a new branch from the latest main.
-export async function versionWorkspace(
-  project: string,
-  copy: PrototypeCopy,
-): Promise<Workspace> {
-  const baseBranch = await baseBranchOf(project);
-  const workspace = new Workspace(
-    {
-      source: project,
-      workspaces: dirname(copy.folder),
-      baseBranch,
-    },
-    basename(copy.folder),
-  );
-  if (!existsSync(copy.folder)) {
-    try {
-      await workspace.prepareLocalBranch(copy.branch);
-    } catch (error) {
-      // A half-made copy (on the base branch, say) must not stay, or the
-      // next start would take it for the version.
-      forgetCopy(project, copy.folder);
-      const message = error instanceof Error ? error.message : String(error);
-      throw new Refused(
-        `The copy of ${copy.name} could not be made: ${copyProblem(message, baseBranch)}`,
-      );
-    }
-  }
-  // Its installed packages, cloned from the project's (packages.ts); a
-  // clone under way is waited for.
-  await bringPackages(project, copy.folder);
-  return workspace;
-}
-
-function forgetCopy(project: string, folder: string): void {
-  try {
-    git(project, ["worktree", "remove", "--force", folder]);
-  } catch {
-    rmSync(folder, { recursive: true, force: true });
-    try {
-      git(project, ["worktree", "prune"]);
-    } catch {
-      // Nothing to forget.
-    }
-  }
 }
 
 // Why git could not make a copy, in plain words: the two a new project

@@ -33,6 +33,7 @@ import {
 import { hostNotes, offlineNotes } from "./kobble-notes.ts";
 import { runsAnOldKobble, unreleasedChanges } from "./running-kobble.ts";
 import { servedUpdates } from "./served.ts";
+import { roomForUpgradeCopy } from "./upgrade-room.ts";
 
 export function updatesOf(
   session: Session,
@@ -208,13 +209,15 @@ function upgradeSteps(project: string, host: CodeHost): SelfUpgradeSteps {
     open: host.open,
     baseBranch: host.baseBranch,
     copy: async (branch) => {
+      const workspaces = join(
+        dirname(project),
+        `${basename(project)}-factory-copies`,
+      );
+      await roomForUpgradeCopy(project, workspaces);
       const copy = new Workspace(
         {
           source: project,
-          workspaces: join(
-            dirname(project),
-            `${basename(project)}-factory-copies`,
-          ),
+          workspaces,
           ownCopies: [homeOf(project)],
           baseBranch: await host.baseBranch(),
         },

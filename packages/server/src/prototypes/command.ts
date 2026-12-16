@@ -27,8 +27,8 @@ import {
   type PrototypeCopy,
   shellWord,
   versionCopy,
-  versionWorkspace,
 } from "./copies.ts";
+import { versionWorkspace } from "./workspace.ts";
 import { bringPackages } from "./packages.ts";
 
 export const PROTOTYPE_USAGE = `software-factory prototype <number> [options]
