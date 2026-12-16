@@ -24,10 +24,31 @@ export async function runningIn(): Promise<string[]> {
   return found;
 }
 
-// A program that installs packages: its words say so (`npm ci`,
-// `node …/npm-cli.js install`, `pnpm add x`).
-const INSTALLER =
-  /(?:^|[\s/])(?:npm|npx|pnpm|yarn|bun)(?:-cli\.js)?\s+(?:-\S+\s+)*(?:ci|install|i|add|update|remove|uninstall|rebuild)(?:\s|$)/;
+// The programs that install packages, and the words of theirs that say so
+// (`npm ci`, `node …/npm-cli.js install`, `pnpm add x`).
+const INSTALLERS = ["npm", "npm-cli.js", "pnpm", "yarn", "bun"];
+const INSTALLING = new Set([
+  "ci",
+  "install",
+  "i",
+  "add",
+  "update",
+  "remove",
+  "uninstall",
+  "rebuild",
+]);
+
+// Whether a command line installs packages: an installer's name, then (after
+// its options) an installing word.
+function installs(command: string): boolean {
+  const words = command.split(/\s+/);
+  const at = words.findIndex((word) =>
+    INSTALLERS.includes(word.split("/").pop() ?? ""),
+  );
+  if (at < 0) return false;
+  const next = words.slice(at + 1).find((word) => !word.startsWith("-"));
+  return next !== undefined && INSTALLING.has(next);
+}
 
 // The folders where packages are being installed right now: where the
 // installing programs run. Where that cannot be told, everywhere ("/"), so
@@ -37,9 +58,11 @@ export async function installingIn(): Promise<string[]> {
   const listed = await run("ps", ["-Ao", "pid=,command="]).catch(() => "");
   const pids = listed
     .split("\n")
-    .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
-    .filter((found) => found !== null && INSTALLER.test(found[2] ?? ""))
-    .map((found) => found?.[1] ?? "");
+    .map((line) => line.trim().split(/\s+(.*)/s))
+    .filter(
+      ([pid, command]) => /^\d+$/.test(pid ?? "") && installs(command ?? ""),
+    )
+    .map(([pid]) => pid ?? "");
   if (pids.length === 0) return [];
   const cwd = await run("lsof", [
     "-a",

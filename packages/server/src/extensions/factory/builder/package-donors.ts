@@ -115,38 +115,40 @@ type Entries = Record<
   { version?: string; optional?: boolean; peerOptional?: boolean }
 >;
 
+const entriesOf = (file: string): Entries | undefined =>
+  (JSON.parse(readFileSync(file, "utf8")) as { packages?: Entries }).packages;
+
 // npm's record of what is in node_modules says the same as the lock file:
 // every package it lists is in the lock file at the same version, and every
 // package the lock file lists (but the optional ones, which a system may not
 // need) is in it.
 function reallyInstalled(folder: string): boolean {
   try {
-    const wanted = (
-      JSON.parse(readFileSync(join(folder, LOCK), "utf8")) as {
-        packages?: Entries;
-      }
-    ).packages;
-    const got = (
-      JSON.parse(
-        readFileSync(join(folder, PACKAGES, ".package-lock.json"), "utf8"),
-      ) as {
-        packages?: Entries;
-      }
-    ).packages;
-    if (!wanted || !got) return false;
-    for (const [key, entry] of Object.entries(got)) {
-      if (!key.includes(`${PACKAGES}/`)) continue;
-      const want = wanted[key];
-      if (want?.version !== entry.version) return false;
-    }
-    for (const [key, entry] of Object.entries(wanted)) {
-      if (!key.includes(`${PACKAGES}/`)) continue;
-      if (!got[key] && !entry.optional && !entry.peerOptional) return false;
-    }
-    return true;
+    const wanted = entriesOf(join(folder, LOCK));
+    const got = entriesOf(join(folder, PACKAGES, ".package-lock.json"));
+    return wanted !== undefined && got !== undefined && agree(wanted, got);
   } catch {
     return false;
   }
+}
+
+const inPackages = (key: string) => key.includes(`${PACKAGES}/`);
+
+function agree(wanted: Entries, got: Entries): boolean {
+  const same = Object.entries(got).every(
+    ([key, entry]) =>
+      !inPackages(key) || wanted[key]?.version === entry.version,
+  );
+  return (
+    same &&
+    Object.entries(wanted).every(
+      ([key, entry]) =>
+        !inPackages(key) ||
+        key in got ||
+        entry.optional === true ||
+        entry.peerOptional === true,
+    )
+  );
 }
 
 // Every `node_modules` of the lock file's folder: its own and its

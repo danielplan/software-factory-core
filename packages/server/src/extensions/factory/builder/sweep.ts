@@ -42,7 +42,7 @@ export type Swept = {
   kept: { path: string; why: string }[];
 };
 
-type Listed = { path: string; branch: string | null; locked: boolean };
+export type Listed = { path: string; branch: string | null; locked: boolean };
 
 export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
   const swept: Swept = { removed: [], kept: [] };
@@ -83,7 +83,7 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
   return swept;
 }
 
-async function listed(source: string): Promise<Listed[]> {
+export async function listed(source: string): Promise<Listed[]> {
   const out = await run("git", [
     "-C",
     source,
@@ -106,11 +106,11 @@ async function listed(source: string): Promise<Listed[]> {
     });
 }
 
-const realOf = (path: string): string =>
+export const realOf = (path: string): string =>
   existsSync(path) ? realpathSync(path) : path;
 
 // `inner` is `outer` or inside it.
-function within(inner: string, outer: string): boolean {
+export function within(inner: string, outer: string): boolean {
   const from = relative(outer, inner);
   return (
     from === "" ||

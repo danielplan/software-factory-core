@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   realpathSync,
+  unlinkSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -58,22 +59,15 @@ async function project() {
 // What installing does to such a copy: the link goes, a folder takes its place.
 function install(copy: string) {
   for (const where of [copy, join(copy, "apps", "web")]) {
-    rmLink(join(where, "node_modules"));
+    unlinkSync(join(where, "node_modules"));
     mkdirSync(join(where, "node_modules", "left-pad"), { recursive: true });
     writeFileSync(join(where, "node_modules", "left-pad", "index.js"), "x");
   }
 }
 
-function rmLink(path: string) {
-  // A link is removed as a file.
-  return run("rm", [path]).catch(() => undefined);
-}
-
 test("what is installed in a copy is not a change, a changed or new file still is", async () => {
   const { copy } = await project();
   const at = await copy("a", "a");
-  await run("rm", [join(at, "node_modules")]);
-  await run("rm", [join(at, "apps", "web", "node_modules")]);
   install(at);
   assert.equal(await changesIn(at), false);
   writeFileSync(join(at, "README.md"), "changed");
@@ -88,8 +82,6 @@ test("the sweep takes a merged copy whose only change is its installed packages"
   const { source, copy } = await project();
   const at = await copy("merged", "merged");
   const kept = await copy("kept", "kept");
-  await run("rm", [join(at, "node_modules")]);
-  await run("rm", [join(at, "apps", "web", "node_modules")]);
   install(at);
   writeFileSync(join(kept, "README.md"), "changed");
 
@@ -112,8 +104,6 @@ test("a prototype copy whose only change is its installed packages goes when due
   const clean = await copy(join(homeOf(source), "X-1", "a"), "proto/a");
   const changed = await copy(join(homeOf(source), "X-1", "b"), "proto/b");
   for (const at of [clean, changed]) {
-    await run("rm", [join(at, "node_modules")]);
-    await run("rm", [join(at, "apps", "web", "node_modules")]);
     install(at);
   }
   writeFileSync(join(changed, "README.md"), "changed");

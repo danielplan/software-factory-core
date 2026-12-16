@@ -30,14 +30,15 @@ import { Refused } from "../../../refused.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { cardsFor, type TaskBoards } from "../../../cards/cards-for.ts";
 import { readBoard } from "../../../connect/board-file.ts";
-import { cardCopyIn, homeOf } from "../../../prototypes/copies.ts";
+import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { CardControls } from "./card-controls.ts";
 import { runsFileIn } from "./build-runs.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
-import { sweepFor, sweepingAfterMerges } from "./sweep.ts";
+import { sweepingAfterMerges } from "./sweep.ts";
+import { tidyingFor } from "./tidy-copies.ts";
 import {
   type CodeHost,
   codeHostFor,
@@ -157,9 +158,7 @@ export function workFor(settings: WorkSettings):
     // Worktrees beside the project whose pull request was merged go.
     pullRequests: sweepingAfterMerges(
       codeHost,
-      sweepFor(project, codeHost, [copies, homeOf(project)], (path) =>
-        cardCopyIn(project, path),
-      ),
+      tidyingFor(settings, copies, found.cards, codeHost, jobs),
     ),
     jobs,
     local: (number) => jobs.status.localOf(number),

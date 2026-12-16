@@ -219,7 +219,7 @@ function copiesIn(folder: string, idea: string): Found[] {
 
 // When it was last used: opened, made or changed on this computer
 // (`<copy>.used`), committed to, else when its folder last changed.
-function lastUsed(path: string): number {
+export function lastUsed(path: string): number {
   const times = [statSync(path).mtimeMs];
   const mark = `${path}.used`;
   if (existsSync(mark)) {
