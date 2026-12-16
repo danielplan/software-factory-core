@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { inEnvironment } from "./environment.ts";
 import { standIn } from "./pretend-claude.ts";
+import { wordsSaid } from "./sort-fixture.ts";
 
 // A signal from the first sight to the board, in the environment: Sieve goes
 // through the new signals (the AI's reply is the only thing made up), the
@@ -15,7 +16,7 @@ const SIEVE = JSON.stringify({
       title: "The basket is empty when people come back",
       why: "Two people lost their basket overnight.",
       signals: ["S-0002", "S-0004"],
-      kind: "handoff",
+      type: "bug",
       card: null,
       exploration: null,
     },
@@ -23,7 +24,7 @@ const SIEVE = JSON.stringify({
       title: "Reorder in one tap",
       why: "Bruno and the assistant both ask for it.",
       signals: ["S-0005", "S-0007"],
-      kind: "explore",
+      type: "wish",
       card: null,
       exploration: null,
     },
@@ -38,7 +39,13 @@ const PLAN = JSON.stringify({
 });
 
 test("signals go through Sieve and a hand-off makes a card on Acme's board", async () => {
-  const { claude } = standIn([SIEVE, PLAN]);
+  // Filing, the words of each of the two signals, then Bolt's plan.
+  const { claude } = standIn([
+    SIEVE,
+    wordsSaid("The basket is empty when people come back", "bug"),
+    wordsSaid("Reorder in one tap", "wish"),
+    PLAN,
+  ]);
   const env = await inEnvironment(claude);
   try {
     type Sorting = {

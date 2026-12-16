@@ -258,12 +258,5 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       sorter.answer(id(body), field(body, "proposal"), yes);
       return { sorting: sorter.view() };
     }),
-    "POST /api/kobble/signals/group/move": changing((body) => {
-      const kind = field(body, "kind");
-      if (kind !== "handoff" && kind !== "explore")
-        throw new Refused(`“${kind}” is not a kind of thing.`);
-      sorter.move(id(body), kind);
-      return { sorting: sorter.view() };
-    }),
   };
 }

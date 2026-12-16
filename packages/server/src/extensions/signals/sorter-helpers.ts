@@ -2,6 +2,7 @@
 // itself (sorter.ts): which are still open, what a person did while Sieve
 // read, what was dismissed, and work done a few at a time.
 
+import type { Words } from "./describe.ts";
 import { type SortGroup, type SortInput, type Sorting } from "./sort.ts";
 
 // The things as they stand now: only the signals still new, and only the
@@ -16,19 +17,31 @@ export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
 }
 
 // What a person did while Sieve read is kept: a thing done is gone (and
-// in Done), a thing moved keeps its kind. The new things stay.
+// in Done). The new things stay.
 export function keptOf(
   planned: SortGroup[],
   made: SortGroup[],
   current: SortGroup[],
 ): SortGroup[] {
   const added = new Set(made.map((one) => one.id));
-  const now = new Map(current.map((one) => [one.id, one]));
-  return planned.flatMap((one) => {
-    if (added.has(one.id)) return [one];
-    const still = now.get(one.id);
-    return still ? [{ ...one, kind: still.kind, moved: still.moved }] : [];
-  });
+  const now = new Set(current.map((one) => one.id));
+  return planned.filter((one) => added.has(one.id) || now.has(one.id));
+}
+
+// A thing with the words Sieve wrote for it from its evidence. The type
+// decides the way on, so a thing that stops being a bug has no plan and no
+// open card to join, and one that becomes a bug has its plan made next.
+export function withWords(group: SortGroup, words: Words): SortGroup {
+  const kind = words.type === "bug" ? "handoff" : "explore";
+  const changed = kind !== group.kind;
+  return {
+    ...group,
+    ...words,
+    kind,
+    ...(changed
+      ? { plan: null, card: kind === "handoff" ? group.card : null }
+      : {}),
+  };
 }
 
 // What the team dismissed before, the last first, with when.

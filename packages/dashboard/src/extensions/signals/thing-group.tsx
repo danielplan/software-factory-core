@@ -1,6 +1,6 @@
-// One of the two folding groups of sorted things (Ready to hand off, To
-// explore): a title with a chevron that folds it, an action at the right end
-// of the title when there is one (Hand off N), and the cards under it. Open
+// A folding group of sorted signals, one per topic: a title with a chevron
+// that folds it, an action at the right end of the title when there is one,
+// and the cards under it. Open
 // to begin with; folded, its cards are out of reach of the keyboard too.
 
 import { ChevronDown } from "lucide-react";

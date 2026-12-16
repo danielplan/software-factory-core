@@ -1,13 +1,15 @@
 // Sieve's run when the team presses Go through them: it reads the new
-// signals (guide sorter.md), read-only, and says what one change answers
-// together, of what kind (a bug, a wish, feedback) and about which part of
-// the product, and what to do with each thing: hand it off (clear enough to
-// build; to an open card when it is the same thing) or explore it first
-// (more than one good answer: it names the open question). It may also
-// propose to merge two things, split one or give it another name, and says
-// when the team dismissed the same thing before. It only suggests; a
-// person decides on the Signals page (decisions 0051, 0052): a proposal
-// changes nothing until the team says Yes.
+// signals (guide sorter.md), read-only, and files them: each into a signal
+// (a thing one change answers together) already there or a new one, of what
+// type (a bug, a wish, feedback) and about which part of the product, and
+// each new signal into a topic (only a name) already there or a new one.
+// The type decides the way on: only a bug is handed off (to an open card
+// when it is the same thing); the rest is explored first. The words of each
+// signal touched are written afterwards (describe.ts). It may also propose
+// to merge two signals, split one or give it another name, and says when the
+// team dismissed the same thing before. It only suggests; a person decides
+// on the Signals page (decisions 0051, 0052): a proposal changes nothing
+// until the team says Yes.
 
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -48,15 +50,22 @@ const answerSchema = z.object({
       title: z.string().trim().min(1).max(120),
       why: z.string().trim().min(1),
       signals: z.array(z.string().trim().min(1)).min(1),
-      // An old answer's "later" is a question to decide.
-      kind: z
-        .enum(["handoff", "explore", "later"])
-        .transform((kind) => (kind === "later" ? "explore" : kind)),
+      // The type decides the way on (only a bug is handed off); a "kind"
+      // from an older answer is not read.
       type: z
         .enum(["bug", "wish", "request", "feedback"])
         .catch("feedback")
         .default("feedback"),
       area: z
+        .string()
+        .trim()
+        .min(1)
+        .max(60)
+        .nullable()
+        .catch(null)
+        .default(null),
+      // A new thing: the topic it sits in, one already there or a new name.
+      topic: z
         .string()
         .trim()
         .min(1)
@@ -89,10 +98,13 @@ export type SortInput = {
   dismissed: { title: string; at: string }[];
   // The things already on the page, when it goes through new ones after
   // the first time.
-  things: Pick<SortGroup, "id" | "title" | "kind">[];
+  things: Pick<SortGroup, "id" | "title" | "type" | "topic">[];
 };
 
-function signalText(signal: KobbleSignal, test: PersonaTest | null): string {
+export function signalText(
+  signal: KobbleSignal,
+  test: PersonaTest | null,
+): string {
   const from = [
     signal.source,
     signal.issue ? `#${String(signal.issue.number)}` : signal.persona,
@@ -125,12 +137,17 @@ function promptOf(input: SortInput): string {
     (one, at) => `D-${String(at + 1)}: ${one.title}`,
   );
   const things = input.things.map(
-    (one) => `${one.id} (${one.kind}): ${one.title}`,
+    (one) =>
+      `${one.id} (${one.type}, in ${one.topic ?? "no topic"}): ${one.title}`,
   );
+  const topics = topicsOf(input.things);
   return [
     `The new signals:\n\n${signals.join("\n\n")}`,
     ...(things.length
-      ? [`The things already on the page, the first first:\n${listed(things)}`]
+      ? [
+          `The things already on the page, the first first:\n${listed(things)}`,
+          `The topics already on the page:\n${listed(topics)}`,
+        ]
       : []),
     `The open cards on the board:\n${listed(cards)}`,
     `The open explorations:\n${listed(open)}`,
@@ -156,6 +173,11 @@ export type Sorted = {
   joins: Map<string, string[]>;
   before: Map<string, string>;
 };
+
+// The topics on the page, each once, the first first.
+export const topicsOf = (things: Pick<SortGroup, "topic">[]): string[] => [
+  ...new Set(things.flatMap((one) => (one.topic ? [one.topic] : []))),
+];
 
 const numberOf = (id: string) => Number(id.slice(2));
 
@@ -219,15 +241,21 @@ function groupOf(
 ): SortGroup {
   const cards = new Set(input.cards.map((one) => one.number));
   const open = new Set(input.explorations.map((one) => one.id));
-  const card = thing.kind === "handoff" ? thing.card : null;
-  const exploration = thing.kind === "explore" ? thing.exploration : null;
+  const type = thing.type === "request" ? "wish" : thing.type;
+  // Only a bug is handed off, and only a bug can be the same as an open card.
+  const kind = type === "bug" ? "handoff" : "explore";
+  const card = kind === "handoff" ? thing.card : null;
+  const exploration = thing.exploration;
   return {
     id,
     title: thing.title,
     why: thing.why,
     signals,
-    kind: thing.kind,
-    type: thing.type === "request" ? "wish" : thing.type,
+    kind,
+    topic: thing.topic,
+    about: "",
+    detail: "",
+    type,
     area: thing.area,
     proposals: proposalsOf(thing, signals, input),
     again: againOf(thing.again, signals, input),

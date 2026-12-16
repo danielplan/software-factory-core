@@ -1,8 +1,9 @@
-// What a thing's card offers without opening it: the pills (Hand off, grey
-// and first, only when its plan is clear; Explore, outlined) and a small X
-// for Dismiss, and the green check on its icon that says it is ready.
+// What a signal's row offers without opening it: Explore on every signal,
+// Hand off (or Add to #N, when an open card is the same) on a bug only, as
+// round-cornered buttons whose words give way to the icon on a phone, and a
+// small X for Dismiss.
 
-import { Check } from "lucide-react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { SortGroup } from "@/api/schemas/signals";
@@ -10,47 +11,30 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
 import { Icon, PILL_TONE, type PillTone } from "./sieve-bits";
-import { buttonWords } from "./thing-open";
 
-export function ReadyMark() {
-  const t = useTranslation().t;
-  return (
-    <span
-      role="img"
-      title={t("signals.sieve.ready")}
-      aria-label={t("signals.sieve.ready")}
-      className="absolute -right-1 -bottom-1 grid size-[15px] place-items-center rounded-full bg-source-app text-white ring-2 ring-panel"
-    >
-      <Check aria-hidden strokeWidth={3} className="size-[10px]" />
-    </span>
-  );
+// The words of the hand-off button: Hand off, or Add to #N (the open card
+// the signal is the same as).
+export function handOffWords(group: SortGroup, t: TFunction): string {
+  return group.card === null
+    ? t("signals.sieve.handOff")
+    : t("signals.sieve.addTo", { number: group.card });
 }
 
 export function QuickActions({
   group,
-  ready,
+  handOff,
   disabled,
   act,
 }: Readonly<{
   group: SortGroup;
-  ready: boolean;
+  // Whether it is a bug that can be handed off now.
+  handOff: boolean;
   disabled: boolean;
   act: (route: string) => void;
 }>) {
   const t = useTranslation().t;
   return (
     <span className="flex items-center gap-1">
-      {ready && (
-        <QuickAct
-          label={buttonWords(group, t)}
-          icon="handoff"
-          tone="grey"
-          disabled={disabled}
-          onClick={() => {
-            act("handoff");
-          }}
-        />
-      )}
       <QuickAct
         label={t("signals.sieve.explore")}
         icon="explore"
@@ -60,6 +44,17 @@ export function QuickActions({
           act("explore");
         }}
       />
+      {group.type === "bug" && (
+        <QuickAct
+          label={handOffWords(group, t)}
+          icon="handoff"
+          tone="grey"
+          disabled={disabled || !handOff}
+          onClick={() => {
+            act("handoff");
+          }}
+        />
+      )}
       <button
         type="button"
         title={t("signals.sieve.menu.dismiss")}

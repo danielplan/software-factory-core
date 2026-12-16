@@ -1,18 +1,22 @@
-// Which things are ready to hand off (Sieve says their plan is clear, and
-// Bolt is not planning them now), and Hand off all: the ready ones, one
-// after the other, each as its own Hand off.
+// Which signals can be handed off, and Hand off N bugs: only a bug is handed
+// off (everything else is explored first), and not while Bolt is still
+// planning it; Hand off N bugs sends those, one after the other, each as its
+// own Hand off.
 
 import type { SortGroup } from "@/api/schemas/signals";
 
-export function isReady(group: SortGroup, planning: boolean): boolean {
-  return group.kind === "handoff" && group.plan !== null && !planning;
+export function canHandOff(group: SortGroup, planning: boolean): boolean {
+  return group.type === "bug" && !planning;
 }
 
-export function readyOf(
+// The bugs among the signals that can be handed off now, in their order.
+export function bugsOf(
   groups: readonly SortGroup[],
   planning: readonly string[],
 ): SortGroup[] {
-  return groups.filter((group) => isReady(group, planning.includes(group.id)));
+  return groups.filter((group) =>
+    canHandOff(group, planning.includes(group.id)),
+  );
 }
 
 // One at a time: each Hand off makes a card and changes the list, so they

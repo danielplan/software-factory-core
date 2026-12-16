@@ -15,7 +15,6 @@ const thing = (over: object) => ({
   title: "Export is hard to find",
   why: "Clear what to do.",
   signals: ["S-0002"],
-  kind: "handoff",
   card: null,
   exploration: null,
   ...over,
@@ -74,7 +73,7 @@ test("Yes to a proposal changes the things; No only takes it away", async () => 
         { act: "rename", title: "Export is buried", why: "Clearer." },
       ],
     }),
-    thing({ title: "Delivery hour", signals: ["S-0003"], kind: "explore" }),
+    thing({ title: "Delivery hour", signals: ["S-0003"] }),
   ]);
   const { claude } = standIn([answer]);
   const sorter = new Sorter({

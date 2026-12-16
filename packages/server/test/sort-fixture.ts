@@ -37,7 +37,8 @@ export const SAID = JSON.stringify({
       title: "The basket forgets what was in it",
       why: "Clear what to do.",
       signals: ["S-0002", "S-0404"],
-      kind: "handoff",
+      type: "bug",
+      topic: "Basket",
       card: null,
       exploration: "X-1",
     },
@@ -45,12 +46,22 @@ export const SAID = JSON.stringify({
       title: "Guests cannot plan around the delivery",
       why: "Show the hour, or a window?",
       signals: ["S-0003", "S-0002"],
-      kind: "explore",
+      type: "wish",
+      topic: "Delivery",
       card: 9,
       exploration: "X-9",
     },
   ],
 });
+
+// What Sieve says when it describes a thing from its evidence.
+export const wordsSaid = (title: string, type = "feedback") =>
+  JSON.stringify({
+    title,
+    about: `Short: ${title}`,
+    detail: `Longer: ${title}, from what was said.`,
+    type,
+  });
 
 export const PLAN: FixPlan = {
   title: "The basket keeps its gloves",

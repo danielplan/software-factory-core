@@ -69,7 +69,7 @@ async function sorted(
         title: "Gloves",
         why: "Clear.",
         signals: ids,
-        kind,
+        type: kind === "handoff" ? "bug" : "wish",
         card: more.card ?? null,
         exploration: null,
       },

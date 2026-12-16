@@ -1,14 +1,14 @@
 // Sieve on the Signals page: goes through the new signals only when the
-// team presses Go through them (sort.ts), one run at a time, and asks Bolt
-// for a plan for every thing to hand off before showing them, a few at a
-// time; so Hand off makes the card at once. Then what the team does with
-// each thing: hand it off (a new card with Bolt's plan, or the signals
-// added to the open card it is the same as), explore it, dismiss it, or
-// move it to another kind with the menu (to Hand off: Bolt plans it then).
-// What was done is listed under Done. New signals after that: Sieve goes
-// through only those when asked, adding each to a thing already there or
-// making a new thing among them; what is there and Done stay. A run that
-// fails keeps what there was and says why.
+// team presses Go through them (sort.ts), one run at a time: it files them
+// into signals and topics, writes the words of each signal it touched
+// (describe.ts), and asks Bolt for a plan for every bug before showing them,
+// a few at a time; so Hand off makes the card at once. Then what the team
+// does with each signal: hand it off (a bug only: a new card with Bolt's plan,
+// or the quotes added to the open card it is the same as), explore it or
+// dismiss it. What was done is listed under Done. New signals after that:
+// Sieve goes through only those when asked, adding each quote to a signal
+// already there or making a new one among them; what is there and Done stay.
+// A run that fails keeps what there was and says why.
 
 import type {
   Claude,
@@ -30,6 +30,7 @@ import {
 } from "./actions.ts";
 import { issuesOf } from "./issue-acts.ts";
 import { answered } from "./proposals.ts";
+import { describeTouched } from "./describe.ts";
 import { dismissedOf, inBatches, keptOf, stillOpen } from "./sorter-helpers.ts";
 import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
 import {
@@ -47,7 +48,6 @@ const PLANS_AT_ONCE = 3;
 // How many done things Done keeps, the last ones.
 const DONE_KEPT = 30;
 
-type Kind = SortGroup["kind"];
 type Done = Sorting["done"][number];
 
 export type SortingView = {
@@ -137,19 +137,6 @@ export class Sorter {
     const group = this.view().groups.find((one) => one.id === id);
     if (!group) throw new Refused(`There is no thing “${id}”.`);
     return group;
-  }
-
-  // The menu: the thing moves to another kind; Hand off has Bolt plan it
-  // now, unless it goes to an open card.
-  move(id: string, kind: Kind): void {
-    const group = this.thing(id);
-    this.change((groups) =>
-      groups.map((one) =>
-        one.id === id ? { ...group, kind, moved: true } : one,
-      ),
-    );
-    if (kind === "handoff" && group.card === null && group.plan === null)
-      void this.planOne(group);
   }
 
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
@@ -306,7 +293,12 @@ export class Sorter {
       cards: this.options.cards(),
       handled: handledOf(all),
       dismissed: dismissedOf(this.records().sorting()),
-      things: things.map(({ id, title, kind }) => ({ id, title, kind })),
+      things: things.map(({ id, title, type, topic }) => ({
+        id,
+        title,
+        type,
+        topic,
+      })),
     };
   }
 
@@ -331,6 +323,16 @@ export class Sorter {
               this.inputOf(unseen, all, things),
             );
       const planned = mergedOf(things, sorted);
+      await describeTouched(
+        { claude: this.options.claude, project: this.options.project },
+        planned,
+        sorted,
+        (signal) => ({
+          signal,
+          test: signal.step ? this.options.test(signal.step.test) : null,
+        }),
+        all,
+      );
       await inBatches(
         planned.filter(
           (one) =>

@@ -10,7 +10,7 @@ import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { plugsOf } from "./plugs.ts";
-import { ACME, acme, inputOf, PLAN, SAID } from "./sort-fixture.ts";
+import { ACME, acme, inputOf, PLAN, SAID, wordsSaid } from "./sort-fixture.ts";
 import { standIn } from "./pretend-claude.ts";
 import { stage } from "./stage.ts";
 
@@ -30,8 +30,15 @@ test("Sieve's answer is checked: each signal once, only the signals, cards and e
       one.exploration,
     ]),
     [
-      ["G-1", "handoff", ["S-0002"], null, null],
+      ["G-1", "handoff", ["S-0002"], null, "X-1"],
       ["G-2", "explore", ["S-0003"], null, null],
+    ],
+  );
+  assert.deepEqual(
+    groups.map((one) => [one.type, one.topic, one.about, one.detail]),
+    [
+      ["bug", "Basket", "", ""],
+      ["wish", "Delivery", "", ""],
     ],
   );
   const toCard = groupsOf(
@@ -41,7 +48,7 @@ test("Sieve's answer is checked: each signal once, only the signals, cards and e
           title: "Basket",
           why: "The same as #41.",
           signals: ["S-0002"],
-          kind: "handoff",
+          type: "bug",
           card: 41,
           exploration: null,
         },
@@ -101,7 +108,9 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
   assert.equal(sorter.view().sorting, true);
   assert.equal(sorter.sort(), run);
   await run;
-  assert.equal(seen.length, 1);
+  // Filing, then the words of each of the two things (they fail here, and
+  // keep what they had).
+  assert.equal(seen.length, 3);
   const [asked] = seen;
   assert.ok(asked);
   assert.equal(asked.readOnly, true);
@@ -147,37 +156,6 @@ test("a plan Bolt could not make leaves the hand-off without one; a file in an e
   assert.equal(sorter.view().groups[0]?.plan, null);
 });
 
-test("the menu moves a thing, to Hand off Bolt plans it then", async () => {
-  const { store, factory } = acme();
-  let answer: (plan: FixPlan) => void = () => {};
-  let calls = 0;
-  const { sorter } = sorterOf(store, factory, [SAID], () => {
-    calls += 1;
-    if (calls === 1) return Promise.resolve(PLAN);
-    return new Promise<FixPlan>((resolve) => {
-      answer = resolve;
-    });
-  });
-  await sorter.sort();
-  sorter.move("G-1", "explore");
-  assert.deepEqual(
-    sorter.view().groups.map((one) => [one.id, one.kind, one.moved]),
-    [
-      ["G-1", "explore", true],
-      ["G-2", "explore", false],
-    ],
-  );
-  sorter.move("G-2", "handoff");
-  assert.deepEqual(sorter.view().planning, ["G-2"]);
-  answer({ ...PLAN, title: "Delivery hour" });
-  await new Promise((done) => setTimeout(done, 10));
-  assert.deepEqual(sorter.view().planning, []);
-  assert.equal(sorter.view().groups[1]?.plan?.title, "Delivery hour");
-  assert.throws(() => {
-    sorter.move("G-9", "explore");
-  }, /There is no thing “G-9”/);
-});
-
 test("Hand off makes one card with Bolt's plan, Add to #N comments on the open card; Explore and Dismiss; Done says what became of each", async () => {
   const { store, factory } = acme();
   const toCard = JSON.stringify({
@@ -186,7 +164,7 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
         title: "The basket forgets",
         why: "Clear.",
         signals: ["S-0002"],
-        kind: "handoff",
+        type: "bug",
         card: null,
         exploration: null,
       },
@@ -194,7 +172,7 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
         title: "Delivery hour",
         why: "The same as #41.",
         signals: ["S-0003"],
-        kind: "handoff",
+        type: "bug",
         card: 41,
         exploration: null,
       },
@@ -256,7 +234,12 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
 });
 
 test("Go through them and a thing's buttons, through the page's routes", async () => {
-  const { claude } = standIn([SAID, JSON.stringify(PLAN)]);
+  const { claude } = standIn([
+    SAID,
+    wordsSaid("The basket forgets", "bug"),
+    wordsSaid("Guests plan around the delivery", "wish"),
+    JSON.stringify(PLAN),
+  ]);
   const none = () => Promise.reject(new Error("No app here."));
   const staged = await stage(
     claude,
@@ -285,18 +268,6 @@ test("Go through them and a thing's buttons, through the page's routes", async (
       ["G-1", "G-2"],
     );
     assert.deepEqual(groups[0]?.plan, PLAN);
-    const moved = await staged.post("/api/kobble/signals/group/move", {
-      group: "G-2",
-      kind: "handoff",
-    });
-    assert.equal(moved.status, 200);
-    const wrong = await staged.post("/api/kobble/signals/group/move", {
-      group: "G-2",
-      kind: "soon",
-    });
-    assert.deepEqual(await wrong.json(), {
-      error: "“soon” is not a kind of thing.",
-    });
     const dismissed = (await (
       await staged.post("/api/kobble/signals/group/dismiss", { group: "G-1" })
     ).json()) as { done: { did: string } };
@@ -321,7 +292,7 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
         title: "The basket forgets",
         why: "Clear.",
         signals: ["S-0500"],
-        kind: "handoff",
+        type: "bug",
         card: null,
         exploration: null,
         joins: "G-1",
@@ -330,15 +301,29 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
         title: "The order total is wrong",
         why: "Clear what to do.",
         signals: ["S-0501"],
-        kind: "handoff",
+        type: "bug",
         card: null,
         exploration: null,
         before: "G-2",
       },
     ],
   });
-  const { sorter, seen, planned } = sorterOf(store, factory, [SAID, second]);
+  const { sorter, seen, planned } = sorterOf(store, factory, [
+    SAID,
+    wordsSaid("The basket forgets", "bug"),
+    wordsSaid("Delivery hour", "wish"),
+    second,
+    wordsSaid("The basket forgets, again", "bug"),
+    wordsSaid("The order total is wrong", "bug"),
+  ]);
   await sorter.sort();
+  assert.deepEqual(
+    sorter.view().groups.map((one) => [one.title, one.about, one.type]),
+    [
+      ["The basket forgets", "Short: The basket forgets", "bug"],
+      ["Delivery hour", "Short: Delivery hour", "wish"],
+    ],
+  );
   const [old] = store.all("signals").filter((one) => one.id === "S-0003");
   assert.ok(old);
   for (const id of ["S-0500", "S-0501"])
@@ -346,13 +331,13 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
   assert.deepEqual(sorter.view().unsorted, ["S-0500", "S-0501"]);
   assert.equal(sorter.view().groups.length, 2);
   await sorter.sort();
-  const asked = seen[1];
+  const asked = seen[3];
   assert.ok(asked);
   assert.doesNotMatch(asked.prompt, /S-0002 \(/);
   assert.match(asked.prompt, /S-0500 \(/);
   assert.match(
     asked.prompt,
-    /The things already on the page, the first first:\nG-1 \(handoff\): The basket forgets what was in it\nG-2 \(explore\)/,
+    /The things already on the page, the first first:\nG-1 \(bug, in Basket\): The basket forgets\nG-2 \(wish, in Delivery\)/,
   );
   const view = sorter.view();
   assert.deepEqual(view.unsorted, []);
@@ -362,6 +347,19 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
       ["G-1", "handoff", ["S-0002", "S-0500"], ["S-0500"]],
       ["G-3", "handoff", ["S-0501"], ["S-0501"]],
       ["G-2", "explore", ["S-0003"], []],
+    ],
+  );
+  // Only the touched things are written again, each from all its evidence:
+  // G-1 (a new quote) and the new G-3, not G-2.
+  assert.equal(seen.length, 6);
+  assert.match(seen[4]?.prompt ?? "", /S-0002 \(.*S-0500 \(/s);
+  assert.doesNotMatch(seen[4]?.prompt ?? "", /S-0003 \(/);
+  assert.deepEqual(
+    view.groups.map((one) => [one.id, one.title, one.topic]),
+    [
+      ["G-1", "The basket forgets, again", "Basket"],
+      ["G-3", "The order total is wrong", null],
+      ["G-2", "Delivery hour", "Delivery"],
     ],
   );
   // G-1 got a new signal: Bolt planned it again, with it.

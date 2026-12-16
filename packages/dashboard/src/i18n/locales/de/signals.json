@@ -49,27 +49,16 @@
     "reading": "Sieve liest…",
     "failed": "Sieve konnte sie nicht durchgehen",
     "menu": {
-      "handoff": "Übergeben",
-      "explore": "Erkunden",
       "dismiss": "Verwerfen"
     },
-    "more": "Etwas anderes",
     "handOff": "Übergeben",
     "addTo": "Zu #{{number}} hinzufügen",
     "explore": "Erkunden",
     "planning": "Bolt plant es…",
     "test": "Test von {{name}}",
-    "quoteStep": "{{type}} · Schritt {{number}}",
     "done": "Erledigt",
     "dismissed": "Verworfen",
     "allDone": "Alles durchgegangen.",
-    "types": {
-      "bug": "Fehler",
-      "request": "Wunsch",
-      "feedback": "Feedback",
-      "idea": "Idee",
-      "question": "Frage"
-    },
     "quoteNew": "neu",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Issue #{{number}} öffnen",
@@ -96,21 +85,20 @@
       "split_other": "{{count}} Signale abtrennen?",
       "rename": "Umbenennen in „{{title}}“?"
     },
-    "ready": "Bereit: hat einen klaren Plan",
     "newSignals_one": "{{count}} neues Signal",
     "newSignals_other": "{{count}} neue Signale",
-    "peopleSaid_one": "{{count}} Person hat es gesagt",
-    "peopleSaid_other": "{{count}} Personen haben es gesagt",
-    "groupHandOff": "Bereit zur Übergabe",
-    "groupExplore": "Zum Erkunden",
-    "handOffN": "{{count}} übergeben",
-    "plan": {
-      "happens": "Was passiert",
-      "why": "Warum",
-      "change": "Was sich ändert",
-      "check": "Wie wir es prüfen"
-    },
-    "alreadyOn": "Schon auf #{{number}}. Bolt hat es dort geplant."
+    "alreadyOn": "Schon auf #{{number}}. Bolt hat es dort geplant.",
+    "notSorted": "Noch nicht sortiert",
+    "whatWeHeard": "Was wir gehört haben",
+    "step": "Schritt {{number}}",
+    "handOffBugs_one": "{{count}} Fehler übergeben",
+    "handOffBugs_other": "{{count}} Fehler übergeben",
+    "voice": {
+      "userWords": "Worte eines Nutzers",
+      "teamNote": "Notiz des Teams",
+      "testFinding": "Testbefund",
+      "appEvent": "App-Ereignis"
+    }
   },
   "fixPlan": {
     "title": "Das beheben",

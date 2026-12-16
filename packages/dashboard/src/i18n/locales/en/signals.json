@@ -49,27 +49,16 @@
     "reading": "Sieve is reading…",
     "failed": "Sieve could not go through them",
     "menu": {
-      "handoff": "Hand off",
-      "explore": "Explore",
       "dismiss": "Dismiss"
     },
-    "more": "Something else",
     "handOff": "Hand off",
     "addTo": "Add to #{{number}}",
     "explore": "Explore",
     "planning": "Bolt is planning it…",
     "test": "{{name}}'s test",
-    "quoteStep": "{{type}} · step {{number}}",
     "done": "Done",
     "dismissed": "Dismissed",
     "allDone": "All gone through.",
-    "types": {
-      "bug": "Bug",
-      "request": "Request",
-      "feedback": "Feedback",
-      "idea": "Idea",
-      "question": "Question"
-    },
     "quoteNew": "new",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Open issue #{{number}}",
@@ -96,21 +85,20 @@
       "split_other": "Split {{count}} signals off?",
       "rename": "Rename it to “{{title}}”?"
     },
-    "ready": "Ready: has a clear plan",
     "newSignals_one": "{{count}} new signal",
     "newSignals_other": "{{count}} new signals",
-    "peopleSaid_one": "{{count}} person said it",
-    "peopleSaid_other": "{{count}} people said it",
-    "groupHandOff": "Ready to hand off",
-    "groupExplore": "To explore",
-    "handOffN": "Hand off {{count}}",
-    "plan": {
-      "happens": "What happens",
-      "why": "Why",
-      "change": "What changes",
-      "check": "How we check it"
-    },
-    "alreadyOn": "Already on #{{number}}. Bolt planned it there."
+    "alreadyOn": "Already on #{{number}}. Bolt planned it there.",
+    "notSorted": "Not sorted yet",
+    "whatWeHeard": "What we heard",
+    "step": "step {{number}}",
+    "handOffBugs_one": "Hand off {{count}} bug",
+    "handOffBugs_other": "Hand off {{count}} bugs",
+    "voice": {
+      "userWords": "User words",
+      "teamNote": "Team note",
+      "testFinding": "Test finding",
+      "appEvent": "App event"
+    }
   },
   "fixPlan": {
     "title": "Fix this",

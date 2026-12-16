@@ -56,7 +56,16 @@ export const sortGroupSchema = z.strictObject({
   kind: z
     .enum([...SORT_KINDS, "later"])
     .transform((kind) => (kind === "later" ? "explore" : kind)),
+  // The topic it sits in: only a name. None is "Not sorted yet", which is
+  // where a thing from before topics reads.
+  topic: text.nullable().default(null),
+  // Sieve's short description of it, and its longer one (free text), both
+  // written from its signals and written again when it gets new ones. An
+  // empty one reads as the thing's `why`.
+  about: z.string().trim().default(""),
+  detail: z.string().trim().default(""),
   // What kind of request it is, and the part of the product it is about.
+  // Only a bug is handed off: the type decides the kind.
   type: z.enum(SORT_TYPES).default("feedback"),
   area: text.nullable().default(null),
   // What Sieve proposes for it, waiting for Yes or No.

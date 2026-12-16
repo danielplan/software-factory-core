@@ -3,42 +3,38 @@ import { test } from "node:test";
 
 import type { SortGroup } from "../src/api/schemas/signals.ts";
 import {
+  bugsOf,
+  canHandOff,
   handOffAll,
-  isReady,
-  readyOf,
 } from "../src/extensions/signals/hand-off-ready.ts";
 
-// A thing is ready to hand off when Sieve says its plan is clear; Hand off
-// all sends only those, one after the other.
+// Only a bug is handed off, and not while Bolt is planning it; Hand off N
+// bugs sends those, one after the other.
 
 const group = (fields: object): SortGroup =>
-  ({
-    id: "a",
-    kind: "handoff",
-    plan: { steps: [] },
-    ...fields,
-  }) as unknown as SortGroup;
+  ({ id: "a", type: "bug", ...fields }) as unknown as SortGroup;
 
-test("a thing to hand off with a plan is ready", () => {
-  assert.equal(isReady(group({}), false), true);
+test("a bug can be handed off, a wish or feedback cannot, and not while Bolt is planning it", () => {
+  assert.equal(canHandOff(group({}), false), true);
+  assert.equal(canHandOff(group({ type: "wish" }), false), false);
+  assert.equal(canHandOff(group({ type: "feedback" }), false), false);
+  assert.equal(canHandOff(group({}), true), false);
 });
 
-test("a thing with no plan, one to explore, or one Bolt is still planning is not", () => {
-  assert.equal(isReady(group({ plan: null }), false), false);
-  assert.equal(isReady(group({ kind: "explore" }), false), false);
-  assert.equal(isReady(group({}), true), false);
+test("a bug with no plan can still be handed off (the card is made without one)", () => {
+  assert.equal(canHandOff(group({ plan: null }), false), true);
 });
 
-test("readyOf keeps only the ready things, in their order", () => {
+test("bugsOf keeps only the bugs that can go now, in their order", () => {
   const things = [
     group({ id: "a" }),
-    group({ id: "b", plan: null }),
-    group({ id: "c", kind: "explore" }),
+    group({ id: "b", type: "wish" }),
+    group({ id: "c", type: "feedback" }),
     group({ id: "d" }),
     group({ id: "e" }),
   ];
   assert.deepEqual(
-    readyOf(things, ["e"]).map((one) => one.id),
+    bugsOf(things, ["e"]).map((one) => one.id),
     ["a", "d"],
   );
 });

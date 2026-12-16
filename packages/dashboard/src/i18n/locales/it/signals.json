@@ -49,27 +49,16 @@
     "reading": "Sieve sta leggendo…",
     "failed": "Sieve non è riuscito a esaminarli",
     "menu": {
-      "handoff": "Affida",
-      "explore": "Esplora",
       "dismiss": "Scarta"
     },
-    "more": "Altro",
     "handOff": "Affida",
     "addTo": "Aggiungi a #{{number}}",
     "explore": "Esplora",
     "planning": "Bolt lo sta pianificando…",
     "test": "Il test di {{name}}",
-    "quoteStep": "{{type}} · passo {{number}}",
     "done": "Fatto",
     "dismissed": "Scartato",
     "allDone": "Tutto esaminato.",
-    "types": {
-      "bug": "Bug",
-      "request": "Richiesta",
-      "feedback": "Feedback",
-      "idea": "Idea",
-      "question": "Domanda"
-    },
     "quoteNew": "nuovo",
     "fromBacklog": "Backlog · #{{number}}",
     "openIssue": "Apri la segnalazione #{{number}}",
@@ -98,23 +87,22 @@
       "rename": "Rinominarla “{{title}}”?",
       "split_many": "Separare {{count}} segnalazioni?"
     },
-    "ready": "Pronto: ha un piano chiaro",
     "newSignals_one": "{{count}} nuovo segnale",
     "newSignals_many": "{{count}} nuovi segnali",
     "newSignals_other": "{{count}} nuovi segnali",
-    "peopleSaid_one": "{{count}} persona l'ha detto",
-    "peopleSaid_many": "{{count}} persone l'hanno detto",
-    "peopleSaid_other": "{{count}} persone l'hanno detto",
-    "groupHandOff": "Pronte da affidare",
-    "groupExplore": "Da esplorare",
-    "handOffN": "Affida {{count}}",
-    "plan": {
-      "happens": "Cosa succede",
-      "why": "Perché",
-      "change": "Cosa cambia",
-      "check": "Come verifichiamo"
-    },
-    "alreadyOn": "Già su #{{number}}. Bolt l'ha pianificato lì."
+    "alreadyOn": "Già su #{{number}}. Bolt l'ha pianificato lì.",
+    "notSorted": "Non ancora ordinati",
+    "whatWeHeard": "Cosa abbiamo sentito",
+    "step": "passo {{number}}",
+    "handOffBugs_one": "Affida {{count}} bug",
+    "handOffBugs_many": "Affida {{count}} bug",
+    "handOffBugs_other": "Affida {{count}} bug",
+    "voice": {
+      "userWords": "Parole di un utente",
+      "teamNote": "Nota del team",
+      "testFinding": "Risultato di un test",
+      "appEvent": "Evento dell'app"
+    }
   },
   "fixPlan": {
     "title": "Sistema questo",
