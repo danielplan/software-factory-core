@@ -43,6 +43,10 @@ Card [#655](https://github.com/danielplan/software-factory-core/issues/655).
 
 Reviewed the diff against its callers: the answer's one place for each rule (`review-answer.ts` reads, corrects and words Merge's ask; `not-seen.ts` gives it to the panel, the board and Merge; the page's `answer-look.ts` words and colours it for the chip and the panel), the three routes and the shared `backToTodo`, the check's resume at the feature check, and the page's merge logic shared through `use-merge.tsx`. Merge, Merge all and Sprocket's Merge all go through `mergeOne`, so the ask has one source. Earlier in the build the lint rules had already pushed the long functions apart (`reviewChip`, `leftToTheOwner`, `reviewPart`, the answer's parts), and `bulletText` moved to `run-sections.ts` to break an import cycle. Nothing more worth changing: no file near a limit, no duplicate, no new library. No code changed in this step.
 
+## Knowledge base
+
+Written in the build: `docs/reference/features/review-answer.md` (new, listed in the features index), `merging.md`, `feature-check-proof.md`, and the lesson in `prove-every-promise.md` ("the same mark can mean three different things"). Nothing more: the design page is over its size limit and may not grow, so the answer box and the green chip are described in `review-answer.md`. `check-docs` holds.
+
 ## Result
 
 ### What was built, how to try it
