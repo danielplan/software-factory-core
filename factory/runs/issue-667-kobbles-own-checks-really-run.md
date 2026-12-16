@@ -17,14 +17,14 @@ Card [#667](https://github.com/danielplan/software-factory-core/issues/667).
 
 ## The 13 tests: which was wrong
 
-| Test | Wrong: | Why |
-| --- | --- | --- |
-| `no-company.test.ts` (3 files) | the files | the forbidden words were written in run files and a lessons page; reworded. The test is as it was. |
-| `kits.test.ts` "the example company's factory" | the test | b3140424 made Orders start with `node pretend-orders.mjs` on purpose. |
-| `environment-orders.test.ts` | not found alone | passes on its own (1.5 s); see Result for the whole run. |
-| `expert-decides.test.ts`, `expert.test.ts` (6 tests) | the tests | #594 / decision 0091: a turn that changes the prototype and does not write the card gets a turn of its own to bring the plan card up to date (`card-update.ts`, `followsTurn`). Not a fault: the tests did not know it. Doodle's change turn now writes the card (a `plan` call), as its guide asks, so no extra turn comes and the order stays fixed (the Expert's look and the card turn would race for the next scripted reply). |
-| `explorations.test.ts`, `kobble.test.ts` (2) | the tests | the example company's Board gallery is `X-6`, so the next id is `X-7`. |
-| `home.test.ts` | the test | the same exploration: four are being explored. |
+| Test                                                 | Wrong:          | Why                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-company.test.ts` (3 files)                       | the files       | the forbidden words were written in run files and a lessons page; reworded. The test is as it was.                                                                                                                                                                                                                                                                                                                                  |
+| `kits.test.ts` "the example company's factory"       | the test        | b3140424 made Orders start with `node pretend-orders.mjs` on purpose.                                                                                                                                                                                                                                                                                                                                                               |
+| `environment-orders.test.ts`                         | not found alone | passes on its own (1.5 s); see Result for the whole run.                                                                                                                                                                                                                                                                                                                                                                            |
+| `expert-decides.test.ts`, `expert.test.ts` (6 tests) | the tests       | #594 / decision 0091: a turn that changes the prototype and does not write the card gets a turn of its own to bring the plan card up to date (`card-update.ts`, `followsTurn`). Not a fault: the tests did not know it. Doodle's change turn now writes the card (a `plan` call), as its guide asks, so no extra turn comes and the order stays fixed (the Expert's look and the card turn would race for the next scripted reply). |
+| `explorations.test.ts`, `kobble.test.ts` (2)         | the tests       | the example company's Board gallery is `X-6`, so the next id is `X-7`.                                                                                                                                                                                                                                                                                                                                                              |
+| `home.test.ts`                                       | the test        | the same exploration: four are being explored.                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Reach
 
@@ -40,4 +40,19 @@ Card [#667](https://github.com/danielplan/software-factory-core/issues/667).
 
 ## Checks
 
-(Filled in as built.)
+- Tests added: `no-checks.test.ts` (reach of `alsoChecks`, the reason), `no-checks-said.test.ts` (ready for review with and without a verify command, merge on green that cannot merge, main brought in), `verify-also-checks.test.ts` (the push hook's `verify`), `verify-kobble.test.ts` (the reach of a change, Kobble's own `product.json` picks the server's check for the core, kits, launcher, page and docs, once for page + server).
+- The whole suite on the finished branch, in two commands (a single one passed the 10-minute limit on a slow run): everything but the server 691 tests, 688 pass, 2 skipped, 1 fail; the server 1335 tests, 1332 pass, 3 fail. The failures are not the branch's: `no-company` reads this copy's git-ignored `factory/scratch/dist-554` (an old prototype build from an earlier card, which the session was refused to delete); the three server ones (`builder-lanes`, `card-controls`, `kobble-command`) pass on their own (16 of 16) and failed in a run that took 9 minutes for the server alone, so they are timing under load. An earlier whole run on the same code: 2025 tests, 2022 pass, 2 skipped, 1 fail (the same `no-company`).
+- Type check (root and page), lint of every package, knip, borders of the page: pass. Borders of the server: 6 violations on main as well (`environment/` reaching `extensions/`), not this card's.
+- Red on purpose: a failing test in `packages/server` and one in `packages/core`, each run through the recheck command: exit 1, named in the record. Which check a change picks is tested on Kobble's real `product.json`; what the builder does with a red check (nothing pushed) is the builder's own tests.
+- Times on this Mac: a change to docs or run files, type check about 4 s plus the `no-company` test about 10 s; lint of the server and kits 47 s, of everything 3 minutes; the page's type check 11 s; all tests 8 to 10 minutes, the server's about 6 to 9, the rest under 2.
+
+## Not seen
+
+- The factory's own build line on this repository with the new field: it runs the release it pins (decision 0097), so `alsoChecks` and the sentences act here after the next upgrade. Until then a card that changes only the page or a shared package is still not checked.
+- The branch's own checks in this copy: `no-company` is red here while `factory/scratch/dist-554` stays.
+
+## Later
+
+- `no-company.test.ts` reads git-ignored files (a copy's `factory/scratch/`), so a copy's leftovers or a log with the word in it turn a check red. Now that checks run in every copy, it is likely to bite again: it could read only the files git knows.
+- The server's borders check (`npm run check:borders:server`) fails on main: 6 violations.
+- The Expert's tests raced a card-update turn for scripted replies; they now have Doodle write the card in its turn, so no turn of its own follows.
