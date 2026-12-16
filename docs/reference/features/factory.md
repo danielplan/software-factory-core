@@ -323,7 +323,6 @@ kept while the next is read, kept when a read fails, and unchanged cards keeping
 their identity (`keep-reads.test.ts` in the page), a product's
 keys saved and shown only as set (`product-keys.test.ts` and `setup.test.ts` in the server).
 Not tried by a test: the Needs setup popup in a browser, and that `memo` on a
-card or column stops its drawing again (the tests have no browser DOM; it was
-looked at in the browser). Not built: reading
+card or column stops its drawing again (the tests have no browser DOM). Not built: reading
 Jira's cards; a code host on the internet other than GitHub. A board and
 code host on this computer only (`local-add-on.test.ts`).

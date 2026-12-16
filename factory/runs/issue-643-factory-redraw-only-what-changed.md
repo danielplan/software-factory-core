@@ -12,7 +12,7 @@ Today the board's read has the stamp of the factory's last read in its address
 refresh shows the problem and no board.
 
 1. `api/query.ts` `useRead(path, schema, { keep: true })`: `placeholderData:
-   keepPreviousData` (as `features/updates/whats-new.tsx`) so the last answer stays
+keepPreviousData` (as `features/updates/whats-new.tsx`) so the last answer stays
    while the next comes in. On a failed read the last good answer (the cache's newest
    answer at the same address without its query string) stays and `Read.stale` is true
    (no `problem`). Next good read: `stale` false again.
@@ -31,8 +31,8 @@ Checks (unit, node:test, no DOM exists in the tests): previous answer kept while
 address loads; failed read keeps the last good one and says so, clears on the next good
 read; unchanged parts of a new answer keep identity (what `memo` relies on); a labelled
 event invalidates only its reads, no label all, unknown label all. The `memo` on `Card` and
-`Column` cannot be rendered in a test here (no DOM): looked at in the browser. Board
-gallery looked at.
+`Column` cannot be rendered in a test here (no DOM): left for the feature check in the
+browser, with the Board gallery.
 
 ## Reach
 
@@ -42,3 +42,17 @@ gallery looked at.
 - The Board gallery (exploration X-6 of the demo) looked at on main and in the copy.
 - Words in en/it/de `factory.json`.
 - Docs: Factory feature page, dashboard `BLUEPRINT.md`.
+
+## Result
+
+Built: `useRead({ keep })`, `keptReadOf`, `readFrom`, `lastAnswer`, `readAgain(label)`,
+`read-labels.ts`, the quiet note (`factory.refreshFailed`), `memo` on `Card` and `Column`.
+Unit tests: `packages/dashboard/test/keep-reads.test.ts` (9), all 345 dashboard tests, both
+type checks and lint on the changed folders pass. Not looked at in a browser by the
+builder (no addresses for the copy's products in this session): the feature check
+does that, with the Board gallery.
+
+## Later
+
+- A "work" event (`changed("work")`) also changes what Home blocks of other extensions
+  may read; none read it today, the table in `read-labels.ts` is where to add one.
