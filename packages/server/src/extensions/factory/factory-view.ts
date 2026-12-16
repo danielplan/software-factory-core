@@ -11,6 +11,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../api.ts";
+import type { NotSeenSummary } from "./builder/protocol.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
@@ -39,9 +40,10 @@ export type FactoryCard = {
   // That pull request clashes with main while the card is in Review:
   // Resolve asks the builder to settle it.
   conflict: boolean;
-  // In Review with something not proven (what the check or the builder
-  // could not show): a yellow mark, and Merge asks first.
-  notProven: boolean;
+  // In Review with something not seen (what the check or the builder
+  // could not show): a yellow mark that says how much and what, and Merge
+  // asks first.
+  notSeen: NotSeenSummary | null;
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
@@ -191,7 +193,7 @@ function marksOf(card: CardView, column: Column | null) {
   return {
     conflict: clashes && column === "review",
     resolving: clashes && (column === "todo" || column === "building"),
-    notProven: (card.notProven ?? false) && column === "review",
+    notSeen: column === "review" ? (card.notSeen ?? null) : null,
   };
 }
 

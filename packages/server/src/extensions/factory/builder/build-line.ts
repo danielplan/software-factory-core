@@ -19,6 +19,7 @@ import { checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installProblem } from "./install.ts";
 import { readyCopy } from "./shared-builds.ts";
 import { ownStepTurn } from "./copy-products.ts";
+import { doubtsIn } from "./not-proven.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import type { MergeTools } from "./merge-on-green.ts";
@@ -185,7 +186,13 @@ export class BuildLine {
       id: randomUUID(),
       resume: false,
     };
-    const turn = await ownStepTurn(this.tools, step, input, conversation);
+    const doubts = doubtsIn(this.description);
+    const turn = await ownStepTurn(
+      { ...this.tools, doubts },
+      step,
+      input,
+      conversation,
+    );
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
     if ("stopped" in turn)
