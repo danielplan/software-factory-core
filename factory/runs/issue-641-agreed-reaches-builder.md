@@ -46,6 +46,36 @@ tests where the repository has them.
   folder is on the default branch (explorations are kept in git). The builder reads the file
   in the folder.
 
-## Handoff
+## Built
 
-(nothing yet)
+1. Pictures: `drawing-pictures.ts` (shown/agreed drawings, render with `playwrightPhotograph`,
+   full page, 60 s limit, file named from the drawing), `drawingsSpec` in `card-pictures.ts`,
+   `cardWriter` in `hand-off-now.ts`, `Cards.pictureLink` (GitHub: `github/picture-link.ts`),
+   the card's "Explored in X-…" line in `hand-off-result.ts`.
+2. Asking: `implement/unclear.md` (new), `factory/first-look.md`; `implement/checks.md` (moved out
+   of SKILL.md for the size limit).
+3. Check: `check-feature/drawings.md` (new), `proof.md` ("present but empty").
+4. Guides: `handoff-spec.md`, `card-update.md`.
+5. Docs: `docs/reference/features/agreed-reaches-builder.md`, `feature-check-proof.md`.
+
+## Checked
+
+- Unit tests: `drawing-pictures.test.ts` (8), `skills.test.ts` (9), the hand-off, card and drawing
+  tests near it; tsc, eslint on the changed files, knip, docs check, size check clean.
+- A real render with the factory's browser command of a page taller than the screen:
+  `factory/runs/issue-641-drawing.png` (whole page, emoji and all).
+
+## Not proven
+
+- The card's page on GitHub showing the picture: the link is
+  `blob/HEAD/<path>?raw=true`, which shows once the exploration's folder is on the default
+  branch; not opened on GitHub here.
+- A hand-off of a copy of X-32 end to end (needs the owner's board and a connected GitHub).
+- Only drawings of the `html` form become pictures; the other forms stay words.
+- The builder asking and the check refusing an empty part are skill wording, not code: they can
+  only be seen in a later run.
+
+## Later
+
+- `npm run check:borders:server` reports 5 violations in `environment/check.ts` and
+  `environment/open.ts` (not from this card).
