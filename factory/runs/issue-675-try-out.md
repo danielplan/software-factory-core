@@ -11,7 +11,7 @@ stops after step 8.
 
 ## Status
 
-in progress
+done
 
 ## Done
 
@@ -97,3 +97,18 @@ It works as intended: all 7 promises proven.
 
 - **Answer:** Ready to merge
 - **Say:** A fresh agent following the new skill found the bug it was told about and the extra one planted next to it, said "it works" for a feature that works, and the chat skill wrote a card instead of proposing an exploration. Both skill folders get it.
+
+## Refactor review
+
+Text change only; nothing to restructure. Installed copies match the core's
+skills; skills and upgrade tests pass.
+
+## Learnings
+
+Written in `docs/reference/lessons/the-skills-outside-the-line.md`: what a new
+skill touches (two tests, the 300-character line limit, pages that may not
+grow), and that no migration or route is needed.
+
+## Later
+
+Suggestion for the factory core (already core): none.

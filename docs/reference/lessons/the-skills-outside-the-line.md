@@ -18,3 +18,18 @@
   line; the owner had already shown from its code that nothing runs after
   the pull-request step, so the fix went into the skill's text and its test,
   not the line.
+- **A new skill touches three tests and the size check.** Adding a skill
+  (`try-out`, [card 675](../../../factory/runs/issue-675-try-out.md)) means:
+  its name in the list in `packages/skills/test/skills.test.ts`, and the
+  count of installed folders in `packages/server/test/upgrade.test.ts` (two
+  places, two folders per skill: `.claude/skills` and `.agents/skills`). A
+  skill's description is one line of its frontmatter, and the size check
+  refuses a line over 300 characters, so write the long steps one sentence
+  per line and keep the description short. The pages that name the skills
+  (`docs/reference/kobolds.md`, the `factory` skill) are already over the size
+  limit and may not grow: the list lives in `docs/reference/skills.md`.
+- **A skill that the line does not route to is still installed.**
+  `installSkills` copies every folder of `packages/skills/skills/` into both
+  agent folders at each upgrade, so a skill for a person's own coding agent
+  (`kobble`, `try-out`) needs no migration and no route in the `factory`
+  skill; its description is how the agent finds it.
