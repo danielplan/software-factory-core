@@ -44,7 +44,7 @@ test("Doodle's ways are sketches first, a prototype follows the pick or when the
   assert.match(coach, /`variant` only for a detail that needs trying/);
   assert.doesNotMatch(coach, /Always propose prototypes/);
   assert.match(coach, /a flow \(steps in order, what happens when\)/);
-  assert.match(coach, /never saw the chat/);
+  assert.match(coach, /never seen the chat/);
   assert.match(
     coach,
     /Words that explain a sketch go inside it, never in a caption/,
@@ -201,9 +201,13 @@ test("Doodle hands off without a prototype, and asks once which one when several
     prototype,
     /With several variants and\s+none picked, ask once which one/,
   );
-  assert.match(coach, /They don't need to try a\s+prototype first/);
-  assert.doesNotMatch(coach, /only after they tried/i);
-  assert.doesNotMatch(coach, /never offer to hand off while several/i);
+  const handoff = guide("exploration-handoff.md");
+  assert.match(handoff, /They don't need to try a\s+prototype first/);
+  assert.doesNotMatch(coach + handoff, /only after they tried/i);
+  assert.doesNotMatch(
+    coach + handoff,
+    /never offer to hand off while several/i,
+  );
 });
 
 test("Doodle thinks the chosen way through against other data and situations, and asks about holes and tooling instead of filling them", () => {
@@ -233,7 +237,10 @@ test("Doodle thinks the chosen way through against other data and situations, an
   );
   assert.match(coach, /\*\*left to Doodle\*\* \(the team said so\)/);
   assert.match(coach, /A tooling choice without a named tool is not ready/);
-  assert.match(coach, /A hole still open: ask it in the chat first/);
+  assert.match(
+    guide("exploration-handoff.md").replace(/\s+/g, " "),
+    /A hole still open: ask it in the chat first/,
+  );
   assert.doesNotMatch(coach, /\*\*proposed\*\*/);
   assert.match(
     guide("exploration-prototype.md"),
@@ -275,6 +282,27 @@ test("the prototype page has Doodle show the whole page and every state found, e
   assert.match(prototype, /the builder takes them as the full list/);
   const words = raw.split(/\s+/).filter(Boolean).length;
   assert.ok(words <= 480, `${String(words)} words`);
+});
+
+// Card #624: a situation shows on a prototype only when its page reads the
+// world or `?state=`, and Doodle looks at each before it is offered.
+
+test("the world page has Doodle offer only situations the page shows, from the world or ?state=, and look at each one against the everyday one", () => {
+  const world = guide("exploration-world.md").replace(/\s+/g, " ");
+  assert.match(
+    world,
+    /shows a situation only from the world or from `\?state=`, nothing else/,
+  );
+  assert.match(
+    world,
+    /Picking a situation on the board opens the page at that address/,
+  );
+  assert.match(world, /A page that does neither gets no switch/);
+  assert.match(world, /`offer`/);
+  assert.match(world, /name only the ones this change handles/);
+  assert.match(world, /Look at each state before it stays/);
+  assert.match(world, /compare it with the everyday one/);
+  assert.match(world, /`drop_state`, never offered/);
 });
 
 test("the builder's guides take a prototype's states as the full list and expect the whole page", () => {
@@ -344,9 +372,6 @@ test("Doodle runs a readiness check before the hand-off summary, also when Hand 
     text,
     /\*\*Readiness check\.\*\* Before you say what they'll get, check the plan: every journey step is covered in UI\/UX and in Tech, every Tech line names a real tool \(never "an established service"\), and no Expert point is open/,
   );
-  assert.match(text, /no line is DOODLE'S IDEA: /);
-  assert.match(text, /"I assumed N things; let's go through them"/);
-  assert.match(text, /Yes, Change, or "you decide"/);
   assert.match(text, /Hand off is a turn for you/);
   assert.match(text, /never the hand-off itself/);
   assert.match(text, /A gap is asked in the chat/);

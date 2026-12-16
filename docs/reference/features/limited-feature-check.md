@@ -20,6 +20,10 @@ test") after the whole build, with the card stopped for the owner
   `### Feature check limited` to the run file's Result: the reason, and each
   part it could not try with how the owner tries it. It ends `STATUS: done`
   (`check-feature/limited.md`).
+- **Its untried promises are Not proven** in the Proof, each with the reason,
+  and show yellow in Review ([merging](merging.md#when-something-is-not-proven)):
+  this is the one case where a promise Not proven goes with `done`
+  (`build-line.ts` lets a limited check pass).
 - **The card waits for the owner.** When the checks pass, the hand-over
   (`builder/hand-over.ts`, reading `builder/limited-check.ts`) opens the pull
   request but does not merge on green; the card goes to Review

@@ -46,6 +46,9 @@ export class ExplorationWorlds {
   private readonly options: Options;
   private readonly situations: Situations;
   private readonly switched = new Map<string, number>();
+  // The explorations whose world a prototype asked for since the factory
+  // started: a prototype that reads it shows its situations.
+  private readonly read = new Set<string>();
 
   constructor(options: Options) {
     this.options = options;
@@ -80,6 +83,18 @@ export class ExplorationWorlds {
     return ownSituations(this.options.root).length > 0 ? "own" : "world";
   }
 
+  // A prototype asked for the world: the exploration's prototypes read it,
+  // so a switch of the world changes what they show.
+  noteRead(id: string): void {
+    this.read.add(id);
+  }
+
+  // Whether a prototype of the exploration has read the world since the
+  // factory started (the ones that run poll it every few seconds).
+  reads(id: string): boolean {
+    return this.read.has(id);
+  }
+
   // Whether the prototypes are told where the world is.
   shared(): boolean {
     return this.kind() === "world" || this.offered();
@@ -95,6 +110,9 @@ export class ExplorationWorlds {
     // Whether the world still has no data of the product's own: the kobold
     // has not made it yet.
     blank: boolean;
+    // Whether a prototype reads the world (always for "own": it is told the
+    // situation).
+    reads: boolean;
   } {
     const kind = this.kind();
     if (kind === "own") {
@@ -103,7 +121,13 @@ export class ExplorationWorlds {
         name,
         about: "",
       }));
-      return { kind, names, current: names[0]?.key ?? null, blank: false };
+      return {
+        kind,
+        names,
+        current: names[0]?.key ?? null,
+        blank: false,
+        reads: true,
+      };
     }
     const names = this.names(id);
     const current = this.options.store().world(id)?.situation;
@@ -112,6 +136,7 @@ export class ExplorationWorlds {
       names,
       current: current ?? names[0]?.key ?? null,
       blank: !this.offered() && this.noTables(id),
+      reads: this.reads(id),
     };
   }
 
@@ -127,16 +152,17 @@ export class ExplorationWorlds {
   }
 
   // The world made from the product's own data: rows written in its own
-  // tables, and the general states (empty, first visit, busy, very long
-  // values, a failing service, a slow load, an old record) made from them.
+  // tables, and the general states it offers (`offer`: empty, first visit,
+  // busy, very long values, a failing service, a slow load, an old record;
+  // none by default: only the ones the change handles) made from them.
   // Refused for a product with situations of its own: it adds states
   // instead (`addState`).
-  makeWorld(id: string, base: WorldBase): World {
+  makeWorld(id: string, base: WorldBase, offer: string[] = []): World {
     if (this.offered())
       throw new WorldRefused(
         "This product has situations of its own: use add_state for more states.",
       );
-    this.keep(id, generalStates(base, this.now()));
+    this.keep(id, generalStates(base, this.now(), offer));
     return this.switchTo(id, "everyday");
   }
 
@@ -158,6 +184,22 @@ export class ExplorationWorlds {
       [key]: { ...state, clock: this.now().toISOString() },
     });
     return show ? this.switchTo(id, key) : null;
+  }
+
+  // Takes a state away again (it looked the same as another, or the page
+  // does not handle it). The everyday one and a product's own stay.
+  dropState(id: string, key: string): void {
+    const kept = this.kept(id);
+    if (this.isProductKey(key) || key === "everyday" || !(key in kept))
+      throw new WorldRefused(
+        `${key} is not a state that can be dropped: only the ones you added or made, never everyday.`,
+      );
+    this.keep(
+      id,
+      Object.fromEntries(Object.entries(kept).filter(([one]) => one !== key)),
+    );
+    if (this.options.store().world(id)?.situation === key)
+      this.switchTo(id, "everyday");
   }
 
   // Starts the world again from a situation. The version keeps counting up
@@ -224,16 +266,15 @@ export class ExplorationWorlds {
   }
 
   // The states kept for this exploration. A product with no situations of
-  // its own gets the blank general ones the first time they are asked for,
-  // until the kobold makes the world from the product's data: its screens
-  // can already show a failing service and a slow load.
+  // its own gets the blank everyday one the first time it is asked for,
+  // until the kobold makes the world from the product's data.
   private kept(id: string): States {
     const kept = readStates(this.options.store(), id);
     if (Object.keys(kept).length > 0 || this.offered()) return kept;
     return saveStates(
       this.options.store(),
       id,
-      generalStates({ signed_in: {}, tables: {} }, this.now()),
+      generalStates({ signed_in: {}, tables: {} }, this.now(), []),
     );
   }
 

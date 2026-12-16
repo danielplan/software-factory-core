@@ -111,14 +111,16 @@ export function situationsNote(situations: {
   if (kind === "world" && situations.blank)
     return [
       `(Situations: this product has no made-up world yet, and ${guide} applies:`,
-      "make it now with `make_world`, from the product's own data, before you build a prototype;",
-      "then add every state you find while thinking the idea through with `add_state`.)",
+      "make it now with `make_world`, from the product's own data, before you build a prototype,",
+      "offering only the general states this change handles;",
+      "then add the states you find while thinking the idea through with `add_state`.)",
     ].join(" ");
   if (kind === "world")
     return [
       `(Situations: this exploration has a made-up world, so ${guide} applies.`,
       `The team can switch the prototype between its states: ${names.join(", ")}.`,
-      "Add every state you find while thinking the idea through with `add_state`.)",
+      "Offer only states the prototype shows differently (its world, or its `?state=`):",
+      "after you add them, open each and compare it with the everyday one; `drop_state` one that looks the same.)",
     ].join(" ");
   return [
     "(Situations: this product has no made-up world to change;",

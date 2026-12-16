@@ -1,7 +1,7 @@
 // The one small chip a board card shows when it is in a special case (the
 // column already names its stage, so a plain card shows none): building, a
-// question for the owner, paused, held, stuck, a pull request that clashes
-// with main, the owner's hint with the builder, waiting for the new Kobble,
+// question for the owner, paused, held, stuck, something not proven (Review),
+// a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
 // a hand-off that did not finish. Kept apart from the component so it is
 // checked on its own.
 
@@ -18,6 +18,7 @@ export type ChipKind =
   | "stuck"
   | "no-sign"
   | "clash"
+  | "not-proven"
   | "hint"
   | "waiting"
   | "unfinished";
@@ -56,6 +57,14 @@ function signLabel(
     : t("factory.chip.buildingFor", { minutes });
 }
 
+// Something not proven on a card in Review: yellow, and Merge asks first.
+const notProvenChip = (t: TFunction): Chip => ({
+  kind: "not-proven",
+  tint: "amber",
+  label: t("factory.chip.notProven"),
+  title: t("factory.card.notProvenWhy"),
+});
+
 // The card's chip, or none for a plain card. A build sign comes first (what
 // the builder does says the most), then the card's own marks.
 export function chipOf(
@@ -82,6 +91,7 @@ export function chipOf(
       label: t("factory.chip.building"),
       title: t("factory.chip.building"),
     };
+  if (card.notProven) return notProvenChip(t);
   if (card.conflict)
     return {
       kind: "clash",

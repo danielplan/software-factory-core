@@ -296,6 +296,34 @@
       }
     },
     {
+      "id": "drawing-5",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Technical way A: Work out the day when the basket opens",
+      "way": "A",
+      "technical": true,
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Technical way A</h3><p style=\"margin:0\">Basket opens, then the day is worked out from the stock and the carrier's cut-off time, once per visit.</p></div>"
+      }
+    },
+    {
+      "id": "drawing-6",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Technical way B: Keep a delivery day per product, refreshed every night, with a very long title that wraps over several rows",
+      "way": "B",
+      "technical": true,
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Technical way B</h3><p style=\"margin:0\">Every night each product gets its next delivery day; the basket only reads it. Quick, but a day can be out of date.</p></div>"
+      }
+    },
+    {
       "id": "prototype-a",
       "agreed": false,
       "place": null,

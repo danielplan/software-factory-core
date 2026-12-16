@@ -20,6 +20,7 @@ export type DrawingAct =
       title: string;
       drawing: Drawing;
       way?: Way;
+      technical?: boolean;
     }
   | {
       act: "redraw";
@@ -53,6 +54,7 @@ export function newDrawing(
     title: act.title.trim(),
     drawing: act.drawing,
     ...(act.way ? { way: act.way } : {}),
+    ...(act.way && act.technical ? { technical: true } : {}),
   };
 }
 
@@ -87,15 +89,23 @@ export function drawingActed(
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
 }
 
-// One way picked: it is agreed and stays where it is; the other ways are
-// taken off the board with their arrows.
+// A way of the set of technical ways, or of the set of product ways.
+const inSet = (one: DrawingThing, technical: boolean) =>
+  Boolean(one.way) && Boolean(one.technical) === technical;
+
+// One way picked: it is agreed and stays where it is; the other ways of its
+// set (the technical ways are a set apart) are taken off the board with
+// their arrows.
 function wayPicked(
   board: Board,
   thing: DrawingThing,
 ): { board: Board; said: string } {
   if (!thing.way) throw new Refused(`${thing.id} is not one of the ways.`);
   const others = board.things.filter(
-    (one) => one.kind === "drawing" && one.way && one.id !== thing.id,
+    (one) =>
+      one.kind === "drawing" &&
+      one.id !== thing.id &&
+      inSet(one, Boolean(thing.technical)),
   );
   const gone = new Set(others.map((one) => one.id));
   const things = board.things
@@ -117,10 +127,15 @@ function wayPicked(
 // Ways side by side that wait for the team to pick one. A way picked earlier
 // is the baseline now, not one of them.
 export function waysWaiting(board: Board): string | null {
-  const ways = board.things.filter(
-    (one) => one.kind === "drawing" && one.way && one.reaction !== "yes",
-  );
-  return ways.length < 2 ? null : "the ways side by side";
+  const waiting = (technical: boolean) =>
+    board.things.filter(
+      (one) =>
+        one.kind === "drawing" &&
+        one.reaction !== "yes" &&
+        inSet(one, technical),
+    ).length >= 2;
+  if (waiting(false)) return "the ways side by side";
+  return waiting(true) ? "the technical ways side by side" : null;
 }
 
 // What the team said to a drawing, said in the conversation:

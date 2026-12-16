@@ -39,6 +39,9 @@ export type FactoryCard = {
   // That pull request clashes with main while the card is in Review:
   // Resolve asks the builder to settle it.
   conflict: boolean;
+  // In Review with something not proven (what the check or the builder
+  // could not show): a yellow mark, and Merge asks first.
+  notProven: boolean;
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
@@ -138,7 +141,6 @@ export function factoryView(
   const { handedOff, fixes } = cameFrom(from);
   const cards = (work?.cards ?? []).map((card) => {
     const column = columnOfCard(card);
-    const clashes = card.conflict ?? false;
     const made = handedOff.find((one) => one.work === card.number);
     return {
       column,
@@ -153,8 +155,7 @@ export function factoryView(
         type: card.type ?? null,
         pullRequest: card.pullRequest,
         pullRequestState: card.pullRequestState ?? null,
-        conflict: clashes && column === "review",
-        resolving: clashes && (column === "todo" || column === "building"),
+        ...marksOf(card, column),
         hint: card.hint ?? false,
         unfinished: card.unfinished ?? false,
         planned: card.planned ?? false,
@@ -180,6 +181,17 @@ export function factoryView(
     })),
     builder: builderOf(work),
     hold: holdOf(work),
+  };
+}
+
+// What a card in Review or being settled shows: a clash with main (Resolve),
+// the builder settling it, and something not proven (Merge asks first).
+function marksOf(card: CardView, column: Column | null) {
+  const clashes = card.conflict ?? false;
+  return {
+    conflict: clashes && column === "review",
+    resolving: clashes && (column === "todo" || column === "building"),
+    notProven: (card.notProven ?? false) && column === "review",
   };
 }
 

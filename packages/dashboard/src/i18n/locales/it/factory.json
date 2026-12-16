@@ -49,6 +49,7 @@
     "waitsForKobble": "Aspetta il nuovo Kobble",
     "waitsForKobbleWhy": "Nessuna nuova scheda parte finché il nuovo Kobble non è attivo. Questa parte subito dopo.",
     "unfinished": "Consegna non finita",
+    "notProvenWhy": "Qualcosa che questa scheda promette non è stato provato a schermo: guarda l'elenco delle prove prima di unirla.",
     "unfinishedWhy": "La consegna si è fermata prima che questa scheda fosse pronta: consegnala di nuovo per finirla.",
     "builtHere": "Questo computer",
     "builtElsewhere": "Costruita sul computer di {{who}}",
@@ -60,6 +61,7 @@
     "clash": "Conflitto",
     "hint": "Suggerimento inviato",
     "waiting": "In attesa",
+    "notProven": "Non provato",
     "unfinished": "Non finita",
     "now": "Ora: {{step}}"
   },
@@ -251,6 +253,23 @@
   "autoMerge": {
     "on": "Si unisce da sola quando i controlli passano",
     "off": "Aspetta che la unisci tu"
+  },
+  "proof": {
+    "title": "Cosa è stato provato",
+    "proven": "Provato",
+    "notProven": "Non provato",
+    "screenshot": "Schermata: {{name}}",
+    "screenshotPlain": "Schermata",
+    "all_one": "Funziona come previsto: la sua unica promessa è provata.",
+    "all_many": "Funziona come previsto: tutte le {{count}} promesse provate.",
+    "all_other": "Funziona come previsto: tutte le {{count}} promesse provate.",
+    "some_one": "Non provato: promessa {{which}}.",
+    "some_many": "Non provato: promesse {{which}}.",
+    "some_other": "Non provato: promesse {{which}}.",
+    "ask": "Qualcosa non è provato in questa scheda. Unirla comunque?",
+    "anyway": "Unisci comunque",
+    "cancel": "Annulla",
+    "lines": "Non provato"
   },
   "mergeAll": {
     "button": "Unisci tutte",

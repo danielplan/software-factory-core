@@ -11,7 +11,11 @@ import type { Cards } from "../src/cards/cards.ts";
 import type { PullRequest, PullRequests } from "../src/code-host.ts";
 import { onlyCatchesUp } from "../src/extensions/factory/builder/decide.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
-import { readNote } from "../src/extensions/factory/builder/protocol.ts";
+import {
+  markComment,
+  notProvenMark,
+  readNote,
+} from "../src/extensions/factory/builder/protocol.ts";
 import {
   askedToMerge,
   MERGE_ASK,
@@ -41,6 +45,7 @@ function board() {
   const said: { number: number; text: string }[] = [];
   const moved: { number: number; stage: string }[] = [];
   const cards = {
+    show: () => Promise.resolve({ comments: [] }),
     comment: (number: number, text: string) => {
       said.push({ number, text });
       return Promise.resolve();
@@ -216,4 +221,33 @@ test("a run that failed never tried the clash: a failure, not a question", async
   const result = await done;
   assert.equal(result.status, "failed");
   assert.deepEqual(aborted, [true]);
+});
+
+// A card whose last note says something was not proven: Merge asks first.
+function unprovenBoard() {
+  const { cards, said, moved } = board();
+  const note = markComment(
+    `Built.\n\n${notProvenMark(["The data changes on screen."])}`,
+    "review-ready",
+  );
+  const shown = {
+    show: () =>
+      Promise.resolve({
+        comments: [{ author: "f", body: note, at: "2026-01-01" }],
+      }),
+  };
+  return { cards: { ...cards, ...shown } as unknown as Cards, said, moved };
+}
+
+test("Merge: a card with something not proven is refused with the line, and merged anyway when the person says so", async () => {
+  const { cards, moved } = unprovenBoard();
+  const { pullRequests, merged } = host({});
+  await assert.rejects(
+    mergeOne(cards, pullRequests, 4),
+    /The data changes on screen\./,
+  );
+  assert.deepEqual(merged, []);
+  assert.deepEqual(moved, []);
+  assert.deepEqual(await mergeOne(cards, pullRequests, 4, true), { merged: 9 });
+  assert.deepEqual(merged, [9]);
 });

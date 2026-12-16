@@ -169,7 +169,7 @@ work together, the rules, what happens in which case, what is left out),
 keys live, cost, limits) and **Testing** (how the builder checks it;
 Doodle writes it). A line is **agreed** (the team
 decided it), **left to Doodle** (the team said "you decide") or **Doodle's
-idea**, which holds the hand-off ([decision 0094](../../decisions/0094-doodles-assumptions-hold-the-hand-off.md)).
+idea**, which holds the hand-off ([decision 0096](../../decisions/0096-doodles-assumptions-hold-the-hand-off.md)).
 A part shows how far it is (agreed, proposed, not talked about yet), as the
 Explorations list does.
 

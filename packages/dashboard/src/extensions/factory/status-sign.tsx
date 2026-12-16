@@ -8,6 +8,7 @@
 import {
   CircleAlert,
   CircleDashed,
+  CircleQuestionMark,
   GitPullRequestArrow,
   Hammer,
   Hourglass,
@@ -36,6 +37,7 @@ const ICONS: Record<ChipKind, LucideIcon> = {
   stuck: CircleAlert,
   "no-sign": Hourglass,
   clash: GitPullRequestArrow,
+  "not-proven": CircleQuestionMark,
   hint: MessageCircle,
   waiting: Hourglass,
   unfinished: CircleDashed,

@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
+
+import { guidesFolder } from "@software-factory/skills";
 
 import { explorationsFactory } from "./explorations-factory.ts";
 
@@ -44,4 +48,14 @@ test("what Doodle thought of itself holds back the summary and the hand-off unti
   } finally {
     await factory.close();
   }
+});
+
+test("the journeys guide says what Doodle does with lines that are its own idea", () => {
+  const text = readFileSync(
+    join(guidesFolder, "exploration-journeys.md"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+  assert.match(text, /no line is DOODLE'S IDEA: /);
+  assert.match(text, /"I assumed N things; let's go through them"/);
+  assert.match(text, /Yes, Change, or "you decide"/);
 });

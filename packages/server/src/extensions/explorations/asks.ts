@@ -194,6 +194,10 @@ function answered(
   }
 }
 
+// What to do with ways the team went on past without tapping one.
+const WAYS_WORKED_ON =
+  " If the team has worked on past them (a prototype is built on one way, or they keep working in one), that way is the pick: settle it yourself with pick_way and say so in one line.";
+
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
 // a message of its own when the answer said nothing), and the person's
@@ -222,10 +226,13 @@ export class Asking {
       asked.kind === "ready" ? ideasHeldBack(this.on.store().card(id)) : null;
     if (held) throw new Refused(held);
     const ask = askOf(asked, board);
-    const choice = openChoice(board)?.title ?? waysWaiting(board);
-    if (choice)
+    const choice = openChoice(board)?.title;
+    const ways = choice ? null : waysWaiting(board);
+    const waiting = choice ?? ways;
+    if (waiting)
       throw new Refused(
-        `“${choice}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.`,
+        `“${waiting}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.` +
+          (ways ? WAYS_WORKED_ON : ""),
       );
     const kept = this.asked.get(id);
     if (kept) {

@@ -30,6 +30,20 @@
   looked like a duplicate broke one (the hand-off line "They don't need to try a
   prototype first"). Keep: run the guide's test after each cut, and make the
   room by cutting what the tool descriptions already say.
+- **A pick nobody taps blocks everything.** Ways stay "waiting" until the
+  team taps **Pick this way**, and the team often works on in the prototype
+  instead: every quick question was refused for the rest of the chat, and
+  hand-off asked for the tap too (card 625, a real chat). Keep: a pick the team
+  worked past is settled by Doodle (`pick_way`, said in one line); only a real
+  open choice is asked. A refusal Doodle reads names the way out (the `ask`
+  refusal for waiting ways says "settle it yourself with `pick_way`"), or it
+  repeats itself, as it did four times. The coach guide was over its size limit, so the
+  Expert and the hand-off moved into `exploration-handoff.md` (read every turn
+  by `doodleGuides`) to make room; a refused tool call is dropped from the
+  steps shown (`kept-steps.ts`), as a failed sketch is marked; the guide's
+  new rules are pinned in `exploration-guide-chat.test.ts`, since the old
+  guide test file was near its size limit
+  ([card 625](../../../runs/issue-625-doodle-reasons-first.md)).
 - **Taking a limit off the tool means looking at the board too.** Card 530
   removed the tool's length refusals, but the choice card still folded an
   option's line over 90 letters (and a cell over 120) to two lines with a
@@ -59,3 +73,17 @@
   card's text said "no new tests", but the old assertions had to be rewritten.
   Not changed: `skills/kobble/SKILL.md` still tells an outside chat to try ways
   "side by side as prototypes".
+- **A pick removes every other way, so a second set of ways needs its own
+  flag.** `pick-way` took off all drawings with a `way`, so technical ways
+  beside product ways would have deleted each other, and a second round of ways
+  would have taken off the baseline picked before it. A way may now be
+  `technical`, and a pick (`wayPicked`) and the wait for a pick (`waysWaiting`,
+  which refuses a chat question) work on one set at a time. Keep: a new kind of
+  way is a flag on the same drawing, never a second tool, and the pick, the
+  waiting rule and the words Doodle reads change together. A guide sentence
+  that says what Doodle may do (open technical ways beside product ways) is
+  checked against the code that does it first. The tries themselves are only
+  a rule in `exploration-technical-ways.md` (a copy of the material, writes in
+  the copy only): nothing in code fences Doodle's Bash from the live data
+  ([card 621](../../../factory/runs/issue-621-technical-ways.md),
+  [decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)).

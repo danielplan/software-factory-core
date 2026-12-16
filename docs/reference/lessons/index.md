@@ -22,7 +22,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   limits, TypeScript that is only stripped.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
-  guide's word counts.
+  guide's word counts, a switch is offered only when the page shows it.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
   the factory; whose program is on a port; testing it with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
@@ -34,6 +34,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [What the feature check cannot try](what-the-check-cannot-try.md): say a
   needed sign-in or live AI at the plan step, never make an account, a stale
   heading holds a card back.
+- [Proving every promise](prove-every-promise.md): a reload, a version or an
+  API answer is not proof; the check lists each promise and proves it on
+  screen, or the card does not end done; Merge asks about what is not proven.
 - [Interviews: Whisper and Sieve's reading](interviews-and-whisper.md):
   Whisper repeats itself on long recordings unless it gets no earlier text
   (`-mc 0`), the guide counts the team's remarks too and copies quotes exactly,

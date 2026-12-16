@@ -37,6 +37,7 @@
   },
   "way": {
     "tag": "Way {{way}}",
+    "technicalTag": "Technical way {{way}}",
     "pick": "Pick this way",
     "picked": "Picked"
   }

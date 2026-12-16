@@ -68,6 +68,9 @@ export type CardView = {
   pullRequestState?: "open" | "draft" | "merged" | "closed" | null;
   // Its open pull request clashes with main.
   conflict?: boolean;
+  // In Review, and its last note says something was not proven (the
+  // feature check's proof list, the builder's own doubts): Merge asks first.
+  notProven?: boolean;
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;

@@ -37,7 +37,7 @@ Then Doodle shows one card in the chat, the question box's
 
 What the team did not decide, Doodle asks: a plan line it thought of itself
 is **Doodle's idea** and holds the hand-off until the team answers it
-([decision 0094](../../decisions/0094-doodles-assumptions-hold-the-hand-off.md)).
+([decision 0096](../../decisions/0096-doodles-assumptions-hold-the-hand-off.md)).
 Nothing about code structure, naming or internals is ever asked.
 
 ## The rules
@@ -64,7 +64,8 @@ A card that once drew journeys, settled points or checks shows as its lines only
 `packages/server/src/extensions/explorations/` (`asks.ts`, `ask-tool.ts`,
 `actions.ts`), the chat card in
 `packages/dashboard/src/extensions/explorations/ask-widget.tsx`, its words in
-`chat.json`. Doodle's guides are `exploration-coach.md` and
+`chat.json`. Doodle's guides are `exploration-coach.md`,
+`exploration-handoff.md` (the Expert and the hand-off) and
 `exploration-journeys.md`.
 
 ## What was checked

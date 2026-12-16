@@ -89,7 +89,11 @@ picked, the others are removed with their arrows, and Doodle goes on with
 the picked one, which stays in place
 ([decision 0082](../../decisions/0082-explorations-open-up-then-narrow-down.md)).
 Doodle opens up first, with no recommendation, and offers one direction only
-when it narrows down. While the ways wait, Doodle asks nothing in the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
+when it narrows down. When the how changes the result (an AI pipeline, a data
+model, what builds up), it also opens **technical ways** (`technical` on a way:
+logic sketches, tagged "Technical way"), a set picked apart from the product
+ways, and can try each on the same input in the copy, side by side
+([decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)). While the ways wait, Doodle asks nothing in the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is also told the product's design pages and tokens (colours, fonts,
 corners) at every turn, so a drawing of a screen looks like the product

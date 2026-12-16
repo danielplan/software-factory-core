@@ -11,7 +11,7 @@
   stand on. Keep: a line has three kinds (agreed, `handedOver`, Doodle's
   idea), core's `isDoodlesIdea` is the one definition (server and page both
   use it), and Doodle sets `youDecide` only on the team's words
-  ([decision 0094](../../decisions/0094-doodles-assumptions-hold-the-hand-off.md),
+  ([decision 0096](../../decisions/0096-doodles-assumptions-hold-the-hand-off.md),
   [card 629](../../../factory/runs/issue-629-doodles-assumptions-hold-hand-off.md)).
 
 - **Hold a hand-off where Doodle reaches it, not in the click.** Hand off is

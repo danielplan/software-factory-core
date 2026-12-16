@@ -19,7 +19,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/629
    lines one at a time (Yes, Change, "you decide").
 6. Page: a line that is Doodle's idea is tagged in amber, a handed-over line
    says so, the Plan button counts them, testing's lines can be answered too.
-7. Docs: decision 0094, `explorations.md`, `what-you-will-get.md`.
+7. Docs: decision 0096, `explorations.md`, `what-you-will-get.md`.
 
 Checks: `plan-card.test.ts` (lines, count, what Doodle reads, Yes and "you
 decide" clear it), `doodle-tools.test.ts` (ready and hand_off refused with the
@@ -143,4 +143,4 @@ Covered by tests (all pass): `plan-card.test.ts`, `doodle-tools.test.ts`,
   as a turn for Doodle, as the card asked); a hint on the button could say
   "N ideas to go through". Not asked, left to the team.
 
-Knowledge base: lessons in docs/reference/lessons/doodles-plan-lines.md; decision 0094 and the two feature pages were written in the build.
+Knowledge base: lessons in docs/reference/lessons/doodles-plan-lines.md; decision 0096 and the two feature pages were written in the build.
