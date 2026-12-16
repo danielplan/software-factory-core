@@ -61,3 +61,139 @@ asynchronous count; it now polls up to two seconds for the value it expects
 
 Later: `check:borders:server` has 5 violations on main already
 (`environment/open.ts`, `environment/check.ts`).
+
+## Result (the feature check)
+
+Checked by a checker that did not build it, in the running copy (page
+http://127.0.0.1:20098, server http://127.0.0.1:20099, a demo project "Acme").
+
+**What was built.** `npx software-factory` in this repository is only the
+release the repository pins; the workspace's server declares
+`software-factory-source` for running the source. The update path no longer
+restarts or rebuilds on a merge to main (`changesOwnSource`, `ownSource`,
+`buildPage` gone). Settings > Updates says quietly "N changes merged, in the
+next release" (en/it/de). Docs and decision 0097 follow.
+
+**How to try it.** Page: Settings > Updates. For Kobble's own repository the
+count comes from `git rev-list --count --first-parent --merges
+refs/tags/v<running version>..HEAD` (here, today: 9 merged since `v0.15.39`).
+The process side is for the owner to try on their own hub (below).
+
+### Proof
+
+Not proven: promises 1, 2 and 3 (the running process), they need the owner's
+own Kobble hub and a real release, which my copy cannot start. Promises 4 to 6
+are proven.
+
+The card's promises:
+
+1. Merging or pulling changes to Kobble never updates, rebuilds or restarts
+   the running factory.
+   - **Did:** read the update path and ran `updates-restart.test.ts` ("an
+     update that only changed Kobble's source never starts the factory again
+     nor builds its page", "a Kobble on disk that is not the one running…").
+   - **Saw:** 38 server and page tests pass. No running Kobble's own hub was
+     there to merge into; the demo server runs the source on a made-up project.
+   - **Verdict:** Not proven: only the tests show it, no person-visible run.
+2. When a release is published, Kobble's own factory moves to it by itself,
+   once no kobold is at work, like every other project.
+   - **Did:** ran the restart tests ("a new Kobble waits until the kobolds are
+     done", "where updates come by themselves, Kobble makes the upgrade's pull
+     request … merges … the folder takes it at once").
+   - **Saw:** they pass. A real release, GitHub and a hub were not available.
+   - **Verdict:** Not proven: needs a real release on the owner's hub.
+3. Started again by hand, it comes back on the released Kobble, even when the
+   folder holds newer code.
+   - **Did:** looked at `node_modules/.bin`: `software-factory` →
+     `../software-factory/bin/software-factory.js` (the release),
+     `software-factory-source` → the workspace's server. Resolved the release's
+     `@software-factory/server` from its bin: it lands in
+     `node_modules/software-factory/node_modules/@software-factory/server`
+     (its own bundled copy), not `packages/server`. The restart re-runs
+     `process.argv.slice(1)`, the same script.
+   - **Saw:** the links and paths above; no server was started (not allowed
+     here), so no served page or version in a browser.
+   - **Verdict:** Not proven: the wiring is right, but the release was never
+     seen serving its page here.
+4. The builder still starts every card from the newest main.
+   - **Did:** `git merge-base main HEAD` and `git rev-parse main`.
+   - **Saw:** both `3e6f1230`, the newest main; the diff touches nothing of the
+     builder's start.
+   - **Verdict:** Proven: the branch started at main's tip.
+5. Settings > Updates says quietly how many changes are merged ("7 changes
+   merged, in the next release"), with no button and no row in the sidebar.
+   - **Did:** opened Settings > Updates from the sidebar. The demo project is
+     not Kobble's repository, so the real answer is `unreleased: 0` and the
+     card says nothing. To see the line I changed that one field in the answer
+     in the browser (7, then 1 and 12, then 3 with changes waiting): a
+     stand-in for the count, not for the screen.
+   - **Saw:** "7 changes merged, in the next release" in small grey text under
+     the status; "1 change …" for one; no new button, no new sidebar row. With
+     0, nothing is shown. At 390 px wide the line wraps cleanly.
+     ![none](factory/runs/issue-636-updates-none.png)
+     ![seven](factory/runs/issue-636-updates-seven.png)
+     ![with changes waiting](factory/runs/issue-636-updates-waiting.png)
+     ![phone](factory/runs/issue-636-updates-phone.png)
+   - **Verdict:** Proven: the two pictures differ by exactly that line.
+6. The line is in English, Italian and German.
+   - **Did:** switched the language on Settings > This computer to Italiano
+     and Deutsch (and back to "As the browser").
+   - **Saw:** "1 modifica unita, nella prossima versione", "7 modifiche unite,
+     nella prossima versione"; "1 Änderung zusammengeführt, in der nächsten
+     Version", "7 Änderungen zusammengeführt, in der nächsten Version".
+     ![it](factory/runs/issue-636-updates-it.png)
+     ![de](factory/runs/issue-636-updates-de.png)
+   - **Verdict:** Proven.
+
+The card's "Checks" list, against these: the source command still runs the
+source (`source-command.test.ts` passes; the demo page and server here are the
+source); `npx software-factory` serving the release is promise 3.
+
+### Journeys
+
+1. **A person wants to see what waits for the next release.** Settings >
+   Updates; 0, 1, 7, 12 merged. Happened as above. The console showed the same
+   two errors on every page (a `<button>` inside a `<button>` in the Sprocket
+   bar), none from this card; no failed requests.
+2. **A person wants to read it in their language.** As promise 6.
+3. **A person wants to update while changes wait for the next release.** The
+   card with "New version on GitHub: 2 changes" and the Update button shows
+   "3 changes merged, in the next release" under it: the two counts are
+   different things (pulled from GitHub, or released), and the line is quiet
+   enough, though the numbers sit close. Left as is, see Later.
+4. **In reach, not in the card: the sidebar and Home.** The "changes ready"
+   box in the sidebar and Home look as before; nothing new was added there.
+
+Not compared with main side by side: the builder left no `before` pictures and
+the card's screen is a one-line addition.
+
+### For the owner to try (what I could not)
+
+- On your own hub: stop it, start it with `npx software-factory . --port 4330`
+  in this repository (an installed service that points at
+  `packages/server/bin/software-factory.ts` keeps running the source until it
+  is installed again). Merge a pull request touching `packages/`: nothing
+  restarts and the page stays the same.
+- The first release is a hurdle: 0.15.39 reads files with strict schemas, and
+  main has fields it does not know (see "Found"). Switch to a release made
+  from main, not to 0.15.39.
+- The quiet line appears only in a release that contains this card.
+- Make a release: the factory should upgrade, wait for the kobolds, restart and
+  report the new version, with every project back.
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+- `docs/reference/features/settings-and-updates.md` lost two explanations
+  unrelated to this card (why a `package-lock.json` or `.gitignore` is put back
+  first, and what was cleared in the way) to fit a size limit; they are worth
+  putting back in a page of their own.
+- `docs/reference/lessons/browser-tools-for-agents.md`: one line lost its
+  indentation (formatting only), not from this card.
+- When changes wait to be pulled and changes wait for the release, the card
+  shows both; the wording could say "released" more clearly.
+- A `<button>` inside a `<button>` in the Sprocket bar (a console error on
+  every page), not from this card.
