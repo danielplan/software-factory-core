@@ -195,6 +195,74 @@ function testsFailed(file: string): string[] {
   }
 }
 
+// The type check, of the page too when the change reaches it; true when red.
+function typecheckRed(plan: Plan): boolean {
+  const dashboard = plan.packages.includes("dashboard");
+  const passed =
+    step("type check", "npx", ["tsc", "--noEmit"]) &&
+    (!dashboard ||
+      step("type check, the page", "npx", [
+        "tsc",
+        "--noEmit",
+        "-p",
+        "packages/dashboard",
+      ]));
+  return !passed;
+}
+
+// The folders to lint again (`--again`), or the ones the change reaches.
+function lintRed(plan: Plan, again: boolean, before: Failed): string[] {
+  const linted = again
+    ? before.lint
+    : plan.packages.map((n) => `packages/${n}`);
+  if (linted.length === 0) return [];
+  const targets = plan.all && !again ? ["packages", "*.mjs"] : linted;
+  const passed = step("lint", "npx", [
+    "eslint",
+    "--max-warnings",
+    "0",
+    ...targets,
+  ]);
+  return passed ? [] : linted;
+}
+
+// The test files to run: what failed (`--again`), everything, or what the
+// change reaches, with the test that always runs.
+function testFiles(plan: Plan, again: boolean, before: Failed): string[] {
+  if (again) return before.tests;
+  if (plan.all) return ["packages/*/test/**/*.test.ts"];
+  return [
+    ...plan.packages
+      .filter((name) => existsSync(join(PACKAGES, name, "test")))
+      .map((name) => `packages/${name}/test/**/*.test.ts`),
+    ...plan.readers,
+    ALWAYS,
+  ];
+}
+
+// Runs the test files; the ones that failed, none when all passed.
+function testsRed(files: string[]): string[] {
+  if (files.length === 0) return [];
+  const failed = join(ROOT, "node_modules", ".cache", "failed-tests.txt");
+  mkdirSync(dirname(failed), { recursive: true });
+  writeFileSync(failed, "");
+  const passed = step("tests", "node", [
+    ...TEST_FLAGS,
+    "--test-reporter=spec",
+    "--test-reporter-destination=stdout",
+    "--test-reporter=./scripts/failed-tests.mjs",
+    `--test-reporter-destination=${failed}`,
+    "--test",
+    ...files,
+  ]);
+  if (passed) return [];
+  const named = testsFailed(failed).map((file) =>
+    file.startsWith(ROOT) ? file.slice(ROOT.length + 1) : file,
+  );
+  // A run that failed without naming a file runs everything next time.
+  return named.length === 0 ? files : named;
+}
+
 function main(again: boolean): number {
   const graph = graphOf();
   const before = again ? lastRecord() : NOTHING;
@@ -213,62 +281,11 @@ function main(again: boolean): number {
       ? `Checking everything (${plan.why}).`
       : `Checking what the change reaches: ${plan.packages.join(", ")}.`,
   );
-  const now: Failed = { typecheck: false, lint: [], tests: [] };
-
-  if (!again || before.typecheck) {
-    const dashboard = plan.packages.includes("dashboard");
-    now.typecheck = !(
-      step("type check", "npx", ["tsc", "--noEmit"]) &&
-      (!dashboard ||
-        step("type check, the page", "npx", [
-          "tsc",
-          "--noEmit",
-          "-p",
-          "packages/dashboard",
-        ]))
-    );
-  }
-
-  const linted = again
-    ? before.lint
-    : plan.packages.map((n) => `packages/${n}`);
-  if (linted.length > 0) {
-    const targets = plan.all && !again ? ["packages", "*.mjs"] : linted;
-    if (!step("lint", "npx", ["eslint", "--max-warnings", "0", ...targets]))
-      now.lint = linted;
-  }
-
-  const files = again
-    ? before.tests
-    : plan.all
-      ? ["packages/*/test/**/*.test.ts"]
-      : [
-          ...plan.packages
-            .filter((name) => existsSync(join(PACKAGES, name, "test")))
-            .map((name) => `packages/${name}/test/**/*.test.ts`),
-          ...plan.readers,
-          ALWAYS,
-        ];
-  if (files.length > 0) {
-    const failed = join(ROOT, "node_modules", ".cache", "failed-tests.txt");
-    mkdirSync(dirname(failed), { recursive: true });
-    writeFileSync(failed, "");
-    const passed = step("tests", "node", [
-      ...TEST_FLAGS,
-      "--test-reporter=spec",
-      "--test-reporter-destination=stdout",
-      "--test-reporter=./scripts/failed-tests.mjs",
-      `--test-reporter-destination=${failed}`,
-      "--test",
-      ...files,
-    ]);
-    if (!passed)
-      now.tests = testsFailed(failed).map((file) =>
-        file.startsWith(ROOT) ? file.slice(ROOT.length + 1) : file,
-      );
-    // A run that failed without naming a file runs everything next time.
-    if (!passed && now.tests.length === 0) now.tests = files;
-  }
+  const now: Failed = {
+    typecheck: !again || before.typecheck ? typecheckRed(plan) : false,
+    lint: lintRed(plan, again, before),
+    tests: testsRed(testFiles(plan, again, before)),
+  };
 
   mkdirSync(dirname(RECORD), { recursive: true });
   writeFileSync(RECORD, JSON.stringify(now));

@@ -24,7 +24,5 @@ export function counts(
   return [
     product.folder,
     ...(product.alsoChecks ?? []).map((f) => resolve(copy, f)),
-  ]
-    .map((folder) => touches(copy, folder, changed))
-    .includes(true);
+  ].some((folder) => touches(copy, folder, changed));
 }

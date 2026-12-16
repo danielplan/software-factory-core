@@ -55,3 +55,11 @@ Card [#667](https://github.com/danielplan/software-factory-core/issues/667).
 
 - The server's borders check (`npm run check:borders:server`) fails on main: 6 violations.
 - The Expert's tests raced a card-update turn for scripted replies; they now have Doodle write the card in its turn, so no turn of its own follows.
+
+## Refactor
+
+Reviewed: the diff of the card against main (`checks.ts`, `touches.ts`, `no-checks.ts` and its three callers, `verify-kobble.ts`, the `productSchema` field), its callers and its tests.
+
+- Done: `verify-kobble.ts`'s `main` did the type check, lint and tests in one function (cognitive complexity 24); each is now a small function (`typecheckRed`, `lintRed`, `testFiles`, `testsRed`), same behaviour. Tried with a record of failures through `--again` (green: record cleared; a failing test file: exit 1 and named in the record) and the tests of the script (17 pass). `counts` in `touches.ts` uses `some`.
+- Left: the sentences share one place (`no-checks.ts`), the three callers say what they said before when a check ran; no library covers any of it.
+- Later: `scripts/*.ts` is in neither the tsconfig nor the lint, so `verify-kobble.ts` still has a few of the project's lint findings (the pattern that finds a package's reach is complex, `graphOf` and `planFor` pass the complexity limit, one nested ternary); they stay until the scripts are linted like the packages.
