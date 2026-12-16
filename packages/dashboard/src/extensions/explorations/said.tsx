@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Task, TaskItem } from "@/components/ai-elements/task";
 import { Markdown } from "@/components/markdown";
 
-import { endsWithStep, piecesOf, type Step } from "./said-pieces";
+import { piecesOf, type Step } from "./said-pieces";
 import { stepIcon } from "./step-icons";
 
 const FOLDED_FROM = 3;

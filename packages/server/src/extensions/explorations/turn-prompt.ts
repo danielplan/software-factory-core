@@ -160,7 +160,8 @@ export const VOICE_RULES = [
 // Doodle's guide, read at every turn: how it works (exploration-coach.md),
 // the Expert and the hand-off (exploration-handoff.md), how it walks a
 // feature's journeys and checks the plan before a hand-off
-// (exploration-journeys.md), how it builds the prototype
+// (exploration-journeys.md), how it takes a technical idea of the team's
+// (exploration-technical-ideas.md), how it builds the prototype
 // (exploration-prototype.md) and how it keeps the made-up world
 // (exploration-world.md).
 export function doodleGuides(): string {
@@ -169,6 +170,7 @@ export function doodleGuides(): string {
     "exploration-handoff.md",
     "exploration-journeys.md",
     "exploration-technical-ways.md",
+    "exploration-technical-ideas.md",
     "exploration-prototype.md",
     "exploration-world.md",
   ]

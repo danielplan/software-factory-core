@@ -27,15 +27,25 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A
   question longer or with more answers than that is refused, so Doodle says
   it again.
+- **The question stands alone**: it is the last thing in the chat. What
+  needs explaining comes before it; the chat draws no line saying Doodle asked
+  (the step `ask`, which `said-pieces.ts` leaves out, also in older
+  conversations), and the words Doodle writes after a question that was shown
+  ("Question's shown above…") are dropped, live and kept (`kept-steps.ts`);
+  its steps after it (board, plan) are kept
+  ([decision 0097](../../decisions/0097-doodles-question-stands-alone-and-technical-ideas-are-clues.md)).
+- **No technical quiz**: Doodle asks about the how only when the answer changes
+  something the person would notice, and describes that difference, not the
+  code; a technical idea from the team is taken as a clue to a problem it looks
+  for in the code (`exploration-technical-ideas.md`).
 - **One question at a time**: while ways or a choice wait on the board to
   be picked, `ask` is refused; while a question waits in the chat, a new
   choice is refused. Ways the team never tapped, because it went on past
   them (a prototype is built on one, or it keeps working in one), are not
   asked about: Doodle settles them itself with `pick_way`, says so in one
   line ("We're working in B, so I took B"), and the refusal says so; hand-off
-  never waits on such a pick. A refused `ask` is not shown in the chat as
-  "Asked you a quick question" (`kept-steps.ts` drops that step), and Doodle
-  asks the question in words instead. Doodle thinks and explains first and asks
+  never waits on such a pick. A refused `ask` is not shown, so Doodle asks
+  the question in words instead. Doodle thinks and explains first and asks
   last, and a question about how something behaves over time is drawn on the
   board first (states and moves, or a flow) with the open spot marked. An open spot of a drawing whose answers are clear
   carries them (`data-choices`), tapped under the drawing and said to
