@@ -60,3 +60,59 @@ Reviewed `query.ts` (`keptReadOf`, `readFrom`, `lastAnswer`, `readAgain`), `read
 
 - A "work" event (`changed("work")`) also changes what Home blocks of other extensions
   may read; none read it today, the table in `read-labels.ts` is where to add one.
+
+## Feature check
+
+Checked in the running page (Factory board of the demo project) by a checker that did not build it. Faults were made with the browser's own request interception (a slow answer, a changed card title, a 500); nothing in the product was changed.
+
+### Proof
+
+It works as intended: all 6 promises proven.
+
+1. **Promise:** The Factory page keeps showing the last board while a new read comes in: no blank moment, no whole board removed and redrawn.
+   - **Did:** Opened Factory, delayed the board's read by 3 s, clicked "Read it again", sampled the board every 300 ms, and marked every element of `main` beforehand.
+   - **Saw:** The new address `/api/kobble/factory?read=…` was asked; for the whole wait 4 columns and all 260 elements stayed, none replaced, never "Reading the board…".
+     ![Board while the read is pending](factory/runs/issue-643-while-reading.png)
+   - **Verdict:** Proven: the board stayed untouched while the next read was in flight.
+2. **Promise:** If a refresh fails, the old board stays, with a small quiet note; it clears on the next good read.
+   - **Did:** Made the board's read answer 500, clicked "Read it again", then removed the fault and clicked it again.
+   - **Saw:** All 4 columns stayed (262 of 262 elements the same), the quiet line "Could not read the board just now. Showing the last one." appeared under the header, no "That did not work" box; after the good read the line was gone.
+     ![Failed refresh](factory/runs/issue-643-refresh-failed.png)
+     ![After the next good read](factory/runs/issue-643-refresh-healed.png)
+   - **Verdict:** Proven.
+3. **Promise:** Only what changed redraws: a card, column or part with the same content stays as it is (no re-entry, no lost hover or open panel).
+   - **Did:** Changed only #45's title in the answer, hovered #901, refreshed with the keyboard (pointer stayed), read each Card/Column's props from the live React tree before and after. Separately opened the panel of #901 and refreshed.
+   - **Saw:** Only card #45 and the Review column got a new object; the other 15 cards and 3 columns kept theirs. No element added or removed, the new title showed in place, #901 stayed hovered (7 hovered elements before and after). The card panel stayed open (same node, 323 of 323 elements kept).
+     ![One card changed](factory/runs/issue-643-one-card-changed.png)
+     ![Panel after refresh](factory/runs/issue-643-panel-after-refresh.png)
+   - **Verdict:** Proven.
+4. **Promise:** A "kobble-changed" event re-reads only the answers its label names.
+   - **Did:** Fired real events: a "home" one (saving Home's arrangement) and an "updates" one (`/api/updates/look`) while on Factory, watching every request.
+   - **Saw:** "home": no read repeated (only the save). "updates": only `GET /api/updates` repeated, no board, signals, support, feedback or explorations reads.
+   - **Verdict:** Proven.
+5. **Promise:** No label re-reads all, as today.
+   - **Did:** Reloaded the page (the stream's open sends no label) and read the requests.
+   - **Saw:** The signals, testing, explorations, updates, lan, board, support and feedback reads all repeated after the stream opened. Also the unit test for an event with no or an unknown label.
+   - **Verdict:** Proven.
+6. **Promise:** The unit tests: previous board kept, unchanged parts keep identity, a labelled event invalidates only its reads.
+   - **Did:** Ran `keep-reads.test.ts`.
+   - **Saw:** 9 of 9 pass.
+   - **Verdict:** Proven.
+
+### Journeys
+
+1. **A person wants the board not to blink on a refresh.** Home, Factory, "Read it again", with a slow answer. The board stayed. Console: no new errors.
+2. **A person wants to know when the board could not be read.** 500 on the read, then a good one. Note shown and gone. The only console error was the 500 made on purpose.
+3. **A person has a card open or hovered while the board changes.** Panel stayed open; hover stayed; only the changed card's text changed.
+4. **A person works elsewhere while something changes.** Home save and updates check: only the named reads repeated.
+5. **In reach, not in the card: other pages.** Home, Signals, Explorations, Releases, Personas, Testing all load with their data, no problem box, no new console errors (only the existing "button inside a button" warning of the Sprocket bar, present before this branch).
+   ![Signals](factory/runs/issue-643-signals.png)
+   ![Home](factory/runs/issue-643-home.png)
+6. **In reach, not in the card: the Board gallery.** `/explore/X-6` opens and draws all its cards (it is the explorations' own board, which this branch does not touch).
+   ![Board gallery](factory/runs/issue-643-gallery.png)
+   Not compared side by side with main (no address for main this turn); judged by the card and the diff.
+
+### Later
+
+- The quiet note pushes the columns down by about 30 px while it shows (and back when it clears): a small jump. A reserved line or placing the note in the header would avoid it.
+- While checking, saving an empty Home arrangement emptied the demo's Home; it was restored with Reset layout.
