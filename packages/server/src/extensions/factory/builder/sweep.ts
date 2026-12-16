@@ -17,6 +17,7 @@ import { isAbsolute, relative, sep } from "node:path";
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
+import { changesIn, removeCopy } from "../../../copy-changes.ts";
 import { runningIn } from "../../../running-in.ts";
 
 export const SWEEP_EVERY_MS = 60 * 60_000;
@@ -66,13 +67,13 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
       swept.kept.push({ path, why: "a program is running in it" });
       continue;
     }
-    if ((await run("git", ["-C", path, "status", "--porcelain"])).trim()) {
+    if (await changesIn(path)) {
       swept.kept.push({ path, why: "it has changes not committed" });
       continue;
     }
     try {
-      // Without --force: git itself refuses a copy that has changes.
-      await run("git", ["-C", settings.source, "worktree", "remove", path]);
+      // Git itself refuses a copy that has changes (packages apart).
+      await removeCopy(settings.source, path);
       swept.removed.push(path);
     } catch (error) {
       swept.kept.push({ path, why: messageOf(error) });

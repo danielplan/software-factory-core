@@ -31,6 +31,7 @@ import { join } from "node:path";
 
 import { run } from "@software-factory/core";
 
+import { changesIn, removeCopy } from "../copy-changes.ts";
 import { runningIn } from "../running-in.ts";
 import { homeOf, removeIdeaCopies } from "./copies.ts";
 
@@ -165,14 +166,8 @@ async function removeUnused(
     }
     const size = await sizeOf(copy.path);
     try {
-      // Without --force: git itself refuses a copy that has changes.
-      await run("git", [
-        "-C",
-        options.project,
-        "worktree",
-        "remove",
-        copy.path,
-      ]);
+      // Git itself refuses a copy that has changes (packages apart).
+      await removeCopy(options.project, copy.path);
       rmSync(`${copy.path}.used`, { force: true });
       tidied.removed.push(copy.path);
       tidied.freed += size;
@@ -196,10 +191,9 @@ async function keptBecause(
   )
     return "a program is running in it";
   if (await locked(options.project, copy.path)) return "it is locked";
-  const changes = await run("git", ["-C", copy.path, "status", "--porcelain"])
-    .then((out) => out.trim() !== "")
-    .catch(() => true);
-  return changes ? "it has changes not committed" : null;
+  return (await changesIn(copy.path))
+    ? "it has changes not committed"
+    : null;
 }
 
 const busyIn =
