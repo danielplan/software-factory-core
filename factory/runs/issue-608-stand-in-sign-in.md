@@ -33,3 +33,7 @@ Card [#608](https://github.com/danielplan/software-factory-core/issues/608).
 ## Not seen
 
 The agent signing in on a real sign-in page was not tried: this repository's demo product has no sign-in. The next card that builds a signed-in feature will be the first to use it.
+
+## Refactor
+
+Reviewed the diff against its callers: the schema field (`standIns.signIn`), `standInsOf` (carries `signIn` through), `signInLine` in the new `copy-stand-ins.ts` (called only by `standInsSection`, which `productsSection` calls), the skills' texts and the kits' lessons. The split of `copy-products.ts` (over its size limit) put the two prompt sections that describe what the copy has instead of keys in one file with one reason to change. `signIn`'s `{ user, password }` shape is written in two places (the return type of `standInsOf` and `signInLine`'s parameter); a shared type would be an abstraction for two uses, left as it is. The prompt line was not folded into a template literal because the long single line broke the 300-character limit; it is one sentence per line. Nothing changed.
