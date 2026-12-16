@@ -162,7 +162,8 @@ export const VOICE_RULES = [
 // feature's journeys and checks the plan before a hand-off
 // (exploration-journeys.md), how it takes a technical idea of the team's
 // (exploration-technical-ideas.md), how it builds the prototype
-// (exploration-prototype.md) and how it keeps the made-up world
+// (exploration-prototype.md), how it lists and opens the feature's states
+// (exploration-states.md) and how it keeps the made-up world
 // (exploration-world.md).
 export function doodleGuides(): string {
   return [
@@ -172,6 +173,7 @@ export function doodleGuides(): string {
     "exploration-technical-ways.md",
     "exploration-technical-ideas.md",
     "exploration-prototype.md",
+    "exploration-states.md",
     "exploration-world.md",
   ]
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))

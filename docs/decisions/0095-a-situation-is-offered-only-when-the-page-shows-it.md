@@ -8,6 +8,11 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> Partly superseded by
+> [decision 0101](0101-a-prototypes-states-are-the-moments-of-the-feature.md):
+> a prototype's states are the moments of the feature, and sets of data are
+> offered only when Doodle names them. What a page must read to show a situation still holds.
+
 Builds on [0090: Every exploration has a made-up world, made from the product's data and general states](0090-every-exploration-has-a-world-made-from-general-states.md).
 
 ## Context and Problem Statement

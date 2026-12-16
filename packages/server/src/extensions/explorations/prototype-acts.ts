@@ -29,6 +29,11 @@ export function prototypeTool(
       const opens = makers().address(id, prototype, address);
       return `Prototype ${prototype} now opens at ${opens}.`;
     },
+    moments: (prototype, asked) => {
+      makers().moments(id, prototype, asked);
+      const count = asked.moments?.length ?? 0;
+      return `Prototype ${prototype} now offers ${String(count)} states on its frame, one click each. Open every one in your browser now, at its address, and look: one that does not open its moment is fixed, one that looks the same as another is taken out (set the states again without it).`;
+    },
     keep: async (prototype, keep) => {
       const kept = await makers().keep(id, prototype, keep);
       const gone =

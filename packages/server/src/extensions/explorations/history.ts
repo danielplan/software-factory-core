@@ -3,7 +3,7 @@
 // to an earlier version (a new commit with that version's code on top, so
 // nothing later is lost), and every variant chosen over the others (a note,
 // no commit). Each version keeps what the board said of the prototype then
-// (its name, variants, page and states), so going back brings them back.
+// (its name, variants, page, states and moments), so going back brings them back.
 // Going back waits in Doodle's line like a change does: it is a request of
 // its own words there ("Go back to version 2 (1a2b3c4)."), never handed to
 // Doodle.
@@ -30,7 +30,7 @@ const short = (words: string, most: number) => {
 
 // What the board says of the prototype now, kept with a version.
 function snapshotOf(made: Made): Partial<Version> {
-  const { name, difference, variants, variant, opens, states } = made;
+  const { name, difference, variants, variant, opens, states, moments } = made;
   return {
     name,
     difference,
@@ -38,6 +38,7 @@ function snapshotOf(made: Made): Partial<Version> {
     ...(variant ? { variant } : {}),
     ...(opens ? { opens } : {}),
     ...(states ? { states } : {}),
+    ...(moments ? { moments } : {}),
   };
 }
 
@@ -164,12 +165,14 @@ export function asAt(made: Made, version: Version): Made {
   delete back.variant;
   delete back.opens;
   delete back.states;
+  delete back.moments;
   return {
     ...back,
     ...(version.variants ? { variants: version.variants } : {}),
     ...(version.variant ? { variant: version.variant } : {}),
     ...(version.opens ? { opens: version.opens } : {}),
     ...(version.states ? { states: version.states } : {}),
+    ...(version.moments ? { moments: version.moments } : {}),
   };
 }
 

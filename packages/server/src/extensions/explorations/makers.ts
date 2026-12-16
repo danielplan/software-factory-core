@@ -4,6 +4,7 @@
 // copy and, once the turn is over, commits and checks what was built.
 
 import type { VariantWay, Way } from "./deeper.ts";
+import type { MomentsAsked } from "./moments.ts";
 
 // What `start` is asked: a choice's id, or the one way it is when there is
 // no choice to make (a new prototype); or the prototype to work on again.
@@ -52,6 +53,9 @@ export type Makers = {
   // Points a prototype's card at a server Doodle found running from its
   // copy; refused when it is not one (prototype-tool.ts).
   address: (id: string, prototype: string, address: string) => string;
+  // Sets the prototype's states: the moments of the feature, each an
+  // address in the prototype, and the data sets named for it.
+  moments: (id: string, prototype: string, asked: MomentsAsked) => void;
   // The turn is over (answered, stopped or failed): what Doodle built is
   // committed, shared and checked, whether it asked for the prototype or
   // changed its copy on its own (the keys of the prototypes kept);

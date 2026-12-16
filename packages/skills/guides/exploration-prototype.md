@@ -21,12 +21,10 @@ what you build, then the `prototype` tool.
   text. Settle undecided logic on the board first: a sketch beside the screen
   (source, rule, what shows when it doesn't fit), the rule on the plan; ask
   the team only if it changes what they get.
-- Show the whole page the change sits on, never only the changed part, and
-  every state, the cases found while thinking it through (empty, busy, long
-  values, a problem, slow, first visit): each opens by its address,
-  `?state=empty`, beside `?variant=B`, from made-up data; name them all in
-  `states`: the builder takes them as the full list. Say in `opens` where it
-  opens, and open the change by itself when it sits behind a click.
+- Show the whole page the change sits on, never only the changed part.
+  Its states are the moments of the feature, listed and opened as "The
+  feature's states" of your guide says. Say in `opens` where it opens, and
+  open the change by itself when it sits behind a click.
 - The team's words reach you within seconds: answer in a few words and change
   the prototype in the same run. Stop ends the run and what you made stays.
 - When a tool or command fails, find another way inside the prototype and

@@ -38,7 +38,7 @@ const states = z.array(z.string().min(1).max(30)).max(8);
 // looks or behaves differently, and the address in the running prototype
 // that opens exactly that moment (a path, or a page of the app, with what it
 // needs after `?`). Picking one only opens the address.
-export const momentSchema = z.strictObject({
+const momentSchema = z.strictObject({
   name: z.string().trim().min(1).max(40),
   opens,
 });

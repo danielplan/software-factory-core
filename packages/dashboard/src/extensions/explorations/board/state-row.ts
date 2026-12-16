@@ -8,6 +8,8 @@
 
 import type { ExplorationPage } from "@/api/client";
 
+import { stateOf } from "./situation-view";
+
 type Situations = ExplorationPage["situations"];
 
 export type Entry =
@@ -50,25 +52,24 @@ export function stateEntries(
 ): Entry[] {
   const { moments, states } = on;
   const own = otherStates(situations, states);
-  const asked: Entry[] =
-    moments.length > 0
-      ? moments.map(({ name, opens }, at) => ({
-          kind: "moment",
-          key: `moment:${String(at)}`,
-          name,
-          address: opens,
-        }))
-      : own.length > 0
-        ? [
-            { kind: "usual", key: "usual", name: on.usual },
-            ...own.map((state): Entry => ({
-              kind: "state",
-              key: `state:${state}`,
-              name: state.replaceAll("-", " "),
-              state,
-            })),
-          ]
-        : [];
+  let asked: Entry[] = [];
+  if (moments.length > 0)
+    asked = moments.map(({ name, opens }, at) => ({
+      kind: "moment",
+      key: `moment:${String(at)}`,
+      name,
+      address: opens,
+    }));
+  else if (own.length > 0)
+    asked = [
+      { kind: "usual", key: "usual", name: on.usual },
+      ...own.map((state): Entry => ({
+        kind: "state",
+        key: `state:${state}`,
+        name: state.replaceAll("-", " "),
+        state,
+      })),
+    ];
   const data = dataOffered(situations, states).map(
     ({ key, name, about }): Entry => ({
       kind: "data",
@@ -77,8 +78,9 @@ export function stateEntries(
       about,
     }),
   );
+  if (asked.length > 0) return [...asked, ...data];
   // One data set alone is no choice: it is how the data already is.
-  return asked.length > 0 ? [...asked, ...data] : data.length > 1 ? data : [];
+  return data.length > 1 ? data : [];
 }
 
 // The entry highlighted: the one picked, else how the prototype opens (the
@@ -93,4 +95,18 @@ export function shownKey(
   if (first && first.kind !== "data") return first.key;
   const now = entries.find(({ key }) => key === `data:${current ?? ""}`);
   return (now ?? first)?.key ?? "";
+}
+
+// Where the frame opens the prototype for the entry shown: a moment's own
+// address says it all (no state is added to it); else the page's own start
+// with the state asked of it (`?state=`).
+export function openedAt(
+  situations: Situations,
+  states: readonly string[],
+  entry: Entry | undefined,
+  current: string | null,
+): { state: string; address?: string } {
+  if (entry?.kind === "moment") return { state: "", address: entry.address };
+  const picked = entry?.kind === "state" ? entry.state : "";
+  return { state: stateOf(situations, states, picked, current) };
 }

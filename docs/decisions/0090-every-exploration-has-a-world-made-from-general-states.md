@@ -8,6 +8,11 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> Partly superseded by
+> [decision 0101](0101-a-prototypes-states-are-the-moments-of-the-feature.md):
+> a prototype's states are the moments of the feature, and sets of data are
+> offered only when Doodle names them. The world and how it is made still hold.
+
 Builds on [0085: Doodle finds the holes and asks](0085-doodle-finds-the-holes-and-asks.md),
 whose prototypes show the cases found as states.
 

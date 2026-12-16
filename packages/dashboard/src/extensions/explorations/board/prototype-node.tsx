@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
 import { StateRow } from "./prototype-state-row";
-import { situationOf, stateOf } from "./situation-view";
-import { type Entry, shownKey, stateEntries } from "./state-row";
+import { situationOf } from "./situation-view";
+import { type Entry, openedAt, shownKey, stateEntries } from "./state-row";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
 import { type Lane, laneOf } from "./lane";
@@ -74,18 +74,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const entry = entries.find(({ key }) => key === shown);
   // The page opens at the moment picked (or the first), else at the
   // situation the prototype is in when it names it as a state (?state=).
-  // A moment's own address says it all: no state is added to it.
-  const at =
-    entry?.kind === "moment"
-      ? { state: "", address: entry.address }
-      : {
-          state: stateOf(
-            page.situations,
-            states,
-            entry?.kind === "state" ? entry.state : "",
-            current,
-          ),
-        };
+  const at = openedAt(page.situations, states, entry, current);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);

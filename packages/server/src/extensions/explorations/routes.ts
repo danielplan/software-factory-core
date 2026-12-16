@@ -15,6 +15,7 @@ import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 import type { Route } from "../../http.ts";
 import { addressSet } from "./address.ts";
+import { withMoments } from "./moments.ts";
 import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
@@ -180,6 +181,11 @@ function makersFor(
       done(await prototypes.keep(explorationIn(id), prototype, keep)),
     address: (id, prototype, address) =>
       done(addressSet(prototypes.mode, store(), id, prototype, address)),
+    moments: (id, prototype, asked) => {
+      const made = withMoments(store().board(id), prototype, asked);
+      store().saveBoard(id, made);
+      options.onChange();
+    },
     finish: async (id, turn) => {
       const kept = await prototypes.finish(explorationIn(id), turn);
       options.onChange();
