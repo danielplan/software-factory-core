@@ -1,13 +1,15 @@
 // Sieve's run when the team presses Go through them: it reads the new
-// signals (guide sorter.md), read-only, and says what one change answers
-// together, of what kind (a bug, a wish, feedback) and about which part of
-// the product, and what to do with each thing: hand it off (clear enough to
-// build; to an open card when it is the same thing) or explore it first
-// (more than one good answer: it names the open question). It may also
-// propose to merge two things, split one or give it another name, and says
-// when the team dismissed the same thing before. It only suggests; a
-// person decides on the Signals page (decisions 0051, 0052): a proposal
-// changes nothing until the team says Yes.
+// signals (guide sorter.md), read-only, and files them: each into a signal
+// (a thing one change answers together) already there or a new one, of what
+// type (a bug, a wish, feedback) and about which part of the product, and
+// each new signal into a topic (only a name) already there or a new one.
+// The type decides the way on: only a bug is handed off (to an open card
+// when it is the same thing); the rest is explored first. The words of each
+// signal touched are written afterwards (describe.ts). It may also propose
+// to merge two signals, split one or give it another name, and says when the
+// team dismissed the same thing before. It only suggests; a person decides
+// on the Signals page (decisions 0051, 0052): a proposal changes nothing
+// until the team says Yes.
 
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";

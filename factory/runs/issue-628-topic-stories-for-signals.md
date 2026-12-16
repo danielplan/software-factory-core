@@ -60,3 +60,15 @@ usage event joined into one signal; types, topics and words written by Claude),
 Hand off 2 bugs (both leave). Screenshots: `issue-628-*.png`.
 Not looked at: slow load, the Board gallery (no board card changed), a long
 interview run.
+
+## Refactor
+
+Reviewed the diff against its callers: the server filing and describing path, the
+dashboard rows and the hand-off button. Boundary checks: `check:borders:dashboard`
+clean; `check:borders:server` shows 5 violations in `environment/open.ts` and
+`check.ts`, files this card did not touch. Only the two header comments of `sort.ts`
+and `sorter.ts` were out of date (they still told of the menu and of "what to do with
+each thing"); fixed. No behaviour changed.
+
+Later: `SortGroup.kind` and `moved` are now derived from `type` / only set by
+proposals; removing them needs a read-compatible schema step of their own.

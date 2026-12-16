@@ -1,14 +1,14 @@
 // Sieve on the Signals page: goes through the new signals only when the
-// team presses Go through them (sort.ts), one run at a time, and asks Bolt
-// for a plan for every thing to hand off before showing them, a few at a
-// time; so Hand off makes the card at once. Then what the team does with
-// each thing: hand it off (a new card with Bolt's plan, or the signals
-// added to the open card it is the same as), explore it, dismiss it, or
-// move it to another kind with the menu (to Hand off: Bolt plans it then).
-// What was done is listed under Done. New signals after that: Sieve goes
-// through only those when asked, adding each to a thing already there or
-// making a new thing among them; what is there and Done stay. A run that
-// fails keeps what there was and says why.
+// team presses Go through them (sort.ts), one run at a time: it files them
+// into signals and topics, writes the words of each signal it touched
+// (describe.ts), and asks Bolt for a plan for every bug before showing them,
+// a few at a time; so Hand off makes the card at once. Then what the team
+// does with each signal: hand it off (a bug only: a new card with Bolt's plan,
+// or the quotes added to the open card it is the same as), explore it or
+// dismiss it. What was done is listed under Done. New signals after that:
+// Sieve goes through only those when asked, adding each quote to a signal
+// already there or making a new one among them; what is there and Done stay.
+// A run that fails keeps what there was and says why.
 
 import type {
   Claude,
