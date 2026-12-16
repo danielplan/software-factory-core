@@ -60,12 +60,69 @@ test("no language has a line for the hidden step", () => {
 
 test("a message that only says its question's words is not drawn twice", () => {
   const question = "Who is it for?";
-  assert.equal(
-    withoutQuestion("<!-- step: ask -->\n\nWho is it for?", question),
-    "",
+  assert.deepEqual(
+    piecesOf(withoutQuestion("<!-- step: ask -->\n\nWho is it for?", question)),
+    [],
   );
   assert.equal(withoutQuestion("Who is it for?", question), "");
-  // Words that say more stay.
+  // Words that say more stay, without the repeated question.
   const more = "It counts the board as new.\n\nWho is it for?";
-  assert.equal(withoutQuestion(more, question), more);
+  assert.equal(withoutQuestion(more, question), "It counts the board as new.");
+});
+
+// Kept messages in their real form: the server adds the question's words to
+// a turn that said nothing but steps (withWords in explorations/asks.ts).
+
+test("steps then the question: the steps stay, the question shows only in the box", () => {
+  const question = "Which way should the board go?";
+  const text = `<!-- step: draw | board -->\n\n<!-- step: plan -->\n\n${question}`;
+  const shown = withoutQuestion(text, question);
+  assert.deepEqual(piecesOf(shown), [
+    {
+      steps: [
+        { name: "draw", about: "board" },
+        { name: "plan", about: "" },
+      ],
+    },
+  ]);
+});
+
+test("steps with the question's mark, then the question's words", () => {
+  const question = "Which way?";
+  const text = `<!-- step: draw -->\n\n<!-- step: ask -->\n\n${question}`;
+  assert.deepEqual(piecesOf(withoutQuestion(text, question)), [
+    { steps: [{ name: "draw", about: "" }] },
+  ]);
+});
+
+test("words then the question repeated as the last paragraph: only that paragraph goes", () => {
+  const question = "Which way?";
+  const text = `It counts the board as new.\n\nIt also forgets the order.\n\n${question}`;
+  assert.deepEqual(piecesOf(withoutQuestion(text, question)), [
+    { words: "It counts the board as new.\n\nIt also forgets the order." },
+  ]);
+});
+
+test("steps, words and the question: both the steps and the words stay", () => {
+  const question = "Which way?";
+  const text = `<!-- step: read -->\n\nIt counts the board as new.\n\n${question}`;
+  assert.deepEqual(piecesOf(withoutQuestion(text, question)), [
+    { steps: [{ name: "read", about: "" }] },
+    { words: "It counts the board as new." },
+  ]);
+});
+
+test("a last paragraph that is not the same question stays", () => {
+  const question = "Which way?";
+  for (const last of [
+    "Which way do you want?",
+    "which way?",
+    "Which way? Tell me.",
+  ]) {
+    const text = `<!-- step: read -->\n\nIt counts.\n\n${last}`;
+    assert.equal(withoutQuestion(text, question), text, last);
+  }
+  // The question inside an earlier paragraph is not the last one either.
+  const earlier = `${question}\n\nIt counts.`;
+  assert.equal(withoutQuestion(earlier, question), earlier);
 });
