@@ -80,7 +80,9 @@ export function SidebarLink({
   );
   const inside = (
     <>
-      <Tile color={color}>{icon}</Tile>
+      <Tile color={current ? "var(--sidebar-active-foreground)" : color}>
+        {icon}
+      </Tile>
       {label}
       {children}
     </>
