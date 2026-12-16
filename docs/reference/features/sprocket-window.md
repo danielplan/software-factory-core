@@ -7,7 +7,9 @@
 ## What it does
 
 The bar at the bottom of every page is a small "Ask anything" pill; a
-click (or ⌘J) opens the window on a new question, where the person types. "Send feedback" in the sidebar and "Report this error" open the same
+click (or ⌘J) opens the window on a new question, where the person types. The
+face in it is a button of its own, beside the one that asks (a button never
+holds another): it opens "Your kobolds". "Send feedback" in the sidebar and "Report this error" open the same
 window, on the feedback post's talk: a wish or something wrong about Kobble
 goes to [the feedback board](feedback-board.md).
 

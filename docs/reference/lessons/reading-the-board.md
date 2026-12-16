@@ -87,3 +87,12 @@
   of building the change. Any prompt that shows the owner's words takes them
   from `reviewTimeline`, never from the card's thread alone
   ([card 607](../../../factory/runs/issue-607-owner-request-in-build-prompt.md)).
+- **A board with no events shows the builder's moves only when told.** The
+  board on this computer sends no events, so a card the builder took stayed
+  in To do on the page, with the chip "Building", until "Read it again": the
+  builder's own steps read the board again only when the whole job ended.
+  The build line now tells the board at each step (`onStep` of `Jobs.run`),
+  for every kind of board, with no polling. Keep: whatever moves a card on its
+  own (taking it, a step) must also ask for a reading, since only a code host
+  with live events tells the page for it
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).

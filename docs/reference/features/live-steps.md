@@ -28,6 +28,15 @@ reads the state draw again, the whole board included. Now a line goes alone.
   `src/lib/trace-rows.ts` gives each row a key of its own); once the window of
   the last 40 steps is full, the oldest fades out. No row moves up.
 
+## The board follows the steps
+
+A line is not a step. When the build line goes on to its next step (taking
+the card is the first), the board is read again at once, for every kind of
+board (`onStep` of `Jobs.run`, `board-work.ts`), so the card's column, the step
+in its chip and the stage line follow the builder with no press of "Read it
+again". A board on this computer sends no events of its own, and a code host's
+live events only repeat the reading (`builder-board-follows.test.ts`).
+
 ## What it leaves
 
 The app API's stream (`GET events`, [app API](../app-api.md)) does not carry

@@ -14,7 +14,11 @@ reached the builder as its labels, and nothing asked.
   was agreed is drawn by the factory's browser (`playwrightPhotograph`, the
   whole page) in the board's own document, `frameDocument` of the core
   (`drawing-document.ts`, also what the board's frame uses): the drawing's
-  tokens, the board's base look, and the board's width (480). It is kept in the exploration's `pictures/` folder as
+  tokens, the board's base look, and the board's width (480). The window is
+  one pixel high, so the picture ends where the drawing ends (a 100 px drawing
+  is a 100 px picture, a tall one stays whole), and a drawing wider than 480
+  is scaled down to fit by one script the document lets run, as the board's
+  frame does (`PICTURE_FIT`, `pictureDocument`). It is kept in the exploration's `pictures/` folder as
   `<drawing id>-<hash>.png`, the hash made from the whole document, tokens included (`drawing-pictures.ts`). The card's spec shows it
   as an image under the drawing's title (that title and the explorer's one
   line on each named part of the screen say what it shows), with the drawing's
@@ -25,6 +29,12 @@ reached the builder as its labels, and nothing asked.
   several ways that was not picked is not on the card, in words either
   (`shownDrawings`). Drawings in other forms (a screen, a storyboard, rules)
   stay words, which say all of them; a Mermaid diagram stays a Mermaid block.
+- **Kobble's own card view shows it too** (the card panel's "What it asks
+  for" and plan, `Markdown` with `pictures`): a picture under the factory's
+  folder is served by `GET /api/kobble/factory/picture` (nothing outside that
+  folder, no link out of it), a link on the web as it is, a picture that
+  cannot be found says so in a few words, and a Mermaid block is drawn as the
+  diagram (`lib/diagram.ts`, the one the explorations use).
 - **A GitHub card's page shows the picture** from
   `https://github.com/<repository>/blob/HEAD/<path>?raw=true` (`pictureLink` of
   the board's cards), so it shows once the exploration's folder is on the
