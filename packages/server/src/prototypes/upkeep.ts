@@ -90,6 +90,23 @@ export async function tidyCopies(options: UpkeepOptions): Promise<Tidied> {
   return tidied;
 }
 
+// Looks now at a project's prototype copies when the disk is short, outside
+// any factory: no exploration is finished, nothing is known to be in use
+// (a program in a copy, unsaved work and a lock still keep it), and an hour
+// unused is enough.
+export async function tidyUnusedCopies(
+  project: string,
+  now?: () => number,
+): Promise<Tidied> {
+  return await tidyCopies({
+    project,
+    finished: () => false,
+    busy: () => false,
+    days: () => 0,
+    ...(now ? { now } : {}),
+  });
+}
+
 // How long a copy is unused before it goes; none when copies are kept.
 function unusedFor(options: UpkeepOptions, low: boolean): number | null {
   if (low) return HOUR_MS;

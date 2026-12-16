@@ -4,7 +4,7 @@
 // tried again later) and says why in plain words.
 
 import { roomProblem, shortOfRoom } from "../disk-room.ts";
-import { tidyCopies } from "../prototypes/upkeep.ts";
+import { tidyUnusedCopies } from "../prototypes/upkeep.ts";
 
 export async function roomForUpgradeCopy(
   project: string,
@@ -16,13 +16,7 @@ export async function roomForUpgradeCopy(
   const short = await shortOfRoom({
     folder: copies,
     ...(free ? { free } : {}),
-    tidy: () =>
-      tidyCopies({
-        project,
-        finished: () => false,
-        busy: () => false,
-        days: () => 0,
-      }),
+    tidy: () => tidyUnusedCopies(project),
   });
   if (short !== null)
     throw new Error(

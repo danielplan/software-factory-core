@@ -7,7 +7,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { shortOfRoom } from "../../../disk-room.ts";
 import { homeOf, cardCopyIn } from "../../../prototypes/copies.ts";
-import { tidyCopies } from "../../../prototypes/upkeep.ts";
+import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
 import { emptyingIdle } from "./idle-copies.ts";
 import type { Jobs } from "./jobs.ts";
 import { sweepFor } from "./sweep.ts";
@@ -63,13 +63,18 @@ const SHORT_OF_ROOM_AFTER_MS = 3_600_000;
 // day or two weeks). The free bytes when there is still too little; null
 // when there is room.
 export function roomFor(
-  ...args: [Tidying, string, Cards, CodeHost, Pick<Jobs, "working">]
+  settings: Tidying,
+  copies: string,
+  cards: Cards,
+  codeHost: CodeHost,
+  jobs: Pick<Jobs, "working">,
 ): (free?: () => number) => Promise<number | null> {
-  const [settings, copies, ...rest] = args;
   const tidy = tidyingFor(
     { ...settings, after: SHORT_OF_ROOM_AFTER_MS },
     copies,
-    ...rest,
+    cards,
+    codeHost,
+    jobs,
   );
   return (free) =>
     shortOfRoom({
@@ -77,13 +82,7 @@ export function roomFor(
       ...(free ? { free } : {}),
       tidy: async () => {
         await tidy().catch(() => undefined);
-        await tidyCopies({
-          project: settings.project,
-          finished: () => false,
-          busy: () => false,
-          days: () => 0,
-          ...(settings.now ? { now: settings.now } : {}),
-        });
+        await tidyUnusedCopies(settings.project, settings.now);
       },
     });
 }

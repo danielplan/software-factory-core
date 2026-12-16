@@ -51,3 +51,12 @@ Card [#662](https://github.com/danielplan/software-factory-core/issues/662).
 
 - A page showing the space each project takes (the card says it can come later).
 - The hub could sweep merged copies of a closed project, with the code host of that project.
+
+## Refactor
+
+Reviewed the diff against the card: the room check (`disk-room.ts`), the builder's wait (`disk-pause.ts`, `build-line.ts`, `tidy-copies.ts`), the prototypes' and the upgrade's copies (`workspace.ts`, `upgrade-room.ts`), and the hub's tidying (`tidy-projects.ts`, `known-folders.ts`, `closedProjectUpkeep`).
+
+- Done: the same options for "tidy a project's prototype copies outside a factory" were written in three places (`workspace.ts`, `upgrade-room.ts`, `roomFor`); they are one function now, `tidyUnusedCopies` in `prototypes/upkeep.ts`. `roomFor` takes its five parameters by name, not as a tuple. No behaviour change.
+- Left as it is: `disk-pause.ts` and `Paused.quiet` stay small and local; the hub's tidying and the factory's own upkeep share `tidyCopies` already; the two ways to say "not enough room" (a `Refused` for prototypes, an `Error` for the upgrade, a pause for a card) differ in who hears them.
+- No defect found against the card. Not seen: a real full disk.
+- Checks: `tsc`, eslint, knip, and the 30 tests near the change pass.

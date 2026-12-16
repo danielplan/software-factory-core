@@ -12,7 +12,7 @@ import { roomProblem, shortOfRoom } from "../disk-room.ts";
 import { Refused } from "../refused.ts";
 import { copyProblem, git, homeOf, type PrototypeCopy } from "./copies.ts";
 import { bringPackages } from "./packages.ts";
-import { tidyCopies } from "./upkeep.ts";
+import { tidyUnusedCopies } from "./upkeep.ts";
 
 // A version's copy as a working copy (core's Workspace), with the project's
 // installed packages: made when it is not there yet, on the version's branch
@@ -66,13 +66,7 @@ async function roomForCopy(
   const short = await shortOfRoom({
     folder: homeOf(project),
     ...(free ? { free } : {}),
-    tidy: () =>
-      tidyCopies({
-        project,
-        finished: () => false,
-        busy: () => false,
-        days: () => 0,
-      }),
+    tidy: () => tidyUnusedCopies(project),
   });
   if (short !== null)
     throw new Refused(
