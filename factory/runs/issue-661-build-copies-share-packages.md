@@ -64,7 +64,7 @@ A build copy takes its installed packages by a copy-on-write clone from a folder
 
 ### How to try it
 
-The card changes no screen: it works on the disk. The check made a project on this computer (a git repository with this copy's real lock file and a real clone of its 985 MB of packages), built copies in it with the branch's own code, and watched the folders. The script is in `factory/scratch/c661/scenario.ts` (git ignores it): `node --experimental-strip-types factory/scratch/c661/scenario.ts "$PWD"`.
+The card changes no screen: it works on the disk. The check made a project on this computer (a git repository with this copy's real lock file and a real clone of its 985 MB of packages), built copies in it with the branch's own code, and watched the folders. The script was kept in the copy's git-ignored scratch folder and is not in the branch; the same pieces are covered by `install-clone.test.ts`, `idle-copies.test.ts`, `copy-changes.test.ts` and `installing-in.test.ts`.
 
 ### Proof
 
@@ -122,3 +122,8 @@ Not tried: a whole build line on a real card a day later (the pieces were run fo
 ### Noticed
 
 - The dashboard logs a React error on every page: a button inside a button (the Sprocket ask bar's face button inside the bar's button). Not from this card.
+
+## Learnings
+
+- Written to `docs/reference/lessons/build-copies-and-packages.md` (traps of lending packages and emptying copies); the feature page `docs/reference/features/build-copies.md` and decision 0099 already hold the rules.
+- Seen, not from this card: `packages/core/test/no-company.test.ts` fails on main's own files (`driver` in two run files and a lessons page, `admin` in another); this branch touches none of them.
