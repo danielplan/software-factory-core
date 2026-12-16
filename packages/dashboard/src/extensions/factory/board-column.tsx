@@ -4,7 +4,7 @@
 // (planned-cards.tsx). Building has "How it builds" at its head; Review has
 // its settings (Auto-merge, Merge all) in a small dropdown.
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
@@ -17,7 +17,9 @@ import { ReviewSettings } from "./review-settings";
 
 const DONE_SHOWN = 6;
 
-export function Column({
+// Memoized like its cards (board-card.tsx): a column with the same content
+// is not drawn again.
+export const Column = memo(function Column({
   column,
   now,
 }: Readonly<{
@@ -95,4 +97,4 @@ export function Column({
       </div>
     </section>
   );
-}
+});

@@ -1,6 +1,7 @@
 {
   "didNotWork": "Non ha funzionato",
   "reading": "Leggo la bacheca…",
+  "refreshFailed": "Non sono riuscito a leggere la bacheca adesso. Mostro l'ultima.",
   "columns": {
     "todo": "Da fare",
     "building": "In costruzione",

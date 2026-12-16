@@ -1,6 +1,7 @@
 {
   "didNotWork": "That did not work",
   "reading": "Reading the board…",
+  "refreshFailed": "Could not read the board just now. Showing the last one.",
   "columns": {
     "todo": "To do",
     "building": "Building",

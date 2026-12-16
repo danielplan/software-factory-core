@@ -8,7 +8,7 @@
 // With a pull request: its link, and Resolve when it clashes with main.
 
 import { ArrowUpRight, GitPullRequest } from "lucide-react";
-import { createContext, use } from "react";
+import { createContext, memo, use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryCard } from "@/api/client";
@@ -27,8 +27,11 @@ import { useStepNamer } from "./use-flow";
 
 // A card on the board: it rises in after the ones above it, lifts a little
 // under the pointer and presses down on a click (with motion allowed); a
-// click opens it beside the board (card-panel.tsx).
-export function Card({
+// click opens it beside the board (card-panel.tsx). Memoized: a card whose
+// content is the same object as before (the page keeps what did not change,
+// api/query.ts) is not drawn again, so it keeps its hover, its place and its
+// rise-in is not played again.
+export const Card = memo(function Card({
   card,
   at,
   now,
@@ -71,7 +74,7 @@ export function Card({
       <PullRequest card={card} building={building} />
     </div>
   );
-}
+});
 
 // The card's type as a small coloured icon beside its number; its name is
 // the tooltip (and the icon's label), no word on the card.
