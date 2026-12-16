@@ -102,7 +102,7 @@ export function CardTab({
         <section className="grid gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
           <div className={STEP}>
-            <Markdown text={panel.about} />
+            <Markdown text={panel.about} pictures />
           </div>
           {panel.plan && <Plan text={panel.plan} />}
         </section>
@@ -193,7 +193,7 @@ function Plan({ text }: Readonly<{ text: string }>) {
         {t("factory.panel.plan")}
       </summary>
       <div className={STEP}>
-        <Markdown text={text} />
+        <Markdown text={text} pictures />
       </div>
     </details>
   );

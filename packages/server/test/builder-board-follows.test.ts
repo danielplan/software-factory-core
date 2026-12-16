@@ -32,7 +32,7 @@ test("a card the builder takes is seen in Building, with its step, while it is b
   let work: BoardWork | null = null;
   // What the page is told while the builder is at work on the card: the
   // column it shows the card in, and the step in its chip.
-  const seen: { stage: string; step: string | null }[] = [];
+  const seen: { stage: string | null; step: string | null }[] = [];
   const set = setUp(
     kept,
     claude,

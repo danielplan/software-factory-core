@@ -17,6 +17,9 @@
     "interview": "Intervista"
   },
   "someone": "Qualcuno",
+  "diagram": "Schema",
+  "pictureMissing": "Questa immagine non si trova.",
+  "diagramProblem": "Questo schema non si è potuto disegnare; ecco il suo testo.",
   "explore": "Esplora",
   "addTo": "Aggiungi a {{id}}",
   "alreadyExplored": "Già esplorato in",

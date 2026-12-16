@@ -81,11 +81,15 @@ export class Jobs {
     card: BoardCard,
     onActivity: (line: string) => void,
     place = 1,
-    onPause: (pause: Pause) => void = () => undefined,
-    // The job goes on to its next step: the card may have moved, and its
-    // step is another (a board with no events of its own is read again).
-    onStep: () => void = () => undefined,
+    on: {
+      // Claude's usage limit stopped the job.
+      onPause?: (pause: Pause) => void;
+      // The job goes on to its next step: the card may have moved, and
+      // its step is another.
+      onStep?: () => void;
+    } = {},
   ): Promise<{ pause: Pause | null }> {
+    const { onPause = () => undefined, onStep = () => undefined } = on;
     const at: Place = {
       chat: () => this.options.copies.chat(place),
       build: () => this.options.copies.build(place),

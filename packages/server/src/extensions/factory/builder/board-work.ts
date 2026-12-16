@@ -1,22 +1,20 @@
 // The connected board, worked on this computer: its cards read every few
-// minutes (EVERY_MS; less often while the code host's signals come as
-// they happen, connect-work.ts), at once when asked or when something
-// happens, and shown on the Board tab, within the tracker's limit
-// (tracker-limit.ts). While the coach or the
-// builder is on, each reading also applies the rules (decide.ts): cards
-// merged or closed go to Done, a card in Ready without an agreed plan goes
-// back to Planning, and each lane (the coach's, the builder's) starts its
-// next job when it is free. A finished job reads the board again. A card
-// Kobble waits for "did it work?" about is shown asking it, in Done, until
-// a person answers. The cards the builder got stuck on are shown apart
-// (Stuck); the owner's hint on one hands it back to the builder (To do).
+// minutes (EVERY_MS; less often while the code host's signals come as they
+// happen, connect-work.ts), at once when asked or when something happens
+// (a job's step, its end), and shown on the Board tab, within the tracker's
+// limit (tracker-limit.ts). While the coach or the builder is on, each
+// reading also applies the rules (decide.ts): cards merged or closed go to
+// Done, a card in Ready without an agreed plan goes back to Planning, and
+// each lane (the coach's, the builder's) starts its next job when it is
+// free. A card Kobble waits for "did it work?" about is shown asking it, in
+// Done, until a person answers. The cards the builder got stuck on are shown
+// apart (Stuck); the owner's hint on one hands it back to the builder (To do).
 
 import type {
   ActivityView,
   Asking,
   BuilderView,
   CardView,
-  Stage,
   StuckView,
   WorkView,
 } from "../../../api.ts";
@@ -125,8 +123,8 @@ export class BoardWork {
   }
 
   view(): WorkView {
-    const [building, ...alsoBuilding] = this.inLane("build");
-    const planning = this.inLane("chat");
+    const [building, ...alsoBuilding] = inLane(this.running, "build");
+    const planning = inLane(this.running, "chat");
     const builder: BuilderView = {
       on: this.on.build,
       working: building ? workingOf(building) : null,
@@ -166,10 +164,6 @@ export class BoardWork {
 
   private now(): Date {
     return this.options.now?.() ?? new Date();
-  }
-
-  private inLane(lane: Lane): Running[] {
-    return inLane(this.running, lane);
   }
 
   // The owner's answer to a card the factory waits on, from the Factory
@@ -317,7 +311,7 @@ export class BoardWork {
     for (const next of paused || this.holding.words ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
       const place = this.on[next.lane]
-        ? freePlace(this.inLane(next.lane), this.options.places?.() ?? 1)
+        ? freePlace(this.running, next.lane, this.options.places?.() ?? 1)
         : null;
       if (card && place !== null && !this.running.has(next.number))
         this.begin(next, card, place);
@@ -332,7 +326,8 @@ export class BoardWork {
       for (const number of decision.stuck)
         await cards.markStuck?.(number, true);
     for (const move of decision.moves)
-      if (move.stage === "done" || this.on.build) await this.move(move);
+      if (move.stage === "done" || this.on.build)
+        await cards.move(move.number, move.stage);
     if (this.on.build)
       for (const c of decision.comments)
         await cards.comment(c.number, markComment(c.body, c.note));
@@ -343,10 +338,6 @@ export class BoardWork {
   private notePullRequests(board: BoardCard[]): void {
     this.seen.note(board, this.options);
     this.cards = this.cards.map((c) => ({ ...c, ...this.seen.of(c.number) }));
-  }
-
-  private async move(move: { number: number; stage: Stage }) {
-    await this.options.cards.move(move.number, move.stage);
   }
 
   private begin(job: Job, card: BoardCard, place: number): void {
@@ -363,16 +354,17 @@ export class BoardWork {
           this.options.onActivity?.(addStep(running, line));
         },
         place,
-        // Set at once, before the card's note goes: a reading meanwhile
-        // starts no other card that could not run either.
-        (pause) => {
-          this.wait.set(pause);
-        },
-        // At each step the board is read again: the step before may have
-        // moved the card (taking it), and no event tells the page when the
-        // board is one on this computer.
-        () => {
-          void this.refresh();
+        {
+          // Set at once, before the card's note goes: a reading meanwhile
+          // starts no other card that could not run either.
+          onPause: (pause) => {
+            this.wait.set(pause);
+          },
+          // The card may have moved (taking it) and no event of a board on
+          // this computer says so: it is read again at each step.
+          onStep: () => {
+            void this.refresh();
+          },
         },
       )
       .catch((error: unknown) => {

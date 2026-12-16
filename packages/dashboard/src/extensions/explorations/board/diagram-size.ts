@@ -1,5 +1,5 @@
 // How big a diagram is drawn on the board: always whole, never cut. Mermaid
-// draws its words at 12 pixels (diagram.ts). A diagram that fits is shown
+// draws its words at 12 pixels (lib/diagram.ts). A diagram that fits is shown
 // at that natural size and the card grows with it, up to a most; a bigger
 // one is shrunk to fit that most, keeping its shape, but never below the
 // least scale, so its words stay at least 9 pixels; a diagram too big even

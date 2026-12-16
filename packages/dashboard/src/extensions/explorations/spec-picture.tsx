@@ -1,5 +1,5 @@
 // A picture on the spec: Doodle's Mermaid diagram with its title, drawn in
-// the app's look (board/diagram.ts), the same diagram GitHub draws in the
+// the app's look (lib/diagram.ts), the same diagram GitHub draws in the
 // issue; Open large shows it whole at its natural size (board/diagram-view.tsx).
 // One that cannot be drawn shows its text.
 
@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
 
-import { useDiagram } from "./board/diagram";
+import { useDiagram } from "@/lib/diagram";
 import { naturalSize } from "./board/diagram-size";
 import { DiagramView } from "./board/diagram-view";
 
@@ -41,7 +41,7 @@ export function SpecPicture({ picture }: Readonly<{ picture: Picture }>) {
           role="img"
           aria-label={picture.title}
           className="grid place-items-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
-          // Mermaid's strict mode cleans the picture (board/diagram.ts).
+          // Mermaid's strict mode cleans the picture (lib/diagram.ts).
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       )}
