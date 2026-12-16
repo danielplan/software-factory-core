@@ -36,3 +36,12 @@ Card [#654](https://github.com/danielplan/software-factory-core/issues/654).
 ## Not seen
 
 - The real GitHub case on this card's own pull request: the links hold the commit id and load. It can only be tried once the pull request is open (the factory writes to GitHub, not this session).
+
+## Refactor
+
+Reviewed the diff against the card and its callers (`openOrUpdate`, `handOver`, `builderTurn`, the GitHub and local hosts, the test helpers). No change made: `fileLink` has one meaning at every call site (a commit's full id), the three callers each take the commit where the work is already pushed or committed, and the one new helper (`linkedIn` in `turn.ts`) keeps `builderTurn` under the complexity limit. Left as they are, on purpose:
+
+- `headOf` is read in both `openOrUpdate` and `handOver`: two cheap local `git rev-parse` calls in two modules with no shared state; a shared value would couple them for no gain.
+- The test helpers in `builder-stage.ts` (`linkedCommit`, `origin`) are at 395 of 400 lines; the next card that adds a helper there should move the origin helpers to a file of their own.
+
+No library covers any of it (the links are plain URLs; git is called as the rest of the builder does).
