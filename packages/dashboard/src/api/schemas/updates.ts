@@ -21,6 +21,8 @@ const releaseSchema = z.object({
     .nullable(),
   upgrading: z.enum(["copy", "install", "upgrade", "push", "open"]).nullable(),
   problem: z.string().nullable(),
+  // The changes merged since the release this factory runs.
+  unreleased: z.number(),
 });
 
 export const updatesViewSchema = z.object({

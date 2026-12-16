@@ -250,6 +250,7 @@ test("the routes show the updates with the release and its pull request", async 
     pullRequest: { number: 61, url: "u", state: "OPEN" },
     upgrading: null,
     problem: null,
+    unreleased: 0,
   });
   await route("POST /api/updates/upgrade-kobble")({}, url);
   assert.equal(view.offline, true);

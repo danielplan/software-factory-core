@@ -16,7 +16,8 @@ import { itsOwn, listPrograms, stopPrograms } from "./processes.ts";
 const DEFAULT_PORT = 4300;
 
 // Words that make the command something other than the factory itself.
-const SCRIPTS = /(^|[/\\])(software-factory(\.ts|\.js)?|command\.ts)$/;
+const SCRIPTS =
+  /(^|[/\\])(software-factory(-source)?(\.ts|\.js)?|command\.ts)$/;
 
 // Whether a word is a folder (a path), not a command's name.
 const isFolder = (word: string) =>
