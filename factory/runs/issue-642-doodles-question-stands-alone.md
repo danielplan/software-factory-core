@@ -77,6 +77,12 @@ code does. Nothing else worth changing.
 - `packages/server/test/explorations.test.ts` "people agree, choose, add
   pictures and remove their own" fails on main too (`X-7` instead of `X-6`).
 
+## Later
+
+- `docs/decisions/index.md` is a file every card adds to. Merging main pushed it
+  over the size limit, so decisions 0001 to 0050 moved to
+  `docs/decisions/first-fifty/index.md`. Candidate to split further by topic.
+
 ## Result (feature check)
 
 Checked by a checker that did not build it, in the running page (copy's
