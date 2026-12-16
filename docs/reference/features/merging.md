@@ -23,6 +23,11 @@ state's colour (see [the design system](../design-system.md#pieces)).
 
 ## When something is not proven
 
+A card with a feature check says what to do next, in one answer with its main
+button ([review answer](review-answer.md)); Merge asks first unless that answer
+is Ready to merge or Safe to merge. What follows is what a card without an
+answer shows, and what is under the answer.
+
 A card whose last review-ready note says something was not seen (a promise
 the feature check did not prove, or the owner's word that no proof is needed:
 `builder/not-proven.ts`, read back in `builder/not-seen.ts`) shows a yellow

@@ -239,7 +239,7 @@ test("a card in Review with an answer shows the answer in its own colour, in eve
       "amber",
       "Check again",
       "Controlla di nuovo",
-      "Noch einmal prüfen",
+      "Nochmal prüfen",
     ],
     ["broken", "red", "Broken", "Non funziona", "Kaputt"],
   ] as const;

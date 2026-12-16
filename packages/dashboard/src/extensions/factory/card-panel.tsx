@@ -194,7 +194,8 @@ function PanelHead({
     <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3">
       <span className="text-[13px] text-muted-foreground">#{number}</span>
       {chip}
-      {sign}
+      {/* The sign's words are never cut short: the type menu gives way. */}
+      <span className="flex flex-none">{sign}</span>
       <span className="flex-1" />
       {away && (
         <a
