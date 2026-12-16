@@ -79,3 +79,11 @@ tests where the repository has them.
 
 - `npm run check:borders:server` reports 5 violations in `environment/check.ts` and
   `environment/open.ts` (not from this card).
+
+## Refactor
+
+Reviewed the diff against its callers (`cardWriter`, `drawingsSpec`, `githubCards`, the skills'
+links). One small change: the options type shared by `drawn` and `pictureDrawings` is now one
+`DrawingWork` type. No behaviour change; tests, tsc, eslint clean. Left as is: `shownDrawings`
+and `agreedDrawings` (two uses each, different callers), the render's own timeout (the browser
+command has none).

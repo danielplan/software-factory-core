@@ -62,15 +62,19 @@ function page(html: string): string {
   return `<!doctype html><meta charset="utf-8"><body style="margin:0;padding:16px;background:#fff;font-family:system-ui,sans-serif">${html}</body>`;
 }
 
+// What drawing one picture needs: where it is kept, the browser, and how long
+// the browser may take.
+type DrawingWork = {
+  store: KobbleStore;
+  exploration: string;
+  photograph: Photograph;
+  waitMs?: number;
+};
+
 // One drawing's picture in the exploration's folder (the one kept by an
 // earlier hand-off when the drawing is the same).
 async function drawn(
-  on: {
-    store: KobbleStore;
-    exploration: string;
-    photograph: Photograph;
-    waitMs?: number;
-  },
+  on: DrawingWork,
   thing: DrawingThing,
   html: string,
 ): Promise<string> {
@@ -105,15 +109,13 @@ async function drawn(
 
 // Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
 // left out (its labels carry it).
-export async function pictureDrawings(on: {
-  store: KobbleStore;
-  exploration: string;
-  board: Board | undefined;
-  photograph: Photograph;
-  // The address a picture is shown from on the card; none: its path.
-  link?: (path: string) => string;
-  waitMs?: number;
-}): Promise<Pictured> {
+export async function pictureDrawings(
+  on: DrawingWork & {
+    board: Board | undefined;
+    // The address a picture is shown from on the card; none: its path.
+    link?: (path: string) => string;
+  },
+): Promise<Pictured> {
   const made: Pictured = new Map();
   for (const thing of agreedDrawings(on.board)) {
     if (thing.drawing.form !== "html") continue;
