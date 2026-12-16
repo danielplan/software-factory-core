@@ -134,3 +134,12 @@ Nothing.
 
 - Noticed: a React warning on every page of the dashboard ("a button cannot be a descendant of a button", from the page's frame), present in this copy without this branch's help.
 - Noticed: `builder-stage.ts` is 395 of 400 lines (the Refactor note); move the origin helpers out in the next card that touches it.
+
+## Knowledge base
+
+- New lesson page `docs/reference/lessons/links-to-built-files.md` (listed in the lessons index): a link names a commit and which one; a stand-in Claude must write only on the building step's prompt.
+- `docs/reference/plugs-and-slots.md` already says what `fileLink` is given (written in the build).
+
+## Later
+
+- Suggestion for the factory core: none beyond the above; the lesson is already written without any company's names.
