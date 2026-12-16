@@ -39,7 +39,7 @@ browser, with the Board gallery.
 - `useRead` has other users (every page's reads): only reads that pass `keep` change.
 - `readAgain` callers: `live.ts` (stream's open: no label, all), `sending.ts` (no label).
 - Board cards and columns: `Card`, `Column` (also used by nothing else).
-- The Board gallery (exploration X-6 of the demo) looked at on main and in the copy.
+- The Board gallery (exploration X-6 of the demo) to look at on main and in the copy (the feature check).
 - Words in en/it/de `factory.json`.
 - Docs: Factory feature page, dashboard `BLUEPRINT.md`.
 
