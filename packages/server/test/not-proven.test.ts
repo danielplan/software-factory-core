@@ -7,12 +7,14 @@ import { test } from "node:test";
 import {
   linesOfSection,
   notProvenFor,
-  notProvenIn,
   notProvenInProof,
   provenOrStop,
   proofFor,
-  proofIn,
 } from "../src/extensions/factory/builder/not-proven.ts";
+import {
+  notProvenIn,
+  proofIn,
+} from "../src/extensions/factory/builder/not-seen.ts";
 import {
   markComment,
   notProvenMark,
@@ -138,6 +140,8 @@ test("the proof list gives each promise with verdict, why and screenshots", () =
     promise: "Picking a situation shows its data.",
     verdict: "proven",
     why: "the rows differ.",
+    short: "",
+    tryIt: "",
     screenshots: [
       { name: "before", url: "L/factory/runs/issue-7-before.png" },
       { name: "after", url: "L/factory/runs/issue-7-after.png" },
@@ -163,16 +167,18 @@ test("no proof section, or no promise in it, is no proof list", () => {
   );
 });
 
-test("a promise not proven is a line of what was not proven, with the builder's doubts", () => {
+test("a promise not proven is a line of what was not proven, and the builder's doubts do not add to it", () => {
   const copy = copyWith("issue-7-x.md", PROOF);
   const proof = proofFor(copy, 7);
   assert.deepEqual(notProvenInProof(proof), [
     "Picking it twice shows other data again: the prototype never reads the world.",
     "An empty situation says so: unclear",
   ]);
+  // With the check's Proof, only it sets the mark: the check was given the
+  // builder's doubts to settle.
   assert.deepEqual(
     notProvenFor(copy, 7, "### Not proven\n\n- Phone width, not opened."),
-    [...notProvenInProof(proof), "Phone width, not opened."],
+    notProvenInProof(proof),
   );
   assert.deepEqual(notProvenInProof(null), []);
 });
@@ -284,12 +290,21 @@ test("a Not checked list in a check's Result stops the card, unless it holds not
   assert.equal(provenOrStop(copyWith("issue-7-x.md", ALL_PROVEN), 7), null);
 });
 
-test("what the Result lists under Not checked is read like Not proven in Review", () => {
+test("without a Proof, what the Result lists under Not checked is read like Not proven in Review", () => {
   const copy = copyWith(
     "issue-7-x.md",
-    `${ALL_PROVEN}\n### Not checked\n\n- Phone width.\n`,
+    "## Result\n\n### Not checked\n\n- Phone width.\n",
   );
   assert.deepEqual(notProvenFor(copy, 7, ""), ["Phone width."]);
+  // With a Proof that proves everything, nothing is left not proven.
+  assert.deepEqual(
+    notProvenFor(
+      copyWith("issue-7-x.md", `${ALL_PROVEN}\n### Not checked\n\n- Phone.\n`),
+      7,
+      "### Not proven\n\n- A doubt.",
+    ),
+    [],
+  );
   // The builder's own description has no such heading.
   assert.deepEqual(
     notProvenFor(copyWith(null), 7, "### Not checked\n\n- Phone width."),

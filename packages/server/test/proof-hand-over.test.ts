@@ -7,7 +7,7 @@ import { withPlan } from "../src/cards/cards.ts";
 import {
   notProvenIn,
   proofIn,
-} from "../src/extensions/factory/builder/not-proven.ts";
+} from "../src/extensions/factory/builder/not-seen.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {
   type Kept,
@@ -75,7 +75,7 @@ test("a feature check that says done while its proof list leaves a promise not p
   assert.match(last, /The greeting changes with the name/);
 });
 
-test("merge on green: what the builder says is not proven leaves the card in Review with the proof list", async () => {
+test("what the builder doubts but the check proved is no mark: the card is ready for review, with the proof list", async () => {
   const { copy } = await project();
   const kept = aCard();
   // The proof list is written after the check (the pretend check writes none).
@@ -92,7 +92,6 @@ test("merge on green: what the builder says is not proven leaves the card in Rev
   const host = neverMerging();
   const { work } = setUp(kept, claude, copy, [true, true], 1, {
     codeHost: host.codeHost,
-    mergeOnGreen: () => true,
   });
   work.switch("build", true);
   await settled(work);
@@ -101,10 +100,8 @@ test("merge on green: what the builder says is not proven leaves the card in Rev
   assert.equal(card?.stage, "review");
   const note = card.comments.at(-1)?.body ?? "";
   assert.equal(readNote(note), "review-ready");
-  assert.match(note, /not everything was proven/);
-  assert.deepEqual(notProvenIn(card.comments), [
-    "The greeting on a phone, not opened.",
-  ]);
+  assert.doesNotMatch(note, /not everything was proven/);
+  assert.deepEqual(notProvenIn(card.comments), []);
   assert.equal(proofIn(card.comments)?.promises.length, 1);
   assert.notEqual(host.prs.made[0]?.state, "MERGED");
 });

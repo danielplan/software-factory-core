@@ -35,7 +35,7 @@ import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
 import { askingIfItWorked, cardViewsOf, estimatesOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
-import { markComment } from "./protocol.ts";
+import { markComment, type NotSeenSummary } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
@@ -46,7 +46,7 @@ import {
   type Running,
   workingOf,
 } from "./running.ts";
-import { unprovenCards, unprovenIn } from "./not-proven.ts";
+import { unprovenCards, unprovenIn } from "./not-seen.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -95,7 +95,7 @@ export class BoardWork {
   private stuck: StuckView[] = [];
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
-  private unproven = new Set<number>();
+  private unproven = new Map<number, NotSeenSummary>();
   private unplaced = new Unplaced();
   private readonly signs = new BuildSigns();
   private problem: string | null = null;
@@ -147,7 +147,7 @@ export class BoardWork {
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
         hint: this.hinted.has(card.number),
-        notProven: this.unproven.has(card.number),
+        notSeen: this.unproven.get(card.number) ?? null,
         waitsForHold: this.holding.keeps(card.number),
       })),
       problem: this.problem,

@@ -3,6 +3,7 @@
 // these types only.
 
 import type { BuildSign } from "./build-sign-view.ts";
+import type { NotSeenSummary } from "./extensions/factory/builder/protocol.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
@@ -68,9 +69,10 @@ export type CardView = {
   pullRequestState?: "open" | "draft" | "merged" | "closed" | null;
   // Its open pull request clashes with main.
   conflict?: boolean;
-  // In Review, and its last note says something was not proven (the
-  // feature check's proof list, the builder's own doubts): Merge asks first.
-  notProven?: boolean;
+  // In Review, and its last note says something was not seen (a promise the
+  // feature check did not prove, or the builder's own list when no check
+  // ran): how many, of how many, and the first one's words. Merge asks first.
+  notSeen?: NotSeenSummary | null;
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;

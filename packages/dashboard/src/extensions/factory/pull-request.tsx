@@ -57,7 +57,7 @@ export function PullRequest({
           <Button
             size="pill"
             onClick={() => {
-              if (panel.notProven.length > 0) setAsking(true);
+              if (panel.notSeen.length > 0) setAsking(true);
               else merge(false);
             }}
           >
@@ -68,7 +68,9 @@ export function PullRequest({
       </div>
       {asking && (
         <MergeAsk
-          lines={panel.notProven}
+          lines={panel.notSeen.map((one) =>
+            one.why ? `${one.what}: ${one.why}` : one.what,
+          )}
           onYes={() => {
             merge(true);
           }}

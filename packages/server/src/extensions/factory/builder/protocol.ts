@@ -159,9 +159,22 @@ export type ProofPromise = {
   promise: string;
   verdict: "proven" | "not-proven";
   why: string;
+  // What a person would look at, in a few words of the product's own (the
+  // check's "Look at" line), and how to try it in one or two steps ("Try
+  // it"); empty when the check wrote none.
+  short: string;
+  tryIt: string;
   screenshots: { name: string; url: string }[];
 };
 export type Proof = { promises: ProofPromise[] };
+
+// One thing a card in Review was not seen to do: what (the short line, else
+// the promise), why in a few words, and how to try it.
+export type NotSeenItem = { what: string; why: string; tryIt: string };
+
+// What the board card says: how many were not seen, of how many promises
+// (null when there is no proof list to count in), and the first one's words.
+export type NotSeenSummary = { count: number; of: number | null; line: string };
 
 const PROOF_MARK = /<!-- software-factory:proof (\S+) -->/;
 
@@ -183,6 +196,8 @@ export function proofOfNote(body: string): Proof | null {
         promise: p.promise,
         verdict: p.verdict === "proven" ? "proven" : "not-proven",
         why: typeof p.why === "string" ? p.why : "",
+        short: typeof p.short === "string" ? p.short : "",
+        tryIt: typeof p.tryIt === "string" ? p.tryIt : "",
         screenshots: shots.flatMap((s: unknown) => {
           const shot = s as { name?: unknown; url?: unknown } | null;
           return typeof shot?.url === "string"

@@ -82,3 +82,11 @@
   `check-feature/proof.md` took it past 1,200 words and the commit was
   refused; they live in `mocks.md` and `owner.md`, linked from `proof.md`.
   Check the size before adding to a guide that already has several rules.
+- **One voice decides the mark.** Five cards in Review all said "Not proven":
+  the builder's own doubt ("not opened in a browser") set the mark although the
+  check had proved all six promises, two headings in a row read as an empty
+  list, and a long line was cut. Keep: the builder's doubts go to the check to
+  settle; with a Proof only its Not proven promises (and the owner's word) are
+  what was not seen; the check writes a **Look at:** and a **Try it:** line for
+  each, so the board says "1 of 10 not seen" and what
+  ([card 648](../../../factory/runs/issue-648-not-proven-mark-says-what.md)).

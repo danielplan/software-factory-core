@@ -47,11 +47,13 @@
     "waitsForKobble": "Wartet auf das neue Kobble",
     "waitsForKobbleWhy": "Keine neue Karte startet, bis das neue Kobble läuft. Diese startet gleich danach.",
     "unfinished": "Übergabe nicht fertig",
-    "notProvenWhy": "Etwas, das diese Karte verspricht, wurde nicht am Bildschirm belegt: Sieh dir die Belegliste an, bevor du sie zusammenführst.",
     "unfinishedWhy": "Die Übergabe hat angehalten, bevor diese Karte fertig war: übergib erneut, um sie abzuschließen.",
     "builtHere": "Dieser Computer",
     "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
-    "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}"
+    "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}",
+    "notSeenWhy": "Nicht alles, was diese Karte verspricht, wurde funktionierend gesehen: Öffne die Karte, um zu sehen, was und wie du es ausprobierst, bevor du sie zusammenführst.",
+    "notSeenMore_one": "und {{count}} weiteres",
+    "notSeenMore_other": "und {{count}} weitere"
   },
   "chip": {
     "building": "Im Bau",
@@ -59,9 +61,12 @@
     "clash": "Konflikt",
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
-    "notProven": "Nicht belegt",
     "unfinished": "Nicht fertig",
-    "now": "Jetzt: {{step}}"
+    "now": "Jetzt: {{step}}",
+    "notSeen_one": "{{count}} von {{of}} nicht gesehen",
+    "notSeen_other": "{{count}} von {{of}} nicht gesehen",
+    "notSeenAlone_one": "{{count}} nicht gesehen",
+    "notSeenAlone_other": "{{count}} nicht gesehen"
   },
   "types": {
     "label": "Art",
@@ -258,10 +263,12 @@
     "all_other": "Es funktioniert wie gedacht: alle {{count}} Versprechen belegt.",
     "some_one": "Nicht belegt: Versprechen {{which}}.",
     "some_other": "Nicht belegt: Versprechen {{which}}.",
-    "ask": "Auf dieser Karte ist etwas nicht belegt. Trotzdem zusammenführen?",
+    "ask": "Nicht alles auf dieser Karte wurde funktionierend gesehen. Trotzdem zusammenführen?",
     "anyway": "Trotzdem zusammenführen",
     "cancel": "Abbrechen",
-    "lines": "Nicht belegt"
+    "notSeenTitle": "Nicht funktionierend gesehen",
+    "notSeenIntro": "Probiere sie selbst aus, bevor du zusammenführst.",
+    "tryIt": "Ausprobieren"
   },
   "mergeAll": {
     "button": "Alle zusammenführen",

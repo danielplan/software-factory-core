@@ -233,6 +233,22 @@ function builderScreenshotsSection(
 ${saved}${missing}`;
 }
 
+// What the builder said it did not prove: the check settles each one. It
+// either proves it, or lists it in its Proof as a promise not proven, with
+// why; a doubt that touches no promise of the card (a file near its size
+// limit) goes under "Later" and never sets the mark.
+export function doubtsSection(doubts: string[]): string {
+  if (doubts.length === 0) return "";
+  const list = doubts.map((line) => `- ${line}`).join("\n");
+  return `## The builder's doubts
+
+The builder wrote that it did not prove these. Only your Proof decides what the owner is told was not seen, so settle each one:
+
+${list}
+
+Try each. When it touches a promise of the card, prove it in that promise's block, or write the promise as Not proven (with why, a \`Look at:\` line and a \`Try it:\` line, as proof.md says). A doubt that touches no promise of the card goes under \`### Later\`, never under Not proven.`;
+}
+
 // The prompt of a step in a conversation of its own (the feature check),
 // with its copy's products (those the factory `started` for it, with their
 // addresses); `resume`: it checked this card before.
@@ -241,6 +257,9 @@ export async function ownStepPrompt(
     card: BoardCard;
     available: Available;
     at: { build: () => Promise<{ path: string }> };
+    // What the builder said it did not prove (its "Not proven" list): the
+    // feature check settles each one.
+    doubts?: () => string[];
   },
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
@@ -254,10 +273,13 @@ export async function ownStepPrompt(
     builderScreenshots(copy, tools.card.number),
     copy,
   );
-  return beforeAnswer(
+  const products = beforeAnswer(
     beforeAnswer(prompt, shots),
     productsSection(copy, tools.available, started),
   );
+  return step.skill === "check-feature"
+    ? beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []))
+    : products;
 }
 
 // The step's turn in its own conversation, its copy's products with a
