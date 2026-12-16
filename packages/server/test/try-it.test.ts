@@ -19,6 +19,12 @@ import {
   removeTryCopy,
   tryFolder,
 } from "../src/extensions/factory/try-it/copy.ts";
+import { notSeenIn } from "../src/extensions/factory/builder/not-seen.ts";
+import { proofFor } from "../src/extensions/factory/builder/not-proven.ts";
+import {
+  markComment,
+  proofMark,
+} from "../src/extensions/factory/builder/protocol.ts";
 import { handOffFor } from "../src/extensions/factory/try-it/hand-off.ts";
 import {
   makeSituation,
@@ -283,4 +289,24 @@ test("a Kobble started for a card's Try it knows whose version it is; the owner'
   assert.equal(tryingIn({}), null);
   assert.equal(tryingIn({ FACTORY_TRY_CARD: "x" }), null);
   assert.equal(tryingIn({ FACTORY_TRY_CARD: "0" }), null);
+});
+
+test("what a person should see is read from the Proof and kept on the note, so it reaches the card's steps", () => {
+  const copy = runFile(
+    "## Result\n\n### Proof\n\n1. **Promise:** Doodle asks back.\n   - **Verdict:** Not proven: taste.\n   - **Look at:** Doodle's first answer\n   - **Try it:** Send the idea.\n   - **Should see:** A question back.\n",
+  );
+  const proof = proofFor(copy, 7);
+  assert.ok(proof);
+  assert.equal(proof.promises[0]?.see, "A question back.");
+  const note = markComment(`Built.\n\n${proofMark(proof)}`, "review-ready");
+  const seen = notSeenIn([{ body: note }]);
+  assert.equal(seen.items[0]?.see, "A question back.");
+  assert.deepEqual(stepsOf(seen.items), [
+    {
+      id: 0,
+      what: "Doodle's first answer",
+      doIt: "Send the idea.",
+      see: "A question back.",
+    },
+  ]);
 });

@@ -71,7 +71,9 @@ test("the check is given the stand-in sign-in to use once, and never to make an 
       }),
     );
   };
-  const started = [{ id: "shop", address: "http://127.0.0.1:20099/", screen: true }];
+  const started = [
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
+  ];
   write({
     about: "A made-up user is made when the product starts.",
     env: { PRETEND_USER: "1" },
@@ -107,7 +109,9 @@ test("the check is told when a product's copy has the real AI, and how to bring 
       },
     }),
   );
-  const started = [{ id: "shop", address: "http://127.0.0.1:20099/", screen: true }];
+  const started = [
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
+  ];
   const running = productsSection(copy, available, started);
   assert.match(running, /real AI/);
   assert.match(running, /The assistant is the computer's own claude\./);

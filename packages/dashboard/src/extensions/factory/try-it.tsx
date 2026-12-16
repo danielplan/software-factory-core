@@ -47,9 +47,7 @@ export function TryItSection({
         </h3>
         {view?.canRun && panel.answer === null && state !== "starting" && (
           <Button size="pill" onClick={tryIt.press}>
-            {state === "failed"
-              ? t("tryIt.again")
-              : t("tryIt.button")}
+            {state === "failed" ? t("tryIt.again") : t("tryIt.button")}
           </Button>
         )}
       </div>
@@ -76,9 +74,7 @@ function Status({ tryIt }: Readonly<{ tryIt: TryIt }>) {
       {view?.state === "running" && <Running tryIt={tryIt} view={view} />}
       {shown && (
         <p role="alert" className="text-destructive">
-          {view?.state === "failed" && (
-            <strong>{t("tryIt.couldNot")}: </strong>
-          )}
+          {view?.state === "failed" && <strong>{t("tryIt.couldNot")}: </strong>}
           {shown}
         </p>
       )}
@@ -93,9 +89,7 @@ function Running({ tryIt, view }: Readonly<{ tryIt: TryIt; view: TryItView }>) {
   const where = tryIt.blocked ? "runningOpen" : "running";
   return (
     <div className="grid gap-2">
-      <p role="status">
-        {t(`tryIt.${where}`, { commit: view.commit ?? "" })}
-      </p>
+      <p role="status">{t(`tryIt.${where}`, { commit: view.commit ?? "" })}</p>
       {view.note && <p className="text-muted-foreground">{view.note}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="pill" variant="outline" onClick={tryIt.press}>
