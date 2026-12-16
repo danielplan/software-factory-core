@@ -157,3 +157,12 @@ Owner tried the step with the real builder (skip, match, look-alike: all three w
 ## Refactor (second look, after main was merged in)
 
 Re-read `main-check.ts`, the `check-main` step in `build-line.ts` and `outcomeOf` in `walk.ts` against their callers after the merge. Nothing to change: one place for the plain look, one for the step, no duplicated rule, no dependency crossing a boundary. Left as it is: `Answer` in `build-line.ts` and the agent's answer type in `outcomeOf`/`lookAtMain` are the same two-field shape, too small to name once for both.
+
+## Check again (16 Dec 2026, after main was merged in)
+
+Checked once more on the branch with main merged in, by a checker that did not build it. Still limited, for the same reason as above: the builder's turn cannot be run in the demo, so what happens when the step skips, stops or passes is not something a person can click through here.
+
+- Promise 1 (the step in its place, with its own words): opened Factory → How it builds → "Check if main fixes it". The line reads To do → Take the card → Sync with main → Check if main fixes it → Implement → Refactor …; its panel says what it does, names the skill `check-main` and shows both exits ("passes → Implement", "already fixed → stops and asks you on the card"). **Proven** again.
+  ![the step's panel, after main was merged in](factory/runs/issue-464-check-step-panel.png)
+  Console: only the two hydration errors on Sprocket's closed bar (a button in a button), code this branch does not touch.
+- Promises 2, 3 and 4 (skip, stop with a note, go on to Implement): the step's tests, with the three left-behind tests the owner named (`builder.test.ts`, `upgrade.test.ts`), pass again (37 of 37, six test files). Not proven by this check on a screen (no builder in the demo, no mock can replace the step's own code). **The owner wrote on the card that they tried all three with the real builder in the demo project (skip, match naming #59 after about 10 seconds with nothing built, look-alike goes on to Implement) and saw them work**; that is the owner's own try, not this check's proof, so those three stay "Not proven" here and the card waits in Review as a limited check.
