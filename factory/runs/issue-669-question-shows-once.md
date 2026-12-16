@@ -26,3 +26,8 @@ Card [#669](https://github.com/danielplan/software-factory-core/issues/669).
 
 - `said-pieces.test.ts`: steps then question, the `ask` mark then question, words then question, steps+words+question, only the question, a different or alike last paragraph (stays), the question in an earlier paragraph (stays).
 - Not run in a real Doodle: the browser flow needs the AI service's key, which a copy never gets.
+
+## Refactor review
+
+- Reviewed `withoutQuestion` and its local `rejoin` (`said-pieces.ts`) against the only caller (`talk-messages.tsx`), the server's `withWords`/`askWords` and the tests. No worthwhile change: one small function, no duplicated rule, no home-made code a library covers, file well under the size limits.
+- Later: a question with a blank line inside it would not match as one last paragraph and would show twice; the box limits make that unlikely, so nothing was built for it.
