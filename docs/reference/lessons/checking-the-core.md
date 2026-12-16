@@ -34,9 +34,10 @@
   line in the demo (a delivery line with one of its words) failed it on a
   word it keeps out of the core. Keep: after adding data to `examples/acme/`, run
   `packages/core/test/no-company.test.ts` and
-  `npm run check:records`; pick plain words ("courier"). A file in a copy's
-  git-ignored `factory/scratch/` is read by it too, so remove a script you
-  made there
+  `npm run check:records`; pick plain words ("courier"). It reads only the
+  files git tracks and new ones git does not ignore, so a leftover in a
+  copy's git-ignored `factory/scratch/` cannot fail it; a new file you have
+  not yet added does count
   ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
 - **A new demo exploration changes a list a test pins.** The Explorations
   list in `environment-pages.test.ts` names every demo exploration. Keep: add

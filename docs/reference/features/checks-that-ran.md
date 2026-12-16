@@ -54,7 +54,7 @@ and the page. The changed files are compared with the merge base with
 `origin/main`, uncommitted and new ones too. What cannot be told (a file outside
 `packages/` other than `docs/` and `factory/`, a package's `package.json`, no
 branch to compare with, nothing changed) is checked everywhere. The test that
-reads the whole repository (`no-company`) always runs. The whole suite takes
+reads every file of the project (`no-company`: what git tracks, and new files it does not ignore) always runs. The whole suite takes
 about eight minutes on this computer, and checks run one at a time.
 
 Its recheck command (`--again`) runs only what failed in the run before (its
