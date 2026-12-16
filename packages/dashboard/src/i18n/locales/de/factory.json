@@ -353,8 +353,8 @@
     "check-again": "Noch einmal prüfen",
     "broken": "Etwas ist kaputt",
     "chip": {
-      "ready": "Bereit zum Zusammenführen",
-      "safe": "Kann zusammengeführt werden",
+      "ready": "Zusammenführbar",
+      "safe": "Unbedenklich",
       "try-first": "Zuerst ausprobieren",
       "check-again": "Nochmal prüfen",
       "broken": "Kaputt"

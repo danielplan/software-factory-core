@@ -45,9 +45,103 @@ Reviewed the diff against its callers: the answer's one place for each rule (`re
 
 ## Result
 
-See the pull request.
+### What was built, how to try it
 
-### Not seen
+Every card in Review that had a feature check now opens with one answer (Ready to merge, Safe to merge and look at one thing after, Try this first, Check it again, Something is broken), one or two plain sentences, and one main button. The board's chip says the same answer in its own colour. What was not seen and what was proven are folded under it. Try it: open the demo's Factory page (Review column, cards #900 to #906): #900 and #901 are "Try this first", #902 "Ready to merge", #903 has no feature check, #904 "Safe", #905 "Check again", #906 "Broken".
 
-- Check again and Send back against a real pull request, and a real feature check walking from the feature check on a card handed back: the demo has no open pull request, so the page showed the refusal ("no open pull request"); the routes, the ask text and the resume step are covered by tests, not run end to end.
-- A real feature check writing `### Next step`: seen only in the next real check.
+### Proof
+
+Not proven: promises 11 and 12.
+
+1. **Promise:** Each of the five answers shows on the board card as a short chip and, opened, as one answer on top with one main button (Merge, I tried it, Check again, Send back to the builder).
+   - **Did:** Opened the demo's Factory page, read the Review column, opened #900, #901, #902, #904, #905 and #906.
+   - **Saw:** Chips "Try this first", "Ready to merge", "Safe to merge", "Check again", "Broken" in green, amber and red. Opened: #902 and #904 with Merge as the main button, #900 and #901 with "I tried it, it works", #905 with "Check again", #906 with "Send back to the builder".
+     ![board](factory/runs/issue-655-check-board.png)
+     ![check again](factory/runs/issue-655-check-905.png)
+     ![broken](factory/runs/issue-655-check-906.png)
+   - **Verdict:** Proven: each answer and its main button as the plan's table says.
+2. **Promise:** Under the answer, one or two plain sentences say what is wrong or was not seen and what could happen if merged anyway.
+   - **Did:** Read the sentence under the answer on #904, #905 and #906.
+   - **Saw:** "Nobody has seen the picture on a shared link yet. If it fails, the picture is missing there and nothing else breaks. Look at it after your next share." and the like; no promise numbers or file names.
+   - **Verdict:** Proven: the sentences the check wrote are shown as written.
+3. **Promise:** What was not seen (why, how to try it) and what was proven are folded under the answer; with "Try this first" how to try it is open.
+   - **Did:** Opened #900 and #901 ("Try this first"), then #904, #905 and #906.
+   - **Saw:** On #900 and #901 the "Not seen working" fold is open with why and "Try it:". On #904, #905 and #906 it is closed, with "1 of 2 not seen"; "What was proven" is closed on every card.
+     ![try first](factory/runs/issue-655-check-900.png)
+   - **Verdict:** Proven: as planned.
+4. **Promise:** The board card shows the short answer instead of "N of M not seen"; how many stays in the opened card.
+   - **Did:** Compared the board chips with the opened cards.
+   - **Saw:** The chips say the answer; "1 of 2 not seen" and "3 of 6 not seen" are inside the opened cards.
+   - **Verdict:** Proven.
+5. **Promise:** "I tried it, it works" keeps the owner's word on the card, the answer becomes "Ready to merge", and Merge no longer asks.
+   - **Did:** On #900 pressed "I tried it, it works"; then added a made-up pull request in the browser and pressed Merge.
+   - **Mocked:** The code host: the page's card answer was changed in the browser to hold an open pull request, and the merge call was answered by the browser (no real merge).
+   - **Saw:** The answer became "Ready to merge: You tried it and it works.", the card's Activity went from 1 to 2, the board chip turned green. Merge sent the merge at once, with no question.
+     ![tried](factory/runs/issue-655-check-900-tried.png)
+   - **Verdict:** Proven, with the code host mocked.
+6. **Promise:** Merge can always be pressed; when it is not the main button it is a quieter one and asks first with the answer's sentence; when it is the main button it merges at once.
+   - **Did:** With the made-up pull request: pressed Merge on #902 and #904, and on #901, #905 and #906; on #906 pressed Cancel, then Merge, then "Merge anyway".
+   - **Mocked:** As above.
+   - **Saw:** #902 and #904: the request went out at once. #901, #905, #906: Merge is the outlined button; it asked "Not everything on this card was seen working. Merge it anyway?" with the card's sentence; nothing was sent before "Merge anyway"; Cancel closed it; "Merge anyway" sent the merge with the extra flag.
+     ![merge asks](factory/runs/issue-655-check-906-merge-asks.png)
+   - **Verdict:** Proven, with the code host mocked.
+7. **Promise:** "Send back to the builder" takes the owner's sentence if they add one, and works without one.
+   - **Did:** On #906 (made-up pull request) typed a sentence and pressed it, then pressed it again with the box empty.
+   - **Mocked:** As above.
+   - **Saw:** The request carried the sentence the first time and an empty text the second.
+   - **Verdict:** Proven for the button and what it sends; what the server does with it is promise 11.
+8. **Promise:** Cards already in Review (no answer written) get one worked out from the kept proof; a card with no feature check keeps today's look.
+   - **Did:** Looked at #900 and #901 (not proven, no answer written), #902 (all proven) and #903 (builder's list, no feature check).
+   - **Saw:** #900 and #901 say "Try this first" with the "Not seen working" sentence; #902 "Ready to merge: Its one point was seen working."; #903 keeps the "2 not seen" chip and the old "Try these yourself before you merge" fold.
+   - **Verdict:** Proven.
+9. **Promise:** The words are in English, Italian and German, and fit on a phone.
+   - **Did:** Opened the board and the cards in German (browser language) and in Italian at 390 px.
+   - **Saw:** German chips "Bereit zum Zusammenführen" and "Kann zusammengeführt werden" were cut off on the board (first look). Fixed (see below); now all five fit. Italian cards at 390 px have no sideways scroll, buttons wrap, nothing is cut. German opened cards read well.
+     ![german board](factory/runs/issue-655-check-board-de-fixed.png)
+     ![phone italian](factory/runs/issue-655-check-phone-it-906.png)
+   - **Verdict:** Proven, after the fix.
+10. **Promise:** Merge's ask, the board and Merge all follow the answer; nothing merges by itself.
+    - **Did:** Ran the server and page tests for the answer (55 tests: reading and correcting the answer, Merge's ask for each answer, the routes, the hand-over of a broken Result) and watched no merge happen without a click.
+    - **Saw:** All 55 pass; no merge request left the page except when I pressed Merge.
+    - **Verdict:** Proven for what the page does; Merge all and Sprocket's Merge are covered by the tests only.
+11. **Promise:** "Check again" starts the feature check again, told what to try for real; the card shows it is being checked; with a real builder in the demo project the answer changes by what it saw. "Send back" puts the card back with the fault as the change.
+    - **Did:** Pressed Check again on #905 in the demo as it is: the server refused ("#905 has no open pull request"). With a made-up pull request the page sent the right request, but the answer was made up by the browser, so no card moved.
+    - **Saw:** Only the refusal and the request; no card went to To do, no check ran.
+    - **Look at:** A card in Review with the answer "Check it again", on a real pull request.
+    - **Try it:** Press Check again on it and watch the card go back to the board's To do, then be checked again; on a card handed back with Send back, see the fault in its conversation and the builder picking it up.
+    - **Verdict:** Not proven: the demo has no code host, and no mock can stand in for the server's own move of the card.
+12. **Promise:** The real feature check writes the answer (`### Next step`) and the cards #649, #641 and #464 would show the answers in the card's examples.
+    - **Did:** Read `answer.md`, `decide.md` and `proof.md`; the demo's #900 to #906 stand for those cards.
+    - **Saw:** The demo's cards carry made-up answers; no real check has written one before this one.
+    - **Look at:** The next card a real feature check hands over.
+    - **Try it:** Open the card in Review and compare the answer and its sentence with what the check tried.
+    - **Verdict:** Not proven: only the next real check shows how well the check chooses and words its answer; this check's own `### Next step` below is the first.
+
+### Journeys
+
+1. **A person wants to know what to do with each card in Review.** Steps: Factory board, read each chip, open each card. Happened: every answer, sentence and main button as planned; no failed requests; the console showed two errors about a button inside a button in Sprocket's dock, which this branch does not touch (it is on every page). ![board](factory/runs/issue-655-check-board.png)
+2. **A person wants to say "I tried it".** Steps: #900, press the button, reload the board, press Merge on a made-up pull request. Happened: answer and chip turned to Ready, Merge sent at once. ![tried](factory/runs/issue-655-check-900-tried.png)
+3. **A person wants to merge a card that is not ready anyway.** Steps: #906, Merge, Cancel, Merge, Merge anyway. Happened: asked with the sentence, nothing sent until "Merge anyway". ![ask](factory/runs/issue-655-check-906-merge-asks.png)
+4. **A person wants to send a faulty card back, with and without a sentence.** Steps: #906, type, press; again with an empty box. Happened: the right request each time; the card did not move because the server was a stand-in.
+5. **A person wants to read the cards in their own language and on a phone.** Steps: German board and cards; Italian at 390 px. Happened: German chips cut on the board, fixed; the rest fits. ![phone](factory/runs/issue-655-check-phone-it-901.png)
+6. **In reach, not in the card:** the board's other Review cards (#44, #45) and the Building column, with no feature check and no answer. Happened: unchanged. Not compared side by side with main (no main address was given); judged by the diff.
+
+### Fixed while checking
+
+- German board chips were cut ("Bereit zum Zusam…", "Kann zusammenge…"): now "Zusammenführbar" and "Unbedenklich" (`de/factory.json`, and the chip test). The opened card still says the long forms.
+
+### Later
+
+- The sentence under an answer is English in every language, since the check writes it, like the rest of the Proof (the builder's decision, kept).
+
+### Feature check limited
+
+Needs a code host (a real pull request) and a live builder, which the copy does not have. Not tried:
+
+- Check again and Send back moving a real card and the builder or the feature check picking it up: try them on the first real card in Review whose answer is "Check it again" or "Something is broken".
+- A real feature check writing `### Next step`: this one is the first.
+
+### Next step
+
+- **Answer:** Safe to merge, look at one thing after
+- **Say:** The answer, the chips and Merge were all seen working. Nobody has yet seen Check again or Send back move a real card. If they fail, the owner sees a refusal and can still merge or ask the builder in words. Try them on the first card in Review that needs it.

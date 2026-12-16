@@ -213,20 +213,8 @@ const answered = (
 
 test("a card in Review with an answer shows the answer in its own colour, in every language", () => {
   const looks = [
-    [
-      "ready",
-      "green",
-      "Ready to merge",
-      "Pronta da unire",
-      "Bereit zum Zusammenführen",
-    ],
-    [
-      "safe",
-      "green",
-      "Safe to merge",
-      "Si può unire",
-      "Kann zusammengeführt werden",
-    ],
+    ["ready", "green", "Ready to merge", "Pronta da unire", "Zusammenführbar"],
+    ["safe", "green", "Safe to merge", "Si può unire", "Unbedenklich"],
     [
       "try-first",
       "amber",
