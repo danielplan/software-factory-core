@@ -6,6 +6,7 @@
 
 import { branchOf } from "../../../cards/cards.ts";
 import { type BoardCard, reviewTimeline } from "./decide.ts";
+import type { MergedLater } from "./main-check.ts";
 import { type Message } from "../../../code-host.ts";
 import { isFactory, readNote, stripMarker } from "./protocol.ts";
 
@@ -87,6 +88,36 @@ ${cardText(card)}
 ${answer("done", "back", "blocked")}
 
 \`back\`: ${own.own ? "the feature needs changes you cannot make in a few lines (make the small ones yourself); give the rest as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
+}
+
+// Before Implement: cards were merged on main since this one was made; did
+// one of them fix what this card is about?
+export function mainCheckPrompt(
+  card: BoardCard,
+  merged: MergedLater[],
+  step: { name: string; skill?: string },
+): string {
+  const list = merged
+    .map((one) => {
+      const named = one.card === null ? "" : `#${String(one.card)}: `;
+      return `- ${named}${one.title} (pull request #${String(one.pullRequest)}, commit ${one.hash.slice(0, 10)})`;
+    })
+    .join("\n");
+  return `${SHARED}
+
+## Your step: ${step.name}, card #${String(card.number)}
+
+Follow the \`${step.skill ?? "check-main"}\` skill. You are on branch \`${branchOf(card.number)}\`, with the newest main merged in, in the same conversation as the card's earlier steps. Build nothing here.
+
+These were merged on main after the card was made, newest first:
+
+${list}
+
+${cardText(card)}
+
+${answer("done", "already-fixed")}
+
+\`already-fixed\`: one of the cards above fixed what this card is about, or its feature is there already; say which card (as #number) and what you saw. \`done\`: none of them did, or you are not sure.`;
 }
 
 // The feature check wrote a Proof the factory cannot read: the checker is

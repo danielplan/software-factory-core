@@ -49,7 +49,15 @@ test("the team's lines from the factory's folder", () => {
   const folder = folderWith({ lines: [SHORT] });
   assert.deepEqual(
     cardFlow(folder, FLOW, ["line: short"]).line.map((step) => step.id),
-    ["take", "sync", "implement", "check-feature", "checks", "pull-request"],
+    [
+      "take",
+      "sync",
+      "check-main",
+      "implement",
+      "check-feature",
+      "checks",
+      "pull-request",
+    ],
   );
   assert.equal(cardFlow(folder, FLOW, ["type: bug"]), FLOW);
 });

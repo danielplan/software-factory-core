@@ -13,6 +13,7 @@ export const CORE_STEPS = [
   "take",
   "sync",
   "resolve-conflicts",
+  "check-main",
   "implement",
   "refactor",
   "check-feature",

@@ -20,6 +20,17 @@ export type Outcome =
   // was done already; why, for the card's run.
   | { kind: "left"; why?: string };
 
+// An agent's answer as the step's outcome.
+export function outcomeOf(answer: { status: string; text: string }): Outcome {
+  if (answer.status === "done") return { kind: "pass" };
+  if (answer.status === "back") return { kind: "fail", report: answer.text };
+  return {
+    kind: "stop",
+    text: answer.text,
+    note: answer.status === "blocked" ? "blocked" : "failed",
+  };
+}
+
 // What comes to a step: the report it was sent (back) with, and which
 // round of a fixer this is.
 export type StepInput = { report: string | null; round: number };
