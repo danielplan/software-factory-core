@@ -66,7 +66,7 @@ It works as intended: all 6 promises proven.
 2. **Promise:** A Proof the factory cannot read goes back to the checker once; a Result without any proof stops with a message that names it.
    - **Did:** Wrote one Result with a bullet list and no verdicts under `### Proof`, and one with no Proof at all; ran `proofProblemOf` and `provenOrStop`. Ran `proof-hand-over.test.ts`, which runs the whole line with the checker's conversation.
    - **Mocked:** The checker's answer in that test is a stand-in agent; the check's own made-up run files stand for a copy.
-   - **Saw:** The first is "unreadable", with what is wrong ("no numbered item with a `**Verdict:**` line …"); the second is "none" and stops with "its Result has no Proof (a `### Proof` with a block for each promise …)". The test: back once and fixed, the card goes on; still unreadable, it stops saying what is wrong; no Proof, nothing is sent back. 14 of 14 tests pass.
+   - **Saw:** The first is "unreadable", with what is wrong ("no numbered item with a verdict line …"); the second is "none" and stops with "its Result has no Proof (a Proof section with a block for each promise …)". The test: back once and fixed, the card goes on; still unreadable, it stops saying what is wrong; no Proof, nothing is sent back. 14 of 14 tests pass.
    - **Verdict:** Proven: unreadable goes back once, no proof stops and names what is missing.
 3. **Promise:** The owner writes that no proof is needed: the card reaches Review with the yellow mark, and nothing merges by itself.
    - **Did:** Wrote a Result with `### Proof waived by the owner` for one promise, and one for all promises with no Proof; ran `provenOrStop` and `notProvenFor`. Ran the test "promises the owner said need no proof reach Review as not proven, and nothing merges".
@@ -102,4 +102,5 @@ It works as intended: all 6 promises proven.
 
 ### Later
 
+- The factory's reader takes the first line of a promise's block that contains the verdict label as the verdict line, wherever it stands: a "Saw" line that quotes the label (as this Result's promise 2 first did) made a proven promise read as not proven. Reading only a bullet that begins with the label would be safer.
 - The two hydration errors (a button in a button in the sidebar) are in the console of every page.
