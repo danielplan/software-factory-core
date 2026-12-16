@@ -182,3 +182,7 @@ Changed (no new behaviour): removed the `factory.panel.sessions` words, left unu
 session dots went; the stage line takes its tint from `TINTS` instead of building all the
 sign's words twice. Nothing else worth changing: the `Where` part of `panel-card.tsx` was
 extracted to keep `CardTab` within the line limit and is used once, by that tab.
+
+Knowledge base: lessons added (`trying-a-card-on-the-demo-board.md`, three bullets in `building-the-page.md`) and a convention for labels with a number (`conventions/page.md`).
+
+Later (a suggestion for the factory core, in general words): a lesson for any company whose page shows a build line: the sign says a step by name, so a part that needs more than the name finds the step on the line by it.

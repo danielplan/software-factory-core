@@ -35,6 +35,13 @@ promises, folders, extra libraries and what still differs from the kit.
   (`packages/dashboard/.dependency-cruiser.cjs`).
 - **Every word in three languages**, through i18next (`useTranslation()`): see
   [languages](../languages.md).
+- **A label that carries a number sets it apart by space and weight, never
+  by a dot.** The chip reads "Refactor 4 min": the words in the chip's
+  weight, the count lighter, a space between (`chip.parts`, `status-sign.tsx`).
+  No "·" between words in a label or sentence; use a space, a lighter weight
+  or a sentence. A test walks every sign state in every language for it
+  (`sign-look.test.ts`; the Daniel's-words card is
+  [638](../../../factory/runs/issue-638-building-card-shows-its-step.md)).
 - **Data from the server:** read through TanStack Query (`src/api/query.ts`,
   `useRead(path, schema)`), each answer checked with its zod schema in
   `src/api/schemas/`, whose inferred type the page uses; each schema is
