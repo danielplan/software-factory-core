@@ -31,5 +31,5 @@
 - **A skill that the line does not route to is still installed.**
   `installSkills` copies every folder of `packages/skills/skills/` into both
   agent folders at each upgrade, so a skill for a person's own coding agent
-  (`kobble`, `try-out`) needs no migration and no route in the `factory`
+  (`use-factory`, `try-out`) needs no migration and no route in the `factory`
   skill; its description is how the agent finds it.
