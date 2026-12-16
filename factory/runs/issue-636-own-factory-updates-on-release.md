@@ -42,3 +42,22 @@ restart, a screenshot (no addresses for this copy's page were in the session).
   should be to a release made from main (it brings them), not 0.15.39.
 - `check:borders:server` has 5 violations already on main (environment/open.ts
   and check.ts); not from this card.
+
+## Refactor review
+
+Reviewed the diff (`3e6f1230..HEAD`) against the plan and the callers of
+`afterUpdate`, `servedUpdates`, `updatesOf`, `unreleasedChanges`,
+`portOfKobble`. Nothing left in the code that only served running from
+source (`changesOwnSource`, `ownSource`, `buildPage`, `isPageSource` and the
+`run` call for the page build are gone; `run` is still used elsewhere in
+`session-updates.ts`). The count lives in its own small helper in
+`served.ts`, the git question beside `runsAnOldKobble` in
+`running-kobble.ts`; no new library, no split worth making (files stay under
+the limits; the pages that grew were trimmed in the docs commit).
+
+One change: `updates-unreleased.test.ts` waited a fixed 50 ms for an
+asynchronous count; it now polls up to two seconds for the value it expects
+(three runs pass). No behaviour change.
+
+Later: `check:borders:server` has 5 violations on main already
+(`environment/open.ts`, `environment/check.ts`).

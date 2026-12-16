@@ -16,6 +16,20 @@ after(() => {
 // Kobble's own factory runs the release it pins while its folder follows
 // main: Settings › Updates says how many merged changes the next release
 // brings (#636).
+// What `read` says once it says `wanted`, or after two seconds.
+async function settled(
+  read: () => Promise<number>,
+  wanted: number,
+): Promise<number> {
+  const until = Date.now() + 2000;
+  let now = await read();
+  while (now !== wanted && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    now = await read();
+  }
+  return now;
+}
+
 test("the view says how many changes are merged since the running release, counted after each look", async () => {
   const project = mkdtempSync(join(tmpdir(), "updates-unreleased-"));
   made.push(project);
@@ -54,14 +68,12 @@ test("the view says how many changes are merged since the running release, count
     ).release.unreleased;
   assert.equal(await read(), 0);
   served.start();
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.equal(await read(), 7);
+  assert.equal(await settled(read, 7), 7);
   assert.ok(told > 0);
   // Another look finds one more merged.
   merged = 8;
   await served.routes["POST /api/updates/look"]?.({}, url);
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.equal(await read(), 8);
+  assert.equal(await settled(read, 8), 8);
   assert.ok(counted >= 2);
   served.close();
 });
