@@ -122,3 +122,8 @@ Claude's usage limit being reached or Claude unreachable during a check (no way 
 ### Later
 
 Nothing small enough to fix on the side.
+
+## Knowledge base
+
+- New `features/feature-check-copy.md` (stand-ins moved there, and the real AI) and `lessons/trying-the-ai-in-a-copy.md`; `trying-kobble-in-a-copy.md` corrected (the demo's Doodle is the real one); `what-the-check-cannot-try.md` has the "needs live AI was a guess" lesson; the three kits' lessons now say a product whose copy reaches an AI with no key declares `realAi` instead of a pretend one.
+- Suggestion for the factory core (already core text, in general terms): before a check says it cannot reach something, try it in the copy.

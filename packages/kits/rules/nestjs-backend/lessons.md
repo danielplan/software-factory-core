@@ -61,3 +61,4 @@ Traps met in NestJS servers, and what to do about them.
   for a pretend one (the same pretend answers its tests use), and declare it
   in `product.json`: `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
   Never switch it on by default or by anything but that setting.
+  An AI the copy reaches with no key of its own (such as the computer's signed-in `claude`) needs no pretend one: declare `realAi` (`about`, `how`) and the check uses it for real.
