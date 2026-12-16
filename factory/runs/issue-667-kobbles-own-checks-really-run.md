@@ -113,3 +113,8 @@ In reach, not in the card: the Factory board and a card's history, from the page
 
 - Kobble's own build line with the new field: it runs the release it pins (decision 0097), so `alsoChecks` and the sentences act here after the next upgrade.
 - What I wrote into the demo project (`build-demo-server`): one comment on its card #44.
+
+## Record learnings
+
+- Four lessons added to `docs/reference/lessons/checking-the-core.md`: Kobble's own checks ran nothing while cards said they passed; a note's kind alone cannot say a check passed; a scripted conversation test pins the order of its turns; a whole server run can pass the 10-minute limit. Written in general terms, so they hold for the core as they are.
+- Already written by the build: decision 0101, `docs/reference/features/checks-that-ran.md`, the link from `factory-checks.md`, `AGENTS.md`'s commands, and the `no-company` lesson (it reads only what git tracks, and new files it does not ignore).

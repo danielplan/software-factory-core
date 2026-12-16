@@ -54,3 +54,27 @@
   `packages/dashboard/src/app/project-gate.tsx`), so a folder-wide write put
   unrelated changes in the diff. Keep: write only the files the card changed,
   and restore the rest with `git checkout` before committing.
+- **Kobble's own checks used to run nothing, and a card still said they
+  passed.** Neither of Kobble's products had a `verify` command and the shared
+  packages were in no product, so a card that changed them was never checked.
+  Keep: a change to a shared package is checked by the server's `verify`
+  through `alsoChecks`; and the tests on main can be red for a while, so run
+  the whole suite once on a card that adds a check, to see what it newly
+  finds ([card 667](../../../factory/runs/issue-667-kobbles-own-checks-really-run.md)).
+- **A word on a note by its kind alone cannot say a check passed.** The
+  card's history line and the card panel's headline said "Checks passed" from
+  the kind of the note, so a card with no check still showed it. Keep: say
+  what happened ("Ready for review", "Merged by itself"); what the checks did
+  is in the note's text. After changing a sentence the builder writes, look at
+  where the page shows it (card 667).
+- **A test that scripts a conversation pins the order of its turns.** A turn
+  that changes the prototype without writing the card now gets a card-update
+  turn of its own ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md)), so six Expert tests
+  read one reply too late. Keep: let the scripted change turn write the card,
+  as its guide asks, rather than adding a reply that races for the next one
+  (card 667).
+- **A whole run of the server's tests can pass the 10-minute limit.** On a
+  slow run the server alone took 9 minutes, and three tests (`builder-lanes`,
+  `card-controls`, `kobble-command`) failed under that load and passed alone.
+  Keep: run the server's tests and the rest as two commands, and rerun a
+  failing file alone before calling it a fault (card 667).
