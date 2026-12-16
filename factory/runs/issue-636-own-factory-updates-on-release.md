@@ -191,6 +191,7 @@ points to the release (`--version` prints 0.15.39) and
 `software-factory-source` to the workspace's server.
 
 Parts not tried, and how to try them by hand (see "For the owner to try"):
+
 - A merge to main touching `packages/`: the running hub's process and page
   stay the same, nothing restarts.
 - A release: the factory upgrades, waits for the kobolds, restarts, reports the
@@ -205,12 +206,28 @@ Nothing.
 ### Later
 
 - `docs/reference/features/settings-and-updates.md` lost two explanations
-  unrelated to this card (why a `package-lock.json` or `.gitignore` is put back
-  first, and what was cleared in the way) to fit a size limit; they are worth
-  putting back in a page of their own.
+  unrelated to this card to fit a size limit: put back (see Knowledge base).
 - `docs/reference/lessons/browser-tools-for-agents.md`: one line lost its
-  indentation (formatting only), not from this card.
+  indentation; it is how prettier writes that line (a line starting `--`), so
+  nothing to fix.
 - When changes wait to be pulled and changes wait for the release, the card
   shows both; the wording could say "released" more clearly.
 - A `<button>` inside a `<button>` in the Sprocket bar (a console error on
   every page), not from this card.
+
+## Knowledge base
+
+Written in this card: decision 0097 (Kobble's own factory runs the release it
+pins), `after-an-update.md` and `settings-and-updates.md` (how it runs and
+the quiet count), README, versions page and the tutorial (`npx
+software-factory` is the release, `npx software-factory-source` the source),
+and a lesson in `leaving-nothing-running.md` (two packages declaring one
+command). In the record-learnings step: the two explanations the size limit
+had cut from `settings-and-updates.md` now have a page of their own,
+`what-an-update-clears.md`, listed in the features index. `check-docs` passes.
+
+Not recorded as a rule: the card waits in Review until a release made from
+main is pinned here, because 0.15.39 refuses files main has since added fields
+to (listed under Found); that is this card's order of work, not a lasting fact.
+
+Suggestion for the factory core: none; the card is about Kobble's own factory.

@@ -39,12 +39,12 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   (such as the line the factory adds to `factory/.gitignore`) stays as it
   is. A `package-lock.json` changed here is the exception: npm install
   rewrites it by itself, so when the new changes change it too it is put
-  back first and the install after the update writes it again. So is a `.gitignore` whose lines
-  added here the new version has too (`packages/core/src/setup/factory-ignored.ts`). What the factory itself left in the new
-  version's way is cleared first (`packages/server/src/updates/in-the-way.ts`):
-  a file git does not keep that is the same as the new version's goes, and
-  a run file in `factory/runs/` is moved aside into `.git/kobble-leftovers/`; any other
-  file git does not keep still stops the update, named. After it, what the changes need is installed when
+  back first and the install after the update writes it again. So is a
+  `.gitignore` whose lines added here the new version has too. What the
+  factory itself left in the new version's way is cleared first, and any other
+  file git does not keep still stops the update, named
+  ([what an update puts back and clears](what-an-update-clears.md)). After it,
+  what the changes need is installed when
   their package files changed; when that brings a new Kobble, the factory
   starts again on it with the parts that ran, but only once no kobold is at
   work: while an agent is in a turn or the builder is on a card, the
