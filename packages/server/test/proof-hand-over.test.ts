@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { withPlan } from "../src/cards/cards.ts";
 import {
   notProvenIn,
+  notSeenIn,
   proofIn,
 } from "../src/extensions/factory/builder/not-seen.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
@@ -216,4 +217,33 @@ test("promises the owner said need no proof reach Review as not proven, and noth
     /the owner said no proof is needed/i,
   );
   assert.notEqual(run.host.prs.made[0]?.state, "MERGED");
+});
+
+test("a fault the check found and the builder could not fix reaches Review as Something is broken, with the answer on the note", async () => {
+  const { copy } = await project();
+  const kept = aCard();
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    const runs = join(options.cwd, "factory", "runs");
+    mkdirSync(runs, { recursive: true });
+    writeFileSync(
+      join(runs, "issue-2-a-greeting.md"),
+      `${UNPROVEN}\n### Next step\n\n- **Answer:** Something is broken\n- **Say:** The greeting never changes with the name.\n`,
+    );
+    return "Done.\nSTATUS: done";
+  });
+  const host = neverMerging();
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  const card = kept.get(2);
+  assert.equal(card?.stage, "review");
+  const seen = notSeenIn(card.comments);
+  assert.equal(seen.answer?.kind, "broken");
+  assert.equal(seen.answer.say, "The greeting never changes with the name.");
+  assert.notEqual(host.prs.made[0]?.state, "MERGED");
 });

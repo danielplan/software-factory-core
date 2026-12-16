@@ -1,41 +1,30 @@
 import type { TFunction } from "i18next";
 import { GitMerge, GitPullRequest } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post } from "@/api/client";
 import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
+import { useMerge } from "./use-merge";
+
 // The card's pull request (none: nothing), a link to it; where Kobble merges itself (the code on
-// this computer), with Merge beside it.
+// this computer), with Merge beside it. A card with an answer has its Merge
+// in the answer on top (review-answer.tsx), so only the link is here.
 export function PullRequest({
   panel,
   onMerged,
 }: Readonly<{ panel: Panel; onMerged: () => void }>) {
   const t = useTranslation().t;
-  const [problem, setProblem] = useState<string | null>(null);
-  // Something is not proven: Merge asks first, and the server wants `anyway`.
-  const [asking, setAsking] = useState(false);
+  const merge = useMerge(
+    panel.number,
+    panel.notSeen.map((one) =>
+      one.why ? `${one.what}: ${one.why}` : one.what,
+    ),
+    onMerged,
+  );
   const pr = panel.pullRequest;
   if (!pr) return null;
-  const { number } = panel;
   const state = prStateOf(pr, t);
-  const merge = (anyway: boolean) => {
-    setAsking(false);
-    post(
-      "/api/kobble/factory/merge",
-      anyway ? { number, anyway } : { number },
-    ).then(
-      () => {
-        setProblem(null);
-        onMerged();
-      },
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
-  };
   return (
     <section className="grid gap-2">
       <div className="flex items-center gap-2">
@@ -53,33 +42,17 @@ export function PullRequest({
             {state}
           </span>
         </a>
-        {pr.canMerge && (
-          <Button
-            size="pill"
-            onClick={() => {
-              if (panel.notSeen.length > 0) setAsking(true);
-              else merge(false);
-            }}
-          >
+        {pr.canMerge && panel.answer === null && (
+          <Button size="pill" onClick={merge.press}>
             <GitMerge aria-hidden />
             {t("factory.panel.merge")}
           </Button>
         )}
       </div>
-      {asking && (
-        <MergeAsk
-          lines={panel.notSeen.map((one) =>
-            one.why ? `${one.what}: ${one.why}` : one.what,
-          )}
-          onYes={() => {
-            merge(true);
-          }}
-          onCancel={() => {
-            setAsking(false);
-          }}
-        />
+      {panel.answer === null && merge.ask}
+      {panel.answer === null && merge.problem && (
+        <p className="text-[13px] text-destructive">{merge.problem}</p>
       )}
-      {problem && <p className="text-[13px] text-destructive">{problem}</p>}
     </section>
   );
 }
@@ -91,36 +64,4 @@ function prStateOf(
   if (pr.state === "MERGED") return m("factory.panel.merged");
   if (pr.state !== "OPEN") return m("factory.panel.closed");
   return pr.draft ? m("factory.panel.draft") : m("factory.panel.open");
-}
-
-// What Merge asks while something is not proven: the lines, then Merge anyway
-// or Cancel.
-function MergeAsk({
-  lines,
-  onYes,
-  onCancel,
-}: Readonly<{ lines: string[]; onYes: () => void; onCancel: () => void }>) {
-  const t = useTranslation().t;
-  return (
-    <div
-      role="alertdialog"
-      aria-label={t("factory.proof.ask")}
-      className="grid gap-2 rounded-xl border border-warning/40 bg-warning/[0.07] p-3 text-[13px]"
-    >
-      <p className="font-medium">{t("factory.proof.ask")}</p>
-      <ul className="list-disc pl-5">
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <div className="flex gap-2">
-        <Button size="pill" onClick={onYes}>
-          {t("factory.proof.anyway")}
-        </Button>
-        <Button size="pill" variant="outline" onClick={onCancel}>
-          {t("factory.proof.cancel")}
-        </Button>
-      </div>
-    </div>
-  );
 }

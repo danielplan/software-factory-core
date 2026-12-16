@@ -7,7 +7,7 @@ import type { TFunction } from "i18next";
 
 import type { BuildSign } from "../../api/schemas/build-sign.ts";
 
-export type Tint = "blue" | "amber" | "grey" | "red";
+export type Tint = "blue" | "amber" | "grey" | "red" | "green";
 
 export const TINTS: Record<BuildSign["state"], Tint> = {
   building: "blue",

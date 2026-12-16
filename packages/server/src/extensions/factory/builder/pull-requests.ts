@@ -11,6 +11,7 @@ import { branchOf } from "../../../cards/cards.ts";
 import { changedFiles } from "./checks.ts";
 import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";
+import { isCheckAgain } from "./review-answer.ts";
 
 const PICTURE = /\.(png|jpe?g|gif|webp)$/i;
 const MOST_PICTURES = 12;
@@ -31,6 +32,21 @@ export const MERGE_ASK =
 export function askedToMerge(card: Pick<BoardCard, "thread">): boolean {
   const said = card.thread.findLast((m) => readNote(m.body) === null);
   return said?.body.trim() === MERGE_ASK;
+}
+
+// The owner's last words on the card, since it was last handed over, are the
+// ask to check the feature again (review-answer.ts): only the feature check
+// is walked again, not Implement or Refactor.
+export function askedToCheckAgain(card: Pick<BoardCard, "thread">): boolean {
+  const handed = card.thread.findLastIndex(
+    (m) => readNote(m.body) === "review-ready",
+  );
+  const said = card.thread.findLast((m) => readNote(m.body) === null);
+  return (
+    said !== undefined &&
+    card.thread.lastIndexOf(said) > handed &&
+    isCheckAgain(said.body)
+  );
 }
 
 const CAUGHT_UP = "Brought in the newest main; every check passes on it.";

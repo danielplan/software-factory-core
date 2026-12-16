@@ -18,7 +18,15 @@ import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import { notProvenFor, proofFor } from "./not-proven.ts";
-import { notProvenMark, type Proof, proofMark, type Note } from "./protocol.ts";
+import {
+  answerMark,
+  notProvenMark,
+  type Proof,
+  proofMark,
+  type Note,
+  type ReviewAnswer,
+} from "./protocol.ts";
+import { answerFor, decideAnswer } from "./review-answer.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -72,6 +80,11 @@ export async function handOver(
     codeHost.fileLink(branch, file),
   );
   const notProven = notProvenFor(copy, card.number, description, proof);
+  const answer = decideAnswer(
+    proof,
+    answerFor(copy, card.number),
+    notProven.length,
+  );
   const limited = asked ? null : limitedCheckOf(copy, card.number);
   if (
     limited === null &&
@@ -82,7 +95,10 @@ export async function handOver(
     if (made) return await merge(tools, copy, made);
   }
   await call(() =>
-    tools.say(reviewReadyNote(url, limited, notProven, proof), "review-ready"),
+    tools.say(
+      reviewReadyNote(url, limited, notProven, proof, answer),
+      "review-ready",
+    ),
   );
   await call(() => cards.move(card.number, "review"));
   return false;
@@ -121,10 +137,12 @@ function reviewReadyNote(
   limited: string | null,
   notProven: string[],
   proof: Proof | null,
+  answer: ReviewAnswer | null,
 ): string {
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
     ...(proof ? [proofMark(proof)] : []),
+    ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
   const parts: string[] = [];
   if (limited === null && notProven.length === 0) {

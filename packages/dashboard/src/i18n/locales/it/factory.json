@@ -179,7 +179,8 @@
     "byHand": "Lavorata a mano",
     "nothingToChange": "Niente da cambiare: già fatto",
     "other": "Aggiornamento",
-    "held": "In pausa"
+    "held": "In pausa",
+    "tried": "L'hai provata: funziona"
   },
   "flow": {
     "open": "Come costruisce",
@@ -354,5 +355,30 @@
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
       "pull-request": "Apre la pull request e sposta la scheda in Da rivedere."
     }
+  },
+  "answer": {
+    "title": "Cosa fare adesso",
+    "ready": "Pronta da unire",
+    "safe": "Si può unire, guarda una cosa dopo",
+    "try-first": "Provala prima",
+    "check-again": "Controllala di nuovo",
+    "broken": "Qualcosa non funziona",
+    "chip": {
+      "ready": "Pronta da unire",
+      "safe": "Si può unire",
+      "try-first": "Provala prima",
+      "check-again": "Controlla di nuovo",
+      "broken": "Non funziona"
+    },
+    "tried": "L'ho provata, funziona",
+    "checkAgain": "Controlla di nuovo",
+    "sendBack": "Rimanda al costruttore",
+    "addLabel": "Aggiungi una frase per il costruttore",
+    "addPlaceholder": "Aggiungi una frase per il costruttore (facoltativo)",
+    "sayReady_one": "Il suo unico punto è stato visto funzionare.",
+    "sayReady_many": "Tutti i {{count}} punti sono stati visti funzionare.",
+    "sayReady_other": "Tutti i {{count}} punti sono stati visti funzionare.",
+    "sayTried": "L'hai provata e funziona.",
+    "sayNotSeen": "Non visto funzionare: {{what}}."
   }
 }

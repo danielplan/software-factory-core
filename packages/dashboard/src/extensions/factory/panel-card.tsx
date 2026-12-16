@@ -29,6 +29,7 @@ import { Heading, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { NotSeenList } from "./not-seen";
 import { ProofList } from "./proof-list";
+import { ReviewAnswer } from "./review-answer";
 import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
@@ -95,6 +96,7 @@ export function CardTab({
           )}
         </section>
       )}
+      <ReviewAnswer panel={panel} onSent={onSent} />
       <NotSeenList panel={panel} />
       <ProofList panel={panel} />
       <PullRequest panel={panel} onMerged={onSent} />

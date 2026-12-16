@@ -137,7 +137,9 @@ test("the board card says how many were not seen, of how many, and the first one
     count: 1,
     of: 2,
     line: "The Live tab with a real builder at work",
+    answer: seen.answer,
   });
+  assert.equal(seen.answer?.kind, "try-first");
 });
 
 test("without a short line the promise itself is shown", () => {
@@ -155,7 +157,8 @@ test("a card in Review under the older rule follows the new one, from the proof 
   // The builder's doubt rode on the note as its mark; the check proved all.
   const old = note(["I did not open the page."], allProven);
   assert.deepEqual(notSeenIn([old]).items, []);
-  assert.equal(summaryOf(notSeenIn([old])), null);
+  assert.equal(summaryOf(notSeenIn([old]))?.count, 0);
+  assert.equal(notSeenIn([old]).answer?.kind, "ready");
   // The owner's word that no proof is needed stays something not seen.
   const owner = note(
     ["The owner said no proof is needed: not for this one."],
@@ -166,7 +169,12 @@ test("a card in Review under the older rule follows the new one, from the proof 
 
 test("with no proof list, the note's own lines are what was not seen", () => {
   const seen = notSeenIn([note(["A.", "B."], null)]);
-  assert.deepEqual(summaryOf(seen), { count: 2, of: null, line: "A." });
+  assert.deepEqual(summaryOf(seen), {
+    count: 2,
+    of: null,
+    line: "A.",
+    answer: null,
+  });
   assert.deepEqual(seen.items[1], { what: "B.", why: "", tryIt: "" });
 });
 
@@ -176,5 +184,8 @@ test("only cards in Review are marked, each with its words", () => {
     { number: 2, stage: "doing", thread: [note(["B."], null)] },
     { number: 3, stage: "review", thread: [note([], null)] },
   ]);
-  assert.deepEqual([...marks], [[1, { count: 1, of: null, line: "A." }]]);
+  assert.deepEqual(
+    [...marks],
+    [[1, { count: 1, of: null, line: "A.", answer: null }]],
+  );
 });

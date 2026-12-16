@@ -5,7 +5,7 @@
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { branchOf, type Cards } from "../../cards/cards.ts";
+import { branchOf } from "../../cards/cards.ts";
 import { withoutStatus } from "./builder/build-status.ts";
 import { waitingPause } from "./builder/decide.ts";
 import {
@@ -13,6 +13,7 @@ import {
   type PauseReason,
   type NotSeenItem,
   type Proof,
+  type ReviewAnswer,
   readNote,
   stripMarker,
 } from "./builder/protocol.ts";
@@ -29,6 +30,8 @@ import {
 } from "../../cards/cards.ts";
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
+import { answerRoutes } from "./answer-routes.ts";
+import { backToTodo } from "./back-to-todo.ts";
 import { mergeRoutes } from "./merge-routes.ts";
 
 export type CardPanel = {
@@ -63,6 +66,9 @@ export type CardPanel = {
   // and how to try it), and the feature check's proof list (each promise with
   // its verdict and screenshots). Merge asks first when something is not seen.
   notSeen: NotSeenItem[];
+  // What to do next, on top of the card (review-answer.ts); null for a card
+  // with no feature check.
+  answer: ReviewAnswer | null;
   proof: Proof | null;
   pullRequest: {
     url: string;
@@ -83,6 +89,7 @@ const STATUS: Partial<Record<Note, string>> = {
   progress: "The builder is building it, session by session",
   "moved-back": "Moved back to To do",
   "review-ready": "Built: the pull request is ready for your review",
+  tried: "Built, and you tried it: ready to merge",
   merged: "Built and merged: every check passed",
   fixed: "Review comments answered",
   "checks-failed": "Built, but some checks still fail",
@@ -122,6 +129,7 @@ export function factoryCardRoutes(
       });
     },
     ...mergeRoutes(connected, codeHost),
+    ...answerRoutes(connected, codeHost),
     "POST /api/kobble/factory/type": async (body) => {
       const number = Number((body as { number?: unknown } | null)?.number);
       const asked = field(body, "type");
@@ -160,24 +168,6 @@ export function factoryCardRoutes(
   };
 }
 
-// The owner's words on a card in Review, and the card back in To do: the
-// builder walks its line again on the same branch (Resolve, a change).
-async function backToTodo(
-  connected: () => { cards: Cards },
-  codeHost: () => PullRequests,
-  number: number,
-  words: string,
-) {
-  if (!Number.isInteger(number)) throw new Refused("Say which card.");
-  const { cards } = connected();
-  const pr = await codeHost().find(branchOf(number));
-  if (pr?.state !== "OPEN")
-    throw new Refused(`#${String(number)} has no open pull request.`);
-  await cards.comment(number, words);
-  await cards.move(number, "todo");
-  return { moved: "todo" };
-}
-
 function panelOf(
   card: CardDetail,
   pr: { url: string; state: string; draft: boolean } | null,
@@ -200,8 +190,7 @@ function panelOf(
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),
     pause: pauseShown(card, comments),
-    notSeen: card.stage === "review" ? notSeenIn(comments).items : [],
-    proof: card.stage === "review" ? proofIn(comments) : null,
+    ...reviewPart(card, comments),
     said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,
@@ -218,6 +207,17 @@ function panelOf(
         }
       : null,
   };
+}
+
+// In Review: what to do next, what was not seen and the proof list.
+function reviewPart(
+  card: CardDetail,
+  comments: CardDetail["comments"],
+): Pick<CardPanel, "notSeen" | "answer" | "proof"> {
+  if (card.stage !== "review")
+    return { notSeen: [], answer: null, proof: null };
+  const seen = notSeenIn(comments);
+  return { notSeen: seen.items, answer: seen.answer, proof: proofIn(comments) };
 }
 
 function pauseShown(

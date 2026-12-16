@@ -112,19 +112,7 @@ Proof, never a line under "Not checked", and the card does not end `done`.
   promise Not proven goes with `done`: the promises behind an account or a
   live service the copy lacks, each with how the owner tries it.
 
-## 6. The builder's doubts
+## 6. The builder's doubts, and what the factory does with the Proof
 
-Your prompt may list what the builder said it did not prove. Settle each one:
-prove it in the block of the promise it touches, or write that promise as
-**Not proven** with why. A doubt that touches no promise of the card (a file
-near its size limit, a tidy-up) goes under `### Later` and never under Not
-proven. Only your Proof decides what the owner is told was not seen.
-
-The factory reads the Proof: a card whose Result has no Proof (nothing under
-`### Proof` at all, and no word from the owner), whose Proof has
-a promise Not proven, or whose Result lists anything under "Not checked" or
-"Not proven", does not move on as `done` (a limited check is excused all but
-the missing Proof, and a Result with "Proof waived by the owner" is excused
-all of it), and in Review such a card
-shows a yellow mark ("1 of 10 not seen", with what and how to try it); Merge,
-Merge all and Sprocket's Merge ask first.
+[doubts.md](doubts.md): settle each doubt the builder listed, and what a Proof
+that leaves something not proven does to the card.
