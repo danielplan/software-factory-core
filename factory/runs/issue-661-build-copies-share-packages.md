@@ -55,3 +55,70 @@ Reviewed the diff against the card: the clone (`package-donors.ts`, `copy-on-wri
 - Done: three near-identical walkers that find `node_modules` folders (in `install.ts`, `idle-copies.ts`, `package-donors.ts`) are one, `packagesOf(folder, all)` in `package-donors.ts`. No behaviour change.
 - Left as it is: the clone in `prototypes/packages.ts` and the build copy's clone share `copy-on-write.ts` already; `tidyingFor` stays a small file of its own because `connect-work.ts` is at its size limit; the idle copies' `lastUsed` is the prototypes' own function, reused rather than copied.
 - Checks: `tsc`, eslint on the server, knip, and the 89 tests near the change pass.
+
+## Result
+
+### What was built
+
+A build copy takes its installed packages by a copy-on-write clone from a folder of the project installed from the same lock file (the project's own first, then another copy), and runs `npm ci` only when none lends. A build copy that no card has used for a day (no card in progress, stuck or waiting, no job of the factory, no program in it) loses its ignored `node_modules` and build folders; its code, branch, commits, uncommitted work and settings stay, and the next card installs again by itself. The sweep's and the prototypes' unsaved-work checks leave `node_modules` out.
+
+### How to try it
+
+The card changes no screen: it works on the disk. The check made a project on this computer (a git repository with this copy's real lock file and a real clone of its 985 MB of packages), built copies in it with the branch's own code, and watched the folders. The script is in `factory/scratch/c661/scenario.ts` (git ignores it): `node --experimental-strip-types factory/scratch/c661/scenario.ts "$PWD"`.
+
+### Proof
+
+It works as intended: all 6 promises proven.
+
+1. **Promise:** A new build copy with the project's lock file takes almost no extra disk for its packages, and no `npm ci` runs.
+   - **Did:** Made a project with a real lock file and 985 MB of real packages installed; added a build copy (a git worktree) and ran the build's `installIfStale` on it, with the real clone.
+   - **Mocked:** `npm ci` was replaced by a recorder (no registry here); it was never called in this promise. Nothing else was replaced: the clone, the lender check and the disk are real.
+   - **Saw:** `npm ci` runs = 0; the copy then held 985 MB of packages (apparent size) and `node_modules/.bin/tsc --version` ran in it ("Version 6.0.3"); the disk's free space fell by 12 MB (a second run: 17 MB), in about 8 s. The packages count as installed (stamp written).
+   - **Verdict:** Proven: about 1 GB of packages for about 15 MB of disk, no install.
+
+2. **Promise:** A card that changes the lock file gets its own packages; the project's folder and the other copies are unchanged.
+   - **Did:** In a second copy changed the lock file, then ran `installIfStale` in it.
+   - **Mocked:** `npm ci` is a recorder that writes a marker package (no registry).
+   - **Saw:** `npm ci` ran once, in that copy only; the marker is in that copy only; the project's and the first copy's `node_modules` have no marker, the project's `.package-lock.json` hash and the first copy's stamp are unchanged.
+   - **Verdict:** Proven.
+
+3. **Promise:** A package file edited in a copy does not change in the project's folder.
+   - **Did:** Appended a line to `node_modules/typescript/package.json` in the copy.
+   - **Saw:** the copy's file hash changed (9332e97c30 → 13d3e11e12), the project's stayed 9332e97c30.
+   - **Verdict:** Proven.
+
+4. **Promise:** A copy idle for over a day, with an uncommitted file and a settings file, loses its packages and build output, keeps both files, and the next card builds in it.
+   - **Did:** A copy with packages, `app/dist`, an untracked `wip.txt`, an edited tracked file and `app/.env`; ran the emptying two days later.
+   - **Mocked:** the clock (two days on) and the board (the card numbers in use were given); the emptying itself is the real code on real folders.
+   - **Saw:** `node_modules` and `app/dist` gone; `wip.txt`, `app/.env` and the edit still there; branch `factory/issue-3` and its commit intact; the free space rose by 12 MB (a clone costs little, as promised). The next card's install in it: no `npm ci`, packages back by clone.
+   - **Verdict:** Proven.
+
+5. **Promise:** A copy with a stuck card, or with a program running in it, is left alone.
+   - **Did:** Three more idle copies: two whose cards (1 and 2) were given as in use, one with a real program (a `node` process, pid 35816) running in its folder, read by the real program finder (`lsof`/`ps`).
+   - **Mocked:** the board (card numbers 1 and 2 given as stuck / in use, as `cardsUsing` would); the card-state mapping is covered by `idle-copies.test.ts`.
+   - **Saw:** only the idle copy was emptied; the three others kept their `node_modules`.
+   - **Verdict:** Proven.
+
+6. **Promise:** A prototype copy whose only change is a `node_modules` entry is taken away when due; one with a changed source file stays.
+   - **Did:** Two prototype copies under the project's prototypes folder, one with only packages, one with a changed `app/main.ts`; ran the prototypes' upkeep two days on with a one-day limit. Also a copy of a merged pull request with only packages in it, through the builder's sweep.
+   - **Saw:** `changesIn` false / true; the upkeep took away the first and kept the second ("it has changes not committed"); the sweep took away the merged copy.
+   - **Verdict:** Proven.
+
+### Journeys
+
+1. **A person wants the factory's page to work as before.** Opened Home, then Factory, in the running page. Both load with their cards; the API requests answered 200. The console shows 2 errors (a `<button>` inside a `<button>` in Sprocket's ask bar): in files this branch does not touch, on main too (see Noticed).
+   ![Home](factory/runs/issue-661-home.png)
+   ![Factory](factory/runs/issue-661-factory.png)
+2. **A new card's copy builds from the project's packages.** Promises 1 to 3 above, with a second card changing the lock file (promise 2).
+3. **A copy that was done a day ago gives its room back and takes the next card.** Promises 4 and 5.
+4. **Merged and prototype copies with only packages go.** Promise 6.
+
+Not tried: a whole build line on a real card a day later (the pieces were run for real, the day was moved by the clock); a disk that cannot clone (the fallback is in `install-clone.test.ts`, with a failing clone); `npm ci` against a registry. The 18 tests near the change pass.
+
+### Later
+
+- The upgrade's copy (`kobble-upgrade`) is judged idle by git's log and programs in it, not by an upgrade under way in this process (the builder's own note).
+
+### Noticed
+
+- The dashboard logs a React error on every page: a button inside a button (the Sprocket ask bar's face button inside the bar's button). Not from this card.
