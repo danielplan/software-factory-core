@@ -30,6 +30,7 @@ import {
 } from "./actions.ts";
 import { issuesOf } from "./issue-acts.ts";
 import { answered } from "./proposals.ts";
+import { describeTouched } from "./describe.ts";
 import { dismissedOf, inBatches, keptOf, stillOpen } from "./sorter-helpers.ts";
 import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
 import {
@@ -39,6 +40,7 @@ import {
   type OpenCard,
   type SortGroup,
   type SortInput,
+  type Sorted,
   type Sorting,
 } from "./sort.ts";
 
@@ -47,7 +49,6 @@ const PLANS_AT_ONCE = 3;
 // How many done things Done keeps, the last ones.
 const DONE_KEPT = 30;
 
-type Kind = SortGroup["kind"];
 type Done = Sorting["done"][number];
 
 export type SortingView = {
@@ -137,19 +138,6 @@ export class Sorter {
     const group = this.view().groups.find((one) => one.id === id);
     if (!group) throw new Refused(`There is no thing “${id}”.`);
     return group;
-  }
-
-  // The menu: the thing moves to another kind; Hand off has Bolt plan it
-  // now, unless it goes to an open card.
-  move(id: string, kind: Kind): void {
-    const group = this.thing(id);
-    this.change((groups) =>
-      groups.map((one) =>
-        one.id === id ? { ...group, kind, moved: true } : one,
-      ),
-    );
-    if (kind === "handoff" && group.card === null && group.plan === null)
-      void this.planOne(group);
   }
 
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
@@ -306,7 +294,12 @@ export class Sorter {
       cards: this.options.cards(),
       handled: handledOf(all),
       dismissed: dismissedOf(this.records().sorting()),
-      things: things.map(({ id, title, kind }) => ({ id, title, kind })),
+      things: things.map(({ id, title, type, topic }) => ({
+        id,
+        title,
+        type,
+        topic,
+      })),
     };
   }
 
@@ -331,6 +324,16 @@ export class Sorter {
               this.inputOf(unseen, all, things),
             );
       const planned = mergedOf(things, sorted);
+      await describeTouched(
+        { claude: this.options.claude, project: this.options.project },
+        planned,
+        sorted,
+        (signal) => ({
+          signal,
+          test: signal.step ? this.options.test(signal.step.test) : null,
+        }),
+        all,
+      );
       await inBatches(
         planned.filter(
           (one) =>

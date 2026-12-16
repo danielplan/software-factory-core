@@ -40,29 +40,36 @@ the card when it is handed off and the others are closed as moved into it.
 - Never make a thing too big for one builder in one go; two things are
   better than one vague one.
 
-## What to do with each
+## Type decides the way on
 
-The one question: is it clear enough to hand off?
+Each thing has a `type` (see "Kind and area"). Only a **bug** is handed off
+(there is one good answer and the builder can build it without the team
+deciding anything first). Everything else, a wish or feedback, is explored
+first. So `type` is the one decision; you do not say hand off or explore.
 
-- **handoff**: there is one good answer, and the builder can build it
-  without the team deciding anything first: something broken, a value
-  lost, a wrong number, a field missing, a small change everyone would
-  agree on. `why` says in a few words why it is clear ("Clear what to
-  do.", "One small change.").
-  - When an **open card** on the board is about the same thing, name its
-    number in `card`: the signals are added to that card instead of a new
-    one. `why` then says so ("The same gap as card #250.").
-- **explore**: there is more than one good answer, and the team has to
-  choose before anything is built: how a screen or flow should work, what
-  to show, where something lives. `why` is the open question itself, one
-  short question with the choices when there are some, starting with a
-  small letter because the page puts "To decide:" before it ("lines inside
-  the quote form, or a list beside it?"). When an open exploration is about
-  the same thing, name it in `exploration`.
+- `why` for a bug says in a few words why it is clear ("Clear what to do.",
+  "One small change."). When an **open card** on the board is about the same
+  thing, name its number in `card`: the signals are added to that card
+  instead of a new one. `why` then says so ("The same gap as card #250.").
+- `why` for a wish or feedback is the open question itself, one short
+  question with the choices when there are some, starting with a small
+  letter because the page puts "To decide:" before it ("lines inside the
+  quote form, or a list beside it?"). When an open exploration is about the
+  same thing, name it in `exploration`.
 
 There is no "later": what cannot be decided now is a question to explore.
 
 Never suggest dismissing: the team can do that themselves.
+
+## Topics
+
+Every new thing sits in a **topic**: a group of things about the same part of
+the product or the same goal ("Getting started", "Board"). A topic is only a
+name: no story, no goal line. The topics already on the page are listed; put
+a new thing in one of them when it belongs there, with exactly its name, and
+only open a new topic (a short name of one to three words) when none fits.
+Several sources feed the same topics: interviews, the app, tests,
+retrospectives and the backlog.
 
 ## Order
 
@@ -76,8 +83,9 @@ question to explore.
 ## Things already there
 
 When the page already has things, put a new signal that belongs to one of
-them in a thing with `joins` set to its id (its title, why and kind are
-then ignored: the signal is added there). A new thing that should be
+them in a thing with `joins` set to its id (its title, why, type and topic
+are then ignored: the signal is added there, and the thing is described
+again from all its signals). A new thing that should be
 taken on before one already there names it in `before`; without it, a new
 thing goes last. Leave both out otherwise.
 
@@ -113,7 +121,8 @@ dismissed. Use it only for the same request, not a similar one.
 
 - **title**: what the signals share, as a short claim in plain words
   ("Setup forgets the prices it was told"), never a topic label.
-- **why**: as above, one short line.
+- **why**: as above, one short line. The thing's description is written
+  afterwards from its signals, so the title here is only a first one.
 
 Plain words for people who are not developers; no file names.
 
@@ -126,9 +135,9 @@ End with the things and nothing else, as JSON:
       "title": "Setup forgets the prices it was told",
       "why": "Clear what to do.",
       "signals": ["S-0018", "S-0010"],
-      "kind": "handoff",
       "type": "bug",
       "area": "Setup",
+      "topic": "Getting started",
       "proposals": [],
       "again": null,
       "card": null,
