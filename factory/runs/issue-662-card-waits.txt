@@ -1,0 +1,21 @@
+
+-- 1. too little room, nothing to tidy: 8.8 GB free on the disk
+   the card WAITS (reason disk-full, for every card: true, looks again at 2026-12-16T16:23:43.597Z)
+   why: there is not enough room on the disk (8.8 GB is free)
+   the note on the card:
+   Waiting for room on the disk: 8.8 GB is free, and Kobble needs 10.0 GB to make a copy of the code and install its packages. It tidied the copies nobody uses and there is still too little. The factory carries on with this card by itself once there is room, looking again at about 17:23; what is done so far is kept. Nothing to do; emptying the trash or deleting what you no longer need makes room sooner.
+   
+   <!-- software-factory:until 2026-12-16T16:23:43.597Z -->
+   <!-- software-factory:reason disk-full -->
+   
+   <!-- software-factory:paused -->
+
+-- 2. a 2 GB file deleted: room again: 10.8 GB free on the disk
+   the card is taken: there is room
+
+(an idle build copy with 2 GB of packages was added: 8.8 GB free)
+
+-- 3. too little room, but an idle copy can be emptied first: 8.8 GB free on the disk
+Emptied /Volumes/Kobble662/cardrun/shop-factory-copies/build: no card used it lately, so its installed packages and build went.
+   the card is taken: there is room
+   the copy's packages: emptied; its code: kept

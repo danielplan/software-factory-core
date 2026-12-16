@@ -54,10 +54,13 @@ prototype copies unused for an hour), then looked at again.
   `disk-full` (`builder/disk-pause.ts`). It stays in To do, is not stuck,
   and says on the card, in plain words, how much is free and that it carries
   on by itself; the note is written once, not again each time the factory
-  looks (every ten minutes). Every card waits with it, and the Factory page
-  says "Paused until 17:45: there is not enough room on the disk (2.9 GB is
-  free)". Once there is room it starts by itself. A card already in progress
-  that goes on after a restart waits the same way.
+  looks (every ten minutes). Every card waits with it: the builder's health
+  line (what Sprocket reads) says "Paused until 17:45: there is not enough room
+  on the disk (2.9 GB is free)", and on the Factory page a card in progress
+  shows "Paused: There is not enough room on the disk"; a card in To do shows
+  "Paused, it carries on by itself", the words with how much is free being the
+  note on the card itself. Once there is room it starts by itself. A card
+  already in progress that goes on after a restart waits the same way.
 - **A prototype's copy** (`prototypes/workspace.ts`): not made, and the
   prototype says "The copy of card #7 could not be made: there is not enough
   room on the disk: 2.9 GB is free, and Kobble needs 10.0 GB …"; opening it

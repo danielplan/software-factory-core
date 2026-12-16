@@ -1,0 +1,8 @@
+old copies left: 0 of 6
+the new copy: there with 300 of 300 package files
+git worktree list:
+/Users/planiel/Documents/Workspace/kobble-running-factory-copies/build/factory/scratch/race/alpha                     3aad047 [main]
+/Users/planiel/Documents/Workspace/kobble-running-factory-copies/build/factory/scratch/race/alpha-prototypes/issue-9  3aad047 [new-9]
+
+git fsck: clean
+git status in the new copy: clean
