@@ -259,7 +259,7 @@ export async function ownStepPrompt(
     at: { build: () => Promise<{ path: string }> };
     // What the builder said it did not prove (its "Not proven" list): the
     // feature check settles each one.
-    doubts?: string[];
+    doubts?: () => string[];
   },
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
@@ -278,7 +278,7 @@ export async function ownStepPrompt(
     productsSection(copy, tools.available, started),
   );
   return step.skill === "check-feature"
-    ? beforeAnswer(products, doubtsSection(tools.doubts ?? []))
+    ? beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []))
     : products;
 }
 

@@ -61,19 +61,20 @@ test("a promise is read whole: its words, its verdict over lines that wrap, its 
   const proof = proofFor(copyWith(PROOF), 7);
   assert.ok(proof);
   const [first, second] = proof.promises;
-  assert.equal(first?.verdict, "proven");
-  assert.equal(second?.verdict, "not-proven");
+  assert.ok(first && second);
+  assert.equal(first.verdict, "proven");
+  assert.equal(second.verdict, "not-proven");
   assert.equal(
-    second?.promise,
+    second.promise,
     "The tab follows a real builder through a whole card, step by step, until the pull request opens.",
   );
   assert.equal(
-    second?.why,
+    second.why,
     "the wiring is right, but a real builder was never started here, so the steps were only the stand-in's.",
   );
-  assert.equal(second?.short, "The Live tab with a real builder at work.");
+  assert.equal(second.short, "The Live tab with a real builder at work.");
   assert.equal(
-    second?.tryIt,
+    second.tryIt,
     "Start a card in Build, then open the card's Live tab. Watch the steps change.",
   );
 });

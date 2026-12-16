@@ -49,6 +49,10 @@ export function mergeRoutes(
   };
 }
 
+// The lines of what was not seen, each ended by a full stop, as one text.
+const sentences = (lines: string[]) =>
+  lines.map((line) => line.replace(/[.:;!?]$/, "") + ".").join(" ");
+
 // One card: merged now, or back to To do with the merge ask.
 export async function mergeOne(
   cards: Cards,
@@ -62,7 +66,7 @@ export async function mergeOne(
     const unproven = notProvenIn((await cards.show(number)).comments);
     if (unproven.length > 0)
       throw new Refused(
-        `#${String(number)} has something not seen: ${unproven.map((line) => `${line.replace(/[.:;!?]$/, "")}.`).join(" ")} Look at it yourself, then merge it anyway.`,
+        `#${String(number)} has something not seen: ${sentences(unproven)} Look at it yourself, then merge it anyway.`,
       );
   }
   const pr = await host.find(branchOf(number));

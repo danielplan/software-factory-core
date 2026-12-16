@@ -111,7 +111,8 @@ function outcomeOf(answer: Answer): Outcome {
 }
 
 export class BuildLine {
-  private readonly tools: LineTools;
+  // The check is given what Implement said it did not prove.
+  private readonly tools: LineTools & { doubts: () => string[] };
   private readonly conversation: Conversation = {
     id: randomUUID(),
     resume: false,
@@ -137,7 +138,7 @@ export class BuildLine {
   private readonly openCall: CodeHostCall;
 
   constructor(tools: LineTools) {
-    this.tools = tools;
+    this.tools = { ...tools, doubts: () => doubtsIn(this.description) };
     this.passedBefore = new Set(tools.passedBefore ?? []);
     this.description = tools.description ?? "";
     const calls = {
@@ -186,13 +187,7 @@ export class BuildLine {
       id: randomUUID(),
       resume: false,
     };
-    const doubts = doubtsIn(this.description);
-    const turn = await ownStepTurn(
-      { ...this.tools, doubts },
-      step,
-      input,
-      conversation,
-    );
+    const turn = await ownStepTurn(this.tools, step, input, conversation);
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
     if ("stopped" in turn)
