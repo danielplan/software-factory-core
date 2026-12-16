@@ -19,6 +19,7 @@ import { checkOnce, type Earlier, type Shell } from "./checks.ts";
 import { installProblem } from "./install.ts";
 import { readyCopy } from "./shared-builds.ts";
 import { ownStepTurn } from "./copy-products.ts";
+import { doubtsIn } from "./not-proven.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import type { MergeTools } from "./merge-on-green.ts";
@@ -100,7 +101,8 @@ const passed = (): Outcome => ({ kind: "pass" });
 const OPEN_WITHIN_MS = 4 * 60_000;
 
 export class BuildLine {
-  private readonly tools: LineTools;
+  // The check is given what Implement said it did not prove.
+  private readonly tools: LineTools & { doubts: () => string[] };
   private readonly conversation: Conversation = {
     id: randomUUID(),
     resume: false,
@@ -126,7 +128,7 @@ export class BuildLine {
   private readonly openCall: CodeHostCall;
 
   constructor(tools: LineTools) {
-    this.tools = tools;
+    this.tools = { ...tools, doubts: () => doubtsIn(this.description) };
     this.passedBefore = new Set(tools.passedBefore ?? []);
     this.description = tools.description ?? "";
     const calls = {

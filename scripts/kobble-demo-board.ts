@@ -103,39 +103,90 @@ cards.forEach((card, index) => {
   });
 });
 
-// Two cards in Review, to see what the feature check proved: one with a
-// promise not proven (a yellow mark, Merge asks first), one with every
-// promise proven (the proof list only).
+// Cards in Review, to see what the feature check proved: one with a single
+// promise not seen of ten, one with three of six (long words that wrap),
+// one with every promise proven (the proof list only), and one with no
+// feature check, whose mark is the builder's own list.
 const promise = (
   text: string,
   verdict: "proven" | "not-proven",
   why: string,
+  seen: { short?: string; tryIt?: string } = {},
 ): Proof["promises"][number] => ({
   promise: text,
   verdict,
   why,
+  short: seen.short ?? "",
+  tryIt: seen.tryIt ?? "",
   screenshots: [],
 });
-const reviewed: { title: string; proof: Proof; unproven: string[] }[] = [
+const proven = (text: string) => promise(text, "proven", "seen in the basket.");
+const reviewed: { title: string; proof: Proof | null; builder: string[] }[] = [
   {
     title: "Show the delivery date in the basket",
     proof: {
       promises: [
-        promise(
-          "The basket shows the delivery date next to each product.",
-          "proven",
-          "the date differs for the two shipping options.",
+        ...Array.from({ length: 9 }, (_, at) =>
+          proven(`Delivery promise ${String(at + 1)} shows in the basket.`),
         ),
         promise(
           "Picking another shipping option shows a different date.",
           "not-proven",
-          "the demo page never reads the shipping options, so no other date can show.",
+          "the demo page never reads the shipping options.",
+          {
+            short: "The basket with a real shipping option picked",
+            tryIt:
+              "Open the basket, pick Express under Shipping, and read the date under each product.",
+          },
         ),
       ],
     },
-    unproven: [
-      "Picking another shipping option shows a different date: the demo page never reads the shipping options, so no other date can show.",
-    ],
+    builder: [],
+  },
+  {
+    title: "Let a shopper save a wish list that follows them to another device",
+    proof: {
+      promises: [
+        promise(
+          "A shopper can add a product to their wish list from the product page.",
+          "proven",
+          "seen on the product page.",
+        ),
+        promise(
+          "The wish list is still there after signing in on another device, even when the shopper has been away for a month.",
+          "not-proven",
+          "needs two real devices and a month of waiting, so only the code was read.",
+          {
+            short:
+              "The wish list on a second device a month after it was last changed, with a shopper who signed in on both",
+            tryIt:
+              "Save a product on one phone, sign in on another and open Wish list.",
+          },
+        ),
+        promise(
+          "Removing a product from the wish list on one device removes it on the other.",
+          "not-proven",
+          "the demo has one device only.",
+          { short: "A product removed on one device and gone on the other" },
+        ),
+        promise(
+          "The wish list says how many products it holds.",
+          "proven",
+          "seen: 3 products.",
+        ),
+        promise(
+          "A shopper who is not signed in is asked to sign in first.",
+          "not-proven",
+          "the demo has no sign-in.",
+          {
+            short: "The sign-in a shopper meets when saving a product",
+            tryIt: "Sign out, press the heart on a product.",
+          },
+        ),
+        proven("The wish list fits a phone's width."),
+      ],
+    },
+    builder: [],
   },
   {
     title: "Round prices to the cent",
@@ -148,15 +199,23 @@ const reviewed: { title: string; proof: Proof; unproven: string[] }[] = [
         ),
       ],
     },
-    unproven: [],
+    builder: [],
+  },
+  {
+    title: "Fix the stock count after a return",
+    proof: null,
+    builder: [
+      "The count after a return of two products at once, not tried: only one at a time was.",
+      "The returns page on a phone, not opened in a browser.",
+    ],
   },
 ];
 reviewed.forEach((card, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
   const marks = [
-    ...(card.unproven.length > 0 ? [notProvenMark(card.unproven)] : []),
-    proofMark(card.proof),
+    ...(card.builder.length > 0 ? [notProvenMark(card.builder)] : []),
+    ...(card.proof ? [proofMark(card.proof)] : []),
   ].join("\n");
   store.put("cards", {
     id: String(number),

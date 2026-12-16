@@ -27,6 +27,7 @@ import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
+import { NotSeenList } from "./not-seen";
 import { ProofList } from "./proof-list";
 import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
@@ -94,8 +95,9 @@ export function CardTab({
           )}
         </section>
       )}
-      <PullRequest panel={panel} onMerged={onSent} />
+      <NotSeenList panel={panel} />
       <ProofList panel={panel} />
+      <PullRequest panel={panel} onMerged={onSent} />
       {panel.about && (
         <section className="grid gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>

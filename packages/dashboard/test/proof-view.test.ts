@@ -9,6 +9,8 @@ const one = (verdict: "proven" | "not-proven") => ({
   promise: "A promise",
   verdict,
   why: "",
+  short: "",
+  tryIt: "",
   screenshots: [],
 });
 

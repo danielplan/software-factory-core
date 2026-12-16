@@ -1,7 +1,7 @@
 // The one small chip a board card shows when it is in a special case (the
 // column already names its stage, so a plain card shows none): building (the
 // step it is on, "Refactor 4 min"), a
-// question for the owner, paused, held, stuck, something not proven (Review),
+// question for the owner, paused, held, stuck, something not seen (Review),
 // a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
 // a hand-off that did not finish. Kept apart from the component so it is
 // checked on its own.
@@ -95,14 +95,19 @@ function signParts(
   return { main: words, rest: null };
 }
 
-// Something not proven on a card in Review: yellow, and Merge asks first.
-const notProvenChip = (t: TFunction): Chip =>
-  chip(
-    "not-proven",
-    "amber",
-    t("factory.chip.notProven"),
-    t("factory.card.notProvenWhy"),
-  );
+// Something not seen on a card in Review: yellow, says how much ("1 of 10
+// not seen"), and Merge asks first.
+function notSeenChip(
+  seen: NonNullable<FactoryCard["notSeen"]>,
+  t: TFunction,
+): Chip {
+  const { count, of } = seen;
+  const label =
+    of === null
+      ? t("factory.chip.notSeenAlone", { count })
+      : t("factory.chip.notSeen", { count, of });
+  return chip("not-proven", "amber", label, t("factory.card.notSeenWhy"));
+}
 
 // The card's chip, or none for a plain card. A build sign comes first (what
 // the builder does says the most), then the card's own marks. `stepName` says
@@ -136,7 +141,7 @@ export function chipOf(
     const label = t("factory.chip.building");
     return chip("building", "blue", label, label);
   }
-  if (card.notProven) return notProvenChip(t);
+  if (card.notSeen) return notSeenChip(card.notSeen, t);
   if (card.conflict)
     return chip(
       "clash",

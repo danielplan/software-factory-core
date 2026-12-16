@@ -16,7 +16,7 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
   make it a card; don't fix it on the side.
 - Your turn is the whole job: when it ends, the factory reads your last line,
   and nothing you started keeps running. Run long checks in the foreground
-  and wait for them; never end with "I'll do it when this finishes".
+  and wait for them.
 - The product's full check (`verify` in its `product.json`, with its whole
   browser suite) is the factory's: it runs it after your turn, with an hour
   for it, and sends you what fails. Run the tests near your change and the
@@ -71,10 +71,9 @@ own working copy; it has its own settings files, made from the examples.
 - When the plan lists steps, they are the order to build in, not places to
   stop. Build in small pieces that each keep the product working, and commit
   each piece once its checks pass.
-- Keep building through the steps in one session. A finished step is not a
-  reason to end the session: each new session costs one of the card's few
-  sessions and has to learn the code again. End early only when the session
-  has run long or your context is getting heavy.
+- Keep building through the steps in one session: each new session costs
+  one of the card's few and has to learn the code again. End early only
+  when the session has run long or your context is getting heavy.
 - When you do end before the whole scope is built and nothing is wrong,
   update the run file and end with `STATUS: continue`: the factory starts the
   next session on the same branch, as a fresh conversation that knows only
@@ -99,9 +98,10 @@ own working copy; it has its own settings files, made from the examples.
   could not see on screen that touches a promise of the card (a state, a
   width, data that changes, "not opened in a browser") goes under its own
   heading `### Not proven`, a line each with why; leave the heading out when
-  nothing is. The factory reads it: the card in Review shows it in yellow
-  and Merge asks first. What this last session fixed belongs in the run
-  file, not here. `STATUS: done`.
+  nothing is. The factory hands that list to the feature check, which
+  settles each one; only the check's Proof sets the yellow mark (a card
+  with no feature check shows your list). What this last session fixed
+  belongs in the run file, not here. `STATUS: done`.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.

@@ -47,11 +47,13 @@
     "waitsForKobble": "Waits for the new Kobble",
     "waitsForKobbleWhy": "No new card starts until the new Kobble is running. This one starts right after.",
     "unfinished": "Hand-off not finished",
-    "notProvenWhy": "Something this card promises was not proven on screen: look at the proof list before you merge it.",
     "unfinishedWhy": "The hand-off stopped before this card was ready: hand off again to finish it.",
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
-    "builtHereWhy": "Built on this computer, as {{who}}"
+    "builtHereWhy": "Built on this computer, as {{who}}",
+    "notSeenWhy": "Not everything this card promises was seen working: open the card to see what, and how to try it, before you merge it.",
+    "notSeenMore_one": "and {{count}} more",
+    "notSeenMore_other": "and {{count}} more"
   },
   "chip": {
     "building": "Building",
@@ -59,9 +61,12 @@
     "clash": "Clash",
     "hint": "Hint sent",
     "waiting": "Waiting",
-    "notProven": "Not proven",
     "unfinished": "Not finished",
-    "now": "Now: {{step}}"
+    "now": "Now: {{step}}",
+    "notSeen_one": "{{count}} of {{of}} not seen",
+    "notSeen_other": "{{count}} of {{of}} not seen",
+    "notSeenAlone_one": "{{count}} not seen",
+    "notSeenAlone_other": "{{count}} not seen"
   },
   "types": {
     "label": "Type",
@@ -258,10 +263,12 @@
     "all_other": "It works as intended: all {{count}} promises proven.",
     "some_one": "Not proven: promise {{which}}.",
     "some_other": "Not proven: promises {{which}}.",
-    "ask": "Something is not proven on this card. Merge it anyway?",
+    "ask": "Not everything on this card was seen working. Merge it anyway?",
     "anyway": "Merge anyway",
     "cancel": "Cancel",
-    "lines": "Not proven"
+    "notSeenTitle": "Not seen working",
+    "notSeenIntro": "Try these yourself before you merge.",
+    "tryIt": "Try it"
   },
   "mergeAll": {
     "button": "Merge all",

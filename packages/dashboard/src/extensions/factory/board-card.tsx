@@ -70,11 +70,32 @@ export const Card = memo(function Card({
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
+      {card.notSeen && <NotSeenLine seen={card.notSeen} />}
       {chip?.kind === "building" && <Building now={now ?? ""} />}
       <PullRequest card={card} building={building} />
     </div>
   );
 });
+
+// What was not seen, in one short line under the title: the first one in the
+// product's words and, with more, "and 2 more". The whole sentence wraps; it
+// is never cut.
+function NotSeenLine({
+  seen,
+}: Readonly<{ seen: NonNullable<FactoryCard["notSeen"]> }>) {
+  const t = useTranslation().t;
+  const more = seen.count - 1;
+  return (
+    <span className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
+      <span>{seen.line}</span>
+      {more > 0 && (
+        <span className="font-medium">
+          {t("factory.card.notSeenMore", { count: more })}
+        </span>
+      )}
+    </span>
+  );
+}
 
 // The card's type as a small coloured icon beside its number; its name is
 // the tooltip (and the icon's label), no word on the card.

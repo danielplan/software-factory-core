@@ -1,10 +1,8 @@
-// What a card in Review proves: the one sentence the feature check opened
-// its report with, then each promise of the card with its verdict, why and
-// its screenshots; and, in yellow, what was not proven (the check's and the
-// builder's own doubts). Merge asks first while something is not proven
-// (pull-request.tsx).
+// What a card in Review proves, folded under what was not seen (not-seen.tsx):
+// the one sentence the feature check opened its report with, then each promise
+// of the card with its verdict, why and its screenshots.
 
-import { CircleCheck, CircleQuestionMark } from "lucide-react";
+import { CircleCheck, CircleQuestionMark, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel } from "@/api/schemas/factory";
@@ -15,43 +13,37 @@ import { proofSummary } from "./proof-view";
 export function ProofList({ panel }: Readonly<{ panel: CardPanel }>) {
   const { t, i18n } = useTranslation();
   const summary = proofSummary(panel.proof);
-  if (!summary && panel.notProven.length === 0) return null;
+  if (!summary || !panel.proof) return null;
   return (
-    <section
+    <details
       aria-label={t("factory.proof.title")}
-      className="grid gap-3 rounded-xl border p-4"
+      className="group grid gap-3 rounded-xl border p-4"
     >
-      <h3 className="font-semibold">{t("factory.proof.title")}</h3>
-      {summary && (
-        <p className="text-[13px] font-medium">
-          {summary.notProven.length === 0
-            ? t("factory.proof.all", { count: summary.count })
-            : t("factory.proof.some", {
-                count: summary.notProven.length,
-                which: new Intl.ListFormat(i18n.language, {
-                  type: "conjunction",
-                }).format(summary.notProven.map(String)),
-              })}
-        </p>
-      )}
-      {panel.notProven.length > 0 && (
-        <div className="grid gap-1 rounded-lg border border-warning/40 bg-warning/[0.07] p-3 text-[13px]">
-          <p className="font-medium">{t("factory.proof.lines")}</p>
-          <ul className="list-disc pl-5">
-            {panel.notProven.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {panel.proof && (
-        <ol className="grid gap-3">
-          {panel.proof.promises.map((one, at) => (
-            <PromiseRow key={`${String(at)}-${one.promise}`} one={one} />
-          ))}
-        </ol>
-      )}
-    </section>
+      <summary className="flex cursor-pointer list-none items-start gap-2 font-semibold">
+        <ChevronRight
+          aria-hidden
+          className="mt-0.5 size-4 flex-none transition-transform group-open:rotate-90"
+        />
+        <span className="grid flex-1 gap-0.5">
+          <span>{t("factory.proof.title")}</span>
+          <span className="text-[13px] font-medium text-muted-foreground">
+            {summary.notProven.length === 0
+              ? t("factory.proof.all", { count: summary.count })
+              : t("factory.proof.some", {
+                  count: summary.notProven.length,
+                  which: new Intl.ListFormat(i18n.language, {
+                    type: "conjunction",
+                  }).format(summary.notProven.map(String)),
+                })}
+          </span>
+        </span>
+      </summary>
+      <ol className="mt-3 grid gap-3">
+        {panel.proof.promises.map((one, at) => (
+          <PromiseRow key={`${String(at)}-${one.promise}`} one={one} />
+        ))}
+      </ol>
+    </details>
   );
 }
 

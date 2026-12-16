@@ -4,18 +4,12 @@
 // the builder's pull request description (a "Not proven" section for what it
 // did not test and that touches a promise). The lines ride on the card's
 // review-ready note (protocol.ts), so Review shows them and Merge asks first.
+// With the check's Proof, only it decides the mark (the builder's doubts are
+// given to the check to settle, in its prompt); a card with no feature check
+// keeps the builder's list. The note is read back in not-seen.ts.
 
-import type { Card } from "../../../cards/cards.ts";
-import type { Message } from "../../../code-host.ts";
-import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
-import {
-  notProvenOf,
-  proofOfNote,
-  readNote,
-  type Proof,
-  type ProofPromise,
-} from "./protocol.ts";
+import type { Proof, ProofPromise } from "./protocol.ts";
 import { runTexts, sectionAfter } from "./run-sections.ts";
 import type { Outcome } from "./walk.ts";
 
@@ -25,7 +19,6 @@ const PROOF = /^#{2,4}\s+Proof\s*$/im;
 const NOTHING = /^(?:none|nothing|n\/a)\.?$/i;
 const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
 const PROMISE = /\*\*Promise:?\*?\*?:?\s*/i;
-const MOCKED = /\*\*Mocked:?\*?\*?:?\s*/i;
 const VERDICT = /\*\*Verdict:?\*?\*?/i;
 const WAIVED = /^#{2,4}\s+Proof waived by the owner\s*$/im;
 // An item of a numbered list at the start of a line, and a bullet under it.
@@ -34,6 +27,8 @@ const SUB_BULLET = /^\s*[-*]\s/;
 const PICTURE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 
 export const NO_WORDS = "It does not say what was not proven.";
+// How the line for a promise the owner said needs no proof begins.
+export const OWNER_WAIVED = "The owner said no proof is needed";
 
 // The lines a section holds: each item of a list, else the paragraph as one
 // line; "None." and the like hold nothing.
@@ -79,33 +74,57 @@ function promiseText(lines: string[]): string {
     .trim();
 }
 
+// The label that opens a bullet ("- **Verdict:** …"), as its first words.
+const labelAt = (label: string) =>
+  new RegExp(`^\\s*(?:[-*]\\s+)?\\*\\*${label}:?\\*?\\*?`, "i");
+const labelIn = (label: string) =>
+  new RegExp(`^.*?\\*\\*${label}:?\\*?\\*?:?\\s*`, "i");
+
+// The whole text of a bullet that opens with a label: its first line and
+// every line that goes on under it (indented, or wrapped without an indent)
+// up to a blank line, the next bullet or the next item. null without it. A
+// line that only quotes the label in its words is not the bullet.
+function bulletText(lines: string[], label: string): string | null {
+  const own = lines.findIndex((line) => labelAt(label).test(line));
+  const at =
+    own === -1
+      ? lines.findIndex((line) =>
+          new RegExp(`\\*\\*${label}:?\\*?\\*?`, "i").test(line),
+        )
+      : own;
+  if (at === -1) return null;
+  const first = (lines[at] ?? "").replace(labelIn(label), "");
+  const after = lines.slice(at + 1);
+  const stop = after.findIndex(
+    (line) =>
+      line.trim() === "" || SUB_BULLET.test(line) || NUMBERED.test(line),
+  );
+  const wrapped = stop === -1 ? after : after.slice(0, stop);
+  return [first, ...wrapped]
+    .map((line) => line.trim())
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const plain = (text: string | null) => (text ?? "").replace(/[*_]/g, "").trim();
+
 // One block of the proof list: the text from a "Promise" line (or a numbered
-// item) to the next.
+// item) to the next. Every part is read whole, however many lines it wraps
+// over.
 function promiseOf(
   block: string,
   link: (file: string) => string,
 ): ProofPromise {
   const lines = block.split("\n");
-  const at = lines.findIndex((line) => VERDICT.test(line));
-  // A verdict that wraps goes on in the indented lines under it.
-  const follows = lines
-    .slice(at + 1)
-    .findIndex((line) => !/^\s+\S/.test(line) || SUB_BULLET.test(line));
-  const stop = follows === -1 ? lines.length : at + 1 + follows;
-  const verdictLine =
-    at === -1 ? "" : lines.slice(at, stop).join(" ").replace(/\s+/g, " ");
-  const said = verdictLine
-    .replace(/^.*?\*\*Verdict:?\*?\*?:?\s*/i, "")
-    .replace(/[*_]/g, "")
-    .trim();
+  const said = plain(bulletText(lines, "Verdict"));
   const proven = /^proven\b/i.test(said);
   const verdictWhy = said
     .replace(/^(?:not proven|proven)\b[\s:.,—–-]*/i, "")
     .trim();
   // What the check made up around the change, named beside the verdict.
-  const mockLine = lines.find((line) => MOCKED.test(line));
-  const mock = mockLine?.replace(/^.*?\*\*Mocked:?\*?\*?:?\s*/i, "").trim();
-  const why = mock ? `${verdictWhy} Mocked: ${mock.trim()}`.trim() : verdictWhy;
+  const mock = bulletText(lines, "Mocked");
+  const why = mock ? `${verdictWhy} Mocked: ${mock}`.trim() : verdictWhy;
   const screenshots = [...block.matchAll(PICTURE)].flatMap((found) => {
     const [, name = "", file] = found;
     if (file === undefined) return [];
@@ -115,6 +134,8 @@ function promiseOf(
     promise: promiseText(lines),
     verdict: proven ? "proven" : "not-proven",
     why,
+    short: plain(bulletText(lines, "Look at")),
+    tryIt: plain(bulletText(lines, "Try it")),
     screenshots,
   };
 }
@@ -186,40 +207,39 @@ export function waivedOf(copy: string, card: number): string | null {
   return null;
 }
 
-// The promises of a proof list whose verdict is not "Proven", a line each
-// (the promise, and why when it says).
+// What a not-proven promise is about: its short words, else the promise,
+// without a closing mark ("Picks twice." and "why" read "Picks twice: why").
+export function whatOf(one: ProofPromise): string {
+  return (one.short || one.promise).trim().replace(/[.:;!?]$/, "");
+}
+
+// The same with why, when it says, as one line.
+function promiseLine(one: ProofPromise): string {
+  return one.why ? `${whatOf(one)}: ${one.why}` : whatOf(one);
+}
+
+// The promises of a proof list whose verdict is not "Proven", a line each.
 export function notProvenInProof(proof: Proof | null): string[] {
   return (proof?.promises ?? [])
     .filter((one) => one.verdict === "not-proven")
-    .map((one) => {
-      // "Picks twice." and "why" read "Picks twice: why", not "twice.: why".
-      const promise = one.promise.trim().replace(/[.:;!?]$/, "");
-      return one.why ? `${promise}: ${one.why}` : one.promise;
-    });
+    .map(promiseLine);
 }
 
-// What was not proven, in one line each: the promises whose verdict says so,
-// then what the check's Result lists under "Not proven" or "Not checked" and
-// the builder's description under "Not proven", without repeats.
-export function notProvenFor(
-  copy: string,
-  card: number,
-  description: string,
-  proof: Proof | null = proofFor(copy, card),
-): string[] {
+const waivedLine = (waived: string) =>
+  `${OWNER_WAIVED}: ${waived.replace(/\s+/g, " ")}`;
+
+// What the check's own Result says was not proven, a line each: the promises
+// whose verdict says so, the owner's word, and what its Result lists under
+// "Not proven" or "Not checked" (what #571's report hid its main promise
+// under), without repeats.
+function checkLines(copy: string, card: number, proof: Proof | null): string[] {
   const lines = notProvenInProof(proof);
   const waived = waivedOf(copy, card);
   // The promises left not proven say it themselves; without one, it is
   // said once for the card.
-  if (waived !== null && lines.length === 0)
-    lines.push(
-      `The owner said no proof is needed: ${waived.replace(/\s+/g, " ")}`,
-    );
+  if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
   const runs = runTexts(copy, card);
-  for (const text of [...runs, description])
-    lines.push(...(sectionLines(text) ?? []));
-  // What the check's Result lists as not checked is read the same way: it is
-  // what #571's report hid its main promise under.
+  for (const text of runs) lines.push(...(sectionLines(text) ?? []));
   for (const text of runs) {
     const section = sectionAfter(text, NOT_CHECKED);
     if (section !== null) lines.push(...linesOfSection(section));
@@ -227,55 +247,31 @@ export function notProvenFor(
   return [...new Set(lines)];
 }
 
-// The last review-ready note's own marks: what it says was not proven, and
-// the proof list it carries.
-function lastReviewReady(
-  thread: readonly Pick<Message, "body">[],
-): Pick<Message, "body"> | undefined {
-  return thread.findLast((m) => readNote(m.body) === "review-ready");
+// What the builder wrote under "Not proven" in the pull request's
+// description: its doubts, which the check settles (checks' prompt).
+export function doubtsIn(description: string): string[] {
+  const lines = sectionLines(description) ?? [];
+  return lines.filter((line) => line !== NO_WORDS);
 }
 
-export function notProvenIn(
-  thread: readonly Pick<Message, "body">[],
+// What was not proven, in one line each. With the check's Proof it alone
+// decides: its not-proven promises (and the owner's word), never the
+// builder's doubts, which the check proved or listed as not proven. A card
+// with no feature check keeps the builder's list.
+export function notProvenFor(
+  copy: string,
+  card: number,
+  description: string,
+  proof: Proof | null = proofFor(copy, card),
 ): string[] {
-  const found = lastReviewReady(thread);
-  return found ? notProvenOf(found.body) : [];
-}
-
-export function proofIn(
-  thread: readonly Pick<Message, "body">[],
-): Proof | null {
-  const found = lastReviewReady(thread);
-  return found ? proofOfNote(found.body) : null;
-}
-
-// The numbers of the cards in Review whose last note says something was not
-// proven.
-export function unprovenCards(
-  board: readonly {
-    number: number;
-    stage: string | null;
-    thread: readonly Pick<Message, "body">[];
-  }[],
-): Set<number> {
-  return new Set(
-    board
-      .filter(
-        (card) =>
-          card.stage === "review" && notProvenIn(card.thread).length > 0,
-      )
-      .map((card) => card.number),
-  );
-}
-
-// The same for the listed cards, reading only those in Review: while the
-// builder is off the board is not worked, but Review still shows the mark.
-export async function unprovenIn(
-  listed: Card[],
-  read: (cards: Card[]) => Promise<BoardCard[]>,
-): Promise<Set<number>> {
-  const review = listed.filter((card) => card.stage === "review");
-  return unprovenCards(await read(review));
+  if (proof !== null) {
+    const lines = notProvenInProof(proof);
+    const waived = waivedOf(copy, card);
+    if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
+    return [...new Set(lines)];
+  }
+  const lines = checkLines(copy, card, proof);
+  return [...new Set([...lines, ...(sectionLines(description) ?? [])])];
 }
 
 // A feature check ends "done" only when every promise of the card was
@@ -302,7 +298,7 @@ export function provenOrStop(copy: string, card: number): Outcome | null {
     );
   }
   if (waived || limitedCheckOf(copy, card) !== null) return null;
-  const lines = notProvenFor(copy, card, "", proof);
+  const lines = checkLines(copy, card, proof);
   if (lines.length === 0) return null;
   const what = lines.length === 1 ? "something" : "things";
   const list = lines.map((line) => `- ${line}`).join("\n");
