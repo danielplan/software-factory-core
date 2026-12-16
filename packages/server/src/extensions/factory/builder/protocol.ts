@@ -84,13 +84,15 @@ export function readNote(body: string): Note | null {
 const UNTIL = /<!-- software-factory:until (\S+) -->/;
 const REASON = /<!-- software-factory:reason (\S+) -->/;
 
-// Why a card pauses: Claude's usage limit and GitHub's hourly limit stop
-// every card, GitHub too slow to answer only its own.
+// Why a card pauses: Claude's usage limit, GitHub's hourly limit and a
+// full disk stop every card, GitHub too slow to answer only its own.
 export const PAUSE_REASONS = [
   "usage-limit",
   "github-slow",
   "github-limit",
   "claude-unreachable",
+  // Too little room on the disk to make a copy or install packages.
+  "disk-full",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 

@@ -6,7 +6,8 @@ import { test } from "node:test";
 
 import type { KobbleStore } from "@software-factory/core";
 
-import { versionCopy, versionWorkspace } from "../src/prototypes/copies.ts";
+import { versionCopy } from "../src/prototypes/copies.ts";
+import { versionWorkspace } from "../src/prototypes/workspace.ts";
 import type { PrototypeMode, VersionRun } from "../src/prototypes/mode.ts";
 import {
   MainCatchUp,

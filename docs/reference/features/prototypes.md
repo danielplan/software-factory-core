@@ -164,22 +164,20 @@ There is no button.
 - **Copies nobody needs any more are taken away**
   ([decision 0054](../../decisions/0054-unused-prototype-copies-are-taken-away.md),
   `packages/server/src/prototypes/upkeep.ts`). Each copy is a gigabyte or
-  more with its installed packages. The factory looks when it starts and
+  more. The factory looks when it starts and
   before a prototype is made or opened, at most once an hour (every five
-  minutes while the disk has less than 10 GB free). A handed-off or
+  minutes while the disk has less than 10 GB free); so does the hub ([room on the disk](disk-room.md)). A handed-off or
   dropped exploration's copies all go, as Hand off and Drop take them. Any
   other copy (an open exploration's, or a card's from
   `software-factory prototype #7`) goes once nobody used it for a while
   (Settings › Prototypes, "Take away an unused prototype's copy after", 14
   days; 0 keeps them), or after an hour unused while the disk is nearly
   full. A copy goes only with no changes in it (no new files either, but
-  `node_modules`), no
-  program running in it, the factory not making or running it, and not
-  locked; its branch stays, so opening it again makes the copy again
-  (with a fresh install), and its other files beside it stay but
-  `<copy>.used`. A card's copy also goes with the builder's sweep once its
-  pull request is merged. Each copy taken away, and what was freed, is
-  logged.
+  `node_modules`), no program running in it, the factory not making or
+  running it, and not locked; its branch stays, so opening it again makes
+  the copy again, and its other files beside it stay but `<copy>.used`. A
+  card's copy also goes with the builder's sweep once its pull request is
+  merged. Each copy taken away, and what was freed, is logged.
 - **A start that fails says why.** The last 40 lines its start command
   printed are kept with the run, and the first line that says what went
   wrong (an error with its name, such as `PluginError: Failed to resolve

@@ -60,6 +60,7 @@ test("a pause says its reason and when it carries on by itself", () => {
     ["github-slow", "GitHub didn't answer in time"],
     ["github-limit", "GitHub's hourly limit is used up"],
     ["claude-unreachable", "Claude could not be reached"],
+    ["disk-full", "There is not enough room on the disk"],
   ];
   for (const [reason, words] of reasons) {
     const said = signWords(sign({ state: "paused", until, reason }), en, time);
@@ -90,6 +91,7 @@ test("every pause reason has words in every language", () => {
       "github-slow",
       "github-limit",
       "claude-unreachable",
+      "disk-full",
     ] as const) {
       const said = signWords(
         sign({ state: "paused", until: "2026-12-12T17:45:00Z", reason }),

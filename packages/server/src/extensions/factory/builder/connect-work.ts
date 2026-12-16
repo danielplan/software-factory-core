@@ -38,7 +38,7 @@ import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
-import { tidyingFor } from "./tidy-copies.ts";
+import { roomFor, tidyingFor } from "./tidy-copies.ts";
 import {
   type CodeHost,
   codeHostFor,
@@ -137,8 +137,12 @@ export function workFor(settings: WorkSettings):
   const copyOf = copyMaker(project, copies, codeHost);
   // The factory's name: two factories on one board never build one card.
   const builder = builderIdIn(copies);
-  const jobs = new Jobs({
+  const room = roomFor(settings, copies, found.cards, codeHost, {
+    working: () => jobs.working(),
+  });
+  const jobs: Jobs = new Jobs({
     builder,
+    room: () => room(),
     cards: found.cards,
     codeHost,
     claude,

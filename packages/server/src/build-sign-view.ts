@@ -15,6 +15,7 @@ export type BuildSign = {
     | "github-slow"
     | "github-limit"
     | "claude-unreachable"
+    | "disk-full"
     | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).

@@ -28,13 +28,8 @@ import {
 import { Refused } from "../refused.ts";
 import { namedSituation, pickedSituation } from "./own-situations.ts";
 import type { VersionRun } from "./version-run.ts";
-import {
-  companyOf,
-  phoneUrlIn,
-  type PrototypeCopy,
-  urlIn,
-  versionWorkspace,
-} from "./copies.ts";
+import { companyOf, phoneUrlIn, type PrototypeCopy, urlIn } from "./copies.ts";
+import { versionWorkspace } from "./workspace.ts";
 
 export type { VersionRun } from "./version-run.ts";
 

@@ -5,7 +5,8 @@
 
 import type { Exploration, KobbleStore } from "@software-factory/core";
 
-import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
+import { versionCopy } from "../../prototypes/copies.ts";
+import { versionWorkspace } from "../../prototypes/workspace.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { runsAt } from "./looks.ts";
 import { changeOf, keysWithChanges } from "./keeping.ts";

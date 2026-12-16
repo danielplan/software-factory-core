@@ -11,11 +11,8 @@
 
 import type { Claude, Exploration, KobbleStore } from "@software-factory/core";
 
-import {
-  removeIdeaCopies,
-  versionCopy,
-  versionWorkspace,
-} from "../../prototypes/copies.ts";
+import { removeIdeaCopies, versionCopy } from "../../prototypes/copies.ts";
+import { versionWorkspace } from "../../prototypes/workspace.ts";
 import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";

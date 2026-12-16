@@ -129,6 +129,8 @@ export class Paused extends Error {
   readonly onlyThisCard: boolean;
   readonly why: string;
   readonly reason: PauseReason;
+  // The card already says this wait: nothing new is written on it.
+  quiet = false;
   constructor(
     until: Date,
     text: string = pausedText(until),

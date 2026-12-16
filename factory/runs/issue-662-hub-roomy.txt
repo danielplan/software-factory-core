@@ -1,0 +1,24 @@
+
+== before the hub starts (free on this disk: 41.0 GB)
+  alpha prototype issue-1 (unused): kept (packages there)
+  alpha build copy (idle, has packages): kept (packages there)
+  beta prototype issue-1 (unused, UNSAVED FILE): kept (packages there)
+  beta prototype issue-2 (used just now): kept (packages there)
+  gamma prototype issue-1 (unused; gamma's factory runs in this hub and tidies for itself): kept (packages there)
+  epsilon prototype issue-1 (unused, its own factory running): kept (packages there)
+  delta prototype issue-1 (unused, noted only): kept (packages there)
+  beta's unsaved file: still there
+
+The hub started at http://localhost:59654
+
+== after the hub's first look (free on this disk: 41.0 GB)
+  alpha prototype issue-1 (unused): GONE
+  alpha build copy (idle, has packages): kept, packages emptied
+  beta prototype issue-1 (unused, UNSAVED FILE): kept (packages there)
+  beta prototype issue-2 (used just now): kept (packages there)
+  gamma prototype issue-1 (unused; gamma's factory runs in this hub and tidies for itself): GONE
+  epsilon prototype issue-1 (unused, its own factory running): kept (packages there)
+  delta prototype issue-1 (unused, noted only): GONE
+  beta's unsaved file: still there
+gamma's factory running file: true
+factories.json: { "folders": [ "/Users/planiel/Documents/Workspace/kobble-running-factory-copies/build/factory/scratch/roomy/delta", "/Users/planiel/Documents/Workspace/kobble-running-factory-copies/build/factory/scratch/roomy/gamma" ] } 

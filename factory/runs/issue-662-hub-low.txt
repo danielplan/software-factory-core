@@ -1,0 +1,34 @@
+
+== before the hub starts (free on this disk: 8.8 GB)
+  alpha prototype issue-1 (unused): kept (packages there)
+  alpha build copy (idle, has packages): kept (packages there)
+  beta prototype issue-1 (unused, UNSAVED FILE): kept (packages there)
+  beta prototype issue-2 (used just now): kept (packages there)
+  gamma prototype issue-1 (unused; gamma's factory runs in this hub and tidies for itself): kept (packages there)
+  epsilon prototype issue-1 (unused, its own factory running): kept (packages there)
+  delta prototype issue-1 (unused, noted only): kept (packages there)
+  beta's unsaved file: still there
+/Volumes/Kobble662/hubrun/alpha                       f61ef25 [main]
+/Volumes/Kobble662/hubrun/alpha-factory-copies/build  f61ef25 [factory/issue-9]
+/Volumes/Kobble662/hubrun/alpha-prototypes/issue-1    f61ef25 [p-a1]
+
+The hub started at http://localhost:59808
+Took away the copy /Volumes/Kobble662/hubrun/gamma-prototypes/issue-1.
+Prototype copies taken away: 1, about 0.0 GB freed (the disk was nearly full).
+Took away the copy /Volumes/Kobble662/hubrun/alpha-prototypes/issue-1.
+Prototype copies taken away: 1, about 0.0 GB freed (the disk was nearly full).
+Emptied /Volumes/Kobble662/hubrun/alpha-factory-copies/build: no card used it lately, so its installed packages and build went.
+Took away the copy /Volumes/Kobble662/hubrun/delta-prototypes/issue-1.
+Prototype copies taken away: 1, about 0.0 GB freed (the disk was nearly full).
+
+== after the hub's first look (free on this disk: 8.8 GB)
+  alpha prototype issue-1 (unused): GONE
+  alpha build copy (idle, has packages): kept, packages emptied
+  beta prototype issue-1 (unused, UNSAVED FILE): kept (packages there)
+  beta prototype issue-2 (used just now): kept (packages there)
+  gamma prototype issue-1 (unused; gamma's factory runs in this hub and tidies for itself): GONE
+  epsilon prototype issue-1 (unused, its own factory running): kept (packages there)
+  delta prototype issue-1 (unused, noted only): GONE
+  beta's unsaved file: still there
+gamma's factory running file: true
+factories.json: { "folders": [ "/Volumes/Kobble662/hubrun/delta", "/Volumes/Kobble662/hubrun/gamma" ] } 

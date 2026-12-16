@@ -8,7 +8,8 @@ import { existsSync } from "node:fs";
 
 import type { Board, KobbleStore, Workspace } from "@software-factory/core";
 
-import { versionCopy, versionWorkspace } from "../../prototypes/copies.ts";
+import { versionCopy } from "../../prototypes/copies.ts";
+import { versionWorkspace } from "../../prototypes/workspace.ts";
 import { Refused } from "../../refused.ts";
 import { commitWords } from "./making-words.ts";
 import type { Made } from "./versions.ts";

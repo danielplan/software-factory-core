@@ -12,7 +12,7 @@ import {
   makerModel,
 } from "@software-factory/core";
 
-import { versionWorkspace } from "../../prototypes/copies.ts";
+import { versionWorkspace } from "../../prototypes/workspace.ts";
 import type { PrototypeMode, VersionRun } from "../../prototypes/mode.ts";
 import { START_WITHIN_MS } from "./looks.ts";
 import { startAsker } from "./start-asker.ts";
