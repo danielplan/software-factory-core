@@ -72,3 +72,18 @@ one "State" row with the six moments and no sample data.
   pick only changes the frame's address), not timed.
 - Screenshots of every state of a real prototype: not made, for the same
   reason.
+
+## Refactor review
+
+Reviewed the diff against its callers: the frame (`prototype-node.tsx`) reads
+one list of entries and one `openedAt`; `shownUrl` is the only place the
+address is built; `withMoments` is the only writer of moments; history and
+`asAt` carry them with `states`. One change: a data entry carries its
+situation key (`situation`) instead of the frame cutting it out of the entry's
+`data:` key. Behaviour is the same; the row's tests, type check and lint pass.
+
+Later (not this card):
+- `situations.reads` and the server's note of a world read are no longer used
+  by the frame to offer anything; they can go in their own change.
+- The address rule (`/^[/#?][^\s]*$/`) is written in `prototype-fields.ts`
+  and `moments.ts`; the core could export it if a third place needs it.

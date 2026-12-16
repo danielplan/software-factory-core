@@ -16,7 +16,13 @@ export type Entry =
   | { kind: "moment"; key: string; name: string; address: string }
   | { kind: "state"; key: string; name: string; state: string }
   | { kind: "usual"; key: string; name: string }
-  | { kind: "data"; key: string; name: string; about: string };
+  | {
+      kind: "data";
+      key: string;
+      name: string;
+      about: string;
+      situation: string;
+    };
 
 export type Moment = { name: string; opens: string };
 
@@ -76,6 +82,7 @@ export function stateEntries(
       key: `data:${key}`,
       name,
       about,
+      situation: key,
     }),
   );
   if (asked.length > 0) return [...asked, ...data];

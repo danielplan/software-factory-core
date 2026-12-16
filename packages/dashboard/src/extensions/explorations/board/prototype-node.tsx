@@ -119,7 +119,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           if (one.kind === "data")
             void act("situation", {
               key: thing.key,
-              situation: one.key.slice("data:".length),
+              situation: one.situation,
             });
         }}
       />
