@@ -173,7 +173,8 @@
     "byHand": "Worked on by hand",
     "nothingToChange": "Nothing to change: done already",
     "other": "Update",
-    "held": "Paused"
+    "held": "Paused",
+    "tried": "You tried it: it works"
   },
   "flow": {
     "open": "How it builds",
@@ -345,5 +346,29 @@
       "fix-checks": "Fixes what the checks found red, at its cause.",
       "pull-request": "Opens the pull request and moves the card to Review."
     }
+  },
+  "answer": {
+    "title": "What to do next",
+    "ready": "Ready to merge",
+    "safe": "Safe to merge, look at one thing after",
+    "try-first": "Try this first",
+    "check-again": "Check it again",
+    "broken": "Something is broken",
+    "chip": {
+      "ready": "Ready to merge",
+      "safe": "Safe to merge",
+      "try-first": "Try this first",
+      "check-again": "Check again",
+      "broken": "Broken"
+    },
+    "tried": "I tried it, it works",
+    "checkAgain": "Check again",
+    "sendBack": "Send back to the builder",
+    "addLabel": "Add a sentence for the builder",
+    "addPlaceholder": "Add a sentence for the builder (optional)",
+    "sayReady_one": "Its one point was seen working.",
+    "sayReady_other": "All {{count}} points were seen working.",
+    "sayTried": "You tried it and it works.",
+    "sayNotSeen": "Not seen working: {{what}}."
   }
 }

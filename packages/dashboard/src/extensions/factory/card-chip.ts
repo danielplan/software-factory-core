@@ -10,6 +10,7 @@ import type { TFunction } from "i18next";
 
 import type { BuildSign } from "../../api/schemas/build-sign.ts";
 import type { FactoryCard } from "../../api/schemas/factory.ts";
+import { LOOKS, sentenceOf } from "./answer-look.ts";
 import { signWords, type Tint } from "./sign-look.ts";
 
 export type ChipKind =
@@ -21,6 +22,11 @@ export type ChipKind =
   | "no-sign"
   | "clash"
   | "not-proven"
+  | "ready"
+  | "safe"
+  | "try-first"
+  | "check-again"
+  | "broken"
   | "hint"
   | "waiting"
   | "unfinished";
@@ -109,6 +115,30 @@ function notSeenChip(
   return chip("not-proven", "amber", label, t("factory.card.notSeenWhy"));
 }
 
+// A card in Review with an answer: the answer in a few words, in its colour,
+// and its sentence for the hover (the opened card says it whole).
+function answerChip(
+  seen: NonNullable<FactoryCard["notSeen"]>,
+  answer: NonNullable<NonNullable<FactoryCard["notSeen"]>["answer"]>,
+  t: TFunction,
+): Chip {
+  const sentence = sentenceOf(answer, seen.line ? [seen.line] : [], seen.of, t);
+  return chip(
+    answer.kind,
+    LOOKS[answer.kind].tint,
+    t(`factory.answer.chip.${answer.kind}`),
+    sentence || t(`factory.answer.${answer.kind}`),
+  );
+}
+
+// The chip of a card in Review: its answer, else how much was not seen.
+function reviewChip(
+  seen: NonNullable<FactoryCard["notSeen"]>,
+  t: TFunction,
+): Chip {
+  return seen.answer ? answerChip(seen, seen.answer, t) : notSeenChip(seen, t);
+}
+
 // The card's chip, or none for a plain card. A build sign comes first (what
 // the builder does says the most), then the card's own marks. `stepName` says
 // a step's name in the language shown (step-names.ts).
@@ -141,7 +171,7 @@ export function chipOf(
     const label = t("factory.chip.building");
     return chip("building", "blue", label, label);
   }
-  if (card.notSeen) return notSeenChip(card.notSeen, t);
+  if (card.notSeen) return reviewChip(card.notSeen, t);
   if (card.conflict)
     return chip(
       "clash",

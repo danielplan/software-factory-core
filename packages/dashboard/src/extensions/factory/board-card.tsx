@@ -70,7 +70,9 @@ export const Card = memo(function Card({
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
-      {card.notSeen && <NotSeenLine seen={card.notSeen} />}
+      {card.notSeen && card.notSeen.count > 0 && (
+        <NotSeenLine seen={card.notSeen} />
+      )}
       {chip?.kind === "building" && <Building now={now ?? ""} />}
       <PullRequest card={card} building={building} />
     </div>

@@ -19,10 +19,12 @@ import { KobbleStore } from "@software-factory/core";
 
 import { withBuilder } from "../packages/server/src/extensions/factory/builder/claim.ts";
 import {
+  answerMark,
   markComment,
   notProvenMark,
   type Proof,
   proofMark,
+  type ReviewAnswer,
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
@@ -106,7 +108,10 @@ cards.forEach((card, index) => {
 // Cards in Review, to see what the feature check proved: one with a single
 // promise not seen of ten, one with three of six (long words that wrap),
 // one with every promise proven (the proof list only), and one with no
-// feature check, whose mark is the builder's own list.
+// feature check, whose mark is the builder's own list. Cards from before the
+// answers have none written, so theirs is worked out from the proof; the
+// last three carry the check's own answer (safe to merge, check it again,
+// something is broken).
 const promise = (
   text: string,
   verdict: "proven" | "not-proven",
@@ -121,7 +126,12 @@ const promise = (
   screenshots: [],
 });
 const proven = (text: string) => promise(text, "proven", "seen in the basket.");
-const reviewed: { title: string; proof: Proof | null; builder: string[] }[] = [
+const reviewed: {
+  title: string;
+  proof: Proof | null;
+  builder: string[];
+  answer?: ReviewAnswer;
+}[] = [
   {
     title: "Show the delivery date in the basket",
     proof: {
@@ -209,6 +219,79 @@ const reviewed: { title: string; proof: Proof | null; builder: string[] }[] = [
       "The returns page on a phone, not opened in a browser.",
     ],
   },
+  {
+    title: "Show the shop's picture on a shared link",
+    proof: {
+      promises: [
+        proven("The shop page names its picture."),
+        promise(
+          "The picture shows on the page a shared link opens.",
+          "not-proven",
+          "no link was shared for real here.",
+          {
+            short: "The picture on a shared link's page",
+            tryIt: "Share the shop's link in a chat and look at its preview.",
+          },
+        ),
+      ],
+    },
+    builder: [],
+    answer: {
+      kind: "safe",
+      say: "Nobody has seen the picture on a shared link yet. If it fails, the picture is missing there and nothing else breaks. Look at it after your next share.",
+      tryReal: "",
+      tried: false,
+    },
+  },
+  {
+    title: "Stop orders that look like a mistake",
+    proof: {
+      promises: [
+        proven("An order of one product goes through."),
+        promise(
+          "A good order is never stopped, and a doubled one is.",
+          "not-proven",
+          "only prepared answers were used, though the demo can run a real builder.",
+          {
+            short: "Orders stopped by a real check",
+            tryIt: "Place an order, then the same order again at once.",
+          },
+        ),
+      ],
+    },
+    builder: [],
+    answer: {
+      kind: "check-again",
+      say: "It was never tried with a real check. If it is wrong, good orders could be stopped by mistake.",
+      tryReal:
+        "Place a good order and a doubled one with the real check, and look at which are stopped.",
+      tried: false,
+    },
+  },
+  {
+    title: "Keep a basket after signing out",
+    proof: {
+      promises: [
+        proven("A basket is still there after signing in again."),
+        promise(
+          "A second basket on another device is not lost.",
+          "not-proven",
+          "the second basket is emptied.",
+          {
+            short: "A basket on a second device",
+            tryIt: "Fill a basket on two devices, sign in on both.",
+          },
+        ),
+      ],
+    },
+    builder: [],
+    answer: {
+      kind: "broken",
+      say: "A shopper's second basket is emptied when they sign in. If it is merged anyway, shoppers lose what they put aside.",
+      tryReal: "",
+      tried: false,
+    },
+  },
 ];
 reviewed.forEach((card, index) => {
   // Numbers of their own, so the example's own cards stay.
@@ -216,6 +299,7 @@ reviewed.forEach((card, index) => {
   const marks = [
     ...(card.builder.length > 0 ? [notProvenMark(card.builder)] : []),
     ...(card.proof ? [proofMark(card.proof)] : []),
+    ...(card.answer ? [answerMark(card.answer)] : []),
   ].join("\n");
   store.put("cards", {
     id: String(number),

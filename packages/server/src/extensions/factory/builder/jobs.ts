@@ -24,7 +24,7 @@ import { giveUpText, HAND_BACK } from "./give-up.ts";
 import { whyFailed } from "./why-failed.ts";
 import { changedFiles } from "./checks.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
-import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
+import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
@@ -225,7 +225,9 @@ export class Jobs {
           record?.end(...recordedOf(outcome));
           return outcome;
         },
-        earlier.stoppedAt,
+        // Asked to check again: the agent's steps before the feature check
+        // did their work already.
+        askedToCheckAgain(card) ? "check-feature" : earlier.stoppedAt,
       );
     } catch (caught) {
       const error = pauseOf(caught, this.now());

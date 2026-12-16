@@ -87,6 +87,7 @@ type NoteKey =
   | "didItWork"
   | "byHand"
   | "nothingToChange"
+  | "tried"
   | "held"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
@@ -106,6 +107,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   "did-it-work": "didItWork",
   "by-hand": "byHand",
   "nothing-to-change": "nothingToChange",
+  tried: "tried",
   held: "held",
 };
 

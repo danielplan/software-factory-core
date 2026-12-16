@@ -90,3 +90,11 @@
   what was not seen; the check writes a **Look at:** and a **Try it:** line for
   each, so the board says "1 of 10 not seen" and what
   ([card 648](../../../factory/runs/issue-648-not-proven-mark-says-what.md)).
+- **The same mark can mean three different things.** Three cards in Review all
+  said "Not proven": one needed only a merge, one a look after it, one a real
+  second check. The owner was stuck. Keep: the check, which knows what it tried,
+  writes one answer (merge, merge and look after, try it first, check again,
+  broken) with a plain sentence of what could happen; the factory corrects an
+  answer that cannot be right, and each answer has one main button
+  ([review answer](../features/review-answer.md),
+  [card 655](../../../factory/runs/issue-655-review-says-what-next.md)).

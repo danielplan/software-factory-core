@@ -26,6 +26,7 @@ const RING: Record<keyof typeof LOOK, string> = {
   amber: "ring-warning/50",
   grey: "ring-border",
   red: "ring-type-bug/40",
+  green: "ring-success/40",
 };
 
 export function StageLine({

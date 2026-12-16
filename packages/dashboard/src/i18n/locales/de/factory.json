@@ -173,7 +173,8 @@
     "byHand": "Von Hand bearbeitet",
     "nothingToChange": "Nichts zu ändern: schon erledigt",
     "other": "Neuigkeit",
-    "held": "Pausiert"
+    "held": "Pausiert",
+    "tried": "Du hast es ausprobiert: es funktioniert"
   },
   "flow": {
     "open": "Wie er baut",
@@ -345,5 +346,29 @@
       "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
       "pull-request": "Öffnet den Pull Request und schiebt die Karte nach Prüfen."
     }
+  },
+  "answer": {
+    "title": "Was jetzt zu tun ist",
+    "ready": "Bereit zum Zusammenführen",
+    "safe": "Kann zusammengeführt werden, danach eine Sache ansehen",
+    "try-first": "Probiere es zuerst aus",
+    "check-again": "Noch einmal prüfen",
+    "broken": "Etwas ist kaputt",
+    "chip": {
+      "ready": "Zusammenführbar",
+      "safe": "Unbedenklich",
+      "try-first": "Zuerst ausprobieren",
+      "check-again": "Nochmal prüfen",
+      "broken": "Kaputt"
+    },
+    "tried": "Ich habe es ausprobiert, es funktioniert",
+    "checkAgain": "Noch einmal prüfen",
+    "sendBack": "An den Builder zurückschicken",
+    "addLabel": "Einen Satz für den Builder hinzufügen",
+    "addPlaceholder": "Einen Satz für den Builder hinzufügen (optional)",
+    "sayReady_one": "Ihr einziger Punkt wurde funktionierend gesehen.",
+    "sayReady_other": "Alle {{count}} Punkte wurden funktionierend gesehen.",
+    "sayTried": "Du hast es ausprobiert und es funktioniert.",
+    "sayNotSeen": "Nicht funktionierend gesehen: {{what}}."
   }
 }
