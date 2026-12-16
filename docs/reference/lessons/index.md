@@ -110,3 +110,6 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   drawing's picture is made in the board's own document, a picture is checked
   against the board, a short drawing's picture is tall, skill wording is
   proven only as far as it leads a reader, a general fallback names its case.
+- [A card in Review, tried for real](trying-a-card-for-real.md): what the check
+  is told is what it knows, the check decides and never alone, one start for a
+  product, a copy the owner opens is a copy, a tab opens at the press.

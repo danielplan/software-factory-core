@@ -101,6 +101,21 @@ export function realAiOf(
   );
 }
 
+// The products that say how the situation of a card's Try it is made
+// (`tryIt`), with the words the check's `Set up` line may use.
+export function tryItOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.tryIt
+      ? [{ id: product.id, name: product.name, about: product.tryIt.about }]
+      : [],
+  );
+}
+
 // The products' stand-in settings added to their parts' own ("{copy}" is
 // the copy's folder).
 export function withStandIns(

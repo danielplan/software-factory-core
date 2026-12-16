@@ -42,6 +42,16 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
   assert.match(told, /Doodle, the Expert and the builder answer for real/);
   assert.match(told, /Stand-ins are switched on/);
   assert.match(told, /Kobble's server/);
+  // And how the card's Try it makes its situation: the words Set up may use.
+  assert.match(told, /Open:/);
+  assert.match(told, /Set up:/);
+  assert.match(told, /an exploration with the idea/);
+  assert.doesNotMatch(
+    productsSection(REPO, available, [
+      { id: "dashboard", address: "http://127.0.0.1:20099/", screen: true },
+    ]),
+    /Set up:/,
+  );
 });
 
 test("a server that is not running is not told as running", () => {
