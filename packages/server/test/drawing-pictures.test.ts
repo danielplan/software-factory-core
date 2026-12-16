@@ -11,6 +11,7 @@ import {
   agreedDrawings,
   pictureDrawings,
 } from "../src/extensions/explorations/drawing-pictures.ts";
+import { pictureLinkOf } from "../src/extensions/github/picture-link.ts";
 import { cardText } from "../src/extensions/explorations/hand-off-result.ts";
 
 // A drawing that shows what was agreed goes with the card as a picture, with
@@ -132,7 +133,7 @@ test("each agreed drawing is drawn by the browser and kept in the exploration's 
     one?.link,
     `https://host/factory/kobble/explorations/X-32/pictures/${one?.file ?? ""}?raw=true`,
   );
-  assert.ok(store.ownFile("X-32", "pictures", one?.file ?? ""));
+  assert.ok(store.ownFile("X-32", "pictures", one.file));
   assert.match(asked[0]?.page ?? "", /<div>Done \| Building \| 3 \| 4<\/div>/);
   assert.equal(asked[0]?.full, true);
   // The same drawing keeps the same file name: a hand-off again adds none.
@@ -143,7 +144,7 @@ test("each agreed drawing is drawn by the browser and kept in the exploration's 
     photograph,
     link: (path) => path,
   });
-  assert.equal(again.get("drawing-1")?.file, one?.file);
+  assert.equal(again.get("drawing-1")?.file, one.file);
 });
 
 test("a card whose board has no link maker gets the path to the picture", async () => {
@@ -218,4 +219,13 @@ test("the card names its exploration and where to read it", () => {
     /Explored in X-32: read `factory\/kobble\/explorations\/X-32\/` \(conversation\.md, board\.json, pictures\/\)/,
   );
   assert.match(text, /factory:kobble exploration=X-32/);
+});
+
+test("a GitHub card's page shows the picture from the default branch, raw", () => {
+  assert.equal(
+    pictureLinkOf("acme/shop")(
+      "factory/kobble/explorations/X-1/pictures/a.png",
+    ),
+    "https://github.com/acme/shop/blob/HEAD/factory/kobble/explorations/X-1/pictures/a.png?raw=true",
+  );
 });

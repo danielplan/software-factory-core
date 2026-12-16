@@ -30,7 +30,8 @@ export function cardWriter(
   store: KobbleStore,
   id: string,
   fallback: SpecWriter,
-  draw: (board: Board) => Promise<Pictured> = () => Promise.resolve(new Map()),
+  draw: (board: Board) => Promise<Pictured> = () =>
+    Promise.resolve<Pictured>(new Map()),
 ): SpecWriter {
   return async (input) => {
     const card = store.card(id);
