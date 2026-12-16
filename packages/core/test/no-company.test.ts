@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { GIT } from "@software-factory/knowledge-base";
+
 // The core holds no company (AGENTS.md): the name of the company it grew out
 // of, and its products' names, are nowhere in the repository.
 
@@ -17,7 +19,7 @@ const THIS_FILE = "packages/core/test/no-company.test.ts";
 // not part of the core.
 function projectFiles(): string[] {
   const listed = execFileSync(
-    "git",
+    GIT,
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
     { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
