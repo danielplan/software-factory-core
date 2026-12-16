@@ -4,23 +4,24 @@ import { test } from "node:test";
 import type { SignalRow } from "../src/api/client.ts";
 import type { SortGroup } from "../src/api/schemas/signals.ts";
 import {
-  fromWords,
-  handOffCount,
-  peopleOf,
+  onlyFrom,
+  placeOf,
   sourcesOf,
-  splitGroups,
+  topicsOf,
+  voiceOf,
+  whenOf,
 } from "../src/extensions/signals/thing-groups.ts";
 import { ENGLISH } from "../src/i18n/messages.ts";
 
-// The sorted things as two folding groups (Ready to hand off, To explore),
-// who said a thing, and the stack of new signals.
+// The sorted signals as folding topic groups, what kind of words a quote is,
+// where and when it was said, and the stack of new signals.
 
 const thing = (id: string, fields: object = {}): SortGroup =>
   ({
     id,
-    kind: "handoff",
-    plan: { title: "t" },
-    card: null,
+    topic: null,
+    type: "feedback",
+    signals: [],
     ...fields,
   }) as unknown as SortGroup;
 
@@ -30,71 +31,88 @@ const signal = (id: string, fields: object = {}): SignalRow =>
     source: "test",
     personaName: null,
     personaFace: null,
+    at: "2026-12-03T10:00:00.000Z",
     ...fields,
   }) as unknown as SignalRow;
 
-test("things to hand off and things to explore are two groups, the order kept", () => {
-  const groups = [
-    thing("G-1", { kind: "explore", plan: null }),
+test("topics are in the order of their first signal, the signals in each in their order, Not sorted yet last", () => {
+  const topics = topicsOf([
+    thing("G-1", { topic: "Board" }),
     thing("G-2"),
-    thing("G-3", { plan: null }),
-    thing("G-4", { kind: "explore", plan: null }),
-  ];
-  const { handOff, explore } = splitGroups(groups);
-  assert.deepEqual(
-    handOff.map((one) => one.id),
-    ["G-2", "G-3"],
-  );
-  assert.deepEqual(
-    explore.map((one) => one.id),
-    ["G-1", "G-4"],
-  );
-});
-
-test("a group with nothing in it is empty, so the page does not show it", () => {
-  const { handOff, explore } = splitGroups([thing("G-1")]);
-  assert.equal(handOff.length, 1);
-  assert.equal(explore.length, 0);
-});
-
-test("Hand off N counts only what is ready: a plan, and Bolt not planning it", () => {
-  const groups = [
-    thing("G-1"),
-    thing("G-2"),
-    thing("G-3", { plan: null }),
-    thing("G-4", { plan: null, card: 12 }),
-    thing("G-5", { kind: "explore", plan: null }),
-  ];
-  assert.equal(handOffCount(groups, []), 2);
-  assert.equal(handOffCount(groups, ["G-2"]), 1);
-});
-
-test("people are told apart by name; a signal with no name is one person", () => {
-  const people = peopleOf([
-    signal("a", { personaName: "Maya" }),
-    signal("b", { personaName: "Maya" }),
-    signal("c", { personaName: "Noor" }),
-    signal("d"),
-    signal("e"),
+    thing("G-3", { topic: "Getting started" }),
+    thing("G-4", { topic: "Board" }),
   ]);
   assert.deepEqual(
-    people.map((one) => one.name),
-    ["Maya", "Noor", null, null],
+    topics.map((one) => [one.name, one.groups.map((group) => group.id)]),
+    [
+      ["Board", ["G-1", "G-4"]],
+      ["Getting started", ["G-3"]],
+      [null, ["G-2"]],
+    ],
   );
 });
 
-test("a thing's second line: where it came from, and how many said it when more than one", () => {
+test("signals from before topics are all in Not sorted yet, and no topic is shown with none", () => {
+  assert.deepEqual(
+    topicsOf([thing("G-1"), thing("G-2")]).map((one) => one.name),
+    [null],
+  );
+  assert.deepEqual(topicsOf([]), []);
+});
+
+test("a quote's words are User words, a Team note, a Test finding or an App event, by where it came from", () => {
+  const voices = [
+    "interview",
+    "feedback",
+    "note",
+    "backlog",
+    "test",
+    "app",
+    "usage",
+    "errors",
+  ].map((source) => voiceOf({ source } as SignalRow));
+  assert.deepEqual(voices, [
+    "userWords",
+    "userWords",
+    "teamNote",
+    "teamNote",
+    "testFinding",
+    "appEvent",
+    "appEvent",
+    "appEvent",
+  ]);
+});
+
+test("where a quote came from: a persona's test and its step, the backlog issue, or the source", () => {
   const t = ENGLISH;
-  const one = [signal("a", { personaName: "Maya", source: "test" })];
-  assert.equal(fromWords(one, t), "Maya's test");
-  const three = [
-    signal("a", { personaName: "Maya" }),
-    signal("b", { personaName: "Noor" }),
-    signal("c", { personaName: "Ana" }),
+  assert.equal(
+    placeOf(signal("a", { personaName: "Maya", step: { number: 3 } }), t),
+    "Maya's test, step 3",
+  );
+  assert.equal(placeOf(signal("a"), t), "Mission");
+  assert.equal(placeOf(signal("a", { source: "errors" }), t), "Errors");
+  assert.equal(
+    placeOf(signal("a", { source: "backlog", issue: { number: 41 } }), t),
+    "Backlog · #41",
+  );
+  assert.equal(whenOf(signal("a"), "en"), "Dec 3");
+});
+
+test("only the signals with a quote from the picked source; all when none is picked", () => {
+  const byId = new Map([
+    ["S-1", signal("S-1", { source: "app" })],
+    ["S-2", signal("S-2", { source: "test" })],
+  ]);
+  const groups = [
+    thing("G-1", { signals: ["S-1"] }),
+    thing("G-2", { signals: ["S-2", "S-1"] }),
+    thing("G-3", { signals: ["S-2"] }),
   ];
-  assert.equal(fromWords(three, t), "Maya's test · 3 people said it");
-  assert.equal(fromWords([signal("a", { source: "app" })], t), "In the app");
-  assert.equal(fromWords([], t), "");
+  assert.deepEqual(
+    onlyFrom(groups, byId, "app").map((one) => one.id),
+    ["G-1", "G-2"],
+  );
+  assert.equal(onlyFrom(groups, byId, null).length, 3);
 });
 
 test("the stack shows each source once, the most said first", () => {

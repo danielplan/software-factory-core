@@ -9,7 +9,6 @@ import type { Cards } from "../src/cards/cards.ts";
 import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
-import { withWords } from "../src/extensions/signals/sorter-helpers.ts";
 import { plugsOf } from "./plugs.ts";
 import { ACME, acme, inputOf, PLAN, SAID, wordsSaid } from "./sort-fixture.ts";
 import { standIn } from "./pretend-claude.ts";
@@ -62,37 +61,6 @@ test("Sieve's answer is checked: each signal once, only the signals, cards and e
     () => groupsOf("no", inputOf(store)),
     /Sieve's answer could not be read/,
   );
-});
-
-test("a file from before topics reads with every thing in Not sorted yet; new words move a thing to the way its type decides", () => {
-  const { store, factory } = acme();
-  const [group] = groupsOf(SAID, inputOf(store));
-  assert.ok(group);
-  const { topic, about, detail, ...older } = group;
-  void [topic, about, detail];
-  writeFileSync(
-    join(factory, "kobble", "signals", ".sorting.json"),
-    JSON.stringify({ at: null, sorted: [], groups: [older], done: [] }),
-  );
-  const [read] = store.sorting().groups;
-  assert.deepEqual([read?.topic, read?.about, read?.detail], [null, "", ""]);
-  assert.equal(read?.title, group.title);
-  // Written again as a wish: no longer handed off, so no plan and no card.
-  const planned = { ...group, plan: PLAN, card: 41 };
-  const wish = withWords(planned, {
-    title: "A wish",
-    about: "a",
-    detail: "b",
-    type: "wish",
-  });
-  assert.deepEqual([wish.kind, wish.plan, wish.card], ["explore", null, null]);
-  const same = withWords(planned, {
-    title: "Still a bug",
-    about: "a",
-    detail: "b",
-    type: "bug",
-  });
-  assert.deepEqual([same.kind, same.plan, same.card], ["handoff", PLAN, 41]);
 });
 
 // What was done, without the moment it was done.

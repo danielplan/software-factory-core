@@ -1,5 +1,5 @@
-// What a thing's buttons do: Hand off / Explore / Dismiss, moving it to
-// the other kind, and answering one of Sieve's proposals with Yes or No.
+// What a signal's buttons do: Hand off / Explore / Dismiss, and answering
+// one of Sieve's proposals with Yes or No.
 // Explore opens the exploration right away: its page starts an exploring
 // one, so Doodle begins from the signals. A thing that goes (handed off,
 // explored, dismissed) starts to slide away at the click, and comes back
@@ -10,8 +10,6 @@ import { useNavigate } from "react-router";
 
 import { messageOf, post } from "@/api/client";
 import type { SortDone, SortGroup } from "@/api/schemas/signals";
-
-import type { MenuAct } from "./sieve-menu";
 
 const GOES = new Set(["handoff", "explore", "dismiss"]);
 
@@ -40,12 +38,8 @@ export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
       },
     );
   };
-  const pick = (what: MenuAct) => {
-    if (what === "dismiss") act("dismiss");
-    else act("move", { kind: what });
-  };
   const answer = (proposal: string, yes: boolean) => {
     act("proposal", { proposal, yes });
   };
-  return { busy, leaving, act, pick, answer };
+  return { busy, leaving, act, answer };
 }

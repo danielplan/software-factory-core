@@ -1,7 +1,6 @@
 // The chips under the title: one for each kind of source the signals came
-// from; tapping one shows only the things from it, tapping it again shows all.
-// Only the picked one is a little bolder, and no chip counts anything. Add
-// interviews or notes, the page's one blue button, sits right beside them.
+// from; tapping one shows only the signals from it, tapping it again shows
+// all. Only the picked one is a little bolder, and no chip counts anything.
 
 import { useTranslation } from "react-i18next";
 
@@ -9,20 +8,17 @@ import type { SignalRow } from "@/api/client";
 import { SourceIcon } from "@/components/page-bits";
 import { cn } from "@/lib/utils";
 
-import { AddButton } from "./add-button";
-
 export function SourceChips({
   signals,
   source,
   onPick,
-  onAdd,
 }: Readonly<{
   signals: SignalRow[];
   source: SignalRow["source"] | null;
   onPick: (source: SignalRow["source"] | null) => void;
-  onAdd: () => void;
 }>) {
   const t = useTranslation().t;
+  if (signals.length === 0) return null;
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       {[...new Set(signals.map((one) => one.source))].map((kind) => (
@@ -42,7 +38,6 @@ export function SourceChips({
           {t(`words.sources.${kind}`)}
         </button>
       ))}
-      <AddButton onClick={onAdd} />
     </div>
   );
 }

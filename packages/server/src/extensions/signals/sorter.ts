@@ -40,7 +40,6 @@ import {
   type OpenCard,
   type SortGroup,
   type SortInput,
-  type Sorted,
   type Sorting,
 } from "./sort.ts";
 
