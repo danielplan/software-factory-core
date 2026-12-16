@@ -1,0 +1,80 @@
+# Room on the disk
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Projects](projects.md)
+
+**Type:** Reference · Answers: how does Kobble keep the computer's disk from filling up, and what does a card or a prototype do when there is too little room?
+
+## What it does
+
+A copy of a project's code with its installed packages takes a gigabyte or
+more, and a full disk breaks the whole computer. Two things keep it from
+that ([decision 0100](../../decisions/0100-the-hub-keeps-the-disk-from-filling-up.md)):
+the hub tidies the copies of every project it knows, also while that
+project's factory is closed, and nothing makes a copy before the disk has
+room.
+
+## The hub tidies every project
+
+`ProjectsTidying` (`app/hub/tidy-projects.ts`) starts with the hub and looks
+at every project once an hour, every five minutes while a disk has less than
+10 GB free. For each project it does what the factory does:
+
+- the prototypes' upkeep ([prototypes](prototypes.md)): a finished
+  exploration's copies go, any other copy once it was unused for the days in
+  Settings › Prototypes (14 unless set; 0 never), or after an hour unused
+  while the disk is nearly full;
+- the emptying of build copies that no card used for a day (an hour when the
+  disk is nearly full): their packages and build go, their code and work
+  stay ([the builder's copies](build-copies.md)). A closed factory builds
+  nothing, so no card holds a copy; the time, unsaved work and the programs
+  running in it still count.
+
+What may go is as before: never a copy with unsaved work (no new files
+either), a running or a locked one. Nothing outside the projects' copies is
+touched: no caches, downloads or Docker.
+
+**Which projects:** the hub's list, and the projects whose factory ran on
+this computer. A factory notes its project's folder in `factories.json` under
+`~/.software-factory` when it starts (`known-folders.ts`); the hub reads that
+list for tidying only, and being in it does not show a project in the hub. A
+folder that is gone is skipped. A project whose own factory runs (the file
+`factory/settings/running.json` names a process that is alive) is left to
+that factory, so two never tidy the same copies.
+
+## Room first
+
+`disk-room.ts` says how much is enough, 10 GB, for everyone: the builder, the
+prototypes, the upgrade's copy and the upkeeps. Before a copy is made, the free
+space is looked at (`shortOfRoom`); below the limit the project's copies are
+tidied first (the sweep of merged copies, build copies idle for an hour,
+prototype copies unused for an hour), then looked at again.
+
+- **A card** (`BuildLine.take`, once the job starts, before the card is
+  taken): still too little room, and the card waits as a pause with the reason
+  `disk-full` (`builder/disk-pause.ts`). It stays in To do, is not stuck,
+  and says on the card, in plain words, how much is free and that it carries
+  on by itself; the note is written once, not again each time the factory
+  looks (every ten minutes). Every card waits with it, and the Factory page
+  says "Paused until 17:45: there is not enough room on the disk (2.9 GB is
+  free)". Once there is room it starts by itself. A card already in progress
+  that goes on after a restart waits the same way.
+- **A prototype's copy** (`prototypes/workspace.ts`): not made, and the
+  prototype says "The copy of card #7 could not be made: there is not enough
+  room on the disk: 2.9 GB is free, and Kobble needs 10.0 GB …"; opening it
+  again once there is room makes it.
+- **The upgrade's copy** (`updates/upgrade-room.ts`): the same words, as the
+  upgrade's error; it is tried again later.
+
+## What was checked
+
+`disk-room.test.ts`, `disk-wait.test.ts` (a card with too little room waits
+in To do, once; an idle copy is emptied first), `tidy-projects.test.ts`,
+`hub-tidying.test.ts` (a closed project tidied, one with its factory running
+left alone, a noted folder, "never remove") and `upgrade-room.test.ts` in
+`packages/server/test`. Not seen: a real disk filling up.
+
+## Open
+
+- A closed project's merged pull requests' copies are not swept by the hub
+  (that needs the code host); they go with the next sweep of the factory.
+- No page shows the space each project takes.

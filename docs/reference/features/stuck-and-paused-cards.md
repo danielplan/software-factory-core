@@ -22,7 +22,11 @@ here is paused at once.
 ## A card that waits for its pause to end
 
 A card paused by Claude's usage limit, by GitHub's hourly limit, by GitHub
-not answering in time or by Claude being out of reach says why: its pause
+not answering in time, by Claude being out of reach or by a disk with too
+little room (`disk-full`, written with `diskFullPause` in
+`builder/disk-pause.ts`: every card waits, the card says so once with how
+much is free, and it carries on by itself once there is room; see [room on
+the disk](disk-room.md)) says why: its pause
 note keeps the reason as a hidden mark beside the time
 (`software-factory:reason usage-limit`, `github-slow`, `github-limit` or
 `claude-unreachable`, written with `Paused`, `slowPause`, `overLimitPause`

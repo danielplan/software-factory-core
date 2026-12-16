@@ -60,6 +60,11 @@ settings files and databases stay. The next card in the copy installs again
 by itself (a clone, else `npm ci`) and builds its shared packages again. The
 npm, uv and Docker caches are never cleared.
 
+Too little room on the disk (less than 10 GB) changes this: the emptying
+takes copies idle for an hour, not a day, before a card is taken, and the
+hub does the same for a project whose factory is closed ([room on the
+disk](disk-room.md)).
+
 ## Packages are never unsaved work
 
 The sweep's and the prototypes' upkeep's look for changes (`changesIn` in

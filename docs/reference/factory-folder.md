@@ -100,7 +100,9 @@ once on this computer for every project (the AI models, the language, where
 the usage log is kept, how many prototypes this computer keeps running,
 updating by itself) is not in the project at all: it is in Kobble's home
 folder (`~/.software-factory/general/`), next to the list of projects
-(`projects.json`) and the repositories fetched from a link (`projects/`)
+(`projects.json`), the folders of the projects whose factory ran here
+(`factories.json`, which the hub reads to tidy their copies) and the
+repositories fetched from a link (`projects/`)
 ([projects](features/projects.md)). Jira's API token is kept in `settings/` too; the board
 itself is in `board.json`. So is `app-token`, the token another program on
 this computer uses for [the app API](app-api.md), and `owner-token`, the
