@@ -75,3 +75,12 @@ chip and the stage line name it with the existing step words (tested through `st
 
 - A card's creation date is not on `BoardCard`; "made after the card" uses the pull request
   number. A card merged earlier in time but numbered below the card is not looked at.
+
+## Refactor
+
+Reviewed `main-check.ts`, the `check-main` step in `build-line.ts`, `mainCheckPrompt` and the
+moved `outcomeOf` against their callers. One small change: the two imports from
+`@software-factory/core` in `main-check.ts` are one. Left as they are: `main-check.ts` and
+`prompts.ts` import each other (a type one way; the dependency check does not flag it);
+`lookAtMain` keeps its own small `Looking` type rather than a wider one. Re-ran the two new
+test files, the type check, lint and format on the file: green.

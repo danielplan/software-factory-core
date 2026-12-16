@@ -5,9 +5,7 @@
 // Pull requests and issues are numbered in one order, so a pull request
 // numbered above the card's was made after it.
 
-import { run } from "@software-factory/core";
-
-import type { PlacedStep } from "@software-factory/core";
+import { type PlacedStep, run } from "@software-factory/core";
 
 import type { CodeHost, Message } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
