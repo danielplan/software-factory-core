@@ -149,3 +149,7 @@ Written to `docs/reference/lessons/a-new-step-in-the-build-line.md` (what a new 
 the 300-line limit of `build-line.ts`, a stop that must not repeat, "made after the card" by
 number, `blocked` against `nothing-to-change`); listed in the lessons index. The size traps
 were already in `size-limits.md`. Nothing here is a suggestion for a kit.
+
+## Change asked by the owner (16 Dec 2026)
+
+Owner tried the step with the real builder (skip, match, look-alike: all three worked). Main was brought in (no clash left; both lessons-index lines are there). Three tests the card left behind now match: `builder.test.ts` lists `check-main:passed` after `sync:passed`; `upgrade.test.ts` (two tests) expects 32 refreshed skill folders (16 skills, each in `.claude` and `.agents`). The three test files pass; the root verify (docs check) is green.
