@@ -140,3 +140,7 @@ In reach, not in the card: the board's other columns (Building, To do, Done) loo
 
 - A real feature check writing the `Look at:` and `Try it:` lines is its own judgement and was not seen here (the Proof's format asks for them; promise 10): the next real check shows it.
 - The Sprocket dock puts a button inside a button (React's "cannot be a descendant" console error); not this card's code.
+
+## Knowledge base
+
+Updated in this card: `feature-check-proof.md` and `merging.md` (the mark from the Proof alone, "N of M not seen", the opened card's list), the lesson `prove-every-promise.md` (one voice decides the mark), and nothing more in the record-learnings step: the design page is over its size limit and may not grow, and the rule for the chip lives in `merging.md`. `check-docs` holds.
