@@ -193,6 +193,38 @@ test("a product may declare the stand-ins the feature check switches on", () => 
   assert.ok("problem" in readProduct(file));
 });
 
+test("a product may say its copy reaches the real AI, and how to bring it into a situation", () => {
+  const root = mkdtempSync(join(tmpdir(), "real-ai-"));
+  const file = join(root, "product.json");
+  const base = { id: "a", name: "A", kind: "react-web-app" };
+  writeFileSync(file, JSON.stringify(base));
+  const plain = readProduct(file);
+  assert.ok("product" in plain);
+  assert.equal(plain.product.realAi, undefined);
+  writeFileSync(
+    file,
+    JSON.stringify({
+      ...base,
+      realAi: {
+        about: "Its copy uses the computer's own claude.",
+        how: "Open an exploration and write a first message.",
+      },
+    }),
+  );
+  const read = readProduct(file);
+  assert.ok("product" in read);
+  assert.deepEqual(read.product.realAi, {
+    about: "Its copy uses the computer's own claude.",
+    how: "Open an exploration and write a first message.",
+  });
+  // Without a way to bring it into a situation, it is refused.
+  writeFileSync(
+    file,
+    JSON.stringify({ ...base, realAi: { about: "The real AI." } }),
+  );
+  assert.ok("problem" in readProduct(file));
+});
+
 test("a company file that cannot be read stops the factory, with why", () => {
   const root = mkdtempSync(join(tmpdir(), "company-"));
   const missing = loadFactory(root, available);

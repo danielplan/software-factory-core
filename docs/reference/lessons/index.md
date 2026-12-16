@@ -88,6 +88,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page (a running factory keeps the one it started
   with), starting it for a look, what the demo lacks.
+- [Trying the AI in a factory copy](trying-the-ai-in-a-copy.md): the demo's
+  Doodle is the real one, the builder works a small card there, the demo's
+  own To do cards would be built too.
 - [Trying a card's states on the demo board](trying-a-card-on-the-demo-board.md):
   seed a card before the server starts, the board is read every five
   minutes, the dev server carries no stream, a stopped card's step is in the

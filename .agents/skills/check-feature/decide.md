@@ -34,6 +34,7 @@ Read this with [check-feature](SKILL.md).
   Review, those promises shown as not proven, and nothing merges by itself.
   A comment about something else does not skip the proof.
 - **A limited check**: a flow needs a signed-in account or a live AI
+  your copy cannot reach (your prompt does not say the real AI is there),
   with no stand-in and no mock of your own that shows it. Follow [limited.md](limited.md): the promises behind it
   are Not proven in the Proof, each with how the owner tries it by hand. The
   card waits for the owner in Review (yellow, Merge asks first) and ends

@@ -80,17 +80,9 @@ before the step and stops them after it (`builder/copy-servers.ts`).
   so `"{port:<id>}"` points it at another product's moved port (Kobble's own
   page: `KOBBLE_API_PORT`, read by its dev server's `/api` proxy).
 
-The check's copy has none of the owner's keys. A product declares stand-ins
-for what it cannot reach (an AI service, the code host) as `standIns` in its
-`product.json`: `about` says what they stand in for and how they answer, `env`
-holds the settings that switch them on (`{copy}` is filled in). The factory
-adds those settings only when it starts the product for the check
-(`copyParts(…, { standIns: true })` in `builder/copy-servers.ts`, used by
-`withCopyProducts`); the owner's app and the builder's own runs never get
-them. The check's prompt lists the stand-ins that run, and the Result says
-the answers were stand-ins. The kits' lessons say how a product makes one.
-Where they do not reach, the check may mock what surrounds the change
-([proof](feature-check-proof.md)).
+The check's copy has none of the owner's keys: what it cannot reach is made up
+(`standIns`) or, for the AI, the real one is used (`realAi`)
+([what the copy has instead of keys](feature-check-copy.md)).
 
 ## When the products do not start
 

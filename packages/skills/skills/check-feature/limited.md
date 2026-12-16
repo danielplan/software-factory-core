@@ -1,7 +1,9 @@
 # A limited check
 
 Read this with [check-feature](SKILL.md) when the main flow needs a signed-in
-account or a live AI service and your copy has no stand-in for it.
+account or a live AI service and your copy has no stand-in for it. A copy
+that reaches the real AI (your prompt says so, [real-ai.md](real-ai.md)) is
+not limited by an AI: the AI is used for real.
 
 The product declares its stand-ins (`standIns` in its `product.json`) and your
 prompt lists those that run. The plan may have said "Feature check limited"
