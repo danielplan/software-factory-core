@@ -4,7 +4,10 @@
 // small line of its own, in the person's language, from its name; Markdown
 // shows nothing of it anywhere else. Reading and searching is one step,
 // "read"; changing a file is "edit" and a command "run" (Doodle building a
-// prototype); the same step twice in a row is kept once.
+// prototype); the same step twice in a row is kept once. A quick question
+// that was shown is the last thing of a turn: the words written after it are
+// dropped, live and kept (the page shows no line for the step itself), while
+// the steps after it are still kept.
 
 import { TOOL_FAILED } from "@software-factory/core";
 
@@ -81,6 +84,11 @@ function withAbout(step: string, line: string): string {
   return about ? `${step} | ${about}` : step;
 }
 
+// The question box's step, with the question when the line said it.
+function isAsk(step: string): boolean {
+  return step === "ask" || step.startsWith("ask | ");
+}
+
 function mark(step: string): string {
   return `<!-- step: ${step} -->`;
 }
@@ -95,16 +103,19 @@ export class KeptSteps {
   private said = "";
   private seen = "";
   private live = "";
+  // Whether a quick question was shown in this turn: nothing is said after.
+  private asked = false;
   start(): void {
     this.said = "";
     this.seen = "";
     this.live = "";
+    this.asked = false;
   }
 
   // Claude Code shows its words so far: the words and steps to show.
   wrote(reply: string): string {
     this.live = reply;
-    return joined(this.said, this.fresh().trim());
+    return joined(this.said, this.after());
   }
 
   // Claude Code reported what it does: the words and steps to show when
@@ -113,33 +124,42 @@ export class KeptSteps {
     if (line.startsWith(TOOL_FAILED)) return this.failed();
     const step = stepOf(line, this.live);
     if (!step) return null;
-    const words = this.fresh().trim();
+    const words = this.after();
     this.seen = this.live;
     if (!words && this.said.endsWith(mark(step))) return null;
     this.said = joined(this.said, words, mark(step));
+    if (isAsk(step)) this.asked = true;
     return this.said;
   }
 
   // A tool answered with an error: when the step before was a drawing, it
   // is kept as one that failed ("Couldn't draw"), not as drawn; when it
-  // was a quick question the box refused, it is not kept at all (the team
-  // sees no "Asked you a quick question" for one that never reached them).
+  // was a quick question the box refused, it is not kept at all (the words
+  // that follow stay, as they are the question asked in plain words).
   private failed(): string | null {
-    const refused = /(?:\n\n)?<!-- step: ask -->$/.exec(this.said);
+    const refused = /(?:\n\n)?<!-- step: ask(?: \| (?:(?!-->).)*?)? -->$/.exec(
+      this.said,
+    );
     if (refused) {
       this.said = this.said.slice(0, refused.index);
-      return joined(this.said, this.fresh().trim());
+      this.asked = false;
+      return joined(this.said, this.after());
     }
     const drawn = /<!-- step: draw( \| (?:(?!-->).)*?)? -->$/.exec(this.said);
     if (!drawn) return null;
     this.said = `${this.said.slice(0, drawn.index)}<!-- step: draw_failed${drawn[1] ?? ""} -->`;
-    return joined(this.said, this.fresh().trim());
+    return joined(this.said, this.after());
   }
 
   // The turn's answer: with steps, what was shown (Claude Code's result
   // holds only its words after the last step); otherwise its result.
   answer(result: string): string {
-    return this.said ? joined(this.said, this.fresh().trim()) : result;
+    return this.said ? joined(this.said, this.after()) : result;
+  }
+
+  // Its words after the last step, none once a question was shown.
+  private after(): string {
+    return this.asked ? "" : this.fresh().trim();
   }
 
   // Its words after the last step (each answer between two steps starts
