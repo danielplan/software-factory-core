@@ -56,6 +56,10 @@ export function githubCards(
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
     ...kept.asCards(),
+    // The repository's default branch, as GitHub's own HEAD, so a card's
+    // page shows the picture once its folder is there.
+    pictureLink: (path) =>
+      `https://github.com/${board.repository}/blob/HEAD/${path}?raw=true`,
     create: (title, body, stage, made) =>
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),

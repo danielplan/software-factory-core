@@ -1,0 +1,129 @@
+// The drawings that show what was agreed, as pictures for the card. A drawing
+// in HTML or SVG says most in how it looks, and its labels alone lose that
+// (the stage line of #581 reached the builder as "✓ | 🔨 | 3 | 4"). At
+// hand-off each such drawing is drawn by the browser the factory already
+// uses and kept in the exploration's pictures/ folder, where the builder
+// reads it and the card's page links to it. The ways not picked, and drawings
+// the team turned down, are left out. A drawing that cannot be drawn stays as
+// its labels, and the card says so.
+
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import {
+  type Board,
+  FACTORY_FOLDER,
+  type KobbleStore,
+  KOBBLE_FOLDER,
+  type Thing,
+} from "@software-factory/core";
+
+import type { Photograph } from "../../kobble/usage-pictures.ts";
+
+type DrawingThing = Extract<Thing, { kind: "drawing" }>;
+
+// A drawing's picture: its file in the exploration's pictures/ folder and
+// the address the card shows it from.
+export type Pictured = Map<string, { file: string; link: string }>;
+
+// The board's drawings that show what was agreed: not one set aside, not
+// one the team turned down, and of the ways side by side only the picked one.
+export function shownDrawings(board: Board | undefined): DrawingThing[] {
+  return (board?.things ?? []).filter(
+    (one): one is DrawingThing =>
+      one.kind === "drawing" &&
+      !one.aside &&
+      one.reaction !== "no" &&
+      (!one.way || one.reaction === "yes"),
+  );
+}
+
+// Those drawn in HTML or SVG: the ones a picture says more than words about.
+export function agreedDrawings(board: Board | undefined): DrawingThing[] {
+  return shownDrawings(board).filter((one) => one.drawing.form === "html");
+}
+
+// Where a picture is kept, from the project's folder.
+export function pictureWhere(exploration: string, file: string): string {
+  return `${FACTORY_FOLDER}/${KOBBLE_FOLDER}/explorations/${exploration}/pictures/${file}`;
+}
+
+// A browser that starts for the first time may fetch itself: long enough for
+// that, but a hand-off never waits for ever.
+const DRAW_MS = 60_000;
+
+// Wide enough for a screen, then as tall as the drawing is.
+const SIZE = "1200,800";
+
+function page(html: string): string {
+  return `<!doctype html><meta charset="utf-8"><body style="margin:0;padding:16px;background:#fff;font-family:system-ui,sans-serif">${html}</body>`;
+}
+
+// One drawing's picture in the exploration's folder (the one kept by an
+// earlier hand-off when the drawing is the same).
+async function drawn(
+  on: {
+    store: KobbleStore;
+    exploration: string;
+    photograph: Photograph;
+    waitMs?: number;
+  },
+  thing: DrawingThing,
+  html: string,
+): Promise<string> {
+  const hash = createHash("sha1").update(html).digest("hex").slice(0, 8);
+  const name = `${thing.id}-${hash}.png`;
+  if (on.store.ownFile(on.exploration, "pictures", name)) return name;
+  const folder = mkdtempSync(join(tmpdir(), "drawing-"));
+  try {
+    const file = join(folder, "drawing.html");
+    writeFileSync(file, page(html));
+    const shot = join(folder, "drawing.png");
+    const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
+    await Promise.race([
+      on.photograph(pathToFileURL(file).href, shot, SIZE, true),
+      new Promise<never>((_, reject) => {
+        limit.addEventListener("abort", () => {
+          reject(new Error("The browser took too long."));
+        });
+      }),
+    ]);
+    // Named from the drawing, so a hand-off again finds it.
+    return on.store.saveOwn(
+      on.exploration,
+      "pictures",
+      name,
+      readFileSync(shot),
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
+// left out (its labels carry it).
+export async function pictureDrawings(on: {
+  store: KobbleStore;
+  exploration: string;
+  board: Board | undefined;
+  photograph: Photograph;
+  // The address a picture is shown from on the card; none: its path.
+  link?: (path: string) => string;
+  waitMs?: number;
+}): Promise<Pictured> {
+  const made: Pictured = new Map();
+  for (const thing of agreedDrawings(on.board)) {
+    if (thing.drawing.form !== "html") continue;
+    try {
+      const file = await drawn(on, thing, thing.drawing.html);
+      const path = pictureWhere(on.exploration, file);
+      made.set(thing.id, { file, link: on.link ? on.link(path) : path });
+    } catch {
+      // Left as its labels.
+    }
+  }
+  return made;
+}

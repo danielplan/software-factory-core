@@ -19,10 +19,12 @@ const SIZES = [
   { name: "phone", size: "390,844" },
 ];
 
+// `full`: the whole page, however tall, not only the first screen.
 export type Photograph = (
   url: string,
   file: string,
   size: string,
+  full?: boolean,
 ) => Promise<void>;
 
 // Playwright's own command, at a fixed version, so it does not change under
@@ -30,7 +32,12 @@ export type Photograph = (
 // else with Playwright's own browser when it is installed.
 const PLAYWRIGHT = "playwright@1.57.0";
 
-export const playwrightPhotograph: Photograph = async (url, file, size) => {
+export const playwrightPhotograph: Photograph = async (
+  url,
+  file,
+  size,
+  full,
+) => {
   // Through Node's own npx script: on Windows npx is npx.cmd, which Node
   // starts only through a shell.
   const take = (browser: string[]) => {
@@ -41,6 +48,7 @@ export const playwrightPhotograph: Photograph = async (url, file, size) => {
       "screenshot",
       ...browser,
       `--viewport-size=${size}`,
+      ...(full ? ["--full-page"] : []),
       "--wait-for-timeout=3000",
       url,
       file,

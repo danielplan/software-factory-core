@@ -26,6 +26,7 @@ import {
   picturesLine,
   picturesSpec,
 } from "./card-pictures.ts";
+import type { Pictured } from "./drawing-pictures.ts";
 
 export const EMPTY_CARD: PlanCard = {
   product: [],
@@ -284,7 +285,11 @@ function estimateWords(estimate: Estimate): string {
 
 // The card as the spec the hand-off reads (spec-writer.ts' shape): the
 // four parts, the estimate line and, when asked to split, the parts.
-export function cardSpec(card: PlanCard, board?: Board): string {
+export function cardSpec(
+  card: PlanCard,
+  board?: Board,
+  pictured?: Pictured,
+): string {
   const areas = PLAN_AREAS.flatMap((area) => {
     const lines = card[area].map(specLine);
     if (lines.length === 0 && area === "testing") return [];
@@ -307,7 +312,7 @@ export function cardSpec(card: PlanCard, board?: Board): string {
   return [
     ...areas,
     ...decisionsSpec(board),
-    ...drawingsSpec(board),
+    ...drawingsSpec(board, pictured),
     ...estimate,
     ...(parts.length > 0 ? ["", "SPLIT", ...parts] : []),
   ]

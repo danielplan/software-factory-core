@@ -92,6 +92,10 @@ export type Cards = {
   // Makes sure the issue is a card on the board, adding it when it is not
   // (and waiting for a board that adds new issues by itself); its address.
   bring: (number: number) => Promise<{ url: string }>;
+  // A file of the project as an address the card's page can show a picture
+  // from (its path from the project's folder); none: the path itself is all
+  // the card says (a board that is not on the web).
+  pictureLink?: (path: string) => string;
   // Writes the agreed plan into the card (replacing an earlier one), keeping
   // the rest of its text: what a person wrote on an issue stays.
   writePlan: (number: number, plan: string) => Promise<void>;
