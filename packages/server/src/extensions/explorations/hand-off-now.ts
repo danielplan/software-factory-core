@@ -4,8 +4,13 @@
 // quietly: the page shows no stages. Over the team's limit the card is
 // Planned.
 
-import { askOverMinutes, type KobbleStore } from "@software-factory/core";
+import {
+  askOverMinutes,
+  type Board,
+  type KobbleStore,
+} from "@software-factory/core";
 
+import { playwrightPhotograph } from "../../kobble/usage-pictures.ts";
 import { ownerCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
 import type { HandOffs } from "./handing-off.ts";
@@ -14,19 +19,25 @@ import type { ExplorationPrototypes } from "./prototypes.ts";
 import type { ExplorationsOptions } from "./routes.ts";
 import { cardSpec, hasCard } from "./card.ts";
 import { cardUpdater } from "./card-update.ts";
+import { type Pictured, pictureDrawings } from "./drawing-pictures.ts";
 import { type SpecWriter, specWriter } from "./spec-writer.ts";
 import { unmadeOf } from "./unmade.ts";
 
 // The plan card the kobold wrote while the team talked is the spec; an
 // exploration without one (from before the card) gets it written.
+// The agreed drawings in HTML go with it as pictures (drawing-pictures.ts).
 export function cardWriter(
   store: KobbleStore,
   id: string,
   fallback: SpecWriter,
+  draw: (board: Board) => Promise<Pictured> = () =>
+    Promise.resolve<Pictured>(new Map()),
 ): SpecWriter {
   return async (input) => {
     const card = store.card(id);
-    return hasCard(card) ? cardSpec(card, store.board(id)) : fallback(input);
+    if (!hasCard(card)) return fallback(input);
+    const board = store.board(id);
+    return cardSpec(card, board, await draw(board));
   };
 }
 
@@ -76,6 +87,16 @@ export function handOffRunner(
           root: options.root,
           store: options.store,
         }),
+        (board) => {
+          const link = options.cards().pictureLink;
+          return pictureDrawings({
+            store: options.store(),
+            exploration: id,
+            board,
+            photograph: options.photograph ?? playwrightPhotograph,
+            ...(link ? { link } : {}),
+          });
+        },
       );
       const handed = await handOff(options.store(), id, options.cards, write, {
         testing: options.testing(),

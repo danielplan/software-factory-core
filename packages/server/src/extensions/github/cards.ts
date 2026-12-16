@@ -19,6 +19,7 @@ import { blockedBy, relationsOf } from "./relations.ts";
 import { type Budget, cardOf, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
 import { KeptComments } from "./kept-comments.ts";
+import { pictureLinkOf } from "./picture-link.ts";
 import {
   heldArgs,
   labelArgs,
@@ -56,6 +57,7 @@ export function githubCards(
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
     ...kept.asCards(),
+    pictureLink: pictureLinkOf(board.repository),
     create: (title, body, stage, made) =>
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),
@@ -166,7 +168,7 @@ class GitHubCards {
   // after may not list it yet).
   async bring(number: number): Promise<{ url: string }> {
     const known = this.added.has(number);
-    const listed = known ? undefined : await this.cardNumbered(number);
+    const listed = known ? undefined : await this.listed(number);
     if (listed) return { url: listed.url };
     const { url } = await this.issue<{ url: string }>(number, "url");
     if (!known) this.added.set(number, await this.addToBoard(number, url));
@@ -311,9 +313,8 @@ class GitHubCards {
   }
 
   // The card with that number, when the board lists it.
-  private async cardNumbered(number: number): Promise<Card | undefined> {
-    return (await this.list()).find((card) => card.number === number);
-  }
+  private listed = async (number: number) =>
+    (await this.list()).find((card) => card.number === number);
 
   // The card with that number, its item and the board.
   private async find(number: number) {
@@ -363,7 +364,5 @@ class GitHubCards {
     );
   }
 
-  private async gh(args: string[]): Promise<string> {
-    return answer(await this.cli.run(args));
-  }
+  private gh = async (args: string[]) => answer(await this.cli.run(args));
 }

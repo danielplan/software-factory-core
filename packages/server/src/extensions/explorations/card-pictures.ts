@@ -13,6 +13,7 @@ import {
 } from "@software-factory/core";
 
 import { answerWords } from "./choice-modes.ts";
+import { type Pictured, shownDrawings } from "./drawing-pictures.ts";
 import { drawingWords } from "./drawing-words.ts";
 
 type Area = PlanPicture["area"];
@@ -87,15 +88,34 @@ export function decisionsSpec(board: Board | undefined): string[] {
   return ["### Decisions", ...decided.flatMap(decisionSpec), ""];
 }
 
-// The board's drawings, for the spec: each diagram as Mermaid, each other
-// drawing in words (its labels and what is still open).
-export function drawingsSpec(board: Board | undefined): string[] {
+// The board's drawings that show what was agreed, for the spec: each diagram
+// as Mermaid, each drawing in HTML as its picture with its labels as text
+// under it (without a picture: its labels, and that none could be made), each
+// other drawing in words. The ways not picked are not on the card.
+export function drawingsSpec(
+  board: Board | undefined,
+  pictured: Pictured = new Map(),
+): string[] {
+  const drawings = shownDrawings(board);
   const things = (board?.things ?? []).flatMap((one) => {
     if (one.kind === "diagram")
       return ["", `**${one.title}**`, "", "```mermaid", one.diagram, "```"];
-    if (one.kind === "drawing")
-      return ["", `**${one.title}**: ${drawingWords(one.drawing)}`];
-    return [];
+    if (one.kind !== "drawing" || !drawings.includes(one)) return [];
+    const picture = pictured.get(one.id);
+    if (picture)
+      return [
+        "",
+        `**${one.title}**`,
+        "",
+        `![${one.title}](${picture.link})`,
+        "",
+        `Labels in the drawing: ${drawingWords(one.drawing)}`,
+      ];
+    const missing =
+      one.drawing.form === "html"
+        ? " (no picture could be made: look at it in the exploration's board)"
+        : "";
+    return ["", `**${one.title}**: ${drawingWords(one.drawing)}${missing}`];
   });
   return things.length > 0 ? ["### Drawings on the board", ...things, ""] : [];
 }

@@ -95,3 +95,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   seed a card before the server starts, the board is read every five
   minutes, the dev server carries no stream, a stopped card's step is in the
   run record.
+- [What is agreed reaching the builder](agreed-reaches-the-builder.md): a
+  drawing's picture is made in the board's own document, a picture is checked
+  against the board, a short drawing's picture is tall, skill wording is
+  proven only as far as it leads a reader, a general fallback names its case.
