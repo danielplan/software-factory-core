@@ -92,7 +92,7 @@ async function recheck(
   const { states, mode, store } = on;
   const made = prototypeOf(store().board(exploration.id), key);
   if (!made) return;
-  const now = states.ready(
+  const now = states.verdict(
     exploration.id,
     key,
     await states.opened(exploration.id, key),
@@ -172,7 +172,7 @@ async function finishOne(
         made: prototypeOf(store().board(exploration.id), key) ?? made,
       }),
     opened: async () =>
-      on.states.ready(
+      on.states.verdict(
         exploration.id,
         key,
         await on.states.opened(exploration.id, key),

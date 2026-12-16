@@ -231,12 +231,12 @@ export function addPrototypeTool(server: McpServer, tool: PrototypeTool): void {
       ].join(" "),
       inputSchema: input,
     },
-    (args) => toolAnswer(() => done(tool, args)),
+    (args) => toolAnswer(() => act(tool, args)),
   );
 }
 
 // What one call of the tool does, by its action.
-function done(tool: PrototypeTool, args: Args): Promise<string> {
+function act(tool: PrototypeTool, args: Args): Promise<string> {
   const prototype = () => needed(args.prototype, "the prototype");
   switch (args.action) {
     case "start":

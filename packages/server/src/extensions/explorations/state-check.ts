@@ -101,7 +101,7 @@ export async function checkStates(on: CheckOn): Promise<StatesChecked> {
     problems.push(`A state could not be photographed: ${reason}`);
 
   problems.push(...sameLooks(taken));
-  const again = await againFirst(on, taken, addressOf);
+  const again = await againFirst(on, taken);
   if (again) problems.push(again);
   return { pictures: taken, problems };
 }
@@ -128,15 +128,13 @@ function sameLooks(taken: StatesChecked["pictures"]): string[] {
 async function againFirst(
   on: CheckOn,
   taken: StatesChecked["pictures"],
-  addressOf: (moment: Moment) => string,
 ): Promise<string | null> {
   const [first] = taken;
-  const moment = first && on.moments.find((one) => one.name === first.name);
-  if (!first || !moment || taken.length < 2) return null;
+  if (!first || taken.length < 2) return null;
   const before = sumOf(first.file);
   const take = async (name: string) => {
     const file = join(on.folder, name);
-    await on.photograph(addressOf(moment), file, on.size);
+    await on.photograph(new URL(first.opens, on.url).href, file, on.size);
     return sumOf(file);
   };
   try {

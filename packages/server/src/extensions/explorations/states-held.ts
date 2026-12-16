@@ -96,7 +96,7 @@ export class StatesHeld {
   // whether it is ready. When it is not, Doodle is sent back with what is
   // wrong (for the next turn), up to MOST_ROUNDS times; then it says on the
   // prototype what is not right.
-  ready(
+  verdict(
     exploration: string,
     key: string,
     checked: StatesChecked | null,

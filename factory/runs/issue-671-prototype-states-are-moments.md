@@ -140,6 +140,28 @@ Later (not this card):
 - The address rule (`/^[/#?][^\s]*$/`) is written in `prototype-fields.ts`
   and `moments.ts`; the core could export it if a third place needs it.
 
+## Refactor review (the factory holds the states)
+
+Reviewed the second round's diff against its callers: `state-check.ts` (what is
+seen), `states-held.ts` (when it runs, how often Doodle is sent back),
+`finishing.ts`/`made.ts` (the end of a turn), `talks.ts` (`answer` loops, each
+turn in `oneTurn`), `route-makers.ts` and `talk-tools-of.ts` (moved out of
+`routes.ts` and `talks.ts` to fit the file and function limits, no change of
+behaviour). The photograph and the page-answers check are injected, as the
+version pictures' are; nothing home-made stands where a library would do (the
+browser is Playwright, as the usage pictures'). Two small changes:
+
+- `StatesHeld.ready` is now `verdict`: it answers whether a prototype may be
+  called ready, and it was easy to read as a flag.
+- `againFirst` takes the address from the first picture and no longer looks
+  the moment up by name.
+
+Checks: type check, lint on the changed files, the 23 tests of states, moments
+and the follow-up turn.
+
+Later (not this card): `situations.reads` and the old frame code that offered
+all data sets are still the earlier Later item.
+
 ## Result (feature check)
 
 ### What was built
