@@ -34,6 +34,16 @@ const opens = z
   .regex(/^[/#?][^\s]*$/, "a page of the app: /path or #page");
 const states = z.array(z.string().min(1).max(30)).max(8);
 
+// A state of the feature, as the team sees it: a moment in using it that
+// looks or behaves differently, and the address in the running prototype
+// that opens exactly that moment (a path, or a page of the app, with what it
+// needs after `?`). Picking one only opens the address.
+export const momentSchema = z.strictObject({
+  name: z.string().trim().min(1).max(40),
+  opens,
+});
+const moments = z.array(momentSchema).max(8);
+
 const versionSchema = z.strictObject({
   at: time,
   // made: Doodle built it; changed: Doodle changed it; back: the team went
@@ -69,6 +79,7 @@ const versionSchema = z.strictObject({
   variant: optionKey.optional(),
   opens: opens.optional(),
   states: states.optional(),
+  moments: moments.optional(),
   // The variants photographed at this version ("" when it had none to
   // switch between), on this computer (kobble/explorations/<id>/looks/).
   pictures: z.array(z.string().max(4)).optional(),
@@ -81,10 +92,12 @@ export const prototypeFields = {
   variants: z.array(optionSchema).optional(),
   // The variant shown on the board, and the one agreed with it.
   variant: optionKey.optional(),
-  // The states each variant can be shown in (empty, loading, a problem
-  // …), chosen outside the app by its address (?state=<name>), as the
-  // maker said.
+  // The sets of made-up data the maker named for this feature (the keys of
+  // the situations it looks different with), and, from before moments, other
+  // states chosen by its address (?state=<name>), as the maker said.
   states: states.optional(),
+  // The moments of the feature it can be opened at, one address each.
+  moments: moments.optional(),
   // Where it opens: the page the change is on, as the maker said.
   opens: opens.optional(),
   // Being made when last saved: when no maker is on it now, the factory

@@ -23,7 +23,8 @@ import type { Made } from "./history-rows";
 export type Tip = {
   made: Made;
   run: VersionRun | undefined;
-  state: string;
+  // Where it opens: a moment's address, and the state asked of the page.
+  at: { state: string; address?: string };
   // Starts it, when it can be started now.
   start: (() => Promise<unknown>) | null;
   // Starts it over with its data made again (the project's reset command).
@@ -87,7 +88,7 @@ export function LiveTip({
   const title = `${made.key} · ${ideaName(box, made)}`;
   const shown = shownOf(run, made.opens, {
     variant: box.variant,
-    state: tip.state,
+    ...tip.at,
   });
   return (
     <article

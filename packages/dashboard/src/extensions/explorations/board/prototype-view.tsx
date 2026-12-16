@@ -104,20 +104,21 @@ function Behind({
   );
 }
 
-// Where the prototype shows: on the page the change is on, with the variant
-// picked (?variant=), chosen outside the app.
+// Where the prototype shows: at the moment picked (its own address), else on
+// the page the change is on, with the variant picked (?variant=), chosen
+// outside the app.
 export function shownUrl(
   url: string,
   opens: string | undefined,
   picked: Picked,
 ) {
-  const address = new URL(opens ?? "", url);
+  const address = new URL(picked.address ?? opens ?? "", url);
   if (picked.variant) address.searchParams.set("variant", picked.variant);
   if (picked.state) address.searchParams.set("state", picked.state);
   return address.toString();
 }
 
-export type Picked = { variant: string; state: string };
+export type Picked = { variant: string; state: string; address?: string };
 
 // What the frame shows: the live screen (with what the kobold does, while
 // it is made), the kobold at work before it runs, or Start.

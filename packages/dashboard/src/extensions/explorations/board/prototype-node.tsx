@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
 
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
-import { Situations } from "./prototype-situations";
-import { otherStates, situationOf, stateOf } from "./situation-view";
-import { States } from "./prototype-states";
+import { StateRow } from "./prototype-state-row";
+import { situationOf, stateOf } from "./situation-view";
+import { type Entry, shownKey, stateEntries } from "./state-row";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
 import { type Lane, laneOf } from "./lane";
@@ -57,6 +57,7 @@ function testWords(
 
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
+  const t = useTranslation().t;
   const act = useBoardDo(page.exploration.id);
   const [picked, setPicked] = useState("");
   if (thing.kind !== "prototype") return null;
@@ -64,9 +65,27 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   // Older prototypes kept the maker's "States: none" as a state.
   const states = (thing.states ?? []).filter((name) => name !== "none");
   const current = situationOf(page.situations, run);
-  // The page opens at the situation the prototype is in, when it names it
-  // as a state (?state=), unless one of its other states was picked.
-  const state = stateOf(page.situations, states, picked, current);
+  const entries = stateEntries(page.situations, {
+    moments: thing.moments ?? [],
+    states,
+    usual: t("explore.board.usualState"),
+  });
+  const shown = shownKey(entries, picked, current);
+  const entry = entries.find(({ key }) => key === shown);
+  // The page opens at the moment picked (or the first), else at the
+  // situation the prototype is in when it names it as a state (?state=).
+  // A moment's own address says it all: no state is added to it.
+  const at =
+    entry?.kind === "moment"
+      ? { state: "", address: entry.address }
+      : {
+          state: stateOf(
+            page.situations,
+            states,
+            entry?.kind === "state" ? entry.state : "",
+            current,
+          ),
+        };
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
@@ -75,7 +94,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const { acts, tip } = playOf(thing, act, {
     open,
     run,
-    state,
+    at,
     start: open && notes.reason === null ? tryStart : null,
     startOver:
       open && page.canStartOver
@@ -103,19 +122,17 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           <LaneArea lane={lane} tip={tip} acts={acts} />
         </SwitchContext>
       </ScreenContext>
-      <Situations
-        situations={page.situations}
-        states={states}
-        current={current}
-        onPick={(situation) => {
-          setPicked("");
-          void act("situation", { key: thing.key, situation });
+      <StateRow
+        entries={entries}
+        shown={shown}
+        onPick={(one: Entry) => {
+          setPicked(one.key);
+          if (one.kind === "data")
+            void act("situation", {
+              key: thing.key,
+              situation: one.key.slice("data:".length),
+            });
         }}
-      />
-      <States
-        states={otherStates(page.situations, states)}
-        shown={picked}
-        onPick={setPicked}
       />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
@@ -170,7 +187,7 @@ function playOf(
     tip: {
       made,
       run: on.run,
-      state: on.state,
+      at: on.at,
       start: on.start,
       startOver: on.startOver,
       pick,
