@@ -22,6 +22,19 @@ test("the old skill names in AGENTS.md become the new ones, once", () => {
   assert.deepEqual(renamedSkills(root), { done: [], left: [] });
 });
 
+test("the kobble skill is called use-factory in AGENTS.md, and the command keeps its name", () => {
+  const root = mkdtempSync(join(tmpdir(), "factory-"));
+  writeFileSync(
+    join(root, "AGENTS.md"),
+    "Ask the factory with the `kobble` skill: `npx software-factory kobble board`.\n",
+  );
+  assert.equal(renamedSkills(root).done.length, 1);
+  assert.equal(
+    readFileSync(join(root, "AGENTS.md"), "utf8"),
+    "Ask the factory with the `use-factory` skill: `npx software-factory kobble board`.\n",
+  );
+});
+
 test("without AGENTS.md there is nothing to do", () => {
   const root = mkdtempSync(join(tmpdir(), "factory-"));
   assert.deepEqual(renamedSkills(root), { done: [], left: [] });

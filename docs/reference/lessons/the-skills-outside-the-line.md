@@ -31,5 +31,16 @@
 - **A skill that the line does not route to is still installed.**
   `installSkills` copies every folder of `packages/skills/skills/` into both
   agent folders at each upgrade, so a skill for a person's own coding agent
-  (`kobble`, `try-out`) needs no migration and no route in the `factory`
+  (`use-factory`, `try-out`) needs no migration and no route in the `factory`
   skill; its description is how the agent finds it.
+- **Renaming a skill needs no migration; the upgrade already takes the old
+  folder away.** `installSkills` removes a folder it put there (it holds the
+  `.from-software-factory` mark) and no longer ships, in both agent folders,
+  whatever the team changed in it. `upgrade/renamed-skills.ts` only renames
+  the backticked name in a project's `AGENTS.md`; add the pair there too
+  (`kobble` → `use-factory`, [card 678](../../../factory/runs/issue-678-use-factory-skill.md)).
+  Also: `git mv` the folder, refresh this repository's own copies in
+  `.claude/skills` and `.agents/skills` by calling `installSkills(".")`, and
+  keep the command's name when only the skill is renamed. What a skill gains
+  goes on second pages beside `SKILL.md` (they travel with the folder), each
+  linked from it; the skill's own tests read them with the `words` helper.
