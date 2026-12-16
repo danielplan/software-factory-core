@@ -16,6 +16,7 @@
 - [The extension module](extension-module.md): an extension's declaration,
   `serve(host)` and the host, field by field.
 - [The kobolds](kobolds.md): their names, jobs, guides and tools.
+- [The skills](skills.md): what a project gets, and the ones for a person's own coding agent.
 - [The factory folder](factory-folder.md): what a company's factory keeps in
   its project, and what goes into git.
 - [factory.json](factory-json.md): what Kobble does with a setting in it that

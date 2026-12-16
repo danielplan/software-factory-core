@@ -33,6 +33,7 @@ test("every skill has a name, matching its folder, and a description", () => {
       ...LOOP,
       "check-main",
       "persona-test",
+      "try-out",
       "understand",
       "upgrade-factory",
     ].sort((a, b) => a.localeCompare(b)),
@@ -146,4 +147,44 @@ test("the hand-off explains each named part of a screen in one line", () => {
       guide,
     );
   }
+});
+
+// Card #675: a bug is tried out in the running product before a card is
+// written, by a person's own coding agent and by Sieve, with one method.
+
+test("try-out names its steps, its copy, its cleanup and where Sieve stops", () => {
+  const skill = readFileSync(join(skillsFolder, "try-out", "SKILL.md"), "utf8");
+  assert.match(skill, /^name: try-out$/m);
+  const text = skill.replace(/\s+/g, " ");
+  assert.match(text, /the product first/);
+  for (const step of [
+    "Get the exact case",
+    "Look for earlier tries",
+    "Use a copy",
+    "in a real browser",
+    "Look around the same feature",
+    "Find the cause of each",
+    "Clean up",
+    "Report",
+    "Then the card",
+  ])
+    assert.ok(text.includes(step), step);
+  assert.match(text, /that is "could not try", not "works"/);
+  assert.match(
+    text,
+    /Never press buttons in someone's open work or the live app/,
+  );
+  assert.match(text, /Stay with this feature/);
+  assert.match(text, /When Sieve runs this, it stops after step 8/);
+  assert.match(text, /does not replace `check-feature`/);
+});
+
+test("the kobble skill names what is unclear before an exploration, and tries a reported bug out first", () => {
+  const kobble = words("kobble", "SKILL.md");
+  assert.match(kobble, /First name what is unclear/);
+  assert.match(kobble, /don't propose an exploration/);
+  assert.match(kobble, /say which ones you chose/);
+  assert.match(kobble, /A bug the owner reports is tried out first/);
+  assert.match(kobble, /\(the `try-out` skill\)/);
+  assert.match(kobble, /the card is written from what you saw/);
 });

@@ -20,7 +20,9 @@ You are not the builder or a kobold: when the factory started you (your prompt s
 
 ## Move the chat into an exploration when it needs one
 
-Say so in a line and ask the owner first, when:
+First name what is unclear. When nothing is, or each open point has a sensible default, don't propose an exploration: write the card with those defaults and say which ones you chose.
+
+Otherwise, say in a line that it should move, and ask the owner first, when:
 
 - the change has to be **seen** to be decided: a screen, a flow, a look, where words leave too much open;
 - two or three ways should be **tried side by side** as prototypes;
@@ -37,6 +39,8 @@ npx software-factory kobble wait X-7
 Then give the owner the exploration's page link and carry on there or through the command (below). A chat that settles without needing to be seen stays in the chat.
 
 ## Hand it to the builder
+
+A bug the owner reports is tried out first (the `try-out` skill); the card is written from what you saw.
 
 - **From the chat:** once the owner agrees to the plan ("go", "build it"), make it a card with the agreed plan, which moves it to ready for the builder:
 
