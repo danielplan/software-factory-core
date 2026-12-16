@@ -25,6 +25,19 @@
   that step draws nothing, and the live chat shows what Doodle is doing until
   there is something to show. Deleting the mark would have meant rewriting
   kept conversations.
+- **A fix for a message's shape is tested on the shapes the server really
+  keeps, not on the one that was seen.** #642 hid the question's words only
+  when they were the whole message, because the test fed "only the question".
+  The server (`withWords` in `explorations/asks.ts`) adds the question's words
+  to any turn that said nothing but steps, so the message is often steps then
+  the question, and the words stayed above the box. Keep: `withoutQuestion`
+  leaves out the last paragraph when it is the box's question, after steps and
+  words too, and its tests feed steps then question, the `ask` mark then
+  question, words then question, and a last paragraph that is only alike. The
+  page changes, not what is kept, so old conversations read right
+  ([card 669](../../../factory/runs/issue-669-question-shows-once.md)).
+  Not seen in a real Doodle: a build copy has no AI key, so the page check
+  was left to the owner.
 - **Logic the dashboard tests must reach goes in a `.ts` file.** The tests run
   on plain Node, which cannot load a `.tsx` component; the splitting of words
   and steps lives in `said-pieces.ts` for that reason.

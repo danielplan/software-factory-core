@@ -76,7 +76,11 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that
   asked it once the turn is over; an answer that said nothing else says
-  the question. A turn that fails drops it.
+  the question. A turn that fails drops it. The page draws the question
+  once, in the box: when a message ends with the same question as its
+  box, that last paragraph is left out (`withoutQuestion` in
+  `said-pieces.ts`), after steps as well; the steps and other words stay,
+  and what is kept does not change.
 - **For the study**, the usage log records each question shown
   (`ask-shown`) and how it was answered (`ask-answered`: what was picked,
   or own words).
