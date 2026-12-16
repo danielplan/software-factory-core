@@ -11,8 +11,8 @@ import {
   copyProblem,
   homeOf,
   removeIdeaCopies,
-  versionWorkspace,
 } from "../src/prototypes/copies.ts";
+import { versionWorkspace } from "../src/prototypes/workspace.ts";
 import { inGit } from "./git-project.ts";
 
 // An exploration's copies go once it is handed off or dropped; its branches

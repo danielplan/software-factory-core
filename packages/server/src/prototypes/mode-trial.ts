@@ -5,7 +5,8 @@
 
 import type { ChildProcess } from "node:child_process";
 
-import { versionWorkspace, type PrototypeCopy, urlIn } from "./copies.ts";
+import { type PrototypeCopy, urlIn } from "./copies.ts";
+import { versionWorkspace } from "./workspace.ts";
 import { answers, finished, spawnIn } from "./mode-process.ts";
 import { whyOf } from "./start-errors.ts";
 

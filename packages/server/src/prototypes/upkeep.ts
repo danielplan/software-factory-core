@@ -24,7 +24,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statfsSync,
   statSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -32,13 +31,12 @@ import { join } from "node:path";
 import { run } from "@software-factory/core";
 
 import { changesIn, removeCopy } from "../copy-changes.ts";
+import { ENOUGH_ROOM_BYTES, freeOn, gigabytes } from "../disk-room.ts";
 import { runningIn } from "../running-in.ts";
 import { homeOf, removeIdeaCopies } from "./copies.ts";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
-// Below this much free space, an unused copy goes without waiting.
-export const LOW_DISK_BYTES = 10 * 1024 ** 3;
 // How often the upkeep looks, at most: an hour, or five minutes while the
 // disk is nearly full.
 const EVERY_MS = HOUR_MS;
@@ -80,7 +78,7 @@ export async function tidyCopies(options: UpkeepOptions): Promise<Tidied> {
   const home = homeOf(options.project);
   if (!existsSync(home)) return { removed: [], kept: [], freed: 0 };
   const tidied: Tidied = { removed: [], kept: [], freed: 0 };
-  const low = (options.freeBytes ?? freeOn(home))() < LOW_DISK_BYTES;
+  const low = (options.freeBytes ?? freeOn(home))() < ENOUGH_ROOM_BYTES;
   const copies = await openCopies(options, home, tidied);
   const after = unusedFor(options, low);
   if (after !== null) {
@@ -191,9 +189,7 @@ async function keptBecause(
   )
     return "a program is running in it";
   if (await locked(options.project, copy.path)) return "it is locked";
-  return (await changesIn(copy.path))
-    ? "it has changes not committed"
-    : null;
+  return (await changesIn(copy.path)) ? "it has changes not committed" : null;
 }
 
 const busyIn =
@@ -261,25 +257,12 @@ async function locked(project: string, path: string): Promise<boolean> {
     );
 }
 
-const freeOn = (folder: string) => (): number => {
-  try {
-    const disk = statfsSync(folder);
-    return disk.bavail * disk.bsize;
-  } catch {
-    return Number.POSITIVE_INFINITY;
-  }
-};
-
 // Roughly what a folder takes; 0 when it cannot be told (Windows).
 async function sizeOf(folder: string): Promise<number> {
   if (process.platform === "win32") return 0;
   const out = await run("du", ["-sk", folder]).catch(() => "");
   const kilobytes = Number(out.trim().split(/\s+/)[0]);
   return Number.isFinite(kilobytes) ? kilobytes * 1024 : 0;
-}
-
-function gigabytes(bytes: number): string {
-  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
 
 // When the upkeep looks: asked often (the factory starts, a prototype is
@@ -300,7 +283,7 @@ export class CopyUpkeep {
     const home = homeOf(this.options.project);
     const low =
       existsSync(home) &&
-      (this.options.freeBytes ?? freeOn(home))() < LOW_DISK_BYTES;
+      (this.options.freeBytes ?? freeOn(home))() < ENOUGH_ROOM_BYTES;
     if (now - this.last < (low ? LOW_EVERY_MS : EVERY_MS)) return;
     this.last = now;
     void this.now().catch(() => undefined);

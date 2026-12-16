@@ -12,10 +12,10 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
+import { ENOUGH_ROOM_BYTES } from "../src/disk-room.ts";
 import { homeOf } from "../src/prototypes/copies.ts";
 import {
   CopyUpkeep,
-  LOW_DISK_BYTES,
   tidyCopies,
   type UpkeepOptions,
 } from "../src/prototypes/upkeep.ts";
@@ -69,7 +69,7 @@ function options(
     days: () => 14,
     say: () => undefined,
     now: () => LATER,
-    freeBytes: () => 100 * LOW_DISK_BYTES,
+    freeBytes: () => 100 * ENOUGH_ROOM_BYTES,
     inUse: () => Promise.resolve([]),
     ...more,
   };
@@ -178,7 +178,7 @@ test("0 days keeps open explorations' copies, but a nearly full disk takes the o
   const low = await tidyCopies(
     options(source, {
       days: () => 0,
-      freeBytes: () => LOW_DISK_BYTES - 1,
+      freeBytes: () => ENOUGH_ROOM_BYTES - 1,
       say: (line) => said.push(line),
     }),
   );
@@ -196,7 +196,7 @@ test("the upkeep looks at most once an hour, every five minutes when the disk is
   const { source, copy } = await project();
   await copy("X-1/a", "proto/X-1-a");
   let now = LATER;
-  let free = 100 * LOW_DISK_BYTES;
+  let free = 100 * ENOUGH_ROOM_BYTES;
   let looked = 0;
   const upkeep = new CopyUpkeep(
     options(source, {
