@@ -23,6 +23,6 @@ These were met fixing [card 663](../../../factory/runs/issue-663-home-table-menu
   with Node's type stripping, which cannot read JSX. To check what a component
   draws without the product, bundle a small `.tsx` script from the copy's
   scratch folder with `npx esbuild … --bundle --platform=node --format=cjs
-  --jsx=automatic --loader:.css=empty` (not `esm`: React's server build needs
+--jsx=automatic --loader:.css=empty` (not `esm`: React's server build needs
   `require`) and print `renderToStaticMarkup` of it. It shows the markup, not
   the look: the look stays for the browser.

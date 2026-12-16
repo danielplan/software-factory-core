@@ -14,7 +14,7 @@ become signals only when the team adds them. Fix starts from the result.
 
 ## Status
 
-in progress (session 1)
+done (session 1)
 
 ## Decisions
 
@@ -35,8 +35,45 @@ in progress (session 1)
 
 ## Reach
 
-(filled in as built)
+- `KobbleSignal` gained `foundBy` and a thing gained `tryOut`: every place that
+  builds a `SortGroup` (`sort.ts` `groupOf`) sets `tryOut: null`; the sorting
+  run keeps a try-out that changed meanwhile (`keptOf`). Files in the old shape
+  read fine (defaults), so no migration.
+- `WorkPlug` gained `inCopy`: the Factory is its only offerer.
+- Hand off (`hand-off.ts`, three ways: card, Add to #N, an issue) all carry the
+  try-out text; Bolt's plan (`fix-plan.ts`) starts from a seen bug and is made
+  again when a try-out sees one (`Sorter.replan`).
+- The page: the row (state pill, button), the opened thing (the result), the
+  locale files in en, it and de.
+- No migration: the guide `try-out.md` ships with the skills package, the new
+  fields are optional, `kobble/signals/` is already ignored, and
+  `kobble/tryouts/` (the pictures a card carries) is meant to be in git.
+
+## Done
+
+- Core: `try-out.ts` (result schema), `try-out-files.ts` (picture folders).
+- Server: `signals/try-out*.ts` (queue, copy call, answer reading, prompt,
+  routes, card text), `hand-off.ts`, `factory/builder/try-copy.ts`, the
+  `work` plug's `inCopy`, the guide `try-out.md`, `fix-plan.md` line.
+- Page: the try-out button, row hint, result, other bugs (by a helper agent;
+  screenshots `factory/runs/issue-674-*.png`).
+- Docs: `docs/reference/features/sieve-try-out.md`, a lesson page.
+- Tests: core 4, server 19 + 4 + 3 (queue, states, stop, limit, card text,
+  copy), page 8 logic tests.
+
+## Decisions made that the card left open
+
+- Only a thing made new in a run is tried by itself; interview-only things and
+  bugs Sieve found itself are not. The button works on any bug.
+- Pictures stay with the signals (ignored); on Hand off they are copied to
+  `factory/kobble/tryouts/` so the card can show them.
 
 ## Not proven here
 
-(filled in at the end)
+- The card's "with the real AI, on a demo product with a bug put in on
+  purpose" checks (Seen with the right steps and a picture, Not seen on
+  something that works, Could not try on a product that does not start, two
+  bugs at once, the builder working) are tested with a stand-in Claude and a
+  stand-in copy only: this session cannot start a copy that outlives a command.
+- A real copy made by `inCopy` (git worktree, install, start) has not been run.
+- Fix on a Seen bug: the card text is tested; no real card was made.
