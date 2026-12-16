@@ -18,11 +18,12 @@ type Tidying = {
   waiting?: () => ReadonlySet<number>;
   // The time (the tests give their own).
   now?: () => number;
+  // After how long unused the emptying takes a copy (a day when not given).
+  after?: number;
 };
 
-// The sweep and the emptying, as one; `after` is how long a copy is unused
-// before the emptying takes it (a day when not given).
-function tidying(
+// The sweep and the emptying, as one.
+export function tidyingFor(
   settings: Tidying,
   // The folder of the factory's own copies.
   copies: string,
@@ -30,9 +31,8 @@ function tidying(
   codeHost: CodeHost,
   // The jobs know the copies the factory works in now.
   jobs: Pick<Jobs, "working">,
-  after?: number,
 ): () => Promise<void> {
-  const { project, waiting, now } = settings;
+  const { project, waiting, now, after } = settings;
   const sweep = sweepFor(project, codeHost, [copies, homeOf(project)], (path) =>
     cardCopyIn(project, path),
   );
@@ -54,10 +54,6 @@ function tidying(
   };
 }
 
-export const tidyingFor = (
-  ...args: [Tidying, string, Cards, CodeHost, Pick<Jobs, "working">]
-): (() => Promise<void>) => tidying(...args);
-
 // Unused for this long, a copy gives its room back when the disk is short.
 const SHORT_OF_ROOM_AFTER_MS = 3_600_000;
 
@@ -69,8 +65,12 @@ const SHORT_OF_ROOM_AFTER_MS = 3_600_000;
 export function roomFor(
   ...args: [Tidying, string, Cards, CodeHost, Pick<Jobs, "working">]
 ): (free?: () => number) => Promise<number | null> {
-  const [settings, copies] = args;
-  const tidy = tidying(...args, SHORT_OF_ROOM_AFTER_MS);
+  const [settings, copies, ...rest] = args;
+  const tidy = tidyingFor(
+    { ...settings, after: SHORT_OF_ROOM_AFTER_MS },
+    copies,
+    ...rest,
+  );
   return (free) =>
     shortOfRoom({
       folder: copies,

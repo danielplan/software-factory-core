@@ -130,14 +130,13 @@ export class Paused extends Error {
   readonly why: string;
   readonly reason: PauseReason;
   // The card already says this wait: nothing new is written on it.
-  readonly quiet: boolean;
+  quiet = false;
   constructor(
     until: Date,
     text: string = pausedText(until),
     onlyThisCard = false,
     why = "Claude's usage limit is reached",
     reason: PauseReason = "usage-limit",
-    quiet = false,
   ) {
     super(`Paused until ${until.toISOString()}`);
     this.until = until;
@@ -145,7 +144,6 @@ export class Paused extends Error {
     this.onlyThisCard = onlyThisCard;
     this.why = why;
     this.reason = reason;
-    this.quiet = quiet;
   }
 
   // The note on the card: why, and when it carries on by itself.

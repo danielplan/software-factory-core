@@ -14,7 +14,9 @@ const project = () =>
   join(mkdtempSync(join(tmpdir(), "upgrade-room-")), "shop");
 
 test("with room the upgrade's copy goes ahead", async () => {
-  await roomForUpgradeCopy(project(), tmpdir(), () => 50 * GB);
+  await assert.doesNotReject(
+    roomForUpgradeCopy(project(), tmpdir(), () => 50 * GB),
+  );
 });
 
 test("with too little room it says how much is free, and goes ahead once there is more", async () => {
@@ -24,5 +26,7 @@ test("with too little room it says how much is free, and goes ahead once there i
     /could not be made: there is not enough room on the disk: 3\.0 GB is free/,
   );
   free = 40 * GB;
-  await roomForUpgradeCopy(project(), tmpdir(), () => free);
+  await assert.doesNotReject(
+    roomForUpgradeCopy(project(), tmpdir(), () => free),
+  );
 });

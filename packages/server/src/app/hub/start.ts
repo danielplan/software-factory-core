@@ -97,11 +97,7 @@ export async function startHub(
   }
   await options.clearOld?.(port).catch(() => undefined);
   await startAll();
-  const tidying =
-    options.tidying === false
-      ? null
-      : new ProjectsTidying({ home, ...options.tidying });
-  tidying?.start();
+  const tidying = tidyingOf(home, options.tidying);
   return {
     ok: true,
     address: `http://localhost:${String(port)}`,
@@ -119,6 +115,17 @@ export async function startHub(
       });
     },
   };
+}
+
+// The hub's tidying of every known project's copies, started now.
+function tidyingOf(
+  home: string,
+  options: HubStart["tidying"],
+): ProjectsTidying | null {
+  if (options === false) return null;
+  const tidying = new ProjectsTidying({ home, ...options });
+  tidying.start();
+  return tidying;
 }
 
 // The projects' factories, each started the way an app that embeds one

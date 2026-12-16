@@ -12,6 +12,18 @@ import { clockOf, Paused } from "./usage-limit.ts";
 // How long the factory waits before it looks at the disk again.
 export const DISK_WAIT_MS = 10 * 60_000;
 
+// The card waits (in To do, when it is not taken yet) while the disk has too
+// little room for its copy and packages.
+export async function waitForRoom(tools: {
+  room?: () => Promise<number | null>;
+  now?: () => Date;
+  card: { thread: readonly { body: string }[] };
+}): Promise<void> {
+  const free = await tools.room?.();
+  if (free === null || free === undefined) return;
+  throw diskFullPause(free, tools.now?.() ?? new Date(), tools.card.thread);
+}
+
 export function diskFullPause(
   free: number,
   now: Date,
@@ -19,7 +31,7 @@ export function diskFullPause(
 ): Paused {
   const until = new Date(now.getTime() + DISK_WAIT_MS);
   const left = gigabytes(free);
-  return new Paused(
+  const pause = new Paused(
     until,
     [
       `Waiting for room on the disk: ${left} is free, and Kobble needs ${gigabytes(ENOUGH_ROOM_BYTES)} to make a copy of the code and install its packages.`,
@@ -30,8 +42,9 @@ export function diskFullPause(
     false,
     `there is not enough room on the disk (${left} is free)`,
     "disk-full",
-    saidAlready(thread),
   );
+  pause.quiet = saidAlready(thread);
+  return pause;
 }
 
 // Whether the card's last word from the factory is this wait and the owner

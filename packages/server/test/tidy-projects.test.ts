@@ -185,14 +185,7 @@ test("it looks at most once an hour, every five minutes while the disk is nearly
   noteFactory(home, a.source);
   let at = LATER;
   let free = 100 * GB;
-  const asked: number[] = [];
-  const tidy = tidying(home, {
-    now: () => at,
-    free: () => {
-      asked.push(at);
-      return free;
-    },
-  });
+  const tidy = tidying(home, { now: () => at, free: () => free });
   const copy = await a.prototype(1);
   tidy.due();
   await tidy.settled();

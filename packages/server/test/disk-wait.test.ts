@@ -130,15 +130,15 @@ test("the wait is said once on the card; the owner's word makes it say so again"
     taking(2 * GB, boardCard({ thread }))
       .run()
       .then(
-        () => null,
+        () => assert.fail("the card was taken"),
         (error: unknown) => error as Paused,
       );
   const first = await pause([]);
-  assert.equal(first?.quiet, false);
-  const thread = [said(first?.comment() ?? "")];
-  assert.equal((await pause(thread))?.quiet, true);
+  assert.equal(first.quiet, false);
+  const thread = [said(first.comment())];
+  assert.equal((await pause(thread)).quiet, true);
   const spoke: Message = { ...said("try now"), author: "owner" };
-  assert.equal((await pause([...thread, spoke]))?.quiet, false);
+  assert.equal((await pause([...thread, spoke])).quiet, false);
 });
 
 test("a card that waits for room is not started again before the wait ends, and is not stuck", () => {
