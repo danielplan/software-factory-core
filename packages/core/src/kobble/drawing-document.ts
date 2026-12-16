@@ -48,6 +48,23 @@ const SAYS = `
 const OWN_NAME = /^--[a-z0-9-]{1,40}$/;
 const OWN_VALUE = /^[^;{}<>"'\\\n]{0,80}$/;
 
+// What the picture of a drawing runs, since the browser that takes it has no
+// page around it to fit the drawing: one wider than its window is scaled down
+// to the window, as the board's frame does (drawing-frame.ts, fitScale), and
+// put in a box as big as the result. (A zoom would not do: the browser sizes
+// the picture by the drawing's unscaled size.) The picture is then as wide as
+// the window and as tall as the scaled drawing.
+export const PICTURE_FIT = [
+  "(()=>{const b=document.body,w=b.scrollWidth,c=b.clientWidth;",
+  "if(!(w>c&&c>0))return;",
+  "const s=c/w,h=Math.ceil(b.getBoundingClientRect().height*s);",
+  'const box=document.createElement("div"),inner=document.createElement("div");',
+  'box.style.cssText="width:"+c+"px;height:"+h+"px;overflow:clip";',
+  'inner.style.cssText="width:"+w+"px;padding:12px;transform:scale("+s+");transform-origin:0 0";',
+  'inner.append(...[...b.childNodes].filter(n=>n.tagName!=="SCRIPT"));',
+  'box.append(inner);b.style.padding="0";b.prepend(box)})()',
+].join("");
+
 // The frame's document: the drawing between the tokens (ours, then the
 // product's own over them) and its own styles. A sketch that cannot be clicked
 // (`clickable` false: a way still waiting for its pick) has no look of a spot
@@ -56,6 +73,24 @@ export function frameDocument(
   html: string,
   own: Record<string, string> = {},
   clickable = true,
+): string {
+  return documentOf(html, own, clickable);
+}
+
+// The same document for a picture: the one script that fits it is let run
+// (by its nonce, so a script the drawing holds still does not).
+export function pictureDocument(
+  html: string,
+  own: Record<string, string> = {},
+): string {
+  return documentOf(html, own, false, globalThis.crypto.randomUUID());
+}
+
+function documentOf(
+  html: string,
+  own: Record<string, string>,
+  clickable: boolean,
+  nonce?: string,
 ): string {
   const product = Object.entries(own).filter(
     ([name, value]) =>
@@ -66,5 +101,7 @@ export function frameDocument(
   const tokens = [...Object.entries(TOKENS), ...product]
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>:root{${tokens}}${BASE}${clickable ? SAYS : ""}</style></head><body>${html}</body></html>`;
+  const policy = nonce ? `${POLICY}; script-src 'nonce-${nonce}'` : POLICY;
+  const fit = nonce ? `<script nonce="${nonce}">${PICTURE_FIT}</script>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${clickable ? SAYS : ""}</style></head><body>${html}${fit}</body></html>`;
 }
