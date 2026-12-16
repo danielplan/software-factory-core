@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 import type { FactoryCard } from "@/api/schemas/factory";
 import type { Waiting } from "./answer-text";
-import type { Chip } from "./card-chip";
 import type { Place } from "./card-view";
 import { ChangeBox } from "./change-box";
 import { History } from "./card-history";
@@ -36,12 +35,10 @@ export type Known = {
 export function Tabbed({
   panel,
   known,
-  chip,
   onSent,
 }: Readonly<{
   panel: Panel;
   known: Known;
-  chip: Chip | null;
   onSent: () => void;
 }>) {
   const [chosen, choose] = useState<Tab | null>(null);
@@ -59,7 +56,6 @@ export function Tabbed({
         <Live
           panel={panel}
           card={known.card}
-          chip={chip}
           trace={known.trace}
           onSent={onSent}
         />

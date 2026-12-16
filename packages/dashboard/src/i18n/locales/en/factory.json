@@ -54,7 +54,7 @@
   },
   "chip": {
     "building": "Building",
-    "buildingFor": "Building · {{minutes}} min",
+    "minutes": "{{minutes}} min",
     "clash": "Clash",
     "hint": "Hint sent",
     "waiting": "Waiting",
@@ -73,7 +73,6 @@
     "cardLabel": "Card #{{number}}",
     "more": "More",
     "working": "{{name}} is working on it",
-    "sessions": "Session {{n}} of {{of}}",
     "tabs": {
       "label": "Card tabs",
       "live": "Live",
@@ -272,7 +271,7 @@
     "pausing": "Pausing at the next safe point",
     "resume": "Resume",
     "backToTodo": "Back to To do",
-    "line": "Paused: {{reason}} · carries on by itself at about {{time}}",
+    "line": "Paused: {{reason}}. Carries on by itself at about {{time}}",
     "lineNoReason": "Paused, carries on by itself at about {{time}}",
     "buildHere": "Build here",
     "buildHereWhy": "{{who}}'s factory holds this card. Build here moves it to To do, so this computer's factory builds it next, from its branch if it has one.",
@@ -289,7 +288,7 @@
     "hereInSentence": "this computer",
     "elsewhere": "Another computer",
     "building": "Building",
-    "buildingStep": "Building · {{step}}",
+    "lastSign": "Last sign of life at {{time}}.",
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Asks you",
     "paused": "Paused",
@@ -297,13 +296,44 @@
     "stuck": "Stuck",
     "no-sign": "No sign",
     "why": {
-      "building": "Building on {{where}}, since {{since}}. Last sign of life at {{last}}.",
-      "asks": "A question waits for you. Built on {{where}}, last sign of life at {{last}}.",
+      "building": "Building on {{where}}, since {{since}}.",
+      "asks": "A question waits for you. Built on {{where}}.",
       "paused": "Paused. It carries on by itself at about {{until}}. Built on {{where}}.",
       "held": "You paused it, since {{since}}. Resume it, or put it back in To do. Built on {{where}}.",
       "stuck": "The builder stopped and needs you, since {{since}}. Built on {{where}}.",
       "no-sign": "No sign of life from {{where}} since {{last}}: its computer may be off or asleep.",
       "pausedFor": "Paused: {{reason}}. It carries on by itself at about {{until}}. Built on {{where}}."
+    }
+  },
+  "stage": {
+    "line": "The steps of this card's line",
+    "session": "Session {{n}} of {{of}}.",
+    "done": "done",
+    "now": "now",
+    "next": "to come",
+    "names": {
+      "take": "Take the card",
+      "sync": "Sync with main",
+      "resolve-conflicts": "Resolve conflicts",
+      "implement": "Implement",
+      "refactor": "Refactor",
+      "check-feature": "Check the feature",
+      "record-learnings": "Record learnings",
+      "checks": "Run the checks",
+      "fix-checks": "Fix the checks",
+      "pull-request": "Open the pull request"
+    },
+    "does": {
+      "take": "Moves the card to Building and prepares its own copy and branch.",
+      "sync": "Brings the newest main into the card's branch before any work.",
+      "resolve-conflicts": "Settles the files where main clashes with the card's branch.",
+      "implement": "Builds the card test-first from its plan.",
+      "refactor": "Looks over what was built and tidies it, with no new behaviour.",
+      "check-feature": "Someone who did not build it tries the feature in the running product.",
+      "record-learnings": "Writes down what this card taught, for the next one.",
+      "checks": "Runs all the checks on everything the card changed and pushes it.",
+      "fix-checks": "Fixes what the checks found red, at its cause.",
+      "pull-request": "Opens the pull request and moves the card to Review."
     }
   }
 }

@@ -27,14 +27,11 @@ const sign = (over: Partial<BuildSign> = {}): BuildSign => ({
 });
 
 test("building shows its step, and its session when a step has several", () => {
-  assert.equal(
-    signWords(sign({ step: "Checks" }), en, time).label,
-    "Building · Checks",
-  );
+  assert.equal(signWords(sign({ step: "Checks" }), en, time).label, "Checks");
   assert.equal(
     signWords(sign({ step: "Implement", session: { n: 2, of: 3 } }), en, time)
       .label,
-    "Building · Implement 2/3",
+    "Implement 2/3",
   );
   assert.equal(signWords(sign(), en, time).label, "Building");
 });
@@ -68,7 +65,7 @@ test("a pause says its reason and when it carries on by itself", () => {
     const said = signWords(sign({ state: "paused", until, reason }), en, time);
     assert.equal(
       said.label,
-      `Paused: ${words} · carries on by itself at about 17:45`,
+      `Paused: ${words}. Carries on by itself at about 17:45`,
     );
     assert.match(said.why, new RegExp(`^Paused: ${words}\\. .*17:45`));
   }
@@ -114,7 +111,7 @@ test("where it is built: this computer, or the computer and the account", () => 
   });
   assert.equal(
     signWords(there, en, time).where,
-    "Michele's Mac · SebastianoDruda",
+    "Michele's Mac, SebastianoDruda",
   );
   assert.equal(
     signWords(sign({ here: false, account: "SebastianoDruda" }), en, time)
@@ -127,11 +124,25 @@ test("where it is built: this computer, or the computer and the account", () => 
   );
 });
 
-test("the hover sentence says since when and the last sign", () => {
+test("the sentence says since when; the last sign only for a card built on another computer", () => {
   const words = signWords(sign({ step: "Checks" }), en, time);
   assert.match(words.why, /since 14:02/);
-  assert.match(words.why, /14:20/);
   assert.match(words.why, /Building on this computer/);
+  assert.doesNotMatch(words.why, /last sign/i);
+  const away = sign({ here: false, computer: "Mac" });
+  assert.match(
+    signWords(away, en, time).why,
+    /^Building on Mac, since 14:02\. Last sign of life at 14:20\.$/,
+  );
+  assert.match(
+    signWords(sign({ state: "asks", here: false, computer: "Mac" }), en, time)
+      .why,
+    /Last sign of life at 14:20\./,
+  );
+  assert.doesNotMatch(
+    signWords(sign({ state: "asks" }), en, time).why,
+    /last sign/i,
+  );
   const quiet = signWords(
     sign({ state: "no-sign", here: false, computer: "Mac" }),
     en,
@@ -149,6 +160,33 @@ test("every state has its words in every language", () => {
         words.label.trim() !== "" && !words.label.startsWith("factory."),
       );
       assert.ok(!words.why.startsWith("factory."), `${locale} ${state}`);
+    }
+  }
+});
+
+test("no dot between words in the sign's words, in any language", () => {
+  for (const locale of LOCALES) {
+    const t = messagesIn(locale);
+    for (const state of Object.keys(TINTS) as BuildSign["state"][]) {
+      for (const here of [true, false]) {
+        const words = signWords(
+          sign({
+            state,
+            here,
+            step: "Refactor",
+            session: { n: 2, of: 3 },
+            computer: "Mac",
+            account: "Someone",
+            until: "2026-12-12T17:45:00Z",
+            reason: state === "paused" ? "usage-limit" : null,
+          }),
+          t,
+          time,
+        );
+        assert.ok(!words.label.includes("·"), `${locale} ${state} label`);
+        assert.ok(!words.why.includes("·"), `${locale} ${state} why`);
+        assert.ok(!words.where.includes("·"), `${locale} ${state} where`);
+      }
     }
   }
 });

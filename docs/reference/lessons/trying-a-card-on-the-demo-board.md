@@ -1,0 +1,40 @@
+# Lessons: trying a card's states on the demo board
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: how do I put a made-up card in a state (building on a step, paused, stuck) on the demo server and see the page follow it, and which traps does that have?
+
+- **The demo server starts from a fresh environment every time.**
+  `scripts/kobble-demo-server.mjs` makes the project again before it starts
+  the server, so a card written to the store after that is not there next
+  time. Keep: write the card (`KobbleStore.put("cards", …)` with a "started"
+  comment naming another computer's builder and a status comment from
+  `statusComment`, as `scripts/kobble-demo-board.ts` does) between the
+  environment and the server, and start the server yourself
+  (`packages/server/bin/software-factory.ts <project> --port … --no-open`,
+  with `SOFTWARE_FACTORY_HOME` set to the demo's home) to move the card to
+  another step by stopping and starting it again.
+- **The board is read every five minutes, not when the store changes.** A
+  card written to a running server does not show (or change) until the next
+  reading (`EVERY_MS` in `builder/board-work.ts`), so waiting for it is
+  wasted. Only an action that asks for a reading (the app API's `POST cards`
+  with a token, the card's Pause) makes the server read now.
+- **The page's dev server (4301) does not carry the live stream.** Through its
+  proxy the page says "The factory's window seems closed" and never follows a
+  card. Keep: to check that the page follows without a reload, build the page
+  (`npm run build` in `packages/dashboard`), start the server again so it
+  serves that build, and open the server's own address.
+- **A card built on another computer shows on the Card tab.** The Live tab
+  is only there while this factory's own agent works on the card
+  (`builder.now`), which the demo never has, so the Live tab with a real
+  builder moving a card is not something a demo can show: say so under "Not
+  proven". The stage line is the same component on both tabs.
+- **A stopped card's step comes from the run record.** To see a paused or
+  stuck card lit on a step in the demo, write `build-runs.json` into
+  `<project>-factory-copies/` (`runsFileIn`), with the card's steps in order and
+  the last one `stopped`; the server reads it at each request.
+- **A language is tried in a context of its own.** The page takes its language
+  from the browser: a second browser context with `locale: "de-DE"` shows the
+  German words and a phone width in one go.
+
+([card 638](../../../factory/runs/issue-638-building-card-shows-its-step.md))

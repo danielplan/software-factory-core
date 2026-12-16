@@ -22,14 +22,14 @@ import { cn } from "@/lib/utils";
 import type { Chip, ChipKind } from "./card-chip";
 import type { Tint } from "./sign-look";
 
-const LOOK: Record<Tint, string> = {
+export const LOOK: Record<Tint, string> = {
   blue: "bg-blue/10 text-blue",
   amber: "bg-warning/15 text-[#9a6412]",
   grey: "bg-ground text-muted-foreground",
   red: "bg-type-bug/10 text-type-bug",
 };
 
-const ICONS: Record<ChipKind, LucideIcon> = {
+export const ICONS: Record<ChipKind, LucideIcon> = {
   building: Hammer,
   asks: MessageCircle,
   paused: Pause,
@@ -65,7 +65,15 @@ export function StatusSign({
           chip.kind === "building" && "motion-safe:animate-bob",
         )}
       />
-      <span className="truncate">{chip.label}</span>
+      <span className="truncate">
+        {chip.parts.main}
+        {chip.parts.rest !== null && (
+          <>
+            {" "}
+            <span className="font-normal opacity-70">{chip.parts.rest}</span>
+          </>
+        )}
+      </span>
     </span>
   );
 }

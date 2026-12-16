@@ -23,6 +23,7 @@ import { CardMenu } from "./card-menu";
 import { type Chip, chipOf } from "./card-chip";
 import { type Known, Tabbed } from "./panel-tabs";
 import { StatusSign } from "./status-sign";
+import { useStepNamer } from "./use-flow";
 
 export type { Known };
 
@@ -44,7 +45,10 @@ export function CardPanel({
   const t = useTranslation().t;
   const { panel, problem, pick, onSent } = usePanel(number);
   useCloseOnEscape(onClose);
-  const chip = known.card ? chipOf(known.card, known.working, t) : null;
+  const stepName = useStepNamer();
+  const chip = known.card
+    ? chipOf(known.card, known.working, t, undefined, stepName)
+    : null;
   const title = panel?.title ?? known.card?.title ?? null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
@@ -70,7 +74,7 @@ export function CardPanel({
           onDelete={onDelete}
         />
         {panel ? (
-          <Tabbed panel={panel} known={known} chip={chip} onSent={onSent} />
+          <Tabbed panel={panel} known={known} onSent={onSent} />
         ) : (
           !problem && <Loading />
         )}
