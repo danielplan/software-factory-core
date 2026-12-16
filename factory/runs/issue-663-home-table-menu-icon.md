@@ -92,3 +92,9 @@ Not tried: the team pages' open page (the demo project has no team page), so tha
 
 - **Answer:** Ready to merge
 - **Say:** A signal that starts with a table now shows as one line of words in Home's Sort block, and the open menu page's icon stays visible on a strong menu colour. The full signal view still shows the table. All 4 points were seen working.
+
+Knowledge base: lessons page `the-page-and-a-projects-look.md` added and listed in the lessons index.
+
+## Later
+
+For the core (general): a unit test cannot load a `.tsx` component; a bundled render script (esbuild, cjs) shows its markup without the product. A kit rule for react-web-app could name it.
