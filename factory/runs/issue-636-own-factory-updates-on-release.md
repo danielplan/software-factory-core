@@ -19,6 +19,26 @@ Agreed plan is on the card. Built in this order:
 5. Docs: `after-an-update.md`, `settings-and-updates.md`, README, versions,
    tutorial, lessons; decision 0097.
 
-## Handoff
+## Done
 
-(filled in as work goes on)
+All five steps built and committed (code `0c200665`, docs `c3999ed4`).
+Checked: the tests near the change (79 pass), type check, lint, dead code,
+docs and size checks. Not run: the whole suite (the factory's), a real hub
+restart, a screenshot (no addresses for this copy's page were in the session).
+
+## Found
+
+- The plan said `node_modules/.bin/software-factory` pointed at the
+  workspace's source; in this copy it pointed at the release, in the owner's
+  it depends on what npm linked last: both packages declared the command.
+  Fixed at the root by renaming the workspace's bin (`software-factory-source`).
+- `lefthook.yml` and the root `verify`, `check:docs` and `check:format`
+  scripts use `software-factory`: they now run the release's checks, as they
+  did here already. The hooks file is the core's to overwrite, so untouched.
+- The released Kobble (0.15.39) reads its files with strict schemas. Main has
+  since added fields to them (`handedOver` on plan lines #629; topic, about
+  and detail on signal groups #628; `technical` on drawings): data written by
+  the source with them would be refused by 0.15.39. So the first switch
+  should be to a release made from main (it brings them), not 0.15.39.
+- `check:borders:server` has 5 violations already on main (environment/open.ts
+  and check.ts); not from this card.
