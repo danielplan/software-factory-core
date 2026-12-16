@@ -9,7 +9,10 @@ import { inProject } from "@/api/project";
 import { useDiagram } from "@/lib/diagram";
 import { cardPictureSrc, mermaidOf } from "@/lib/card-picture";
 
-function CardPicture({ src, alt }: Readonly<{ src?: string; alt?: string }>) {
+export function CardPicture({
+  src,
+  alt,
+}: Readonly<{ src?: string; alt?: string }>) {
   const t = useTranslation().t;
   const [lost, setLost] = useState(false);
   const address = src ? cardPictureSrc(src) : null;
@@ -68,5 +71,3 @@ export function diagramIn(block: ReactNode): ReactNode | null {
     typeof children === "string" ? mermaidOf(className, children) : null;
   return text === null ? null : <CardDiagram text={text} />;
 }
-
-export { CardPicture };

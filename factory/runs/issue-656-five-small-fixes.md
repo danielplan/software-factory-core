@@ -42,7 +42,13 @@ On this copy's own demo project (`build-3-demo-server`, port 20299): before the 
 
 ## Refactor
 
-Reviewed the diff: `Jobs.run`'s two callbacks are one object (the lint rule allows five parameters); `freePlace` takes the map so the board work file stays under the size limit instead of a line being squeezed out; the Mermaid drawing moved to `lib/` because two areas now use it and the dashboard's rule says an extension never imports another. Nothing else to change.
+Reviewed the whole diff against the card and its callers: the build line's step call, the picture's document and size, the card view's pictures, the demo script and Sprocket's bar.
+
+- Kept as built: `Jobs.run`'s two callbacks are one object (the lint rule allows five parameters); `freePlace` takes the map so the board work file stays under the size limit; the Mermaid drawing lives in `lib/` because two areas now use it and the dashboard's rule says an extension never imports another; the card view's `pictures` is an option of `Markdown`, so no other text (comments, chips) shows a picture. `onStep` calls `refresh()` as the file's other triggers do (one reading at a time, a second asked while reading reads once more), so a step adds no polling and no pile of readings.
+- Changed (no new behaviour): `pictureOfFactory` refused a picture whose file name begins with two dots (`..shot.png`) inside the factory's folder, because it tested the path's start for `..`; it now tests for the parent folder itself (`..` or `../`). Test added (`card-picture-route.test.ts`). `CardPicture` is exported where it is declared.
+- Left, on purpose: `CardDiagram`'s fallback `<pre>` repeats the class list of `Code` in `markdown.tsx`; sharing it would make the two files import each other, for one line.
+
+Checks after: the picture route's tests (5), lint on the three files, type check.
 
 ## Not seen / Later
 

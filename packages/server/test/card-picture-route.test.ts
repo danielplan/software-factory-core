@@ -64,8 +64,13 @@ test("a link inside the factory's folder to a file outside it is not followed", 
     join(project, "secret.png"),
     join(project, "factory", "sneaky.png"),
   );
-  assert.throws(
-    () => pictureOfFactory(project, "factory/sneaky.png"),
-    Refused,
+  assert.throws(() => pictureOfFactory(project, "factory/sneaky.png"), Refused);
+});
+
+test("a picture whose name begins with two dots is still inside the folder", () => {
+  const project = aProject();
+  writeFileSync(join(project, "factory", "..shot.png"), "PNG");
+  assert.ok(
+    pictureOfFactory(project, "factory/..shot.png") instanceof FileAnswer,
   );
 });

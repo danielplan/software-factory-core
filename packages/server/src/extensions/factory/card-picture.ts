@@ -5,7 +5,7 @@
 // of the project, and nothing a link in the folder points out to.
 
 import { existsSync, realpathSync, statSync } from "node:fs";
-import { extname, isAbsolute, join, relative } from "node:path";
+import { extname, isAbsolute, join, relative, sep } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
@@ -27,7 +27,7 @@ export function pictureOfFactory(project: string, path: string): FileAnswer {
     throw new Refused(`There is no picture ${path}.`);
   // Where it really is, past any link: inside the factory's folder.
   const inside = relative(realpathSync(root), realpathSync(file));
-  if (inside.startsWith("..") || isAbsolute(inside))
+  if (inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside))
     throw new Refused(`${path} is not in the factory's folder.`);
   if (statSync(file).size > LARGEST)
     throw new Refused(`${path} is too large to show.`);
