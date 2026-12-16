@@ -32,3 +32,11 @@ Card [#640](https://github.com/danielplan/software-factory-core/issues/640).
 ## Not seen
 
 The skill text (what the checker does with a mock, how it judges the owner's word) is an agent's judgement and cannot be tested here; the next feature checks show it.
+
+## Refactor
+
+Reviewed the diff against its callers: `provenOr` (check-ends.ts) and `provenOrStop`/`proofFor`/`proofProblemOf`/`waivedOf` (not-proven.ts), the build line's one call site, the prompt, and the skill split (`proof.md` back under its page limit, `mocks.md` and `owner.md` apart). Nothing needed changing: the proof reading stays in one file (320 lines, under 400), each rule has one place, and the format turn reuses the checker's own conversation and the existing `agent` tool. The format turn's answer is ignored on purpose: what counts is whether the Proof reads afterwards, and `provenOrStop` stops the card with the reason when it does not.
+
+## Later
+
+- `not-proven.ts` now holds the proof reading, the waiver and the thread reading; split the proof parsing out if a third format ever needs it (as noted in #623).
