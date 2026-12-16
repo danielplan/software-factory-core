@@ -45,3 +45,11 @@ Both tried on this copy's own ports and folders (`build-3-demo-server`), the ser
 ## Not seen
 
 The skill text (what the checker does with the real AI) is an agent's judgement and cannot be tested here. #642's and #638's features were not tried again on main here: this branch's check will be the first to use the new text.
+
+## Refactor
+
+Reviewed the diff against its callers: `realAiOf` (copy-servers.ts) beside `standInsOf`, `realAiSection` beside `standInsSection` (copy-products.ts), the one call in `productsSection`, the schema field, and the split of the copy-products tests (shared helper `copy-with-shop.ts`). `realAiOf` and `standInsOf` look alike, but each reads a different field with a different shape and only the two exist, so a shared helper would be an abstraction without a third user: left as it is. Sizes are under the factory's limits (the changed pages and the test file shrank or stayed below them). Nothing changed.
+
+## Later
+
+- The decisions index and the features index sit at the 1200-word limit: the next decision record or feature page needs them split first (the "why" of the real AI lives in `feature-check-copy.md` for that reason).
