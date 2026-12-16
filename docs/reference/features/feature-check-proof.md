@@ -50,8 +50,15 @@ The factory reads the Proof (`builder/not-proven.ts`). A check that ends
 Result with a waiver by the owner is excused all of it; the
 Result's "Not checked" lines show in Review like "Not proven". A branch that
 changes nothing has nothing to prove, so its check is skipped. What is
-Not proven (the check's promises and the builder's `### Not proven` lines in the
-pull request's description) rides on the card's review-ready note: the card
-in Review shows a yellow "Not proven" mark and the proof list (promise,
-verdict, screenshots), the card does not merge on green, and Merge, Merge all
-and Sprocket's Merge ask first ([merging](merging.md)).
+not seen rides on the card's review-ready note. With a Proof, only it decides
+(`notProvenFor`): its promises Not proven and the owner's word. The builder's
+`### Not proven` lines in the pull request's description go to the check, in
+its prompt (`doubtsSection`), to prove or to list as Not proven; one that
+touches no promise goes under `### Later`. A card with no feature check keeps
+the builder's lines. Each promise Not proven carries two lines the check
+writes, **Look at:** (a few words, the product's own) and **Try it:** (one or
+two steps), read whole with the rest of the block (`promiseOf`: every part
+over however many lines it wraps; a heading directly followed by the same
+heading is one). The card in Review shows a yellow "1 of 10 not seen" chip and
+the list of what, why and how to try it, the card does not merge on green, and
+Merge, Merge all and Sprocket's Merge ask first ([merging](merging.md)).

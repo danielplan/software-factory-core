@@ -75,10 +75,10 @@ test("a card in Review shows its not-proven mark on the board even while the bui
   ]);
   const { work } = setUp(kept, claude, copy, []);
   await work.refresh();
-  const marks = work.view().cards.map((c) => [c.number, c.notProven]);
+  const marks = work.view().cards.map((c) => [c.number, c.notSeen]);
   work.stop();
   assert.deepEqual(marks, [
-    [4, true],
-    [5, false],
+    [4, { count: 1, of: null, line: "The data changes on screen." }],
+    [5, null],
   ]);
 });

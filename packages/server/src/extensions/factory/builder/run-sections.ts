@@ -11,11 +11,21 @@ import { runsFolderOf } from "./copy-products.ts";
 const ANY_HEADING = /^#{1,6}\s/m;
 
 // The text under the first heading that matches, trimmed; null when no
-// heading matches, an empty string when the heading has nothing under it.
+// heading matches, an empty string when the heading has nothing under it. A
+// heading followed at once by the same heading (a "## Not proven" directly
+// above a "### Not proven") is read as one, so the text is under the last.
 export function sectionAfter(text: string, heading: RegExp): string | null {
   const start = heading.exec(text);
   if (!start) return null;
-  const after = text.slice(start.index + start[0].length);
+  let from = start.index + start[0].length;
+  for (;;) {
+    const rest = text.slice(from);
+    const gap = /^\s*/.exec(rest)?.[0].length ?? 0;
+    const again = heading.exec(rest.slice(gap));
+    if (again?.index !== 0) break;
+    from += gap + again[0].length;
+  }
+  const after = text.slice(from);
   const end = ANY_HEADING.exec(after);
   return (end ? after.slice(0, end.index) : after).trim();
 }
