@@ -52,6 +52,10 @@ type checks and lint on the changed folders pass. Not looked at in a browser by 
 builder (no addresses for the copy's products in this session): the feature check
 does that, with the Board gallery.
 
+## Refactor
+
+Reviewed `query.ts` (`keptReadOf`, `readFrom`, `lastAnswer`, `readAgain`), `read-labels.ts`, `live.ts`, the page's note and `without()`, and `Card`/`Column`. No library covers what is home-made here (TanStack's `replaceEqualDeep` and `keepPreviousData` are used). Dead code, duplicates and dashboard borders checks pass. No change worth making; `lastAnswer` joins reads that differ only in their query string, so a future `keep` read on an `?id=` address must not use it (said in its comment).
+
 ## Later
 
 - A "work" event (`changed("work")`) also changes what Home blocks of other extensions
