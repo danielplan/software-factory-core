@@ -151,18 +151,19 @@ function agree(wanted: Entries, got: Entries): boolean {
   );
 }
 
-// Every `node_modules` of the lock file's folder: its own and its
-// workspaces', a few folders deep, never inside one and never in a folder
-// with a lock file of its own (that one's packages are its own).
-export function packagesOf(home: string, depth = 0): string[] {
+// Every `node_modules` in the folder: its own and its workspaces', a few
+// folders deep, never inside one. By default not in a folder with a lock
+// file of its own (that one's packages are its own); `all` goes into those
+// too.
+export function packagesOf(home: string, all = false, depth = 0): string[] {
   const found: string[] = [];
   if (!existsSync(home)) return found;
   for (const entry of readdirSync(home, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name === ".git") continue;
     const path = join(home, entry.name);
     if (entry.name === PACKAGES) found.push(path);
-    else if (depth < 3 && !existsSync(join(path, LOCK)))
-      found.push(...packagesOf(path, depth + 1));
+    else if (depth < 3 && (all || !existsSync(join(path, LOCK))))
+      found.push(...packagesOf(path, all, depth + 1));
   }
   return found;
 }

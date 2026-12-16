@@ -14,7 +14,7 @@
 // or waiting for an answer uses it, the factory is not working in it, no
 // program runs in it, and it was last used over a day ago.
 
-import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { run } from "@software-factory/core";
@@ -22,6 +22,7 @@ import { run } from "@software-factory/core";
 import { type Card, isStuck } from "../../../cards/cards.ts";
 import { runningIn } from "../../../running-in.ts";
 import { lastUsed } from "../../../prototypes/upkeep.ts";
+import { packagesOf } from "./package-donors.ts";
 import { type Listed, listed, realOf, within } from "./sweep.ts";
 
 const DAY_MS = 24 * 3_600_000;
@@ -119,19 +120,7 @@ async function candidatesIn(copy: string): Promise<string[]> {
       .filter((line) => line.trim() !== "")
       .map((file) => join(copy, dirname(file))),
   ].flatMap((folder) => BUILD_OUTPUT.map((name) => join(folder, name)));
-  return [...packagesIn(copy), ...outputs].filter(isFolder);
-}
-
-// Every `node_modules` a few folders deep, never inside one.
-function packagesIn(folder: string, depth = 0): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === ".git") continue;
-    const path = join(folder, entry.name);
-    if (entry.name === "node_modules") found.push(path);
-    else if (depth < 3) found.push(...packagesIn(path, depth + 1));
-  }
-  return found;
+  return [...packagesOf(copy, true), ...outputs].filter(isFolder);
 }
 
 // A real folder (not a link, which is no one's packages or build).

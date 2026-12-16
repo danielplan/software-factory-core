@@ -7,7 +7,6 @@ import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -19,6 +18,7 @@ import {
   bringFromDonor,
   type DonorTools,
   installingHere,
+  packagesOf,
 } from "./package-donors.ts";
 
 export type InstallTools = DonorTools;
@@ -97,16 +97,10 @@ async function install(home: string, shell: Shell) {
 // npm's words (and the system's) for links that lead round in a circle.
 const LOOP = /ELOOP|too many (levels of )?symbolic links/i;
 
-// Every node_modules folder of the project (its own and its workspaces'),
-// a few folders deep, never inside one.
-function removePackages(folder: string, depth = 0): void {
-  for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === ".git") continue;
-    const path = join(folder, entry.name);
-    if (entry.name === "node_modules")
-      rmSync(path, { recursive: true, force: true });
-    else if (depth < 3) removePackages(path, depth + 1);
-  }
+// Every node_modules folder of the project (its own and its workspaces').
+function removePackages(folder: string): void {
+  for (const path of packagesOf(folder, true))
+    rmSync(path, { recursive: true, force: true });
 }
 
 // What a failed install says, for the card: npm's own reason first. npm

@@ -47,3 +47,11 @@ Card [#661](https://github.com/danielplan/software-factory-core/issues/661).
 ## Later
 
 - The upgrade's copy (`kobble-upgrade`) is only looked at for idleness by git's log and programs running in it, not by an upgrade under way in this process.
+
+## Refactor
+
+Reviewed the diff against the card: the clone (`package-donors.ts`, `copy-on-write.ts`), the install fallback, the idle emptying (`idle-copies.ts`, `tidy-copies.ts`, `Jobs.working`), the shared unsaved-work check (`copy-changes.ts`) and their callers (`readyCopy`, `buildShared`, `runChecks`, the sweep, the prototypes' upkeep, `workFor`).
+
+- Done: three near-identical walkers that find `node_modules` folders (in `install.ts`, `idle-copies.ts`, `package-donors.ts`) are one, `packagesOf(folder, all)` in `package-donors.ts`. No behaviour change.
+- Left as it is: the clone in `prototypes/packages.ts` and the build copy's clone share `copy-on-write.ts` already; `tidyingFor` stays a small file of its own because `connect-work.ts` is at its size limit; the idle copies' `lastUsed` is the prototypes' own function, reused rather than copied.
+- Checks: `tsc`, eslint on the server, knip, and the 89 tests near the change pass.
