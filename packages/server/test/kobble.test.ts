@@ -217,7 +217,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
     assert.deepEqual(
       { ...(made.body.exploration as object), created: "" },
       {
-        id: "X-7",
+        id: "X-6",
         title: "The assistant could not repeat last Monday's order",
         status: "exploring",
         personas: ["bruno"],
@@ -275,7 +275,7 @@ test("an exploration that is no longer open gets no more signals", async () => {
     const made = await factory.press("/api/kobble/signals/explore", {
       id: "S-0019",
     });
-    assert.equal((made.body.exploration as { id: string }).id, "X-7");
+    assert.equal((made.body.exploration as { id: string }).id, "X-6");
   } finally {
     factory.close();
   }

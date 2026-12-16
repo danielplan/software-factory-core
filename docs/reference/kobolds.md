@@ -19,7 +19,7 @@ which is the core's. Their names, hats and colours are in
 | Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                                            | a browser (Playwright's MCP server)                                                                                                        |
 | Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`                                                                  | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                                             |
 
-The skills are in `packages/skills/skills/`. A team can give its factory's
+The skills are listed in [the skills](skills.md). A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
 
 ## Meeting them on the page

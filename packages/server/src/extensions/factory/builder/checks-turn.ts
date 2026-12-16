@@ -14,11 +14,7 @@ import { join } from "node:path";
 export const WAITING_TURN =
   "Waiting for another card's checks on this computer: they run one at a time";
 
-// The tests keep theirs in a file of their own (KOBBLE_CHECKS_TURN): the
-// checks of a card run inside a turn, so a test that runs checks would wait
-// for the very run it is part of.
-const turnFile = () =>
-  process.env.KOBBLE_CHECKS_TURN ?? join(tmpdir(), "kobble-checks-turn");
+const TURN = join(tmpdir(), "kobble-checks-turn");
 const POLL_MS = 5_000;
 // A turn file that is still empty this long after it was made is left over
 // from a process that stopped between making and writing it.
@@ -36,7 +32,7 @@ export async function inChecksTurn<T>(
   work: () => Promise<T>,
   options: TurnOptions = {},
 ): Promise<T> {
-  const file = options.file ?? turnFile();
+  const file = options.file ?? TURN;
   let waited = false;
   while (!(await take(file))) {
     if (!waited) options.onWait?.();

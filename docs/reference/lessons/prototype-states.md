@@ -53,7 +53,7 @@
   with `prototype.situations`. Keep: a state that opens a screen goes in
   `moments`; never widen what `dataOffered` in `state-row.ts` offers without
   Doodle naming it
-  ([decision 0102](../../decisions/0102-a-prototypes-states-are-the-moments-of-the-feature.md),
+  ([decision 0101](../../decisions/0101-a-prototypes-states-are-the-moments-of-the-feature.md),
   [card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
 - **Trying the page on a made-up project from a copy.** Start the factory
   with `--headless` only: without it the hub lists the owner's projects. The

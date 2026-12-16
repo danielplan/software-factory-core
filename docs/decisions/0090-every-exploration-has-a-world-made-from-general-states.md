@@ -9,7 +9,7 @@ decision-makers: the maintainer
 [Knowledge base](../index.md) · [Decisions](index.md)
 
 > Partly superseded by
-> [decision 0102](0102-a-prototypes-states-are-the-moments-of-the-feature.md):
+> [decision 0101](0101-a-prototypes-states-are-the-moments-of-the-feature.md):
 > a prototype's states are the moments of the feature, and sets of data are
 > offered only when Doodle names them. The world and how it is made still hold.
 

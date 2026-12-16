@@ -12,7 +12,7 @@ export const NOTES = [
   "progress",
   "moved-back",
   "review-ready",
-  // Merged on green: the builder merged it itself.
+  // Merged on green: every check passed, the builder merged it itself.
   "merged",
   // Merge on green could not merge it because main moved on while it was
   // built (another card merged first): it goes back to To do, to be built

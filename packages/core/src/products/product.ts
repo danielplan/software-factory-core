@@ -80,12 +80,6 @@ export const productSchema = z.object({
     })
     .partial()
     .default({}),
-  // Other folders of the project, from its top, whose change this product's
-  // verify command also checks: the shared packages it builds on, or a
-  // product that has no command of its own. A change there counts as a
-  // change to this product, so its checks run before a pull request and
-  // before a push.
-  alsoChecks: z.array(z.string().min(1)).optional(),
   // Its made-up world: a folder of situations (<key>.json), from its code's
   // folder, that explorations' prototypes start their shared world from
   // (kobble/situations.ts).

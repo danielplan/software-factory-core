@@ -40,10 +40,11 @@ a card the builder is stuck on). It finds the running factory by
 `factory/settings/running.json`, which the factory writes once it listens
 (its port and process) and removes when it stops; `--port` overrides it.
 
-The `kobble` skill, which every project gets with the others, tells the
+The `use-factory` skill, which every project gets with the others, tells the
 project's coding agent when to use it: a change the owner asks for in a
-chat goes through an exploration, the agent passes Doodle's questions on
-and hands off only on the owner's go.
+chat goes through a card (the factory builds, never the chat), and through
+an exploration only when something is unclear; then the agent passes
+Doodle's questions on and hands off only on the owner's go.
 
 ## The buttons underneath
 
@@ -63,6 +64,6 @@ body.
 ## Where it is
 
 `packages/server/src/app/presser.ts`; the command and the running record in
-`packages/server/src/owner/`; the skill in `packages/skills/skills/kobble/`; the token in
+`packages/server/src/owner/`; the skill in `packages/skills/skills/use-factory/`; the token in
 `packages/server/src/app-token.ts`; the command in
 `packages/server/src/top-commands.ts`.

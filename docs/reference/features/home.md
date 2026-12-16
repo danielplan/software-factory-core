@@ -36,7 +36,8 @@ extension brings later starts off Home.
   installed extension's module brings (`packages/dashboard/src/app/extensions.ts`).
 - A row's one-line preview of what a kobold, the builder or the live app
   said (what waits, the exploring and signals blocks) is shown as Markdown
-  in one line (`<Markdown inline />`), never with its stars and marks.
+  in one line (`<Markdown inline />`), never with its stars and marks;
+  a table in it is its cells as words, never drawn as a table.
 
 ## Where it lives
 

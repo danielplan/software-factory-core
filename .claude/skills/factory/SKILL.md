@@ -40,7 +40,7 @@ Read each skill when you need it.
 
 When you notice something outside the current work (a bug, a missing check, a rough edge, an idea), don't fix it silently and don't let it go. Say it to the person in a line and propose a card. With their yes, look on the board for a card that already covers it (`npx software-factory card list`), then make one: `npx software-factory card new "<title>" --body-file <file> --found-while <number>` (the card you are working on, when there is one; it links both ways). Without a board, there is no run to put it in: tell the person and leave it there.
 
-A change the owner asks for in a chat of their own while the factory runs: [`kobble`](../kobble/SKILL.md).
+A change the owner asks for in a chat of their own while the factory runs: [`use-factory`](../use-factory/SKILL.md).
 
 When the person asks to update the factory itself to a newer core, use [`upgrade-factory`](../upgrade-factory/SKILL.md) instead of a run.
 
