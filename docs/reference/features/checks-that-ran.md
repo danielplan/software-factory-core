@@ -34,6 +34,11 @@ what to add, in every sentence that said it before:
   or on main after it;
 - main brought in on a pull request: "no checks ran on it (why)".
 
+The words the page and the card panel put on a note by its kind alone (a
+card's history line, the panel's headline) cannot know whether a check ran, so
+they say what happened, never that the checks passed: "Ready for review",
+"Merged by itself". What the checks did is in the note's own text.
+
 The reason names the products with changes and no `verify` command, or says the
 changed files are in no product. The library, extension, knowledge and record
 checks still run; they are not the product's own.

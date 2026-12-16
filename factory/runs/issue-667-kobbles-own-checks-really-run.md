@@ -63,3 +63,53 @@ Reviewed: the diff of the card against main (`checks.ts`, `touches.ts`, `no-chec
 - Done: `verify-kobble.ts`'s `main` did the type check, lint and tests in one function (cognitive complexity 24); each is now a small function (`typecheckRed`, `lintRed`, `testFiles`, `testsRed`), same behaviour. Tried with a record of failures through `--again` (green: record cleared; a failing test file: exit 1 and named in the record) and the tests of the script (17 pass). `counts` in `touches.ts` uses `some`.
 - Left: the sentences share one place (`no-checks.ts`), the three callers say what they said before when a check ran; no library covers any of it.
 - Later: `scripts/*.ts` is in neither the tsconfig nor the lint, so `verify-kobble.ts` still has a few of the project's lint findings (the pattern that finds a package's reach is complex, `graphOf` and `planFor` pass the complexity limit, one nested ternary); they stay until the scripts are linted like the packages.
+
+## Result (feature check)
+
+This card has no screen of its own: what it changes is which checks run for a card and what a card says about them. Checked by running the real commands and the real sentences, and by looking at the page where the sentences show.
+
+### Proof
+
+It works as intended: all 6 promises proven.
+
+1. **Promise:** All tests pass on main (the 13 that failed).
+   - **Did:** Ran the whole suite on the branch in two commands (the 10-minute limit): everything but the server, then the server. Also the type check (root and page) and lint of every package.
+   - **Saw:** Everything but the server: 696 tests, 694 pass, 2 skipped, 0 fail (20 s). Server: 1357 tests, 1357 pass, 0 fail (245 s). Together 2053 tests, 0 fail. `tsc` root and page: no errors. `eslint --max-warnings 0 packages "*.mjs"`: clean (63 s). `no-company` now reads only what git tracks and new files it does not ignore: a forbidden word in a new `docs/` file fails it, the same word in a git-ignored file under `factory/scratch/` does not.
+   - **Verdict:** Proven: no failure in the whole suite.
+2. **Promise:** A card that changes Kobble (also only `packages/core`, `packages/kits` or another shared package) runs Kobble's tests, type check and lint.
+   - **Did:** `checksFor` against Kobble's real `product.json` and kits for a change in the server, the page, the core, the kits, the launcher and the docs (test `verify-kobble.test.ts`, 17 of 17 pass); the page and the server together give one check, not two.
+   - **Saw:** Each gives one check, `scripts/verify-kobble.ts`, with its `--again` recheck.
+   - **Verdict:** Proven: one check for each, once for page + server.
+3. **Promise:** A failing check goes to Fix the checks and nothing is pushed.
+   - **Did:** Made a test fail on purpose in `packages/core` and one in `packages/server`, put them in the record and ran the product's recheck command (`verify-kobble.ts --again`); removed them after.
+   - **Saw:** Both named and shown red, "Something failed above.", exit 1, the record keeps both files.
+   - **Verdict:** Proven for the check going red. That a red check pushes nothing is the builder's existing behaviour, with its own tests, not run again here.
+4. **Promise:** A project whose product has no verify command: the card says no checks ran, and what to add, in ready for review, not merged by itself, merged on green, and main brought in.
+   - **Did:** Ran `no-checks.test.ts` and `no-checks-said.test.ts` (all pass). On the page, added the sentence the builder now writes for a card with no verify command to card #44 of the demo project and opened its card.
+   - **Mocked:** the comment was written by hand into the demo project (the demo's builder cannot run), with the exact words the code makes.
+   - **Saw:** The sentences say "Built, but no checks ran (… has no verify command)" with the line to add a `verify` command. On the page, the card's history first read **"Checks passed"** for that note (`issue-667-no-checks-activity.png`), and the panel's merged headline said "every check passed": two sentences the card had missed. Fixed while checking, below; after it the history reads "Ready for review" (`issue-667-no-checks-activity-fixed.png`).
+   - **Verdict:** Proven after the fix.
+5. **Promise:** A project with a verify command says what it says today.
+   - **Did:** `no-checks-said.test.ts` "a verify command: ready for review says what it always said"; `uncheckedReason` is null for Kobble's own products.
+   - **Saw:** "Built, and every check passes: … is ready for your review." unchanged.
+   - **Verdict:** Proven.
+6. **Promise:** How long the checks of a small change take.
+   - **Did:** Timed the pieces here: type check (root and page), `no-company`, lint, the suites.
+   - **Saw:** A change to docs: type check about 4 s plus `no-company` 2 s; lint of everything 63 s; the suites 20 s and 245 s.
+   - **Verdict:** Proven.
+
+### Fixed while checking
+
+- The card's history line and the card panel's headline said "Checks passed", "Checks passed, merged" and "Built and merged: every check passed" from the kind of note alone, so a card with no check on it still showed them. Now: "Ready for review" and "Merged by itself" (English, Italian, German), and the panel's "Built and merged by itself". The test that pinned the old words (`card-view.test.ts`) and `checks-that-ran.md` follow. The check passes for the files touched: type check, lint, `card-view`, `who-builds`, `i18n` tests, `check:docs`.
+
+### Journeys
+
+1. **A person wants to see their Factory board and a card's history.** Opened the page, Factory, a Done card, a Review card, its Activity tab. Console: no errors. ![the board](factory/runs/issue-667-factory.png) ![a Done card](factory/runs/issue-667-done-card.png) ![the history with a no-checks note](factory/runs/issue-667-no-checks-activity-fixed.png)
+2. **A person wants to see Home still counts right.** Home shows "4 being explored" (the demo's new exploration), as the fixed test says. ![Home](factory/runs/issue-667-home.png)
+
+In reach, not in the card: the Factory board and a card's history, from the page's side. Not compared with main side by side: only words changed.
+
+### Not seen
+
+- Kobble's own build line with the new field: it runs the release it pins (decision 0097), so `alsoChecks` and the sentences act here after the next upgrade.
+- What I wrote into the demo project (`build-demo-server`): one comment on its card #44.
