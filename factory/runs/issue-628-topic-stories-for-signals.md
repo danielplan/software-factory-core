@@ -120,3 +120,12 @@ Nothing.
 - The Signals page shows nothing under its title until the first answer arrives (a slow server): as on main; a small "Sieve is reading…" style placeholder would fit the page.
 - A topic folded by hand opens again when a filter chip removes the topic from view and back.
 - Pasted text added as a "Message" is named "Interview" in the filter chips.
+
+## Knowledge base
+
+Written: `docs/reference/features/sieve.md` and `sieve-rows.md` (topics, signals, the
+type deciding Hand off, Hand off N bugs) and four lessons in `docs/reference/lessons/signals-rows.md`
+(Hand off counts what can go, a new field gets a default, Go through them in the demo is a
+real Claude run, the stand-in's answer order). Nothing for the core's design guide: the
+type icon reuses the page's existing type colours. No decision record: no choice here
+changes an earlier decision.

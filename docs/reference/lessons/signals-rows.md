@@ -49,3 +49,15 @@
   the button calls the owner's Claude, so a run shows the real filing and
   words (about two minutes for seven signals); seed `.sorting.json` in the demo
   project's `kobble/signals/` to look at the other states.
+- **A test of Sieve's run gives the stand-in Claude its answers in the order
+  of the calls.** One run is the filing, then one call for each touched signal
+  (in the page's order, three at a time), then Bolt's plans. An answer left
+  out makes that call fail, and a failed describe or plan keeps the older
+  words quietly, so a test that skips one still passes and shows the wrong
+  words. Keep: give every call its answer (`wordsSaid` in `sort-fixture.ts`),
+  and find the filing call by its position, not as "the second"
+  ([run](../../../factory/runs/issue-628-topic-stories-for-signals.md)).
+- **The page counts signals, the Home block and the sidebar still count
+  quotes.** Both read the same file, so "4 new" on Home and three signals on
+  the page differ. Uncertain whether one number is wanted; it is in the run's
+  Later ([run](../../../factory/runs/issue-628-topic-stories-for-signals.md)).
