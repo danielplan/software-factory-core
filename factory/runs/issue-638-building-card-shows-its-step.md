@@ -81,3 +81,13 @@ running agent, so the cards are built "elsewhere" and show on the Card tab; the 
 Later: the plain status line of the Card tab ("Building, session 1 of 3") comes from the
 factory's last note and may differ from the sign's session; the page's flow chart shows
 English step names.
+
+## Refactor review
+
+Reviewed the diff against the card and its callers (board card, panel head, Live and Card
+tabs). The split holds: `card-chip.ts` and `stage-line.ts` and `step-names.ts` are pure and
+tested, `stage-row.tsx` and `use-flow.ts` are the only parts that read the page's state.
+Changed (no new behaviour): removed the `factory.panel.sessions` words, left unused when the
+session dots went; the stage line takes its tint from `TINTS` instead of building all the
+sign's words twice. Nothing else worth changing: the `Where` part of `panel-card.tsx` was
+extracted to keep `CardTab` within the line limit and is used once, by that tab.

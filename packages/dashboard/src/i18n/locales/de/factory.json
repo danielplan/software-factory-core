@@ -73,7 +73,6 @@
     "cardLabel": "Karte #{{number}}",
     "more": "Mehr",
     "working": "{{name}} arbeitet daran",
-    "sessions": "Sitzung {{n}} von {{of}}",
     "tabs": {
       "label": "Karten-Reiter",
       "live": "Live",

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { ICONS, LOOK } from "./status-sign";
 import { lineOf, type Mark, sentenceOf, stageOf } from "./stage-line";
-import { signWords } from "./sign-look";
+import { signWords, TINTS } from "./sign-look";
 import { stepName } from "./step-names";
 import { useFlow } from "./use-flow";
 
@@ -86,7 +86,7 @@ function StepMark({
 }: Readonly<{ mark: Mark; name: string; sign: Sign }>) {
   const t = useTranslation().t;
   if (mark === "current") {
-    const tint = signWords(sign, t).tint;
+    const tint = TINTS[sign.state];
     const Icon = ICONS[sign.state];
     return (
       <li
