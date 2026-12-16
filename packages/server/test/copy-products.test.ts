@@ -4,10 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { allKits } from "@software-factory/kits";
-
-import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
-
 import {
   builderScreenshots,
   ownStepPrompt,
@@ -22,37 +18,11 @@ import {
 } from "../src/extensions/factory/builder/copy-products.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
-import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
+
+import { available, copyWithShop } from "./copy-with-shop.ts";
 
 // The feature check is told its copy's products, how to start them and
 // where they answer, so it never goes looking for servers (#381).
-
-const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
-
-function copyWithShop(): string {
-  const copy = mkdtempSync(join(tmpdir(), "copy-products-"));
-  const shop = join(copy, "shop");
-  mkdirSync(join(copy, "factory"), { recursive: true });
-  mkdirSync(shop, { recursive: true });
-  writeFileSync(
-    join(copy, "factory", "factory.json"),
-    JSON.stringify({
-      name: "Beta",
-      kits: ["react-web-app"],
-      products: ["shop"],
-    }),
-  );
-  writeFileSync(
-    join(shop, "product.json"),
-    JSON.stringify({
-      id: "shop",
-      name: "Shop",
-      kind: "react-web-app",
-      port: 4711,
-    }),
-  );
-  return copy;
-}
 
 test("a step that tries the product is told each product's command, folder and address", () => {
   const section = productsSection(copyWithShop(), available);
@@ -83,53 +53,6 @@ test("a step is told the products the factory started for it", () => {
   assert.match(running, /Never start them yourself/);
   // Without the factory having started it, its command is given.
   assert.match(productsSection(copy, available), /npm run dev/);
-});
-
-// A product declares how its stand-ins are switched on; the factory turns
-// them on for the feature check's copy only.
-function copyWithStandIns(): string {
-  const copy = copyWithShop();
-  writeFileSync(
-    join(copy, "shop", "product.json"),
-    JSON.stringify({
-      id: "shop",
-      name: "Shop",
-      kind: "react-web-app",
-      port: 4711,
-      standIns: {
-        about: "The AI answers are pretend; the code host is a fake board.",
-        env: { PRETEND_AI: "1", FAKE_BOARD: "{copy}/fake" },
-      },
-    }),
-  );
-  return copy;
-}
-
-test("stand-ins are on in the feature check's products and off everywhere else", () => {
-  const copy = copyWithStandIns();
-  const shop = (parts: ReturnType<typeof copyParts>) =>
-    parts.find((part) => part.id === "shop");
-  assert.equal(shop(copyParts(copy, available))?.env?.PRETEND_AI, undefined);
-  const on = shop(copyParts(copy, available, { standIns: true }));
-  assert.equal(on?.env?.PRETEND_AI, "1");
-  assert.equal(on.env.FAKE_BOARD, `${copy}/fake`);
-  // A product without any is left as it is.
-  const plain = copyWithShop();
-  assert.equal(
-    shop(copyParts(plain, available, { standIns: true }))?.env?.PRETEND_AI,
-    undefined,
-  );
-});
-
-test("the check is told which stand-ins run, and only for products it started", () => {
-  const copy = copyWithStandIns();
-  const running = productsSection(copy, available, [
-    { id: "shop", address: "http://127.0.0.1:20099/" },
-  ]);
-  assert.match(running, /Stand-ins are switched on/);
-  assert.match(running, /the code host is a fake board/);
-  assert.doesNotMatch(productsSection(copy, available), /Stand-ins/);
-  assert.doesNotMatch(productsSection(copy, available, []), /Stand-ins/);
 });
 
 test("a copy whose factory cannot be read, or has no products, adds nothing", () => {
