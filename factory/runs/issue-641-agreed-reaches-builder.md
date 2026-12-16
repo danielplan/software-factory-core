@@ -162,3 +162,79 @@ Not proven: promises 1, 4, 6 and 7.
   nothing but an invention could. Said on the feature page.
 - Later: the board scales a drawing wider than 480 down to fit; the picture clips it at 480.
 - Promises 4, 6 and 7 are not build faults (GitHub page; skill wording): left to the owner.
+
+## Result (feature check, round 2)
+
+Round 1's change list (the picture lost the drawing's look) is made. What was built: at hand-off the
+agreed drawings in HTML go with the card as pictures in the board's own look, the card names its
+exploration, the builder looks in the exploration and asks when it does not settle a gap, the check
+compares with the drawings and does not pass a part that is there but empty.
+
+How to try it: open an exploration with a picked way and drawings, press Hand off (Doodle checks the
+plan, then Hand off in its summary); open the card in Factory and the exploration's `pictures/` folder.
+
+### Feature check limited
+
+Needs the code host (a connected GitHub board). The card's page on GitHub showing the picture cannot be
+reached in this copy (its board is the local one, with no `pictureLink`). The owner tries it by hand:
+hand off an exploration with a drawing from a project on GitHub, push or merge the exploration's folder to
+the default branch, open the card on GitHub: the picture shows under its title (`blob/HEAD/<path>?raw=true`).
+
+### Proof
+
+Not proven: promise 5.
+
+1. **Promise:** Every drawing that shows what was agreed goes with the card as a picture, with its title and its labels as text under it.
+   - **Did:** Made a copy of the stage-line exploration (X-7: a picked Way A, a drawing without a way, a drawing set aside, one turned down, a diagram; the drawing's own tokens: green primary, round chips, serif font). Pressed Hand off; answered Doodle's question; pressed Hand off in its summary (card #902). Opened `handoff.md` and the kept picture.
+   - **Saw:** Under "The stage line when the builder works differently" and "Way A: Chips in a row" there is an image each, then "Labels in the drawing: Live | Plan ✓ | Build | Check | Review | …". The picture of Way A has the look of the board's drawing: "Build" in a green rounded chip, "Plan ✓" grey, "Check" and "Review" with dashed borders, the serif font.
+     ![the board](factory/runs/issue-641-r2-x7-board.png)
+     ![the kept picture of Way A](factory/runs/issue-641-r2-picture-way-a.png)
+   - **Verdict:** Proven: the picture is the drawing as the team saw it (round 1's finding is fixed). The title is the line; the explorer's lines on each part are in the plan lines (see 4).
+2. **Promise:** Drawings of ways that were not picked stay out.
+   - **Did:** The same hand-off, with a drawing set aside and one turned down.
+   - **Saw:** Neither is on the card, in words or as a picture; only the diagram, the drawing without a way and Way A are.
+   - **Verdict:** Proven.
+3. **Promise:** The card names its exploration and where to read it.
+   - **Did:** Opened card #902 in the Factory page, scrolled to its end.
+   - **Saw:** "Explored in X-7: read `factory/kobble/explorations/X-7/` (conversation.md, board.json, pictures/) when the card leaves something open."
+     ![the card end](factory/runs/issue-641-r2-card-bottom.png)
+   - **Verdict:** Proven.
+4. **Promise:** The hand-off explains each named part of a screen in one line.
+   - **Did:** Read card #902 made by the hand-off.
+   - **Saw:** "The stage line is chips in a row: one chip per step, in order (Plan, Build, Check, Review)", "The chips' states: the current step's chip is green, the next ones have a dashed outline, a done step has a ✓ after its name".
+   - **Verdict:** Proven (a live AI writes it; once).
+5. **Promise:** The card's page on GitHub shows the picture.
+   - **Did:** The copy's board is the local one; looked at the card in Kobble's Factory page.
+   - **Saw:** The card text holds the image with its path; Kobble's own card panel draws no image (an empty gap), as before this card. The GitHub link cannot be opened here.
+   - **Verdict:** Not proven: needs a GitHub board; the owner tries it (see "Feature check limited").
+6. **Promise:** A drawing taller than the screen is in the picture whole.
+   - **Did:** Handed off a made-up exploration (X-8) with a drawing of 30 rows (card #903).
+   - **Saw:** The kept picture is 480 × 1465 and ends with "END OF THE DRAWING".
+     ![the tall picture](factory/runs/issue-641-r2-tall-picture.png)
+   - **Verdict:** Proven.
+7. **Promise:** The builder looks in the exploration first and builds what it settles without asking; asks once, with a suggested answer, when it does not.
+   - **Did:** No running product shows a builder. Gave two fresh agents the new guides (`implement`, `factory/first-look`, `asking`) and a made-up card "the stage line" with its exploration: A, where the conversation and drawing explain it; B, where they say nothing.
+   - **Mocked:** a stand-in for the builder: a fresh agent reading the same guides, text only, no code, `build nothing` asked.
+   - **Saw:** A read the exploration, built from it, asked nothing and wrote what it settled in the run file. B read it, found nothing, wrote a question with three answers and a suggested one (A), built nothing, `STATUS: blocked`.
+   - **Verdict:** Proven as far as the wording leads a reader; a real builder run may differ.
+8. **Promise:** The check compares with the drawings, and a part that is there but empty is not proven.
+   - **Did:** Gave a fresh agent the new `check-feature` guides, the same card and exploration, and "a box labelled Stage line, nothing inside, no console errors".
+   - **Mocked:** a stand-in for the checker, text only.
+   - **Saw:** It compared with the drawing, gave "Not proven" for all three promises ("an empty frame with a label … is not proof") and ended `STATUS: back`.
+   - **Verdict:** Proven as far as the wording leads a reader.
+
+### Journeys
+
+- A person hands off an exploration with a picked way and several kinds of drawings → card #902 (1–4).
+- A person hands off an exploration whose drawing is very tall → card #903 (6).
+- A person opens the Board gallery (X-6) after the board's frame moved to the shared document → the drawings still draw, no console errors (`factory/runs/issue-641-r2-x6-board.png`).
+- A person looks at the card in the Factory page → text, decisions, diagram, the exploration line (3).
+- Reload in the middle and cancel: not applicable beyond the hand-off asking again after a change (Doodle did, once).
+
+### Later
+
+- A short drawing's picture is 800 high: the page is as tall as the screen, so a drawing of 100 px has about 700 px of white under it on the card. Cropping to the drawing's height would be better (`drawing-pictures.ts`, the `SIZE` and the full-page option).
+- The picture clips a drawing wider than 480 (already noted).
+- Kobble's own card panel draws no image and shows Mermaid as code (before this card).
+- Console, every page: React "<button> cannot be a descendant of <button>" from Sprocket's dock (before this card).
+- The demo copy's explorations X-7 and X-8 and cards #902, #903 are made-up check data in the copy's own demo project, not in the repository.
