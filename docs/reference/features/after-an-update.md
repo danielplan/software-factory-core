@@ -18,8 +18,12 @@ the factory starts again on the new Kobble:
   `node_modules`) is no longer the one it runs: a pull and an install by
   hand brought it (`packages/server/src/updates/running-kobble.ts`,
   `whenCurrent` in `packages/server/src/updates/served.ts`). Run from
-  Kobble's own repository there is no such package, and nothing starts
-  again.
+  Kobble's source (the source command below) there is no such package, and
+  nothing starts again.
+
+A change merged to main never starts the factory again by itself, nor
+rebuilds its page: only a new Kobble does (an update that changed
+`package.json`, or a Kobble on disk that is not the one running).
 
 Either way it waits until no kobold is at work
 ([decision 0060](../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
@@ -42,6 +46,30 @@ extension, which would otherwise live on and forward every event twice. One Kobb
 ([projects](projects.md)), so it starts again as a whole: every project's
 factory stops, and the new Kobble starts them again with the parts that ran
 in each (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
+
+## Kobble's own factory
+
+Kobble's own factory (the hub, started in this repository) runs the release
+this repository pins in its root `package.json`, like every other project,
+and not the source around it ([decision 0097](../../decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).
+Its folder follows main, which changes what the builder starts every card
+from and nothing that runs. A release reaches it the usual way: the upgrade
+pull request, its merge, the install, the wait for the kobolds, the restart.
+
+- `npx software-factory . --port 4330` here starts the release
+  (`node_modules/software-factory`). The release loads its own bundled
+  packages, never the workspace's `@software-factory/*`. The factory
+  starts again through the same command, so it comes back on the release
+  even when the folder holds newer code.
+- `npx software-factory-source . --port 4330` runs the source, for
+  developing and trying out Kobble. It is the only command the workspace's
+  server declares (`packages/server/package.json`;
+  `packages/server/test/source-command.test.ts`), so `software-factory` can
+  only be the release.
+- Settings › Updates says quietly how many changes are merged since the
+  running release (`unreleasedChanges` in
+  `packages/server/src/updates/running-kobble.ts`: the pull requests merged
+  since the `v<version>` tag), with no button and no row in the sidebar.
 
 ## An open page
 
@@ -89,7 +117,9 @@ older), instead of only that it cannot read it (`unreadable` in
 
 `supervisor.test.ts` (three restarts leave one supervisor and one worker),
 `old-kobbles.test.ts` and `stale-relays.test.ts` (what is stopped, what stays),
-`running-kobble.test.ts`, `updates-restart.test.ts` and
+`running-kobble.test.ts` (and the count of unreleased changes),
+`updates-restart.test.ts` (a merge to main restarts nothing),
+`updates-unreleased.test.ts`, `source-command.test.ts` and
 `page-build.test.ts` (the factory keeps serving the page it started with when
 its files are replaced, and announces it; the page's cover and its reload,
 in the dashboard's too); the page's words in

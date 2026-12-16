@@ -48,8 +48,11 @@ A project without a `package.json` installs the same release globally:
 `npm install -g github:danielplan/software-factory-core#release-0.14.0`.
 
 Working on the core itself, `npm link` in `packages/server` puts this
-working copy's `software-factory` on the computer instead. To try a working
-copy in another project, run
+working copy's `software-factory-source` on the computer (the command that
+runs the source; `software-factory` is only ever a release, also in this
+repository, where Kobble's own factory runs the release it pins:
+[after an update](features/after-an-update.md#kobbles-own-factory)). To try a
+working copy in another project, run
 `node <this folder>/packages/server/bin/software-factory.ts` there.
 
 How a release is made: [make a release](../how-to/make-a-release.md).

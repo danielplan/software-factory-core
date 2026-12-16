@@ -62,3 +62,6 @@ This repository has its own factory in `factory/`, where Kobble's page and
 server are the products. Because this repository is public, its explorations
 stay on the computer they were made on and are not in git; in a company's
 private repository they are shared through git like the rest of the factory.
+That factory runs the release this repository pins, not main: it moves to a
+new release by itself, like every company's, and a merge only changes the
+folder ([decision 0097](../decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).

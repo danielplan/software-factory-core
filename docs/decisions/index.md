@@ -101,3 +101,4 @@ one choice each, with the options considered and the reasons.
 - [0094: Explorations open up technical ways too, and can try them](0094-explorations-open-up-technical-ways-and-try-them.md)
 - [0095: A situation is offered only when the page shows it](0095-a-situation-is-offered-only-when-the-page-shows-it.md)
 - [0096: Doodle's assumptions hold the hand-off until the team answers them](0096-doodles-assumptions-hold-the-hand-off.md)
+- [0097: Kobble's own factory runs the release it pins, not main](0097-kobbles-own-factory-runs-the-release-it-pins.md)
