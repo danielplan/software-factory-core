@@ -116,3 +116,7 @@ It works as intended: all 6 promises proven.
 
 - The quiet note pushes the columns down by about 30 px while it shows (and back when it clears): a small jump. A reserved line or placing the note in the header would avoid it.
 - While checking, saving an empty Home arrangement emptied the demo's Home; it was restored with Reset layout.
+
+## Knowledge base
+
+Two lessons in `docs/reference/lessons/building-the-page.md`: a kept read's fall-back and structural sharing across addresses, and tests without a DOM. The Factory page's feature page and the page conventions were brought in line while building. Nothing is suggested for the core beyond these two lessons, which hold for any company's page built from this kit.
