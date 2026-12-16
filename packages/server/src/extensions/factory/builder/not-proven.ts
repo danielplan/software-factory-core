@@ -25,6 +25,11 @@ const PROOF = /^#{2,4}\s+Proof\s*$/im;
 const NOTHING = /^(?:none|nothing|n\/a)\.?$/i;
 const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
 const PROMISE = /\*\*Promise:?\*?\*?:?\s*/i;
+const VERDICT = /\*\*Verdict:?\*?\*?/i;
+const WAIVED = /^#{2,4}\s+Proof waived by the owner\s*$/im;
+// An item of a numbered list at the start of a line, and a bullet under it.
+const NUMBERED = /^\d+[.)]\s/;
+const SUB_BULLET = /^\s*[-*]\s/;
 const PICTURE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 
 export const NO_WORDS = "It does not say what was not proven.";
@@ -55,15 +60,40 @@ function sectionLines(text: string): string[] | null {
   return section === "" ? [NO_WORDS] : linesOfSection(section);
 }
 
-// One block of the proof list: the text from a "Promise" line to the next.
+// The promise a block opens with: its lines up to the first bullet (the
+// Did, the Saw) or the next item, as one line, without its number.
+function promiseText(lines: string[]): string {
+  const end = lines.findIndex(
+    (line, at) => at > 0 && (SUB_BULLET.test(line) || NUMBERED.test(line)),
+  );
+  const count = end === -1 ? lines.length : end;
+  return lines
+    .slice(0, count)
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join(" ")
+    .replace(/\*\*/g, "")
+    .replace(/^[-*\s]+/, "")
+    .replace(NUMBERED, "")
+    .trim();
+}
+
+// One block of the proof list: the text from a "Promise" line (or a numbered
+// item) to the next.
 function promiseOf(
   block: string,
   link: (file: string) => string,
 ): ProofPromise {
   const lines = block.split("\n");
-  const first = lines[0]?.trim() ?? "";
-  const verdictLine = lines.find((line) => /\*\*Verdict:?\*?\*?/i.test(line));
-  const said = (verdictLine ?? "")
+  const at = lines.findIndex((line) => VERDICT.test(line));
+  // A verdict that wraps goes on in the indented lines under it.
+  const follows = lines
+    .slice(at + 1)
+    .findIndex((line) => !/^\s+\S/.test(line) || SUB_BULLET.test(line));
+  const stop = follows === -1 ? lines.length : at + 1 + follows;
+  const verdictLine =
+    at === -1 ? "" : lines.slice(at, stop).join(" ").replace(/\s+/g, " ");
+  const said = verdictLine
     .replace(/^.*?\*\*Verdict:?\*?\*?:?\s*/i, "")
     .replace(/[*_]/g, "")
     .trim();
@@ -75,14 +105,27 @@ function promiseOf(
     return [{ name, url: /^https?:/i.test(file) ? file : link(file) }];
   });
   return {
-    promise: first
-      .replace(/\*\*/g, "")
-      .replace(/^[-*\s]+/, "")
-      .trim(),
+    promise: promiseText(lines),
     verdict: proven ? "proven" : "not-proven",
     why,
     screenshots,
   };
+}
+
+// The blocks of a Proof section: after each "**Promise:**" label, else each
+// item of a numbered list that has a Verdict (a check that left the label
+// out wrote the same list).
+function blocksOf(section: string): string[] {
+  const labelled = section.split(new RegExp(PROMISE.source, "i")).slice(1);
+  if (labelled.length > 0) return labelled;
+  const items: string[][] = [];
+  for (const line of section.split("\n")) {
+    if (NUMBERED.test(line)) items.push([line]);
+    else items.at(-1)?.push(line);
+  }
+  return items
+    .map((lines) => lines.join("\n"))
+    .filter((item) => VERDICT.test(item));
 }
 
 // The check's proof list in the run file: its promises with verdicts and
@@ -96,9 +139,42 @@ export function proofFor(
   for (const text of runTexts(copy, card)) {
     const section = sectionAfter(text, PROOF);
     if (section === null) continue;
-    const parts = section.split(new RegExp(PROMISE.source, "i")).slice(1);
+    const parts = blocksOf(section);
     if (parts.length === 0) continue;
     return { promises: parts.map((part) => promiseOf(part, link)) };
+  }
+  return null;
+}
+
+// Why a Result's proof cannot be read: it has none ("none": no Proof
+// heading, or nothing under it), or it has words the factory cannot read
+// as promises with verdicts ("unreadable", with what is wrong, said to the
+// checker). null when the proof list is read.
+export type ProofProblem =
+  { kind: "none" } | { kind: "unreadable"; why: string };
+
+export function proofProblemOf(
+  copy: string,
+  card: number,
+): ProofProblem | null {
+  if (proofFor(copy, card) !== null) return null;
+  const said = runTexts(copy, card).some(
+    (text) => (sectionAfter(text, PROOF) ?? "") !== "",
+  );
+  if (!said) return { kind: "none" };
+  return {
+    kind: "unreadable",
+    why: "under `### Proof` there is no numbered item with a `**Verdict:**` line; each promise is an item of a numbered list (the promise, then its Did, Saw and a `- **Verdict:** Proven …` or `- **Verdict:** Not proven …` line), with no heading between the items",
+  };
+}
+
+// What the owner said about the proof, as the check wrote it under "Proof
+// waived by the owner" (the owner wrote on the card that a proof is not
+// needed, for all promises or for some); null when it did not.
+export function waivedOf(copy: string, card: number): string | null {
+  for (const text of runTexts(copy, card)) {
+    const section = sectionAfter(text, WAIVED);
+    if (section !== null) return section === "" ? NO_WORDS : section;
   }
   return null;
 }
@@ -125,6 +201,13 @@ export function notProvenFor(
   proof: Proof | null = proofFor(copy, card),
 ): string[] {
   const lines = notProvenInProof(proof);
+  const waived = waivedOf(copy, card);
+  // The promises left not proven say it themselves; without one, it is
+  // said once for the card.
+  if (waived !== null && lines.length === 0)
+    lines.push(
+      `The owner said no proof is needed: ${waived.replace(/\s+/g, " ")}`,
+    );
   const runs = runTexts(copy, card);
   for (const text of [...runs, description])
     lines.push(...(sectionLines(text) ?? []));
@@ -193,15 +276,25 @@ export async function unprovenIn(
 // Proof, when its proof list says a promise is not proven, or when it lists
 // something as not checked (the check-feature skill). A limited check (it
 // needs an account or a live AI service the copy lacks) is excused the last
-// two: its untried promises are the owner's to try in Review. null: let it
-// pass.
+// two: its untried promises are the owner's to try in Review. So is a check
+// whose Result says the owner wrote that a proof is not needed ("Proof
+// waived by the owner"), which needs no Proof either. A Proof the factory
+// cannot read is sent back to the checker once before it gets here
+// (check-ends.ts), so it stops the card only when that did not help. null:
+// let it pass.
 export function provenOrStop(copy: string, card: number): Outcome | null {
   const proof = proofFor(copy, card);
-  if (proof === null)
+  const waived = waivedOf(copy, card) !== null;
+  if (proof === null) {
+    const problem = proofProblemOf(copy, card);
+    if (waived && problem?.kind === "none") return null;
     return stopped(
-      "its Result has no Proof (a `### Proof` with a block for each promise of the card), so nothing says what was seen",
+      problem?.kind === "unreadable"
+        ? `its Proof could not be read: ${problem.why}`
+        : "its Result has no Proof (a `### Proof` with a block for each promise of the card, each with a `**Verdict:**` line), so nothing says what was seen",
     );
-  if (limitedCheckOf(copy, card) !== null) return null;
+  }
+  if (waived || limitedCheckOf(copy, card) !== null) return null;
   const lines = notProvenFor(copy, card, "", proof);
   if (lines.length === 0) return null;
   const what = lines.length === 1 ? "something" : "things";

@@ -193,7 +193,7 @@ export class BuildLine {
     this.own.set(step.id, { ...conversation, resume: true });
     const outcome = outcomeOf(turn.answer);
     return step.id === "check-feature"
-      ? await provenOr(this.tools, outcome)
+      ? await provenOr(this.tools, outcome, conversation)
       : outcome;
   }
 

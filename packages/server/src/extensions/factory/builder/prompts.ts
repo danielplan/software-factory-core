@@ -89,6 +89,20 @@ ${answer("done", "back", "blocked")}
 \`back\`: ${own.own ? "the feature needs changes you cannot make in a few lines (make the small ones yourself); give the rest as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
 }
 
+// The feature check wrote a Proof the factory cannot read: the checker is
+// told what is wrong, in its own conversation, and fixes the text only.
+export function proofFormatPrompt(card: BoardCard, why: string): string {
+  return `${SHARED}
+
+## Your step: Fix the Proof's text, card #${String(card.number)}
+
+The factory could not read the Proof in your Result: ${why}.
+
+Change only the text of the Proof in the run file so that it can be read, keeping what you found and every verdict as it is, and commit it. Do not check the feature again.
+
+${answer("done", "blocked")}`;
+}
+
 // Where the step stands: in the builder's conversation, or in its own.
 function whose(own: { own: boolean; again: boolean }): string {
   if (!own.own) return "in the same conversation as the card's earlier steps.";
