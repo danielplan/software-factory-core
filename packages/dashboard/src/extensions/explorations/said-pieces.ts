@@ -39,11 +39,30 @@ export function endsWithStep(text: string): boolean {
   return last !== undefined && "steps" in last;
 }
 
-// A turn of only a question keeps the question's words as its message (the
-// server never leaves a message empty): the box under it asks the same, so
-// the page does not draw the words a second time.
+// A turn that said nothing but steps keeps the question's words as its message
+// (the server never leaves a message empty), and a turn may also end by
+// repeating its question: the box under the message asks the same, so the page
+// does not draw that last paragraph a second time. The steps and all other
+// words stay. Only the page changes, not what is kept.
 export function withoutQuestion(text: string, question: string): string {
-  const [only, ...rest] = piecesOf(text);
-  const same = only && "words" in only && only.words === question.trim();
-  return same && rest.length === 0 ? "" : text;
+  const asked = question.trim();
+  const parts = text.split(STEP);
+  // The last words (every third part), when no step the page shows follows.
+  let at = parts.length - 1;
+  while (at > 0 && !parts[at]?.trim() && HIDDEN.has(parts[at - 2] ?? ""))
+    at -= 3;
+  const paragraphs = (parts[at] ?? "").trimEnd().split(/\n[^\S\n]*\n/);
+  if (!asked || paragraphs.pop()?.trim() !== asked) return text;
+  parts[at] = paragraphs.join("\n\n");
+  return rejoin(parts);
+}
+
+// What `split(STEP)` cut apart, put together again.
+function rejoin(parts: string[]): string {
+  let text = parts[0] ?? "";
+  for (let at = 1; at < parts.length; at += 3) {
+    const about = parts[at + 1] === undefined ? "" : ` | ${parts[at + 1]}`;
+    text += `<!-- step: ${parts[at]}${about} -->${parts[at + 2] ?? ""}`;
+  }
+  return text;
 }
