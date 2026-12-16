@@ -32,7 +32,7 @@ Text, from the strongest: `--foreground`, `--foreground-2`,
 | Variable                                     | Light                                       | For                                                                |
 | -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
 | `--ground`, `--background`                   | #f7f7f8                                     | the window and Kobble's pages, columns on Build                    |
-| `--sidebar`, `--sidebar-active`              | #fbfbfc, #ececef                            | the sidebar; the open page in it                                   |
+| `--sidebar`, `--sidebar-active`              | #fbfbfc, #ececef                            | the sidebar; the open page in it (its icon in the text colour)     |
 | `--panel`, `--card`, `--popover`             | #ffffff                                     | the panel, cards, menus                                            |
 | `--page`                                     | #fafbfd                                     | the page body                                                      |
 | `--primary`, `--primary-foreground`          | #141824, #ffffff                            | the main button of a place (dark)                                  |

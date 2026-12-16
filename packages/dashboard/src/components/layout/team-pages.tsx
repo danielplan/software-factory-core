@@ -9,7 +9,7 @@ import type { ShownView } from "@/api/client";
 import { iconOf } from "@/components/screen-view";
 import { cn } from "@/lib/utils";
 
-import { Tile } from "./sidebar-links";
+import { OPEN_PAGE_ICON, Tile } from "./sidebar-links";
 
 export function GroupLabel({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -46,7 +46,9 @@ export function TeamPages({
               "bg-sidebar-active text-sidebar-active-foreground hover:bg-sidebar-active",
           )}
         >
-          <Tile color="#8b5cf6">{iconOf(page.icon)}</Tile>
+          <Tile color={current === page.id ? OPEN_PAGE_ICON : "#8b5cf6"}>
+            {iconOf(page.icon)}
+          </Tile>
           <span className="truncate">{page.name}</span>
         </Link>
       ))}

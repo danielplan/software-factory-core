@@ -39,6 +39,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [The page left open](the-open-page.md): a rebuild takes the files an open
   page still asks for (reload once per build, then say so), a failed load is
   not kept, a list reads the board only for open work.
+- [The page under a project's own look](the-page-and-a-projects-look.md): the
+  open menu page's icon takes the text colour (in every menu, not one), one-line
+  Markdown needs a rule for each block, a component is checked by bundling it.
 - [What the feature check cannot try](what-the-check-cannot-try.md): say a
   needed sign-in or live AI at the plan step, never make an account, a stale
   heading holds a card back.

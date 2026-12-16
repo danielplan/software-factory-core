@@ -13,8 +13,8 @@ import { CardPicture, diagramIn } from "./markdown-pictures";
 // and raw HTML are not shown, but with `pictures` (a card's text) a picture
 // is, and a code block in Mermaid is drawn as the diagram it describes.
 // `inline` keeps it in the line it sits in (a
-// row, a chip, a clamped preview): paragraphs, headings and list items
-// become words with a space after them.
+// row, a chip, a clamped preview): paragraphs, headings, list items and a
+// table's cells become words with a space after them.
 export function Markdown({
   text,
   inline = false,
@@ -117,6 +117,8 @@ const WITH_PICTURES: Components = {
 // In one line: blocks become words with a space after them.
 const asWords = ({ children }: { children?: ReactNode }) => <>{children} </>;
 
+const through = ({ children }: { children?: ReactNode }) => <>{children}</>;
+
 const INLINE: Components = {
   strong: PARTS.strong,
   a: PARTS.a,
@@ -126,8 +128,15 @@ const INLINE: Components = {
   h2: asWords,
   h3: asWords,
   li: asWords,
-  ul: ({ children }) => <>{children}</>,
-  ol: ({ children }) => <>{children}</>,
-  pre: ({ children }) => <>{children}</>,
-  blockquote: ({ children }) => <>{children}</>,
+  // A table is its cells as words, header first, like a list's items.
+  table: through,
+  thead: through,
+  tbody: through,
+  tr: through,
+  th: asWords,
+  td: asWords,
+  ul: through,
+  ol: through,
+  pre: through,
+  blockquote: through,
 };
