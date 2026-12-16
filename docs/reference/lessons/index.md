@@ -17,6 +17,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
+- [Build copies and packages](build-copies-and-packages.md): a folder with
+  packages is not a lender, packages are never unsaved work, only what git
+  ignores is emptied.
 - [A new step in the build line](a-new-step-in-the-build-line.md): what a step
   touches, a stop that must not repeat, "made after the card".
 - [Links to files the factory wrote](links-to-built-files.md): why a link

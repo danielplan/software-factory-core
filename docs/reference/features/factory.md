@@ -151,10 +151,8 @@ card instead of looking for a way around it.
    walks just the runner's steps and their fixers (`catchUpFlow`,
    `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
    the pull request. The copy's
-   packages follow main's lock file: `npm ci` runs when they are missing or
-   were installed from another lock file (its hash is kept in
-   `node_modules/.factory-installed`; `installIfStale` in
-   `builder/checks.ts`), so the agent never works on an old install. An install that stops on
+   packages follow main's lock file, cloned or installed, and a copy no card
+   used for a day is emptied ([build copies](build-copies.md)). An install that stops on
    links leading round in a circle (`ELOOP`) removes the copy's
    `node_modules` folders and installs once more. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already

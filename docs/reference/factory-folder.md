@@ -124,8 +124,11 @@ branch, anywhere) are taken away once they are finished with: while the
 builder or the coach is on, the factory sweeps them when it starts, as soon
 as it sees a card's pull request merged, and otherwise once an hour
 (`packages/server/src/extensions/factory/builder/sweep.ts`). A copy goes only when its branch's
-pull request is merged, it has no changes (no new files either) and no
-program runs in it; the branch stays, here and on origin. A detached or
+pull request is merged, it has no changes (no new files either; installed
+`node_modules` never count) and no program runs in it; the branch stays, here and on origin. A detached or
 locked copy, and the builder's and the prototypes' own copies, are never
 swept, but a card's prototype (`<project>-prototypes/issue-<n>`), which
-goes once its card's pull request is merged.
+goes once its card's pull request is merged. The builder's own copies
+are not taken away, but one no card has used for a day gives back its
+installed packages and build output
+(`packages/server/src/extensions/factory/builder/idle-copies.ts`).

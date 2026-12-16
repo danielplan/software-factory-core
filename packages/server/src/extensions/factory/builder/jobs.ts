@@ -60,6 +60,8 @@ export class Jobs {
   private readonly reverted = new Set<number>();
   // The owner's Pause on the cards building here (holds.ts).
   readonly holds = new Holds();
+  // The names of the copies a job works in now ("build", "chat-2").
+  private readonly at = new Set<string>();
   // The status kept on each card building here, for the other computers.
   readonly status: StatusKeeper;
 
@@ -97,6 +99,7 @@ export class Jobs {
     };
     this.holds.begin(card.number);
     this.status.begin(card.number);
+    this.at.add(at.name);
     try {
       if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
@@ -117,10 +120,16 @@ export class Jobs {
         .catch(() => undefined);
       return { pause };
     } finally {
+      this.at.delete(at.name);
       this.holds.end(card.number);
       this.status.end(card.number);
     }
     return { pause: null };
+  }
+
+  // The copies a job works in now, by name.
+  working(): string[] {
+    return [...this.at];
   }
 
   // Whether the card was merged on green and then taken back out, since

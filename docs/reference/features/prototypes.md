@@ -172,13 +172,14 @@ There is no button.
   `software-factory prototype #7`) goes once nobody used it for a while
   (Settings › Prototypes, "Take away an unused prototype's copy after", 14
   days; 0 keeps them), or after an hour unused while the disk is nearly
-  full. A copy goes only with no changes in it (no new files either), no
+  full. A copy goes only with no changes in it (no new files either, but
+  `node_modules`), no
   program running in it, the factory not making or running it, and not
   locked; its branch stays, so opening it again makes the copy again
   (with a fresh install), and its other files beside it stay but
   `<copy>.used`. A card's copy also goes with the builder's sweep once its
-  pull request is merged. Each copy taken away, and what was freed, is a
-  line on the server's log.
+  pull request is merged. Each copy taken away, and what was freed, is
+  logged.
 - **A start that fails says why.** The last 40 lines its start command
   printed are kept with the run, and the first line that says what went
   wrong (an error with its name, such as `PluginError: Failed to resolve

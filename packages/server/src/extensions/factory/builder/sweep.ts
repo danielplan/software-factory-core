@@ -17,6 +17,7 @@ import { isAbsolute, relative, sep } from "node:path";
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
+import { changesIn, removeCopy } from "../../../copy-changes.ts";
 import { runningIn } from "../../../running-in.ts";
 
 export const SWEEP_EVERY_MS = 60 * 60_000;
@@ -41,7 +42,7 @@ export type Swept = {
   kept: { path: string; why: string }[];
 };
 
-type Listed = { path: string; branch: string | null; locked: boolean };
+export type Listed = { path: string; branch: string | null; locked: boolean };
 
 export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
   const swept: Swept = { removed: [], kept: [] };
@@ -66,13 +67,13 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
       swept.kept.push({ path, why: "a program is running in it" });
       continue;
     }
-    if ((await run("git", ["-C", path, "status", "--porcelain"])).trim()) {
+    if (await changesIn(path)) {
       swept.kept.push({ path, why: "it has changes not committed" });
       continue;
     }
     try {
-      // Without --force: git itself refuses a copy that has changes.
-      await run("git", ["-C", settings.source, "worktree", "remove", path]);
+      // Git itself refuses a copy that has changes (packages apart).
+      await removeCopy(settings.source, path);
       swept.removed.push(path);
     } catch (error) {
       swept.kept.push({ path, why: messageOf(error) });
@@ -82,7 +83,7 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
   return swept;
 }
 
-async function listed(source: string): Promise<Listed[]> {
+export async function listed(source: string): Promise<Listed[]> {
   const out = await run("git", [
     "-C",
     source,
@@ -105,11 +106,11 @@ async function listed(source: string): Promise<Listed[]> {
     });
 }
 
-const realOf = (path: string): string =>
+export const realOf = (path: string): string =>
   existsSync(path) ? realpathSync(path) : path;
 
 // `inner` is `outer` or inside it.
-function within(inner: string, outer: string): boolean {
+export function within(inner: string, outer: string): boolean {
   const from = relative(outer, inner);
   return (
     from === "" ||
