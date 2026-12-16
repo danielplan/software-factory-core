@@ -20,7 +20,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/642
    grow: 1,281 before, 1,274 now). Technical ideas as clues and no technical
    quiz are in a guide of their own, `exploration-technical-ideas.md` (read at
    every turn, `doodleGuides`), like #621's.
-4. Docs: `exploration-questions.md`, decision 0097.
+4. Docs: `exploration-questions.md`, decision 0098.
 
 Checks: `talk-steps.test.ts` (words after a shown question dropped live and
 kept, steps after it kept, a question only, a refused one keeps the words

@@ -77,10 +77,15 @@ key or an account (an AI service's answer, the code host) when the product
 declares some (`standIns` in its `product.json`); your prompt lists them
 under your copy's products. Click the flows behind them through to the end
 against those answers, and say in the Result that the answers were
-stand-ins. Never look for a real key or make an account. With no
-stand-ins, check what the product does around the service (what it would
-send, how it handles an answer through its tests, what a person sees while
-the key is not set) and make the check limited ([limited.md](limited.md)).
+stand-ins. Where there are none, or one is not enough, you may make a mock of
+your own for what surrounds the change (a made-up release, a local git
+repository as the remote, an answer changed in the browser, a clock) and
+name it in the promise's block ([mocks.md](mocks.md)); what the card
+itself changes is never mocked. Never look for a real key or make an account.
+With neither a stand-in nor a mock, check what the product does around the
+service (what it would send, how it handles an answer through its tests, what a
+person sees while the key is not set) and make the check limited
+([limited.md](limited.md)).
 "Not tried live" holds only what truly needs the owner (a real payment, a
 real outside account), with how they try it.
 

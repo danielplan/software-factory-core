@@ -3,7 +3,8 @@
 // state, checked with its schema and put in TanStack Query's cache; an
 // "activity" event is one running card's line, kept apart (activity.ts), so
 // what shows the state does not draw again for it; a "kobble-changed"
-// event reads every page's answer again (query.ts).
+// event reads again the answers its label names, or every page's with no
+// label (query.ts).
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -13,9 +14,10 @@ import { messageOf, RequestProblem } from "./client";
 import { inProject, useCurrentProject } from "./project";
 import { followBuild, nextUpdate, type Update } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
+import { changedLabel } from "./read-labels";
 import { type State, stateSchema } from "./schemas/state";
 
-async function readState(): Promise<State> {
+export async function readState(): Promise<State> {
   const state = await getChecked("/api/state", stateSchema);
   seedActivity(queryClient, state);
   return state;
@@ -59,8 +61,8 @@ export function useFactoryState(): {
     events.addEventListener("activity", (event: MessageEvent<string>) => {
       takeActivity(queryClient, event.data);
     });
-    events.addEventListener("kobble-changed", () => {
-      void readAgain();
+    events.addEventListener("kobble-changed", (event: MessageEvent<string>) => {
+      void readAgain(changedLabel(event.data));
     });
     // The factory starts again on a new Kobble: the page covers itself.
     events.addEventListener("updating", () => {

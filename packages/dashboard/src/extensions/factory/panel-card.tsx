@@ -28,6 +28,7 @@ import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { ProofList } from "./proof-list";
+import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
 
@@ -69,27 +70,15 @@ export function CardTab({
     },
     t,
   );
-  const Here = WHERE[status.where];
   return (
     <div className="grid gap-6">
-      <div className="grid gap-2.5">
-        <p
-          className={cn(
-            STEP,
-            "flex items-center gap-2 rounded-xl bg-ground px-3 py-2",
-          )}
-        >
-          <Here aria-hidden className={ICON} />
-          {status.words}
-        </p>
-        {!working && (
-          <CardControls
-            panel={panel}
-            builtBy={card?.builtBy ?? null}
-            onSent={onSent}
-          />
-        )}
-      </div>
+      <Where
+        panel={panel}
+        card={card}
+        status={status}
+        working={working}
+        onSent={onSent}
+      />
       {open && (
         <section
           aria-label={t("factory.panel.needsYou")}
@@ -118,6 +107,49 @@ export function CardTab({
       )}
       <Facts panel={panel} card={card} />
     </div>
+  );
+}
+
+// Where the card is: the stage line of a card with a build sign (one an agent
+// works on has it on the Live tab), the plain line, and Pause or Resume.
+function Where({
+  panel,
+  card,
+  status,
+  working,
+  onSent,
+}: Readonly<{
+  panel: CardPanel;
+  card: FactoryCard | null;
+  status: ReturnType<typeof statusOf>;
+  working: boolean;
+  onSent: () => void;
+}>) {
+  const Here = WHERE[status.where];
+  return (
+    <>
+      {!working && card?.sign && (
+        <StageLine number={panel.number} sign={card.sign} line={panel.line} />
+      )}
+      <div className="grid gap-2.5">
+        <p
+          className={cn(
+            STEP,
+            "flex items-center gap-2 rounded-xl bg-ground px-3 py-2",
+          )}
+        >
+          <Here aria-hidden className={ICON} />
+          {status.words}
+        </p>
+        {!working && (
+          <CardControls
+            panel={panel}
+            builtBy={card?.builtBy ?? null}
+            onSent={onSent}
+          />
+        )}
+      </div>
+    </>
   );
 }
 

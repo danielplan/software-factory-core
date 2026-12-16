@@ -38,3 +38,12 @@ How it works: [after an update](../features/after-an-update.md).
   in `ps` output; a test starts node with `argv0: "gh"` so it is listed under
   that name. `ps` and `lsof` are started by full path (the lint rule against
   programs found on PATH), and the tests wait with `test/waiting.ts`.
+
+- **Two packages declaring one command left a restart to npm.** The
+  workspace's server and the release both declared `software-factory`, so
+  `npx software-factory` here was the source or the release by what npm
+  linked last, and Kobble's own factory ran main and came back on it after
+  every merge. Keep: `software-factory` is only the release, the source has
+  its own command (`software-factory-source`), and a test fails if the
+  workspace declares the first
+  ([decision 0097](../../decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).

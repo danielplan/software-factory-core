@@ -95,8 +95,32 @@
   `signalPath` and `cardPath` live in `lib/routes.ts`
   ([run](../../../factory/runs/issue-577-sprocket-action-cards.md),
   [action cards](../features/sprocket-cards.md)).
+- **`useFactoryState()` opens a stream of its own on every call.** A part that
+  only needs the state reads the cached answer (`useQuery` on `STATE_KEY`
+  with `skipToken`, `extensions/factory/use-flow.ts`), as `useActivity` does;
+  only the app's root and the builder pill hold the stream.
+- **The sign names a step by its name, not its id.** The page finds the step
+  on the line by that name and takes the id for the words in the language
+  shown (`step-names.ts`). A card that is not building has no step in its
+  sign: its last run's last step (`/api/kobble/factory/runs`) is where it
+  stopped, known only on the computer that built it.
+- **`Date.now()` in a component fails the lint (`react-hooks/purity`).** Give
+  the function a default argument (`now = Date.now()`) and pass `undefined`
+  ([run](../../../factory/runs/issue-638-building-card-shows-its-step.md)).
 - **The lint limits shape the first design.** At most 5 parameters, 12
   branches in a constructor and 60 lines in a function: a fourth option on
   `plugInto` became one object, `Talk.finish` a field instead of a
   constructor option, and a long list of buttons was split in two. Plan the
   shape for them instead of finding out at the commit.
+- **A read whose address changes keeps its answer only while it loads.**
+  TanStack's `keepPreviousData` fills the gap while the new address is
+  pending, not once it has failed, and shares structure only inside one
+  address. Keep: `useRead(path, schema, { keep: true })` also falls back to
+  the cache's newest answer at the same address without its query string and
+  shares the new answer with it (`packages/dashboard/src/api/query.ts`), so
+  a failed read keeps the board and unchanged cards keep their objects
+  ([run](../../../factory/runs/issue-643-factory-redraw-only-what-changed.md)).
+- **The page's tests have no DOM, and only `.ts` modules with `.ts` imports
+  load.** A `memo` cannot be rendered twice in a test. Keep: put the logic
+  in a `.ts` module and test the identity `memo` relies on; leave "does not
+  draw again" to the browser check.

@@ -50,7 +50,7 @@ export function pauseLine(
 
 export type SignWords = {
   tint: Tint;
-  // The few words on the card: "Building · Checks", "Stuck" …
+  // The few words on the card: "Checks", "Stuck" …
   label: string;
   // Where it is built: "This computer", or "Michele's Mac · SebastianoDruda".
   where: string;
@@ -63,7 +63,7 @@ export function whereBuilt(sign: BuildSign, t: TFunction): string {
   const parts = [sign.computer, sign.account].filter(
     (part): part is string => part !== null && part !== "",
   );
-  return parts.length > 0 ? parts.join(" · ") : t("factory.sign.elsewhere");
+  return parts.length > 0 ? parts.join(", ") : t("factory.sign.elsewhere");
 }
 
 function labelOf(
@@ -71,16 +71,14 @@ function labelOf(
   t: TFunction,
   time: (iso: string | null) => string,
 ): string {
-  if (sign.state === "building" && sign.step) {
-    const step = sign.session
+  if (sign.state === "building" && sign.step)
+    return sign.session
       ? t("factory.sign.session", {
           step: sign.step,
           n: sign.session.n,
           of: sign.session.of,
         })
       : sign.step;
-    return t("factory.sign.buildingStep", { step });
-  }
   if (sign.state === "paused") return pauseLine(sign, t, time);
   return t(`factory.sign.${sign.state}`);
 }
@@ -91,25 +89,32 @@ export function signWords(
   time: (iso: string | null) => string = clock,
 ): SignWords {
   const where = whereBuilt(sign, t);
+  // The last sign of life says a card built on another computer is alive;
+  // on this one the builder is right here.
+  const lastSign =
+    !sign.here && ["building", "asks"].includes(sign.state) && sign.last
+      ? ` ${t("factory.sign.lastSign", { time: time(sign.last) })}`
+      : "";
   return {
     tint: TINTS[sign.state],
     label: labelOf(sign, t, time),
     where,
     // A pause that says why has its own sentence.
-    why: t(
-      sign.state === "paused" && sign.reason
-        ? "factory.sign.why.pausedFor"
-        : `factory.sign.why.${sign.state}`,
-      {
-        // In the middle of a sentence "This computer" reads as "this computer"
-        // ("auf diesem Computer" in German).
-        where: sign.here ? t("factory.sign.hereInSentence") : where,
-        step: sign.step ?? "",
-        since: time(sign.since),
-        last: time(sign.last),
-        until: time(sign.until),
-        reason: sign.reason ? t(`factory.pause.reason.${sign.reason}`) : "",
-      },
-    ),
+    why:
+      t(
+        sign.state === "paused" && sign.reason
+          ? "factory.sign.why.pausedFor"
+          : `factory.sign.why.${sign.state}`,
+        {
+          // In the middle of a sentence "This computer" reads as "this computer"
+          // ("auf diesem Computer" in German).
+          where: sign.here ? t("factory.sign.hereInSentence") : where,
+          step: sign.step ?? "",
+          since: time(sign.since),
+          last: time(sign.last),
+          until: time(sign.until),
+          reason: sign.reason ? t(`factory.pause.reason.${sign.reason}`) : "",
+        },
+      ) + lastSign,
   };
 }

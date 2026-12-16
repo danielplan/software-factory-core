@@ -141,38 +141,21 @@ test("nobody at work: the factory starts again at once; a failed start lets the 
   assert.deepEqual(heldTwo, [WAITING_FOR_KOBOLDS, null]);
 });
 
-test("Kobble's own factory starts again when an update changed the source it runs from", async () => {
-  const own = steps();
-  const ownSource = (changed: string[]) =>
-    changed.some((file) => file.startsWith("packages/"));
-  await afterUpdate({ ...own.options, ownSource })(
-    ["packages/server/src/app.ts"],
-    own.say,
-  );
-  assert.deepEqual(own.done, ["factory"]);
-  // Only docs changed: the products start again, the factory stays.
-  const docs = steps();
-  await afterUpdate({ ...docs.options, ownSource })(["docs/a.md"], docs.say);
-  assert.deepEqual(docs.done, ["products"]);
-});
-
-test("Kobble's own factory builds its page again when an update changed the page's source", async () => {
+test("an update that only changed Kobble's source never starts the factory again nor builds its page", async () => {
+  // Kobble's own factory runs the release it pins: a merged pull request
+  // changes the folder, not what runs (#636).
   const one = steps();
-  const built: string[] = [];
-  const ownSource = () => true;
-  const buildPage = async () => {
-    built.push("page");
-  };
-  await afterUpdate({ ...one.options, ownSource, buildPage })(
-    ["packages/dashboard/src/app.tsx"],
+  await afterUpdate({ ...one.options, oldKobble: () => false })(
+    ["packages/server/src/app.ts", "packages/dashboard/src/app.tsx"],
     one.say,
   );
-  assert.deepEqual(built, ["page"]);
-  assert.equal(one.said[0], "Building Kobble's page");
+  assert.deepEqual(one.done, ["products"]);
+  assert.deepEqual(one.said, ["Starting the products again"]);
+  // Its packages changed too (a new dependency): installed, still no restart.
   const two = steps();
-  await afterUpdate({ ...two.options, ownSource, buildPage })(
-    ["packages/server/src/app.ts"],
+  await afterUpdate({ ...two.options, oldKobble: () => false })(
+    ["packages/server/package.json"],
     two.say,
   );
-  assert.deepEqual(built, ["page"]);
+  assert.deepEqual(two.done, ["install", "products"]);
 });

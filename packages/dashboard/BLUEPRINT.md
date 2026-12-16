@@ -33,7 +33,8 @@ src/app/                the app, the factory's frame around its pages
                         (extensions.ts), and Settings put together
                         (settings-page.tsx)
 src/api/                talking to the server: the requests (client.ts),
-                        reading through TanStack Query (query.ts), the
+                        reading through TanStack Query (query.ts; which
+                        reads a labelled event names: read-labels.ts), the
                         factory's state and its stream of changes
                         (live.ts), a running card's line apart from the
                         state (activity.ts), one zod schema per kind of record the

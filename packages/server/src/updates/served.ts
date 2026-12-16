@@ -34,7 +34,11 @@ import {
   type UpdatesState,
 } from "./project-updates.ts";
 
-export type UpdatesView = UpdatesState & { release: ReleaseView };
+export type UpdatesView = UpdatesState & {
+  // `unreleased`: the changes merged since the release this factory runs,
+  // which a factory that runs a release takes only with the next one.
+  release: ReleaseView & { unreleased: number };
+};
 
 export type UpdatesOptions = {
   project: string;
@@ -50,13 +54,10 @@ export type UpdatesOptions = {
   // left on it serves the new page with its old answers, which the page
   // cannot read (running-kobble.ts). None: never.
   oldKobble?: () => boolean;
-  // Whether the update changed the Kobble source this factory runs from
-  // (Kobble's own factory, running from its repository).
-  ownSource?: (changed: string[]) => boolean;
-  // Builds Kobble's page (packages/dashboard/dist) from the source this
-  // factory runs from: a release brings it built, a source checkout does
-  // not, so its page stayed as last built by hand (14 Dec).
-  buildPage?: () => Promise<void>;
+  // How many changes are merged since the release this factory runs
+  // (Kobble's own factory, whose folder follows main while it runs the
+  // release); 0 where there is nothing to say.
+  unreleased?: () => Promise<number>;
   // The factory starting again on the Kobble now installed; none where the
   // factory cannot.
   restartFactory?: () => Promise<void>;
@@ -87,9 +88,6 @@ export type UpdatesOptions = {
   everyMs?: number;
 };
 
-// Kobble's page's own source, whose change means building the page again.
-const isPageSource = (file: string) => file.startsWith("packages/dashboard/");
-
 // The files whose change means npm install.
 const PACKAGE_FILES = /(^|\/)package(-lock)?\.json$/;
 
@@ -102,8 +100,6 @@ type AfterOptions = Pick<
   | "install"
   | "newKobble"
   | "oldKobble"
-  | "ownSource"
-  | "buildPage"
   | "restartFactory"
   | "restartRunning"
   | "working"
@@ -118,12 +114,7 @@ export function afterUpdate(options: AfterOptions): AfterUpdate {
       say("Installing what the changes need");
       await options.install();
     }
-    const own = options.ownSource?.(changed) === true;
-    if (own && options.buildPage && changed.some(isPageSource)) {
-      say("Building Kobble's page");
-      await options.buildPage();
-    }
-    if (await startedAgain(options, packages, say, own)) return;
+    if (await startedAgain(options, packages, say)) return;
     say("Starting the products again");
     await options.restartRunning();
   };
@@ -146,11 +137,10 @@ async function startedAgain(
   options: AfterOptions,
   packages: boolean,
   say: (step: string) => void,
-  own = false,
 ): Promise<boolean> {
   if (!options.restartFactory) return false;
   const newer =
-    own || (packages && options.newKobble()) || options.oldKobble?.() === true;
+    (packages && options.newKobble()) || options.oldKobble?.() === true;
   if (!newer) return false;
   await untilDone(options, say);
   say("Starting the factory again on the new Kobble");
@@ -197,6 +187,28 @@ function projectUpdates(options: UpdatesOptions, factory: string) {
   });
 }
 
+// The changes merged since the running release, counted again after every
+// look and update, not on every change of the state.
+function unreleasedCount(options: UpdatesOptions, updates: ProjectUpdates) {
+  let now = 0;
+  let counted = "";
+  return {
+    now: () => now,
+    count: () => {
+      if (!options.unreleased) return;
+      const { lastLookAt, lastUpdate, updating } = updates.state;
+      const moment = `${lastLookAt}|${lastUpdate?.at}`;
+      if (moment === counted || updating) return;
+      counted = moment;
+      void options.unreleased().then((found) => {
+        if (found === now) return;
+        now = found;
+        options.onChange();
+      });
+    },
+  };
+}
+
 export function servedUpdates(options: UpdatesOptions) {
   const factory = join(options.project, FACTORY_FOLDER);
   const updates = projectUpdates(options, factory);
@@ -208,13 +220,15 @@ export function servedUpdates(options: UpdatesOptions) {
     onMerged: () => void updates.update(),
     onChange: options.onChange,
   });
+  const unreleased = unreleasedCount(options, updates);
   updates.subscribe(() => {
+    unreleased.count();
     options.onChange();
   });
   const notes = new KobbleNotes(options.releases);
   const view = (): UpdatesView => ({
     ...updates.state,
-    release: releases.view(),
+    release: { ...releases.view(), unreleased: unreleased.now() },
   });
   let stops: (() => void)[] = [];
   const routes: Record<string, Route> = {
@@ -240,6 +254,7 @@ export function servedUpdates(options: UpdatesOptions) {
     routes,
     start: () => {
       if (!hasFactory(factory)) return;
+      unreleased.count();
       void updates.look();
       stops = [updates.follow(options.everyMs), releases.follow()];
     },

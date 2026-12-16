@@ -39,17 +39,12 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   (such as the line the factory adds to `factory/.gitignore`) stays as it
   is. A `package-lock.json` changed here is the exception: npm install
   rewrites it by itself, so when the new changes change it too it is put
-  back first and the install after the update writes it again (an update
-  with a new Kobble always changes it). So is a `.gitignore` whose lines
-  added here the new version has too: the factory's own `.gitignore` names
-  everything Kobble keeps on this computer from setup and every upgrade on
-  (`packages/core/src/setup/factory-ignored.ts`), so Kobble adding a line
-  while it runs changes nothing. What the factory itself left in the new
-  version's way is cleared first (`packages/server/src/updates/in-the-way.ts`):
-  a file git does not keep that is the same as the new version's goes, and
-  a run file in `factory/runs/` (a check's screenshot an older builder saved
-  here, for one) is moved aside into `.git/kobble-leftovers/`; any other
-  file git does not keep still stops the update, named. After it, what the changes need is installed when
+  back first and the install after the update writes it again. So is a
+  `.gitignore` whose lines added here the new version has too. What the
+  factory itself left in the new version's way is cleared first, and any other
+  file git does not keep still stops the update, named
+  ([what an update puts back and clears](what-an-update-clears.md)). After it,
+  what the changes need is installed when
   their package files changed; when that brings a new Kobble, the factory
   starts again on it with the parts that ran, but only once no kobold is at
   work: while an agent is in a turn or the builder is on a card, the
@@ -98,6 +93,10 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   (`packages/server/src/updates/self-upgrade.ts`,
   `packages/server/src/updates/kobble-release.ts`;
   [decision 0021](../../decisions/0021-kobble-upgrades-itself.md)).
+- **Kobble's own factory** runs the release its `package.json` pins while its
+  folder follows main: a merge changes the folder, not what runs. Settings ›
+  Updates says quietly how many merged changes wait for the next release
+  ([after an update](after-an-update.md#kobbles-own-factory)).
 - **The factory and an open page after an update** follow the new Kobble
   by themselves: [after an update](after-an-update.md).
 - **What's new in Kobble** shows what each version changed, in the

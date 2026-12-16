@@ -21,6 +21,13 @@ once and holds the asked position until the board confirms it (4 seconds
 at most); off, his face is faded with "zz" and it says "Cards in To do wait".
 **Read it again** is an icon beside it.
 
+The board is read again each time the factory reads it on GitHub, and the
+page keeps the last board on screen while the next comes in: no blank
+moment, no board removed and drawn again. Only what changed is drawn again:
+a card or column with the same content stays as it is (its hover, its open
+panel, no rise-in again). When a read fails the old board stays and a small
+quiet note says so; it clears on the next good read.
+
 **Planned** cards wait above To do until **Let in**: see
 [planned cards](planned-cards.md).
 
@@ -290,30 +297,9 @@ cards](stuck-and-paused-cards.md).
 
 ## Keys a product needs
 
-A product may need a key that only its owner can get (the keys of a sign-in
-with Google, a service's API key). The builder does not stop for it: it
-names the key in the product's `product.json` under `setup` (the setting, a
-name, why, the owner's steps, the page where it is made, the card), builds
-with a stand-in from `.env.example`, and carries on
-([decision 0047](../../decisions/0047-the-factory-asks-for-a-products-keys.md)).
-
-Each key not set yet shows above the columns under **Needs setup**, with its
-product, its card, its name and why. **Set it up** opens a popup from the
-factory itself, with no agent: the steps, a link to the page, and a field
-for the key. **Save** keeps it in the product's own `.env` (git is made to
-ignore it when it did not), and a running product starts again with it. The
-page never gets the value back: a key that is set leaves the list.
-**Settings › Connections › Product keys** lists every key, set or not;
-**Change** opens the same popup, and a new key replaces the one saved.
-
-- The builder never pushes to main and never skips the git hooks. It merges
-  only with merge on green, only its own pull request, and only once every
-  check passes.
-- Nothing in the builder, the card panel or Resolve names a code host.
-- Work whose checks fail is never pushed.
-- A product's key never reaches an agent: it is only in the owner's
-  `.env`, which no working copy gets, and the page only learns that it is
-  set.
+A product may need a key only its owner can get: the builder names it, builds
+with a stand-in and carries on, and the key shows above the columns under
+**Needs setup**: [keys a product needs](factory-keys.md).
 
 ## Where it lives
 
@@ -332,8 +318,11 @@ branches and pushes through the hooks (`branches.test.ts`), sessions and the
 usage limit, stuck cards and answers, the card look, the panel's status and
 note lines (`card-view.test.ts`), the kobolds' calm words
 (`meet-view.test.ts`), the board's place (`board-place.test.ts`) and a
-board connecting without a restart (`builder-github.test.ts`), a product's
+board connecting without a restart (`builder-github.test.ts`), the last board
+kept while the next is read, kept when a read fails, and unchanged cards keeping
+their identity (`keep-reads.test.ts` in the page), a product's
 keys saved and shown only as set (`product-keys.test.ts` and `setup.test.ts` in the server).
-Not tried by a test: the Needs setup popup in a browser. Not built: reading
+Not tried by a test: the Needs setup popup in a browser, and that `memo` on a
+card or column stops its drawing again (the tests have no browser DOM). Not built: reading
 Jira's cards; a code host on the internet other than GitHub. A board and
 code host on this computer only (`local-add-on.test.ts`).

@@ -35,13 +35,26 @@ promises, folders, extra libraries and what still differs from the kit.
   (`packages/dashboard/.dependency-cruiser.cjs`).
 - **Every word in three languages**, through i18next (`useTranslation()`): see
   [languages](../languages.md).
+- **A label that carries a number sets it apart by space and weight, never
+  by a dot.** The chip reads "Refactor 4 min": the words in the chip's
+  weight, the count lighter, a space between (`chip.parts`, `status-sign.tsx`).
+  No "·" between words in a label or sentence; use a space, a lighter weight
+  or a sentence. A test walks every sign state in every language for it
+  (`sign-look.test.ts`; the Daniel's-words card is
+  [638](../../../factory/runs/issue-638-building-card-shows-its-step.md)).
 - **Data from the server:** read through TanStack Query (`src/api/query.ts`,
   `useRead(path, schema)`), each answer checked with its zod schema in
   `src/api/schemas/`, whose inferred type the page uses; each schema is
   bound to the server's own type (`satisfies z.ZodType<…>`), so drift fails
   the type check. The state's stream (`src/api/live.ts`) refreshes the
-  reads when Kobble's files change; a failed read shows as a problem, never
-  as an empty list.
+  reads when Kobble's files change, or only the ones a `kobble-changed`
+  event's label names (`src/api/read-labels.ts`; no label, or one not in
+  the table, reads all); a failed read shows as a problem, never as an
+  empty list. A read whose address changes on each refresh (the Factory
+  board's `?read=`) passes `{ keep: true }`: the last answer stays while the
+  next comes in (`keepPreviousData`) and when it fails (`stale`, for a quiet
+  note), and what did not change keeps its object, so a `memo`ized part
+  does not draw again.
 - **A line that changes often has a query of its own.** What a running
   card's builder is doing (its latest step and last steps) is not in the
   state's query: the stream sends it as an `activity` event, and it is kept

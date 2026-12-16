@@ -33,7 +33,7 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   conversations), and the words Doodle writes after a question that was shown
   ("Question's shown above…") are dropped, live and kept (`kept-steps.ts`);
   its steps after it (board, plan) are kept
-  ([decision 0097](../../decisions/0097-doodles-question-stands-alone-and-technical-ideas-are-clues.md)).
+  ([decision 0098](../../decisions/0098-doodles-question-stands-alone-and-technical-ideas-are-clues.md)).
 - **No technical quiz**: Doodle asks about the how only when the answer changes
   something the person would notice, and describes that difference, not the
   code; a technical idea from the team is taken as a clue to a problem it looks

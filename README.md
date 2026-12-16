@@ -138,20 +138,20 @@ before; [versions](docs/reference/versions.md) has the rule, and
 ## Working on Kobble
 
 Kobble is built with Kobble: this repository has its own factory in
-`factory/`, where the dashboard and the server are the products. Because this
-repository is public, its explorations (`factory/kobble/explorations/`) stay on
-the computer they were made on and are not in git; in a company's own private
-repository they are shared through git like the rest of the factory. To run it
-here:
+`factory/`, where the dashboard and the server are the products. This
+repository is public, so its explorations (`factory/kobble/explorations/`) stay
+on the computer that made them; a company's private repository shares them
+through git. To run it here:
 
 ```sh
 npm install
-node packages/server/bin/software-factory.ts . --port 4330
+npx software-factory . --port 4330
 ```
 
-To try your working copy in another project, run
-`node <this folder>/packages/server/bin/software-factory.ts` there instead of
-a release.
+That starts the release this repository pins; a merge never changes it
+([decision 0097](docs/decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).
+`npx software-factory-source . --port 4330` runs the source. To try a working
+copy in another project, see [versions](docs/reference/versions.md#in-a-project).
 
 Before you push, `npm run verify` runs every check (build, format, lint,
 types, dead code, duplicates, tests with coverage, the docs). The git hooks

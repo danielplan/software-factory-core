@@ -222,7 +222,13 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
-  release: { newest: null, pullRequest: null, upgrading: null, problem: null },
+  release: {
+    newest: null,
+    pullRequest: null,
+    upgrading: null,
+    problem: null,
+    unreleased: 0,
+  },
 };
 
 test("the sidebar's update row shows only when something needs the owner", () => {
@@ -263,6 +269,7 @@ test("the sidebar's update row shows only when something needs the owner", () =>
         pullRequest: null,
         upgrading: null,
         problem: null,
+        unreleased: 0,
         ...release,
       },
     });

@@ -20,9 +20,10 @@ git switch -c try/first-change
 
 `npm install` also sets up the git hooks (lefthook). Read
 [AGENTS.md](../../AGENTS.md) and [the repository's rules](../reference/conventions/repository.md).
-To see Kobble run on its own factory:
-`node packages/server/bin/software-factory.ts . --port 4330`, then open
-<http://localhost:4330>.
+To see your change run, start Kobble's source on the repository's own
+factory: `npx software-factory-source . --port 4330`, then open
+<http://localhost:4330>. (`npx software-factory` is the release the repository
+pins, which a merge never changes.)
 
 ## 2. Find where the change goes
 
