@@ -62,14 +62,16 @@ Open the demo's Factory page: Review holds #900 (1 of 10 not seen), #901 (3 of 6
 
 ### Proof
 
-Not proven: promises 1, 6 and 9 (see "Feature check limited").
+It works as intended: all 10 promises proven.
 
-1. **Promise:** The feature check alone decides the mark: a builder's doubt the check proved gives no mark, one it could not prove is listed once.
-   - **Did:** Looked at the Review cards on the demo board: #902 (every promise proven) and #900, #901 (marks listing only the Proof's not-proven promises). Ran the real reader over a made-up run file with three promises (one proven, two not) and a builder's list; it kept only the two promises, once each.
-   - **Saw:** #902 has no chip and no line; #900 and #901 list only what the Proof says. The demo's notes carry no builder's doubt beside a Proof, so the screen cannot show that case.
-   - **Verdict:** Not proven: the builder's doubt next to a Proof was seen only in the tests (`proof-hand-over`, `not-seen`) and a script, not on a screen.
-   - **Look at:** A card in Review whose pull request lists a doubt the check proved.
-   - **Try it:** Let a real card pass the build line with a builder's "Not proven" list and a check that proves all, then look for a mark on the board.
+1. **Promise:** The feature check alone decides the mark: a builder's doubt the check proved gives no mark (#643's shape), and one it could not prove is listed once, not twice (#638's shape).
+   - **Did:** Made two made-up run files with a Result and a Proof, and a made-up pull request description with a builder's "Not proven" list for each: #910 (6 of 6 proven; the builder wrote "I did not open the page in a browser") and #912 (9 of 10 proven; the Live tab promise not proven, and the builder listed that same doubt twice). Ran the product's own reader (`proofFor`, `notProvenFor`) over them, put its answer on a made-up review-ready note of a card in the demo board, pressed "Read it again" on the Factory page and opened each card.
+   - **Mocked:** The build line's hand-over (the step that posts the note) was my script; the reading that decides the mark is the product's own. The check's own judgement of a doubt (proving it or not) is stood in for by the made-up Proof.
+   - **Saw:** #910 has no chip and no line on the board, and its opened card holds only "What was proven: It works as intended: all 6 promises proven." #912 says "1 of 10 not seen" with "The Live tab with a real builder at work", and its card lists that item once, with why and "Try it: Start a card, then open its Live tab."
+     ![the board](factory/runs/issue-648-round2-mocks-board.png)
+     ![#910](factory/runs/issue-648-round2-panel-910.png)
+     ![#912](factory/runs/issue-648-round2-panel-912.png)
+   - **Verdict:** Proven: a doubt the check proved leaves no mark, and the one it could not prove shows once.
 2. **Promise:** The board card says how much and what: a chip "N of M not seen", under the title one short line in the product's words, and "and N more" with several.
    - **Did:** Opened the Factory page at 1280 px and at 390 px.
    - **Saw:** #900 "1 of 10 not seen" with "The basket with a real shipping option picked"; #901 "3 of 6 not seen" with a long line wrapped over three lines and "and 2 more"; #902 nothing.
@@ -94,11 +96,11 @@ Not proven: promises 1, 6 and 9 (see "Feature check limited").
      ![phone card](factory/runs/issue-648-check-phone-panel.png)
    - **Verdict:** Proven: nothing cut with an ellipsis or mid-sentence.
 6. **Promise:** A heading followed at once by the same heading ("## Not proven" then "### Not proven") is read as one.
-   - **Did:** Ran the real reader over a pull request description of that shape; it gave both lines.
-   - **Saw:** No screen shows a pull request description's headings.
-   - **Verdict:** Not proven: seen only in a script and the tests.
-   - **Look at:** A card whose pull request has two "Not proven" headings in a row.
-   - **Try it:** Let a card's builder write that description, then read what its card says was not proven.
+   - **Did:** Made a pull request description with "## Not proven" directly followed by "### Not proven" and two bullet lines (#640's shape), for a card with no feature check (#913), and ran the product's own reader over it, as in promise 1. Opened the card on the Factory page.
+   - **Mocked:** The same as promise 1: my script posts the note; the product's reader reads the description.
+   - **Saw:** #913 says "2 not seen" with "The wiring is right, but the release was never made for real, so the upgrade is untried." and "and 1 more"; its card lists both lines, whole, and not "It does not say what was not proven."
+     ![#913](factory/runs/issue-648-round2-panel-913.png)
+   - **Verdict:** Proven: the doubled heading is read as one, and both lines reach the card.
 7. **Promise:** A card with no feature check still shows the builder's list.
    - **Did:** Opened #903.
    - **Saw:** "2 not seen" with the two lines, whole; no "of".
@@ -111,19 +113,15 @@ Not proven: promises 1, 6 and 9 (see "Feature check limited").
      ![Italian](factory/runs/issue-648-check-it.png)
    - **Verdict:** Proven: all three languages read right.
 9. **Promise:** A card already in Review follows the new rule from the proof kept on its note (without the short line, the promise itself is shown).
-   - **Did:** Looked for an older note; the demo's notes are all made by the new page, and nothing can post an older one.
-   - **Saw:** Nothing on a screen.
-   - **Verdict:** Not proven: only the tests (`not-seen.test.ts`, "a note from the older rule follows the new one") say so.
-   - **Look at:** A card that went to Review before this release, its card and board line.
-   - **Try it:** After the upgrade, open Review and compare a card marked before with its proof list.
-
-### Feature check limited
-
-Needs a real build line (a live AI check writing a Result, a pull request): the demo cannot run one. Not tried, with how to try each:
-
-- Promise 1: a card whose builder listed a doubt that the check proved, through the real build line.
-- Promise 6: a card whose pull request has the doubled heading.
-- Promise 9: a card already in Review before the upgrade.
+   - **Did:** Made a note as the earlier rule wrote it (#914): the builder's own mark with three lines (one that the check proved, one cut mid-sentence, "A file near its size limit"), and a proof list of two promises (one proven, one not) with no "Look at" or "Try it". Put it on a made-up card of the demo board, pressed "Read it again" and opened the card.
+   - **Mocked:** The old note was written by my script in the old shape; the board, the card and the reading are the product's.
+   - **Saw:** #914 says "1 of 2 not seen" with the promise itself, "The upgrade moves an old board without losing a card" (no short line to show); its card lists that promise with why ("no release could be made here.") and no "Try it"; none of the builder's three lines shows, the cut one included.
+     ![#914](factory/runs/issue-648-round2-panel-914.png)
+   - **Verdict:** Proven: an older note follows the new rule from its kept proof.
+10. **Promise:** The check's format (`check-feature/proof.md`) asks for a short "Look at" line and a "Try it" line for each promise not proven, and for the builder's doubts to be settled in the Proof.
+   - **Did:** Read the check-feature skill installed in this copy, which this check followed (proof.md, "A proof block for each promise" and "The builder's doubts").
+   - **Saw:** Both lines are in the format, each for a promise Not proven only, whole sentences; "The builder's doubts" says to prove each or write the promise as Not proven, and that a doubt touching no promise goes under `### Later`.
+   - **Verdict:** Proven: the skill the checker reads says it, in the words the reader looks for (`Look at:`, `Try it:`).
 
 ### Journeys
 
@@ -132,9 +130,13 @@ Needs a real build line (a live AI check writing a Result, a pull request): the 
 3. **A person wants to merge a card with things not seen.** Steps: open #901, press Merge (mocked pull request). Happened: the ask lists what was not seen (promise 4).
 4. **A person wants to read a card without a feature check and one that is fully proven.** Steps: open #903 and #902. Happened: #903 lists the builder's two lines, #902 has no mark and the proof folded.
 5. **A person wants to read it in German and Italian.** Steps: browser set to each, open #901. Happened: promise 8.
+6. **A person wants to see which cards still carry a mark after the check proved their doubts.** Steps: five made-up cards (#910 to #914) put on the demo board (the product's reader over made-up run files, an older note written by hand), "Read it again", open each, then #901 again at 390 px. Happened: promises 1, 6 and 9; the phone page has no sideways scroll (scroll width 390) and each line wraps whole. The only console errors are Sprocket's nested button (not this card's code). The made-up cards were removed again.
+   ![#901 on a phone](factory/runs/issue-648-round2-phone-901.png)
+   ![the Review column at 1280 px](factory/runs/issue-648-round2-board.png)
 
 In reach, not in the card: the board's other columns (Building, To do, Done) look as before in the same screenshots, and a card with no mark (#902, #44, #45) has no extra line.
 
 ### Later
 
+- A real feature check writing the `Look at:` and `Try it:` lines is its own judgement and was not seen here (the Proof's format asks for them; promise 10): the next real check shows it.
 - The Sprocket dock puts a button inside a button (React's "cannot be a descendant" console error); not this card's code.
