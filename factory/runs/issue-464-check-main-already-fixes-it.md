@@ -49,3 +49,29 @@ Build order, each piece tested first:
 - Loop guard: a card that was started before (stage In progress, or a `started` note on it,
   which the take step writes before this step runs) skips the check, so the owner's "build it
   here after all" and every later session go straight to Implement.
+
+## Result
+
+Built (all of the plan): step `check-main` ("Check if main fixes it", after Sync, before
+Implement); `builder/main-check.ts` (the plain look: `mergedSince`/`mergedSinceOf`, and
+`lookAtMain`, the step's work); `mainCheckPrompt`; skill `check-main`; words in en/it/de;
+`outcomeOf` moved to `walk.ts` (build-line.ts was at the 300-line limit). Tests:
+`main-check.test.ts` (the plain look), `main-check-step.test.ts` (no merge since → no AI turn;
+a match → stops naming the card, no Implement; no match → Implement; a started card skips).
+Docs: `features/main-check.md`, one sentence in `features/factory.md`.
+
+Differences from the plan, and why:
+
+- The stop is note `blocked` (Backlog, stuck), not `nothing-to-change`: that note moves a card
+  to Done, and the plan says the card stays open for the team.
+- The step's icon is the existing `eye` (a new icon would change the core's published step schema).
+- No row in `features/index.md` and no link in the `factory` skill: both pages are over the size
+  limit and may not grow; the Factory page links the new page, the builder's prompt names the skill.
+
+Not tried in the running product: the check is a build-line step with no screen of its own; the
+chip and the stage line name it with the existing step words (tested through `step-names`).
+
+## Later
+
+- A card's creation date is not on `BoardCard`; "made after the card" uses the pull request
+  number. A card merged earlier in time but numbered below the card is not looked at.
