@@ -21,6 +21,10 @@ export type PrototypeTool = {
   keep: (prototype: string, keep: string) => Promise<string>;
   address: (prototype: string, address: string) => string;
   moments: (prototype: string, asked: MomentsAsked) => string;
+  // The factory opens every state in a fresh browser: what it saw.
+  check: (prototype: string) => Promise<string>;
+  // The prototype's made-up data switched to a data set.
+  situation: (prototype: string, situation: string) => Promise<string>;
 };
 
 const page = z
@@ -32,7 +36,15 @@ const page = z
 
 const input = {
   action: z
-    .enum(["start", "variant", "keep", "address", "states"])
+    .enum([
+      "start",
+      "variant",
+      "keep",
+      "address",
+      "states",
+      "check",
+      "situation",
+    ])
     .describe(
       [
         "start: the copy of the code to build in, ready and running (a new prototype, or one that is there, again).",
@@ -42,6 +54,12 @@ const input = {
         "Only a local address (127.0.0.1 or localhost) served by a program running from the prototype's own folder is accepted; anything else is refused, with why.",
         "states: the feature's states for the team: `moments`, each a name and the address in the prototype that opens exactly that moment (usually 3 to 7),",
         "and `data`, the made-up data sets this feature looks different with, only when it does. Set them again, whole, whenever the change moves or adds a screen.",
+        "Also `screens`, every screen the plan names; each has a moment that shows it (`screen` on the moment) or is in `leftOut` with why not: the factory refuses the states while one has neither.",
+        "check: the factory opens every state in a fresh browser, one picture of each,",
+        "and tells you what does not open, what looks the same as another, and what changes when opened again;",
+        "read the pictures it names and compare each with its name.",
+        "Call it before you say the prototype is ready, and again after every fix.",
+        "situation: switch the prototype's made-up data to a data set (`situation`: its key), as the team's switch does; never run the project's reset command yourself, it stops the prototype's servers.",
       ].join(" "),
     ),
   choice: z
@@ -111,6 +129,14 @@ const input = {
         opens: page.describe(
           "Where it opens in the prototype, with whatever the way in needs: /start?as=draft&state=dark.",
         ),
+        screen: z
+          .string()
+          .min(1)
+          .max(60)
+          .optional()
+          .describe(
+            "The screen of the plan this moment shows, as in `screens`.",
+          ),
       }),
     )
     .max(8)
@@ -124,6 +150,33 @@ const input = {
     .describe(
       "states: the keys of the made-up data sets (empty, busy …) this feature looks different with, as a list or a dashboard does; none (an empty list) for a feature no data changes.",
     ),
+  screens: z
+    .array(z.string().min(1).max(60))
+    .max(12)
+    .optional()
+    .describe(
+      "states: every screen the plan names, in its words (the plan's UI/UX lines): none is left without a state or a reason.",
+    ),
+  leftOut: z
+    .array(
+      z.object({
+        screen: z.string().min(1).max(60),
+        why: z
+          .string()
+          .min(1)
+          .max(200)
+          .describe("Why this screen has no state, in a sentence."),
+      }),
+    )
+    .max(12)
+    .optional()
+    .describe(
+      "states: the screens that have no moment, each with why not; it is said on the prototype for the team.",
+    ),
+  situation: z
+    .string()
+    .optional()
+    .describe("situation: the key of the data set to switch to."),
   name: z.string().optional().describe("variant: a few words."),
   difference: z
     .string()
@@ -178,33 +231,46 @@ export function addPrototypeTool(server: McpServer, tool: PrototypeTool): void {
       ].join(" "),
       inputSchema: input,
     },
-    (args) =>
-      toolAnswer(() => {
-        if (args.action === "start") return tool.start(startOf(args));
-        if (args.action === "variant")
-          return tool.variant(needed(args.prototype, "the prototype"), {
-            name: needed(args.name, "the variant's name"),
-            difference: needed(args.difference, "how the variant differs"),
-            ...(args.basedOn ? { basedOn: args.basedOn } : {}),
-          });
-        if (args.action === "address")
-          return Promise.resolve(
-            tool.address(
-              needed(args.prototype, "the prototype"),
-              needed(args.address, "the address"),
-            ),
-          );
-        if (args.action === "states")
-          return Promise.resolve(
-            tool.moments(needed(args.prototype, "the prototype"), {
-              ...(args.moments ? { moments: args.moments } : {}),
-              ...(args.data ? { data: args.data } : {}),
-            }),
-          );
-        return tool.keep(
-          needed(args.prototype, "the prototype"),
-          needed(args.keep, "the variant to keep"),
-        );
-      }),
+    (args) => toolAnswer(() => done(tool, args)),
   );
+}
+
+// What one call of the tool does, by its action.
+function done(tool: PrototypeTool, args: Args): Promise<string> {
+  const prototype = () => needed(args.prototype, "the prototype");
+  switch (args.action) {
+    case "start":
+      return tool.start(startOf(args));
+    case "variant":
+      return tool.variant(prototype(), {
+        name: needed(args.name, "the variant's name"),
+        difference: needed(args.difference, "how the variant differs"),
+        ...(args.basedOn ? { basedOn: args.basedOn } : {}),
+      });
+    case "address":
+      return Promise.resolve(
+        tool.address(prototype(), needed(args.address, "the address")),
+      );
+    case "states":
+      return Promise.resolve(tool.moments(prototype(), momentsOf(args)));
+    case "check":
+      return tool.check(prototype());
+    case "situation":
+      return tool.situation(
+        prototype(),
+        needed(args.situation, "the data set's key"),
+      );
+    case "keep":
+      return tool.keep(prototype(), needed(args.keep, "the variant to keep"));
+  }
+}
+
+// What `states` is asked: the moments, the data sets, the plan's screens.
+function momentsOf(args: Args): MomentsAsked {
+  return {
+    ...(args.moments ? { moments: args.moments } : {}),
+    ...(args.data ? { data: args.data } : {}),
+    ...(args.screens ? { screens: args.screens } : {}),
+    ...(args.leftOut ? { leftOut: args.leftOut } : {}),
+  };
 }

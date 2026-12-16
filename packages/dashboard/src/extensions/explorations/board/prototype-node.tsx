@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
-import { StateRow } from "./prototype-state-row";
+import { LeftOut, StateRow } from "./prototype-state-row";
 import { situationOf } from "./situation-view";
 import { type Entry, openedAt, shownKey, stateEntries } from "./state-row";
 import type { VersionActs } from "./prototype-history";
@@ -123,6 +123,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
             });
         }}
       />
+      <LeftOut screens={thing.leftOut ?? []} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
       <div className="flex min-h-7 items-center justify-between gap-2 empty:hidden">

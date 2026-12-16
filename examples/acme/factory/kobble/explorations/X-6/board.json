@@ -348,7 +348,6 @@
       ],
       "variant": "A",
       "opens": "/basket",
-      "states": ["empty", "one item", "many items", "a problem"],
       "changes": [
         "Make the line under the total shorter",
         "Show the day in a smaller type"
@@ -360,6 +359,38 @@
           "commit": "a1b2c3d",
           "what": "Made the basket that waits, in two variants",
           "said": "Both variants are in this copy; switch with ?variant=A or ?variant=B."
+        }
+      ],
+      "moments": [
+        {
+          "name": "The basket, empty",
+          "opens": "/basket?state=empty",
+          "screen": "Basket"
+        },
+        {
+          "name": "One item, saved on the phone",
+          "opens": "/basket?state=one",
+          "screen": "Basket"
+        },
+        {
+          "name": "Many items, the note about to go",
+          "opens": "/basket?state=many",
+          "screen": "Basket"
+        },
+        {
+          "name": "Storage full, nothing is kept",
+          "opens": "/basket?state=full",
+          "screen": "Basket"
+        }
+      ],
+      "leftOut": [
+        {
+          "screen": "Checkout, the page a person reaches after the basket",
+          "why": "the basket is the only screen this change touches; checkout reads the same items and looks as before"
+        },
+        {
+          "screen": "Orders",
+          "why": "nothing there changes"
         }
       ]
     },

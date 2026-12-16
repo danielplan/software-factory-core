@@ -101,3 +101,108 @@ test("the prototype tool's states action hands the moments to the factory", asyn
   );
   assert.deepEqual(seen, [["X-1", "A", { moments, data: ["empty"] }]]);
 });
+
+const shown = [
+  { name: "First screen, light", opens: "/start", screen: "Welcome" },
+  { name: "Settings, Appearance", opens: "/settings", screen: "Settings" },
+];
+
+test("every screen the plan names has a state or a reason", () => {
+  const set = withMoments(board, "A", {
+    moments: shown,
+    screens: ["Welcome", "settings", "Chat"],
+    leftOut: [{ screen: "Chat", why: "the same button as Welcome" }],
+  });
+  const now = prototypeOf(set, "A");
+  assert.ok(now);
+  assert.deepEqual(now.moments, shown);
+  assert.deepEqual(now.leftOut, [
+    { screen: "Chat", why: "the same button as Welcome" },
+  ]);
+  // Set again without reasons, the old ones go.
+  assert.equal(
+    prototypeOf(
+      withMoments(set, "A", {
+        moments: shown,
+        screens: ["Welcome", "Settings"],
+      }),
+      "A",
+    )?.leftOut,
+    undefined,
+  );
+});
+
+test("a screen with no state and no reason is named in the refusal", () => {
+  assert.throws(
+    () =>
+      withMoments(board, "A", {
+        moments: shown,
+        screens: ["Welcome", "Settings", "Chat", "Quick questions"],
+      }),
+    (error) =>
+      error instanceof Refused &&
+      /“Chat”, “Quick questions”, and no state shows them/.test(error.message),
+  );
+  assert.throws(
+    () =>
+      withMoments(board, "A", {
+        moments: shown,
+        screens: ["Welcome", "Settings"],
+        leftOut: [{ screen: "Menu", why: "x" }],
+      }),
+    /“Menu” is left out but is not one of the screens/,
+  );
+});
+
+test("a plan with UI/UX lines asks for its screens", () => {
+  assert.throws(
+    () => withMoments(board, "A", { moments: shown }, true),
+    /Name the screens the plan names/,
+  );
+  // No plan lines about screens: no screens asked for.
+  assert.ok(withMoments(board, "A", { moments: shown }, false));
+});
+
+test("a version keeps the screens left out, and going back brings them back", () => {
+  const set = withMoments(board, "A", {
+    moments: shown,
+    screens: ["Welcome", "Settings", "Chat"],
+    leftOut: [{ screen: "Chat", why: "the same button" }],
+  });
+  const saved = withVersion(set, "A", {
+    kind: "made",
+    commit: "abcdef1",
+    what: "Dark mode",
+  });
+  const now = prototypeOf(saved, "A");
+  assert.ok(now?.history?.[0]);
+  assert.deepEqual(now.history[0].leftOut, now.leftOut);
+  const later = withMoments(saved, "A", { moments: shown });
+  const laterMade = prototypeOf(later, "A");
+  assert.ok(laterMade);
+  assert.deepEqual(asAt(laterMade, now.history[0]).leftOut, now.leftOut);
+});
+
+test("the prototype tool's check and situation actions go to the factory", async () => {
+  const seen: unknown[] = [];
+  const tool = prototypeTool("X-1", {
+    makers: () =>
+      ({
+        check: (id: string, prototype: string) => {
+          seen.push(["check", id, prototype]);
+          return Promise.resolve("every state opened");
+        },
+        situation: (id: string, prototype: string, situation: string) => {
+          seen.push(["situation", id, prototype, situation]);
+          return Promise.resolve();
+        },
+      }) as never,
+    expert: { biggerNext: () => undefined } as never,
+  });
+  assert.equal(await tool.check("A"), "every state opened");
+  assert.match(await tool.situation("A", "busy"), /“busy”/);
+  assert.deepEqual(seen, [
+    ["check", "X-1", "A"],
+    ["situation", "X-1", "A", "busy"],
+  ]);
+});

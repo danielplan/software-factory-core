@@ -20,7 +20,9 @@ import { homeOf } from "../../prototypes/copies.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { cardText } from "./card.ts";
+import { IN_WINDOW, ON_CANVAS } from "./in-window.ts";
 import { makingNow, notStartingNow } from "./making-words.ts";
+import { doodleSeesProduct } from "./product-picture.ts";
 
 export function turnPrompt(
   store: KobbleStore,
@@ -156,6 +158,19 @@ export const VOICE_RULES = [
   "- They can stop your voice by saying “stop”; anything else they say while you speak is not heard, so keep answers short.",
   "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
 ].join("\n");
+
+// What Doodle is told besides the team's words, in every turn: its guides, the
+// product it sees, and where it works (the canvas, or Sprocket's window).
+export function doodleInstructions(
+  on: { root?: string; project: string },
+  inWindow: boolean,
+): string {
+  return [
+    doodleGuides(),
+    doodleSeesProduct(on.root ?? "", on.project),
+    inWindow ? IN_WINDOW : ON_CANVAS,
+  ].join("\n\n");
+}
 
 // Doodle's guide, read at every turn: how it works (exploration-coach.md),
 // the Expert and the hand-off (exploration-handoff.md), how it walks a

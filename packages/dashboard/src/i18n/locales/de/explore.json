@@ -118,6 +118,7 @@
     "recommendsThis": "Der Kobold empfiehlt diese",
     "usualState": "normal",
     "situation": "Zustand",
+    "leftOut": "Nicht gezeigt: {{screen}} ({{why}})",
     "stillMade": "Doodle ändert ihn",
     "startingTitle": "Prototyp startet",
     "preparingCopy": "Seine Kopie des Codes wird vorbereitet",

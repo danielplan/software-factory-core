@@ -31,6 +31,7 @@ const short = (words: string, most: number) => {
 // What the board says of the prototype now, kept with a version.
 function snapshotOf(made: Made): Partial<Version> {
   const { name, difference, variants, variant, opens, states, moments } = made;
+  const { leftOut } = made;
   return {
     name,
     difference,
@@ -39,6 +40,7 @@ function snapshotOf(made: Made): Partial<Version> {
     ...(opens ? { opens } : {}),
     ...(states ? { states } : {}),
     ...(moments ? { moments } : {}),
+    ...(leftOut ? { leftOut } : {}),
   };
 }
 
@@ -166,6 +168,7 @@ export function asAt(made: Made, version: Version): Made {
   delete back.opens;
   delete back.states;
   delete back.moments;
+  delete back.leftOut;
   return {
     ...back,
     ...(version.variants ? { variants: version.variants } : {}),
@@ -173,6 +176,7 @@ export function asAt(made: Made, version: Version): Made {
     ...(version.opens ? { opens: version.opens } : {}),
     ...(version.states ? { states: version.states } : {}),
     ...(version.moments ? { moments: version.moments } : {}),
+    ...(version.leftOut ? { leftOut: version.leftOut } : {}),
   };
 }
 

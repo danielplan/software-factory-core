@@ -41,8 +41,18 @@ const states = z.array(z.string().min(1).max(30)).max(8);
 const momentSchema = z.strictObject({
   name: z.string().trim().min(1).max(40),
   opens,
+  // The screen the plan names that this moment shows.
+  screen: z.string().trim().min(1).max(60).optional(),
 });
 const moments = z.array(momentSchema).max(8);
+
+// A screen the plan names that has no state of its own, and why not: said on
+// the prototype, so the team sees it was left out on purpose.
+const leftOutSchema = z.strictObject({
+  screen: z.string().trim().min(1).max(60),
+  why: z.string().trim().min(1).max(200),
+});
+const leftOut = z.array(leftOutSchema).max(12);
 
 const versionSchema = z.strictObject({
   at: time,
@@ -80,6 +90,7 @@ const versionSchema = z.strictObject({
   opens: opens.optional(),
   states: states.optional(),
   moments: moments.optional(),
+  leftOut: leftOut.optional(),
   // The variants photographed at this version ("" when it had none to
   // switch between), on this computer (kobble/explorations/<id>/looks/).
   pictures: z.array(z.string().max(4)).optional(),
@@ -98,6 +109,8 @@ export const prototypeFields = {
   states: states.optional(),
   // The moments of the feature it can be opened at, one address each.
   moments: moments.optional(),
+  // The screens the plan names that no moment shows, each with why not.
+  leftOut: leftOut.optional(),
   // Where it opens: the page the change is on, as the maker said.
   opens: opens.optional(),
   // Being made when last saved: when no maker is on it now, the factory

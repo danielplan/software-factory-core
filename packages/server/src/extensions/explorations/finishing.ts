@@ -12,8 +12,9 @@ import { runsAt } from "./looks.ts";
 import { changeOf, keysWithChanges } from "./keeping.ts";
 import { finishMaking, type Told } from "./made.ts";
 import { keepScreen } from "./prototype-screen.ts";
-import { cutOffIn, prototypeOf } from "./versions.ts";
+import { cutOffIn, prototypeOf, shownAddress } from "./versions.ts";
 import type { VersionKeeping } from "./version-keeping.ts";
+import type { StatesHeld } from "./states-held.ts";
 
 // What is kept with a version Doodle's turn was cut off on.
 export const CUT_OFF =
@@ -33,6 +34,8 @@ type On = {
   mode: PrototypeMode;
   versions: VersionKeeping;
   told: Told;
+  // The states the factory opens before a prototype is called ready.
+  states: StatesHeld;
   // Kept with the prototype: being built, or done.
   mark: (exploration: string, key: string, now: { making?: boolean }) => void;
 };
@@ -70,7 +73,42 @@ export async function finishTurn(
       turn,
     );
   }
+  // Sent back for its states and left as it is (the fix was in the
+  // prototype's own settings, or none): looked at again all the same.
+  for (const key of on.states.pending(exploration.id))
+    if (!kept.includes(key))
+      await recheck(on, exploration, key, turn).catch(() => undefined);
   return kept;
+}
+
+// The states of a prototype Doodle was sent back for, opened again when its
+// code did not change: ready, sent back once more, or said on the prototype.
+async function recheck(
+  on: On,
+  exploration: Exploration,
+  key: string,
+  turn: Turn,
+): Promise<void> {
+  const { states, mode, store } = on;
+  const made = prototypeOf(store().board(exploration.id), key);
+  if (!made) return;
+  const now = states.ready(
+    exploration.id,
+    key,
+    await states.opened(exploration.id, key),
+  );
+  const page = mode.runOf(exploration.id, key).url;
+  if (now.problem) {
+    mode.set(exploration.id, key, { problem: now.problem });
+    on.told.failed?.(exploration.id, key, now.problem);
+  } else if (now.ready && page)
+    on.told.ready?.(exploration.id, key, {
+      act: "change",
+      name: "changed: its states",
+      thing: made.id,
+      said: turn.said.trim().slice(0, 3000),
+      runs: { page: shownAddress(page, made), problem: null },
+    });
 }
 
 // A prototype built, or why not: whatever goes wrong in finishing it is
@@ -133,6 +171,12 @@ async function finishOne(
         exploration: exploration.id,
         made: prototypeOf(store().board(exploration.id), key) ?? made,
       }),
+    opened: async () =>
+      on.states.ready(
+        exploration.id,
+        key,
+        await on.states.opened(exploration.id, key),
+      ),
     versioned: on.versions.whenMade(exploration.id, key, {
       change: building.change,
       on: building.on,

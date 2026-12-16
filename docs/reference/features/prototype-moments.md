@@ -34,11 +34,21 @@ changes it.
   feature looks different with them, as a list or a dashboard does. This
   holds for a project with its own demo too. The page's own start (the first
   situation) comes with them, and one set alone is no choice.
-- **Doodle opens every state before it says the prototype is ready** and
-  compares them: one that cannot be opened is fixed, one that looks like
-  another is taken out; a change that adds a screen or moves the feature sets
-  the states again. This is in its guide (`exploration-states.md`); no check
-  enforces it.
+- **The factory opens every state** before a prototype is called ready
+  (`state-check.ts`): each address in a fresh browser, one picture of each, and
+  the first again after the others. Doodle reads the pictures with the `prototype`
+  tool's `check` action, and the factory runs the same check when its turn ends
+  (`states-held.ts`). A state that does not open, two that look the same, or a
+  first that opens another way the second time is refused, naming it; Doodle
+  is sent back with it as its next turn, twice at most, and then the prototype
+  says on its card what is not right. With no browser, nothing is refused.
+- **Each screen the plan names has a state or a reason**: Doodle gives
+  `screens` and each has a moment (`screen`) or an entry in `leftOut` (`screen`
+  and `why`, shown under the State row). The `states` action is refused, naming
+  the ones missing (`moments.ts`).
+- **Doodle switches a data set with the `situation` action**, as the frame's
+  switch does (`switchSituation` in `situation-route.ts`), never by running the
+  project's reset command.
 - A prototype made before keeps working: a state named only by `?state=` is a
   moment at that address, and the data sets it names are offered.
 
@@ -49,15 +59,17 @@ The frame's row: `packages/dashboard/src/extensions/explorations/board/prototype
 `situation-view.ts`; the moments: `packages/server/src/extensions/explorations/moments.ts`
 and the `prototype` tool's `states` action; the data sets they sit beside:
 [made-up worlds](prototype-states.md); Doodle's guide:
-`packages/skills/guides/exploration-states.md`.
+`packages/skills/guides/exploration-states.md`; the check:
+`state-check.ts` (what it sees) and `states-held.ts` (when it runs and how
+often Doodle is sent back).
 
 ## Checked and not checked
 
 Checked by tests: what the row offers (`state-row.test.ts`), the address a
-moment opens (`shown-url.test.ts`), the moments Doodle sets and the versions
-that keep them (`prototype-moments.test.ts`), the guides
-(`exploration-states-guide.test.ts`). Checked once by hand on a seeded
-board: the row shows one **State** row of the moments and no data sets.
-Not checked: that a real Doodle lists, builds and opens the right moments
-(it needs a live AI and a running prototype), and that each moment opens a
-different screen.
+moment opens (`shown-url.test.ts`), the moments Doodle sets, the screens
+left out and the versions that keep them (`prototype-moments.test.ts`), what
+the check sees (`state-check.test.ts`), when a prototype is ready and Doodle
+is sent back (`prototype-states-ready.test.ts`, `doodle-sent-back.test.ts`),
+the guides (`exploration-states-guide.test.ts`). Not checked by a test: that a real
+Doodle lists, builds and opens the right moments, tried with the live Doodle
+on the example project (see the card's run).

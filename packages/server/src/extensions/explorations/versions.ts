@@ -243,6 +243,7 @@ function newQuestion(
   delete rest.changes;
   delete rest.states;
   delete rest.moments;
+  delete rest.leftOut;
   delete rest.workedOn;
   const made: Made = {
     ...rest,

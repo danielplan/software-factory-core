@@ -58,11 +58,29 @@ Chosen: the last one.
   well; whether the page reads the world no longer offers all of them.
 - **One row, "State"**: the moments, then the data sets named. A state named
   only by `?state=`, from before moments, stays a moment at that address.
-- **Doodle opens every state before it says the prototype is ready** and
-  compares them: one that cannot be opened is fixed, one that looks like
-  another is taken out. A change that adds a screen or moves the feature sets
-  the states again. This is in its guide (`exploration-states.md`); nothing
-  checks it.
+- **The factory holds it, the guide alone did not.** A first real try showed
+  Doodle set 2 states of the 6 its guide names, called the prototype ready
+  without opening every screen, and left a state opening another moment than
+  its name (a look saved on the demo account). So the factory opens every
+  state itself (`state-check.ts`): each address in a fresh browser, one
+  picture of each, then the first again after the others. Doodle gets the
+  pictures to compare with the names (the `prototype` tool's `check` action,
+  and at the end of its turn). A state that does not open, two that look the
+  same, or a first that opens another way the second time are refused, each
+  saying which; Doodle is sent back with them as its next turn, twice at
+  most (`states-held.ts`). The prototype is not told as ready meanwhile; after
+  the second round it says on its card what is not right. With no browser to
+  open them in, nothing is refused. Pictures that differ but do not show the
+  moment their name promises are for Doodle's eyes: the factory has none.
+- **Each screen the plan names has a state or a reason.** Doodle gives
+  `screens` (the plan's UI/UX screens) with the states; each has a moment
+  that shows it (`screen`) or a line in `leftOut` with why, shown on the
+  prototype. The `states` action is refused, naming the screens missing.
+- **Doodle switches data with its tool** (`situation`, as the frame's switch
+  does), never by running the project's reset command, which stops the
+  prototype's servers.
+- A change that adds a screen or moves the feature sets the states again, and
+  they are checked again.
 
 ## Consequences
 

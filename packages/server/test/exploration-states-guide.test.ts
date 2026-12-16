@@ -42,11 +42,20 @@ test("the states page has Doodle list the moments of the feature, build the way 
     states,
     /Open every state before you say the prototype is ready/,
   );
-  assert.match(states, /one that looks the same as another is taken out/);
+  assert.match(states, /which looks the same as another/);
+  assert.match(states, /One that cannot be fixed is taken out/);
   assert.match(
     states,
     /"I couldn't see this screen" is not a finished prototype/,
   );
+  assert.match(states, /The address sets everything its name promises/);
+  assert.match(states, /Every screen the plan names has a state, or a reason/);
+  assert.match(states, /`leftOut`/);
+  assert.match(states, /switch with action `situation`/);
+  assert.match(states, /never run the project's reset\s+command yourself/);
+  assert.match(states, /use action `check`/);
+  assert.match(states, /fresh browser, one picture of each/);
+  assert.match(states, /sends you back with what it found/);
   assert.match(states, /A change keeps them right/);
   assert.match(
     states,

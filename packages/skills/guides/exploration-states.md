@@ -17,18 +17,35 @@ are the prototype's frame, one row, "State".
   types and clicks nothing to get there. Set them with the `prototype` tool,
   action `states`: `moments`, each a name and `opens`, an address in the
   running prototype (`/start?as=draft&state=dark`). The first is how it opens.
+- **The address sets everything its name promises**, never what a visit
+  before it left behind. "First screen, light" sets the light look itself; it
+  does not rely on the look being light. Your own testing saves things in the
+  demo (a look chosen, a step done): the address says them again.
 - **You build the way in**, in the prototype only: read `?state=`, skip a
-  redirect, set the look, fill in an answer. It is throwaway code and never
-  goes to the builder as product code.
+  redirect, set the look, open the menu, fill in an answer. It is throwaway
+  code and never goes to the builder as product code.
+- **Every screen the plan names has a state, or a reason.** Give `screens`:
+  each screen of the plan's UI/UX lines, in its words. Each has a moment that
+  shows it (`screen` on the moment) or an entry in `leftOut` (`screen`, `why`,
+  a sentence the team reads on the prototype). The factory refuses the states
+  while one has neither, naming it. A screen the change adds or moves joins
+  the list.
 - **Sets of made-up data are not states by default.** Name one in `data` only
   when this feature looks different with it, as a list or a dashboard does
   (empty, busy, long values, one of the project's own situations); otherwise
-  none show, even when the project has them.
-- **Open every state before you say the prototype is ready**: in your
-  browser, at its address, a screenshot of each, compared. One that does not
-  open its moment is fixed; one that looks the same as another is taken out
-  (set the states again without it). "I couldn't see this screen" is not a
-  finished prototype.
+  none show, even when the project has them. To see the feature with a data
+  set, switch with action `situation` (its key): never run the project's reset
+  command yourself, it stops the prototype's servers.
+- **Open every state before you say the prototype is ready**: use action
+  `check`. The factory opens each address in a fresh browser, one picture of
+  each, and tells you which does not open, which looks the same as another,
+  and whether the first looks the same when opened again. Read each picture
+  and compare it with its name: a state that opens but does not show its own
+  moment is fixed too. One that cannot be fixed is taken out (set the states
+  again without it). Check again after every fix. "I couldn't see this
+  screen" is not a finished prototype. The factory runs the same check when
+  your turn ends, and sends you back with what it found; it does not call the
+  prototype ready until every state opens its own moment.
 - **A change keeps them right**: when the team adds a screen or moves the
-  feature, set the states again, whole, to match.
+  feature, set the states again, whole, to match, and check again.
 - The builder takes this list as what to build and check.

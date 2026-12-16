@@ -56,6 +56,21 @@ export type Makers = {
   // Sets the prototype's states: the moments of the feature, each an
   // address in the prototype, and the data sets named for it.
   moments: (id: string, prototype: string, asked: MomentsAsked) => void;
+  // The factory opens every state of the prototype in a fresh browser: what
+  // it saw, in words with where the pictures are.
+  check: (id: string, prototype: string) => Promise<string>;
+  // The prototype's made-up data switched to a data set, as the switch on
+  // its frame does.
+  situation: (
+    id: string,
+    prototype: string,
+    situation: string,
+  ) => Promise<void>;
+  // What the factory found wrong with the states of the prototypes Doodle
+  // built in its turn, said to it once for its next turn.
+  sentBack: (id: string) => string[];
+  // A turn the team stopped: no prototype is sent back.
+  stopped: (id: string) => void;
   // The turn is over (answered, stopped or failed): what Doodle built is
   // committed, shared and checked, whether it asked for the prototype or
   // changed its copy on its own (the keys of the prototypes kept);

@@ -33,8 +33,8 @@ what you build, then the `prototype` tool.
   product's words, and any need in everyday words.
 - Build reports follow the 40-word chat rule: what they can now see or do and
   where to look; never file names, permissions or what you will do.
-- The factory commits the copy when your answer ends and checks it starts.
-  Do not commit or push. Hand off in a later
+- The factory commits the copy when your answer ends and checks it starts and opens every
+  state, sending you back to what is wrong. Do not commit or push. Hand off in a later
   answer, never in the one that builds.
 
 A prototype is never a condition for hand-off. With several variants and

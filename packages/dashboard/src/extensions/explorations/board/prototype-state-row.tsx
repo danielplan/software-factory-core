@@ -39,3 +39,21 @@ export function StateRow({
     </SwitchRow>
   );
 }
+
+// The screens the plan names that no state shows, and why (said by the maker
+// on the prototype, so nobody wonders whether they were forgotten).
+export function LeftOut({
+  screens,
+}: Readonly<{ screens: readonly { screen: string; why: string }[] }>) {
+  const t = useTranslation().t;
+  if (screens.length === 0) return null;
+  return (
+    <ul className="nodrag m-0 list-none space-y-0.5 p-0 text-[11px] text-muted-foreground">
+      {screens.map(({ screen, why }) => (
+        <li key={screen} className="break-words">
+          {t("explore.board.leftOut", { screen, why })}
+        </li>
+      ))}
+    </ul>
+  );
+}

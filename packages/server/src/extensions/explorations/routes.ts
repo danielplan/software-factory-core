@@ -4,18 +4,11 @@
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
-import {
-  askOverMinutes,
-  type Claude,
-  type KobbleStore,
-} from "@software-factory/core";
+import type { Claude, KobbleStore } from "@software-factory/core";
 
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
-import { Refused } from "../../refused.ts";
 import type { Route } from "../../http.ts";
-import { addressSet } from "./address.ts";
-import { withMoments } from "./moments.ts";
 import { productLook } from "./product-look.ts";
 import type { PageReading } from "./web-pages.ts";
 import { checkSetup } from "./prototype-upkeep.ts";
@@ -31,13 +24,14 @@ import {
   startExploration,
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
-import { notStartingIn, PrototypeKeeper } from "./keeper.ts";
+import { PrototypeKeeper } from "./keeper.ts";
 import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
-import { type HandedOff, handOffAnswer } from "./hand-off-result.ts";
+import type { HandOffNow } from "./route-makers.ts";
+import { makersFor } from "./route-makers.ts";
 import { moveOldStates } from "./old-states.ts";
 import { settling } from "./hand-off-seen.ts";
 import { handOffRunner } from "./hand-off-now.ts";
@@ -112,23 +106,17 @@ export function servedExplorations(options: ExplorationsOptions) {
     { prototypes },
     options,
   );
-  talks.makeWith(makersFor(store, prototypes, options, handOffNow));
+  const parts = { talks, prototypes, keeper, worlds, handOffs, handOffNow };
+  talks.makeWith(makersFor(options, handOffNow, parts));
   // The variant the team works on alone is kept after a while.
   const worked = keepWorkedVariants(options, prototypes, talks);
   const button = buttonOf(options.onChange);
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {
-    ...readRoutes(store, { talks, prototypes, handOffs, worlds }, options),
+    ...readRoutes(store, parts, options),
     ...expertRoutes(store, button, () => talks.pointActs()),
-    ...buttonRoutes(store, button, {
-      talks,
-      prototypes,
-      keeper,
-      handOffNow,
-      personas: options.personas,
-      worlds,
-    }),
+    ...buttonRoutes(store, button, { ...parts, personas: options.personas }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
     ...versionRoutes(store, button, { root: options.root, talks, prototypes }),
@@ -152,62 +140,6 @@ export function servedExplorations(options: ExplorationsOptions) {
     },
     checkSetup: () => {
       checkSetup(options);
-    },
-  };
-}
-
-// What the kobold who talks with the team can have done: the prototype's
-// copy to build in (start, variant, keep), what is done when its turn is over,
-// and handing the exploration off.
-function makersFor(
-  store: () => KobbleStore,
-  prototypes: ExplorationPrototypes,
-  options: ExplorationsOptions,
-  handOffNow: HandOffNow,
-): Parameters<ExplorationTalks["makeWith"]>[0] {
-  const explorationIn = (id: string) => explorationOf(store(), id);
-  const done = <T>(made: T): T => {
-    options.onChange();
-    return made;
-  };
-  return {
-    making: (id) => prototypes.beingMade(id),
-    notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
-    start: async (id, asked) =>
-      done(await prototypes.start(explorationIn(id), asked)),
-    variant: async (id, prototype, way) =>
-      done(await prototypes.variant(explorationIn(id), prototype, way)),
-    keep: async (id, prototype, keep) =>
-      done(await prototypes.keep(explorationIn(id), prototype, keep)),
-    address: (id, prototype, address) =>
-      done(addressSet(prototypes.mode, store(), id, prototype, address)),
-    moments: (id, prototype, asked) => {
-      const made = withMoments(store().board(id), prototype, asked);
-      store().saveBoard(id, made);
-      options.onChange();
-    },
-    finish: async (id, turn) => {
-      const kept = await prototypes.finish(explorationIn(id), turn);
-      options.onChange();
-      return kept;
-    },
-    // Handed off by the kobold, on the team's yes: as the button does; not
-    // while it builds a prototype (its copy goes with the hand-off).
-    handOff: async (id, split) => {
-      if (prototypes.beingMade(id).length > 0)
-        throw new Refused(
-          "A prototype is being built: hand off once your answer is done.",
-        );
-      return handOffAnswer(
-        await handOffNow(id, { split: split === true }),
-        askOverMinutes(options.root),
-      );
-    },
-    release: (id, thing) => {
-      const made = store()
-        .board(id)
-        .things.find((one) => one.id === thing);
-      if (made?.kind === "prototype") prototypes.release(id, made.key);
     },
   };
 }
@@ -331,11 +263,6 @@ export function branchParts(
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;
 }
-
-type HandOffNow = (
-  id: string,
-  asked?: { split?: boolean; planned?: boolean },
-) => Promise<HandedOff>;
 
 // What moving on the old Waiting and Later needs (old-states.ts).
 function oldStatesOn(options: ExplorationsOptions, handOffNow: HandOffNow) {

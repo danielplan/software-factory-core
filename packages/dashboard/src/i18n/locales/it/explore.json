@@ -119,6 +119,7 @@
     "recommendsThis": "Il kobold consiglia questa",
     "usualState": "normali",
     "situation": "Stato",
+    "leftOut": "Non mostrata: {{screen}} ({{why}})",
     "stillMade": "Doodle lo sta cambiando",
     "startingTitle": "Avvio del prototipo",
     "preparingCopy": "Preparo la sua copia del codice",

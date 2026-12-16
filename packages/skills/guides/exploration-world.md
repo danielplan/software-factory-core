@@ -36,4 +36,6 @@ Your turn's "Situations:" note says where the world stands.
   tables or rows.
 - Only a product whose project names situations for the prototype's own
   demo (the note says so) has no world to change: name its situations in
-  `data` when the feature looks different with them, as a list does.
+  `data` when the feature looks different with them, as a list does. Switch
+  to one with the `prototype` tool's `situation` action, never by running the
+  project's reset command: that stops the prototype's servers.
