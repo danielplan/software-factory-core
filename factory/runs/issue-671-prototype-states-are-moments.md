@@ -87,3 +87,140 @@ Later (not this card):
   by the frame to offer anything; they can go in their own change.
 - The address rule (`/^[/#?][^\s]*$/`) is written in `prototype-fields.ts`
   and `moments.ts`; the core could export it if a third place needs it.
+
+## Result (feature check)
+
+### What was built
+
+A prototype's frame has one row, **State**. Each entry is a moment of the
+feature (a name and an address in the running prototype); a click only changes
+the frame's address. Sets of made-up data show only when Doodle named them for
+the feature, also for a project with its own demo. Doodle has a `states` action
+and a guide to list the moments, build the way in, open each one and keep them
+right. Decision 0101 replaces the data parts of 0090 and 0095.
+
+### How to try it
+
+Open an exploration with a running prototype that has moments (`/explore/X-1`,
+prototype B in the copy's demo, after its moments are set), and click each entry of
+the **State** row under the frame.
+
+### Proof
+
+Not proven: promises 1, 4, 7 and 8. They are about what a live Doodle does, and this copy does not reach the AI (see Feature check limited).
+
+1. **Promise:** Doodle lists the feature's states from the idea and the plan, in the team's words (X-21's idea again: onboarding and Settings moments, no First visit / Ordinary day / Busy week).
+   - **Did:** Looked for a way to run Doodle on X-21's idea in the copy: no AI is there. Ran the guide and tool tests (`exploration-states-guide`, `prototype-moments`): 40 pass.
+   - **Saw:** Only that the guide tells Doodle to list moments and the `states` action accepts them. Nothing Doodle said.
+   - **Verdict:** Not proven: needs the live Doodle; the guide text and the tests do not show what it really lists.
+   - **Look at:** The State row of a prototype Doodle made from a feature like "a Light / Dark / System button on the onboarding screens and in Settings".
+   - **Try it:** Start an exploration with that idea, ask Doodle for a prototype, and read the State row under its frame.
+2. **Promise:** Each state is one click on the frame and opens exactly that moment (right screen, right look), with nothing to type or click to get there.
+   - **Did:** Seeded five moments on prototype B (a running prototype) and clicked each in the State row: Start screen, Start screen dark, Basket on the phone, Email me my basket, Pay on the laptop.
+   - **Mocked:** The running app's screens: its way in (a screen chosen by the address path and `?state=dark`) was written by the check by hand, as Doodle would build it; the seeding of the moments in the board file too. The frame, row and addresses are the real code.
+   - **Saw:** Each click showed its own screen in the frame and highlighted its entry; the dark one shows the dark look.
+     ![Start](factory/runs/issue-671-state-1-start.png)
+     ![Dark](factory/runs/issue-671-state-2-dark.png)
+     ![Basket](factory/runs/issue-671-state-3-basket.png)
+     ![Email](factory/runs/issue-671-state-4-email.png)
+     ![Pay](factory/runs/issue-671-state-5-pay.png)
+   - **Verdict:** Proven: five clicks, five different screens, the frame at `/`, `/?state=dark`, `/basket`, `/email`, `/pay`.
+3. **Promise:** Picking one is immediate: no restart, no database made again.
+   - **Did:** Clicked each moment while recording the requests the page made.
+   - **Mocked:** Same stand-in screens as promise 2.
+   - **Saw:** About 75 ms for each; the only requests were the prototype's own page loads: nothing to Kobble's server (no situation call, no restart).
+   - **Verdict:** Proven: the pick only changes the frame's address.
+4. **Promise:** Doodle builds the way in in the prototype only (reads `?state=`, skips a redirect …), never as product code for the builder.
+   - **Did:** Could not run Doodle (no AI in the copy).
+   - **Saw:** Nothing; the guide says it, the check wrote the stand-in way in by hand.
+   - **Verdict:** Not proven: needs the live Doodle building a prototype for a feature.
+   - **Look at:** The prototype's own copy of the code after Doodle's change: the way in is there, and the card's diff for the builder has none of it.
+   - **Try it:** Ask Doodle for a prototype of a feature with a moment that needs a way in (a dark look), click that state, then hand off and read the builder's plan.
+5. **Promise:** Sets of data (a project's own situations and the general ones) show only when Doodle named them for the feature, also for a project with its own demo (`kind` "own").
+   - **Did:** Gave the copy's demo project `prototype.situations` (two) so it is an "own" demo, then looked at prototype B three ways: moments only, nothing named, data named (`done`) with no moments.
+   - **Mocked:** The two situations in the copy's demo project file (the copy's own, not the repository); the same stand-in screens.
+   - **Saw:** Moments only: five moments, no data entry. Nothing named: no row at all. Data named, no moments: one row with "A company not set up" and "A set-up company".
+     ![own, moments](factory/runs/issue-671-own-moments.png)
+     ![own, nothing named](factory/runs/issue-671-own-nothing.png)
+     ![own, data named](factory/runs/issue-671-own-data.png)
+   - **Verdict:** Proven: with an own demo and nothing named, no data is offered; named, it is.
+6. **Promise:** One row, "State": not a State row and a Sample data row beside each other.
+   - **Did:** Counted the row labels on the frame in every case above (moments with data named too).
+   - **Saw:** One label "State" every time, with the moments first and the data sets after them in the same row.
+     ![moments and data in one row](factory/runs/issue-671-moments-and-data.png)
+   - **Verdict:** Proven: no "Sample data" row anywhere.
+7. **Promise:** Doodle opens every state before saying the prototype is ready, and compares them.
+   - **Did:** Read the guide (`exploration-states.md`) and ran its test.
+   - **Saw:** The guide says it. Nothing enforces it; no Doodle run.
+   - **Verdict:** Not proven: this is guide text only; needs the live Doodle.
+   - **Look at:** What Doodle says and shows at the end of a prototype turn.
+   - **Try it:** Ask Doodle for a prototype with a few states and see whether it says it opened each one, with what it saw, before it calls it ready.
+8. **Promise:** A change keeps the states right (a moved or added screen: the states follow).
+   - **Did:** Ran `prototype-moments` (setting again replaces whole; a version keeps them, going back brings them back).
+   - **Saw:** The tests pass; Doodle was not asked for a change.
+   - **Verdict:** Not proven: needs the live Doodle changing a prototype.
+   - **Look at:** The State row after a change that moves the feature to another screen.
+   - **Try it:** Ask Doodle to move the feature (from a sidebar to Settings, say) and read the State row again.
+9. **Promise:** Click every state: each opens its own screen within about 2 seconds, nothing restarts, no two screenshots show the same thing.
+   - **Did:** The clicks of promise 2, timed, with the five pictures compared by looking and by checksum.
+   - **Mocked:** Same stand-in screens as promise 2.
+   - **Saw:** About 75 ms each; five different pictures (five different checksums, each a different screen or colour).
+   - **Verdict:** Proven: see the pictures of promise 2.
+10. **Promise:** A feature where data matters: empty and busy are offered, and the list visibly changes.
+    - **Did:** Named two data sets of the exploration's world on prototype B (`first-visit`, `monthly-buyers`) and clicked "An everyday evening", "A first visit" and "Monday for a bakery".
+    - **Mocked:** The prototype's page was given a list that follows `?state=` by hand (as Doodle would for a list); the naming of the sets in the board file.
+    - **Saw:** The list had 1 row, then none, then 3 rows; the row offered the moments and these three data sets together.
+      ![everyday](factory/runs/issue-671-data-everyday.png)
+      ![first visit](factory/runs/issue-671-data-first-visit.png)
+      ![monthly buyers](factory/runs/issue-671-data-monthly-buyers.png)
+    - **Verdict:** Proven: the data set picked changes what the list shows (here a pick takes about 4 seconds: the world starts again, as before).
+11. **Promise:** The screenshots of every state are put on the card; if they cannot be made, the check has not passed.
+    - **Did:** Made them as above, in the run's folder.
+    - **Saw:** Fifteen pictures in `factory/runs/issue-671-*.png`: the five moments, the data cases, the own demo cases, an old board's states, a prototype not started, the Board gallery.
+    - **Verdict:** Proven: made and linked here (the factory carries them to the pull request).
+12. **Promise:** Decision 0101 replaces the parts of 0090 and 0095 that treat states as data.
+    - **Did:** Opened decision 0101 and decisions 0090 and 0095.
+    - **Saw:** 0101 says it replaces those parts; 0090 and 0095 each begin with a note "Partly superseded by decision 0101". `check:docs-follow` passes.
+    - **Verdict:** Proven: read in the files.
+
+### Journeys
+
+1. **A team member wants to see each moment of a feature.** Steps: open X-1, find prototype B's State row, click the five moments in turn. Happened: each moment opened its own address, ~75 ms, no request to Kobble's server, no console errors or warnings.
+   ![the Pay moment](factory/runs/issue-671-state-5-pay.png)
+2. **A team member whose project has its own demo wants only what the feature shows.** Steps: made the demo "own"; looked with moments only, nothing named, and data named. Happened: as promise 5; no stray "Sample data" row.
+   ![nothing named](factory/runs/issue-671-own-nothing.png)
+3. **A team member wants to see a list with less and more data.** Steps: clicked the three data entries. Happened: 1, 0 and 3 rows; no errors.
+   ![monthly buyers](factory/runs/issue-671-data-monthly-buyers.png)
+4. **A team member reloads in the middle.** Steps: picked "Email me my basket", reloaded. Happened: the frame and the highlight went back to the first moment together (the pick is not kept); no mismatch.
+   ![after reload](factory/runs/issue-671-own-moments.png)
+5. **A prototype made before this change, with old-style states (`dark`).** Steps: states `dark` and `none` with no moments. Happened: one row "normal · dark"; "dark" opened `?state=dark`; `none` is dropped.
+   ![old states](factory/runs/issue-671-old-states.png)
+6. **A prototype not started yet, with moments (in reach).** Steps: prototype A, two moments, clicked one. Happened: the row shows and highlights; no frame until Start; no errors.
+   ![not started](factory/runs/issue-671-not-started.png)
+7. **The Board gallery (in reach, as the repository's rule asks).** Steps: opened X-6. Happened: its prototype has one row "State" with its old-style states (normal, empty, one item, many items, a problem); the board looks as before.
+   ![Board gallery](factory/runs/issue-671-gallery.png)
+
+### Feature check limited
+
+The copy does not reach Doodle's AI, so the promises about what Doodle lists, builds and checks are not seen: needs live AI. Parts the owner tries by hand:
+
+- Promise 1: ask Doodle for a prototype of X-21's idea ("once in dark mode, people cannot switch back") and read the State row: onboarding and Settings moments, none of First visit / Ordinary day / Busy week.
+- Promise 4: click each of those moments; each opens its own screen without typing, and the builder's plan has no way-in code.
+- Promise 7: look at what Doodle says before it calls the prototype ready: it opened each state and compared them.
+- Promise 8: ask Doodle to move the feature to another screen and read the State row again.
+
+### Fixed while checking
+
+Nothing.
+
+### Later
+
+- The builder wrote that the seeded board's prototype would not start in a copy: it does start here (the board's prototype B ran). The builder's "not timed" doubt is settled by promise 3 and 9.
+- `situations.reads` and the server's note of a world read are no longer used by the frame (the builder's note); they can go in their own change.
+- A pick of a data set takes about 4 seconds (the world starts again), unlike a moment: as designed, not a finding.
+- The picked moment is not kept after a reload (the frame goes back to the first, with its highlight).
+
+### Next step
+
+- **Answer:** Try this first
+- **Say:** Everything the page does was seen working: the one State row, each moment opening its own screen at once, and data sets only when named. What was not seen is Doodle itself: whether it lists the right moments for an idea like the dark-mode one, builds the way in, and opens each state before it calls the prototype ready. Try that once with Doodle on a real idea before merging.
