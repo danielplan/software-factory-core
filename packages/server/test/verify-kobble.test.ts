@@ -4,6 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { allKits } from "@software-factory/kits";
+
+import { checksFor } from "../src/extensions/factory/builder/checks.ts";
+import { uncheckedReason } from "../src/extensions/factory/builder/no-checks.ts";
 import {
   type Graph,
   graphOf,
@@ -84,4 +88,34 @@ test("the packages' imports are read from their files", () => {
     imports: { core: [], kits: ["core"], page: ["core", "kits"] },
     readers: { page: ["packages/kits/test/e.test.ts"] },
   });
+});
+
+test("Kobble's own products are checked for a change in any of its packages", () => {
+  const top = join(import.meta.dirname, "..", "..", "..");
+  const available = { extensions: [], kits: allKits };
+  for (const file of [
+    "packages/server/src/api.ts",
+    "packages/dashboard/src/main.tsx",
+    "packages/core/src/index.ts",
+    "packages/kits/src/index.ts",
+    "packages/launcher/src/index.ts",
+    "docs/index.md",
+  ]) {
+    const [check, ...more] = checksFor(top, available, [file]);
+    assert.equal(more.length, 0, file);
+    assert.match(check?.command ?? "", /scripts\/verify-kobble\.ts$/, file);
+    assert.match(check?.recheck ?? "", /verify-kobble\.ts --again$/, file);
+  }
+  // The page and the server together: the suite runs once.
+  assert.equal(
+    checksFor(top, available, [
+      "packages/server/src/api.ts",
+      "packages/dashboard/src/main.tsx",
+    ]).length,
+    1,
+  );
+  assert.equal(
+    uncheckedReason(top, available, ["packages/core/src/a.ts"]),
+    null,
+  );
 });

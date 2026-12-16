@@ -106,7 +106,7 @@ export async function handOver(
   }
   await call(() =>
     tools.say(
-      reviewReadyNote(url, limited, notProven, proof, answer, none),
+      reviewReadyNote(url, { limited, notProven, proof, answer, none }),
       "review-ready",
     ),
   );
@@ -145,12 +145,16 @@ async function merge(
 // them and Merge asks first.
 function reviewReadyNote(
   url: string,
-  limited: string | null,
-  notProven: string[],
-  proof: Proof | null,
-  answer: ReviewAnswer | null,
-  none: string | null,
+  found: {
+    limited: string | null;
+    notProven: string[];
+    proof: Proof | null;
+    answer: ReviewAnswer | null;
+    // Why no check ran, when none did (no-checks.ts).
+    none: string | null;
+  },
 ): string {
+  const { limited, notProven, proof, answer, none } = found;
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
     ...(proof ? [proofMark(proof)] : []),

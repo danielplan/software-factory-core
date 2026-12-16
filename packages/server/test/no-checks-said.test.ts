@@ -60,7 +60,7 @@ async function built(
 test("no verify command: ready for review says no checks ran, why, and what to add", async () => {
   const card = await built({ available: { kits: [bare], extensions: [] } });
   assert.equal(card?.stage, "review");
-  const said = card?.comments.at(-1)?.body ?? "";
+  const said = card.comments.at(-1)?.body ?? "";
   assert.match(said, /^Built, but no checks ran \(App has no verify command\)/);
   assert.match(said, /Add a `verify` command to the product's `product.json`/);
   assert.doesNotMatch(said, /every check/);

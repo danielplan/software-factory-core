@@ -57,3 +57,4 @@ one choice each, with the options considered and the reasons.
 - [0097: Kobble's own factory runs the release it pins, not main](0097-kobbles-own-factory-runs-the-release-it-pins.md)
 - [0098: Doodle's question stands alone, and technical ideas are taken seriously](0098-doodles-question-stands-alone-and-technical-ideas-are-clues.md)
 - [0099: Build copies share packages and empty themselves when idle](0099-build-copies-share-packages-and-empty-themselves-when-idle.md)
+- [0100: A card says "every check passes" only when checks ran](0100-a-card-says-every-check-passes-only-when-checks-ran.md)
