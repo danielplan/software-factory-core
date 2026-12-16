@@ -181,6 +181,23 @@ the card's screen is a one-line addition.
 - Make a release: the factory should upgrade, wait for the kobolds, restart and
   report the new version, with every project back.
 
+### Feature check limited
+
+Needs Kobble's own running hub and a real release, which a copy cannot start
+(promises 1, 2 and 3 are Not proven above). The owner read this and asked to
+send the card to review as it is (2026-12-16). Second look: the code is
+unchanged since the first check; `node_modules/.bin/software-factory` still
+points to the release (`--version` prints 0.15.39) and
+`software-factory-source` to the workspace's server.
+
+Parts not tried, and how to try them by hand (see "For the owner to try"):
+- A merge to main touching `packages/`: the running hub's process and page
+  stay the same, nothing restarts.
+- A release: the factory upgrades, waits for the kobolds, restarts, reports the
+  new version, and every project comes back.
+- `npx software-factory . --port 4330` in this repository with newer source in
+  the folder: it serves the release's page and reports the released version.
+
 ### Fixed while checking
 
 Nothing.
