@@ -368,6 +368,12 @@ export class BoardWork {
         (pause) => {
           this.wait.set(pause);
         },
+        // At each step the board is read again: the step before may have
+        // moved the card (taking it), and no event tells the page when the
+        // board is one on this computer.
+        () => {
+          void this.refresh();
+        },
       )
       .catch((error: unknown) => {
         this.laneProblem = `#${String(job.number)}: ${messageOf(error)}`;
