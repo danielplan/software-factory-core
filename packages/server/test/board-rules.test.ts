@@ -60,6 +60,8 @@ function card(over: Partial<BoardCard> = {}): BoardCard {
   };
 }
 const none = new Set<number>();
+// A commit's full id: links name it, never the branch, which is deleted once merged.
+const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 
 test("the factory's notes carry a hidden mark; an agent's answer ends with its status", () => {
   const said = markComment("Which currency?  ", "question");
@@ -83,10 +85,9 @@ test("the factory's notes carry a hidden mark; an agent's answer ends with its s
   assert.equal(
     linkRepositoryFiles(
       "![shot](runs/1.png) [run](./runs/1.md) [web](https://x.y) [top](#a)",
-      (path) =>
-        githubCodeHost(realCli(), "o/r").fileLink("factory/card-1", path),
+      (path) => githubCodeHost(realCli(), "o/r").fileLink(COMMIT, path),
     ),
-    "![shot](https://github.com/o/r/blob/factory/card-1/runs/1.png?raw=true) [run](https://github.com/o/r/blob/factory/card-1/runs/1.md) [web](https://x.y) [top](#a)",
+    `![shot](https://github.com/o/r/blob/${COMMIT}/runs/1.png?raw=true) [run](https://github.com/o/r/blob/${COMMIT}/runs/1.md) [web](https://x.y) [top](#a)`,
   );
 });
 

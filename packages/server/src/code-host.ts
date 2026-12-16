@@ -122,8 +122,10 @@ export type CodeHost = PullRequests & {
   // Why the copy's origin is not this host's repository, so its branch would
   // never reach it; null when it is.
   originProblem: (folder: string) => Promise<string | null>;
-  // A file on a branch, as a link; a picture is shown as it is.
-  fileLink: (branch: string, path: string) => string;
+  // A file as it was in a commit (its full id), as a link; a picture is
+  // shown as it is. A commit, never a branch: the branch is deleted once its
+  // pull request is merged, and the link must go on opening.
+  fileLink: (commit: string, path: string) => string;
   // Who is signed in to the host on this computer; null when nobody is.
   // A host without a sign-in has none.
   signedIn?: () => Promise<string | null>;

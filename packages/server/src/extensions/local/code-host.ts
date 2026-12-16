@@ -49,8 +49,9 @@ export function localCodeHost(
     releases: localReleases(home),
     name: "This computer",
     originProblem: (folder) => homeProblem(folder, home),
-    fileLink: (branch, path) =>
-      `${LOCAL_ROUTES}/file?branch=${encodeURIComponent(branch)}&path=${encodeURIComponent(path)}`,
+    // The route's `branch` is any revision git reads: a commit id too.
+    fileLink: (commit, path) =>
+      `${LOCAL_ROUTES}/file?branch=${encodeURIComponent(commit)}&path=${encodeURIComponent(path)}`,
   };
 }
 
