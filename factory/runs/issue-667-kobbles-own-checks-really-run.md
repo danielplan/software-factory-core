@@ -118,3 +118,8 @@ In reach, not in the card: the Factory board and a card's history, from the page
 
 - Four lessons added to `docs/reference/lessons/checking-the-core.md`: Kobble's own checks ran nothing while cards said they passed; a note's kind alone cannot say a check passed; a scripted conversation test pins the order of its turns; a whole server run can pass the 10-minute limit. Written in general terms, so they hold for the core as they are.
 - Already written by the build: decision 0101, `docs/reference/features/checks-that-ran.md`, the link from `factory-checks.md`, `AGENTS.md`'s commands, and the `no-company` lesson (it reads only what git tracks, and new files it does not ignore).
+
+## Fix the checks (round 2)
+
+- `builder-github.test.ts` "the checks run through the system's shell" timed out at 120 s in the factory's run of this card, twice, and passed alone. Cause: the factory runs Kobble's check inside the computer's checks turn (`checks-turn.ts`, a file in the temporary folder holding its pid), and that test calls `runChecks` with the real shell, which waits for the same turn: it waited for the run it was part of. Reproduced by holding the turn file with a live process: the test timed out; with the fix it passes.
+- Fix: the turn file can be set by `KOBBLE_CHECKS_TURN` (default unchanged), and `scripts/test-setup.mjs` gives each test run a file of its own. No time limit raised, no assertion changed. Lesson added to `checking-the-core.md`.

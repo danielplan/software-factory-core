@@ -78,3 +78,12 @@
   `card-controls`, `kobble-command`) failed under that load and passed alone.
   Keep: run the server's tests and the rest as two commands, and rerun a
   failing file alone before calling it a fault (card 667).
+- **A test that runs checks waits for the check it is part of.** A card's
+  checks run inside the computer's one-at-a-time turn
+  (`builder/checks-turn.ts`); once the factory ran Kobble's own tests as a
+  card's check, a test that ran real checks asked for the turn its own run
+  held, and timed out at 120 seconds, twice, while passing alone in 19 ms.
+  Keep: `scripts/test-setup.mjs` points `KOBBLE_CHECKS_TURN` at a file of
+  the run's own, like the other places the tests keep to themselves; a
+  timeout that passes alone is not always load, so look for what it waits on
+  (card 667).
