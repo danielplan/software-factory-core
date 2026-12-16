@@ -19,6 +19,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
 - [A new step in the build line](a-new-step-in-the-build-line.md): what a step
   touches, a stop that must not repeat, "made after the card".
+- [Links to files the factory wrote](links-to-built-files.md): why a link
+  names a commit, never the branch, and which commit.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
@@ -90,7 +92,14 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page (a running factory keeps the one it started
   with), starting it for a look, what the demo lacks.
+- [Trying the AI in a factory copy](trying-the-ai-in-a-copy.md): the demo's
+  Doodle is the real one, the builder works a small card there, the demo's
+  own To do cards would be built too.
 - [Trying a card's states on the demo board](trying-a-card-on-the-demo-board.md):
   seed a card before the server starts, the board is read every five
   minutes, the dev server carries no stream, a stopped card's step is in the
   run record.
+- [What is agreed reaching the builder](agreed-reaches-the-builder.md): a
+  drawing's picture is made in the board's own document, a picture is checked
+  against the board, a short drawing's picture is tall, skill wording is
+  proven only as far as it leads a reader, a general fallback names its case.

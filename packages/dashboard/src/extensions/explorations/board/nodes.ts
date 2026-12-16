@@ -14,6 +14,7 @@ import {
   placeOfCard,
   thingIdOf,
 } from "./idea-cards.ts";
+import { HTML_DRAWING_WIDTH } from "../../../../../core/src/kobble/drawing-document.ts";
 import { laneOf } from "./lane.ts";
 import { laneWidth } from "./lane-size.ts";
 
@@ -80,7 +81,6 @@ const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
 
 // Forms drawn side by side are wider; a flow of screens is as wide as its
 // phones and the arrows between them; a computer screen is wide.
-const HTML_DRAWING_WIDTH = 480;
 const WIDE_FORMS = new Set(["storyboard", "rules", "before-after", "data"]);
 
 function drawingWidth(drawing: Extract<Thing, { kind: "drawing" }>["drawing"]) {

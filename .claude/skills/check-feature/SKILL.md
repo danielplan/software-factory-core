@@ -74,12 +74,14 @@ answer is never proof of what a person sees: the proof is the screen.
      phones, words written into the screen instead of the product's
      catalogue.
 
-8. **What needs a key or an account your copy lacks** (an AI service, the
-   code host, a signed-in account): click it through against the
-   **stand-ins** your prompt names (journeys.md), or against a mock of your
-   own where that is easier ([mocks.md](mocks.md)); with neither, the check
-   is limited ([limited.md](limited.md)). Real keys and accounts are never
-   looked for.
+8. **The AI.** When the card touches an AI and your prompt says the real AI
+   is there, use it, in a situation you make for the feature, and judge what
+   really happens ([real-ai.md](real-ai.md)). **What needs a key or an
+   account your copy lacks** (the code host, a signed-in account, an AI your
+   prompt does not name as there): click it through against the **stand-ins**
+   your prompt names (journeys.md), or against a mock of your own where that
+   is easier ([mocks.md](mocks.md)); with neither, the check is limited
+   ([limited.md](limited.md)). Real keys and accounts are never looked for.
 
 ## What you decide
 

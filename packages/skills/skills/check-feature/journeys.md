@@ -72,6 +72,9 @@ journeys above are final.
 
 ## Stand-ins
 
+Where your prompt says **the real AI is there**, the AI is no stand-in: use
+it ([real-ai.md](real-ai.md)).
+
 The factory runs your copy's products with **stand-ins** for what needs a
 key or an account (an AI service's answer, the code host) when the product
 declares some (`standIns` in its `product.json`); your prompt lists them

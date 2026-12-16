@@ -36,7 +36,11 @@ one that cannot leaves the builder's pull requests for review. It may also
 say who is signed in (`signedIn`, for "Agreed by" on a card), give its
 issues (`issues`, the feedback board), its live events (`live`, so the
 Factory reads the board at once; they arrive at `LIVE_PATH`), and the links
-git and people follow (`cloneUrl`, `compareLink`). Kobble's own repository
+git and people follow (`cloneUrl`, `compareLink`). `fileLink` makes the link
+to a file the builder wrote (a screenshot under a pull request, a proof
+picture on the card); it is given a commit's full id, never a branch, so the
+link goes on opening once the branch is deleted and shows the file as it was
+when the link was written. Kobble's own repository
 is reached on the code host its `RELEASE_SOURCE` names (`kobbleHome`),
 whatever fills the factory's slot
 ([decision 0032](../decisions/0032-setup-plug-and-code-host-only.md)).

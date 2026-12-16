@@ -29,8 +29,20 @@ that needs a release, a remote or a certain time), make one that can: through
 the product's own screens and buttons first, made-up data where the real data
 lacks it, a demo page that reads the data for the check, and, where the real
 thing is hard to set up, **a mock of what surrounds the change**
-([mocks.md](mocks.md)). When no setup can,
+([mocks.md](mocks.md)). A promise about what an AI says or does is shown by
+the real AI, in a situation made for it ([real-ai.md](real-ai.md)): its
+`- **Saw:**` quotes what was said. When no setup can,
 the promise is Not proven (below). Never swap it for an easier one.
+
+### A part that is there but empty
+
+A promise about a screen is proven with real content from the running product: the data, rows or steps the promise is about, on screen. A part
+that is present but empty (a line with no steps, a list with no rows, a panel
+with only its title) is Not proven, however well it is drawn: "the stage
+line is on screen" does not prove the stage line. When the setup has no
+content for it, make one that has ([mocks.md](mocks.md)), or the promise
+ends Not proven. A promise a drawing of the exploration shows is compared
+with that drawing.
 
 ## 3. A proof block for each promise
 
@@ -92,7 +104,8 @@ Proof, never a line under "Not checked", and the card does not end `done`.
 - **Not proven because the build is wrong** (the screen shows something else):
   a change list with the promise and the evidence, `STATUS: back`.
 - **Not proven because nothing could show it** (no setup can, a browser tool
-  fails, the product will not start): `STATUS: blocked`, saying what would
+  fails, the product will not start; "needs live AI" is no reason where your
+  prompt says the real AI is there, [real-ai.md](real-ai.md)): `STATUS: blocked`, saying what would
   make it provable. The owner decides. First try a mock of its surroundings
   ([mocks.md](mocks.md)); the owner's word ([owner.md](owner.md)) lets it go on.
 - **A limited check** ([limited.md](limited.md)) is the one case where a

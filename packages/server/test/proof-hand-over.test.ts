@@ -11,6 +11,8 @@ import {
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {
   type Kept,
+  linkedCommit,
+  origin,
   pretendClaude,
   pretendPullRequests,
   project,
@@ -104,6 +106,43 @@ test("what the builder doubts but the check proved is no mark: the card is ready
   assert.deepEqual(notProvenIn(card.comments), []);
   assert.equal(proofIn(card.comments)?.promises.length, 1);
   assert.notEqual(host.prs.made[0]?.state, "MERGED");
+});
+
+test("a proof picture on the board card is linked in the commit that was pushed, so it opens after the branch is gone", async () => {
+  const { copy, folder } = await project();
+  const kept = aCard();
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    const runs = join(options.cwd, "factory", "runs");
+    mkdirSync(runs, { recursive: true });
+    writeFileSync(join(runs, "issue-2-hello.png"), "a proof picture");
+    writeFileSync(
+      join(runs, "issue-2-a-greeting.md"),
+      "# A greeting\n\n## Result\n\n### Proof\n\n1. **Promise:** The page greets.\n   - **Saw:** the greeting.\n     ![hello](factory/runs/issue-2-hello.png)\n   - **Verdict:** Proven, seen.\n",
+    );
+    return "Added a greeting.\nSTATUS: done";
+  });
+  const host = neverMerging();
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: host.codeHost,
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  const card = kept.get(2);
+  assert.equal(card?.stage, "review");
+  const shot = proofIn(card.comments)?.promises[0]?.screenshots[0];
+  const file = "factory/runs/issue-2-hello.png";
+  const commit = linkedCommit(shot?.url ?? "", file);
+  assert.ok(commit, `the picture is linked in a commit: ${shot?.url ?? ""}`);
+  // The branch is deleted, as when its pull request is merged.
+  const held = origin(folder);
+  assert.equal(
+    await held.show("factory/issue-2", commit, file),
+    "a proof picture",
+  );
+  await held.deleteBranch("factory/issue-2");
+  assert.equal(await held.showNow(commit, file), "a proof picture");
 });
 
 test("a feature check that says done on a report like #571's, no Proof and the promise under Not checked, stops the card", async () => {

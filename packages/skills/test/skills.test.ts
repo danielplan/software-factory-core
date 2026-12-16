@@ -90,3 +90,60 @@ test("the builder's guide says to start no command with a folder change", () => 
   assert.match(session, /full paths/);
   assert.match(session, /The same goes for the feature check/);
 });
+
+// Card #641: what was agreed in an exploration reaches the builder, gaps are
+// asked on the card, and the check compares with the drawings too.
+
+const words = (...path: string[]) =>
+  readFileSync(join(skillsFolder, ...path), "utf8").replace(/\s+/g, " ");
+
+test("the builder reads the exploration first, then asks on the card, and never settles it only in its notes", () => {
+  // "Build as asked" stays for whether there is something to build.
+  assert.match(
+    words("implement", "SKILL.md"),
+    /When you are not sure there is something to build, build as asked/,
+  );
+  const implement = words("implement", "unclear.md");
+  assert.match(implement, /names something it does not explain/);
+  assert.match(implement, /lacks a part the card describes/);
+  assert.match(implement, /drawing and the text differ/);
+  assert.match(implement, /factory\/kobble\/explorations\/<id>\//);
+  assert.match(implement, /say so in the run file/);
+  assert.match(implement, /ask on the card before building that part/);
+  assert.match(implement, /suggested answer/);
+  assert.match(implement, /never settle it only in the run file/i);
+  assert.match(
+    implement,
+    /would another reasonable choice change what a person sees or gets/,
+  );
+  const look = words("factory", "first-look.md");
+  assert.match(look, /Is everything the card names explained/);
+});
+
+test("the feature check counts the drawings as agreed and does not pass a part that is there but empty", () => {
+  const check = words("check-feature", "drawings.md");
+  assert.match(check, /Its drawings are on the card/);
+  assert.match(check, /real content/);
+  const proof = words("check-feature", "proof.md");
+  assert.match(proof, /present but empty \(.*\) is Not proven/);
+  assert.match(proof, /real content from the running product/);
+});
+
+test("the hand-off explains each named part of a screen in one line", () => {
+  for (const guide of ["handoff-spec.md", "card-update.md"]) {
+    const text = readFileSync(
+      join(skillsFolder, "..", "guides", guide),
+      "utf8",
+    ).replace(/\s+/g, " ");
+    assert.match(
+      text,
+      /explain each named part of a screen in one line/i,
+      guide,
+    );
+    assert.match(
+      text,
+      /the stage line: the card's steps in order, the current one lit up/,
+      guide,
+    );
+  }
+});

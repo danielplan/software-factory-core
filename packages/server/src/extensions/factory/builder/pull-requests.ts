@@ -8,6 +8,7 @@ import { basename, extname, join } from "node:path";
 
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
+import { headOf } from "./branches.ts";
 import { changedFiles } from "./checks.ts";
 import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";
@@ -44,8 +45,9 @@ async function picturesIn(copy: string, base: string): Promise<string[]> {
     .slice(0, MOST_PICTURES);
 }
 
-// The description's pictures, each shown from the branch where the code
-// lives.
+// The description's pictures, each shown as it is in the pushed commit (a
+// branch is deleted once merged, and a later change to a picture must not
+// change an older description).
 export function picturesSection(
   pictures: string[],
   link: (file: string) => string,
@@ -61,7 +63,7 @@ export function picturesSection(
 // Only work whose checks pass gets one, so it is never a draft.
 export async function openOrUpdate(
   pullRequests: PullRequests & {
-    fileLink: (branch: string, path: string) => string;
+    fileLink: (commit: string, path: string) => string;
   },
   card: Pick<BoardCard, "number" | "title">,
   text: string,
@@ -69,9 +71,13 @@ export async function openOrUpdate(
 ): Promise<string> {
   const branch = branchOf(card.number);
   const base = await pullRequests.baseBranch();
-  const pictures = at ? await picturesIn((await at.build()).path, base) : [];
+  const copy = at ? (await at.build()).path : null;
+  const pictures = copy ? await picturesIn(copy, base) : [];
+  // The commit that was pushed: the copy is on it when the pull request is
+  // opened.
+  const commit = copy && pictures.length > 0 ? await headOf(copy) : "";
   const shown = picturesSection(pictures, (file) =>
-    pullRequests.fileLink(branch, file),
+    pullRequests.fileLink(commit, file),
   );
   const body = `${text}${shown}\n\nCloses #${String(card.number)}.`;
   const found = await pullRequests.find(branch);

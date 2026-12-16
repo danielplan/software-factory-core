@@ -1,6 +1,6 @@
 // GitHub as the code host, when the GitHub board fills the `code` slot
 // (and for the core's own repository, kobbleHome): its pull requests and
-// releases, where a file on a branch is shown, whether the project's copy
+// releases, where a file in a commit is shown, whether the project's copy
 // pushes to the board's repository at all, who is signed in, its issues
 // (the feedback board), its live events, and the links git and people
 // follow.
@@ -23,8 +23,8 @@ export function githubCodeHost(cli: Cli, repository: string): CodeHost {
     releases: githubReleases(cli, repository, pullRequests.baseBranch),
     name: "GitHub",
     originProblem: (folder) => githubOriginProblem(folder, repository),
-    fileLink: (branch, path) =>
-      `https://github.com/${repository}/blob/${branch}/${path}${PICTURE.test(path) ? "?raw=true" : ""}`,
+    fileLink: (commit, path) =>
+      `https://github.com/${repository}/blob/${commit}/${path}${PICTURE.test(path) ? "?raw=true" : ""}`,
     signedIn: () => githubLogin(cli),
     cloneUrl: `https://github.com/${repository}.git`,
     compareLink: (from, to) =>

@@ -14,6 +14,15 @@
   never stops the run for it
   ([card 526](../../../factory/runs/issue-526-feature-check-limited.md),
   [the limited check](../features/limited-feature-check.md)).
+- **"Needs live AI" was a guess that nobody had tried.** Two cards ended Not
+  proven for it, while the demo project the check starts reaches the
+  computer's signed-in `claude`: Doodle answered a technical idea for real
+  within two minutes (and showed the two things that card was about), and
+  the builder worked a small card in the demo project's own board and local
+  git. Keep: before a check says it cannot reach something, try it in the
+  copy; a product that can says so in `realAi`
+  ([the real AI](../features/feature-check-copy.md#the-real-ai),
+  [card 649](../../../factory/runs/issue-649-feature-check-real-ai.md)).
 - **The check never makes an account.** An account made in a copy is data no
   one asked for and may be a real one. Keep: it lists what it could not try
   and how the owner tries it; the owner's try is the confirmation.

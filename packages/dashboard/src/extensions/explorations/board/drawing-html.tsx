@@ -11,12 +11,8 @@
 import { use, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  fitScale,
-  frameDocument,
-  spotsWithAnswers,
-  watchSays,
-} from "./drawing-frame";
+import { frameDocument } from "../../../../../core/src/kobble/drawing-document.ts";
+import { fitScale, spotsWithAnswers, watchSays } from "./drawing-frame";
 import { PartChoices, PartPick, Say } from "./drawing-part";
 
 export function HtmlDrawing({
