@@ -73,3 +73,12 @@
   card changes), names it, and the promise is Proven with the mock beside it;
   and the owner's word that a proof is not needed counts, judged by the
   checker and shown in Review as not proven.
+  A mock rides on the promise's `why` in the proof mark, so Review shows it
+  with no new field; the owner's waiver is a heading the checker writes
+  (`### Proof waived by the owner`), read like `### Feature check limited`,
+  never words matched in the comment
+  ([card 640](../../../factory/runs/issue-640-feature-check-mocks-owner-formatting.md)).
+- **A skill page has the page limit too.** Adding the mock and owner rules to
+  `check-feature/proof.md` took it past 1,200 words and the commit was
+  refused; they live in `mocks.md` and `owner.md`, linked from `proof.md`.
+  Check the size before adding to a guide that already has several rules.
