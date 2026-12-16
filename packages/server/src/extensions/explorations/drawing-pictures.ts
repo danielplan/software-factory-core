@@ -16,6 +16,8 @@ import { pathToFileURL } from "node:url";
 import {
   type Board,
   FACTORY_FOLDER,
+  frameDocument,
+  HTML_DRAWING_WIDTH,
   type KobbleStore,
   KOBBLE_FOLDER,
   type Thing,
@@ -24,6 +26,7 @@ import {
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
+type HtmlDrawing = Extract<DrawingThing["drawing"], { form: "html" }>;
 
 // A drawing's picture: its file in the exploration's pictures/ folder and
 // the address the card shows it from.
@@ -55,12 +58,8 @@ export function pictureWhere(exploration: string, file: string): string {
 // that, but a hand-off never waits for ever.
 const DRAW_MS = 60_000;
 
-// Wide enough for a screen, then as tall as the drawing is.
-const SIZE = "1200,800";
-
-function page(html: string): string {
-  return `<!doctype html><meta charset="utf-8"><body style="margin:0;padding:16px;background:#fff;font-family:system-ui,sans-serif">${html}</body>`;
-}
+// As wide as the board draws a drawing, then as tall as it is.
+const SIZE = `${String(HTML_DRAWING_WIDTH)},800`;
 
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.
@@ -76,15 +75,18 @@ type DrawingWork = {
 async function drawn(
   on: DrawingWork,
   thing: DrawingThing,
-  html: string,
+  drawing: HtmlDrawing,
 ): Promise<string> {
-  const hash = createHash("sha1").update(html).digest("hex").slice(0, 8);
+  // The board's own document for the drawing, not clickable, and its hash
+  // follows all of it: the drawing's tokens too.
+  const document = frameDocument(drawing.html, drawing.tokens, false);
+  const hash = createHash("sha1").update(document).digest("hex").slice(0, 8);
   const name = `${thing.id}-${hash}.png`;
   if (on.store.ownFile(on.exploration, "pictures", name)) return name;
   const folder = mkdtempSync(join(tmpdir(), "drawing-"));
   try {
     const file = join(folder, "drawing.html");
-    writeFileSync(file, page(html));
+    writeFileSync(file, document);
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([
@@ -120,7 +122,7 @@ export async function pictureDrawings(
   for (const thing of agreedDrawings(on.board)) {
     if (thing.drawing.form !== "html") continue;
     try {
-      const file = await drawn(on, thing, thing.drawing.html);
+      const file = await drawn(on, thing, thing.drawing);
       const path = pictureWhere(on.exploration, file);
       made.set(thing.id, { file, link: on.link ? on.link(path) : path });
     } catch {

@@ -144,3 +144,21 @@ Not proven: promises 1, 4, 6 and 7.
 - Kobble's own card panel shows no picture for an image in a card's text (an empty gap), and shows a Mermaid diagram as code. Only the GitHub page shows them. Not from this card.
 - Promises 6 and 7 are wording in skills: no later round of this check can prove them in the running product either. The owner decides whether they count as proven by reading the skill text (as the unit tests do).
 - Console on every page: React "<button> cannot be a descendant of <button>" from Sprocket's closed dock (`SprocketAsk` and its `Face`), before this card.
+
+## Fix after the check (promise 1)
+
+- The picture was made in a page of its own; it now uses the board's own document.
+  `frameDocument` and the drawing's width (480) moved from the dashboard's `drawing-frame.ts` to
+  the core (`packages/core/src/kobble/drawing-document.ts`, exported); the board's frame
+  (`drawing-html.tsx`, `nodes.ts`) and `drawing-pictures.ts` both use it, so a drawing's tokens and
+  the base look show in the picture. The picture is not clickable, is 480 wide, and its file name's
+  hash follows the whole document, tokens included.
+- Tests: `core/test/drawing-document.test.ts` (the frame tests moved there, plus tokens and width),
+  `server/test/drawing-look.test.ts` (token colour and base look in the page the browser gets;
+  another token is another file name). A real render with a token colour:
+  `factory/runs/issue-641-token-drawing.png` (green "Build" chip, dashed next step).
+- "Title and one line on what it shows": the title is the line, with the explorer's one line on
+  each named part of the screen (the hand-off guides); code writes no line of its own, since
+  nothing but an invention could. Said on the feature page.
+- Later: the board scales a drawing wider than 480 down to fit; the picture clips it at 480.
+- Promises 4, 6 and 7 are not build faults (GitHub page; skill wording): left to the owner.

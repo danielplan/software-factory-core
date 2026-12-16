@@ -12,10 +12,13 @@ reached the builder as its labels, and nothing asked.
 
 - **Drawings arrive as pictures.** Each drawing in HTML or SVG that shows what
   was agreed is drawn by the factory's browser (`playwrightPhotograph`, the
-  whole page) and kept in the exploration's `pictures/` folder as
-  `<drawing id>-<hash>.png` (`drawing-pictures.ts`). The card's spec shows it
-  as an image under the drawing's title, with the drawing's labels as text
-  beneath it (`drawingsSpec` in `card-pictures.ts`). A hand-off again finds the
+  whole page) in the board's own document, `frameDocument` of the core
+  (`drawing-document.ts`, also what the board's frame uses): the drawing's
+  tokens, the board's base look, and the board's width (480). It is kept in the exploration's `pictures/` folder as
+  `<drawing id>-<hash>.png`, the hash made from the whole document, tokens included (`drawing-pictures.ts`). The card's spec shows it
+  as an image under the drawing's title (that title and the explorer's one
+  line on each named part of the screen say what it shows), with the drawing's
+  labels as text beneath it (`drawingsSpec` in `card-pictures.ts`). A hand-off again finds the
   same file. A browser that does not answer in a minute leaves the drawing as
   its labels, and the card says no picture could be made.
 - **Only what was agreed.** A drawing set aside, turned down ("no"), or one of

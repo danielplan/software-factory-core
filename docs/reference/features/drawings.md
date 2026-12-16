@@ -20,7 +20,7 @@ render on boards that have them.
 A drawing holds no script, event handler, network address, form or embedded
 page; the tool refuses otherwise with a short sentence (`drawing-html.ts`).
 The frame has no script either and a policy that blocks the network
-(`drawing-frame.ts`). Its words are never counted or cut
+(`drawing-document.ts` in the core). Its words are never counted or cut
 ([decision 0084](../../decisions/0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)):
 short labels are advice in Doodle's guide, a long one is wrapped whole on the
 board, and only a size of 60,000 letters bounds what the board keeps. Icons are
@@ -100,7 +100,7 @@ corners) at every turn, so a drawing of a screen looks like the product
 ([the factory folder](../factory-folder.md#the-design-pages)); showing the
 tokens are kept with each drawing in HTML (`tokens`, set by the server
 from the same design files) and the drawing's frame shows them beside its own
-(`drawing-frame.ts`; a value with a quote, a brace or an address is left
+(`drawing-document.ts`; a value with a quote, a brace or an address is left
 out).
 
 ## Where it lives
