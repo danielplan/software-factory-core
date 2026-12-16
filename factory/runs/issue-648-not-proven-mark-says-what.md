@@ -28,6 +28,20 @@ Card [#648](https://github.com/danielplan/software-factory-core/issues/648).
 - With no Proof, the builder's own list is the mark, as before.
 - No migration: skills are replaced whole at every upgrade and nothing a company writes changes.
 
+## Checks
+
+- `test/not-seen.test.ts` (new): a promise read whole (wrapped promise and verdict, Look at, Try it), a heading directly followed by the same heading, a builder's doubt with a Proof is no mark, no Proof keeps the builder's list, the board summary (count, of, first line), a note from the older rule follows the new one, only cards in Review.
+- Updated: `not-proven.test.ts`, `proof-hand-over.test.ts`, `builder-switch.test.ts` (`notSeen`), dashboard `card-chip.test.ts` ("1 of 10 not seen", "3 of 6", "2 not seen", Italian and German plurals) and `proof-view.test.ts`.
+- 273 server tests near the change, the dashboard chip, proof and i18n tests, `tsc` for both packages, eslint on every changed file, `knip` and `jscpd`: all pass.
+- By eye, in the demo's Factory page (the demo board has four cards in Review for it): board and panel at 1280 px, board and panel at 390 px: ![board](factory/runs/issue-648-board.png) ![panel](factory/runs/issue-648-panel.png) ![phone board](factory/runs/issue-648-board-phone.png) ![phone panel](factory/runs/issue-648-phone.png)
+
+## Not seen
+
+- Merge's ask with the new words: the demo's cards have no pull request, so no Merge button; the ask's words come from the same items (server-refusal text and the page's list are covered by the shared lines, not clicked).
+- A real feature check writing `Look at:` and `Try it:` lines: that is the checker's judgement, seen only in the next real check.
+- #643, #640, #638 and #636 as they are now, run through the real reader: #636's Result (in its run file) reads as three promises not proven, each whole; the other three were not run.
+
 ## Later
 
-(Nothing yet.)
+- The check lists the card's promises in the card's order, and the board shows the first not-proven one as "the most important": if the order is not the importance, the check could say which. Not built.
+- A card that went to Review before this and whose proof has no `Look at` line shows the promise itself on the board, which can be a long sentence.
