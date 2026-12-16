@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { chipOf } from "./card-chip";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { StatusSign } from "./status-sign";
+import { useStepNamer } from "./use-flow";
 
 // A card on the board: it rises in after the ones above it, lifts a little
 // under the pointer and presses down on a click (with motion allowed); a
@@ -35,7 +36,7 @@ export function Card({
   const t = useTranslation().t;
   const open = use(OpenCard);
   const building = now !== null;
-  const chip = chipOf(card, building, t);
+  const chip = chipOf(card, building, t, undefined, useStepNamer());
   return (
     <div
       role="button"

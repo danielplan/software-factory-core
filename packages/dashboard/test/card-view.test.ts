@@ -259,7 +259,7 @@ test("a paused card's line says why and when it carries on; with no reason, only
   });
   assert.match(
     statusOf(card("github-slow"), en).words,
-    /^Paused: GitHub didn't answer in time · carries on by itself at about \d\d:\d\d( [AP]M)?$/,
+    /^Paused: GitHub didn't answer in time\. Carries on by itself at about \d\d:\d\d( [AP]M)?$/,
   );
   assert.match(
     statusOf(card(null), en).words,

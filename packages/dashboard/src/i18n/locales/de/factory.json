@@ -54,7 +54,7 @@
   },
   "chip": {
     "building": "Im Bau",
-    "buildingFor": "Im Bau · {{minutes}} Min.",
+    "minutes": "{{minutes}} Min.",
     "clash": "Konflikt",
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
@@ -272,7 +272,7 @@
     "pausing": "Hält am nächsten sicheren Punkt an",
     "resume": "Fortsetzen",
     "backToTodo": "Zurück in Zu erledigen",
-    "line": "Pausiert: {{reason}} · macht von selbst weiter gegen {{time}}",
+    "line": "Pausiert: {{reason}}. Macht von selbst weiter gegen {{time}}",
     "lineNoReason": "Pausiert, macht von selbst weiter gegen {{time}}",
     "buildHere": "Hier bauen",
     "buildHereWhy": "Die Fabrik von {{who}} hat diese Karte. Hier bauen schiebt sie nach Zu erledigen, damit die Fabrik dieses Computers sie als Nächstes baut, wenn möglich von ihrem Branch aus.",
@@ -289,7 +289,7 @@
     "hereInSentence": "diesem Computer",
     "elsewhere": "Ein anderer Computer",
     "building": "Wird gebaut",
-    "buildingStep": "Wird gebaut · {{step}}",
+    "lastSign": "Letztes Lebenszeichen um {{time}}.",
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Fragt dich",
     "paused": "Pausiert",
@@ -297,13 +297,44 @@
     "stuck": "Hängt",
     "no-sign": "Kein Lebenszeichen",
     "why": {
-      "building": "Wird auf {{where}} gebaut, seit {{since}}. Letztes Lebenszeichen um {{last}}.",
-      "asks": "Eine Frage wartet auf dich. Gebaut auf {{where}}, letztes Lebenszeichen um {{last}}.",
+      "building": "Wird auf {{where}} gebaut, seit {{since}}.",
+      "asks": "Eine Frage wartet auf dich. Gebaut auf {{where}}.",
       "paused": "Pausiert. Es geht von selbst weiter gegen {{until}}. Gebaut auf {{where}}.",
       "held": "Du hast sie pausiert, seit {{since}}. Setze sie fort, oder stelle sie zurück nach Zu erledigen. Gebaut auf {{where}}.",
       "stuck": "Der Builder ist stehen geblieben und braucht dich, seit {{since}}. Gebaut auf {{where}}.",
       "no-sign": "Kein Lebenszeichen von {{where}} seit {{last}}: der Computer ist vielleicht aus oder im Ruhezustand.",
       "pausedFor": "Pausiert: {{reason}}. Es geht von selbst weiter gegen {{until}}. Gebaut auf {{where}}."
+    }
+  },
+  "stage": {
+    "line": "Die Schritte der Linie dieser Karte",
+    "session": "Sitzung {{n}} von {{of}}.",
+    "done": "erledigt",
+    "now": "jetzt",
+    "next": "kommt noch",
+    "names": {
+      "take": "Karte übernehmen",
+      "sync": "Mit main abgleichen",
+      "resolve-conflicts": "Konflikte lösen",
+      "implement": "Umsetzen",
+      "refactor": "Überarbeiten",
+      "check-feature": "Funktion prüfen",
+      "record-learnings": "Gelerntes festhalten",
+      "checks": "Prüfungen laufen lassen",
+      "fix-checks": "Prüfungen reparieren",
+      "pull-request": "Pull Request öffnen"
+    },
+    "does": {
+      "take": "Schiebt die Karte nach Im Bau und bereitet ihre Kopie und ihren Branch vor.",
+      "sync": "Holt das neueste main vor jeder Arbeit in den Branch der Karte.",
+      "resolve-conflicts": "Löst die Dateien, in denen main mit dem Branch der Karte kollidiert.",
+      "implement": "Baut die Karte nach ihrem Plan, zuerst die Tests.",
+      "refactor": "Sieht durch, was gebaut wurde, und räumt es auf, ohne neues Verhalten.",
+      "check-feature": "Jemand, der es nicht gebaut hat, probiert die Funktion im laufenden Produkt aus.",
+      "record-learnings": "Schreibt auf, was diese Karte gelehrt hat, für die nächste.",
+      "checks": "Lässt alle Prüfungen über alles laufen, was die Karte geändert hat, und schiebt es hoch.",
+      "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
+      "pull-request": "Öffnet den Pull Request und schiebt die Karte nach Prüfen."
     }
   }
 }

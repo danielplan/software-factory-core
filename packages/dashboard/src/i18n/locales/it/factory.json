@@ -57,7 +57,7 @@
   },
   "chip": {
     "building": "In costruzione",
-    "buildingFor": "In costruzione · {{minutes}} min",
+    "minutes": "{{minutes}} min",
     "clash": "Conflitto",
     "hint": "Suggerimento inviato",
     "waiting": "In attesa",
@@ -280,7 +280,7 @@
     "pausing": "Si ferma al prossimo punto sicuro",
     "resume": "Riprendi",
     "backToTodo": "Rimetti in Da fare",
-    "line": "In pausa: {{reason}} · riprende da sola verso le {{time}}",
+    "line": "In pausa: {{reason}}. Riprende da sola verso le {{time}}",
     "lineNoReason": "In pausa, riprende da sola verso le {{time}}",
     "buildHere": "Costruisci qui",
     "buildHereWhy": "La fabbrica di {{who}} ha questa scheda. Costruisci qui la sposta in Da fare, così la fabbrica di questo computer la costruisce per prima, dal suo branch se ne ha uno.",
@@ -297,7 +297,7 @@
     "hereInSentence": "questo computer",
     "elsewhere": "Un altro computer",
     "building": "In costruzione",
-    "buildingStep": "In costruzione · {{step}}",
+    "lastSign": "Ultimo segnale di vita alle {{time}}.",
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Ti chiede",
     "paused": "In pausa",
@@ -305,13 +305,44 @@
     "stuck": "Bloccata",
     "no-sign": "Nessun segnale",
     "why": {
-      "building": "In costruzione su {{where}}, dalle {{since}}. Ultimo segnale di vita alle {{last}}.",
-      "asks": "Una domanda aspetta te. Costruita su {{where}}, ultimo segnale di vita alle {{last}}.",
+      "building": "In costruzione su {{where}}, dalle {{since}}.",
+      "asks": "Una domanda aspetta te. Costruita su {{where}}.",
       "paused": "In pausa. Riprende da sola verso le {{until}}. Costruita su {{where}}.",
       "held": "L'hai messa in pausa tu, dalle {{since}}. Riprendila, oppure rimettila in Da fare. Costruita su {{where}}.",
       "stuck": "Il costruttore si è fermato e ha bisogno di te, dalle {{since}}. Costruita su {{where}}.",
       "no-sign": "Nessun segnale di vita da {{where}} dalle {{last}}: il computer potrebbe essere spento o in stop.",
       "pausedFor": "In pausa: {{reason}}. Riprende da sola verso le {{until}}. Costruita su {{where}}."
+    }
+  },
+  "stage": {
+    "line": "I passi della linea di questa scheda",
+    "session": "Sessione {{n}} di {{of}}.",
+    "done": "fatto",
+    "now": "ora",
+    "next": "in arrivo",
+    "names": {
+      "take": "Prendi la scheda",
+      "sync": "Allinea con main",
+      "resolve-conflicts": "Risolvi i conflitti",
+      "implement": "Costruisci",
+      "refactor": "Riordina",
+      "check-feature": "Controlla la funzione",
+      "record-learnings": "Annota cosa si è imparato",
+      "checks": "Esegui i controlli",
+      "fix-checks": "Correggi i controlli",
+      "pull-request": "Apri la pull request"
+    },
+    "does": {
+      "take": "Sposta la scheda in In costruzione e prepara la sua copia e il suo branch.",
+      "sync": "Porta l'ultimo main nel branch della scheda prima di ogni lavoro.",
+      "resolve-conflicts": "Sistema i file in cui main è in conflitto con il branch della scheda.",
+      "implement": "Costruisce la scheda dal suo piano, prima i test.",
+      "refactor": "Rivede quanto costruito e lo riordina, senza nuovo comportamento.",
+      "check-feature": "Qualcuno che non l'ha costruita prova la funzione nel prodotto in esecuzione.",
+      "record-learnings": "Scrive cosa ha insegnato questa scheda, per la prossima.",
+      "checks": "Esegue tutti i controlli su tutto ciò che la scheda ha cambiato e lo invia.",
+      "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
+      "pull-request": "Apre la pull request e sposta la scheda in Da rivedere."
     }
   }
 }

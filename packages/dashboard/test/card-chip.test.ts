@@ -62,12 +62,62 @@ test("a plain card has no chip", () => {
   assert.equal(chipOf(card({ fix: true }), false, en, NOW), null);
 });
 
-test("building says for how long, in blue", () => {
+test("building before the first step says Building and for how long, in blue", () => {
   const chip = chipOf(card({ sign: sign() }), true, en, NOW);
   assert.ok(chip);
   assert.equal(chip.kind, "building");
   assert.equal(chip.tint, "blue");
-  assert.equal(chip.label, "Building · 6 min");
+  assert.equal(chip.label, "Building 6 min");
+  assert.deepEqual(chip.parts, { main: "Building", rest: "6 min" });
+});
+
+test("building names the step it is on, the minutes are that step's, no dot between", () => {
+  const chip = chipOf(
+    card({ sign: sign({ step: "Refactor", since: "2026-12-15T09:56:00Z" }) }),
+    true,
+    en,
+    NOW,
+  );
+  assert.ok(chip);
+  assert.equal(chip.label, "Refactor 4 min");
+  assert.deepEqual(chip.parts, { main: "Refactor", rest: "4 min" });
+  assert.ok(!chip.label.includes("·"));
+});
+
+test("a step with several sessions is still named by the step alone", () => {
+  const chip = chipOf(
+    card({ sign: sign({ step: "Implement", session: { n: 2, of: 3 } }) }),
+    true,
+    en,
+    NOW,
+  );
+  assert.equal(chip?.label, "Implement 6 min");
+});
+
+test("a card built on another computer names its step the same way", () => {
+  const chip = chipOf(
+    card({
+      sign: sign({ step: "Run the checks", here: false, computer: "Mac" }),
+    }),
+    true,
+    en,
+    NOW,
+  );
+  assert.equal(chip?.label, "Run the checks 6 min");
+});
+
+test("the step is said in the language shown, a team's own step by its own name", () => {
+  const names = (name: string) => (name === "Refactor" ? "Überarbeiten" : name);
+  const chip = (step: string) =>
+    chipOf(card({ sign: sign({ step }) }), true, en, NOW, names);
+  assert.equal(chip("Refactor")?.label, "Überarbeiten 6 min");
+  assert.equal(chip("Triage")?.label, "Triage 6 min");
+});
+
+test("a long step name stays one label; the chip truncates it", () => {
+  const long = "Eine ziemlich lange Schrittbezeichnung der Mannschaft";
+  const chip = chipOf(card({ sign: sign({ step: long }) }), true, en, NOW);
+  assert.equal(chip?.parts.main, long);
 });
 
 test("building with no time or sign yet says only Building", () => {
@@ -76,6 +126,15 @@ test("building with no time or sign yet says only Building", () => {
     "Building",
   );
   assert.equal(chipOf(card(), true, en, NOW)?.label, "Building");
+  assert.equal(
+    chipOf(
+      card({ sign: sign({ since: null, step: "Implement" }) }),
+      true,
+      en,
+      NOW,
+    )?.label,
+    "Implement",
+  );
 });
 
 test("the card's own marks each have a chip", () => {
@@ -121,6 +180,20 @@ test("a paused card's chip says Paused; the reason is in the hover", () => {
   assert.ok(chip);
   assert.equal(chip.label, "Paused");
   assert.match(chip.title, /Paused: /);
+  assert.ok(!chip.title.includes("·"));
+});
+
+test("asking and stuck chips say it in words, with no dot", () => {
+  for (const [state, label] of [
+    ["asks", "Asks you"],
+    ["stuck", "Stuck"],
+  ] as const) {
+    const chip = chipOf(card({ sign: sign({ state }) }), false, en, NOW);
+    assert.ok(chip);
+    assert.equal(chip.label, label);
+    assert.deepEqual(chip.parts, { main: label, rest: null });
+    assert.ok(!chip.title.includes("·"));
+  }
 });
 
 test("a card in Review with something not proven shows a yellow mark", () => {

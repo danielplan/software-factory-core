@@ -1,5 +1,6 @@
 // The one small chip a board card shows when it is in a special case (the
-// column already names its stage, so a plain card shows none): building, a
+// column already names its stage, so a plain card shows none): building (the
+// step it is on, "Refactor 4 min"), a
 // question for the owner, paused, held, stuck, something not proven (Review),
 // a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
 // a hand-off that did not finish. Kept apart from the component so it is
@@ -7,6 +8,7 @@
 
 import type { TFunction } from "i18next";
 
+import type { BuildSign } from "../../api/schemas/build-sign.ts";
 import type { FactoryCard } from "../../api/schemas/factory.ts";
 import { signWords, type Tint } from "./sign-look.ts";
 
@@ -26,11 +28,31 @@ export type ChipKind =
 export type Chip = {
   kind: ChipKind;
   tint: Tint;
-  // One or two words: "Building · 6 min", "Clash", "Hint sent".
+  // One or two words: "Refactor 4 min", "Clash", "Hint sent".
   label: string;
+  // The label in its two parts: the words (in the chip's weight) and what
+  // goes with them, lighter and set apart by space (the minutes).
+  parts: { main: string; rest: string | null };
   // The whole sentence, for the hover.
   title: string;
 };
+
+// A chip from its words (and what goes lighter beside them).
+function chip(
+  kind: ChipKind,
+  tint: Tint,
+  main: string,
+  title: string,
+  rest: string | null = null,
+): Chip {
+  return {
+    kind,
+    tint,
+    label: rest === null ? main : `${main} ${rest}`,
+    parts: { main, rest },
+    title,
+  };
+}
 
 // Whole minutes since a time, at least 1 once it has begun; null when the
 // time is not known.
@@ -41,84 +63,107 @@ export function minutesSince(iso: string | null, now: number): number | null {
   return Math.max(1, Math.floor((now - started) / 60_000));
 }
 
-// "Building · 6 min" for a build that began; the sign's own words else.
-function signLabel(
-  state: ChipKind,
+// What a build says: the step it is on ("Refactor", or "Building" before the
+// first one begins) and the minutes of that step, lighter. The sessions of a
+// long step are in the panel's sentence, not here.
+function buildingParts(
+  sign: BuildSign,
+  minutes: number | null,
+  t: TFunction,
+  stepName: (name: string) => string,
+): Chip["parts"] {
+  return {
+    main: sign.step ? stepName(sign.step) : t("factory.chip.building"),
+    rest: minutes === null ? null : t("factory.chip.minutes", { minutes }),
+  };
+}
+
+// The sign's own words: a pause's line ("Paused: Claude's usage limit, it
+// carries on by itself at about 17:45") is a sentence, so the chip says
+// "Paused" and the hover the rest.
+function signParts(
+  sign: BuildSign,
   words: string,
   minutes: number | null,
   t: TFunction,
-): string {
-  // A pause's own line ("Paused: Claude's usage limit · carries on by itself
-  // at about 17:45") is a sentence: the chip says "Paused", the hover the rest.
-  if (state === "paused") return t("factory.sign.paused");
-  if (state !== "building") return words;
-  return minutes === null
-    ? t("factory.chip.building")
-    : t("factory.chip.buildingFor", { minutes });
+  stepName: (name: string) => string,
+): Chip["parts"] {
+  if (sign.state === "building")
+    return buildingParts(sign, minutes, t, stepName);
+  if (sign.state === "paused")
+    return { main: t("factory.sign.paused"), rest: null };
+  return { main: words, rest: null };
 }
 
 // Something not proven on a card in Review: yellow, and Merge asks first.
-const notProvenChip = (t: TFunction): Chip => ({
-  kind: "not-proven",
-  tint: "amber",
-  label: t("factory.chip.notProven"),
-  title: t("factory.card.notProvenWhy"),
-});
+const notProvenChip = (t: TFunction): Chip =>
+  chip(
+    "not-proven",
+    "amber",
+    t("factory.chip.notProven"),
+    t("factory.card.notProvenWhy"),
+  );
 
 // The card's chip, or none for a plain card. A build sign comes first (what
-// the builder does says the most), then the card's own marks.
+// the builder does says the most), then the card's own marks. `stepName` says
+// a step's name in the language shown (step-names.ts).
 export function chipOf(
   card: FactoryCard,
   building: boolean,
   t: TFunction,
   now: number = Date.now(),
+  stepName: (name: string) => string = (name) => name,
 ): Chip | null {
   const sign = card.sign;
   if (sign) {
     const words = signWords(sign, t);
-    const minutes = minutesSince(sign.since, now);
-    return {
-      kind: sign.state,
-      tint: words.tint,
-      label: signLabel(sign.state, words.label, minutes, t),
-      title: `${words.why} (${words.where})`,
-    };
+    const parts = signParts(
+      sign,
+      words.label,
+      minutesSince(sign.since, now),
+      t,
+      stepName,
+    );
+    return chip(
+      sign.state,
+      words.tint,
+      parts.main,
+      `${words.why} (${words.where})`,
+      parts.rest,
+    );
   }
-  if (building)
-    return {
-      kind: "building",
-      tint: "blue",
-      label: t("factory.chip.building"),
-      title: t("factory.chip.building"),
-    };
+  if (building) {
+    const label = t("factory.chip.building");
+    return chip("building", "blue", label, label);
+  }
   if (card.notProven) return notProvenChip(t);
   if (card.conflict)
-    return {
-      kind: "clash",
-      tint: "red",
-      label: t("factory.chip.clash"),
-      title: t("factory.prStates.conflict"),
-    };
+    return chip(
+      "clash",
+      "red",
+      t("factory.chip.clash"),
+      t("factory.prStates.conflict"),
+    );
   if (card.hint)
-    return {
-      kind: "hint",
-      tint: "blue",
-      label: t("factory.chip.hint"),
-      title: t("factory.card.hintWithBuilder"),
-    };
+    return chip(
+      "hint",
+      "blue",
+      t("factory.chip.hint"),
+      t("factory.card.hintWithBuilder"),
+    );
   if (card.waitsForKobble)
-    return {
-      kind: "waiting",
-      tint: "grey",
-      label: t("factory.chip.waiting"),
-      title: t("factory.card.waitsForKobbleWhy"),
-    };
+    return chip(
+      "waiting",
+      "grey",
+      t("factory.chip.waiting"),
+      t("factory.card.waitsForKobbleWhy"),
+    );
   if (card.unfinished)
-    return {
-      kind: "unfinished",
-      tint: "red",
-      label: t("factory.chip.unfinished"),
-      title: t("factory.card.unfinishedWhy"),
-    };
+    return chip(
+      "unfinished",
+      "red",
+      t("factory.chip.unfinished"),
+      t("factory.card.unfinishedWhy"),
+    );
   return null;
 }
