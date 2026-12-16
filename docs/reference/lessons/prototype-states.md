@@ -29,11 +29,10 @@
   prototype offered seven situations, but the world's states reach a page only
   when it reads the world (`FACTORY_WORLD_URL`) or `?state=`; Kobble's own
   pages did neither, and the buttons did nothing. The factory now notes a
-  prototype's first read of the world, offers only the situations the page
-  shows, and Doodle makes only the general states the change handles
+  prototype's first read of the world, and Doodle makes only the general states the change handles
   (`offer`), looks at each one against the everyday one, and drops a look-alike
-  (`drop_state`). Keep: a new way a page can show a situation is added to
-  `offered` in `situation-view.ts`, or the switch hides it
+  (`drop_state`). Since card 671 the frame offers a situation only when Doodle names it
+  (`dataOffered` in `state-row.ts`), whatever the page reads
   ([decision 0095](../../decisions/0095-a-situation-is-offered-only-when-the-page-shows-it.md),
   [card 624](../../../factory/runs/issue-624-situation-switch-changes-the-page.md)).
 - **The state row on a demo prototype shows once something has read the
@@ -67,4 +66,3 @@
   a prototype there.
 - **A dashboard module a test loads imports its neighbours with `.ts`**
   (`state-row.ts` → `situation-view.ts`), or node cannot find it.
-

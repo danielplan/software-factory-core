@@ -224,3 +224,5 @@ Nothing.
 
 - **Answer:** Try this first
 - **Say:** Everything the page does was seen working: the one State row, each moment opening its own screen at once, and data sets only when named. What was not seen is Doodle itself: whether it lists the right moments for an idea like the dark-mode one, builds the way in, and opens each state before it calls the prototype ready. Try that once with Doodle on a real idea before merging.
+
+Knowledge base: lessons page corrected (the old `offered` rule now points to `dataOffered`); the rest was written with the build.
