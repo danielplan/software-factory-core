@@ -137,3 +137,86 @@ test("a feature check that says done on a report like #571's, no Proof and the p
   assert.match(last, /no Proof/);
   assert.equal(host.prs.made.length, 0);
 });
+
+const NO_VERDICTS =
+  "# A greeting\n\n## Result\n\n### Proof\n\nAll promises hold: I opened the page and saw each.\n";
+const FIXED =
+  "# A greeting\n\n## Result\n\n### Proof\n\n1. The page greets.\n   - **Verdict:** Proven, seen.\n";
+const FORMAT_TURN = "Fix the Proof's text";
+
+// The card's whole job with a pretend check that writes `first` as its
+// Result, and `then` when it is asked to fix the Proof's text.
+async function runChecking(first: string, then: string) {
+  const sessions: string[] = [];
+  const { claude, prompts } = pretendClaude((options) => {
+    if (
+      /Check the feature/.test(options.prompt) ||
+      options.prompt.includes(FORMAT_TURN)
+    )
+      sessions.push(options.session?.id ?? "");
+    writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    const runs = join(options.cwd, "factory", "runs");
+    mkdirSync(runs, { recursive: true });
+    const fixing = options.prompt.includes(FORMAT_TURN);
+    writeFileSync(join(runs, "issue-2-a-greeting.md"), fixing ? then : first);
+    return "Done.\nSTATUS: done";
+  });
+  const { copy } = await project();
+  const kept = aCard();
+  const host = neverMerging();
+  const { work } = setUp(kept, claude, copy, [true, true], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+  });
+  work.switch("build", true);
+  await settled(work);
+  const card = kept.get(2);
+  const asked = prompts.filter((p) => p.includes(FORMAT_TURN));
+  const last = card?.comments.at(-1)?.body ?? "";
+  return { card, host, prompts, sessions, asked, last };
+}
+
+test("a Proof the factory cannot read goes back to the checker once, in its conversation, and the card goes on when it is fixed", async () => {
+  const run = await runChecking(NO_VERDICTS, FIXED);
+  assert.equal(run.asked.length, 1);
+  assert.match(run.asked[0] ?? "", /Verdict/);
+  assert.match(run.asked[0] ?? "", /do not check the feature again/i);
+  // The check is told to read the owner's words since its last stop.
+  const check = run.prompts.find((p) => p.includes("Check the feature")) ?? "";
+  assert.match(
+    check,
+    /what the owner wrote on the card since you last stopped/,
+  );
+  // It is told in the checker's own conversation.
+  assert.equal(run.sessions.length, 2);
+  assert.equal(run.sessions[1], run.sessions[0]);
+  assert.equal(run.card?.stage, "review");
+});
+
+test("a Proof that is still unreadable after that stops the card, saying what is wrong", async () => {
+  const run = await runChecking(NO_VERDICTS, NO_VERDICTS);
+  assert.equal(run.asked.length, 1);
+  assert.equal(readNote(run.last), "blocked");
+  assert.match(run.last, /could not be read/);
+  assert.match(run.last, /Verdict/);
+});
+
+test("a Result with no Proof at all is not sent back: the card stops and says what is missing", async () => {
+  const run = await runChecking("# A greeting\n\n## Result\n\nFine.\n", FIXED);
+  assert.equal(run.asked.length, 0);
+  assert.equal(readNote(run.last), "blocked");
+  assert.match(run.last, /no Proof/);
+});
+
+test("promises the owner said need no proof reach Review as not proven, and nothing merges", async () => {
+  const run = await runChecking(
+    "# A greeting\n\n## Result\n\n### Proof waived by the owner\n\nThe owner wrote: no need for a proof here. All promises.\n",
+    FIXED,
+  );
+  assert.equal(run.card?.stage, "review");
+  assert.match(
+    notProvenIn(run.card.comments).join(" "),
+    /the owner said no proof is needed/i,
+  );
+  assert.notEqual(run.host.prs.made[0]?.state, "MERGED");
+});

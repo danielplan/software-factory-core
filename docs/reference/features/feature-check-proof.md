@@ -14,10 +14,35 @@ proven, and why). A reload, a version number or an API answer is never proof
 of what a person sees (`check-feature/proof.md`;
 [lesson](../lessons/prove-every-promise.md)).
 
+**Mocks.** Where the real thing is hard to set up (a release, a remote, a
+clock), the check may make its own stand-in for what surrounds the change: a
+made-up release, a local git repository as the remote, an answer changed in the
+browser. The block names it on a `**Mocked:**` line and the promise is Proven,
+the mock shown beside the verdict in Review. What the card itself changes is
+never mocked, a reload or an API answer is still no proof, and real keys and
+accounts are never looked for.
+
+**The owner's word.** When the owner writes on the card that a proof is not
+needed, for all promises or some, the check (an agent, which judges what the
+comment means) writes those promises as Not proven with "the owner said no
+proof is needed" and a section `### Proof waived by the owner`. That check
+passes (`waivedOf` in `builder/not-proven.ts`) and the card goes to Review,
+the promises yellow, and Merge asks first as always; a comment about something
+else skips nothing.
+
+**Reading it.** The Proof is read after each "**Promise:**" label or, without
+one, as a numbered list whose items have a Verdict (`blocksOf`). A Proof under
+`### Proof` that still cannot be read is sent back to the checker once, in its
+own conversation, with what is wrong (`provenOr` in `builder/check-ends.ts`,
+`proofFormatPrompt`): it fixes the text and does not check again. Only a Result
+with really no Proof, or one still unreadable after that, stops the card, and
+the message says which.
+
 The factory reads the Proof (`builder/not-proven.ts`). A check that ends
 `done` with no Proof, with a promise Not proven, or with anything listed under
 "Not checked" is stopped as `blocked` (`build-line.ts`), except that a
-[limited check](limited-feature-check.md) is excused all but the Proof; the
+[limited check](limited-feature-check.md) is excused all but the Proof, and a
+Result with a waiver by the owner is excused all of it; the
 Result's "Not checked" lines show in Review like "Not proven". A branch that
 changes nothing has nothing to prove, so its check is skipped. What is
 Not proven (the check's promises and the builder's `### Not proven` lines in the
