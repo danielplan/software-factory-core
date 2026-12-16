@@ -25,6 +25,7 @@ import {
   pageAt,
   tryParts,
 } from "../src/extensions/factory/try-it/run.ts";
+import { tryingIn } from "../src/extensions/factory/try-it/trying.ts";
 import { stepFailed, stepsOf } from "../src/extensions/factory/try-it/steps.ts";
 import { available } from "./copy-with-shop.ts";
 
@@ -272,4 +273,14 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
     started: [],
   });
   assert.deepEqual(none, { open: "", problem: null });
+});
+
+test("a Kobble started for a card's Try it knows whose version it is; the owner's own does not", () => {
+  assert.deepEqual(
+    tryingIn({ FACTORY_TRY_CARD: "686", FACTORY_TRY_COMMIT: "0123456789" }),
+    { card: 686, commit: "0123456" },
+  );
+  assert.equal(tryingIn({}), null);
+  assert.equal(tryingIn({ FACTORY_TRY_CARD: "x" }), null);
+  assert.equal(tryingIn({ FACTORY_TRY_CARD: "0" }), null);
 });

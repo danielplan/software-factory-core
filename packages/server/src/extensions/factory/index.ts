@@ -31,6 +31,7 @@ import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { factoryPlug } from "./support.ts";
 import { TryIts } from "./try-it/run.ts";
+import { tryingIn } from "./try-it/trying.ts";
 
 export const extension = defineExtension({
   id: "factory",
@@ -86,6 +87,8 @@ export function serve(host: Host): Served {
             signals: host.plug("signals"),
           }),
         ),
+      // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
+      "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
       "GET /api/kobble/factory/runs": () =>
         runsView(readRuns(runsFileIn(copiesFolder(host.project)))),
       "GET /api/kobble/factory/skill": (_body, url) =>
