@@ -5,7 +5,6 @@
 // waits for a pause to end, is held or is stuck shows the same line lit
 // where it stopped, tinted and with its own icon, and says what happens next.
 
-import type { TFunction } from "i18next";
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -15,9 +14,9 @@ import { runsViewSchema } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
 
 import { ICONS, LOOK } from "./status-sign";
-import { lineOf, type Mark, type StageNow, stageOf } from "./stage-line";
+import { lineOf, type Mark, sentenceOf, stageOf } from "./stage-line";
 import { signWords } from "./sign-look";
-import { stepDoes, stepName } from "./step-names";
+import { stepName } from "./step-names";
 import { useFlow } from "./use-flow";
 
 type Sign = NonNullable<FactoryCard["sign"]>;
@@ -64,7 +63,12 @@ export function StageLine({
             <StepMark
               key={one.id}
               mark={one.mark}
-              name={stepName(one, t)}
+              // The step it is on under its own name (a fixer's, when it is in
+              // one), the others by the line's.
+              name={stepName(
+                one.mark === "current" && stage.now ? stage.now : one,
+                t,
+              )}
               sign={sign}
             />
           ))}
@@ -73,25 +77,6 @@ export function StageLine({
       <p className="text-xs text-muted-foreground">{sentence}</p>
     </section>
   );
-}
-
-// What the card is doing, in a sentence: what its step does (and the session
-// of a step with several); the state's own words when it is not simply
-// building (what it waits for and what happens next), and where a card built
-// on another computer is.
-function sentenceOf(
-  sign: Sign,
-  now: StageNow | null,
-  why: string,
-  t: TFunction,
-): string {
-  if (sign.state !== "building" || now === null) return why;
-  const session = sign.session
-    ? t("factory.stage.session", { n: sign.session.n, of: sign.session.of })
-    : null;
-  return [stepDoes(now, t), session, sign.here ? null : why]
-    .filter((part) => part !== null && part !== "")
-    .join(" ");
 }
 
 function StepMark({

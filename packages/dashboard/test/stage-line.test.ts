@@ -3,7 +3,13 @@ import { test } from "node:test";
 
 import type { BuildSign } from "../src/api/schemas/build-sign.ts";
 import type { FlowStep, FlowView, StepRun } from "../src/api/schemas/flow.ts";
-import { lineOf, stageOf } from "../src/extensions/factory/stage-line.ts";
+import { messagesIn } from "../src/i18n/messages.ts";
+import {
+  lineOf,
+  sentenceOf,
+  type StageNow,
+  stageOf,
+} from "../src/extensions/factory/stage-line.ts";
 
 // The stage line of a card in Building: the steps of the line the card runs
 // on, in order, each done, the one it is on, or still to come.
@@ -190,4 +196,46 @@ test("a card that is not building and has no run shows the line with nothing lit
   const stage = stageOf(FLOW, null, sign({ state: "stuck" }), []);
   assert.ok(stage.steps.every((one) => one.mark === "next"));
   assert.equal(stage.now, null);
+});
+
+test("the sentence says what the step does, its session when it has several, and where a card built elsewhere is", () => {
+  const en = messagesIn("en");
+  const now: StageNow = { id: "refactor", name: "Refactor", about: null };
+  const why = "Building on Mac, since 10:50. Last sign of life at 10:53.";
+  const said = (over: Partial<BuildSign>, at = now) =>
+    sentenceOf(sign(over), at, why, en);
+  assert.equal(
+    said({}),
+    "Looks over what was built and tidies it, with no new behaviour.",
+  );
+  assert.equal(
+    said({ session: { n: 2, of: 3 } }),
+    "Looks over what was built and tidies it, with no new behaviour. Session 2 of 3.",
+  );
+  assert.equal(
+    said({ session: { n: 1, of: 1 } }),
+    "Looks over what was built and tidies it, with no new behaviour.",
+  );
+  assert.equal(
+    said({ here: false }),
+    `Looks over what was built and tidies it, with no new behaviour. ${why}`,
+  );
+  // A team's own step says its first sentence.
+  assert.equal(
+    said(
+      {},
+      { id: "legal", name: "Legal", about: "A lawyer reads it. Then more." },
+    ),
+    "A lawyer reads it.",
+  );
+});
+
+test("a card that is not building, or has no step yet, says the state's own words", () => {
+  const en = messagesIn("en");
+  const now = { id: "refactor", name: "Refactor", about: null };
+  assert.equal(
+    sentenceOf(sign({ state: "paused" }), now, "Paused.", en),
+    "Paused.",
+  );
+  assert.equal(sentenceOf(sign(), null, "Building.", en), "Building.");
 });

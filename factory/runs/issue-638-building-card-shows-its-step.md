@@ -48,3 +48,36 @@ to, steps left out, a team's own step; in the browser with a card moving through
 - A card that is not building has no step in its sign (the thread says the state), so the
   step it stopped at comes from the run's record (`/api/kobble/factory/runs`), the same
   data "See where it is on the line" uses.
+
+## Result
+
+Built (all of the plan): the chip names the step with the minutes lighter and no dot; the
+stage line (`stage-row.tsx`, worked out in `stage-line.ts`) draws the card's line, on the
+Live tab and, for a card that is not worked on right now (built elsewhere, asking, paused,
+held, stuck), on the Card tab; no "·" in the words of the chip, the sentence, the pause,
+asks and stuck words (a test over every state and language); "Last sign of life" only for a
+card built on another computer; step names and sentences in en/it/de (`factory.stage`).
+Docs: `factory-cards.md`, `building-status.md`.
+
+Decisions along the way:
+
+- The step names of the line's page itself (flow chart, step panel) are still the server's
+  English names; only the chip and stage line say them in the language shown. Left as is
+  (the card says no other change); named under Noticed.
+- The card's stage line also shows on the Card tab for a card with a sign that no agent works
+  on right now: the Live tab is only there while an agent works on the card, and a paused,
+  asking or stuck card has none.
+- The step a stopped card was on comes from this computer's run record, so a card built on
+  another computer and then stopped shows its line with nothing lit.
+
+Looked at in a browser on a demo server (card on each step, restarted between steps; the panel
+stayed open and followed): `issue-638-panel-refactor.png`, `-implement.png`,
+`-checks-noreload.png`, `-paused.png` (lit at the step its run stopped), `-fixer.png`,
+`-phone-stopped.png`, `-phone-de.png` (375 px, German, no wrapping).
+
+Not proven: the Live tab with a real builder moving a card through steps (the demo has no
+running agent, so the cards are built "elsewhere" and show on the Card tab; the same component).
+
+Later: the plain status line of the Card tab ("Building, session 1 of 3") comes from the
+factory's last note and may differ from the sign's session; the page's flow chart shows
+English step names.

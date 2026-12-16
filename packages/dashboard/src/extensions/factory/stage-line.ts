@@ -5,6 +5,8 @@
 // run stopped at when it asks, is paused, held or stuck. Kept apart from the
 // component so it is checked on its own.
 
+import type { TFunction } from "i18next";
+
 import type { BuildSign } from "../../api/schemas/build-sign.ts";
 import type {
   FlowStep,
@@ -13,6 +15,7 @@ import type {
   TeamLineView,
 } from "../../api/schemas/flow.ts";
 import { narrowed } from "./flow-layout.ts";
+import { stepDoes } from "./step-names.ts";
 
 export type Mark = "done" | "current" | "next";
 
@@ -88,4 +91,25 @@ export function stageOf(
     })),
     now: nowOf(found, name),
   };
+}
+
+// What the card is doing, in a sentence: what its step does (and the session
+// of a step with several); the state's own words (`why`) when it is not
+// simply building, since they say what it waits for and what happens next,
+// and for a card built on another computer, where it is and its last sign of
+// life.
+export function sentenceOf(
+  sign: BuildSign,
+  now: StageNow | null,
+  why: string,
+  t: TFunction,
+): string {
+  if (sign.state !== "building" || now === null) return why;
+  const several = sign.session && sign.session.of > 1 ? sign.session : null;
+  const session = several
+    ? t("factory.stage.session", { n: several.n, of: several.of })
+    : "";
+  return [stepDoes(now, t), session, sign.here ? "" : why]
+    .filter((part) => part !== null && part !== "")
+    .join(" ");
 }

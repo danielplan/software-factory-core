@@ -13,22 +13,25 @@ computer's name and account, "Michele's Mac · SebastianoDruda"), since when
 and the last sign of life. The column names the stage, so cards in To do,
 Review and Done show a chip only for a special case ([the
 Factory](factory.md)). The words always say it, so the sign reads without the
-colour.
+colour. Its words have no dot between them (the step and the minutes are set
+apart by space and weight).
 
-| Sign                       | When                                                                                                                     | Tint  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
-| **Building · N min**       | the builder works, for N minutes (its step is the card's "Now: …" line; the sessions are in the panel's stage line)      | blue  |
-| **Asks you**               | a question waits for the owner                                                                                           | amber |
-| **Paused: \<reason\> · …** | Claude's usage limit, GitHub's hourly limit or GitHub too slow, and when it carries on by itself (Carry on now: at once) | amber |
-| **Held**                   | the owner paused it (Resume, or Back to To do)                                                                           | grey  |
-| **Stuck**                  | it stopped and needs the owner, while still in Building                                                                  | red   |
-| **No sign**                | built on another computer, no sign of life for 30 minutes                                                                | amber |
+| Sign               | When                                                                                                                                                    | Tint  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **\<Step\> N min** | the builder works on that step, for N minutes of it (**Building** until the first step begins; the sessions are in the panel's sentence)                | blue  |
+| **Asks you**       | a question waits for the owner                                                                                                                          | amber |
+| **Paused**         | Claude's usage limit, GitHub's hourly limit or GitHub too slow: the reason and when it carries on by itself are in the sentence (Carry on now: at once) | amber |
+| **Held**           | the owner paused it (Resume, or Back to To do)                                                                                                          | grey  |
+| **Stuck**          | it stopped and needs the owner, while still in Building                                                                                                 | red   |
+| **No sign**        | built on another computer, no sign of life for 30 minutes                                                                                               | amber |
 
 ## How it works
 
 - **The thread says the state.** Held, paused, asking and stuck come from
   the factory's notes on the card (`builder/build-sign.ts`), so every factory
-  reaches the same answer.
+  reaches the same answer. The sign names the step only while the card builds;
+  for a card that asks, is paused, held or stuck, the panel's stage line finds
+  the step in the run's record on this computer.
 - **The step comes from where it is built.** On the computer that builds the
   card, from its own job (`status-keeper.ts`). On every other computer, from
   the builder's **status comment**: one comment on the card, edited in
@@ -75,12 +78,16 @@ failed write that does not stop the build, the sign only in Building
 (`build-status-shared.test.ts`); the comment edited in place through GitHub
 (`github-keep-comment.test.ts`); the factory that loses a claim leaving
 neither status nor start on the card (`claim.test.ts`); the words in each language
-(`sign-look.test.ts` in the page); the computer's name (`computer-name.test.ts`
+(`sign-look.test.ts` in the page, which also checks that no word has a dot
+between); the computer's name (`computer-name.test.ts`
 in the core). Not tried by a test: the sign in a browser on two real
 computers.
 
 ## Open
 
+- **Last sign of life** is in the sentence only for a card built on another
+  computer: a card built here has its builder right here.
 - **Take it over** for a card whose computer went silent, and stopping
   another computer's builder, are not here.
-- The card's panel does not show the sign yet, only the board's card.
+- The step a stopped card was on is known only on the computer that built
+  it (its run's record); on another computer its stage line has nothing lit.
