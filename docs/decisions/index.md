@@ -58,3 +58,4 @@ one choice each, with the options considered and the reasons.
 - [0098: Doodle's question stands alone, and technical ideas are taken seriously](0098-doodles-question-stands-alone-and-technical-ideas-are-clues.md)
 - [0099: Build copies share packages and empty themselves when idle](0099-build-copies-share-packages-and-empty-themselves-when-idle.md)
 - [0100: The hub keeps the disk from filling up](0100-the-hub-keeps-the-disk-from-filling-up.md)
+- [0101: A card says "every check passes" only when checks ran](0101-a-card-says-every-check-passes-only-when-checks-ran.md)

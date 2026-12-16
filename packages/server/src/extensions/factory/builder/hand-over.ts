@@ -17,6 +17,7 @@ import type { Shell } from "./checks.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
 import { limitedCheckOf } from "./limited-check.ts";
+import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import { notProvenFor, proofFor } from "./not-proven.ts";
 import {
@@ -57,7 +58,8 @@ export async function handOver(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const base = await call(() => codeHost.baseBranch());
-  if ((await changedFiles(copy, base)).length === 0) {
+  const changed = await changedFiles(copy, base);
+  if (changed.length === 0) {
     await call(() =>
       tools.say(
         [
@@ -72,7 +74,11 @@ export async function handOver(
     await call(() => cards.move(card.number, "done"));
     return false;
   }
-  const url = await open(() => openOrUpdate(codeHost, card, description, at));
+  // A card says "every check passes" only when checks ran.
+  const none = uncheckedReason(copy, tools.available, changed);
+  const url = await open(() =>
+    openOrUpdate(codeHost, card, description, at, none),
+  );
   // The owner's own "merge" still merges; merge on green does not, when the
   // check could only look at part of the card, or left a promise not proven.
   const asked = askedToMerge(card);
@@ -96,11 +102,11 @@ export async function handOver(
     (tools.mergeOnGreen?.() || asked)
   ) {
     const made = await call(() => codeHost.find(branch));
-    if (made) return await merge(tools, copy, made);
+    if (made) return await merge(tools, copy, made, changed);
   }
   await call(() =>
     tools.say(
-      reviewReadyNote(url, limited, notProven, proof, answer),
+      reviewReadyNote(url, { limited, notProven, proof, answer, none }),
       "review-ready",
     ),
   );
@@ -112,6 +118,7 @@ async function merge(
   tools: HandOverTools,
   copy: string,
   made: { number: number; url: string },
+  changed: string[],
 ): Promise<boolean> {
   const { card, codeHost } = tools;
   const merged = await mergeOnGreen(
@@ -121,7 +128,7 @@ async function merge(
       codeHost,
       available: tools.available,
       copy,
-      changed: await changedFiles(copy, await codeHost.baseBranch()),
+      changed,
       ...(tools.shell ? { shell: tools.shell } : {}),
       onActivity: tools.onActivity,
       say: tools.say,
@@ -138,21 +145,25 @@ async function merge(
 // them and Merge asks first.
 function reviewReadyNote(
   url: string,
-  limited: string | null,
-  notProven: string[],
-  proof: Proof | null,
-  answer: ReviewAnswer | null,
+  found: {
+    limited: string | null;
+    notProven: string[];
+    proof: Proof | null;
+    answer: ReviewAnswer | null;
+    // Why no check ran, when none did (no-checks.ts).
+    none: string | null;
+  },
 ): string {
+  const { limited, notProven, proof, answer, none } = found;
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
     ...(proof ? [proofMark(proof)] : []),
     ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
   const parts: string[] = [];
+  const { says, then, advice } = builtWords(none);
   if (limited === null && notProven.length === 0) {
-    parts.push(
-      `Built, and every check passes: ${url} is ready for your review.`,
-    );
+    parts.push(`${says}: ${url} is ready for your review.${advice}`);
   } else {
     const why = [
       ...(limited === null
@@ -163,7 +174,7 @@ function reviewReadyNote(
     const ask =
       "try what was not proven, and say on the card what is broken, or merge it anyway";
     parts.push(
-      `Built, and every check passes, but ${why}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`,
+      `${says}, ${then} ${why}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.${advice}`,
     );
   }
   if (notProven.length > 0)
