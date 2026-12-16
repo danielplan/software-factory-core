@@ -35,6 +35,11 @@ decided, not how the builder should find its way.
   are replaced: made-up data, the variant switch, shortcuts, words written
   straight into the screen (they become translations). When the team
   asked for changes to it, list them: they were made on the branch.
+- **Name and explain the parts of a screen.** Explain each named part of a
+  screen in one line, so the builder knows what it is without guessing: "the
+  stage line: the card's steps in order, the current one lit up". The
+  board's drawings arrive with the card as pictures; a part the drawing
+  shows and the text does not explain is explained too.
 - **Short.** Usually 150 to 400 words; a big change a little more. Short
   steps, not missing ones: every step is there, even as one line.
 - English, Markdown, no greeting and nothing after the spec but its

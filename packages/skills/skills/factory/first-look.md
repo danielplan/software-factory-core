@@ -1,6 +1,6 @@
 # Looking at the card before building
 
-Do both before `implement`, in a few minutes, and build nothing until they
+Do these before `implement`, in a few minutes, and build nothing until they
 pass.
 
 ## Does the problem still happen?
@@ -22,3 +22,14 @@ Ask the question on the card as [asking.md](asking.md) says and end with
 builder cannot go on with, and a run is not spent on it. A decision that comes
 up only later, in the middle of the work, is the real-problem rule of
 [board.md](board.md) (Building).
+
+## Is everything the card names explained?
+
+Read the card for a part it names without saying what it is or does ("the
+stage line"), a part of the prototype the card describes but the prototype
+lacks, and a drawing that says something else than the text. Look in the
+exploration it names (`factory/kobble/explorations/<id>/`: conversation,
+board, drawings) before building that part. What the exploration settles, you
+build and write in the run file; what it does not settle, you ask on the card
+with a suggested answer, as `implement` says. Never fill it in from the code
+alone: a part built from what was at hand is not what was agreed.

@@ -14,6 +14,11 @@ proven, and why). A reload, a version number or an API answer is never proof
 of what a person sees (`check-feature/proof.md`;
 [lesson](../lessons/prove-every-promise.md)).
 
+**Present but empty.** A promise about a screen is looked at with real content
+from the running product; a part that is there but empty (a line with no steps,
+a list with no rows) is Not proven, and the exploration's drawings count as what
+was agreed ([what was agreed reaches the builder](agreed-reaches-builder.md)).
+
 **Mocks.** Where the real thing is hard to set up (a release, a remote, a
 clock), the check may make its own stand-in for what surrounds the change: a
 made-up release, a local git repository as the remote, an answer changed in the
