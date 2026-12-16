@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { Board } from "@software-factory/core";
+
 import { prototypeTool } from "../src/extensions/explorations/prototype-acts.ts";
 import { asAt, withVersion } from "../src/extensions/explorations/history.ts";
 import { withMoments } from "../src/extensions/explorations/moments.ts";
@@ -65,8 +67,8 @@ test("a moment that cannot be opened, or is named twice, is refused", () => {
   assert.throws(() => withMoments(board, "Z", { moments }), Refused);
 });
 
-test("a version keeps the moments, and going back brings them back", () => {
-  const set = withMoments(board, "A", { moments });
+// The prototype saved as a version.
+function savedAs(set: Board) {
   const saved = withVersion(set, "A", {
     kind: "made",
     commit: "abcdef1",
@@ -74,13 +76,18 @@ test("a version keeps the moments, and going back brings them back", () => {
   });
   const now = prototypeOf(saved, "A");
   assert.ok(now?.history?.[0]);
-  assert.deepEqual(now.history[0].moments, moments);
+  return { saved, now, first: now.history[0] };
+}
+
+test("a version keeps the moments, and going back brings them back", () => {
+  const { saved, first } = savedAs(withMoments(board, "A", { moments }));
+  assert.deepEqual(first.moments, moments);
   const later = withMoments(saved, "A", {
     moments: [{ name: "Settings", opens: "/settings" }],
   });
   const laterMade = prototypeOf(later, "A");
   assert.ok(laterMade);
-  assert.deepEqual(asAt(laterMade, now.history[0]).moments, moments);
+  assert.deepEqual(asAt(laterMade, first).moments, moments);
 });
 
 test("the prototype tool's states action hands the moments to the factory", async () => {
@@ -169,18 +176,12 @@ test("a version keeps the screens left out, and going back brings them back", ()
     screens: ["Welcome", "Settings", "Chat"],
     leftOut: [{ screen: "Chat", why: "the same button" }],
   });
-  const saved = withVersion(set, "A", {
-    kind: "made",
-    commit: "abcdef1",
-    what: "Dark mode",
-  });
-  const now = prototypeOf(saved, "A");
-  assert.ok(now?.history?.[0]);
-  assert.deepEqual(now.history[0].leftOut, now.leftOut);
+  const { saved, now, first } = savedAs(set);
+  assert.deepEqual(first.leftOut, now.leftOut);
   const later = withMoments(saved, "A", { moments: shown });
   const laterMade = prototypeOf(later, "A");
   assert.ok(laterMade);
-  assert.deepEqual(asAt(laterMade, now.history[0]).leftOut, now.leftOut);
+  assert.deepEqual(asAt(laterMade, first).leftOut, now.leftOut);
 });
 
 test("the prototype tool's check and situation actions go to the factory", async () => {
