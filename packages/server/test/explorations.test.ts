@@ -275,7 +275,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
       idea: "People want a note.",
       persona: "mia",
     });
-    assert.equal((made.body.exploration as { id: string }).id, "X-7");
+    assert.equal((made.body.exploration as { id: string }).id, "X-6");
     assert.equal(
       (await factory.press("", { title: " " })).body.error,
       "Say what to explore.",

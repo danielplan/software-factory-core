@@ -53,16 +53,14 @@ const said = async (factory: Factory) =>
 const experts = (messages: Said[]) =>
   messages.filter((one) => one.from === "expert");
 // Doodle changes the prototype itself; `bigger` when it is a new screen,
-// layout or step. The turn is over once the factory has checked it. Doodle
-// writes the plan card in it too, so no turn of its own follows (decision 0091).
+// layout or step. The turn is over once the factory has checked it.
 const changeTurn = (bigger: boolean) => ({
   calls: [
     [
       "prototype",
-      { action: "start", prototype: "A", change: "A week", bigger },
-    ],
-    ["plan", { area: "uiux", lines: [{ text: "A week view", decided: true }] }],
-  ] as [string, Record<string, unknown>][],
+      { action: "start", prototype: "A", change: "Slots as a week", bigger },
+    ] as [string, Record<string, unknown>],
+  ],
   reply: "Made the week view.",
 });
 

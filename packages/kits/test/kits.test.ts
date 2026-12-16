@@ -268,7 +268,7 @@ test("the example company's factory, with the core's kits", () => {
     ["orders", "shop"],
   );
   const orders = factory.parts.find((part) => part.id === "orders");
-  assert.deepEqual(orders?.run, ["node", "pretend-orders.mjs"]);
+  assert.deepEqual(orders?.run, ["npm", "run", "start:dev"]);
 });
 
 test("each kit's rules are there", () => {

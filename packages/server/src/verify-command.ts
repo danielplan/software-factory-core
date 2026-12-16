@@ -10,7 +10,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 
 import {
   findFactory,
@@ -182,17 +182,8 @@ function checkEach(
     return 1;
   }
   const paths = files.map((file) => resolve(from, file));
-  // The folder the factory's folder is in: where `alsoChecks` start from.
-  const project = dirname(root);
   const failed = findProducts(root)
-    .products.filter(
-      (p) =>
-        files.length === 0 ||
-        holdsAny(
-          [p.folder, ...(p.alsoChecks ?? []).map((f) => resolve(project, f))],
-          paths,
-        ),
-    )
+    .products.filter((p) => files.length === 0 || holdsAny(p.folder, paths))
     .flatMap((product) => {
       const command = commandOf(product);
       if (!command) return [];
@@ -209,11 +200,9 @@ function checkEach(
   return 1;
 }
 
-function holdsAny(folders: string[], paths: string[]): boolean {
-  return paths.some((path) =>
-    folders.some(
-      (folder) => path === folder || path.startsWith(`${folder}${sep}`),
-    ),
+function holdsAny(folder: string, paths: string[]): boolean {
+  return paths.some(
+    (path) => path === folder || path.startsWith(`${folder}${sep}`),
   );
 }
 
