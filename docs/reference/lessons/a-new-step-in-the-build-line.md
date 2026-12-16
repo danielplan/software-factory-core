@@ -9,8 +9,10 @@
   its name and one sentence in `factory.stage.names` and `factory.stage.does` in
   English, Italian and German, and its id in `CORE_STEPS`
   (`step-names.ts`); the two tests that list the default line
-  (`flow-view.test.ts`, `builder-lines.test.ts`); a skill when it is an agent
-  step; and a docs page. A step's icon must be one of `FLOW_ICONS` in the core:
+  (`flow-view.test.ts`, `builder-lines.test.ts`) and the step list a built
+  card's run keeps (`builder.test.ts`); a skill when it is an agent step,
+  which adds two folders to the count `upgrade.test.ts` expects (each skill
+  is refreshed in `.claude` and in `.agents`); and a docs page. A step's icon must be one of `FLOW_ICONS` in the core:
   a new icon changes the core's published step schema, so reuse one.
 - **`build-line.ts` sits at the 300-line lint limit.** A new step's work goes
   to a file of its own (`builder/main-check.ts`), and the line only routes to

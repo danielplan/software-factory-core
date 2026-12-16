@@ -166,3 +166,7 @@ Checked once more on the branch with main merged in, by a checker that did not b
   ![the step's panel, after main was merged in](factory/runs/issue-464-check-step-panel.png)
   Console: only the two hydration errors on Sprocket's closed bar (a button in a button), code this branch does not touch.
 - Promises 2, 3 and 4 (skip, stop with a note, go on to Implement): the step's tests, with the three left-behind tests the owner named (`builder.test.ts`, `upgrade.test.ts`), pass again (37 of 37, six test files). Not proven by this check on a screen (no builder in the demo, no mock can replace the step's own code). **The owner wrote on the card that they tried all three with the real builder in the demo project (skip, match naming #59 after about 10 seconds with nothing built, look-alike goes on to Implement) and saw them work**; that is the owner's own try, not this check's proof, so those three stay "Not proven" here and the card waits in Review as a limited check.
+
+## Learnings (after the owner's change)
+
+Added to `docs/reference/lessons/a-new-step-in-the-build-line.md`: a new step also changes the step list in `builder.test.ts`, and a new skill adds two folders to the count in `upgrade.test.ts`.
