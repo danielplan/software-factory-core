@@ -231,14 +231,12 @@ test("use-factory's second pages: writing the card, order, adding, and the board
 });
 
 test("use-factory's pages stay within the size limit and are linked from the skill", () => {
-  const folder = join(skillsFolder, "use-factory");
   const skill = words("use-factory", "SKILL.md");
   for (const page of ["writing-the-card.md", "on-the-board.md"]) {
     assert.ok(skill.includes(`(${page})`), `links ${page}`);
     assert.ok(words("use-factory", page).split(" ").length <= 1200, page);
   }
   assert.ok(skill.split(" ").length <= 1200);
-  assert.ok(readFileSync(join(folder, "SKILL.md"), "utf8").length > 0);
 });
 
 test("no skill, guide or page of the core calls the old skill by its old name", () => {

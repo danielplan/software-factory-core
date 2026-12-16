@@ -50,3 +50,9 @@ They are for the feature check.
 
 - `packages/core/test/no-company.test.ts` finds words in files this card did not touch
   (`factory/scratch/dist-554/…`, `factory/runs/issue-580-…`, `-606-`, `-661-`, `docs/reference/lessons/checking-the-core.md`).
+
+## Refactor
+
+Reviewed the diff against the card: the skill's three pages (no rule twice; the "you decide" rule and the hand-off steps merged into one place), the upgrade path (`install-skills.ts` removes the old folder, `renamed-skills.ts` renames the name in `AGENTS.md`, one entry), the docs and the tests.
+One change: the size test had an assertion that only checked the file is not empty; removed.
+Nothing else worth changing: no new code beyond one list entry, no library question, every file within the limits.
