@@ -6,7 +6,11 @@
 
 import { join } from "node:path";
 
-import type { KobbleStore } from "@software-factory/core";
+import {
+  addToGitignore,
+  IGNORED_LOOKS,
+  type KobbleStore,
+} from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import {
@@ -59,6 +63,8 @@ export class StatesHeld {
     const moments = made?.moments ?? [];
     const url = mode.runOf(exploration, key).url;
     if (!made || moments.length === 0 || !url) return null;
+    // The pictures are this computer's, not the repository's.
+    addToGitignore(root, IGNORED_LOOKS);
     return await checkStates({
       url,
       size: SIZES[made.screen ?? "desktop"],

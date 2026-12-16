@@ -53,6 +53,57 @@ All the plan's steps are built:
 5. decision 0101, docs (`prototype-moments.md`, `prototype-states.md`,
    `prototypes.md`) and a lesson.
 
+## Change asked on 16 Dec (the owner tried the real Doodle)
+
+The frame worked; Doodle did not do its part (2 of 6 states, "ready" without
+opening every screen, a state opening another moment on a second visit, a menu
+closed where it should be open, a reset command run by hand). The owner: do not
+only reword the guide, let the factory hold it. Built:
+
+1. **The factory opens every state** (`state-check.ts`): each address in a
+   fresh browser (Playwright, `playwrightPhotograph`), one picture of each, the
+   first again after the others. It names a state that does not open, two that
+   look the same, and a first that opens another way the second time (the
+   saved-look case). No browser: nothing refused.
+2. **"Ready" waits for it** (`states-held.ts`, `finishing.ts`, `made.ts`): at
+   the end of Doodle's turn the check runs before `ready` is told. A failure
+   goes back to Doodle as its next turn (`talks.ts` `answer` loops, twice at
+   most); then the prototype says on its card what is not right and `failed` is
+   told. A turn the team stopped sends nobody back. A prototype sent back whose
+   code did not change is looked at again all the same (`recheck`).
+3. **Doodle's tool**: `check` (the same look, with the picture files to read),
+   `situation` (switch a data set through `switchSituation`, shared with the
+   frame's switch), and on `states`: `screens` and `leftOut`. Each plan screen
+   has a moment (`screen`) or a reason; `withMoments` refuses naming the ones
+   missing, and asks for `screens` when the plan has UI/UX lines. The reasons
+   show under the State row (`LeftOut`, English, Italian, German).
+4. Guides say it: `exploration-states.md` (the address sets everything its
+   name promises, screens, `check`, `situation`), `exploration-world.md`,
+   `exploration-prototype.md`. Decision 0101 and `prototype-moments.md` follow.
+5. The Board gallery's prototype gets moments with long names and left-out
+   screens with long reasons (the hard case of the new line).
+
+Seen with a real browser: `checkStates` on a small local app (four states, one
+whose way in is not read): 15 seconds, it named "Look menu open" as the same as
+"First screen, light" and took a picture of each. Tests: `state-check`,
+`prototype-states-ready`, `doodle-sent-back`, `prototype-moments`,
+`exploration-states-guide`.
+
+Not proven here (this step has no live Doodle; the feature check has the real
+one): that Doodle lists 6 states for X-21's idea, uses `check`, reads the
+pictures, and fixes what it is sent back for. The same for a feature that is not
+an example of the guide.
+
+Noticed: `explorations.test.ts` "people agree, choose, add pictures and remove
+their own" expects the new exploration to be X-6, but the demo already has X-6
+(Board gallery): it fails on main since the revert of #667.
+
+Later (not this card):
+
+- A data switch between two openings of a state is not part of the check (the
+  switch restarts the demo); the first state opened again after the others is.
+- A prototype with no states at all is not refused, whatever its plan says.
+
 ## Seen
 
 A seeded Acme board (X-1, prototype A with six moments like X-21's table):
@@ -83,6 +134,7 @@ situation key (`situation`) instead of the frame cutting it out of the entry's
 `data:` key. Behaviour is the same; the row's tests, type check and lint pass.
 
 Later (not this card):
+
 - `situations.reads` and the server's note of a world read are no longer used
   by the frame to offer anything; they can go in their own change.
 - The address rule (`/^[/#?][^\s]*$/`) is written in `prototype-fields.ts`
