@@ -199,6 +199,7 @@ test("a pause carries its reason and time; an old pause without a reason carries
     "github-slow",
     "github-limit",
     "claude-unreachable",
+    "disk-full",
   ] as const) {
     const sign = signFor(pausedComment("Paused.", until, reason));
     assert.equal(sign?.state, "paused");

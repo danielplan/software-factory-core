@@ -38,6 +38,7 @@ import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { nothingToCheck, provenOr } from "./check-ends.ts";
 import { type Note, readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
+import { diskFullPause } from "./disk-pause.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
@@ -71,6 +72,9 @@ export type LineTools = {
   onSession?: (n: number, of: number) => void;
   // Whether a person works on the card by hand (said on the card).
   byHand: () => Promise<boolean>;
+  // The free bytes when the disk has too little room for a copy and its
+  // packages, after tidying (the job then waits); null: there is room.
+  room?: () => Promise<number | null>;
   // Whether the team chose to merge on green (merge-on-green.ts), read
   // when the pull request is open; none: it waits for review.
   mergeOnGreen?: () => boolean;
@@ -216,12 +220,25 @@ export class BuildLine {
 
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
+    await this.waitForRoom();
     if (this.tools.card.stage === "doing") return passed();
     const { call } = this;
     const ends = await beforeTaking({ ...this.tools, call });
     if (ends) return ends;
     const left = await startCard({ ...this.tools, call });
     return left ? { kind: "left", why: left } : passed();
+  }
+
+  // The card waits (in To do, when it is not taken yet) while the disk has
+  // too little room for its copy and packages.
+  private async waitForRoom(): Promise<void> {
+    const free = await this.tools.room?.();
+    if (free === null || free === undefined) return;
+    throw diskFullPause(
+      free,
+      this.tools.now?.() ?? new Date(),
+      this.tools.card.thread,
+    );
   }
 
   // The newest main merged in; files that clash go to the fixer. The

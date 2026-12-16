@@ -50,6 +50,8 @@ const WORDS: Record<PauseReason, string> = {
     "GitHub's hourly limit is used up. The card carries on by itself when it resets.",
   "claude-unreachable":
     "Claude could not be reached. The card carries on by itself in a moment.",
+  "disk-full":
+    "There is not enough room on the disk. The card carries on by itself once there is room.",
 };
 const OTHER_COMPUTER = "the-other-computer";
 const store = new KobbleStore(factory);
