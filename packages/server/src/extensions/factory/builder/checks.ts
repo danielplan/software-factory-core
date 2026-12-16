@@ -7,14 +7,14 @@
 // failed runs again (the product's recheck command, else its verify), with
 // the products the fix touched since: a fix never starts the whole suite over.
 
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
-import { counts, touches } from "./touches.ts";
+import { touches } from "./touches.ts";
 import {
   extensionsReport,
   knowledgeReport,
@@ -36,8 +36,6 @@ import type { Cards } from "../../../cards/cards.ts";
 export type Check = {
   name: string;
   folder: string;
-  // The other folders whose change it also checks (`alsoChecks`).
-  also?: string[];
   command: string;
   // Runs only what failed last time; the command when the product has none.
   recheck?: string;
@@ -180,14 +178,11 @@ export function checksFor(
   if ("problem" in loaded) return [];
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
-    return counts(copy, product, changed) && command
+    return touches(copy, product.folder, changed) && command
       ? [
           {
             name: product.name,
             folder: product.folder,
-            ...(product.alsoChecks?.length
-              ? { also: product.alsoChecks.map((f) => resolve(copy, f)) }
-              : {}),
             command,
             env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
@@ -216,11 +211,7 @@ export function checksAgain(
           ? { ...check, command: check.recheck, full: check.command }
           : check,
       ];
-    return [check.folder, ...(check.also ?? [])].some((folder) =>
-      touches(copy, folder, since),
-    )
-      ? [check]
-      : [];
+    return touches(copy, check.folder, since) ? [check] : [];
   });
 }
 

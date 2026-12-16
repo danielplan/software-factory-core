@@ -68,15 +68,6 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
               change: "Write Full on the full slots.",
             },
           ],
-          // Doodle writes the card in the turn, so no turn of its own brings
-          // it up to date (decision 0091).
-          [
-            "plan",
-            {
-              area: "uiux",
-              lines: [{ text: "Full slots say Full", decided: true }],
-            },
-          ],
         ],
         reply: "Wrote full on the full slots.",
       },

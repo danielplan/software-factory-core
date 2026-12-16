@@ -80,7 +80,7 @@ export function SidebarLink({
   );
   const inside = (
     <>
-      <Tile color={color}>{icon}</Tile>
+      <Tile color={current ? OPEN_PAGE_ICON : color}>{icon}</Tile>
       {label}
       {children}
     </>
@@ -137,6 +137,10 @@ export function ProductState({
 }
 
 // A page's icon on a soft tint of its colour.
+// The open page has the look's strong colour behind it, so its icon takes the
+// page's text colour, never its own, which a strong colour can hide.
+export const OPEN_PAGE_ICON = "var(--sidebar-active-foreground)";
+
 export function Tile({
   color,
   children,

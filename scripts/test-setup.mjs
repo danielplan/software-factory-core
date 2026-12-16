@@ -40,16 +40,6 @@ after(() => {
   rmSync(mainChecks, { recursive: true, force: true });
 });
 
-// The one-at-a-time turn for checks (builder/checks-turn.ts) is a file of
-// this run's own too: when the factory runs these tests as a card's check it
-// holds the computer's turn, and a test that runs checks would wait for it
-// until its time limit.
-const turnFolder = mkdtempSync(join(tmpdir(), "kobble-checks-turn-test-"));
-process.env.KOBBLE_CHECKS_TURN = join(turnFolder, "turn");
-after(() => {
-  rmSync(turnFolder, { recursive: true, force: true });
-});
-
 // Kobble's home folder (its list of projects, what is set once for every
 // project) is a folder of this run's own too: a test never reads or changes
 // the computer's.

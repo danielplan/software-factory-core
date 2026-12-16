@@ -7,7 +7,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/606
 1. `kobble/browser.ts`: `usableBrowser` runs before the MCP server starts.
    Google Chrome on the computer (`chromeInstalled`): nothing changes.
    Otherwise Playwright's Chromium is installed once per process
-   (`npx @playwright/mcp@0.0.85 install-browser chromium`, no administrator rights) and
+   (`npx @playwright/mcp@0.0.85 install-browser chromium`, no admin rights) and
    the server starts with `--browser chromium`. A failed install is a
    `TestProblem` in plain words with the command to run by hand.
 2. `builder/copy-products.ts`: `browserMissing(turn, needed)` answers
