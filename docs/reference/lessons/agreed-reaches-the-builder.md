@@ -52,5 +52,13 @@
   body shrinks what is drawn but not the picture: a drawing wider than the
   board's 480 is put in a box of the scaled size by one script the document
   lets run, by its nonce (`PICTURE_FIT`). Keep: measure a picture's size from
-  the file, not from the screen
+  the file, not from the screen: a 100 px drawing's picture is 124 high, as the
+  frame has 12 px of padding all round
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).
+- **A file given from a folder is checked by where it really is.** The card
+  view's picture route gives a file only when its real path (past any link) is
+  inside the factory's folder. Test the relative path for the parent folder
+  itself (`..` or `../`), not for a start of `..`: that refuses a file named
+  `..shot.png` that is inside. Keep: one test with a link out of the folder,
+  one with a name that begins with two dots
   ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).

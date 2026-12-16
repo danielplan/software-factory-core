@@ -65,7 +65,7 @@ Five small fixes: a card on a board with no events follows the builder to Buildi
 
 ### How to try it
 
-Open the demo project's Factory page (`http://127.0.0.1:20298/build`). Make a one-line card with the command in `product.json` (`realAi.how`), move it to Ready and switch Bolt on: the card leaves To do, shows each step in its chip and ends in Review, with no press. For the card view, put a card with `![x](factory/kobble/explorations/X-6/pictures/<file>.png)` lines and a ```` ```mermaid ```` block in its text (press "Read it again" once after making a card with the command) and open it. Sprocket's bar is at the bottom of every page.
+Open the demo project's Factory page (`http://127.0.0.1:20298/build`). Make a one-line card with the command in `product.json` (`realAi.how`), move it to Ready and switch Bolt on: the card leaves To do, shows each step in its chip and ends in Review, with no press. For the card view, put a card with `![x](factory/kobble/explorations/X-6/pictures/<file>.png)` lines and a ` ```mermaid ` block in its text (press "Read it again" once after making a card with the command) and open it. Sprocket's bar is at the bottom of every page.
 
 ### Proof
 
@@ -121,3 +121,7 @@ It works as intended: all 5 promises proven.
 ### Fixed while checking
 
 Nothing.
+
+## Knowledge base
+
+Recorded: the features' pages (live steps, agreed-reaches-builder, environment, Sprocket's window), the dashboard's blueprint and three lessons pages in the build; in this step, two lines in the lesson page for what the agreed work brings to the builder (the picture's real size, and a file given from a folder is checked by its real place, with the `..shot.png` case the refactor found). Nothing for the design guide: the card view's picture and diagram use the existing look.
