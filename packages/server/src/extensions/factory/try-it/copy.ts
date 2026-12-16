@@ -29,7 +29,10 @@ export const tryFolder = (project: string, number: number) =>
 // computer's branch when the host has none).
 async function versionOf(project: string, number: number): Promise<string> {
   const branch = branchOf(number);
-  await run(GIT, ["-C", project, "fetch", "origin", branch]).catch(() => "");
+  // Git never asks for a password here: a host it cannot reach is no host.
+  await run(GIT, ["-C", project, "fetch", "origin", branch], {
+    env: { GIT_TERMINAL_PROMPT: "0" },
+  }).catch(() => "");
   for (const ref of [`refs/remotes/origin/${branch}`, `refs/heads/${branch}`]) {
     const found = await run(GIT, [
       "-C",
