@@ -280,6 +280,39 @@ test("a turn of only a question keeps no words, and words after a refused questi
   assert.equal(talk.messages.at(-1)?.text, "Which do you prefer?");
 });
 
+test("a question that says what it asks (its words come with the step) is handled the same", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Hello", undefined, RIGHTS);
+  held.write("It reads the board again.");
+  held.report("Using ask (setup): Which do you prefer?");
+  held.write("It reads the board again.\n\nQuestion's shown above.");
+  assert.equal(
+    talk.writing,
+    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
+  );
+  held.end({ ok: true, text: "Question's shown above." });
+  await turn;
+  assert.equal(
+    talk.messages.at(-1)?.text,
+    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
+  );
+  // Refused: not shown as asked, and the words that follow stay.
+  const refused = talk.answer("Again", undefined, RIGHTS);
+  held.report("Using ask (setup): Which do you prefer?");
+  held.report("A tool failed: “the ways” is still waiting");
+  held.write("Which do you prefer?");
+  assert.equal(talk.writing, "Which do you prefer?");
+  held.end({ ok: true, text: "Which do you prefer?" });
+  await refused;
+  assert.equal(talk.messages.at(-1)?.text, "Which do you prefer?");
+});
+
 test("without kept steps, the answer is Claude Code's result as before", async () => {
   const held = reporting();
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });

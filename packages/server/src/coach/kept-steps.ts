@@ -84,6 +84,11 @@ function withAbout(step: string, line: string): string {
   return about ? `${step} | ${about}` : step;
 }
 
+// The question box's step, with the question when the line said it.
+function isAsk(step: string): boolean {
+  return step === "ask" || step.startsWith("ask | ");
+}
+
 function mark(step: string): string {
   return `<!-- step: ${step} -->`;
 }
@@ -123,7 +128,7 @@ export class KeptSteps {
     this.seen = this.live;
     if (!words && this.said.endsWith(mark(step))) return null;
     this.said = joined(this.said, words, mark(step));
-    if (step === "ask") this.asked = true;
+    if (isAsk(step)) this.asked = true;
     return this.said;
   }
 
@@ -132,7 +137,9 @@ export class KeptSteps {
   // was a quick question the box refused, it is not kept at all (the team
   // sees no "Asked you a quick question" for one that never reached them).
   private failed(): string | null {
-    const refused = /(?:\n\n)?<!-- step: ask -->$/.exec(this.said);
+    const refused = /(?:\n\n)?<!-- step: ask(?: \| (?:(?!-->).)*?)? -->$/.exec(
+      this.said,
+    );
     if (refused) {
       this.said = this.said.slice(0, refused.index);
       this.asked = false;

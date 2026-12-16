@@ -24,6 +24,8 @@ test("the question box's step is not shown, the other steps and the words are", 
 
 test("a message of only a question has nothing to draw around it", () => {
   assert.deepEqual(piecesOf("<!-- step: ask -->"), []);
+  // The step also says what was asked when the tool's line did.
+  assert.deepEqual(piecesOf("<!-- step: ask | Who is it for? -->"), []);
   // Old conversations kept the question's words under the mark.
   assert.deepEqual(piecesOf("<!-- step: ask -->\n\nWho is it for?"), [
     { words: "Who is it for?" },
