@@ -81,8 +81,15 @@ export class Jobs {
     card: BoardCard,
     onActivity: (line: string) => void,
     place = 1,
-    onPause: (pause: Pause) => void = () => undefined,
+    on: {
+      // Claude's usage limit stopped the job.
+      onPause?: (pause: Pause) => void;
+      // The job goes on to its next step: the card may have moved, and
+      // its step is another.
+      onStep?: () => void;
+    } = {},
   ): Promise<{ pause: Pause | null }> {
+    const { onPause = () => undefined, onStep = () => undefined } = on;
     const at: Place = {
       chat: () => this.options.copies.chat(place),
       build: () => this.options.copies.build(place),
@@ -91,7 +98,7 @@ export class Jobs {
     this.holds.begin(card.number);
     this.status.begin(card.number);
     try {
-      if (await this.build(card, at, onActivity))
+      if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
     } catch (error) {
       if (error instanceof Held) {
@@ -143,6 +150,7 @@ export class Jobs {
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
+    onStep: () => void,
   ): Promise<boolean> {
     // The run before stopped only at opening the pull request, because
     // GitHub did not answer: nothing but that is done now.
@@ -176,7 +184,7 @@ export class Jobs {
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
-      const walked = await this.walk(card, line, record, earlier);
+      const walked = await this.walk(card, line, record, earlier, onStep);
       if (walked === null) return false;
       record?.finish();
       if (walked.kind === "done" || walked.kind === "left")
@@ -201,6 +209,7 @@ export class Jobs {
     line: BuildLine,
     record: BuildRun | null,
     earlier: Awaited<ReturnType<typeof earlierRun>>,
+    onStep: () => void,
   ): Promise<Walked | null> {
     try {
       const flow = this.flow(card);
@@ -210,6 +219,7 @@ export class Jobs {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
           this.status.step(card.number, step.name);
+          onStep();
           record?.begin(step.id);
           const outcome = await line.run(step, input);
           record?.end(...recordedOf(outcome));

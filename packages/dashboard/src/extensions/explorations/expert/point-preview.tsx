@@ -1,8 +1,8 @@
 // A small preview of what the Expert would change, when the change is
-// visual: a diagram, drawn with the board's own renderer (board/diagram.ts),
+// visual: a diagram, drawn with the board's own renderer (lib/diagram.ts),
 // small and whole.
 
-import { useDiagram } from "../board/diagram";
+import { useDiagram } from "@/lib/diagram";
 import type { Point } from "./expert-face";
 
 export function Preview({
@@ -16,7 +16,7 @@ export function Preview({
         role="img"
         aria-label={preview.title}
         className="max-h-32 overflow-hidden [&_svg]:mx-auto [&_svg]:block [&_svg]:max-h-32 [&_svg]:w-auto [&_svg]:max-w-full"
-        // Mermaid's strict mode cleans the picture (board/diagram.ts).
+        // Mermaid's strict mode cleans the picture (lib/diagram.ts).
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <figcaption className="text-[11px] text-muted-foreground">

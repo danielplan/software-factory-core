@@ -100,3 +100,10 @@
   before `stage()` (its `pageFiles` argument), not after it
   ([card 561](../../../factory/runs/issue-561-update-page-and-server.md),
   [decision 0087](../../decisions/0087-the-factory-serves-the-page-it-started-with.md)).
+- **The demo project has the factory's skills, and a card built there can reach
+  Review.** `scripts/make-environment.ts` installs them before the first
+  commit; a real builder took a one-line card from To do to Review in a few
+  minutes ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).
+  A card made with `card new` is not on the page until "Read it again" (it
+  has no event); the builder's own moves are. The browser keeps the window
+  size an earlier command set, so resize it before a screenshot.

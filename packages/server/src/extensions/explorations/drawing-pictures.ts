@@ -20,6 +20,8 @@ import {
   HTML_DRAWING_WIDTH,
   type KobbleStore,
   KOBBLE_FOLDER,
+  PICTURE_FIT,
+  pictureDocument,
   type Thing,
 } from "@software-factory/core";
 
@@ -58,8 +60,10 @@ export function pictureWhere(exploration: string, file: string): string {
 // that, but a hand-off never waits for ever.
 const DRAW_MS = 60_000;
 
-// As wide as the board draws a drawing, then as tall as it is.
-const SIZE = `${String(HTML_DRAWING_WIDTH)},800`;
+// As wide as the board draws a drawing, and as short as the browser lets a
+// window be: the whole page is taken, so the picture is as tall as the
+// drawing is, not as the window.
+const SIZE = `${String(HTML_DRAWING_WIDTH)},1`;
 
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.
@@ -78,15 +82,19 @@ async function drawn(
   drawing: HtmlDrawing,
 ): Promise<string> {
   // The board's own document for the drawing, not clickable, and its hash
-  // follows all of it: the drawing's tokens too.
-  const document = frameDocument(drawing.html, drawing.tokens, false);
-  const hash = createHash("sha1").update(document).digest("hex").slice(0, 8);
+  // follows all of it: the drawing's tokens too, and how it is fitted (a
+  // picture kept before that was changed is drawn again).
+  const hash = createHash("sha1")
+    .update(frameDocument(drawing.html, drawing.tokens, false))
+    .update(`${SIZE}${PICTURE_FIT}`)
+    .digest("hex")
+    .slice(0, 8);
   const name = `${thing.id}-${hash}.png`;
   if (on.store.ownFile(on.exploration, "pictures", name)) return name;
   const folder = mkdtempSync(join(tmpdir(), "drawing-"));
   try {
     const file = join(folder, "drawing.html");
-    writeFileSync(file, document);
+    writeFileSync(file, pictureDocument(drawing.html, drawing.tokens));
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([

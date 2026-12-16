@@ -1,4 +1,4 @@
-// A diagram on the board, drawn from Mermaid (diagram.ts), always whole: at
+// A diagram on the board, drawn from Mermaid (lib/diagram.ts), always whole: at
 // its natural size when it fits, so its words read at the board's own size,
 // the card growing with it up to a most; a bigger one shrunk to fit, its
 // words never below 9 pixels (diagram-size.ts). A click on the picture, or
@@ -8,7 +8,7 @@ import type { NodeProps } from "@xyflow/react";
 import { Maximize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useDiagram } from "./diagram";
+import { useDiagram } from "@/lib/diagram";
 import { naturalSize, type Size, shownOnCard } from "./diagram-size";
 import { DiagramView } from "./diagram-view";
 import { Frame } from "./frame";
@@ -76,7 +76,7 @@ function OnCard({ title, svg, natural }: Drawn) {
         <span
           className="block [&_svg]:block [&_svg]:h-full [&_svg]:w-full [&_svg]:max-w-none"
           style={{ width: shown?.width, height: shown?.height }}
-          // Mermaid's strict mode cleans the picture (diagram.ts).
+          // Mermaid's strict mode cleans the picture (lib/diagram.ts).
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </button>

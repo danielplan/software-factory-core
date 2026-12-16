@@ -4,6 +4,8 @@ import { test } from "node:test";
 import {
   frameDocument,
   HTML_DRAWING_WIDTH,
+  PICTURE_FIT,
+  pictureDocument,
 } from "../src/kobble/drawing-document.ts";
 
 // The document a drawing in HTML or SVG is shown in: the board's frame and the
@@ -81,4 +83,17 @@ test("a drawing's own tokens show in its document, over the board's own", () => 
 
 test("a drawing is as wide as the board draws it", () => {
   assert.equal(HTML_DRAWING_WIDTH, 480);
+});
+
+test("the picture's document fits a wide drawing with one script, and lets no other run", () => {
+  const html = '<div>Wide</div><script>alert(1)</script>';
+  const doc = pictureDocument(html);
+  const nonce = /script-src 'nonce-([0-9a-f-]+)'/.exec(doc)?.[1] ?? "";
+  assert.ok(nonce);
+  assert.ok(doc.includes(`<script nonce="${nonce}">${PICTURE_FIT}</script>`));
+  // The drawing's own script has no nonce, so the policy keeps it from running.
+  assert.ok(doc.includes("<script>alert(1)</script>"));
+  assert.equal(doc.split(nonce).length - 1, 2);
+  // The board's frame runs nothing and loads nothing.
+  assert.doesNotMatch(frameDocument(html), /script-src|PICTURE_FIT|nonce/);
 });

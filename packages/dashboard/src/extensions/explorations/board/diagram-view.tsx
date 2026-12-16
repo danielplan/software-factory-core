@@ -71,7 +71,7 @@ export function DiagramView({
               width: natural.width * zoom,
               height: natural.height * zoom,
             }}
-            // Mermaid's strict mode cleans the picture (diagram.ts).
+            // Mermaid's strict mode cleans the picture (lib/diagram.ts).
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </div>

@@ -50,11 +50,13 @@ src/components/layout/  the frame every page sits in, setup's too
                         (shell.tsx), the sidebar, the page's head,
                         Sprocket's bar, a problem's box
 src/components/         pieces several areas share: the kobolds' faces,
-                        Markdown, a block on Home, a settings card, the
-                        voice's screens (voice/) …
+                        Markdown (a card's text also shows its pictures and
+                        Mermaid diagrams), a block on Home, a settings card,
+                        the voice's screens (voice/) …
 src/hooks/              general hooks (the voice's in hooks/voice/)
 src/lib/                general logic without screens (the voice's calls,
-                        speech and hearing in lib/voice/); what an
+                        speech and hearing in lib/voice/; the Mermaid
+                        drawing, lib/diagram.ts); what an
                         extension brings to the page (page-module.ts)
 src/i18n/               the words, in three languages, through i18next
                         (locales/<language>/<area>.json)
