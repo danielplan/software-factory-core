@@ -1,6 +1,7 @@
 {
   "didNotWork": "Das hat nicht geklappt",
   "reading": "Lese das Board…",
+  "refreshFailed": "Das Board ließ sich gerade nicht lesen. Hier ist das letzte.",
   "columns": {
     "todo": "Zu erledigen",
     "building": "Im Bau",

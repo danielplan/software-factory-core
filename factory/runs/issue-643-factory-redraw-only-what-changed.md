@@ -1,0 +1,44 @@
+# Card #643: Factory page: redraw only what changed
+
+Card: https://github.com/danielplan/software-factory-core/issues/643
+
+No prototype (exploration X-37, `prototype=none`).
+
+## Plan and checks
+
+Today the board's read has the stamp of the factory's last read in its address
+(`/api/kobble/factory?read=N`), so each refresh is a new query with no answer yet:
+`useRead` returns `null` and the whole board is removed, then drawn again. A failed
+refresh shows the problem and no board.
+
+1. `api/query.ts` `useRead(path, schema, { keep: true })`: `placeholderData:
+   keepPreviousData` (as `features/updates/whats-new.tsx`) so the last answer stays
+   while the next comes in. On a failed read the last good answer (the cache's newest
+   answer at the same address without its query string) stays and `Read.stale` is true
+   (no `problem`). Next good read: `stale` false again.
+2. Structural sharing across addresses: for a `keep` read the new answer is shared with
+   the last good one (`replaceEqualDeep`), so an unchanged card, column or part keeps its
+   identity. (TanStack shares only within one key; the address changes here.)
+3. `readAgain(label?)`: a label (the event's `what`) invalidates only the reads it names
+   (`api/read-labels.ts`: label to address prefixes); no label, or one the table does not
+   know, re-reads all (as today).
+4. `live.ts`: the `kobble-changed` event passes its label.
+5. Factory page: `useFactoryView` reads with `keep`; a quiet note when `stale`
+   (`factory.refreshFailed`, en/it/de). `Card` and `Column` are `memo`; `without()` keeps
+   the identity of columns that lost no card.
+
+Checks (unit, node:test, no DOM exists in the tests): previous answer kept while the next
+address loads; failed read keeps the last good one and says so, clears on the next good
+read; unchanged parts of a new answer keep identity (what `memo` relies on); a labelled
+event invalidates only its reads, no label all, unknown label all. The `memo` on `Card` and
+`Column` cannot be rendered in a test here (no DOM): looked at in the browser. Board
+gallery looked at.
+
+## Reach
+
+- `useRead` has other users (every page's reads): only reads that pass `keep` change.
+- `readAgain` callers: `live.ts` (stream's open: no label, all), `sending.ts` (no label).
+- Board cards and columns: `Card`, `Column` (also used by nothing else).
+- The Board gallery (exploration X-6 of the demo) looked at on main and in the copy.
+- Words in en/it/de `factory.json`.
+- Docs: Factory feature page, dashboard `BLUEPRINT.md`.

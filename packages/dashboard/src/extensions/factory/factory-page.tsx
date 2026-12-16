@@ -39,7 +39,7 @@ export function FactoryPage({
   open: tab,
 }: Readonly<{ state: FactoryState; open: string | null }>) {
   const t = useTranslation().t;
-  const { data, problem } = useFactoryView(state);
+  const { data, problem, stale } = useFactoryView(state);
   const [said, say] = useState<string | null>(null);
   const [open, setOpen] = useOpenCard();
   // Deleted cards leave the board at once; one GitHub refuses comes back.
@@ -76,6 +76,7 @@ export function FactoryPage({
       />
       <HowItBuilds state={state} open={tab === "flow"} />
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
+      <RefreshNote failed={stale === true} />
       <OpenCard value={setOpen}>
         {data && <Board view={without(data, gone)} products={state.products} />}
       </OpenCard>
@@ -96,6 +97,18 @@ export function FactoryPage({
   );
 }
 
+// When the newest read of the board failed and the last one stays: a small
+// quiet note, gone with the next good read.
+function RefreshNote({ failed }: Readonly<{ failed: boolean }>) {
+  const t = useTranslation().t;
+  if (!failed) return null;
+  return (
+    <p role="status" className="text-xs text-faint">
+      {t("factory.refreshFailed")}
+    </p>
+  );
+}
+
 // What the board knows of a card already: the card, its column, what the
 // builder did on it so far, the question it waits on, and whether an agent
 // works on it now.
@@ -112,15 +125,20 @@ function knownOf(view: FactoryView | null | undefined, number: number): Known {
   };
 }
 
-// The board less the cards just deleted.
+// The board less the cards just deleted (a column that lost none stays the
+// same object, so it does not draw again).
 function without(view: FactoryView, gone: number[]): FactoryView {
   if (gone.length === 0) return view;
   return {
     ...view,
-    columns: view.columns.map((column) => ({
-      ...column,
-      cards: column.cards.filter((card) => !gone.includes(card.number)),
-    })),
+    columns: view.columns.map((column) =>
+      column.cards.some((card) => gone.includes(card.number))
+        ? {
+            ...column,
+            cards: column.cards.filter((card) => !gone.includes(card.number)),
+          }
+        : column,
+    ),
   };
 }
 
@@ -186,8 +204,11 @@ function NotConnected() {
 
 // The board as the page shows it, read again each time the factory read
 // its board on GitHub (the state's stream says when), not only when
-// Kobble's files change.
+// Kobble's files change. The address changes with each read, so the last
+// board stays while the next comes in, and when a read fails.
 function useFactoryView(state: FactoryState): Read<FactoryView> {
   const read = state.work?.read ?? "";
-  return useRead(`/api/kobble/factory?read=${read}`, factoryViewSchema);
+  return useRead(`/api/kobble/factory?read=${read}`, factoryViewSchema, {
+    keep: true,
+  });
 }

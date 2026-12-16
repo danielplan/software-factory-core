@@ -40,8 +40,14 @@ promises, folders, extra libraries and what still differs from the kit.
   `src/api/schemas/`, whose inferred type the page uses; each schema is
   bound to the server's own type (`satisfies z.ZodType<…>`), so drift fails
   the type check. The state's stream (`src/api/live.ts`) refreshes the
-  reads when Kobble's files change; a failed read shows as a problem, never
-  as an empty list.
+  reads when Kobble's files change, or only the ones a `kobble-changed`
+  event's label names (`src/api/read-labels.ts`; no label, or one not in
+  the table, reads all); a failed read shows as a problem, never as an
+  empty list. A read whose address changes on each refresh (the Factory
+  board's `?read=`) passes `{ keep: true }`: the last answer stays while the
+  next comes in (`keepPreviousData`) and when it fails (`stale`, for a quiet
+  note), and what did not change keeps its object, so a `memo`ized part
+  does not draw again.
 - **A line that changes often has a query of its own.** What a running
   card's builder is doing (its latest step and last steps) is not in the
   state's query: the stream sends it as an `activity` event, and it is kept
