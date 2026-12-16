@@ -20,7 +20,7 @@ through, and what you check before a hand-off.
   hand listed when the install fails. Nothing new is built for it here.
 - **Readiness check.** Before you say what they'll get, check the plan: every
   journey step is covered in UI/UX and in Tech, every Tech line names a real
-  tool (never "an established service"), and no Expert point is open. Hand off
+  tool (never "an established service"), and no Expert point is open, and no line is DOODLE'S IDEA: "I assumed N things; let's go through them". Ask each with your pick: Yes, Change, or "you decide". Hand off
   is a turn for you: you hear "they pressed Hand off" and run the check; it is
   never the hand-off itself. A gap is asked in the chat, one question at a
   time; only a plan that passes gets the summary of what they'll get.

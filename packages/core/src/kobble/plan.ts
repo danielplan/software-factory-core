@@ -108,6 +108,10 @@ const lineSchema = z.strictObject({
   // see before the hand-off, never decided by the builder.
   shapes: z.boolean().optional(),
   questioned: z.boolean().optional(),
+  // The team said "you decide" about this line: Doodle's own on purpose
+  // (its why is their words). A line that is neither agreed nor handed over
+  // is Doodle's idea, and held for the team before any hand-off.
+  handedOver: z.boolean().optional(),
 });
 
 // A picture on the plan card: a Mermaid diagram (a flow, a sequence, the
@@ -134,6 +138,14 @@ export const planCardSchema = z.strictObject({
 export type Estimate = z.infer<typeof estimateSchema>;
 export type PlanCard = z.infer<typeof planCardSchema>;
 export type PlanLine = z.infer<typeof lineSchema>;
+
+// Doodle's idea: a line the team neither agreed nor handed over with "you
+// decide". Any hand-off waits until there is none.
+export function isDoodlesIdea(
+  line: Pick<PlanLine, "agreed" | "handedOver">,
+): boolean {
+  return !line.agreed && !line.handedOver;
+}
 export type PlanPicture = z.infer<typeof pictureSchema>;
 export type PlanArea = (typeof PLAN_AREAS)[number];
 

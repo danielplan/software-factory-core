@@ -224,7 +224,10 @@ test("Doodle thinks the chosen way through against other data and situations, an
     coach,
     /Bring cases that change the design to the board one at a time/,
   );
-  assert.match(coach, /decide the obvious ones and write them on the plan/);
+  assert.match(
+    coach,
+    /asked with your pick, never written on the plan as your own/,
+  );
   assert.match(coach, /Never fill a hole yourself: find it, ask it/);
   assert.match(coach, /which service or model does each job, local or hosted/);
   assert.match(coach, /look up two or three named tools and ask/);

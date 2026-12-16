@@ -260,7 +260,7 @@ test("the plan: decided or proposed lines with why; the estimate's answer carrie
     await factory.settled("X-3");
     const [lines, estimated, refused, read] = factory.answers[0] ?? [];
     assert.match(lines ?? "", /l-1 \(agreed\): Guests see a page after paying/);
-    assert.match(lines ?? "", /l-2 \(proposed; why: guests like proof\)/);
+    assert.match(lines ?? "", /l-2 \(DOODLE'S IDEA.*why: guests like proof\)/);
     // No estimate yet: the answer carries what to estimate by.
     assert.match(lines ?? "", /limit for one card/);
     assert.match(estimated ?? "", /Estimate: 20-40 minutes/);
