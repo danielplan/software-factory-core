@@ -46,7 +46,10 @@ and the made-up world's tables, so the Shop behind it starts too.
 
 - `makeEnvironment(demo, into)` copies the demo and lays each product's kit
   starter under it; `openEnvironment(project)` makes it a git project with its
-  board on this computer (`packages/server/src/environment/`).
+  board on this computer (`packages/server/src/environment/`). The project
+  `scripts/make-environment.ts` makes for the demo server also has the
+  factory's skills and guides (`installSkills`, before the first commit), so a
+  card built there can follow `board.md` to Review, not to Stuck.
 - `checkEnvironment(demo)` fails when a demo file copies one of the starter's
   (except the theme, blueprint and world), the theme lacks a token of the kit's,
   the records do not hold, a stage of the board has no card, or the prototype

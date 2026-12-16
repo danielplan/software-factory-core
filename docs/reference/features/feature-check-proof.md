@@ -59,6 +59,9 @@ the builder's lines. Each promise Not proven carries two lines the check
 writes, **Look at:** (a few words, the product's own) and **Try it:** (one or
 two steps), read whole with the rest of the block (`promiseOf`: every part
 over however many lines it wraps; a heading directly followed by the same
-heading is one). The card in Review shows a yellow "1 of 10 not seen" chip and
-the list of what, why and how to try it, the card does not merge on green, and
-Merge, Merge all and Sprocket's Merge ask first ([merging](merging.md)).
+heading is one). The card in Review says what to do next
+([the answer](review-answer.md), written by the check under `### Next step`),
+with the list of what, why and how to try it folded under it and "1 of 10 not
+seen" on the opened card; the card does not merge on green, and Merge, Merge
+all and Sprocket's Merge ask first unless the answer is Merge's own
+([merging](merging.md)).

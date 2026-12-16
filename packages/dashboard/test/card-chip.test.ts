@@ -200,6 +200,67 @@ const seen = (count: number, of: number | null) => ({
   count,
   of,
   line: "The Live tab with a real builder at work",
+  answer: null,
+});
+
+const answered = (
+  kind: "ready" | "safe" | "try-first" | "check-again" | "broken",
+  say = "",
+) => ({
+  ...seen(kind === "ready" ? 0 : 1, 8),
+  answer: { kind, say, tryReal: "", tried: false },
+});
+
+test("a card in Review with an answer shows the answer in its own colour, in every language", () => {
+  const looks = [
+    ["ready", "green", "Ready to merge", "Pronta da unire", "Zusammenführbar"],
+    ["safe", "green", "Safe to merge", "Si può unire", "Unbedenklich"],
+    [
+      "try-first",
+      "amber",
+      "Try this first",
+      "Provala prima",
+      "Zuerst ausprobieren",
+    ],
+    [
+      "check-again",
+      "amber",
+      "Check again",
+      "Controlla di nuovo",
+      "Nochmal prüfen",
+    ],
+    ["broken", "red", "Broken", "Non funziona", "Kaputt"],
+  ] as const;
+  for (const [kind, tint, english, italian, german] of looks) {
+    const chip = chipOf(card({ notSeen: answered(kind) }), false, en, NOW);
+    assert.equal(chip?.kind, kind);
+    assert.equal(chip.tint, tint);
+    assert.equal(chip.label, english);
+    assert.ok(!chip.label.includes("·"));
+    const in_ = (language: "it" | "de") =>
+      chipOf(
+        card({ notSeen: answered(kind) }),
+        false,
+        messagesIn(language),
+        NOW,
+      )?.label;
+    assert.equal(in_("it"), italian);
+    assert.equal(in_("de"), german);
+  }
+});
+
+test("the chip's hover is the check's sentence, else what was not seen, else how many were seen", () => {
+  const hover = (notSeen: ReturnType<typeof answered>) =>
+    chipOf(card({ notSeen }), false, en, NOW)?.title;
+  assert.equal(
+    hover(answered("safe", "Look at it after your next hand-off.")),
+    "Look at it after your next hand-off.",
+  );
+  assert.equal(
+    hover(answered("try-first")),
+    "Not seen working: The Live tab with a real builder at work.",
+  );
+  assert.equal(hover(answered("ready")), "All 8 points were seen working.");
 });
 
 test("a card in Review with something not seen shows a yellow mark that says how much", () => {

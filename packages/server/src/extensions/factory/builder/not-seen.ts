@@ -10,13 +10,21 @@ import type { Message } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { OWNER_WAIVED, whatOf } from "./not-proven.ts";
 import {
+  answerOfNote,
   notProvenOf,
   proofOfNote,
   readNote,
   type NotSeenItem,
   type NotSeenSummary,
   type Proof,
+  type ReviewAnswer,
 } from "./protocol.ts";
+import {
+  decideAnswer,
+  mergeAsk,
+  ownerTried,
+  triedAnswer,
+} from "./review-answer.ts";
 
 type Thread = readonly Pick<Message, "body">[];
 
@@ -24,6 +32,8 @@ export type NotSeen = {
   items: NotSeenItem[];
   // How many promises the check listed; null with no proof list.
   of: number | null;
+  // What to do next (review-answer.ts); null for a card with no feature check.
+  answer: ReviewAnswer | null;
 };
 
 // The last review-ready note's own marks: what it says was not proven, and
@@ -41,7 +51,10 @@ const plainItem = (what: string): NotSeenItem => ({
 // What was not seen, as items: the proof's promises not proven (the short
 // words, why, how to try it), and, with a proof, the owner's word when no
 // promise says it; without a proof, the lines the note carries.
-export function notSeenOf(proof: Proof | null, lines: string[]): NotSeen {
+export function notSeenOf(
+  proof: Proof | null,
+  lines: string[],
+): Omit<NotSeen, "answer"> {
   if (proof === null) return { items: lines.map(plainItem), of: null };
   const items = proof.promises
     .filter((one) => one.verdict === "not-proven")
@@ -59,15 +72,30 @@ export function notSeenOf(proof: Proof | null, lines: string[]): NotSeen {
 
 export function notSeenIn(thread: Thread): NotSeen {
   const found = lastReviewReady(thread);
-  if (!found) return { items: [], of: null };
-  return notSeenOf(proofOfNote(found.body), notProvenOf(found.body));
+  if (!found) return { items: [], of: null, answer: null };
+  const proof = proofOfNote(found.body);
+  const seen = notSeenOf(proof, notProvenOf(found.body));
+  // The check's answer on the note, corrected by what the proof says; one
+  // from before the answers is worked out from the proof.
+  const answer = decideAnswer(
+    proof,
+    answerOfNote(found.body),
+    seen.items.length,
+  );
+  return {
+    ...seen,
+    answer: answer && ownerTried(thread) ? triedAnswer() : answer,
+  };
 }
 
-// The same in one line each, for Merge's ask and a message.
+// What Merge asks before it merges, one line each: nothing when the answer
+// is Merge's own, else the answer's sentence or what was not seen.
 export function notProvenIn(thread: Thread): string[] {
-  return notSeenIn(thread).items.map((one) =>
+  const seen = notSeenIn(thread);
+  const lines = seen.items.map((one) =>
     one.why ? `${one.what}: ${one.why}` : one.what,
   );
+  return mergeAsk(seen.answer, lines);
 }
 
 export function proofIn(thread: Thread): Proof | null {
@@ -79,8 +107,13 @@ export function proofIn(thread: Thread): Proof | null {
 // first one (the check lists the card's promises most important first).
 export function summaryOf(seen: NotSeen): NotSeenSummary | null {
   const [first] = seen.items;
-  if (!first) return null;
-  return { count: seen.items.length, of: seen.of, line: first.what };
+  if (!first && !seen.answer) return null;
+  return {
+    count: seen.items.length,
+    of: seen.of,
+    line: first?.what ?? "",
+    answer: seen.answer,
+  };
 }
 
 // The cards in Review whose last note says something was not seen, with

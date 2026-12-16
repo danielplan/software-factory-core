@@ -34,8 +34,9 @@
   was a stand-in, and leave the real proof to the next builder run.
 - **What a card's page shows is the code host's, not Kobble's.** The image
   link (`blob/HEAD/<path>?raw=true`) shows once the exploration's folder is on
-  the default branch, and Kobble's own card panel draws no image for it (an
-  empty gap) and shows a Mermaid diagram as code. A copy's board is the local
+  the default branch. Kobble's own card panel shows the picture (a path under
+  the factory's folder, from the factory) and draws the Mermaid diagram
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)). A copy's board is the local
   one, so the check could not open the GitHub page: it is listed as not proven
   for the owner to try, as [the limited check](../features/limited-feature-check.md) says.
 - **A rule that says "build as asked" needs its case named.** `implement` said
@@ -43,3 +44,21 @@
   line was built as something else. It now says it for "is there something to
   build" only (`implement/unclear.md`). Keep: a general fallback sentence in a
   guide names the one case it is for.
+- **A picture's size comes from the page's unzoomed size.** The factory's
+  browser takes the whole page in a window as small as it can be (one
+  pixel high), so a drawing's picture is as tall as the drawing, not at least
+  the window's 800. Playwright sizes a full-page picture by `body.scrollWidth`
+  and `scrollHeight` in the body's own units, so `zoom` or a transform on the
+  body shrinks what is drawn but not the picture: a drawing wider than the
+  board's 480 is put in a box of the scaled size by one script the document
+  lets run, by its nonce (`PICTURE_FIT`). Keep: measure a picture's size from
+  the file, not from the screen: a 100 px drawing's picture is 124 high, as the
+  frame has 12 px of padding all round
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).
+- **A file given from a folder is checked by where it really is.** The card
+  view's picture route gives a file only when its real path (past any link) is
+  inside the factory's folder. Test the relative path for the parent folder
+  itself (`..` or `../`), not for a start of `..`: that refuses a file named
+  `..shot.png` that is inside. Keep: one test with a link out of the folder,
+  one with a name that begins with two dots
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).

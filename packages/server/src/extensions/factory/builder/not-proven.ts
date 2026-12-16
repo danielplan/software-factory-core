@@ -10,7 +10,14 @@
 
 import { limitedCheckOf } from "./limited-check.ts";
 import type { Proof, ProofPromise } from "./protocol.ts";
-import { runTexts, sectionAfter } from "./run-sections.ts";
+import { answerFor } from "./review-answer.ts";
+import {
+  bulletText,
+  NUMBERED,
+  runTexts,
+  sectionAfter,
+  SUB_BULLET,
+} from "./run-sections.ts";
 import type { Outcome } from "./walk.ts";
 
 const NOT_PROVEN = /^#{2,4}\s+Not proven\s*$/im;
@@ -21,9 +28,6 @@ const BULLET = /^(?:[-*]|\d+[.)])\s(.*)$/;
 const PROMISE = /\*\*Promise:?\*?\*?:?\s*/i;
 const VERDICT = /\*\*Verdict:?\*?\*?/i;
 const WAIVED = /^#{2,4}\s+Proof waived by the owner\s*$/im;
-// An item of a numbered list at the start of a line, and a bullet under it.
-const NUMBERED = /^\d+[.)]\s/;
-const SUB_BULLET = /^\s*[-*]\s/;
 const PICTURE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 
 export const NO_WORDS = "It does not say what was not proven.";
@@ -71,39 +75,6 @@ function promiseText(lines: string[]): string {
     .replace(/\*\*/g, "")
     .replace(/^[-*\s]+/, "")
     .replace(NUMBERED, "")
-    .trim();
-}
-
-// The label that opens a bullet ("- **Verdict:** …"), as its first words.
-const labelAt = (label: string) =>
-  new RegExp(`^\\s*(?:[-*]\\s+)?\\*\\*${label}:?\\*?\\*?`, "i");
-const labelIn = (label: string) =>
-  new RegExp(`^.*?\\*\\*${label}:?\\*?\\*?:?\\s*`, "i");
-
-// The whole text of a bullet that opens with a label: its first line and
-// every line that goes on under it (indented, or wrapped without an indent)
-// up to a blank line, the next bullet or the next item. null without it. A
-// line that only quotes the label in its words is not the bullet.
-function bulletText(lines: string[], label: string): string | null {
-  const own = lines.findIndex((line) => labelAt(label).test(line));
-  const at =
-    own === -1
-      ? lines.findIndex((line) =>
-          new RegExp(`\\*\\*${label}:?\\*?\\*?`, "i").test(line),
-        )
-      : own;
-  if (at === -1) return null;
-  const first = (lines[at] ?? "").replace(labelIn(label), "");
-  const after = lines.slice(at + 1);
-  const stop = after.findIndex(
-    (line) =>
-      line.trim() === "" || SUB_BULLET.test(line) || NUMBERED.test(line),
-  );
-  const wrapped = stop === -1 ? after : after.slice(0, stop);
-  return [first, ...wrapped]
-    .map((line) => line.trim())
-    .join(" ")
-    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -281,29 +252,41 @@ export function notProvenFor(
 // needs an account or a live AI service the copy lacks) is excused the last
 // two: its untried promises are the owner's to try in Review. So is a check
 // whose Result says the owner wrote that a proof is not needed ("Proof
-// waived by the owner"), which needs no Proof either. A Proof the factory
+// waived by the owner"), which needs no Proof either. So is a Result whose
+// answer for Review is "Something is broken": a fault the builder could not
+// fix, which the owner sends back or merges anyway. A Proof the factory
 // cannot read is sent back to the checker once before it gets here
 // (check-ends.ts), so it stops the card only when that did not help. null:
 // let it pass.
 export function provenOrStop(copy: string, card: number): Outcome | null {
   const proof = proofFor(copy, card);
-  const waived = waivedOf(copy, card) !== null;
   if (proof === null) {
     const problem = proofProblemOf(copy, card);
-    if (waived && problem?.kind === "none") return null;
+    if (waivedOf(copy, card) !== null && problem?.kind === "none") return null;
     return stopped(
       problem?.kind === "unreadable"
         ? `its Proof could not be read: ${problem.why}`
         : "its Result has no Proof (a `### Proof` with a block for each promise of the card, each with a `**Verdict:**` line), so nothing says what was seen",
     );
   }
-  if (waived || limitedCheckOf(copy, card) !== null) return null;
+  if (leftToTheOwner(copy, card)) return null;
   const lines = checkLines(copy, card, proof);
   if (lines.length === 0) return null;
   const what = lines.length === 1 ? "something" : "things";
   const list = lines.map((line) => `- ${line}`).join("\n");
   return stopped(
     `its Result leaves ${what} not proven or not checked:\n\n${list}`,
+  );
+}
+
+// The owner decides in Review what the check leaves not proven: they said a
+// proof is not needed, the check was limited, or the check found a fault the
+// builder could not fix ("Something is broken", review-answer.ts).
+function leftToTheOwner(copy: string, card: number): boolean {
+  return (
+    waivedOf(copy, card) !== null ||
+    limitedCheckOf(copy, card) !== null ||
+    answerFor(copy, card)?.kind === "broken"
   );
 }
 

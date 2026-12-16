@@ -14,11 +14,10 @@ import { stepPrompt } from "./prompts.ts";
 import {
   copyParts,
   ScreensDidNotStart,
-  realAiOf,
-  standInsOf,
   type Started,
   withCopyProducts,
 } from "./copy-servers.ts";
+import { realAiSection, standInsSection } from "./copy-stand-ins.ts";
 import {
   addressOf,
   type Available,
@@ -63,57 +62,6 @@ ${intro} These are the addresses: never read the factory's settings or list the 
 ${lines.join("\n")}
 ${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
-}
-
-// The stand-ins the factory switched on for the step, said with what they
-// stand in for, so a flow behind an AI service or the code host is clicked
-// through against them. "" when the step has none running.
-function standInsSection(
-  copy: string,
-  available: Available,
-  started: Started[],
-): string {
-  const running = standInsOf(copy, available).filter((one) =>
-    started.some((now) => now.id === one.id),
-  );
-  if (running.length === 0) return "";
-  const lines = running.map(
-    (one) => `- **${one.name}** (\`${one.id}\`): ${one.about}`,
-  );
-  return `
-Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and say in the Result that the answers were stand-ins:
-
-${lines.join("\n")}
-`;
-}
-
-// The real AI of the products that have it, said for the step: the AI is
-// used for real, in a situation made for the feature (#649); "{copy}" in
-// what a product says is the copy's folder. "" when the step has none
-// running.
-function realAiSection(
-  copy: string,
-  available: Available,
-  started: Started[],
-): string {
-  const running = realAiOf(copy, available).filter((one) =>
-    started.some((now) => now.id === one.id),
-  );
-  if (running.length === 0) return "";
-  const filled = (text: string) => text.replaceAll("{copy}", copy);
-  const lines = running.map(
-    (one) =>
-      `- **${one.name}** (\`${one.id}\`): ${filled(one.about)}\n  Bring it into a situation: ${filled(one.how)}`,
-  );
-  return `
-The real AI is there in these products, with no stand-in.
-When the card touches the AI, make the situation the feature needs in your copy's own project,
-use the AI as a person would and judge what really happens.
-The Proof quotes what was said, and "needs live AI" is no reason to call a promise Not proven.
-Keep the runs short, and only when the card touches the AI:
-
-${lines.join("\n")}
-`;
 }
 
 // The run's folder in the copy, by its full path: the factory's own

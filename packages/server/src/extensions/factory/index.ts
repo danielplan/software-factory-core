@@ -21,6 +21,7 @@ import { Refused } from "../../refused.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
 import { ConnectedWork, copiesFolder } from "./builder/connect-work.ts";
 import { supportCards } from "./card-look.ts";
+import { cardPictureRoute } from "./card-picture.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
 import { cardControlRoutes } from "./card-control-routes.ts";
 import { lineNameOf } from "../../lines.ts";
@@ -93,6 +94,7 @@ export function serve(host: Host): Served {
         () => work.hostOrRefuse(),
         (labels) => lineNameOf(host.factory, host.available, labels),
       ),
+      ...cardPictureRoute(host.project),
       ...workRoutes(work),
       ...cardControlRoutes(() => work.controlsOrRefuse()),
     },

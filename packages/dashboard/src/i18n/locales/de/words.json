@@ -17,6 +17,9 @@
     "interview": "Interview"
   },
   "someone": "Jemand",
+  "diagram": "Diagramm",
+  "pictureMissing": "Dieses Bild lässt sich nicht finden.",
+  "diagramProblem": "Dieses Diagramm ließ sich nicht zeichnen; hier ist sein Text.",
   "explore": "Erkunden",
   "addTo": "Zu {{id}} hinzufügen",
   "alreadyExplored": "Schon erkundet in",

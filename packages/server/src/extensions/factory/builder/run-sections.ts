@@ -41,3 +41,40 @@ export function runTexts(copy: string, card: number): string[] {
     .sort((a, b) => a.localeCompare(b))
     .map((name) => readFileSync(join(folder, name), "utf8"));
 }
+
+// An item of a numbered list at the start of a line, and a bullet under it.
+export const NUMBERED = /^\d+[.)]\s/;
+export const SUB_BULLET = /^\s*[-*]\s/;
+
+// The label that opens a bullet ("- **Verdict:** …"), as its first words.
+const labelAt = (label: string) =>
+  new RegExp(`^\\s*(?:[-*]\\s+)?\\*\\*${label}:?\\*?\\*?`, "i");
+const labelIn = (label: string) =>
+  new RegExp(`^.*?\\*\\*${label}:?\\*?\\*?:?\\s*`, "i");
+
+// The whole text of a bullet that opens with a label: its first line and
+// every line that goes on under it (indented, or wrapped without an indent)
+// up to a blank line, the next bullet or the next item. null without it. A
+// line that only quotes the label in its words is not the bullet.
+export function bulletText(lines: string[], label: string): string | null {
+  const own = lines.findIndex((line) => labelAt(label).test(line));
+  const at =
+    own === -1
+      ? lines.findIndex((line) =>
+          new RegExp(`\\*\\*${label}:?\\*?\\*?`, "i").test(line),
+        )
+      : own;
+  if (at === -1) return null;
+  const first = (lines[at] ?? "").replace(labelIn(label), "");
+  const after = lines.slice(at + 1);
+  const stop = after.findIndex(
+    (line) =>
+      line.trim() === "" || SUB_BULLET.test(line) || NUMBERED.test(line),
+  );
+  const wrapped = stop === -1 ? after : after.slice(0, stop);
+  return [first, ...wrapped]
+    .map((line) => line.trim())
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}

@@ -1,3 +1,6 @@
+// Shared by the explorations' boards and specs and by a card's text (the
+// Markdown piece, components/markdown-pictures.tsx).
+//
 // Draws a diagram the kobold wrote in Mermaid (a short text description) as
 // a picture. Mermaid, a widely used library, is large, so it is loaded only
 // when the first diagram is shown. Its strict mode cleans what it draws, so

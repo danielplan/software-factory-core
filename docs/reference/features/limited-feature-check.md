@@ -14,7 +14,9 @@ test") after the whole build, with the card stopped for the owner
 - **The plan says it first.** The plan step compares the card's main flow
   with the stand-ins the product declares and writes "Feature check limited:
   needs sign-in" (or "needs live AI"), with the reason, in the plan's Testing.
-  A product that has the stand-in is not limited.
+  A product that has the stand-in is not limited; for sign-in that is a
+  declared made-up login (`standIns.signIn`,
+  [a stand-in sign-in](feature-check-copy.md#a-stand-in-sign-in)).
 - **The check does what it can** (reachable pages, the product's tests,
   screenshots), never stops the run for it, and adds a section
   `### Feature check limited` to the run file's Result: the reason, and each
@@ -36,6 +38,9 @@ Where the copy reaches the real AI (`realAi` in the product's `product.json`),
 an AI is no reason to be limited: the check uses it for real
 ([the real AI](feature-check-copy.md#the-real-ai)).
 A product that declares none and needs a key stays limited as above.
+A feature behind sign-in is limited only when the product has no stand-in
+sign-in, or the one sign-in the agent tries with it fails; the builder adds the
+stand-in sign-in in the card that builds such a feature.
 
 Not built: a stored "limited" field on the card and a "Confirmed" button for
 each untried part. The section in the card's comment and the pull request is

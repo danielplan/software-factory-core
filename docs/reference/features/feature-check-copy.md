@@ -20,6 +20,23 @@ answers were stand-ins. The kits' lessons say how a product makes one. Where
 they do not reach, the check may mock what surrounds the change
 ([proof](feature-check-proof.md)).
 
+### A stand-in sign-in
+
+The copy has no account, and the check never makes one. A product with a
+feature behind sign-in declares a made-up login instead:
+`standIns.signIn` (`user` and `password`, both made up, never a real account).
+The product creates that user itself when its stand-in setting is on (like
+`PRETEND_AI`), never by default. The check's prompt lists the login with the
+stand-in (`signInLine` in `builder/copy-stand-ins.ts`); the agent signs in once
+on the product's real sign-in page, takes its screenshots after signing in and
+names it in the Proof (`Mocked: stand-in sign-in`), and the promises behind
+sign-in are proven, with no "Feature check limited" section. When that one
+sign-in fails the agent stops there (no retries, no waiting on it) and the
+check is [limited](limited-feature-check.md). A product that has none gets one
+from the builder, in the same card and pull request, when the card's feature
+sits behind sign-in (the kits' lessons say how); nothing is migrated for the
+products that already exist, since the field is optional.
+
 ## The real AI
 
 Where the copy reaches an AI without a key of its own, the check uses it for
@@ -35,7 +52,7 @@ refactor in about a minute).
   a feature; `{copy}` is filled in). No settings to switch on: the real `claude`
   is the default.
 - **The prompt names it** for the products the factory started
-  (`realAiSection` in `builder/copy-products.ts`; `realAiOf` in
+  (`realAiSection` in `builder/copy-stand-ins.ts`; `realAiOf` in
   `builder/copy-servers.ts`). The launcher passes the whole environment on, so
   a server the factory starts reaches `claude` as one started by hand.
 - **The check does the rest** (`check-feature/real-ai.md`): it makes the

@@ -111,30 +111,36 @@ export function SprocketDock({
 }
 
 // The closed window when nothing is going on: a small pill, Sprocket's
-// face and "Ask anything"; a click (or ⌘J) opens the chat.
+// face and "Ask anything"; a click (or ⌘J) opens the chat. The face is its
+// own button (it opens the team), beside the one that opens the chat: a
+// button never holds another.
 export function SprocketAsk({
   working,
   line,
   onOpen,
 }: Readonly<{ working: boolean; line: string; onOpen: () => void }>) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex h-full w-full flex-none items-center gap-2 pr-3 pl-1.5 text-left motion-safe:animate-rise"
+    <div
+      className="flex h-full w-full flex-none items-center gap-2 pl-1.5 motion-safe:animate-rise"
       // In once the window has shrunk back to the bar.
       style={{ animationDelay: "160ms" }}
     >
       <Face id="support" className="flex-none">
         <KoboldHead size={28} className={cn(working && "animate-breathe")} />
       </Face>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
-        {line}
-      </span>
-      <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-faint">
-        ⌘J
-      </kbd>
-    </button>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex h-full min-w-0 flex-1 items-center gap-2 pr-3 text-left"
+      >
+        <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
+          {line}
+        </span>
+        <kbd className="rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] text-faint">
+          ⌘J
+        </kbd>
+      </button>
+    </div>
   );
 }
 

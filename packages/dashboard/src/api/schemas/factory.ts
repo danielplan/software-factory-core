@@ -12,6 +12,14 @@ import type {
   FactoryView as Served,
 } from "../../../../server/src/extensions/factory/factory-view.ts";
 
+// What a card in Review should do next (the server's review-answer.ts).
+const answerSchema = z.object({
+  kind: z.enum(["ready", "safe", "try-first", "check-again", "broken"]),
+  say: z.string(),
+  tryReal: z.string(),
+  tried: z.boolean(),
+});
+
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 
 const factoryCardSchema = z.object({
@@ -30,10 +38,16 @@ const factoryCardSchema = z.object({
   pullRequest: z.string().nullable(),
   pullRequestState: z.enum(["open", "draft", "merged", "closed"]).nullable(),
   conflict: z.boolean(),
-  // In Review with something not seen: how many, of how many promises (null
-  // without a proof list) and the first one's words.
+  // In Review with a feature check or something not seen: how many were not
+  // seen, of how many promises (null without a proof list), the first one's
+  // words, and what to do next (null for a card with no feature check).
   notSeen: z
-    .object({ count: z.number(), of: z.number().nullable(), line: z.string() })
+    .object({
+      count: z.number(),
+      of: z.number().nullable(),
+      line: z.string(),
+      answer: answerSchema.nullable(),
+    })
     .nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
@@ -114,6 +128,8 @@ export const cardPanelSchema = z.object({
       reason: pauseReasonSchema.nullable(),
     })
     .nullable(),
+  // What to do next, on top of the card in Review.
+  answer: answerSchema.nullable(),
   // What was not seen: what, why in a few words, and how to try it.
   notSeen: z.array(
     z.object({ what: z.string(), why: z.string(), tryIt: z.string() }),
