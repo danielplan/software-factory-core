@@ -29,7 +29,7 @@ test("every skill has a name, matching its folder, and a description", () => {
     [
       "explore",
       "factory",
-      "kobble",
+      "use-factory",
       ...LOOP,
       "check-main",
       "persona-test",
@@ -49,7 +49,7 @@ test("the factory skill links to every other skill", () => {
     join(skillsFolder, "factory", "SKILL.md"),
     "utf8",
   );
-  for (const name of [...LOOP, "upgrade-factory", "kobble"])
+  for (const name of [...LOOP, "upgrade-factory", "use-factory"])
     assert.ok(factory.includes(`(../${name}/SKILL.md)`), `links ${name}`);
 });
 
@@ -179,12 +179,78 @@ test("try-out names its steps, its copy, its cleanup and where Sieve stops", () 
   assert.match(text, /does not replace `check-feature`/);
 });
 
-test("the kobble skill names what is unclear before an exploration, and tries a reported bug out first", () => {
-  const kobble = words("kobble", "SKILL.md");
-  assert.match(kobble, /First name what is unclear/);
-  assert.match(kobble, /don't propose an exploration/);
-  assert.match(kobble, /say which ones you chose/);
-  assert.match(kobble, /A bug the owner reports is tried out first/);
-  assert.match(kobble, /\(the `try-out` skill\)/);
-  assert.match(kobble, /the card is written from what you saw/);
+test("the use-factory skill names what is unclear before an exploration, and tries a reported bug out first", () => {
+  const skill = words("use-factory", "SKILL.md");
+  assert.match(skill, /First name what is unclear/);
+  assert.match(skill, /don't propose an exploration/);
+  assert.match(skill, /say which ones you chose/);
+  assert.match(skill, /A bug the owner reports is tried out first/);
+  assert.match(skill, /\(the `try-out` skill\)/);
+  assert.match(skill, /the card is written from what you saw/);
+});
+
+// Card #678: the kobble skill became use-factory, with what the owner's own
+// assistant learned in use.
+
+test("no skill is called kobble any more, and use-factory says what it is for", () => {
+  assert.ok(!listSkills().some((skill) => skill.name === "kobble"));
+  const skill = listSkills().find((one) => one.name === "use-factory");
+  assert.match(skill?.description ?? "", /^Work with the project's factory/);
+  assert.match(skill?.description ?? "", /answer a stuck builder/);
+  assert.match(skill?.description ?? "", /asks what it is doing/);
+});
+
+test("use-factory: the factory builds, and a decision left to the assistant is shown first", () => {
+  const skill = words("use-factory", "SKILL.md");
+  assert.match(skill, /The factory builds/);
+  assert.match(skill, /small fixes too, go through a card/);
+  assert.match(skill, /unless the owner asks for exactly that/);
+  assert.match(skill, /"You decide" is not a blank cheque/);
+  assert.match(skill, /At most three/);
+  assert.match(skill, /Say where things are/);
+});
+
+test("use-factory's second pages: writing the card, order, adding, and the board", () => {
+  const card = words("use-factory", "writing-the-card.md");
+  assert.match(card, /The plan is all the builder sees/);
+  assert.match(card, /never a pointer to it/);
+  assert.match(card, /Keep the person's own words/);
+  assert.match(card, /Say why earlier tries missed/);
+  assert.match(card, /The check is the case that failed/);
+  assert.match(card, /One card\*\*, unless the owner asks for a split/);
+  assert.match(card, /card depends <n> --on <m>` \*\*before\*\* `card agree`/);
+  assert.match(card, /being built on the same part/);
+  assert.match(card, /Still in To do: a comment and a new `card agree`/);
+  assert.match(card, /a card of its own that depends on it/);
+  assert.match(card, /pause it and send it back to To do from the page/);
+  const board = words("use-factory", "on-the-board.md");
+  assert.match(board, /not ready to hand off/);
+  assert.match(board, /Find the real cause first/);
+  assert.match(board, /An answer without a change only fails again/);
+  assert.match(board, /numbered per project/);
+});
+
+test("use-factory's pages stay within the size limit and are linked from the skill", () => {
+  const folder = join(skillsFolder, "use-factory");
+  const skill = words("use-factory", "SKILL.md");
+  for (const page of ["writing-the-card.md", "on-the-board.md"]) {
+    assert.ok(skill.includes(`(${page})`), `links ${page}`);
+    assert.ok(words("use-factory", page).split(" ").length <= 1200, page);
+  }
+  assert.ok(skill.split(" ").length <= 1200);
+  assert.ok(readFileSync(join(folder, "SKILL.md"), "utf8").length > 0);
+});
+
+test("no skill, guide or page of the core calls the old skill by its old name", () => {
+  const files = [
+    join(skillsFolder, "factory", "SKILL.md"),
+    join(skillsFolder, "use-factory", "SKILL.md"),
+  ];
+  for (const file of files)
+    assert.ok(
+      !/`kobble`\]|kobble skill|skills\/kobble/i.test(
+        readFileSync(file, "utf8"),
+      ),
+      file,
+    );
 });

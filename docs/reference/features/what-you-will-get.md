@@ -53,7 +53,7 @@ Nothing about code structure, naming or internals is ever asked.
   is never needed first.
 - **The builder** never decides one of these itself: it asks on the card.
 - **The owner's assistant** shows the result before `card agree` (the
-  `kobble` skill).
+  `use-factory` skill).
 
 Older explorations may hold cards of the earlier kinds (`confirm`, `result`)
 and picks marked as shaping; they show as they were, answered ones folded.

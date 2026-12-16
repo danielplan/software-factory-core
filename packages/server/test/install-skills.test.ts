@@ -97,3 +97,28 @@ test("a skill the factory no longer ships leaves; the project's own stay", () =>
   }
   assert.equal(read(project, ".claude", "skills", "ours", "SKILL.md"), "o");
 });
+
+test("an upgrade takes the old kobble skill away and brings use-factory, in both folders", () => {
+  const project = mkdtempSync(join(tmpdir(), "project-"));
+  // What an earlier core put there, and a team's edit of it.
+  for (const folder of [".claude", ".agents"]) {
+    const old = join(project, folder, "skills", "kobble");
+    mkdirSync(old, { recursive: true });
+    writeFileSync(join(old, "SKILL.md"), "the team changed this\n");
+    writeFileSync(join(old, ".from-software-factory"), "");
+  }
+
+  installSkills(project);
+  for (const folder of [".claude", ".agents"]) {
+    assert.ok(!existsSync(join(project, folder, "skills", "kobble")));
+    assert.match(
+      read(project, folder, "skills", "use-factory", "SKILL.md"),
+      /^---\nname: use-factory\n/,
+    );
+    assert.ok(
+      existsSync(
+        join(project, folder, "skills", "use-factory", "on-the-board.md"),
+      ),
+    );
+  }
+});
