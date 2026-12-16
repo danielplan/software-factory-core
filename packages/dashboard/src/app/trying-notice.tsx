@@ -16,7 +16,7 @@ export function TryingNotice() {
     <div
       role="status"
       title={t("tryIt.trying.note")}
-      className="fixed bottom-3 left-3 z-[90] flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-xl bg-card px-3 py-2 text-[13px] font-medium shadow-[0_0_0_1px_var(--border),var(--shadow-big)]"
+      className="fixed top-3 left-1/2 z-[90] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-xl bg-card px-3 py-2 text-[13px] font-medium shadow-[0_0_0_1px_var(--border),var(--shadow-big)]"
     >
       <FlaskConical aria-hidden className="size-4 flex-none text-warning" />
       <span>
