@@ -153,3 +153,7 @@ were already in `size-limits.md`. Nothing here is a suggestion for a kit.
 ## Change asked by the owner (16 Dec 2026)
 
 Owner tried the step with the real builder (skip, match, look-alike: all three worked). Main was brought in (no clash left; both lessons-index lines are there). Three tests the card left behind now match: `builder.test.ts` lists `check-main:passed` after `sync:passed`; `upgrade.test.ts` (two tests) expects 32 refreshed skill folders (16 skills, each in `.claude` and `.agents`). The three test files pass; the root verify (docs check) is green.
+
+## Refactor (second look, after main was merged in)
+
+Re-read `main-check.ts`, the `check-main` step in `build-line.ts` and `outcomeOf` in `walk.ts` against their callers after the merge. Nothing to change: one place for the plain look, one for the step, no duplicated rule, no dependency crossing a boundary. Left as it is: `Answer` in `build-line.ts` and the agent's answer type in `outcomeOf`/`lookAtMain` are the same two-field shape, too small to name once for both.
