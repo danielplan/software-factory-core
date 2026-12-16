@@ -9,9 +9,6 @@
 // - could-not: why it could not try (the product did not start, no account).
 //   Never read as "not seen".
 
-import { existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
-
 import { z } from "zod";
 
 const text = z.string().trim().min(1);
@@ -68,25 +65,3 @@ export type TryOutState = TryOut["state"];
 // A try-out that is not over: waiting its turn or at work.
 export const tryingOut = (tryOut: TryOut | null | undefined): boolean =>
   tryOut?.state === "waiting" || tryOut?.state === "running";
-
-// Where the pictures of a thing's try-out are kept: beside the signals, on
-// this computer (kobble/signals/ is out of git). `root` is the store's.
-export function tryOutShots(root: string, group: string): string {
-  if (!/^G-\d+$/.test(group))
-    throw new Error(`“${group}” cannot name a thing.`);
-  const folder = join(root, "signals", "tryouts", group);
-  mkdirSync(folder, { recursive: true });
-  return folder;
-}
-
-// One of those pictures; none when there is no such file.
-export function tryOutShotFile(
-  root: string,
-  group: string,
-  name: string,
-): string | null {
-  if (!/^G-\d+$/.test(group) || !/^[\w-]+\.(png|jpe?g)$/.test(name))
-    return null;
-  const file = join(root, "signals", "tryouts", group, name);
-  return existsSync(file) ? file : null;
-}

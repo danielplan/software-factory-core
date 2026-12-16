@@ -7,3 +7,4 @@ export * from "./drawing-document.ts";
 export * from "./interview-files.ts";
 export * from "./interview.ts";
 export * from "./try-out.ts";
+export * from "./try-out-files.ts";
