@@ -10,6 +10,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  addressOf,
   type Available,
   FACTORY_FOLDER,
   loadFactory,
@@ -20,8 +21,11 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
 
-// A product the factory started for the step, and where it answers.
-export type Started = { id: string; address: string };
+// A product the factory started for the step, and where it answers. `screen`:
+// people open it in a browser; the others came up because a screen needs
+// them (a server behind a page), and the step is told about them too: their
+// stand-ins and real AI are the feature's, though nobody opens them (#686).
+export type Started = { id: string; address: string; screen: boolean };
 
 // The copy's products did not start: what the launcher said, and the last
 // lines each one wrote while starting. The step is not run (an agent shown
@@ -223,15 +227,40 @@ export async function withScreens<T>(
     const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0)
       throw new ScreensDidNotStart(whyNot(state, failing));
-    const started = screens.map((screen): Started => ({
-      id: screen.id,
-      address: links.get(screen.id) ?? "",
-    }));
-    return await work(started);
+    return await work(runningOf(root, parts, state, links));
   } finally {
     await launcher.stopAll();
     launcher.close();
   }
+}
+
+// What runs now: the screens at their link, and what came up for them (their
+// backends) at their address, the screens first.
+export function runningOf(
+  root: string,
+  parts: Part[],
+  state: PartView[],
+  links: Map<string, string>,
+): Started[] {
+  const up = new Set(
+    state.filter((part) => part.light === "running").map((part) => part.id),
+  );
+  const behind = parts.filter(
+    (part) => movable(part) && !isScreen(part) && up.has(part.id),
+  );
+  return [
+    ...parts.filter(isScreen).map(
+      (screen): Started => ({
+        id: screen.id,
+        address: links.get(screen.id) ?? "",
+        screen: true,
+      }),
+    ),
+    ...behind.flatMap((part): Started[] => {
+      const address = addressOf(part, parts, root);
+      return address ? [{ id: part.id, address, screen: false }] : [];
+    }),
+  ];
 }
 
 // Why the products did not start, as the card says it: the launcher's own

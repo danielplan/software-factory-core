@@ -293,7 +293,7 @@ export async function ownStepTurn<A>(
           await ownStepPrompt(tools, step, input, conversation, started),
           { ...conversation },
           undefined,
-          { browser: started.length > 0 },
+          { browser: started.some((one) => one.screen) },
         ),
       }),
     );
