@@ -66,6 +66,11 @@ export function UpdatesCard() {
           <Markdown text={summary.text} />
         </div>
       )}
+      {summary.nextRelease && (
+        <p className="text-[13px] text-muted-foreground">
+          {summary.nextRelease}
+        </p>
+      )}
       {summary.changes.length > 0 && (
         <ul className="list-disc pl-5 text-[13px]">
           {summary.changes.map((change) => (

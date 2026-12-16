@@ -22,6 +22,9 @@ export type UpdatesSummary = {
   // The merged changes waiting, and the files in the way.
   changes: string[];
   files: string[];
+  // Said quietly when changes are merged that the release this factory runs
+  // does not have: they come with the next release, never by a press.
+  nextRelease: string | null;
 };
 
 export function updatesSummary(
@@ -37,13 +40,17 @@ export function updatesSummary(
     ...whatToSay(updates, saying),
     changes: updates.updating ? [] : [...titles, ...more],
     files: updates.blocked?.files ?? [],
+    nextRelease:
+      updates.release.unreleased > 0
+        ? saying.m("updates.unreleased", { count: updates.release.unreleased })
+        : null,
   };
 }
 
 function whatToSay(
   updates: UpdatesState,
   saying: Saying,
-): Omit<UpdatesSummary, "changes" | "files"> {
+): Omit<UpdatesSummary, "changes" | "files" | "nextRelease"> {
   const { m } = saying;
   const { waiting, blocked } = updates;
   const changes = m("updates.changes", { count: waiting.count });

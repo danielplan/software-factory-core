@@ -23,6 +23,9 @@ test("the port of a Kobble is read from its command; other commands are not Kobb
   assert.equal(portOfKobble(`${node} ${script} upgrade`), null);
   assert.equal(portOfKobble(`${node} /p/other.js --port 4330`), null);
   assert.equal(portOfKobble(`/bin/vim ${script}`), null);
+  // The command that runs Kobble's source is a Kobble too.
+  const source = "/p/node_modules/.bin/software-factory-source";
+  assert.equal(portOfKobble(`${node} ${source} . --port 4330`), 4330);
 });
 
 test(

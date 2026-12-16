@@ -58,7 +58,7 @@
   file.** The browser refuses `file:` addresses, and `browser_run_code_unsafe`
   has neither `require` nor `import`, so a page written to the scratch folder
   cannot be opened. Keep: print the piece's output with `node
-  --experimental-strip-types` (a sketch frame's document from `frameDocument`,
+--experimental-strip-types` (a sketch frame's document from `frameDocument`,
   say), then put it into `about:blank` with `browser_evaluate` (an `iframe`
   with `srcdoc`) and take the screenshot there. It shows the styles of one
   part, never the board around it, so say so in the run

@@ -1,6 +1,8 @@
 {
   "changes_one": "1 change",
   "changes_other": "{{count}} changes",
+  "unreleased_one": "1 change merged, in the next release",
+  "unreleased_other": "{{count}} changes merged, in the next release",
   "more": "and {{count}} more",
   "taking": "Taking the new version from GitHub…",
   "restartNote": "The products that run start again with it.",

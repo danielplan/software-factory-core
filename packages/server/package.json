@@ -23,7 +23,7 @@
     "node": ">=24"
   },
   "bin": {
-    "software-factory": "./bin/software-factory.ts"
+    "software-factory-source": "./bin/software-factory.ts"
   },
   "description": "The factory's local web server and the software-factory command: the setup flow and the dashboard.",
   "devDependencies": {
