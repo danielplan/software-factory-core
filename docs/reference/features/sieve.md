@@ -7,8 +7,8 @@
 ## What it does
 
 Sieve is the kobold that sorts the new [signals](signals.md) when the team
-asks, and the page it makes of them: things to hand off or explore first,
-with Done under them. It also reads [interviews](interviews.md).
+asks, and the page it makes of them: signals in topics, each to hand off (a
+bug) or explore first, with Done under them. It also reads [interviews](interviews.md).
 
 **Sieve**, the sorter, goes through them when the team asks
 ([decisions 0051](../../decisions/0051-sieve-suggests-how-to-sort-the-signals.md)
@@ -21,10 +21,11 @@ shows grouped.
 ## The page
 
 Signals is one page ([decision 0086](../../decisions/0086-one-page-per-stage.md)),
-calm: no counts above the filters, no pulsing dots. Directly
-under the title are a chip for each kind of source (tapping one shows only
-the things from it) with **Add interviews or notes**, the page's one blue
-button, beside them. The new signals are **one stack**, never a list: a card
+calm: no counts above the filters, no pulsing dots. At the right end of the
+title line is **Add interviews or notes**, the page's one blue button, with a
+grey **Hand off N bugs** left of it when there are two or more bugs. Under
+the title are a chip for each kind of source (tapping one shows only the
+signals from it). The new signals are **one stack**, never a list: a card
 with two more peeking out behind it, and in it Sieve's face, "7 new signals"
 (the real count), the sources as small round icons and a blue **Go through
 them**. While Sieve reads, the pile shuffles, a soft light sweeps over the
@@ -36,44 +37,38 @@ computer…", "Sieve is reading it…", or why it failed).
 Sieve reads all the new signals, with where a test found each, the **open
 cards** on the board (as the builder last read them), the open
 explorations, the signals handled before and the things the team dismissed
-before, read-only. It puts together what one change answers into **things**,
-the most urgent first. Each has a **kind of request** (bug, wish or
-feedback), the **area** of the product it is about, and one of two ways on:
+before, read-only. It **files** them: each quote goes into a signal already
+there or opens a new one (what one change answers together; the same cause,
+screen or flow), and a new signal into a **topic** already there or a new one.
+A topic is only a name, a folding group; every source feeds the same topics. Then, one Claude
+call for each signal the round touched (a new one, or one that got quotes),
+Sieve writes its **title, short description, longer description (free text, no
+template) and type** from all its quotes (`describe.ts`, guide
+`describe-signal.md`); an untouched signal is not written again, and a failed call keeps the words. The quotes stay as they came, word for
+word, and are the truth: the words are written again from them.
 
-- **Hand off**: clear enough to build, one good answer. Before the things
-  are shown, Bolt makes its quick plan for each (`fix-plan.ts`, three at a
-  time), kept with the thing. When an open card is the same thing, Sieve
-  names it and there is no new plan.
-- **Explore first**: more than one good answer; opened, it shows who said it
-  (their faces) and how many they are.
+The **type** (bug, wish or feedback) decides the way on: only a **bug** is
+handed off (Bolt makes its quick plan, three at a time, kept with it); a wish or feedback is explored
+first. There is no Later: what cannot be decided now is a question to explore,
+and what is not wanted is dismissed.
 
-There is no Later: what cannot be decided now is a question to explore, and
-what is not wanted is dismissed. An earlier Sieve file with a thing kept
-for later reads as Explore first.
+Each signal is a small card of its own, in a folding group for its topic;
+signals from before topics are in **Not sorted yet**, last
+([the card](sieve-rows.md)). A card shows the round icon of its type, its
+title and short description. Opened, it shows the longer description, then
+**What we heard**: each quote with the icon of its source, whose words it is
+(User words, Team note, Test finding, App event), where and when. Then Sieve's
+proposals. The buttons are on the card:
 
-Then each thing is a small card of its own, in one of two folding groups,
-**Ready to hand off** (Bolt has a plan for them, or is making one) and **To
-explore**; a group with no card does not show. A card shows its source's
-icon, its title, its kind of request and, under it, where it came from and,
-when more than one person said it, how many. Tapping the card opens it in place: for a thing
-with a plan, Bolt's plan as short lines (what happens, why, what changes,
-how we check it; "Already on #N" when an open card is the same thing); for a
-thing to explore, the faces of the people who said it with their count; then
-the signals as quotes (type and step), Sieve's proposals, and the buttons.
-The quick actions are on the card itself ([the card](sieve-rows.md)):
-
-- **Hand off** makes the card in To do with Bolt's plan as its agreed
-  plan, at once, with every signal's mark. **Add to #N** (the open card
-  it is the same as) adds the signals and their marks to that card as a
-  comment instead. Either way the signals go to that card. A card made of
-  an interview's signals carries Sieve's one-line summary and "from an
-  interview", never the person's words, name or the interview's title.
-- **Explore** (on any thing, whichever way Sieve judged it) puts them all
-  into one exploration (the open one Sieve named, else a new one named
-  after the thing) and opens it, so Doodle starts from the signals.
-- The **⋯ menu** moves the thing to the other way on (Hand off, Explore),
-  or **Dismiss**. Moved to Hand off, Bolt plans it then ("Bolt is
-  planning it…").
+- **Hand off** (bugs only) makes the card in To do with Bolt's plan as its
+  agreed plan, at once, with every quote's mark. **Add to #N** (the open card
+  it is the same as) adds the quotes and their marks to that card as a
+  comment instead. A card made of an interview's signals carries only Sieve's
+  one-line summary, never the person's words, name or the interview's title.
+- **Explore** (on every signal) puts them all into one exploration (the open
+  one Sieve named, else a new one named after the signal) and opens it, so
+  Doodle starts from the signals.
+- **Dismiss**, a small X.
 
 ### Proposals
 
@@ -91,7 +86,7 @@ row that says when it was dismissed and how many people said it since (each
 interview, customer or persona counts once). Dismissed things are kept with
 the day they were dismissed so Sieve can recognise them.
 
-A thing done leaves, and **Done**, under the things, has a row for each
+A signal done (handed off, explored or dismissed) leaves, and **Done**, under the topics, has a row for each
 (the last first): its title and where it went (Card #N with its column
 on the board now, Added to #N, Moved into #N for issues, Exploration X-n,
 or Dismissed), with links; it keeps the last 30.
@@ -99,9 +94,9 @@ A signal handled elsewhere leaves its thing.
 
 Signals that come in after that are the same stack above the things ("2 new
 signals", **Go through them**). Sieve reads only those, given the things on
-the page: it adds a signal to a thing there, which shows **+1 new** and marks
-the quote new, or makes a new thing
-in its place in the order. The things, what was moved and Done stay. A run that
+the page: it adds a quote to a signal there, which shows **+1 new** and marks
+the quote new, or makes a new signal in its place in the order. New evidence
+about something already done is a new signal; the done one stays in Done. The things, what was moved and Done stay. A run that
 fails keeps what there was and says why.
 
 What Sieve made of them is kept on this computer beside the signals
@@ -118,21 +113,22 @@ with issues in it acts on the issues themselves: see
 
 ## Where it lives
 
-`packages/server/src/extensions/signals/`: `sort.ts` and `sorter.ts` (going
-through them, the things and what is done with them), `issue-acts.ts` (the
-buttons on issues), `backlog.ts` (the Backlog read in), `proposals.ts` (Yes
-and No); the page `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`,
-`new-stack.tsx` (the stack), `thing-group.tsx` (a folding group), `thing-groups.ts`
-(what the groups and cards are made of), `thing-row.tsx`, `thing-open.tsx`,
-`thing-about.tsx` (the plan lines, who said it); the card's quick actions:
-[the card](sieve-rows.md));
-the guides
-`packages/skills/guides/sorter.md` and `read-interview.md`.
+`packages/server/src/extensions/signals/`: `sort.ts` and `sorter.ts` (filing,
+the signals and what is done with them), `describe.ts` (their words),
+`issue-acts.ts`, `backlog.ts`, `proposals.ts` (Yes and No); the page
+`packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`, `new-stack.tsx`,
+`thing-group.tsx` (a folding group), `thing-groups.ts` (topics, voices),
+`thing-row.tsx`, `thing-open.tsx`, `hand-off-all.tsx`); the guides
+`packages/skills/guides/sorter.md`, `describe-signal.md` and
+`read-interview.md`.
 
 ## Checked and not checked
 
-Checked by tests: the two groups, who said a thing and a card's second line (`thing-groups.test.ts` in the dashboard); Sieve going through them, Bolt's plans, the menu and a
-thing's buttons (`sort.test.ts`), proposals changing nothing until Yes
-(`sort-proposals.test.ts`), and the buttons on issues
-(`backlog-buttons.test.ts`). Not checked: how well Sieve groups and judges
-real signals; that rests on its guide.
+Checked by tests: topics, voices, places and the source filter
+(`thing-groups.test.ts` in the dashboard); Sieve filing, describing only the
+touched signals, Bolt's plans and the buttons (`sort.test.ts`), a file from
+before topics reading as Not sorted yet (`sort-topics.test.ts`), proposals
+(`sort-proposals.test.ts`) and the buttons on issues
+(`backlog-buttons.test.ts`). Looked at in the browser, with a real run on the demo's signals (a backlog
+idea and a usage event joined in one signal), and the page's states. Not checked: how well Sieve files and
+judges real signals; that rests on its guides.

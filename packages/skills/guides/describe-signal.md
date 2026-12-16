@@ -14,8 +14,9 @@ again from the evidence, not from the old words.
 
 - **title**: what the evidence shares, as a short claim ("Setup forgets the
   prices it was told"), never a topic label.
-- **about**: the short description, one or two plain sentences: what
-  happens, to whom, and what is still open.
+- **about**: the short description, at most two short sentences (about 25
+  words): what happens, to whom, and what is still open. The longer
+  description is the place for the rest.
 - **detail**: the longer description, free text. There is no fixed template:
   decide what is worth saying and how. Say what the sources agree on, where
   they differ, and what a person would decide or do next. Name only what the

@@ -43,6 +43,20 @@ at in the browser.
 - Words in en/it/de `signals.json`.
 - Docs: `docs/reference/features/sieve.md`, `sieve-rows.md`, the guides.
 
-## Handoff
+## Decisions
 
-(nothing yet)
+- Kind follows type (`bug` = hand off), so the ⋯ menu and `group/move` are gone.
+  Dismiss and Sieve's proposals (merge, split, rename) stay as they were.
+- Bolt's plan for a bug is still made before it is shown (an existing cost, not a
+  new service); a bug with no plan can still be handed off (the card has no plan).
+- The card's "migration" is the schema's defaults: a thing from before reads in
+  "Not sorted yet", nothing for a company to do, so no `migrations.ts` entry.
+
+## Result
+
+Built and looked at: topics, rows, opened rows, Hand off N bugs, phone width, long
+values, a real Go through them on the demo's seven signals (a backlog idea and a
+usage event joined into one signal; types, topics and words written by Claude),
+Hand off 2 bugs (both leave). Screenshots: `issue-628-*.png`.
+Not looked at: slow load, the Board gallery (no board card changed), a long
+interview run.

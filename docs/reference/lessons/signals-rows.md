@@ -37,7 +37,15 @@
   the owner asked in a chat is on the card or in the saved prototype before
   the build; the card's quoted words are the only source a build can have
   ([run](../../../factory/runs/issue-595-signals-x24-rest.md)).
-- **Count what is ready, not what is in the group.** In the Signals list a
-  thing Bolt is still planning is in "Ready to hand off" but has no Hand off
-  button yet, so Hand off N counts only the ones with a plan
-  (`thing-groups.ts`, tested in `thing-groups.test.ts`).
+- **Count what can be handed off, not what is in the list.** Only a bug is
+  handed off, and not while Bolt is planning it, so Hand off N bugs counts
+  those (`hand-off-ready.ts`, tested in `hand-off-ready.test.ts`).
+- **A new field of Sieve's file gets a default, so an older file still
+  reads.** `.sorting.json` is read strictly, and a file that does not fit reads
+  as never gone through. A topic, a short and a longer description were added
+  with defaults, so signals from before sit in "Not sorted yet" with no
+  migration ([run](../../../factory/runs/issue-628-topic-stories-for-signals.md)).
+- **Go through them in the demo is a real Claude run.** In a copy's demo server
+  the button calls the owner's Claude, so a run shows the real filing and
+  words (about two minutes for seven signals); seed `.sorting.json` in the demo
+  project's `kobble/signals/` to look at the other states.
