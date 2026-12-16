@@ -25,7 +25,8 @@ import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
 import { SentPictures } from "./chat-pictures";
-import { endsWithStep, Said } from "./said";
+import { Said } from "./said";
+import { endsWithStep, piecesOf } from "./said-pieces";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
@@ -182,7 +183,8 @@ function Problem({
 function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
   const doing = useDoing(talk);
   const line = <ChatStatus>{doing.line}</ChatStatus>;
-  if (!talk.writing) return line;
+  // Nothing to show yet (only the question box's step, which is not drawn).
+  if (!talk.writing || piecesOf(talk.writing).length === 0) return line;
   // Its words so far, with the steps it took; after a step, what it does now.
   return (
     <div className="grid max-w-[94%] gap-2 self-start">
