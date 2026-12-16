@@ -102,10 +102,20 @@ async function tidy(path: string): Promise<void> {
 }
 
 // The launcher's words for the products that did not start, without the
-// feature check's own first sentence.
+// feature check's own first sentence, and in plain words: the page shows them
+// as they are, so no markdown, no program output and no hint at technical
+// details the page does not show.
 export function didNotStart(message: string): string {
   const [, ...why] = message.split("\n\n");
-  return ["The product did not start in a copy of its own.", ...why].join(
+  const plain = why
+    .filter((part) => !part.startsWith("```"))
+    .map((part) =>
+      part
+        .replaceAll("**", "")
+        .replaceAll(/ \(`[^`]*`\)/g, "")
+        .replace(" Look at the technical details, then press Try again.", ""),
+    );
+  return ["The product did not start in a copy of its own.", ...plain].join(
     "\n\n",
   );
 }

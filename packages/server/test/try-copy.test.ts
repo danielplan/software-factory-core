@@ -102,7 +102,7 @@ test("a copy that cannot be made, packages that do not install, products that do
             ),
           ),
       },
-      /^The product did not start in a copy of its own\.\n\n- \*\*Shop\*\*/,
+      /^The product did not start in a copy of its own\.\n\n- Shop: Did not start/,
     ],
     [
       { products: (_c, _a, _o, run) => run([]) },
@@ -125,5 +125,14 @@ test("the feature check's words are left out of what the team reads", () => {
   assert.equal(
     didNotStart("The factory could not start it.\n\n- one\n\n- two"),
     "The product did not start in a copy of its own.\n\n- one\n\n- two",
+  );
+});
+
+test("what the team reads is plain: no markdown, no program output", () => {
+  assert.equal(
+    didNotStart(
+      "The factory could not start it.\n\n- **Shop** (`shop`): Shop stopped while starting. Look at the technical details, then press Try again.\n\n```\nerror at /some/path\n```",
+    ),
+    "The product did not start in a copy of its own.\n\n- Shop: Shop stopped while starting.",
   );
 });
