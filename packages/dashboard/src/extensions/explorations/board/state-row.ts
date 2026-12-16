@@ -8,7 +8,7 @@
 
 import type { ExplorationPage } from "@/api/client";
 
-import { stateOf } from "./situation-view";
+import { stateOf } from "./situation-view.ts";
 
 type Situations = ExplorationPage["situations"];
 

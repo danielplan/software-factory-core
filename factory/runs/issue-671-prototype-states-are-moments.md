@@ -37,3 +37,38 @@ Checks (cheapest first):
   (`history.ts`), `markedIn` (`versions.ts`) and `newQuestion`.
 - The situation switch's server side (`situation-route.ts`) is unchanged.
 - Guides are installed copies the core overwrites at upgrade: no migration.
+
+## Done
+
+All the plan's steps are built:
+
+1. Core: `moments` on the prototype and on each version (`prototype-fields.ts`).
+2. Server: `moments.ts`, the `prototype` tool's `states` action, versions keep
+   them, a new question forgets them; `situationsNote` follows.
+3. Frame: one **State** row (`prototype-state-row.tsx`, `state-row.ts`,
+   `shown-url.ts`); the Sample data row and the all-situations rule are gone.
+4. Guides: `exploration-states.md` (new), `exploration-prototype.md` and
+   `exploration-world.md`, the builder's `from-a-prototype.md` and
+   `check-feature` (and their installed copies).
+5. Decision 0101, docs (`prototype-moments.md`, `prototype-states.md`,
+   `prototypes.md`) and a lesson.
+
+## Seen
+
+A seeded Acme board (X-1, prototype A with six moments like X-21's table):
+one "State" row with the six moments and no sample data.
+
+![the State row with six moments](issue-671-row-moments.png)
+
+## Not proven
+
+- A real Doodle listing, building and opening the states: it needs a live AI
+  key and a running prototype, neither is in a build copy.
+- Clicking each moment and seeing a different screen in the frame: the
+  prototype of a seeded board does not run in a copy (a prototype copy is
+  made from the repository). Covered by `shown-url.test.ts` (a moment's
+  address replaces the page it opens on, nothing restarts).
+- The 2-second and "no restart" figures: no restart is by construction (a
+  pick only changes the frame's address), not timed.
+- Screenshots of every state of a real prototype: not made, for the same
+  reason.

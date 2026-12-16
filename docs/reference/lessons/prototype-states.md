@@ -46,3 +46,25 @@
   (`strictPort`), with `KOBBLE_API_PORT` set to the copy's server. Not tried
   this way: a page that reads `?state=`, since no demo prototype runs; say so
   in the run ([card 624](../../../factory/runs/issue-624-situation-switch-changes-the-page.md)).
+- **A state is a moment of the feature, not a set of data.** Three cards
+  improved the switch between sets of made-up data and the team still saw the
+  same page with other rows (a dark-mode button offered "Busy week"). The
+  frame now lists moments Doodle names, each an address in the running
+  prototype; sets of data show only when Doodle names them, also for a project
+  with `prototype.situations`. Keep: a state that opens a screen goes in
+  `moments`; never widen what `dataOffered` in `state-row.ts` offers without
+  Doodle naming it
+  ([decision 0101](../../decisions/0101-a-prototypes-states-are-the-moments-of-the-feature.md),
+  [card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
+- **Trying the page on a made-up project from a copy.** Start the factory
+  with `--headless` only: without it the hub lists the owner's projects. The
+  dev page (`vite --port <copy's port>`, `KOBBLE_API_PORT` the server's)
+  loops on `/api/projects` (404 headless) until the browser answers it with
+  the project id the page asks for (`project=acme-2`); even then the board
+  re-renders often, so look at a card the moment its opacity is 1. A project
+  made under `factory/scratch` inside the repo makes prototype copies of the
+  repo itself and branches `proto/X-…` in the shared repository: do not start
+  a prototype there.
+- **A dashboard module a test loads imports its neighbours with `.ts`**
+  (`state-row.ts` → `situation-view.ts`), or node cannot find it.
+
