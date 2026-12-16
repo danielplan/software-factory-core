@@ -26,6 +26,16 @@
 - **The check never makes an account.** An account made in a copy is data no
   one asked for and may be a real one. Keep: it lists what it could not try
   and how the owner tries it; the owner's try is the confirmation.
+- **A sign-in the agent may not make is a sign-in the product declares.** The
+  check ran with no account and no stand-in, so every feature behind sign-in
+  was limited, and on one card the agent also tried the sign-in page several
+  times, the first try hanging for 18 minutes. Keep: a product declares a made-up
+  login (`standIns.signIn`) and creates that user itself when its stand-in
+  setting is on; the agent signs in once and, when that fails, stops there and
+  the check is limited; the builder adds the login in the card whose feature
+  sits behind sign-in
+  ([a stand-in sign-in](../features/feature-check-copy.md#a-stand-in-sign-in),
+  [card 608](../../../factory/runs/issue-608-stand-in-sign-in.md)).
 - **A heading is the signal, so a stale one holds a card back.** The hand-over
   reads the run file's `### Feature check limited` section
   (`builder/limited-check.ts`) to leave the card in Review instead of merging

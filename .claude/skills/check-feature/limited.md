@@ -5,6 +5,20 @@ account or a live AI service and your copy has no stand-in for it. A copy
 that reaches the real AI (your prompt says so, [real-ai.md](real-ai.md)) is
 not limited by an AI: the AI is used for real.
 
+**A product with a stand-in sign-in is not limited by sign-in.** When your
+prompt lists one (a made-up user and password, `standIns.signIn` in the
+product's `product.json`), sign in once with it on the product's real sign-in
+page, click the flows behind it through, take the screenshots after signing
+in and name it in the promise's block (`- **Mocked:** stand-in sign-in`).
+Write no "Feature check limited" section then. You never make an account
+yourself. If that one sign-in fails (a wrong password, no such user), stop
+there: do not try again, wait on it or look for another way in, and make the
+check limited as below, the reason "stand-in sign-in failed".
+A product with no stand-in sign-in is limited by sign-in, and the builder adds
+one in the card that built the feature (see the kit's lessons: a declared
+made-up login and the product making that user when its stand-in setting is
+on); say in the list that there is none, so the next card can have it.
+
 The product declares its stand-ins (`standIns` in its `product.json`) and your
 prompt lists those that run. The plan may have said "Feature check limited"
 already; check it against the stand-ins you were given, since a product that

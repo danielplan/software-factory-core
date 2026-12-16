@@ -23,7 +23,9 @@ promise that would otherwise need the owner's computer or a live service.
   [proof.md](proof.md)): you still look at the screen.
 - **Real keys and real accounts are never looked for**, and you make no
   account (a sign-up, a database row, a token) for the product's real
-  service: a mock is made-up, in your own folder or the browser.
+  service: a mock is made-up, in your own folder or the browser. The stand-in
+  sign-in your prompt lists is the product's own made-up login, not an account
+  you made: use it, once ([limited.md](limited.md)).
 - **Whatever you start for a mock, you stop** before your turn ends, by its
   own process id; never stop what the factory started (the products).
 - A promise a mock cannot show either (it needs a real payment, a live outside

@@ -48,11 +48,17 @@ export function copyParts(
 }
 
 // What each product's stand-ins are, for the step that tries them: the
-// products that declare some, with what they stand in for.
+// products that declare some, with what they stand in for and the made-up
+// sign-in they offer, if any.
 export function standInsOf(
   copy: string,
   available: Available,
-): { id: string; name: string; about: string }[] {
+): {
+  id: string;
+  name: string;
+  about: string;
+  signIn?: { user: string; password: string };
+}[] {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
   return loaded.products.flatMap((product) =>
@@ -62,6 +68,7 @@ export function standInsOf(
             id: product.id,
             name: product.name,
             about: product.standIns.about,
+            signIn: product.standIns.signIn,
           },
         ]
       : [],

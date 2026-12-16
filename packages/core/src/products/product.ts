@@ -107,10 +107,18 @@ export const productSchema = z.object({
   // stand in for and how they answer, so the feature check knows what it
   // sees. The factory adds the settings only when it starts the product for
   // the feature check, never for the owner's app or the builder's own runs.
+  // `signIn` is a made-up login (a user and a password the product declares,
+  // never a real account): the product makes that user itself when its
+  // stand-in settings are on, and the check's agent signs in with it on the
+  // product's real sign-in page, so a feature behind sign-in is checked in
+  // full instead of limited.
   standIns: z
     .object({
       about: z.string().min(1),
       env: z.record(z.string(), z.string()).default({}),
+      signIn: z
+        .object({ user: z.string().min(1), password: z.string().min(1) })
+        .optional(),
     })
     .optional(),
   // The real AI, where its working copy reaches one without a key of its
