@@ -26,6 +26,7 @@ import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
 import { interviewsOf, sortingOf } from "./wiring.ts";
+import { changingOf } from "./changing.ts";
 import { tryOutRoutes } from "./try-out-routes.ts";
 import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
@@ -165,17 +166,6 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
       return { sync: sync.view() };
     },
   };
-}
-
-// A button's route: what it changed is told to the page; a record that does
-// not fit is refused with why.
-function changingOf(host: Host) {
-  return (act: Route): Route =>
-    async (body, url) => {
-      const answer = await kept(() => act(body, url));
-      host.changed("signals");
-      return answer;
-    };
 }
 
 // The buttons: Fix, Explore (or Add to), Dismiss. Each change is told to

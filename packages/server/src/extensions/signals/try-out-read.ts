@@ -14,6 +14,8 @@ import {
 } from "@software-factory/core";
 import { z } from "zod";
 
+import { numbered } from "./try-out-card.ts";
+
 const line = z.string().trim().min(1);
 const lines = z.array(line).catch([]).default([]);
 const words = z.string().trim().catch("").default("");
@@ -121,7 +123,7 @@ export function progressOf(state: "waiting" | "running", at: string): TryOut {
 
 // A bug Sieve found on the way, as the signal it becomes when added.
 export function otherText(other: TryOut["others"][number]): string {
-  const steps = other.steps.map((step, at) => `${String(at + 1)}. ${step}`);
+  const steps = numbered(other.steps);
   return [
     other.title,
     other.happened && `What happens: ${other.happened}`,

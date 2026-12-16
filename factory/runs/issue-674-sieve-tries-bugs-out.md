@@ -77,3 +77,21 @@ done (session 1)
   stand-in copy only: this session cannot start a copy that outlives a command.
 - A real copy made by `inCopy` (git worktree, install, start) has not been run.
 - Fix on a Seen bug: the card text is tested; no real card was made.
+
+## Refactor review
+
+Reviewed the diff against the card and its callers (queue, copy plug, sorter
+hook, hand-off, page). No change in behaviour. Two small cleanups: the
+"change told to the page" route helper is shared (`signals/changing.ts`)
+instead of copied into `try-out-routes.ts`, and the numbered-steps formatter is
+one (`numbered` in `try-out-card.ts`). Server tests near the change pass
+(try-out, sorting, signals, backlog); type check and lint pass.
+
+Later (not done, no worth yet):
+
+- A try-out whose thing was handed off or dismissed while it ran still runs to
+  its end (its result is dropped, its pictures stay in `kobble/signals/tryouts/`).
+  A check of the thing before the copy starts, and a cleanup of its folder when
+  it leaves, would save the time.
+- `waiting` does not say whether it waits for the builder or for its turn; the
+  page says one sentence for both.

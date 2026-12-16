@@ -17,7 +17,7 @@ import {
 
 import type { SortGroup } from "./sort.ts";
 
-const numbered = (steps: string[]): string[] =>
+export const numbered = (steps: string[]): string[] =>
   steps.map((step, at) => `${String(at + 1)}. ${step}`);
 
 // What a seen bug says besides its steps: what happened, what should, and

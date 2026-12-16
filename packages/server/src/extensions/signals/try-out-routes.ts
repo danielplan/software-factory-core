@@ -7,9 +7,9 @@ import { tryOutShotFile } from "@software-factory/core";
 
 import { asked, field } from "../../asked.ts";
 import { FileAnswer, type Route } from "../../http.ts";
-import { kept } from "../../kobble/records.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Refused } from "../../refused.ts";
+import { changingOf } from "./changing.ts";
 import type { TryOuts } from "./try-out.ts";
 
 const PICTURE_TYPES: Record<string, string> = {
@@ -22,13 +22,7 @@ export function tryOutRoutes(
   host: Host,
   tries: TryOuts,
 ): Record<string, Route> {
-  const changing =
-    (act: Route): Route =>
-    async (body, url) => {
-      const answer = await kept(() => act(body, url));
-      host.changed("signals");
-      return answer;
-    };
+  const changing = changingOf(host);
   const group = (body: unknown) => field(body, "group");
   return {
     "POST /api/kobble/signals/group/tryout": changing((body) => ({
