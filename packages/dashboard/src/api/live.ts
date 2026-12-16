@@ -15,7 +15,7 @@ import { followBuild, nextUpdate, type Update } from "./page-build";
 import { getChecked, queryClient, readAgain, STATE_KEY } from "./query";
 import { type State, stateSchema } from "./schemas/state";
 
-async function readState(): Promise<State> {
+export async function readState(): Promise<State> {
   const state = await getChecked("/api/state", stateSchema);
   seedActivity(queryClient, state);
   return state;
