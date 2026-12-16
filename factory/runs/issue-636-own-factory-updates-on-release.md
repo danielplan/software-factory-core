@@ -87,7 +87,7 @@ are proven.
 
 The card's promises:
 
-1. Merging or pulling changes to Kobble never updates, rebuilds or restarts
+1. **Promise:** Merging or pulling changes to Kobble never updates, rebuilds or restarts
    the running factory.
    - **Did:** read the update path and ran `updates-restart.test.ts` ("an
      update that only changed Kobble's source never starts the factory again
@@ -95,14 +95,14 @@ The card's promises:
    - **Saw:** 38 server and page tests pass. No running Kobble's own hub was
      there to merge into; the demo server runs the source on a made-up project.
    - **Verdict:** Not proven: only the tests show it, no person-visible run.
-2. When a release is published, Kobble's own factory moves to it by itself,
+2. **Promise:** When a release is published, Kobble's own factory moves to it by itself,
    once no kobold is at work, like every other project.
    - **Did:** ran the restart tests ("a new Kobble waits until the kobolds are
      done", "where updates come by themselves, Kobble makes the upgrade's pull
      request … merges … the folder takes it at once").
    - **Saw:** they pass. A real release, GitHub and a hub were not available.
    - **Verdict:** Not proven: needs a real release on the owner's hub.
-3. Started again by hand, it comes back on the released Kobble, even when the
+3. **Promise:** Started again by hand, it comes back on the released Kobble, even when the
    folder holds newer code.
    - **Did:** looked at `node_modules/.bin`: `software-factory` →
      `../software-factory/bin/software-factory.js` (the release),
@@ -115,12 +115,12 @@ The card's promises:
      here), so no served page or version in a browser.
    - **Verdict:** Not proven: the wiring is right, but the release was never
      seen serving its page here.
-4. The builder still starts every card from the newest main.
+4. **Promise:** The builder still starts every card from the newest main.
    - **Did:** `git merge-base main HEAD` and `git rev-parse main`.
    - **Saw:** both `3e6f1230`, the newest main; the diff touches nothing of the
      builder's start.
    - **Verdict:** Proven: the branch started at main's tip.
-5. Settings > Updates says quietly how many changes are merged ("7 changes
+5. **Promise:** Settings > Updates says quietly how many changes are merged ("7 changes
    merged, in the next release"), with no button and no row in the sidebar.
    - **Did:** opened Settings > Updates from the sidebar. The demo project is
      not Kobble's repository, so the real answer is `unreleased: 0` and the
@@ -135,7 +135,7 @@ The card's promises:
      ![with changes waiting](factory/runs/issue-636-updates-waiting.png)
      ![phone](factory/runs/issue-636-updates-phone.png)
    - **Verdict:** Proven: the two pictures differ by exactly that line.
-6. The line is in English, Italian and German.
+6. **Promise:** The line is in English, Italian and German.
    - **Did:** switched the language on Settings > This computer to Italiano
      and Deutsch (and back to "As the browser").
    - **Saw:** "1 modifica unita, nella prossima versione", "7 modifiche unite,
