@@ -16,7 +16,7 @@ import {
   type ReviewAnswer,
   readNote,
 } from "./protocol.ts";
-import { liveAiPromises, LIVE_AI_SAY, tryWithRealAi } from "./live-ai.ts";
+import { checkWithRealAi } from "./live-ai.ts";
 import { bulletText, runTexts, sectionAfter } from "./run-sections.ts";
 
 const NEXT_STEP = /^#{2,4}\s+Next step\s*$/im;
@@ -94,15 +94,8 @@ export function decideAnswer(
     tried: false,
   });
   if (unseen === 0) return said("ready", written?.kind === "ready");
-  const live =
-    copy.again || copy.realAi.length === 0 ? [] : liveAiPromises(proof);
-  if (live.length > 0 && written?.kind !== "broken")
-    return {
-      kind: "check-again",
-      say: LIVE_AI_SAY,
-      tryReal: written?.tryReal || tryWithRealAi(live, copy.realAi),
-      tried: false,
-    };
+  const live = checkWithRealAi(proof, written, copy);
+  if (live) return live;
   const kind = written?.kind ?? "ready";
   if (kind === "ready") return said("try-first", false);
   if (kind === "check-again" && !written?.tryReal)

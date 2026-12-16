@@ -247,6 +247,27 @@ test("a product may say its copy reaches the real AI, and how to bring it into a
   assert.ok("problem" in readProduct(file));
 });
 
+test("a product may say how a card's version is tried by hand: the command that makes the situation", () => {
+  const root = mkdtempSync(join(tmpdir(), "try-it-"));
+  const file = join(root, "product.json");
+  const base = { id: "a", name: "A", kind: "react-web-app" };
+  writeFileSync(file, JSON.stringify(base));
+  const plain = readProduct(file);
+  assert.ok("product" in plain);
+  assert.equal(plain.product.tryIt, undefined);
+  const tryIt = { about: "Say the idea in quotes.", situation: "node make.mjs" };
+  writeFileSync(file, JSON.stringify({ ...base, tryIt }));
+  const read = readProduct(file);
+  assert.ok("product" in read);
+  assert.deepEqual(read.product.tryIt, tryIt);
+  // Without the words that tell the check what to write, it is refused.
+  writeFileSync(
+    file,
+    JSON.stringify({ ...base, tryIt: { situation: "node make.mjs" } }),
+  );
+  assert.ok("problem" in readProduct(file));
+});
+
 test("a company file that cannot be read stops the factory, with why", () => {
   const root = mkdtempSync(join(tmpdir(), "company-"));
   const missing = loadFactory(root, available);

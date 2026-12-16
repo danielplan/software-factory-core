@@ -212,9 +212,31 @@ export async function withScreens<T>(
   onActivity: (line: string) => void,
   work: (started: Started[]) => Promise<T>,
 ): Promise<T> {
+  const open = await openScreens(root, parts, onActivity);
+  try {
+    return await work(open.started);
+  } finally {
+    await open.stop();
+  }
+}
+
+// The parts' screens started and left running, with what runs and how to
+// stop it: the one start of the copy's products, for the feature check
+// (withScreens) and for a card's "Try it", which keeps them running until
+// the owner decides. When they do not start, nothing is left running.
+export async function openScreens(
+  root: string,
+  parts: Part[],
+  onActivity: (line: string) => void,
+): Promise<{ started: Started[]; stop: () => Promise<void> }> {
   const screens = parts.filter(isScreen);
-  if (screens.length === 0) return await work([]);
+  if (screens.length === 0)
+    return { started: [], stop: () => Promise.resolve() };
   const launcher = new Launcher({ root, parts });
+  const stop = async () => {
+    await launcher.stopAll();
+    launcher.close();
+  };
   try {
     onActivity("Starting the copy's products to try them");
     for (const screen of screens) await launcher.start(screen.id);
@@ -227,10 +249,10 @@ export async function withScreens<T>(
     const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0)
       throw new ScreensDidNotStart(whyNot(state, failing));
-    return await work(runningOf(root, parts, state, links));
-  } finally {
-    await launcher.stopAll();
-    launcher.close();
+    return { started: runningOf(root, parts, state, links), stop };
+  } catch (error) {
+    await stop();
+    throw error;
   }
 }
 

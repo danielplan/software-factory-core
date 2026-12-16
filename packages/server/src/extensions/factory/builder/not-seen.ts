@@ -62,6 +62,7 @@ export function notSeenOf(
       what: whatOf(one),
       why: one.why,
       tryIt: one.tryIt,
+      ...(one.see ? { see: one.see } : {}),
     }));
   const owner = lines.filter((line) => line.startsWith(OWNER_WAIVED));
   return {
