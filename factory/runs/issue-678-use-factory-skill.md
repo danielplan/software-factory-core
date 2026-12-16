@@ -134,3 +134,8 @@ No screen of the page is in reach (the diff holds no dashboard file), so there a
 
 - **Answer:** Safe to merge, look at one thing after
 - **Say:** The skill does what the card asks once the agent uses it: a change leads to what you will get and a card, a card that needs another waits for it, and an addition to a card being built becomes its own card. In plain use, with no skill named, the agent did not open the skill and changed the code, so watch whether your own assistant picks it up.
+
+## Knowledge base
+
+Added a lesson on renaming a skill to `docs/reference/lessons/the-skills-outside-the-line.md` (what the upgrade already does, the one list entry, refreshing the repository's own copies).
+`docs/reference/skills.md` and the other pages naming the skill were brought in line while building.
