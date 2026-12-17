@@ -1,7 +1,7 @@
 // The document a drawing in HTML or SVG is shown in: the product's look as CSS
 // variables, a policy that lets it load nothing from outside, the quiet marks
-// for a piece that is new (data-new) and for a spot still open, and what a spot that says something when clicked
-// looks like. One function makes it for the board's frame (the dashboard,
+// for a piece that is new (data-new) and for a spot still open, and what a
+// spot that says something when clicked looks like. One function makes it for the board's frame (the dashboard,
 // drawing-html.tsx) and for the picture a hand-off makes of the drawing (the
 // server), so the picture is the drawing as the team saw it.
 

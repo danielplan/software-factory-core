@@ -32,6 +32,10 @@ Card: https://github.com/danielplan/software-factory-core/issues/700
 4. The guide says collage, fit, mark, no frame or chrome; after the pick one line still offers a prototype (`exploration-guide-parts.test.ts`); the turn's list says it (`component-words.test.ts`).
 5. Live check with the real AI in a product (Coval): not done here (see Not proven).
 
+## Refactor
+
+Reviewed the diff against its only caller (`drawnLikeTheProduct`, Doodle's board act) and the frame document shared with the hand-off picture. `new-pieces.ts` has one job (find marked pieces, hold them to the look), each function is short and tested; its small tag scanner repeats the shape of `tagsOf` in `drawing-html.ts` but returns positions and names, so a shared helper would not be simpler. Changed only a stray blank line in the draw tool's description and a long comment line in `drawing-document.ts`. No behaviour changed.
+
 ## Not proven
 
 - The card's check (an exploration needing a new part, e.g. a status filter on a list, in a product with components, screenshots next to the real page) needs the real AI and a product like Coval; this builder has neither. What the guide, the list and the refusal make Doodle draw was not seen, nor how the dotted mark looks on a board.
