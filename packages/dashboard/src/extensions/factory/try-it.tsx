@@ -27,6 +27,16 @@ import type { TryIt } from "./use-try-it";
 type Step = CardPanel["steps"][number];
 type Verdict = "works" | "fails";
 
+// No steps, and nothing to say: no copy can run here, or the answer's own Try
+// it button is the way in and the copy is idle (the section would be a title
+// and nothing under it).
+function nothingToShow(panel: CardPanel, tryIt: TryIt): boolean {
+  if (panel.steps.length > 0) return false;
+  const { view } = tryIt;
+  if (!view?.canRun) return true;
+  return view.state === "idle" && !tryIt.problem && panel.answer !== null;
+}
+
 export function TryItSection({
   panel,
   tryIt,
@@ -34,7 +44,7 @@ export function TryItSection({
 }: Readonly<{ panel: CardPanel; tryIt: TryIt; onSent: () => void }>) {
   const t = useTranslation().t;
   const { view } = tryIt;
-  if (!view?.canRun && panel.steps.length === 0) return null;
+  if (nothingToShow(panel, tryIt)) return null;
   const state = view?.state ?? "idle";
   return (
     <section
@@ -90,7 +100,9 @@ function Running({ tryIt, view }: Readonly<{ tryIt: TryIt; view: TryItView }>) {
   const where = tryIt.blocked ? "runningOpen" : "running";
   return (
     <div className="grid gap-2">
-      <p role="status">{t(`tryIt.${where}`, { commit: view.commit ?? "" })}</p>
+      <p role="status">
+        {t(`tryIt.${where}`, { commit: (view.commit ?? "").slice(0, 7) })}
+      </p>
       {view.note && <p className="text-muted-foreground">{view.note}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="pill" variant="outline" onClick={tryIt.press}>
