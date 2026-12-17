@@ -65,3 +65,7 @@ Both items of the change list, guide and prompts only; no new behaviour in code.
 - The coach guide stays at 1,266 words (was 1,269): the offer sentence went to the hand-off guide, and two untested sentences were cut ("The board is the solution as it stands", "Ways that are no picture are a `choice`", the three words in brackets after "fit them").
 - Tests: `exploration-guide-parts.test.ts` (offer before the summary, a no goes on; the map mark), `component-words.test.ts`.
 - Not seen again with the real AI: this copy has none. The wording is what the check asked for; whether Doodle now offers the line and uses the mark is for the check to try again.
+
+## Check (second round)
+
+Both changes from the first round are made and seen with the real AI (demo project, new X-7 status filter, X-8 pickup map): after the way stands Doodle asks "Do you want to try the chips as a prototype in the real app before handing off?" (Yes, build a prototype / No, go to summary), and every map way is marked "A new kind of part". No console errors. Left alone: a prototype was not built (not needed for the card).
