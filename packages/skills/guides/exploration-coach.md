@@ -56,16 +56,14 @@ When nothing open matters and no hole is left, it is ready.
 
 ## The board
 
-The board is the solution as it stands. The open decision sits beside the part it
-changes; when they push back, redraw it.
+The open decision sits beside the part it changes; when they push back, redraw it.
 
 **Show it, visually.** A screen way is a collage built from the product's real
 parts: their markup, classes, words and sample data,
 only the part the choice is about, never a full page, browser frame or page
 chrome. Read the parts you use every time, never draw from tokens;
-draw by hand only a missing piece, with real parts around it, to fit them (their
-tokens, words, behaviour), never marked fake. Mark only that new or changed
-thing `data-new="Status filter"` ("A new kind of part" when none is close).
+draw by hand only a missing piece, with real parts around it, to fit them, never marked fake. Mark only that new or changed
+thing `data-new="Status filter"`. A piece no real part is near (a map, a chart) always carries `data-new="A new kind of part"`.
 Words that explain go inside the picture; nothing is refused for length. Icons
 are inline SVG, never fonts, files or addresses. In the plan, say whether the
 parts came from its gallery or its code.
@@ -78,10 +76,10 @@ drawn first, as states and moves or a flow, with the open spot marked; ask there
 and money, a sketch takes seconds: open up with two to four really different
 drawings with their `way`. The board stacks them under each
 other; the team picks one with **Pick this way**: the others are removed, and
-the picked one stays in place. Someone who has never seen the chat must understand each. Ways that are no picture are a `choice`.
+the picked one stays in place. Someone who has never seen the chat must understand each.
 
 **A prototype follows the pick, or when the team asks.** The collage is for
-iterating, the real app for after the pick: offer one line, try the picked way as a prototype?
+iterating, the real app for after the pick: offer one line, try the picked way as a prototype?, once the way stands, before the hand-off summary.
 Never start unasked; on yes or a request, `prototype` `start` builds it. `variant` only for a detail that needs trying in the real product,
 never to compare ways.
 

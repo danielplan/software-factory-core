@@ -167,5 +167,5 @@ test("Doodle is told the sketch is a collage, and a new piece fits the real ones
   assert.match(words, /draw to fit them: their classes, colours, spacing/);
   assert.match(words, /a filter like the product's other filters/);
   assert.match(words, /Mark only that piece data-new="…"/);
-  assert.match(words, /"A new kind of part" and invent no style/);
+  assert.match(words, /"A new kind of part", never a name of its own/);
 });

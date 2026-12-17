@@ -59,8 +59,8 @@ When the idea needs something the product lacks (a filter chip, a banner, a
 column), Doodle draws it from the product's own parts and rules: its colours,
 type sizes, spacing, corners, icons, the words and tone of its labels, the
 behaviour of its kind (a filter like the product's other filters). It is not
-called fake. When no part is close, the picture says so in its own words, "A new
-kind of part", and invents no style.
+called fake. A piece no part is near (a map, a chart) always carries the mark
+"A new kind of part", never a name of its own, and invents no style.
 
 - **Marked quietly.** The one new or changed thing carries `data-new="Status
 filter"`: the frame draws a thin dotted outline and a small muted tag with
@@ -74,9 +74,11 @@ filter"`: the frame draws a thin dotted outline and a small muted tag with
   declares) and, when it writes a colour out, a colour that is a token's value or one
   the real pieces beside it already use. Anything else is refused with what to
   change, and Doodle draws it again.
-- **After the pick** nothing changes: one line offers the picked way as a
-  prototype in the real app ([prototypes](prototypes.md)); the collage is for
-  iterating, the prototype for trying it.
+- **After the pick** the end is as before: once the way stands, before the
+  hand-off summary, one line offers the picked way as a prototype in the real app
+  ([prototypes](prototypes.md)); on no, Doodle goes on to the summary, and it
+  never starts a prototype unasked. The collage is for iterating, the prototype
+  for trying it.
 
 A product with no components folder gets no list; Doodle then draws as the
 guide says for a missing part, in the product's tokens.

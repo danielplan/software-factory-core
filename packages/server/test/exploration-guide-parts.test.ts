@@ -44,10 +44,16 @@ test("the first answer is told the same", () => {
 
 test("a thing the product lacks is drawn to fit the real ones, never marked fake, and only it is marked, quietly, as new", () => {
   assert.match(coach, /draw by hand only a missing piece, with real parts/);
-  assert.match(coach, /to fit them \(their tokens, words, behaviour\)/);
-  assert.match(coach, /never marked fake/);
+  assert.match(coach, /to fit them, never marked fake/);
   assert.match(coach, /Mark only that new or changed thing `data-new="/);
-  assert.match(coach, /"A new kind of part" when none is close/);
+  assert.match(coach, /`data-new="Status filter"`/);
+});
+
+test('a piece no real part is near always carries the mark "A new kind of part", never a name of its own', () => {
+  assert.match(
+    coach,
+    /A piece no real part is near \(a map, a chart\) always carries `data-new="A new kind of part"`/,
+  );
 });
 
 test("a sketch is no browser frame and no page chrome, so it is not taken for the working app", () => {
@@ -63,4 +69,18 @@ test("the collage is for iterating, and after the pick one line still offers the
   assert.match(coach, /Never start unasked/);
   assert.match(coach, /`prototype` `start` builds it/);
   assert.match(OPENING, /A prototype comes only after a pick/);
+});
+
+test("the prototype is offered in one line once the way stands, before the hand-off summary, and a no goes on to the summary", () => {
+  const handoff = readFileSync(
+    join(guidesFolder, "exploration-handoff.md"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+  assert.match(
+    handoff,
+    /Once a screen way is picked and no prototype exists, first offer one line: try the picked way as a prototype in the real app\?/,
+  );
+  assert.match(handoff, /On no, go on to the summary/);
+  assert.match(handoff, /They don't need to try a prototype first/);
+  assert.match(coach, /once the way stands, before the hand-off summary/);
 });

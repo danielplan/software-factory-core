@@ -54,3 +54,14 @@ Checked with the real AI in the demo project (the demo's `shop` product: Card, B
 
 1. **After the pick Doodle never offered the picked way as a prototype in the real app.** X-7 (status filter): picked A, answered "Yes, those two", then Doodle called `prototype` itself (old wording; no copy was made) and asked another question, no offer line. X-9 (slow-delivery notice, with the new wording): picked A, answered two questions, then Doodle went straight to the hand-off summary ("What you'll get", Hand off); the word prototype never appears in its conversation (`explorations/X-9/conversation.md`). The card's end ("one line offers the picked way as a prototype in the real app") is not seen. Make the offer reliable: where Doodle says the way stands (before the hand-off summary), the offer line is part of that step, in the guide and in the turn's own words if the guide alone does not do it; then try again with the real AI (pick a way, answer what it asks, see the line).
 2. **"A new kind of part" was not used where no part is close.** X-8: the pickup map has no part in the shop that is close; Doodle marked it "Pickup map" (and "Pickup map banner", "Pickup list with map"), not "A new kind of part". Make the guide say plainly that a thing with no real part near it carries that mark, then try the map idea again.
+
+## Fixed after the check (first round)
+
+Both items of the change list, guide and prompts only; no new behaviour in code.
+
+1. **The prototype offer.** The offer line was in the guide's prototype paragraph only, so Doodle went straight to the hand-off summary. It is now also a step of the hand-off section (`exploration-handoff.md`): once a screen way is picked and no prototype exists, first offer one line (try the picked way as a prototype in the real app?), on no go on to the summary; the coach's prototype paragraph says "once the way stands, before the hand-off summary". The guide's "They don't need to try a prototype first" stays.
+2. **"A new kind of part".** The guide, the turn's list of parts and the draw tool's description now say a piece no real part is near (a map, a chart) always carries `data-new="A new kind of part"`, never a name of its own.
+
+- The coach guide stays at 1,266 words (was 1,269): the offer sentence went to the hand-off guide, and two untested sentences were cut ("The board is the solution as it stands", "Ways that are no picture are a `choice`", the three words in brackets after "fit them").
+- Tests: `exploration-guide-parts.test.ts` (offer before the summary, a no goes on; the map mark), `component-words.test.ts`.
+- Not seen again with the real AI: this copy has none. The wording is what the check asked for; whether Doodle now offers the line and uses the mark is for the check to try again.

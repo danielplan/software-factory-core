@@ -33,7 +33,7 @@ const DESCRIPTION = [
   "Never invent a part of the product: draw yourself only a piece that does not exist yet, in its style.",
   "Draw it from the product's tokens and the colours of the real pieces beside it, in the words and behaviour of its kind (a filter like its other filters), never marked as fake.",
   'Mark the one thing the choice is about, new or changed, with data-new="Status filter" (a few words; the board shows a dotted outline and a small tag).',
-  'A new piece with a colour or token the product lacks is refused. When no part is close, mark it data-new="A new kind of part" and invent no style.',
+  'A new piece with a colour or token the product lacks is refused. A piece no part is near (a map, a chart) is always data-new="A new kind of part", never a name of its own, and invents no style.',
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (a few short answers, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   'Make a spot in a sketch clickable with data-say="We go with B" only for a real question to the team (a decision, or something you need to know):',
   "a click sends those words to the team's chat as their own message, like a tapped answer, and you hear it at once.",

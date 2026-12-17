@@ -33,7 +33,7 @@ const GALLERY =
 const COLLAGE = [
   "The sketch is a collage of these parts.",
   "A piece the idea needs that none of them is, you draw to fit them: their classes, colours, spacing, corners, icons and words, the behaviour of its kind (a filter like the product's other filters).",
-  'Mark only that piece data-new="…"; with no part close, mark it "A new kind of part" and invent no style.',
+  'Mark only that piece data-new="…"; a piece none of these parts is near (a map, a chart) is always marked "A new kind of part", never a name of its own, and invents no style.',
 ];
 
 export function componentWords(root: string, project: string): string {

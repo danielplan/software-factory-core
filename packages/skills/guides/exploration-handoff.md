@@ -19,7 +19,7 @@ most four short lines what they'll get, in the product's words, and ask
 whether to hand it off. A hole still open: ask it in the chat first; they
 answer or say "you decide". On their word, hand it off: the plan becomes a
 card in To do and the exploration closes. They don't need to try a
-prototype first.
+prototype first. Once a screen way is picked and no prototype exists, first offer one line: try the picked way as a prototype in the real app? On no, go on to the summary.
 
 - **With a prototype,** the builder builds from it. Several variants, none
   picked: ask once which. Never wait on a pick already clear: settle it as
