@@ -19,13 +19,13 @@ promise proven says **Ready to merge** (the factory works that out itself, and
 corrects an answer that cannot be right: a promise Not proven is never Ready
 to merge).
 
-| Answer | When | Main button |
-|---|---|---|
-| **Ready to merge** | Everything was seen working | Merge |
-| **Safe to merge, look at one thing after** | Something can only be seen in real use, and little breaks if it is wrong | Merge |
-| **Try this first** | Only the owner can check it, and it matters | I tried it, it works |
-| **Check it again** | You could have tried it for real and did not | Check again |
-| **Something is broken** | A fault is there and the builder did not fix it | Send back to the builder |
+| Answer                                     | When                                                                     | Main button              |
+| ------------------------------------------ | ------------------------------------------------------------------------ | ------------------------ |
+| **Ready to merge**                         | Everything was seen working                                              | Merge                    |
+| **Safe to merge, look at one thing after** | Something can only be seen in real use, and little breaks if it is wrong | Merge                    |
+| **Try this first**                         | Only the owner can check it, and it matters                              | I tried it, it works     |
+| **Check it again**                         | You could have tried it for real and did not                             | Check again              |
+| **Something is broken**                    | A fault is there and the builder did not fix it                          | Send back to the builder |
 
 ## How to choose
 
@@ -36,11 +36,20 @@ to merge).
   answer is **Check it again**, never "Try this first". **Before you write
   it, try the thing yourself** once more: the answer is only for what you
   truly ran out of means for this time. Add `- **Try for real:**` with what
-  the second check is to try, in a sentence the check can follow.
+  the second check is to try, in a sentence the check can follow. "Needs a
+  live AI" is no reason when your prompt says the real AI is there: the
+  factory makes the answer **Check it again** itself, whatever you wrote
+  ([real-ai.md](real-ai.md)).
 - **Something is broken** is for a fault you found and the builder, sent
   back once, did not fix: end with `STATUS: done` (not `back` a third time),
   list that promise Not proven, and say what is wrong in `Say`. The owner
   sends it back, with a sentence of their own, or merges anyway.
+
+## When the owner is to try it
+
+For **Try this first** (and any card in Review) the owner can press **Try it**:
+the factory starts the card's version in a copy and opens it. Tell it where and
+in what situation, under `### Try it`: [try-it.md](try-it.md).
 
 ## The words
 

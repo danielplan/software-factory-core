@@ -3,6 +3,8 @@
 // factory comment ends with a hidden mark naming what kind of note it is;
 // an agent ends its answer with a line "STATUS: <value>".
 
+import type { Proof, ProofPromise } from "./proof-types.ts";
+
 export const NOTES = [
   "question",
   "plan-agreed",
@@ -158,25 +160,7 @@ export function notProvenOf(body: string): string[] {
     : [];
 }
 
-// The feature check's proof list, written in the same note:
-// <!-- software-factory:proof <JSON, URI-encoded> --> (not-proven.ts).
-// Each promise of the card with the check's verdict and its screenshots.
-export type ProofPromise = {
-  promise: string;
-  verdict: "proven" | "not-proven";
-  why: string;
-  // What a person would look at, in a few words of the product's own (the
-  // check's "Look at" line), and how to try it in one or two steps ("Try
-  // it"); empty when the check wrote none.
-  short: string;
-  tryIt: string;
-  screenshots: { name: string; url: string }[];
-};
-export type Proof = { promises: ProofPromise[] };
-
-// One thing a card in Review was not seen to do: what (the short line, else
-// the promise), why in a few words, and how to try it.
-export type NotSeenItem = { what: string; why: string; tryIt: string };
+export type { NotSeenItem, Proof, ProofPromise } from "./proof-types.ts";
 
 // What the board card says: how many were not seen, of how many promises
 // (null when there is no proof list to count in), the first one's words, and
@@ -253,6 +237,7 @@ export function proofOfNote(body: string): Proof | null {
         why: typeof p.why === "string" ? p.why : "",
         short: typeof p.short === "string" ? p.short : "",
         tryIt: typeof p.tryIt === "string" ? p.tryIt : "",
+        ...(typeof p.see === "string" && p.see ? { see: p.see } : {}),
         screenshots: shots.flatMap((s: unknown) => {
           const shot = s as { name?: unknown; url?: unknown } | null;
           return typeof shot?.url === "string"

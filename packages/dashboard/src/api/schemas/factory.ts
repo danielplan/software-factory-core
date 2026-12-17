@@ -132,7 +132,21 @@ export const cardPanelSchema = z.object({
   answer: answerSchema.nullable(),
   // What was not seen: what, why in a few words, and how to try it.
   notSeen: z.array(
-    z.object({ what: z.string(), why: z.string(), tryIt: z.string() }),
+    z.object({
+      what: z.string(),
+      why: z.string(),
+      tryIt: z.string(),
+      see: z.string().optional(),
+    }),
+  ),
+  // The same as short steps to try: what to do, what should be seen.
+  steps: z.array(
+    z.object({
+      id: z.number(),
+      what: z.string(),
+      doIt: z.string(),
+      see: z.string(),
+    }),
   ),
   proof: z
     .object({
@@ -143,6 +157,7 @@ export const cardPanelSchema = z.object({
           why: z.string(),
           short: z.string(),
           tryIt: z.string(),
+          see: z.string().optional(),
           screenshots: z.array(z.object({ name: z.string(), url: z.string() })),
         }),
       ),
@@ -171,3 +186,21 @@ export const cardPanelSchema = z.object({
 export type FactoryView = z.infer<typeof factoryViewSchema>;
 export type FactoryCard = z.infer<typeof factoryCardSchema>;
 export type CardPanel = z.infer<typeof cardPanelSchema>;
+
+// A card's version tried in a copy ("Try it", GET /api/kobble/factory/try-it).
+export const tryItViewSchema = z.object({
+  canRun: z.boolean(),
+  state: z.enum(["idle", "starting", "running", "failed"]),
+  step: z.enum(["copy", "packages", "start", "situation"]).nullable(),
+  url: z.string().nullable(),
+  commit: z.string().nullable(),
+  problem: z.string().nullable(),
+  note: z.string().nullable(),
+  until: z.string().nullable(),
+});
+export type TryItView = z.infer<typeof tryItViewSchema>;
+
+// Whether this Kobble is a copy a card is being tried in.
+export const tryingSchema = z.object({
+  trying: z.object({ card: z.number(), commit: z.string() }).nullable(),
+});

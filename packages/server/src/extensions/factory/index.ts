@@ -30,6 +30,8 @@ import { PastBuilds } from "./past-builds.ts";
 import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { factoryPlug } from "./support.ts";
+import { TryIts } from "./try-it/run.ts";
+import { tryingIn } from "./try-it/trying.ts";
 
 export const extension = defineExtension({
   id: "factory",
@@ -73,6 +75,7 @@ function workOf(host: Host): ConnectedWork {
 
 export function serve(host: Host): Served {
   const work = workOf(host);
+  const tries = triesOf(host);
   const offer = workOffer(work, new PastBuilds(host.cards));
   const following = followed(host, work);
   return {
@@ -84,6 +87,8 @@ export function serve(host: Host): Served {
             signals: host.plug("signals"),
           }),
         ),
+      // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
+      "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
       "GET /api/kobble/factory/runs": () =>
         runsView(readRuns(runsFileIn(copiesFolder(host.project)))),
       "GET /api/kobble/factory/skill": (_body, url) =>
@@ -93,6 +98,7 @@ export function serve(host: Host): Served {
         host.slots.tasks,
         () => work.hostOrRefuse(),
         (labels) => lineNameOf(host.factory, host.available, labels),
+        tries,
       ),
       ...cardPictureRoute(host.project),
       ...workRoutes(work),
@@ -122,8 +128,20 @@ export function serve(host: Host): Served {
       work.listenAt(base);
     },
     ...following,
+    stop: () => {
+      following.stop();
+      void tries.stopAll();
+    },
   };
 }
+
+// The copies a card's version is tried in ("Try it").
+const triesOf = (host: Host) =>
+  new TryIts({
+    project: host.project,
+    factory: host.factory,
+    available: host.available,
+  });
 
 // The board work, as the core and the other extensions reach it.
 function workOffer(work: ConnectedWork, past: PastBuilds): WorkPlug {
