@@ -211,3 +211,9 @@ It works as intended: all 16 promises proven.
 ### Try it
 
 - **Open:** /build
+
+## Record learnings
+
+Knowledge base: the lesson `docs/reference/lessons/trying-a-card-for-real.md` gains two lines (a check cannot prove its own fix; the checker must not edit under a running copy). The feature page, the other reference pages, the server's blueprint and the skills' guides were written with the build. `check-docs` passes.
+
+Later, a suggestion for the factory core (kept general): a check's fix waits until the check has looked at the running page, then the check starts again from fresh products.
