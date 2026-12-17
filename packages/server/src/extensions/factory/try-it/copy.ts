@@ -6,7 +6,11 @@
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import { type Available, run } from "@software-factory/core";
+import {
+  type Available,
+  run,
+  settingsFromExamples,
+} from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { branchOf } from "../../../cards/cards.ts";
@@ -81,6 +85,7 @@ export async function makeTryCopy(
     );
   tools.step("packages");
   await bringPackages(project, folder);
+  settingsFromExamples(folder);
   const ready = await readyCopy(folder, {
     available: tools.available,
     onActivity: tools.onActivity,

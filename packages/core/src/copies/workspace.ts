@@ -5,13 +5,7 @@
 // git does not keep (pictures, for example) can be linked in from the owner's
 // checkout; settings files (.env) never are: a job gets its own.
 
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
+import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { run } from "../processes.ts";
@@ -21,8 +15,8 @@ import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
   changedFiles,
-  exampleOf,
   leftOut,
+  settingsFromExamples,
   settingsIn,
   stageAllButSettings,
 } from "./settings-files.ts";
@@ -343,17 +337,9 @@ export class Workspace {
       mkdirSync(dirname(to), { recursive: true });
       symlinkSync(from, to, "junction");
     }
-    const settingsFiles = settingsIn(this.path);
-    for (const file of settingsFiles.filter(leftOut))
+    for (const file of settingsIn(this.path).filter(leftOut))
       rmSync(join(this.path, file), { force: true });
-    // A copy's own settings: from the project's examples, never the
-    // owner's; a product's copy settings (copyEnv) come on top.
-    for (const example of settingsFiles) {
-      const made = exampleOf(example);
-      if (!made) continue;
-      const own = join(this.path, made);
-      if (!existsSync(own)) copyFileSync(join(this.path, example), own);
-    }
+    settingsFromExamples(this.path);
   }
 
   private async git(...args: string[]): Promise<string> {
