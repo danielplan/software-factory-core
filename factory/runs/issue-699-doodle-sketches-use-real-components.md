@@ -127,3 +127,88 @@ Not proven: promises 2, 3, 4 and 8.
 3. **Words.** The product's words files (`locales`, `messages`, `i18n` json, English first) are named, with "use them, never words of your own".
 
 Checked with tests (`component-words.test.ts`, `exploration-guide.test.ts`) and on Kobble's own dashboard (class strings of real parts, no imports or ids among them). Not run again with the real AI: this copy has none; the check's X-7 to X-10 are the way to see it.
+
+## Result (second feature check)
+
+Checked again with the real AI (the product declares `realAi`; the builder's note that this copy has none is wrong: Doodle answered within 30 seconds each time) in the copy's demo project, on the new code. The earlier questions again (basket X-7, empty page X-8, items X-9) plus a failed-load question (X-10) and the flow question (X-11). This time a real page was there to compare: I built the demo shop (`shop/`, the demo project's own code, installed and built in the copy's scratch folder, since removed) and opened it in the browser with a made-up list of items and with a failed load, served through the browser's own request routing, nothing started. The shop's answers are the only made-up part (`Mocked`).
+
+### Proof
+
+Not proven: promise 3.
+
+1. **Promise:** A screen question gets two to four ways, stacked one under the other.
+   - **Did:** Asked the basket, items and failed-load questions in new explorations.
+   - **Saw:** Two stacked sketches each time, each with "Pick this way". The empty-page question (X-8) got a question back in the chat instead of ways ("a button has nowhere to go. Keep it message only?"), after Doodle read `no-items.tsx` and `home.json`: a judgement, not a miss.
+     ![Basket](factory/runs/issue-699-basket-2.png)
+     ![Items](factory/runs/issue-699-items-2.png)
+     ![Failed load](factory/runs/issue-699-error-2.png)
+   - **Verdict:** Proven: stacked ways each time a way was drawn.
+
+2. **Promise:** Each way is built from the product's real parts, only the part the choice is about.
+   - **Did:** Read each exploration's steps and sketch HTML against the shop's code.
+   - **Saw:** Every run read the parts first: basket (`item-cards.tsx`), empty page (`no-items.tsx`, `home.json`), items (`item-cards.tsx`, `home.json`), failed load (`load-error.tsx`, `alert.tsx`, `errors.json`, `home-page.tsx`). The basket, the one that read nothing before, now reads. The failed-load ways are the real `Alert` and `Button` with their values (2px gap, 0.5rem radius, 0.75rem/1rem padding, `h-9` = 2.25rem, font weight 500), with the top bar and the page heading around it as context.
+   - **Verdict:** Proven: every drawn way came from parts Doodle had read, with their values.
+
+3. **Promise:** The sketch's parts look like the product's own (buttons, rows, spacing, fonts, sample data), so a team member cannot tell them apart from a real page.
+   - **Did:** Opened the built shop beside the sketches: the home page with three items and the failed-load page.
+     ![Real items](factory/runs/issue-699-real-shop-items.png)
+     ![Real failed load](factory/runs/issue-699-real-shop-error.png)
+   - **Mocked:** the shop's `/api/items` answer (three made-up items, or a 503), and its files served by the browser's request routing; the page, its parts and styles are the shop's own build.
+   - **Saw:** The cards, the button and the box match closely (card shadow and corners, `Try again` button, `Updated on 17 Dec`, the real words). Three things a person sees: (a) the sketches' headings are in a serif display font ("3 items", "New web app" in Fraunces) where the real page's headings are the plain sans of the body; (b) in the failed-load box the reason line is red in the sketch, dark grey on the real page; (c) the real card keeps a 24px gap between its title and its text, the sketch 8px, and the basket's card has 16px padding where the real `Card` has 24px.
+   - **Verdict:** Not proven: the serif headings, the red reason and the tighter spacing set the sketch apart from the real page.
+   - **Look at:** A sketch of a screen way next to the real page.
+   - **Try it:** Ask Doodle a screen question about a part of the product (the items on the home page, the failed load) and put the way next to the page in the product.
+   - **Should see:** The same fonts, colours and spacing, so the sketch cannot be told from the page.
+
+4. **Promise:** Where a part does not exist yet, only that piece is drawn by hand, with real parts around it, and nothing is marked "fake".
+   - **Did:** The basket question (X-7): there is no basket in the shop.
+   - **Saw:** Doodle read `item-cards.tsx`, built the basket's box with the real card's border, 0.75rem corners and shadow, and the real button's look ("Pay now"), and hand-wrote the basket rows and the delivery lines. Nothing marked "fake". The sketch has a "Day wording" open spot, drawn by the board over the delivery line (a ghost label overlaps the text; not from this card).
+     ![Basket](factory/runs/issue-699-basket-2.png)
+   - **Verdict:** Proven: the card and button around the missing rows are the product's. Spacing as in promise 3.
+
+5. **Promise:** A flow question still gets logic sketches.
+   - **Did:** Asked what happens to an order when the payment is slow (X-11).
+   - **Saw:** A state diagram (awaiting payment, paid, failed, shipped, cancelled) and two stacked ways as steps, no screen parts.
+     ![Flow](factory/runs/issue-699-flow-2.png)
+   - **Verdict:** Proven: logic sketches, as before.
+
+6. **Promise:** The ways appear in seconds, about as fast as before.
+   - **Did:** Sent each message and looked 30 seconds later.
+   - **Saw:** Every answer with its drawings was there within 30 seconds, with reading steps included (5 to 9). No prototype or server was started.
+   - **Verdict:** Proven: seconds. Not timed against main, which this copy cannot run beside it.
+
+7. **Promise:** The board's rules stay: stacked ways, "Pick this way", words inside the picture, nothing refused for length.
+   - **Did:** Looked at the boards.
+   - **Saw:** Same stack, "Pick this way" on each, words inside, no caption. `data-choices` and `data-say` spots did not come up.
+   - **Verdict:** Proven for what came up; the two click spots were not tried (see Later).
+
+8. **Promise:** Doodle says in the plan whether the parts came from the gallery or the code.
+   - **Did:** Opened the plan of the items exploration (X-9).
+   - **Saw:** Under UI/UX: "Home page items shown either as cards in a grid (today's ItemCards) or as a compact list, one row each; parts from the code (Card, item-cards)."
+     ![Plan](factory/runs/issue-699-plan-2.png)
+   - **Verdict:** Proven: the plan says the parts came from the code.
+
+### Journeys
+
+1. **A person wants to see a basket way.** X-7: two stacked ways within 30 s, real card and button look. ![Basket](factory/runs/issue-699-basket-2.png)
+2. **A person wants to choose how the items look.** X-9: card grid and list with the real words; plan written. ![Items](factory/runs/issue-699-items-2.png)
+3. **A person wants to see a failed load.** X-10: the real alert and button. ![Failed load](factory/runs/issue-699-error-2.png)
+4. **A person wants to understand the slow payment.** X-11: diagram and two ways. ![Flow](factory/runs/issue-699-flow-2.png)
+5. **A person wants to check a sketch against the product.** The real shop with items and with a failed load, beside X-9 and X-10. ![Real items](factory/runs/issue-699-real-shop-items.png) ![Real failed load](factory/runs/issue-699-real-shop-error.png)
+
+No console errors on the dashboard; the real shop's two console errors are its own failed requests from the made-up 503.
+
+### Change list
+
+1. **Fonts and colours come from the theme's element rules, not from the token names.** Where: the list in `component-words.ts` (the line after the parts: "a class means …") and/or the guide's "Show it, visually". Evidence: X-9 and X-10 drew headings with `font-family: var(--font-display)` / Fraunces; the shop's `theme.css` base layer sets `body { font-family: system-ui }` and gives `h1`/`h2` no font, so the real headings are the plain sans (screenshots above). Likewise `p { color: var(--muted-foreground) }` makes the real reason line grey, where the sketch is red. Say it: read the theme file's own rules for body, headings and paragraphs (the `@layer base` block) and take fonts, colours and sizes from them; a font token no rule applies is not used. Promise 3.
+2. **Keep every class value, also the gaps.** Where: the same line. Evidence: `Card` is `gap-6 … py-6 px-6`, the sketch has `gap:8px` (X-9) and a basket card with `padding:16px` (X-7). Say that each class of the part becomes its CSS exactly (gap, padding, radius), and that a way is narrowed by showing less, never by tighter values. Promise 3.
+
+### Later
+
+- The ghost label of a `data-open` spot overlaps the text it marks (X-7, way A: "Oat milk" and the delivery line; way B: "€7.98"). The board's, not this card's.
+- The flow sketches' pale text of the first check (`--muted` used as a text colour) did not show this time.
+- Doodle's chat line "The prototype copy isn't there yet; I'll read the main code." tells the team about its own working; harmless, but the guide says not to narrate.
+- Products with parts outside `components`, `ui`, `parts`, `widgets`, `shared` still get no list; Doodle draws from tokens as before.
+- The list cuts at 40 parts with "and N more"; Doodle can open the rest.
+- `data-choices` and `data-say` spots were not tried: none came up in the five answers.
+- The builder's note that this copy has no real AI is wrong; the product declares one and it was used.
