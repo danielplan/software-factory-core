@@ -39,6 +39,9 @@ function shop(options: { gallery?: boolean; components?: boolean } = {}) {
           "web/src/components/button.tsx": "export {};",
           "web/src/components/card.tsx":
             '// A framed block.\nimport { Icon } from "lucide-react";\nexport const Card = () => <div className="bg-card flex flex-col gap-6 rounded-xl border py-6 shadow-sm">{"Not a class list"}</div>;\nconst size = { default: "h-9 px-4 py-2", sm: "h-8 gap-1.5" };',
+          "web/src/index.css":
+            ":root { --font-display: Fraunces; }\n@layer base {\n  body { @apply bg-background text-foreground; font-family: var(--font-sans); }\n  h1, h2 { font-family: var(--font-sans); font-weight: 600; }\n  .card-note { color: red; }\n}",
+          "web/node_modules/x/skip.css": "body { color: blue; }",
           "web/public/locales/en/home.json": "{}",
           "web/public/locales/de/home.json": "{}",
           "web/src/components/button.test.tsx": "// A test.",
@@ -139,4 +142,20 @@ test("Doodle reads the parts every time, around a missing piece too", () => {
     componentWords(root, project),
     /around a piece that does not exist yet/,
   );
+});
+
+test("the theme's own element rules are told, so fonts and colours are not guessed from token names", () => {
+  const { project, root } = shop();
+  const words = componentWords(root, project);
+  assert.match(words, /element rules[^\n]*\n- web\/src\/index\.css: /);
+  assert.match(words, /body \{ @apply bg-background text-foreground;/);
+  assert.match(words, /h1, h2 \{ font-family: var\(--font-sans\)/);
+  assert.doesNotMatch(words, /card-note|color: blue/);
+});
+
+test("a class becomes its exact CSS, and a sketch shows less rather than tighter", () => {
+  const { project, root } = shop();
+  const words = componentWords(root, project);
+  assert.match(words, /exact CSS, gaps included/);
+  assert.match(words, /show less of the screen, never tighter values/);
 });

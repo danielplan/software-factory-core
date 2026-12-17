@@ -11,6 +11,7 @@ import { join, relative } from "node:path";
 import { findProducts } from "@software-factory/core";
 
 import { CODE, filesIn, firstComment, TESTS } from "./code-files.ts";
+import { elementRuleLines } from "./element-rules.ts";
 import { classStrings } from "./part-classes.ts";
 
 const MOST_PARTS = 40;
@@ -56,6 +57,7 @@ export function componentWords(root: string, project: string): string {
     ].join("\n");
   };
   const words = wordsFiles(paths);
+  const rules = elementRuleLines(project, paths);
   return [
     "## The product's real parts",
     "Before you draw a screen way, read every part it uses, every time, also around a piece that does not exist yet: build its card, buttons and rows from these parts and draw by hand only the missing piece. Take the classes, the words and the sample data from the code, never from your head.",
@@ -63,7 +65,13 @@ export function componentWords(root: string, project: string): string {
     ...(parts.length > MOST_PARTS
       ? [`- and ${String(parts.length - MOST_PARTS)} more`]
       : []),
-    "A class means what the framework says it means (Tailwind: a step is 0.25rem, so py-6 is 1.5rem, h-9 2.25rem); write its real CSS, with the radius, shadow and colours from the theme file, never a guess.",
+    "A class means what the framework says it means (Tailwind: a step is 0.25rem, so py-6 is 1.5rem, h-9 2.25rem, gap-6 1.5rem): write its exact CSS, gaps included, with the radius, shadow and colours from the theme file. When a part does not fit, show less of the screen, never tighter values.",
+    ...(rules.length > 0
+      ? [
+          "The theme's own element rules: take fonts and text colours from these, never from the names of its tokens:",
+          ...rules,
+        ]
+      : []),
     ...(words.length > 0
       ? [
           "The product's own words (use them, never words of your own):",

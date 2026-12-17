@@ -212,3 +212,10 @@ No console errors on the dashboard; the real shop's two console errors are its o
 - The list cuts at 40 parts with "and N more"; Doodle can open the rest.
 - `data-choices` and `data-say` spots were not tried: none came up in the five answers.
 - The builder's note that this copy has no real AI is wrong; the product declares one and it was used.
+
+## Second change list, built
+
+1. **Fonts and colours from the theme's element rules.** The list now carries the style files' rules that name only elements (`body`, `h1`-`h6`, `p`, `a`, `button` …; `element-rules.ts`, up to 8, 300 letters each) with "take fonts and text colours from these, never from the names of its tokens". On Kobble's own dashboard it gives the real `body` rule.
+2. **Exact CSS.** "Write its exact CSS, gaps included (gap-6 is 1.5rem) … When a part does not fit, show less of the screen, never tighter values."
+
+Tests: `component-words.test.ts` (element rules from a `@layer base` block, none from `node_modules` or class rules; the two instructions). Not run again with the real AI (this copy has none: the check says its own copy does; the way to see it is X-7 to X-10's questions again).

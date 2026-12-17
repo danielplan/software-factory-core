@@ -29,7 +29,11 @@ parts** (`component-words.ts`): the files in the product's `components`,
 each with the first line of its comment and **the class values its code
 holds** (`part-classes.ts`: only strings made of class names), up to 40. Doodle
 reads the parts a way uses every time, also around a piece that does not exist
-yet, and copies a class as it means (a Tailwind step is 0.25rem), never by eye.
+yet, and copies a class as its exact CSS, gaps included (a Tailwind step is
+0.25rem), never by eye; a part that does not fit shows less of the screen,
+never tighter values. The theme's own **element rules** (`element-rules.ts`:
+`body`, headings, `p` … in the product's style files) are told too, so fonts
+and text colours come from them, not from the names of tokens.
 The product's own **words files** (its `locales`, `messages` or `i18n` json, in
 English when there is one) are named too, so the sketch's words are the
 product's.
