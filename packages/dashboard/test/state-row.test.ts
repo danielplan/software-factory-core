@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  type Moment,
   dataBroughtBy,
   dataNeededBy,
   dataOf,
@@ -192,11 +193,8 @@ test("a data set the prototype's own copy does not know is not offered", () => {
     ["everyday", "busy-week"],
   );
   // A moment's data the copy does not know is not brought back either.
-  const [first] = row(
-    "own",
-    ["busy-week"],
-    [{ ...moments[0]!, data: "empty" }],
-  );
+  const withData: Moment[] = [{ name: "First", opens: "/a", data: "empty" }];
+  const [first] = row("own", ["busy-week"], withData);
   assert.ok(first);
   assert.equal(
     dataBroughtBy(
