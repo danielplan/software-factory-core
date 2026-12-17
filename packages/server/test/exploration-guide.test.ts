@@ -36,25 +36,22 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
 
 test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, words go inside a sketch, long ones are never refused", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /a screen of the real product \(its layout and labels/);
+  assert.match(coach, /A screen way is built from the product's real parts/);
+  assert.match(coach, /only the part the choice is about, never a full page/);
+  assert.match(coach, /Never invent a part; draw only a missing one yourself/);
+  assert.match(coach, /say whether the parts came from its gallery or its code/);
+  assert.doesNotMatch(coach, /Draw \(HTML or SVG\)|layout and labels/);
   assert.match(coach, /open up with two to four really different drawings/);
   assert.match(coach, /a sketch takes seconds/);
   assert.match(coach, /A prototype follows the pick, or when the team asks/);
   assert.match(coach, /try the picked way as a prototype\?/);
   assert.match(coach, /`variant` only for a detail that needs trying/);
   assert.doesNotMatch(coach, /Always propose prototypes/);
-  assert.match(coach, /a flow \(steps in order, what happens when\)/);
+  assert.match(coach, /as states and moves or a flow/);
   assert.match(coach, /never seen the chat/);
-  assert.match(
-    coach,
-    /Words that explain a sketch go inside it, never in a caption/,
-  );
-  assert.match(
-    coach,
-    /Short labels read best, but nothing is refused for length/,
-  );
-  assert.match(coach, /small icons inline as SVG shapes/);
-  assert.match(coach, /never icon fonts, linked files or web addresses/);
+  assert.match(coach, /Words that explain go inside the picture/);
+  assert.match(coach, /nothing is refused for length/);
+  assert.match(coach, /Icons are inline SVG, never fonts, files or addresses/);
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
@@ -71,7 +68,7 @@ test("a new exploration's first answer opens with sketches stacked under each ot
     opening,
     /two or three really different ways as sketches, never prototypes yet/,
   );
-  assert.match(opening, /a screen of the real product/);
+  assert.match(opening, /a screen built from the product's real parts/);
   assert.match(opening, /stacks them one under the other/);
   assert.match(
     opening,
