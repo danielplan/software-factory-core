@@ -300,3 +300,77 @@ Nothing.
 - **Say:** Everything the page does was seen working: the one State row, each moment opening its own screen at once, and data sets only when named. What was not seen is Doodle itself: whether it lists the right moments for an idea like the dark-mode one, builds the way in, and opens each state before it calls the prototype ready. Try that once with Doodle on a real idea before merging.
 
 Knowledge base: lessons page corrected (the old `offered` rule now points to `dataOffered`); the rest was written with the build.
+
+## Result (feature check, second round, with the real Doodle)
+
+The real Doodle was there (`realAi`): I started two explorations in the copy's demo project (X-7 "Light / Dark / System switch", X-8 "Highlight overdue unpaid orders", the Acme shop standing in for X-21's Coval) and used what it made.
+
+### What was found and fixed while checking
+
+- **A set of data opened the home page, not the feature's page.** X-8 (a list on `/orders`): Doodle gave one moment ("Orders list, overdue highlighted", `/orders`) and named three data sets. Clicking "An everyday evening", "A first visit" or "Monday for a bakery" opened `/?state=…`, the home page: three identical pictures ("No items yet"), the list never seen. Fixed: a data set opens the first moment's address with the situation asked of it (`openedAt` in `state-row.ts`, a test in `state-row.test.ts`, docs line in `prototype-moments.md`; commit "A set of data opens on the first moment's page"). The address the fix makes, `/orders?state=monthly-buyers`, opens the list with 3 rows and 1 overdue (![the address](factory/runs/issue-671-r2-x8-fix-address.png)).
+
+### Proof
+
+Not proven: promises 4 (the builder's half), 8 and 9.
+
+1. **Promise:** Doodle lists the feature's states in the team's words, not First visit / Ordinary day / Busy week.
+   - **Did:** Asked the real Doodle for a prototype of "once in dark mode, shoppers cannot switch back: a Light / Dark / System button on the first screen and in Settings".
+   - **Saw:** One State row: First screen, light · First screen, dark · First screen, System · Settings, dark · Settings, light. No data sets. (The shop has no menu, quick questions or chat, so the guide's other X-21 moments did not apply.)
+     ![the row](factory/runs/issue-671-r2-doodle-3.png)
+   - **Verdict:** Proven: five moments of the feature, no sample data.
+2. **Promise:** Each state is one click and opens exactly that moment, nothing to type or click.
+   - **Did:** Clicked each of the five in the running page.
+   - **Saw:** Light, dark and System first screens, and the Settings page in dark and in light, each with its own look and the button of the look highlighted.
+     ![light](factory/runs/issue-671-r2-state-1.png)
+     ![dark](factory/runs/issue-671-r2-state-2.png)
+     ![System](factory/runs/issue-671-r2-state-3.png)
+     ![Settings dark](factory/runs/issue-671-r2-state-4.png)
+     ![Settings light](factory/runs/issue-671-r2-state-5.png)
+   - **Verdict:** Proven: five different pictures (the light and System ones differ by the highlighted button).
+3. **Promise:** A pick is immediate: no restart, no database made again.
+   - **Did:** Clicked all five, then five more, and recorded the requests.
+   - **Saw:** About 0.4 seconds to change the address; the only requests were the frame's own page loads and the world read, no `situation` call.
+   - **Verdict:** Proven.
+4. **Promise:** Doodle builds the way in in the prototype only; none of it goes to the builder.
+   - **Did:** The way in: `?theme=` sets the look, read by the prototype (pictures above). The hand-off to the builder was not made.
+   - **Saw:** The way in works in the prototype; the builder's plan was not read.
+   - **Verdict:** Not proven: the builder's half needs a hand-off, which was not made.
+   - **Look at:** The card made from this exploration, its plan for the builder.
+   - **Try it:** Hand X-7 off and read the builder's plan: no `?theme=` way in as product code.
+5. **Promise:** Sets of data show only when Doodle named them for the feature; one row, "State".
+   - **Did:** Looked at both rows (X-7 dark mode, X-8 overdue orders).
+   - **Saw:** X-7: no data set, though the demo has a world. X-8: three data sets named, after the moment, in the same row. One label "State" each time.
+   - **Verdict:** Proven (the demo is a made-up world; the project-with-own-situations case is `state-row.test.ts` and the earlier round's stand-in).
+6. **Promise:** A state opens the same moment every time (the saved look case).
+   - **Did:** On X-7: dark, Settings dark, light, Settings light, light again, then a reload.
+   - **Saw:** "First screen, light" opened with the light look each time (background `rgb(250,250,250)`), the dark ones `rgb(15,15,15)`; after a reload the frame went back to the first moment.
+   - **Verdict:** Proven.
+7. **Promise:** The factory opens every state in a fresh browser before "ready", and Doodle compares the pictures.
+   - **Did:** Looked at what the demo project kept for X-7 after Doodle's turn.
+   - **Saw:** A picture of each of the five states and a sixth (`again-1.png`, the first again after the others), and Doodle read two of them before it asked "How does it look?". X-8: the one moment pictured; the data sets are not part of the check (known).
+   - **Verdict:** Proven for the states: five pictures plus the repeat were made by the factory.
+8. **Promise:** A change (the feature moves to another screen) keeps the states right.
+   - **Did:** Not tried this round (the page's server went away, below). The owner saw it work on 16 Dec.
+   - **Saw:** Nothing.
+   - **Verdict:** Not proven: not repeated.
+   - **Look at:** The State row after asking Doodle to move the feature.
+   - **Try it:** On X-7 ask "move the button from the top bar to the account menu" and read the row.
+9. **Promise:** For a feature where data matters, empty and busy are offered and the list visibly changes.
+   - **Did:** On X-8 clicked the three data sets: before the fix they opened the home page (three identical pictures, `issue-671-r2-x8-3.png`). After the fix only the address (above) and the unit test were seen: the page's own server was down, so the frame could not be clicked again.
+     ![before the fix: first visit](factory/runs/issue-671-r2-x8-3.png)
+   - **Saw:** Data sets offered; with the fix's address the list shows its rows.
+   - **Verdict:** Not proven: the fixed click was not seen in the page.
+   - **Look at:** X-8's State row: "A first visit" and "Monday for a bakery" under the frame.
+   - **Try it:** Open X-8, click "A first visit" then "Monday for a bakery": the orders list appears empty, then with 3 rows.
+10. **Promise:** The screenshots of every state are made.
+    - **Saw:** `issue-671-r2-state-1..5.png` (X-7), `issue-671-r2-x8-1..5.png` (X-8, before the fix).
+    - **Verdict:** Proven.
+
+### Journeys
+
+1. A team member asks for a prototype of a dark-mode switch and clicks its five states (promises 1 to 3, 6). No console errors.
+2. A team member asks for an overdue-orders list and clicks its moment and data sets (promise 9): the data sets landed on the wrong page, fixed; not clicked again.
+
+### Next
+
+The page on port 20098 stopped answering during the check (after the fix was edited; cause not known), and the page the server on 20099 serves is an older build that the server refuses, so the fix could not be clicked.
