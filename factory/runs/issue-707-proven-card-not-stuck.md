@@ -65,8 +65,24 @@ has a card with a "Not checked" list (#907).
 ![The list under Ready to merge](issue-707-not-checked.png)
 ![The same on a phone](issue-707-not-checked-phone.png)
 
+## Refactor review
+
+- Read the branch's diff through its callers: the stop gate (`check-ends.ts`),
+  the hand-over's note and merge on green, `notSeenIn` (panel, board chip,
+  Merge, Try it) and the demo board.
+- `protocol.ts` was six lines from its limit: the review note's marks moved to
+  `builder/review-marks.ts`; `protocol.ts` offers them as before, so no
+  importer changed.
+- `not-proven.ts`: the owner's-waiver rule was written twice and one function
+  branched on the Proof throughout; now `proofLines` and `listedLines`.
+- The panel's "Not checked" box stays its own small piece: it shares only a
+  heading and a list with "Not seen working".
+- Same behaviour: 97 tests in thirteen files, type check, lint and knip pass.
+
 ## Noticed
 
+- `depcruise` reports six core-to-extension imports (`environment/open.ts`,
+  `environment/check.ts`, `api.ts`), none in a file this card changed.
 - A run file with two `### Proof` sections (a second round that appends one) is
   read from the first, so an earlier round's "Not proven" can still stop a card
   proven later (`proofFor`; the run file of #641 has this shape).

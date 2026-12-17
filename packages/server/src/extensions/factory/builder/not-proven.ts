@@ -229,23 +229,29 @@ export function notCheckedFor(
   return [...new Set(notCheckedLines(runTexts(copy, card)))];
 }
 
-// What the run files say was not proven, a line each, without repeats. With a
-// Proof: the promises whose verdict says so, the owner's word, and what the
-// check listed under "Not proven". Without one: every "Not proven" and "Not
-// checked" list (what #571's report hid its main promise under).
-function checkLines(copy: string, card: number, proof: Proof | null): string[] {
+// What the Proof and the owner's word give: the promises whose verdict says
+// not proven, and, when no promise says it, that the owner waived the proof,
+// said once for the card.
+function proofLines(copy: string, card: number, proof: Proof | null): string[] {
   const lines = notProvenInProof(proof);
   const waived = waivedOf(copy, card);
-  // The promises left not proven say it themselves; without one, it is
-  // said once for the card.
   if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
-  const runs = runTexts(copy, card);
-  if (proof !== null) lines.push(...runs.flatMap(checksOwnNotProven));
-  else {
-    lines.push(...runs.flatMap((text) => sectionLines(text) ?? []));
-    lines.push(...notCheckedLines(runs));
-  }
-  return [...new Set(lines)];
+  return lines;
+}
+
+// What the run files list as not proven. With a Proof, only what the check
+// wrote itself. Without one, every "Not proven" and "Not checked" list (what
+// #571's report hid its main promise under).
+function listedLines(runs: string[], proof: Proof | null): string[] {
+  if (proof !== null) return runs.flatMap(checksOwnNotProven);
+  const notProven = runs.flatMap((text) => sectionLines(text) ?? []);
+  return [...notProven, ...notCheckedLines(runs)];
+}
+
+// Both, a line each, without repeats.
+function checkLines(copy: string, card: number, proof: Proof | null): string[] {
+  const listed = listedLines(runTexts(copy, card), proof);
+  return [...new Set([...proofLines(copy, card, proof), ...listed])];
 }
 
 // What the builder wrote under "Not proven" in the pull request's
@@ -265,12 +271,7 @@ export function notProvenFor(
   description: string,
   proof: Proof | null = proofFor(copy, card),
 ): string[] {
-  if (proof !== null) {
-    const lines = notProvenInProof(proof);
-    const waived = waivedOf(copy, card);
-    if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
-    return [...new Set(lines)];
-  }
+  if (proof !== null) return [...new Set(proofLines(copy, card, proof))];
   const lines = checkLines(copy, card, proof);
   return [...new Set([...lines, ...(sectionLines(description) ?? [])])];
 }
@@ -280,15 +281,15 @@ export function notProvenFor(
 // Proof, when its proof list says a promise is not proven, or when it lists
 // something under "Not proven" after its Proof (the check-feature skill). A
 // list of what was not checked does not stop it (notCheckedFor). A limited
-// check (it needs an account or a live AI service the copy lacks) is excused
-// all but the first: its untried promises are the owner's to try in Review. So is a check
-// whose Result says the owner wrote that a proof is not needed ("Proof
-// waived by the owner"), which needs no Proof either. So is a Result whose
-// answer for Review is "Something is broken": a fault the builder could not
-// fix, which the owner sends back or merges anyway. A Proof the factory
-// cannot read is sent back to the checker once before it gets here
-// (check-ends.ts), so it stops the card only when that did not help. null:
-// let it pass.
+// check (it needs an account or a live AI service the copy lacks) still needs
+// its Proof, but what that leaves not proven does not stop it: the owner
+// tries it in Review. The same goes for a check whose Result says the owner
+// wrote that a proof is not needed ("Proof waived by the owner"), which needs
+// no Proof either, and for a Result whose answer for Review is "Something is
+// broken": a fault the builder could not fix, which the owner sends back or
+// merges anyway. A Proof the factory cannot read is sent back to the checker
+// once before it gets here (check-ends.ts), so it stops the card only when
+// that did not help. null: let it pass.
 export function provenOrStop(copy: string, card: number): Outcome | null {
   const proof = proofFor(copy, card);
   if (proof === null) {
@@ -305,9 +306,7 @@ export function provenOrStop(copy: string, card: number): Outcome | null {
   if (lines.length === 0) return null;
   const what = lines.length === 1 ? "something" : "things";
   const list = lines.map((line) => `- ${line}`).join("\n");
-  return stopped(
-    `its Result leaves ${what} not proven:\n\n${list}`,
-  );
+  return stopped(`its Result leaves ${what} not proven:\n\n${list}`);
 }
 
 // The owner decides in Review what the check leaves not proven: they said a
