@@ -71,7 +71,7 @@
   two opposite orders. The coach guide could not grow (1,381 words), so the
   new paragraph was made by shortening the "Show it, visually" one. The
   card's text said "no new tests", but the old assertions had to be rewritten.
-  Not changed: `skills/kobble/SKILL.md` still tells an outside chat to try ways
+  Not changed: `skills/use-factory/SKILL.md` (then called `kobble`) still tells an outside chat to try ways
   "side by side as prototypes".
 - **A pick removes every other way, so a second set of ways needs its own
   flag.** `pick-way` took off all drawings with a `way`, so technical ways
