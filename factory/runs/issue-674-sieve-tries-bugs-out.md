@@ -87,6 +87,14 @@ instead of copied into `try-out-routes.ts`, and the numbered-steps formatter is
 one (`numbered` in `try-out-card.ts`). Server tests near the change pass
 (try-out, sorting, signals, backlog); type check and lint pass.
 
+Second look (the refactor step, after the feature check): the changed files
+are all under the size limits (largest `schemas.ts` 393 lines, `connect-work.ts`
+390; the Sieve feature page is 1,198 words, the page `sieve-try-out.md` holds
+the new part); no line past 300 characters; `jscpd` finds no copy in the
+try-out files and `knip` no unused code; type check and the 30 try-out tests
+pass. Nothing to change; `schemas.ts` and `connect-work.ts` are near 400 lines
+and the next card that adds to them should split them first.
+
 Later (not done, no worth yet):
 
 - A try-out whose thing was handed off or dismissed while it ran still runs to
