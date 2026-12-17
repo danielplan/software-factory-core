@@ -391,3 +391,100 @@ moments, Doodle sent back), type check and lint on the changed files pass.
 
 Later (not this card): unchanged from the earlier reviews (`situations.reads`
 and the server's note of a world read are unused by the frame).
+
+## Result (feature check, third round, with the real Doodle)
+
+The real Doodle was there (`realAi`). I made two explorations in the copy's demo project, the Acme shop standing in for Coval: X-7 (the dark-mode idea: "a Light / Dark / System button with a dropdown on the first screen and in Settings") and X-8 (an idea that is not an example of the guide: "unpaid overdue orders get a red highlight and a Late label on the orders page"). Then I asked X-7 to move the feature.
+
+### What was built
+
+A prototype's frame has one row, **State**: the moments of the feature, each an address in the running prototype, and data sets only when Doodle named them. The factory opens every state itself in a fresh browser before a prototype is ready, sends Doodle back with what it found, and Doodle can switch a data set with its tool.
+
+### How to try it
+
+Start an exploration with an idea that has more than one screen, ask Doodle for a prototype, wait for its turn to end, and click each entry of the **State** row under the frame.
+
+### Proof
+
+Not proven: promise 10.
+
+1. **Promise:** Doodle lists the feature's states in the team's words, not First visit / Ordinary day / Busy week.
+   - **Did:** Asked the real Doodle for X-7's prototype (the dark-mode idea) and waited for its turn to end.
+   - **Saw:** One State row with five moments: First screen, light · First screen, dark · Look menu open, dark · Settings, Appearance, dark · Settings, Appearance, light. No data sets, though the demo has three. The shop has no quick questions or chat, so those moments of the guide's example had nothing to open.
+     ![the five moments](factory/runs/issue-671-r3-x7-1-first-light.png)
+   - **Verdict:** Proven: the stuck moment (first screen in dark) and the open menu are there, none of the three data names.
+2. **Promise:** Each state is one click and opens exactly that moment (right screen, right look, menu open if that is the moment), with nothing to type or click.
+   - **Did:** Clicked each of the five in the running page.
+   - **Saw:** Light first screen, dark first screen, the dark first screen with the dropdown open (Light / Dark ✓ / System), Settings with Appearance in dark, Settings in light. Five different pictures.
+     ![light](factory/runs/issue-671-r3-x7-1-first-light.png)
+     ![dark](factory/runs/issue-671-r3-x7-2-first-dark.png)
+     ![menu open](factory/runs/issue-671-r3-x7-3-menu-dark.png)
+     ![settings dark](factory/runs/issue-671-r3-x7-4-settings-dark.png)
+     ![settings light](factory/runs/issue-671-r3-x7-5-settings-light.png)
+   - **Verdict:** Proven.
+3. **Promise:** Picking one is immediate: no restart, no database made again.
+   - **Did:** Clicked moments and data sets of X-8 and timed each until the frame showed its content; read the requests.
+   - **Saw:** The Orders page moment 0.6 s, the two data sets 1.1 s and 1.5 s; no restart, no console errors, no request that restarts anything.
+   - **Verdict:** Proven.
+4. **Promise:** Doodle builds the way in in the prototype only; none of it goes to the builder as product code.
+   - **Did:** Read the frames' addresses (`/?look=dark`, `/?look=dark&menu=open`, `/settings?look=light`) and the plan Doodle wrote for X-7.
+   - **Saw:** The way in works in the prototype with nothing typed. The plan's Tech line says it is "only for showing the states, not something shoppers need". The hand-off to a builder was not made.
+     ![the plan](factory/runs/issue-671-r3-x7-plan.png)
+   - **Verdict:** Proven: the plan the builder gets names the way in as prototype-only.
+5. **Promise:** Sets of data show only when Doodle named them for the feature (also in a project with its own demo).
+   - **Did:** Looked at both rows: X-7 (a look) and X-8 (a list of orders).
+   - **Saw:** X-7: no data sets. X-8: the moment "Orders page", then two data sets Doodle named ("An everyday evening", "Monday for a bakery"), though the demo has a third ("A first visit"). The project-with-its-own-situations case is `situation-view.test.ts` and the first round's stand-in; this copy's demo is a made-up world.
+   - **Verdict:** Proven.
+6. **Promise:** One row, "State".
+   - **Saw:** One "State" label on both prototypes; no "Sample data" row.
+   - **Verdict:** Proven.
+7. **Promise:** Doodle opens every state before saying the prototype is ready, and compares them; a state that cannot be opened is fixed.
+   - **Did:** Read X-7's chat steps.
+   - **Saw:** Doodle read the factory's pictures (`looks/states/A/3-look-menu-open-dark.png`, `…/4-settings-appearance-dark.png`), and after its first turn the factory sent it back: "Make the address set the look itself", a new build, and the picture of the first state again. Its closing words say the states open and "First screen, light" looks the same every time. No "I didn't open …" anywhere (after the move it said the factory opened all five).
+   - **Verdict:** Proven.
+8. **Promise:** A change that moves the feature keeps the states right.
+   - **Did:** Asked X-7: take the look button out of the top bar; keep it in Settings and an account menu in the top right.
+   - **Saw:** The row became First screen, light · First screen, dark · Account menu open, dark · Settings, Appearance, dark · Settings, Appearance, light; the menu one shows the account menu open with Light / Dark ✓ / System and Settings; the first screen's bar has no look button.
+     ![account menu open](factory/runs/issue-671-r3-x7-m3.png)
+     ![settings dark](factory/runs/issue-671-r3-x7-m4.png)
+   - **Verdict:** Proven.
+9. **Promise:** A feature where data matters: data sets are offered and the list visibly changes.
+   - **Did:** On X-8 clicked "An everyday evening" and "Monday for a bakery" (the fix of the second round).
+   - **Saw:** The address is the orders page with the data (`/orders?state=everyday`, `/orders?state=monthly-buyers`): one delivered order, then three late unpaid orders with red rows and the Late label.
+     ![everyday](factory/runs/issue-671-r3-x8-2-everyday.png)
+     ![Monday for a bakery](factory/runs/issue-671-r3-x8-3-monday.png)
+   - **Verdict:** Proven: the list changes. Doodle named no empty set ("nothing overdue"); the card's example says empty and busy, here the demo's sets were picked.
+10. **Promise:** A state opens the same moment every time, also after another state and a switch in between (the owner's words on 16 Dec).
+    - **Did:** On X-7 opened First screen, light after the dark states (opens light each time: `rgb(250,250,250)`, the dark ones `rgb(15,15,15)`). On X-8 opened "Orders page" at first (3 late orders, the feature's highlight), then "An everyday evening", then "Orders page" again.
+    - **Saw:** Looks: the same every time. Data: "Orders page" showed three red Late rows the first time and one plain delivered order after the data set was picked; the highlight the idea is about is not on screen.
+      ![Orders page, first](factory/runs/issue-671-r3-x8-progress.png)
+      ![Orders page after "An everyday evening"](factory/runs/issue-671-r3-x8-4-orders-after-everyday.png)
+    - **Verdict:** Not proven: the build is wrong for data: a moment opens with whatever data the last pick left.
+11. **Promise:** The screenshots of every state are put on the card.
+    - **Saw:** `issue-671-r3-x7-1..6`, `r3-x7-m1..5`, `r3-x8-*` in `factory/runs/`.
+    - **Verdict:** Proven.
+12. **Promise:** decision 0101 replaces the parts of decisions 0090 and 0095 that treat states as data.
+    - **Did:** The decision is in `docs/decisions/0101-…`, unchanged since the first round.
+    - **Verdict:** Proven (first round, no change since).
+
+### Change list (back to the builder)
+
+1. **A moment opens the data the last pick left** (promise 10). Steps: X-8, click "Orders page" (3 late rows), "An everyday evening", "Orders page": one delivered row, the idea's highlight is gone. The owner asked for "opening a state twice, with another one and a switch in between, shows the same moment" and the builder listed the data switch as Later. Where: `state-row.ts` / `prototype-node.tsx` (what a moment opens) and `state-check.ts`. A moment on a feature where data matters should carry the data it is meant to open with (a `data` key on the moment, say), and picking it should bring that data back (as a data set's pick does, 1 to 1.5 s here), or be said to be about whatever data is there. Doodle's guide (`exploration-states.md`) names it. The check could open the first moment again after a data pick, the way it already opens it again after the others.
+
+### Journeys
+
+1. **A team member wants to see a dark-mode feature in its moments.** X-7: asked, waited, clicked five moments; menu open and Settings seen; no console errors.
+   ![menu open](factory/runs/issue-671-r3-x7-3-menu-dark.png)
+2. **A team member wants to see overdue orders with less and more data.** X-8: clicked the moment, then both data sets: one row, three late rows; no console errors.
+   ![Monday for a bakery](factory/runs/issue-671-r3-x8-3-monday.png)
+3. **A team member changes the plan.** X-7: asked to move the button; the states followed; five clicks again.
+   ![account menu open](factory/runs/issue-671-r3-x7-m3.png)
+4. **A team member reloads in the middle.** X-7 and X-8 reloaded: the row and the frame stayed together.
+
+### Later
+
+- Doodle's turn took 6 to 8 minutes for each prototype (the factory's check of every state is inside it); the frame stays "Doodle is changing it" until the turn ends and the page needs a reload to show the end of the chat. Not this card.
+- "Orders page" opened with the data Doodle last set in the world (3 late rows) on its first look; the same item as the change list.
+- X-8's Doodle asked which rule makes an order late, as a question; fine.
+
+Settled doubts: the six-moment table of X-21 cannot be reproduced on a shop (no onboarding, quick questions or chat) and was tried on the dark-mode idea (promise 1); the builder's plan was read, the hand-off was not made (promise 4); the moved feature was tried (promise 8); the data-set click in the page works (promise 9); the data switch between two openings is the change list.
