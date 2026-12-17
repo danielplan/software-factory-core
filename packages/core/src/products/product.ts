@@ -143,9 +143,7 @@ export const productSchema = z.object({
   // `FACTORY_OPEN=<path>`, the page to open (the last one counts). `about`
   // says what the `Set up` line can say, so the check writes it in words the
   // command understands.
-  tryIt: z
-    .object({ about: z.string().min(1), situation: command })
-    .optional(),
+  tryIt: z.object({ about: z.string().min(1), situation: command }).optional(),
   // The keys it needs from its owner (setupNeedSchema).
   setup: z.array(setupNeedSchema).default([]),
 });
