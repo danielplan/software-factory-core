@@ -537,3 +537,15 @@ states-ready, sent-back, guides and variants.
 
 Knowledge base: the lessons page says that a moment carries its data and that
 every way to open a moment goes through it.
+
+## Refactor review (the card's whole diff, once)
+
+Looked at the whole diff against its callers once more, after the four earlier
+reviews: the frame's one reader of a moment's address and data (`state-row.ts`,
+`prototype-node.tsx`), the server's one writer (`withMoments`) and one reader of
+the prototype's data (`moment-data.ts`), and the factory's check
+(`state-check.ts`, `states-held.ts`) with its one caller at the end of a turn
+(`finishing.ts`). Every changed source file is under the limits (largest
+`prototypes.ts`, 380 lines; longest line 270 characters in `prototype-tool.ts`).
+No library covers what is home-made (the browser is Playwright, the schemas are
+zod). No change made; the Later items above stand.
