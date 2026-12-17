@@ -50,6 +50,13 @@ Card [#692](https://github.com/danielplan/software-factory-core/issues/692).
 
 `expert.test.ts` (5 tests) and `expert-decides.test.ts` (the first, after its Why? part) see one extra turn ("Bring the plan card …", the card update after a prototype change) and fail the same way without this card; `explorations.test.ts` "people agree, choose, add pictures and remove their own" expects `X-6`, gets `X-7`. Under Noticed on the card.
 
+## Refactor review
+
+- Reviewed the ask gate (`expert-asks.ts`) through its callers (`talks.ts` act, `prototype-acts.ts` start, `hand-off-tool.ts`, `say`), `expert-explains.ts`, `expert-run.ts` (shared by the look, the ask and Why?, so the three no longer repeat how a read-only run starts) and the dashboard's `expert-question.tsx` / `expert-member.tsx`.
+- Small change made: in `expert-asks.ts` one `isOpen` rule and one `said(talk)` list now serve `openQuestion`, `teamSaid` and `due` (they each had their own copy and a cast); three exports nothing else uses were made local. Same behaviour: the 9 ask tests, type check, lint and knip pass.
+- No library covers this (a prompt, a gate and a chat message); nothing home-made that the platform or the kit's libraries table has.
+- Later: the Expert's `look` in `expert.ts` and the ask both wait for a quiet chat in different ways (the look queues, the ask runs inside Doodle's tool call); if a third step is added, a shared "Expert's turns" queue would be worth it, not now.
+
 ## Result
 
 Before Doodle draws, the Expert asks one question about how the change really happens in the team's business, or says nothing. It shows as the Expert's own chat message, with "I'm asking because the plan assumes …" and no buttons; the team answers by writing (or "skip") and Doodle draws with the answer. Why? now explains, with an example and the principle.

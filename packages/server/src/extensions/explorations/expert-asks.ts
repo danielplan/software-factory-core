@@ -20,6 +20,7 @@ import {
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
 
+import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { inLanguage } from "../../language.ts";
 import { logged } from "../../kobble/logged-store.ts";
@@ -44,7 +45,7 @@ const TIME_LIMIT_MS = 4 * 60_000;
 const LATELY = 40;
 
 // How long its question's parts may be.
-export const QUESTION_LIMITS = { ask: 140, takes: 110, would: 140 } as const;
+const QUESTION_LIMITS = { ask: 140, takes: 110, would: 140 } as const;
 
 const words = z.string().trim().min(1);
 
@@ -126,7 +127,7 @@ const WHEN: Record<AskWhen, string> = {
   ].join(" "),
 };
 
-export function askPrompt(
+function askPrompt(
   on: { store: () => KobbleStore; root: string; project: string },
   id: string,
   when: AskWhen,
@@ -154,6 +155,8 @@ export function askPrompt(
     productPicture(on.root, on.project),
   ].join("\n");
 }
+
+type Question = NonNullable<CoachMessage["question"]>;
 
 type AskOn = {
   claude: Claude;
@@ -195,15 +198,10 @@ export class ExpertAsks {
   // Doodle may draw.
   teamSaid(id: string): void {
     const talk = this.on.talk(id);
-    const open = (one: { question?: { answered?: boolean } }) =>
-      one.question !== undefined && !one.question.answered;
     while (
-      talk.rewrite(open, (one) => ({
+      talk.rewrite(isOpen, (one) => ({
         ...one,
-        question: {
-          ...(one.question as NonNullable<typeof one.question>),
-          answered: true,
-        },
+        question: { ...one.question, answered: true } as Question,
       }))
     );
   }
@@ -215,12 +213,7 @@ export class ExpertAsks {
       return false;
     if (!expertSettingsOf(store).speakUp) return false;
     if (this.nothing.has(`${id}/${when}`)) return false;
-    const talk = this.on.talk(id);
-    if (
-      [...talk.messages, ...talk.after].some(
-        (one) => one.question?.when === when,
-      )
-    )
+    if (said(this.on.talk(id)).some((one) => one.question?.when === when))
       return false;
     return when === "hand-off" || !drawnOn(store.board(id));
   }
@@ -297,12 +290,17 @@ function outcomeOf(ok: boolean, answer: Answer | null): string {
 }
 
 // The newest question the team has not answered, as its message.
-export function openQuestion(talk: Talk): { text: string } | null {
-  const open = [...talk.messages, ...talk.after].findLast(
-    (one) => one.question !== undefined && !one.question.answered,
-  );
+function openQuestion(talk: Talk): { text: string } | null {
+  const open = said(talk).findLast(isOpen);
   return open ? { text: open.text } : null;
 }
+
+// Everything said, including what waits to be shown after Doodle's answer.
+const said = (talk: Talk) => [...talk.messages, ...talk.after];
+
+// A question the team has not answered yet.
+const isOpen = (one: CoachMessage) =>
+  one.question !== undefined && !one.question.answered;
 
 // Something drawn already: a drawing, a choice or a prototype.
 function drawnOn(board: Board): boolean {
