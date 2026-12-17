@@ -41,40 +41,39 @@ export function AskWidget({
   return null;
 }
 
-// Sends the tap: what was picked, and the words that go to the chat.
+// Sends the tap: what was picked, and the words that go to the chat. What
+// was picked stays sent after the server took it: the question folds to it
+// once it arrives, and only a refusal frees the answers again.
 function useAnswer(id: string, ask: Ask) {
-  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<string[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const answer = (picked: string[], text: string) => {
-    setSending(true);
+    setSent(picked);
     setProblem(null);
     post("/api/kobble/explorations/answer", {
       id,
       ask: ask.id,
       picked,
       text,
-    }).then(
-      () => {
-        setSending(false);
-      },
-      (error: unknown) => {
-        setSending(false);
-        setProblem(messageOf(error));
-      },
-    );
+    }).catch((error: unknown) => {
+      setSent(null);
+      setProblem(messageOf(error));
+    });
   };
-  return { sending, problem, answer };
+  return { sent, problem, answer, setSent };
 }
 
 function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
-  const { sending, problem, answer } = useAnswer(id, ask);
+  const { sent, problem, answer, setSent } = useAnswer(id, ask);
   const [writing, setWriting] = useState<string | null>(null);
   const heard = useHeardInCall();
   const labels = ask.chips.map((chip) => chip.label);
   const own = (text: string) => {
     setWriting(null);
+    setSent([]);
     post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
       (error: unknown) => {
+        setSent(null);
         setWriting(messageOf(error));
       },
     );
@@ -93,7 +92,7 @@ function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
             ? null
             : heardChoices(heard, labels, ask.several === true)
         }
-        disabled={sending}
+        sent={sent}
         choices={ask.chips.map((chip) => ({
           label: chip.label,
           line: chip.line,
@@ -128,7 +127,8 @@ function ReadyAsk({
 }>) {
   const t = useTranslation().t;
   const heard = useHeardInCall();
-  const { sending, problem, answer } = useAnswer(id, ask);
+  const { sent, problem, answer } = useAnswer(id, ask);
+  const sending = sent !== null;
   return (
     <Confirmation>
       <ConfirmationTitle
