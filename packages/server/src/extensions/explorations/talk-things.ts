@@ -14,6 +14,7 @@ import { completed } from "./board-things.ts";
 import { explorationOf } from "./actions.ts";
 import type { ExpertInChat } from "./expert.ts";
 import type { Makers } from "./makers.ts";
+import { checkNewPieces } from "./new-pieces.ts";
 
 // A tech choice just drawn: one whose options differ in how it works
 // behind the screens (data, sign-in, payments, outside services); none
@@ -72,13 +73,15 @@ export function boardActed(
 // A drawing in HTML Doodle makes keeps the product's look with it, so its
 // frame shows it as the product looks (design-words.ts). The last gate: every
 // token goes through core's rule, so a drawing the board would refuse for a
-// token is never saved.
+// token is never saved. A piece marked new (data-new) is held to the product's
+// look too, so it fits the real pieces around it (new-pieces.ts).
 export function drawnLikeTheProduct(
   act: Act,
   look: Record<string, string>,
 ): Act {
   const drawing = "drawing" in act ? act.drawing : undefined;
   if (drawing?.form !== "html") return act;
+  checkNewPieces(drawing.html, look);
   // The product's look when it has one, else what the drawing came with.
   const tokens = drawableLook(
     Object.keys(look).length > 0 ? look : (drawing.tokens ?? {}),

@@ -159,3 +159,13 @@ test("a class becomes its exact CSS, and a sketch shows less rather than tighter
   assert.match(words, /exact CSS, gaps included/);
   assert.match(words, /show less of the screen, never tighter values/);
 });
+
+test("Doodle is told the sketch is a collage, and a new piece fits the real ones and is the only one marked", () => {
+  const { project, root } = shop();
+  const words = componentWords(root, project);
+  assert.match(words, /The sketch is a collage of these parts/);
+  assert.match(words, /draw to fit them: their classes, colours, spacing/);
+  assert.match(words, /a filter like the product's other filters/);
+  assert.match(words, /Mark only that piece data-new="…"/);
+  assert.match(words, /"A new kind of part" and invent no style/);
+});
