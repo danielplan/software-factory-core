@@ -647,3 +647,24 @@ It works as intended: all 12 promises proven.
 - Doodle gave every moment of X-8 (`data: everyday`) a data set though the feature has none; it is harmless (no data is offered, so nothing is brought).
 - The exact six-moment table of X-21 (quick questions, chat) needs a product with onboarding; the shop has none.
 - Doodle's turn on X-7 asked its questions after the prototype ended; the hand-off asks Doodle to check the plan first (a real turn): not made.
+
+## Change from the fourth feature check: one entry for one page
+
+The row could offer a data set twice: once as the moment that opens with it
+("Orders page", made with "A busy week") and again as the data set of the same
+name. Two entries, one page. Built:
+
+1. **A data set a moment already opens with is not a second entry**
+   (`stateEntries` in `state-row.ts`): the moment stays, the data entry goes.
+   Data sets with no moment of their own ("An ordinary day", "Empty") stay.
+2. **`dataBroughtBy` asks the offered data sets, not the entries**
+   (`prototype-node.tsx`), so a moment still brings its data back after its
+   duplicate entry is gone.
+3. `prototype-moments.md` says it; a test in `state-row.test.ts` covers it.
+
+Checks: the 14 tests of the state row, situation view and shown address; type
+check, lint and prettier on the changed files. The pictures of the fourth round
+are `issue-671-r4-*.png` in `factory/runs/`.
+
+Not proven here (a build copy has no running prototype): the row in the page
+after the change; the feature check looks at it.
