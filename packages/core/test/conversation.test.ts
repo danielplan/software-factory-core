@@ -126,16 +126,16 @@ test("the Expert's question before drawing is kept in conversation.md and read b
   const talk: Conversation = {
     session: null,
     messages: [
-      { from: "you", text: "Let the crew reorder fuel" },
+      { from: "you", text: "Let guests change their pick-up time" },
       {
         from: "expert",
-        text: "Who signs the order, and who stands at the generator with the app?",
+        text: "Who changes the pick-up time, and where are they standing when they do?",
         question: {
           when: "drawing",
-          takes: "the plan assumes the person ordering is the one on site",
+          takes: "the plan assumes the guest changes it sitting at home",
         },
       },
-      { from: "you", text: "The foreman signs; a driver is on site." },
+      { from: "you", text: "The guest does, usually from the queue outside." },
     ],
   };
   assert.deepEqual(talkFrom(talkText(talk)), talk);

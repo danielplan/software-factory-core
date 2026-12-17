@@ -15,10 +15,10 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // important is still assumed): a step of its own, shown as a question, not
 // as a point. Doodle's drawing waits for the team's words.
 
-const ASKS = `Nobody said who is at the generator.
+const ASKS = `Nobody said where the guest is.
 
 \`\`\`json
-{"question": {"ask": "Who signs the order, and who stands at the generator with the app?", "takes_for_granted": "the person ordering is the one on site.", "would_change": "A driver on site needs it on a phone, not at a desk."}, "also": ["how often it runs dry"]}
+{"question": {"ask": "Who changes the pick-up time, and where are they standing when they do?", "takes_for_granted": "the guest changes it sitting at home.", "would_change": "Someone in a queue needs it on a phone, in one tap."}, "also": ["how often the time changes twice"]}
 \`\`\``;
 
 const NOTHING = `\`\`\`json
@@ -40,7 +40,7 @@ const draws = { calls: [["choice", choice]] as [string, typeof choice][] };
 test("the question is read, and said wrong when it is too long or names a letter", () => {
   assert.equal(
     readQuestion(ASKS)?.question?.ask,
-    "Who signs the order, and who stands at the generator with the app?",
+    "Who changes the pick-up time, and where are they standing when they do?",
   );
   assert.equal(readQuestion(NOTHING)?.question, null);
   assert.equal(readQuestion("no block at all"), null);
@@ -85,13 +85,13 @@ test("before the first drawing it asks one question; Doodle waits, and draws wit
     const [question] = experts(messages);
     assert.equal(
       question?.text,
-      "Who signs the order, and who stands at the generator with the app?",
+      "Who changes the pick-up time, and where are they standing when they do?",
     );
     // A question, not a point: no buttons, and what it rests on.
     assert.equal(question.point, undefined);
     assert.deepEqual(question.question, {
       when: "drawing",
-      takes: "the person ordering is the one on site",
+      takes: "the guest changes it sitting at home",
     });
     // Nothing was drawn: Doodle was told to wait for the answer.
     const page = await factory.settled("X-3");
@@ -109,12 +109,12 @@ test("before the first drawing it asks one question; Doodle waits, and draws wit
     // draws with it.
     await factory.press("/say", {
       id: "X-3",
-      text: "The foreman signs; a driver stands there.",
+      text: "The guest does, usually from the queue outside.",
     });
     const done = await factory.settled("X-3");
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /the Expert asked the team before the drawing: "Who signs the order.*" \(the plan assumes the person ordering is the one on site\)/,
+      /the Expert asked the team before the drawing: "Who changes the pick-up time.*" \(the plan assumes the guest changes it sitting at home\)/,
     );
     assert.equal(
       done.board.things.some((one) => one.kind === "choice"),
@@ -266,7 +266,7 @@ test("a first prototype waits for the question too, and hand-off is asked about 
       false,
     );
     // Before hand-off it asks again, once.
-    await factory.press("/say", { id: "X-3", text: "The foreman signs." });
+    await factory.press("/say", { id: "X-3", text: "The guest does." });
     const messages = await until(
       () => chat(factory),
       (now) => experts(now).length === 2,
@@ -280,7 +280,7 @@ test("a first prototype waits for the question too, and hand-off is asked about 
     // Answered, the hand-off is not asked about again.
     await factory.press("/say", {
       id: "X-3",
-      text: "A driver, from the phone.",
+      text: "From the phone, one tap.",
     });
     await factory.settled("X-3");
     assert.doesNotMatch(factory.answers[2]?.[0] ?? "", /has just asked/);
@@ -291,7 +291,7 @@ test("a first prototype waits for the question too, and hand-off is asked about 
 });
 
 test("the usage log keeps the question the Expert asked, for a study", () => {
-  const question = { when: "drawing" as const, takes: "who is on site" };
+  const question = { when: "drawing" as const, takes: "where the guest is" };
   const [event] = conversationEvents(
     { session: null, messages: [] },
     { session: null, messages: [{ from: "expert", text: "Who?", question }] },

@@ -14,7 +14,7 @@ The Expert checks the plan well but never asked the team about their own
 business, so the questions they did not think to ask stayed unasked. Tried on
 frozen situations on one model: the checking Expert never asked about a real
 situation (0 of 11 replays); letting it ask in its own guide asked in 2 of 5
-sign-in and 0 of 3 refill replays; a separate step that only asks, run
+replays of one situation and 0 of 3 of another; a separate step that only asks, run
 before anything is drawn, asked a useful question in 5 of 5 and 3 of 3 and
 stayed quiet on a trivial visual change in 3 of 3. Its question changed two
 of Doodle's three options when run live. And "Why?" only repeated the
