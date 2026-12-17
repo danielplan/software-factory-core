@@ -69,6 +69,8 @@ Built, checked near the change and tried for real (below). Type check, lint, dea
 
 Reviewed the diff against the card. Changes made: `openScreens` is the one start (`withScreens` uses it), the three prompt sections share `startedOnly`, `decideAnswer` hands the live-AI rule to `checkWithRealAi`, the proof types moved to `proof-types.ts` (protocol.ts was at its size limit), and the card route for the type is its own function. Nothing else worth changing.
 
+Reviewed again at the Refactor step (after the check was cut short): `try-it/run.ts` (one start, the feature check's, through `openScreens`; the lifecycle owns one entry per card, the hour, the copy's removal), `copy.ts`, `routes.ts`, the page's `try-it.tsx` / `use-try-it.ts`, and `live-ai.ts` against their callers. Each file keeps one responsibility, none is near the size limit, the hand-off and steps are shared by the server and the page through the proof's fields, and no second way to start a product exists. No change made; no new behaviour.
+
 ## Result
 
 The check was **cut short by the checker**: it saved a one-line change to `try-it.tsx` while the copy's page ran, and the page's dev server went down with it (the browser's console shows the connection lost at that moment). The copy's products may not be started by the checker, so the rest of the journeys could not be clicked. Nothing here is a finding against the build; a second check on fresh products is what is missing.
