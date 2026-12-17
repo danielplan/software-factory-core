@@ -107,7 +107,10 @@ Later (not done, no worth yet):
 ## Result (feature check)
 
 Second check, by a checker that did not build it, in the running page against
-the real Claude, in the demo project's two copies (Acme and Portal). I made:
+the real Claude, in the demo project's two copies (Acme and Portal). After it,
+main was brought in (it changed how a copy's products are started, which the
+try-out's copy uses), so I looked again at the whole flow in Acme once more
+(see the last journey). I made:
 bug and wish notes pasted through "Add interviews or notes" in Portal, and
 for the builder test I switched Bolt on for a moment and off again (it started
 card #48 and left it showing "Implement" in the Building column, like the two
@@ -145,11 +148,10 @@ Not proven: promise 5.
    - **Saw:** Seen: opened the first page, waited, pressed Try again, reloaded, went away and back, double pressed, phone size, an unknown address. Not seen: opened the page, pressed Try again once and twice in a narrow window, reloaded, went to the data address, read the code. It did not try a restart of the shop.
    - **Verdict:** Proven for the other options, twice and back; a restart is not tried (see Later).
 5. **Promise:** 15 minutes at most, then it reports what it has.
-   - **Did:** Every try-out in this check ended in about 1 to 6 minutes. Ran the 30 try-out tests near the change (pass), among them "at the time limit, Sieve is asked once for what it has".
+   - **Did:** Every try-out in this check ended in about 1 to 8 minutes. Ran the try-out tests near the change (they pass), among them "at the time limit, Sieve is asked once for what it has".
    - **Saw:** Nothing in the page: no try-out of mine ran 15 minutes and nothing in the page can make one.
-   - **Verdict:** Not proven: the limit shows only in the server's tests, with a short stand-in clock.
-   - **Look at:** A try-out that runs out of time and says what it has so far.
-   - **Try it:** Press Try it out on a bug whose product is very slow to start, and wait 15 minutes.
+   - **Verdict:** Not proven: the owner said no proof is needed, the server's tests are enough for the limit.
+
 6. **Promise:** Seen shows the steps, what happened, what should happen, a picture and the likely cause with its file.
    - **Did:** Pasted a bug about the shop's first page (red box, no products, Try again brings the same box) and pressed Try it out. Later pasted one about the browser tab's title.
    - **Saw:** "Seen": 3 steps, what happened (a red box, no products, Try again brings it back, every time), what should happen, two pictures (1280 wide; the first shows the red "The data could not be loaded" box), the likely cause in `shop/src/api/load-items.ts` (the page asks for "items", the service says Not found), and three other bugs found on the way. The tab-title one was also Seen, with the cause in `shop/index.html`.
@@ -193,6 +195,10 @@ Not proven: promise 5.
    ![narrow](factory/runs/issue-674-recheck-narrow.png)
 6. **In reach, not in the card:** the rest of Signals (wishes and feedback rows, Done list, the header's Hand off n bugs) and the Factory board looked as before and worked. Not compared with main side by side (no picture of main).
 
+7. **After main was brought in: a person wants new signals sorted and the bugs tried (Acme).** Steps: Signals, Go through them. Happened: one bug "Sieve is trying it out", the other "Waiting its turn"; the wishes and feedback had only Explore. After about 7 minutes both ended **Could not try**, this time because the starter shop has no products or basket (the copy did start and Sieve reached the shop; the earlier port clash with another copy did not happen), each with "This does not mean the bug is not there" and Try again. No console warnings or errors, every request 200.
+   ![running and waiting](factory/runs/issue-674-final2-running.png)
+   ![could not try](factory/runs/issue-674-final2-could-not.png)
+
 ### Later
 
 - Stop on a running try-out took about 70 seconds here, and the row says "Sieve is trying it out" the whole time; a short "Stopping…" would tell the team it was heard.
@@ -209,15 +215,15 @@ Not proven: promise 5.
 - **The header's "Hand off n bugs" sits right above each row's Hand off**, and made four cards when I meant one. Not new in this card.
 - The card's text from a hand off shows the factory's marker as text (`<!-- factory:kobble signal=S-0012 -->`) on the card. Not new in this card.
 
+### Proof waived by the owner
+
+The owner wrote: "Yes, the tests are enough. The 15-minute limit is covered by the server's tests, so go on and finish the card." This covers promise 5 (the 15-minute limit). The other ten promises were proven in the running page.
+
+### Try it
+
+- **Open:** /signals
+
 ### Next step
 
-<!-- software-factory:ask
-{"about": "#674 Sieve tries a new bug out itself",
- "where": "Ten of eleven promises were proven again in the running page with the real AI; the card is checked and waits for you",
- "question": "The 15-minute limit on a try-out cannot be shown in the page (no try-out ran that long; the server's tests show it with a short clock). Is that enough?",
- "answers": [
-   {"key": "A", "answer": "Yes, the tests are enough", "means": "The card goes to Review with promise 5 shown as not proven by your word"},
-   {"key": "B", "answer": "No, it needs a try-out that runs 15 minutes", "means": "You try it by hand: press Try it out on a bug whose product is very slow to start"}
- ],
- "suggested": "A"}
--->
+- **Answer:** Safe to merge, look at one thing after
+- **Say:** Ten of the eleven points were seen working in the page with the real AI. The 15-minute limit was not seen in the page; you said the server's tests are enough. If the limit were wrong, a try-out would run longer than 15 minutes and hold the line for the next one.
