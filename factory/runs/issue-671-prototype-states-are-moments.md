@@ -677,3 +677,23 @@ every state is opened before "ready" (and how to try it with a real Doodle).
 Later (a suggestion for the factory core): a rule an AI helper must keep is held
 by a check in code that sends it back with what it found; the guide alone was
 not enough in the card's second try.
+
+## Round after the fourth feature check (main brought in, tests run)
+
+Main was merged again (the one clash: my decision is now 0102, main's 0101 is
+"Screen ways are built from the product's real parts"; every link follows).
+Running the tests near the card on the merged branch found a break of mine:
+`situation-switch.test.ts` "switching the situation twice on an unchanged
+world" got 409 "Say which key." for a switch with no prototype key. When the
+switch was moved into `switchSituation` (shared with Doodle's `situation`
+action) the route began to ask for the prototype's key before looking at
+whether the demo is the project's own; only that case needs one. Fixed: the
+key is a function read only in the own-demo branch (`situation-route.ts`,
+`route-makers.ts`). The 57 tests of states, moments, switch, state row and
+guides pass, type check and lint too.
+
+Not done here: the feature check with the real Doodle (a build session cannot
+run servers); the feature check step that follows does it. The four rounds
+before it saw every promise on the dark-mode and overdue ideas; what stays
+open is X-21's exact six-moment table (the demo has no onboarding, quick
+questions or chat).

@@ -34,11 +34,13 @@ export async function switchSituation(
     prototypes: ExplorationPrototypes;
     keeper: PrototypeKeeper;
   },
-  where: { id: string; key: string },
+  where: { id: string; key: () => string },
   situation: string,
 ): Promise<unknown> {
-  const { id, key } = where;
+  const { id } = where;
   if (on.worlds.kind() === "own") {
+    // The prototype is asked for only here: the shared world needs none.
+    const key = where.key();
     on.keeper.used(id, key);
     return { run: await on.prototypes.mode.switchTo(id, key, situation) };
   }
@@ -68,7 +70,7 @@ export function situationRoutes(
     "POST /api/kobble/explorations/situation": button((body) =>
       switchSituation(
         on,
-        { id: id(body), key: key(body) },
+        { id: id(body), key: () => key(body) },
         field(body, "situation"),
       ),
     ),

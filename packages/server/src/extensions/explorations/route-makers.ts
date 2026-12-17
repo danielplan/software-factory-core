@@ -104,7 +104,7 @@ function statesMakers(
     situation: async (id, prototype, situation) => {
       await switchSituation(
         { ...situations, prototypes },
-        { id, key: prototype },
+        { id, key: () => prototype },
         situation,
       );
       onChange();
