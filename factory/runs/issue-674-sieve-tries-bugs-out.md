@@ -227,3 +227,14 @@ The owner wrote: "Yes, the tests are enough. The 15-minute limit is covered by t
 
 - **Answer:** Safe to merge, look at one thing after
 - **Say:** Ten of the eleven points were seen working in the page with the real AI. The 15-minute limit was not seen in the page; you said the server's tests are enough. If the limit were wrong, a try-out would run longer than 15 minutes and hold the line for the next one.
+
+### Knowledge base (record learnings)
+
+Added three lessons to `docs/reference/lessons/a-kobold-that-uses-the-product.md`
+(shared ports, a slow Stop, what "Seen" must mean). The feature page
+`docs/reference/features/sieve-try-out.md` and the `try-out` guide were written
+in the build and still match the code after main was brought in.
+
+Suggestion for the factory core: a copy used for a check and a copy used for a
+try-out start their products on the same ports, so two at once can block each
+other for any company; ports chosen per copy would remove it.
