@@ -116,8 +116,8 @@ test("a last paragraph that is not the same question stays", () => {
   const question = "Which way?";
   for (const last of [
     "Which way do you want?",
-    "which way?",
     "Which way? Tell me.",
+    "Which of the two ways?",
   ]) {
     const text = `<!-- step: read -->\n\nIt counts.\n\n${last}`;
     assert.equal(withoutQuestion(text, question), text, last);
@@ -125,4 +125,32 @@ test("a last paragraph that is not the same question stays", () => {
   // The question inside an earlier paragraph is not the last one either.
   const earlier = `${question}\n\nIt counts.`;
   assert.equal(withoutQuestion(earlier, question), earlier);
+});
+
+test("a last paragraph that restates the question loosely goes too", () => {
+  const question = "Which way should the board go?";
+  for (const last of [
+    "which way should the board go?",
+    "**Which way should the board go?**",
+    "Which way should the board go",
+    "Which way should the board go ?!",
+    "_Which way_ should the *board* go?",
+    "  Which   way should the board go?  ",
+  ]) {
+    const text = `It counts the board as new.\n\n${last}`;
+    assert.equal(
+      withoutQuestion(text, question),
+      "It counts the board as new.",
+      last,
+    );
+  }
+  // Also in the German and Italian spellings: letters with marks count as letters.
+  assert.equal(withoutQuestion("Für wen ist das?!", "Für wen ist das"), "");
+  assert.equal(withoutQuestion("**Per chi è?**", "Per chi è?"), "");
+});
+
+test("a question of only marks has nothing to match, and other words stay", () => {
+  assert.equal(withoutQuestion("?!", "?"), "?!");
+  const text = "It counts.\n\nWhich way should it go, then?";
+  assert.equal(withoutQuestion(text, "Which way should the board go?"), text);
 });
