@@ -33,7 +33,9 @@ changes it.
   `data` of the `states` action (kept as the prototype's `states`) because the
   feature looks different with them, as a list or a dashboard does. This
   holds for a project with its own demo too. The page's own start (the first
-  situation) comes with them, and one set alone is no choice.
+  situation) comes with them, and one set alone is no choice. A set opens on
+  the first moment's page, where the feature is (a list on `/orders`, not the
+  home page), with the situation asked of it (`openedAt` in `state-row.ts`).
 - **The factory opens every state** before a prototype is called ready
   (`state-check.ts`): each address in a fresh browser, one picture of each, and
   the first again after the others. Doodle reads the pictures with the `prototype`

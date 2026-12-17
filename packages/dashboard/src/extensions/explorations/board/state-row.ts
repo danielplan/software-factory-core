@@ -105,15 +105,23 @@ export function shownKey(
 }
 
 // Where the frame opens the prototype for the entry shown: a moment's own
-// address says it all (no state is added to it); else the page's own start
-// with the state asked of it (`?state=`).
+// address says it all (no state is added to it); a set of data opens on the
+// first moment's page, where the feature is (a list on /orders, not the home
+// page), with the situation asked of it; else the page's own start with the
+// state asked of it (`?state=`).
 export function openedAt(
   situations: Situations,
   states: readonly string[],
-  entry: Entry | undefined,
+  entries: readonly Entry[],
+  shown: string,
   current: string | null,
 ): { state: string; address?: string } {
+  const entry = entries.find(({ key }) => key === shown);
   if (entry?.kind === "moment") return { state: "", address: entry.address };
   const picked = entry?.kind === "state" ? entry.state : "";
-  return { state: stateOf(situations, states, picked, current) };
+  const state = stateOf(situations, states, picked, current);
+  const first = entries.find(({ kind }) => kind === "moment");
+  return entry?.kind === "data" && first?.kind === "moment"
+    ? { state, address: first.address }
+    : { state };
 }

@@ -74,10 +74,9 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
     usual: t("explore.board.usualState"),
   });
   const shown = shownKey(entries, picked, current);
-  const entry = entries.find(({ key }) => key === shown);
   // The page opens at the moment picked (or the first), else at the
   // situation the prototype is in when it names it as a state (?state=).
-  const at = openedAt(page.situations, states, entry, current);
+  const at = openedAt(page.situations, states, entries, shown, current);
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);

@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   dataOffered,
+  openedAt,
   stateEntries,
   shownKey,
 } from "../src/extensions/explorations/board/state-row.ts";
@@ -90,4 +91,23 @@ test("the first moment is how it opens; a pick wins; a stale pick is forgotten",
   const data = row("world", ["empty"], []);
   assert.equal(shownKey(data, "", "empty"), "data:empty");
   assert.equal(shownKey(data, "", null), "data:everyday");
+});
+
+test("a set of data opens on the first moment's page, where the feature is", () => {
+  const list = [{ name: "Orders list", opens: "/orders" }];
+  const world = situations("world");
+  const entries = row("world", ["empty"], list);
+  assert.deepEqual(openedAt(world, ["empty"], entries, "data:empty", "empty"), {
+    state: "empty",
+    address: "/orders",
+  });
+  // A moment keeps its own address; with no moment a set opens the page's start.
+  assert.deepEqual(openedAt(world, ["empty"], entries, "moment:0", "empty"), {
+    state: "",
+    address: "/orders",
+  });
+  const data = row("world", ["empty"], []);
+  assert.deepEqual(openedAt(world, ["empty"], data, "data:empty", "empty"), {
+    state: "empty",
+  });
 });
