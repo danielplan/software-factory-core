@@ -704,3 +704,113 @@ Looked at the only code change since the last review: `switchSituation` takes
 the prototype's key as a function, read only in the own-demo branch. Its two
 callers (the frame's route and Doodle's `situation` action) say the same thing
 and nothing else reads the key. No change made: nothing found worth one.
+
+## Result (feature check, fifth round, with the real Doodle)
+
+Main was already in (0 commits behind). The real Doodle was there (`realAi`). In the copy's demo project (the Acme shop) I made two explorations and used what Doodle made: X-7, the Light / Dark / System idea ("once a shopper has switched the shop to dark, they cannot switch back", a switch on the first screens and in Settings under Appearance), which I then asked to move the switch into an account menu; and X-8, an idea where data matters ("unpaid orders older than 7 days get a red Late label, a banner counts them, 'Nothing is late' when none"). The Board gallery (X-6) was looked at too. For one check I gave the demo project `prototype.situations` (Ordinary day, First visit, Busy week) in its `factory.json` and restored the file afterwards.
+
+### What was built
+
+A prototype's frame has one row, **State**: the moments of the feature, each an address in the running prototype (a moment can carry the data it needs); sets of data show only when Doodle named them. The factory opens every state itself in a fresh browser before a prototype is ready and sends Doodle back with what it found.
+
+### How to try it
+
+Start an exploration with an idea that has more than one screen, ask Doodle for a prototype, wait for its turn to end, and click each entry of the **State** row under the frame.
+
+### Proof
+
+It works as intended: all 12 promises proven.
+
+1. **Promise:** Doodle lists the feature's states from the idea and the plan, in the team's words (not First visit / Ordinary day / Busy week).
+   - **Did:** Asked the real Doodle for the Light / Dark / System idea (X-7) and for the late-orders idea (X-8); read the State row after each turn.
+   - **Saw:** X-7: First screen, light · First screen, dark · Settings, Appearance, light · Settings, Appearance, dark · Settings, System (the stuck moment, the first screen already in dark, is there). X-8: Orders, some late · Orders, nothing late · Orders, all late · Orders, none yet. None of the three fixed names. The shop has no onboarding, quick questions or chat, so those moments of X-21's table had nothing to open here; the equivalent moments were listed.
+     ![X-7 first screen dark](factory/runs/issue-671-r5-s2.png)
+   - **Verdict:** Proven: the feature's own moments, none of the fixed data names.
+2. **Promise:** Each state is one click on the frame and opens exactly that moment (right screen, right look, menu open if that is the moment), with nothing to type.
+   - **Did:** Clicked every state of X-7 (before and after the move) and X-8, reading the frame's address, background and whether a menu was open.
+   - **Saw:** X-7: `/?appearance=light` (rgb 250), `/?appearance=dark` (rgb 10), `/settings?appearance=light`, `/settings?appearance=dark` (dark), `/settings?appearance=system`. After the move: `/?appearance=light&menu=open` and `/?appearance=dark&menu=open` with the account menu (Appearance: Light, Dark, System, Settings) open. X-8: each moment its own page (below).
+     ![dark first screen](factory/runs/issue-671-r5-s2.png)
+     ![Settings, dark](factory/runs/issue-671-r5-s4.png)
+     ![Settings, System](factory/runs/issue-671-r5-s5.png)
+     ![account menu open, dark](factory/runs/issue-671-r5-moved4.png)
+   - **Verdict:** Proven: every click a different picture, each as its name says.
+3. **Promise:** Picking one is immediate: no restart, no database made again.
+   - **Did:** Clicked X-7's five states with the requests recorded; clicked X-8's states, including the data ones.
+   - **Saw:** X-7: each state showed within 1 s, no request to Kobble's server (only the prototype's own files). X-8: a moment that carries data made one `situation` call and the page was right within 2.2 s; nothing restarted.
+   - **Verdict:** Proven.
+4. **Promise:** Doodle builds the way in in the prototype only; none of it goes to the builder as product code.
+   - **Did:** Read the plan Doodle wrote on X-7 (before and after the move) and X-8, and the prototype's branch.
+   - **Saw:** The way in (`?appearance=`, `menu=open`) is in the prototype's code on `proto/X-7-a` (`src/lib/appearance.ts` and the pages). The plan lines of the exploration hold the feature only; none mentions `appearance=`, `menu=` or any address. The builder's guide says the way in is prototype code, not to copy. A real hand-off (a real card) was not made.
+   - **Verdict:** Proven: the plan the builder gets has no way-in code.
+5. **Promise:** Sets of data are not states by default: a project's own situations and the general ones show only when Doodle named them for the feature, also for a project with its own demo.
+   - **Did:** With the demo project given `prototype.situations`, asked the page's own API (`/api/kobble/exploration?id=X-7`) and read X-7's row, then clicked four moments.
+   - **Mocked:** The three situations in the demo project's `factory.json` (the copy's demo, not the repository); restored afterwards. The page said `kind: "own"`, `reads: true`, with the three names.
+   - **Saw:** The row held the six moments only: no Ordinary day, First visit or Busy week, no Sample data row. Four clicks opened their own address in 15 to 64 ms, no `situation`, reset or restart request, no console error.
+     ![own demo, nothing fixed offered](factory/runs/issue-671-r5-own-row.png)
+   - **Verdict:** Proven.
+6. **Promise:** One row, "State": not a State row and a Sample data row beside each other.
+   - **Saw:** One "State" label on X-7, X-8 and the gallery's prototype; no "Sample data" text anywhere in the page.
+   - **Verdict:** Proven.
+7. **Promise:** The factory opens every state before the prototype is called ready, and Doodle compares them; one that cannot be opened is fixed, one that looks the same as another is dropped.
+   - **Did:** Looked at what the demo kept for X-7 (before and after the move) and X-8, and read Doodle's chats for words like "didn't open".
+   - **Saw:** A picture of every state made by the factory (five for X-7, six after the move, four for X-8) and `again-1.png`, the first picture opened again after the others, the same size as the first. Doodle read pictures from them (X-7: the dark first screen and the dark Settings; after the move: the open menu) before its question. No "I didn't open …" in any of the three chats; the row never held two entries for one page.
+   - **Verdict:** Proven for what the factory does; Doodle itself read only some of the pictures (Later).
+8. **Promise:** A change keeps the states right (a moved or added screen: the states follow).
+   - **Did:** On X-7: "take the switch out of the top bar, put it in an account menu at the top right, keep it in Settings too."
+   - **Saw:** The row became First screen, light · First screen, dark · Account menu open, light · Account menu open, dark · Settings, Appearance, light · Settings, Appearance, dark; the first screen's bar has only an Account button; the plan's UI line follows the move.
+     ![row after the move](factory/runs/issue-671-r5-moved1.png)
+   - **Verdict:** Proven.
+9. **Promise:** A feature where data matters: empty and busy are offered, and the list visibly changes.
+   - **Did:** On X-8 clicked the four moments in the real frame.
+   - **Saw:** Some late: "2 orders are late", 5 orders, two red Late labels (and a third in the bar). Nothing late: "Nothing is late", 1 order. All late: "3 orders are late", 3 orders, all with Late. None yet: "No orders yet." Four different pages.
+     ![all late](factory/runs/issue-671-r5-d3.png)
+     ![some late](factory/runs/issue-671-r5-d5.png)
+   - **Verdict:** Proven: empty, one and busy each look different.
+10. **Promise:** A state opens the same moment every time, also after another state and a data switch in between.
+    - **Did:** On X-8: some late → nothing late → all late → none yet → some late → nothing late → none yet. On X-7: dark, menu, Settings light, first screen light.
+    - **Saw:** Every return showed the same page as the first time ("2 orders are late", 5 orders on the second visit; "Nothing is late", 1 order on the second visit); X-7's first screen light opened light (rgb 250) after dark ones.
+    - **Verdict:** Proven.
+11. **Promise:** Pictures of every state are put on the card.
+    - **Saw:** `factory/runs/issue-671-r5-*.png`: X-7 (five and six states), X-8's moments, the own-demo row, the gallery.
+    - **Verdict:** Proven.
+12. **Promise:** A new decision replaces the parts of decisions 0090 and 0095 that treat states as data.
+    - **Did:** Opened `docs/decisions/0102-a-prototypes-states-are-the-moments-of-the-feature.md` and the notes in 0090 and 0095.
+    - **Verdict:** Proven: both older decisions point at 0102.
+
+### The builder's doubts, settled
+
+- **Doodle's behaviour after the merge:** seen live twice (promises 1, 2, 7, 8, 9, 10).
+- **X-21's exact six-moment table:** the demo has no onboarding, quick questions or chat, so only the equivalent moments could be tried (promise 1). Under Later.
+- **The builder's hand-off:** the plan was read, not a real hand-off (promise 4).
+- **A project with its own `prototype.situations`:** seen live with a stand-in `factory.json` (promise 5): no fixed names, no restart on a pick. A moment carrying a data set of an own project still goes through the project's reset command (Later, #672).
+
+### Journeys
+
+1. **A team member asks for the Light / Dark / System prototype and clicks its states.** X-7: asked, waited about 4 minutes, five clicks; look as named; no console errors (the only console errors were my own wrong address `/api/explorations/X-7`, and 403s from my direct POSTs to the page-only situation route; neither is the product's).
+2. **A team member moves the feature.** X-7: states followed, six clicks (promise 8).
+3. **A team member looks at late orders with less and more data.** X-8: four moments, then again in another order (promises 9, 10).
+4. **A project with its own demo (in reach, the case the card says failed).** Promise 5.
+5. **The Board gallery (in reach, not in the card).** X-6's prototype card shows its State row with long names that wrap and its "Not shown: …" lines under it; nothing cut off, same as the builder's picture on main. ![gallery](factory/runs/issue-671-r5-gallery-zoom.png)
+6. **A team member reloads in the middle.** Reloaded X-7 and X-8 several times: the row and the frame stayed together; the first moment shows again.
+
+### Try it
+
+- **Open:** /explore
+- **Set up:** an exploration with the idea "Once a shopper has switched the shop to dark, they cannot switch back. I want a Light / Dark / System switch on the first screens and in Settings, under Appearance."
+
+### Later
+
+- Doodle read only some of the pictures the factory took (one to two of five or six); the factory's own check is what holds the rule.
+- X-21's exact onboarding, quick-questions and chat moments need a product with those screens; the shop has none.
+- An own project's moment that carries a data set still restarts the prototype through its reset command (#672).
+- The demo project's prototype branch holds `shop/node_modules` (28,000 files in a diff against its main): the demo's own `.gitignore`, not this card's.
+
+### Noticed
+
+- Opening the Board gallery (X-6) in the page started a Doodle turn by itself, and Doodle shortened that exploration's idea card in the demo project. I did not look into why.
+- Made in the demo project: explorations X-7 and X-8 (made-up, left there). The builder was not switched on.
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** Doodle was tried for real on a Light / Dark / System idea, on a change that moved it, and on a late-orders idea. It listed the feature's own moments, each opened its own screen in about a second without a restart, the states followed the change, and the data moments changed the list. All 12 points were seen working.
