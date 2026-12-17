@@ -55,6 +55,14 @@
   Doodle naming it
   ([decision 0101](../../decisions/0101-a-prototypes-states-are-the-moments-of-the-feature.md),
   [card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
+- **A moment that shows a list carries its data.** A moment opened with
+  whatever data the last pick had left: "Orders page" showed the idea's late
+  orders at first and one plain order after "An everyday evening". A moment
+  now holds `data` (the data set it was made with); the frame brings it back
+  when picked and the factory's check opens each moment, and the first again,
+  with its own. Keep: anything that opens a moment (the frame, the check, a
+  new way in) goes through `dataBroughtBy` / `moment-data.ts`, so the same
+  moment is the same moment after any pick in between.
 - **Trying the page on a made-up project from a copy.** Start the factory
   with `--headless` only: without it the hub lists the owner's projects. The
   dev page (`vite --port <copy's port>`, `KOBBLE_API_PORT` the server's)

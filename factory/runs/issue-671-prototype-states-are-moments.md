@@ -518,3 +518,22 @@ same rows; the feature check does it.
 Later (not this card): a moment's data is saved as it was when the states were
 set; a data set renamed afterwards leaves it unknown (the frame and the check
 then change nothing).
+
+## Refactor review (after the third feature check)
+
+Reviewed the change that made a moment carry its data against its callers:
+`dataBroughtBy` (`state-row.ts`) is the frame's only place that decides which
+data a pick brings back, and `prototype-node.tsx` uses it for both a data set
+and a moment; `moment-data.ts` is the server's one place that reads and
+switches the prototype's data (`withMoments` reads it, `state-check.ts`
+brings it); `byData` is the only grouping of moments by data. Every changed
+file is under the size limits (largest `prototypes.ts`, 380 lines, which was
+over before this card's edits to it by a few lines only). No home-made code
+stands where a library does. No change made: nothing found worth one.
+
+Checks: type check, lint on the files changed since, prettier, `docs-follow`,
+`knip` and `jscpd`, and the 45 tests of the state row, check, moments,
+states-ready, sent-back, guides and variants.
+
+Knowledge base: the lessons page says that a moment carries its data and that
+every way to open a moment goes through it.
