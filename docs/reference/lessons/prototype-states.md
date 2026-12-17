@@ -53,7 +53,7 @@
   with `prototype.situations`. Keep: a state that opens a screen goes in
   `moments`; never widen what `dataOffered` in `state-row.ts` offers without
   Doodle naming it
-  ([decision 0101](../../decisions/0101-a-prototypes-states-are-the-moments-of-the-feature.md),
+  ([decision 0102](../../decisions/0102-a-prototypes-states-are-the-moments-of-the-feature.md),
   [card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
 - **A moment that shows a list carries its data.** A moment opened with
   whatever data the last pick had left: "Orders page" showed the idea's late

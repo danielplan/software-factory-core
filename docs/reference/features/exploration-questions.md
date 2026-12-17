@@ -63,6 +63,9 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   (`POST /api/kobble/explorations/answer`). The question then folds to a
   quiet "Answered" (what was picked is their message under it) and cannot
   be answered twice, also when the person writes something else instead.
+  A tap shows loading at once: the tapped answer a spinner, the others
+  disabled, and Doodle as working, until the question folds to the pick
+  (`choices-sending.ts`, `ask-widget.tsx`).
 - **In a voice call** the same question is answered by voice
   (`lib/voice/heard-choice.ts`, `voice-answer.ts`): Doodle says its words,
   then the answers short at the end ("Fuel soon, Next refill or Something
@@ -77,8 +80,8 @@ narrowed by [decision 0068](../../decisions/0068-doodle-draws-first.md)).
   reload, open or folded. It is put under the answer of the turn that
   asked it once the turn is over; an answer that said nothing else says
   the question. A turn that fails drops it. The page draws the question
-  once, in the box: when a message ends with the same question as its
-  box, that last paragraph is left out (`withoutQuestion` in
+  once, in the box: when a message ends with its box's question, said the same or loosely
+  (case, punctuation, bold), that last paragraph is left out (`withoutQuestion` in
   `said-pieces.ts`), after steps as well; the steps and other words stay,
   and what is kept does not change.
 - **For the study**, the usage log records each question shown

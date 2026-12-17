@@ -1,0 +1,34 @@
+{
+  "title": "Ausprobieren",
+  "button": "Ausprobieren",
+  "again": "Nochmal ausprobieren",
+  "open": "Wieder öffnen",
+  "stop": "Ausprobieren beenden",
+  "starting": "Die Version der Karte wird gestartet",
+  "step": {
+    "copy": "Die Version der Karte wird geholt…",
+    "packages": "Ihre Pakete werden vorbereitet…",
+    "start": "Die App wird mit den Demo-Daten gestartet…",
+    "situation": "Die Situation zum Ausprobieren wird hergestellt…"
+  },
+  "running": "Die Version der Karte läuft ({{commit}}) und wurde in einem neuen Tab geöffnet.",
+  "runningOpen": "Die Version der Karte läuft ({{commit}}).",
+  "until": "Sie hält nach einer Stunde ohne Nutzung von selbst an, oder wenn du entscheidest. Dein eigenes Kobble und seine Daten bleiben unberührt.",
+  "couldNot": "Sie ließ sich nicht starten",
+  "tabBlocked": "Dein Browser hat den neuen Tab blockiert. Nutze „Wieder öffnen“.",
+  "stepsTitle": "Was du ausprobieren sollst",
+  "stepsIntro": "Mach jeden Schritt und sieh dir an, was er zeigt.",
+  "doIt": "Was zu tun ist",
+  "see": "Was du sehen solltest",
+  "works": "Funktioniert",
+  "doesNot": "Funktioniert nicht",
+  "marked": "Funktioniert",
+  "wordsLabel": "Was hast du gesehen?",
+  "wordsPlaceholder": "Sag in wenigen Worten, was passiert ist",
+  "sendBack": "Zurückschicken",
+  "allWork": "Alle Schritte funktionieren: die Karte ist bereit zum Zusammenführen.",
+  "trying": {
+    "label": "Karte #{{card}} wird ausprobiert · Version {{commit}}",
+    "note": "Das ist eine Kopie, um eine Karte auszuprobieren. Es ist nicht dein eigenes Kobble: nichts, was du hier tust, erreicht deine Projekte."
+  }
+}

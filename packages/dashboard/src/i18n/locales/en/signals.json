@@ -98,6 +98,40 @@
       "teamNote": "Team note",
       "testFinding": "Test finding",
       "appEvent": "App event"
+    },
+    "tryOut": {
+      "tryIt": "Try it out",
+      "tryAgain": "Try again",
+      "stop": "Stop",
+      "hint": {
+        "waiting": "Waiting its turn",
+        "running": "Sieve is trying it out",
+        "seen": "Seen",
+        "notSeen": "Not seen",
+        "couldNot": "Could not try"
+      },
+      "heading": "Sieve's try-out",
+      "at": "Tried on {{when}}",
+      "waiting": "Sieve tries it out when the builder has finished and it is its turn. You can go on with this signal meanwhile.",
+      "running": "Sieve is trying it out in a copy of the product of its own. This takes a few minutes. You can go on with this signal meanwhile.",
+      "seenTitle": "Sieve saw it happen",
+      "steps": "Steps",
+      "happened": "What happened",
+      "expected": "What should happen",
+      "pictureAlt": "Picture {{number}} of {{total}} that Sieve took while trying it out",
+      "cause": "Likely cause",
+      "file": "In the file",
+      "notSeenTitle": "Sieve did not see it",
+      "tried": "What Sieve tried",
+      "needs": "What it would need to know",
+      "staysBug": "The signal stays a bug. You decide what happens with it.",
+      "couldNotTitle": "Sieve could not try it out",
+      "couldNotNote": "This does not mean the bug is not there. You can try again.",
+      "othersTitle": "Other bugs found on the way",
+      "othersAbout": "Found by Sieve while it tried this one out, and not tried by themselves. A bug becomes a signal only when you add it.",
+      "foundBy": "Found by Sieve",
+      "add": "Add as a signal",
+      "added": "Added"
     }
   },
   "fixPlan": {

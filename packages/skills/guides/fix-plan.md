@@ -14,6 +14,12 @@ correction. Sometimes it is a group of signals Sieve put together: then
 one plan and one card answer them all, and the plan says how each is
 answered.
 
+When Sieve has tried the bug out and seen it, you also get what it saw
+(its steps, what happened, what should, the likely cause and its file).
+Start from it: it has been seen, not guessed. Check its cause in the code,
+use its steps in **What happens**, and make **How we'll know** the same
+steps done again.
+
 - **What happens**: what goes wrong for the person, in one or two plain
   sentences, from their side.
 - **Likely cause**: where it comes from in the code, with the file or two

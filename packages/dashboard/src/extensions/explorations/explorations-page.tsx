@@ -2,10 +2,11 @@
 // of its canvas, its personas and one line from the kobold about what is
 // next), what waits (Start), what is kept for later (Build now, Keep
 // exploring), and one quiet line for what was handed off or
-// dropped, which opens. New exploration opens a fresh canvas at once, where
-// the team says its idea to the kobold.
+// dropped, which opens. New exploration opens Sprocket's window at once, a chat
+// with the kobold where the team says its idea; the canvas comes when
+// something is drawn.
 
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import { ChevronDown, ChevronUp, Lightbulb, Plus, Radar } from "lucide-react";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import { useExplorations } from "@/api/use-explorations";
 import { KoboldHead } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
+import { joinExploration } from "@/lib/join-exploration";
 import { cn } from "@/lib/utils";
 import { CARD, Chevron, Head, ROW } from "@/components/page-bits";
 import { Markdown } from "@/components/markdown";
@@ -32,7 +34,6 @@ import { explorationPath } from "./paths";
 
 export function ExplorationsPage() {
   const t = useTranslation().t;
-  const navigate = useNavigate();
   const { data, problem } = useExplorations();
   const [refused, setRefused] = useState<string | null>(null);
   const adding = () => {
@@ -42,7 +43,7 @@ export function ExplorationsPage() {
       {},
     )
       .then(({ exploration }) => {
-        void navigate(explorationPath(exploration.id));
+        joinExploration(exploration.id);
       })
       .catch((error: unknown) => {
         setRefused(messageOf(error));

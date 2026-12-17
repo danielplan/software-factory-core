@@ -232,6 +232,14 @@ function buttonRoutes(
       const started = id(body);
       if (startExploration(store(), started)) void talks.begin(started);
     }),
+    // A page started the exploration in Sprocket's window (New exploration,
+    // Explore on a signal): Doodle plans it there, and takes its first look
+    // when there is an idea.
+    "POST /api/kobble/explorations/in-window": button((body) => {
+      const joined = id(body);
+      talks.window.plan(joined);
+      if (startExploration(store(), joined)) void talks.begin(joined);
+    }),
     // The exploration opened on its canvas: Doodle no longer plans it as in
     // Sprocket's window.
     "POST /api/kobble/explorations/on-canvas": button((body) => {

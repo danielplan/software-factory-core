@@ -9,6 +9,7 @@ import type { Part } from "@software-factory/core";
 import {
   onOwnPorts,
   ScreensDidNotStart,
+  shortened,
   withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
@@ -82,7 +83,18 @@ test("the screens run while the step works, at their address, and stop after it"
     parts,
     (line) => said.push(line),
     async (started) => {
-      assert.equal(started.length, 1);
+      // The screen, and the server that came up behind it (#686).
+      assert.deepEqual(
+        started.map((one) => [one.id, one.screen]),
+        [
+          ["web", true],
+          ["api", false],
+        ],
+      );
+      assert.equal(
+        started[1]?.address,
+        `http://127.0.0.1:${String(first + 98)}`,
+      );
       const address = started[0]?.address ?? "";
       assert.equal(address, `http://127.0.0.1:${String(first + 99)}/`);
       addresses.push(address);
@@ -170,4 +182,17 @@ test("a product that makes its folder inside {data} starts: the data folder is t
     (started) => Promise.resolve(started),
   );
   assert.equal(answer.length, 1);
+});
+
+test("what a part wrote keeps its first lines, where a crash says what went wrong", () => {
+  const lines = [
+    "Error: Cannot find module 'x'",
+    ...Array(40).fill("    at y"),
+  ];
+  const kept = shortened(lines);
+  assert.equal(kept[0], "Error: Cannot find module 'x'");
+  assert.ok(kept.includes("…"));
+  assert.equal(kept.at(-1), "    at y");
+  assert.ok(kept.length <= 16);
+  assert.deepEqual(shortened(["a", "b"]), ["a", "b"]);
 });

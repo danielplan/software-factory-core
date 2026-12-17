@@ -98,6 +98,40 @@
       "teamNote": "Notiz des Teams",
       "testFinding": "Testbefund",
       "appEvent": "App-Ereignis"
+    },
+    "tryOut": {
+      "tryIt": "Ausprobieren",
+      "tryAgain": "Nochmal versuchen",
+      "stop": "Stoppen",
+      "hint": {
+        "waiting": "Wartet, bis es dran ist",
+        "running": "Sieve probiert es aus",
+        "seen": "Gesehen",
+        "notSeen": "Nicht gesehen",
+        "couldNot": "Konnte nicht ausprobieren"
+      },
+      "heading": "Sieves Ausprobieren",
+      "at": "Ausprobiert am {{when}}",
+      "waiting": "Sieve probiert es aus, sobald der Baumeister fertig ist und es an der Reihe ist. Du kannst in der Zwischenzeit mit diesem Signal weitermachen.",
+      "running": "Sieve probiert es in einer eigenen Kopie des Produkts aus. Das dauert ein paar Minuten. Du kannst in der Zwischenzeit mit diesem Signal weitermachen.",
+      "seenTitle": "Sieve hat es passieren sehen",
+      "steps": "Schritte",
+      "happened": "Was passiert ist",
+      "expected": "Was passieren sollte",
+      "pictureAlt": "Bild {{number}} von {{total}}, das Sieve beim Ausprobieren gemacht hat",
+      "cause": "Wahrscheinliche Ursache",
+      "file": "In der Datei",
+      "notSeenTitle": "Sieve hat es nicht gesehen",
+      "tried": "Was Sieve versucht hat",
+      "needs": "Was es noch wissen müsste",
+      "staysBug": "Das Signal bleibt ein Fehler. Du entscheidest, was damit geschieht.",
+      "couldNotTitle": "Sieve konnte es nicht ausprobieren",
+      "couldNotNote": "Das heißt nicht, dass der Fehler nicht da ist. Du kannst es nochmal versuchen.",
+      "othersTitle": "Weitere Fehler, die unterwegs gefunden wurden",
+      "othersAbout": "Von Sieve gefunden, als es diesen ausprobiert hat, und nicht für sich ausprobiert. Ein Fehler wird erst zum Signal, wenn du ihn hinzufügst.",
+      "foundBy": "Von Sieve gefunden",
+      "add": "Als Signal hinzufügen",
+      "added": "Hinzugefügt"
     }
   },
   "fixPlan": {

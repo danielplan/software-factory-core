@@ -17,15 +17,23 @@ export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
 }
 
 // What a person did while Sieve read is kept: a thing done is gone (and
-// in Done). The new things stay.
+// in Done), and a try-out that began or ended meanwhile stays with its
+// thing. The new things stay.
 export function keptOf(
   planned: SortGroup[],
   made: SortGroup[],
   current: SortGroup[],
 ): SortGroup[] {
   const added = new Set(made.map((one) => one.id));
-  const now = new Set(current.map((one) => one.id));
-  return planned.filter((one) => added.has(one.id) || now.has(one.id));
+  const now = new Map(current.map((one) => [one.id, one]));
+  return planned
+    .filter((one) => added.has(one.id) || now.has(one.id))
+    .map((one) => {
+      const there = now.get(one.id);
+      return there && !added.has(one.id)
+        ? { ...one, tryOut: there.tryOut }
+        : one;
+    });
 }
 
 // A thing with the words Sieve wrote for it from its evidence. The type

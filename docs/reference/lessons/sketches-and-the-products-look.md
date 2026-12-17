@@ -57,3 +57,24 @@
   not. The said check is an `::after` in the flow, after the label: an
   absolute one lay over the label of a short chip
   ([card 626](../../../factory/runs/issue-626-only-real-questions-are-clickable.md)).
+- **Telling Doodle to use the real parts is not enough; the turn must hold
+  what it would copy.** With only a guide line ("build a screen way from the
+  product's real parts"), Doodle drew a basket from colour tokens without
+  reading one part, turned `py-6` into `padding:14px` by eye, took a heading
+  font from a token's name (the page's headings were plain) and invented an
+  empty state's words. Keep: each turn's parts list (`component-words.ts`)
+  carries the data itself: each part's class strings (`part-classes.ts`), the
+  theme's own element rules (`element-rules.ts`), the product's words files,
+  and the rules for using them (a class is its exact CSS; show less of the
+  screen, never tighter values; read the parts every time, also around a
+  missing piece). Only a comparison with the real page, built from the same
+  product, shows what still differs; a copy without the real AI cannot see it
+  ([card 699](../../../factory/runs/issue-699-doodle-sketches-use-real-components.md)).
+- **A file that reads a product's code for a prompt needs its own filters.**
+  A gallery pattern with `\b` after `gallery` took `gallery-card.tsx` for the
+  gallery and dropped a real part; strings in `from "lucide-react"` and ids
+  looked like class lists. Keep: match a whole folder or file name, ignore
+  strings after `from`, `import` and `require(`, and let a single name count
+  as a class only inside `className=`, `cn(` or `cva(`. The lint's regex
+  rules (`sonarjs/slow-regex`) refuse a long pattern: scan with `indexOf`
+  (`element-rules.ts`) or a set of words (`part-classes.ts`) instead.

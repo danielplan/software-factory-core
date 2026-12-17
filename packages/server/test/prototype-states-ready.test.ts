@@ -9,7 +9,7 @@ import { explorationsFactory } from "./explorations-factory.ts";
 import { builds, prototypesOf, SERVER } from "./prototype-helpers.ts";
 
 // A prototype with states is not ready until the factory has opened every
-// one (decision 0101): Doodle is sent back with what is wrong, as its next
+// one (decision 0102): Doodle is sent back with what is wrong, as its next
 // turn, twice at most; then the prototype says on its card what is not right.
 
 const moments = [

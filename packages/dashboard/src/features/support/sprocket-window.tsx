@@ -22,6 +22,7 @@ import {
 import type { DockProps, DockSize } from "@/lib/page-module";
 import type { Page } from "@/lib/routes";
 import { onAskSupport } from "@/lib/ask-support";
+import { onJoinExploration } from "@/lib/join-exploration";
 import { useSupport } from "./use-support";
 
 import { useMine } from "@/api/feedback-board";
@@ -78,13 +79,17 @@ function useWindowKeys(
   }, [page, where, setSize]);
 }
 
-// The work Sprocket brought into its window (an exploration planned with
-// Doodle): the newest one, opening the window when it comes while the page
-// is open; one from before the page was opened waits in the bar.
+// The work in the window: an exploration Sprocket handed to Doodle (the
+// newest one, opening the window when it comes while the page is open; one
+// from before the page was opened waits in the bar), or one a page started
+// (New exploration, Explore on a signal), which opens at once at the
+// window's bigger size and begins as a chat.
 function useJoined(setSize: (size: DockSize) => void) {
   const support = useSupport();
   const joined = support?.joined ?? null;
-  const [id, setId] = useState<string | null>(null);
+  const [work, setWork] = useState<{ id: string; chatFirst: boolean } | null>(
+    null,
+  );
   const seen = useRef<number | null>(null);
   useEffect(() => {
     // Not read yet: nothing to tell new from old.
@@ -96,13 +101,22 @@ function useJoined(setSize: (size: DockSize) => void) {
     if (seen.current !== null && joined.n <= seen.current) return;
     const fresh = seen.current !== null;
     seen.current = joined.n;
-    setId(joined.exploration);
+    setWork({ id: joined.exploration, chatFirst: false });
     if (fresh) setSize("window");
   }, [support, joined, setSize]);
+  useEffect(
+    () =>
+      onJoinExploration((id) => {
+        setWork({ id, chatFirst: true });
+        setSize("window");
+      }),
+    [setSize],
+  );
   return {
-    id,
+    id: work?.id ?? null,
+    chatFirst: work?.chatFirst ?? false,
     clear: () => {
-      setId(null);
+      setWork(null);
     },
   };
 }
@@ -134,9 +148,11 @@ export function SprocketWindow({
     return (
       <SprocketDock open={size !== "bar"} size={size} onShrink={shrink}>
         <Dock
+          key={joined.id}
           id={joined.id}
           size={size}
           onSize={setSize}
+          chatFirst={joined.chatFirst}
           onDone={() => {
             joined.clear();
             setSize("bar");

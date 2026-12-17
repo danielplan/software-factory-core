@@ -20,7 +20,7 @@ Design (decided here, the card leaves the shape open):
   longer offers all.
 - Doodle's guides say how to list moments, build the way in, open every
   moment before it is ready and keep them right on a change.
-- decision 0101 replaces the parts of 0090 and 0095 that treat states as data.
+- decision 0102 replaces the parts of 0090 and 0095 that treat states as data.
 
 Checks (cheapest first):
 
@@ -50,7 +50,7 @@ All the plan's steps are built:
 4. Guides: `exploration-states.md` (new), `exploration-prototype.md` and
    `exploration-world.md`, the builder's `from-a-prototype.md` and
    `check-feature` (and their installed copies).
-5. decision 0101, docs (`prototype-moments.md`, `prototype-states.md`,
+5. decision 0102, docs (`prototype-moments.md`, `prototype-states.md`,
    `prototypes.md`) and a lesson.
 
 ## Change asked on 16 Dec (the owner tried the real Doodle)
@@ -79,7 +79,7 @@ only reword the guide, let the factory hold it. Built:
    show under the State row (`LeftOut`, English, Italian, German).
 4. Guides say it: `exploration-states.md` (the address sets everything its
    name promises, screens, `check`, `situation`), `exploration-world.md`,
-   `exploration-prototype.md`. Decision 0101 and `prototype-moments.md` follow.
+   `exploration-prototype.md`. Decision 0102 and `prototype-moments.md` follow.
 5. The Board gallery's prototype gets moments with long names and left-out
    screens with long reasons (the hard case of the new line).
 
@@ -171,7 +171,7 @@ feature (a name and an address in the running prototype); a click only changes
 the frame's address. Sets of made-up data show only when Doodle named them for
 the feature, also for a project with its own demo. Doodle has a `states` action
 and a guide to list the moments, build the way in, open each one and keep them
-right. decision 0101 replaces the data parts of 0090 and 0095.
+right. decision 0102 replaces the data parts of 0090 and 0095.
 
 ### How to try it
 
@@ -252,9 +252,9 @@ Not proven: promises 1, 4, 7 and 8. They are about what a live Doodle does, and 
     - **Did:** Made them as above, in the run's folder.
     - **Saw:** Fifteen pictures in `factory/runs/issue-671-*.png`: the five moments, the data cases, the own demo cases, an old board's states, a prototype not started, the Board gallery.
     - **Verdict:** Proven: made and linked here (the factory carries them to the pull request).
-12. **Promise:** decision 0101 replaces the parts of 0090 and 0095 that treat states as data.
-    - **Did:** Opened decision 0101 and decisions 0090 and 0095.
-    - **Saw:** 0101 says it replaces those parts; 0090 and 0095 each begin with a note "Partly superseded by decision 0101". `check:docs-follow` passes.
+12. **Promise:** decision 0102 replaces the parts of 0090 and 0095 that treat states as data.
+    - **Did:** Opened decision 0102 and decisions 0090 and 0095.
+    - **Saw:** 0102 says it replaces those parts; 0090 and 0095 each begin with a note "Partly superseded by decision 0102". `check:docs-follow` passes.
     - **Verdict:** Proven: read in the files.
 
 ### Journeys
@@ -463,8 +463,8 @@ Not proven: promise 10.
 11. **Promise:** The screenshots of every state are put on the card.
     - **Saw:** `issue-671-r3-x7-1..6`, `r3-x7-m1..5`, `r3-x8-*` in `factory/runs/`.
     - **Verdict:** Proven.
-12. **Promise:** decision 0101 replaces the parts of decisions 0090 and 0095 that treat states as data.
-    - **Did:** The decision is in `docs/decisions/0101-…`, unchanged since the first round.
+12. **Promise:** decision 0102 replaces the parts of decisions 0090 and 0095 that treat states as data.
+    - **Did:** The decision is in `docs/decisions/0102-…`, unchanged since the first round.
     - **Verdict:** Proven (first round, no change since).
 
 ### Change list (back to the builder)
@@ -630,7 +630,7 @@ It works as intended: all 12 promises proven.
     - **Saw:** `factory/runs/issue-671-r4-*.png`: X-8's five moments before and after the move, X-7's three moments and its data sets, the row in an own demo.
     - **Verdict:** Proven.
 12. **Promise:** A new decision replaces the parts of decisions 0090 and 0095 that treat states as data.
-    - **Did:** Opened `docs/decisions/0101-…` and the notes in 0090 and 0095.
+    - **Did:** Opened `docs/decisions/0102-…` and the notes in 0090 and 0095.
     - **Verdict:** Proven: unchanged since the first round, still says it.
 
 ### Journeys

@@ -44,7 +44,7 @@ test("a step that tries the product is told each product's command, folder and a
 test("a step is told the products the factory started for it", () => {
   const copy = copyWithShop();
   const running = productsSection(copy, available, [
-    { id: "shop", address: "http://127.0.0.1:20099/" },
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
   ]);
   assert.match(
     running,

@@ -11,7 +11,7 @@ import {
 } from "../src/extensions/explorations/state-check.ts";
 
 // The factory opens every state of a prototype in a fresh browser (decision
-// 0101): what does not open, what looks the same, and what changes when the
+// 0102): what does not open, what looks the same, and what changes when the
 // first is opened again are refused, each saying which state.
 
 const moments = [

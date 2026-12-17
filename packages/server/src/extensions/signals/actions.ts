@@ -73,6 +73,7 @@ export async function fixSignals(
   ids: string[],
   cards: () => Cards,
   plan: { title: string; text: string } | null = null,
+  more = "",
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => fresh(store, id));
   const [first] = signals;
@@ -82,7 +83,7 @@ export async function fixSignals(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const body = toldAll(signals);
+    const body = [toldAll(signals), more].filter(Boolean).join("\n\n");
     const card = await cards().create(
       plan?.title ?? titleOf(cardWords(first)),
       plan ? withPlan(body, plan.text) : body,
@@ -108,12 +109,15 @@ export async function addToCard(
   ids: string[],
   cards: () => Cards,
   card: number,
+  more = "",
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => fresh(store, id));
   const connected = cards();
   await connected.comment(
     card,
-    `More of the same, from Signals:\n\n${toldAll(signals)}`,
+    [`More of the same, from Signals:\n\n${toldAll(signals)}`, more]
+      .filter(Boolean)
+      .join("\n\n"),
   );
   const added = ids.map((id) =>
     store.put("signals", {
@@ -133,6 +137,7 @@ export async function handOffToIssue(
   ids: string[],
   cards: () => Cards,
   plan: string | null,
+  more = "",
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
   const signals = ids.map((id) => fresh(store, id));
   const busy = ids.find((id) => fixing.has(id));
@@ -140,7 +145,9 @@ export async function handOffToIssue(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    return await handOffIssues(store, signals, cards, plan, toldAll);
+    const handed = await handOffIssues(store, signals, cards, plan, toldAll);
+    if (more) await cards().comment(handed.card, more);
+    return handed;
   } finally {
     for (const id of ids) fixing.delete(id);
   }

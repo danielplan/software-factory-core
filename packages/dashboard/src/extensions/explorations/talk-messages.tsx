@@ -126,6 +126,7 @@ function Message({
           <AskWidget
             id={page.exploration.id}
             ask={message.ask}
+            working={page.talk.writing !== null}
             onOwnWords={onOwnWords}
           />
         )}

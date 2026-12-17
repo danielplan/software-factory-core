@@ -14,6 +14,7 @@ import { issueWords } from "@/lib/signals-view";
 
 import { BacklogFrom, PillButton } from "./sieve-bits";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
+import { TryOutResult } from "./try-out-result";
 import type { ThingActing } from "./use-thing-act";
 
 export function ThingOpen({
@@ -48,6 +49,7 @@ export function ThingOpen({
           fresh={group.fresh.includes(signal.id)}
         />
       ))}
+      {group.type === "bug" && <TryOutResult group={group} acting={acting} />}
       {group.proposals.map((one) => (
         <div
           key={one.id}

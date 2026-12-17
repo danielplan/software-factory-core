@@ -13,7 +13,7 @@ button:
 | -------------------------------------- | ------------------------------------------------------------------------ | ------------------------ |
 | Ready to merge                         | Everything was seen working                                              | Merge                    |
 | Safe to merge, look at one thing after | Something can only be seen in real use, and little breaks if it is wrong | Merge                    |
-| Try this first                         | Only the owner can check it, and it matters                              | I tried it, it works     |
+| Try this first                         | Only the owner can check it, and it matters                              | Try it                   |
 | Check it again                         | The check could have tried it for real and did not                       | Check again              |
 | Something is broken                    | A fault was found that the builder could not fix                         | Send back to the builder |
 
@@ -30,7 +30,12 @@ it beside the Proof (`answerFor`, `decideAnswer` in `builder/review-answer.ts`)
 and keeps it on the review-ready note as a hidden mark (`answerMark`). It
 corrects an answer that cannot be right: nothing unseen is Ready to merge,
 something unseen is never Ready to merge (it becomes Try this first), and
-Check it again without what to try for real becomes Try this first. A card
+Check it again without what to try for real becomes Try this first. **"Needs a
+live AI" is no reason to ask the owner** when the card's copy has the real AI (a
+product declares `realAi`): a promise left not proven for that reason makes the
+answer Check it again, with what to try (`checkWithRealAi` in
+`builder/live-ai.ts`), also when the check wrote Try this first or only the
+builder doubted it; once, so a second check that still says so asks the owner. A card
 already in Review has no answer written: it is worked out from its kept proof,
 all proven Ready to merge, else Try this first with the list as it was
 (`notSeenIn` in `builder/not-seen.ts`). A Result whose answer is Something is
@@ -44,6 +49,10 @@ Nothing merges by itself because of an answer; merge on green keeps its rules.
   When it is not the main button it is the quieter one and asks first with the
   answer's sentence; the server refuses a merge without `anyway` for every
   answer but the first two (`mergeAsk`, `merge-routes.ts`).
+- **Try it** (the main button of Try this first, a quieter one beside the other
+  answers, for any card in Review whose project has a page to run) starts the
+  card's version in a copy and opens it, with what to try as steps
+  ([Try it](try-it.md)).
 - **I tried it, it works** keeps the owner's word on the card (a `tried` note
   after the review-ready one); the answer becomes Ready to merge and Merge
   stops asking. A new hand-off starts again.

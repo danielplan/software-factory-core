@@ -22,14 +22,15 @@ export type DrawOn = {
 
 const DESCRIPTION = [
   "Draw on the board, freely.",
-  "html: HTML or SVG for a screen inspired by the product (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
+  "html: HTML or SVG for a screen of the product's real parts (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
   "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
-  "Draw what the choice is about: a screen of the real product (its layout and labels, the one thing that differs marked) where ways differ in what a person sees,",
+  "Draw what the choice is about: a screen way built from the product's real parts (its markup, styles, sample data and words, only the part the choice is about, the one thing that differs marked) where ways differ in what a person sees,",
   "a logic sketch (a flow, steps in order, what happens when; for a technical way a pipeline, a data model, where the AI sits) where they differ in how it works.",
   "Someone who never saw the chat must understand it at a glance.",
   "Short labels read best, but nothing refuses a long one: the board wraps every word.",
   "Put any words that explain a sketch inside it (no separate caption).",
   "Draw small icons inline as SVG shapes in the product's own icon style: no icon fonts, no linked files, no web addresses.",
+  "Never invent a part of the product: draw yourself only a piece that does not exist yet, in its style.",
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (a few short answers, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   'Make a spot in a sketch clickable with data-say="We go with B" only for a real question to the team (a decision, or something you need to know):',
   "a click sends those words to the team's chat as their own message, like a tapped answer, and you hear it at once.",

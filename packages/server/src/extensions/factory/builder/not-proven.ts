@@ -107,6 +107,7 @@ function promiseOf(
     why,
     short: plain(bulletText(lines, "Look at")),
     tryIt: plain(bulletText(lines, "Try it")),
+    see: plain(bulletText(lines, "Should see")),
     screenshots,
   };
 }

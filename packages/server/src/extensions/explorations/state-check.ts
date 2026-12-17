@@ -1,4 +1,4 @@
-// The factory opens every state of a prototype itself (decision 0101): each
+// The factory opens every state of a prototype itself (decision 0102): each
 // moment's address in a fresh browser, one picture of each, then the first
 // opened again after the others. A prototype is not ready while one does not
 // open, two look the same, or the first looks different the second time

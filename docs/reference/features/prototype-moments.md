@@ -9,7 +9,7 @@
 A state is **a moment in using the feature that looks or behaves
 differently**: the screen you are on, who you are there, what has just
 happened. Data is only sometimes part of it
-([decision 0101](../../decisions/0101-a-prototypes-states-are-the-moments-of-the-feature.md)).
+([decision 0102](../../decisions/0102-a-prototypes-states-are-the-moments-of-the-feature.md)).
 A dark-mode button's states are First screen light, First screen dark, Look
 menu open, Quick questions, Chat, Settings Appearance; no number of orders
 changes it.
