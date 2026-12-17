@@ -159,3 +159,12 @@ test("the frame marks a new piece quietly: a dotted outline and a small tag with
   assert.match(doc, /\[data-new\]::after\{content:attr\(data-new\)/);
   assert.doesNotMatch(doc, /\[data-new\]\{[^}]*background/);
 });
+
+test("the mark of a new piece does not borrow a token, so a product's pale --muted cannot hide it", () => {
+  const doc = frameDocument(sketch(chip("color:var(--brand)")), {
+    "--muted": "#f5f5f5",
+  });
+  const mark = /\[data-new\][^{]*\{[^}]*\}/g;
+  for (const rule of doc.match(mark) ?? [])
+    assert.doesNotMatch(rule, /var\(--(muted|accent)\)/);
+});

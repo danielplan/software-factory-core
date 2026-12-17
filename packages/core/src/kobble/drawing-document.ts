@@ -25,13 +25,18 @@ export const FRAME_TOKENS: Record<string, string> = {
 const POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
+// The mark of a new piece is the frame's own grey, never a token: a product's
+// --muted or --accent is often a pale surface (a shadcn product's is), and a
+// mark in it would not be seen.
+const MARK = "#667085";
+
 const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:anywhere}
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
-[data-new]{position:relative;outline:1px dotted color-mix(in srgb,var(--muted) 75%,transparent);outline-offset:3px;border-radius:var(--radius)}
-[data-new]::after{content:attr(data-new);position:absolute;top:-9px;left:8px;padding:0 4px;background:var(--bg);color:var(--muted);font:500 9px/1.4 var(--font)}
+[data-new]{position:relative;outline:1px dotted ${MARK};outline-offset:3px;border-radius:var(--radius)}
+[data-new]::after{content:attr(data-new);position:absolute;top:-9px;left:8px;padding:0 4px;background:var(--bg);color:${MARK};font:500 9px/1.4 var(--font)}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}
 [data-open]::after{content:attr(data-open);position:absolute;top:-9px;right:8px;padding:0 5px;background:var(--bg);color:var(--accent);font:600 10px/1.4 var(--font)}
 `;

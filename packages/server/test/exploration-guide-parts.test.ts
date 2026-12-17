@@ -46,7 +46,7 @@ test("a thing the product lacks is drawn to fit the real ones, never marked fake
   assert.match(coach, /draw by hand only a missing piece, with real parts/);
   assert.match(coach, /to fit them \(their tokens, words, behaviour\)/);
   assert.match(coach, /never marked fake/);
-  assert.match(coach, /Mark only that one new or changed thing `data-new="/);
+  assert.match(coach, /Mark only that new or changed thing `data-new="/);
   assert.match(coach, /"A new kind of part" when none is close/);
 });
 
@@ -57,9 +57,10 @@ test("a sketch is no browser frame and no page chrome, so it is not taken for th
 test("the collage is for iterating, and after the pick one line still offers the picked way as a prototype in the real app", () => {
   assert.match(
     coach,
-    /The collage is for iterating, the real app for the pick/,
+    /The collage is for iterating, the real app for after the pick/,
   );
   assert.match(coach, /offer one line, try the picked way as a prototype\?/);
+  assert.match(coach, /Never start unasked/);
   assert.match(coach, /`prototype` `start` builds it/);
   assert.match(OPENING, /A prototype comes only after a pick/);
 });

@@ -40,3 +40,17 @@ Reviewed the diff against its only caller (`drawnLikeTheProduct`, Doodle's board
 
 - The card's check (an exploration needing a new part, e.g. a status filter on a list, in a product with components, screenshots next to the real page) needs the real AI and a product like Coval; this builder has neither. What the guide, the list and the refusal make Doodle draw was not seen, nor how the dotted mark looks on a board.
 - `packages/server/test/explorations.test.ts` "people agree, choose, add pictures and remove their own" fails with and without this change (`X-7` where `X-6` is expected); not touched.
+
+## Check (first round)
+
+Checked with the real AI in the demo project (the demo's `shop` product: Card, Button, Alert; a React page whose home lists items). Made there: explorations X-7 (status filter on the list), X-8 (pickup map next to the list), X-9 (a slow-delivery notice). The shop's own page was not started in this copy, so the sketches were compared with the shop's code (Card: rounded-xl, py-6/px-6, shadow-sm; Button outline, sizes) and not side by side with a running page.
+
+### Fixed while checking
+
+- The mark of a new piece was almost invisible in a product like the shop: its own `--muted` (and `--accent`) is a pale surface (#f5f5f5) and took the place of the frame's grey, so the dotted outline and the tag were #f5f5f5 on white (`drawing-document.ts`). The mark now uses the frame's own grey, no token; test added (`new-pieces.test.ts`). `data-open` has the same fault with `--accent` (not touched, see Noticed).
+- The guide's prototype line read "the real app for the pick", which can be taken as a go-ahead: in X-7 Doodle started a prototype unasked. Now "the real app for after the pick … Never start one unasked" (`exploration-coach.md`, test updated).
+
+### Change list
+
+1. **After the pick Doodle never offered the picked way as a prototype in the real app.** X-7 (status filter): picked A, answered "Yes, those two", then Doodle called `prototype` itself (old wording; no copy was made) and asked another question, no offer line. X-9 (slow-delivery notice, with the new wording): picked A, answered two questions, then Doodle went straight to the hand-off summary ("What you'll get", Hand off); the word prototype never appears in its conversation (`explorations/X-9/conversation.md`). The card's end ("one line offers the picked way as a prototype in the real app") is not seen. Make the offer reliable: where Doodle says the way stands (before the hand-off summary), the offer line is part of that step, in the guide and in the turn's own words if the guide alone does not do it; then try again with the real AI (pick a way, answer what it asks, see the line).
+2. **"A new kind of part" was not used where no part is close.** X-8: the pickup map has no part in the shop that is close; Doodle marked it "Pickup map" (and "Pickup map banner", "Pickup list with map"), not "A new kind of part". Make the guide say plainly that a thing with no real part near it carries that mark, then try the map idea again.
