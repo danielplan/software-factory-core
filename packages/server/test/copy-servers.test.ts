@@ -9,6 +9,7 @@ import type { Part } from "@software-factory/core";
 import {
   onOwnPorts,
   ScreensDidNotStart,
+  shortened,
   withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
@@ -181,4 +182,17 @@ test("a product that makes its folder inside {data} starts: the data folder is t
     (started) => Promise.resolve(started),
   );
   assert.equal(answer.length, 1);
+});
+
+test("what a part wrote keeps its first lines, where a crash says what went wrong", () => {
+  const lines = [
+    "Error: Cannot find module 'x'",
+    ...Array(40).fill("    at y"),
+  ];
+  const kept = shortened(lines);
+  assert.equal(kept[0], "Error: Cannot find module 'x'");
+  assert.ok(kept.includes("…"));
+  assert.equal(kept.at(-1), "    at y");
+  assert.ok(kept.length <= 16);
+  assert.deepEqual(shortened(["a", "b"]), ["a", "b"]);
 });
