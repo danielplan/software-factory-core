@@ -148,6 +148,7 @@ export function SprocketWindow({
     return (
       <SprocketDock open={size !== "bar"} size={size} onShrink={shrink}>
         <Dock
+          key={joined.id}
           id={joined.id}
           size={size}
           onSize={setSize}
