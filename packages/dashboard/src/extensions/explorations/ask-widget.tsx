@@ -18,6 +18,7 @@ import {
   ConfirmationTitle,
 } from "@/components/ai-elements/confirmation";
 import { ChoiceIconOf } from "@/components/ai-elements/choice-icons";
+import { ChatStatus } from "@/components/ai-elements/chat";
 import { Choices } from "@/components/ai-elements/choices";
 
 import { heardChoices, heardYes } from "@/lib/voice/heard-choice";
@@ -30,10 +31,18 @@ type Answers = Extract<Ask, { kind: "answers" }>;
 export function AskWidget({
   id,
   ask,
+  working = false,
   onOwnWords,
-}: Readonly<{ id: string; ask: Ask; onOwnWords: () => void }>) {
+}: Readonly<{
+  id: string;
+  ask: Ask;
+  // Doodle already shows as working in the chat (its own line).
+  working?: boolean;
+  onOwnWords: () => void;
+}>) {
   if (ask.answered) return <Folded ask={ask} />;
-  if (ask.kind === "answers") return <AnswersAsk id={id} ask={ask} />;
+  if (ask.kind === "answers")
+    return <AnswersAsk id={id} ask={ask} working={working} />;
   if (ask.kind === "ready")
     return <ReadyAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
   // Older chats: a statement to confirm, or a result with picks, nobody
@@ -63,7 +72,12 @@ function useAnswer(id: string, ask: Ask) {
   return { sent, problem, answer, setSent };
 }
 
-function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
+function AnswersAsk({
+  id,
+  ask,
+  working,
+}: Readonly<{ id: string; ask: Answers; working: boolean }>) {
+  const t = useTranslation().t;
   const { sent, problem, answer, setSent } = useAnswer(id, ask);
   const [writing, setWriting] = useState<string | null>(null);
   const heard = useHeardInCall();
@@ -103,6 +117,10 @@ function AnswersAsk({ id, ask }: Readonly<{ id: string; ask: Answers }>) {
         }}
         onOwnWords={own}
       />
+      {/* Doodle works on the answer from the tap on, before the chat says so. */}
+      {sent !== null && !working && (
+        <ChatStatus>{t("explore.doing.start")}</ChatStatus>
+      )}
       {(problem ?? writing) && (
         <p role="alert" className="text-xs text-destructive">
           {problem ?? writing}
