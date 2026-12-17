@@ -32,19 +32,14 @@ import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
-import {
-  boardActed,
-  drawnLikeTheProduct,
-  onTheBoard,
-  startsDrawing,
-} from "./talk-things.ts";
+import { boardActed, drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
 import { prototypeTool } from "./prototype-acts.ts";
-import { followsTurn } from "./card-update.ts";
+import { turnOver } from "./turn-over.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -213,7 +208,7 @@ export class ExplorationTalks {
       token: talk.token,
       world: { worlds: this.options.worlds, id },
       act: async (act) => {
-        if (startsDrawing(act)) await this.expert.asks.gate(id, "drawing");
+        await this.expert.beforeDrawing(id, act);
         before();
         const look = lookTokens(this.options.root ?? "", this.options.project);
         return this.act(id, drawnLikeTheProduct(act, look), "kobold").said;
@@ -226,12 +221,13 @@ export class ExplorationTalks {
       },
       prototype: prototypes,
       handOff: handingOff(
-        { store: () => this.options.store(), id },
-        (act) => this.act(id, act, "kobold"),
-        async ({ split }) => {
-          await this.expert.asks.gate(id, "hand-off");
-          return this.makers().handOff(id, split);
+        {
+          store: () => this.options.store(),
+          id,
+          before: () => this.expert.asks.gate(id, "hand-off"),
         },
+        (act) => this.act(id, act, "kobold"),
+        ({ split }) => this.makers().handOff(id, split),
       ),
       rename: (words) => {
         renameExploration(this.options.store(), id, words);
@@ -310,34 +306,21 @@ export class ExplorationTalks {
         ].join("\n\n"),
       ),
     });
-    await this.turnOver(id, talk, answered, cardBefore);
+    await turnOver(
+      {
+        ...this.options,
+        maker: this.maker,
+        does: this.does,
+        asking: this.asking,
+      },
+      { id, talk, answered, cardBefore },
+    );
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
       this.expert.news.giveBack(id, expert);
     }
-  }
-
-  // What Doodle built in the turn is committed and checked, whether the turn
-  // was answered, stopped or failed: what it made stays. A turn that changed
-  // a prototype leaves the card in line with it: when Doodle did not write
-  // the card in the turn, it is written now (card-update.ts). A change the
-  // Expert asked for that Doodle did not build is over.
-  private async turnOver(
-    id: string,
-    talk: Talk,
-    answered: boolean,
-    cardBefore: string,
-  ): Promise<void> {
-    const kept = await this.maker?.finish(id, {
-      said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
-      problem: talk.problem,
-    });
-    if (await followsTurn(this.options, id, { kept, cardBefore }))
-      this.options.onChange();
-    this.does.prototypeDone(id, null, false);
-    this.asking.turnEnded(id, answered);
   }
 
   // The conversation about an exploration (its Stop, for one).

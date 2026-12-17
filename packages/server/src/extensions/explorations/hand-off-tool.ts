@@ -38,11 +38,17 @@ export function builtAct(board: Board, variant?: string): Act | null {
 // named when one is. Refused while the plan holds lines that are Doodle's
 // idea, not yet answered by the team (card.ts).
 export function handingOff(
-  on: { store: () => KobbleStore; id: string },
+  on: {
+    store: () => KobbleStore;
+    id: string;
+    // Before it goes ahead: the Expert may ask the team something first.
+    before?: () => Promise<void>;
+  },
   agree: (act: Act) => unknown,
   hand: HandOff,
 ): HandOff {
-  return ({ split, variant }) => {
+  return async ({ split, variant }) => {
+    await on.before?.();
     const held = ideasHeldBack(on.store().card(on.id));
     if (held) throw new Refused(held);
     const act = builtAct(on.store().board(on.id), variant);

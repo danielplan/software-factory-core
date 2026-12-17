@@ -261,7 +261,7 @@ export class ExpertAsks {
       this.nothing.add(`${id}/${when}`);
       return null;
     }
-    const takes = question.takes_for_granted.replace(/[.\s]+$/, "");
+    const takes = question.takes_for_granted.trim().replace(/\.$/, "");
     this.on.talk(id).post({
       from: "expert",
       text: question.ask,
@@ -287,7 +287,7 @@ export class ExpertAsks {
         event: "expert-asked",
         when,
         model: talkingModel(this.on.root) ?? "default",
-        outcome: !ok ? "failed" : answer?.question ? "asked" : "nothing",
+        outcome: outcomeOf(ok, answer),
         ...(answer?.question
           ? {
               question: answer.question.ask,
@@ -299,6 +299,11 @@ export class ExpertAsks {
       },
     ]);
   }
+}
+
+function outcomeOf(ok: boolean, answer: Answer | null): string {
+  if (!ok) return "failed";
+  return answer?.question ? "asked" : "nothing";
 }
 
 // The newest question the team has not answered, as its message.

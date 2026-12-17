@@ -24,6 +24,7 @@ import type {
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
+import type { Act } from "./board-acts.ts";
 import { ChatNews } from "./chat-news.ts";
 import { ExpertAsks } from "./expert-asks.ts";
 import { expertSettingsOf } from "./expert-files.ts";
@@ -87,6 +88,13 @@ export class ExpertInChat {
   // Whether it is looking: the chat shows "Expert is thinking…".
   thinking(id: string): boolean {
     return this.looking.has(id) || (this.busy.get(id) ?? 0) > 0;
+  }
+
+  // Doodle is about to put an act on the board: a drawing or a choice is a
+  // first drawing, which waits for the Expert's question (expert-asks.ts).
+  async beforeDrawing(id: string, act: Act): Promise<void> {
+    if (act.act === "drawing" || act.act === "choice")
+      await this.asks.gate(id, "drawing");
   }
 
   // Work of its own that shows it thinking until it is over.

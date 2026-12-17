@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { conversationEvents } from "../src/kobble/usage-log.ts";
 import {
   askGuide,
   questionProblem,
@@ -287,4 +288,13 @@ test("a first prototype waits for the question too, and hand-off is asked about 
   } finally {
     await factory.close();
   }
+});
+
+test("the usage log keeps the question the Expert asked, for a study", () => {
+  const question = { when: "drawing" as const, takes: "who is on site" };
+  const [event] = conversationEvents(
+    { session: null, messages: [] },
+    { session: null, messages: [{ from: "expert", text: "Who?", question }] },
+  );
+  assert.deepEqual(event, { event: "expert-said", text: "Who?", question });
 });

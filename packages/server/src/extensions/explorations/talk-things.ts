@@ -86,10 +86,3 @@ export function drawnLikeTheProduct(
   if (Object.keys(tokens).length === 0 && !drawing.tokens) return act;
   return { ...act, drawing: { ...drawing, tokens } } as Act;
 }
-
-// Doodle's act that is a drawing for the first time: a new drawing or a
-// choice (the ways to pick from). A first prototype is the prototype
-// tool's start (prototype-acts.ts); the Expert asks before either.
-export function startsDrawing(act: Act): boolean {
-  return act.act === "drawing" || act.act === "choice";
-}

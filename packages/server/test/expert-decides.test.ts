@@ -116,8 +116,9 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     assert.match(why.text, /^Imagine Tom on the shop floor/);
     assert.doesNotMatch(why.text, /one in twelve men/);
     const explaining = factory.seen[2];
-    assert.deepEqual(explaining?.tools, []);
-    assert.match(explaining?.prompt ?? "", /pressed Why\? on your point/);
+    assert.ok(explaining);
+    assert.deepEqual(explaining.tools, []);
+    assert.match(explaining.prompt, /pressed Why\? on your point/);
     assert.match(
       explaining.prompt,
       /The line they have read: About one in twelve/,

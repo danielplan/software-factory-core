@@ -123,7 +123,7 @@ export function addArrangeTool(
       },
     },
     (args) =>
-      toolAnswer(() => {
+      toolAnswer(async () => {
         refuseUnlessOne(args);
         if (args.point === undefined) return on.act(arrangeAct(args));
         if (!on.point)
