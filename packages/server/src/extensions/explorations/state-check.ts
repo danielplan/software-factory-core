@@ -12,13 +12,13 @@ import { join } from "node:path";
 
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 
-export type Moment = { name: string; opens: string };
+export type Moment = { name: string; opens: string; data?: string };
 
 // What was seen: a picture of each moment (its file), and what is wrong,
 // each saying which state. `unchecked`: no browser could be started, so
 // nothing was seen and nothing is refused.
 export type StatesChecked = {
-  pictures: { name: string; opens: string; file: string }[];
+  pictures: { name: string; opens: string; file: string; data?: string }[];
   problems: string[];
   unchecked?: string;
 };
@@ -33,6 +33,9 @@ type CheckOn = {
   photograph: Photograph;
   // Whether an address answers with a page (the tests give their own).
   opens?: (address: string) => Promise<boolean>;
+  // Brings the prototype's made-up data to a data set (and waits for it);
+  // none: the data is left as it is.
+  bring?: (data: string) => Promise<void>;
 };
 
 // How many states are photographed at the same time.
@@ -80,13 +83,23 @@ export async function checkStates(on: CheckOn): Promise<StatesChecked> {
     const file = join(on.folder, `${String(at + 1)}-${slug(moment.name)}.png`);
     try {
       await photograph(address, file, on.size);
-      pictures[at] = { name: moment.name, opens: moment.opens, file };
+      pictures[at] = {
+        name: moment.name,
+        opens: moment.opens,
+        file,
+        ...(moment.data ? { data: moment.data } : {}),
+      };
     } catch (error) {
       failed.push(error instanceof Error ? error.message : String(error));
     }
   };
-  for (let from = 0; from < todo.length; from += TOGETHER)
-    await Promise.all(todo.slice(from, from + TOGETHER).map(shot));
+  // Moments that carry the same data are opened together, with that data.
+  for (const group of byData(todo)) {
+    const [{ moment }] = group;
+    if (moment.data) await on.bring?.(moment.data);
+    for (let from = 0; from < group.length; from += TOGETHER)
+      await Promise.all(group.slice(from, from + TOGETHER).map(shot));
+  }
 
   const taken = pictures.filter(Boolean);
   // No picture could be taken at all and nothing else is wrong: there is no
@@ -104,6 +117,19 @@ export async function checkStates(on: CheckOn): Promise<StatesChecked> {
   const again = await againFirst(on, taken);
   if (again) problems.push(again);
   return { pictures: taken, problems };
+}
+
+// The moments in runs that carry the same data, in the order given; one with
+// no data of its own is opened with the data of the one before it.
+function byData<T extends { moment: Moment }>(todo: T[]): [T, ...T[]][] {
+  const groups: [T, ...T[]][] = [];
+  for (const one of todo) {
+    const last = groups.at(-1);
+    if (last && (!one.moment.data || one.moment.data === last[0].moment.data))
+      last.push(one);
+    else groups.push([one]);
+  }
+  return groups;
 }
 
 // States whose pictures are the same.
@@ -138,6 +164,8 @@ async function againFirst(
     return sumOf(file);
   };
   try {
+    // After the others it is opened with its own data again.
+    if (first.data) await on.bring?.(first.data);
     const second = await take("again-1.png");
     if (second === before) return null;
     // The page settled on something else, and stays there.

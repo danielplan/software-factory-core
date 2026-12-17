@@ -488,3 +488,33 @@ Not proven: promise 10.
 - X-8's Doodle asked which rule makes an order late, as a question; fine.
 
 Settled doubts: the six-moment table of X-21 cannot be reproduced on a shop (no onboarding, quick questions or chat) and was tried on the dark-mode idea (promise 1); the builder's plan was read, the hand-off was not made (promise 4); the moved feature was tried (promise 8); the data-set click in the page works (promise 9); the data switch between two openings is the change list.
+
+## Change from the third feature check: a moment opens the data it was made with
+
+The change list's one item (a moment opened with whatever data the last pick
+left). Built:
+
+1. **A moment carries `data`** (a situation's key; `prototype-fields.ts`, the
+   `states` action's `moments[].data`). `withMoments` saves each moment with the
+   data Doodle gave or, if none, the data the prototype shows when the states
+   are set (`route-makers.ts` reads it through `StatesHeld.dataNow`).
+2. **The frame brings it back** (`dataBroughtBy` in `state-row.ts`,
+   `prototype-node.tsx`): picking a moment while another data set shows
+   switches to the moment's data first, as a data set's pick does. Only when
+   the row offers that data set (a feature with no data sets never switches).
+3. **The factory's check does the same** (`moment-data.ts`, `state-check.ts`
+   `bring`): moments are opened in runs of the same data, and the first moment
+   is opened again with its own data after the others.
+4. Doodle's guide (`exploration-states.md`) and `prototype-moments.md` say it.
+
+Checks: type check, lint and format on the changed files, `docs-follow`, and
+the 40 tests of the state row, check, moments, states-ready, sent-back and the
+guides (new: `state-row`, `prototype-moments`, `state-check`, guide lines).
+
+Not proven here (the build session cannot run servers): clicking "Orders page",
+a data set, then "Orders page" again in the real frame (X-8) and seeing the
+same rows; the feature check does it.
+
+Later (not this card): a moment's data is saved as it was when the states were
+set; a data set renamed afterwards leaves it unknown (the frame and the check
+then change nothing).

@@ -43,6 +43,9 @@ const momentSchema = z.strictObject({
   opens,
   // The screen the plan names that this moment shows.
   screen: z.string().trim().min(1).max(60).optional(),
+  // The made-up data (a situation's key) the moment opens with: picking the
+  // moment brings it back when another data set was picked in between.
+  data: z.string().trim().min(1).max(60).optional(),
 });
 const moments = z.array(momentSchema).max(8);
 

@@ -24,7 +24,13 @@ import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
 import { LeftOut, StateRow } from "./prototype-state-row";
 import { situationOf } from "./situation-view";
-import { type Entry, openedAt, shownKey, stateEntries } from "./state-row";
+import {
+  type Entry,
+  dataBroughtBy,
+  openedAt,
+  shownKey,
+  stateEntries,
+} from "./state-row";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
 import { type Lane, laneOf } from "./lane";
@@ -120,11 +126,12 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           if (one.kind === "moment" && one.key === shown)
             setAgain((count) => count + 1);
           setPicked(one.key);
-          if (one.kind === "data")
-            void act("situation", {
-              key: thing.key,
-              situation: one.situation,
-            });
+          // A set of data, or the data a moment opens with.
+          const data =
+            one.kind === "data"
+              ? one.situation
+              : dataBroughtBy(entries, one, current);
+          if (data) void act("situation", { key: thing.key, situation: data });
         }}
       />
       <LeftOut screens={thing.leftOut ?? []} />

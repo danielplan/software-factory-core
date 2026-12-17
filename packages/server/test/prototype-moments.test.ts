@@ -42,6 +42,30 @@ test("Doodle sets the moments of a prototype, and the data sets worth showing", 
   assert.deepEqual(now.states, ["empty"]);
 });
 
+test("a moment is saved with the data the prototype shows now, unless Doodle gave it", () => {
+  const set = withMoments(
+    board,
+    "A",
+    {
+      moments: [
+        { name: "Orders page", opens: "/orders" },
+        { name: "Nothing overdue", opens: "/orders", data: "empty" },
+      ],
+    },
+    false,
+    "busy-week",
+  );
+  assert.deepEqual(
+    prototypeOf(set, "A")?.moments?.map(({ data }) => data),
+    ["busy-week", "empty"],
+  );
+  // No data set known (a product without any): none is saved.
+  assert.equal(
+    prototypeOf(withMoments(board, "A", { moments }), "A")?.moments?.[0]?.data,
+    undefined,
+  );
+});
+
 test("no data named: the data sets named before stay; none named at all clears them", () => {
   assert.deepEqual(
     prototypeOf(withMoments(board, "A", { moments }), "A")?.states,

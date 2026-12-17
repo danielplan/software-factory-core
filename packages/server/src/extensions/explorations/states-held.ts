@@ -18,6 +18,7 @@ import {
   type Photograph,
 } from "../../kobble/usage-pictures.ts";
 import type { Opened } from "./made.ts";
+import type { DataHeld } from "./moment-data.ts";
 import { Refused } from "../../refused.ts";
 import {
   checkStates,
@@ -34,6 +35,8 @@ type HeldOn = {
   root: string;
   store: () => KobbleStore;
   mode: PrototypeMode;
+  // The made-up data a moment is opened with.
+  data: DataHeld;
   photograph?: Photograph;
   // Whether an address answers with a page (the tests give their own).
   opens?: (address: string) => Promise<boolean>;
@@ -52,6 +55,11 @@ export class StatesHeld {
     this.on = on;
   }
 
+  // The data the prototype shows now: what a moment set now is made with.
+  dataNow(exploration: string, key: string): string | null {
+    return this.on.data.now(exploration, key);
+  }
+
   // Every state of the prototype opened and photographed; none when it has
   // no states, or does not run.
   async opened(
@@ -61,15 +69,21 @@ export class StatesHeld {
     const { mode, store, root } = this.on;
     const made = prototypeOf(store().board(exploration), key);
     const moments = made?.moments ?? [];
-    const url = mode.runOf(exploration, key).url;
-    if (!made || moments.length === 0 || !url) return null;
+    if (!made || moments.length === 0 || !mode.runOf(exploration, key).url)
+      return null;
     // The pictures are this computer's, not the repository's.
     addToGitignore(root, IGNORED_LOOKS);
+    const { data } = this.on;
     return await checkStates({
-      url,
+      // Read when it is opened: a prototype with its own demo starts again
+      // when its data is brought to another.
+      get url() {
+        return mode.runOf(exploration, key).url ?? "";
+      },
       size: SIZES[made.screen ?? "desktop"],
       folder: join(picturesFolder(root, exploration), "..", "states", key),
       moments,
+      bring: (to) => data.bring(exploration, key, to),
       photograph: this.on.photograph ?? playwrightPhotograph,
       ...(this.on.opens ? { opens: this.on.opens } : {}),
     });

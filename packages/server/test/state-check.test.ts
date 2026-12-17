@@ -126,3 +126,37 @@ test("without a browser nothing is checked and nothing is refused", async () => 
   assert.equal(checked.unchecked, "no browser");
   assert.match(statesReport(checked), /could not open the states in a browser/);
 });
+
+test("each state is opened with the data it carries, the first again with its own", async () => {
+  // What the demo shows: the picture follows the address and the data.
+  let data = "busy-week";
+  const brought: string[] = [];
+  const photograph: Photograph = (address, file) => {
+    writeFileSync(file, `${address} ${data}`);
+    return Promise.resolve();
+  };
+  const checked = await checkStates(
+    on({
+      photograph,
+      moments: [
+        { name: "Orders page", opens: "/orders", data: "busy-week" },
+        { name: "Nothing overdue", opens: "/orders?x=1", data: "empty" },
+        { name: "Home", opens: "/" },
+      ],
+      bring: (now) => {
+        brought.push(now);
+        data = now;
+        return Promise.resolve();
+      },
+    }),
+  );
+  assert.deepEqual(checked.problems, []);
+  // The data was set for each group, and back to the first's for the repeat.
+  assert.deepEqual(brought, ["busy-week", "empty", "busy-week"]);
+  const [orders] = checked.pictures;
+  assert.ok(orders);
+  assert.equal(
+    readFileSync(orders.file, "utf8"),
+    "http://127.0.0.1:5173/orders busy-week",
+  );
+});

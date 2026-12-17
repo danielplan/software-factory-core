@@ -36,6 +36,14 @@ changes it.
   situation) comes with them, and one set alone is no choice. A set opens on
   the first moment's page, where the feature is (a list on `/orders`, not the
   home page), with the situation asked of it (`openedAt` in `state-row.ts`).
+- **A moment opens the same way every time, data too.** It is saved with the
+  data set it was made with (`data` on the moment: the key Doodle gave, or the
+  one the prototype shows when the states are set, `withMoments`). Picking a
+  moment while another data set shows brings its data back first, as a data
+  set's pick does (`dataBroughtBy` in `state-row.ts`), only when the feature
+  offers that data set; the factory's check does the same before it opens each
+  state and again before it opens the first once more (`moment-data.ts`,
+  `state-check.ts`).
 - **The factory opens every state** before a prototype is called ready
   (`state-check.ts`): each address in a fresh browser, one picture of each, and
   the first again after the others. Doodle reads the pictures with the `prototype`

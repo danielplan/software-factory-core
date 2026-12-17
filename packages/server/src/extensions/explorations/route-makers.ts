@@ -88,7 +88,15 @@ function statesMakers(
   return {
     moments: (id, prototype, asked) => {
       const planned = (store().card(id)?.uiux.length ?? 0) > 0;
-      const made = withMoments(store().board(id), prototype, asked, planned);
+      // A moment keeps the data the prototype shows as it is set.
+      const now = prototypes.states.dataNow(id, prototype);
+      const made = withMoments(
+        store().board(id),
+        prototype,
+        asked,
+        planned,
+        now,
+      );
       store().saveBoard(id, made);
       onChange();
     },

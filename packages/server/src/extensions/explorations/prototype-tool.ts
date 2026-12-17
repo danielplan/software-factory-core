@@ -137,6 +137,14 @@ const input = {
           .describe(
             "The screen of the plan this moment shows, as in `screens`.",
           ),
+        data: z
+          .string()
+          .min(1)
+          .max(60)
+          .optional()
+          .describe(
+            "The data set (its key) this moment opens with, when it is not the one the prototype shows now; picking the moment brings it back.",
+          ),
       }),
     )
     .max(8)

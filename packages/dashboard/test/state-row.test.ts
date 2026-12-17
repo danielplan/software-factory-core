@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  dataBroughtBy,
   dataOffered,
   openedAt,
   stateEntries,
@@ -110,4 +111,38 @@ test("a set of data opens on the first moment's page, where the feature is", () 
   assert.deepEqual(openedAt(world, ["empty"], data, "data:empty", "empty"), {
     state: "empty",
   });
+});
+
+// A moment carries the data it was made with: picking it after a data set
+// brings that data back, so it opens the same way twice.
+const rowWith = (data: string | undefined, states: string[]) =>
+  stateEntries(situations("world"), {
+    moments: [
+      { name: "Orders page", opens: "/orders", ...(data ? { data } : {}) },
+      { name: "Home", opens: "/" },
+    ],
+    states,
+    usual: "usual",
+  });
+
+test("a moment picked while other data shows brings its own data back", () => {
+  const entries = rowWith("busy-week", ["busy-week", "empty"]);
+  const [orders, home] = entries;
+  assert.ok(orders && home);
+  assert.equal(dataBroughtBy(entries, orders, "everyday"), "busy-week");
+  // Already in it, or a moment made with no data in mind: nothing changes.
+  assert.equal(dataBroughtBy(entries, orders, "busy-week"), null);
+  assert.equal(dataBroughtBy(entries, home, "everyday"), null);
+});
+
+test("no data is brought when the feature offers no data sets, or the data is unknown", () => {
+  for (const [data, states] of [
+    ["busy-week", []],
+    ["gone", ["empty"]],
+  ] as const) {
+    const entries = rowWith(data, [...states]);
+    const [moment] = entries;
+    assert.ok(moment);
+    assert.equal(dataBroughtBy(entries, moment, "everyday"), null);
+  }
 });

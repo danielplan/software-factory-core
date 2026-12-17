@@ -35,7 +35,12 @@ are the prototype's frame, one row, "State".
   (empty, busy, long values, one of the project's own situations); otherwise
   none show, even when the project has them. To see the feature with a data
   set, switch with action `situation` (its key): never run the project's reset
-  command yourself, it stops the prototype's servers.
+  command yourself, it stops the prototype's servers. A moment opens the same
+  way every time: when the feature has data sets, give each moment the data it
+  is meant to show (`data` on the moment, a key), as the overdue list in
+  "Orders page, overdue" with the busy week; picking it brings that data back,
+  whatever was picked before. One with no `data` of its own keeps the data the
+  prototype shows when you set the states.
 - **Open every state before you say the prototype is ready**: use action
   `check`. The factory opens each address in a fresh browser, one picture of
   each, and tells you which does not open, which looks the same as another,

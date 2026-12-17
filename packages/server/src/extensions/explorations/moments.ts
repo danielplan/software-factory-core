@@ -31,6 +31,9 @@ export function withMoments(
   asked: MomentsAsked,
   // The plan has UI/UX lines: the screens it names must be given.
   planShowsScreens = false,
+  // The situation the prototype shows now: the data a moment Doodle gave
+  // none for is made with (null: the product has no data sets).
+  situation: string | null = null,
 ): Board {
   const made = prototypeOf(board, key);
   if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
@@ -39,11 +42,15 @@ export function withMoments(
   if (moments) {
     checked(moments);
     covered(moments, asked, planShowsScreens);
-    next.moments = moments.map(({ name, opens, screen }) => ({
-      name: name.trim(),
-      opens,
-      ...(screen ? { screen: screen.trim() } : {}),
-    }));
+    next.moments = moments.map(({ name, opens, screen, data: own }) => {
+      const shows = own?.trim() || situation;
+      return {
+        name: name.trim(),
+        opens,
+        ...(screen ? { screen: screen.trim() } : {}),
+        ...(shows ? { data: shows } : {}),
+      };
+    });
     const left = asked.leftOut ?? [];
     if (left.length > 0)
       next.leftOut = left.map((one) => ({

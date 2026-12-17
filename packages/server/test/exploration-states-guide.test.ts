@@ -53,6 +53,8 @@ test("the states page has Doodle list the moments of the feature, build the way 
   assert.match(states, /`leftOut`/);
   assert.match(states, /switch with action `situation`/);
   assert.match(states, /never run the project's reset\s+command yourself/);
+  assert.match(states, /A moment opens the same way every time/);
+  assert.match(states, /`data` on the moment/);
   assert.match(states, /use action `check`/);
   assert.match(states, /fresh browser, one picture of each/);
   assert.match(states, /sends you back with what it found/);

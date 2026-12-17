@@ -38,6 +38,7 @@ import { runsWithPhones } from "./variant-phones.ts";
 import { PhoneLinks } from "./phone-links.ts";
 import { keepScreen } from "./prototype-screen.ts";
 import { upkeepOf } from "./prototype-upkeep.ts";
+import { type DataHeld, dataHeldBy } from "./moment-data.ts";
 import { StatesHeld } from "./states-held.ts";
 
 type PrototypesOptions = {
@@ -58,6 +59,8 @@ type PrototypesOptions = {
   // Whether an address answers with a page, for the states (the tests give
   // their own).
   opensWithAPage?: (address: string) => Promise<boolean>;
+  // The made-up data a moment is opened with (the tests give their own).
+  dataHeld?: DataHeld;
 };
 
 export class ExplorationPrototypes {
@@ -97,6 +100,7 @@ export class ExplorationPrototypes {
       root: options.root,
       store: options.store,
       mode: this.mode,
+      data: options.dataHeld ?? dataHeldBy(options.worlds, this.mode),
       ...(options.photograph ? { photograph: options.photograph } : {}),
       ...(options.opensWithAPage ? { opens: options.opensWithAPage } : {}),
     });

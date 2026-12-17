@@ -13,7 +13,14 @@ import { stateOf } from "./situation-view.ts";
 type Situations = ExplorationPage["situations"];
 
 export type Entry =
-  | { kind: "moment"; key: string; name: string; address: string }
+  | {
+      kind: "moment";
+      key: string;
+      name: string;
+      address: string;
+      // The data set it opens with (a situation's key), when it has one.
+      data?: string;
+    }
   | { kind: "state"; key: string; name: string; state: string }
   | { kind: "usual"; key: string; name: string }
   | {
@@ -24,7 +31,7 @@ export type Entry =
       situation: string;
     };
 
-export type Moment = { name: string; opens: string };
+export type Moment = { name: string; opens: string; data?: string };
 
 // The data sets this prototype offers: the page's own start (the first),
 // and the ones named in `states`; nothing when none is named, whatever the
@@ -60,11 +67,12 @@ export function stateEntries(
   const own = otherStates(situations, states);
   let asked: Entry[] = [];
   if (moments.length > 0)
-    asked = moments.map(({ name, opens }, at) => ({
+    asked = moments.map(({ name, opens, data }, at) => ({
       kind: "moment",
       key: `moment:${String(at)}`,
       name,
       address: opens,
+      ...(data ? { data } : {}),
     }));
   else if (own.length > 0)
     asked = [
@@ -124,4 +132,21 @@ export function openedAt(
   return entry?.kind === "data" && first?.kind === "moment"
     ? { state, address: first.address }
     : { state };
+}
+
+// The data set a moment brings back when picked: the one it opens with, when
+// the row offers it (the feature has data sets, the product knows it) and the
+// prototype shows another. A moment opens the same way twice, whatever was
+// picked between.
+export function dataBroughtBy(
+  entries: readonly Entry[],
+  entry: Entry,
+  current: string | null,
+): string | null {
+  if (entry.kind !== "moment" || !entry.data || entry.data === current)
+    return null;
+  const { data } = entry;
+  return entries.some((one) => one.kind === "data" && one.situation === data)
+    ? data
+    : null;
 }
