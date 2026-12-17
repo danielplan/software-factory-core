@@ -40,14 +40,24 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    Kobble's own: an exploration with the idea, ready for Doodle
    (`scripts/kobble-try-situation.mjs`). A situation that cannot be made does not
    stop the copy: the page opens at its start and the card says so.
-4. **The page opens in a new tab** (the tab is opened at the press, so the
-   browser lets it, and sent to the page once the copy answers). The copy's
+4. **The tab goes to the page** once the copy answers. The copy's
    Kobble shows the card's number and version on every page
    (`GET /api/kobble/factory/trying`, `app/trying-notice.tsx`).
 
 A copy that cannot start (the branch is not pushed, the disk is full, a product
-does not answer) says why in plain words on the card; the steps stay readable.
-Pressed again, Try it opens the same copy; a copy that failed starts again.
+does not answer) says why in plain words, in the tab and on the card; the steps
+stay readable. Pressed again, Try it opens the same copy; a copy that failed
+starts again.
+
+## The tab is never empty
+
+A copy can take minutes, so the tab opens at once on a page of Kobble's own,
+`/build/try/<card>` (`try-page.tsx`, without the sidebar): the card, "Starting
+it" with the step it is on, why it could not start, and, once it runs, on to the
+copy's address. The tab presses Try it itself and follows the copy on its own
+(`try-tab.ts`), so it does not depend on the card staying open; the card hears of
+each change from the server (the label `try-it`). Where the browser blocks the
+tab, the card starts the copy and offers **Open it again**.
 
 ## What to try, as steps
 

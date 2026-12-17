@@ -25,9 +25,11 @@
   (`SOFTWARE_FACTORY_HOME`): the launcher passes the whole environment on, so a
   copy of Kobble would otherwise write the owner's own list of projects. Its page
   shows the card's number and version, so no one takes it for their own.
-- **A tab is opened at the press.** A browser lets a new tab open only from a
-  press, so the page opens it blank at once and sends it to the copy when it
-  answers.
+- **A tab is opened at the press, on a page of its own.** A browser lets a new
+  tab open only from a press. Opened blank and filled later by the page that
+  opened it, it stayed empty for minutes, and for good whenever that page
+  missed the change (#708). A tab that shows its own page, asks for itself and
+  moves itself depends on nothing else.
 - **A hidden mark keeps only what it names.** `proofOfNote` rebuilds each
   promise from its known fields, so a new field (`Should see`) is lost on the
   way back unless it is read there too.
