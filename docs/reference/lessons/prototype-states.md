@@ -83,5 +83,14 @@
   made under `factory/scratch` inside the repo makes prototype copies of the
   repo itself and branches `proto/X-…` in the shared repository: do not start
   a prototype there.
+- **A switch moved into a shared function read the key too early.** Doodle's
+  `situation` action and the frame's route now share `switchSituation`; it
+  first asked for the prototype's key, which only a project's own demo needs,
+  so a switch on the exploration's shared world was refused (409 "Say which
+  key."). Only `situation-switch.test.ts` showed it, after main was brought
+  in. Keep: the key is a function read in the own-demo branch only; when a
+  branch-only argument moves into a shared function, pass it lazily and run
+  the tests near the moved code
+  ([card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
 - **A dashboard module a test loads imports its neighbours with `.ts`**
   (`state-row.ts` → `situation-view.ts`), or node cannot find it.
