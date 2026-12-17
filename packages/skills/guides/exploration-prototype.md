@@ -21,12 +21,10 @@ what you build, then the `prototype` tool.
   text. Settle undecided logic on the board first: a sketch beside the screen
   (source, rule, what shows when it doesn't fit), the rule on the plan; ask
   the team only if it changes what they get.
-- Show the whole page the change sits on, never only the changed part, and
-  every state, the cases found while thinking it through (empty, busy, long
-  values, a problem, slow, first visit): each opens by its address,
-  `?state=empty`, beside `?variant=B`, from made-up data; name them all in
-  `states`: the builder takes them as the full list. Say in `opens` where it
-  opens, and open the change by itself when it sits behind a click.
+- Show the whole page the change sits on, never only the changed part.
+  Its states are the moments of the feature, listed and opened as "The
+  feature's states" of your guide says. Say in `opens` where it opens, and
+  open the change by itself when it sits behind a click.
 - The team's words reach you within seconds: answer in a few words and change
   the prototype in the same run. Stop ends the run and what you made stays.
 - When a tool or command fails, find another way inside the prototype and
@@ -35,8 +33,8 @@ what you build, then the `prototype` tool.
   product's words, and any need in everyday words.
 - Build reports follow the 40-word chat rule: what they can now see or do and
   where to look; never file names, permissions or what you will do.
-- The factory commits the copy when your answer ends and checks it starts.
-  Do not commit or push. Hand off in a later
+- The factory commits the copy when your answer ends and checks it starts and opens every
+  state, sending you back to what is wrong. Do not commit or push. Hand off in a later
   answer, never in the one that builds.
 
 A prototype is never a condition for hand-off. With several variants and

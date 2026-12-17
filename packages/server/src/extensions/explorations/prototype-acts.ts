@@ -29,6 +29,20 @@ export function prototypeTool(
       const opens = makers().address(id, prototype, address);
       return `Prototype ${prototype} now opens at ${opens}.`;
     },
+    moments: (prototype, asked) => {
+      makers().moments(id, prototype, asked);
+      const count = asked.moments?.length ?? 0;
+      return [
+        `Prototype ${prototype} now offers ${String(count)} states on its frame, one click each.`,
+        "Build the way in to each, then use `check`: the factory opens every one in a fresh browser and gives you its pictures to compare with the names.",
+        "One that does not open its moment is fixed, one that looks the same as another is taken out (set the states again without it).",
+      ].join(" ");
+    },
+    check: (prototype) => makers().check(id, prototype),
+    situation: async (prototype, situation) => {
+      await makers().situation(id, prototype, situation);
+      return `Prototype ${prototype} now shows the data set “${situation}”. Open its states again (check) to see them with it.`;
+    },
     keep: async (prototype, keep) => {
       const kept = await makers().keep(id, prototype, keep);
       const gone =
