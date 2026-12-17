@@ -12,7 +12,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/686
 
 ## Status
 
-Built, checked near the change and tried for real (below); the factory's full verify is still to run.
+Built, checked near the change and tried for real (below). Type check, lint, dead code, copy-paste (0.93%), the docs-follow check and the 41 tests of this card pass; format is clean for every file this card changed. The factory's full verify is its own to run. The feature check was cut short (see Result): a second check on fresh products is what is left.
 
 ## Done
 
