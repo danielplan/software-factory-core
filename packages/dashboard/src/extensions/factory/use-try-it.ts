@@ -31,19 +31,27 @@ const POLL: Partial<Record<TryItView["state"], number>> = {
   running: RUNNING_EVERY_MS,
 };
 
+// Sends the tab opened at the press where the copy's state says: to the page
+// once it answers, closed when it could not start or is not coming. True when
+// the tab is dealt with.
+function settleTab(tab: Window, view: TryItView | null): boolean {
+  if (view?.state === "running" && view.url) {
+    tab.location.href = view.url;
+    return true;
+  }
+  if (view?.state === "failed" || view?.state === "idle") {
+    tab.close();
+    return true;
+  }
+  return false;
+}
+
 // The tab opened at the press goes to the page once the copy answers, and
 // closes when it could not start.
 function useOpenedTab(view: TryItView | null) {
   const tab = useRef<Window | null>(null);
   useEffect(() => {
-    if (!tab.current) return;
-    if (view?.state === "running" && view.url) {
-      tab.current.location.href = view.url;
-      tab.current = null;
-    } else if (view?.state === "failed") {
-      tab.current.close();
-      tab.current = null;
-    }
+    if (tab.current && settleTab(tab.current, view)) tab.current = null;
   }, [view]);
   return tab;
 }
@@ -77,6 +85,11 @@ export function useTryIt(number: number, enabled: boolean): TryIt {
       post<TryItView>("/api/kobble/factory/try-it", { number }).then(
         (next) => {
           queryClient.setQueryData([path], next);
+          // The answer itself can settle it (a copy already running, or one
+          // that failed at once): the view may be the very same as before, so
+          // the page would not look again.
+          if (tabRef.current && settleTab(tabRef.current, next))
+            tabRef.current = null;
         },
         (error: unknown) => {
           said(error);
