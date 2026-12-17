@@ -156,6 +156,16 @@ export const expertReplySchema = z.object({
   quote: z.string(),
 });
 
+// The Expert's one question about the team's own business, asked before
+// Doodle draws (or before hand-off): the message's words are the question,
+// this is what it rests on. It is answered by the team's next words in the
+// chat, so nothing here says whether it is answered.
+export const EXPERT_QUESTION_WHEN = ["drawing", "hand-off"] as const;
+export const expertQuestionSchema = z.object({
+  when: z.enum(EXPERT_QUESTION_WHEN),
+  takes: z.string().min(1),
+});
+
 // A quick question of Doodle's under its message, answered in the chat
 // with a tap: a few short answers to pick from (`answers`: one, or several
 // when `several`; the person's own words always count too), or a statement
@@ -289,6 +299,7 @@ export type Said = {
   job?: TinkerJob;
   point?: ExpertPoint;
   reply?: z.infer<typeof expertReplySchema>;
+  question?: z.infer<typeof expertQuestionSchema>;
   changed?: z.infer<typeof expertChangedSchema>;
   ask?: Ask;
   wrap?: z.infer<typeof wrapSchema>;
@@ -300,7 +311,7 @@ export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
 const META =
-  /^<!-- (job|point|reply|changed|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
+  /^<!-- (job|point|reply|question|changed|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -315,6 +326,7 @@ const METAS = {
   job: tinkerJobSchema,
   point: expertPointSchema,
   reply: expertReplySchema,
+  question: expertQuestionSchema,
   changed: expertChangedSchema,
   ask: askSchema,
   wrap: wrapSchema,

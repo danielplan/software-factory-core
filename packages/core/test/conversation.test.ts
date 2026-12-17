@@ -121,3 +121,31 @@ test("the Expert's point with its change, preview and work, and its quiet line, 
     things: ["diagram-1"],
   });
 });
+
+test("the Expert's question before drawing is kept in conversation.md and read back", () => {
+  const talk: Conversation = {
+    session: null,
+    messages: [
+      { from: "you", text: "Let the crew reorder fuel" },
+      {
+        from: "expert",
+        text: "Who signs the order, and who stands at the generator with the app?",
+        question: {
+          when: "drawing",
+          takes: "the plan assumes the person ordering is the one on site",
+        },
+      },
+      { from: "you", text: "The foreman signs; a driver is on site." },
+    ],
+  };
+  assert.deepEqual(talkFrom(talkText(talk)), talk);
+});
+
+test("a question that does not read leaves only the words", () => {
+  const read = talkFrom(
+    '**Expert:** <!-- question: {"when":"never"} -->\nWho signs the order?\n',
+  );
+  assert.deepEqual(read.messages, [
+    { from: "expert", text: "Who signs the order?" },
+  ]);
+});
