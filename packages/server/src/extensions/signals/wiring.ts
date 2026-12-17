@@ -8,10 +8,36 @@ import { Interviews } from "./interviews.ts";
 import { readInterview } from "./read-interview.ts";
 import { signalsOffer } from "./offer.ts";
 import { Sorter } from "./sorter.ts";
+import { TryOuts } from "./try-out.ts";
 import { whisperTranscriber } from "./transcribe.ts";
 
-// Sieve, given the other extensions' plugs and the Backlog read in first.
-export function sorterOf(host: Host, backlog: BacklogSync): Sorter {
+// Sieve, given the other extensions' plugs and the Backlog read in first, and
+// what tries its bugs out (try-out.ts): a new bug it sorts is tried by itself,
+// and a bug it saw has its plan made again from what it saw.
+export function sortingOf(
+  host: Host,
+  backlog: BacklogSync,
+): { sorter: Sorter; tries: TryOuts } {
+  const later: { sorter?: Sorter } = {};
+  const tries = new TryOuts({
+    claude: host.claude,
+    project: host.project,
+    store: host.records,
+    work: () => host.plug("work"),
+    browser: host.browser,
+    test: (id) => host.plug("tests")?.of([id])[0] ?? null,
+    report: signalsOffer(host.store, () => host.plug("ideas")).report,
+    changed: () => {
+      host.changed("signals");
+    },
+    seen: (id) => later.sorter?.replan(id),
+  });
+  const sorter = sorterOf(host, backlog, tries);
+  later.sorter = sorter;
+  return { sorter, tries };
+}
+
+function sorterOf(host: Host, backlog: BacklogSync, tries: TryOuts): Sorter {
   return new Sorter({
     claude: host.claude,
     project: host.project,
@@ -31,8 +57,14 @@ export function sorterOf(host: Host, backlog: BacklogSync): Sorter {
     },
     prepare: () => backlog.run(),
     test: (id) => host.plug("tests")?.of([id])[0] ?? null,
-    plan: (heard) =>
-      planFix({ claude: host.claude, project: host.project }, { heard }),
+    plan: (heard, tryOut) =>
+      planFix(
+        { claude: host.claude, project: host.project },
+        { heard, tryOut },
+      ),
+    tryOut: (ids) => {
+      tries.auto(ids);
+    },
     changed: () => {
       host.changed("signals");
     },

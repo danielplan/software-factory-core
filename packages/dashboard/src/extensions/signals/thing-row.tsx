@@ -15,6 +15,7 @@ import { canHandOff } from "./hand-off-ready";
 import { ThingOpen } from "./thing-open";
 import { QuickActions } from "./thing-quick";
 import { TypeIcon } from "./thing-type";
+import { TryOutHintPill } from "./try-out-hint";
 import { useThingAct } from "./use-thing-act";
 
 function ThingWords({
@@ -33,6 +34,7 @@ function ThingWords({
             {t("signals.sieve.plusNew", { count: group.fresh.length })}
           </span>
         )}
+        {group.type === "bug" && <TryOutHintPill tryOut={group.tryOut} />}
       </span>
       <span className="block text-[13px] break-words text-muted-foreground">
         {planning && group.type === "bug"

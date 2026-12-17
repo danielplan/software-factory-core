@@ -16,23 +16,18 @@ import type {
   KobbleSignal,
   KobbleStore,
   PersonaTest,
+  TryOut,
 } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
-import {
-  addToCard,
-  dismissSignals,
-  exploreSignals,
-  fixSignals,
-  handOffToIssue,
-} from "./actions.ts";
-import { issuesOf } from "./issue-acts.ts";
+import { dismissSignals, exploreSignals } from "./actions.ts";
+import { handOffGroup } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
 import { describeTouched } from "./describe.ts";
 import { dismissedOf, inBatches, keptOf, stillOpen } from "./sorter-helpers.ts";
-import { type FixPlan, type Heard, planText } from "./fix-plan.ts";
+import type { FixPlan, Heard } from "./fix-plan.ts";
 import {
   askSieve,
   handledOf,
@@ -74,8 +69,11 @@ type SorterOptions = {
   explorations: () => Exploration[];
   cards: () => OpenCard[];
   test: (id: string) => PersonaTest | null;
-  // Bolt's quick, read-only plan for signals (fix-plan.ts).
-  plan: (heard: Heard[]) => Promise<FixPlan>;
+  // Bolt's quick, read-only plan for signals (fix-plan.ts), from what Sieve
+  // saw when it tried the bug out, when it did.
+  plan: (heard: Heard[], tryOut?: TryOut | null) => Promise<FixPlan>;
+  // New things that came out of a run as bugs: Sieve tries them out.
+  tryOut?: (ids: string[]) => void;
   // Something changed for the page.
   changed: () => void;
   // Done before Sieve reads the signals (the board's Backlog read in).
@@ -158,41 +156,15 @@ export class Sorter {
         void this.planOne(one);
   }
 
-  // Hand off: the signals added to the open card it is the same as (the
-  // issues among them moved into it), or the oldest issue in it moved to
-  // To do (no new card), or a new card in To do; with Bolt's plan as its
-  // agreed plan.
+  // Hand off (hand-off.ts).
   async handOff(id: string, cards: () => Cards): Promise<Done> {
     const group = this.thing(id);
-    const store = this.records();
-    const issues = issuesOf(
-      group.signals.flatMap((one) => store.get("signals", one) ?? []),
-    );
-    if (group.card !== null) {
-      await addToCard(store, group.signals, cards, group.card);
-      return this.finish(
-        group,
-        issues.length > 0 ? "moved" : "added",
-        `#${String(group.card)}`,
-      );
-    }
-    const plan = group.plan;
-    if (issues.length > 0) {
-      const { card } = await handOffToIssue(
-        store,
-        group.signals,
-        cards,
-        plan ? planText(plan) : null,
-      );
-      return this.finish(group, "card", `#${String(card)}`);
-    }
-    const [first] = await fixSignals(
-      store,
-      group.signals,
+    const { did, to } = await handOffGroup(group, {
+      store: this.records(),
+      project: this.options.project,
       cards,
-      plan ? { title: plan.title, text: planText(plan) } : null,
-    );
-    return this.finish(group, "card", first?.to ?? null);
+    });
+    return this.finish(group, did, to);
   }
 
   explore(id: string, ideas: IdeasPlug | null): Done {
@@ -258,10 +230,20 @@ export class Sorter {
   // one (Hand off then makes the card without a plan).
   private async planned(group: SortGroup): Promise<SortGroup> {
     try {
-      return { ...group, plan: await this.options.plan(this.heard(group)) };
+      return {
+        ...group,
+        plan: await this.options.plan(this.heard(group), group.tryOut),
+      };
     } catch {
       return group;
     }
+  }
+
+  // Bolt's plan again, from what Sieve saw when it tried the bug out.
+  replan(id: string): void {
+    const group = this.view().groups.find((one) => one.id === id);
+    if (group?.kind === "handoff" && group.card === null)
+      void this.planOne(group);
   }
 
   private async planOne(group: SortGroup): Promise<void> {
@@ -354,6 +336,8 @@ export class Sorter {
         done: now.done,
       });
       this.problem = null;
+      // The things this run made, as they came out: the bugs are tried out.
+      this.options.tryOut?.(sorted.groups.map((one) => one.id));
     } catch (error) {
       this.problem =
         error instanceof Refused

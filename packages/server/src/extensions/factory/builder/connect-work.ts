@@ -98,7 +98,11 @@ export type WorkSettings = {
 };
 
 // A builder's copy of the project, named for its job.
-function copyMaker(project: string, copies: string, pullRequests: CodeHost) {
+export function copyMaker(
+  project: string,
+  copies: string,
+  pullRequests: { baseBranch: () => Promise<string> },
+) {
   return async (name: string) =>
     new Workspace(
       {

@@ -21,6 +21,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   packages is not a lender, packages are never unsaved work, only what git
   ignores is emptied, the room check of a folder not made yet, what a closed
   factory can tidy, a wait said once.
+- [A kobold that uses the product](a-kobold-that-uses-the-product.md): core
+  files the page reads import no Node, one owner of the copy, background
+  results survive a save, a failure is never "works".
 - [A new step in the build line](a-new-step-in-the-build-line.md): what a step
   touches, a stop that must not repeat, "made after the card".
 - [Links to files the factory wrote](links-to-built-files.md): why a link

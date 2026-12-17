@@ -1,5 +1,6 @@
 // What a signal's row offers without opening it: Explore on every signal,
-// Hand off (or Add to #N, when an open card is the same) on a bug only, as
+// Try it out (Try again, or Stop while Sieve is at it) and Hand off (or Add
+// to #N, when an open card is the same) on a bug only, as
 // round-cornered buttons whose words give way to the icon on a phone, and a
 // small X for Dismiss.
 
@@ -11,6 +12,7 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
 import { Icon, PILL_TONE, type PillTone } from "./sieve-bits";
+import { tryOutButton } from "./try-out-words";
 
 // The words of the hand-off button: Hand off, or Add to #N (the open card
 // the signal is the same as).
@@ -33,6 +35,7 @@ export function QuickActions({
   act: (route: string) => void;
 }>) {
   const t = useTranslation().t;
+  const tryOut = tryOutButton(group);
   return (
     <span className="flex items-center gap-1">
       <QuickAct
@@ -44,6 +47,17 @@ export function QuickActions({
           act("explore");
         }}
       />
+      {tryOut && (
+        <QuickAct
+          label={t(`signals.sieve.tryOut.${tryOut.words}`)}
+          icon={tryOut.words}
+          tone="outline"
+          disabled={disabled}
+          onClick={() => {
+            act(tryOut.route);
+          }}
+        />
+      )}
       {group.type === "bug" && (
         <QuickAct
           label={handOffWords(group, t)}
@@ -79,7 +93,7 @@ function QuickAct({
   onClick,
 }: Readonly<{
   label: string;
-  icon: "handoff" | "explore";
+  icon: "handoff" | "explore" | "tryIt" | "tryAgain" | "stop";
   tone: PillTone;
   disabled: boolean;
   onClick: () => void;

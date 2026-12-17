@@ -15,8 +15,8 @@ bug) or explore first, with Done under them. It also reads [interviews](intervie
 and [0052](../../decisions/0052-sieve-goes-through-them-when-asked.md);
 `packages/server/src/extensions/signals/sort.ts` and `sorter.ts`, guide
 `packages/skills/guides/sorter.md`). It never goes through them on its own,
-except that an interview just read is gone through at once, so what was said
-shows grouped.
+except that an interview just read is gone through at once. A new bug it
+sorts is [tried out](sieve-try-out.md) in a copy.
 
 ## The page
 
