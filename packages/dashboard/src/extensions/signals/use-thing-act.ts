@@ -1,14 +1,14 @@
 // What a signal's buttons do: Hand off / Explore / Dismiss, and answering
 // one of Sieve's proposals with Yes or No.
-// Explore opens the exploration right away: its page starts an exploring
-// one, so Doodle begins from the signals. A thing that goes (handed off,
+// Explore opens the exploration right away in Sprocket's window, as a chat:
+// the window starts it, so Doodle begins from the signals. A thing that goes (handed off,
 // explored, dismissed) starts to slide away at the click, and comes back
 // when it did not go.
 
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { messageOf, post } from "@/api/client";
+import { joinExploration } from "@/lib/join-exploration";
 import type { SortDone, SortGroup } from "@/api/schemas/signals";
 
 const GOES = new Set(["handoff", "explore", "dismiss"]);
@@ -18,7 +18,6 @@ export type ThingActing = ReturnType<typeof useThingAct>;
 export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const navigate = useNavigate();
   const act = (route: string, body: Record<string, unknown> = {}) => {
     setBusy(true);
     setLeaving(GOES.has(route));
@@ -29,7 +28,7 @@ export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
       (said) => {
         setBusy(false);
         const to = said.done?.did === "exploration" ? said.done.id : null;
-        if (to) void navigate(`/explore/${encodeURIComponent(to)}`);
+        if (to) joinExploration(to);
       },
       (error: unknown) => {
         setBusy(false);
