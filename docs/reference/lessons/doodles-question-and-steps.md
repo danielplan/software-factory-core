@@ -51,3 +51,24 @@
   the cause of what a person calls buggy in the code, say what their idea
   would and wouldn't fix, ask only what they would notice). It is a model's
   behaviour; watch it in real chats.
+- **What opens the canvas is a list of kinds, not "anything but the idea".**
+  An exploration a page started opens as a chat and jumps to its canvas at the
+  first drawing, choice or prototype (`shownOnBoard` in `dock-jump.ts`).
+  Counting every board thing but the idea card would jump at once, since
+  Doodle's first turn writes what it heard and the plan. Keep: a new kind of
+  thing on the board is a choice for that list, not a default
+  ([card 690](../../../factory/runs/issue-690-chat-first.md)).
+- **A tapped answer stays "sent" until the question folds.** The tap's request
+  returns before the question folds, so clearing the loading state on success
+  would show the answers live again for a moment (reasoned from the code, not
+  seen). Only a refusal clears it (`useAnswer` in `ask-widget.tsx`). Not
+  proven in a browser in this run.
+- **A call that starts Doodle's first turn must go out once.** The dock told
+  the server an exploration was in the window from an effect; React's
+  development double run sent it twice, the second first turn closed the
+  first, and the window said "The conversation was closed". A test of the
+  route cannot see this, only the page in a browser (seen with Explore on a
+  signal). The dock now tells it once for each exploration (`useChatFirst`).
+  The server's `begin` guard still has a gap for two calls at once (see the
+  run's Later)
+  ([card 690](../../../factory/runs/issue-690-chat-first.md)).
