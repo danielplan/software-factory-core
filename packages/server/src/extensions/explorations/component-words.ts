@@ -5,15 +5,22 @@
 // A product with no gallery is told to copy a part's markup and styles from
 // its code.
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { findProducts } from "@software-factory/core";
 
 import { CODE, filesIn, firstComment, TESTS } from "./code-files.ts";
+import { classStrings } from "./part-classes.ts";
 
 const MOST_PARTS = 40;
 const MOST_GALLERY = 10;
+const MOST_WORDS = 8;
+
+// The product's words: the json files of its locales, messages or i18n folder.
+const WORDS = /(^|\/)(locales?|i18n|lang|messages)\/.*\.json$/i;
+const ENGLISH = /(^|\/)en([-_][a-z]+)?(\/|\.json$)/i;
+const SKIPPED_WORDS = /(^|\/)(dist|build|coverage)\//;
 
 // A part lives in a folder named for parts, not in a screen's folder.
 const PART_FOLDER = /(^|\/)(components?|ui|parts|widgets|shared)\//;
@@ -38,15 +45,30 @@ export function componentWords(root: string, project: string): string {
   );
   if (parts.length === 0) return "";
   const line = (path: string) => {
-    const about = firstComment(join(project, path));
-    return about ? `- ${path}: ${about}` : `- ${path}`;
+    const full = join(project, path);
+    const about = firstComment(full);
+    const classes = classStrings(readFileSync(full, "utf8"));
+    return [
+      about ? `- ${path}: ${about}` : `- ${path}`,
+      ...(classes.length > 0
+        ? ["  classes: " + classes.map((one) => JSON.stringify(one)).join(" ")]
+        : []),
+    ].join("\n");
   };
+  const words = wordsFiles(paths);
   return [
     "## The product's real parts",
-    "A screen way is built from these, only the part the choice is about, with the little around it that gives context. Read the ones you use before you draw:",
+    "Before you draw a screen way, read every part it uses, every time, also around a piece that does not exist yet: build its card, buttons and rows from these parts and draw by hand only the missing piece. Take the classes, the words and the sample data from the code, never from your head.",
     ...parts.slice(0, MOST_PARTS).map(line),
     ...(parts.length > MOST_PARTS
       ? [`- and ${String(parts.length - MOST_PARTS)} more`]
+      : []),
+    "A class means what the framework says it means (Tailwind: a step is 0.25rem, so py-6 is 1.5rem, h-9 2.25rem); write its real CSS, with the radius, shadow and colours from the theme file, never a guess.",
+    ...(words.length > 0
+      ? [
+          "The product's own words (use them, never words of your own):",
+          ...words.map((path) => `- ${path}`),
+        ]
       : []),
     ...(gallery.length > 0
       ? [
@@ -57,4 +79,17 @@ export function componentWords(root: string, project: string): string {
           "It keeps no gallery: copy the real markup and styles of each part you use from its code into the drawing, with the rules of its real class names.",
         ]),
   ].join("\n");
+}
+
+// The files that hold the product's words, one language: the English ones
+// when there are any, else the first language found.
+function wordsFiles(paths: string[]): string[] {
+  const all = paths.filter(
+    (path) => WORDS.test(path) && !SKIPPED_WORDS.test(path),
+  );
+  const english = all.filter((path) => ENGLISH.test(path));
+  return (english.length > 0 ? english : all.slice(0, MOST_WORDS)).slice(
+    0,
+    MOST_WORDS,
+  );
 }

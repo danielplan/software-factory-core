@@ -119,3 +119,11 @@ Not proven: promises 2, 3, 4 and 8.
 - The list cuts at 40 parts with "and N more" (checked with 60 made-up parts: 40 lines and "and 20 more"). Doodle can still open files by itself.
 - `data-choices` and `data-say` spots did not come up in any of the four answers and were not tried.
 - The guide stays at 1,271 words (the test for under 1,500 passes, as do the two test files near the change: 31 tests).
+
+## Change list from the check, built
+
+1. **Read the parts every time, also around a missing piece.** The list's opening line now says so (read every part a way uses, every time; a piece that does not exist yet is drawn by hand with the product's card, buttons and rows around it); the guide says "Read the parts you use every time, never draw from tokens alone; draw by hand only a missing piece, with real parts around it" (still 1,274 words).
+2. **Real values.** Each part's line carries the class strings its code holds (`part-classes.ts`; strings of class names only, not imports, ids or sentences), and the list says a class means what the framework says (a Tailwind step is 0.25rem, radius, shadow and colours from the theme file), never a guess. This puts `py-6 shadow-sm rounded-xl` of `Card` and `h-9 px-4` of `Button` in front of Doodle without a Read.
+3. **Words.** The product's words files (`locales`, `messages`, `i18n` json, English first) are named, with "use them, never words of your own".
+
+Checked with tests (`component-words.test.ts`, `exploration-guide.test.ts`) and on Kobble's own dashboard (class strings of real parts, no imports or ids among them). Not run again with the real AI: this copy has none; the check's X-7 to X-10 are the way to see it.

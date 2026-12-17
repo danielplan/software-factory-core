@@ -26,8 +26,13 @@ spots as before. Logic sketches are drawn as they were.
 At every turn Doodle is told, with how the product looks, **the product's real
 parts** (`component-words.ts`): the files in the product's `components`,
 `ui`, `parts`, `widgets` or `shared` folders (not tests, stories or screens),
-each with the first line of its comment, up to 40. Doodle reads the ones it
-uses before it draws, so it names none that does not exist.
+each with the first line of its comment and **the class values its code
+holds** (`part-classes.ts`: only strings made of class names), up to 40. Doodle
+reads the parts a way uses every time, also around a piece that does not exist
+yet, and copies a class as it means (a Tailwind step is 0.25rem), never by eye.
+The product's own **words files** (its `locales`, `messages` or `i18n` json, in
+English when there is one) are named too, so the sketch's words are the
+product's.
 
 - **A gallery** (a `*.stories.*` file, or a `gallery`, `storybook`,
   `styleguide` or `showcase` page) is named when the product keeps one, as
@@ -36,7 +41,8 @@ uses before it draws, so it names none that does not exist.
 - **No gallery**: Doodle copies the real markup of each part, and the rules of
   its real class names, from the code into the drawing.
 - Where a part does not exist yet, Doodle draws only that piece, in the
-  product's style, and nothing in the picture says it is made up.
+  product's style, with the real parts (card, buttons, rows) around it, and
+  nothing in the picture says it is made up.
 - In the plan's UI/UX, Doodle says whether the parts came from the gallery or
   from the code, so the builder knows.
 
@@ -45,7 +51,8 @@ guide says for a missing part, in the product's tokens.
 
 ## What was checked
 
-`component-words.test.ts`: the list and its comments, no tests, stories,
+`component-words.test.ts`: the list, its comments and class values, the words files, the
+instruction to read every time, no tests, stories,
 screens or installed packages, the gallery named or the copy rule told, nothing
 for a product with no components, and the list in Doodle's turn.
 `exploration-guide.test.ts`: the guide's wording and the draw tool's.

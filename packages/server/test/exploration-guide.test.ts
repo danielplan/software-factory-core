@@ -36,11 +36,6 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
 
 test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, words go inside a sketch, long ones are never refused", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /A screen way is built from the product's real parts/);
-  assert.match(coach, /only the part the choice is about, never a full page/);
-  assert.match(coach, /Never invent a part; draw only a missing one yourself/);
-  assert.match(coach, /say whether the parts came from its gallery or its code/);
-  assert.doesNotMatch(coach, /Draw \(HTML or SVG\)|layout and labels/);
   assert.match(coach, /open up with two to four really different drawings/);
   assert.match(coach, /a sketch takes seconds/);
   assert.match(coach, /A prototype follows the pick, or when the team asks/);

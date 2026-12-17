@@ -37,6 +37,10 @@ function shop(options: { gallery?: boolean; components?: boolean } = {}) {
           "web/src/components/order-row.tsx":
             "// One order in a list: its number, its date and its total.\nexport {};",
           "web/src/components/button.tsx": "export {};",
+          "web/src/components/card.tsx":
+            '// A framed block.\nimport { Icon } from "lucide-react";\nexport const Card = () => <div className="bg-card flex flex-col gap-6 rounded-xl border py-6 shadow-sm">{"Not a class list"}</div>;\nconst size = { default: "h-9 px-4 py-2", sm: "h-8 gap-1.5" };',
+          "web/public/locales/en/home.json": "{}",
+          "web/public/locales/de/home.json": "{}",
           "web/src/components/button.test.tsx": "// A test.",
           "web/src/components/gallery-card.tsx": "// A photo with its name.",
         }
@@ -96,8 +100,43 @@ test("a product with no components says nothing", () => {
 
 test("Doodle sees the parts with the product at every turn", () => {
   const { project, root } = shop();
+  assert.match(doodleSeesProduct(root, project), /## The product's real parts/);
+});
+
+test("each part carries the real class values its code holds, not words", () => {
+  const { project, root } = shop();
+  const words = componentWords(root, project);
   assert.match(
-    doodleSeesProduct(root, project),
-    /## The product's real parts/,
+    words,
+    /card\.tsx: A framed block\.\n {2}classes: "bg-card flex flex-col gap-6 rounded-xl border py-6 shadow-sm"/,
+  );
+  assert.match(words, /"h-9 px-4 py-2"/);
+  assert.doesNotMatch(words, /Not a class list|lucide-react/);
+});
+
+test("Doodle is told to copy a class as it means, never by eye", () => {
+  const { project, root } = shop();
+  assert.match(componentWords(root, project), /a step is 0\.25rem/);
+});
+
+test("the product's own words files are named, one language", () => {
+  const { project, root } = shop();
+  const words = componentWords(root, project);
+  assert.match(
+    words,
+    /own words[^\n]*\n- web\/public\/locales\/en\/home\.json/,
+  );
+  assert.doesNotMatch(words, /locales\/de/);
+});
+
+test("Doodle reads the parts every time, around a missing piece too", () => {
+  const { project, root } = shop();
+  assert.match(
+    componentWords(root, project),
+    /Before you draw a screen way, read every part it uses, every time/,
+  );
+  assert.match(
+    componentWords(root, project),
+    /around a piece that does not exist yet/,
   );
 });
