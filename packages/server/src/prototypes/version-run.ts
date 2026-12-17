@@ -31,6 +31,14 @@ export type VersionRun = {
   // prototype (`prototype.situations`): the key its reset command was last
   // told in FACTORY_SITUATION; none before one was picked or without any.
   situation?: string;
+  // The situation its data is being made for, while it starts again for a
+  // switch (then `situation` is still the one it showed); it becomes
+  // `situation` when it runs.
+  switching?: string;
+  // The situations its own copy of the code knows (an older branch may know
+  // none: its demo ignores FACTORY_SITUATION); all of the project's when not
+  // told yet.
+  knows?: string[];
   // What the kobold is doing while it makes it, in a few words (for the
   // kobold who talks with the team), the kind of that action (for the page,
   // which words it), and since when it makes it.
@@ -58,3 +66,23 @@ export type VersionRun = {
     since: string;
   } | null;
 };
+
+// A version not seen yet: stopped, doing nothing.
+export function stoppedRun(idea: string, version: string): VersionRun {
+  return {
+    idea,
+    version,
+    state: "stopped",
+    making: false,
+    url: null,
+    phone: null,
+    activity: null,
+    doing: null,
+    since: null,
+    steps: [],
+    problem: null,
+    output: [],
+    startProblem: null,
+    start: null,
+  };
+}
