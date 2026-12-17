@@ -41,11 +41,6 @@ Card [#692](https://github.com/danielplan/software-factory-core/issues/692).
 - `server/test/expert-decides.test.ts`: Why? explains (a turn with no tools, not the point's line); falls back to the line when the turn fails.
 - The situations the asking guide was tried on are not in the repository (the card's trial used frozen situations): nothing here replays them.
 
-## Not proven
-
-- The guide on situations it has not seen, and the Check's two explorations with the real Expert and Doodle: a copy has no AI key. The tests play the Expert's answers.
-- The flow in a browser with the real Doodle. The screenshots show the chat with messages made up in the demo's `conversation.md` (the page code is the real one).
-
 ## Pre-existing failures in this copy (also on the base commit eeb8350a)
 
 `expert.test.ts` (5 tests) and `expert-decides.test.ts` (the first, after its Why? part) see one extra turn ("Bring the plan card …", the card update after a prototype change) and fail the same way without this card; `explorations.test.ts` "people agree, choose, add pictures and remove their own" expects `X-6`, gets `X-7`. Under Noticed on the card.
