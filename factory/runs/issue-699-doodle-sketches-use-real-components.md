@@ -308,3 +308,7 @@ No console errors on the dashboard; the real shop's two console errors are its o
 
 - **Open:** /explore
 - **Set up:** an exploration with the idea "When the shop's home page cannot load its items, how should that look: a short red line, or a box with the reason and a Try again button?".
+
+## Learnings
+
+Written in `docs/reference/lessons/sketches-and-the-products-look.md`: the turn must hold the data Doodle would copy (class strings, element rules, words), not only a guide line; and the filters a prompt-building reader of a product's code needs (gallery names, imports, single names, lint's regex rules). Size: a guide may not grow past its last commit, and a test file over 400 lines gets new assertions in a file of its own (already in `size-limits.md`).
