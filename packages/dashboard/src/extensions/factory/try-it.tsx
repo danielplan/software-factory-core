@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
 import type { CardPanel, TryItView } from "@/api/schemas/factory";
+import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { FIELD_AREA } from "@/lib/field-style";
 
@@ -73,10 +74,10 @@ function Status({ tryIt }: Readonly<{ tryIt: TryIt }>) {
       )}
       {view?.state === "running" && <Running tryIt={tryIt} view={view} />}
       {shown && (
-        <p role="alert" className="text-destructive">
-          {view?.state === "failed" && <strong>{t("tryIt.couldNot")}: </strong>}
-          {shown}
-        </p>
+        <div role="alert" className="grid gap-1 text-destructive">
+          {view?.state === "failed" && <strong>{t("tryIt.couldNot")}:</strong>}
+          <Markdown text={shown} />
+        </div>
       )}
     </div>
   );

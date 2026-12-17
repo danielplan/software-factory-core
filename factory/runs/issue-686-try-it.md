@@ -70,3 +70,101 @@ Built, checked near the change and tried for real (below); the factory's full ve
 Reviewed the diff against the card. Changes made: `openScreens` is the one start (`withScreens` uses it), the three prompt sections share `startedOnly`, `decideAnswer` hands the live-AI rule to `checkWithRealAi`, the proof types moved to `proof-types.ts` (protocol.ts was at its size limit), and the card route for the type is its own function. Nothing else worth changing.
 
 ## Result
+
+The check was **cut short by the checker**: it saved a one-line change to `try-it.tsx` while the copy's page ran, and the page's dev server went down with it (the browser's console shows the connection lost at that moment). The copy's products may not be started by the checker, so the rest of the journeys could not be clicked. Nothing here is a finding against the build; a second check on fresh products is what is missing.
+
+### What was built
+
+Try it on a card in Review (server `try-it/`, page `try-it.tsx`), the check's prompt told the real AI and stand-ins of a server behind the page, and "needs a live AI" turned into Check it again when the copy has the real AI (see "Done" above).
+
+### How to try it
+
+Open Factory, open a card in Review (#901 in the demo), press **Try it**. In the demo the cards have no branch, so it says why; a project of Kobble's own with a pushed branch opens the card's version in a new tab at the page the check named.
+
+### Proof
+
+Not proven: promises 2 to 10.
+
+1. **Promise:** A card in Review whose product can run has **Try it**, and for Try this first it is the main button.
+   - **Did:** Opened Factory, opened #901 (Try this first) in Review.
+   - **Saw:** "Try it" is the dark main button, "I tried it, it works" sits beside it, quiet. The Try it section lists the steps, each with Works and Doesn't work.
+     ![#901](factory/runs/issue-686-check-card-901.png)
+   - **Verdict:** Proven: the screenshot shows both buttons and the steps.
+2. **Promise:** A card that touches Doodle, checked in Kobble's own factory: the check is told the real AI is there, so "needs live AI" does not reach the owner.
+   - **Did:** Ran `copy-products-kobble.test.ts` and `live-ai.test.ts` (all pass). Not seen in a running check: this check itself ran on the factory's installed version, whose prompt has no such section.
+   - **Verdict:** Not proven: only a test shows it; a check run on a version with this change would show it.
+   - **Look at:** The next feature check of a card that touches Doodle, in Kobble's own factory.
+   - **Try it:** Start a card that touches Doodle and read the check's Proof when it is done.
+   - **Should see:** What Doodle said, quoted in the Proof, and no "needs a live AI".
+3. **Promise:** Press Try it: the card's version opens in a new tab at the described place, with the card's number shown.
+   - **Did:** On the demo card, pressed Try it with a made-up branch for #901 (a stand-in on this copy's demo project, since its cards have no branch). The copy was made and its products tried, and could not start (below). Separately ran the server's `TryIts` for a throwaway branch of this repository, as the route does: it ran in 18 s at the branch's own commit (not this branch's HEAD), made the exploration X-7 and gave `/explore/X-7`, then stopped and left nothing behind. I did not see the opened page myself (the dev server went down, above).
+   - **Mocked:** the branch of #901 (made on the demo project, deleted again).
+   - **Verdict:** Not proven: the opened page and the card's number were not seen by me; the builder's `issue-686-try-opened-page.png` shows them.
+   - **Look at:** The page a card's Try it opens.
+   - **Try it:** In a project with a pushed branch for a card in Review, press Try it.
+   - **Should see:** A new tab with the card's page and "Trying card #N · version …" at the top.
+4. **Promise:** While it starts, the card says what it is doing.
+   - **Did:** Pressed Try it twice; both times the copy answered before a screenshot could catch the step.
+   - **Verdict:** Not proven: the step line was never on a screenshot.
+   - **Look at:** The Try it section just after pressing the button.
+   - **Try it:** Press Try it on a card in Review.
+   - **Should see:** A spinner and "Making the card's copy", then the next step.
+5. **Promise:** A copy that cannot start says why in plain words, and the steps stay readable.
+   - **Did:** Pressed Try it on #901 with no branch: "It could not start: The card's version (the branch factory/issue-901) is not there to try: it was not pushed yet." Then with the made-up branch: the copy was made, the example company's products did not start.
+   - **Saw:** The first message is plain and the steps stay below it. The second shows the raw marks of the feature check's text: `**Shop**`, backticks and `- ` lists run into one block.
+     ![not pushed](factory/runs/issue-686-check-pressed.png)
+     ![products did not start](factory/runs/issue-686-check-starting.png)
+   - **Verdict:** Not proven: the second message is not plain words. I changed the page to show it as Markdown (`Markdown` in `try-it.tsx`, under "Fixed while checking"), but could not look at it again.
+   - **Look at:** The message when the products of a card's copy do not start.
+   - **Try it:** In a project whose products need a settings file the copy lacks, press Try it.
+   - **Should see:** "It could not start", then the reason as short lines with bold names, no `**` marks.
+6. **Promise:** Each step has Works and Doesn't work; Doesn't work asks for a few words.
+   - **Did:** Saw the steps and both buttons (promise 1); did not press Doesn't work.
+   - **Verdict:** Not proven: the words field was not seen (the builder's `issue-686-card-send-back.png` shows it).
+   - **Look at:** A step's Doesn't work.
+   - **Try it:** Press Doesn't work on a step.
+   - **Should see:** A field for a few words and Send back.
+7. **Promise:** One step that does not work: Send back puts the card in To do with the step and the words.
+   - **Verdict:** Not proven: not tried (the demo's cards have no pull request; only the server test covers it).
+   - **Look at:** The card after Send back.
+   - **Try it:** Press Doesn't work, write a few words, press Send back.
+   - **Should see:** The card in To do with the step and the words in its comments.
+8. **Promise:** All steps Works: the card is Ready to merge.
+   - **Verdict:** Not proven: not tried.
+   - **Look at:** The card after the last step is marked Works.
+   - **Try it:** Mark every step Works.
+   - **Should see:** The card's answer is Ready to merge.
+9. **Promise:** The copy stops when the owner decides, or after an hour unused; Try it opens the same one again until then.
+   - **Did:** After the failed starts the copy was taken away (no folder, no extra tab left); my script's `stop` took away the copy, its products' ports and its folders. The hour was not waited.
+   - **Verdict:** Not proven: the hour, and "the same one again", were not seen in the page (tests only).
+   - **Look at:** A card's Try it twice.
+   - **Try it:** Press Try it, then Open again.
+   - **Should see:** The same copy, with the same version, in a new tab.
+10. **Promise:** The owner's own Kobble, its projects and data are unchanged.
+    - **Verdict:** Not proven: the owner's app was not looked at (nothing here reaches it; the copy is `build-3-prototypes/try-<N>`).
+    - **Look at:** Your own Kobble after trying a card.
+    - **Try it:** Press Try it, stop it, open your own Kobble.
+    - **Should see:** Your projects and cards as before.
+
+### Journeys
+
+1. **A person wants to try a card that has no branch.** Opened Factory, #901, pressed Try it. It said why in words. No stray tab was left; no console errors from the feature.
+   ![not pushed](factory/runs/issue-686-check-pressed.png)
+2. **A person wants to try a card whose products cannot start.** With a branch for #901 on the demo project: the copy was made, started and failed and was taken away. The message shows raw Markdown (promise 5).
+   ![products did not start](factory/runs/issue-686-check-starting.png)
+3. **A person wants to open the card's version.** Only through the server's `TryIts` (see promise 3); not clicked in the page.
+4. Not walked (the page went down): Doesn't work and Send back, all Works, Open again, a screen in reach (the card's other answers: Check it again, Something is broken).
+
+### Fixed while checking
+
+- The reason a copy could not start is the feature check's Markdown text; the page showed it as plain words with `**` and backticks. It is now shown with the product's `Markdown` (`try-it.tsx`). Type check, lint and format pass; **not looked at again in the page** (it went down).
+
+### Later
+
+- The next check should start from fresh products and walk journeys 3 and 4 first.
+
+### Next step
+
+- **Answer:** Check it again
+- **Say:** The check could not finish: the page it was using stopped while it was working. Most of the card was not seen in the page this time, only the buttons and the "could not start" messages. A second check will go through the rest.
+- **Try for real:** Press Try it on a card with a pushed branch in a project whose product has a page, then Doesn't work with a few words on one step, then Works on every step.
