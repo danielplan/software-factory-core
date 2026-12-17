@@ -4,7 +4,13 @@
   "again": "Nochmal ausprobieren",
   "open": "Wieder öffnen",
   "stop": "Ausprobieren beenden",
-  "starting": "Die Version der Karte wird gestartet",
+  "starting": "Wird gestartet",
+  "tab": {
+    "wait": "Das kann einige Minuten dauern. Die App öffnet sich hier von selbst.",
+    "opening": "Wird geöffnet…",
+    "stopped": "Sie läuft nicht mehr. Drücke auf der Karte nochmal „Ausprobieren“.",
+    "again": "Drücke auf der Karte „Ausprobieren“, um es nochmal zu versuchen."
+  },
   "step": {
     "copy": "Die Version der Karte wird geholt…",
     "packages": "Ihre Pakete werden vorbereitet…",
