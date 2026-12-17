@@ -374,3 +374,20 @@ Not proven: promises 4 (the builder's half), 8 and 9.
 ### Next
 
 The page on port 20098 stopped answering during the check (after the fix was edited; cause not known), and the page the server on 20099 serves is an older build that the server refuses, so the fix could not be clicked.
+
+## Refactor review (after the second feature check)
+
+Reviewed what changed since the last review: the data set that opens on the
+first moment's page (`openedAt` in `state-row.ts`, its one caller
+`prototype-node.tsx`, `shownUrl` that adds the `?state=`). `openedAt` now takes
+the entries and the shown key and finds the entry itself, so the frame no
+longer does it twice; nothing else reads it. Every changed source file is under
+the size limits (largest: `prototypes.ts`, 376 lines; no line over 300
+characters). No home-made code stands where a library does (the browser is
+Playwright). No change made: nothing found that is worth one.
+
+Tests (40 across the state row, shown address, state check, states-ready,
+moments, Doodle sent back), type check and lint on the changed files pass.
+
+Later (not this card): unchanged from the earlier reviews (`situations.reads`
+and the server's note of a world read are unused by the frame).
