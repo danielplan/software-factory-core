@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import type { DockProps } from "@/lib/page-module";
 
 import { AreaMarks } from "./area-marks";
-import { jumpsToCanvas } from "./dock-jump";
+import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
 import { BarLine, Faces, HandOffRow, isOpen } from "./dock-parts";
 import { BoardProblem } from "./board/board-problem";
 import { useBoardDo } from "./board/frame";
@@ -109,8 +109,7 @@ export function ExplorationDock({
 
 // An exploration a page started: Doodle hears it is planned in the window
 // (and takes its first look when there is an idea), and the window goes to
-// the canvas the first time something other than the idea's own card is on
-// the board (dock-jump.ts).
+// the canvas the first time something is drawn, chosen or built (dock-jump.ts).
 function useChatFirst(
   id: string,
   chatFirst: boolean,
@@ -123,7 +122,7 @@ function useChatFirst(
   }, [chatFirst, id]);
   const first = useRef<number | null>(null);
   const jumped = useRef(false);
-  const now = things?.filter((one) => one.kind !== "idea").length;
+  const now = things && shownOnBoard(things);
   useEffect(() => {
     if (now === undefined || jumped.current) return;
     first.current ??= now;

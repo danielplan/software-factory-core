@@ -22,7 +22,7 @@ No new service or tool.
 
 ## Status
 
-Started.
+All five steps built and committed. Not looked at in a browser: this session cannot keep a server running while it uses one; the feature check does that.
 
 ## Plan and checks
 
@@ -41,4 +41,11 @@ Started.
 
 ## Later
 
+- What opens the canvas (`shownOnBoard`, dock-jump.ts): drawing, diagram, sketch, choice, prototype. Not heard, note, concept (the plan), picture, mark: Doodle writes those in its first turn.
+- Callers that join the window: explorations-page `adding`, signals `use-thing-act` (group Explore), factory `waiting-card` (Talk it through). Not changed on purpose: links that open an existing exploration, setup's step action and Sieve's done list.
+- Fixed on the way: the server test used `env.stop()` (it is `env.close()`), which left the server open and hung the test.
+- `packages/server/test/explorations.test.ts` "people agree, choose, add pictures…" fails on X-7 vs X-6 (id of a new exploration); it does not touch this card's code.
+
 ## Result
+
+Built: see the commits on the branch.

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { jumpsToCanvas } from "../src/extensions/explorations/dock-jump.ts";
+import {
+  jumpsToCanvas,
+  shownOnBoard,
+} from "../src/extensions/explorations/dock-jump.ts";
 
 // An exploration the team started on a page opens as a chat; the first
 // drawing, choice or prototype takes the window to its canvas. One reopened
@@ -25,4 +28,16 @@ test("reopened with things already on the board: it stays", () => {
 
 test("handed over by Sprocket: it stays, as before", () => {
   assert.equal(jumpsToCanvas({ chatFirst: false, first: 0, now: 1 }), false);
+});
+
+test("only a drawing, a choice or a prototype counts as shown", () => {
+  const kinds = (...all: string[]) => all.map((kind) => ({ kind }));
+  assert.equal(
+    shownOnBoard(kinds("idea", "heard", "note", "concept", "picture", "mark")),
+    0,
+  );
+  assert.equal(
+    shownOnBoard(kinds("idea", "drawing", "choice", "prototype", "diagram")),
+    4,
+  );
 });

@@ -13,3 +13,12 @@ export function jumpsToCanvas(
 ): boolean {
   return seen.chatFirst && seen.first === 0 && seen.now > 0;
 }
+
+// What opens the canvas: something Doodle drew, a choice it made, a prototype
+// it built. Not the team's own idea, what Doodle heard, notes or the plan,
+// which it writes in its first turn and which the chat already says.
+const SHOWN = new Set(["drawing", "diagram", "sketch", "choice", "prototype"]);
+
+export function shownOnBoard(things: readonly { kind: string }[]): number {
+  return things.filter((one) => SHOWN.has(one.kind)).length;
+}
