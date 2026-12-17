@@ -116,9 +116,14 @@ function useChatFirst(
   things: ExplorationPage["board"]["things"] | undefined,
   toCanvas: () => void,
 ) {
+  // Once for each exploration: a second call (React's development double run
+  // of an effect) would start Doodle's first look twice, and the second turn
+  // closes the first.
+  const told = useRef<string | null>(null);
   useEffect(() => {
-    if (chatFirst)
-      post("/api/kobble/explorations/in-window", { id }).catch(() => undefined);
+    if (!chatFirst || told.current === id) return;
+    told.current = id;
+    post("/api/kobble/explorations/in-window", { id }).catch(() => undefined);
   }, [chatFirst, id]);
   const first = useRef<number | null>(null);
   const jumped = useRef(false);
