@@ -42,10 +42,11 @@ refused). There is no caption: words that explain a sketch go inside it.
 Drawings are understood at a glance
 ([decision 0081](../../decisions/0081-ways-are-understandable-sketches-with-a-caption.md),
 without its caption):
-Doodle draws what the choice is about, a **screen** of the real product
-where the ways differ in what a person sees, a **logic sketch** (a flow,
-steps in order, what happens when) where they differ in how it works; one
-that needs explaining does not pass. (The older storyboards and timelines
+Doodle draws what the choice is about, a **screen** built from the
+product's real parts where the ways differ in what a person sees
+([drawing parts](drawing-parts.md)), a **logic sketch** (a flow, its steps in
+order) where they differ in how it works; one that needs
+explaining does not pass. (The older storyboards and timelines
 still show their pictograms, from a fixed set of Kobble's icons,
 `SCENE_ICONS`.) Doodle never passes an invented figure off as a fact; when
 a price, a limit or a count matters it says in the chat where it comes from.
@@ -95,8 +96,7 @@ logic sketches, tagged "Technical way"), a set picked apart from the product
 ways, and can try each on the same input in the copy, side by side
 ([decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)). While the ways wait, Doodle asks nothing in the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
-Doodle is also told the product's design pages and tokens (colours, fonts,
-corners) at every turn, so a drawing of a screen looks like the product
+Doodle is told the product's design pages, tokens and parts at every turn, so a drawing of a screen looks like the product
 ([the factory folder](../factory-folder.md#the-design-pages)); showing the
 tokens are kept with each drawing in HTML (`tokens`, set by the server
 from the same design files) and the drawing's frame shows them beside its own
