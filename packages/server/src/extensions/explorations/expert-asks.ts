@@ -8,7 +8,6 @@
 // comes first. The team answers with their next words, or "skip", which is
 // when Doodle may draw.
 
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -32,6 +31,7 @@ import type { ChatNews } from "./chat-news.ts";
 import { expertSettingsOf } from "./expert-files.ts";
 import { chatLine, lastJson } from "./expert-prompt.ts";
 import { namesALetter } from "./expert-rules.ts";
+import { expertRun } from "./expert-run.ts";
 import { productPicture } from "./product-picture.ts";
 
 // When it asks: before the first drawing (a drawing, a choice with its
@@ -63,7 +63,6 @@ function answerSchemaOf(limit: boolean) {
 }
 const answerSchema = answerSchemaOf(true);
 type Answer = z.infer<typeof answerSchema>;
-export type Question = NonNullable<Answer["question"]>;
 
 // Its answer read: the question, or none; null when there is no JSON block
 // that fits (taken as nothing to ask).
@@ -237,20 +236,11 @@ export class ExpertAsks {
   // One turn of its own: the question posted in the chat, and what Doodle
   // is told; null when it had nothing to ask (or could not).
   private async ask(id: string, when: AskWhen): Promise<string | null> {
-    const session = randomUUID();
-    const run = (prompt: string, resume: boolean) =>
-      this.on.claude
-        .run({
-          cwd: this.on.project,
-          prompt,
-          ...ASK_RIGHTS,
-          instructions: askGuide(),
-          session: { id: session, resume },
-          once: true,
-          timeLimitMs: TIME_LIMIT_MS,
-          onActivity: () => undefined,
-        })
-        .catch(() => ({ ok: false as const, text: "" }));
+    const run = expertRun(this.on, {
+      rights: ASK_RIGHTS,
+      instructions: askGuide(),
+      timeLimitMs: TIME_LIMIT_MS,
+    });
     let result = await run(askPrompt(this.on, id, when), false);
     const fix = result.ok ? questionProblem(result.text) : null;
     if (fix) result = await run(fix, true);

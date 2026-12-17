@@ -4,13 +4,12 @@
 // short lines. Not the point's own `why` line again, which they have read;
 // when the turn fails, that line is the answer, as it was before.
 
-import { randomUUID } from "node:crypto";
-
 import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 
 import { explorationOf } from "./actions.ts";
 import { cardText } from "./card.ts";
 import { chatLine, expertGuide } from "./expert-prompt.ts";
+import { expertRun } from "./expert-run.ts";
 
 const TIME_LIMIT_MS = 3 * 60_000;
 // The chat it reads, and how long its explanation may be.
@@ -74,20 +73,11 @@ export async function explain(
   said: string,
   point: ExpertPoint,
 ): Promise<string | null> {
-  const session = randomUUID();
-  const run = (prompt: string, resume: boolean) =>
-    on.claude
-      .run({
-        cwd: on.project,
-        prompt,
-        ...EXPLAIN_RIGHTS,
-        instructions: expertGuide(),
-        session: { id: session, resume },
-        once: true,
-        timeLimitMs: TIME_LIMIT_MS,
-        onActivity: () => undefined,
-      })
-      .catch(() => ({ ok: false as const, text: "" }));
+  const run = expertRun(on, {
+    rights: EXPLAIN_RIGHTS,
+    instructions: expertGuide(),
+    timeLimitMs: TIME_LIMIT_MS,
+  });
   let result = await run(explainPrompt(on, id, said, point), false);
   if (result.ok && linesOf(result.text).length > MOST_LINES)
     result = await run(

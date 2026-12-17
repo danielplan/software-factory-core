@@ -39,6 +39,7 @@ import {
   pointProblem,
 } from "./expert-prompt.ts";
 import { allRules, ruleOf } from "./expert-rules.ts";
+import { expertRun } from "./expert-run.ts";
 import { pointNote } from "./expert-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
@@ -194,20 +195,11 @@ export class ExpertInChat {
     if (!this.exploring(id)) return;
     this.looking.add(id);
     this.on.onChange();
-    const session = randomUUID();
-    const run = (prompt: string, resume: boolean) =>
-      this.on.claude
-        .run({
-          cwd: this.on.project,
-          prompt,
-          ...LOOK_RIGHTS,
-          instructions: expertGuide(),
-          session: { id: session, resume },
-          once: true,
-          timeLimitMs: TIME_LIMIT_MS,
-          onActivity: () => undefined,
-        })
-        .catch(() => ({ ok: false as const, text: "" }));
+    const run = expertRun(this.on, {
+      rights: LOOK_RIGHTS,
+      instructions: expertGuide(),
+      timeLimitMs: TIME_LIMIT_MS,
+    });
     let result = await run(expertPrompt(this.on, id, moment), false);
     // A point said wrong (too long, no rule, a prototype's letter) is
     // asked for again, fixed, once.
