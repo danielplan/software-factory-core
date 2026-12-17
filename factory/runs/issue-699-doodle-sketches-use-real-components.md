@@ -219,3 +219,92 @@ No console errors on the dashboard; the real shop's two console errors are its o
 2. **Exact CSS.** "Write its exact CSS, gaps included (gap-6 is 1.5rem) … When a part does not fit, show less of the screen, never tighter values."
 
 Tests: `component-words.test.ts` (element rules from a `@layer base` block, none from `node_modules` or class rules; the two instructions). Not run again with the real AI (this copy has none: the check says its own copy does; the way to see it is X-7 to X-10's questions again).
+
+## Result (third feature check)
+
+Checked again with the real AI, in the copy's demo project, on the newest code: the failed-load question (X-7), the items question (X-8, with its plan), the basket question (X-9) and the flow question (X-10). For the comparison with a real page I built the demo shop again in the copy's scratch folder (since removed) and opened it in the browser with the same made-up items as the sketch (Garden spade, Watering can, Work gloves) and with a failed load. Only the shop's `/api/items` answer is made up (`Mocked`).
+
+### Proof
+
+Not proven: promise 3 (one small difference left).
+
+1. **Promise:** A screen question gets two to four ways, stacked one under the other.
+   - **Did:** Asked the failed-load, items and basket questions in new explorations.
+   - **Saw:** Two stacked sketches each time with "Pick this way" and the words inside.
+     ![Failed load](factory/runs/issue-699-error-3.png)
+     ![Items](factory/runs/issue-699-items-3.png)
+     ![Basket](factory/runs/issue-699-basket-3.png)
+   - **Verdict:** Proven: two stacked ways each time.
+
+2. **Promise:** Each way is built from the product's real parts, only the part the choice is about.
+   - **Did:** Read each exploration's steps and sketch HTML against the shop's code.
+   - **Saw:** Every run read the parts and the words first (failed load: `load-error.tsx`, `alert.tsx`, `errors.json`, `home.json`; items: `item-cards.tsx`, `home-page.tsx`, `home.json`; basket: `item-cards.tsx`). The sketches carry the parts' real values: the alert's grid, 2px row gap, 0.5rem corners and `12px 16px` padding, the button's `2.25rem` height; the card's `24px` gap and padding, 14px corners and shadow. Only the part the choice is about, with the page heading as context.
+   - **Verdict:** Proven: real parts, read every time.
+
+3. **Promise:** The sketch's parts look like the product's own (buttons, rows, spacing, fonts, sample data), so a team member cannot tell them apart from a real page.
+   - **Did:** Opened the built shop with the same items and with a failed load, beside the sketches.
+     ![Real items](factory/runs/issue-699-real-shop-items-3.png)
+     ![Real failed load](factory/runs/issue-699-real-shop-error-3.png)
+   - **Mocked:** the shop's `/api/items` answer (three made-up items, or a 503), its files served by the browser's request routing; the page, parts and styles are the shop's own build.
+   - **Saw:** The two earlier differences are gone: headings are now the product's plain sans (system font), not a serif, and the card's inner gap and padding are the real 24px. The items sketch matches the real cards (shadow, corners, title weight, muted date, note). What still differs: (a) in the failed-load box the reason line ("The service cannot be reached. Try again shortly.") is red in the sketch but dark grey on the real page, because the shop's paragraph rule sets that colour and Doodle wrote the alert's `text-destructive/90` onto the paragraph; (b) the sketch's dates read "Updated on Dec 2" where the real page says "Updated on 2 Dec 2026", and its "3 items" heading is 20px where the real one is 17px.
+   - **Verdict:** Not proven: the grey reason line shows red in the sketch (the small date format and heading size too); everything else a person would compare matches.
+   - **Look at:** The failed-load way in an exploration, beside the shop's own failed-load page.
+   - **Try it:** Ask Doodle "When the shop's home page cannot load its items, how should that look: a short red line, or a box with the reason and a Try again button?" and compare the box with the shop's own page when its items cannot load.
+   - **Should see:** The same title in red, the reason line in grey, the same "Try again" button.
+
+4. **Promise:** Where a part does not exist yet, only that piece is drawn by hand, with real parts around it, and nothing is marked "fake".
+   - **Did:** The basket question (X-9): there is no basket in the shop.
+   - **Saw:** Doodle read `item-cards.tsx` and said "The shop has no basket yet, so these are new screens". The basket's box has the real card's border, 12px corners, shadow and 24px padding, and the real button's look; the rows and delivery chips are drawn by hand; nothing marked "fake".
+     ![Basket](factory/runs/issue-699-basket-3.png)
+   - **Verdict:** Proven: real card and button around the hand-drawn basket rows.
+
+5. **Promise:** A flow question still gets logic sketches.
+   - **Did:** Asked what happens to an order when the payment is slow (X-10).
+   - **Saw:** A state drawing and two stacked ways as steps with arrows, no screen parts.
+     ![Flow](factory/runs/issue-699-flow-3.png)
+   - **Verdict:** Proven: logic sketches, as before.
+
+6. **Promise:** The ways appear in seconds, about as fast as before, with no prototype build or server start.
+   - **Did:** Sent each message and watched the board.
+   - **Saw:** The failed-load, items and basket ways were on the board within 30 seconds (6 to 10 reading and drawing steps); the flow question took about 55 seconds. No prototype or server was started.
+   - **Verdict:** Proven: seconds, not minutes. Not timed against main, which this copy cannot run beside it.
+
+7. **Promise:** The board's rules stay: stacked ways, "Pick this way", words inside the picture, nothing refused for length.
+   - **Did:** Looked at the four boards.
+   - **Saw:** Same stack, "Pick this way" on each, words inside, no caption. `data-choices` and `data-say` spots did not come up.
+   - **Verdict:** Proven for what came up; the two click spots were not tried (see Later).
+
+8. **Promise:** Doodle says in the plan whether the parts came from the gallery or the code.
+   - **Did:** Opened the plan of the items exploration (X-8).
+   - **Saw:** Under UI/UX: "Home page items: choose between cards in a grid (today, item-cards.tsx) and a compact one-row list; parts from the code (Card, theme tokens)."
+     ![Plan](factory/runs/issue-699-plan-3.png)
+   - **Verdict:** Proven: the plan says the parts came from the code.
+
+### Journeys
+
+1. **A person wants to see a failed load.** X-7: ways A and B with the real alert and button, 10 steps, within 30 s. ![Failed load](factory/runs/issue-699-error-3.png)
+2. **A person wants to choose how the items look.** X-8: card grid and list, the plan written. ![Items](factory/runs/issue-699-items-3.png)
+3. **A person wants to see a basket way.** X-9: two ways, real card and button around hand-drawn rows. ![Basket](factory/runs/issue-699-basket-3.png)
+4. **A person wants to understand the slow payment.** X-10: a state drawing and two ways. ![Flow](factory/runs/issue-699-flow-3.png)
+5. **A person wants to check a sketch against the product.** The real shop with items and with a failed load. ![Real items](factory/runs/issue-699-real-shop-items-3.png) ![Real failed load](factory/runs/issue-699-real-shop-error-3.png)
+
+No console errors on the dashboard; the real shop's two console errors are its own failed requests from the made-up 503.
+
+### Later
+
+- The flow board's way A (X-10) is cut off at the bottom: its last box ("Still slow after 2 min") is clipped by the card. Likely the board's sizing of tall drawings, not this card.
+- Doodle takes a sample date format and a heading size by eye ("Dec 2", 20px) where the code has `formatDay` and `--text-subtitle`; small.
+- Products with parts outside `components`, `ui`, `parts`, `widgets`, `shared` still get no list; Doodle draws from tokens as before.
+- The list cuts at 40 parts with "and N more"; Doodle can open the rest.
+- `data-choices` and `data-say` spots did not come up in any answer and were not tried.
+- The builder's note that this copy has no real AI is wrong; the product declares one and it was used.
+
+### Next step
+
+- **Answer:** Something is broken
+- **Say:** Doodle's screen sketches now use the shop's real cards, buttons, words and spacing, and look very close to the real page. One small difference is left: in the failed-load box the reason line is red in the sketch and grey on the real page. Merging is safe; send it back if you want that line fixed too.
+
+### Try it
+
+- **Open:** /explore
+- **Set up:** an exploration with the idea "When the shop's home page cannot load its items, how should that look: a short red line, or a box with the reason and a Try again button?".
