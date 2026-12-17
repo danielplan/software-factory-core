@@ -4,7 +4,9 @@
 // own breakpoints apply, and is only shrunk to fit the panel. A computer's
 // product sits in a plain browser window and offers all four sizes, starting
 // on a laptop; a phone product sits in a phone's (or tablet's) frame,
-// starting on a phone.
+// starting on a phone. The State row is on top of it, so another state is one
+// click away without closing it; while the prototype starts again for a
+// state, the panel stays open and shows the starting card until it is back.
 
 import { Laptop, Monitor, Smartphone, Tablet } from "lucide-react";
 import { type ReactNode, useCallback, useState } from "react";
@@ -40,39 +42,75 @@ export function BiggerPanel({
   url,
   title,
   kind,
-  note,
+  row,
+  starting,
+  making,
   startOver,
   onClose,
 }: Readonly<{
-  url: string;
+  // The page to show; none while the prototype is not running.
+  url: string | null;
   title: string;
   kind: ScreenKind;
-  note?: ReactNode;
+  // The State row.
+  row: ReactNode;
+  // What shows in place of the page while it is not running.
+  starting: ReactNode;
+  // Doodle is still changing it.
+  making: boolean;
   startOver: (() => unknown) | null;
   onClose: () => void;
 }>) {
+  const t = useTranslation().t;
   const [size, setSize] = useState<Size>(firstSize(kind));
   return (
     <PrototypePanel
       title={title}
-      note={note}
+      note={
+        making && (
+          <span className="text-xs text-blue">
+            {t("explore.board.stillMade")}
+          </span>
+        )
+      }
       onClose={onClose}
       tools={
         <>
           <SizeSwitch sizes={sizesFor(kind)} size={size} onPick={setSize} />
-          <ScreenActions url={url} tone="header" onStartOver={startOver} />
+          {url && (
+            <ScreenActions url={url} tone="header" onStartOver={startOver} />
+          )}
         </>
       }
     >
-      <Measured>
-        {(room) =>
-          kind === "phone" ? (
-            <DeviceFrame url={url} title={title} size={size} room={room} />
+      <div className="flex size-full min-h-0 flex-col gap-2">
+        {row}
+        <div className="relative grid min-h-0 flex-1 place-items-center">
+          {url ? (
+            <Measured>
+              {(room) =>
+                kind === "phone" ? (
+                  <DeviceFrame
+                    url={url}
+                    title={title}
+                    size={size}
+                    room={room}
+                  />
+                ) : (
+                  <BrowserWindow
+                    url={url}
+                    title={title}
+                    size={size}
+                    room={room}
+                  />
+                )
+              }
+            </Measured>
           ) : (
-            <BrowserWindow url={url} title={title} size={size} room={room} />
-          )
-        }
-      </Measured>
+            starting
+          )}
+        </div>
+      </div>
     </PrototypePanel>
   );
 }
