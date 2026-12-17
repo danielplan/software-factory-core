@@ -91,10 +91,10 @@ export class PrototypeMode {
     // was last in.
     const seen = this.runs.has(key) ? now : this.remembered(now);
     const run = { ...seen, ...change };
-    if (run.state === "running" && run.switching !== undefined) {
+    // A switch ends when the version runs (it shows the situation) or not.
+    if (change.state === "running" && run.switching !== undefined)
       run.situation = run.switching;
-      delete run.switching;
-    } else if (run.state !== "starting") delete run.switching;
+    if (change.state && change.state !== "starting") delete run.switching;
     if (run.state !== "starting") run.start = null;
     if (run.making && !now.making) run.since = new Date().toISOString();
     if (run.state !== "failed") run.output = [];

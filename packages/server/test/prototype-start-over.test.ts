@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -221,5 +222,116 @@ test("a situation nobody named is refused, and a project naming none has none", 
   } finally {
     mode.close();
     none.close();
+  }
+});
+
+// What a start again keeps: the situation shown, and how a switch shows.
+
+test("a switch shows what it is made for until it runs, and the one already shown is left as it is", async () => {
+  const mode = modeOf(
+    project({
+      start: writing("started.txt"),
+      reset: writing("reset.txt"),
+      situations: SITUATIONS,
+    }),
+  );
+  try {
+    await mode.start("X-1", "A");
+    assert.equal((await settled(mode)).state, "running");
+    const folder = mode.copyOf("X-1", "A").folder;
+    // Already first-visit: nothing starts again.
+    const same = await mode.switchTo("X-1", "A", "first-visit");
+    assert.equal(same.state, "running");
+    assert.equal(existsSync(join(folder, "reset.txt")), false);
+
+    const during = await mode.switchTo("X-1", "A", "busy-week");
+    assert.equal(during.state, "starting");
+    // Not the new one yet: it still shows the first.
+    assert.notEqual(during.situation, "busy-week");
+    assert.equal(during.switching, "busy-week");
+    // Asked again while it is made for it: left as it is.
+    const twice = await mode.switchTo("X-1", "A", "busy-week");
+    assert.equal(twice.state, "starting");
+    const run = await settled(mode);
+    assert.equal(run.situation, "busy-week");
+    assert.equal(run.switching, undefined);
+    // Now on it: asking again does nothing.
+    rmSync(join(folder, "reset.txt"));
+    await mode.switchTo("X-1", "A", "busy-week");
+    assert.equal(mode.runOf("X-1", "A").state, "running");
+    assert.equal(existsSync(join(folder, "reset.txt")), false);
+  } finally {
+    mode.close();
+  }
+});
+
+test("the situation shown is remembered when the factory starts again", async () => {
+  const on = project({
+    start: writing("started.txt"),
+    reset: writing("reset.txt"),
+    situations: SITUATIONS,
+  });
+  const before = modeOf(on);
+  const after = modeOf(on);
+  try {
+    await before.start("X-1", "A");
+    await settled(before);
+    await before.switchTo("X-1", "A", "busy-week");
+    const first = await settled(before);
+    assert.equal(first.situation, "busy-week");
+
+    await after.start("X-1", "A");
+    const run = await settled(after);
+    assert.equal(run.url, first.url);
+    assert.equal(run.situation, "busy-week");
+    assert.equal(after.situationOf("X-1", "A"), "busy-week");
+    // Start over, after the restart, makes the data of the same situation.
+    await after.startOver("X-1", "A");
+    await settled(after);
+    assert.equal(
+      readFileSync(join(after.copyOf("X-1", "A").folder, "reset.txt"), "utf8"),
+      "busy-week\n",
+    );
+  } finally {
+    after.close();
+    before.close();
+  }
+});
+
+test("a situation the prototype's own copy does not know is not offered or switched to", async () => {
+  const on = project({
+    start: writing("started.txt"),
+    reset: writing("reset.txt"),
+    situations: SITUATIONS,
+  });
+  const mode = modeOf(on);
+  try {
+    await mode.start("X-1", "A");
+    assert.deepEqual(mode.runOf("X-1", "A").knows, [
+      "first-visit",
+      "busy-week",
+    ]);
+    await settled(mode);
+    await mode.stop("X-1", "A");
+    // An older branch: its own company file names no situations.
+    const file = join(
+      mode.copyOf("X-1", "A").folder,
+      "factory",
+      "factory.json",
+    );
+    const company = JSON.parse(readFileSync(file, "utf8")) as {
+      prototype: Record<string, unknown>;
+    };
+    delete company.prototype.situations;
+    writeFileSync(file, JSON.stringify(company));
+    await mode.start("X-1", "A");
+    await settled(mode);
+    assert.deepEqual(mode.runOf("X-1", "A").knows, []);
+    await assert.rejects(
+      mode.switchTo("X-1", "A", "busy-week"),
+      /does not know that situation/,
+    );
+  } finally {
+    mode.close();
   }
 });
