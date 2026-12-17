@@ -70,3 +70,23 @@ no-op, `switching`, `knows`; page: row loading, no-op, Bigger row; docs).
 - A data state already marked is not asked for again in either kind of
   prototype (own demo or shared world); a world's reset by picking it again
   is gone with it.
+
+## Refactor review
+
+Reviewed: the server's kept run (`kept-run.ts`, `adopt.ts`, `mode.ts`
+`set`/`switchTo`/`bringUp`), the row's logic and hook (`state-row.ts`,
+`use-state-row.tsx`) and the Bigger view's move to `Shown`
+(`prototype-view.tsx`, `prototype-bigger.tsx`), with their callers
+(`prototype-node.tsx`, `lane-boxes.tsx`, `situation-route.ts`, the keeper).
+
+- Changed: `set` read the kept file on every line a start printed; now only a
+  change of state, address or situation touches it (`keepVersion` compares).
+  The two thin wrappers in `mode.ts` went (it is 392 lines, under the limit).
+  Behaviour is the same; the prototype tests pass again.
+- Looked at and left: a failed switch request cannot leave the row loading
+  (`useBoardDo` catches, and `asking` clears in `finally`); the row and the
+  Bigger view draw one element from one set of picks, so they cannot differ; no
+  library covers a small file of two values.
+- Later: the situations a copy knows (`knownIn`) is read from the copy's
+  company file once per start, so a branch brought up to date while the
+  prototype runs shows its new situations only after the next start.

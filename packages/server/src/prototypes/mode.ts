@@ -66,14 +66,6 @@ export class PrototypeMode {
     this.listeners.push(listener);
   }
 
-  private remembered(run: VersionRun): VersionRun {
-    return rememberedRun(this.folderOf(run.idea, run.version), run);
-  }
-
-  private keep(idea: string, version: string, run: VersionRun): void {
-    keepVersion(this.folderOf(idea, version), run);
-  }
-
   // Where a version's copy is; none for a version that has no copy.
   private folderOf(idea: string, version: string): string | null {
     try {
@@ -89,7 +81,8 @@ export class PrototypeMode {
     const now = this.runOf(idea, version);
     // A version not seen since the factory started takes up the situation it
     // was last in.
-    const seen = this.runs.has(key) ? now : this.remembered(now);
+    const folder = this.folderOf(idea, version);
+    const seen = this.runs.has(key) ? now : rememberedRun(folder, now);
     const run = { ...seen, ...change };
     // A switch ends when the version runs (it shows the situation) or not.
     if (change.state === "running" && run.switching !== undefined)
@@ -99,7 +92,7 @@ export class PrototypeMode {
     if (run.making && !now.making) run.since = new Date().toISOString();
     if (run.state !== "failed") run.output = [];
     this.runs.set(key, run);
-    this.keep(idea, version, run);
+    keepVersion(folder, seen, run);
     for (const listener of this.listeners) listener.changed?.(now, run);
     this.options.onChange();
   }

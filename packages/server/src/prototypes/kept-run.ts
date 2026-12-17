@@ -56,8 +56,19 @@ export function rememberedRun(
 // that is starting keeps the address it had: the factory that starts again
 // asks for it to take the version up again, and the start that follows says
 // its own.
-export function keepVersion(folder: string | null, run: VersionRun): void {
+// Only a change of what is kept touches the file, not each line printed.
+export function keepVersion(
+  folder: string | null,
+  before: VersionRun,
+  run: VersionRun,
+): void {
   if (!folder) return;
+  if (
+    before.state === run.state &&
+    before.url === run.url &&
+    before.situation === run.situation
+  )
+    return;
   let url: string | undefined;
   if (run.state === "running") url = run.url ?? undefined;
   else if (run.state === "starting") ({ url } = keptRun(folder));
