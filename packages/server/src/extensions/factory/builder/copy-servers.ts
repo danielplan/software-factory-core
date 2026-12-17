@@ -34,6 +34,9 @@ export type Started = { id: string; address: string; screen: boolean };
 export class ScreensDidNotStart extends Error {}
 
 const OUTPUT_LINES = 15;
+// Of those, the first lines are kept too: a crash puts what went wrong (the
+// missing module's name) at the top and the stack under it.
+const HEAD_LINES = 5;
 
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
@@ -298,13 +301,24 @@ export function runningOf(
   ];
 }
 
+// The first lines and the last of what a part wrote, when it wrote more than
+// fits.
+export function shortened(details: string[]): string[] {
+  if (details.length <= OUTPUT_LINES) return details;
+  return [
+    ...details.slice(0, HEAD_LINES),
+    "…",
+    ...details.slice(-(OUTPUT_LINES - HEAD_LINES)),
+  ];
+}
+
 // Why the products did not start, as the card says it: the launcher's own
 // words for each part with a problem (a screen, or what it needs first) and
 // the tail of what it wrote.
 function whyNot(state: PartView[], failing: Part[]): string {
   const lines = state.flatMap(({ id, name, problem }) => {
     if (!problem) return [];
-    const tail = problem.details.slice(-OUTPUT_LINES).join("\n");
+    const tail = shortened(problem.details).join("\n");
     const said = tail ? `\n\n\`\`\`\n${tail}\n\`\`\`` : "";
     return [
       `- **${name}** (\`${id}\`): ${problem.title}. ${problem.text}${said}`,
