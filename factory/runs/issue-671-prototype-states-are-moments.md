@@ -697,3 +697,10 @@ run servers); the feature check step that follows does it. The four rounds
 before it saw every promise on the dark-mode and overdue ideas; what stays
 open is X-21's exact six-moment table (the demo has no onboarding, quick
 questions or chat).
+
+## Refactor review (after the merge round)
+
+Looked at the only code change since the last review: `switchSituation` takes
+the prototype's key as a function, read only in the own-demo branch. Its two
+callers (the frame's route and Doodle's `situation` action) say the same thing
+and nothing else reads the key. No change made: nothing found worth one.
