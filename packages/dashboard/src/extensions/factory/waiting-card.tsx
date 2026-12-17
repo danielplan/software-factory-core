@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 
 import { FIELD_AREA } from "@/lib/field-style";
 import { messageOf, post } from "@/api/client";
+import { joinExploration } from "@/lib/join-exploration";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
@@ -138,15 +138,14 @@ function TalkItThrough({
   onProblem,
 }: Readonly<{ waiting: Waiting; onProblem: (problem: string) => void }>) {
   const t = useTranslation().t;
-  const navigate = useNavigate();
   return (
     <Button
       size="pill"
       variant="ring"
       onClick={() =>
         talkItThrough(waiting).then(
-          (to) => {
-            if (to) void navigate(to);
+          (id) => {
+            if (id) joinExploration(id);
           },
           (error: unknown) => {
             onProblem(messageOf(error));
@@ -252,7 +251,8 @@ function Answers({
   );
 }
 
-// The question as an exploration, to open with the kobold: where it is.
+// The question as an exploration, to talk through with the kobold in
+// Sprocket's window: its id.
 async function talkItThrough(waiting: Waiting): Promise<string | null> {
   const question = waiting.ask?.question ?? waiting.text;
   const made = await post<{ exploration?: { id: string } }>(
@@ -264,7 +264,5 @@ async function talkItThrough(waiting: Waiting): Promise<string | null> {
         .join("\n\n"),
     },
   );
-  return made.exploration
-    ? `/explore/${encodeURIComponent(made.exploration.id)}`
-    : null;
+  return made.exploration?.id ?? null;
 }
