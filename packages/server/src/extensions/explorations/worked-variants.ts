@@ -3,7 +3,7 @@
 // for a while, that one is kept and the others go, as Choose this one does.
 // Going back to an earlier version brings them back.
 
-import type { KobbleStore } from "@software-factory/core";
+import type { Board, KobbleStore } from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { explorationOf } from "./actions.ts";
@@ -50,6 +50,17 @@ export type WorkedOptions = {
   now?: () => number;
 };
 
+// A board that cannot be read (its file does not fit this version) has
+// nothing to keep now. It must not stop the look for the other explorations,
+// nor end the factory from a timer.
+function boardOf(store: KobbleStore, id: string): Board | null {
+  try {
+    return store.board(id);
+  } catch {
+    return null;
+  }
+}
+
 export class WorkedVariants {
   private readonly options: WorkedOptions;
   private timer: NodeJS.Timeout | null = null;
@@ -72,16 +83,20 @@ export class WorkedVariants {
     const now = this.options.now?.() ?? Date.now();
     for (const one of store.all("explorations")) {
       if (!OPEN.has(one.status)) continue;
-      for (const thing of store.board(one.id).things) {
-        if (thing.kind !== "prototype") continue;
-        const variant = variantToKeep(thing, now);
-        if (!variant || this.options.mode.runOf(one.id, thing.key).making)
-          continue;
-        try {
-          this.options.keep(one.id, thing.key, variant);
-        } catch {
-          // Not now (busy, or gone meanwhile): the next look tries again.
-        }
+      const board = boardOf(store, one.id);
+      if (board) this.keepDue(one.id, board, now);
+    }
+  }
+
+  private keepDue(id: string, board: Board, now: number): void {
+    for (const thing of board.things) {
+      if (thing.kind !== "prototype") continue;
+      const variant = variantToKeep(thing, now);
+      if (!variant || this.options.mode.runOf(id, thing.key).making) continue;
+      try {
+        this.options.keep(id, thing.key, variant);
+      } catch {
+        // Not now (busy, or gone meanwhile): the next look tries again.
       }
     }
   }
