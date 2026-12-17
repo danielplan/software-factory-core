@@ -27,7 +27,8 @@ import {
   type Note,
   type ReviewAnswer,
 } from "./protocol.ts";
-import { answerFor, decideAnswer } from "./review-answer.ts";
+import { realAiOf } from "./copy-servers.ts";
+import { answerFor, decideAnswer, isCheckAgain } from "./review-answer.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -88,6 +89,10 @@ export async function handOver(
     proof,
     answerFor(copy, card.number),
     notProven.length,
+    {
+      realAi: realAiOf(copy, tools.available).map((one) => one.name),
+      again: card.thread.some((m) => isCheckAgain(m.body)),
+    },
   );
   const limited = asked ? null : limitedCheckOf(copy, card.number);
   if (

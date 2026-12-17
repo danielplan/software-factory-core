@@ -34,9 +34,9 @@ function tools(patch: Partial<TryCopyTools> = {}) {
     },
     products: (_copy, _available, _activity, work) => {
       log.push("products started");
-      return work([{ id: "shop", address: "http://localhost:20099" }]).finally(
-        () => log.push("products stopped"),
-      );
+      return work([
+        { id: "shop", address: "http://localhost:20099", screen: true },
+      ]).finally(() => log.push("products stopped"));
     },
     tidy: () => {
       log.push("copy tidied");

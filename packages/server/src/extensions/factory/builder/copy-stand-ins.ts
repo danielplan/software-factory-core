@@ -4,7 +4,13 @@
 
 import type { Available } from "@software-factory/core";
 
-import { realAiOf, standInsOf, type Started } from "./copy-servers.ts";
+import { realAiOf, standInsOf, tryItOf, type Started } from "./copy-servers.ts";
+
+// The products among these that the factory started for the step.
+const startedOnly = <T extends { id: string }>(
+  products: T[],
+  started: Started[],
+): T[] => products.filter((one) => started.some((now) => now.id === one.id));
 
 // The stand-ins the factory switched on for the step, said with what they
 // stand in for, so a flow behind an AI service or the code host is clicked
@@ -14,9 +20,7 @@ export function standInsSection(
   available: Available,
   started: Started[],
 ): string {
-  const running = standInsOf(copy, available).filter((one) =>
-    started.some((now) => now.id === one.id),
-  );
+  const running = startedOnly(standInsOf(copy, available), started);
   if (running.length === 0) return "";
   const lines = running.map(
     (one) =>
@@ -52,9 +56,7 @@ export function realAiSection(
   available: Available,
   started: Started[],
 ): string {
-  const running = realAiOf(copy, available).filter((one) =>
-    started.some((now) => now.id === one.id),
-  );
+  const running = startedOnly(realAiOf(copy, available), started);
   if (running.length === 0) return "";
   const filled = (text: string) => text.replaceAll("{copy}", copy);
   const lines = running.map(
@@ -67,6 +69,28 @@ When the card touches the AI, make the situation the feature needs in your copy'
 use the AI as a person would and judge what really happens.
 The Proof quotes what was said, and "needs live AI" is no reason to call a promise Not proven.
 Keep the runs short, and only when the card touches the AI:
+
+${lines.join("\n")}
+`;
+}
+
+// What the Result's `### Try it` may say for the products that declare how a
+// situation is made (`tryIt`): "Set up" in their words, so "Try it" on the
+// card makes it (#686).
+export function tryItSection(
+  copy: string,
+  available: Available,
+  started: Started[],
+): string {
+  const running = startedOnly(tryItOf(copy, available), started);
+  if (running.length === 0) return "";
+  const lines = running.map(
+    (one) => `- **${one.name}** (\`${one.id}\`): ${one.about}`,
+  );
+  return `
+The owner can press Try it on the card: the factory starts the card's version in a copy and makes a situation there.
+In your Result, under \`### Try it\`, write \`**Open:**\` (a page's path) and \`**Set up:**\` (the situation, in these words),
+as the check-feature skill's try-it page says:
 
 ${lines.join("\n")}
 `;

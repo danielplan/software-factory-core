@@ -22,6 +22,7 @@ import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
   aboutOf,
+  type Cards,
   CARD_TYPES,
   type CardDetail,
   type CardType,
@@ -33,6 +34,9 @@ import { Refused } from "../../refused.ts";
 import { answerRoutes } from "./answer-routes.ts";
 import { backToTodo } from "./back-to-todo.ts";
 import { mergeRoutes } from "./merge-routes.ts";
+import type { TryIts } from "./try-it/run.ts";
+import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
+import { stepsOf, type TryStep } from "./try-it/steps.ts";
 
 export type CardPanel = {
   number: number;
@@ -66,6 +70,8 @@ export type CardPanel = {
   // and how to try it), and the feature check's proof list (each promise with
   // its verdict and screenshots). Merge asks first when something is not seen.
   notSeen: NotSeenItem[];
+  // The same as short steps to try: what to do, what should be seen.
+  steps: TryStep[];
   // What to do next, on top of the card (review-answer.ts); null for a card
   // with no feature check.
   answer: ReviewAnswer | null;
@@ -107,13 +113,15 @@ export function factoryCardRoutes(
   codeHost: () => PullRequests,
   // The name of the team's line a card's labels choose (lines.ts).
   lineName: (labels: string[]) => string | null = () => null,
+  // The copies the owner tries a card's version in ("Try it").
+  tries?: TryIts,
 ): Record<string, Route> {
   const connected = () => {
     const found = cardsFor(factory, boards);
     if ("problem" in found) throw new Refused(found.problem);
     return found;
   };
-  return {
+  const routes: Record<string, Route> = {
     "GET /api/kobble/factory/card": async (_body, url) => {
       const number = Number(url.searchParams.get("number"));
       if (!Number.isInteger(number)) throw new Refused("Say which card.");
@@ -130,17 +138,7 @@ export function factoryCardRoutes(
     },
     ...mergeRoutes(connected, codeHost),
     ...answerRoutes(connected, codeHost),
-    "POST /api/kobble/factory/type": async (body) => {
-      const number = Number((body as { number?: unknown } | null)?.number);
-      const asked = field(body, "type");
-      const type = CARD_TYPES.find((one) => one === asked) ?? null;
-      if (!Number.isInteger(number) || (asked !== "none" && !type))
-        throw new Refused("Say which card and which type.");
-      const { cards } = connected();
-      if (!cards.setType) throw new Refused("This board cannot keep types.");
-      await cards.setType(number, type);
-      return { type };
-    },
+    ...typeRoute(connected),
     // Resolve: the owner's ask on the card, and the card back in To do;
     // the builder takes it into In progress, where it works, brings in main
     // and settles the clash, then puts it in Review again.
@@ -164,6 +162,25 @@ export function factoryCardRoutes(
       if (!cards.remove) throw new Refused("This board cannot delete cards.");
       await cards.remove(number);
       return { deleted: number };
+    },
+    ...(tries ? tryItRoutes(connected, codeHost, tries) : {}),
+  };
+  return tries ? stoppingWhenDecided(routes, tries) : routes;
+}
+
+// The card's type, changed.
+function typeRoute(connected: () => { cards: Cards }): Record<string, Route> {
+  return {
+    "POST /api/kobble/factory/type": async (body) => {
+      const number = Number((body as { number?: unknown } | null)?.number);
+      const asked = field(body, "type");
+      const type = CARD_TYPES.find((one) => one === asked) ?? null;
+      if (!Number.isInteger(number) || (asked !== "none" && !type))
+        throw new Refused("Say which card and which type.");
+      const { cards } = connected();
+      if (!cards.setType) throw new Refused("This board cannot keep types.");
+      await cards.setType(number, type);
+      return { type };
     },
   };
 }
@@ -213,11 +230,16 @@ function panelOf(
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<CardPanel, "notSeen" | "answer" | "proof"> {
+): Pick<CardPanel, "notSeen" | "steps" | "answer" | "proof"> {
   if (card.stage !== "review")
-    return { notSeen: [], answer: null, proof: null };
+    return { notSeen: [], steps: [], answer: null, proof: null };
   const seen = notSeenIn(comments);
-  return { notSeen: seen.items, answer: seen.answer, proof: proofIn(comments) };
+  return {
+    notSeen: seen.items,
+    steps: stepsOf(seen.items),
+    answer: seen.answer,
+    proof: proofIn(comments),
+  };
 }
 
 function pauseShown(

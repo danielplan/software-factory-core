@@ -12,6 +12,7 @@ import { findFactory, listProjects, projectOf } from "@software-factory/core";
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
 import { startHub, type StartedHub } from "../src/app/hub/start.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
+import { keepRunning } from "../src/keep-running.ts";
 import { stopOldKobbles } from "../src/old-kobbles.ts";
 import { endForRestart, endWithSupervisor } from "../src/supervisor.ts";
 
@@ -26,6 +27,8 @@ const OPENER: Partial<Record<NodeJS.Platform, string>> = {
   darwin: "open",
   win32: "explorer",
 };
+
+keepRunning();
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,

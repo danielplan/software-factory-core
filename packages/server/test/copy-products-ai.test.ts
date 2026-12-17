@@ -49,7 +49,7 @@ test("stand-ins are on in the feature check's products and off everywhere else",
 test("the check is told which stand-ins run, and only for products it started", () => {
   const copy = copyWithStandIns();
   const running = productsSection(copy, available, [
-    { id: "shop", address: "http://127.0.0.1:20099/" },
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
   ]);
   assert.match(running, /Stand-ins are switched on/);
   assert.match(running, /the code host is a fake board/);
@@ -71,7 +71,9 @@ test("the check is given the stand-in sign-in to use once, and never to make an 
       }),
     );
   };
-  const started = [{ id: "shop", address: "http://127.0.0.1:20099/" }];
+  const started = [
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
+  ];
   write({
     about: "A made-up user is made when the product starts.",
     env: { PRETEND_USER: "1" },
@@ -107,7 +109,9 @@ test("the check is told when a product's copy has the real AI, and how to bring 
       },
     }),
   );
-  const started = [{ id: "shop", address: "http://127.0.0.1:20099/" }];
+  const started = [
+    { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
+  ];
   const running = productsSection(copy, available, started);
   assert.match(running, /real AI/);
   assert.match(running, /The assistant is the computer's own claude\./);

@@ -16,6 +16,7 @@ import {
   type ReviewAnswer,
   readNote,
 } from "./protocol.ts";
+import { checkWithRealAi } from "./live-ai.ts";
 import { bulletText, runTexts, sectionAfter } from "./run-sections.ts";
 
 const NEXT_STEP = /^#{2,4}\s+Next step\s*$/im;
@@ -73,11 +74,17 @@ export function answerFor(copy: string, card: number): Written | null {
 // owner's word that no proof is needed). Nothing unseen is "Ready to merge",
 // whatever was written; something unseen is never "Ready to merge" (it is
 // "Try this first", the careful answer), and "Check it again" needs the
-// words for what to try for real.
+// words for what to try for real. `realAi`: the products whose copy has the
+// real AI; a promise left unseen because it "needs a live AI" is then
+// "Check it again" whatever was written, once (`again`: it was asked already).
 export function decideAnswer(
   proof: Proof | null,
   written: Written | null,
   unseen: number,
+  copy: { realAi: readonly string[]; again: boolean } = {
+    realAi: [],
+    again: false,
+  },
 ): ReviewAnswer | null {
   if (proof === null) return null;
   const said = (kind: AnswerKind, keep: boolean): ReviewAnswer => ({
@@ -87,6 +94,8 @@ export function decideAnswer(
     tried: false,
   });
   if (unseen === 0) return said("ready", written?.kind === "ready");
+  const live = checkWithRealAi(proof, written, copy);
+  if (live) return live;
   const kind = written?.kind ?? "ready";
   if (kind === "ready") return said("try-first", false);
   if (kind === "check-again" && !written?.tryReal)
