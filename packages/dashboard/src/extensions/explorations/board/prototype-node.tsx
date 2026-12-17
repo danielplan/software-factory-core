@@ -130,7 +130,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           const data =
             one.kind === "data"
               ? one.situation
-              : dataBroughtBy(entries, one, current);
+              : dataBroughtBy(page.situations, states, one, current);
           if (data) void act("situation", { key: thing.key, situation: data });
         }}
       />

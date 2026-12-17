@@ -126,13 +126,15 @@ const rowWith = (data: string | undefined, states: string[]) =>
   });
 
 test("a moment picked while other data shows brings its own data back", () => {
-  const entries = rowWith("busy-week", ["busy-week", "empty"]);
+  const states = ["busy-week", "empty"];
+  const entries = rowWith("busy-week", states);
   const [orders, home] = entries;
   assert.ok(orders && home);
-  assert.equal(dataBroughtBy(entries, orders, "everyday"), "busy-week");
+  const world = situations("world");
+  assert.equal(dataBroughtBy(world, states, orders, "everyday"), "busy-week");
   // Already in it, or a moment made with no data in mind: nothing changes.
-  assert.equal(dataBroughtBy(entries, orders, "busy-week"), null);
-  assert.equal(dataBroughtBy(entries, home, "everyday"), null);
+  assert.equal(dataBroughtBy(world, states, orders, "busy-week"), null);
+  assert.equal(dataBroughtBy(world, states, home, "everyday"), null);
 });
 
 test("no data is brought when the feature offers no data sets, or the data is unknown", () => {
@@ -143,6 +145,19 @@ test("no data is brought when the feature offers no data sets, or the data is un
     const entries = rowWith(data, [...states]);
     const [moment] = entries;
     assert.ok(moment);
-    assert.equal(dataBroughtBy(entries, moment, "everyday"), null);
+    assert.equal(
+      dataBroughtBy(situations("world"), [...states], moment, "everyday"),
+      null,
+    );
   }
+});
+
+test("a data set a moment opens with is not offered a second time", () => {
+  const entries = rowWith("busy-week", ["busy-week", "empty"]);
+  // "A busy week" is the "Orders page" moment already; "An ordinary day" (the
+  // page's own start) and "Empty" have no moment, so they stay.
+  assert.deepEqual(
+    entries.map(({ key }) => key),
+    ["moment:0", "moment:1", "data:everyday", "data:empty"],
+  );
 });

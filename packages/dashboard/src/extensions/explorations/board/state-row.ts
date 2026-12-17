@@ -84,15 +84,18 @@ export function stateEntries(
         state,
       })),
     ];
-  const data = dataOffered(situations, states).map(
-    ({ key, name, about }): Entry => ({
+  // A data set a moment already opens with is that moment: one entry, not two
+  // that show the same page.
+  const carried = new Set(moments.flatMap(({ data }) => (data ? [data] : [])));
+  const data = dataOffered(situations, states)
+    .filter(({ key }) => !carried.has(key))
+    .map(({ key, name, about }): Entry => ({
       kind: "data",
       key: `data:${key}`,
       name,
       about,
       situation: key,
-    }),
-  );
+    }));
   if (asked.length > 0) return [...asked, ...data];
   // One data set alone is no choice: it is how the data already is.
   return data.length > 1 ? data : [];
@@ -139,14 +142,15 @@ export function openedAt(
 // prototype shows another. A moment opens the same way twice, whatever was
 // picked between.
 export function dataBroughtBy(
-  entries: readonly Entry[],
+  situations: Situations,
+  states: readonly string[],
   entry: Entry,
   current: string | null,
 ): string | null {
   if (entry.kind !== "moment" || !entry.data || entry.data === current)
     return null;
   const { data } = entry;
-  return entries.some((one) => one.kind === "data" && one.situation === data)
+  return dataOffered(situations, states).some(({ key }) => key === data)
     ? data
     : null;
 }

@@ -43,7 +43,9 @@ changes it.
   set's pick does (`dataBroughtBy` in `state-row.ts`), only when the feature
   offers that data set; the factory's check does the same before it opens each
   state and again before it opens the first once more (`moment-data.ts`,
-  `state-check.ts`).
+  `state-check.ts`). A data set a moment already opens with is not offered a
+  second time in the row: two entries that show the same page are one
+  (`stateEntries`).
 - **The factory opens every state** before a prototype is called ready
   (`state-check.ts`): each address in a fresh browser, one picture of each, and
   the first again after the others. Doodle reads the pictures with the `prototype`
