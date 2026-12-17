@@ -668,3 +668,12 @@ are `issue-671-r4-*.png` in `factory/runs/`.
 
 Not proven here (a build copy has no running prototype): the row in the page
 after the change; the feature check looks at it.
+
+Knowledge base (record learnings, last round): the lessons page
+`prototype-states.md` says that a moment carries its data and every way to open
+one goes through it, and that the factory, not the guide, holds the rule that
+every state is opened before "ready" (and how to try it with a real Doodle).
+
+Later (a suggestion for the factory core): a rule an AI helper must keep is held
+by a check in code that sends it back with what it found; the guide alone was
+not enough in the card's second try.

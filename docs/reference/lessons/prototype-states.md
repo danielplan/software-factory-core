@@ -63,6 +63,17 @@
   with its own. Keep: anything that opens a moment (the frame, the check, a
   new way in) goes through `dataBroughtBy` / `moment-data.ts`, so the same
   moment is the same moment after any pick in between.
+- **The guide alone did not make Doodle list the states.** On 16 Dec the guide
+  named X-21's six moments and Doodle still set two, and called the prototype
+  ready after opening one state. What held it: the factory opens every state
+  itself and sends Doodle back with what it found (`states-held.ts`), so a rule
+  Doodle must keep is checked in code, not only written in a guide. A turn
+  that makes a prototype now takes 6 to 8 minutes, the check inside it, and
+  the frame shows "Doodle is changing it" until a reload. To try it in a copy,
+  use a product that declares `realAi`: start two explorations (one idea with
+  several screens, one that is not an example in the guide), wait for the
+  turn to end, then click each entry
+  ([card 671](../../../factory/runs/issue-671-prototype-states-are-moments.md)).
 - **Trying the page on a made-up project from a copy.** Start the factory
   with `--headless` only: without it the hub lists the owner's projects. The
   dev page (`vite --port <copy's port>`, `KOBBLE_API_PORT` the server's)
