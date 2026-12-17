@@ -38,6 +38,7 @@ function shop(options: { gallery?: boolean; components?: boolean } = {}) {
             "// One order in a list: its number, its date and its total.\nexport {};",
           "web/src/components/button.tsx": "export {};",
           "web/src/components/button.test.tsx": "// A test.",
+          "web/src/components/gallery-card.tsx": "// A photo with its name.",
         }
       : {}),
     ...(gallery ? { [GALLERY]: "// Button, in every state." } : {}),
@@ -64,6 +65,13 @@ test("tests, stories, screens and installed packages are not parts", () => {
   const { project, root } = shop();
   const parts = componentWords(root, project).split("Its gallery")[0] ?? "";
   assert.doesNotMatch(parts, /button\.test|\.stories\.|orders\/page|skip/);
+});
+
+test("a part whose name only starts like a gallery's is still a part", () => {
+  const { project, root } = shop({ gallery: false });
+  const words = componentWords(root, project);
+  assert.match(words, /- web\/src\/components\/gallery-card\.tsx: A photo/);
+  assert.match(words, /It keeps no gallery/);
 });
 
 test("a gallery the product keeps is named", () => {

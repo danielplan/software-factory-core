@@ -31,6 +31,10 @@ Card: https://github.com/danielplan/software-factory-core/issues/699
 3. The guide says it (`exploration-guide.test.ts`), stays under 1,500 words and no longer than its last commit (1,274 words).
 4. Live check with a real product and real AI (Coval): not done here (see Not proven).
 
+## Refactor
+
+Reviewed the diff against its callers (`doodleSeesProduct` is read by Doodle's turn only; `codeMap` unchanged after the helpers moved to `code-files.ts`). One defect fixed: the gallery pattern matched any name starting with `gallery`, `showcase` …, so `components/gallery-card.tsx` was dropped from the parts and named as a gallery; it now matches only a whole folder or file name (test added). The copy rule's wording made plainer. Nothing else worth changing.
+
 ## Not proven
 
 - The card's check (an exploration on a screen question and one on a flow question in a product with components, timing, screenshots next to the real page) needs the real AI and a product like Coval; this copy has neither. What the guide and the list make Doodle do was not seen.

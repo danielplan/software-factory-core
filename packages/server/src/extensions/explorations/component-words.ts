@@ -18,7 +18,8 @@ const MOST_GALLERY = 10;
 // A part lives in a folder named for parts, not in a screen's folder.
 const PART_FOLDER = /(^|\/)(components?|ui|parts|widgets|shared)\//;
 // A gallery: stories, or a page kept to show the parts.
-const GALLERY = /\.stories\.|(^|\/)(gallery|storybook|styleguide|showcase)\b/i;
+const GALLERY =
+  /\.stories\.|(^|\/)(gallery|storybook|styleguide|showcase)(\/|\.|$)/i;
 
 export function componentWords(root: string, project: string): string {
   const files = findProducts(root)
@@ -53,7 +54,7 @@ export function componentWords(root: string, project: string): string {
           ...gallery.slice(0, MOST_GALLERY).map((path) => `- ${path}`),
         ]
       : [
-          "It keeps no gallery: copy the real markup and styles of each part you use from its code into the drawing, with its real class names' rules.",
+          "It keeps no gallery: copy the real markup and styles of each part you use from its code into the drawing, with the rules of its real class names.",
         ]),
   ].join("\n");
 }
