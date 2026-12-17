@@ -10,6 +10,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  addressOf,
   type Available,
   FACTORY_FOLDER,
   loadFactory,
@@ -20,8 +21,11 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
 
-// A product the factory started for the step, and where it answers.
-export type Started = { id: string; address: string };
+// A product the factory started for the step, and where it answers. `screen`:
+// people open it in a browser; the others came up because a screen needs
+// them (a server behind a page), and the step is told about them too: their
+// stand-ins and real AI are the feature's, though nobody opens them (#686).
+export type Started = { id: string; address: string; screen: boolean };
 
 // The copy's products did not start: what the launcher said, and the last
 // lines each one wrote while starting. The step is not run (an agent shown
@@ -93,6 +97,21 @@ export function realAiOf(
             how: product.realAi.how,
           },
         ]
+      : [],
+  );
+}
+
+// The products that say how the situation of a card's Try it is made
+// (`tryIt`), with the words the check's `Set up` line may use.
+export function tryItOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.tryIt
+      ? [{ id: product.id, name: product.name, about: product.tryIt.about }]
       : [],
   );
 }
@@ -208,9 +227,31 @@ export async function withScreens<T>(
   onActivity: (line: string) => void,
   work: (started: Started[]) => Promise<T>,
 ): Promise<T> {
+  const open = await openScreens(root, parts, onActivity);
+  try {
+    return await work(open.started);
+  } finally {
+    await open.stop();
+  }
+}
+
+// The parts' screens started and left running, with what runs and how to
+// stop it: the one start of the copy's products, for the feature check
+// (withScreens) and for a card's "Try it", which keeps them running until
+// the owner decides. When they do not start, nothing is left running.
+export async function openScreens(
+  root: string,
+  parts: Part[],
+  onActivity: (line: string) => void,
+): Promise<{ started: Started[]; stop: () => Promise<void> }> {
   const screens = parts.filter(isScreen);
-  if (screens.length === 0) return await work([]);
+  if (screens.length === 0)
+    return { started: [], stop: () => Promise.resolve() };
   const launcher = new Launcher({ root, parts });
+  const stop = async () => {
+    await launcher.stopAll();
+    launcher.close();
+  };
   try {
     onActivity("Starting the copy's products to try them");
     for (const screen of screens) await launcher.start(screen.id);
@@ -223,15 +264,38 @@ export async function withScreens<T>(
     const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0)
       throw new ScreensDidNotStart(whyNot(state, failing));
-    const started = screens.map((screen): Started => ({
+    return { started: runningOf(root, parts, state, links), stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}
+
+// What runs now: the screens at their link, and what came up for them (their
+// backends) at their address, the screens first.
+export function runningOf(
+  root: string,
+  parts: Part[],
+  state: PartView[],
+  links: Map<string, string>,
+): Started[] {
+  const up = new Set(
+    state.filter((part) => part.light === "running").map((part) => part.id),
+  );
+  const behind = parts.filter(
+    (part) => movable(part) && !isScreen(part) && up.has(part.id),
+  );
+  return [
+    ...parts.filter(isScreen).map((screen): Started => ({
       id: screen.id,
       address: links.get(screen.id) ?? "",
-    }));
-    return await work(started);
-  } finally {
-    await launcher.stopAll();
-    launcher.close();
-  }
+      screen: true,
+    })),
+    ...behind.flatMap((part): Started[] => {
+      const address = addressOf(part, parts, root);
+      return address ? [{ id: part.id, address, screen: false }] : [];
+    }),
+  ];
 }
 
 // Why the products did not start, as the card says it: the launcher's own

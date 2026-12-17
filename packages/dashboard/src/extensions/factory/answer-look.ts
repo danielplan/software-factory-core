@@ -12,14 +12,15 @@ import type { Tint } from "./sign-look.ts";
 export type Answer = NonNullable<CardPanel["answer"]>;
 export type AnswerKind = Answer["kind"];
 
-// The main button of each answer: Merge, "I tried it, it works", Check
-// again, or Send back to the builder.
-export type Main = "merge" | "tried" | "check-again" | "send-back";
+// The main button of each answer: Merge, Try it, "I tried it, it works",
+// Check again, or Send back to the builder. Try it is the main one of Try
+// this first when the project has a page to run (else "I tried it").
+export type Main = "merge" | "try" | "tried" | "check-again" | "send-back";
 
 export const LOOKS: Record<AnswerKind, { tint: Tint; main: Main }> = {
   ready: { tint: "green", main: "merge" },
   safe: { tint: "green", main: "merge" },
-  "try-first": { tint: "amber", main: "tried" },
+  "try-first": { tint: "amber", main: "try" },
   "check-again": { tint: "amber", main: "check-again" },
   broken: { tint: "red", main: "send-back" },
 };

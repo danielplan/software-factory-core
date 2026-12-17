@@ -26,6 +26,7 @@ import sketchEn from "./locales/en/sketch.json" with { type: "json" };
 import supportEn from "./locales/en/support.json" with { type: "json" };
 import systemEn from "./locales/en/system.json" with { type: "json" };
 import testingEn from "./locales/en/testing.json" with { type: "json" };
+import tryItEn from "./locales/en/tryIt.json" with { type: "json" };
 import updatesEn from "./locales/en/updates.json" with { type: "json" };
 import voiceEn from "./locales/en/voice.json" with { type: "json" };
 import whatsNewEn from "./locales/en/whatsNew.json" with { type: "json" };
@@ -53,6 +54,7 @@ import sketchIt from "./locales/it/sketch.json" with { type: "json" };
 import supportIt from "./locales/it/support.json" with { type: "json" };
 import systemIt from "./locales/it/system.json" with { type: "json" };
 import testingIt from "./locales/it/testing.json" with { type: "json" };
+import tryItIt from "./locales/it/tryIt.json" with { type: "json" };
 import updatesIt from "./locales/it/updates.json" with { type: "json" };
 import voiceIt from "./locales/it/voice.json" with { type: "json" };
 import whatsNewIt from "./locales/it/whatsNew.json" with { type: "json" };
@@ -80,6 +82,7 @@ import sketchDe from "./locales/de/sketch.json" with { type: "json" };
 import supportDe from "./locales/de/support.json" with { type: "json" };
 import systemDe from "./locales/de/system.json" with { type: "json" };
 import testingDe from "./locales/de/testing.json" with { type: "json" };
+import tryItDe from "./locales/de/tryIt.json" with { type: "json" };
 import updatesDe from "./locales/de/updates.json" with { type: "json" };
 import voiceDe from "./locales/de/voice.json" with { type: "json" };
 import whatsNewDe from "./locales/de/whatsNew.json" with { type: "json" };
@@ -109,6 +112,7 @@ const en = {
   support: supportEn,
   system: systemEn,
   testing: testingEn,
+  tryIt: tryItEn,
   updates: updatesEn,
   voice: voiceEn,
   whatsNew: whatsNewEn,
@@ -138,6 +142,7 @@ const it = {
   support: supportIt,
   system: systemIt,
   testing: testingIt,
+  tryIt: tryItIt,
   updates: updatesIt,
   voice: voiceIt,
   whatsNew: whatsNewIt,
@@ -167,6 +172,7 @@ const de = {
   support: supportDe,
   system: systemDe,
   testing: testingDe,
+  tryIt: tryItDe,
   updates: updatesDe,
   voice: voiceDe,
   whatsNew: whatsNewDe,

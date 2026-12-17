@@ -30,6 +30,8 @@ import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { NotSeenList } from "./not-seen";
 import { ProofList } from "./proof-list";
 import { ReviewAnswer } from "./review-answer";
+import { TryItSection } from "./try-it";
+import { useTryIt } from "./use-try-it";
 import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
@@ -61,6 +63,8 @@ export function CardTab({
   onSent: () => void;
 }>) {
   const t = useTranslation().t;
+  // Only a card in Review is tried.
+  const tryIt = useTryIt(panel.number, place === "review");
   const open = openAsk(panel.said);
   const status = statusOf(
     {
@@ -96,7 +100,8 @@ export function CardTab({
           )}
         </section>
       )}
-      <ReviewAnswer panel={panel} onSent={onSent} />
+      <ReviewAnswer panel={panel} onSent={onSent} tryIt={tryIt} />
+      <TryItSection panel={panel} tryIt={tryIt} onSent={onSent} />
       <NotSeenList panel={panel} />
       <ProofList panel={panel} />
       <PullRequest panel={panel} onMerged={onSent} />

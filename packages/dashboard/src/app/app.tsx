@@ -11,6 +11,7 @@ import { setBrand } from "@/lib/brand";
 
 import { ProjectGate } from "./project-gate";
 import { StaleNotice } from "./stale-notice";
+import { TryingNotice } from "./trying-notice";
 
 // The whole page: the dashboard (it asks for the company first when there
 // is none), a line at the top while the factory's window is closed, and a
@@ -43,6 +44,7 @@ function FactoryApp() {
         </div>
       )}
       <StaleNotice />
+      <TryingNotice />
       {!connected && (
         <div
           role="alert"
