@@ -87,7 +87,7 @@ export const modelSettings: SettingGroup = {
 };
 
 // The model for talking; none means the account's default.
-function talkingModel(root: string): string | undefined {
+export function talkingModel(root: string): string | undefined {
   return readGroup(modelSettings, root)[MODEL_KEY]?.trim() || undefined;
 }
 

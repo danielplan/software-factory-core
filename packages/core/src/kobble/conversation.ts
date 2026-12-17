@@ -158,12 +158,14 @@ export const expertReplySchema = z.object({
 
 // The Expert's one question about the team's own business, asked before
 // Doodle draws (or before hand-off): the message's words are the question,
-// this is what it rests on. It is answered by the team's next words in the
-// chat, so nothing here says whether it is answered.
+// this is what it rests on. The team answers it with their next words in
+// the chat (or "skip"), which is when it counts as answered.
 export const EXPERT_QUESTION_WHEN = ["drawing", "hand-off"] as const;
 export const expertQuestionSchema = z.object({
   when: z.enum(EXPERT_QUESTION_WHEN),
   takes: z.string().min(1),
+  // The team has spoken since: Doodle may draw.
+  answered: z.boolean().optional(),
 });
 
 // A quick question of Doodle's under its message, answered in the chat

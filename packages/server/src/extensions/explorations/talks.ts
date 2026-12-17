@@ -32,7 +32,12 @@ import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 import { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
-import { boardActed, drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
+import {
+  boardActed,
+  drawnLikeTheProduct,
+  onTheBoard,
+  startsDrawing,
+} from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
@@ -105,6 +110,7 @@ export class ExplorationTalks {
       ...this.options,
       talk: (id) => this.talk(id),
       news: this.expert.news,
+      thinking: (id, work) => this.expert.whileThinking(id, work),
       does: (id, point) => {
         void this.does.start(id, point).catch(() => undefined);
       },
@@ -177,6 +183,8 @@ export class ExplorationTalks {
       this.expert.ask(id, text);
       return;
     }
+    // Words to the team: the Expert's open question is answered.
+    this.expert.asks.teamSaid(id);
     const said = this.talk(id).heard(text, more, pictures);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
@@ -204,7 +212,8 @@ export class ExplorationTalks {
     return {
       token: talk.token,
       world: { worlds: this.options.worlds, id },
-      act: (act) => {
+      act: async (act) => {
+        if (startsDrawing(act)) await this.expert.asks.gate(id, "drawing");
         before();
         const look = lookTokens(this.options.root ?? "", this.options.project);
         return this.act(id, drawnLikeTheProduct(act, look), "kobold").said;
@@ -219,7 +228,10 @@ export class ExplorationTalks {
       handOff: handingOff(
         { store: () => this.options.store(), id },
         (act) => this.act(id, act, "kobold"),
-        ({ split }) => this.makers().handOff(id, split),
+        async ({ split }) => {
+          await this.expert.asks.gate(id, "hand-off");
+          return this.makers().handOff(id, split);
+        },
       ),
       rename: (words) => {
         renameExploration(this.options.store(), id, words);

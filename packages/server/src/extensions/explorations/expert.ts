@@ -25,6 +25,7 @@ import type {
 
 import type { Talk } from "../../coach/talk.ts";
 import { ChatNews } from "./chat-news.ts";
+import { ExpertAsks } from "./expert-asks.ts";
 import { expertSettingsOf } from "./expert-files.ts";
 import { withOptionNotes } from "./expert-options.ts";
 import {
@@ -54,8 +55,12 @@ export class ExpertInChat {
   private readonly on: ExpertOn;
   // What Doodle has not heard yet.
   readonly news = new ChatNews();
+  // Its step of asking, before Doodle draws (expert-asks.ts).
+  readonly asks: ExpertAsks;
   // The explorations where it is looking now.
   private readonly looking = new Set<string>();
+  // Its other work in each exploration (asking, explaining a point).
+  private readonly busy = new Map<string, number>();
   // The moments it looked at, so each is looked at once.
   private readonly seen = new Set<string>();
   // Prototypes whose next change is a bigger one (a new screen, layout or
@@ -72,11 +77,28 @@ export class ExpertInChat {
 
   constructor(on: ExpertOn) {
     this.on = on;
+    this.asks = new ExpertAsks({
+      ...on,
+      news: this.news,
+      thinking: (id, work) => this.whileThinking(id, work),
+    });
   }
 
   // Whether it is looking: the chat shows "Expert is thinking…".
   thinking(id: string): boolean {
-    return this.looking.has(id);
+    return this.looking.has(id) || (this.busy.get(id) ?? 0) > 0;
+  }
+
+  // Work of its own that shows it thinking until it is over.
+  async whileThinking<T>(id: string, work: () => Promise<T>): Promise<T> {
+    this.busy.set(id, (this.busy.get(id) ?? 0) + 1);
+    this.on.onChange();
+    try {
+      return await work();
+    } finally {
+      this.busy.set(id, (this.busy.get(id) ?? 1) - 1);
+      this.on.onChange();
+    }
   }
 
   // The next change Doodle builds in the prototype is a bigger one.

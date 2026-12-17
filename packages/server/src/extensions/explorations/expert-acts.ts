@@ -2,8 +2,10 @@
 // chat: Do it has the Expert make the change itself on the board (and ask
 // Doodle for a prototype), its steps ticking off on the point; Leave it
 // marks it decided, with an optional reason that may become a house rule;
-// Why? has the Expert answer in the chat, a reply quoting the point. A
-// point with no change is a remark: it has no Do it. From the label on
+// Why? has the Expert explain it in the chat, a reply quoting the point
+// (expert-explains.ts). A
+// point with no change is a remark: it has no Do it, and Why? explains
+// the worry the same way. From the label on
 // each thing it changed, Keep marks the change kept, and Undo puts the
 // thing back. Each decision is logged (decisions.json).
 
@@ -18,6 +20,7 @@ import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
+import { explain } from "./expert-explains.ts";
 import { decisionsOf, logDecision } from "./expert-files.ts";
 import { decidedNote, keptNote } from "./expert-words.ts";
 import { keptOn, undoable, undoneOn, stateAfter } from "./expert-work.ts";
@@ -30,6 +33,8 @@ export type PointActs = {
   talk: (id: string) => Talk;
   onChange: () => void;
   news: ChatNews;
+  // The chat shows "Expert is thinking…" while the work runs.
+  thinking: <T>(id: string, work: () => Promise<T>) => Promise<T>;
   // The Expert does the point (expert-does.ts): its turn runs on.
   does: (id: string, point: string) => void;
 };
@@ -66,14 +71,21 @@ export function keepPoint(
     });
 }
 
-// Why?: the Expert's reasoning, as a reply quoting its point.
+// Why?: the Expert explains its point in a short turn of its own (why it
+// matters here, a small example, the principle), as a reply quoting the
+// point; when that turn fails, its `why` line is the reply.
 export function whyPoint(on: PointActs, id: string, point: string): void {
   const { text, point: found } = pointIn(on.talk(id), point);
-  on.talk(id).post({
-    from: "expert",
-    text: found.why,
-    reply: { point: found.id, quote: text },
-  });
+  void on
+    .thinking(id, () => explain(on, id, text, found))
+    .catch(() => null)
+    .then((explained) => {
+      on.talk(id).post({
+        from: "expert",
+        text: explained ?? found.why,
+        reply: { point: found.id, quote: text },
+      });
+    });
 }
 
 // The label's Keep or Undo on one thing the Expert changed for a point.

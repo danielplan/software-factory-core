@@ -152,7 +152,11 @@ export {
   formatDuration,
   TOOL_FAILED,
 } from "./agents/activity.ts";
-export { makerEffort, makerModel } from "./agents/model-setting.ts";
+export {
+  makerEffort,
+  makerModel,
+  talkingModel,
+} from "./agents/model-setting.ts";
 export { withChosenModel } from "./agents/model-setting.ts";
 export {
   askOverMinutes,

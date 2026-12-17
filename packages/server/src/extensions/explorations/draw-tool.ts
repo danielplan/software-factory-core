@@ -15,7 +15,7 @@ import { FROM, fromOf } from "./from-input.ts";
 import type { PageAsked } from "./page-tool.ts";
 
 export type DrawOn = {
-  act: (act: Act) => string;
+  act: (act: Act) => string | Promise<string>;
   // A web page photographed; none for the Expert.
   addPage?: (asked: PageAsked) => string;
 };

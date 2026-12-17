@@ -94,7 +94,10 @@ function refuseUnlessOne(args: Arranged): void {
 
 export function addArrangeTool(
   server: McpServer,
-  on: { act: (act: Act) => string; point?: (id: string) => string },
+  on: {
+    act: (act: Act) => string | Promise<string>;
+    point?: (id: string) => string;
+  },
 ): void {
   server.registerTool(
     "arrange",
