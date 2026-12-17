@@ -46,6 +46,12 @@ All five steps built and committed. Not looked at in a browser: this session can
 - Fixed on the way: the server test used `env.stop()` (it is `env.close()`), which left the server open and hung the test.
 - `packages/server/test/explorations.test.ts` "people agree, choose, add pictures…" fails on X-7 vs X-6 (id of a new exploration); it does not touch this card's code.
 
+## Refactor
+
+Reviewed the whole diff against its callers: `Choices` (and Sprocket's chips, the fix dialog), `AskWidget`/`ReadyAsk`, `withoutQuestion`, the dock's `useChatFirst`, `useJoined`, the in-window route and the three page callers of `joinExploration`. All changed files stay under the size limits. No library covers a part of it (the event is a plain window event, as `ask-support.ts`). No change made: nothing found that the card's behaviour needs or that is worth the churn.
+
+Later (optional): `join-exploration.ts` and `ask-support.ts` share the same few lines of window-event plumbing; share them when a third such event comes. `setSent` is passed out of `useAnswer` for the own-words path in `AnswersAsk`; it could move into the hook.
+
 ## Result
 
 Built: see the commits on the branch.
