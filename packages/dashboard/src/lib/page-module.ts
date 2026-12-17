@@ -35,6 +35,10 @@ export type DockProps = Readonly<{
   id: string;
   size: DockSize;
   onSize: (size: DockSize) => void;
+  // A page started it (New exploration, Explore on a signal): it opens as a
+  // chat and goes to its canvas when something is first drawn, not as a
+  // hand-over from Sprocket, which stays in the window.
+  chatFirst?: boolean;
   // The work leaves the window (handed off, dropped, or opened on its own
   // page): the window is Sprocket's again.
   onDone: () => void;

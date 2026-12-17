@@ -59,3 +59,10 @@
   then slipped into a commit. Keep: a stand-in acts only on the call it stands
   in for, and the test run is followed by `git status`
   ([card 535](../../../runs/issue-535-one-page-per-stage.md)).
+- **A wrong helper name in the `finally` hangs the test run.** `inEnvironment`
+  gives `close()`; a test that called `env.stop()` threw inside `finally`, the
+  real server stayed open, and the run waited out the shell's ten minutes with
+  no message. Keep: copy the shape of `environment-drawing.test.ts` (`read<T>`,
+  `press`, `close`), and run a new environment test alone with a `timeout` of
+  a few minutes, so a hang shows early
+  ([card 690](../../../factory/runs/issue-690-chat-first.md)).

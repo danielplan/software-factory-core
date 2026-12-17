@@ -42,19 +42,29 @@ export function endsWithStep(text: string): boolean {
 // A turn that said nothing but steps keeps the question's words as its message
 // (the server never leaves a message empty), and a turn may also end by
 // repeating its question: the box under the message asks the same, so the page
-// does not draw that last paragraph a second time. The steps and all other
+// does not draw that last paragraph a second time, also when it says it a
+// little differently (case, punctuation, bold). The steps and all other
 // words stay. Only the page changes, not what is kept.
 export function withoutQuestion(text: string, question: string): string {
-  const asked = question.trim();
+  const asked = looseWords(question);
   const parts = text.split(STEP);
   // The last words (every third part), when no step the page shows follows.
   let at = parts.length - 1;
   while (at > 0 && !parts[at]?.trim() && HIDDEN.has(parts[at - 2] ?? ""))
     at -= 3;
   const paragraphs = (parts[at] ?? "").trimEnd().split(/\n[^\S\n]*\n/);
-  if (!asked || paragraphs.pop()?.trim() !== asked) return text;
+  if (!asked || looseWords(paragraphs.pop() ?? "") !== asked) return text;
   parts[at] = paragraphs.join("\n\n");
   return rejoin(parts);
+}
+
+// Only the words of a line, to tell whether two lines ask the same: no case,
+// no marks around or between them (bold, quotes, ?, !), one space between.
+function looseWords(line: string): string {
+  return line
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 }
 
 // What `split(STEP)` cut apart, put together again.

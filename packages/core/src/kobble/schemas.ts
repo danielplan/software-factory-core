@@ -115,6 +115,9 @@ export const kobbleSignalSchema = z.strictObject({
   // Sieve's one line of what was meant, for a signal from an interview: a
   // card made of it carries this, never the person's name or words.
   summary: text.max(200).optional(),
+  // Found by Sieve while it tried another bug out, and added by the team:
+  // Sieve does not try this one out by itself.
+  foundBy: z.literal("sieve").optional(),
 });
 
 // later: agreed and its spec written, but the builder would need longer

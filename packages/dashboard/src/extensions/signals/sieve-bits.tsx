@@ -46,7 +46,7 @@ export function BacklogFrom({
   );
 }
 
-const ICONS: Record<string, ReactNode> = {
+const ICONS = {
   handoff: (
     <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />
   ),
@@ -54,6 +54,9 @@ const ICONS: Record<string, ReactNode> = {
     <path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" />
   ),
   dismiss: <path d="M18 6 6 18M6 6l12 12" />,
+  tryIt: <path d="M7 4.5v15l12-7.5z" />,
+  tryAgain: <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   more: (
     <>
       <circle cx="5" cy="12" r="1" />
@@ -61,11 +64,9 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="19" cy="12" r="1" />
     </>
   ),
-};
+} satisfies Record<string, ReactNode>;
 
-export function Icon({
-  name,
-}: Readonly<{ name: "handoff" | "explore" | "dismiss" | "more" }>) {
+export function Icon({ name }: Readonly<{ name: keyof typeof ICONS }>) {
   return (
     <svg
       viewBox="0 0 24 24"

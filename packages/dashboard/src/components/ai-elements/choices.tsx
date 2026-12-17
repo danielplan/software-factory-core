@@ -6,13 +6,14 @@
 // is not writing; the numbers show on hover. The same parts serve every
 // chat: Doodle's questions, Sprocket's replies.
 
-import { PenLine } from "lucide-react";
+import { Loader2, PenLine } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
 import { QUIET_BUTTON, SEND_BUTTON } from "./chat-buttons";
+import { type ChoiceRow, choiceRows } from "./choices-sending";
 
 export type Choice = { label: string; line?: string; icon?: ReactNode };
 
@@ -21,7 +22,8 @@ export function Choices({
   several = false,
   keys = false,
   lit = null,
-  disabled = false,
+  sent = null,
+  disabled: stopped = false,
   onAnswer,
   onOwnWords,
   className,
@@ -32,6 +34,9 @@ export function Choices({
   // In a voice call: the answers heard so far, lit while the person
   // speaks; the numbers then always show, to be said.
   lit?: number[] | null;
+  // What was tapped and is on its way: those answers load, the others
+  // wait, until the question folds (choices-sending.ts).
+  sent?: string[] | null;
   disabled?: boolean;
   onAnswer: (picked: string[]) => void;
   // Their own words, written in the last row; no row without it.
@@ -39,6 +44,11 @@ export function Choices({
   className?: string;
 }>) {
   const [ticked, setTicked] = useState<string[]>([]);
+  const disabled = stopped || sent !== null;
+  const rows = choiceRows(
+    choices.map((choice) => choice.label),
+    sent,
+  );
   const pick = (label: string) => {
     if (!several) {
       onAnswer([label]);
@@ -67,6 +77,7 @@ export function Choices({
           lit={lit === null ? null : lit.includes(at)}
           ticked={several ? ticked.includes(choice.label) : null}
           disabled={disabled}
+          state={rows[at] ?? "idle"}
           onPick={() => {
             pick(choice.label);
           }}
@@ -100,6 +111,7 @@ function ChoiceRow({
   lit,
   ticked,
   disabled,
+  state,
   onPick,
 }: Readonly<{
   choice: Choice;
@@ -108,6 +120,7 @@ function ChoiceRow({
   lit: boolean | null;
   ticked: boolean | null;
   disabled: boolean;
+  state: ChoiceRow;
   onPick: () => void;
 }>) {
   return (
@@ -115,10 +128,12 @@ function ChoiceRow({
       type="button"
       disabled={disabled}
       aria-pressed={ticked ?? undefined}
+      aria-busy={state === "sending" || undefined}
       onClick={onPick}
       className={cn(
         ROW,
         "group/row hover:bg-[#8b8ff014] disabled:opacity-60",
+        state === "sending" && "bg-[#8b8ff014] disabled:opacity-100",
         ticked && "bg-[#8b8ff014]",
         lit && "bg-[#8b8ff026]",
       )}
@@ -145,18 +160,35 @@ function ChoiceRow({
           </span>
         )}
       </span>
-      {number !== null && (
-        <kbd
-          className={cn(
-            "grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-[#e5e7eb] font-sans text-[11px] text-[#9ca3af] opacity-0 transition-opacity group-hover/choices:opacity-100",
-            lit !== null && "opacity-100",
-            lit && "border-[#c7cbfb] text-[#5b5fd6]",
-          )}
-        >
-          {number}
-        </kbd>
-      )}
+      <RowEnd state={state} number={number} lit={lit} />
     </button>
+  );
+}
+
+// The row's end: the spinner while its answer is sent, else its number.
+function RowEnd({
+  state,
+  number,
+  lit,
+}: Readonly<{ state: ChoiceRow; number: number | null; lit: boolean | null }>) {
+  if (state === "sending")
+    return (
+      <Loader2
+        aria-hidden
+        className="size-4 flex-none animate-spin text-[#5b5fd6]"
+      />
+    );
+  if (number === null) return null;
+  return (
+    <kbd
+      className={cn(
+        "grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-[#e5e7eb] font-sans text-[11px] text-[#9ca3af] opacity-0 transition-opacity group-hover/choices:opacity-100",
+        lit !== null && "opacity-100",
+        lit && "border-[#c7cbfb] text-[#5b5fd6]",
+      )}
+    >
+      {number}
+    </kbd>
   );
 }
 

@@ -31,6 +31,8 @@ const LOCK = "package-lock.json";
 // What the factory keeps inside the packages: only true for the folder it
 // was made in.
 const PREPARED = ".factory-prepared";
+// What packages are cloned under before they take their place.
+const CLONING = ".cloning";
 
 export type DonorTools = {
   clone?: (from: string, to: string) => Promise<void>;
@@ -159,7 +161,14 @@ export function packagesOf(home: string, all = false, depth = 0): string[] {
   const found: string[] = [];
   if (!existsSync(home)) return found;
   for (const entry of readdirSync(home, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === ".git") continue;
+    // Never the packages being cloned in: their own nested node_modules
+    // (ajv-formats' ajv) would be taken for the copy's old ones and removed.
+    if (
+      !entry.isDirectory() ||
+      entry.name === ".git" ||
+      entry.name.endsWith(CLONING)
+    )
+      continue;
     const path = join(home, entry.name);
     if (entry.name === PACKAGES) found.push(path);
     else if (depth < 3 && (all || !existsSync(join(path, LOCK))))
@@ -186,7 +195,7 @@ async function cloneInto(
   try {
     for (const from of packagesOf(donor)) {
       const to = join(home, relative(donor, from));
-      const passing = `${to}.cloning`;
+      const passing = `${to}${CLONING}`;
       rmSync(passing, { recursive: true, force: true });
       made.push({ passing, to });
       await clone(from, passing);
