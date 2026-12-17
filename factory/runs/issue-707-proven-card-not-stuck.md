@@ -42,3 +42,31 @@ Checks:
   check. No state to keep, and it reads the same from the run file alone.
 - **"Not checked"** is its own list, not more "not seen" items: the board's
   "1 of 11 not seen" counts promises, and these are none.
+- **Also fixed, needed for the checks to pass:** since #686 a promise with no
+  "Should see" line was read with `see: ""` from the run file and without it
+  from the card's note; two tests in `not-proven.test.ts` failed on main.
+
+## Built
+
+Plan points 1 to 4, in `builder/not-proven.ts`, `hand-over.ts`, `not-seen.ts`,
+`protocol.ts`, the card panel and the check guide `doubts.md`. The demo board
+has a card with a "Not checked" list (#907).
+
+## Checked
+
+- `proven-not-stuck.test.ts` and `proof-hand-over.test.ts`; `not-proven.test.ts`
+  had a test for the old rule (a "Not checked" list stops), now turned round.
+- The real run file of `factory/issue-692`: the old code stops it with the
+  builder's two notes, the new one lets it pass with 9 of 9 proven.
+- The other project's run file is not in this repository: its test is written
+  from the card's description of it.
+- The panel in the demo, desktop and 390 px, no console errors:
+
+![The list under Ready to merge](issue-707-not-checked.png)
+![The same on a phone](issue-707-not-checked-phone.png)
+
+## Noticed
+
+- A run file with two `### Proof` sections (a second round that appends one) is
+  read from the first, so an earlier round's "Not proven" can still stop a card
+  proven later (`proofFor`; the run file of #641 has this shape).

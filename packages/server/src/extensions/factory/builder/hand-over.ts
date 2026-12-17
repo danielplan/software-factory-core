@@ -158,34 +158,42 @@ function reviewReadyNote(
     ...(proof ? [proofMark(proof)] : []),
     ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
-  const parts: string[] = [];
-  const proven = limited === null && notProven.length === 0;
-  if (proven && notChecked.length === 0) {
-    parts.push(
-      `Built, and every check passes: ${url} is ready for your review.`,
-    );
-  } else {
-    const why = [
-      ...(limited === null
-        ? []
-        : ["the feature check could only look at part of it"]),
-      ...(notProven.length === 0 ? [] : ["not everything was proven"]),
-      ...(notChecked.length === 0 ? [] : ["not everything was checked"]),
-    ].join(" and ");
-    const ask = proven
-      ? "look at what was not checked, and say on the card what is broken, or merge it"
-      : "try what was not proven, and say on the card what is broken, or merge it anyway";
-    parts.push(
-      `Built, and every check passes, but ${why}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`,
-    );
-  }
-  if (notProven.length > 0)
-    parts.push(`**Not proven**\n\n${bulletsOf(notProven)}`);
-  if (notChecked.length > 0)
-    parts.push(`**Not checked**\n\n${bulletsOf(notChecked)}`);
-  if (limited !== null) parts.push(limited);
-  return [...parts, marks].filter(Boolean).join("\n\n");
+  return [
+    headline(url, limited, notProven, notChecked),
+    ...listed("Not proven", notProven),
+    ...listed("Not checked", notChecked),
+    limited,
+    marks,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
-const bulletsOf = (lines: string[]) =>
-  lines.map((line) => `- ${line}`).join("\n");
+// What the note says first: ready, or why it is not merged by itself.
+function headline(
+  url: string,
+  limited: string | null,
+  notProven: string[],
+  notChecked: string[],
+): string {
+  const why = [
+    ...(limited === null
+      ? []
+      : ["the feature check could only look at part of it"]),
+    ...(notProven.length === 0 ? [] : ["not everything was proven"]),
+    ...(notChecked.length === 0 ? [] : ["not everything was checked"]),
+  ];
+  if (why.length === 0)
+    return `Built, and every check passes: ${url} is ready for your review.`;
+  const ask =
+    limited === null && notProven.length === 0
+      ? "look at what was not checked, and say on the card what is broken, or merge it"
+      : "try what was not proven, and say on the card what is broken, or merge it anyway";
+  return `Built, and every check passes, but ${why.join(" and ")}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`;
+}
+
+function listed(title: string, lines: string[]): string[] {
+  if (lines.length === 0) return [];
+  const bullets = lines.map((line) => `- ${line}`).join("\n");
+  return [`**${title}**\n\n${bullets}`];
+}
