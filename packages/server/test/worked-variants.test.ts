@@ -89,3 +89,27 @@ test("the look keeps due variants of open explorations, not while Doodle makes t
   assert.deepEqual(kept, ["X-1/A/B"]);
   worked.close();
 });
+
+test("a board that does not fit is skipped; the other explorations are still looked at", () => {
+  const made = { ...twoVariants(), ...workedOnAfter(twoVariants(), "B", AT) };
+  const store = {
+    all: () => [
+      { id: "X-1", status: "exploring" },
+      { id: "X-2", status: "exploring" },
+    ],
+    board: (id: string): Board => {
+      if (id === "X-1") throw new Error("board.json does not fit");
+      return { things: [made], links: [] };
+    },
+  } as unknown as KobbleStore;
+  const kept: string[] = [];
+  const worked = new WorkedVariants({
+    store: () => store,
+    mode: { runOf: () => ({ making: false }) } as unknown as PrototypeMode,
+    now: () => LATER,
+    keep: (id, key, variant) => kept.push(`${id}/${key}/${variant}`),
+  });
+  worked.look();
+  assert.deepEqual(kept, ["X-2/A/B"]);
+  worked.close();
+});
