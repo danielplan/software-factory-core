@@ -96,6 +96,7 @@ function promiseOf(
   // What the check made up around the change, named beside the verdict.
   const mock = bulletText(lines, "Mocked");
   const why = mock ? `${verdictWhy} Mocked: ${mock}`.trim() : verdictWhy;
+  const see = plain(bulletText(lines, "Should see"));
   const screenshots = [...block.matchAll(PICTURE)].flatMap((found) => {
     const [, name = "", file] = found;
     if (file === undefined) return [];
@@ -107,7 +108,7 @@ function promiseOf(
     why,
     short: plain(bulletText(lines, "Look at")),
     tryIt: plain(bulletText(lines, "Try it")),
-    see: plain(bulletText(lines, "Should see")),
+    ...(see ? { see } : {}),
     screenshots,
   };
 }
@@ -200,10 +201,38 @@ export function notProvenInProof(proof: Proof | null): string[] {
 const waivedLine = (waived: string) =>
   `${OWNER_WAIVED}: ${waived.replace(/\s+/g, " ")}`;
 
-// What the check's own Result says was not proven, a line each: the promises
-// whose verdict says so, the owner's word, and what its Result lists under
-// "Not proven" or "Not checked" (what #571's report hid its main promise
-// under), without repeats.
+// What the check itself wrote under "Not proven": what stands under its last
+// "Proof" heading. What stands above it was written before the check, by the
+// builder, and the check settled it in its Proof.
+function checksOwnNotProven(text: string): string[] {
+  const proofs = [...text.matchAll(new RegExp(PROOF.source, "gim"))];
+  const at = proofs.at(-1)?.index;
+  return at === undefined ? [] : (sectionLines(text.slice(at)) ?? []);
+}
+
+function notCheckedLines(runs: string[]): string[] {
+  return runs.flatMap((text) => {
+    const section = sectionAfter(text, NOT_CHECKED);
+    return section === null ? [] : linesOfSection(section);
+  });
+}
+
+// What a check with a Proof lists as not checked: shown in Review and never
+// merged by itself, but no reason to stop the card. Without a Proof these
+// lines are part of what was not proven (notProvenFor).
+export function notCheckedFor(
+  copy: string,
+  card: number,
+  proof: Proof | null,
+): string[] {
+  if (proof === null) return [];
+  return [...new Set(notCheckedLines(runTexts(copy, card)))];
+}
+
+// What the run files say was not proven, a line each, without repeats. With a
+// Proof: the promises whose verdict says so, the owner's word, and what the
+// check listed under "Not proven". Without one: every "Not proven" and "Not
+// checked" list (what #571's report hid its main promise under).
 function checkLines(copy: string, card: number, proof: Proof | null): string[] {
   const lines = notProvenInProof(proof);
   const waived = waivedOf(copy, card);
@@ -211,10 +240,10 @@ function checkLines(copy: string, card: number, proof: Proof | null): string[] {
   // said once for the card.
   if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
   const runs = runTexts(copy, card);
-  for (const text of runs) lines.push(...(sectionLines(text) ?? []));
-  for (const text of runs) {
-    const section = sectionAfter(text, NOT_CHECKED);
-    if (section !== null) lines.push(...linesOfSection(section));
+  if (proof !== null) lines.push(...runs.flatMap(checksOwnNotProven));
+  else {
+    lines.push(...runs.flatMap((text) => sectionLines(text) ?? []));
+    lines.push(...notCheckedLines(runs));
   }
   return [...new Set(lines)];
 }
@@ -249,9 +278,10 @@ export function notProvenFor(
 // A feature check ends "done" only when every promise of the card was
 // proven: the card stops, whatever its last line said, when its Result has no
 // Proof, when its proof list says a promise is not proven, or when it lists
-// something as not checked (the check-feature skill). A limited check (it
-// needs an account or a live AI service the copy lacks) is excused the last
-// two: its untried promises are the owner's to try in Review. So is a check
+// something under "Not proven" after its Proof (the check-feature skill). A
+// list of what was not checked does not stop it (notCheckedFor). A limited
+// check (it needs an account or a live AI service the copy lacks) is excused
+// all but the first: its untried promises are the owner's to try in Review. So is a check
 // whose Result says the owner wrote that a proof is not needed ("Proof
 // waived by the owner"), which needs no Proof either. So is a Result whose
 // answer for Review is "Something is broken": a fault the builder could not
@@ -276,7 +306,7 @@ export function provenOrStop(copy: string, card: number): Outcome | null {
   const what = lines.length === 1 ? "something" : "things";
   const list = lines.map((line) => `- ${line}`).join("\n");
   return stopped(
-    `its Result leaves ${what} not proven or not checked:\n\n${list}`,
+    `its Result leaves ${what} not proven:\n\n${list}`,
   );
 }
 

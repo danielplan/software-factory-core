@@ -44,14 +44,19 @@ with really no Proof, or one still unreadable after that, stops the card, and
 the message says which.
 
 The factory reads the Proof (`builder/not-proven.ts`). A check that ends
-`done` with no Proof, with a promise Not proven, or with anything listed under
-"Not checked" is stopped as `blocked` (`build-line.ts`), except that a
+`done` with no Proof, with a promise Not proven, or with a "Not proven" list
+after its last Proof is stopped as `blocked` (`check-ends.ts`), except that a
 [limited check](limited-feature-check.md) is excused all but the Proof, and a
-Result with a waiver by the owner is excused all of it; the
-Result's "Not checked" lines show in Review like "Not proven". A branch that
+Result with a waiver by the owner is excused all of it. A "Not proven" note
+above the Proof was written before the check, by the builder: the check
+settled it, so it neither stops the card nor shows. A "Not checked" list
+beside a Proof stops nothing: the card goes to Review with the list on its
+panel (`notCheckedFor`) and is not merged by itself. A Result with no Proof
+keeps every "Not proven" and "Not checked" line as not proven. A branch that
 changes nothing has nothing to prove, so its check is skipped. What is
 not seen rides on the card's review-ready note. With a Proof, only it decides
-(`notProvenFor`): its promises Not proven and the owner's word. The builder's
+what was not proven (`notProvenFor`): its promises Not proven and the owner's
+word. The builder's
 `### Not proven` lines in the pull request's description go to the check, in
 its prompt (`doubtsSection`), to prove or to list as Not proven; one that
 touches no promise goes under `### Later`. A card with no feature check keeps

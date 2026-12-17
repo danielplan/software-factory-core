@@ -27,7 +27,7 @@ import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
-import { NotSeenList } from "./not-seen";
+import { NotCheckedList, NotSeenList } from "./not-seen";
 import { ProofList } from "./proof-list";
 import { ReviewAnswer } from "./review-answer";
 import { TryItSection } from "./try-it";
@@ -103,6 +103,7 @@ export function CardTab({
       <ReviewAnswer panel={panel} onSent={onSent} tryIt={tryIt} />
       <TryItSection panel={panel} tryIt={tryIt} onSent={onSent} />
       <NotSeenList panel={panel} />
+      <NotCheckedList panel={panel} />
       <ProofList panel={panel} />
       <PullRequest panel={panel} onMerged={onSent} />
       {panel.about && (

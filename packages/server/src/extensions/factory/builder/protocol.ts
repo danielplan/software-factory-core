@@ -154,7 +154,22 @@ export function notProvenMark(lines: readonly string[]): string {
 }
 
 export function notProvenOf(body: string): string[] {
-  const read = readMark(NOT_PROVEN, body);
+  return listMark(NOT_PROVEN, body);
+}
+
+// The same for what the feature check lists as not checked (hand-over.ts).
+const NOT_CHECKED = /<!-- software-factory:not-checked (\S+) -->/;
+
+export function notCheckedMark(lines: readonly string[]): string {
+  return `<!-- software-factory:not-checked ${encodeURIComponent(JSON.stringify(lines))} -->`;
+}
+
+export function notCheckedOf(body: string): string[] {
+  return listMark(NOT_CHECKED, body);
+}
+
+function listMark(mark: RegExp, body: string): string[] {
+  const read = readMark(mark, body);
   return Array.isArray(read)
     ? read.filter((one): one is string => typeof one === "string")
     : [];
@@ -343,6 +358,7 @@ export function stripMarker(body: string): string {
       .replace(REASON, "")
       .replace(HELD_IN, "")
       .replace(NOT_PROVEN, "")
+      .replace(NOT_CHECKED, "")
       .replace(PROOF_MARK, "")
       .replace(ANSWER, ""),
   ).trimEnd();

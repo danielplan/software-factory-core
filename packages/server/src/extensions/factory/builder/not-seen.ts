@@ -11,6 +11,7 @@ import type { BoardCard } from "./decide.ts";
 import { OWNER_WAIVED, whatOf } from "./not-proven.ts";
 import {
   answerOfNote,
+  notCheckedOf,
   notProvenOf,
   proofOfNote,
   readNote,
@@ -30,6 +31,8 @@ type Thread = readonly Pick<Message, "body">[];
 
 export type NotSeen = {
   items: NotSeenItem[];
+  // What the feature check lists as not checked (no promise of the card).
+  notChecked: string[];
   // How many promises the check listed; null with no proof list.
   of: number | null;
   // What to do next (review-answer.ts); null for a card with no feature check.
@@ -54,7 +57,7 @@ const plainItem = (what: string): NotSeenItem => ({
 export function notSeenOf(
   proof: Proof | null,
   lines: string[],
-): Omit<NotSeen, "answer"> {
+): Pick<NotSeen, "items" | "of"> {
   if (proof === null) return { items: lines.map(plainItem), of: null };
   const items = proof.promises
     .filter((one) => one.verdict === "not-proven")
@@ -73,7 +76,7 @@ export function notSeenOf(
 
 export function notSeenIn(thread: Thread): NotSeen {
   const found = lastReviewReady(thread);
-  if (!found) return { items: [], of: null, answer: null };
+  if (!found) return { items: [], notChecked: [], of: null, answer: null };
   const proof = proofOfNote(found.body);
   const seen = notSeenOf(proof, notProvenOf(found.body));
   // The check's answer on the note, corrected by what the proof says; one
@@ -85,6 +88,7 @@ export function notSeenIn(thread: Thread): NotSeen {
   );
   return {
     ...seen,
+    notChecked: notCheckedOf(found.body),
     answer: answer && ownerTried(thread) ? triedAnswer() : answer,
   };
 }
