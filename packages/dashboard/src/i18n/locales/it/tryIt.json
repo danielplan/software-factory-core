@@ -1,0 +1,34 @@
+{
+  "title": "Provala",
+  "button": "Provala",
+  "again": "Provala di nuovo",
+  "open": "Aprila di nuovo",
+  "stop": "Smetti di provare",
+  "starting": "Avvio della versione della scheda",
+  "step": {
+    "copy": "Prendo la versione della scheda…",
+    "packages": "Preparo i suoi pacchetti…",
+    "start": "Avvio l'app con i dati della demo…",
+    "situation": "Preparo la situazione da provare…"
+  },
+  "running": "La versione della scheda è in funzione ({{commit}}) e si è aperta in una nuova scheda del browser.",
+  "runningOpen": "La versione della scheda è in funzione ({{commit}}).",
+  "until": "Si ferma da sola dopo un'ora senza uso, o quando decidi tu. Il tuo Kobble e i suoi dati non vengono toccati.",
+  "couldNot": "Non è partita",
+  "tabBlocked": "Il browser ha bloccato la nuova scheda. Usa «Aprila di nuovo».",
+  "stepsTitle": "Cosa provare",
+  "stepsIntro": "Fai ogni passo e guarda cosa mostra.",
+  "doIt": "Cosa fare",
+  "see": "Cosa dovresti vedere",
+  "works": "Funziona",
+  "doesNot": "Non funziona",
+  "marked": "Funziona",
+  "wordsLabel": "Cosa hai visto?",
+  "wordsPlaceholder": "Racconta in poche parole cosa è successo",
+  "sendBack": "Rimanda indietro",
+  "allWork": "Tutti i passi funzionano: la scheda è pronta per l'unione.",
+  "trying": {
+    "label": "Prova della scheda #{{card}} · versione {{commit}}",
+    "note": "Questa è una copia fatta per provare una scheda. Non è il tuo Kobble: niente di ciò che fai qui arriva ai tuoi progetti."
+  }
+}

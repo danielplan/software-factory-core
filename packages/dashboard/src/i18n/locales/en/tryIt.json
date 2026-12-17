@@ -1,0 +1,34 @@
+{
+  "title": "Try it",
+  "button": "Try it",
+  "again": "Try it again",
+  "open": "Open it again",
+  "stop": "Stop trying",
+  "starting": "Starting the card's version",
+  "step": {
+    "copy": "Getting the card's version…",
+    "packages": "Getting its packages ready…",
+    "start": "Starting the app with the demo's data…",
+    "situation": "Making the situation to try…"
+  },
+  "running": "The card's version is running ({{commit}}) and opened in a new tab.",
+  "runningOpen": "The card's version is running ({{commit}}).",
+  "until": "It stops by itself after an hour unused, or when you decide. Your own Kobble and its data are not touched.",
+  "couldNot": "It could not start",
+  "tabBlocked": "Your browser stopped the new tab. Use “Open it again”.",
+  "stepsTitle": "What to try",
+  "stepsIntro": "Do each step and look at what it shows.",
+  "doIt": "What to do",
+  "see": "What you should see",
+  "works": "Works",
+  "doesNot": "Doesn't work",
+  "marked": "Works",
+  "wordsLabel": "What did you see?",
+  "wordsPlaceholder": "Say in a few words what happened",
+  "sendBack": "Send back",
+  "allWork": "All steps work: the card is ready to merge.",
+  "trying": {
+    "label": "Trying card #{{card}} · version {{commit}}",
+    "note": "This is a copy made to try a card. It is not your own Kobble: nothing you do here reaches your projects."
+  }
+}

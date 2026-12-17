@@ -9,6 +9,7 @@ import {
   CircleAlert,
   CircleCheck,
   CircleQuestionMark,
+  FlaskConical,
   GitMerge,
   RefreshCw,
   Send,
@@ -30,6 +31,7 @@ import {
   type Main,
   sentenceOf,
 } from "./answer-look";
+import type { TryIt } from "./use-try-it";
 import { useMerge } from "./use-merge";
 
 const ICON: Record<AnswerKind, LucideIcon> = {
@@ -75,7 +77,8 @@ type Button = {
 export function ReviewAnswer({
   panel,
   onSent,
-}: Readonly<{ panel: CardPanel; onSent: () => void }>) {
+  tryIt,
+}: Readonly<{ panel: CardPanel; onSent: () => void; tryIt: TryIt }>) {
   const { t, i18n } = useTranslation();
   const { act, problem } = useAct(panel.number, onSent);
   const answer = panel.answer;
@@ -108,7 +111,8 @@ export function ReviewAnswer({
       <AnswerButtons
         kind={answer.kind}
         canMerge={canMerge}
-        press={{ merge: merge.press, act }}
+        canTry={tryIt.view?.canRun === true}
+        press={{ merge: merge.press, act, tryIt: tryIt.press }}
       />
       {merge.ask}
       {shown && <p className="text-[13px] text-destructive">{shown}</p>}
@@ -138,15 +142,27 @@ function Words({
 function AnswerButtons({
   kind,
   canMerge,
+  canTry,
   press,
 }: Readonly<{
   kind: AnswerKind;
   canMerge: boolean;
-  press: { merge: () => void; act: (path: string, body?: object) => unknown };
+  // The project has a page the card's version can run (Try it).
+  canTry: boolean;
+  press: {
+    merge: () => void;
+    act: (path: string, body?: object) => unknown;
+    tryIt: () => void;
+  };
 }>) {
   const t = useTranslation().t;
   const [added, setAdded] = useState("");
   const buttons: Record<Main, Button> = {
+    try: {
+      label: t("tryIt.button"),
+      icon: FlaskConical,
+      press: press.tryIt,
+    },
     merge: {
       label: t("factory.panel.merge"),
       icon: GitMerge,
@@ -168,7 +184,14 @@ function AnswerButtons({
       press: () => press.act("send-back", { text: added }),
     },
   };
-  const { main } = LOOKS[kind];
+  // Try it is the main button only where it can run.
+  const main =
+    LOOKS[kind].main === "try" && !canTry ? "tried" : LOOKS[kind].main;
+  const quiet = [
+    ...(main !== "try" && canTry ? (["try"] as const) : []),
+    ...(kind === "try-first" && main === "try" ? (["tried"] as const) : []),
+    ...(main !== "merge" && canMerge ? (["merge"] as const) : []),
+  ];
   return (
     <>
       {kind === "broken" && (
@@ -186,7 +209,9 @@ function AnswerButtons({
       <div className="flex flex-wrap items-center gap-2">
         {/* Merge as the main button needs a pull request Kobble can merge. */}
         {(main !== "merge" || canMerge) && <Pressed {...buttons[main]} />}
-        {main !== "merge" && canMerge && <Pressed {...buttons.merge} quiet />}
+        {quiet.map((one) => (
+          <Pressed key={one} {...buttons[one]} quiet />
+        ))}
       </div>
     </>
   );

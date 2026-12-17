@@ -73,8 +73,11 @@ It works as intended: all 3 promises proven.
   owner reads them on the board and in Review. **Look at:** says in a few
   words, in the product's own words, what a person would look at ("The Live
   tab with a real builder at work"); **Try it:** says in one or two steps how
-  to try it themselves ("Start a card, then open its Live tab"). Whole
-  sentences, never cut short.
+  to try it themselves ("Start a card, then open its Live tab"). Add
+  **Should see:** with what they should see when it works ("The card's own
+  number in the tab's title"). Whole sentences, never cut short. They become
+  the steps on the card, each with Works and Doesn't work
+  ([try-it.md](try-it.md)).
 
 Write the Proof as the example shows: a numbered list, one item for each
 promise, each with a `- **Verdict:**` line, and no heading between the items.

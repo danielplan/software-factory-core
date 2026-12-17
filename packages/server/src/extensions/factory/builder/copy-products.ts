@@ -17,7 +17,11 @@ import {
   type Started,
   withCopyProducts,
 } from "./copy-servers.ts";
-import { realAiSection, standInsSection } from "./copy-stand-ins.ts";
+import {
+  realAiSection,
+  standInsSection,
+  tryItSection,
+} from "./copy-stand-ins.ts";
 import {
   addressOf,
   type Available,
@@ -60,7 +64,7 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}
+${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${tryItSection(copy, available, started)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
 }
 
@@ -293,7 +297,7 @@ export async function ownStepTurn<A>(
           await ownStepPrompt(tools, step, input, conversation, started),
           { ...conversation },
           undefined,
-          { browser: started.length > 0 },
+          { browser: started.some((one) => one.screen) },
         ),
       }),
     );

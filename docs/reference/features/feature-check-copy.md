@@ -37,6 +37,12 @@ from the builder, in the same card and pull request, when the card's feature
 sits behind sign-in (the kits' lessons say how); nothing is migrated for the
 products that already exist, since the field is optional.
 
+## How a card is tried by hand
+
+A product may also say how a situation is made for the owner's **Try it**
+(`tryIt`): [Try it](try-it.md). The check's prompt lists its words
+(`tryItSection`).
+
 ## The real AI
 
 Where the copy reaches an AI without a key of its own, the check uses it for
@@ -51,9 +57,12 @@ refactor in about a minute).
   what stays in the copy) and `how` (how to bring it into a situation that shows
   a feature; `{copy}` is filled in). No settings to switch on: the real `claude`
   is the default.
-- **The prompt names it** for the products the factory started
-  (`realAiSection` in `builder/copy-stand-ins.ts`; `realAiOf` in
-  `builder/copy-servers.ts`). The launcher passes the whole environment on, so
+- **The prompt names it** for the products the factory started, a server that
+  came up behind a page too (`Started.screen` is false for it;
+  `realAiSection` in `builder/copy-stand-ins.ts`, `realAiOf` in
+  `builder/copy-servers.ts`). It once listed only products with a page, so
+  #671's check was never told that Doodle's real AI was there and took the
+  builder's word that it "needs a live AI key" (#686). The launcher passes the whole environment on, so
   a server the factory starts reaches `claude` as one started by hand.
 - **The check does the rest** (`check-feature/real-ai.md`): it makes the
   situation in the copy's own project (an exploration with a technical idea, one

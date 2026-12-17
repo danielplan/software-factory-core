@@ -9,7 +9,10 @@
   buttons only from its own page; each project's records are read and
   written only by that project's own factory; the paths of its routes and the files of
   the records stay as they are; an extension removed takes away everything
-  it plugged in, and nothing else breaks.
+  it plugged in, and nothing else breaks; the copy a card's "Try it" starts
+  is in a folder of its own with ports and a home folder of its own, and stops
+  when the owner decides or after an hour unused, so the owner's own Kobble
+  and its data are never touched.
 - **Checks:** the core's `npm run verify` at the top of the repository,
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.

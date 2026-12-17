@@ -1,0 +1,41 @@
+# Lessons: a card in Review, tried for real
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: what did making "Try it" and "needs a live AI is no reason" teach about what the check is told, and about starting a copy for the owner?
+
+- **What the check is told is what it knows.** #671's check never heard "The
+  real AI is there" for Kobble's server: only products with a page were listed
+  as started, and the server has none (it comes up behind the page). The check
+  then took the builder's "needs a live AI key" as true and asked the owner for
+  something it could have tried. A list of what runs counts every product that
+  runs, not only those people open. Keep: one test on Kobble's own factory, a
+  card that touches Doodle (`copy-products-kobble.test.ts`).
+- **The check decides, never the builder, and never alone.** A reason the
+  copy contradicts ("needs a live AI" where a product declares `realAi`) is
+  corrected by the factory, once, to Check it again; a second check that still
+  says so asks the owner, so a copy that truly cannot reach Claude is not
+  checked forever.
+- **One start for a product.** Try it keeps the copy running with the same
+  `openScreens` the feature check uses; a second way would have drifted (the
+  stand-ins, the ports, the data). The check's copy and the owner's copy differ
+  only in how long they run.
+- **A copy the owner opens must be a copy.** Its own folder (detached, so it
+  never holds the builder's branch), its own ports, and its own home folder
+  (`SOFTWARE_FACTORY_HOME`): the launcher passes the whole environment on, so a
+  copy of Kobble would otherwise write the owner's own list of projects. Its page
+  shows the card's number and version, so no one takes it for their own.
+- **A tab is opened at the press.** A browser lets a new tab open only from a
+  press, so the page opens it blank at once and sends it to the copy when it
+  answers.
+- **A hidden mark keeps only what it names.** `proofOfNote` rebuilds each
+  promise from its known fields, so a new field (`Should see`) is lost on the
+  way back unless it is read there too.
+- **A check cannot prove its own fix.** The check of this card ran on the
+  factory's installed version, so the prompt it had held none of the new
+  sections, and only a test shows them. Say so in the Proof as "not proven"
+  and name the next card's check as the place to see it.
+- **The checker must not edit under a running copy.** A change saved while the
+  copy's page runs takes its dev server down with it, and the rest of the check
+  cannot be clicked. Fixes wait until the check has looked; then the check
+  starts again from fresh products ([run of #686](../../../factory/runs/issue-686-try-it.md)).

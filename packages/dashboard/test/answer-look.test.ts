@@ -69,7 +69,7 @@ test("each answer has one main button, and Merge asks first unless it is the mai
     [
       ["ready", "merge"],
       ["safe", "merge"],
-      ["try-first", "tried"],
+      ["try-first", "try"],
       ["check-again", "check-again"],
       ["broken", "send-back"],
     ],
