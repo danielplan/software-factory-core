@@ -106,6 +106,26 @@ test("a copy with the project's lock file takes the project's packages and runs 
   );
 });
 
+test("packages that hold packages of their own arrive whole", async () => {
+  // ajv-formats keeps its own ajv in node_modules/ajv-formats/node_modules.
+  const { project, copy } = setup();
+  const own = join(project, "node_modules", "left-pad", "node_modules", "dep");
+  mkdirSync(own, { recursive: true });
+  writeFileSync(join(own, "index.js"), "its own");
+  const { ran, shell } = calls();
+
+  await installIfStale(copy, copy, shell, false, tools());
+
+  assert.deepEqual(ran, []);
+  assert.equal(
+    readFileSync(
+      join(copy, "node_modules", "left-pad", "node_modules", "dep", "index.js"),
+      "utf8",
+    ),
+    "its own",
+  );
+});
+
 test("a card that changes the lock file installs its own packages and leaves the others be", async () => {
   const { project, copy } = setup({ lock: lockOf("2.0.0") });
   const { ran, shell } = calls();
