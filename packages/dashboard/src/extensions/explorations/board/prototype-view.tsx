@@ -15,6 +15,7 @@ import { Making } from "./prototype-making";
 import { LiveScreen } from "./prototype-screen";
 import { Starting } from "./prototype-starting";
 import { frameClass, useScreenFrame } from "./screen-kind";
+import { type Picked, shownUrl } from "./shown-url";
 
 const TINTS = ["#cfe0ff", "#ffd6e2", "#d6f2e7"];
 
@@ -103,21 +104,6 @@ function Behind({
     />
   );
 }
-
-// Where the prototype shows: on the page the change is on, with the variant
-// picked (?variant=), chosen outside the app.
-export function shownUrl(
-  url: string,
-  opens: string | undefined,
-  picked: Picked,
-) {
-  const address = new URL(opens ?? "", url);
-  if (picked.variant) address.searchParams.set("variant", picked.variant);
-  if (picked.state) address.searchParams.set("state", picked.state);
-  return address.toString();
-}
-
-export type Picked = { variant: string; state: string };
 
 // What the frame shows: the live screen (with what the kobold does, while
 // it is made), the kobold at work before it runs, or Start.

@@ -265,6 +265,7 @@ function groupOf(
     plan: null,
     moved: false,
     fresh: input.things.length ? signals : [],
+    tryOut: null,
   };
 }
 

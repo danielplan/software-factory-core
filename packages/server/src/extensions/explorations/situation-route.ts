@@ -24,6 +24,36 @@ export function situationsShown(worlds: ExplorationWorlds, id: string) {
   };
 }
 
+// A prototype's made-up data switched to a situation: the project's own demo
+// starts again through its reset command; the exploration's world changes
+// for every prototype that reads it. The frame's switch and Doodle's
+// `situation` action are this one thing.
+export async function switchSituation(
+  on: {
+    worlds: ExplorationWorlds;
+    prototypes: ExplorationPrototypes;
+    keeper: PrototypeKeeper;
+  },
+  where: { id: string; key: () => string },
+  situation: string,
+): Promise<unknown> {
+  const { id } = where;
+  if (on.worlds.kind() === "own") {
+    // The prototype is asked for only here: the shared world needs none.
+    const key = where.key();
+    on.keeper.used(id, key);
+    return { run: await on.prototypes.mode.switchTo(id, key, situation) };
+  }
+  try {
+    on.worlds.switchTo(id, situation);
+  } catch (error) {
+    if (error instanceof Error && !(error instanceof Refused))
+      throw new Refused(error.message);
+    throw error;
+  }
+  return undefined;
+}
+
 type Button = (act: (body: unknown) => unknown) => Route;
 
 export function situationRoutes(
@@ -37,25 +67,12 @@ export function situationRoutes(
 ): Record<string, Route> {
   const { id, key } = of;
   return {
-    "POST /api/kobble/explorations/situation": button(async (body) => {
-      if (on.worlds.kind() === "own") {
-        on.keeper.used(id(body), key(body));
-        return {
-          run: await on.prototypes.mode.switchTo(
-            id(body),
-            key(body),
-            field(body, "situation"),
-          ),
-        };
-      }
-      try {
-        on.worlds.switchTo(id(body), field(body, "situation"));
-      } catch (error) {
-        if (error instanceof Error && !(error instanceof Refused))
-          throw new Refused(error.message);
-        throw error;
-      }
-      return undefined;
-    }),
+    "POST /api/kobble/explorations/situation": button((body) =>
+      switchSituation(
+        on,
+        { id: id(body), key: () => key(body) },
+        field(body, "situation"),
+      ),
+    ),
   };
 }

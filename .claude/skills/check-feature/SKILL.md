@@ -20,7 +20,7 @@ answer is never proof of what a person sees: the proof is the screen.
   variant): the team agreed that screen. Open the prototype
   (`?variant=<key>`) and the build side by side, at the same screen width
   and in the same situations: every state the prototype lists, by its
-  `?state=`, not only the normal one. Its layout, components, words and behaviour
+  address, not only the normal one. Its layout, components, words and behaviour
   are the reference; only its stand-ins (made-up data, the variant switch,
   shortcuts) are meant to be gone. A difference the builder wrote down in
   the run file with a good reason is fine.

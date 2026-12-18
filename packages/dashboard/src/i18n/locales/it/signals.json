@@ -102,6 +102,40 @@
       "teamNote": "Nota del team",
       "testFinding": "Risultato di un test",
       "appEvent": "Evento dell'app"
+    },
+    "tryOut": {
+      "tryIt": "Provalo",
+      "tryAgain": "Riprova",
+      "stop": "Ferma",
+      "hint": {
+        "waiting": "In attesa del suo turno",
+        "running": "Sieve lo sta provando",
+        "seen": "Visto",
+        "notSeen": "Non visto",
+        "couldNot": "Non è riuscito a provare"
+      },
+      "heading": "La prova di Sieve",
+      "at": "Provato il {{when}}",
+      "waiting": "Sieve lo prova quando il costruttore ha finito e arriva il suo turno. Nel frattempo puoi andare avanti con questo segnale.",
+      "running": "Sieve lo sta provando in una copia del prodotto tutta sua. Ci vogliono pochi minuti. Nel frattempo puoi andare avanti con questo segnale.",
+      "seenTitle": "Sieve l'ha visto succedere",
+      "steps": "Passaggi",
+      "happened": "Cosa è successo",
+      "expected": "Cosa dovrebbe succedere",
+      "pictureAlt": "Immagine {{number}} di {{total}} che Sieve ha preso mentre provava",
+      "cause": "Causa probabile",
+      "file": "Nel file",
+      "notSeenTitle": "Sieve non l'ha visto",
+      "tried": "Cosa ha provato Sieve",
+      "needs": "Cosa gli servirebbe sapere",
+      "staysBug": "Il segnale resta un errore. Decidi tu cosa farne.",
+      "couldNotTitle": "Sieve non è riuscito a provarlo",
+      "couldNotNote": "Non significa che l'errore non ci sia. Puoi riprovare.",
+      "othersTitle": "Altri errori trovati strada facendo",
+      "othersAbout": "Trovati da Sieve mentre provava questo, e non provati a parte. Un errore diventa un segnale solo quando lo aggiungi.",
+      "foundBy": "Trovato da Sieve",
+      "add": "Aggiungi come segnale",
+      "added": "Aggiunto"
     }
   },
   "fixPlan": {

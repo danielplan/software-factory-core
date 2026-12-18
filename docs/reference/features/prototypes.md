@@ -23,12 +23,12 @@ There is no button.
   prototype is that one way, made without a choice on the board (Doodle's
   `prototype` `start` with `way`, [decision 0064](../../decisions/0064-a-prototype-without-a-choice.md)),
   and the team can ask for another way, a variant beside it. Its arrows
-  come at the start ([how](prototype-based-on.md)). Each variant may show its **states**
-  too (empty, loading, a problem, many items: `?state=<name>`). The variant
-  and the state stay in the address as the app moves, so a reload comes back
-  on the same ones; never in sessionStorage, which the board's frames share.
-  The card shows a **Sample data** row (normal, then each state) only when
-  Doodle named real states: `States: none` is no state.
+  come at the start ([how](prototype-based-on.md)). The prototype shows the feature's **states**: moments in using it that look
+  or behave differently, each an address in the running prototype
+  ([how](prototype-moments.md)). The variant and the state stay in the address
+  as the app moves, so a reload comes back on the same ones; never in
+  sessionStorage, which the board's frames share. The card shows one **State**
+  row, only when Doodle named states.
 - **The board shows ideas, not every change** (`ideas.ts`, `lane.ts`,
   `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
   a prototype is one lane, a light frame titled with its name, moved as

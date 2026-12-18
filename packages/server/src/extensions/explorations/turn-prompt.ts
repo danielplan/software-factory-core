@@ -20,7 +20,9 @@ import { homeOf } from "../../prototypes/copies.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { cardText } from "./card.ts";
+import { IN_WINDOW, ON_CANVAS } from "./in-window.ts";
 import { makingNow, notStartingNow } from "./making-words.ts";
+import { doodleSeesProduct } from "./product-picture.ts";
 
 export function turnPrompt(
   store: KobbleStore,
@@ -157,12 +159,26 @@ export const VOICE_RULES = [
   "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
 ].join("\n");
 
+// What Doodle is told besides the team's words, in every turn: its guides, the
+// product it sees, and where it works (the canvas, or Sprocket's window).
+export function doodleInstructions(
+  on: { root?: string; project: string },
+  inWindow: boolean,
+): string {
+  return [
+    doodleGuides(),
+    doodleSeesProduct(on.root ?? "", on.project),
+    inWindow ? IN_WINDOW : ON_CANVAS,
+  ].join("\n\n");
+}
+
 // Doodle's guide, read at every turn: how it works (exploration-coach.md),
 // the Expert and the hand-off (exploration-handoff.md), how it walks a
 // feature's journeys and checks the plan before a hand-off
 // (exploration-journeys.md), how it takes a technical idea of the team's
 // (exploration-technical-ideas.md), how it builds the prototype
-// (exploration-prototype.md) and how it keeps the made-up world
+// (exploration-prototype.md), how it lists and opens the feature's states
+// (exploration-states.md) and how it keeps the made-up world
 // (exploration-world.md).
 export function doodleGuides(): string {
   return [
@@ -172,6 +188,7 @@ export function doodleGuides(): string {
     "exploration-technical-ways.md",
     "exploration-technical-ideas.md",
     "exploration-prototype.md",
+    "exploration-states.md",
     "exploration-world.md",
   ]
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
