@@ -70,6 +70,8 @@ export type CardPanel = {
   // and how to try it), and the feature check's proof list (each promise with
   // its verdict and screenshots). Merge asks first when something is not seen.
   notSeen: NotSeenItem[];
+  // What the feature check lists as not checked, a line each.
+  notChecked: string[];
   // The same as short steps to try: what to do, what should be seen.
   steps: TryStep[];
   // What to do next, on top of the card (review-answer.ts); null for a card
@@ -230,12 +232,22 @@ function panelOf(
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<CardPanel, "notSeen" | "steps" | "answer" | "proof"> {
+): Pick<
+  CardPanel,
+  "notSeen" | "notChecked" | "steps" | "answer" | "proof"
+> {
   if (card.stage !== "review")
-    return { notSeen: [], steps: [], answer: null, proof: null };
+    return {
+      notSeen: [],
+      notChecked: [],
+      steps: [],
+      answer: null,
+      proof: null,
+    };
   const seen = notSeenIn(comments);
   return {
     notSeen: seen.items,
+    notChecked: seen.notChecked,
     steps: stepsOf(seen.items),
     answer: seen.answer,
     proof: proofIn(comments),

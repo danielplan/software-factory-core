@@ -44,7 +44,12 @@ from the proof kept on its note. It is not merged on green. **Merge** in the
 panel asks first and lists the lines
 ("Merge anyway" or Cancel); the server refuses a merge without `anyway` and
 answers with the lines (`merge-routes.ts`), so the page's ask is not the only
-guard. **Merge all** leaves such cards alone and says why. Sprocket's
+guard. **Merge all** leaves such cards alone and says why.
+
+A list of what the check did not check (a browser, a language) is not such a
+mark: every promise can be proven beside it. The card's panel shows it under
+**Not checked**, merge on green leaves the card in Review, and **Merge** and
+**Merge all** merge it without asking. Sprocket's
 `merge_card` gets the same refusal, tells the team what is not proven, and
 presses again with `anyway` only after their yes. A merge the owner asks for
 on a clash goes through as before: it is their own word.

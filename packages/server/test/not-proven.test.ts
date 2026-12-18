@@ -218,7 +218,7 @@ test("a check that says done with a promise not proven stops the card, unless it
   });
   assert.match(
     stopped?.kind === "stop" ? stopped.text : "",
-    /not proven or not checked/,
+    /leaves \w+ not proven/,
   );
   assert.match(
     stopped?.kind === "stop" ? stopped.text : "",
@@ -266,27 +266,9 @@ test("a report shaped like #571's, with no Proof and the promise under Not check
   );
 });
 
-test("a Not checked list in a check's Result stops the card, unless it holds nothing or the check was limited", () => {
+test("a Not checked list beside a Proof that proves everything does not stop the card", () => {
   const listed = `${ALL_PROVEN}\n### Not checked\n\n- Phone width.\n`;
-  const text = stoppedText(copyWith("issue-7-x.md", listed)) ?? "";
-  assert.match(text, /Phone width/);
-  assert.equal(
-    provenOrStop(
-      copyWith(
-        "issue-7-x.md",
-        `${listed}\n### Feature check limited\n\nNeeds sign-in.\n`,
-      ),
-      7,
-    ),
-    null,
-  );
-  assert.equal(
-    provenOrStop(
-      copyWith("issue-7-x.md", `${ALL_PROVEN}\n### Not checked\n\nNone.\n`),
-      7,
-    ),
-    null,
-  );
+  assert.equal(provenOrStop(copyWith("issue-7-x.md", listed), 7), null);
   assert.equal(provenOrStop(copyWith("issue-7-x.md", ALL_PROVEN), 7), null);
 });
 

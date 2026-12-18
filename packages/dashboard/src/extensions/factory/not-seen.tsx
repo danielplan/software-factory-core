@@ -3,12 +3,14 @@
 // an answer it is folded ("1 of 8 not seen"), open while the owner is to try
 // it first (review-answer.tsx); a card with no answer (no feature check)
 // shows it in a box of its own, and Merge asks first while there is any
-// (pull-request.tsx).
+// (pull-request.tsx). What the check did not check is a short list of its
+// own: no promise of the card, and nothing Merge asks about.
 
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel } from "@/api/schemas/factory";
+import { Markdown } from "@/components/markdown";
 
 export function NotSeenList({ panel }: Readonly<{ panel: CardPanel }>) {
   const t = useTranslation().t;
@@ -71,6 +73,34 @@ export function NotSeenList({ panel }: Readonly<{ panel: CardPanel }>) {
         </p>
       </div>
       {items}
+    </section>
+  );
+}
+
+export function NotCheckedList({ panel }: Readonly<{ panel: CardPanel }>) {
+  const t = useTranslation().t;
+  if (panel.notChecked.length === 0) return null;
+  return (
+    <section
+      aria-label={t("factory.proof.notCheckedTitle")}
+      className="grid gap-3 rounded-xl border p-4"
+    >
+      <div className="grid gap-0.5">
+        <h3 className="font-semibold">{t("factory.proof.notCheckedTitle")}</h3>
+        <p className="text-[13px] text-muted-foreground">
+          {t("factory.proof.notCheckedIntro")}
+        </p>
+      </div>
+      <ul className="grid list-disc gap-1.5 pl-5">
+        {panel.notChecked.map((line, at) => (
+          <li
+            key={`${String(at)}-${line}`}
+            className="text-[13px] break-words"
+          >
+            <Markdown text={line} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
