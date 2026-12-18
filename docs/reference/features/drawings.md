@@ -43,7 +43,7 @@ Drawings are understood at a glance
 ([decision 0081](../../decisions/0081-ways-are-understandable-sketches-with-a-caption.md),
 without its caption):
 Doodle draws what the choice is about, a **screen** built from the
-product's real parts where the ways differ in what a person sees
+product's real parts as a collage, where the ways differ in what a person sees
 ([drawing parts](drawing-parts.md)), a **logic sketch** (a flow, its steps in
 order) where they differ in how it works; one that needs
 explaining does not pass. (The older storyboards and timelines
