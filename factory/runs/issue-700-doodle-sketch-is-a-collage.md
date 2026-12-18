@@ -69,3 +69,71 @@ Both items of the change list, guide and prompts only; no new behaviour in code.
 ## Check (second round)
 
 Both changes from the first round are made and seen with the real AI (demo project, new X-7 status filter, X-8 pickup map): after the way stands Doodle asks "Do you want to try the chips as a prototype in the real app before handing off?" (Yes, build a prototype / No, go to summary), and every map way is marked "A new kind of part". No console errors. Left alone: a prototype was not built (not needed for the card).
+
+## Result
+
+Doodle's screen sketches are now a collage: the real pieces of the product (the list's heading, its item cards with their own words) with the one new thing drawn in the product's own colours, radius and type, quietly marked with a dotted outline and a small grey tag, and no page frame around it. A piece with no real part near it is marked "A new kind of part". After a way is picked, Doodle offers the prototype in the real app in one line before the summary. Checked with the real AI in the demo project (the demo's `shop` product); nothing was mocked, the AI was not a stand-in. In the demo project I made two explorations, X-7 (a status filter on the home list) and X-8 (pickup points on a map), both through the page; no builder was switched on and no card was made.
+
+### Proof
+
+It works as intended: all 5 promises proven.
+
+1. **Promise:** A screen sketch is a collage of the product's real pieces: the ways show the real list (its heading, its item cards in the product's words), arranged for the idea, as live pieces.
+   - **Did:** Opened Explorations, started a new exploration (X-7) and wrote "Customers want to narrow the list of items on the shop's home page with a status filter, for example to see only the items that are in stock. Show me a few ways it could look."; waited for Doodle's answer and read the board.
+   - **Saw:** Doodle answered "I drew three ways to narrow the list …" and drew Way A "Status chips above the list", Way B "Dropdown next to the count", Way C "One "Only in stock" switch". Each shows the heading "2 items" and two item cards ("Oat milk, 1 l" / "Updated on 17 Dec", "Sourdough loaf" / "Updated on 16 Dec"): the same words as the shop's real home list (`item-cards.tsx`: the count heading, the card's name and "Updated on <day>"), the card with the shop's rounded corners, border and shadow. The pieces are live markup on the board (the words are text in the frame, not a picture).
+     ![The three ways](factory/runs/issue-700-c3-ways.png)
+   - **Verdict:** Proven: three sketches made of the list's own pieces, none of them a screenshot.
+
+2. **Promise:** A new thing fits the real ones (colours, type, spacing, corners, words), and is not marked as fake.
+   - **Did:** Looked at the three ways of X-7 beside the shop's theme and card code (the running shop page could not be started in this copy, so the comparison is with its code, not a side-by-side page). Picked "Way A" and read the board again.
+   - **Saw:** The new status chips are green (#2f6b3f, the shop's `--primary`) when on and white with a grey border (#d4d4d4, the shop's `--input`) when off, pill-shaped, in the page's Inter type at 14 px, with the same gap as the cards; the cards under them carry the shop's own look. The words are the product's plain ones ("All", "In stock", "Sold out", "Updated on 17 Dec"). Nothing says "mock" or "fake". In the other idea (X-8) Doodle's first drawing of C was refused by the fit check and said so in the conversation: "Drawing C needs the shadow colour removed; redrawing it." and then redrew it.
+     ![After the pick, Way A](factory/runs/issue-700-c3-after-pick.png)
+   - **Verdict:** Proven: the new chips read as the product's, and an off-token colour was refused and redrawn.
+
+3. **Promise:** When no real part is close, Doodle says so in the picture's own words ("A new kind of part") instead of a style of its own.
+   - **Did:** Started a second exploration (X-8) and wrote "Customers who collect their order want to see on a map where the pickup points near them are, next to the list of items on the shop's home page. Show me a few ways it could look."
+   - **Saw:** Doodle drew three ways (A map beside the items, B map on top, C nearest-first list with a List/Map switch). In the zoomed board each map piece has a dotted outline and a small tag reading "A new kind of part"; the saved board holds `data-new="A new kind of part"` three times (once on each way) and no map is named "Pickup map". The map itself is drawn in the shop's green and greys, the items beside it are the real cards.
+     ![Map ways](factory/runs/issue-700-c3-map-ways.png)
+     ![Map ways zoomed: the tag "A new kind of part" above the dotted outline](factory/runs/issue-700-c3-map-zoomed.png)
+   - **Verdict:** Proven: all three map pieces carry "A new kind of part".
+
+4. **Promise:** The sketch looks like one picture, not the finished app: the one new thing is quietly marked, there is no browser frame and no page chrome, and no fake data beyond what the part needs.
+   - **Did:** Looked at the boards of X-7 and X-8 at normal and zoomed size.
+   - **Saw:** In X-7 only the chip row (and in Way B/C the dropdown and the switch) has a thin dotted outline and a small grey tag "Status filter"; the cards around them have no mark. No address bar, no navigation, no footer, no page title: only "2 items" and the cards on a pale panel on the board's white card. In X-8 the same quiet mark ("A new kind of part") sits on the map only. The map ways also show the page's own title and line ("New web app", "This is the starting point of a new app: its screens will grow from here."), real copy of the shop's home page, which is more of the page than the idea needs but still no frame or chrome (see Later). The data are three or two items with plausible names and dates, no more than the list needs.
+     ![Status filter marks](factory/runs/issue-700-c3-ways.png)
+   - **Verdict:** Proven: one marked piece, quiet, no frame or navigation; it cannot be taken for the working page.
+
+5. **Promise:** At the end, after the pick, Doodle still offers the picked way as a prototype in the real app, in one line, before the hand-off summary.
+   - **Did:** In X-7 clicked "Pick this way" on Way A, answered each of Doodle's questions with the first answer (which chips, where status comes from, what a chip with no match shows), and read what came after the last question.
+   - **Saw:** After the third answer Doodle wrote "The empty case is settled. I also wrote a test line … " and asked "Is the test line fine, and do you want to try the chips as a prototype first?" with the choices "Fine, try a prototype" ("Test line OK, build the prototype") and "Fine, skip the prototype" ("Test line OK, go to the summary"). I chose to skip; Doodle then wrote the plan line and the summary "What you'll get" with the buttons Hand off and Change something.
+     ![The prototype offer](factory/runs/issue-700-c3-offer-2.png)
+     ![The summary after skipping](factory/runs/issue-700-c3-summary.png)
+   - **Verdict:** Proven: the offer comes before the summary, and a no goes on to it. (The offer is a choice joined to the test-line question, not a line of its own; it is the offer the card asks for.)
+
+The card's own tests also pass: `new-pieces.test.ts`, `exploration-guide-parts.test.ts`, `component-words.test.ts` (35 tests, 0 failed).
+
+### Journeys
+
+1. **A person wants to see ways for a status filter on the list.** Steps: Explorations, New exploration, write the idea, wait for Doodle. Happened: three marked-piece sketches (chips, dropdown, switch) on the board. No console errors, all requests 200.
+   ![ways](factory/runs/issue-700-c3-ways.png)
+2. **A person wants to pick a way and get to the hand-off.** Steps: Pick this way on A, answer three questions, choose to skip the prototype. Happened: the offer was made, the skip went on to the summary with Hand off. No console errors.
+   ![summary](factory/runs/issue-700-c3-summary.png)
+3. **A person wants to see an idea with nothing like it in the product (a map).** Steps: new exploration X-8 with the pickup-map idea. Happened: three ways, each map marked "A new kind of part"; one drawing was refused once for an own colour and redrawn. No console errors.
+   ![map ways](factory/runs/issue-700-c3-map-zoomed.png)
+4. **Screens around it** (in reach, not in the card): the board's frame also draws the hand-off picture; the exploration list and the Doodle panel were used through all journeys and showed no change or error.
+
+### Later
+
+- The map ways repeat the home page's title and its line ("New web app", "This is the starting point …"), more of the page than the idea needs; Doodle could leave them out. Small, not blocking.
+- The drawn card's padding (20 px / 24 px) is a little less than the real card's (24 px) in the shop; it is the Doodle's copy, not checked by the tokens test.
+- The shop's own page was not started in this copy, so nothing was set side by side with the running real page.
+
+### Try it
+
+- **Open:** /explore
+- **Set up:** an exploration with the idea "Customers want to narrow the list of items on the shop's home page with a status filter, for example to see only the items that are in stock".
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** Doodle drew the status filter from the shop's own pieces with the new chips marked quietly, marked a map as "A new kind of part", and offered the prototype after the pick. All 5 points were seen working with the real AI.
