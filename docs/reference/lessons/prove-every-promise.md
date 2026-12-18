@@ -35,6 +35,10 @@
   check](../features/limited-feature-check.md)) is the one exception, as its
   untried promises are the owner's to try. Keep: a rule that matters is
   enforced where the work is handed on, not only written in a guide.
+- **One question, one rule.** The stop gate read every "Not proven" in the
+  run file, the review note only the Proof, so a proven card stuck on an old
+  note. Keep: a note above the last `### Proof` is settled by it
+  ([card 707](../../../factory/runs/issue-707-proven-card-not-stuck.md)).
 - **Test the guard on the shape of the failure, not on the rule.** The first
   guard stopped only a Proof that said Not proven, so a report shaped like
   #571's (no Proof at all, the promise under "Not checked") still ended

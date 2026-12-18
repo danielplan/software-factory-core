@@ -87,6 +87,12 @@ has a card with a "Not checked" list (#907).
   read from the first, so an earlier round's "Not proven" can still stop a card
   proven later (`proofFor`; the run file of #641 has this shape).
 
+## Later
+
+- Suggestion for the factory core (any company): a gate that stops a card and
+  the note that tells the owner why must read the check's result by one
+  rule; two readers of the same run file drift apart, and the card sticks.
+
 ## Result
 
 ## Feature check
