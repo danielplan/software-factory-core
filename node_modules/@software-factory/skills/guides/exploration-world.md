@@ -7,10 +7,11 @@ Your turn's "Situations:" note says where the world stands.
 
 - **A prototype shows a situation only from the world or from `?state=`,
   nothing else.** The page reads the world (at `FACTORY_WORLD_URL`),
-  or it names the situation in
-  `states` and shows it at `?state=<key>` (the same key). Picking a situation
-  on the board opens the page at that address. A page that does neither gets
-  no switch.
+  or it shows the situation at `?state=<key>` (the same key). Picking a
+  situation on the board opens the page at that address. A page that does
+  neither gets no switch. A situation shows on the frame only when you name
+  it in `data` of the `states` action (the feature's states), because this
+  feature looks different with it.
 - **A product with no world of its own** (the note says so): make it now,
   before you build a prototype, with `make_world`: a few rows in the product's
   own tables, as its screens would show them, who is signed in, and which
@@ -33,6 +34,8 @@ Your turn's "Situations:" note says where the world stands.
   orders waiting"), keeping the rows consistent. Data it does not keep yet:
   add it, and say it on the board. Talk about customers and orders, never
   tables or rows.
-- Only a product whose project names situations for the prototype's own demo
-  (the note says so) has no world to change: show an empty or busy screen with
-  the prototype's own `?state=`.
+- Only a product whose project names situations for the prototype's own
+  demo (the note says so) has no world to change: name its situations in
+  `data` when the feature looks different with them, as a list does. Switch
+  to one with the `prototype` tool's `situation` action, never by running the
+  project's reset command: that stops the prototype's servers.

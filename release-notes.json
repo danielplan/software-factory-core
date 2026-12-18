@@ -1,6 +1,198 @@
 {
   "releases": [
     {
+      "version": "0.15.41",
+      "date": "2026-12-18",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Try a card in Review with one press.",
+            "text": "A card in Review now has a Try it button that starts a copy of the work so you can see it running. While it starts, you see what is happening instead of an empty tab."
+          },
+          {
+            "kind": "New",
+            "title": "Sieve tries a bug out itself.",
+            "text": "When a bug is reported, Sieve now tries it out first and then tells you what is wrong. A new try-out skill lets your own assistant do the same."
+          },
+          {
+            "kind": "New",
+            "title": "Choose Claude Code or Codex for each agent.",
+            "text": "Each agent of the factory can now work with Claude Code or with Codex. You pick the provider and the model on simple tiles, and your existing settings carry over."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explorations start in the chat.",
+            "text": "A new exploration now opens Doodle's chat first. The canvas opens by itself once there is something to draw or show."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle's sketches use real pieces of your product.",
+            "text": "Screen sketches are now built from live pieces of your product, arranged around the idea. Pieces with no close match are labelled \"A new kind of part\". After you pick a way, Doodle offers a prototype in the real app."
+          },
+          {
+            "kind": "Changed",
+            "title": "A prototype's states are the moments of the feature.",
+            "text": "The row of states under a prototype now lists the moments of the feature itself. Sets of sample data only show when Doodle names them."
+          },
+          {
+            "kind": "Changed",
+            "title": "The kobble skill is now called use-factory.",
+            "text": "Your assistant's skill for working with the factory has a new name and now holds what the owner's assistant has learned so far. The kobble commands stay the same."
+          },
+          {
+            "kind": "Changed",
+            "title": "Builds use less disk space.",
+            "text": "Build copies now share installed packages and tidy themselves when idle. Kobble also cleans up the copies of every project it knows when less than 10 GB is free."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle's question shows once.",
+            "text": "When Doodle did something first, its question used to appear twice: in the message and above the answer box. It now shows only once."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Home shows a signal's table in plain words, and menu icons stay visible.",
+            "text": "A signal that starts with a table now reads as a short line in the Sort block. A strong menu colour no longer hides the icon of the open page."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A board that does not fit no longer ends the factory.",
+            "text": "An exploration board that Kobble cannot read is now skipped, and the other explorations carry on. An unexpected error is written to the log and no longer stops every project."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A proven card is no longer stuck by an old note.",
+            "text": "A card whose work has been proven is no longer held back by an old note or a coverage note."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Prova una scheda in Review con un solo clic.",
+            "text": "Una scheda in Review ha ora un pulsante Try it che avvia una copia del lavoro, così lo vedi in funzione. Mentre parte, vedi cosa sta succedendo invece di una scheda vuota."
+          },
+          {
+            "kind": "New",
+            "title": "Sieve prova da solo un bug.",
+            "text": "Quando viene segnalato un bug, Sieve ora lo prova per primo e poi ti dice cosa non va. Una nuova skill try-out permette al tuo assistente di fare lo stesso."
+          },
+          {
+            "kind": "New",
+            "title": "Scegli Claude Code o Codex per ogni agente.",
+            "text": "Ogni agente della fabbrica può ora lavorare con Claude Code o con Codex. Scegli il fornitore e il modello su semplici riquadri, e le impostazioni esistenti vengono mantenute."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le esplorazioni iniziano nella chat.",
+            "text": "Una nuova esplorazione apre prima la chat di Doodle. La tela si apre da sola quando c'è qualcosa da disegnare o da mostrare."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli schizzi di Doodle usano parti reali del tuo prodotto.",
+            "text": "Gli schizzi delle schermate sono ora composti da pezzi reali del tuo prodotto, disposti intorno all'idea. I pezzi senza un corrispondente simile hanno l'etichetta \"A new kind of part\". Dopo che scegli una via, Doodle propone un prototipo nell'app vera."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli stati di un prototipo sono i momenti della funzione.",
+            "text": "La riga degli stati sotto un prototipo elenca ora i momenti della funzione stessa. I set di dati di esempio compaiono solo quando Doodle li nomina."
+          },
+          {
+            "kind": "Changed",
+            "title": "La skill kobble ora si chiama use-factory.",
+            "text": "La skill del tuo assistente per lavorare con la fabbrica ha un nuovo nome e contiene ora ciò che l'assistente del titolare ha imparato finora. I comandi kobble restano uguali."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le build usano meno spazio su disco.",
+            "text": "Le copie di build ora condividono i pacchetti installati e si svuotano da sole quando sono ferme. Kobble pulisce anche le copie di ogni progetto che conosce quando restano meno di 10 GB liberi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La domanda di Doodle compare una sola volta.",
+            "text": "Quando Doodle faceva prima qualcosa, la sua domanda compariva due volte: nel messaggio e sopra la casella di risposta. Ora compare una volta sola."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Home mostra la tabella di un segnale come parole semplici e le icone del menu restano visibili.",
+            "text": "Un segnale che inizia con una tabella ora si legge come una riga breve nel blocco Sort. Un colore forte del menu non nasconde più l'icona della pagina aperta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una board che non si adatta non ferma più la fabbrica.",
+            "text": "Una board di esplorazione che Kobble non riesce a leggere viene ora saltata e le altre esplorazioni vanno avanti. Un errore imprevisto viene scritto nel log e non ferma più tutti i progetti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda provata non resta più bloccata da una nota vecchia.",
+            "text": "Una scheda il cui lavoro è stato provato non viene più fermata da una nota vecchia o da una nota sulla copertura."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Eine Karte in Review mit einem Klick ausprobieren.",
+            "text": "Eine Karte in Review hat jetzt einen Try-it-Knopf, der eine Kopie der Arbeit startet, damit du sie laufen siehst. Beim Starten siehst du, was gerade passiert, statt eines leeren Tabs."
+          },
+          {
+            "kind": "New",
+            "title": "Sieve probiert einen Fehler selbst aus.",
+            "text": "Wird ein Fehler gemeldet, probiert Sieve ihn jetzt zuerst aus und sagt dir dann, was nicht stimmt. Ein neuer try-out-Skill lässt auch deinen eigenen Assistenten das tun."
+          },
+          {
+            "kind": "New",
+            "title": "Claude Code oder Codex für jeden Agenten wählen.",
+            "text": "Jeder Agent der Fabrik kann jetzt mit Claude Code oder mit Codex arbeiten. Anbieter und Modell wählst du auf einfachen Kacheln, und deine bisherigen Einstellungen bleiben erhalten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Erkundungen beginnen im Chat.",
+            "text": "Eine neue Erkundung öffnet zuerst den Chat von Doodle. Die Leinwand öffnet sich von selbst, sobald es etwas zu zeichnen oder zu zeigen gibt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodles Skizzen nutzen echte Teile deines Produkts.",
+            "text": "Bildschirmskizzen werden jetzt aus echten Teilen deines Produkts zusammengesetzt und um die Idee herum angeordnet. Teile ohne ähnliche Entsprechung tragen die Beschriftung \"A new kind of part\". Nachdem du einen Weg gewählt hast, bietet Doodle einen Prototyp in der echten App an."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Zustände eines Prototyps sind die Momente der Funktion.",
+            "text": "Die Zeile der Zustände unter einem Prototyp listet jetzt die Momente der Funktion selbst auf. Beispieldatensätze erscheinen nur, wenn Doodle sie nennt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Skill kobble heißt jetzt use-factory.",
+            "text": "Der Skill deines Assistenten für die Arbeit mit der Fabrik hat einen neuen Namen und enthält jetzt, was der Assistent des Inhabers bisher gelernt hat. Die kobble-Befehle bleiben gleich."
+          },
+          {
+            "kind": "Changed",
+            "title": "Builds brauchen weniger Speicherplatz.",
+            "text": "Build-Kopien teilen sich jetzt installierte Pakete und räumen sich im Leerlauf selbst auf. Kobble räumt außerdem die Kopien jedes bekannten Projekts auf, wenn weniger als 10 GB frei sind."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodles Frage erscheint nur einmal.",
+            "text": "Wenn Doodle zuerst etwas getan hatte, erschien seine Frage doppelt: in der Nachricht und über dem Antwortfeld. Jetzt erscheint sie nur noch einmal."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Home zeigt die Tabelle eines Signals als einfache Wörter, und Menüsymbole bleiben sichtbar.",
+            "text": "Ein Signal, das mit einer Tabelle beginnt, liest sich im Sort-Block jetzt als kurze Zeile. Eine kräftige Menüfarbe verdeckt das Symbol der geöffneten Seite nicht mehr."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Board, das nicht passt, beendet die Fabrik nicht mehr.",
+            "text": "Ein Erkundungs-Board, das Kobble nicht lesen kann, wird jetzt übersprungen, und die anderen Erkundungen laufen weiter. Ein unerwarteter Fehler wird ins Protokoll geschrieben und beendet nicht mehr alle Projekte."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine bewiesene Karte bleibt nicht mehr an einer alten Notiz hängen.",
+            "text": "Eine Karte, deren Arbeit bewiesen ist, wird nicht mehr von einer alten Notiz oder einer Notiz zur Abdeckung aufgehalten."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.40",
       "date": "2026-12-16",
       "notes": {
