@@ -50,6 +50,7 @@ Card [#692](https://github.com/danielplan/software-factory-core/issues/692).
 - Reviewed the ask gate (`expert-asks.ts`) through its callers (`talks.ts` act, `prototype-acts.ts` start, `hand-off-tool.ts`, `say`), `expert-explains.ts`, `expert-run.ts` (shared by the look, the ask and Why?, so the three no longer repeat how a read-only run starts) and the dashboard's `expert-question.tsx` / `expert-member.tsx`.
 - Small change made: in `expert-asks.ts` one `isOpen` rule and one `said(talk)` list now serve `openQuestion`, `teamSaid` and `due` (they each had their own copy and a cast); three exports nothing else uses were made local. Same behaviour: the 9 ask tests, type check, lint and knip pass.
 - No library covers this (a prompt, a gate and a chat message); nothing home-made that the platform or the kit's libraries table has.
+- After main moved the board's tools into `talk-tools-of.ts`, the ask gate (`beforeDrawing`) and the hand-off gate were carried into it (one place for both); `talks.ts` is 343 lines. Reviewed again: lint, knip and type check pass; nothing more to change.
 - Later: the Expert's `look` in `expert.ts` and the ask both wait for a quiet chat in different ways (the look queues, the ask runs inside Doodle's tool call); if a third step is added, a shared "Expert's turns" queue would be worth it, not now.
 
 ## Result
