@@ -168,6 +168,7 @@ export class ExpertInChat {
     const run = (prompt: string, resume: boolean) =>
       this.on.claude
         .run({
+          agent: "explorer",
           cwd: this.on.project,
           prompt,
           ...LOOK_RIGHTS,

@@ -3,7 +3,6 @@
 // and the owner opens it, then connects where work is tracked.
 
 import { join } from "node:path";
-
 import {
   type Available,
   type Changes,
@@ -16,8 +15,9 @@ import {
   prepareFactory,
   saveCompany,
   saveGroup,
-  type Templates,
   withTeamExtensions,
+  adoptGeneralSettings,
+  modelSettings,
 } from "@software-factory/core";
 import { Launcher } from "@software-factory/launcher";
 
@@ -29,11 +29,11 @@ import {
 } from "./coach/configure.ts";
 import { Ideas } from "./coach/ideas.ts";
 import { pictureIn, shownPicture } from "./coach/pictures.ts";
-import { type CoachOptions, SetupCoach } from "./coach/setup-coach.ts";
+import { SetupCoach } from "./coach/setup-coach.ts";
 import type { ToolsFor } from "./coach/setup-tools.ts";
 import { addProducts } from "./create-products.ts";
 import { install } from "./install.ts";
-import { addOns, type Installable } from "./installables.ts";
+import { addOns } from "./installables.ts";
 import { Refused, refuseAny } from "./refused.ts";
 import { readBoard, saveBoard } from "./connect/board-file.ts";
 import { servedParts } from "./served-parts.ts";
@@ -43,18 +43,7 @@ import { withModelChoice } from "./model-choice.ts";
 import { PluggedIn } from "./plugged-in.ts";
 import { writeCompany } from "./write-factory.ts";
 
-export type SessionOptions = {
-  // The project: its factory folder opens, or, without one, setup.
-  project: string;
-  available: Available;
-  templates: Templates;
-  onChange: () => void;
-  // The setup coach's and the idea coach's instructions, and the trackers
-  // it can set up a board with (tracker-setup.ts).
-  coach: CoachOptions;
-  // Tools on this computer the coach may install once agreed (computerTools).
-  tools: Installable[];
-};
+import type { SessionOptions } from "./session-options.ts";
 
 export class Session {
   readonly options: SessionOptions;
@@ -79,7 +68,11 @@ export class Session {
   readonly plugged = new PluggedIn();
 
   constructor(given: SessionOptions) {
-    const options = (this.options = withModelChoice(given, () => this.root));
+    const options = (this.options = withModelChoice(
+      given,
+      () => this.root,
+      given.codex,
+    ));
     this.known = options.available;
     this.coach = new SetupCoach({
       ...options.coach,
@@ -97,7 +90,8 @@ export class Session {
   // Once the server listens: without a factory, the coach starts reading
   // the project's code.
   begin(): void {
-    if (!this.root) void this.coach.begin();
+    if (this.root) return;
+    void this.coach.begin();
   }
 
   state(): State {
@@ -264,6 +258,7 @@ export class Session {
   }
 
   private open(root: string): void {
+    adoptGeneralSettings([modelSettings], root);
     const loaded = prepareFactory(root, this.options.available);
     if ("problem" in loaded) throw new Refused(loaded.problem);
     this.close();

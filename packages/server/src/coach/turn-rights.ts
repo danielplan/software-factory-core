@@ -17,4 +17,5 @@ export type TurnRights = Pick<
   | "model"
   | "effort"
   | "timeLimitMs"
+  | "agent"
 >;

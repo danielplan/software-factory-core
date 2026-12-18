@@ -23,6 +23,7 @@ import type { ExtensionModule } from "../plugs/extension.ts";
 import { productKeyRoutes } from "../product-keys.ts";
 import { statusOf } from "../refused.ts";
 import type { Session } from "../session.ts";
+import { aiModelCatalog } from "../ai-models.ts";
 import { activityTo, type Started, whenStateChanges } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
@@ -135,6 +136,7 @@ function routesFor(session: Session): Record<string, Route> {
     decodeURIComponent(url.pathname.split("/")[3] ?? "");
   return {
     "GET /api/state": () => session.state(),
+    "GET /api/ai/models": () => aiModelCatalog(session.options.codex),
     "POST /api/setup/say": (body) =>
       session.coach.say(text(body, "text"), optionalText(body, "spokenIn")),
     "POST /api/setup/draft": (body) => {
