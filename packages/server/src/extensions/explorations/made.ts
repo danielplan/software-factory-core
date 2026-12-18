@@ -21,6 +21,10 @@ export type MadeReport = {
   runs: Runs;
 };
 
+// Whether the states of a prototype let it be called ready; `problem` when
+// it is not, and will not be (Doodle was sent back as often as it goes).
+export type Opened = { ready: boolean; problem?: string };
+
 export type Ready =
   ((exploration: string, key: string, made: MadeReport) => void) | null;
 
@@ -68,6 +72,9 @@ export async function finishMaking(on: {
     said: string;
     runs: boolean;
   }) => void;
+  // The factory opens every state before the prototype is called ready
+  // (states-held.ts): whether it is, and why not for good when it is not.
+  opened?: () => Promise<Opened>;
 }): Promise<void> {
   const { mode, workspace, exploration, made, change, result } = on;
   const commit = await workspace.commitAll(
@@ -84,23 +91,54 @@ export async function finishMaking(on: {
     said: result.text.slice(-3000),
     runs: Boolean(runs.page),
   });
-  const unshared = notShared(pushed);
-  const problem = result.error
-    ? stopped(result.error, made.branch, unshared)
-    : unshared;
+  const states = await statesOf(on, runs);
+  const problem = problemOf(on, notShared(pushed), states);
   mode.set(exploration, made.key, {
     making: false,
     activity: null,
     doing: null,
     problem,
   });
-  if (result.error) on.failed?.(exploration, made.key, problem ?? "");
-  else
-    on.ready?.(exploration, made.key, {
-      act: change ? "change" : "make",
-      name: change ? `changed: ${change}` : made.name,
-      thing: made.id,
-      said: result.text.trim().slice(0, 3000),
-      runs,
-    });
+  // Neither ready nor failed while Doodle is sent back with what is wrong
+  // with its states (states-held.ts).
+  if (result.error || states.problem)
+    on.failed?.(exploration, made.key, problem ?? "");
+  else if (states.ready) on.ready?.(exploration, made.key, report(on, runs));
+}
+
+// A prototype that was made: what is told of it.
+function report(
+  on: { made: Made; change: string | undefined; result: { text: string } },
+  runs: Runs,
+): MadeReport {
+  const { made, change } = on;
+  return {
+    act: change ? "change" : "make",
+    name: change ? `changed: ${change}` : made.name,
+    thing: made.id,
+    said: on.result.text.trim().slice(0, 3000),
+    runs,
+  };
+}
+
+// Whether its states let it be called ready: asked only of a prototype that
+// was made and runs.
+async function statesOf(
+  on: { result: { error?: string }; opened?: () => Promise<Opened> },
+  runs: Runs,
+): Promise<Opened> {
+  if (on.result.error || !runs.page) return { ready: true };
+  return (await on.opened?.()) ?? { ready: true };
+}
+
+// What the board says of the prototype once it is made: why Doodle stopped,
+// that only this computer has it, or that its states are not right.
+function problemOf(
+  on: { made: Made; result: { error?: string } },
+  unshared: string | null,
+  states: Opened,
+): string | null {
+  const { made, result } = on;
+  if (result.error) return stopped(result.error, made.branch, unshared);
+  return [unshared, states.problem].filter(Boolean).join(" ") || null;
 }

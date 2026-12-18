@@ -4,7 +4,13 @@
   "again": "Provala di nuovo",
   "open": "Aprila di nuovo",
   "stop": "Smetti di provare",
-  "starting": "Avvio della versione della scheda",
+  "starting": "La sto avviando",
+  "tab": {
+    "wait": "Può richiedere qualche minuto. L'app si apre qui da sola.",
+    "opening": "La apro…",
+    "stopped": "Non è più in funzione. Premi di nuovo «Provala» sulla scheda.",
+    "again": "Premi «Provala» sulla scheda per riprovare."
+  },
   "step": {
     "copy": "Prendo la versione della scheda…",
     "packages": "Preparo i suoi pacchetti…",

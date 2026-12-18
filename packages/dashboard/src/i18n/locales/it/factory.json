@@ -280,6 +280,8 @@
     "cancel": "Annulla",
     "notSeenTitle": "Non visto funzionare",
     "notSeenIntro": "Provali tu prima di unire.",
+    "notCheckedTitle": "Non controllato",
+    "notCheckedIntro": "La verifica della funzione non ha guardato queste cose, quindi la scheda non viene unita da sola.",
     "tryIt": "Provalo"
   },
   "mergeAll": {

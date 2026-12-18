@@ -29,12 +29,16 @@
   reads it) or blocks, never swaps the promise for an easier one.
 - **The factory reads the proof, not the last line.** A checker's `done`
   can be wrong, so the build line reads the run file's Proof and stops the
-  card as `blocked` when there is no Proof, a promise says Not proven, or the
-  Result lists something under "Not checked" (the shape of #571's report) (`build-line.ts`,
+  card as `blocked` when there is no Proof (the shape of #571's report), a
+  promise says Not proven, or the check lists something as Not proven (`check-ends.ts`,
   `builder/not-proven.ts`); the limited check ([limited
   check](../features/limited-feature-check.md)) is the one exception, as its
   untried promises are the owner's to try. Keep: a rule that matters is
   enforced where the work is handed on, not only written in a guide.
+- **One question, one rule.** The stop gate read every "Not proven" in the
+  run file, the review note only the Proof, so a proven card stuck on an old
+  note. Keep: a note above the last `### Proof` is settled by it
+  ([card 707](../../../factory/runs/issue-707-proven-card-not-stuck.md)).
 - **Test the guard on the shape of the failure, not on the rule.** The first
   guard stopped only a Proof that said Not proven, so a report shaped like
   #571's (no Proof at all, the promise under "Not checked") still ended

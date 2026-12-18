@@ -53,6 +53,9 @@ export function prototypesOf(
     store?: LoggedStore;
     // The size of each picture taken.
     sizes?: (size: string) => void;
+    // What a picture is made of (a picture of the same thing has the same
+    // bytes), by address.
+    shows?: (address: string) => string;
   } = {},
 ) {
   const store = on.store ?? factory.store;
@@ -69,7 +72,7 @@ export function prototypesOf(
     photograph: (url, file, size) => {
       taken.push(url);
       on.sizes?.(size);
-      writeFileSync(file, "png");
+      writeFileSync(file, on.shows?.(url) ?? "png");
       return Promise.resolve();
     },
     onChange: () => undefined,

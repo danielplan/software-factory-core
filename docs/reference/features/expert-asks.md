@@ -10,7 +10,7 @@ The Expert checks what is drawn well, but it never asked the team about
 their own business, so the questions nobody thought to ask stayed unasked.
 Now, before Doodle draws anything, the Expert asks the team one question
 about how the change really happens in their business, or says nothing when
-nothing is open ([decision 0102](../../decisions/0102-the-expert-asks-before-it-checks.md)).
+nothing is open ([decision 0103](../../decisions/0103-the-expert-asks-before-it-checks.md)).
 It is a step of its own, with its own guide (`expert-asks.md`), apart from
 the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 

@@ -146,6 +146,10 @@ const triesOf = (host: Host) =>
     project: host.project,
     factory: host.factory,
     available: host.available,
+    // The tab "Try it" opens starts the copy itself: the card follows.
+    onChange: () => {
+      host.changed("try-it");
+    },
   });
 
 // The board work, as the core and the other extensions reach it.
