@@ -64,5 +64,6 @@ Nothing merges by itself because of an answer; merge on green keeps its rules.
 - **Send back to the builder** puts the card back in To do with the fault as the
   change to make, and a sentence of the owner's if they wrote one.
 
-The demo project's board holds one card for each answer (#900 to #906,
+The demo project's board holds one card for each answer (#900 to #906) and
+one, all proven, with a list of what was not checked (#907,
 `scripts/kobble-demo-board.ts`).

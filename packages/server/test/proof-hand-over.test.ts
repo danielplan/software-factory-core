@@ -286,3 +286,20 @@ test("a fault the check found and the builder could not fix reaches Review as So
   assert.equal(seen.answer.say, "The greeting never changes with the name.");
   assert.notEqual(host.prs.made[0]?.state, "MERGED");
 });
+
+test("a card with every promise proven and a Not checked list reaches Review with the list, and merge on green leaves it", async () => {
+  const run = await runChecking(
+    `${FIXED}\n## Not checked\n\n- Safari and Firefox.\n`,
+    FIXED,
+  );
+  assert.equal(run.card?.stage, "review");
+  assert.equal(readNote(run.last), "review-ready");
+  assert.match(run.last, /not everything was checked/);
+  assert.match(run.last, /\*\*Not checked\*\*\n\n- Safari and Firefox\./);
+  assert.doesNotMatch(run.last, /not everything was proven/);
+  const seen = notSeenIn(run.card.comments);
+  assert.deepEqual(seen.notChecked, ["Safari and Firefox."]);
+  assert.deepEqual(seen.items, []);
+  assert.equal(seen.answer?.kind, "ready");
+  assert.notEqual(run.host.prs.made[0]?.state, "MERGED");
+});

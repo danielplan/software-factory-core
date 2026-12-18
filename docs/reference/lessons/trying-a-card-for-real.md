@@ -25,9 +25,27 @@
   (`SOFTWARE_FACTORY_HOME`): the launcher passes the whole environment on, so a
   copy of Kobble would otherwise write the owner's own list of projects. Its page
   shows the card's number and version, so no one takes it for their own.
-- **A tab is opened at the press.** A browser lets a new tab open only from a
-  press, so the page opens it blank at once and sends it to the copy when it
-  answers.
+- **A copy needs its own settings files, made from the examples.** Try it's copy
+  had none, so every product that needs a `.env` (each backend from the kit)
+  failed there with "did not start"; the builder's copies had them. Both now use
+  `settingsFromExamples`; the owner's own settings are still never copied. Found
+  only by pressing Try it on a product with an API and a page on two ports (#708).
+- **A tab is opened at the press, on a page of its own.** A browser lets a new
+  tab open only from a press. Opened blank and filled later by the page that
+  opened it, it stayed empty for minutes, and for good whenever that page
+  missed the change (#708). A tab that shows its own page, asks for itself and
+  moves itself depends on nothing else.
+- **Trying a card in the demo needs a branch for it.** The demo's made-up
+  cards have no pull-request branch, so Try it says the card's version "was not
+  pushed yet" (the right words). To see it start, make a local branch named for
+  the card in the demo project (`factory/issue-<number>`; the factory takes this
+  computer's branch when the host has none) and remove it afterwards (#708).
+- **A program left from an earlier try can hold a port.** In #708's check a
+  stand-in program of an earlier try stayed up after its copy was taken away,
+  and the next card's Try it failed with a clear reason ("did not answer", a
+  line per product). Whether Stop leaves such programs behind is not settled
+  (uncertain: that program was started before the check); until it is, a
+  failed start with a held port means looking for a leftover first.
 - **A hidden mark keeps only what it names.** `proofOfNote` rebuilds each
   promise from its known fields, so a new field (`Should see`) is lost on the
   way back unless it is read there too.

@@ -269,6 +269,8 @@
     "cancel": "Abbrechen",
     "notSeenTitle": "Nicht funktionierend gesehen",
     "notSeenIntro": "Probiere sie selbst aus, bevor du zusammenführst.",
+    "notCheckedTitle": "Nicht geprüft",
+    "notCheckedIntro": "Das hat die Funktionsprüfung nicht angesehen, deshalb wird die Karte nicht von selbst zusammengeführt.",
     "tryIt": "Ausprobieren"
   },
   "mergeAll": {
