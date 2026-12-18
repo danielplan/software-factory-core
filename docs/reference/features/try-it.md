@@ -28,7 +28,8 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    Every product is told whose version runs (`FACTORY_TRY_CARD`,
    `FACTORY_TRY_COMMIT`) and gets a home folder of its own
    (`SOFTWARE_FACTORY_HOME=<copy>-home`), so the owner's list of projects, app
-   and data are never read or written.
+   and data are never read or written. The copy's settings files (`.env` …) are made from
+   the project's examples, never the owner's (`settingsFromExamples`).
 3. **The situation the check describes**: under `### Try it` in its Result the
    check writes `**Open:**` (a page's path) and `**Set up:**` (what to make
    there; [the check's page](../../../packages/skills/skills/check-feature/try-it.md)).

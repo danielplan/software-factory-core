@@ -25,6 +25,11 @@
   (`SOFTWARE_FACTORY_HOME`): the launcher passes the whole environment on, so a
   copy of Kobble would otherwise write the owner's own list of projects. Its page
   shows the card's number and version, so no one takes it for their own.
+- **A copy needs its own settings files, made from the examples.** Try it's copy
+  had none, so every product that needs a `.env` (each backend from the kit)
+  failed there with "did not start"; the builder's copies had them. Both now use
+  `settingsFromExamples`; the owner's own settings are still never copied. Found
+  only by pressing Try it on a product with an API and a page on two ports (#708).
 - **A tab is opened at the press, on a page of its own.** A browser lets a new
   tab open only from a press. Opened blank and filled later by the page that
   opened it, it stayed empty for minutes, and for good whenever that page
