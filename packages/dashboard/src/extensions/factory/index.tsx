@@ -1,7 +1,7 @@
 // The Factory on the page: its board (/build) with the count of agreed
 // work not done yet in the sidebar, and its blocks on Home: the product in
 // a line, what waits, the loop and the reviews; in Settings › Connections,
-// the keys the products need. Factory is always
+// the keys the products need; and the page of the tab "Try it" opens. Factory is always
 // installed, but it is mounted like any other extension.
 
 import { Columns3 } from "lucide-react";
@@ -13,6 +13,8 @@ import { openCardsOf } from "@/lib/shell-view";
 
 import { FactoryPage } from "./factory-page";
 import { ProductKeys } from "./setup-keys";
+import { TryPage } from "./try-page";
+import { tryTabNumber } from "./try-tab";
 import {
   LoopBlock,
   ReviewsBlock,
@@ -21,6 +23,8 @@ import {
 } from "./home-blocks";
 
 function Page({ state, open }: PageProps) {
+  const trying = tryTabNumber(open);
+  if (trying !== null) return <TryPage number={trying} />;
   return <FactoryPage state={state} open={open} />;
 }
 
@@ -34,6 +38,8 @@ export const factory: PageModule = {
     {
       id: "build",
       Page,
+      // The tab "Try it" opened is a page of its own, without the sidebar.
+      fills: (open) => tryTabNumber(open) !== null,
       sidebar: {
         group: "work",
         icon: <Columns3 aria-hidden />,

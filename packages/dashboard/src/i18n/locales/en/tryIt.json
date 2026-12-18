@@ -4,7 +4,13 @@
   "again": "Try it again",
   "open": "Open it again",
   "stop": "Stop trying",
-  "starting": "Starting the card's version",
+  "starting": "Starting it",
+  "tab": {
+    "wait": "This can take a few minutes. The app opens here by itself.",
+    "opening": "Opening it…",
+    "stopped": "It is not running any more. Press Try it on the card again.",
+    "again": "Press Try it on the card to try again."
+  },
   "step": {
     "copy": "Getting the card's version…",
     "packages": "Getting its packages ready…",

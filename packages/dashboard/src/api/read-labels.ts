@@ -7,6 +7,7 @@
 export const READS_OF_LABEL: Readonly<Record<string, readonly string[]>> = {
   home: ["/api/home-layout"],
   work: ["/api/kobble/factory"],
+  "try-it": ["/api/kobble/factory/try-it"],
   updates: ["/api/updates"],
   feedback: ["/api/feedback"],
   signals: ["/api/kobble/signals", "/api/kobble/handled"],

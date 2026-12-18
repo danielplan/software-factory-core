@@ -96,6 +96,22 @@ test("the copy is the card's branch in a copy of its own, and the owner's folder
   );
 });
 
+test("the copy makes its own settings files from the project's examples, never the owner's", async () => {
+  const { project } = projectWithBranch();
+  git(project, "checkout", "-q", "factory/issue-9");
+  writeFileSync(join(project, ".gitignore"), ".env\n");
+  writeFileSync(join(project, ".env.example"), "PORT=3000\n");
+  git(project, "add", ".gitignore", ".env.example");
+  git(project, "commit", "-q", "-m", "settings example");
+  git(project, "checkout", "-q", "main");
+  writeFileSync(join(project, ".env"), "PORT=the-owners\n");
+  const copy = await makeTryCopy(project, 9, tools());
+  assert.equal(
+    readFileSync(join(copy.folder, ".env"), "utf8"),
+    "PORT=3000\n",
+  );
+});
+
 test("the copy goes with what its products made beside it, and nothing else", async () => {
   const { project } = projectWithBranch();
   const copy = await makeTryCopy(project, 9, tools());
