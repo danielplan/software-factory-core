@@ -92,8 +92,8 @@ the signals it heard, so it reads the same on a teammate's computer.
 
 ## Settings
 
-The team's settings (the builder's cards at once and model, whether the
-usage log is kept, whether the team's own extensions load) are in
+The team's settings (the builder's cards at once, whether the usage log is
+kept, whether the team's own extensions load) are in
 `factory/team.env`, which git keeps. Each person's own settings with their
 secrets are in `factory/settings/`, which git ignores: tokens. What is set
 once on this computer for every project (the AI models, the language, where

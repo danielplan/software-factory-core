@@ -55,6 +55,7 @@ export async function readInterview(
   interview: { title: string; text: string },
 ): Promise<Item[]> {
   const result = await options.claude.run({
+    agent: "sorter",
     cwd: options.project,
     prompt: `Reading an interview, as the guide says.\n\nInterview: ${interview.title}\n\n${interview.text}`,
     readOnly: true,

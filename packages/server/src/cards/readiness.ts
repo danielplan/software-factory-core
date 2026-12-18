@@ -39,6 +39,7 @@ export function ownerCheck(claude: Claude, cwd: string): OwnerCheck {
   return async (plan) => {
     const result = await claude
       .run({
+        agent: "support",
         cwd,
         prompt: `The plan:\n\n${plan}`,
         readOnly: true,

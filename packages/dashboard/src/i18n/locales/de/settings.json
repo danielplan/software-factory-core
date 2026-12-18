@@ -59,5 +59,32 @@
     "about": "Die Schlüssel, die deine Produkte von außen brauchen, etwa für die Anmeldung mit Google oder einen Zahlungsdienst. Jeder bleibt nur auf diesem Computer, in den Einstellungen des Produkts, und keine KI sieht ihn je.",
     "none": "Noch braucht kein Produkt einen Schlüssel. Fügt der Builder etwas hinzu, das einen braucht, erscheint er hier und über dem Board der Factory."
   },
-  "general": "Einmal für diesen Computer festgelegt: gilt für jedes Projekt."
+  "general": "Einmal für diesen Computer festgelegt: gilt für jedes Projekt.",
+  "models": {
+    "about": "Wähle für jeden Agenten den Anbieter und das Modell. Melde dich auf diesem Computer über die jeweilige App an.",
+    "loading": "Verfügbare Modelle werden geladen …",
+    "signedIn": "Auf diesem Computer angemeldet",
+    "signIn": "Melde dich auf diesem Computer mit {{command}} an",
+    "signInUnknown": "Anmeldestatus nicht verfügbar",
+    "defaultModel": "Standard des Anbieters",
+    "defaultDescription": "Der Anbieter wählt sein Standardmodell.",
+    "available": "Für dieses Konto verfügbar",
+    "recommended": "Empfohlen",
+    "noCodexModels": "Codex hat keine Modelle zurückgegeben. Melde dich bei Codex an und öffne die Einstellungen erneut.",
+    "providers": { "claude": "Claude Code", "codex": "Codex" },
+    "agents": {
+      "support": "Sprocket",
+      "explorer": "Doodle",
+      "builder": "Bolt",
+      "tester": "Mimic",
+      "sorter": "Sieve"
+    },
+    "roles": {
+      "support": "Spricht mit dir und hilft beim Einrichten der Fabrik.",
+      "explorer": "Erkundet Ideen und erstellt Prototypen.",
+      "builder": "Baut und repariert Board-Karten.",
+      "tester": "Testet das Produkt.",
+      "sorter": "Sortiert Signale und Rückmeldungen."
+    }
+  }
 }

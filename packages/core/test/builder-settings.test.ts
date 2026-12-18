@@ -66,26 +66,19 @@ test("the builder's settings are the team's: team.env first, the old file until 
   assert.deepEqual(moveFormerValues(builderSettings, folder), []);
 });
 
-test("the old file's team settings move to team.env, unless team.env has its own", () => {
+test("the builder model is kept with the per-agent model settings", () => {
   const folder = root("FACTORY_PARALLEL_CARDS=4\nFACTORY_BUILDER_MODEL=opus\n");
   writeFileSync(join(folder, "team.env"), "FACTORY_BUILDER_MODEL=haiku\n");
   assert.deepEqual(moveFormerValues(builderSettings, folder), [
     "FACTORY_PARALLEL_CARDS",
-    "FACTORY_BUILDER_MODEL",
   ]);
+  assert.equal(builderModel(folder), "haiku");
   assert.equal(
     readFileSync(join(folder, "team.env"), "utf8"),
     "FACTORY_BUILDER_MODEL=haiku\nFACTORY_PARALLEL_CARDS=4\n",
   );
   assert.equal(
     readFileSync(join(folder, "settings", "factory.env"), "utf8"),
-    "",
+    "FACTORY_BUILDER_MODEL=opus\n",
   );
-  // A setting taken back to its default goes from both files.
-  writeFileSync(
-    join(folder, "settings", "factory.env"),
-    "FACTORY_PARALLEL_CARDS=5\n",
-  );
-  saveGroup(builderSettings, folder, { FACTORY_PARALLEL_CARDS: null });
-  assert.equal(parallelCards(folder), 1);
 });

@@ -152,6 +152,7 @@ function runIn(
   onAnswering: () => void,
 ) {
   return options.claude.run({
+    agent: "builder",
     cwd: options.copy.path,
     prompt: resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
     readOnly: false,

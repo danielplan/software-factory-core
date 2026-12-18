@@ -126,8 +126,8 @@ There is no button.
   cannot limit Bash to a folder, so Bash is limited by a deny list instead
   (`.env` files, the main checkout, pushing) and by Doodle's guide, which
   has it run every command from the copy. The start command is told the
-  product's folder in `FACTORY_PRODUCT`. Doodle builds on the model and
-  effort of the "making prototypes" setting (Settings › AI models).
+  product's folder in `FACTORY_PRODUCT`. Doodle's Settings › AI models choice
+  also applies to prototypes; effort defaults to medium.
 - **The build is in Doodle's own message, in the chat.** Its steps (files
   changed, commands run, the `prototype` tool) show open while it works, and
   it says what the team can now see and where, in one or two plain

@@ -113,6 +113,8 @@ planner ([decision 0002](../decisions/0002-no-planning-stage.md)).
 
 ## The models
 
-Settings › AI models chooses which model does which job: one for talking
-with the team, a faster one for making prototypes, and one for the builder.
-The talking kobolds think before they answer (Thinking before talking). Doodle building a prototype thinks less (Thinking before making, medium by default).
+Settings › AI models gives Sprocket, Doodle, Bolt, Mimic and Sieve
+model tiles for Claude Code or Codex. Choose a listed model or the provider's
+default. Sign in with `claude auth login` or `codex login`; Kobble uses these
+accounts, with no API keys. Doodle's choice covers exploration and
+prototypes.

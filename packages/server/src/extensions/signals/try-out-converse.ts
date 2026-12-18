@@ -35,6 +35,7 @@ export async function converse(
     once: true,
   };
   let result = await claude.run({
+    agent: "sorter",
     ...base,
     prompt: on.prompt,
     session: { id: session, resume: false },
@@ -45,6 +46,7 @@ export async function converse(
   });
   if (!result.ok && time.up && !on.stopped())
     result = await claude.run({
+      agent: "sorter",
       ...base,
       prompt: TIME_IS_UP,
       session: { id: session, resume: true },

@@ -12,6 +12,8 @@ import {
   makerModel,
   type RunOptions,
   withChosenModel,
+  agentModelKey,
+  providerKey,
 } from "../src/index.ts";
 import { modelSettings } from "../src/agents/model-setting.ts";
 
@@ -79,6 +81,35 @@ test("with no model chosen, no factory yet, or a model the run names, nothing is
   );
 });
 
+test("each agent can use Codex and its own selected model", async () => {
+  const claude = recorder();
+  const codex = recorder();
+  const root = factoryWith();
+  const chosen = withChosenModel(claude.claude, () => root, codex.claude);
+  choose(
+    `${providerKey("explorer")} = codex\n${agentModelKey("explorer")} = gpt-6.1-sol\n`,
+  );
+  await chosen.run({ ...base, agent: "explorer", model: "sonnet" });
+  assert.equal(claude.seen.length, 0);
+  assert.equal(codex.seen[0]?.model, "gpt-6.1-sol");
+  assert.equal(codex.seen[0].agent, "explorer");
+});
+
+test("choosing the provider default clears a run's previous fixed model", async () => {
+  const claude = recorder();
+  const codex = recorder();
+  const chosen = withChosenModel(
+    claude.claude,
+    () => factoryWith(),
+    codex.claude,
+  );
+  choose(
+    `${providerKey("builder")} = codex\n${agentModelKey("builder")} = default\n`,
+  );
+  await chosen.run({ ...base, agent: "builder", model: "sonnet" });
+  assert.equal(codex.seen[0]?.model, undefined);
+});
+
 test("the models are picked from a list: the account's default, Opus, Sonnet or Haiku", () => {
   const ask = (key: string, value: string) =>
     checkChanges(modelSettings, { [key]: value });
@@ -116,7 +147,7 @@ test("the chosen model keeps telling a conversation in the middle of a turn", ()
     },
   };
   const chosen = withChosenModel(claude, () => null);
-  assert.equal(chosen.tell?.("s1", "also blue"), true);
+  assert.equal(chosen.tell("s1", "also blue"), true);
   assert.deepEqual(told, ["s1: also blue"]);
 });
 
@@ -130,7 +161,7 @@ test("the chosen model keeps stopping a conversation's turn", () => {
     },
   };
   const chosen = withChosenModel(claude, () => null);
-  assert.equal(chosen.interrupt?.("s1"), true);
+  assert.equal(chosen.interrupt("s1"), true);
   assert.deepEqual(stopped, ["s1"]);
 });
 

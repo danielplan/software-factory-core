@@ -124,6 +124,7 @@ export async function planFix(
     .filter(Boolean)
     .join("\n\n");
   const result = await options.claude.run({
+    agent: "sorter",
     cwd: options.project,
     prompt,
     readOnly: true,

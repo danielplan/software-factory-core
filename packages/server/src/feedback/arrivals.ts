@@ -120,6 +120,7 @@ export class FeedbackArrivals {
     if (personas.length === 0) return;
     const result = await this.options.claude
       .run({
+        agent: "sorter",
         cwd: this.options.cwd,
         prompt: [
           `The personas:\n${personas

@@ -94,6 +94,7 @@ export function specWriter(options: {
       splitText(input.limit ?? 0, input.split === true),
     ].join("\n");
     const result = await options.claude.run({
+      agent: "explorer",
       cwd: options.project,
       prompt,
       readOnly: true,

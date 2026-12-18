@@ -59,5 +59,32 @@
     "about": "Le chiavi che i tuoi prodotti richiedono dall'esterno, come l'accesso con Google o un servizio di pagamento. Ognuna resta solo su questo computer, nelle impostazioni del prodotto, e nessuna IA la vede mai.",
     "none": "Nessun prodotto ha ancora bisogno di una chiave. Quando il builder aggiunge qualcosa che ne richiede una, compare qui e sopra la bacheca della Factory."
   },
-  "general": "Si imposta una volta su questo computer: vale per ogni progetto."
+  "general": "Si imposta una volta su questo computer: vale per ogni progetto.",
+  "models": {
+    "about": "Scegli il provider e il modello usati da ogni agente. Accedi con l'app del provider su questo computer.",
+    "loading": "Caricamento dei modelli disponibili…",
+    "signedIn": "Accesso effettuato su questo computer",
+    "signIn": "Accedi su questo computer con {{command}}",
+    "signInUnknown": "Stato dell'accesso non disponibile",
+    "defaultModel": "Modello predefinito del provider",
+    "defaultDescription": "Lascia che il provider scelga il modello predefinito.",
+    "available": "Disponibile per questo account",
+    "recommended": "Consigliato",
+    "noCodexModels": "Non sono stati restituiti modelli Codex. Accedi a Codex e riapri le impostazioni.",
+    "providers": { "claude": "Claude Code", "codex": "Codex" },
+    "agents": {
+      "support": "Sprocket",
+      "explorer": "Doodle",
+      "builder": "Bolt",
+      "tester": "Mimic",
+      "sorter": "Sieve"
+    },
+    "roles": {
+      "support": "Parla con te e aiuta a configurare la fabbrica.",
+      "explorer": "Esplora idee e crea prototipi.",
+      "builder": "Costruisce e corregge le schede della bacheca.",
+      "tester": "Verifica il prodotto.",
+      "sorter": "Ordina segnali e riscontri."
+    }
+  }
 }

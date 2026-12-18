@@ -307,6 +307,7 @@ export async function askSieve(
   input: SortInput,
 ): Promise<Sorted> {
   const result = await options.claude.run({
+    agent: "sorter",
     cwd: options.project,
     prompt: promptOf(input),
     readOnly: true,

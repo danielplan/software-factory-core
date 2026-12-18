@@ -20,6 +20,7 @@ import { StagesCard } from "@/features/settings/stages-card";
 import { FactoryPrograms } from "@/features/system/system-page";
 import { DesktopStart, UpdatesCard } from "@/features/updates/updates-card";
 import { WhatsNew } from "@/features/updates/whats-new";
+import { AIModelsCard } from "@/features/settings/ai-models-card";
 
 import { installedOf } from "./extensions";
 
@@ -48,7 +49,8 @@ function sectionsOf(
   const owned = new Set(state.addOns.flatMap((addOn) => addOn.settings));
   // Updates has its own section, with its switch.
   const groups = state.settings.filter(
-    (group) => !owned.has(group.id) && group.id !== "updates",
+    (group) =>
+      !owned.has(group.id) && group.id !== "updates" && group.id !== "ai-model",
   );
   const programs = state.parts.some((part) => part.area === "factory");
   const section = (
@@ -67,6 +69,7 @@ function sectionsOf(
       "Stages",
       <StagesCard state={state} />,
     ),
+    ...modelSection(state, n),
     section(
       n("settings.sections.updates"),
       "Updates",
@@ -114,4 +117,17 @@ function sectionsOf(
       ),
     ),
   ];
+}
+
+function modelSection(state: FactoryState, t: TFunction): SettingsSection[] {
+  const group = state.settings.find((setting) => setting.id === "ai-model");
+  return group
+    ? [
+        {
+          name: t("settings.tabs.models"),
+          tab: "AI models",
+          body: <AIModelsCard group={group} />,
+        },
+      ]
+    : [];
 }

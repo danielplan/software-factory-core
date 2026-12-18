@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import {
   type Claude,
+  Codex,
   FACTORY_FOLDER,
   hasFactory,
   type Kit,
@@ -69,6 +70,9 @@ export type FactoryStart = {
   // Claude Code as the factory's kobolds use it. None: the one on this
   // computer (CLAUDE_PATH, or `claude`).
   claude?: Claude & { stop?: () => void };
+  // Codex app-server runner. None: start it with CODEX_PATH or `codex`.
+  codex?: Claude &
+    Partial<Pick<Codex, "models" | "status">> & { stop?: () => void };
   // The parts to start once it runs, by id (those that ran before the
   // factory started again on a new Kobble).
   resume?: string[];
@@ -121,7 +125,8 @@ export async function startWith(
     );
   const claude =
     options.claude ?? new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
-  const opened = openSession(options, modules, claude);
+  const codex = options.codex ?? new Codex();
+  const opened = openSession(options, modules, claude, codex);
   if (!opened.ok) return opened;
   const { session } = opened;
   const { server, changed } = startServer({
@@ -132,7 +137,7 @@ export async function startWith(
   });
   opened.follow(changed);
   const factory = join(options.project, FACTORY_FOLDER);
-  const stop = stopper(session, claude, server, () => {
+  const stop = stopper(session, [claude, codex], server, () => {
     forgetRunning(factory);
   });
   const failed = await listening(server);
@@ -205,17 +210,20 @@ function openSession(
   options: FactoryStart,
   modules: ExtensionModule[],
   claude: Claude & { stop?: () => void },
+  codex: Claude &
+    Partial<Pick<Codex, "models" | "status">> & { stop?: () => void },
 ):
   | { ok: true; session: Session; follow: (changed: () => void) => void }
   | NotStarted {
   let changed = () => {};
   let session: Session;
   try {
-    session = sessionFor(options, modules, claude, () => {
+    session = sessionFor(options, modules, claude, codex, () => {
       changed();
     });
   } catch (error) {
     claude.stop?.();
+    codex.stop?.();
     if (error instanceof Refused) return notStarted(error.message);
     throw error;
   }
@@ -223,6 +231,7 @@ function openSession(
   if (options.headless && problems.length > 0) {
     session.close();
     claude.stop?.();
+    codex.stop?.();
     return { ok: false, problems };
   }
   return {
@@ -249,7 +258,7 @@ function listening(server: Server): Promise<string | null> {
 // Stops what the factory started and lets go of the port.
 function stopper(
   session: Session,
-  claude: { stop?: () => void },
+  runners: { stop?: () => void }[],
   server: Server,
   forget: () => void,
 ): () => Promise<void> {
@@ -260,7 +269,7 @@ function stopper(
     try {
       session.close();
     } finally {
-      claude.stop?.();
+      for (const runner of runners) runner.stop?.();
     }
     server.closeAllConnections();
     return new Promise<void>((resolve) => {
@@ -279,6 +288,7 @@ function sessionFor(
   options: FactoryStart,
   modules: ExtensionModule[],
   claude: Claude,
+  codex: Claude & Partial<Pick<Codex, "models" | "status">>,
   onChange: () => void,
 ): Session {
   return new Session({
@@ -301,6 +311,7 @@ function sessionFor(
       trackers: setupsOf(modules),
       builderBrowser: playwrightBrowser,
     },
+    codex,
     tools: computerTools(),
   });
 }
