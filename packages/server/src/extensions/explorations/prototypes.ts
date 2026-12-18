@@ -38,6 +38,8 @@ import { runsWithPhones } from "./variant-phones.ts";
 import { PhoneLinks } from "./phone-links.ts";
 import { keepScreen } from "./prototype-screen.ts";
 import { upkeepOf } from "./prototype-upkeep.ts";
+import { type DataHeld, dataHeldBy } from "./moment-data.ts";
+import { StatesHeld } from "./states-held.ts";
 
 type PrototypesOptions = {
   // How a made prototype is photographed (Playwright, unless a test says).
@@ -54,6 +56,11 @@ type PrototypesOptions = {
   testing?: () => TestsPlug | null;
   // How long the app has to answer (the tests give their own).
   addressWithinMs?: number;
+  // Whether an address answers with a page, for the states (the tests give
+  // their own).
+  opensWithAPage?: (address: string) => Promise<boolean>;
+  // The made-up data a moment is opened with (the tests give their own).
+  dataHeld?: DataHeld;
 };
 
 export class ExplorationPrototypes {
@@ -67,6 +74,8 @@ export class ExplorationPrototypes {
   private readonly startUp: StartUp;
   // Its versions: kept, chosen between, gone back to.
   private readonly versions: VersionKeeping;
+  // The states the factory opens before a prototype is called ready.
+  readonly states: StatesHeld;
   // What Doodle builds now, by exploration/key, until its turn is over.
   private readonly building = new Map<string, Building>();
   // What is being committed and checked once a turn is over, by exploration:
@@ -87,6 +96,14 @@ export class ExplorationPrototypes {
     this.copyUpkeep = copyUpkeepOf(options, this.mode);
     const upkeep = upkeepOf(options.cards);
     this.startUp = new StartUp({ ...options, mode: this.mode, upkeep });
+    this.states = new StatesHeld({
+      root: options.root,
+      store: options.store,
+      mode: this.mode,
+      data: options.dataHeld ?? dataHeldBy(options.worlds, this.mode),
+      ...(options.photograph ? { photograph: options.photograph } : {}),
+      ...(options.opensWithAPage ? { opens: options.opensWithAPage } : {}),
+    });
     this.versions = new VersionKeeping({
       ...options,
       mode: this.mode,
@@ -276,6 +293,7 @@ export class ExplorationPrototypes {
       ...this.options,
       mode: this.mode,
       versions: this.versions,
+      states: this.states,
       told: this.told,
       mark: (id: string, key: string, now: { making?: boolean }) => {
         this.mark(id, key, now);

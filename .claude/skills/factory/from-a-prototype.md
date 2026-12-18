@@ -13,11 +13,13 @@ its code, not from the card's words.
   the catalogue), shortcuts; then add the tests and checks.
 - **The prototype shows the whole page it changes**, so build the whole page,
   not only the changed part.
-- **Its states are the full list, not a start.** Each opens by its address
-  (`?state=<name>`): build every one and make each hold in your build. A state
-  that seems missing is a question on the card, not yours to invent.
+- **Its states are the full list, not a start.** Each is a moment of the
+  feature and opens by its address (the prototype's frame lists them): build every one and
+  make each hold in your build. The way in (a `?state=` it reads, a skipped
+  redirect) is prototype code, not yours to copy. A state that seems missing
+  is a question on the card, not yours to invent.
 - Open the prototype and your build side by side (`?variant=<key>`, and each
-  `?state=<name>`) and make them look the same before you call it done; say
+  state's address) and make them look the same before you call it done; say
   any difference you had to make in the run, with why.
 - A card that says the prototype is "not the reference" or "only a sketch"
   while naming one is wrong: ask on the card instead of guessing.

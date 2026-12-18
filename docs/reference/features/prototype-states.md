@@ -1,41 +1,38 @@
-# Made-up worlds and the states of a prototype
+# Made-up worlds and the data of a prototype
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Prototypes](prototypes.md)
 
-**Type:** Reference · Answers: what data do an exploration's prototypes run on, where does the world of a product with none come from, and how does the team see a prototype's empty, busy, long, failing and slow states?
+**Type:** Reference · Answers: what data do an exploration's prototypes run on, where does the world of a product with none come from, and how does the team see a prototype's empty, busy, long, failing and slow data?
 
-## What it does
+## The states of the prototype
+
+What a prototype's frame lists as its states (moments of the feature, one
+click each, and the data sets worth showing) is on
+[the states of a prototype](prototype-moments.md). This page is about the
+made-up world those data sets come from.
+
+## The made-up world
 
 Every exploration has a made-up world: the product's own tables as JSON rows,
 shared by all its prototypes and kept in the exploration (`world.json` and
 `states.json` beside it), never handed to the builder or kept for later
-explorations. The prototype's frame on the board shows a **State** row
-with the situations by name, when the page shows them; one tap swaps the data and
-every open prototype follows. Doodle decides which states exist: it makes the
-states it finds while thinking the idea through that the change handles,
-without the team picking each one.
+explorations. The data sets Doodle named for the feature show in the frame's
+**State** row, by name; one tap swaps the data and every open prototype
+follows. Doodle decides which data sets exist: it makes the ones it finds
+while thinking the idea through that the change handles, without the team
+picking each one.
 
-**A situation is offered only when the page shows it.** A prototype shows one
-from the world (it fetches `FACTORY_WORLD_URL`; the factory notes the first
-fetch, `reads` on the page's situations, kept in memory until the factory
-restarts, and the prototypes poll it every few seconds) or from `?state=` (the
-situation's key is one of the `states` Doodle named for the prototype), nothing
-else. Picking a situation also opens the page at `?state=<key>` when the page
-names it. A prototype that reads the world offers every situation; one that
-reads only `?state=` offers the first (the page as it opens) and the ones it
-names; one that does neither shows no row. The **Sample data** row keeps the other
-states, the ones that are not situations (`situation-view.ts`). Doodle opens
-each situation after adding them and compares a screenshot with the everyday
-one; a look-alike is fixed or dropped with `drop_state`, never offered.
+**A situation reaches the page** from the world (it fetches
+`FACTORY_WORLD_URL`; the prototypes poll it every few seconds) or from
+`?state=` (the situation's key); picking one also opens the page at
+`?state=<key>` when the prototype names it. The frame offers a situation only
+when Doodle named it for the feature (above).
 
 A prototype shows the **whole page** the change sits on, not only the changed
-part, and **every state** found (empty, busy, long values, a problem, slow,
-first visit), each opening by its `?state=` address. Doodle's guide
-(`exploration-prototype.md`) says so, and the builder's (`factory/board.md`,
-`factory/from-a-prototype.md`, `check-feature`) takes the prototype's states as
-the full list to build and check, not a start. Guidance only: no check enforces
-it. The guides are installed copies the core overwrites at every upgrade, so
-no migration is needed.
+part, and the builder takes its states as the full list, not a start.
+Doodle's guides (`exploration-prototype.md`, `exploration-states.md`) say so;
+no check enforces it. The guides are installed copies the core overwrites at
+every upgrade, so no migration is needed.
 
 A product may name a folder of situations as its `world` in `product.json`
 (`<key>.json`: `name`, `about`, `clock`, `signed_in`, `tables`), and a
@@ -101,9 +98,11 @@ loads the data again.
 `packages/server/src/extensions/explorations/`: `worlds.ts`, `world-tools.ts`,
 `world-route.ts`, `situation-route.ts`; `packages/core/src/kobble/`:
 `world.ts`, `general-world.ts`, `states-file.ts`, `situations.ts`; the frame's
-row: `packages/dashboard/src/extensions/explorations/board/prototype-situations.tsx`
-and `situation-view.ts` (what it offers);
-Doodle's guide: `packages/skills/guides/exploration-world.md`.
+row: `packages/dashboard/src/extensions/explorations/board/prototype-state-row.tsx`,
+`state-row.ts` (what it offers) and `situation-view.ts`; the moments:
+`packages/server/src/extensions/explorations/moments.ts`;
+Doodle's guides: `packages/skills/guides/exploration-states.md` and
+`exploration-world.md`.
 
 ## Checked and not checked
 
@@ -111,7 +110,8 @@ Checked by tests: the general states and their flags (`general-world.test.ts`),
 the world and its situations (`kobble-world.test.ts`), the world's address,
 Doodle's tools and the state row (`worlds.test.ts`, `general-states.test.ts`,
 `situation-switch.test.ts`), the kits' pretend backends on a failing or slow
-state, and what the row offers for a page that reads the world, only `?state=`,
-or neither (`situation-view.test.ts` in the dashboard). Not checked by a test:
-how a prototype looks in each state, and that Doodle looks at each one; the
-team tries it.
+state, the situation a prototype is in (`situation-view.test.ts`), and what the State row offers
+(`state-row.test.ts` in the dashboard), the moments Doodle sets and the
+versions that keep them (`prototype-moments.test.ts`). Not checked by a test:
+how a prototype looks in each state, that each moment opens its screen, and
+that Doodle looks at each one; the team tries it.

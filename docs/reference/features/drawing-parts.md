@@ -17,7 +17,7 @@ prototype
 ([decision 0101](../../decisions/0101-screen-ways-are-built-from-the-products-real-parts.md)).
 The way is a **collage**: real pieces arranged for the idea, and the one new or
 changed thing among them, drawn to fit
-([decision 0102](../../decisions/0102-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)).
+([decision 0103](../../decisions/0103-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)).
 
 It is still a picture, made in seconds: HTML and CSS in the drawing's
 sandboxed frame, nothing built or started, nothing to click or edit. Ways stay

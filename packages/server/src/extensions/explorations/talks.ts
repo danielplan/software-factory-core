@@ -9,10 +9,10 @@ import { randomUUID } from "node:crypto";
 import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 
 import { OPENING } from "./opening.ts";
-import { doodleSeesProduct } from "./product-picture.ts";
-import { InWindow, IN_WINDOW, ON_CANVAS, WINDOW_START } from "./in-window.ts";
-import { doodleGuides, rightsFor, turnPrompt } from "./turn-prompt.ts";
-import { type CardSources, cardTools } from "./talk-card.ts";
+import { InWindow, WINDOW_START } from "./in-window.ts";
+import { doodleInstructions, rightsFor, turnPrompt } from "./turn-prompt.ts";
+import type { CardSources } from "./talk-card.ts";
+import { boardToolsOf } from "./talk-tools-of.ts";
 
 import { EMPTY } from "../../coach/map.ts";
 import { Talk } from "../../coach/talk.ts";
@@ -20,8 +20,6 @@ import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
 import type { BoardTools } from "./board-tools.ts";
-import { addPage } from "./page-tool.ts";
-import { handingOff } from "./hand-off-tool.ts";
 import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import { inTalk, talkKept, type TalkView, viewOf } from "./talk-view.ts";
@@ -29,17 +27,16 @@ import { situationsNote } from "./making-words.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
-import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
+import { explorationOf } from "./actions.ts";
 import { Asking } from "./asks.ts";
-import { lookTokens } from "./design-words.ts";
-import { boardActed, drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
+import { boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
-import { prototypeTool } from "./prototype-acts.ts";
 import { followsTurn } from "./card-update.ts";
+import { sentBack } from "./states-held.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
@@ -192,52 +189,21 @@ export class ExplorationTalks {
   }
 
   tools(id: string): BoardTools {
-    const talk = this.talk(id);
-    // What changes the board or the plan comes before the question box.
-    const before = () => {
-      this.asking.notAfterAsk(id);
-    };
-    const prototypes = prototypeTool(id, {
-      makers: () => this.makers(),
-      expert: this.expert,
-    });
-    return {
-      token: talk.token,
-      world: { worlds: this.options.worlds, id },
-      act: (act) => {
-        before();
-        const look = lookTokens(this.options.root ?? "", this.options.project);
-        return this.act(id, drawnLikeTheProduct(act, look), "kobold").said;
+    return boardToolsOf(
+      {
+        options: this.options,
+        talk: this.talk(id),
+        asking: this.asking,
+        expert: this.expert,
+        makers: () => this.makers(),
+        act: (act) => this.act(id, act, "kobold"),
+        look: () => this.look(id),
+        point: (thing) => {
+          this.point(id, thing);
+        },
       },
-      look: () => this.look(id),
-      point: (thing) => {
-        onTheBoard(this.options.store(), id, thing);
-        this.point(id, thing);
-        return `Pointing at ${thing}.`;
-      },
-      prototype: prototypes,
-      handOff: handingOff(
-        { store: () => this.options.store(), id },
-        (act) => this.act(id, act, "kobold"),
-        ({ split }) => this.makers().handOff(id, split),
-      ),
-      rename: (words) => {
-        renameExploration(this.options.store(), id, words);
-        this.options.onChange();
-        return this.look(id);
-      },
-      addIdea: (idea) => parkIdea(this.options, idea),
-      addPage: (asked) => {
-        before();
-        return `${addPage({ ...this.options, store: this.options.store() }, id, asked)}\n\n${this.look(id)}`;
-      },
-      askExpert: (asked) => {
-        this.expert.ask(id, asked);
-        return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
-      },
-      ask: (asked) => this.asking.ask(id, asked),
-      ...cardTools({ ...this.options, id, beforeAsk: before }),
-    };
+      id,
+    );
   }
 
   // A change to the board, by the kobold or a person; what it did and the
@@ -261,12 +227,35 @@ export class ExplorationTalks {
     return boardText(exploration, store.board(id));
   }
 
+  // Doodle answers; and while the factory finds the states of what it built
+  // wrong (states-held.ts), it goes back to them as a turn of its own, as
+  // often as the factory sends it (a few times at most). A turn the team
+  // stopped sends nobody back.
   private async answer(
     id: string,
     talk: Talk,
     said: string,
     spokenIn?: string,
   ): Promise<void> {
+    let words = said;
+    let tongue = spokenIn;
+    for (;;) {
+      const answered = await this.oneTurn(id, talk, words, tongue);
+      const back = this.maker?.sentBack(id) ?? [];
+      if (!answered) this.maker?.stopped(id);
+      if (!answered || back.length === 0) return;
+      words = sentBack(back);
+      tongue = undefined;
+    }
+  }
+
+  // One turn of Doodle's, and what follows it; whether it was answered.
+  private async oneTurn(
+    id: string,
+    talk: Talk,
+    said: string,
+    spokenIn?: string,
+  ): Promise<boolean> {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
@@ -291,11 +280,7 @@ export class ExplorationTalks {
       }),
       ...(await this.browsers.rights(id)),
       instructions: inLanguage(
-        [
-          doodleGuides(),
-          doodleSeesProduct(this.options.root ?? "", this.options.project),
-          this.window.has(id) ? IN_WINDOW : ON_CANVAS,
-        ].join("\n\n"),
+        doodleInstructions(this.options, this.window.has(id)),
       ),
     });
     await this.turnOver(id, talk, answered, cardBefore);
@@ -305,6 +290,7 @@ export class ExplorationTalks {
       this.news.giveBack(id, news);
       this.expert.news.giveBack(id, expert);
     }
+    return answered;
   }
 
   // What Doodle built in the turn is committed and checked, whether the turn

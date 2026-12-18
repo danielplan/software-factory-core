@@ -59,4 +59,5 @@ one choice each, with the options considered and the reasons.
 - [0099: Build copies share packages and empty themselves when idle](0099-build-copies-share-packages-and-empty-themselves-when-idle.md)
 - [0100: The hub keeps the disk from filling up](0100-the-hub-keeps-the-disk-from-filling-up.md)
 - [0101: Screen ways are built from the product's real parts](0101-screen-ways-are-built-from-the-products-real-parts.md)
-- [0102: A sketch is a collage, and a new thing fits the real ones](0102-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)
+- [0102: A prototype's states are the moments of the feature, not sets of made-up data](0102-a-prototypes-states-are-the-moments-of-the-feature.md)
+- [0103: A sketch is a collage, and a new thing fits the real ones](0103-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)
