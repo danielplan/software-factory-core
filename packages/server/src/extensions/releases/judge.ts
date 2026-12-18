@@ -101,6 +101,7 @@ export class Judge {
     );
     const result = await this.claude
       .run({
+        agent: "support",
         cwd: this.cwd,
         prompt: [
           last ? `The last release is ${last}.` : "There is no release yet.",

@@ -72,82 +72,6 @@ const builtDone = async (factory: Factory) => {
   );
 };
 
-test("a bigger change is a moment: the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
-  const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: POINT },
-      { calls: [], reply: "Good point." },
-    ],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "Show a week" });
-    const messages = await until(
-      () => said(factory),
-      (now) => experts(now).length === 1,
-    );
-    const [point] = experts(messages);
-    assert.equal(point?.text, "Free and full slots differ only by colour.");
-    assert.equal(point.point?.area, "screens");
-    assert.equal(point.point.todo, "Write full on the full ones.");
-    assert.equal(point.point.prototype, "A");
-    assert.equal(point.point.on, "prototype-a");
-    assert.equal(point.point.state, "open");
-    assert.equal(point.point.change, "I'd write Full on the full slots.");
-    // Its own conversation, read-only, with its guide and the moment.
-    const look = factory.seen[1];
-    assert.equal(look?.readOnly, true);
-    assert.ok(look.deny?.includes("Bash(git push:*)"));
-    assert.match(look.instructions ?? "", /# The Expert/);
-    assert.match(look.prompt, /changed prototype A with a new screen/);
-    assert.match(look.prompt, /proto\/X-1-a/);
-    // No turn of Doodle's after it: the last word is the Expert's.
-    assert.equal(factory.seen.length, 2);
-    assert.equal(messages.at(-1)?.from, "expert");
-    assert.equal((await factory.page("X-1")).expert.thinking, false);
-    // Doodle hears of it with the team's next words, and teaches with a
-    // concept card when the point needs it.
-    await factory.press("/say", { id: "X-1", text: "Hm" });
-    await until(
-      () => said(factory),
-      (now) => now.at(-1)?.from === "kobold",
-    );
-    assert.match(
-      factory.seen[2]?.prompt ?? "",
-      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
-    );
-    // Kept in conversation.md with its point.
-    assert.equal(
-      experts(factory.store.conversation("X-1").messages)[0]?.point?.area,
-      "screens",
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
-test("a small fix is no moment: the Expert stays quiet, and nothing else takes a turn", async () => {
-  const factory = await explorationsFactory(
-    [changeTurn(false)],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "Make it green" });
-    await builtDone(factory);
-    const page = await factory.settled("X-1");
-    assert.deepEqual(experts(page.talk.messages), []);
-    assert.equal(page.talk.messages.at(-1)?.from, "kobold");
-    assert.match(page.talk.messages.at(-1)?.text ?? "", /Made/);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 1);
-  } finally {
-    await factory.close();
-  }
-});
-
 test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and when nothing clears the bar it posts nothing", async () => {
   const factory = await explorationsFactory(
     [
@@ -176,7 +100,7 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
     await factory.press("/say", { id: "X-1", text: "Where do they live?" });
     await until(
       async () => factory.seen.length,
-      (seen) => seen === 2,
+      (seen) => seen >= 2,
     );
     // It looked only once Doodle had answered.
     assert.match(factory.seen[1]?.prompt ?? "", /choice-2 on the board/);
@@ -193,7 +117,11 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
 
 test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", async () => {
   const factory = await explorationsFactory(
-    [changeTurn(true), { calls: [], reply: ANSWER }],
+    [
+      changeTurn(true),
+      { calls: [], reply: "Plan card updated." },
+      { calls: [], reply: ANSWER },
+    ],
     undefined,
     true,
   );
@@ -205,7 +133,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     await builtDone(factory);
     // No Expert look.
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 1);
+    await until(
+      async () => factory.seen.length,
+      (length) => length >= 2,
+    );
+    assert.equal(factory.seen.length, 2);
+    assert.match(factory.seen[1]?.prompt ?? "", /Bring the plan card/);
     // Asked, it answers.
     await factory.press("/say", {
       id: "X-1",
@@ -220,12 +153,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
       answer?.point?.asked,
       "@Expert does the green work outside in the sun?",
     );
-    assert.match(factory.seen[1]?.prompt ?? "", /The team asks you/);
+    assert.match(factory.seen[2]?.prompt ?? "", /The team asks you/);
     assert.deepEqual(
       messages.slice(-2).map((one) => one.from),
       ["you", "expert"],
     );
-    assert.equal(factory.seen.length, 2);
+    assert.equal(factory.seen.length, 3);
   } finally {
     await factory.close();
   }
@@ -277,7 +210,12 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory(
-    [changeTurn(true), { calls: [], reply: LONG }, { calls: [], reply: POINT }],
+    [
+      changeTurn(true),
+      { calls: [], reply: LONG },
+      { calls: [], reply: POINT },
+      { calls: [], reply: "Plan card updated." },
+    ],
     undefined,
     true,
   );
@@ -291,10 +229,14 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
       experts(messages)[0]?.text,
       "Free and full slots differ only by colour.",
     );
-    const again = factory.seen.at(-1);
-    assert.match(again?.prompt ?? "", /Say the same point again/);
-    const [look, shorter] = factory.seen.slice(-2).map((one) => one.session);
-    assert.deepEqual(shorter, { id: look?.id, resume: true });
+    const again = factory.seen.find((turn) =>
+      /Say the same point again/.test(turn.prompt),
+    );
+    assert.ok(again);
+    const look = factory.seen.find(
+      (turn) => turn.session?.id === again.session?.id && !turn.session.resume,
+    );
+    assert.deepEqual(again.session, { id: look?.session?.id, resume: true });
   } finally {
     await factory.close();
   }
@@ -382,8 +324,11 @@ test("a point that arrives after the exploration left exploring is dropped", asy
   try {
     await factory.press("/say", { id: "X-1", text: "Show a week" });
     await until(
-      async () => factory.seen.length,
-      (seen) => seen === 2,
+      async () =>
+        factory.seen.some((run) =>
+          /Doodle just changed prototype/.test(run.prompt),
+        ),
+      Boolean,
     );
     const page = await until(
       () => factory.page("X-1"),

@@ -95,7 +95,13 @@ export function adoptGeneralSettings(
   const adopted: string[] = [];
   for (const group of groups.filter((one) => one.general)) {
     const set = readGroup(group, root);
-    const own = readSettings(root, group.file);
+    // A group can become computer-wide after an earlier release kept its
+    // choices in a factory file. Adopt that value once with the rest of the
+    // project's own choices, including the file it was formerly saved in.
+    const own = {
+      ...readSettings(root, group.file),
+      ...(group.formerly ? readSettings(root, group.formerly) : {}),
+    };
     const take = Object.fromEntries(
       group.fields
         .filter((field) => field.key in own && !(field.key in set))
@@ -103,9 +109,28 @@ export function adoptGeneralSettings(
     );
     if (Object.keys(take).length === 0) continue;
     saveGroup(group, root, take);
+    if (group.formerly) {
+      const old = readSettings(root, group.formerly);
+      const moved = Object.fromEntries(
+        Object.keys(take)
+          .filter((key) => key in old)
+          .map((key) => [key, null]),
+      );
+      clearFormerValues(group, root, moved);
+    }
     adopted.push(...Object.keys(take));
   }
   return adopted;
+}
+
+function clearFormerValues(
+  group: SettingGroup,
+  root: string,
+  moved: Changes,
+): void {
+  if (!group.formerly || Object.keys(moved).length === 0) return;
+  if (group.formerly === TEAM_FILE) keepTeamFile(root);
+  changeFile(join(root, group.formerly), moved);
 }
 
 export function groupView(group: SettingGroup, root: string): GroupView {

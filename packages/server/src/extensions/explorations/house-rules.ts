@@ -61,6 +61,7 @@ export async function proposeRules(on: {
   ].join("\n");
   const result = await on.claude
     .run({
+      agent: "explorer",
       cwd: on.project,
       prompt,
       readOnly: true,

@@ -5,8 +5,6 @@
 // signals as the analyst (Part 2): prompts.ts. A few run at once, the
 // others wait; one at a time for each persona.
 
-import { randomUUID } from "node:crypto";
-
 import {
   type Claude,
   type KobblePersona,
@@ -26,7 +24,7 @@ import {
 } from "../../kobble/browser.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { NewSignal, SignalsPlug } from "../../plugs/signals.ts";
-import { inLanguage } from "../../language.ts";
+import { askForTest } from "./ask.ts";
 import { BrowserConsole } from "./browser-console.ts";
 import { askedOf, newTest, type TestDraft } from "./new-test.ts";
 import {
@@ -36,7 +34,6 @@ import {
   draftOf,
   draftPrompt,
   findingsOf,
-  personaTestSkill,
   stepNow,
   stepNumber,
 } from "./prompts.ts";
@@ -70,7 +67,6 @@ export type TestOptions = {
   atOnce?: number;
 };
 
-const DAY_LIMIT_MS = 20 * 60_000;
 const DRAFT_LIMIT_MS = 3 * 60_000;
 // Each test is a browser and a Claude Code on the owner's computer: a few
 // at once, the others wait their turn.
@@ -98,10 +94,15 @@ export class TestRuns {
       .all("tests")
       .filter((test) => test.persona === id)
       .map((test) => `- ${test.title}`);
-    const said = await this.ask(draftPrompt(persona, apps, before), {
-      timeLimitMs: DRAFT_LIMIT_MS,
-      Problem: Refused,
-    });
+    const said = await askForTest(
+      this.options.claude,
+      this.options.cwd,
+      draftPrompt(persona, apps, before),
+      {
+        timeLimitMs: DRAFT_LIMIT_MS,
+        Problem: Refused,
+      },
+    );
     return draftOf(said, apps);
   }
 
@@ -146,7 +147,6 @@ export class TestRuns {
         });
   }
 
-  // Waits for every test started so far (for the tests of this module).
   async settled(): Promise<void> {
     while (this.going.size > 0) await Promise.all(this.going);
   }
@@ -286,7 +286,9 @@ export class TestRuns {
     // Each moment's actions are kept at it, numbered over all the days.
     recorder.first = before.length + 1;
     recorder.moment = recorder.first;
-    const said = await this.ask(
+    const said = await askForTest(
+      this.options.claude,
+      this.options.cwd,
       dayPrompt({ test, persona, app, shots, number, day, before }),
       {
         mcp: browserMcp(recorder.url),
@@ -314,7 +316,9 @@ export class TestRuns {
     of: { steps: TestStep[]; recording: Recording; address: string },
   ): Promise<string[]> {
     const { steps, recording } = of;
-    const said = await this.ask(
+    const said = await askForTest(
+      this.options.claude,
+      this.options.cwd,
       analystPrompt(test, persona, steps, failedRequests(steps, recording)),
     );
     const reported = findingsOf(said, {
@@ -325,35 +329,5 @@ export class TestRuns {
       repro: (moment) => reproOf(test, of, moment),
     });
     return fileFindings(this.options, test, reported);
-  }
-
-  private async ask(
-    prompt: string,
-    more: {
-      mcp?: ReturnType<typeof browserMcp>;
-      onText?: (text: string) => void;
-      timeLimitMs?: number;
-      Problem?: new (message: string) => Error;
-    } = {},
-  ): Promise<string> {
-    const { timeLimitMs, Problem = TestProblem, ...rest } = more;
-    const result = await this.options.claude.run({
-      cwd: this.options.cwd,
-      prompt,
-      readOnly: true,
-      // No tool of its own: only the browser, when it has one.
-      tools: [],
-      ...rest,
-      instructions: inLanguage(personaTestSkill()),
-      session: { id: randomUUID(), resume: false },
-      once: true,
-      timeLimitMs: timeLimitMs ?? DAY_LIMIT_MS,
-      onActivity: () => {},
-    });
-    if (!result.ok)
-      throw new Problem(
-        `Claude Code could not run the test: ${result.error ?? "no reason given"}.`,
-      );
-    return result.text;
   }
 }

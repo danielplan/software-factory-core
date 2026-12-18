@@ -89,6 +89,7 @@ export function rightsFor(on: {
   const copies = copiesFolder(on.project, on.exploration);
   mkdirSync(copies, { recursive: true });
   return {
+    agent: "explorer",
     readOnly: true,
     tools: [...READING, "Edit", "Write", "Bash"],
     editFolder: copies,

@@ -13,13 +13,14 @@ const TIME_LIMIT_MS = 60 * 60_000;
 export function startAsker(on: {
   claude: Claude;
   folder: string;
-  model: string;
+  model?: string;
   instructions: string;
 }): StartAsker {
   const id = randomUUID();
   return (prompt, resume) =>
     on.claude.run({
-      model: on.model,
+      agent: "explorer",
+      ...(on.model ? { model: on.model } : {}),
       cwd: on.folder,
       prompt,
       readOnly: false,

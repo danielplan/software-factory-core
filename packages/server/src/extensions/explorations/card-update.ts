@@ -96,6 +96,7 @@ export function cardUpdater(options: {
         ]),
     ].join("\n");
     const result = await options.claude.run({
+      agent: "explorer",
       cwd: options.project,
       prompt,
       readOnly: true,

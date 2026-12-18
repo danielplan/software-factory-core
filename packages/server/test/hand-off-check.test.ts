@@ -24,7 +24,11 @@ test("pressing Hand off sends Doodle a turn to check the plan, and hands nothing
       { id: "X-1", text: "Hand it off." },
     );
     assert.equal(pressed.status, 200);
-    while (factory.seen.length < 1 || (await pageOf(factory.base)).talk.writing)
+    while (
+      factory.seen.length < 1 ||
+      (await pageOf(factory.base)).talk.messages.at(-1)?.text !==
+        "One thing is open: which tool reads the speech?"
+    )
       await new Promise((resolve) => setTimeout(resolve, 20));
 
     const prompt = factory.seen[0]?.prompt ?? "";

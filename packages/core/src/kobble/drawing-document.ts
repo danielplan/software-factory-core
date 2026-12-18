@@ -1,7 +1,7 @@
 // The document a drawing in HTML or SVG is shown in: the product's look as CSS
-// variables, a policy that lets it load nothing from outside, the quiet mark
-// for a spot still open, and what a spot that says something when clicked
-// looks like. One function makes it for the board's frame (the dashboard,
+// variables, a policy that lets it load nothing from outside, the quiet marks
+// for a piece that is new (data-new) and for a spot still open, and what a
+// spot that says something when clicked looks like. One function makes it for the board's frame (the dashboard,
 // drawing-html.tsx) and for the picture a hand-off makes of the drawing (the
 // server), so the picture is the drawing as the team saw it.
 
@@ -10,7 +10,7 @@
 export const HTML_DRAWING_WIDTH = 480;
 
 // The look a drawing can borrow: colours, the corner radius and the font.
-const TOKENS: Record<string, string> = {
+export const FRAME_TOKENS: Record<string, string> = {
   "--bg": "#ffffff",
   "--surface": "#f6f7fb",
   "--text": "#141824",
@@ -25,11 +25,18 @@ const TOKENS: Record<string, string> = {
 const POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
+// The mark of a new piece is the frame's own grey, never a token: a product's
+// --muted or --accent is often a pale surface (a shadcn product's is), and a
+// mark in it would not be seen.
+const MARK = "#667085";
+
 const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:12px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:anywhere}
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
+[data-new]{position:relative;outline:1px dotted ${MARK};outline-offset:3px;border-radius:var(--radius)}
+[data-new]::after{content:attr(data-new);position:absolute;top:-9px;left:8px;padding:0 4px;background:var(--bg);color:${MARK};font:500 9px/1.4 var(--font)}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}
 [data-open]::after{content:attr(data-open);position:absolute;top:-9px;right:8px;padding:0 5px;background:var(--bg);color:var(--accent);font:600 10px/1.4 var(--font)}
 `;
@@ -98,7 +105,7 @@ function documentOf(
       OWN_VALUE.test(value) &&
       !/url\(|@import/i.test(value),
   );
-  const tokens = [...Object.entries(TOKENS), ...product]
+  const tokens = [...Object.entries(FRAME_TOKENS), ...product]
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
   const policy = nonce ? `${POLICY}; script-src 'nonce-${nonce}'` : POLICY;

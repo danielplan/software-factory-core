@@ -1,14 +1,15 @@
 // The builder's own settings, in the factory's Settings tab: how many cards
 // each lane works on at once, how long a card may take before a hand-off is
-// kept for later, whether work that passes its checks is merged at once,
-// and the model the builder uses (Sonnet unless
-// the team picks another, or none for the model for talking). Read again for each job, so a change counts from
+// kept for later, and whether work that passes its checks is merged at once.
+// The builder's model is chosen with the other agents in model-setting.ts.
+// Read again for each job, so a change counts from
 // the next one. The same for the whole team, so they are kept in the
 // factory's team.env, which git shares (team-file.ts).
 
+import { readSettings } from "../parts/addresses.ts";
 import { readGroup, type SettingGroup } from "../settings/setting-groups.ts";
 import { PERSONAL_FILE, TEAM_FILE } from "../settings/team-file.ts";
-import { MODEL_CHOICES } from "./model-setting.ts";
+import { agentModelKey, modelSettings } from "./model-setting.ts";
 
 export const PARALLEL_KEY = "FACTORY_PARALLEL_CARDS";
 export const BUILDER_MODEL_KEY = "FACTORY_BUILDER_MODEL";
@@ -42,17 +43,6 @@ export const builderSettings: SettingGroup = {
       max: MOST_CARDS,
     },
     {
-      key: BUILDER_MODEL_KEY,
-      label: "Builder's model",
-      help: "The model for building and fixing cards, the work that reaches the product. Sonnet builds about twice as fast as Opus; the checks catch what it gets wrong.",
-      kind: "choice",
-      default: BUILDER_DEFAULT,
-      choices: [
-        { value: "", label: "As for talking (AI models)" },
-        ...MODEL_CHOICES,
-      ],
-    },
-    {
       key: ASK_OVER_KEY,
       label: "Ask before long cards (minutes)",
       help: "When the builder will likely need longer than this for a handed-off idea, it is kept for later in Explorations until you press Build now. 0 sends every idea straight to To do.",
@@ -84,13 +74,20 @@ export function parallelCards(root: string | null): number {
     : 1;
 }
 
-// The builder's model: Sonnet unless the team picked another; none (the
-// model for talking) when the team picked "As for talking".
+// The builder's prior model choice, carried by model-setting.ts now.
 export function builderModel(root: string | null): string | undefined {
   if (!root) return BUILDER_DEFAULT;
-  const value = readGroup(builderSettings, root)[BUILDER_MODEL_KEY];
-  if (value === undefined) return BUILDER_DEFAULT;
-  return value.trim() || undefined;
+  const values = readGroup(modelSettings, root);
+  const key = agentModelKey("builder");
+  if (key in values) {
+    const selected = values[key]?.trim();
+    return selected && selected !== "default" ? selected : undefined;
+  }
+  const old =
+    values[BUILDER_MODEL_KEY] ??
+    readGroup(builderSettings, root)[BUILDER_MODEL_KEY] ??
+    readSettings(root, PERSONAL_FILE)[BUILDER_MODEL_KEY];
+  return old === undefined ? BUILDER_DEFAULT : old.trim() || undefined;
 }
 
 // Minutes of building over which a hand-off is kept for later; 0 never

@@ -349,6 +349,7 @@ export class Talk {
     this.ownerChanged = false;
     this.wasStopped = false;
     return {
+      agent: "support",
       cwd: this.cwd,
       prompt,
       ...rights,
