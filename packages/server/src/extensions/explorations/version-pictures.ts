@@ -79,7 +79,7 @@ export async function seeVersion(
 }
 
 // The size a version is photographed at: a computer's screen, or a phone's.
-const SIZES = { desktop: "1440,900", phone: "390,844" } as const;
+export const SIZES = { desktop: "1440,900", phone: "390,844" } as const;
 
 // Each variant of a version, photographed as it runs; nothing when it
 // cannot be (no browser, it stopped).

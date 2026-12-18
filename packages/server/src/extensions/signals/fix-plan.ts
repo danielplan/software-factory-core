@@ -13,11 +13,13 @@ import {
   type KobbleSignal,
   type PersonaTest,
   reproText,
+  type TryOut,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
+import { seenText } from "./try-out-card.ts";
 
 const TIME_LIMIT_MS = 4 * 60_000;
 
@@ -108,11 +110,13 @@ export async function planFix(
     heard: Heard[];
     before?: FixPlan | null;
     correction?: string | null;
+    tryOut?: TryOut | null;
   },
 ): Promise<FixPlan> {
   const { heard, before, correction } = asked;
   const prompt = [
     ...signalsText(heard),
+    seenText(asked.tryOut),
     before && correction
       ? `Your plan before:\n${JSON.stringify(before, null, 2)}\n\nThe team's correction:\n${correction}`
       : "",

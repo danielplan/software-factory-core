@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 
+import { tryOutSchema } from "./try-out.ts";
+
 const text = z.string().trim().min(1);
 const time = z.iso.datetime({ offset: true });
 
@@ -88,6 +90,8 @@ export const sortGroupSchema = z.strictObject({
   // The signals Sieve added to it the last time it went through new ones,
   // after the first time: the page marks them new.
   fresh: z.array(text).default([]),
+  // What Sieve found when it tried the bug out (try-out.ts); none before.
+  tryOut: tryOutSchema.nullable().default(null),
 });
 
 // What a person did with a thing, as the Done line says it: a card made

@@ -2,9 +2,18 @@
 // the builder last read it, an answer on a stuck card, and the board read
 // again, and how long the builder took for the last built cards. Used by the core (the page's state, updates, Sprocket's card
 // look), Explorations (a hand-off's estimate) and Signals (where a fix is,
-// the Backlog's ideas).
+// the Backlog's ideas, whether the builder is at work, and a copy for Sieve
+// to try a bug out in).
 
 import type { WorkView } from "../api.ts";
+
+// A copy of the product to try a bug out in (`inCopy`): where it is, where
+// a browser's pictures go inside it, and what the agent is told about the
+// products running in it (their addresses, the made-up sign-in).
+export type TryCopy = { path: string; shots: string; about: string };
+
+// Why a copy could not be made or its products did not start, in plain words.
+export class CopyProblem extends Error {}
 
 // An idea waiting on the board (its Backlog), a signal for Sieve.
 export type BoardIdea = { number: number; title: string; url: string };
@@ -30,4 +39,12 @@ export type WorkPlug = {
   hold: (why: string | null) => void;
   // True while the builder is at work on a card.
   busy: () => boolean;
+  // `use`, with a copy of the product on the newest main, its products with a
+  // page started on the copy's own ports with made-up data, as the feature
+  // check starts them; stopped and the copy tidied afterwards, whatever
+  // happens. Throws a CopyProblem when there is no such copy.
+  inCopy: <T>(
+    use: (copy: TryCopy) => Promise<T>,
+    onActivity?: (line: string) => void,
+  ) => Promise<T>;
 };

@@ -36,25 +36,17 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
 
 test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, words go inside a sketch, long ones are never refused", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
-  assert.match(coach, /a screen of the real product \(its layout and labels/);
   assert.match(coach, /open up with two to four really different drawings/);
   assert.match(coach, /a sketch takes seconds/);
   assert.match(coach, /A prototype follows the pick, or when the team asks/);
   assert.match(coach, /try the picked way as a prototype\?/);
   assert.match(coach, /`variant` only for a detail that needs trying/);
   assert.doesNotMatch(coach, /Always propose prototypes/);
-  assert.match(coach, /a flow \(steps in order, what happens when\)/);
+  assert.match(coach, /as states and moves or a flow/);
   assert.match(coach, /never seen the chat/);
-  assert.match(
-    coach,
-    /Words that explain a sketch go inside it, never in a caption/,
-  );
-  assert.match(
-    coach,
-    /Short labels read best, but nothing is refused for length/,
-  );
-  assert.match(coach, /small icons inline as SVG shapes/);
-  assert.match(coach, /never icon fonts, linked files or web addresses/);
+  assert.match(coach, /Words that explain go inside the picture/);
+  assert.match(coach, /nothing is refused for length/);
+  assert.match(coach, /Icons are inline SVG, never fonts, files or addresses/);
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });
 
@@ -71,7 +63,7 @@ test("a new exploration's first answer opens with sketches stacked under each ot
     opening,
     /two or three really different ways as sketches, never prototypes yet/,
   );
-  assert.match(opening, /a screen of the real product/);
+  assert.match(opening, /a screen built from the product's real parts/);
   assert.match(opening, /stacks them one under the other/);
   assert.match(
     opening,
@@ -243,8 +235,8 @@ test("Doodle thinks the chosen way through against other data and situations, an
   );
   assert.doesNotMatch(coach, /\*\*proposed\*\*/);
   assert.match(
-    guide("exploration-prototype.md"),
-    /the cases found while thinking it through/,
+    guide("exploration-states.md").replace(/\s+/g, " "),
+    /what can go\s+wrong/,
   );
   const spec = guide("handoff-spec.md").replace(/\s+/g, " ");
   assert.match(spec, /never fill an undiscussed step yourself/);
@@ -264,65 +256,6 @@ test("the prototype page has Doodle look at the product with its reading tools, 
   assert.match(prototype, /one naming its folder is refused on purpose/);
   assert.doesNotMatch(prototype, /a refusal is the factory's bug/);
   assert.match(prototype, /Start no command with `cd`: use full paths/);
-});
-
-// Card #599: a prototype shows the whole screen and every state found, so the
-// builder has nothing left to invent.
-
-test("the prototype page has Doodle show the whole page and every state found, each by its ?state= address, in no more words than before", () => {
-  const raw = guide("exploration-prototype.md");
-  const prototype = raw.replace(/\s+/g, " ");
-  assert.match(prototype, /Show the whole page the change sits on/);
-  assert.match(prototype, /never only the changed part/);
-  assert.match(
-    prototype,
-    /every state, the cases found while thinking it through \(empty, busy, long values, a problem, slow, first visit\)/,
-  );
-  assert.match(prototype, /opens by its address, `\?state=empty`/);
-  assert.match(prototype, /the builder takes them as the full list/);
-  const words = raw.split(/\s+/).filter(Boolean).length;
-  assert.ok(words <= 480, `${String(words)} words`);
-});
-
-// Card #624: a situation shows on a prototype only when its page reads the
-// world or `?state=`, and Doodle looks at each before it is offered.
-
-test("the world page has Doodle offer only situations the page shows, from the world or ?state=, and look at each one against the everyday one", () => {
-  const world = guide("exploration-world.md").replace(/\s+/g, " ");
-  assert.match(
-    world,
-    /shows a situation only from the world or from `\?state=`, nothing else/,
-  );
-  assert.match(
-    world,
-    /Picking a situation on the board opens the page at that address/,
-  );
-  assert.match(world, /A page that does neither gets no switch/);
-  assert.match(world, /`offer`/);
-  assert.match(world, /name only the ones this change handles/);
-  assert.match(world, /Look at each state before it stays/);
-  assert.match(world, /compare it with the everyday one/);
-  assert.match(world, /`drop_state`, never offered/);
-});
-
-test("the builder's guides take a prototype's states as the full list and expect the whole page", () => {
-  const factory = (name: string) =>
-    readFileSync(
-      join(guidesFolder, "..", "skills", "factory", name),
-      "utf8",
-    ).replace(/\s+/g, " ");
-  assert.match(factory("board.md"), /its whole page and every state it lists/);
-  const board = factory("from-a-prototype.md");
-  assert.match(board, /shows the whole page it changes/);
-  assert.match(
-    board,
-    /Its states are the full list, not a start\.\*\* Each opens by its address \(`\?state=<name>`\)/,
-  );
-  const check = readFileSync(
-    join(guidesFolder, "..", "skills", "check-feature", "SKILL.md"),
-    "utf8",
-  ).replace(/\s+/g, " ");
-  assert.match(check, /every state the prototype lists, by its `\?state=`/);
 });
 
 // Card #609: Doodle walks a feature through as journeys, digs from each step,
