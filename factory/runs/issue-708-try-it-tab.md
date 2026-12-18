@@ -38,7 +38,7 @@ All four steps built and checked. Tests (`try-tab.test.ts`, `try-it.test.ts`: 18
 
 ## Learnings
 
-In `docs/reference/lessons/trying-a-card-for-real.md`: a tab that shows its own page depends on nothing else; a copy needs settings files made from the examples.
+In `docs/reference/lessons/trying-a-card-for-real.md`: a tab that shows its own page depends on nothing else; a copy needs settings files made from the examples. After the feature check: the demo needs a local branch for a card to try; a program left from an earlier try can hold a port (uncertain whether Stop leaves such programs).
 
 ## Refactor review
 

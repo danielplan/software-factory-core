@@ -35,6 +35,17 @@
   opened it, it stayed empty for minutes, and for good whenever that page
   missed the change (#708). A tab that shows its own page, asks for itself and
   moves itself depends on nothing else.
+- **Trying a card in the demo needs a branch for it.** The demo's made-up
+  cards have no pull-request branch, so Try it says the card's version "was not
+  pushed yet" (the right words). To see it start, make a local branch named for
+  the card in the demo project (`factory/issue-<number>`; the factory takes this
+  computer's branch when the host has none) and remove it afterwards (#708).
+- **A program left from an earlier try can hold a port.** In #708's check a
+  stand-in program of an earlier try stayed up after its copy was taken away,
+  and the next card's Try it failed with a clear reason ("did not answer", a
+  line per product). Whether Stop leaves such programs behind is not settled
+  (uncertain: that program was started before the check); until it is, a
+  failed start with a held port means looking for a leftover first.
 - **A hidden mark keeps only what it names.** `proofOfNote` rebuilds each
   promise from its known fields, so a new field (`Should see`) is lost on the
   way back unless it is read there too.
