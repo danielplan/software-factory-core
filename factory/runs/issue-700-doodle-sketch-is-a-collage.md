@@ -30,16 +30,11 @@ Card: https://github.com/danielplan/software-factory-core/issues/700
 2. A new piece in the product's tokens fits; the colours of the real pieces next to it fit, however written; an own colour, an unknown token, or a colour in the piece's children is refused with why; links, numbers and entities are no colour; the frame's tokens and a token the drawing declares are allowed; a sketch with no mark is not checked; only the marked piece is held to it; a piece with no end tag or a void tag (`new-pieces.test.ts`).
 3. The last gate holds a marked piece to the product's tokens (`new-pieces.test.ts`, `drawnLikeTheProduct`).
 4. The guide says collage, fit, mark, no frame or chrome; after the pick one line still offers a prototype (`exploration-guide-parts.test.ts`); the turn's list says it (`component-words.test.ts`).
-5. Live check with the real AI in a product (Coval): not done here (see Not proven).
+5. Live check with the real AI and a product (Coval): the later checks used the real AI in the demo shop. Daniel waived the additional live Coval comparison; see the Result's "Proof waived by the owner".
 
 ## Refactor
 
 Reviewed the diff against its only caller (`drawnLikeTheProduct`, Doodle's board act) and the frame document shared with the hand-off picture. `new-pieces.ts` has one job (find marked pieces, hold them to the look), each function is short and tested; its small tag scanner repeats the shape of `tagsOf` in `drawing-html.ts` but returns positions and names, so a shared helper would not be simpler. Changed only a stray blank line in the draw tool's description and a long comment line in `drawing-document.ts`. No behaviour changed.
-
-## Not proven
-
-- The card's check (an exploration needing a new part, e.g. a status filter on a list, in a product with components, screenshots next to the real page) needs the real AI and a product like Coval; this builder has neither. What the guide, the list and the refusal make Doodle draw was not seen, nor how the dotted mark looks on a board.
-- `packages/server/test/explorations.test.ts` "people agree, choose, add pictures and remove their own" fails with and without this change (`X-7` where `X-6` is expected); not touched.
 
 ## Check (first round)
 
@@ -112,6 +107,10 @@ It works as intended: all 5 promises proven.
 
 The card's own tests also pass: `new-pieces.test.ts`, `exploration-guide-parts.test.ts`, `component-words.test.ts` (35 tests, 0 failed).
 
+### Proof waived by the owner
+
+Daniel wrote: "I waive proof for the live Coval comparison and the unrelated `explorations.test.ts` failure. Record these as not proven with my waiver, move the card to Review, and proceed to merge." The live Coval side-by-side comparison remains unproven, and the unrelated test failure remains unresolved by his decision. This does not waive the five feature promises above, which were checked with the real AI in the demo shop.
+
 ### Journeys
 
 1. **A person wants to see ways for a status filter on the list.** Steps: Explorations, New exploration, write the idea, wait for Doodle. Happened: three marked-piece sketches (chips, dropdown, switch) on the board. No console errors, all requests 200.
@@ -126,7 +125,7 @@ The card's own tests also pass: `new-pieces.test.ts`, `exploration-guide-parts.t
 
 - The map ways repeat the home page's title and its line ("New web app", "This is the starting point …"), more of the page than the idea needs; Doodle could leave them out. Small, not blocking.
 - The drawn card's padding (20 px / 24 px) is a little less than the real card's (24 px) in the shop; it is the Doodle's copy, not checked by the tokens test.
-- The shop's own page was not started in this copy, so nothing was set side by side with the running real page.
+- The shop's own page was not started in this copy, so nothing was set side by side with the running real page. Daniel waived the additional live Coval comparison above.
 
 ### Try it
 
@@ -135,5 +134,5 @@ The card's own tests also pass: `new-pieces.test.ts`, `exploration-guide-parts.t
 
 ### Next step
 
-- **Answer:** Ready to merge
-- **Say:** Doodle drew the status filter from the shop's own pieces with the new chips marked quietly, marked a map as "A new kind of part", and offered the prototype after the pick. All 5 points were seen working with the real AI.
+- **Answer:** Ready for Review; merge on the owner's instruction.
+- **Say:** Doodle drew the status filter from the shop's own pieces with the new chips marked quietly, marked a map as "A new kind of part", and offered the prototype after the pick. All 5 points were seen working with the real AI in the demo shop; the owner waived the live Coval comparison and the unrelated server test.
