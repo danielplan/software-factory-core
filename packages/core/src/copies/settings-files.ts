@@ -1,8 +1,8 @@
 // A copy's settings files (.env, .env.test …): never the owner's, never
 // committed; the examples the project keeps (.env.example …) are.
 
-import { readdirSync } from "node:fs";
-import { basename, sep } from "node:path";
+import { copyFileSync, existsSync, readdirSync } from "node:fs";
+import { basename, join, sep } from "node:path";
 
 import { run } from "../processes.ts";
 
@@ -81,4 +81,15 @@ export function settingsIn(folder: string): string[] {
         /(^|\/)\.env(\.[\w.-]+)?$/.test(path) &&
         !/(^|\/)(node_modules|\.git)\//.test(path),
     );
+}
+
+// A copy's own settings: made from the project's examples where it has none
+// yet, never the owner's; a product's copy settings (copyEnv) come on top.
+export function settingsFromExamples(folder: string): void {
+  for (const example of settingsIn(folder)) {
+    const made = exampleOf(example);
+    if (!made) continue;
+    const own = join(folder, made);
+    if (!existsSync(own)) copyFileSync(join(folder, example), own);
+  }
 }
