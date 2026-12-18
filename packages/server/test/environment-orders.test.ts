@@ -44,6 +44,7 @@ test("Orders reaches Running with no database, and the Shop's wait for it ends",
   const orders: Part = {
     ...part,
     prepare: [],
+    needs: [],
     env: { ...part.env, PORT: String(port) },
     port: { fixed: port },
   };
