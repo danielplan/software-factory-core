@@ -39,3 +39,15 @@ All four steps built and checked. Tests (`try-tab.test.ts`, `try-it.test.ts`: 18
 ## Learnings
 
 In `docs/reference/lessons/trying-a-card-for-real.md`: a tab that shows its own page depends on nothing else; a copy needs settings files made from the examples.
+
+## Refactor review
+
+Reviewed `try-tab.ts`, `try-page.tsx`, `use-try-it.ts`, the server's `onChange` hook and `settingsFromExamples` against their callers (`Workspace`, `try-it/copy.ts`, the card's `try-it.tsx`).
+- The settings-file copy was a duplicate of `Workspace`'s inline loop: already one shared function, no second copy remains.
+- `tryTabOf` keeps the tab's decisions out of the screen and is tested; the page is small. No split needed.
+- The card's failure text and the tab's differ in layout only (a card line vs. a page box); a shared component would couple two screens for a few lines. Left alone.
+- Changed: `press` in `use-try-it.ts` set `opener` and returned in two separate `if (opened)` checks; now one branch. No behaviour change. Type check, lint and format pass.
+
+## Later
+
+Nothing.

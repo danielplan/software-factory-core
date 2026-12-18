@@ -54,9 +54,12 @@ export function useTryIt(number: number, enabled: boolean): TryIt {
       setProblem(null);
       // At the press, so the browser lets it open.
       const opened = window.open(tryTabPath(number), "_blank");
-      if (opened) opened.opener = null;
       setBlocked(opened === null);
-      if (opened) return;
+      if (opened) {
+        opened.opener = null;
+        return;
+      }
+      // Blocked: the card starts it, and offers Open it again.
       post<TryItView>("/api/kobble/factory/try-it", { number }).then((next) => {
         queryClient.setQueryData([path], next);
       }, said);
