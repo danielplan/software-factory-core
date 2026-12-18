@@ -139,6 +139,8 @@ export const cardPanelSchema = z.object({
       see: z.string().optional(),
     }),
   ),
+  // What the feature check lists as not checked, a line each.
+  notChecked: z.array(z.string()),
   // The same as short steps to try: what to do, what should be seen.
   steps: z.array(
     z.object({

@@ -269,6 +269,8 @@
     "cancel": "Cancel",
     "notSeenTitle": "Not seen working",
     "notSeenIntro": "Try these yourself before you merge.",
+    "notCheckedTitle": "Not checked",
+    "notCheckedIntro": "The feature check did not look at these, so the card is not merged by itself.",
     "tryIt": "Try it"
   },
   "mergeAll": {

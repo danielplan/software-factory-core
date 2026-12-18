@@ -21,6 +21,7 @@ import { withBuilder } from "../packages/server/src/extensions/factory/builder/c
 import {
   answerMark,
   markComment,
+  notCheckedMark,
   notProvenMark,
   type Proof,
   proofMark,
@@ -112,8 +113,9 @@ cards.forEach((card, index) => {
 // one with every promise proven (the proof list only), and one with no
 // feature check, whose mark is the builder's own list. Cards from before the
 // answers have none written, so theirs is worked out from the proof; the
-// last three carry the check's own answer (safe to merge, check it again,
-// something is broken).
+// next three carry the check's own answer (safe to merge, check it again,
+// something is broken), and the last has every promise proven and a list of
+// what was not checked.
 const promise = (
   text: string,
   verdict: "proven" | "not-proven",
@@ -132,6 +134,7 @@ const reviewed: {
   title: string;
   proof: Proof | null;
   builder: string[];
+  notChecked?: string[];
   answer?: ReviewAnswer;
 }[] = [
   {
@@ -294,12 +297,27 @@ const reviewed: {
       tried: false,
     },
   },
+  {
+    title: "Show the opening hours on the shop page",
+    proof: {
+      promises: [
+        proven("The shop page shows today's opening hours."),
+        proven("A day the shop is closed says so."),
+      ],
+    },
+    builder: [],
+    notChecked: [
+      "Safari and Firefox.",
+      "The shop page in French and Spanish, with the long names of the days.",
+    ],
+  },
 ];
 reviewed.forEach((card, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
   const marks = [
     ...(card.builder.length > 0 ? [notProvenMark(card.builder)] : []),
+    ...(card.notChecked ? [notCheckedMark(card.notChecked)] : []),
     ...(card.proof ? [proofMark(card.proof)] : []),
     ...(card.answer ? [answerMark(card.answer)] : []),
   ].join("\n");
