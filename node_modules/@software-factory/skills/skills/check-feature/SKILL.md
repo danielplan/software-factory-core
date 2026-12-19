@@ -1,6 +1,6 @@
 ---
 name: check-feature
-description: Check a built feature once, with fresh eyes, by using the running product the way a person would - clicking every flow the card adds through to the end and hunting for errors, failed requests and odd screens - against the agreed prototype when the card has one, otherwise against what the card says it should do and how. Make the small changes itself, and send what needs more back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
+description: Check a built feature once, with fresh eyes, by choosing journeys from the card and the diff, then using the locally running product the way a person would. Check against the agreed prototype when the card has one, otherwise against what the card says it should do and how. Make the small changes itself, and send what needs more back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
 ---
 
 You did not build this feature. Check it the way a careful colleague would
@@ -34,7 +34,12 @@ answer is never proof of what a person sees: the proof is the screen.
 1. **Read first.** The card, the run file (its plan and the builder's
    notes) and the branch's changes (`git diff` against the base branch).
    Know what changed first.
-2. **What else it reaches.** Read "Reach" in the run file and the diff. For each screen in reach that the card does not name, add a journey, and compare it with main ([journeys.md](journeys.md)). A change nobody meant is a finding.
+2. **Choose what to check.** Start with the main changed journey. Map the
+   card’s promises to the fewest journeys that can actually prove them. Use
+   "Reach" and the diff to pick plausible regressions. For a shared change,
+   try a representative affected screen and add another when it uses the
+   change differently or the first check exposes a problem
+   ([journeys.md](journeys.md)).
 3. **Open the product.** The factory has started your copy's products
    with a screen before your step, on your copy's own ports, and stops
    them after it: your prompt lists their addresses. Never start them
@@ -55,27 +60,20 @@ answer is never proof of what a person sees: the proof is the screen.
    surrounds the change where the real thing is hard to set up**
    ([mocks.md](mocks.md)), or the promise will end "Not proven". What the
    card itself changes is never mocked.
-5. **Write 3 to 6 journeys before you try anything**, each "a person
-   wants to …", from the card and its promises: the main path, wrong or empty input,
-   cancel and back, a reload in the middle, and the screens around it.
-6. **Walk each journey to its end** through the product's own screens,
-   starting where a person would, with different data (none, one, many,
-   long text). **After every action** read the console and the failed
-   requests and look at the screen for what broke. Keep a screenshot at
-   the end of each journey and at any problem ([journeys.md](journeys.md)).
-7. **The bigger picture, then the details that matter.**
-   - Does every part of what the card asks work, from where a person would
-     start?
-   - Does it fit the product: the same words, patterns and places as the
-     screens around it, the product's design guide?
-   - Is anything missing that the card plainly needs: a way back, a
-     confirmation, a state the card names?
-   - The states the feature meets in use (empty, loading, a problem, many
-     items, long names), a phone's width when the product is used on
-     phones, words written into the screen instead of the product's
-     catalogue.
+5. **Use the local product.** Start where a person would start, with
+   realistic local data, and take each chosen journey through to the visible
+   result. Try empty input, cancel, reload, another role or a narrow screen
+   when a promise, the diff or what you see makes it relevant. For example,
+   after changing how a form saves, reopen the saved item and check its values.
+   A wording change may only need the journey that shows the new wording.
+6. **Follow what you find.** Watch how the product responds as you go.
+   Check the console and failed requests at meaningful checkpoints, such as
+   after saving, and whenever the screen behaves unexpectedly. If something
+   looks wrong, reproduce it and follow it into the affected state or screen.
+   Record the steps and keep the evidence that supports the verdict
+   ([journeys.md](journeys.md)).
 
-8. **The AI.** When the card touches an AI and your prompt says the real AI
+7. **The AI.** When the card touches an AI and your prompt says the real AI
    is there, use it, in a situation you make for the feature, and judge what
    really happens ([real-ai.md](real-ai.md)). **What needs a key or an
    account your copy lacks** (the code host, a signed-in account, an AI your

@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.15.42",
+      "date": "2026-12-19",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Expert asks a question before drawing.",
+            "text": "Expert now asks you one question before it starts drawing."
+          },
+          {
+            "kind": "New",
+            "title": "Ask Expert why.",
+            "text": "Use “Why?” to get an explanation from Expert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Feature checks fit the change.",
+            "text": "The checks now choose what to try based on the card and what was changed, so a small change may need only one walk through the product."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Expert fa una domanda prima di disegnare.",
+            "text": "Ora Expert ti fa una domanda prima di iniziare a disegnare."
+          },
+          {
+            "kind": "New",
+            "title": "Chiedi a Expert il perché.",
+            "text": "Usa «Perché?» per avere una spiegazione da Expert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le verifiche delle funzioni si adattano alla modifica.",
+            "text": "Ora le verifiche scelgono cosa provare in base alla scheda e a ciò che è cambiato, quindi per una piccola modifica può bastare un solo percorso nel prodotto."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Expert stellt vor dem Zeichnen eine Frage.",
+            "text": "Expert stellt dir jetzt eine Frage, bevor es mit dem Zeichnen beginnt."
+          },
+          {
+            "kind": "New",
+            "title": "Frag Expert nach dem Warum.",
+            "text": "Mit „Warum?“ bekommst du eine Erklärung von Expert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Funktionsprüfungen passen sich der Änderung an.",
+            "text": "Die Prüfungen wählen jetzt anhand der Karte und der Änderung aus, was sie ausprobieren, sodass bei einer kleinen Änderung ein einziger Durchlauf durch das Produkt genügen kann."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.41",
       "date": "2026-12-18",
       "notes": {
