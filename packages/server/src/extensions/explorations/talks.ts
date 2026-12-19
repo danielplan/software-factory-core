@@ -35,7 +35,7 @@ import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
-import { followsTurn } from "./card-update.ts";
+import { turnOver } from "./turn-over.ts";
 import { sentBack } from "./states-held.ts";
 
 // Where the board last moved to, and how often.
@@ -102,6 +102,7 @@ export class ExplorationTalks {
       ...this.options,
       talk: (id) => this.talk(id),
       news: this.expert.news,
+      thinking: (id, work) => this.expert.whileThinking(id, work),
       does: (id, point) => {
         void this.does.start(id, point).catch(() => undefined);
       },
@@ -174,6 +175,8 @@ export class ExplorationTalks {
       this.expert.ask(id, text);
       return;
     }
+    // Words to the team: the Expert's open question is answered.
+    this.expert.asks.teamSaid(id);
     const said = this.talk(id).heard(text, more, pictures);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
@@ -283,7 +286,15 @@ export class ExplorationTalks {
         doodleInstructions(this.options, this.window.has(id)),
       ),
     });
-    await this.turnOver(id, talk, answered, cardBefore);
+    await turnOver(
+      {
+        ...this.options,
+        maker: this.maker,
+        does: this.does,
+        asking: this.asking,
+      },
+      { id, talk, answered, cardBefore },
+    );
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
@@ -291,27 +302,6 @@ export class ExplorationTalks {
       this.expert.news.giveBack(id, expert);
     }
     return answered;
-  }
-
-  // What Doodle built in the turn is committed and checked, whether the turn
-  // was answered, stopped or failed: what it made stays. A turn that changed
-  // a prototype leaves the card in line with it: when Doodle did not write
-  // the card in the turn, it is written now (card-update.ts). A change the
-  // Expert asked for that Doodle did not build is over.
-  private async turnOver(
-    id: string,
-    talk: Talk,
-    answered: boolean,
-    cardBefore: string,
-  ): Promise<void> {
-    const kept = await this.maker?.finish(id, {
-      said: talk.messages.findLast((one) => one.from === "coach")?.text ?? "",
-      problem: talk.problem,
-    });
-    if (await followsTurn(this.options, id, { kept, cardBefore }))
-      this.options.onChange();
-    this.does.prototypeDone(id, null, false);
-    this.asking.turnEnded(id, answered);
   }
 
   // The conversation about an exploration (its Stop, for one).

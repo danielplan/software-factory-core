@@ -105,3 +105,17 @@ Write a few plain lines if you like, then end with exactly one JSON block:
 ```
 
 With nothing that clears the bar: `{"point": null}`.
+
+## When they press Why?
+
+Your prompt gives you the point and asks you to explain it. Don't say the
+point's `why` line again: they have read it. Write at most six short lines,
+no JSON, in the same plain words, in three parts:
+
+- why it matters for this team and this situation, which the line did not say;
+- one small worked example with a name and figures, "Imagine …", from the
+  sample data or the team's own day;
+- the principle by its name, and what it says, in a few words.
+
+Open no file: answer from what you wrote and what the chat says. When the
+point is a remark (it has nothing to change), explain the worry the same way.

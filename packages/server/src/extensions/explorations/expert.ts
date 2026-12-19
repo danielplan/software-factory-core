@@ -24,7 +24,9 @@ import type {
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
+import type { Act } from "./board-acts.ts";
 import { ChatNews } from "./chat-news.ts";
+import { ExpertAsks } from "./expert-asks.ts";
 import { expertSettingsOf } from "./expert-files.ts";
 import { withOptionNotes } from "./expert-options.ts";
 import {
@@ -37,6 +39,7 @@ import {
   pointProblem,
 } from "./expert-prompt.ts";
 import { allRules, ruleOf } from "./expert-rules.ts";
+import { expertRun } from "./expert-run.ts";
 import { pointNote } from "./expert-words.ts";
 
 const TIME_LIMIT_MS = 6 * 60_000;
@@ -54,8 +57,12 @@ export class ExpertInChat {
   private readonly on: ExpertOn;
   // What Doodle has not heard yet.
   readonly news = new ChatNews();
+  // Its step of asking, before Doodle draws (expert-asks.ts).
+  readonly asks: ExpertAsks;
   // The explorations where it is looking now.
   private readonly looking = new Set<string>();
+  // Its other work in each exploration (asking, explaining a point).
+  private readonly busy = new Map<string, number>();
   // The moments it looked at, so each is looked at once.
   private readonly seen = new Set<string>();
   // Prototypes whose next change is a bigger one (a new screen, layout or
@@ -72,11 +79,35 @@ export class ExpertInChat {
 
   constructor(on: ExpertOn) {
     this.on = on;
+    this.asks = new ExpertAsks({
+      ...on,
+      news: this.news,
+      thinking: (id, work) => this.whileThinking(id, work),
+    });
   }
 
   // Whether it is looking: the chat shows "Expert is thinking…".
   thinking(id: string): boolean {
-    return this.looking.has(id);
+    return this.looking.has(id) || (this.busy.get(id) ?? 0) > 0;
+  }
+
+  // Doodle is about to put an act on the board: a drawing or a choice is a
+  // first drawing, which waits for the Expert's question (expert-asks.ts).
+  async beforeDrawing(id: string, act: Act): Promise<void> {
+    if (act.act === "drawing" || act.act === "choice")
+      await this.asks.gate(id, "drawing");
+  }
+
+  // Work of its own that shows it thinking until it is over.
+  async whileThinking<T>(id: string, work: () => Promise<T>): Promise<T> {
+    this.busy.set(id, (this.busy.get(id) ?? 0) + 1);
+    this.on.onChange();
+    try {
+      return await work();
+    } finally {
+      this.busy.set(id, (this.busy.get(id) ?? 1) - 1);
+      this.on.onChange();
+    }
   }
 
   // The next change Doodle builds in the prototype is a bigger one.
@@ -164,21 +195,11 @@ export class ExpertInChat {
     if (!this.exploring(id)) return;
     this.looking.add(id);
     this.on.onChange();
-    const session = randomUUID();
-    const run = (prompt: string, resume: boolean) =>
-      this.on.claude
-        .run({
-          agent: "explorer",
-          cwd: this.on.project,
-          prompt,
-          ...LOOK_RIGHTS,
-          instructions: expertGuide(),
-          session: { id: session, resume },
-          once: true,
-          timeLimitMs: TIME_LIMIT_MS,
-          onActivity: () => undefined,
-        })
-        .catch(() => ({ ok: false as const, text: "" }));
+    const run = expertRun(this.on, {
+      rights: LOOK_RIGHTS,
+      instructions: expertGuide(),
+      timeLimitMs: TIME_LIMIT_MS,
+    });
     let result = await run(expertPrompt(this.on, id, moment), false);
     // A point said wrong (too long, no rule, a prototype's letter) is
     // asked for again, fixed, once.

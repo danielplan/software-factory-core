@@ -33,7 +33,7 @@ import { addPrototypeTool, type PrototypeTool } from "./prototype-tool.ts";
 
 export type BoardTools = {
   token: string;
-  act: (act: Act) => string;
+  act: (act: Act) => string | Promise<string>;
   look: () => string;
   point: (id: string) => string;
   rename: (change: { title?: string; idea?: string }) => string;
@@ -56,7 +56,7 @@ const TOOLS: BoardTool[] = [CHOICE_TOOL, ...ARRANGE_TOOLS];
 // What the tools that put things on the board and sort them need: the Expert
 // has some of them (expert-tools.ts), without a page photo or pointing.
 export type ThingsOn = {
-  act: (act: Act) => string;
+  act: (act: Act) => string | Promise<string>;
   addPage?: (asked: PageAsked) => string;
   point?: (id: string) => string;
 };

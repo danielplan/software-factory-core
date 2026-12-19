@@ -20,6 +20,10 @@
     "undone": "Undone"
   },
   "thinking": "Expert is thinking…",
+  "question": {
+    "because": "I'm asking because the plan assumes {{takes}}.",
+    "answer": "Answer in the chat below, or write \"skip\"."
+  },
   "rules": {
     "title": "Your house rules",
     "about": "What you decided should always hold. The Expert follows these before its own rules.",
