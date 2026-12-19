@@ -20,4 +20,31 @@ Recreated from the owner-approved card. At the start of this turn the working tr
 
 The branch now contains the runner and five checker fixtures in `3fa7941f`. The card CLI returned the approved plan again. The Playwright MCP helper and fixture bridge started on retry. One Codex navigation trial with the provider default was unavailable after 3.383 seconds. A minimal synthetic turn through the same provider adapter reproduced Codex app-server's rejection: `workspaceWrite.readOnlyAccess is no longer supported; use permissionProfile for restricted reads`. The required isolated Codex turn cannot start with the current adapter. Stopped on the refusal as directed by the card.
 
-Pending: builder and exploration fixtures, review of wording tests, usage documentation, the remaining live and offline verification, and the pull request.
+## Codex permission profile retry
+
+The owner approved replacing the legacy restricted-read payload for Codex.
+The adapter draft sends a named profile for runs with both `readOnly` and
+`editFolder`. It grants minimal runtime reads, reads in the working folder
+and writes in the designated edit folder. Command network access is off.
+The fake app-server test reproduced the missing profile before the change
+and passed afterward, alongside both offline eval tests. The test also
+covers the existing ordinary read-only payload.
+
+The live navigation case through `npm run --silent eval:agents -- --provider
+codex --case checker-navigation` was unavailable (Codex 0.179.0, provider
+default, 3.038 s). The checker did not start or attempt navigation. A
+minimal synthetic turn through the same adapter gave the precise refusal:
+`thread/start.permissions requires experimentalApi capability`. The
+capability was not enabled, per the owner's stop-on-refusal instruction.
+
+Targeted formatting passed. The root typecheck reported TS18048
+(`turn.session` possibly undefined) at `packages/server/test/expert.test.ts:237`,
+in a file unchanged from main. Targeted lint flagged an optional chain in
+the new test, which was corrected after the check.
+
+Pending: negotiate the required capability if approved, verify actual
+fixture isolation and repeat the live checker trials with available
+providers, add builder and exploration cases, assess wording assertions
+against runnable evidence, and finish project verification and the PR.
+The checker eval command and report-sharing instructions are documented.
+No branch was pushed.

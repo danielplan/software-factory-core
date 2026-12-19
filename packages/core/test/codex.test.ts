@@ -78,7 +78,7 @@ lines.on("line", (line) => {
   assert.equal(turns[1]?.params.sandboxPolicy, undefined);
   assert.equal(starts[1]?.params.permissions, "factory-restricted");
   assert.equal(turns[1]?.params.permissions, "factory-restricted");
-  assert.deepEqual(starts[1]?.params.config, {
+  assert.deepEqual(starts[1].params.config, {
     permissions: {
       "factory-restricted": {
         filesystem: { ":minimal": "read", [home]: "read", [edits]: "write" },

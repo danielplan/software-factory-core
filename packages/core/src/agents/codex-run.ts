@@ -58,16 +58,20 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id))
     : undefined;
+  const profile = restrictedProfile(options);
   const response = remembered
     ? await server.request("thread/resume", {
         threadId: remembered,
         excludeTurns: true,
+        ...profile,
       })
     : await server.request("thread/start", {
         cwd: options.cwd,
         ...(options.model ? { model: options.model } : {}),
         approvalPolicy: "never",
-        sandbox: options.readOnly ? "read-only" : "workspace-write",
+        ...(profile ?? {
+          sandbox: options.readOnly ? "read-only" : "workspace-write",
+        }),
       });
   const thread = response.result?.thread as { id?: string } | undefined;
   if (!thread?.id) throw new Error("Codex did not return a thread id.");
@@ -120,7 +124,9 @@ async function beginTurn(
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     approvalPolicy: "never",
-    sandboxPolicy: sandboxFor(options),
+    ...(restrictedProfile(options)
+      ? { permissions: RESTRICTED_PROFILE }
+      : { sandboxPolicy: sandboxFor(options) }),
   });
   const turn = response.result?.turn as { id?: string } | undefined;
   return turn?.id ?? null;
@@ -206,18 +212,28 @@ function timeLimit(
   return timer;
 }
 
-function sandboxFor(options: RunOptions): Record<string, unknown> {
-  if (options.readOnly && options.editFolder)
-    return {
-      type: "workspaceWrite",
-      writableRoots: [options.editFolder],
-      readOnlyAccess: {
-        type: "restricted",
-        includePlatformDefaults: true,
-        readableRoots: [options.cwd],
+const RESTRICTED_PROFILE = "factory-restricted";
+
+function restrictedProfile(options: RunOptions) {
+  if (!options.readOnly || !options.editFolder) return undefined;
+  return {
+    permissions: RESTRICTED_PROFILE,
+    config: {
+      permissions: {
+        [RESTRICTED_PROFILE]: {
+          filesystem: {
+            ":minimal": "read",
+            [options.cwd]: "read",
+            [options.editFolder]: "write",
+          },
+          network: { enabled: false },
+        },
       },
-      networkAccess: false,
-    };
+    },
+  };
+}
+
+function sandboxFor(options: RunOptions): Record<string, unknown> {
   if (options.readOnly)
     return { type: "readOnly", access: { type: "fullAccess" } };
   return {
