@@ -17,6 +17,7 @@ export function expertRun(
   return (prompt: string, resume: boolean) =>
     on.claude
       .run({
+        agent: "explorer",
         cwd: on.project,
         prompt,
         ...how.rights,

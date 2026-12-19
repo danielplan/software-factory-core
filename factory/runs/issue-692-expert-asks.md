@@ -156,6 +156,7 @@ Not compared with main side by side: nothing in the diff changes a shared screen
 
 ### Later
 
+- The decisions index and the core's public export index are candidates to split if they keep causing merge conflicts.
 - The step list names a held hand-off "Handed it off" with a tool icon (X-9), though Doodle's next line says it waits: a person may read it as done.
 - The "assumes …" line begins with a capital after "assumes" ("assumes Someone at the shop …"): the model's phrase is used as it comes.
 - The Expert's point in X-7 ("the check-first way is still shown as open") reads a little odd right after the team's own answer to the question; the Expert's checking guide is unchanged by this card.
