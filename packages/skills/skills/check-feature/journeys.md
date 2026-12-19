@@ -4,11 +4,11 @@ Read this with [check-feature](SKILL.md).
 
 ## Writing them
 
-From the card, 3 to 6 paths, each "a person wants to …": the main path of
-every flow the card adds, then wrong or empty input, cancel and back, a
-reload in the middle, and the screens around it (the list it adds to, the
-page that links to it, the step after it). A small card has three; a large
-one up to six. Say them in one line each before you start.
+Start with the main changed path and add paths when needed to prove an
+explicit promise or check a plausible regression. One journey can prove
+several promises. Let observations guide follow-up: if saving succeeds but
+the list shows stale data, open the item again and see where the change was
+lost. A small change can need just one journey.
 
 ## What else it reaches
 
@@ -23,11 +23,10 @@ journeys above are final.
   component, as the builder should have. A screen the builder missed is a
   finding too. "Reach: nothing beyond the card" with a diff that says
   otherwise is the same.
-- **One journey for each screen in reach that the card does not name**, in the
-  same shape as the others ("a person wants to see the basket with a long
-  product name"). Start where a person would, with data that meets the hard
-  case: long words, many items, the new state. When the product's demo data
-  holds such cases (a gallery, a long record), use it rather than making data.
+- **Choose representative screens.** Try a screen with the data most
+  likely to expose the regression. Add another if it uses the change
+  differently or the first check exposes a problem that may reach it. Use
+  existing demo data when it provides a realistic case.
 - **Main against the copy, side by side**, for a shared screen: the same
   screen, the same data and the same width, then look at both pictures
   together. Main's picture is the builder's `issue-<card>-before-<screen>.png`
@@ -39,23 +38,16 @@ journeys above are final.
   something moved, missing or doubled. A shifted pixel is not a finding.
 - **Anything that changed without the card meaning it is a finding:** fix it in
   place when it is small (a few lines, in what the branch changed), otherwise
-  send it back in the change list. The Result says which screens were looked at
-  and which were not.
+  send it back in the change list. Mention any relevant coverage gap in the Result.
 
 ## Walking them
 
-- Start where a person would start, not from a direct link.
-- Try each journey with different data where it matters: nothing, one,
-  many, long text. Make the data through the product's own screens and
-  buttons; write demo files only for what no screen can make.
-- After **every** action, not once at the end:
-  - read the console (`browser_console_messages`) and the failed requests
-    (`browser_network_requests`): an error, a new warning, a request that
-    failed or answered with an error;
-  - look at the screen: error text, a layout that jumps, text overlapping,
-    cut off or shown twice, a control that does nothing when clicked, a
-    wrong state after the action (a count, a list, a button still enabled,
-    a message that stays).
+- Start from the product’s normal entry point and use its own controls.
+  Seed local data when the controls cannot put the product in the needed
+  state. Use different inputs when they exercise behavior that matters.
+- Watch the visible result of each meaningful action. Inspect the console
+  and failed requests at meaningful checkpoints and when something looks
+  wrong. Use those signals to decide what to try next.
 - A problem is written down at once with its steps to reproduce and a
   screenshot.
 - Screenshots: `browser_take_screenshot` with `filename` set to the full path
@@ -114,9 +106,9 @@ One entry per journey you walked:
    ![the signal after hand-off](factory/runs/issue-<card>-hand-off.png)
 ```
 
-Each has its steps, what happened (with what you saw in the console and the
-network), and a screenshot of its end, and of any problem. Problems found are
-listed with steps to reproduce and a screenshot, as in a change list.
+Each entry briefly says what you tried and what happened. Mention relevant
+console or network findings. Reuse evidence from Proof when it shows the
+same result. For a problem, include reproduction steps and a screenshot.
 
 A journey for a screen in reach that the card does not name says so ("in
 reach, not in the card"), names the screenshots of main and of the copy side
