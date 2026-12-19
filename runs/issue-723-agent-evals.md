@@ -17,3 +17,7 @@ The opt-in runner shares provider adapters, prompts and tooling with the factory
 ## Evidence
 
 Recreated from the owner-approved card. At the start of this turn the working tree was clean and the branch matched origin/main. The card CLI returned the agreed plan.
+
+The branch now contains the runner and five checker fixtures in `3fa7941f`. The card CLI returned the approved plan again. The Playwright MCP helper and fixture bridge started on retry. One Codex navigation trial with the provider default was unavailable after 3.383 seconds. A minimal synthetic turn through the same provider adapter reproduced Codex app-server's rejection: `workspaceWrite.readOnlyAccess is no longer supported; use permissionProfile for restricted reads`. The required isolated Codex turn cannot start with the current adapter. Stopped on the refusal as directed by the card.
+
+Pending: builder and exploration fixtures, review of wording tests, usage documentation, the remaining live and offline verification, and the pull request.
