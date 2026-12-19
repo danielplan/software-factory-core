@@ -41,9 +41,9 @@ Card [#692](https://github.com/danielplan/software-factory-core/issues/692).
 - `server/test/expert-decides.test.ts`: Why? explains (a turn with no tools, not the point's line); falls back to the line when the turn fails.
 - The situations the asking guide was tried on are not in the repository (the card's trial used frozen situations): nothing here replays them.
 
-## Pre-existing failures in this copy (also on the base commit eeb8350a)
+## Verification after merging main
 
-`expert.test.ts` (5 tests) and `expert-decides.test.ts` (the first, after its Why? part) see one extra turn ("Bring the plan card …", the card update after a prototype change) and fail the same way without this card; `explorations.test.ts` "people agree, choose, add pictures and remove their own" expects `X-6`, gets `X-7`. Under Noticed on the card.
+Main's Expert tests are preserved. The retry test checks the session explicitly, and the Why? journey accounts for the plan-card update. All 60 targeted tests passed across the run and an isolated rerun of two prototype tests after transport errors. Type, changed-test lint, formatting and docs checks passed. Repository-wide lint flags two errors in `copy-servers.test.ts`, which is identical to main.
 
 ## Refactor review
 

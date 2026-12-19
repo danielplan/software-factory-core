@@ -175,8 +175,9 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     assert.equal(rules[0]?.state, "proposed");
     await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
     assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
-    // The Expert's turn, Doodle's building, and the rule's proposal.
-    assert.equal(factory.seen.length, 6);
+    // Doodle's build also updates the plan card before the rule proposal.
+    assert.match(factory.seen[5]?.prompt ?? "", /Bring the plan card/);
+    assert.equal(factory.seen.length, 7);
   } finally {
     await factory.close();
   }
