@@ -231,6 +231,11 @@ function sandboxFor(options: RunOptions): Record<string, unknown> {
 }
 
 function promptFor(options: RunOptions): string {
+  const tools = options.tools?.concat(
+    [options.mcp, ...(options.alsoMcp ?? [])].flatMap((server) =>
+      server ? [`tools from the ${server.name} MCP server`] : [],
+    ),
+  );
   const rules = [
     options.instructions,
     options.deny?.length
@@ -239,9 +244,7 @@ function promptFor(options: RunOptions): string {
     options.allow?.length
       ? `The factory allows these commands without confirmation: ${options.allow.join(", ")}.`
       : undefined,
-    options.tools
-      ? `Use only these tool categories: ${options.tools.join(", ")}.`
-      : undefined,
+    tools ? `Use only these tool categories: ${tools.join(", ")}.` : undefined,
   ].filter(Boolean);
   return rules.length
     ? `${rules.join("\n\n")}\n\n${options.prompt}`

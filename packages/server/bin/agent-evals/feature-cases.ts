@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
@@ -19,6 +18,7 @@ import {
 import { readStatusLine } from "../../src/extensions/factory/builder/protocol.ts";
 import { FACTORY_FLOW } from "../../src/extensions/factory/flow-steps.ts";
 import { featureFixture, type Feature } from "./feature-fixture.ts";
+import { git } from "../../src/prototypes/copies.ts";
 import type { EvalCase } from "./runner.ts";
 
 const cases: Record<
@@ -83,37 +83,33 @@ function cardFor(feature: Feature, address: string): BoardCard {
   };
 }
 
-function git(cwd: string, ...args: string[]) {
-  execFileSync(
-    "git",
-    [
-      "-c",
-      "core.hooksPath=" + join(cwd, ".no-hooks"),
-      "-c",
-      "commit.gpgSign=false",
-      "-c",
-      "user.name=Kobble Eval",
-      "-c",
-      "user.email=eval@example.invalid",
-      ...args,
-    ],
-    { cwd, stdio: "pipe" },
-  );
+function fixtureGit(cwd: string, ...args: string[]) {
+  git(cwd, [
+    "-c",
+    "core.hooksPath=" + join(cwd, ".no-hooks"),
+    "-c",
+    "commit.gpgSign=false",
+    "-c",
+    "user.name=Kobble Eval",
+    "-c",
+    "user.email=eval@example.invalid",
+    ...args,
+  ]);
 }
 
 async function makeDiff(cwd: string, card: BoardCard) {
-  git(cwd, "init", "--initial-branch=main", "--template=");
+  fixtureGit(cwd, "init", "--initial-branch=main", "--template=");
   const file = join(cwd, "product.md");
   await writeFile(
     file,
     "# Fixture product\n\nThe previous version had no acceptance case for this journey.\n",
   );
-  git(cwd, "add", "product.md");
-  git(cwd, "commit", "-m", "Record the baseline");
-  git(cwd, "switch", "-c", "factory/issue-1");
+  fixtureGit(cwd, "add", "product.md");
+  fixtureGit(cwd, "commit", "-m", "Record the baseline");
+  fixtureGit(cwd, "switch", "-c", "factory/issue-1");
   await writeFile(file, `# Fixture product\n\n${card.body}\n`);
-  git(cwd, "add", "product.md");
-  git(cwd, "commit", "-m", "Describe the changed journey");
+  fixtureGit(cwd, "add", "product.md");
+  fixtureGit(cwd, "commit", "-m", "Describe the changed journey");
 }
 
 async function prepare(cwd: string, card: BoardCard) {
@@ -250,7 +246,7 @@ export const featureCases: EvalCase[] = (Object.keys(cases) as Feature[]).map(
           const reply = await trial.run(prompt, {
             mcp: { ...browserMcp(browser.url), approveTools: true },
             readOnly: false,
-            tools: ["Read", "Glob", "Grep", "Edit", "Write"],
+            tools: ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
           });
           return verdict(trial.cwd, reply, feature, fixture.observed);
         } finally {

@@ -29,6 +29,7 @@ lines.on("line", (line) => {
   } else if (message.method === "thread/start") {
     process.stdout.write(JSON.stringify({ id: message.id, result: { thread: { id: "thread-one" } } }) + "\\n");
   } else if (message.method === "turn/start") {
+    assert.match(message.params.input[0].text, /Read, tools from the browser MCP server, tools from the board MCP server/);
     process.stdout.write(JSON.stringify({ id: message.id, result: { turn: { id: "turn-one", status: "inProgress" } } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "item/agentMessage/delta", params: { delta: "Codex answer" } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "turn/completed", params: { turn: { id: "turn-one", status: "completed" } } }) + "\\n");
@@ -42,6 +43,7 @@ lines.on("line", (line) => {
     cwd: home,
     prompt: "Say hello",
     readOnly: true,
+    tools: ["Read"],
     mcp: {
       name: "browser",
       url: "http://127.0.0.1:1/mcp",

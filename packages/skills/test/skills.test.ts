@@ -98,7 +98,7 @@ test("the builder's guide says to start no command with a folder change", () => 
 const words = (...path: string[]) =>
   readFileSync(join(skillsFolder, ...path), "utf8").replace(/\s+/g, " ");
 
-test("the builder reads the exploration first, then asks on the card, and never settles it only in its notes", () => {
+test("the builder skill describes what counts as an unresolved design gap", () => {
   // "Build as asked" stays for whether there is something to build.
   assert.match(
     words("implement", "SKILL.md"),
