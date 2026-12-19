@@ -51,6 +51,7 @@ Main's Expert tests are preserved. The retry test checks the session explicitly,
 - Small change made: in `expert-asks.ts` one `isOpen` rule and one `said(talk)` list now serve `openQuestion`, `teamSaid` and `due` (they each had their own copy and a cast); three exports nothing else uses were made local. Same behaviour: the 9 ask tests, type check, lint and knip pass.
 - No library covers this (a prompt, a gate and a chat message); nothing home-made that the platform or the kit's libraries table has.
 - After main moved the board's tools into `talk-tools-of.ts`, the ask gate (`beforeDrawing`) and the hand-off gate were carried into it (one place for both); `talks.ts` is 343 lines. Reviewed again: lint, knip and type check pass; nothing more to change.
+- On the merged branch, checked the drawing, prototype, hand-off and chat reply paths and the dashboard's question rendering. The gate now takes its timing type from the stored question, and the Why? formatting helpers are local. All 18 focused tests and lint on the changed files pass.
 - Later: the Expert's `look` in `expert.ts` and the ask both wait for a quiet chat in different ways (the look queues, the ask runs inside Doodle's tool call); if a third step is added, a shared "Expert's turns" queue would be worth it, not now.
 
 ## Result

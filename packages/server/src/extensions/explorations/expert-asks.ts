@@ -37,7 +37,8 @@ import { productPicture } from "./product-picture.ts";
 
 // When it asks: before the first drawing (a drawing, a choice with its
 // ways, a first prototype), or before hand-off.
-export type AskWhen = "drawing" | "hand-off";
+type Question = NonNullable<CoachMessage["question"]>;
+type AskWhen = Question["when"];
 
 const TIME_LIMIT_MS = 4 * 60_000;
 // The chat it reads: the whole of what was said lately, so it sees what
@@ -155,8 +156,6 @@ function askPrompt(
     productPicture(on.root, on.project),
   ].join("\n");
 }
-
-type Question = NonNullable<CoachMessage["question"]>;
 
 type AskOn = {
   claude: Claude;
@@ -292,17 +291,16 @@ function outcomeOf(ok: boolean, answer: Answer | null): string {
 }
 
 // The newest question the team has not answered, as its message.
-function openQuestion(talk: Talk): { text: string } | null {
-  const open = said(talk).findLast(isOpen);
-  return open ? { text: open.text } : null;
+function openQuestion(talk: Talk): CoachMessage | undefined {
+  return said(talk).findLast(isOpen);
 }
-
-// Everything said, including what waits to be shown after Doodle's answer.
-const said = (talk: Talk) => [...talk.messages, ...talk.after];
 
 // A question the team has not answered yet.
 const isOpen = (one: CoachMessage) =>
   one.question !== undefined && !one.question.answered;
+
+// Everything said, including what waits to be shown after Doodle's answer.
+const said = (talk: Talk) => [...talk.messages, ...talk.after];
 
 // Something drawn already: a drawing, a choice or a prototype.
 function drawnOn(board: Board): boolean {

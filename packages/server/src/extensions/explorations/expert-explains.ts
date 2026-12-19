@@ -14,7 +14,7 @@ import { expertRun } from "./expert-run.ts";
 const TIME_LIMIT_MS = 3 * 60_000;
 // The chat it reads, and how long its explanation may be.
 const LATELY = 14;
-export const MOST_LINES = 6;
+const MOST_LINES = 6;
 
 // It answers from what it is given: no tool, and nothing changed.
 const EXPLAIN_RIGHTS = { readOnly: true, tools: [] as string[] };
@@ -27,7 +27,7 @@ type ExplainOn = {
 
 // The lines of its answer: the words, without the JSON block it may still
 // end with.
-export function linesOf(text: string): string[] {
+function linesOf(text: string): string[] {
   const unfenced = text.replaceAll(/```[\s\S]*?```/g, "");
   return unfenced
     .split("\n")
