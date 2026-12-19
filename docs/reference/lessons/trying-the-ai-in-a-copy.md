@@ -30,3 +30,9 @@ kobble say X-1 …`, `wait X-1`, run from the demo project's folder) got a real
   built too: move them to Backlog before switching on, and switch it off again
   at the end. Keep: stop the server by its process id, and say in the run what
   was made in the demo.
+- **Let each exploration get its own title before starting the next.**
+  Starting a second exploration while the first was unnamed reused the draft
+  and put both ideas in one chat. When comparing how the AI handles different
+  ideas, wait for the first title and check that each case has its own
+  exploration number and chat before counting it as evidence.
+  [Independent check on card 692](../../../factory/runs/issue-692-expert-asks.md#independent-check-after-merging-main)

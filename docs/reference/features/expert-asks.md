@@ -79,5 +79,8 @@ and before a first prototype, hand-off asked once more, nothing to ask, a
 second try refused while open, the "jumps in" setting, a board past its
 first drawing, the usage log), `expert-decides.test.ts` (Why? explains and
 falls back), `packages/core/test/conversation.test.ts` (the question is kept
-and read back). Not run: the asking guide with the real Expert on
-situations it had not seen (a copy has no AI key).
+and read back). All 18 focused tests passed after merging main. The
+[independent live check](../../../factory/runs/issue-692-expert-asks.md#independent-check-after-merging-main)
+proved all nine promises with the real Expert and Doodle. It used fresh
+business scenarios and a visual-only change, and recorded the chat, drawings,
+reopening, Why? replies and hand-off in screenshots.
