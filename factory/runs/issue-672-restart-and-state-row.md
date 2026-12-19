@@ -66,7 +66,6 @@ no-op, `switching`, `knows`; page: row loading, no-op, Bigger row; docs).
 
 ## Not done / later
 
-- Bug 4 and 7 were not tried in a browser by the builder.
 - A data state already marked is not asked for again in either kind of
   prototype (own demo or shared world); a world's reset by picking it again
   is gone with it.
@@ -90,3 +89,30 @@ Reviewed: the server's kept run (`kept-run.ts`, `adopt.ts`, `mode.ts`
 - Later: the situations a copy knows (`knownIn`) is read from the copy's
   company file once per start, so a branch brought up to date while the
   prototype runs shows its new situations only after the next start.
+
+## Browser verification
+
+The attached Playwright session ran against this lane's Acme demo on port
+20198 with a dedicated project registry. The temporary Orders fixture served
+its data from an API and its page from a higher port. Its counts were 0 for
+First visit, 36 for Busy week and 3 for Ordinary day.
+
+- Busy week stayed selected after replacing the Kobble process. The page
+  still opened on 57223 and showed 36. API port 57222 returned 404 and the
+  prototype PID and start count stayed the same.
+- With the saved page on 55949 gone, a second restart started its replacement
+  on 64829 and kept Ordinary day selected with 3 orders.
+- Each pick on the board and in Bigger showed the matching data. Bigger
+  stayed open and marked the previous state while the new pick spun and
+  named the data being made. The older copy showed no unsupported choices.
+- Picking the active Busy week left its URL and start count unchanged. Start
+  over started a new process and kept Ordinary day. With Busy week and
+  Ordinary day picked about a second apart, Ordinary day won and the
+  superseded Busy week process was gone.
+- The copy's Board gallery opened its empty, one-item, many-item and
+  storage-full basket pages from its single State row. Bigger stayed open
+  during those page changes. The same gallery was opened on main and its
+  four board choices and Bigger were exercised for comparison.
+- The dashboard built and its type check and all 32 focused tests passed.
+  The root type check reported the same TS18048 on main and the card branch
+  at `packages/server/test/expert.test.ts:237`.
