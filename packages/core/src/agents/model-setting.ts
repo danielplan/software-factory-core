@@ -131,11 +131,6 @@ export const modelSettings: SettingGroup = {
   ],
 };
 
-// The model for talking; none means the account's default.
-function talkingModel(root: string): string | undefined {
-  return readGroup(modelSettings, root)[MODEL_KEY]?.trim() || undefined;
-}
-
 // The model that makes prototypes: Sonnet unless someone chose another.
 export function makerModel(root: string | null): string | undefined {
   if (!root) return MAKER_DEFAULT;
@@ -182,11 +177,13 @@ function legacyModelKey(agent: AgentId): string {
   return MODEL_KEY;
 }
 
+// The model a turn without its own choice will use.
 export function modelFor(
   agent: AgentId,
   root: string | null,
 ): string | undefined {
-  return root ? modelOf(agent, readGroup(modelSettings, root)) : undefined;
+  const values = root ? readGroup(modelSettings, root) : {};
+  return selectedRunModel(agent, providerOf(agent, values), values);
 }
 
 // How hard the kobolds who talk think: high unless someone chose another.
@@ -256,15 +253,7 @@ function runOptionsFor(
   values: Record<string, string>,
   folder: string | null,
 ): RunOptions {
-  const modelKey = agentModelKey(agent);
-  const hasSelection = modelKey in values;
-  const useDefault = values[modelKey] === "default";
-  const selectedModel = modelOf(agent, values);
-  let model = options.model;
-  if (provider === "codex" || hasSelection || useDefault)
-    model = useDefault ? undefined : selectedModel;
-  else if (!model && agent === "support") model = talkingModel(folder ?? "");
-
+  const model = selectedRunModel(agent, provider, values, options.model);
   let effort = options.effort;
   if (!effort && agent === "support") effort = talkingEffort(folder);
   return {
@@ -272,4 +261,18 @@ function runOptionsFor(
     model,
     ...(effort ? { effort } : {}),
   };
+}
+
+function selectedRunModel(
+  agent: AgentId,
+  provider: ModelProvider,
+  values: Record<string, string>,
+  model?: string,
+): string | undefined {
+  const modelKey = agentModelKey(agent);
+  if (provider === "codex" || modelKey in values) return modelOf(agent, values);
+  return (
+    model ||
+    (agent === "support" ? values[MODEL_KEY]?.trim() || undefined : model)
+  );
 }

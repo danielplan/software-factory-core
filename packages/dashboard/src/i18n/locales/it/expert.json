@@ -20,6 +20,10 @@
     "undone": "Annullato"
   },
   "thinking": "Expert sta pensando…",
+  "question": {
+    "because": "Lo chiedo perché il piano dà per scontato {{takes}}.",
+    "answer": "Rispondi nella chat qui sotto, oppure scrivi \"salta\"."
+  },
   "rules": {
     "title": "Le vostre regole di casa",
     "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",

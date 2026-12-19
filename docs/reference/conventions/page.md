@@ -84,6 +84,14 @@ promises, folders, extra libraries and what still differs from the kit.
 - **One library per job,** the one the kit's table or the blueprint names;
   `packages/kits/test/libraries.test.ts` fails on a package neither names.
 
+## Chat replies
+
+When a question takes an answer in the chat composer, keep the reply
+instruction on the open message. Hide it once answered and keep the question
+and answer readable after reopening. The
+[Expert question](../features/expert-asks.md#the-journey) is the example to
+copy.
+
 ## Tests
 
 The page's logic is tested with node's test runner in

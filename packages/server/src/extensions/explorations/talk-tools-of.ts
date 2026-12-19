@@ -51,7 +51,8 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
   return {
     token: on.talk.token,
     world: { worlds: options.worlds, id },
-    act: (act) => {
+    act: async (act) => {
+      await expert.beforeDrawing(id, act);
       before();
       const look = lookTokens(options.root ?? "", options.project);
       return on.act(drawnLikeTheProduct(act, look)).said;
@@ -64,7 +65,11 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
     },
     prototype: prototypes,
     handOff: handingOff(
-      { store: () => options.store(), id },
+      {
+        store: () => options.store(),
+        id,
+        before: () => expert.asks.gate(id, "hand-off"),
+      },
       on.act,
       ({ split }) => on.makers().handOff(id, split),
     ),

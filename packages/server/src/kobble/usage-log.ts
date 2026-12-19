@@ -94,6 +94,7 @@ export function conversationEvents(
       event: `${said.from}-said`,
       text: said.text,
       ...(said.point ? { point: said.point } : {}),
+      ...(said.question ? { question: said.question } : {}),
     },
     ...(said.ask ? [{ event: "ask-shown", ask: said.ask }] : []),
   ]);

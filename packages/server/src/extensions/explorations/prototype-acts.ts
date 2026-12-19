@@ -15,6 +15,8 @@ export function prototypeTool(
   const { makers, expert } = on;
   return {
     start: async (asked) => {
+      // A new prototype is a first drawing: the Expert asks before it.
+      if (asked.from) await expert.asks.gate(id, "drawing");
       if (asked.bigger && asked.prototype)
         expert.biggerNext(id, asked.prototype);
       const started = await makers().start(id, asked);
