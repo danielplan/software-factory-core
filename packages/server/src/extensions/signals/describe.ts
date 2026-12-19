@@ -68,6 +68,7 @@ export async function describe(
   what: Described,
 ): Promise<Words> {
   const result = await options.claude.run({
+    agent: "sorter",
     cwd: options.project,
     prompt: promptOf(what),
     readOnly: true,

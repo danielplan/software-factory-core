@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import {
   adoptGeneralSettings,
+  builderModel,
   chooseLanguage,
   generalRoot,
   groupView,
@@ -92,4 +93,19 @@ test("the first project's old choices become the general ones, once", () => {
     readFileSync(join(first, "settings", "factory.env"), "utf8"),
     /FACTORY_OTHER=keep/,
   );
+});
+
+test("the builder's team model is adopted before its former personal fallback", () => {
+  freshHome();
+  const first = project("FACTORY_BUILDER_MODEL=opus\n");
+  writeFileSync(join(first, "team.env"), "FACTORY_BUILDER_MODEL=haiku\n");
+  assert.deepEqual(adoptGeneralSettings([modelSettings], first), [
+    "FACTORY_BUILDER_MODEL",
+  ]);
+  assert.equal(builderModel(first), "haiku");
+  assert.match(
+    readFileSync(join(generalRoot(), "settings", "factory.env"), "utf8"),
+    /FACTORY_BUILDER_MODEL=haiku/,
+  );
+  assert.equal(readFileSync(join(first, "team.env"), "utf8"), "");
 });

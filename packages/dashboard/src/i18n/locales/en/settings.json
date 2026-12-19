@@ -59,5 +59,32 @@
     "about": "The keys your products need from outside, such as a sign-in with Google or a payment service. Each is kept only on this computer, in the product's own settings, and no AI ever sees it.",
     "none": "No product needs a key yet. When the builder adds something that does, it shows here and above the Factory's board."
   },
-  "general": "Set once on this computer: the same for every project."
+  "general": "Set once on this computer: the same for every project.",
+  "models": {
+    "about": "Choose the provider and model each agent uses. Sign in through the provider's own app on this computer.",
+    "loading": "Loading available models…",
+    "signedIn": "Signed in on this computer",
+    "signIn": "Sign in on this computer with {{command}}",
+    "signInUnknown": "Sign-in status is unavailable",
+    "defaultModel": "Provider default",
+    "defaultDescription": "Let the provider choose its default model.",
+    "available": "Available for this account",
+    "recommended": "Recommended",
+    "noCodexModels": "No Codex models were returned. Sign in with Codex, then reopen Settings.",
+    "providers": { "claude": "Claude Code", "codex": "Codex" },
+    "agents": {
+      "support": "Sprocket",
+      "explorer": "Doodle",
+      "builder": "Bolt",
+      "tester": "Mimic",
+      "sorter": "Sieve"
+    },
+    "roles": {
+      "support": "Talks with you and helps set up the factory.",
+      "explorer": "Explores ideas and makes prototypes.",
+      "builder": "Builds and fixes cards on the board.",
+      "tester": "Tests the product.",
+      "sorter": "Sorts signals and feedback."
+    }
+  }
 }

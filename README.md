@@ -38,15 +38,14 @@ repository and installs a released version of this core there.
 
 ![The Factory board: cards from To do to Done, with the builder's switch at the top](docs/images/factory.png)
 
-Kobble speaks English, Italian and German. You choose which AI model does
-which job: talking, making prototypes, building.
-
-![Settings, AI models: a model for talking, for making prototypes and for the builder](docs/images/ai-models.png)
+Kobble speaks English, Italian and German. Settings › AI models lets each
+agent choose Claude Code or Codex and a model.
 
 ## Get started
 
-You need Node 24, git, the [GitHub CLI](https://cli.github.com/) and
-[Claude Code](https://claude.com/claude-code), signed in.
+Install Node 24, git, and the [GitHub CLI](https://cli.github.com/). Sign in
+to [Claude Code](https://claude.com/claude-code) or
+[Codex](https://developers.openai.com/codex/cli/).
 
 In your project, add the core as a development dependency, pinned to a
 release:

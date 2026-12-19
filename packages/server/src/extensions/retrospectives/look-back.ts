@@ -68,6 +68,7 @@ export async function lookBack(
 ): Promise<Seen[] | null> {
   const result = await claude
     .run({
+      agent: "sorter",
       cwd,
       prompt: `The runs to look back at:\n\n${digests.join("\n\n")}`,
       readOnly: true,

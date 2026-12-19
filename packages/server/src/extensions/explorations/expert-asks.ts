@@ -15,7 +15,7 @@ import {
   type Board,
   type Claude,
   type KobbleStore,
-  talkingModel,
+  modelFor,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
@@ -229,6 +229,7 @@ export class ExpertAsks {
   // One turn of its own: the question posted in the chat, and what Doodle
   // is told; null when it had nothing to ask (or could not).
   private async ask(id: string, when: AskWhen): Promise<string | null> {
+    const model = modelFor("explorer", this.on.root) ?? "default";
     const run = expertRun(this.on, {
       rights: ASK_RIGHTS,
       instructions: askGuide(),
@@ -239,7 +240,7 @@ export class ExpertAsks {
     if (fix) result = await run(fix, true);
     const answer = result.ok ? readQuestion(result.text) : null;
     const question = answer?.question ?? null;
-    this.log(id, when, result.ok, answer);
+    this.log(id, when, model, result.ok, answer);
     if (!question || !this.stillExploring(id)) {
       this.nothing.add(`${id}/${when}`);
       return null;
@@ -262,6 +263,7 @@ export class ExpertAsks {
   private log(
     id: string,
     when: AskWhen,
+    model: string,
     ok: boolean,
     answer: Answer | null,
   ): void {
@@ -269,7 +271,7 @@ export class ExpertAsks {
       {
         event: "expert-asked",
         when,
-        model: talkingModel(this.on.root) ?? "default",
+        model,
         outcome: outcomeOf(ok, answer),
         ...(answer?.question
           ? {

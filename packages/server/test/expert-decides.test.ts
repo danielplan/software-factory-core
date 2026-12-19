@@ -78,6 +78,7 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
         ],
         reply: "Wrote full on the full slots.",
       },
+      { calls: [], reply: "Plan card updated." },
       {
         calls: [],
         reply:
@@ -175,7 +176,7 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
     assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
     // The Expert's turn, Doodle's building, and the rule's proposal.
-    assert.equal(factory.seen.length, 5);
+    assert.equal(factory.seen.length, 6);
   } finally {
     await factory.close();
   }

@@ -8,7 +8,8 @@ import { test } from "node:test";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 // Whole words only: "administrator" or "nanosecond" are fine.
-const FORBIDDEN = /\b(santelmo|nano|driver|admin)\b/i;
+// Branded names are capitalised; generic words such as driver and admin are not.
+const FORBIDDEN = /\b(Santelmo|Nano|Driver|Admin)\b/;
 const THIS_FILE = "packages/core/test/no-company.test.ts";
 
 test("no company's name or products are in the core", () => {

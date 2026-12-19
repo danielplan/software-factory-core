@@ -141,23 +141,14 @@ export {
   type SettingGroup,
   type SettingView,
 } from "./settings/setting-groups.ts";
-export {
-  claudeArgs,
-  type Claude,
-  type Mcp,
-  type RunOptions,
-} from "./agents/claude.ts";
+export * from "./agents/claude.ts";
 export {
   describeEvent,
   formatDuration,
   TOOL_FAILED,
 } from "./agents/activity.ts";
-export {
-  makerEffort,
-  makerModel,
-  talkingModel,
-} from "./agents/model-setting.ts";
-export { withChosenModel } from "./agents/model-setting.ts";
+export { Codex, type CodexModel, type CodexStatus } from "./agents/codex.ts";
+export * from "./agents/model-setting.ts";
 export {
   askOverMinutes,
   builderModel,

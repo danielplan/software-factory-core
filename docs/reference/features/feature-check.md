@@ -13,20 +13,15 @@ clicked through to the end and every promise of the card was proven on screen
 
 ## What it does
 
-- Before it tries anything it writes 3 to 6 journeys from the card, each
-  "a person wants to …": the main path, wrong or empty input, cancel and
-  back, a reload in the middle, and the screens around it.
-- It walks each journey to its end through the product's own screens, with
-  different data (none, one, many, long text), starting where a person would.
-- After every action it reads the browser's console and the failed network
-  requests and looks at the screen for error text, jumps, overlaps, cut-off
-  or doubled text, controls that do nothing and wrong states.
-- It looks at **what else the change reaches**: from the run file's "Reach"
-  and the diff it adds a journey for each screen in reach that the card does
-  not name, and compares a shared screen on main (the builder's `before`
-  picture, as the factory starts only the copy) and in the copy. A change nobody meant is a finding.
-- Time follows the number of journeys. A product that will not start after a
-  second try is "couldn't test".
+- It reads the card, the builder’s run file and the diff, then chooses
+  journeys that prove the promises and cover plausible regressions. A small
+  change can need one journey. One journey can prove several promises.
+- It walks the chosen journeys through the local product from the usual
+  entry point, with realistic data. It adds relevant edge cases or follow-up
+  based on what changed and what it observes.
+- It checks the console and failed requests at meaningful points and when
+  behavior looks wrong. For a shared change, it tries representative affected
+  screens and expands the check when a distinct use or a finding warrants it.
 - Each turn gets a browser of its own, made sure of before it starts. One
   that is missing blocks the check instead of letting it pass unseen:
   [the check's browser](feature-check-browser.md).
@@ -45,8 +40,8 @@ back can tell whether the builder never saved them or the factory lost them.
 
 ## What it leaves
 
-The run file's Result has a **Journeys** list: each journey's steps, what
-happened, and a screenshot of its end (and of any problem). Problems are
+The run file's Result has a **Journeys** list: each journey's brief steps and
+what happened, reusing screenshots from Proof where they show the same result. Problems are
 listed with steps to reproduce and a screenshot, as a change list. "Not tried
 live" holds only what truly needs the owner (a real payment, a real outside
 account), with how the owner tries it.

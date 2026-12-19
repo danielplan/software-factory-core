@@ -29,6 +29,13 @@ const PART_FOLDER = /(^|\/)(components?|ui|parts|widgets|shared)\//;
 const GALLERY =
   /\.stories\.|(^|\/)(gallery|storybook|styleguide|showcase)(\/|\.|$)/i;
 
+// What a sketch made of these parts is, and how a piece that is new is made.
+const COLLAGE = [
+  "The sketch is a collage of these parts.",
+  "A piece the idea needs that none of them is, you draw to fit them: their classes, colours, spacing, corners, icons and words, the behaviour of its kind (a filter like the product's other filters).",
+  'Mark only that piece data-new="…"; a piece none of these parts is near (a map, a chart) is always marked "A new kind of part", never a name of its own, and invents no style.',
+];
+
 export function componentWords(root: string, project: string): string {
   const files = findProducts(root)
     .products.filter((product) => existsSync(product.folder))
@@ -61,6 +68,7 @@ export function componentWords(root: string, project: string): string {
   return [
     "## The product's real parts",
     "Before you draw a screen way, read every part it uses, every time, also around a piece that does not exist yet: build its card, buttons and rows from these parts and draw by hand only the missing piece. Take the classes, the words and the sample data from the code, never from your head.",
+    ...COLLAGE,
     ...parts.slice(0, MOST_PARTS).map(line),
     ...(parts.length > MOST_PARTS
       ? [`- and ${String(parts.length - MOST_PARTS)} more`]
