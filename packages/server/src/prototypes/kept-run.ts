@@ -9,7 +9,7 @@ import { dirname } from "node:path";
 
 import type { VersionRun } from "./version-run.ts";
 
-export type KeptRun = { url?: string; situation?: string };
+type KeptRun = { url?: string; situation?: string };
 
 const fileOf = (folder: string) => `${folder}.run.json`;
 
@@ -27,18 +27,6 @@ export function keptRun(folder: string): KeptRun {
     };
   } catch {
     return {};
-  }
-}
-
-// Keeps `now` in place of what was kept, when it differs.
-export function keepRun(folder: string, now: KeptRun): void {
-  const before = keptRun(folder);
-  if (before.url === now.url && before.situation === now.situation) return;
-  try {
-    mkdirSync(dirname(folder), { recursive: true });
-    writeFileSync(fileOf(folder), `${JSON.stringify(now)}\n`);
-  } catch {
-    // Not kept: the next start begins from the start command.
   }
 }
 
@@ -69,11 +57,19 @@ export function keepVersion(
     before.situation === run.situation
   )
     return;
-  let url: string | undefined;
-  if (run.state === "running") url = run.url ?? undefined;
-  else if (run.state === "starting") ({ url } = keptRun(folder));
-  keepRun(folder, {
+  const kept = keptRun(folder);
+  let url: string | null | undefined;
+  if (run.state === "running") url = run.url;
+  else if (run.state === "starting") url = kept.url;
+  const now: KeptRun = {
     ...(url ? { url } : {}),
     ...(run.situation ? { situation: run.situation } : {}),
-  });
+  };
+  if (kept.url === now.url && kept.situation === now.situation) return;
+  try {
+    mkdirSync(dirname(folder), { recursive: true });
+    writeFileSync(fileOf(folder), `${JSON.stringify(now)}\n`);
+  } catch {
+    // Not kept: the next start begins from the start command.
+  }
 }

@@ -12,22 +12,21 @@ import type { PrototypeCopy } from "./copies.ts";
 // The last lines a failed command printed, to say why.
 export const KEPT_LINES = 40;
 
-// Whether an address answers.
-export async function answers(url: string): Promise<boolean> {
-  try {
-    const reply = await fetch(url, { signal: AbortSignal.timeout(2000) });
-    return reply.status < 500;
-  } catch {
-    return false;
-  }
+// A trial counts a response below 500 as a sign the server came up.
+export function answers(url: string): Promise<boolean> {
+  return answersBelow(url, 500);
 }
 
 // Whether an address answers with a page, not an error page: a program that
 // serves only an API answers its root with a 404.
-export async function servesPage(url: string): Promise<boolean> {
+export function servesPage(url: string): Promise<boolean> {
+  return answersBelow(url, 400);
+}
+
+async function answersBelow(url: string, limit: number): Promise<boolean> {
   try {
     const reply = await fetch(url, { signal: AbortSignal.timeout(2000) });
-    return reply.status < 400;
+    return reply.status < limit;
   } catch {
     return false;
   }

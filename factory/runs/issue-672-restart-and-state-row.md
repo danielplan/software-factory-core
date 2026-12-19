@@ -56,7 +56,7 @@ Checks:
   icon, Start over from the panel (closes it), phone-framed products.
 - `Starting` is used by the card and now the panel.
 - Board cards: the prototype card's State row and Bigger. The Board gallery
-  (X-6) has prototype cards; not opened here (see Not proven).
+  (X-6) has prototype cards (see Browser verification).
 - Moments (#671) still open an address without any restart: unchanged.
 
 ## Done
@@ -89,6 +89,12 @@ Reviewed: the server's kept run (`kept-run.ts`, `adopt.ts`, `mode.ts`
 - Later: the situations a copy knows (`knownIn`) is read from the copy's
   company file once per start, so a branch brought up to date while the
   prototype runs shows its new situations only after the next start.
+- The saved run is now read once per persistence update. The previous address
+  and the write comparison come from the same read. Startup trials and
+  restart recovery share the HTTP request and timeout, with the same status
+  limits of below 500 for a trial and below 400 for a saved page.
+- All 41 focused tests passed after these changes. The root type check still
+  reports the baseline error noted below.
 
 ## Browser verification
 
