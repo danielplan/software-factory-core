@@ -122,3 +122,45 @@ First visit, 36 for Busy week and 3 for Ordinary day.
 - The dashboard built and its type check and all 32 focused tests passed.
   The root type check reported the same TS18048 on main and the card branch
   at `packages/server/test/expert.test.ts:237`.
+
+## Independent feature check
+
+The attached Playwright browser opened the factory-managed Acme copy on port
+20198. The temporary Orders stand-in used the real Kobble start and reset
+flows, with a separate lower-port API and a higher-port page. The gallery
+prototype initially served the starter page for all moments. Once the local
+demo's basket page was available, the four gallery moments worked in both
+views. The supplied main screenshot shows the gallery with different seeded
+content, so it only supports an overview comparison.
+
+- **Pending restart proof:** this checker could use the running copy, but
+  did not have a factory-controlled restart. Reopen the exploration after
+  restarting Kobble while the Orders prototype stays alive on both ports.
+  Verify the same address, the selected situation, and the matching open
+  orders count. Repeat after stopping the prototype to verify the stale
+  address produces a fresh running page. Capture a fresh after-restart image.
+- **Older copy:** with three situations declared by the project and none in
+  the prototype's older configuration, Bigger showed the Orders page and
+  offered no situations. See `issue-672-independent-older-orders.png`.
+- **Board and Bigger:** First visit, Busy week and Ordinary day showed
+  0, 36 and 3 open orders. Bigger stayed open across picks. The spinner
+  appeared on Busy week while First visit remained selected, and the panel
+  said “Making the data for ‘Busy week’.” See the three
+  `issue-672-independent-bigger-*-orders.png` screenshots and
+  `issue-672-independent-bigger-loading-busy.png`.
+- **Repeat pick and Start over:** clicking the selected state left the page
+  visible and issued no situation switch. Start over closed Bigger, started
+  a new Orders process and returned to Ordinary day with 3 orders. The page
+  port changed from 56980 to 57106.
+- **Rapid picks:** First visit then Ordinary day in Bigger ended on Ordinary
+  day and 3 orders. The previous Busy week process and the superseded
+  First visit process exited. The final process was still running when
+  checked. See `issue-672-independent-bigger-rapid-result.png`.
+- **Board gallery:** after the local basket page became available, the empty
+  basket, saved item, many items with expiry notice, and full storage warning
+  each showed distinct content. One State row controlled the choices in each
+  view. See the four `issue-672-independent-gallery-checked-*.png` screenshots
+  for Bigger.
+
+All 32 focused tests passed. Root typecheck reproduced the previously
+recorded TS18048 error in `packages/server/test/expert.test.ts:237`.
