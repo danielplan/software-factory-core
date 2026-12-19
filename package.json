@@ -29,7 +29,8 @@
     "verify": "software-factory verify && npm run check:docs",
     "release": "node scripts/publish-release.mjs",
     "check:docs-follow": "node scripts/docs-follow.mjs",
-    "check:format": "software-factory check-format"
+    "check:format": "software-factory check-format",
+    "eval:agents": "node packages/server/bin/agent-evals.ts"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",

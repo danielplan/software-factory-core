@@ -13,7 +13,14 @@ test("Codex streams a reply through the local app-server and keeps its thread", 
   writeFileSync(
     executable,
     `#!/usr/bin/env node
+const assert = require("node:assert/strict");
 const readline = require("node:readline");
+const args = process.argv.slice(2);
+const servers = args.find((arg) => arg.startsWith("mcp_servers={"));
+assert.ok(servers);
+assert.ok(servers.includes('"browser" = { url = "http://127.0.0.1:1/mcp", http_headers = {  }, enabled = true, default_tools_approval_mode = "approve" }'));
+assert.ok(servers.includes('"board" = { url = "http://127.0.0.1:2/mcp", http_headers = {  }, enabled = true }'));
+
 const lines = readline.createInterface({ input: process.stdin });
 lines.on("line", (line) => {
   const message = JSON.parse(line);
@@ -22,6 +29,7 @@ lines.on("line", (line) => {
   } else if (message.method === "thread/start") {
     process.stdout.write(JSON.stringify({ id: message.id, result: { thread: { id: "thread-one" } } }) + "\\n");
   } else if (message.method === "turn/start") {
+    assert.match(message.params.input[0].text, /Read, tools from the browser MCP server, tools from the board MCP server/);
     process.stdout.write(JSON.stringify({ id: message.id, result: { turn: { id: "turn-one", status: "inProgress" } } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "item/agentMessage/delta", params: { delta: "Codex answer" } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "turn/completed", params: { turn: { id: "turn-one", status: "completed" } } }) + "\\n");
@@ -35,6 +43,14 @@ lines.on("line", (line) => {
     cwd: home,
     prompt: "Say hello",
     readOnly: true,
+    tools: ["Read"],
+    mcp: {
+      name: "browser",
+      url: "http://127.0.0.1:1/mcp",
+      headers: {},
+      approveTools: true,
+    },
+    alsoMcp: [{ name: "board", url: "http://127.0.0.1:2/mcp", headers: {} }],
     session: { id: "factory-test-session", resume: false },
     onText: (text) => chunks.push(text),
     onActivity: () => undefined,

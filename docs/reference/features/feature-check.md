@@ -11,6 +11,8 @@ look at screens: a feature counts as checked only when its main flow was
 clicked through to the end and every promise of the card was proven on screen
 ([the proof](feature-check-proof.md)).
 
+Saved scenarios for changes to the checker itself are in [agent behavior evals](agent-evals.md).
+
 ## What it does
 
 - It reads the card, the builder’s run file and the diff, then chooses
