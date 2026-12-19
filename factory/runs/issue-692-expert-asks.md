@@ -172,3 +172,72 @@ Not compared with main side by side: nothing in the diff changes a shared screen
 
 - **Answer:** Ready to merge
 - **Say:** The Expert asked a useful question before the first drawing, Doodle waited for the answer and drew with it, "skip" and a small look change went straight on, Why? explained with an example on a point and on a remark, and hand-off was held once for one more question. All of it was seen working with the real Expert and Doodle.
+
+## Independent check after merging main
+
+The factory's isolated Acme copy ran the real Expert and Doodle. New explorations were X-7 (missing items), X-8 (a reused draft containing two ideas, excluded from the proof), X-9 (larger heading), and X-10 (moving a paid pickup). The board is local to the demo.
+
+### Proof
+
+It works as intended: all 9 promises proven.
+
+1. **Promise:** The Expert asks one question about a real business event before the first drawing.
+   - **Did:** Asked Doodle to sketch two ways for shoppers to report a missing item in X-7. In X-10 asked for a sketch of moving a paid pickup.
+   - **Saw:** X-7 asked “The last time a shopper was missing something from an order, how did you hear about it, and what did your side do next?” X-10 asked “Think of the last paid pickup that needed another day: when did the shop find out, and how?” Each board held only the idea when the question arrived. [Missing item](issue-692-independent-missing-asked.png) · [Pickup](issue-692-independent-pickup-asked.png)
+   - **Verdict:** Proven.
+2. **Promise:** The question shows the Expert's assumption and how to reply, with no point buttons.
+   - **Did:** Read the open messages in both explorations.
+   - **Saw:** Each card named the Expert, included “I'm asking because the plan assumes” and “Answer in the chat below, or write "skip".” The missing-item assumption was that someone receives, checks and resolves the report. [Question](issue-692-independent-missing-asked.png)
+   - **Verdict:** Proven.
+3. **Promise:** Doodle waits for an answer and uses it in the first drawings.
+   - **Did:** In X-7 replied that Tess takes the call at the till and only the warehouse lead can check the packing photo and decide.
+   - **Saw:** Doodle first said it would wait. After the reply it drew “Shopper calls, Tess logs it”, with “Warehouse lead checks and decides”. [Before](issue-692-independent-missing-asked.png) · [After](issue-692-independent-missing-drawn.png)
+   - **Verdict:** Proven.
+4. **Promise:** Writing “skip” resumes drawing without repeating the question.
+   - **Did:** Wrote “skip” in X-10.
+   - **Saw:** Doodle resumed immediately and drew two ways, saying “Mia tells the worker, who moves it, or Mia asks in the Shop and the worker approves.” The Expert's first question stayed closed. [Before](issue-692-independent-pickup-asked.png) · [After](issue-692-independent-pickup-drawn.png)
+   - **Verdict:** Proven.
+5. **Promise:** A small visual change goes straight to drawing when there is no important assumption.
+   - **Did:** Asked for a slightly larger shop heading in X-9.
+   - **Saw:** Doodle drew “Heading, today and larger” with a 32 px original and a 38 px proposal. The complete exchange up to the drawing held no Expert question. [Heading comparison](issue-692-independent-look-drawn.png)
+   - **Verdict:** Proven.
+6. **Promise:** Reopening keeps the question and its answer.
+   - **Did:** Reopened X-7 after Doodle drew the first two ways.
+   - **Saw:** The question, assumption and answer stayed in the chat. The reply hint was gone. [Reopened](issue-692-independent-missing-reopened.png)
+   - **Verdict:** Proven.
+7. **Promise:** Why? on a point gives a short explanation, worked example and named principle.
+   - **Did:** Clicked Ask the Expert to check the board in X-7, expanded its point about online reporting and pressed Why?.
+   - **Saw:** “Expert is thinking…” preceded five short paragraphs. The example compared “3 missing items a week at 5 minutes per call” with 30 a week, and named “Everything is a trade-off”. [Point](issue-692-independent-point-open.png) · [Thinking](issue-692-independent-point-thinking.png) · [Explanation](issue-692-independent-point-explained.png)
+   - **Verdict:** Proven.
+8. **Promise:** Why? also explains a remark, and the team can write back.
+   - **Did:** Asked the Expert for a view on telling shoppers how long the warehouse check will take, with no board change. Pressed Why? on its remark and wrote back asking Doodle to show a callback by 2 pm.
+   - **Saw:** The remark had Leave it and Why?. The explanation imagined Mia reporting a missing loaf at 11:00 and getting an answer by 2 pm, and named “uncertain waits feel longer”. Doodle added the callback promise to the phone sketch. [Remark](issue-692-independent-remark-open.png) · [Explanation](issue-692-independent-remark-explained.png) · [Reply and updated sketch](issue-692-independent-remark-answered.png)
+   - **Verdict:** Proven.
+9. **Promise:** Doodle's hand-off asks once about an important remaining assumption and proceeds after the answer. A settled change goes straight through.
+   - **Did:** Asked Doodle to hand off X-10 after choosing the phone route and agreeing to include the daily list. Answered the Expert with the 8 am packing rule and asked Doodle to finish. In X-9 confirmed the heading sizes and asked for hand-off.
+   - **Saw:** X-10 held with “No card yet” and asked “For a Monday pickup, when does someone first bake, order in or set aside what's in it?” After the answer, the sketch included “Tell the packing lead to relabel the bag” for changes after 8 am, and the exploration showed “Handed off as #909” with no further question. X-9 showed “Handed off as #908” with no Expert question. [Held](issue-692-independent-handoff-asked.png) · [Pickup handed off](issue-692-independent-handoff-pickup-909.png) · [Heading handed off](issue-692-independent-handoff-heading-908.png)
+   - **Verdict:** Proven.
+
+### Journeys
+
+- **Missing items (X-7):** Explorations → New exploration → request two sketches → answer as Tess's team → reopen → ask the Expert to check the board → Why? on its point → ask for an opinion → Why? on its remark → reply and read the updated sketch.
+- **Bigger heading (X-9):** New exploration → ask for a larger shop heading → compare the original and new sizes → confirm the sizes in chat → ask Doodle to hand it off.
+- **Move a pickup (X-10):** New exploration → ask for a sketch → skip → choose the phone flow and confirm the worker's pickup list → ask Doodle to hand off → answer the packing question → read the updated sketch and completed hand-off.
+- The Explorations list opened throughout, including its handed-off section after the two cards were created in the demo's local board. There were no browser console errors or failed requests in the check. [Explorations](issue-692-independent-list.png) · [Handed-off section](issue-692-independent-handoff-complete.png)
+- All 18 focused tests passed, including question persistence, once-only gating, the model log event, and Why? fallback. Type checking and the branch whitespace check passed. The asking guide uses generic instructions. The checking guide adds a pointer and trims nearby wording to make room.
+
+### Later
+
+- The activity list said “Handed it off” during the Expert's hold, above the accurate chat message “No card yet”. Reopening while the confirmed hand-off was still running also briefly showed “The last hand-off did not finish”; completion cleared it and the exploration showed card #909.
+- A quickly created second exploration reused the first still-unnamed draft. X-8 contained two ideas, so the appearance-only and skip checks ran on separate fresh explorations.
+- The assumption line can begin with a capital in the middle of the sentence, as in “the plan assumes Someone”. The question and reply instructions remained readable.
+
+### Try it
+
+- **Open:** /explore
+- **Set up:** an exploration with the idea "Let shoppers report a missing item from their order."
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** The real Expert asked before Doodle drew and held a pickup change once at hand-off. Doodle used the answers, the small heading change went straight through, and Why? explained both a point and a remark with examples.
