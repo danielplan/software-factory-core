@@ -120,20 +120,21 @@ export class CodexAppServer {
 }
 
 function argsFor(options?: RunOptions): string[] {
-  const args = [
+  const servers = [options?.mcp, ...(options?.alsoMcp ?? [])].filter(
+    (one): one is Mcp => one !== undefined,
+  );
+  // Codex CLI overrides do not interpret quoted dotted server names.
+  // Pass the complete table so names can be quoted safely as TOML keys.
+  const table = servers
+    .map((server) => `${toml(server.name)} = ${mcpConfig(server)}`)
+    .join(", ");
+  return [
     "app-server",
     "--listen",
     "stdio://",
     "--config",
-    "mcp_servers={}",
+    `mcp_servers={ ${table} }`,
   ];
-  const servers = options
-    ? [options.mcp, ...(options.alsoMcp ?? [])].filter(
-        (one): one is Mcp => one !== undefined,
-      )
-    : [];
-  for (const server of servers) args.push("--config", mcpConfig(server));
-  return args;
 }
 
 function mcpConfig(server: Mcp): string {
@@ -144,8 +145,9 @@ function mcpConfig(server: Mcp): string {
     `url = ${toml(server.url)}`,
     `http_headers = { ${headers} }`,
     "enabled = true",
+    ...(server.approveTools ? ['default_tools_approval_mode = "approve"'] : []),
   ];
-  return `mcp_servers.${toml(server.name)} = { ${fields.join(", ")} }`;
+  return `{ ${fields.join(", ")} }`;
 }
 
 function toml(value: string): string {

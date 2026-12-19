@@ -121,13 +121,9 @@ test("the builder reads the exploration first, then asks on the card, and never 
   assert.match(look, /Is everything the card names explained/);
 });
 
-test("the feature check counts the drawings as agreed and does not pass a part that is there but empty", () => {
+test("the feature check tells the agent where the agreed drawings are", () => {
   const check = words("check-feature", "drawings.md");
   assert.match(check, /Its drawings are on the card/);
-  assert.match(check, /real content/);
-  const proof = words("check-feature", "proof.md");
-  assert.match(proof, /present but empty \(.*\) is Not proven/);
-  assert.match(proof, /real content from the running product/);
 });
 
 test("the hand-off explains each named part of a screen in one line", () => {

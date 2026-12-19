@@ -46,6 +46,7 @@ export type BrowserWish = {
   saveIn?: string;
   locale?: string | null;
   timeZone?: string | null;
+  allowedOrigin?: string;
 };
 
 // An app a persona can be sent into: a product the factory starts with a
@@ -124,6 +125,7 @@ export async function playwrightBrowser(
     "--port",
     String(port),
     ...browserOptions(wish),
+    ...(wish.allowedOrigin ? ["--allowed-origins", wish.allowedOrigin] : []),
   ]);
   const cwd = browserFolder(wish);
   const child = spawn(file, args, {

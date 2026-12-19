@@ -48,6 +48,9 @@ export type Mcp = {
   // search: the agent first calls a tool without knowing its arguments, and
   // the call is refused (a browser's click, #441).
   alwaysLoad?: boolean;
+  // Opt in for a trusted MCP server owned by the caller, such as a browser
+  // attached to an isolated eval fixture.
+  approveTools?: boolean;
 };
 
 export type RunOptions = {

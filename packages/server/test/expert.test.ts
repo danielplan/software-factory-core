@@ -234,7 +234,10 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
     );
     assert.ok(again);
     const look = factory.seen.find(
-      (turn) => turn.session?.id === again.session?.id && !turn.session.resume,
+      (turn) =>
+        turn.session !== undefined &&
+        turn.session.id === again.session?.id &&
+        !turn.session.resume,
     );
     assert.deepEqual(again.session, { id: look?.session?.id, resume: true });
   } finally {
