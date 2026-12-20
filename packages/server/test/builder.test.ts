@@ -21,6 +21,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { ownerQuestion } from "./factory-question.ts";
 
 test("the builder builds a card in To do: checks, one fix, a pull request, review", async () => {
   const { copy, folder } = await project();
@@ -227,7 +228,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
 
   // Handed back with a hint: started again (the mark comes off); this time
   // it asks a question, and the card goes back to Backlog.
-  answer = "Which colour?\nSTATUS: blocked";
+  answer = ownerQuestion("Which colour?");
   handBack("Try again");
   await work.refresh();
   await settled(work);
@@ -364,7 +365,10 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   assert.ok(firsts.length > 0);
   for (const first of firsts) {
     assert.match(first, /^## The go-ahead\n\nCard #2 is approved work/);
-    assert.match(first, /do not look for a way around it/);
+    assert.match(
+      first,
+      /try supported recovery and work on any independent part/,
+    );
   }
   assert.equal(closed, opened);
 });
@@ -381,35 +385,6 @@ test("a board that cannot be read says why", async () => {
   assert.equal(work.view().problem, "GitHub is away");
   work.start();
   work.stop();
-});
-
-test("a red check only the owner can fix becomes a question in the card", async () => {
-  const { copy } = await project();
-  const kept = new Map<number, Kept>([
-    [
-      7,
-      {
-        title: "Key",
-        stage: "todo",
-        body: withPlan("", "The plan."),
-        comments: [],
-      },
-    ],
-  ]);
-  const { claude } = pretendClaude((options) => {
-    writeFileSync(join(options.cwd, "app", "KEY.md"), "x");
-    return options.prompt.includes("make the checks pass")
-      ? "The tests need the payment provider's key.\nSTATUS: blocked"
-      : "Built.\nSTATUS: done";
-  });
-  const { work, prs } = setUp(kept, claude, copy, [false]);
-  work.switch("build", true);
-  await settled(work);
-  assert.equal(prs.made.length, 0);
-  assert.equal(kept.get(7)?.stage, "backlog");
-  const said = kept.get(7)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(said), "blocked");
-  assert.match(said, /payment provider's key/);
 });
 
 test("a builder that stops halfway is told to carry on in the same conversation", async () => {
@@ -590,7 +565,7 @@ test("a builder that is blocked after an unfinished session stops the card at on
     writeFileSync(join(options.cwd, "app", "BLOCKED.md"), String(session));
     return session < 2
       ? "Step one built.\nSTATUS: continue"
-      : "I need an account.\nSTATUS: blocked";
+      : ownerQuestion("Can you grant access to the test account?", true);
   });
   const { work } = setUp(kept, claude, copy, []);
   work.switch("build", true);

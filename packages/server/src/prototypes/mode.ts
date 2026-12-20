@@ -5,7 +5,9 @@
 // version is starting; once said, it runs there. A start command that
 // starts its servers and ends is fine, as is one that keeps running (it is
 // stopped with the version). What runs is known only while the factory is
-// open; nothing of it is stored.
+// open; only where it runs and the situation it shows are kept beside its
+// copy (kept-run.ts), so the factory starting again takes the same
+// prototype up again.
 
 import type { ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -26,8 +28,9 @@ import {
   spawnIn,
 } from "./mode-process.ts";
 import { Refused } from "../refused.ts";
-import { namedSituation, pickedSituation } from "./own-situations.ts";
-import type { VersionRun } from "./version-run.ts";
+import { keepVersion, rememberedRun } from "./kept-run.ts";
+import { knownIn, namedSituation, pickedSituation } from "./own-situations.ts";
+import { stoppedRun, type VersionRun } from "./version-run.ts";
 import { companyOf, phoneUrlIn, type PrototypeCopy, urlIn } from "./copies.ts";
 import { versionWorkspace } from "./workspace.ts";
 
@@ -55,24 +58,7 @@ export class PrototypeMode {
 
   // What a version is doing now; a version not seen yet is stopped.
   runOf(idea: string, version: string): VersionRun {
-    return (
-      this.runs.get(keyOf(idea, version)) ?? {
-        idea,
-        version,
-        state: "stopped",
-        making: false,
-        url: null,
-        phone: null,
-        activity: null,
-        doing: null,
-        since: null,
-        steps: [],
-        problem: null,
-        output: [],
-        startProblem: null,
-        start: null,
-      }
-    );
+    return this.runs.get(keyOf(idea, version)) ?? stoppedRun(idea, version);
   }
 
   // Who hears what happens to the versions (the keeper, keeper.ts).
@@ -80,14 +66,33 @@ export class PrototypeMode {
     this.listeners.push(listener);
   }
 
+  // Where a version's copy is; none for a version that has no copy.
+  private folderOf(idea: string, version: string): string | null {
+    try {
+      return this.copyOf(idea, version).folder;
+    } catch {
+      return null;
+    }
+  }
+
   // Changes what is known of a version, and says so.
   set(idea: string, version: string, change: Partial<VersionRun>): void {
+    const key = keyOf(idea, version);
     const now = this.runOf(idea, version);
-    const run = { ...now, ...change };
+    // A version not seen since the factory started takes up the situation it
+    // was last in.
+    const folder = this.folderOf(idea, version);
+    const seen = this.runs.has(key) ? now : rememberedRun(folder, now);
+    const run = { ...seen, ...change };
+    // A switch ends when the version runs (it shows the situation) or not.
+    if (change.state === "running" && run.switching !== undefined)
+      run.situation = run.switching;
+    if (change.state && change.state !== "starting") delete run.switching;
     if (run.state !== "starting") run.start = null;
     if (run.making && !now.making) run.since = new Date().toISOString();
     if (run.state !== "failed") run.output = [];
-    this.runs.set(keyOf(idea, version), run);
+    this.runs.set(key, run);
+    keepVersion(folder, seen, run);
     for (const listener of this.listeners) listener.changed?.(now, run);
     this.options.onChange();
   }
@@ -117,23 +122,38 @@ export class PrototypeMode {
     return this.setupOf()?.reset !== undefined;
   }
 
-  // The situation a version runs in: the one last picked, else the first
-  // (own-situations.ts); none for a project that names none.
+  // The situation a version runs in, or is being made for: the one last
+  // picked, else the first (own-situations.ts); none for a project that
+  // names none.
   situationOf(idea: string, version: string): string | null {
-    return pickedSituation(this.options.root, this.runOf(idea, version));
+    const run = this.runOf(idea, version);
+    const picked = run.switching ?? run.situation;
+    return pickedSituation(
+      this.options.root,
+      picked ? { situation: picked } : {},
+    );
   }
 
   // Switches a version to a situation: it starts again, as Start over does,
   // with its data made for that one (the reset command told it in
-  // FACTORY_SITUATION). One that is starting is started again too.
+  // FACTORY_SITUATION). It shows the one it is made for as `switching` until
+  // it runs again. One that already shows it, or is being made for it, is
+  // left as it is; one that is starting for another is started again.
   async switchTo(
     idea: string,
     version: string,
     situation: string,
   ): Promise<VersionRun> {
-    this.set(idea, version, {
-      situation: namedSituation(this.options.root, situation),
-    });
+    const key = namedSituation(this.options.root, situation);
+    const now = this.runOf(idea, version);
+    if (now.knows && !now.knows.includes(key))
+      throw new Refused(
+        "This prototype's copy of the code does not know that situation.",
+      );
+    const same = this.situationOf(idea, version) === key;
+    if (same && (now.state === "running" || now.state === "starting"))
+      return now;
+    this.set(idea, version, { switching: key });
     return this.again(idea, version);
   }
 
@@ -228,6 +248,9 @@ export class PrototypeMode {
     try {
       const workspace = await versionWorkspace(this.options.project, copy);
       await this.options.beforeStart?.(idea, version, workspace);
+      this.set(idea, version, {
+        knows: knownIn(this.options.project, this.options.root, copy.folder),
+      });
     } catch (error) {
       this.set(idea, version, {
         state: "failed",

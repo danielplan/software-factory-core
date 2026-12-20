@@ -121,6 +121,7 @@
     "leftOut": "Nicht gezeigt: {{screen}} ({{why}})",
     "stillMade": "Doodle ändert ihn",
     "startingTitle": "Prototyp startet",
+    "makingData": "Die Daten für „{{name}}“ werden gemacht",
     "preparingCopy": "Seine Kopie des Codes wird vorbereitet",
     "runningStart": "Sein Startbefehl läuft",
     "settingUpStart": "{{name}} findet heraus, wie deine App startet",

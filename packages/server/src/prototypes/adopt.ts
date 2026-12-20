@@ -5,20 +5,22 @@
 import { portsRunningIn, runsHere } from "@software-factory/launcher";
 
 import { Refused } from "../refused.ts";
-import { answers } from "./mode-process.ts";
+import { keptRun } from "./kept-run.ts";
+import { servesPage } from "./mode-process.ts";
 
 // What a local address says.
 const LOCAL = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-// The address of a server that runs from the folder and answers, the lowest
-// port first; none when there is none.
+// Where the version ran before the factory started again: the address its
+// start command gave (kept beside its copy, kept-run.ts), when a program
+// that runs from the copy still serves a page there; none otherwise, and the
+// version is started again. Never worked out from the copy's ports: a copy
+// may serve an API on a lower port than its page.
 export async function runningFrom(folder: string): Promise<string | null> {
-  for (const port of portsRunningIn(folder))
-    for (const host of ["127.0.0.1", "localhost"]) {
-      const url = `http://${host}:${String(port)}`;
-      if (await answers(url)) return url;
-    }
-  return null;
+  const { url } = keptRun(folder);
+  const port = Number(url ? URL.parse(url)?.port : 0);
+  if (!url || !port || !portsRunningIn(folder).includes(port)) return null;
+  return (await servesPage(url)) ? url : null;
 }
 
 // The address Doodle named, when it is a local one served by a program that

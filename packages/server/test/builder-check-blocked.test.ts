@@ -12,10 +12,11 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { ownerQuestion } from "./factory-question.ts";
 
 // The check could not click the main flow through to the end: it says so
 // and the card waits for the owner, it never goes to Review as "holds up".
-test("a feature check that could not test the feature stops the card for the owner", async () => {
+test("a feature check that could not test the feature records the operational problem and keeps the proof pending", async () => {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
     [
@@ -41,7 +42,7 @@ test("a feature check that could not test the feature stops the card for the own
   assert.equal(prs.made.length, 0);
   assert.notEqual(kept.get(11)?.stage, "review");
   const said = kept.get(11)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(said), "blocked");
+  assert.equal(readNote(said), "setup-failed");
   assert.match(said, /Couldn't test/);
 });
 
@@ -75,7 +76,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
   work.switch("build", true);
   await settled(work);
   const card = kept.get(12);
-  assert.equal(readNote(card?.comments.at(-1)?.body ?? ""), "blocked");
+  assert.equal(readNote(card?.comments.at(-1)?.body ?? ""), "setup-failed");
   const built = () => prompts.filter((p) => p.includes("building card"));
   assert.equal(built().length, 1);
   // The owner answers; the card is in To do again.
@@ -95,4 +96,36 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
     prompts.filter((p) => p.includes("Your step: Check the feature")).length,
     2,
   );
+});
+
+test("a red check only the owner can fix becomes a question in the card", async () => {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      7,
+      {
+        title: "Key",
+        stage: "todo",
+        body: withPlan("", "The plan."),
+        comments: [],
+      },
+    ],
+  ]);
+  const { claude } = pretendClaude((options) => {
+    writeFileSync(join(options.cwd, "app", "KEY.md"), "x");
+    return options.prompt.includes("make the checks pass")
+      ? ownerQuestion(
+          "Can you grant access to the payment provider's test account?",
+          true,
+        )
+      : "Built.\nSTATUS: done";
+  });
+  const { work, prs } = setUp(kept, claude, copy, [false]);
+  work.switch("build", true);
+  await settled(work);
+  assert.equal(prs.made.length, 0);
+  assert.equal(kept.get(7)?.stage, "backlog");
+  const said = kept.get(7)?.comments.at(-1)?.body ?? "";
+  assert.equal(readNote(said), "blocked");
+  assert.match(said, /payment provider's test account/);
 });

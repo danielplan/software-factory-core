@@ -23,7 +23,12 @@ export function goAhead(card: number): string {
   return `## The go-ahead
 
 Card #${String(card)} is approved work: the owner moved it to To do, the go-ahead to build it, and its plan (on the card and in the run file) is what they asked for. That includes changes the card asks for to tests, checks, git hooks or when the checks run: make them as planned. Nothing is pushed until the factory's own checks pass, and the owner reviews every change in the pull request.
-If your session or a tool refuses an action the card needs, do not look for a way around it: stop and end with \`STATUS: blocked\`, saying what was refused and why the card needs it, so the owner decides.`;
+Use the tools and authority already supplied. For setup failures, try supported recovery and work on any independent parts.
+Respect tool access rules and keep proof pending when it cannot be gathered.
+If a capability is still missing, say what failed, what you tried, and what remains, then use STATUS: setup.
+Use STATUS: blocked for decisions that change the agreed outcome or authority only the owner can grant.
+Write the focused structured question with the consequences of the options or the exact authority required.
+Use your judgment for reversible implementation choices and missing run notes.`;
 }
 
 // Other cards may be worked on at the same time, each in a copy of its own.
@@ -57,7 +62,7 @@ ${copyLine(copy)}
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked", "continue", "already-done")}
+${answer("done", "blocked", "setup", "continue", "already-done")}
 
 \`already-done\`: before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main; say what you tried and what you saw. The factory then closes the card without a pull request.`;
 }
@@ -85,7 +90,7 @@ ${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, ${whose(ow
 
 ${cardText(card)}
 
-${answer("done", "back", "blocked")}
+${answer("done", "back", "blocked", "setup")}
 
 \`back\`: ${own.own ? "the feature needs changes you cannot make in a few lines (make the small ones yourself); give the rest as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
 }

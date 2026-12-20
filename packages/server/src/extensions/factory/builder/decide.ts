@@ -25,6 +25,7 @@ import {
   type PauseReason,
   heldInOf,
   readAsk,
+  ownerAsk,
   reasonOf,
   readNote,
   stripMarker,
@@ -229,6 +230,7 @@ export const OWNING_NOTES: readonly Note[] = NOTES.filter(
 // The builder gave up: the checks still red after its rounds of fixing, or
 // it could not finish, or it used its sessions and is not finished yet.
 export const GAVE_UP: readonly Note[] = [
+  "setup-failed",
   "checks-failed",
   "failed",
   "out-of-sessions",
@@ -264,7 +266,7 @@ export function stuckOf(
   return {
     note,
     text: stripMarker(last.body),
-    ask: readAsk(last.body),
+    ask: ownerAsk(last.body),
     since: last.at,
     // Whether that copy is clean is read on this computer after
     // (card-controls.ts).

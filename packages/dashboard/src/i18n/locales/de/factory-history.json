@@ -1,0 +1,43 @@
+{
+  "card": "Karte",
+  "step": "Schritt",
+  "since": "Ab",
+  "until": "Vor",
+  "reasonLabel": "Grund",
+  "all": "Alle Gründe",
+  "apply": "Anwenden",
+  "empty": "Keine Läufe passen zu diesen Filtern.",
+  "newer": "Neuere",
+  "older": "Ältere",
+  "summary": "{{reason}} · {{runs}} Läufe · {{cards}} Karten",
+  "recovered": "Wieder erfolgreich: {{steps}}",
+  "resumed": {
+    "owner-answer": "Nach einer Antwort erneut versucht",
+    "retry-requested": "Auf Anfrage erneut versucht",
+    "automatic": "Automatisch erneut versucht"
+  },
+  "response": {
+    "owner-answer": "Antwort erhalten um {{at}}",
+    "retry-requested": "Erneuter Versuch angefragt um {{at}}"
+  },
+  "outcome": {
+    "now": "Läuft",
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "stopped": "Gestoppt"
+  },
+  "reason": {
+    "owner-decision": "Entscheidung erforderlich",
+    "environment": "Werkzeug oder Umgebung",
+    "proof": "Nachweis fehlt",
+    "check-failed": "Prüfung fehlgeschlagen",
+    "transient": "Vorübergehende Wartezeit",
+    "exhausted": "Versuche ausgeschöpft",
+    "interrupted": "Unterbrochen",
+    "owner-paused": "Manuell pausiert",
+    "failed": "Build fehlgeschlagen",
+    "unknown": "Unbekannt",
+    "proof-tooling": "Prüfwerkzeuge"
+  },
+  "title": "Verlauf"
+}

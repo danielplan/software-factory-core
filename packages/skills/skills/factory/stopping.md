@@ -1,17 +1,17 @@
 # When to stop, and when to decide
 
-Read this from [board.md](board.md) when the plan leaves something open.
+Read this from [board.md](board.md) when a card leaves something open.
 
-- Stop only for a real problem, one that only the owner can solve: an
-  account, a purchase (not a key: name it under `setup`), a decision that changes scope, data or
-  what people see in a way the plan did not cover, something in the plan
-  that contradicts the code, or a change only an installed package can make
-  (its code is under `node_modules`, like the factory's own core): say
-  whose package it is. Size, effort and risk are not reasons to stop.
-- A decision the plan does not settle and that is cheap to change later:
-  decide it, write it into the run file with the reason, and carry on.
-  Never one that would change what the person sees or gets (another
-  reasonable choice would look different or do something else for them,
-  even when it looks cheap): a plan line _Proposed_ like that was never
-  shown to the team (decision 0075), so ask on the card instead
-  (`STATUS: blocked`, as for any owner decision).
+- Keep working through ordinary implementation choices. Decide reversible
+  details using the plan and the surrounding code, record the reason, and
+  carry on. Recreate a missing run file from the agreed plan and branch.
+- If a tool fails, try its supported recovery or another supported tool
+  within the same access rules. Finish independent work and preserve the
+  checkpoint. If a necessary capability is still missing, report the exact
+  failure and what remains with `STATUS: setup`. Preserve missing proof.
+- Use `STATUS: blocked` when reasonable interpretations change the owner's
+  agreed outcome, or when continuing requires authority that only the owner
+  can provide. For an outcome, give the consequences of at least two
+  choices. For authority, include `"needs": "authority"` in the ask block
+  and name the authority the owner must supply. Never ask for a secret in
+  the question. Ask one question and include your recommendation.

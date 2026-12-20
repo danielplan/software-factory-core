@@ -93,14 +93,14 @@ In short:
   checking", `STATUS: done`.
 - **Changes you cannot make in a few lines**, or a promise not proven because
   the build is wrong: a change list, `STATUS: back`.
-- **A promise not proven that no setup can show** (a mock too), or a flow you
-  could not click through: `STATUS: blocked`. A promise not proven is never
-  `done`, except the ones the owner said need no proof ([owner.md](owner.md)): read what they wrote on the card since your last stop.
+- **A promise the environment cannot show**: `STATUS: setup`. Preserve
+  incomplete proof and read the card for any owner waiver ([owner.md](owner.md)).
 - **Only the formatting of your Proof is wrong**: the factory tells you what,
   in this conversation. Fix the text, check nothing again, `STATUS: done`.
 - **A limited check** ([limited.md](limited.md)): `STATUS: done`; the card
   waits in Review.
-- **The card itself is unclear**: `STATUS: blocked`.
+- **The card needs an owner decision that changes the outcome**: give the
+  options and what changes, then use `STATUS: blocked`.
 
 ## When you check again
 

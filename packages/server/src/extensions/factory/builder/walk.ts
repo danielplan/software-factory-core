@@ -10,25 +10,44 @@
 
 import type { FlowLine, PlacedStep } from "@software-factory/core";
 
-import type { Note } from "./protocol.ts";
+import type { RunReason } from "./build-runs.ts";
+import { type Note, ownerAsk } from "./protocol.ts";
 
 export type Outcome =
   | { kind: "pass" }
   | { kind: "fail"; report: string }
-  | { kind: "stop"; text: string; note: Note }
+  | { kind: "stop"; text: string; note: Note; reason?: RunReason }
   // Nothing more for the builder: a person works on it by hand, or the card
   // was done already; why, for the card's run.
   | { kind: "left"; why?: string };
 
 // An agent's answer as the step's outcome.
-export function outcomeOf(answer: { status: string; text: string }): Outcome {
+export function outcomeOf(
+  answer: { status: string; text: string },
+  setupReason?: RunReason,
+): Outcome {
   if (answer.status === "done") return { kind: "pass" };
   if (answer.status === "back") return { kind: "fail", report: answer.text };
+  const note = stopNote(answer);
+  return note === "setup-failed"
+    ? setupStop(answer.text, setupReason)
+    : { kind: "stop", text: answer.text, note };
+}
+
+export function setupStop(text: string, reason?: RunReason): Outcome {
   return {
     kind: "stop",
-    text: answer.text,
-    note: answer.status === "blocked" ? "blocked" : "failed",
+    text,
+    note: "setup-failed",
+    ...(reason ? { reason } : {}),
   };
+}
+
+function stopNote(answer: { status: string; text: string }): Note {
+  if (answer.status === "blocked" && ownerAsk(answer.text)) return "blocked";
+  return ["blocked", "setup"].includes(answer.status)
+    ? "setup-failed"
+    : "failed";
 }
 
 // What comes to a step: the report it was sent (back) with, and which
@@ -37,7 +56,7 @@ export type StepInput = { report: string | null; round: number };
 
 export type Walked =
   | { kind: "done" }
-  | { kind: "stop"; text: string; note: Note }
+  | { kind: "stop"; text: string; note: Note; reason?: RunReason }
   | { kind: "left" }
   // Rounds used up, or a failure with nowhere to go: the step, its report.
   | { kind: "failed"; step: PlacedStep; report: string };

@@ -29,6 +29,7 @@ export type JobsOptions = {
     build: (place: number) => Promise<BuildCopy>;
   };
   shell?: Shell;
+  project?: string;
   // Looks at the disk before a card's copy is made or its packages are
   // installed, tidying first when there is too little room: the free bytes
   // when there is still too little, else null. None: not looked at.

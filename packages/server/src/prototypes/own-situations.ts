@@ -4,6 +4,10 @@
 // (mode.ts). None while it names none, has no reset command to switch them
 // with, or its company file cannot be read.
 
+import { join, relative } from "node:path";
+
+import { readCompany } from "@software-factory/core";
+
 import { Refused } from "../refused.ts";
 import { companyOf } from "./copies.ts";
 
@@ -40,4 +44,20 @@ export function namedSituation(root: string, key: string): string {
       ? "This prototype has no situations: the project names them as prototype.situations in factory.json."
       : `There is no situation ${key}. The situations: ${names.map((one) => one.key).join(", ")}.`,
   );
+}
+
+// The keys of the situations a copy of the project's code knows: the ones its
+// own company file names for its prototype (a branch older than the
+// situations names none, and its demo ignores them). Nothing is told when
+// the copy has no company file to read, so nothing is held back.
+export function knownIn(
+  project: string,
+  root: string,
+  folder: string,
+): string[] | undefined {
+  const read = readCompany(
+    join(folder, relative(project, root), "factory.json"),
+  );
+  if ("problem" in read) return undefined;
+  return (read.company.prototype?.situations ?? []).map(({ key }) => key);
 }

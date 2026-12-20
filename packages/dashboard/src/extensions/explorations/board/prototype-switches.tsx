@@ -1,6 +1,7 @@
 // The switches on a prototype, outside the app: which made-up data it
 // shows, a labelled row of short segments that never wrap.
 
+import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -36,12 +37,15 @@ export function Segment({
   on,
   role,
   title,
+  busy = false,
   onPick,
   children,
 }: Readonly<{
   on: boolean;
   role?: "tab";
   title?: string;
+  // Being made now: it shows it loads, and is not on yet.
+  busy?: boolean;
   onPick: () => void;
   children: ReactNode;
 }>) {
@@ -52,6 +56,7 @@ export function Segment({
       aria-selected={role ? on : undefined}
       aria-pressed={role ? undefined : on}
       title={title}
+      aria-busy={busy || undefined}
       onClick={onPick}
       className={cn(
         "inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-[7px] px-2 text-xs",
@@ -60,6 +65,12 @@ export function Segment({
           : "text-muted-foreground hover:text-foreground",
       )}
     >
+      {busy && (
+        <LoaderCircle
+          aria-hidden
+          className="size-3 flex-none animate-spin text-blue"
+        />
+      )}
       {children}
     </button>
   );

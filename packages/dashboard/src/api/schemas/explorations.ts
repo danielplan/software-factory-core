@@ -129,6 +129,10 @@ const versionRunSchema = z.object({
     .optional(),
   // The situation it runs in, when its project names situations.
   situation: z.string().optional(),
+  // The situation its data is being made for, while it starts again for a
+  // switch, and the ones its own copy of the code knows.
+  switching: z.string().optional(),
+  knows: z.array(z.string()).optional(),
   activity: z.string().nullable(),
   doing: z.enum(DOING_KINDS).nullable(),
   since: z.string().nullable(),

@@ -134,14 +134,14 @@ test("main is brought into a card's branch; a clash goes to the builder, who set
   assert.equal(kept.get(6)?.stage, "review");
 });
 
-test("a clash the builder leaves unsettled stops the card with a question", async () => {
+test("an unresolved clash stops the card with its diagnostic", async () => {
   const { copy, kept } = await clashingBranch();
   const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
   const { work } = setUp(kept, claude, copy, []);
   work.switch("build", true);
   await settled(work);
   const last = kept.get(6)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "blocked");
+  assert.equal(readNote(last), "setup-failed");
   assert.match(last, /clashed in `app\/README.md`/);
   assert.equal(kept.get(6)?.stage, "backlog");
 });

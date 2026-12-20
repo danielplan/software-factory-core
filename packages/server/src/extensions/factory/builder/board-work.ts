@@ -171,8 +171,8 @@ export class BoardWork {
   // handed back to the builder with it: moved to To do.
   async answer(number: number, text: string): Promise<void> {
     await this.options.cards.comment(number, text);
-    if (this.stuck.some((one) => one.number === number))
-      await this.options.cards.move(number, "todo");
+    const stopped = this.stuck.find((one) => one.number === number);
+    if (stopped) await this.options.jobs.handBack(number, stopped.ask !== null);
     this.asking = this.asking.filter((one) => one.number !== number);
     this.stuck = this.stuck.filter((one) => one.number !== number);
     this.options.onChange();

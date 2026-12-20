@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  type Moment,
   dataBroughtBy,
+  dataNeededBy,
+  dataOf,
   dataOffered,
+  isLoading,
+  markedKey,
   openedAt,
   stateEntries,
   shownKey,
@@ -160,4 +165,90 @@ test("a data set a moment opens with is not offered a second time", () => {
     entries.map(({ key }) => key),
     ["moment:0", "moment:1", "data:everyday", "data:empty"],
   );
+});
+
+// A prototype with its own demo, from an older branch, knows fewer situations.
+
+test("a data set the prototype's own copy does not know is not offered", () => {
+  const old = (knows: string[]) =>
+    stateEntries(situations("own"), {
+      moments,
+      states: ["busy-week", "empty"],
+      usual: "usual",
+      knows,
+    })
+      .filter(({ kind }) => kind === "data")
+      .map(({ name }) => name);
+  assert.deepEqual(old(["everyday", "busy-week", "empty"]), [
+    "An ordinary day",
+    "A busy week",
+    "Empty",
+  ]);
+  assert.deepEqual(old(["everyday", "empty"]), ["An ordinary day", "Empty"]);
+  // None known: no data set, so no data entry and no choice of data.
+  assert.deepEqual(old([]), []);
+  // A shared world is not the copy's: what the copy knows does not apply.
+  assert.deepEqual(
+    dataOffered(situations("world"), ["busy-week"], []).map(({ key }) => key),
+    ["everyday", "busy-week"],
+  );
+  // A moment's data the copy does not know is not brought back either.
+  const withData: Moment[] = [{ name: "First", opens: "/a", data: "empty" }];
+  const [first] = row("own", ["busy-week"], withData);
+  assert.ok(first);
+  assert.equal(
+    dataBroughtBy(
+      situations("own"),
+      ["busy-week", "empty"],
+      first,
+      "everyday",
+      ["everyday"],
+    ),
+    null,
+  );
+});
+
+test("the state that is already on asks for nothing; another asks for its data", () => {
+  const entries = row("own", ["busy-week"]);
+  const data = (key: string) => entries.find((one) => one.key === key);
+  const busy = data("data:busy-week");
+  const everyday = data("data:everyday");
+  assert.ok(busy && everyday);
+  const on = (shown: string, current: string) => ({
+    shown,
+    current,
+  });
+  const ask = (
+    entry: (typeof entries)[number],
+    shown: string,
+    current: string,
+  ) =>
+    dataNeededBy(situations("own"), ["busy-week"], entry, on(shown, current));
+  assert.equal(ask(busy, "data:busy-week", "busy-week"), null);
+  assert.equal(ask(busy, "moment:0", "busy-week"), null);
+  assert.equal(ask(busy, "moment:0", "everyday"), "busy-week");
+  assert.equal(ask(everyday, "data:busy-week", "busy-week"), "everyday");
+});
+
+test("a pick that waits for its data is not on yet: the one that was on stays marked and the picked one loads", () => {
+  const entries = row("own", ["busy-week"]);
+  const picks = { now: "data:busy-week", before: "moment:1" };
+  const waiting = { asking: true, switching: undefined };
+  assert.equal(isLoading(entries, picks.now, waiting), true);
+  assert.equal(markedKey(entries, picks, "everyday", true), "moment:1");
+  // The prototype starts again for that data set (the answer came).
+  assert.equal(
+    isLoading(entries, picks.now, { asking: false, switching: "busy-week" }),
+    true,
+  );
+  // It is there: the picked one is on.
+  const done = { asking: false, switching: undefined };
+  assert.equal(isLoading(entries, picks.now, done), false);
+  assert.equal(markedKey(entries, picks, "busy-week", false), picks.now);
+  // Another data set being made is not the picked one's loading.
+  assert.equal(
+    isLoading(entries, "moment:0", { asking: false, switching: "busy-week" }),
+    false,
+  );
+  assert.equal(dataOf(entries.find(({ key }) => key === "moment:0")), null);
 });

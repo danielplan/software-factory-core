@@ -10,18 +10,24 @@ import { memberOf } from "@/lib/kobolds";
 
 import { clockOf, useNow } from "./prototype-making";
 
-export function Starting({ run }: Readonly<{ run: VersionRun }>) {
+// `dataMade`: the name of the data being made for a state, which is said in
+// place of the start command's own lines.
+export function Starting({
+  run,
+  dataMade = null,
+}: Readonly<{ run: VersionRun; dataMade?: string | null }>) {
   const t = useTranslation().t;
   const clock = clockOf(run.start?.since ?? null, useNow());
-  const step =
-    run.start?.line ??
-    {
-      command: t("explore.board.runningStart"),
-      setup: t("explore.board.settingUpStart", {
-        name: memberOf("explorer").name,
-      }),
-      copy: t("explore.board.preparingCopy"),
-    }[run.start?.step ?? "copy"];
+  const step = dataMade
+    ? t("explore.board.makingData", { name: dataMade })
+    : (run.start?.line ??
+      {
+        command: t("explore.board.runningStart"),
+        setup: t("explore.board.settingUpStart", {
+          name: memberOf("explorer").name,
+        }),
+        copy: t("explore.board.preparingCopy"),
+      }[run.start?.step ?? "copy"]);
   return (
     <div
       role="status"

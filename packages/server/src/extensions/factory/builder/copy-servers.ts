@@ -6,6 +6,7 @@
 // of the copy's own place (copy-env.ts), so they never meet the owner's
 // app or another card's.
 
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -217,10 +218,30 @@ export async function withCopyProducts<T>(
   onActivity: (line: string) => void,
   work: (started: Started[]) => Promise<T>,
 ): Promise<T> {
-  const root = join(copy, FACTORY_FOLDER);
-  // The stand-ins are on here and nowhere else: this is the feature check.
   const parts = copyParts(copy, available, { standIns: true });
-  return await withScreens(root, parts, onActivity, work);
+  return await withScreens(join(copy, FACTORY_FOLDER), parts, onActivity, work);
+}
+
+export async function withRestartableCopyProducts<T>(
+  copy: string,
+  available: Available,
+  onActivity: (line: string) => void,
+  work: (open: OpenScreens) => Promise<T>,
+): Promise<T> {
+  const root = join(copy, FACTORY_FOLDER);
+  // A restart uses the same fixture, while a later check starts fresh.
+  const fixture = randomUUID();
+  const parts = copyParts(copy, available, { standIns: true }).map((part) =>
+    movable(part)
+      ? { ...part, env: { ...part.env, FACTORY_CHECK_FIXTURE: fixture } }
+      : part,
+  );
+  const open = await openOwnedScreens(root, parts, onActivity);
+  try {
+    return await work(open);
+  } finally {
+    await open.stop();
+  }
 }
 
 // The parts' screens started from the factory folder `root`, for the work.
@@ -238,6 +259,12 @@ export async function withScreens<T>(
   }
 }
 
+type OpenScreens = {
+  started: Started[];
+  stop: () => Promise<void>;
+  restart: (id: string) => Promise<void>;
+};
+
 // The parts' screens started and left running, with what runs and how to
 // stop it: the one start of the copy's products, for the feature check
 // (withScreens) and for a card's "Try it", which keeps them running until
@@ -246,10 +273,23 @@ export async function openScreens(
   root: string,
   parts: Part[],
   onActivity: (line: string) => void,
-): Promise<{ started: Started[]; stop: () => Promise<void> }> {
+): Promise<Pick<OpenScreens, "started" | "stop">> {
+  return await openOwnedScreens(root, parts, onActivity);
+}
+
+async function openOwnedScreens(
+  root: string,
+  parts: Part[],
+  onActivity: (line: string) => void,
+): Promise<OpenScreens> {
   const screens = parts.filter(isScreen);
   if (screens.length === 0)
-    return { started: [], stop: () => Promise.resolve() };
+    return {
+      started: [],
+      stop: () => Promise.resolve(),
+      restart: () =>
+        Promise.reject(new Error("No products are running in this check.")),
+    };
   const launcher = new Launcher({ root, parts });
   const stop = async () => {
     await launcher.stopAll();
@@ -267,7 +307,14 @@ export async function openScreens(
     const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0)
       throw new ScreensDidNotStart(whyNot(state, failing));
-    return { started: runningOf(root, parts, state, links), stop };
+    return {
+      started: runningOf(root, parts, state, links),
+      stop,
+      restart: async (id) => {
+        onActivity("Restarting " + id + " in the check copy");
+        await launcher.restartOwnedPart(id);
+      },
+    };
   } catch (error) {
     await stop();
     throw error;

@@ -33,7 +33,10 @@ import { QuickPicks } from "./stuck-picks";
 
 export const STUCK_COLOUR = "#d9534f";
 
-export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
+export function StuckList({
+  stuck,
+  operational = false,
+}: Readonly<{ stuck: Stuck[]; operational?: boolean }>) {
   const t = useTranslation().t;
   // Sent ones leave the list at once; the board's next reading has them in
   // To do.
@@ -41,9 +44,10 @@ export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
   const shown = stuck.filter((one) => !sent.includes(one.number));
   if (shown.length === 0) return null;
   const now = new Date();
+  const title = t(operational ? "builder.stuck.issues" : "builder.stuck.title");
   return (
     <section
-      aria-label={t("builder.stuck.title")}
+      aria-label={title}
       className="grid gap-3 rounded-xl border px-4 py-3.5"
       style={{
         backgroundColor: `color-mix(in srgb, ${STUCK_COLOUR} 5%, #fafafa)`,
@@ -56,7 +60,7 @@ export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
           className="size-[15px]"
           style={{ color: STUCK_COLOUR }}
         />
-        <span style={{ color: STUCK_COLOUR }}>{t("builder.stuck.title")}</span>
+        <span style={{ color: STUCK_COLOUR }}>{title}</span>
         <span className="text-xs font-normal text-muted-foreground">
           {t("builder.stuck.count", { count: shown.length })}
         </span>
@@ -117,8 +121,10 @@ function StuckCard({
   // Out of sessions, not stuck on anything: Continue needs no words, a hint
   // goes with it when written.
   const carryOn = one.note === "out-of-sessions";
-  const sent = said || (carryOn ? t("builder.stuck.carryOn") : "");
-  const label = carryOn ? t("builder.stuck.continue") : t("builder.stuck.send");
+  const answering = one.ask !== null;
+  const sent = answering ? said : t("builder.stuck.carryOn");
+  const retry = carryOn ? "builder.stuck.continue" : "builder.stuck.retry";
+  const label = t(answering ? "builder.stuck.send" : retry);
   const send = (text: string, key: string | null) => {
     setSending({ key });
     setProblem(null);
@@ -145,27 +151,29 @@ function StuckCard({
           }}
         />
       )}
-      <textarea
-        aria-label={t("builder.stuck.answerOn", { n: one.number })}
-        placeholder={
-          carryOn
-            ? t("builder.stuck.hintIfAny")
-            : t("builder.stuck.placeholder")
-        }
-        value={hint}
-        onChange={(event) => {
-          write(event.target.value);
-        }}
-        rows={2}
-        className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
-      />
+      {answering && (
+        <textarea
+          aria-label={t("builder.stuck.answerOn", { n: one.number })}
+          placeholder={
+            carryOn
+              ? t("builder.stuck.hintIfAny")
+              : t("builder.stuck.placeholder")
+          }
+          value={hint}
+          onChange={(event) => {
+            write(event.target.value);
+          }}
+          rows={2}
+          className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
+        />
+      )}
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <StuckFoot
         one={one}
         onDone={onSent}
         lead={
           <SendButton
-            carryOn={carryOn}
+            carryOn={!answering}
             label={label}
             sending={sending !== null}
             disabled={!sent}
@@ -220,7 +228,14 @@ function Reason({ one }: Readonly<{ one: Stuck }>) {
         className="mt-px size-3.5 flex-none"
         style={{ color: STUCK_COLOUR }}
       />
-      <Markdown text={reasonOf(one, t)} inline />
+      <Markdown
+        text={
+          one.note === "setup-failed"
+            ? (one.text.split("\n\n")[0] ?? "")
+            : reasonOf(one, t)
+        }
+        inline
+      />
     </div>
   );
 }
