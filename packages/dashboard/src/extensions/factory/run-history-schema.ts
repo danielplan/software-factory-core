@@ -4,6 +4,7 @@ export const reasonSchema = z.enum([
   "owner-decision",
   "environment",
   "proof",
+  "proof-tooling",
   "check-failed",
   "transient",
   "exhausted",

@@ -36,7 +36,8 @@
     "interrupted": "Esecuzione interrotta",
     "owner-paused": "Messo in pausa dal titolare",
     "failed": "Compilazione fallita",
-    "unknown": "Sconosciuto"
+    "unknown": "Sconosciuto",
+    "proof-tooling": "Strumenti di verifica"
   },
   "title": "Cronologia"
 }

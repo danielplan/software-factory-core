@@ -22,13 +22,24 @@ export type Outcome =
   | { kind: "left"; why?: string };
 
 // An agent's answer as the step's outcome.
-export function outcomeOf(answer: { status: string; text: string }): Outcome {
+export function outcomeOf(
+  answer: { status: string; text: string },
+  setupReason?: RunReason,
+): Outcome {
   if (answer.status === "done") return { kind: "pass" };
   if (answer.status === "back") return { kind: "fail", report: answer.text };
+  const note = stopNote(answer);
+  return note === "setup-failed"
+    ? setupStop(answer.text, setupReason)
+    : { kind: "stop", text: answer.text, note };
+}
+
+export function setupStop(text: string, reason?: RunReason): Outcome {
   return {
     kind: "stop",
-    text: answer.text,
-    note: stopNote(answer),
+    text,
+    note: "setup-failed",
+    ...(reason ? { reason } : {}),
   };
 }
 

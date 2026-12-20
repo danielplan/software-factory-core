@@ -187,7 +187,7 @@ test("a product that makes its folder inside {data} starts: the data folder is t
 test("what a part wrote keeps its first lines, where a crash says what went wrong", () => {
   const lines = [
     "Error: Cannot find module 'x'",
-    ...Array(40).fill("    at y"),
+    ...Array.from({ length: 40 }, () => "    at y"),
   ];
   const kept = shortened(lines);
   assert.equal(kept[0], "Error: Cannot find module 'x'");

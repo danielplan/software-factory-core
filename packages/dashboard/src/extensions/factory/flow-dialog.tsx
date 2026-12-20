@@ -109,18 +109,26 @@ function nameIn(state: FactoryState, id: string): string {
   return state.addOns.find((one) => one.id === id)?.name ?? id;
 }
 
+function chosenStep(view: ReturnType<typeof narrowed>, chosen: string | null) {
+  return [...view.line, ...view.fixers].find((one) => one.id === chosen);
+}
+
+function cardNumber(params: URLSearchParams): number | null {
+  return Number(params.get("card")) || null;
+}
+
 function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const box = useRef<HTMLDivElement>(null);
   const [chosen, choose] = useState<string | null>(null);
   const [line, pickLine] = useState<TeamLineView | null>(null);
-  const card = Number(useSearchParams()[0].get("card")) || null;
+  const card = cardNumber(useSearchParams()[0]);
   const [mode, setMode] = useState<Mode>(card ? "card" : "line");
   const runs = useRead("/api/kobble/factory/runs", runsViewSchema).data;
-  const marks = mode === "card" ? marksOf(runs?.last[card ?? 0] ?? []) : {};
+  const marks = marksOf(mode === "card" ? (runs?.last[card ?? 0] ?? []) : []);
   const view = narrowed(state.flow, line);
   const nameOf = (id: string) => nameIn(state, id);
-  const step = [...view.line, ...view.fixers].find((one) => one.id === chosen);
+  const step = chosenStep(view, chosen);
   return (
     <div className="grid gap-3">
       <DialogDescription className="flex items-start gap-2 text-[13px] text-muted-foreground">

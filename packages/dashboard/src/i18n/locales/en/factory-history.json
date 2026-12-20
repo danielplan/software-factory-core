@@ -36,7 +36,8 @@
     "interrupted": "Interrupted",
     "owner-paused": "Paused by owner",
     "failed": "Build failed",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "proof-tooling": "Verification tooling"
   },
   "title": "History"
 }

@@ -23,6 +23,7 @@ export const RUN_REASONS = [
   "owner-decision",
   "environment",
   "proof",
+  "proof-tooling",
   "check-failed",
   "transient",
   "exhausted",

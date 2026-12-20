@@ -36,7 +36,8 @@
     "interrupted": "Unterbrochen",
     "owner-paused": "Manuell pausiert",
     "failed": "Build fehlgeschlagen",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "proof-tooling": "Prüfwerkzeuge"
   },
   "title": "Verlauf"
 }

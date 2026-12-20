@@ -211,6 +211,14 @@ function buildingOf(
   return ["building", "building", { n, of: SESSIONS }];
 }
 
+function returnedToTodo(note: string | null, answered: boolean): boolean {
+  return (
+    answered &&
+    note !== null &&
+    (ASKS.includes(note) || RETRY_NOTES.includes(note))
+  );
+}
+
 function choose(card: Card): [StatusKey, Where, { n: number; of: number }?] {
   const { place, said } = card;
   if (place === "done") return ["done", "done"];
@@ -221,8 +229,7 @@ function choose(card: Card): [StatusKey, Where, { n: number; of: number }?] {
   if (card.building || place === "building")
     return buildingOf(said, card.building);
   // The owner answered the builder's last word: the card is back in To do.
-  if (asks || (note !== null && RETRY_NOTES.includes(note)))
-    return ["backInTodo", "other"];
+  if (returnedToTodo(note, answered)) return ["backInTodo", "other"];
   return (
     told(note, place) ?? [card.planned ? "planned" : "notPlanned", "other"]
   );
