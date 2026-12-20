@@ -47,11 +47,18 @@ const ANSWER = lookAt({
   rule: "WCAG 1.4.11",
 });
 
+const EXPLAINED = `Imagine Tom on the shop floor in bright light.
+
+He sees Monday: three red slots and two green ones, and cannot tell them apart.
+
+Nielsen's "visibility of system status" says what the screen knows, it shows in words.`;
+
 test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
   const factory = await explorationsFactory(
     [
       { calls: [], reply: POINT },
       { calls: [], reply: ANSWER },
+      { calls: [], reply: EXPLAINED },
       {
         calls: [
           ["change_prototype", { change: "Write Full on the full slots." }],
@@ -96,12 +103,28 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     );
     const first = both[0]?.point?.id ?? "";
     const second = both[1]?.point?.id ?? "";
-    // Why?: the Expert's reasons, as a reply quoting the point.
+    // Why?: the Expert explains, as a reply quoting the point: a turn of its
+    // own that opens nothing, and not the point's own line again.
     await factory.press("/expert/why", { id: "X-1", point: first });
-    const why = experts(await said(factory)).at(-1);
+    const why = experts(
+      await until(
+        () => said(factory),
+        (now) => experts(now).length === 3,
+      ),
+    ).at(-1);
     assert.equal(why?.reply?.point, first);
     assert.equal(why.reply.quote, "Free and full slots differ only by colour.");
-    assert.match(why.text, /WCAG 1\.4\.1/);
+    assert.match(why.text, /^Imagine Tom on the shop floor/);
+    assert.doesNotMatch(why.text, /one in twelve men/);
+    const explaining = factory.seen[2];
+    assert.ok(explaining);
+    assert.deepEqual(explaining.tools, []);
+    assert.match(explaining.prompt, /pressed Why\? on your point/);
+    assert.match(
+      explaining.prompt,
+      /The line they have read: About one in twelve/,
+    );
+    assert.match(explaining.instructions ?? "", /When they press Why\?/);
     // A remark has no Do it.
     const remark = await factory.press("/expert/do", {
       id: "X-1",
@@ -120,7 +143,7 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     );
     assert.ok(done.some((one) => one.from === "kobold"));
     assert.match(
-      factory.seen[3]?.prompt ?? "",
+      factory.seen[4]?.prompt ?? "",
       /Write Full on the full slots\. \(The Expert's point: Free and full/,
     );
     // Decided once only.
@@ -152,8 +175,9 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     assert.equal(rules[0]?.state, "proposed");
     await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
     assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
-    // The Expert's turn, Doodle's building, and the rule's proposal.
-    assert.equal(factory.seen.length, 6);
+    // Doodle's build also updates the plan card before the rule proposal.
+    assert.match(factory.seen[5]?.prompt ?? "", /Bring the plan card/);
+    assert.equal(factory.seen.length, 7);
   } finally {
     await factory.close();
   }
@@ -214,6 +238,33 @@ test("when Doodle could not make the change, the step says so, nothing counts as
     // It can be tried again.
     const again = await factory.press("/expert/do", { id: "X-1", point });
     assert.equal(again.status, 200);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("when its explanation cannot be made, Why? answers with the point's own line", async () => {
+  const factory = await explorationsFactory(
+    [{ calls: [], reply: POINT }],
+    undefined,
+    true,
+  );
+  try {
+    await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
+    const [point] = experts(
+      await until(
+        () => said(factory),
+        (now) => experts(now).length === 1,
+      ),
+    );
+    await factory.press("/expert/why", { id: "X-1", point: point?.point?.id });
+    const why = experts(
+      await until(
+        () => said(factory),
+        (now) => experts(now).length === 2,
+      ),
+    ).at(-1);
+    assert.match(why?.text ?? "", /one in twelve men/);
   } finally {
     await factory.close();
   }

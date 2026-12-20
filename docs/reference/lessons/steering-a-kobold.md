@@ -57,3 +57,12 @@
   description (`parked-idea.test.ts`: they say "signal in Signals" and never
   "Waiting")
   ([card 556](../../../runs/issue-556-kept-idea-is-a-signal.md)).
+- **Doodle waits for the Expert's question in its tools, not its guide.**
+  Doodle's guide is over the size limit and cannot grow, and a tool that
+  refuses with why teaches in the turn itself: `ExpertAsks.gate` runs in the
+  `draw`/`choice`, `prototype` start and `hand_off` tools, and while a
+  question is open all three refuse. Whether a question is answered is kept
+  on its message (`question.answered`, set when the team writes), never read
+  from the order of messages: a reply typed while Doodle is still writing is
+  kept before the Expert's message, which is posted after Doodle's answer
+  ([card 692](../../../factory/runs/issue-692-expert-asks.md)).

@@ -13,6 +13,7 @@ import {
   askSchema,
   expertChangedSchema,
   expertPointSchema,
+  expertQuestionSchema,
   expertReplySchema,
   wrapSchema,
   tinkerJobSchema,
@@ -150,14 +151,15 @@ const versionRunSchema = z.object({
 
 // A message of the exploration's group chat: the team's, Doodle's,
 // Doodle's, which carries its job, or the Expert's, which carries its
-// point (or the point it answers), or the line that it changed things on the
-// board; Doodle's may carry a quick question.
+// point (or the point it answers), its question before the drawing, or the
+// line that it changed things on the board; Doodle's may carry a quick question.
 const saidSchema = z.object({
   from: z.enum(["kobold", "you", "tinker", "expert"]),
   text: z.string(),
   job: tinkerJobSchema.optional(),
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
+  question: expertQuestionSchema.optional(),
   changed: expertChangedSchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),

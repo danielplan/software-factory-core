@@ -101,7 +101,7 @@ const WHO: Record<Said["from"], string> = {
   expert: "You",
 };
 
-function chatLine(said: Said): string {
+export function chatLine(said: Said): string {
   const job = said.job ? ` [${said.job.act} ${said.job.prototype}]` : "";
   return `- ${WHO[said.from]}${job}: ${said.text.slice(0, 400)}`;
 }

@@ -20,6 +20,10 @@
     "undone": "Rückgängig gemacht"
   },
   "thinking": "Expert denkt nach…",
+  "question": {
+    "because": "Ich frage, weil der Plan Folgendes annimmt: {{takes}}.",
+    "answer": "Antworte unten im Chat oder schreibe \"überspringen\"."
+  },
   "rules": {
     "title": "Eure Hausregeln",
     "about": "Was ihr entschieden habt, gilt immer. Der Expert folgt diesen Regeln vor seinen eigenen.",

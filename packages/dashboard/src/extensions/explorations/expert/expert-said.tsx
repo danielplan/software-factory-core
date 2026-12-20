@@ -8,21 +8,22 @@
 // house rule) and Why?. Once Do it is pressed its steps tick off in the same
 // card; when it is done the chat gets one quiet line, "Expert changed 2
 // things on the board · Show". Its answer when asked (@Expert) or to Why? is
-// a short message quoting what it answers.
+// a short message quoting what it answers. Its question before the drawing
+// (expert-question.tsx) is a plain message with no buttons.
 
 import { Check, ChevronDown, Hand, Loader, Undo2 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
-import { Message } from "@/components/ui/message";
 import { cn } from "@/lib/utils";
 
-import { MemberAvatar } from "../member-avatar";
 import { prototypeThing, useShowOnBoard } from "../show-on-board";
 import { QuietLine } from "../quiet-line";
+import { Member } from "./expert-member";
+import { QuestionSaid } from "./expert-question";
 import { holeOf } from "./hole";
 import { Acts } from "./point-acts";
 import { AskedLine, Change, Suggestion } from "./point-notes";
@@ -41,31 +42,8 @@ export function ExpertSaid({
   if (said.point)
     return <RaisedHand page={page} said={said} point={said.point} />;
   if (said.changed) return <ChangedLine changed={said.changed} />;
+  if (said.question) return <QuestionSaid said={said} />;
   return <Answer said={said} />;
-}
-
-// The Expert's face and name, with what it says under the name.
-function Member({
-  anchor,
-  children,
-}: Readonly<{ anchor?: string; children: ReactNode }>) {
-  const t = useTranslation().t;
-  return (
-    <Message id={anchor} className="w-full max-w-[94%] text-[13px]">
-      <MemberAvatar>
-        <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
-      </MemberAvatar>
-      <div className="grid min-w-0 flex-1 gap-1">
-        <span
-          className="text-[11px] font-semibold"
-          style={{ color: EXPERT.color }}
-        >
-          {t("expert.name")}
-        </span>
-        {children}
-      </div>
-    </Message>
-  );
 }
 
 // The point: a raised hand, opened on a press.
