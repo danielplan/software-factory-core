@@ -24,3 +24,7 @@ cards. A retry links to the previous attempt and shows which steps recovered.
 With the local owner token, the same records are available through the project-scoped
 `GET /api/kobble/factory/history` endpoint with `card`, `step`, `reason`,
 `since`, `until` (exclusive), `limit`, and `offset` query parameters.
+
+A product using the Other code kit can declare a local HTTP readiness path
+in `product.json` as `health`. The launcher waits for that path to answer
+before a check continues, including after a scoped restart.

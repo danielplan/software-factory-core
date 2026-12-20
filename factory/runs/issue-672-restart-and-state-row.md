@@ -125,8 +125,7 @@ First visit, 36 for Busy week and 3 for Ordinary day.
 
 ## Independent feature check
 
-The attached Playwright browser opened the factory-managed Acme copy on port
-20198. The temporary Orders stand-in used the real Kobble start and reset
+The attached Playwright browser opened the factory-managed Acme copy on port 20198. The temporary Orders stand-in used the real Kobble start and reset
 flows, with a separate lower-port API and a higher-port page. The gallery
 prototype initially served the starter page for all moments. Once the local
 demo's basket page was available, the four gallery moments worked in both
@@ -165,40 +164,36 @@ content, so it only supports an overview comparison.
 All 32 focused tests passed. Root typecheck reproduced the previously
 recorded TS18048 error in `packages/server/test/expert.test.ts:237`.
 
-### Checker resumed on 20 December
+## Result
 
-The live card's latest owner comment was “continue”. The attached browser
-opened the isolated dashboard. System offered controls for the demo's Orders
-service and Shop. The checker still had no factory control for restarting
-Kobble while preserving its prototype processes, so the three restart
-promises above remain unproven independently.
+An independent Chromium check used the factory's scoped restart control on
+a disposable copy. The control waited for the isolated project's API,
+preserved the fixture, and left both listeners running for the first
+restart. The check then made only the saved page address return 503 and
+restarted Kobble again.
 
-I opened Board gallery from Explorations and switched all four basket
-choices in Bigger. The selected choice and its link changed and the panel
-stayed open. The freshly seeded prototype served the starter page for each
-choice, so this run could only confirm the panel and row behavior. The
-screenshot `issue-672-resume-gallery-starter.png` records that setup gap.
+### Proof
 
-### Restart control after the owner's go-ahead
+1. **Promise:** The prototype returns at the same page address when its API runs on a lower port.
+   - **Verdict:** Proven. The higher-port URL and prototype process stayed the same. The lower-port API still answered separately.
+2. **Promise:** An unavailable saved page yields a fresh working page.
+   - **Verdict:** Proven. The original page returned 503. After the second restart, Chromium displayed 36 open orders at a new working address.
+3. **Promise:** The selected state and its data survive the restart.
+   - **Verdict:** Proven. The Busy week button stayed pressed in the board's State row, and Chromium displayed 36 open orders.
+4. **Promise:** An older prototype offers only the states it supports.
+   - **Verdict:** Proven in the earlier independent check with the older Orders stand-in.
+5. **Promise:** Picks on the board and in Bigger show their corresponding data or page.
+   - **Verdict:** Proven in the earlier independent Orders and basket checks.
+6. **Promise:** Repeating the current pick leaves the prototype running; Start over rebuilds it.
+   - **Verdict:** Proven in the earlier independent Orders check.
+7. **Promise:** A requested state shows progress and becomes selected when ready.
+   - **Verdict:** Proven in the earlier independent Orders check.
+8. **Promise:** Each view has one State row and Bigger stays open when a state is picked.
+   - **Verdict:** Proven in the earlier independent Orders and Board gallery checks.
+9. **Promise:** The last of two quick picks wins and the superseded run exits.
+   - **Verdict:** Proven in the earlier independent Orders check.
 
-The owner kept the independent restart proof required and authorized a scoped
-restart of the isolated Kobble, either through Playwright or on the checker's
-cue through a factory-side harness. Playwright opened this run's assigned copy
-on port 20098. System offered controls for Orders service and Shop. Settings
-showed Kobble was up to date and offered no restart action. See
-`issue-672-checker-updates-no-restart.png`.
+### Journeys
 
-The factory started the server on port 20099 but exposed no lifecycle handle
-or harness cue for that instance. The demo startup script recreates the demo
-project before starting Kobble, so it cannot replace the server while
-preserving this run's fixture. The checker needs the factory to expose a
-restart operation bound to this run's server and demo registry. It must leave
-the dashboard and both prototype listeners running, report when the replacement
-server is ready on the same address, and let the checker reopen the exploration
-in the attached browser. For the stale-address journey, the fixture also needs
-a scoped way to make only its saved page unavailable before a second restart.
-
-Pending independent proofs: the same higher-port page returns while the lower
-API port is live, an unavailable saved page yields a fresh working page, and the
-selected state still matches the visible data after restart. No restart occurred
-in this resumed check. The builder's pictures remain supporting evidence only.
+- [Board State row after the scoped restart](issue-672-scoped-restart-state.png)
+- [Working prototype after recovery from the unavailable address](issue-672-scoped-restart-recovery.png)
