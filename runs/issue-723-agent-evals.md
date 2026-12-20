@@ -48,3 +48,19 @@ providers, add builder and exploration cases, assess wording assertions
 against runnable evidence, and finish project verification and the PR.
 The checker eval command and report-sharing instructions are documented.
 No branch was pushed.
+
+## Merge and restricted capability
+
+Merged main in `f959b8c8`, keeping its accept-all builder option and the
+card's restricted permission profile. Three targeted offline tests passed.
+With the owner's approval, the adapter now requests `experimentalApi`
+only when it uses the restricted profile. The fake app-server test verifies
+that ordinary read-only and accept-all builder turns omit the capability.
+Targeted lint and root typecheck passed.
+
+A live synthetic turn through the production Codex adapter reached thread
+creation, where macOS reported `sandbox-exec: execvp() ... failed: Operation
+not permitted` for the Codex filesystem helper that loads `AGENTS.md`.
+The thread did not start. Fixture permission enforcement and checker
+observations remain unverified. Stopped at that refusal. No separate browser
+was started in this session and no branch was pushed.

@@ -18,6 +18,12 @@ type Pending = {
   reject(error: Error): void;
 };
 
+export function usesRestrictedPermissions(options?: RunOptions): boolean {
+  return Boolean(
+    options?.readOnly && options.editFolder && !options.codexFullAccess,
+  );
+}
+
 export class CodexAppServer {
   private readonly child: ChildProcessWithoutNullStreams;
   private readonly pending = new Map<number, Pending>();
@@ -59,6 +65,9 @@ export class CodexAppServer {
           title: "Software Factory",
           version: "0.1.0",
         },
+        ...(usesRestrictedPermissions(options)
+          ? { capabilities: { experimentalApi: true } }
+          : {}),
       });
       server.notify("initialized", {});
       return server;

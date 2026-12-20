@@ -86,7 +86,9 @@ lines.on("line", (line) => {
     undefined,
   ]);
   assert.equal(starts[2]?.params.sandbox, "danger-full-access");
-  assert.deepEqual(turns[2]?.params.sandboxPolicy, { type: "dangerFullAccess" });
+  assert.deepEqual(turns[2]?.params.sandboxPolicy, {
+    type: "dangerFullAccess",
+  });
   assert.equal(starts[0]?.params.sandbox, "read-only");
   assert.deepEqual(turns[0]?.params.sandboxPolicy, {
     type: "readOnly",

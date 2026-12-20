@@ -14,7 +14,11 @@ import { dirname, join } from "node:path";
 import { generalRoot } from "../projects/home.ts";
 
 import type { ClaudeResult } from "./events.ts";
-import { CodexAppServer, type Wire } from "./codex-app-server.ts";
+import {
+  CodexAppServer,
+  usesRestrictedPermissions,
+  type Wire,
+} from "./codex-app-server.ts";
 import type { RunOptions } from "./claude.ts";
 
 export type ActiveCodex = {
@@ -226,7 +230,7 @@ function timeLimit(
 const RESTRICTED_PROFILE = "factory-restricted";
 
 function restrictedProfile(options: RunOptions) {
-  if (options.codexFullAccess || !options.readOnly || !options.editFolder)
+  if (!options.editFolder || !usesRestrictedPermissions(options))
     return undefined;
   return {
     permissions: RESTRICTED_PROFILE,
