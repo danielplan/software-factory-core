@@ -4,6 +4,7 @@
   "kind": "other-code",
   "type": "backend",
   "port": 4300,
+  "health": "/api/state?project=acme",
   "about": "The factory's local server and the software-factory command: it reads the factory's files, runs the kobolds (support, explorer, maker, builder, tester) and the products, and answers the page's /api requests.",
   "users": [
     {

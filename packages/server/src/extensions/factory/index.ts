@@ -18,6 +18,7 @@ import type { Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { Refused } from "../../refused.ts";
+import { buildHistory } from "./builder/run-history.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
 import {
   ConnectedWork,
@@ -78,6 +79,15 @@ function workOf(host: Host): ConnectedWork {
   });
 }
 
+function historyRoutes(project: string): Record<string, Route> {
+  const runs = () => readRuns(runsFileIn(copiesFolder(project)));
+  return {
+    "GET /api/kobble/factory/runs": () => runsView(runs()),
+    "GET /api/kobble/factory/history": (_body, url) =>
+      buildHistory(runs(), url.searchParams),
+  };
+}
+
 export function serve(host: Host): Served {
   const work = workOf(host);
   const tries = triesOf(host);
@@ -94,8 +104,7 @@ export function serve(host: Host): Served {
         ),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
       "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
-      "GET /api/kobble/factory/runs": () =>
-        runsView(readRuns(runsFileIn(copiesFolder(host.project)))),
+      ...historyRoutes(host.project),
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
       ...factoryCardRoutes(

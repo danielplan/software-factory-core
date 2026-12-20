@@ -181,13 +181,13 @@ test("a factory with no browser at all says so to the turn too", async () => {
 
 // A feature check with no browser used to fall back to the shell, take no
 // screenshots and still end `done`, unseen (#606).
-test("a turn that must look at a page and has no browser is not run: it answers blocked, with why", () => {
+test("a turn that must look at a page and has no browser is not run: it reports missing browser setup", () => {
   const none = { browser: null, why: "Chrome is not installed" };
   const answer = browserMissing(none, true);
   assert.ok(answer);
-  assert.equal(answer.status, "blocked");
+  assert.equal(answer.status, "setup");
   assert.match(answer.text, /Chrome is not installed/);
-  assert.match(answer.text, /did not run/);
+  assert.match(answer.text, /check is still pending/);
   // Not when the turn needs no page, or has its browser.
   assert.equal(browserMissing(none, false), null);
   assert.equal(browserMissing({ browser: browser() }, true), null);

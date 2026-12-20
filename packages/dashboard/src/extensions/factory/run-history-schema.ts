@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+export const reasonSchema = z.enum([
+  "owner-decision",
+  "environment",
+  "proof",
+  "proof-tooling",
+  "check-failed",
+  "transient",
+  "exhausted",
+  "interrupted",
+  "owner-paused",
+  "failed",
+  "unknown",
+]);
+
+const stepSchema = z.object({
+  step: z.string(),
+  at: z.string(),
+  ended: z.string().optional(),
+  outcome: z.enum(["now", "passed", "failed", "stopped"]),
+  note: z.string().nullable(),
+  reason: reasonSchema.nullable(),
+});
+
+export const historySchema = z.object({
+  count: z.number(),
+  reasons: z.array(
+    z.object({ reason: reasonSchema, runs: z.number(), cards: z.number() }),
+  ),
+  runs: z.array(
+    z.object({
+      id: z.string(),
+      card: z.number(),
+      started: z.string(),
+      ended: z.string().nullable(),
+      worker: z.string().nullable(),
+      retryOf: z.string().nullable(),
+      resumedBy: z
+        .enum(["owner-answer", "retry-requested", "automatic"])
+        .nullable(),
+      responded: z
+        .object({
+          at: z.string(),
+          kind: z.enum(["owner-answer", "retry-requested"]),
+        })
+        .nullable(),
+      steps: z.array(stepSchema),
+      recovered: z.array(z.string()),
+    }),
+  ),
+});
+
+export type HistoryRun = z.infer<typeof historySchema>["runs"][number];

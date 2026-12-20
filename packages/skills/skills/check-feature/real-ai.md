@@ -44,7 +44,7 @@ either way. Stop the runs you started and switch off what you switched on.
 Your own session is on the same account, so the factory pauses the card and
 carries on by itself when Claude is back, as it does for any run. Only when
 your own session keeps going and the AI stays out of reach, end `STATUS:
-blocked`, saying that Claude could not be reached and what you tried.
+setup`, saying that Claude could not be reached and what you tried.
 
 ## What stays "Not proven"
 

@@ -57,6 +57,11 @@ export const productSchema = z.object({
   type: z.enum(PART_TYPES).optional(),
   // Where it answers while it runs on this computer, when it answers at all.
   port: z.number().int().min(1024).max(65535).optional(),
+  // The local path that answers when a running service is ready.
+  health: z
+    .string()
+    .regex(/^\/(?!\/)/)
+    .optional(),
   // The commands the factory runs in the product's folder; a kit gives the
   // usual ones for its kind, the product says only what differs.
   commands: z

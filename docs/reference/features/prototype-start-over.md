@@ -51,9 +51,22 @@ situations come first.
   `FACTORY_SITUATION=<key>`, so `reset` makes the data for that situation
   (the demo's rows of a first visit, of a busy week) before it prints
   `FACTORY_URL=<address>`; the frame then loads again on its page. `start` is
-  told `FACTORY_SITUATION` too, the first situation by default, and a prototype
-  is in it again after the factory restarts. Switching is for each
-  prototype (`PrototypeMode.switchTo`; the run says its `situation`).
+  told `FACTORY_SITUATION` too, the first situation by default. Switching is
+  for each prototype (`PrototypeMode.switchTo`; the run says its `situation`).
+  - **The situation is kept** beside the copy (`prototypes/kept-run.ts`), so a
+    prototype is in the same one after the factory restarts, and the row says
+    it.
+  - **While it is made**, the run says `switching` (the situation being made);
+    `situation` is still the one it showed until it runs. The card says what
+    is made ("Making the data for “A busy week”") in place of the start
+    command's lines.
+  - **The one already on does nothing**: switching to the situation a running
+    (or starting) prototype shows, or is made for, starts nothing. Start over
+    is for starting again.
+  - **Only what the copy knows is offered.** The run says which situations its
+    own copy of the code knows (`knows`: the keys its company file names for
+    its prototype); a branch older than the situations names none, its demo
+    ignores `FACTORY_SITUATION`, so none is offered or switched to.
 
 A factory that names both gets the switch of its own situations; the world is
 still passed to the prototype.
@@ -77,6 +90,8 @@ never answers, and the start command gives up.
 ## Checked and not checked
 
 Tested: the reset command in place of start, the stop command first, the
-route, `canStartOver`, the upkeep card and the migration. Looked at in the
+route, `canStartOver`, the upkeep card and the migration, a switch that shows
+what it is made for and leaves the one already on alone, the situation kept over
+a restart, and a situation the copy does not know (`prototype-start-over.test.ts`). Looked at in the
 browser: the icon row on the card and in the Bigger panel. Not tried: a real
 product's reseed.

@@ -43,7 +43,7 @@ import { Paused, pauseOf } from "./usage-limit.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import type { BuildCopy } from "./turn.ts";
-import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
+import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 
 export type Answer = { status: string; text: string };
 
@@ -65,7 +65,7 @@ export type LineTools = {
     prompt: string,
     conversation: Conversation,
     clashes?: string[],
-    needs?: { browser: boolean },
+    needs?: { browser: boolean; env?: Record<string, string> },
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
   // A long step goes on in its next session (the second, the third).
@@ -186,10 +186,9 @@ export class BuildLine {
     const turn = await ownStepTurn(this.tools, step, input, conversation);
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
-    if ("stopped" in turn)
-      return { kind: "stop", text: turn.stopped, note: "failed" };
+    if ("stopped" in turn) return setupStop(turn.stopped, "proof-tooling");
     this.own.set(step.id, { ...conversation, resume: true });
-    const outcome = outcomeOf(turn.answer);
+    const outcome = outcomeOf(turn.answer, "proof-tooling");
     return step.id === "check-feature"
       ? await provenOr(this.tools, outcome, conversation)
       : outcome;
@@ -236,7 +235,7 @@ export class BuildLine {
     const copy = await this.tools.at.build();
     await copy.prepareSharedBranch(branchOf(this.tools.card.number));
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
-    if (elsewhere) return { kind: "stop", text: elsewhere, note: "blocked" };
+    if (elsewhere) return setupStop(elsewhere);
     const clashes = await copy.bringInMain();
     if (clashes.length === 0) return await this.ready(copy.path);
     this.tools.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
@@ -259,7 +258,7 @@ export class BuildLine {
     return {
       kind: "stop",
       text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
-      note: "failed",
+      note: "setup-failed",
     };
   }
 

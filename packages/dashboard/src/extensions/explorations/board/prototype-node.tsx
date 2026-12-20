@@ -14,23 +14,15 @@
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import type { NodeProps } from "@xyflow/react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { TestResult } from "@/api/client";
+import type { TestResult, VersionRun } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
-import { LeftOut, StateRow } from "./prototype-state-row";
-import { situationOf } from "./situation-view";
-import {
-  type Entry,
-  dataBroughtBy,
-  openedAt,
-  shownKey,
-  stateEntries,
-} from "./state-row";
+import { LeftOut } from "./prototype-state-row";
+import { useStateRow } from "./use-state-row";
 import type { VersionActs } from "./prototype-history";
 import { laneOfIdea } from "./idea-cards";
 import { type Lane, laneOf } from "./lane";
@@ -63,26 +55,33 @@ function testWords(
 
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
-  const t = useTranslation().t;
-  const act = useBoardDo(page.exploration.id);
-  const [picked, setPicked] = useState("");
-  // A click on the moment already shown opens it again: the team may have
-  // changed the page inside the frame since.
-  const [again, setAgain] = useState(0);
   if (thing.kind !== "prototype") return null;
   const run = page.runs.find((one) => one.version === thing.key);
-  // Older prototypes kept the maker's "States: none" as a state.
-  const states = (thing.states ?? []).filter((name) => name !== "none");
-  const current = situationOf(page.situations, run);
-  const entries = stateEntries(page.situations, {
-    moments: thing.moments ?? [],
-    states,
-    usual: t("explore.board.usualState"),
-  });
-  const shown = shownKey(entries, picked, current);
+  return <PrototypeBox data={data} thing={thing} run={run} />;
+}
+
+// The node's box once it is known to be a prototype.
+function PrototypeBox({
+  data,
+  thing,
+  run,
+}: Readonly<{
+  data: ThingNode["data"];
+  thing: Extract<ThingNode["data"]["thing"], { kind: "prototype" }>;
+  run: VersionRun | undefined;
+}>) {
+  const { page } = data;
+  const act = useBoardDo(page.exploration.id);
   // The page opens at the moment picked (or the first), else at the
-  // situation the prototype is in when it names it as a state (?state=).
-  const at = openedAt(page.situations, states, entries, shown, current);
+  // situation the prototype is in when it names it as a state (?state=);
+  // a click on the moment already shown opens it again (`again`): the team
+  // may have changed the page inside the frame since.
+  const { at, row, dataMade, again } = useStateRow(
+    page,
+    thing,
+    run,
+    (situation) => act("situation", { key: thing.key, situation }),
+  );
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
@@ -98,6 +97,8 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
         ? () => act("start-over", { key: thing.key })
         : null,
     variants: whole.variants,
+    row,
+    dataMade,
   });
   return (
     <Frame
@@ -119,21 +120,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           <LaneArea lane={lane} tip={tip} acts={acts} />
         </SwitchContext>
       </ScreenContext>
-      <StateRow
-        entries={entries}
-        shown={shown}
-        onPick={(one: Entry) => {
-          if (one.kind === "moment" && one.key === shown)
-            setAgain((count) => count + 1);
-          setPicked(one.key);
-          // A set of data, or the data a moment opens with.
-          const data =
-            one.kind === "data"
-              ? one.situation
-              : dataBroughtBy(page.situations, states, one, current);
-          if (data) void act("situation", { key: thing.key, situation: data });
-        }}
-      />
+      {row}
       <LeftOut screens={thing.leftOut ?? []} />
       <StartNotes notes={notes} retry={tryStart} />
       <RunState run={run} retry={tryStart} />
@@ -194,6 +181,8 @@ function playOf(
       pick,
       toPhone,
       acts,
+      row: on.row,
+      dataMade: on.dataMade,
     },
   };
 }

@@ -9,6 +9,7 @@ import connectEn from "./locales/en/connect.json" with { type: "json" };
 import exploreEn from "./locales/en/explore.json" with { type: "json" };
 import expertEn from "./locales/en/expert.json" with { type: "json" };
 import factoryEn from "./locales/en/factory.json" with { type: "json" };
+import historyEn from "./locales/en/factory-history.json" with { type: "json" };
 import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
@@ -37,6 +38,7 @@ import connectIt from "./locales/it/connect.json" with { type: "json" };
 import exploreIt from "./locales/it/explore.json" with { type: "json" };
 import expertIt from "./locales/it/expert.json" with { type: "json" };
 import factoryIt from "./locales/it/factory.json" with { type: "json" };
+import historyIt from "./locales/it/factory-history.json" with { type: "json" };
 import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
@@ -65,6 +67,7 @@ import connectDe from "./locales/de/connect.json" with { type: "json" };
 import exploreDe from "./locales/de/explore.json" with { type: "json" };
 import expertDe from "./locales/de/expert.json" with { type: "json" };
 import factoryDe from "./locales/de/factory.json" with { type: "json" };
+import historyDe from "./locales/de/factory-history.json" with { type: "json" };
 import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
@@ -94,7 +97,7 @@ const en = {
   connect: connectEn,
   explore: exploreEn,
   expert: expertEn,
-  factory: factoryEn,
+  factory: { ...factoryEn, history: historyEn },
   feedback: feedbackEn,
   home: homeEn,
   market: marketEn,
@@ -124,7 +127,7 @@ const it = {
   connect: connectIt,
   explore: exploreIt,
   expert: expertIt,
-  factory: factoryIt,
+  factory: { ...factoryIt, history: historyIt },
   feedback: feedbackIt,
   home: homeIt,
   market: marketIt,
@@ -154,7 +157,7 @@ const de = {
   connect: connectDe,
   explore: exploreDe,
   expert: expertDe,
-  factory: factoryDe,
+  factory: { ...factoryDe, history: historyDe },
   feedback: feedbackDe,
   home: homeDe,
   market: marketDe,

@@ -108,7 +108,7 @@ Proof, never a line under "Not checked", and the card does not end `done`.
   a change list with the promise and the evidence, `STATUS: back`.
 - **Not proven because nothing could show it** (no setup can, a browser tool
   fails, the product will not start; "needs live AI" is no reason where your
-  prompt says the real AI is there, [real-ai.md](real-ai.md)): `STATUS: blocked`, saying what would
+  prompt says the real AI is there, [real-ai.md](real-ai.md)): `STATUS: setup`, saying what would
   make it provable. The owner decides. First try a mock of its surroundings
   ([mocks.md](mocks.md)); the owner's word ([owner.md](owner.md)) lets it go on.
 - **A limited check** ([limited.md](limited.md)) is the one case where a

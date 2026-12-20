@@ -134,9 +134,10 @@ test("switching a situation starts the prototype again through its reset command
     },
   ]);
   try {
-    inGit(factory.project);
     withoutWorld(factory.project);
     nameSituations(factory.root, factory.base);
+    // Committed with the situations: the prototype's copy knows them.
+    inGit(factory.project);
     await factory.post("/api/kobble/explorations/say", {
       id: "X-1",
       text: "Show me option C",

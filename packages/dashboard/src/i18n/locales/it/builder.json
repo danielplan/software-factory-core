@@ -28,7 +28,9 @@
     "close": "Chiudi la scheda",
     "alreadyDone": "Già fatta",
     "notNeeded": "Non serve",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "issues": "Problemi della Factory",
+    "retry": "Riprova"
   },
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",

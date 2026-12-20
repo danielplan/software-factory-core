@@ -33,13 +33,16 @@ test("a run is written as it goes: the step on now, then how it ended", () => {
   assert.equal(kept.ended, new Date(0).toISOString());
 });
 
-test("only the newest 30 runs are kept; a file that is not one reads as none", () => {
+test("history keeps more than 30 recent runs and expires history by age", () => {
   const file = fileIn();
   for (let n = 1; n <= 32; n++)
     new BuildRun(file, n, () => new Date(n * 1000)).finish();
-  const kept = readRuns(file);
-  assert.equal(kept.length, 30);
-  assert.equal(kept[0]?.card, 3);
+  assert.equal(readRuns(file).length, 32);
+  new BuildRun(file, 100, () => new Date("1970-02-01")).finish();
+  assert.deepEqual(
+    readRuns(file).map((run) => run.card),
+    [100],
+  );
   writeFileSync(file, "not json");
   assert.deepEqual(readRuns(file), []);
   assert.deepEqual(readRuns(join(tmpdir(), "nothing-here.json")), []);

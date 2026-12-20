@@ -214,7 +214,8 @@ test("a check that says done with a promise not proven stops the card, unless it
   assert.deepEqual(stopped && { ...stopped, text: "" }, {
     kind: "stop",
     text: "",
-    note: "blocked",
+    note: "failed",
+    reason: "proof",
   });
   assert.match(
     stopped?.kind === "stop" ? stopped.text : "",

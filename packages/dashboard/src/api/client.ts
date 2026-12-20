@@ -100,7 +100,11 @@ const CORE_HEADER = "x-kobble-core";
 export async function getWithCore(
   path: string,
 ): Promise<{ body: unknown; core: string | null }> {
-  const response = await fetch(inProject(path));
+  const history = path.split("?")[0] === "/api/kobble/factory/history";
+  const response = await fetch(
+    inProject(path),
+    history ? { headers: { [PAGE_HEADER]: "1" } } : undefined,
+  );
   return {
     body: await answerOf<unknown>(response),
     core: response.headers.get(CORE_HEADER),

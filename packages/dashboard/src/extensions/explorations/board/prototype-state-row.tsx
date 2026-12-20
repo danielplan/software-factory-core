@@ -3,8 +3,9 @@
 // prototype, at once: nothing starts again. A set of made-up data, only when
 // the maker named it for this feature, starts the exploration's data again
 // from it (every prototype open shows it within seconds), or starts a
-// prototype with its own demo again with its data made for it. No states, no
-// row.
+// prototype with its own demo again with its data made for it; the one
+// picked shows that it loads, and the one that was on stays marked until it
+// is there. The same row sits in the Bigger view. No states, no row.
 
 import { useTranslation } from "react-i18next";
 
@@ -14,10 +15,13 @@ import type { Entry } from "./state-row";
 export function StateRow({
   entries,
   shown,
+  loading = null,
   onPick,
 }: Readonly<{
   entries: readonly Entry[];
   shown: string;
+  // The entry picked while its data is made: it shows that it loads.
+  loading?: string | null;
   onPick: (entry: Entry) => void;
 }>) {
   const t = useTranslation().t;
@@ -29,6 +33,7 @@ export function StateRow({
           key={entry.key}
           on={shown === entry.key}
           title={entry.kind === "data" ? entry.about : undefined}
+          busy={loading === entry.key}
           onPick={() => {
             onPick(entry);
           }}

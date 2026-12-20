@@ -114,3 +114,11 @@ with the real "This computer" board, cards in In progress paused for each
 reason), so a paused card can be clicked through. A flow behind its AI answers
 or the code host is a [limited check](limited-feature-check.md)
 ([card 480](../../../runs/issue-480-paused-cards-real-reason.md)).
+
+### Restarting a product during the check
+
+The factory gives a checker a scoped restart control for products it started
+in the check copy. Use the command in the checker prompt with the declared
+product ID. The control restarts that product and waits for it to answer
+before the browser check continues. Other products and the demo project stay
+in place. A failed restart leaves the affected proof pending.
