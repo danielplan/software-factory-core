@@ -58,6 +58,14 @@ lines.on("line", (line) => {
     onActivity: () => undefined,
   });
   assert.equal(restricted.ok, true);
+  const builder = await new Codex(executable).run({
+    cwd: home,
+    prompt: "Say hello",
+    readOnly: false,
+    codexFullAccess: true,
+    onActivity: () => undefined,
+  });
+  assert.equal(builder.ok, true);
   const messages = readFileSync(requests, "utf8")
     .trim()
     .split("\n")
@@ -69,6 +77,16 @@ lines.on("line", (line) => {
     (message) => message.method === "thread/start",
   );
   const turns = messages.filter((message) => message.method === "turn/start");
+  const capabilities = messages
+    .filter((message) => message.method === "initialize")
+    .map((message) => message.params.capabilities);
+  assert.deepEqual(capabilities, [
+    undefined,
+    { experimentalApi: true },
+    undefined,
+  ]);
+  assert.equal(starts[2]?.params.sandbox, "danger-full-access");
+  assert.deepEqual(turns[2]?.params.sandboxPolicy, { type: "dangerFullAccess" });
   assert.equal(starts[0]?.params.sandbox, "read-only");
   assert.deepEqual(turns[0]?.params.sandboxPolicy, {
     type: "readOnly",
