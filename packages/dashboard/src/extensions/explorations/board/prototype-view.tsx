@@ -5,12 +5,14 @@
 // its middle.
 
 import { Play } from "lucide-react";
+import { type ReactNode, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { BiggerPanel } from "./prototype-bigger";
 import { Making } from "./prototype-making";
 import { LiveScreen } from "./prototype-screen";
 import { Starting } from "./prototype-starting";
@@ -27,6 +29,8 @@ function Screen({
   title,
   start,
   startOver,
+  onBigger,
+  dataMade,
   making = false,
   picture,
 }: Readonly<{
@@ -35,6 +39,8 @@ function Screen({
   title: string;
   start: (() => Promise<unknown>) | null;
   startOver: (() => Promise<unknown>) | null;
+  onBigger: () => void;
+  dataMade: string | null;
   making?: boolean;
   // Its newest picture, shown while it does not run.
   picture?: string | null;
@@ -47,6 +53,7 @@ function Screen({
         url={run.url}
         title={title}
         making={making}
+        onBigger={onBigger}
         startOver={startOver}
       />
     );
@@ -60,7 +67,7 @@ function Screen({
       style={frame.shown}
     >
       <Behind picture={picture} title={title} />
-      {run?.state === "starting" && <Starting run={run} />}
+      {run?.state === "starting" && <Starting run={run} dataMade={dataMade} />}
       {start && !starting && (
         <Button
           size="pill"
@@ -106,7 +113,9 @@ function Behind({
 }
 
 // What the frame shows: the live screen (with what the kobold does, while
-// it is made), the kobold at work before it runs, or Start.
+// it is made), the kobold at work before it runs, or Start. The Bigger view
+// is kept here, so it stays open while the prototype starts again for
+// another state: it shows the starting card until the page is back.
 export function Shown({
   run,
   shown,
@@ -114,6 +123,8 @@ export function Shown({
   at,
   start,
   startOver,
+  row,
+  dataMade,
   picture = null,
 }: Readonly<{
   run: VersionRun | undefined;
@@ -122,19 +133,96 @@ export function Shown({
   at: number;
   start: (() => Promise<unknown>) | null;
   startOver: (() => Promise<unknown>) | null;
+  // The State row, shown in the Bigger view too.
+  row: ReactNode;
+  // The name of the data being made for a state, while it starts again.
+  dataMade: string | null;
   picture?: string | null;
 }>) {
+  const bigger = useBigger(startOver);
   const live = run?.state === "running" && run.url !== null;
-  if (run?.making && !live) return <Making />;
   return (
-    <Screen
-      run={shown}
-      at={at}
+    <>
+      {run?.making && !live ? (
+        <Making />
+      ) : (
+        <Screen
+          run={shown}
+          at={at}
+          title={title}
+          start={start}
+          startOver={bigger.over}
+          onBigger={bigger.open}
+          dataMade={dataMade}
+          making={run?.making === true}
+          picture={picture}
+        />
+      )}
+      {bigger.big && (
+        <BiggerView
+          run={run}
+          url={live ? (shown?.url ?? null) : null}
+          title={title}
+          row={row}
+          dataMade={dataMade}
+          bigger={bigger}
+        />
+      )}
+    </>
+  );
+}
+
+// Whether the Bigger view is open. Starting over closes it: the card shows
+// its starting state.
+function useBigger(startOver: (() => Promise<unknown>) | null) {
+  const [big, setBig] = useState(false);
+  const open = useCallback(() => {
+    setBig(true);
+  }, []);
+  const close = useCallback(() => {
+    setBig(false);
+  }, []);
+  const over = startOver
+    ? () => {
+        setBig(false);
+        return startOver();
+      }
+    : null;
+  return { big, open, close, over };
+}
+
+// The Bigger view: the page while it runs, the starting card while it starts
+// again, and the State row either way.
+function BiggerView({
+  run,
+  url,
+  title,
+  row,
+  dataMade,
+  bigger,
+}: Readonly<{
+  run: VersionRun | undefined;
+  url: string | null;
+  title: string;
+  row: ReactNode;
+  dataMade: string | null;
+  bigger: ReturnType<typeof useBigger>;
+}>) {
+  const frame = useScreenFrame();
+  return (
+    <BiggerPanel
+      url={url}
       title={title}
-      start={start}
-      startOver={startOver}
+      kind={frame.phone ? "phone" : "desktop"}
+      row={row}
+      startOver={bigger.over}
+      onClose={bigger.close}
+      starting={
+        run?.state === "starting" ? (
+          <Starting run={run} dataMade={dataMade} />
+        ) : null
+      }
       making={run?.making === true}
-      picture={picture}
     />
   );
 }

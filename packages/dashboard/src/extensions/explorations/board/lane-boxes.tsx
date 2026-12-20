@@ -7,6 +7,7 @@
 
 import { Handle, Position } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
@@ -36,6 +37,10 @@ export type Tip = {
   toPhone: ((variant: string) => void) | null;
   // Going back to one of its changes.
   acts: VersionActs;
+  // The State row, for the Bigger view to show too (none without states).
+  row: ReactNode;
+  // The name of the data being made for a switch, while it starts again.
+  dataMade: string | null;
 };
 
 // The lines between the versions, the fork marked, and the hidden handle
@@ -103,6 +108,8 @@ export function LiveTip({
         at={(box.variant || made.key).charCodeAt(0) - 65}
         start={tip.start}
         startOver={tip.startOver}
+        row={tip.row}
+        dataMade={tip.dataMade}
         picture={box.picture}
       />
       <TipButtons box={box} tip={tip} title={title} />

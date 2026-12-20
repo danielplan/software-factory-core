@@ -23,6 +23,18 @@ changes it.
 - **One row, "State", on the prototype's frame**: one click on a moment opens
   its address in the running prototype, at once; nothing restarts and no data
   is made again (`state-row.ts`, `prototype-state-row.tsx`).
+- **The row says what is true.** The state marked is the one the prototype is
+  in. A data set picked shows that it loads (a spinner on its segment) while
+  the prototype starts again for it, and the state that was on stays marked
+  until it is there; the card says what is made ("Making the data for “A busy
+  week”") in place of the start command's lines. The state already on does
+  nothing when picked (Start over is there to start again; a moment picked
+  again only opens its address again). A data set the prototype's own copy of
+  the code does not know (an older branch) is not offered (`knows` on the run,
+  `dataOffered` in `state-row.ts`). After a restart of the factory the row shows
+  the state the prototype is in, which is kept
+  ([start over and the setup](prototype-start-over.md)). The row is in the
+  [Bigger view](prototype-bigger.md) too.
 - **Doodle builds the way in**, in the prototype only (reads `?state=`, skips
   a redirect, sets the look, fills in an answer); it never goes to the builder
   as product code. The builder takes the list as what to build and check
@@ -82,6 +94,7 @@ moment opens (`shown-url.test.ts`), the moments Doodle sets, the screens
 left out and the versions that keep them (`prototype-moments.test.ts`), what
 the check sees (`state-check.test.ts`), when a prototype is ready and Doodle
 is sent back (`prototype-states-ready.test.ts`, `doodle-sent-back.test.ts`),
-the guides (`exploration-states-guide.test.ts`). Not checked by a test: that a real
+the guides (`exploration-states-guide.test.ts`), and what is marked, loading
+and asked while a state is made (`state-row.test.ts`). Not checked by a test: that a real
 Doodle lists, builds and opens the right moments, tried with the live Doodle
 on the example project (see the card's run).

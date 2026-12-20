@@ -35,13 +35,20 @@ export type Moment = { name: string; opens: string; data?: string };
 
 // The data sets this prototype offers: the page's own start (the first),
 // and the ones named in `states`; nothing when none is named, whatever the
-// project's own demo or the world holds.
+// project's own demo or the world holds. A prototype with its own demo
+// offers only the ones its own copy of the code knows (`knows`): an older
+// branch's demo ignores the rest, so they would show the same data.
 export function dataOffered(
   situations: Situations,
   states: readonly string[],
+  knows?: readonly string[],
 ): Situations["names"] {
-  const named = situations.names.filter(({ key }) => states.includes(key));
-  const [first] = situations.names;
+  const known =
+    situations.kind === "own" && knows
+      ? situations.names.filter(({ key }) => knows.includes(key))
+      : situations.names;
+  const named = known.filter(({ key }) => states.includes(key));
+  const [first] = known;
   if (named.length === 0 || !first) return [];
   return [first, ...named.filter((one) => one !== first)];
 }
@@ -61,6 +68,7 @@ export function stateEntries(
     moments: readonly Moment[];
     states: readonly string[];
     usual: string;
+    knows?: readonly string[];
   },
 ): Entry[] {
   const { moments, states } = on;
@@ -87,7 +95,7 @@ export function stateEntries(
   // A data set a moment already opens with is that moment: one entry, not two
   // that show the same page.
   const carried = new Set(moments.flatMap(({ data }) => (data ? [data] : [])));
-  const data = dataOffered(situations, states)
+  const data = dataOffered(situations, states, on.knows)
     .filter(({ key }) => !carried.has(key))
     .map(({ key, name, about }): Entry => ({
       kind: "data",
@@ -146,11 +154,57 @@ export function dataBroughtBy(
   states: readonly string[],
   entry: Entry,
   current: string | null,
+  knows?: readonly string[],
 ): string | null {
   if (entry.kind !== "moment" || !entry.data || entry.data === current)
     return null;
   const { data } = entry;
-  return dataOffered(situations, states).some(({ key }) => key === data)
+  return dataOffered(situations, states, knows).some(({ key }) => key === data)
     ? data
     : null;
+}
+
+// The data set a pick needs the prototype to be in, if it is not in it yet:
+// a data set's own, or the one a moment opens with. A pick of the entry
+// already marked, or of a data set the prototype shows already, needs none:
+// nothing starts again.
+export function dataNeededBy(
+  situations: Situations,
+  states: readonly string[],
+  entry: Entry,
+  on: { shown: string; current: string | null; knows?: readonly string[] },
+): string | null {
+  if (entry.kind === "data")
+    return entry.key === on.shown || entry.situation === on.current
+      ? null
+      : entry.situation;
+  return dataBroughtBy(situations, states, entry, on.current, on.knows);
+}
+
+// What the picked entry is made of: the data set it is, or opens with.
+export function dataOf(entry: Entry | undefined): string | null {
+  if (entry?.kind === "data") return entry.situation;
+  return entry?.kind === "moment" ? (entry.data ?? null) : null;
+}
+
+// The entry marked as on. A pick that waits for its data is not on yet: the
+// one that was on stays marked while the picked one loads (`loading`).
+export function markedKey(
+  entries: readonly Entry[],
+  picks: { now: string; before: string },
+  current: string | null,
+  loading: boolean,
+): string {
+  return shownKey(entries, loading ? picks.before : picks.now, current);
+}
+
+// Whether the entry picked waits for its data: a switch was asked and not
+// answered yet, or the prototype starts again for that data set.
+export function isLoading(
+  entries: readonly Entry[],
+  picked: string,
+  on: { asking: boolean; switching: string | undefined },
+): boolean {
+  const data = dataOf(entries.find(({ key }) => key === picked));
+  return data !== null && (on.asking || on.switching === data);
 }

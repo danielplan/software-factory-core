@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { portsRunningIn } from "@software-factory/launcher";
 import { KobbleStore, readCompany, saveCompany } from "@software-factory/core";
 
 import { prototypeTool } from "../src/extensions/explorations/prototype-acts.ts";
@@ -117,6 +118,81 @@ test("a start after a restart adopts the server that runs from the version's cop
       readFileSync(join(folder, "starts.txt"), "utf8"),
       "start\n",
       "a second server was started",
+    );
+  } finally {
+    after.close();
+    before.close();
+  }
+});
+
+// The shape of a product with an API and a page: two servers from its copy,
+// the API on the lower port (its root is an error page), the page on the
+// other, which the start command names.
+const API_AND_PAGE = `echo start >> starts.txt && node -e "
+const h=require('http');
+const a=h.createServer(),b=h.createServer();
+let n=0;
+const up=()=>{
+  if(++n<2)return;
+  const [low,high]=[a,b].sort((x,y)=>x.address().port-y.address().port);
+  low.on('request',(q,r)=>{r.statusCode=404;r.end('Cannot GET /')});
+  high.on('request',(q,r)=>r.end('<html>page</html>'));
+  console.log('FACTORY_URL=http://127.0.0.1:'+high.address().port);
+};
+a.listen(0,'127.0.0.1',up);b.listen(0,'127.0.0.1',up);
+"`;
+
+test("after a restart the prototype is taken up at the address its start gave, never at the API on the lower port", async () => {
+  const on = project(API_AND_PAGE);
+  const before = modeOf(on);
+  const after = modeOf(on);
+  try {
+    await before.start("X-1", "A");
+    const first = await settled(before);
+    assert.equal(first.state, "running");
+    assert.ok(first.url);
+    const folder = after.copyOf("X-1", "A").folder;
+    const ports = portsRunningIn(folder);
+    assert.equal(ports.length, 2, "an API and a page run from the copy");
+    assert.notEqual(
+      Number(URL.parse(first.url)?.port),
+      ports[0],
+      "the page is not on the lowest port",
+    );
+
+    await after.start("X-1", "A");
+    const run = await settled(after);
+    assert.equal(run.state, "running");
+    assert.equal(run.url, first.url);
+    assert.equal(readFileSync(join(folder, "starts.txt"), "utf8"), "start\n");
+  } finally {
+    after.close();
+    before.close();
+  }
+});
+
+test("an address kept that no longer serves a page is not taken up: the prototype starts again", async () => {
+  const on = project(API_AND_PAGE);
+  const before = modeOf(on);
+  const after = modeOf(on);
+  try {
+    await before.start("X-1", "A");
+    const first = await settled(before);
+    const folder = after.copyOf("X-1", "A").folder;
+    // What was kept points at the API: it answers, with an error page.
+    const [api] = portsRunningIn(folder);
+    writeFileSync(
+      `${folder}.run.json`,
+      JSON.stringify({ url: `http://127.0.0.1:${String(api)}` }),
+    );
+    await after.start("X-1", "A");
+    const run = await settled(after);
+    assert.equal(run.state, "running");
+    assert.notEqual(run.url, `http://127.0.0.1:${String(api)}`);
+    assert.notEqual(run.url, first.url);
+    assert.equal(
+      readFileSync(join(folder, "starts.txt"), "utf8"),
+      "start\nstart\n",
     );
   } finally {
     after.close();

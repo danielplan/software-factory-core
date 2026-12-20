@@ -18,6 +18,13 @@ tab** and **Start over**. Starting over from the panel closes it, and the card
 shows its usual starting state. The box's bottom row keeps only **Pick this
 way** and **Show on your phone**.
 
+The panel has the same **State** row as the card, on top of the page
+([the states of a prototype](prototype-moments.md)): another state is one click
+away, and a pick keeps the panel open. While a pick makes the prototype start
+again (its data is made), the panel shows the starting card, with what is being
+made, where the page was, and the page comes back in it (`prototype-view.tsx`
+keeps the panel, so it outlives the live screen).
+
 The prototype shows as it looks on a real device, never zoomed in:
 
 - **Sizes.** A switch in the panel's header, one segment each with a device's
