@@ -178,3 +178,27 @@ choices in Bigger. The selected choice and its link changed and the panel
 stayed open. The freshly seeded prototype served the starter page for each
 choice, so this run could only confirm the panel and row behavior. The
 screenshot `issue-672-resume-gallery-starter.png` records that setup gap.
+
+### Restart control after the owner's go-ahead
+
+The owner kept the independent restart proof required and authorized a scoped
+restart of the isolated Kobble, either through Playwright or on the checker's
+cue through a factory-side harness. Playwright opened this run's assigned copy
+on port 20098. System offered controls for Orders service and Shop. Settings
+showed Kobble was up to date and offered no restart action. See
+`issue-672-checker-updates-no-restart.png`.
+
+The factory started the server on port 20099 but exposed no lifecycle handle
+or harness cue for that instance. The demo startup script recreates the demo
+project before starting Kobble, so it cannot replace the server while
+preserving this run's fixture. The checker needs the factory to expose a
+restart operation bound to this run's server and demo registry. It must leave
+the dashboard and both prototype listeners running, report when the replacement
+server is ready on the same address, and let the checker reopen the exploration
+in the attached browser. For the stale-address journey, the fixture also needs
+a scoped way to make only its saved page unavailable before a second restart.
+
+Pending independent proofs: the same higher-port page returns while the lower
+API port is live, an unavailable saved page yields a fresh working page, and the
+selected state still matches the visible data after restart. No restart occurred
+in this resumed check. The builder's pictures remain supporting evidence only.
