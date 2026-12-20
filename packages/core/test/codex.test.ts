@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -50,14 +56,21 @@ lines.on("line", (line) => {
 
   const edits = join(home, "edits");
   mkdirSync(edits);
+  const fixtureHome = join(edits, ".factory-home");
   const restricted = await new Codex(executable).run({
     cwd: home,
     prompt: "Say hello",
     readOnly: true,
     editFolder: edits,
+    env: { SOFTWARE_FACTORY_HOME: fixtureHome },
+    session: { id: "fixture-test-session", resume: false },
     onActivity: () => undefined,
   });
   assert.equal(restricted.ok, true);
+  for (const root of [home, fixtureHome]) {
+    const sessions = join(root, "general", "settings", "codex-sessions");
+    assert.equal(readdirSync(sessions).length, 1);
+  }
   const builder = await new Codex(executable).run({
     cwd: home,
     prompt: "Say hello",

@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Codex, WarmClaude, type Claude } from "@software-factory/core";
 import { checkerCases } from "../src/app/agent-evals/checker.ts";
+import { conversationCases } from "../src/app/agent-evals/conversations.ts";
 import { MAX_TRIALS, runAgentEvals } from "../src/evals/runner.ts";
 
 function claudeAdapter(): Claude {
@@ -27,7 +28,10 @@ async function main() {
   });
   const provider = values.provider;
   const agent = provider === "claude" ? claudeAdapter() : new Codex();
-  const cases = checkerCases(agent, values.model);
+  const cases = [
+    ...checkerCases(agent, values.model),
+    ...conversationCases(agent, values.model),
+  ];
   if (values.help) {
     console.log(
       "Usage: npm run eval:agents -- --provider claude|codex [--case ID] [--model MODEL] [--trials N]",
@@ -62,7 +66,12 @@ async function main() {
     console.error(`  Expected: ${result.expected}`);
     console.error(`  Observed: ${result.observed.join("; ")}`);
   }
-  console.log(JSON.stringify({ results }, null, 2));
+  const counts = { pass: 0, fail: 0, unavailable: 0 };
+  for (const { status } of results) counts[status] += 1;
+  console.error(
+    `${String(counts.pass)} passed, ${String(counts.fail)} failed, ${String(counts.unavailable)} unavailable`,
+  );
+  console.log(JSON.stringify({ counts, results }, null, 2));
 }
 
 await main().catch((error: unknown) => {

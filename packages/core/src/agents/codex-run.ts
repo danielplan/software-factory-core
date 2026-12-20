@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { generalRoot } from "../projects/home.ts";
+import { generalRoot, kobbleHome } from "../projects/home.ts";
 
 import type { ClaudeResult } from "./events.ts";
 import {
@@ -40,7 +40,7 @@ export async function runCodex(
     const threadId = await threadFor(server, options, threads);
     if (sessionKey) {
       threads.set(sessionKey, threadId);
-      storeThread(sessionKey, threadId);
+      storeThread(sessionKey, threadId, options.env);
     }
     const active: ActiveCodex = { server, threadId, turnId: null };
     if (sessionKey) activeTurns.set(sessionKey, active);
@@ -60,7 +60,7 @@ async function threadFor(
 ): Promise<string> {
   const session = options.session;
   const remembered = session?.resume
-    ? (threads.get(session.id) ?? storedThread(session.id))
+    ? (threads.get(session.id) ?? storedThread(session.id, options.env))
     : undefined;
   const profile = restrictedProfile(options);
   let sandbox = "workspace-write";
@@ -281,8 +281,11 @@ function promptFor(options: RunOptions): string {
     : options.prompt;
 }
 
-function storedThread(session: string): string | undefined {
-  const path = threadFile(session);
+function storedThread(
+  session: string,
+  env: RunOptions["env"],
+): string | undefined {
+  const path = threadFile(session, env);
   if (!existsSync(path)) return undefined;
   try {
     const saved = JSON.parse(readFileSync(path, "utf8")) as {
@@ -294,23 +297,25 @@ function storedThread(session: string): string | undefined {
   }
 }
 
-function storeThread(session: string, threadId: string): void {
-  const path = threadFile(session);
+function storeThread(
+  session: string,
+  threadId: string,
+  env: RunOptions["env"],
+): void {
+  const path = threadFile(session, env);
   mkdirSync(dirname(path), { recursive: true });
   const temp = `${path}.${process.pid}.tmp`;
   writeFileSync(temp, JSON.stringify({ threadId }), { mode: 0o600 });
   renameSync(temp, path);
 }
 
-function threadFile(session: string): string {
+function threadFile(session: string, env: RunOptions["env"]): string {
   const key = createHash("sha256").update(session).digest("hex");
-  return join(generalRoot(), "settings", "codex-sessions", `${key}.json`);
+  const root = generalRoot(kobbleHome({ ...process.env, ...env }));
+  return join(root, "settings", "codex-sessions", `${key}.json`);
 }
 
 function failure(error: unknown): ClaudeResult {
-  return {
-    ok: false,
-    text: "",
-    error: error instanceof Error ? error.message : String(error),
-  };
+  const message = error instanceof Error ? error.message : String(error);
+  return { ok: false, text: "", error: message };
 }

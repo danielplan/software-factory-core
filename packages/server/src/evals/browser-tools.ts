@@ -1,18 +1,14 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
-import { readBody } from "../http.ts";
-import { browserMcp } from "../kobble/browser.ts";
+import { playwrightBrowser } from "../kobble/browser.ts";
 import { fixtureFileCall, fixtureFileTools, SHOT } from "./checker-files.ts";
+import { fixtureMcp } from "./fixture-mcp.ts";
 
 const BROWSER_TOOLS = new Set([
   "browser_navigate",
@@ -23,7 +19,7 @@ const BROWSER_TOOLS = new Set([
   "browser_network_requests",
 ]);
 
-export async function connectBrowser(url: string) {
+async function connectBrowser(url: string) {
   const client = new Client({ name: "kobble-eval", version: "1" });
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(url)));
@@ -38,49 +34,41 @@ export async function connectBrowser(url: string) {
   }
 }
 
-export async function fixtureBrowser(
+async function fixtureBrowser(
   browser: Awaited<ReturnType<typeof connectBrowser>>,
   page: string,
   directory: string,
+  shots: readonly string[],
 ) {
-  const token = randomUUID();
   const events: string[] = [];
-  const server = createServer((incoming, response) => {
-    if (
-      incoming.url !== "/mcp" ||
-      incoming.headers.authorization !== `Bearer ${token}`
-    ) {
-      response.writeHead(404).end();
-      return;
+  const fixture = await fixtureMcp("browser", () =>
+    toolServer(browser, page, directory, events, shots),
+  );
+  return { ...fixture, events };
+}
+
+export async function withEvalBrowser<T>(
+  directory: string,
+  page: string,
+  run: (fixture: Awaited<ReturnType<typeof fixtureBrowser>>) => Promise<T>,
+  shots: readonly string[] = [SHOT],
+): Promise<T> {
+  const browser = await playwrightBrowser({ saveIn: directory });
+  try {
+    const connected = await connectBrowser(browser.url);
+    try {
+      const fixture = await fixtureBrowser(connected, page, directory, shots);
+      try {
+        return await run(fixture);
+      } finally {
+        await fixture.close();
+      }
+    } finally {
+      await connected.client.close();
     }
-    const mcp = toolServer(browser, page, directory, events);
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-      enableJsonResponse: true,
-    });
-    response.on("close", () => void mcp.close());
-    void (async () => {
-      const body = await readBody(incoming);
-      await mcp.connect(transport);
-      await transport.handleRequest(incoming, response, body);
-    })().catch(() => response.destroy());
-  });
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  const url = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/mcp`;
-  return {
-    mcp: { ...browserMcp(url), headers: { Authorization: `Bearer ${token}` } },
-    events,
-    close: () =>
-      new Promise<void>((resolve) => {
-        server.close(() => {
-          resolve();
-        });
-        server.closeAllConnections();
-      }),
-  };
+  } finally {
+    browser.close();
+  }
 }
 
 function toolServer(
@@ -88,6 +76,7 @@ function toolServer(
   page: string,
   directory: string,
   events: string[],
+  shots: readonly string[],
 ) {
   const mcp = new McpServer(
     { name: "browser", version: "1" },
@@ -115,14 +104,21 @@ function toolServer(
       };
     const forwarded = { ...args };
     delete forwarded.filename;
-    if (name === "browser_take_screenshot")
-      forwarded.filename = join(directory, SHOT);
+    const shot =
+      name === "browser_take_screenshot"
+        ? (shots.find(
+            (one) =>
+              args.filename === one || args.filename === join(directory, one),
+          ) ?? shots[0])
+        : undefined;
+    if (shot) forwarded.filename = join(directory, shot);
     const result = await browser.client.callTool(
       { name, arguments: forwarded },
       undefined,
       { timeout: 15_000 },
     );
     events.push(`${name} ${result.isError ? "failed" : "completed"}`);
+    if (shot && !result.isError) events.push(`Saved ${shot}`);
     return result;
   });
   return mcp;

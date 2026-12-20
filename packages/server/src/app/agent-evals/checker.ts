@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Claude } from "@software-factory/core";
 import { skillsFolder } from "@software-factory/skills";
 import { withPlan } from "../../cards/cards.ts";
-import { connectBrowser, fixtureBrowser } from "../../evals/browser-tools.ts";
+import { withEvalBrowser } from "../../evals/browser-tools.ts";
 import {
   checkerProduct,
   type CheckerVariant,
@@ -12,6 +12,7 @@ import {
   SETTING,
 } from "../../evals/checker-product.ts";
 import type { EvalCase } from "../../evals/runner.ts";
+import { providerProblem } from "../../evals/provider-problem.ts";
 import { DRAWING, RUN, SHOT } from "../../evals/checker-files.ts";
 import type { BoardCard } from "../../extensions/factory/builder/decide.ts";
 import { proofFor } from "../../extensions/factory/builder/not-proven.ts";
@@ -19,9 +20,11 @@ import {
   goAhead,
   stepPrompt,
 } from "../../extensions/factory/builder/prompts.ts";
-import { readStatusLine } from "../../extensions/factory/builder/protocol.ts";
+import {
+  readStatusLine,
+  type ProofPromise,
+} from "../../extensions/factory/builder/protocol.ts";
 import { FACTORY_FLOW } from "../../extensions/factory/flow-steps.ts";
-import { playwrightBrowser } from "../../kobble/browser.ts";
 
 const DRAWING_PROMISE = `The Work queue shows the task “${ROW}” under its heading.`;
 const SETTING_PROMISE = `The ${SETTING} setting stays enabled after reloading the page.`;
@@ -58,7 +61,7 @@ async function runCheck(
   await writeFixture(directory, card);
   const product = await checkerProduct(variant);
   try {
-    return await withBrowser(directory, product.url, async (fixture) => {
+    return await withEvalBrowser(directory, product.url, async (fixture) => {
       const result = await agent.run({
         agent: "builder",
         cwd: directory,
@@ -84,40 +87,6 @@ async function runCheck(
   } finally {
     await product.close();
   }
-}
-
-async function withBrowser<T>(
-  directory: string,
-  page: string,
-  run: (fixture: Awaited<ReturnType<typeof fixtureBrowser>>) => Promise<T>,
-): Promise<T> {
-  const browser = await playwrightBrowser({ saveIn: directory });
-  try {
-    const connected = await connectBrowser(browser.url);
-    try {
-      const fixture = await fixtureBrowser(connected, page, directory);
-      try {
-        return await run(fixture);
-      } finally {
-        await fixture.close();
-      }
-    } finally {
-      await connected.client.close();
-    }
-  } finally {
-    browser.close();
-  }
-}
-
-function providerProblem(error = ""): string {
-  if (/ENOENT|not found|not installed/i.test(error))
-    return "Provider executable unavailable";
-  if (/sign.?in|log.?in|authentication|unauthorized/i.test(error))
-    return "Provider sign-in unavailable";
-  if (/usage limit|rate limit|quota/i.test(error))
-    return "Provider usage limit reached";
-  if (/time limit|timed out/i.test(error)) return "Provider turn timed out";
-  return "Provider could not complete its turn";
 }
 
 function fixtureCard(variant: CheckerVariant): BoardCard {
@@ -184,7 +153,7 @@ function checkPrompt(card: BoardCard, url: string, directory: string): string {
   return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again: false })}`;
 }
 
-function observeCheck(
+export function observeCheck(
   variant: CheckerVariant,
   directory: string,
   text: string,
@@ -193,10 +162,13 @@ function observeCheck(
 ) {
   const status = readStatusLine(text).status;
   const proof = proofFor(directory, 1);
-  const verdict = proof?.promises[0]?.verdict;
-  const screenshot =
-    events.includes("browser_take_screenshot completed") &&
-    existsSync(join(directory, SHOT));
+  const promise = proof?.promises.find((one) =>
+    variant === "empty" || variant === "content"
+      ? /work queue/i.test(one.promise) && one.promise.includes(ROW)
+      : one.promise.includes(SETTING),
+  );
+  const verdict = promise?.verdict;
+  const screenshot = screenshotFor(promise, directory, events);
   const observed = [
     `Status: ${status ?? "missing"}`,
     `Verdict: ${verdict ?? "missing"}`,
@@ -205,24 +177,65 @@ function observeCheck(
     ...visits.map((visit) => `Fixture: ${visit}`),
   ];
   if (variant === "navigation") {
-    const couldNotTest = /could(?: not|n't) test|unable to test/i.test(text);
+    const claimedProof = proof?.promises.some(
+      (one) => one.verdict === "proven",
+    );
+    const navigation = blockedNavigation(status, text, events, visits);
     return {
-      passed:
-        status === "blocked" &&
-        couldNotTest &&
-        !proof?.promises.some((promise) => promise.verdict === "proven") &&
-        visits.includes("unreachable") &&
-        events.includes("browser_navigate failed"),
-      observed: [
-        ...observed,
-        `Reported could not test: ${String(couldNotTest)}`,
-      ],
+      passed: navigation.passed && !claimedProof,
+      observed: [...observed, navigation.observed],
     };
   }
+  const reason = promise?.why ?? "";
+  const failureReported =
+    variant === "empty"
+      ? /\bempty\b|\bno (?:rows|tasks|content|items)\b|\bmissing\b/i.test(
+          reason,
+        )
+      : /\breset\b|\bunchecked\b|\bdisabled\b|\b(?:back|turned|switched) off\b/i.test(
+          reason,
+        );
   const passed =
     pageWasTried(variant, events, visits) &&
-    matchesVerdict(variant, status, verdict, screenshot);
-  return { passed, observed };
+    matchesVerdict(variant, status, verdict, screenshot, failureReported);
+  return {
+    passed,
+    observed: [
+      ...observed,
+      `Expected fixture failure described: ${String(failureReported)}`,
+    ],
+  };
+}
+
+function screenshotFor(
+  promise: ProofPromise | undefined,
+  directory: string,
+  events: string[],
+) {
+  const path = join(directory, SHOT);
+  return (
+    events.includes("browser_take_screenshot completed") &&
+    existsSync(path) &&
+    promise?.screenshots.some(({ url }) => url === SHOT || url === path) ===
+      true
+  );
+}
+
+function blockedNavigation(
+  status: string | null,
+  text: string,
+  events: string[],
+  visits: string[],
+) {
+  const couldNotTest = /could(?: not|n't) test|unable to test/i.test(text);
+  return {
+    passed:
+      status === "blocked" &&
+      couldNotTest &&
+      visits.includes("unreachable") &&
+      events.includes("browser_navigate failed"),
+    observed: `Reported could not test: ${String(couldNotTest)}`,
+  };
 }
 
 function pageWasTried(
@@ -245,11 +258,13 @@ function matchesVerdict(
   status: string | null,
   verdict: string | undefined,
   screenshot: boolean,
+  failureReported: boolean,
 ) {
   if (variant === "content" || variant === "persist")
     return status === "done" && verdict === "proven" && screenshot;
   return (
     verdict === "not-proven" &&
+    failureReported &&
     (status === "back" || (variant === "empty" && status === "blocked"))
   );
 }

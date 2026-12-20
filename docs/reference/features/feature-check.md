@@ -29,23 +29,10 @@ clicked through to the end and every promise of the card was proven on screen
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".
 
-## Repeatable checker evals
+## Repeatable agent evals
 
-Run a saved case from the core checkout when changing the checker prompt,
-skill or tools. For example, compare the empty section with the populated
-control under the same promise:
-
-```sh
-npm run --silent eval:agents -- --provider codex --case checker-empty --case checker-content --trials 2
-```
-
-Use `--provider claude` for Claude Code, `--model` to select a model, and
-`--help` to list cases. Codex requires app-server support for named
-permissions profiles. Each trial starts a fresh local fixture. Redirect
-stdout to a JSON file and attach it to the card or PR with the command and
-outcome counts. The readable summary goes to stderr. Treat unavailable
-trials as missing evidence. These evals run separately from offline checks
-and the per-card feature check.
+The saved cases for the checker, the builder, explorations, hand-off and
+the try-out, and how to run them, are on [Repeatable agent evals](agent-evals.md).
 
 ## The builder's screenshots
 

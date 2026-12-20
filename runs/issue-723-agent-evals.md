@@ -76,3 +76,44 @@ folder. macOS again refused to launch the filesystem helper through
 and the scratch directory was removed. Stopped at the refusal. Live
 checker results, builder and exploration cases, the wording assertion
 review, full verification, and the pull request are pending.
+
+## Worker preflight and offline scenarios in build
+
+- The card CLI returned the approved plan. The same restricted Codex launch
+  used by the checker was exercised once in a new scratch fixture with a
+  harmless reply prompt and an `AGENTS.md`. Codex 0.179.0 returned
+  `error creating thread: failed to load AGENTS.md instructions for environment local`;
+  the filesystem helper exited 71 because macOS `sandbox-exec` denied
+  `execvp` of the Codex executable with `Operation not permitted`.
+  The factory worker needs permission to launch that nested filesystem
+  helper under the restricted profile. The preflight finished in 3.162 s and
+  removed its fixture. There were zero live eval trials on either provider.
+  No browser or screenshot was needed for this preflight.
+- The saved suite now has ten cases. The builder reads the synthetic
+  exploration agreement and drawing and ends with a structured question.
+  Doodle uses its production turn prompt and plan tool for the two-turn
+  correction. The plan refresh uses `cardUpdater`, the try-out uses Sieve's
+  production conversation and report parser, and the owner-chat case uses
+  the installed `use-factory` skill and a fake board. The report counts
+  pass, fail and unavailable results.
+- Offline checker assertions require evidence for the fixture's actual
+  promise. Positive verdicts cite a screenshot that the fixture browser
+  saved. Empty and reset verdicts name the failure. Navigation requires an
+  unreachable request and the blocked response.
+- Retained the hand-off named-parts wording in both `handoff-spec.md` and
+  `card-update.md`. The saved case covers the latter path with fake-provider
+  evidence. The spec-writer guide and live output remain unverified.
+- Retained the try-out wording assertions for browser reproduction, copy,
+  steps, cleanup, reporting, and where Sieve stops. The harness covers
+  browser events and the report, pending a live browser run. It does not
+  exercise the complete lifecycle or the owner's later card creation.
+- Retained the use-factory wording assertions for naming what is unclear,
+  choosing defaults, and trying a reported bug before writing a card. The
+  saved owner-chat case covers naming the open choice and seeking consent
+  with a fake adapter. The default and bug-to-card cases are outside that
+  fixture. The checker drawing and builder first-look wording also remain
+  pending live trial evidence.
+- The dedicated server dependency-boundary check reported six violations
+  in unchanged `environment/open.ts`, `environment/check.ts` and `api.ts`.
+  No violation involved an eval module. Full project verification and the
+  pull request are pending the factory.
