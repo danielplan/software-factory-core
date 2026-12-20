@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.16.0",
+      "date": "2026-12-20",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Codex builds with full access.",
+            "text": "Cards built with Codex now have full access to the computer and network, and don't stop for approval, including when using connected tools. Work starts in the card's own copy of the project but is no longer limited to it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Codex uses a separate browser.",
+            "text": "When Codex needs a browser, it is now told to use the isolated one the factory provides, which runs without opening a window on your screen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Codex activity is easier to read.",
+            "text": "What Codex is doing on a card now appears with readable labels."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Codex lavora con accesso completo.",
+            "text": "Le card realizzate con Codex ora hanno accesso completo al computer e alla rete e non si fermano per chiedere approvazione, nemmeno quando usano strumenti collegati. Il lavoro parte dalla copia del progetto riservata alla card, ma non è più limitato a quella."
+          },
+          {
+            "kind": "Changed",
+            "title": "Codex usa un browser separato.",
+            "text": "Quando Codex ha bisogno di un browser, ora riceve l'indicazione di usare quello isolato fornito dalla factory, che funziona senza aprire finestre sul tuo schermo."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'attività di Codex si legge meglio.",
+            "text": "Ciò che Codex sta facendo su una card ora compare con etichette comprensibili."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Codex arbeitet mit vollem Zugriff.",
+            "text": "Karten, die mit Codex gebaut werden, haben jetzt vollen Zugriff auf den Computer und das Netzwerk und halten nicht mehr für Freigaben an, auch nicht bei verbundenen Werkzeugen. Die Arbeit beginnt in der eigenen Projektkopie der Karte, ist aber nicht mehr darauf beschränkt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Codex nutzt einen eigenen Browser.",
+            "text": "Wenn Codex einen Browser braucht, soll es jetzt den abgeschotteten Browser der Factory verwenden, der ohne sichtbares Fenster auf deinem Bildschirm läuft."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Aktivität von Codex ist leichter lesbar.",
+            "text": "Was Codex gerade an einer Karte macht, wird jetzt mit verständlichen Bezeichnungen angezeigt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.15.42",
       "date": "2026-12-19",
       "notes": {
