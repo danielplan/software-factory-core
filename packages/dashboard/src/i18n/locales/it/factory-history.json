@@ -1,0 +1,42 @@
+{
+  "card": "Scheda",
+  "step": "Passaggio",
+  "since": "Da",
+  "until": "Prima di",
+  "reasonLabel": "Motivo",
+  "all": "Tutti i motivi",
+  "apply": "Applica",
+  "empty": "Nessuna esecuzione corrisponde ai filtri.",
+  "newer": "Più recenti",
+  "older": "Meno recenti",
+  "summary": "{{reason}} · {{runs}} esecuzioni · {{cards}} schede",
+  "recovered": "Ripristinato: {{steps}}",
+  "resumed": {
+    "owner-answer": "Riprovato dopo una risposta",
+    "retry-requested": "Riprovato su richiesta",
+    "automatic": "Riprovato automaticamente"
+  },
+  "response": {
+    "owner-answer": "Risposta ricevuta alle {{at}}",
+    "retry-requested": "Nuovo tentativo richiesto alle {{at}}"
+  },
+  "outcome": {
+    "now": "In corso",
+    "passed": "Superato",
+    "failed": "Fallito",
+    "stopped": "Interrotto"
+  },
+  "reason": {
+    "owner-decision": "Decisione del titolare",
+    "environment": "Strumento o ambiente",
+    "proof": "Prova mancante",
+    "check-failed": "Verifica fallita",
+    "transient": "Attesa temporanea",
+    "exhausted": "Tentativi esauriti",
+    "interrupted": "Esecuzione interrotta",
+    "owner-paused": "Messo in pausa dal titolare",
+    "failed": "Compilazione fallita",
+    "unknown": "Sconosciuto"
+  },
+  "title": "Cronologia"
+}

@@ -323,7 +323,8 @@ function leftToTheOwner(copy: string, card: number): boolean {
 function stopped(why: string): Outcome {
   return {
     kind: "stop",
-    text: `The feature check said it passed, but ${why.replace(/\.$/, "")}.\n\nThe card waits for you: say what to do, or try it by hand.`,
-    note: "blocked",
+    text: `The feature check said it passed, but ${why.replace(/\.$/, "")}.\n\nThe check remains open until the missing proof is gathered.`,
+    note: "failed",
+    reason: "proof",
   };
 }

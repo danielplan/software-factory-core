@@ -9,87 +9,102 @@
 // (kobble-demo-board.ts).
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
 
-// The demo project is Kobble's own environment (examples/acme made a project
-// next to the repository, so the example stays untouched).
-const made = spawnSync(
-  process.execPath,
-  [
-    "--experimental-strip-types",
-    "--disable-warning=ExperimentalWarning",
-    join(repo, "scripts", "make-environment.ts"),
-    folder,
-  ],
-  { cwd: repo, stdio: "inherit" },
-);
-if (made.status !== 0) process.exit(made.status ?? 1);
-
-// Kobble serves several projects, so the demo has three: Acme (the one it
-// opens), a second made-up project with a board of its own, and one that is
-// stopped, a folder with no factory yet. Its list lives in a home folder of
-// the demo's own: the owner's list of projects is never touched.
 const home = process.env.SOFTWARE_FACTORY_HOME ?? `${repo}-demo-home`;
 process.env.SOFTWARE_FACTORY_HOME = home;
-const portal = `${repo}-demo-server-portal`;
-const notes = `${repo}-demo-server-notes`;
-const portalMade = spawnSync(
-  process.execPath,
-  [
-    "--experimental-strip-types",
-    "--disable-warning=ExperimentalWarning",
-    join(repo, "scripts", "make-environment.ts"),
-    portal,
-  ],
-  { cwd: repo, stdio: "inherit" },
-);
-if (portalMade.status !== 0) process.exit(portalMade.status ?? 1);
-const company = join(portal, "factory", "factory.json");
-const renamed = {
-  ...JSON.parse(readFileSync(company, "utf8")),
-  name: "Portal",
-};
-writeFileSync(company, `${JSON.stringify(renamed, null, 2)}\n`);
-mkdirSync(notes, { recursive: true });
-mkdirSync(home, { recursive: true });
-writeFileSync(
-  join(home, "projects.json"),
-  `${JSON.stringify(
-    {
-      projects: [
-        { id: "acme", name: "Acme", folder, color: "indigo" },
-        { id: "portal", name: "Portal", folder: portal, color: "emerald" },
-        {
-          id: "notes",
-          name: "Notes",
-          folder: notes,
-          color: "amber",
-          stopped: true,
-        },
-      ],
-    },
-    null,
-    2,
-  )}\n`,
-);
 
-if (process.env.KOBBLE_STAND_IN_BOARD) {
-  const seeded = spawnSync(
+const fixture = process.env.FACTORY_CHECK_FIXTURE;
+const marker = join(home, ".check-fixture");
+const preserve =
+  fixture &&
+  existsSync(marker) &&
+  existsSync(join(home, "projects.json")) &&
+  readFileSync(marker, "utf8") === fixture;
+if (!preserve) {
+  seedDemo();
+  if (fixture) writeFileSync(marker, fixture);
+}
+
+function seedDemo() {
+  // The demo project is Kobble's own environment (examples/acme made a project
+  // next to the repository, so the example stays untouched).
+  const made = spawnSync(
     process.execPath,
     [
       "--experimental-strip-types",
       "--disable-warning=ExperimentalWarning",
-      join(repo, "scripts", "kobble-demo-board.ts"),
+      join(repo, "scripts", "make-environment.ts"),
       folder,
     ],
     { cwd: repo, stdio: "inherit" },
   );
-  if (seeded.status !== 0) process.exit(seeded.status ?? 1);
+  if (made.status !== 0) process.exit(made.status ?? 1);
+
+  // Kobble serves several projects, so the demo has three: Acme (the one it
+  // opens), a second made-up project with a board of its own, and one that is
+  // stopped, a folder with no factory yet. Its list lives in a home folder of
+  // the demo's own: the owner's list of projects is never touched.
+  const portal = `${repo}-demo-server-portal`;
+  const notes = `${repo}-demo-server-notes`;
+  const portalMade = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--disable-warning=ExperimentalWarning",
+      join(repo, "scripts", "make-environment.ts"),
+      portal,
+    ],
+    { cwd: repo, stdio: "inherit" },
+  );
+  if (portalMade.status !== 0) process.exit(portalMade.status ?? 1);
+  const company = join(portal, "factory", "factory.json");
+  const renamed = {
+    ...JSON.parse(readFileSync(company, "utf8")),
+    name: "Portal",
+  };
+  writeFileSync(company, `${JSON.stringify(renamed, null, 2)}\n`);
+  mkdirSync(notes, { recursive: true });
+  mkdirSync(home, { recursive: true });
+  writeFileSync(
+    join(home, "projects.json"),
+    `${JSON.stringify(
+      {
+        projects: [
+          { id: "acme", name: "Acme", folder, color: "indigo" },
+          { id: "portal", name: "Portal", folder: portal, color: "emerald" },
+          {
+            id: "notes",
+            name: "Notes",
+            folder: notes,
+            color: "amber",
+            stopped: true,
+          },
+        ],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  if (process.env.KOBBLE_STAND_IN_BOARD) {
+    const seeded = spawnSync(
+      process.execPath,
+      [
+        "--experimental-strip-types",
+        "--disable-warning=ExperimentalWarning",
+        join(repo, "scripts", "kobble-demo-board.ts"),
+        folder,
+      ],
+      { cwd: repo, stdio: "inherit" },
+    );
+    if (seeded.status !== 0) process.exit(seeded.status ?? 1);
+  }
 }
 
 const server = spawn(

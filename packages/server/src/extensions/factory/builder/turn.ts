@@ -77,7 +77,7 @@ export async function builderTurn(
   // Pushed elsewhere, the work never reaches the board: said before any
   // session is spent on it.
   const elsewhere = await options.host.originProblem(copy.path);
-  if (elsewhere) return { status: "blocked", text: elsewhere };
+  if (elsewhere) return { status: "setup", text: elsewhere };
   const main = await withMain(options);
   const { clashes } = main;
   // Every turn's prompt ends with what its shell allows (shell-note.ts).
@@ -159,7 +159,9 @@ function runIn(
       options.browser
         ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
         : undefined,
-    ].filter(Boolean).join("\n\n"),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     readOnly: false,
     session: { id, resume },
     once: true,

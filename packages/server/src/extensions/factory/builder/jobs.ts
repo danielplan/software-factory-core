@@ -13,11 +13,10 @@
 
 import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
-import { browserMcp } from "../../../kobble/browser.ts";
 import { copyName } from "./branches.ts";
-import { BuildLine, type Conversation } from "./build-line.ts";
+import { BuildLine } from "./build-line.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
-import { BuildRun, recordedOf } from "./build-runs.ts";
+import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
@@ -27,15 +26,9 @@ import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
-import { guidesFor, withGuides } from "../../../extension-guides.ts";
-import {
-  browserMissing,
-  turnBrowser,
-  withScreenshots,
-} from "./copy-products.ts";
-import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
+import { buildAgent } from "./build-agent.ts";
 import { markComment, type Note } from "./protocol.ts";
-import { type BuildCopy, builderTurn } from "./turn.ts";
+import type { BuildCopy } from "./turn.ts";
 import type { JobsOptions, ReadCopy } from "./jobs-options.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
@@ -49,8 +42,6 @@ type Place = {
   build: () => Promise<BuildCopy>;
   name: string;
 };
-
-const BUILD_TIME_MS = 3 * 60 * 60_000;
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -139,6 +130,17 @@ export class Jobs {
     return this.reverted.has(number);
   }
 
+  async handBack(number: number, isDecision: boolean): Promise<void> {
+    if (this.options.runs)
+      recordRunResponse(
+        this.options.runs,
+        number,
+        isDecision ? "owner-answer" : "retry-requested",
+        this.now(),
+      );
+    await this.options.cards.move(number, "todo");
+  }
+
   private now(): Date {
     return this.options.now?.() ?? new Date();
   }
@@ -166,7 +168,7 @@ export class Jobs {
     // GitHub did not answer: nothing but that is done now.
     const earlier = await earlierRun(this.options.runs, card, at);
     const record = this.options.runs
-      ? new BuildRun(this.options.runs, card.number, () => this.now())
+      ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
       : null;
     const line = new BuildLine({
       card,
@@ -176,10 +178,15 @@ export class Jobs {
       available: this.options.available,
       onActivity,
       agent: (prompt, conversation, clashes, needs) =>
-        this.agent(card, at, prompt, onActivity, {
+        buildAgent(this.options, this.holds, {
+          card,
+          at,
+          prompt,
+          onActivity,
           conversation,
           clashes,
           needsBrowser: needs?.browser ?? false,
+          ...(needs?.env ? { env: needs.env } : {}),
         }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
@@ -243,7 +250,7 @@ export class Jobs {
     } catch (caught) {
       const error = pauseOf(caught, this.now());
       const paused = error instanceof Paused || error instanceof Held;
-      record?.end(paused ? "stopped" : "failed", messageOf(caught));
+      endStoppedStep(record, error, caught);
       // Paused by the owner, its run stays open: Resume goes on from it
       // like after a restart.
       if (!(error instanceof Held)) record?.finish();
@@ -313,60 +320,19 @@ export class Jobs {
   }
 
   // The builder's turn on the card's branch (turn.ts).
-  private async agent(
-    card: BoardCard,
-    at: Place,
-    prompt: string,
-    onActivity: (line: string) => void,
-    line?: {
-      conversation: Conversation;
-      clashes: string[] | undefined;
-      needsBrowser?: boolean;
-    },
-  ) {
-    const copy = await at.build();
-    const opened = await turnBrowser(this.options, copy.path, onActivity);
-    // A turn that must look at a page does not run without one (#606).
-    const missing = browserMissing(opened, line?.needsBrowser ?? false);
-    if (missing) return missing;
-    const { available } = this.options;
-    const told = await withMissingSettings(prompt, copy.path, available);
-    // Paused meanwhile: the session ends now, and the turn commits what it
-    // left before the job stops.
-    const stop = () =>
-      line && this.options.claude.interrupt?.(line.conversation.id);
-    try {
-      return await this.holds.turn(card.number, stop, () =>
-        builderTurn({
-          claude: this.options.claude,
-          copy,
-          card,
-          prompt: withGuides(
-            withScreenshots(told, copy.path, card.number, opened),
-            guidesFor(copy.path, available, "builder"),
-          ),
-          onActivity,
-          model: this.options.model?.(),
-          timeLimitMs: this.options.timeLimitMs ?? BUILD_TIME_MS,
-          host: this.options.codeHost,
-          now: this.now(),
-          browser: opened.browser ? browserMcp(opened.browser.url) : null,
-          env: builderEnvOf(copy.path, available),
-          ...(line
-            ? {
-                conversation: line.conversation,
-                prepared: true,
-                clashes: line.clashes ?? [],
-              }
-            : {}),
-        }),
-      );
-    } finally {
-      opened.browser?.close();
-    }
-  }
-
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
+}
+
+function endStoppedStep(
+  record: BuildRun | null,
+  error: unknown,
+  caught: unknown,
+): void {
+  if (error instanceof Held)
+    record?.end("stopped", messageOf(caught), "owner-paused");
+  else if (error instanceof Paused)
+    record?.end("stopped", error.why, "transient");
+  else record?.end("failed", messageOf(caught), "failed");
 }

@@ -10,12 +10,13 @@ import { join, relative, resolve } from "node:path";
 import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { BoardCard } from "./decide.ts";
+import { withCheckControl } from "./check-control.ts";
 import { stepPrompt } from "./prompts.ts";
 import {
   copyParts,
   ScreensDidNotStart,
   type Started,
-  withCopyProducts,
+  withRestartableCopyProducts,
 } from "./copy-servers.ts";
 import {
   realAiSection,
@@ -112,11 +113,11 @@ Describe what you saw in words instead (the steps you tried and what happened), 
 export function browserMissing(
   turn: TurnBrowser,
   needed: boolean,
-): { status: "blocked"; text: string } | null {
+): { status: "setup"; text: string } | null {
   if (turn.browser || !needed) return null;
   return {
-    status: "blocked",
-    text: `The feature check could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was checked on screen, so the check did not run. Once the browser works, move the card back to To do.`,
+    status: "setup",
+    text: `The feature check could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was checked on screen, so the check is still pending.`,
   };
 }
 
@@ -275,7 +276,7 @@ export async function ownStepTurn<A>(
       prompt: string,
       conversation: { id: string; resume: boolean },
       clashes: undefined,
-      needs: { browser: boolean },
+      needs: { browser: boolean; env?: Record<string, string> },
     ) => Promise<A>;
   },
   step: Parameters<typeof stepPrompt>[1],
@@ -287,19 +288,31 @@ export async function ownStepTurn<A>(
     screenshotsActivity(builderScreenshots(copy, tools.card.number)),
   );
   try {
-    return await withCopyProducts(
+    return await withRestartableCopyProducts(
       copy,
       tools.available,
       tools.onActivity,
-      async (started) => ({
-        // A copy with a screen is a copy with a page to look at.
-        answer: await tools.agent(
-          await ownStepPrompt(tools, step, input, conversation, started),
-          { ...conversation },
-          undefined,
-          { browser: started.some((one) => one.screen) },
-        ),
-      }),
+      async (open) =>
+        await withCheckControl(open, async (control) => {
+          const prompt = await ownStepPrompt(
+            tools,
+            step,
+            input,
+            conversation,
+            open.started,
+          );
+          return {
+            answer: await tools.agent(
+              control ? beforeAnswer(prompt, control.guide) : prompt,
+              { ...conversation },
+              undefined,
+              {
+                browser: open.started.some((one) => one.screen),
+                ...(control ? { env: control.env } : {}),
+              },
+            ),
+          };
+        }),
     );
   } catch (error) {
     if (error instanceof ScreensDidNotStart) return { stopped: error.message };

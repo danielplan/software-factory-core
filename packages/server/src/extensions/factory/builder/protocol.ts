@@ -9,6 +9,7 @@ export const NOTES = [
   "question",
   "plan-agreed",
   "blocked",
+  "setup-failed",
   "failed",
   "started",
   "progress",
@@ -169,6 +170,7 @@ export type Ask = {
   question: string;
   answers: { key: string; answer: string; means: string }[];
   suggested: string | null;
+  needs?: "authority";
 };
 
 const ASK_START = "<!-- software-factory:ask";
@@ -217,10 +219,25 @@ export function readAsk(body: string): Ask | null {
         means: typeof one.means === "string" ? one.means : "",
       })),
       suggested: typeof read.suggested === "string" ? read.suggested : null,
+      ...(read.needs === "authority" ? { needs: read.needs } : {}),
     };
   } catch {
     return null;
   }
+}
+
+// An owner decision has distinct outcomes, or names an authority the
+// factory cannot exercise. Operational reports may carry an older ask block.
+export function ownerAsk(body: string): Ask | null {
+  const ask = readAsk(body);
+  if (!ask) return null;
+  if (ask.needs === "authority" && ask.where.trim()) return ask;
+  const outcomes = new Set(
+    ask.answers
+      .map((option) => option.means.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  return outcomes.size >= 2 ? ask : null;
 }
 
 export function isFactory(body: string): boolean {

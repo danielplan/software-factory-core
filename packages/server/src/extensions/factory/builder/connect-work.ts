@@ -215,6 +215,7 @@ async function branchPushed(project: string, branch: string): Promise<boolean> {
 // line.
 function readEachJob(root: string, available: Available) {
   return {
+    project: dirname(root),
     model: () => builderModel(root),
     computer: () => computerName(root),
     mergeOnGreen: () => mergesOnGreen(root),

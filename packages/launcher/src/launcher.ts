@@ -108,6 +108,26 @@ export class Launcher {
     for (const dependent of before) await this.start(dependent.id);
   }
 
+  // A test may need a dependency to restart while its consumers remain
+  // connected. Only a program this launcher started can be restarted here.
+  async restartOwnedPart(id: string): Promise<void> {
+    if (!this.ownsRunning(id))
+      throw new Error("The requested product is not owned by this check.");
+    await this.stopProgram(this.part(id));
+    await this.start(id);
+    if (!this.ownsRunning(id))
+      throw new Error(
+        this.get(id).problem?.text ?? "The replacement product did not answer.",
+      );
+  }
+
+  private ownsRunning(id: string): boolean {
+    const inner = this.get(id);
+    return (
+      Boolean(inner.program) && !inner.outside && inner.light === "running"
+    );
+  }
+
   // Stops everything, in reverse order: what needs a part stops before it.
   async stopAll(): Promise<void> {
     for (const part of [...this.parts].reverse()) await this.stopProgram(part);

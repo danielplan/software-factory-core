@@ -1,0 +1,42 @@
+{
+  "card": "Card",
+  "step": "Step",
+  "since": "From",
+  "until": "Before",
+  "reasonLabel": "Reason",
+  "all": "All reasons",
+  "apply": "Apply",
+  "empty": "No runs match these filters.",
+  "newer": "Newer",
+  "older": "Older",
+  "summary": "{{reason}} · {{runs}} runs · {{cards}} cards",
+  "recovered": "Recovered: {{steps}}",
+  "resumed": {
+    "owner-answer": "Retried after an owner answer",
+    "retry-requested": "Retried on request",
+    "automatic": "Retried automatically"
+  },
+  "response": {
+    "owner-answer": "Owner answered at {{at}}",
+    "retry-requested": "Retry requested at {{at}}"
+  },
+  "outcome": {
+    "now": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "stopped": "Stopped"
+  },
+  "reason": {
+    "owner-decision": "Owner decision",
+    "environment": "Tool or environment",
+    "proof": "Proof missing",
+    "check-failed": "Check failed",
+    "transient": "Temporary wait",
+    "exhausted": "Attempts exhausted",
+    "interrupted": "Interrupted",
+    "owner-paused": "Paused by owner",
+    "failed": "Build failed",
+    "unknown": "Unknown"
+  },
+  "title": "History"
+}

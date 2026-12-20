@@ -7,6 +7,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { Bot, Cog, Hand, Info, Workflow } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryState } from "@/api/client";
@@ -20,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { RunHistory } from "./run-history";
 import { FlowChart } from "./flow-chart";
 import { LineChoice } from "./flow-lines";
 import { marksOf, narrowed } from "./flow-layout";
@@ -57,7 +59,13 @@ function Legend() {
   );
 }
 
-type Mode = "line" | "failures" | "card";
+type Mode = "line" | "failures" | "card" | "history";
+
+function modeLabel(t: TFunction, mode: Mode, card: number | null): string {
+  return mode === "history"
+    ? t("factory.history.title")
+    : t(`factory.flow.modes.${mode}`, { n: card ?? 0 });
+}
 
 // The line alone, where the last runs failed, or one card's run.
 function Modes({
@@ -71,8 +79,8 @@ function Modes({
 }>) {
   const t = useTranslation().t;
   const modes: Mode[] = card
-    ? ["line", "card", "failures"]
-    : ["line", "failures"];
+    ? ["line", "card", "failures", "history"]
+    : ["line", "failures", "history"];
   return (
     <div className="flex flex-wrap gap-1">
       {modes.map((one) => (
@@ -90,11 +98,15 @@ function Modes({
               : "text-muted-foreground hover:bg-ground",
           )}
         >
-          {t(`factory.flow.modes.${one}`, { n: card ?? 0 })}
+          {modeLabel(t, one, card)}
         </button>
       ))}
     </div>
   );
+}
+
+function nameIn(state: FactoryState, id: string): string {
+  return state.addOns.find((one) => one.id === id)?.name ?? id;
 }
 
 function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
@@ -105,10 +117,9 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const card = Number(useSearchParams()[0].get("card")) || null;
   const [mode, setMode] = useState<Mode>(card ? "card" : "line");
   const runs = useRead("/api/kobble/factory/runs", runsViewSchema).data;
-  const marks = mode === "card" && card ? marksOf(runs?.last[card] ?? []) : {};
+  const marks = mode === "card" ? marksOf(runs?.last[card ?? 0] ?? []) : {};
   const view = narrowed(state.flow, line);
-  const nameOf = (id: string) =>
-    state.addOns.find((one) => one.id === id)?.name ?? id;
+  const nameOf = (id: string) => nameIn(state, id);
   const step = [...view.line, ...view.fixers].find((one) => one.id === chosen);
   return (
     <div className="grid gap-3">
@@ -125,38 +136,42 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
         }}
       />
       <Modes mode={mode} card={card} onMode={setMode} />
-      <div
-        ref={box}
-        className="relative overflow-hidden rounded-2xl border border-border-soft bg-card"
-        style={{ height: "min(70vh, 640px)" }}
-      >
-        <Legend />
-        <ReactFlowProvider>
-          <FlowChart
-            view={view}
-            names={nameOf}
-            shown={{
-              chosen,
-              marks,
-              failures: mode === "failures" ? (runs?.failures ?? {}) : null,
-            }}
-            onChoose={choose}
-            box={() => box.current}
-          />
-        </ReactFlowProvider>
-        {step && (
-          <FlowStepPanel
-            step={step}
-            view={view}
-            from={nameOf(step.by)}
-            mark={marks[step.id] ?? null}
-            card={card}
-            onClose={() => {
-              choose(null);
-            }}
-          />
-        )}
-      </div>
+      {mode === "history" ? (
+        <RunHistory card={card} />
+      ) : (
+        <div
+          ref={box}
+          className="relative overflow-hidden rounded-2xl border border-border-soft bg-card"
+          style={{ height: "min(70vh, 640px)" }}
+        >
+          <Legend />
+          <ReactFlowProvider>
+            <FlowChart
+              view={view}
+              names={nameOf}
+              shown={{
+                chosen,
+                marks,
+                failures: mode === "failures" ? (runs?.failures ?? {}) : null,
+              }}
+              onChoose={choose}
+              box={() => box.current}
+            />
+          </ReactFlowProvider>
+          {step && (
+            <FlowStepPanel
+              step={step}
+              view={view}
+              from={nameOf(step.by)}
+              mark={marks[step.id] ?? null}
+              card={card}
+              onClose={() => {
+                choose(null);
+              }}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

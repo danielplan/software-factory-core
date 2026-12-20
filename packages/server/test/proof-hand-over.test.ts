@@ -73,7 +73,7 @@ test("a feature check that says done while its proof list leaves a promise not p
   const card = kept.get(2);
   assert.notEqual(card?.stage, "review");
   const last = card?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "blocked");
+  assert.equal(readNote(last), "failed");
   assert.match(last, /not proven/);
   assert.match(last, /The greeting changes with the name/);
 });
@@ -170,7 +170,7 @@ test("a feature check that says done on a report like #571's, no Proof and the p
   const card = kept.get(2);
   assert.notEqual(card?.stage, "review");
   const last = card?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "blocked");
+  assert.equal(readNote(last), "failed");
   assert.match(last, /no Proof/);
   assert.equal(host.prs.made.length, 0);
 });
@@ -233,7 +233,7 @@ test("a Proof the factory cannot read goes back to the checker once, in its conv
 test("a Proof that is still unreadable after that stops the card, saying what is wrong", async () => {
   const run = await runChecking(NO_VERDICTS, NO_VERDICTS);
   assert.equal(run.asked.length, 1);
-  assert.equal(readNote(run.last), "blocked");
+  assert.equal(readNote(run.last), "failed");
   assert.match(run.last, /could not be read/);
   assert.match(run.last, /Verdict/);
 });
@@ -241,7 +241,7 @@ test("a Proof that is still unreadable after that stops the card, saying what is
 test("a Result with no Proof at all is not sent back: the card stops and says what is missing", async () => {
   const run = await runChecking("# A greeting\n\n## Result\n\nFine.\n", FIXED);
   assert.equal(run.asked.length, 0);
-  assert.equal(readNote(run.last), "blocked");
+  assert.equal(readNote(run.last), "failed");
   assert.match(run.last, /no Proof/);
 });
 

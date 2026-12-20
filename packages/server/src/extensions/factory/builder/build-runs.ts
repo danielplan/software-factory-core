@@ -1,15 +1,37 @@
 // What the builder did on each card's build line, step by step: the run
 // records behind a card's path ("How it builds" with the card) and the
 // failures over the last runs. Kept on this computer, next to the builder's
-// working copies (build-runs.json), the newest KEPT runs; a run is the walk
+// working copies (build-runs.json); a run is the walk
 // of one job (walk.ts).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 
+import { runDiagnostic } from "./run-diagnostic.ts";
 import type { Outcome } from "./walk.ts";
 
 export type StepOutcome = "now" | "passed" | "failed" | "stopped";
+
+export const RUN_REASONS = [
+  "owner-decision",
+  "environment",
+  "proof",
+  "check-failed",
+  "transient",
+  "exhausted",
+  "interrupted",
+  "owner-paused",
+  "failed",
+  "unknown",
+] as const;
+export type RunReason = (typeof RUN_REASONS)[number];
 
 export type StepRun = {
   step: string;
@@ -19,6 +41,7 @@ export type StepRun = {
   ended?: string;
   // What it found (a failure's report, why it stopped), short.
   note: string | null;
+  reason?: RunReason;
 };
 
 // What a run that stopped at opening the pull request (GitHub did not
@@ -28,14 +51,22 @@ export type PullRequestLeft = { head: string; description: string };
 
 export type CardRun = {
   card: number;
+  id?: string;
+  retryOf?: string;
+  worker?: string;
+  resumedBy?: "owner-answer" | "retry-requested" | "automatic";
+  responded?: { at: string; kind: "owner-answer" | "retry-requested" };
   started: string;
   ended: string | null;
   steps: StepRun[];
   pullRequestLeft?: PullRequestLeft;
 };
 
-const KEPT = 30;
-const NOTE = 400;
+export const RUN_HISTORY_DAYS = 30;
+const HISTORY_AGE = RUN_HISTORY_DAYS * 24 * 60 * 60_000;
+// Bound disk use on a busy installation. Recovery checkpoints are kept
+// separately from the visible history cutoff.
+const MAX_HISTORY = 5000;
 const FILE = "build-runs.json";
 
 export const runsFileIn = (copies: string) => join(copies, FILE);
@@ -52,8 +83,53 @@ export function readRuns(file: string): CardRun[] {
   }
 }
 
-const short = (text: string | null) =>
-  text === null ? null : text.trim().slice(0, NOTE) || null;
+export function runId(run: CardRun): string {
+  return run.id ?? [run.card, run.started].join("@");
+}
+
+export function recentRuns(runs: CardRun[], now: Date): CardRun[] {
+  const cutoff = now.getTime() - HISTORY_AGE;
+  return runs.filter((run) => Date.parse(run.started) >= cutoff);
+}
+
+function retained(runs: CardRun[], now: Date): CardRun[] {
+  const recent = new Set(recentRuns(runs, now).slice(-MAX_HISTORY));
+  const latest = new Map(runs.map((run) => [run.card, run]));
+  return runs.filter(
+    (run) =>
+      recent.has(run) || (latest.get(run.card) === run && needsCheckpoint(run)),
+  );
+}
+
+function needsCheckpoint(run: CardRun): boolean {
+  return (
+    run.ended === null ||
+    Boolean(run.pullRequestLeft) ||
+    run.steps.at(-1)?.outcome === "stopped"
+  );
+}
+
+function saveRuns(file: string, runs: CardRun[], now: Date): void {
+  mkdirSync(dirname(file), { recursive: true });
+  const pending = file + ".pending";
+  writeFileSync(pending, JSON.stringify({ runs: retained(runs, now) }) + "\n", {
+    mode: 0o600,
+  });
+  renameSync(pending, file);
+}
+
+export function recordRunResponse(
+  file: string,
+  card: number,
+  kind: NonNullable<CardRun["responded"]>["kind"],
+  now: Date,
+): void {
+  const runs = readRuns(file);
+  const last = runs.findLast((run) => run.card === card);
+  if (!last) return;
+  last.responded = { at: now.toISOString(), kind };
+  saveRuns(file, runs, now);
+}
 
 // One job's run, written as it goes.
 export class BuildRun {
@@ -61,14 +137,28 @@ export class BuildRun {
   private readonly run: CardRun;
   private readonly now: () => Date;
 
-  constructor(file: string, card: number, now: () => Date = () => new Date()) {
+  constructor(
+    file: string,
+    card: number,
+    now: () => Date = () => new Date(),
+    worker?: string,
+  ) {
     this.file = file;
     this.now = now;
+    const previous = readRuns(file).findLast((run) => run.card === card);
     this.run = {
       card,
+      id: randomUUID(),
       started: now().toISOString(),
       ended: null,
       steps: [],
+      ...(worker ? { worker } : {}),
+      ...(previous
+        ? {
+            retryOf: runId(previous),
+            resumedBy: previous.responded?.kind ?? "automatic",
+          }
+        : {}),
     };
     this.save();
   }
@@ -85,12 +175,17 @@ export class BuildRun {
   }
 
   // How the step that is on now ended.
-  end(outcome: Exclude<StepOutcome, "now">, note: string | null): void {
+  end(
+    outcome: Exclude<StepOutcome, "now">,
+    note: string | null,
+    reason?: RunReason,
+  ): void {
     const last = this.run.steps.at(-1);
     if (last?.outcome !== "now") return;
     last.outcome = outcome;
     last.ended = this.now().toISOString();
-    last.note = short(note);
+    last.note = runDiagnostic(note);
+    if (reason) last.reason = reason;
     this.save();
   }
 
@@ -109,13 +204,15 @@ export class BuildRun {
   }
 
   private save(): void {
-    const others = readRuns(this.file).filter(
-      (one) => one.card !== this.run.card || one.started !== this.run.started,
-    );
-    mkdirSync(dirname(this.file), { recursive: true });
-    writeFileSync(
+    const runs = readRuns(this.file);
+    const i = runs.findIndex((one) => one.id === this.run.id);
+    if (i < 0) runs.push(this.run);
+    else runs[i] = { ...runs[i], ...this.run };
+    const step = this.run.steps.at(-1);
+    saveRuns(
       this.file,
-      `${JSON.stringify({ runs: [...others, this.run].slice(-KEPT) }, null, 2)}\n`,
+      runs,
+      new Date(this.run.ended ?? step?.ended ?? step?.at ?? this.run.started),
     );
   }
 }
@@ -176,12 +273,28 @@ export function runsView(
 // How a step's outcome is kept in the card's run.
 export function recordedOf(
   outcome: Outcome,
-): ["passed" | "failed" | "stopped", string | null] {
+): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
   if (outcome.kind === "pass") return ["passed", null];
-  if (outcome.kind === "fail") return ["failed", outcome.report];
-  if (outcome.kind === "stop") return ["stopped", outcome.text];
+  if (outcome.kind === "fail")
+    return ["failed", outcome.report, "check-failed"];
+  if (outcome.kind === "stop") {
+    const reason = outcome.reason ?? stopReason(outcome.note);
+    const note =
+      reason === "owner-decision"
+        ? "Waiting for an owner decision."
+        : outcome.text;
+    return ["stopped", note, reason];
+  }
   return [
     "stopped",
     outcome.why ?? "Left to the person working on it by hand.",
   ];
+}
+
+function stopReason(note: string): RunReason {
+  if (note === "blocked") return "owner-decision";
+  if (note === "setup-failed") return "environment";
+  if (note === "out-of-sessions") return "exhausted";
+  if (note === "checks-failed") return "check-failed";
+  return "failed";
 }

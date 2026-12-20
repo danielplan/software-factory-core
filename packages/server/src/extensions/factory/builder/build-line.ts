@@ -65,7 +65,7 @@ export type LineTools = {
     prompt: string,
     conversation: Conversation,
     clashes?: string[],
-    needs?: { browser: boolean },
+    needs?: { browser: boolean; env?: Record<string, string> },
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
   // A long step goes on in its next session (the second, the third).
@@ -187,7 +187,7 @@ export class BuildLine {
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
     if ("stopped" in turn)
-      return { kind: "stop", text: turn.stopped, note: "failed" };
+      return { kind: "stop", text: turn.stopped, note: "setup-failed" };
     this.own.set(step.id, { ...conversation, resume: true });
     const outcome = outcomeOf(turn.answer);
     return step.id === "check-feature"
@@ -236,7 +236,8 @@ export class BuildLine {
     const copy = await this.tools.at.build();
     await copy.prepareSharedBranch(branchOf(this.tools.card.number));
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
-    if (elsewhere) return { kind: "stop", text: elsewhere, note: "blocked" };
+    if (elsewhere)
+      return { kind: "stop", text: elsewhere, note: "setup-failed" };
     const clashes = await copy.bringInMain();
     if (clashes.length === 0) return await this.ready(copy.path);
     this.tools.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
@@ -259,7 +260,7 @@ export class BuildLine {
     return {
       kind: "stop",
       text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
-      note: "failed",
+      note: "setup-failed",
     };
   }
 

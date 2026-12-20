@@ -26,7 +26,9 @@
     "close": "Close card",
     "alreadyDone": "Already done",
     "notNeeded": "Not needed",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "issues": "Factory issues",
+    "retry": "Retry"
   },
   "why": {
     "checksFailed": "The checks stayed red after three tries.",

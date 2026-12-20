@@ -248,7 +248,11 @@ async function answerApi(
     send(response, 404, { error: "There is nothing here." });
     return;
   }
-  if (incoming.method === "POST" && !mayPress(incoming, url, appReach)) {
+  const protectedRead = path === "/api/kobble/factory/history";
+  if (
+    (incoming.method === "POST" || protectedRead) &&
+    !mayPress(incoming, url, appReach)
+  ) {
     send(response, 403, { error: "Only the factory's page may." });
     return;
   }

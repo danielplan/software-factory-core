@@ -26,7 +26,9 @@
     "close": "Karte schließen",
     "alreadyDone": "Schon erledigt",
     "notNeeded": "Nicht nötig",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "issues": "Probleme der Factory",
+    "retry": "Erneut versuchen"
   },
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",

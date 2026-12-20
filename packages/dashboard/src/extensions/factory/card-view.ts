@@ -21,10 +21,11 @@ export const SESSIONS = 3;
 export type Where = "building" | "asking" | "review" | "done" | "other";
 
 // The notes that wait for an answer or a decision from the owner.
-const ASKS: readonly string[] = [
-  "question",
-  "blocked",
+const ASKS: readonly string[] = ["question", "blocked"];
+const RETRY_NOTES: readonly string[] = [
   "failed",
+  "setup-failed",
+  "checks-failed",
   "out-of-sessions",
 ];
 
@@ -95,6 +96,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   "plan-agreed": "planAgreed",
   blocked: "blocked",
   failed: "failed",
+  "setup-failed": "failed",
   started: "started",
   "moved-back": "movedBack",
   "review-ready": "reviewReady",
@@ -136,6 +138,7 @@ const BY_NOTE: Record<string, [StatusKey, Where] | undefined> = {
   question: ["asking", "asking"],
   blocked: ["blocked", "asking"],
   failed: ["failed", "other"],
+  "setup-failed": ["failed", "other"],
   "out-of-sessions": ["outOfSessions", "asking"],
   "checks-failed": ["checksFailed", "other"],
   "review-ready": ["reviewReady", "review"],
@@ -218,7 +221,8 @@ function choose(card: Card): [StatusKey, Where, { n: number; of: number }?] {
   if (card.building || place === "building")
     return buildingOf(said, card.building);
   // The owner answered the builder's last word: the card is back in To do.
-  if (asks) return ["backInTodo", "other"];
+  if (asks || (note !== null && RETRY_NOTES.includes(note)))
+    return ["backInTodo", "other"];
   return (
     told(note, place) ?? [card.planned ? "planned" : "notPlanned", "other"]
   );

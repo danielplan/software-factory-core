@@ -1,0 +1,76 @@
+import { browserMcp } from "../../../kobble/browser.ts";
+import { guidesFor, withGuides } from "../../../extension-guides.ts";
+import type { Conversation } from "./build-line.ts";
+import {
+  browserMissing,
+  turnBrowser,
+  withScreenshots,
+} from "./copy-products.ts";
+import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
+import { prepareCopyTools } from "./copy-tools.ts";
+import type { BoardCard } from "./decide.ts";
+import type { Holds } from "./holds.ts";
+import type { JobsOptions } from "./jobs-options.ts";
+import { type BuildCopy, builderTurn } from "./turn.ts";
+
+const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;
+
+export async function buildAgent(
+  options: JobsOptions,
+  holds: Holds,
+  turn: {
+    card: BoardCard;
+    at: { build: () => Promise<BuildCopy> };
+    prompt: string;
+    onActivity: (line: string) => void;
+    conversation: Conversation;
+    clashes: string[] | undefined;
+    needsBrowser: boolean;
+    env?: Record<string, string>;
+  },
+) {
+  const { card, at, prompt, onActivity } = turn;
+  const copy = await at.build();
+  const setup = options.project
+    ? await prepareCopyTools(options.project, copy.path, onActivity)
+    : { ok: true as const, guide: "" };
+  if (!setup.ok) return { status: "setup", text: setup.problem };
+  const opened = await turnBrowser(options, copy.path, onActivity);
+  // A turn that must look at a page does not run without one (#606).
+  const missing = browserMissing(opened, turn.needsBrowser);
+  if (missing) return missing;
+  const { available } = options;
+  const told = await withMissingSettings(
+    [prompt, setup.guide].filter(Boolean).join("\n\n"),
+    copy.path,
+    available,
+  );
+  // Paused meanwhile: the session ends now, and the turn commits what it
+  // left before the job stops.
+  const stop = () => options.claude.interrupt?.(turn.conversation.id);
+  try {
+    return await holds.turn(card.number, stop, () =>
+      builderTurn({
+        claude: options.claude,
+        copy,
+        card,
+        prompt: withGuides(
+          withScreenshots(told, copy.path, card.number, opened),
+          guidesFor(copy.path, available, "builder"),
+        ),
+        onActivity,
+        model: options.model?.(),
+        timeLimitMs: options.timeLimitMs ?? DEFAULT_TURN_LIMIT,
+        host: options.codeHost,
+        now: options.now?.() ?? new Date(),
+        browser: opened.browser ? browserMcp(opened.browser.url) : null,
+        env: { ...builderEnvOf(copy.path, available), ...turn.env },
+        conversation: turn.conversation,
+        prepared: true,
+        clashes: turn.clashes ?? [],
+      }),
+    );
+  } finally {
+    opened.browser?.close();
+  }
+}
