@@ -58,7 +58,7 @@ journeys above are final.
   start (under "No screenshots this turn"), there are no browser tools and
   no screenshots. Reading the code and running the product's tests do not
   prove what a person sees ([proof.md](proof.md)): every promise about the
-  screen is **Not proven**, and the check ends `STATUS: blocked`, saying
+  screen is **Not proven**, and the check ends `STATUS: setup`, saying
   that the browser did not start and what would make it testable. Never build
   a screenshot tool of your own: nothing it makes is worth the time it takes.
 
@@ -113,3 +113,7 @@ same result. For a problem, include reproduction steps and a screenshot.
 A journey for a screen in reach that the card does not name says so ("in
 reach, not in the card"), names the screenshots of main and of the copy side
 by side, and says what differs and whether the card meant it.
+
+When a journey needs a product restart, use the scoped restart command in
+your prompt. It waits for the replacement to answer while other products
+keep running. Verify the result in your browser.

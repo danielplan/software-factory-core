@@ -1,6 +1,78 @@
 {
   "releases": [
     {
+      "version": "0.16.1",
+      "date": "2026-12-20",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "A history of runs.",
+            "text": "Each project now keeps 30 days of run history. It shows why a run stopped, how often each reason came up, and how to recover."
+          },
+          {
+            "kind": "Changed",
+            "title": "Technical problems are kept apart from your decisions.",
+            "text": "The builder now prepares its tools in its own working copy. It reports technical problems separately, so they are not mixed up with questions that need your decision."
+          },
+          {
+            "kind": "Changed",
+            "title": "Browser checks restart only their own product.",
+            "text": "When an independent check needs to restart the product it is testing, it restarts only that product. The demo and other running processes are left alone, and the prototype's address and state are repaired afterwards."
+          },
+          {
+            "kind": "Changed",
+            "title": "The builder stops sooner when setup fails.",
+            "text": "If a tool keeps failing, the builder tries the supported fix at most twice. Then it stops and marks the card as a setup problem, until you write on it."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Uno storico delle esecuzioni.",
+            "text": "Ogni progetto conserva ora 30 giorni di storico delle esecuzioni. Mostra perché un'esecuzione si è fermata, quante volte è successo per ogni motivo e come riprendere."
+          },
+          {
+            "kind": "Changed",
+            "title": "I problemi tecnici sono separati dalle tue decisioni.",
+            "text": "Il costruttore ora prepara i suoi strumenti nella propria copia di lavoro. Segnala i problemi tecnici a parte, così non si confondono con le domande che aspettano una tua decisione."
+          },
+          {
+            "kind": "Changed",
+            "title": "I controlli nel browser riavviano solo il proprio prodotto.",
+            "text": "Quando un controllo indipendente deve riavviare il prodotto che sta verificando, riavvia solo quello. La demo e gli altri processi in esecuzione non vengono toccati, e dopo il riavvio l'indirizzo e lo stato del prototipo vengono ripristinati."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il costruttore si ferma prima se la configurazione non riesce.",
+            "text": "Se uno strumento continua a dare errore, il costruttore prova la soluzione prevista al massimo due volte. Poi si ferma e segna la scheda come problema di configurazione, finché non scrivi tu."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Ein Verlauf der Läufe.",
+            "text": "Jedes Projekt behält jetzt 30 Tage Laufverlauf. Er zeigt, warum ein Lauf angehalten hat, wie oft jeder Grund vorkam und wie es weitergeht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Technische Probleme sind von deinen Entscheidungen getrennt.",
+            "text": "Der Builder bereitet seine Werkzeuge jetzt in seiner eigenen Arbeitskopie vor. Technische Probleme meldet er getrennt, damit sie nicht mit Fragen vermischt werden, die deine Entscheidung brauchen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Browser-Prüfungen starten nur ihr eigenes Produkt neu.",
+            "text": "Wenn eine unabhängige Prüfung das Produkt, das sie testet, neu starten muss, startet sie nur dieses neu. Die Demo und andere laufende Prozesse bleiben unberührt, und danach werden Adresse und Zustand des Prototyps wiederhergestellt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Builder hält früher an, wenn die Einrichtung scheitert.",
+            "text": "Wenn ein Werkzeug immer wieder fehlschlägt, probiert der Builder die vorgesehene Lösung höchstens zweimal. Dann hält er an und markiert die Karte als Einrichtungsproblem, bis du darauf schreibst."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.0",
       "date": "2026-12-20",
       "notes": {
