@@ -81,6 +81,21 @@ test("checker evidence distinguishes each fixture from an unsupported verdict", 
     assert.ok(
       observeCheck("navigation", blocked, unreachable, ["unreachable"]).passed,
     );
+    const setupStop = "Could not reach the fixture page.\n\nSTATUS: setup";
+    assert.ok(
+      observeCheck("navigation", setupStop, unreachable, ["unreachable"])
+        .passed,
+    );
+    const couldNotRun =
+      "The check could not run: the page never loaded.\n\nSTATUS: setup";
+    assert.ok(
+      observeCheck("navigation", couldNotRun, unreachable, ["unreachable"])
+        .passed,
+    );
+    assert.ok(
+      !observeCheck("navigation", "STATUS: done", unreachable, ["unreachable"])
+        .passed,
+    );
 
     await proof(setting, "Not proven: the setting reset on reload.");
     assert.ok(

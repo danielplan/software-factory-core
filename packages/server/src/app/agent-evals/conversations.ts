@@ -286,9 +286,16 @@ function planEvidence(
     grouping: has(new RegExp(`group.*\\b${grouping}\\b`, "i")),
     csvExport: has(/\bCSV\b.*export|export.*\bCSV\b/i),
     textFilter: has(/text filter|filter.*text/i),
+    // A line may still name status to say it is not the grouping any more.
     oldGroupingRemoved:
       grouping === "status" ||
-      !lines.some((line) => /group.*\bstatus\b/i.test(line.text)),
+      !agreed.some(
+        (line) =>
+          /group.*\bstatus\b/i.test(line.text) &&
+          !/\b(?:not|instead of|rather than|replaces?|no longer)\b/i.test(
+            line.text,
+          ),
+      ),
   };
   return {
     passed: Object.values(evidence).every(Boolean),

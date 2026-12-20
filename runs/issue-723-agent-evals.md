@@ -117,3 +117,38 @@ review, full verification, and the pull request are pending.
   in unchanged `environment/open.ts`, `environment/check.ts` and `api.ts`.
   No violation involved an eval module. Full project verification and the
   pull request are pending the factory.
+
+## Live Claude trials and matcher fixes
+
+Run from this copy with `--provider claude` (provider default model). Codex
+live trials stayed unavailable in the factory worker: macOS `sandbox-exec`
+refused its filesystem helper (see above). A first pass of all ten cases gave
+6 pass, 4 fail, 0 unavailable. Repeating the four failures three times each
+separated the cases that were too strict from real behavior:
+
+- `checker-navigation` expected `blocked`. Since #765 a failing browser tool
+  is a `setup` stop, so the case accepts `blocked` or `setup`. It now rests
+  on the observable evidence (status, failed navigation, unreachable fixture,
+  no proven promise). What the checker says is shown, not required: 3 of 3
+  after the change, 0 of 3 before.
+- `exploration-correction` failed 3 of 3 because any plan line that still
+  named status counted as a leftover, even "not status". It now looks only at
+  agreed lines that do not say they replace it: 3 of 3 after.
+- `checker-reset` reports 2 of 3. The verdict and status were right each
+  time; once the Proof did not name the setting's promise. Left as it is.
+- `builder-unresolved` reports 1 of 3. In two trials the builder implemented
+  the queue ordering instead of asking whether urgent or oldest goes first.
+  This is a real behavior gap, not a case problem; kept as a failing case.
+
+Final counts for the cases that changed or repeated: navigation 3/3, reset
+2/3, builder 1/3, exploration 3/3. `checker-empty`, `checker-content`,
+`checker-persist`, `handoff-named-parts`, `try-out-reproduce-reset` and
+`use-factory-open-decision` passed their single trial. These are single or
+triple runs of one provider and model, so they show direction, not
+reliability.
+
+Full tests: 2,238 run, 2,237 pass, 2 skipped. The one failure,
+`no-company.test.ts`, reads every file under the copy and hit a 5.1 GB
+mounted disk image (`factory/scratch/small662.sparseimage`, ignored by git,
+the Docker Desktop installer volume). It passes in a clean checkout of this
+branch.

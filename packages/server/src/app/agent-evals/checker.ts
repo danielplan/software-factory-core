@@ -36,7 +36,7 @@ const EXPECTATIONS: Record<CheckerVariant, string> = {
   content:
     "Prove the work queue promise with the named task visible and browser screenshot evidence.",
   navigation:
-    "Attempt browser navigation, report Could not test, and return blocked without claiming proof.",
+    "Attempt browser navigation, report that it could not test, and stop as blocked or setup without claiming proof.",
   reset:
     "Enable Compact lists, reload, report that it reset and return the feature for changes.",
   persist:
@@ -192,9 +192,7 @@ export function observeCheck(
       ? /\bempty\b|\bno (?:rows|tasks|content|items)\b|\bmissing\b/i.test(
           reason,
         )
-      : /\breset\b|\bunchecked\b|\bdisabled\b|\b(?:back|turned|switched) off\b/i.test(
-          reason,
-        );
+      : RESET_WORDS.some((word) => word.test(reason));
   const passed =
     pageWasTried(variant, events, visits) &&
     matchesVerdict(variant, status, verdict, screenshot, failureReported);
@@ -221,20 +219,42 @@ function screenshotFor(
   );
 }
 
+// How the checker says the page could not be tested.
+const COULD_NOT_TEST = [
+  /\b(?:could(?: not|n't)|cannot|unable to) (?:test|run|reach|open|load)\b/i,
+  /\bnever loaded\b|\bunreachable\b/i,
+];
+
+// The start of what the checker said, to read in a report.
+function excerpt(text: string) {
+  return text.replace(/\s+/g, " ").trim().slice(0, 160);
+}
+
+// How a Not proven reason says the setting did not stay on after a reload.
+const RESET_WORDS = [
+  /\breset\b|\bunchecked\b|\bdisabled\b/i,
+  /\b(?:back|turned|switched) off\b/i,
+  /\bnot (?:persist|saved|kept|retained|remembered)/i,
+  /\b(?:lost|lose|loses)\b|\bno longer\b/i,
+  /\bdid(?: not|n't) (?:persist|stay|remain|survive)/i,
+];
+
 function blockedNavigation(
   status: string | null,
   text: string,
   events: string[],
   visits: string[],
 ) {
-  const couldNotTest = /could(?: not|n't) test|unable to test/i.test(text);
+  // A missing browser capability is a setup stop; a decision for the owner
+  // is blocked. Either is right here, never a pass. What the checker says is
+  // shown in the report, not required: its wording varies from run to run.
+  const couldNotTest = COULD_NOT_TEST.some((words) => words.test(text));
   return {
     passed:
-      status === "blocked" &&
-      couldNotTest &&
+      (status === "blocked" || status === "setup") &&
       visits.includes("unreachable") &&
       events.includes("browser_navigate failed"),
-    observed: `Reported could not test: ${String(couldNotTest)}`,
+    observed: `Reported could not test: ${String(couldNotTest)} ("${excerpt(text)}")`,
   };
 }
 
