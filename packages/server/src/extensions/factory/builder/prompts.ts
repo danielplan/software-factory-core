@@ -24,6 +24,8 @@ export function goAhead(card: number): string {
 
 Card #${String(card)} is approved work: the owner moved it to To do, the go-ahead to build it, and its plan (on the card and in the run file) is what they asked for. That includes changes the card asks for to tests, checks, git hooks or when the checks run: make them as planned. Nothing is pushed until the factory's own checks pass, and the owner reviews every change in the pull request.
 Use the tools and authority already supplied. For setup failures, try supported recovery and work on any independent parts.
+Try only twice per failure: the supported fix, then one other supported tool.
+If the same failure comes back, or the access you have cannot provide the capability, stop at once with STATUS: setup instead of trying more.
 Respect tool access rules and keep proof pending when it cannot be gathered.
 If a capability is still missing, say what failed, what you tried, and what remains, then use STATUS: setup.
 Use STATUS: blocked for decisions that change the agreed outcome or authority only the owner can grant.
