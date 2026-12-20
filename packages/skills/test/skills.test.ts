@@ -92,6 +92,18 @@ test("the builder's guide says to start no command with a folder change", () => 
   assert.match(session, /The same goes for the feature check/);
 });
 
+// A tool that keeps failing ends the card with a setup stop, not endless tries.
+
+test("the builder tries a failing tool twice, then stops with setup", () => {
+  const stopping = readFileSync(
+    join(skillsFolder, "factory", "stopping.md"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+  assert.match(stopping, /at most twice per failure/);
+  assert.match(stopping, /stop at once with `STATUS: setup`/);
+  assert.match(stopping, /Do not keep trying, wait/);
+});
+
 // Card #641: what was agreed in an exploration reaches the builder, gaps are
 // asked on the card, and the check compares with the drawings too.
 
