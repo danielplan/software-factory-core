@@ -164,3 +164,17 @@ content, so it only supports an overview comparison.
 
 All 32 focused tests passed. Root typecheck reproduced the previously
 recorded TS18048 error in `packages/server/test/expert.test.ts:237`.
+
+### Checker resumed on 20 December
+
+The live card's latest owner comment was “continue”. The attached browser
+opened the isolated dashboard. System offered controls for the demo's Orders
+service and Shop. The checker still had no factory control for restarting
+Kobble while preserving its prototype processes, so the three restart
+promises above remain unproven independently.
+
+I opened Board gallery from Explorations and switched all four basket
+choices in Bigger. The selected choice and its link changed and the panel
+stayed open. The freshly seeded prototype served the starter page for each
+choice, so this run could only confirm the panel and row behavior. The
+screenshot `issue-672-resume-gallery-starter.png` records that setup gap.
