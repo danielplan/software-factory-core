@@ -144,6 +144,7 @@ function mcpConfig(server: Mcp): string {
     `url = ${toml(server.url)}`,
     `http_headers = { ${headers} }`,
     "enabled = true",
+    'default_tools_approval_mode = "approve"',
   ];
   return `mcp_servers.${toml(server.name)} = { ${fields.join(", ")} }`;
 }

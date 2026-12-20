@@ -58,6 +58,9 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id))
     : undefined;
+  let sandbox = "workspace-write";
+  if (options.readOnly) sandbox = "read-only";
+  if (options.codexFullAccess) sandbox = "danger-full-access";
   const response = remembered
     ? await server.request("thread/resume", {
         threadId: remembered,
@@ -67,7 +70,7 @@ async function threadFor(
         cwd: options.cwd,
         ...(options.model ? { model: options.model } : {}),
         approvalPolicy: "never",
-        sandbox: options.readOnly ? "read-only" : "workspace-write",
+        sandbox,
       });
   const thread = response.result?.thread as { id?: string } | undefined;
   if (!thread?.id) throw new Error("Codex did not return a thread id.");
@@ -159,8 +162,18 @@ function streamText(
 
 function streamActivity(item: unknown, options: RunOptions): void {
   if (!item || typeof item !== "object") return;
-  const activity = item as { type?: string; command?: string };
-  options.onActivity(activity.command ?? activity.type ?? "Working");
+  const activity = item as { type?: string };
+  const labels: Record<string, string> = {
+    agentMessage: "Writing an update",
+    reasoning: "Thinking through the next step",
+    commandExecution: "Running a command",
+    fileChange: "Updating files",
+    mcpToolCall: "Using a connected tool",
+    webSearch: "Searching the web",
+    imageView: "Reviewing an image",
+    plan: "Planning next steps",
+  };
+  options.onActivity(labels[activity.type ?? ""] ?? "Working");
 }
 
 function turnResult(
@@ -207,6 +220,7 @@ function timeLimit(
 }
 
 function sandboxFor(options: RunOptions): Record<string, unknown> {
+  if (options.codexFullAccess) return { type: "dangerFullAccess" };
   if (options.readOnly && options.editFolder)
     return {
       type: "workspaceWrite",

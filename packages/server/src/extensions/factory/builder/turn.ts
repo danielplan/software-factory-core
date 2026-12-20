@@ -154,7 +154,12 @@ function runIn(
   return options.claude.run({
     agent: "builder",
     cwd: options.copy.path,
-    prompt: resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
+    prompt: [
+      resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
+      options.browser
+        ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
+        : undefined,
+    ].filter(Boolean).join("\n\n"),
     readOnly: false,
     session: { id, resume },
     once: true,
@@ -165,6 +170,7 @@ function runIn(
     },
     ...(options.model ? { model: options.model } : {}),
     ...(options.browser ? { mcp: options.browser } : {}),
+    codexFullAccess: true,
     ...(options.env ? { env: options.env } : {}),
   });
 }
