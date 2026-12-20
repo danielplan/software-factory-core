@@ -64,3 +64,15 @@ not permitted` for the Codex filesystem helper that loads `AGENTS.md`.
 The thread did not start. Fixture permission enforcement and checker
 observations remain unverified. Stopped at that refusal. No separate browser
 was started in this session and no branch was pushed.
+
+## Restricted turn retry in build-2
+
+After the owner asked to continue, the card CLI returned the agreed plan
+and the branch already included the latest main merged by the factory.
+A synthetic smoke turn through the production Codex adapter used the
+restricted checker options in a fresh directory under this copy's scratch
+folder. macOS again refused to launch the filesystem helper through
+`sandbox-exec` with `Operation not permitted`. The checker did not start,
+and the scratch directory was removed. Stopped at the refusal. Live
+checker results, builder and exploration cases, the wording assertion
+review, full verification, and the pull request are pending.
