@@ -10,7 +10,7 @@
     "react-web-app",
     "other-code"
   ],
-  "core": "0.16.0",
+  "core": "0.16.1",
   "products": [
     "packages/dashboard",
     "packages/server"
