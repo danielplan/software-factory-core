@@ -95,6 +95,8 @@ export type RunOptions = {
   // Settings for Claude Code and every command it runs, besides the
   // server's own (which working copy it is in, for example).
   env?: Record<string, string>;
+  // Codex only: run without its workspace or network sandbox, from cwd.
+  codexFullAccess?: boolean;
 };
 
 // Claude Code's options for a run; `input` makes it take turns over standard

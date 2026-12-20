@@ -59,6 +59,9 @@ async function threadFor(
     ? (threads.get(session.id) ?? storedThread(session.id))
     : undefined;
   const profile = restrictedProfile(options);
+  let sandbox = "workspace-write";
+  if (options.readOnly) sandbox = "read-only";
+  if (options.codexFullAccess) sandbox = "danger-full-access";
   const response = remembered
     ? await server.request("thread/resume", {
         threadId: remembered,
@@ -69,9 +72,7 @@ async function threadFor(
         cwd: options.cwd,
         ...(options.model ? { model: options.model } : {}),
         approvalPolicy: "never",
-        ...(profile ?? {
-          sandbox: options.readOnly ? "read-only" : "workspace-write",
-        }),
+        ...(profile ?? { sandbox }),
       });
   const thread = response.result?.thread as { id?: string } | undefined;
   if (!thread?.id) throw new Error("Codex did not return a thread id.");
@@ -165,8 +166,18 @@ function streamText(
 
 function streamActivity(item: unknown, options: RunOptions): void {
   if (!item || typeof item !== "object") return;
-  const activity = item as { type?: string; command?: string };
-  options.onActivity(activity.command ?? activity.type ?? "Working");
+  const activity = item as { type?: string };
+  const labels: Record<string, string> = {
+    agentMessage: "Writing an update",
+    reasoning: "Thinking through the next step",
+    commandExecution: "Running a command",
+    fileChange: "Updating files",
+    mcpToolCall: "Using a connected tool",
+    webSearch: "Searching the web",
+    imageView: "Reviewing an image",
+    plan: "Planning next steps",
+  };
+  options.onActivity(labels[activity.type ?? ""] ?? "Working");
 }
 
 function turnResult(
@@ -215,7 +226,8 @@ function timeLimit(
 const RESTRICTED_PROFILE = "factory-restricted";
 
 function restrictedProfile(options: RunOptions) {
-  if (!options.readOnly || !options.editFolder) return undefined;
+  if (options.codexFullAccess || !options.readOnly || !options.editFolder)
+    return undefined;
   return {
     permissions: RESTRICTED_PROFILE,
     config: {
@@ -234,6 +246,7 @@ function restrictedProfile(options: RunOptions) {
 }
 
 function sandboxFor(options: RunOptions): Record<string, unknown> {
+  if (options.codexFullAccess) return { type: "dangerFullAccess" };
   if (options.readOnly)
     return { type: "readOnly", access: { type: "fullAccess" } };
   return {
