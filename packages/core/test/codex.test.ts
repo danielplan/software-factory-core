@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -10,6 +16,7 @@ test("Codex streams a reply through the local app-server and keeps its thread", 
   const home = mkdtempSync(join(tmpdir(), "codex-home-"));
   process.env.SOFTWARE_FACTORY_HOME = home;
   const executable = join(home, "codex-fake");
+  const requests = join(home, "requests.jsonl");
   writeFileSync(
     executable,
     `#!/usr/bin/env node
@@ -17,6 +24,7 @@ const readline = require("node:readline");
 const lines = readline.createInterface({ input: process.stdin });
 lines.on("line", (line) => {
   const message = JSON.parse(line);
+  require("node:fs").appendFileSync(${JSON.stringify(requests)}, line + "\\n");
   if (message.method === "initialize") {
     process.stdout.write(JSON.stringify({ id: message.id, result: {} }) + "\\n");
   } else if (message.method === "thread/start") {
@@ -45,4 +53,70 @@ lines.on("line", (line) => {
     session: "thread-one",
   });
   assert.deepEqual(chunks, ["Codex answer"]);
+
+  const edits = join(home, "edits");
+  mkdirSync(edits);
+  const fixtureHome = join(edits, ".factory-home");
+  const restricted = await new Codex(executable).run({
+    cwd: home,
+    prompt: "Say hello",
+    readOnly: true,
+    editFolder: edits,
+    env: { SOFTWARE_FACTORY_HOME: fixtureHome },
+    session: { id: "fixture-test-session", resume: false },
+    onActivity: () => undefined,
+  });
+  assert.equal(restricted.ok, true);
+  for (const root of [home, fixtureHome]) {
+    const sessions = join(root, "general", "settings", "codex-sessions");
+    assert.equal(readdirSync(sessions).length, 1);
+  }
+  const builder = await new Codex(executable).run({
+    cwd: home,
+    prompt: "Say hello",
+    readOnly: false,
+    codexFullAccess: true,
+    onActivity: () => undefined,
+  });
+  assert.equal(builder.ok, true);
+  const messages = readFileSync(requests, "utf8")
+    .trim()
+    .split("\n")
+    .map(
+      (line) =>
+        JSON.parse(line) as { method: string; params: Record<string, unknown> },
+    );
+  const starts = messages.filter(
+    (message) => message.method === "thread/start",
+  );
+  const turns = messages.filter((message) => message.method === "turn/start");
+  const capabilities = messages
+    .filter((message) => message.method === "initialize")
+    .map((message) => message.params.capabilities);
+  assert.deepEqual(capabilities, [
+    undefined,
+    { experimentalApi: true },
+    undefined,
+  ]);
+  assert.equal(starts[2]?.params.sandbox, "danger-full-access");
+  assert.deepEqual(turns[2]?.params.sandboxPolicy, {
+    type: "dangerFullAccess",
+  });
+  assert.equal(starts[0]?.params.sandbox, "read-only");
+  assert.deepEqual(turns[0]?.params.sandboxPolicy, {
+    type: "readOnly",
+    access: { type: "fullAccess" },
+  });
+  assert.equal(starts[1]?.params.sandbox, undefined);
+  assert.equal(turns[1]?.params.sandboxPolicy, undefined);
+  assert.equal(starts[1]?.params.permissions, "factory-restricted");
+  assert.equal(turns[1]?.params.permissions, "factory-restricted");
+  assert.deepEqual(starts[1].params.config, {
+    permissions: {
+      "factory-restricted": {
+        filesystem: { ":minimal": "read", [home]: "read", [edits]: "write" },
+        network: { enabled: false },
+      },
+    },
+  });
 });

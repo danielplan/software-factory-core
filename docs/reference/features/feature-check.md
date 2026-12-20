@@ -29,6 +29,11 @@ clicked through to the end and every promise of the card was proven on screen
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".
 
+## Repeatable agent evals
+
+The saved cases for the checker, the builder, explorations, hand-off and
+the try-out, and how to run them, are on [Repeatable agent evals](agent-evals.md).
+
 ## The builder's screenshots
 
 The check's instructions list the screenshots the builder saved in the run's
