@@ -28,9 +28,8 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 
 ## Asking the owner
 
-Whenever you end with `STATUS: question` or `STATUS: blocked`, put the
-question in the shape [asking.md](asking.md) shows too, so the Factory page
-can show it with buttons.
+Use [asking.md](asking.md) for owner questions. For operational issues, see
+[stopping.md](stopping.md).
 
 ## No planning here
 
@@ -105,8 +104,8 @@ own working copy; it has its own settings files, made from the examples.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.
-- When you are stuck or need a decision that is the owner's: say what is done
-  so far and ask one clear question. `STATUS: blocked`.
+- When you need a decision or authority only the owner can provide, say
+  what is done so far and ask one clear question. `STATUS: blocked`.
 
 ## Bringing main in
 
