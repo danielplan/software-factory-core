@@ -1,5 +1,11 @@
 # The Expert asks before the drawing, and Why? explains
 
+> **Switched off (21 Dec 2026).**
+> The Expert teaches and gives its opinion on the interface and the technology.
+> It does not ask about the team's business.
+> `ASKS_ABOUT_BUSINESS` in `expert-asks.ts` is `false`, so no question comes before the first drawing or hand-off.
+> The step, its guide and its tests stay for when it is wanted again.
+
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
 **Type:** Reference · Answers: when does the Expert ask the team a question, how does the team answer it, and what does Why? give?

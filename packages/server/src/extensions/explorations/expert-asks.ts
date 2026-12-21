@@ -40,6 +40,9 @@ import { productPicture } from "./product-picture.ts";
 type Question = NonNullable<CoachMessage["question"]>;
 type AskWhen = Question["when"];
 
+// Off: see due().
+export const ASKS_ABOUT_BUSINESS = false;
+
 const TIME_LIMIT_MS = 4 * 60_000;
 // The chat it reads: the whole of what was said lately, so it sees what
 // the team answered already.
@@ -206,6 +209,10 @@ export class ExpertAsks {
   }
 
   private due(id: string, when: AskWhen): boolean {
+    // The Expert teaches and gives its opinion on the interface and the
+    // technology; it does not ask about the team's business (the maintainer,
+    // 21 Dec 2026). Questions already open still wait for their answer.
+    if (!ASKS_ABOUT_BUSINESS) return false;
     const store = this.on.store();
     const exploration = store.get("explorations", id);
     if (exploration?.status !== "exploring" || !exploration.idea.trim())

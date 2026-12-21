@@ -66,7 +66,7 @@ test("its guide asks, and carries the wording rules of saying a point", () => {
   assert.doesNotMatch(guide, /## Your answer/);
 });
 
-test("before the first drawing it asks one question; Doodle waits, and draws with the answer", async () => {
+test("before the first drawing it asks one question; Doodle waits, and draws with the answer", { skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)" }, async () => {
   const factory = await explorationsFactory(
     [
       { ...draws, reply: "I wait for their answer." },
@@ -131,7 +131,7 @@ test("before the first drawing it asks one question; Doodle waits, and draws wit
   }
 });
 
-test("with nothing to ask it says nothing, and Doodle draws at once, once asked", async () => {
+test("with nothing to ask it says nothing, and Doodle draws at once, once asked", { skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)" }, async () => {
   const factory = await explorationsFactory(
     [
       {
@@ -162,7 +162,7 @@ test("with nothing to ask it says nothing, and Doodle draws at once, once asked"
   }
 });
 
-test("while the question is open, a second try to draw in the turn is refused, and the team's words answer it", async () => {
+test("while the question is open, a second try to draw in the turn is refused, and the team's words answer it", { skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)" }, async () => {
   const factory = await explorationsFactory(
     [
       {
@@ -229,7 +229,7 @@ test("a drawing already on the board is past the first drawing: nothing is asked
   }
 });
 
-test("a first prototype waits for the question too, and hand-off is asked about once more", async () => {
+test("a first prototype waits for the question too, and hand-off is asked about once more", { skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)" }, async () => {
   const factory = await explorationsFactory(
     [
       {

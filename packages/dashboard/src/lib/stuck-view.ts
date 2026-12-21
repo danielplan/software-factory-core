@@ -10,19 +10,25 @@ export type Stuck = FactoryView["stuck"][number];
 
 const LONGEST = 220;
 
+// The first paragraph of a comment, on one line.
+const firstLine = (text: string): string =>
+  text
+    .split(/\n\s*\n/)
+    .map((part) => part.replace(/\s+/g, " ").trim())
+    .find(Boolean) ?? "";
+
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");
-  if (stuck.note === "failed") return m("builder.why.failed");
+  // A failure says what happened when it knows: the generic line only
+  // stands in when the builder left no words.
+  if (stuck.note === "failed" && !firstLine(stuck.text))
+    return m("builder.why.failed");
   if (stuck.note === "out-of-sessions") return m("builder.why.outOfSessions");
   if (stuck.note === "by-hand" && stuck.heldIn)
     return m("builder.why.byHand", { folder: stuck.heldIn.folder });
   if (stuck.ask) return m("builder.why.asks", { question: stuck.ask.question });
-  const first =
-    stuck.text
-      .split(/\n\s*\n/)
-      .map((part) => part.replace(/\s+/g, " ").trim())
-      .find(Boolean) ?? "";
+  const first = firstLine(stuck.text);
   if (!first) return m("builder.why.stopped");
   return first.length > LONGEST ? `${first.slice(0, LONGEST - 1)}…` : first;
 }

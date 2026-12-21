@@ -100,7 +100,8 @@ test("the builder tries a failing tool twice, then stops with setup", () => {
     "utf8",
   ).replace(/\s+/g, " ");
   assert.match(stopping, /at most twice per failure/);
-  assert.match(stopping, /stop at once with `STATUS: setup`/);
+  assert.match(stopping, /Stop with `STATUS: setup` only when nothing/);
+  assert.match(stopping, /a trade-off, not a stop/);
   assert.match(stopping, /Do not keep trying, wait/);
 });
 
