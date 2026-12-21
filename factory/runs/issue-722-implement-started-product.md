@@ -122,3 +122,8 @@ state changes.
 
 - **Answer:** Ready to merge
 - **Say:** The builder now finds the product already running and looked at its own changes on screen. When the product would not start, it still built the card and said what it had not seen.
+
+## Learnings
+
+Added to the lessons on the browser's tools and on checking the core. The
+installed copies of the two edited skill guides were refreshed.
