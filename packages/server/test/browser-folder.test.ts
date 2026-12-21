@@ -12,9 +12,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { turnBrowser } from "../src/extensions/factory/builder/copy-products.ts";
 import {
   browserFolder,
   browserOptions,
+  type BrowserWish,
   ownFilesIn,
   withOwnFolder,
 } from "../src/kobble/browser.ts";
@@ -78,4 +80,28 @@ test("the browser keeps a test's pictures in its folder, in the persona's langua
       contextOptions: { locale: "it-IT", timezoneId: "Europe/Rome" },
     },
   });
+});
+
+test("only a browser asked for local files opens them: the builder's and the check's", async () => {
+  assert.deepEqual(
+    browserOptions({ saveIn: "/copies/build-1", localFiles: true }),
+    ["--output-dir", "/copies/build-1", "--allow-unrestricted-file-access"],
+  );
+  assert.ok(
+    !browserOptions({ saveIn: "/copies/build-1" }).includes(
+      "--allow-unrestricted-file-access",
+    ),
+  );
+  let asked: BrowserWish | undefined;
+  await turnBrowser(
+    {
+      browser: (wish) => {
+        asked = wish;
+        return Promise.resolve({ url: "", close: () => undefined });
+      },
+    },
+    "/copies/build-1",
+    () => undefined,
+  );
+  assert.deepEqual(asked, { saveIn: "/copies/build-1", localFiles: true });
 });

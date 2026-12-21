@@ -344,7 +344,7 @@ export async function turnBrowser(
   let why = "";
   for (let attempt = 1; attempt <= BROWSER_TRIES; attempt++) {
     try {
-      return { browser: await open({ saveIn: copy }) };
+      return { browser: await open({ saveIn: copy, localFiles: true }) };
     } catch (error) {
       why = error instanceof Error ? error.message : String(error);
       if (attempt < BROWSER_TRIES) await wait(BETWEEN_TRIES_MS);
