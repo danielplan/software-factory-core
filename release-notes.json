@@ -1,6 +1,153 @@
 {
   "releases": [
     {
+      "version": "0.16.2",
+      "date": "2026-12-21",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Talk to the Expert directly.",
+            "text": "A switch next to the Expert in the exploration's chat box sends everything you type to the Expert until you switch it off. You no longer need to start each message with @Expert."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Builder finds another way to check.",
+            "text": "When the Builder cannot check or look at something (the app will not open, or there is no browser or simulator), it now uses the next-best way. It marks what it could not see as unverified and lists the trade-offs in the pull request, instead of stopping."
+          },
+          {
+            "kind": "Changed",
+            "title": "The Expert asks less about your business.",
+            "text": "The Expert gives its opinion on the interface and the technology, and no longer asks about your business before the first drawing or hand-off."
+          },
+          {
+            "kind": "Changed",
+            "title": "Stuck cards say why in the Builder's own words.",
+            "text": "When a card fails, it now shows the first line the Builder wrote. The general \"could not finish\" message appears only when there are no words."
+          },
+          {
+            "kind": "Changed",
+            "title": "A prototype runs at one address.",
+            "text": "A prototype now runs as one program at one address, and it keeps the same address when it starts again. Doodle also leaves the prototype's servers and demo folder to the factory."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A running prototype no longer stays grey.",
+            "text": "The factory now checks each running prototype's address every few seconds. If it stops answering, the prototype is moved to where it runs now or started again, and the card's frame follows it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Long answers in Doodle's questions no longer break the exploration page.",
+            "text": "A long answer or line in one of Doodle's questions could make the whole exploration impossible to open. Any length now works."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Build now closes the exploration page.",
+            "text": "Handing off an exploration that was waiting or later left the page open on an empty exploration. It now takes you back to the explorations."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards no longer fail on a build copy that shares packages.",
+            "text": "A card could fail with an error when its build copy shared its packages with the project. This now works."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Parla direttamente con l'Expert.",
+            "text": "Un interruttore accanto all'Expert nella casella di chat dell'esplorazione invia tutto ciò che scrivi all'Expert, finché non lo spegni. Non serve più iniziare ogni messaggio con @Expert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il Builder trova un altro modo per verificare.",
+            "text": "Quando il Builder non può controllare o vedere qualcosa (l'app non si apre, oppure mancano un browser o un simulatore), ora usa il secondo modo migliore. Segna ciò che non ha potuto vedere come non verificato ed elenca i compromessi nella pull request, invece di fermarsi."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'Expert chiede meno del vostro lavoro.",
+            "text": "L'Expert dà la sua opinione sull'interfaccia e sulla tecnologia, e non chiede più del vostro business prima del primo disegno o della consegna."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le card bloccate spiegano il motivo con le parole del Builder.",
+            "text": "Quando una card non riesce, ora mostra la prima riga scritta dal Builder. Il messaggio generico \"non è riuscito a finire\" compare solo quando non ci sono parole."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un prototipo gira a un solo indirizzo.",
+            "text": "Un prototipo ora gira come un solo programma a un solo indirizzo, e mantiene lo stesso indirizzo quando riparte. Doodle lascia inoltre alla fabbrica i server del prototipo e la sua cartella demo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un prototipo in esecuzione non resta più grigio.",
+            "text": "La fabbrica ora controlla l'indirizzo di ogni prototipo in esecuzione ogni pochi secondi. Se smette di rispondere, il prototipo viene spostato dove gira ora oppure fatto ripartire, e la cornice della card lo segue."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le risposte lunghe nelle domande di Doodle non rompono più la pagina dell'esplorazione.",
+            "text": "Una risposta o una riga lunga in una domanda di Doodle poteva rendere impossibile aprire l'intera esplorazione. Ora qualsiasi lunghezza funziona."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Build now chiude la pagina dell'esplorazione.",
+            "text": "Consegnare un'esplorazione in attesa o oltre lasciava la pagina aperta su un'esplorazione vuota. Ora ti riporta alle esplorazioni."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le card non falliscono più su una copia di build che condivide i pacchetti.",
+            "text": "Una card poteva fallire con un errore quando la sua copia di build condivideva i pacchetti con il progetto. Ora funziona."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Direkt mit dem Expert sprechen.",
+            "text": "Ein Schalter neben dem Expert im Chatfeld der Exploration schickt alles, was du tippst, an den Expert, bis du ihn ausschaltest. Du musst nicht mehr jede Nachricht mit @Expert beginnen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Builder findet einen anderen Weg zum Prüfen.",
+            "text": "Wenn der Builder etwas nicht prüfen oder ansehen kann (die App öffnet sich nicht, oder es gibt keinen Browser oder Simulator), nimmt er jetzt den nächstbesten Weg. Was er nicht sehen konnte, markiert er als ungeprüft und listet die Abwägungen im Pull Request auf, statt anzuhalten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Expert fragt weniger nach eurem Geschäft.",
+            "text": "Der Expert gibt seine Meinung zur Oberfläche und zur Technik ab und fragt vor der ersten Zeichnung oder Übergabe nicht mehr nach eurem Geschäft."
+          },
+          {
+            "kind": "Changed",
+            "title": "Steckengebliebene Karten nennen den Grund in den Worten des Builders.",
+            "text": "Wenn eine Karte scheitert, zeigt sie jetzt die erste Zeile, die der Builder geschrieben hat. Die allgemeine Meldung \"konnte nicht fertig werden\" erscheint nur, wenn es keine Worte gibt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Prototyp läuft unter einer Adresse.",
+            "text": "Ein Prototyp läuft jetzt als ein Programm unter einer Adresse und behält dieselbe Adresse, wenn er neu startet. Doodle überlässt außerdem die Server des Prototyps und seinen Demo-Ordner der Fabrik."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein laufender Prototyp bleibt nicht mehr grau.",
+            "text": "Die Fabrik prüft jetzt alle paar Sekunden die Adresse jedes laufenden Prototyps. Antwortet sie nicht mehr, wird der Prototyp dorthin verschoben, wo er jetzt läuft, oder neu gestartet, und der Rahmen der Karte folgt ihm."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lange Antworten in Doodles Fragen machen die Explorationsseite nicht mehr unlesbar.",
+            "text": "Eine lange Antwort oder Zeile in einer Frage von Doodle konnte dazu führen, dass sich die ganze Exploration nicht mehr öffnen ließ. Jetzt funktioniert jede Länge."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Build now schließt die Explorationsseite.",
+            "text": "Wurde eine wartende oder weiter fortgeschrittene Exploration übergeben, blieb die Seite auf einer leeren Exploration offen. Jetzt führt sie dich zurück zu den Explorationen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Karten scheitern nicht mehr an einer Build-Kopie mit gemeinsamen Paketen.",
+            "text": "Eine Karte konnte mit einem Fehler scheitern, wenn ihre Build-Kopie die Pakete mit dem Projekt teilte. Das funktioniert jetzt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.1",
       "date": "2026-12-20",
       "notes": {

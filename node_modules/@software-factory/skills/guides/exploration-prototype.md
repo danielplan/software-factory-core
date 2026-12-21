@@ -13,6 +13,8 @@ what you build, then the `prototype` tool.
   `variant` only for a detail to try in the real product (otherwise change one way in place);
   `keep` makes the picked one the baseline and says which code to take out.
   `address` points the card at its running server.
+- Never start, stop or restart its servers or write into
+  `<copy>-demo`: the factory does.
 - Minimal: the product's own pieces (nearest page,
   components, words); no translations, tests or lint.
   The team's words go straight into the screen; content the product would
