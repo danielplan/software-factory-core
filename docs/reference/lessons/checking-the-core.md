@@ -16,6 +16,11 @@
   (`packages/core/test`, `packages/server/test`, `packages/dashboard/test`),
   each in the foreground with a long timeout. The server's 1,000-odd tests
   take a few minutes.
+- **A bare `node --test` on one file can hang.** A test that leaves a server
+  open (a cleanup that calls a method that does not exist) keeps the run
+  going until the shell's limit kills it. Keep: `npm run test:file -- <file>`,
+  which has the full run's time limit and ends anyway
+  ([card 809](../../../factory/runs/issue-809-one-test-file-cannot-hang.md)).
 - **A test on the example company can go stale when the example changes.**
   The example's Orders start command changed and the core's test of the
   example kept the old one, failing on main. Keep: a change to
