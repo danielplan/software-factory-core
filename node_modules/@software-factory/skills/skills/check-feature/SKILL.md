@@ -50,7 +50,8 @@ answer is never proof of what a person sees: the proof is the screen.
    `browser_type`, `browser_console_messages`, `browser_network_requests`).
    Without a started product, or when a browser tool fails (it cannot open
    a page, its browser is not installed), the feature is "Could not test"
-   below: never fall back to the shell or to reading the code, never `done`.
+   ([decide.md](decide.md)): never fall back to the shell or to reading the
+   code to call a promise proven.
 4. **List every promise first** ([proof.md](proof.md)): a numbered list of
    everything the card promises: each line of "How we'll know", each
    behaviour in "What to change", each state the plan names (empty, error,
@@ -93,8 +94,9 @@ In short:
   checking", `STATUS: done`.
 - **Changes you cannot make in a few lines**, or a promise not proven because
   the build is wrong: a change list, `STATUS: back`.
-- **A promise the environment cannot show**: `STATUS: setup`. Preserve
-  incomplete proof and read the card for any owner waiver ([owner.md](owner.md)).
+- **A promise the environment cannot show**: a limited check, never a stop.
+  Keep it Not proven, and read the card for any owner waiver
+  ([owner.md](owner.md)).
 - **Only the formatting of your Proof is wrong**: the factory tells you what,
   in this conversation. Fix the text, check nothing again, `STATUS: done`.
 - **A limited check** ([limited.md](limited.md)): `STATUS: done`; the card

@@ -1,6 +1,198 @@
 {
   "releases": [
     {
+      "version": "0.16.3",
+      "date": "2026-12-21",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Reply to the Expert.",
+            "text": "A Reply button under the Expert's answers and opened points turns on talking to the Expert and puts the cursor in the box. You can answer right in the chat."
+          },
+          {
+            "kind": "New",
+            "title": "Look back at 30 days of stops.",
+            "text": "You can now see the factory's stops, retries and recoveries from the last 30 days."
+          },
+          {
+            "kind": "Changed",
+            "title": "Stuck cards are easier to act on.",
+            "text": "The Factory page shows them in one list of four kinds: needs you, factory problem, could not finish and paused. Each card explains in plain words why it is there and what you can do next."
+          },
+          {
+            "kind": "Changed",
+            "title": "Page addresses match the sidebar.",
+            "text": "The pages are now at /factory, /explorations and /marketplace, and old links still work. On an opened card, “Open on GitHub” is now an icon, so the bar fits on one line."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Stopped cards say why.",
+            "text": "A step that stops a card now says what stopped it and what has to happen next. If the agent gives no reason, the card says so and shows the agent's last notes."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Missing proof is explained plainly.",
+            "text": "When a feature check passes without proof, the card's message now says first that nothing says what was seen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder can see your product while building.",
+            "text": "The builder now finds your product already running, so it can check what it changes on screen. If the product won't start, it keeps building and lists what it could not see."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The builder and feature check can open local files.",
+            "text": "Their browser can now open pages saved on your computer. It can also save screenshots outside the card's copy."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards no longer stop over installed packages.",
+            "text": "Changes to a copy's installed packages now happen one at a time, so they no longer get in each other's way."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Merge shows that it is working.",
+            "text": "Merge and Merge anyway now show “Merging…” and ignore a second press until the merge request is answered."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Full lesson pages are handled earlier.",
+            "text": "When a page of lessons is full, a new lesson now goes on a new page. The page size is checked before the commit."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The library check finds listed packages.",
+            "text": "A package named in the Library column now counts with or without backticks, though package families such as @scope/* still need them. When the check fails, it says what to write."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Rispondi all'Expert.",
+            "text": "Un pulsante per rispondere, sotto le risposte dell'Expert e sotto i punti aperti, attiva la conversazione con l'Expert e mette il cursore nella casella. Puoi rispondere direttamente nella chat."
+          },
+          {
+            "kind": "New",
+            "title": "Rivedi 30 giorni di interruzioni.",
+            "text": "Ora puoi vedere le interruzioni, i nuovi tentativi e i recuperi della factory degli ultimi 30 giorni."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schede bloccate sono più facili da gestire.",
+            "text": "La pagina Factory le mostra in un unico elenco di quattro tipi: serve il tuo intervento, problema della factory, non è riuscita a finire e in pausa. Ogni scheda spiega in parole semplici perché è lì e cosa puoi fare."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli indirizzi delle pagine corrispondono alla barra laterale.",
+            "text": "Le pagine ora sono a /factory, /explorations e /marketplace, e i vecchi link funzionano ancora. In una scheda aperta, «Apri su GitHub» è ora un'icona, così la barra sta su una sola riga."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede ferme dicono perché.",
+            "text": "Un passaggio che ferma una scheda ora dice cosa l'ha fermata e cosa deve succedere. Se l'agente non dà un motivo, la scheda lo dice e mostra le sue ultime note."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La prova mancante è spiegata chiaramente.",
+            "text": "Quando una verifica della funzione passa senza una prova, il messaggio della scheda ora dice subito che non è indicato cosa è stato visto."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il builder vede il tuo prodotto mentre lo costruisce.",
+            "text": "Il builder ora trova il prodotto già avviato, così può controllare sullo schermo ciò che cambia. Se il prodotto non parte, continua a lavorare ed elenca ciò che non ha potuto vedere."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il builder e la verifica della funzione aprono i file locali.",
+            "text": "Il loro browser ora può aprire le pagine salvate sul tuo computer. Può anche salvare screenshot al di fuori della copia della scheda."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede non si fermano più per i pacchetti installati.",
+            "text": "Le modifiche ai pacchetti installati di una copia ora avvengono una alla volta, così non si intralciano più."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Merge mostra che sta lavorando.",
+            "text": "Merge e Merge comunque ora mostrano che il merge è in corso e ignorano un secondo clic finché la richiesta non ha avuto risposta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le pagine di lezioni piene vengono gestite prima.",
+            "text": "Quando una pagina di lezioni è piena, la nuova lezione ora va in una nuova pagina. La dimensione della pagina viene controllata prima del commit."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo delle librerie trova i pacchetti già elencati.",
+            "text": "Un pacchetto scritto nella colonna Library ora vale con o senza apici inversi, che servono ancora per famiglie come @scope/*. Se il controllo fallisce, dice cosa scrivere."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Dem Expert antworten.",
+            "text": "Ein Antworten-Knopf unter den Antworten des Expert und unter geöffneten Punkten schaltet das Gespräch mit dem Expert ein und setzt den Cursor ins Eingabefeld. So kannst du direkt im Chat antworten."
+          },
+          {
+            "kind": "New",
+            "title": "30 Tage Unterbrechungen im Rückblick.",
+            "text": "Du siehst jetzt, wo die Factory in den letzten 30 Tagen angehalten, es erneut versucht und sich wieder erholt hat."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bei festhängenden Karten ist klarer, was zu tun ist.",
+            "text": "Die Factory-Seite zeigt sie in einer Liste mit vier Arten: du wirst gebraucht, Problem der Factory, konnte nicht fertigstellen und pausiert. Jede Karte erklärt in einfachen Worten, warum sie dort ist und was du tun kannst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Seitenadressen passen zur Seitenleiste.",
+            "text": "Die Seiten liegen jetzt unter /factory, /explorations und /marketplace, und alte Links funktionieren weiter. In einer geöffneten Karte ist „Auf GitHub öffnen“ jetzt ein Symbol, sodass die Leiste in eine Zeile passt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Angehaltene Karten nennen den Grund.",
+            "text": "Ein Schritt, der eine Karte anhält, sagt jetzt, was sie angehalten hat und was passieren muss. Nennt der Agent keinen Grund, sagt die Karte das und zeigt seine letzten Notizen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein fehlender Nachweis wird klar erklärt.",
+            "text": "Wenn eine Funktionsprüfung ohne Nachweis besteht, sagt die Meldung der Karte jetzt zuerst, dass nirgends steht, was gesehen wurde."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Builder sieht dein Produkt beim Bauen.",
+            "text": "Der Builder findet dein Produkt jetzt bereits gestartet vor und kann so seine sichtbaren Änderungen prüfen. Startet das Produkt nicht, baut er weiter und listet auf, was er nicht sehen konnte."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builder und Funktionsprüfung öffnen lokale Dateien.",
+            "text": "Ihr Browser kann jetzt Seiten öffnen, die auf deinem Computer gespeichert sind. Er kann Screenshots auch außerhalb der Kopie der Karte speichern."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Karten halten nicht mehr wegen installierter Pakete an.",
+            "text": "Änderungen an den installierten Paketen einer Kopie laufen jetzt nacheinander und kommen sich nicht mehr in die Quere."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Merge zeigt, dass gerade gearbeitet wird.",
+            "text": "Merge und Trotzdem mergen zeigen jetzt an, dass der Merge läuft, und nehmen keinen zweiten Klick an, bis die Anfrage beantwortet ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Volle Lektionsseiten werden früher erkannt.",
+            "text": "Ist eine Seite mit Lektionen voll, kommt eine neue Lektion jetzt auf eine neue Seite. Die Seitengröße wird vor dem Commit geprüft."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Bibliotheksprüfung findet eingetragene Pakete.",
+            "text": "Ein Paket in der Spalte Library zählt jetzt mit und ohne Backticks, nur Paketfamilien wie @scope/* brauchen sie weiterhin. Schlägt die Prüfung fehl, sagt sie, was einzutragen ist."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.2",
       "date": "2026-12-21",
       "notes": {
