@@ -36,7 +36,7 @@ const pauseCard = (board: () => Cards) =>
     input: { number: cardNumber },
     asks: false,
     did: (_a, { number }) => `Pausing ${card(number)}.`,
-    to: "/build",
+    to: "/factory",
     shown: async (_a, { number }) => ({
       kind: "paused",
       number,
@@ -52,7 +52,7 @@ const OTHER_BUTTONS = [
     input: { number: cardNumber },
     asks: false,
     did: (_a, { number }) => `${card(number)} goes on.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "back_to_todo",
@@ -62,7 +62,7 @@ const OTHER_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `${card(number)} is back in To do.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "take_back_card",
@@ -72,7 +72,7 @@ const OTHER_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `Took ${card(number)} back; it is in To do.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "close_card",
@@ -83,7 +83,7 @@ const OTHER_BUTTONS = [
     asks: true,
     did: (_a, args) =>
       `Closed ${card(args.number)} as ${args.why === "done" ? "already done" : "not needed"}.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "merge_card",
@@ -108,7 +108,7 @@ const OTHER_BUTTONS = [
       merged(answer)
         ? `Merged ${card(number)}.`
         : `${card(number)} clashes with main: back in To do, the builder settles it and merges.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "resolve_conflict",
@@ -118,7 +118,7 @@ const OTHER_BUTTONS = [
     input: { number: cardNumber },
     asks: true,
     did: (_a, { number }) => `${card(number)} goes back to settle the clash.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "ask_for_change",
@@ -128,7 +128,7 @@ const OTHER_BUTTONS = [
     input: { number: cardNumber, text: z.string().min(1) },
     asks: true,
     did: (_a, { number }) => `Asked for the change on ${card(number)}.`,
-    to: "/build",
+    to: "/factory",
   }),
   button({
     name: "set_card_type",

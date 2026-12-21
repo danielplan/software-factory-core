@@ -6,7 +6,7 @@
 
 ## What it does
 
-The Marketplace (`/extensions`) shows what the factory can do and the
+The Marketplace (`/marketplace`) shows what the factory can do and the
 services it works with, in three tabs:
 
 - **Extensions:** Kobble's own and the team's own ("Made by your team"),

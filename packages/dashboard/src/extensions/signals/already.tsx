@@ -44,7 +44,7 @@ export function Already({ signal }: Readonly<{ signal: SignalRow }>) {
     );
   return (
     <Link
-      to={`/explore/${encodeURIComponent(signal.already?.id ?? "")}`}
+      to={`/explorations/${encodeURIComponent(signal.already?.id ?? "")}`}
       className="mb-[18px] flex items-center gap-3.5 rounded-[14px] bg-ground px-5 py-3.5 hover:bg-hover"
     >
       <FlaskConical aria-hidden strokeWidth={2} className="size-4 flex-none" />

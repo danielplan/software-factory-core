@@ -19,17 +19,30 @@ type HistoryRun = {
   retryOf: string | null;
   resumedBy: CardRun["resumedBy"] | null;
   responded: CardRun["responded"] | null;
+  // Which try of the card this is (1 for the first), and, for a retry, why
+  // the run before it waited or stopped and what let this one go on.
+  attempt: number;
+  waitedFor: RunReason | null;
+  proceededBy: Proceeded | null;
   steps: HistoryStep[];
   recovered: string[];
 };
+
+export type Proceeded =
+  | "owner-answer"
+  | "retry-requested"
+  | "pause-ended"
+  | "capability-recovered"
+  | "automatic-retry";
 
 export function buildHistory(
   runs: CardRun[],
   filters: URLSearchParams,
   now = new Date(),
+  project: string | null = null,
 ) {
   const today = recentRuns(runs, now);
-  const byId = new Map(today.map((run) => [runId(run), run]));
+  const byId = new Map(runs.map((run) => [runId(run), run]));
   const retried = new Set(
     today.flatMap((run) => (run.retryOf ? [run.retryOf] : [])),
   );
@@ -41,6 +54,7 @@ export function buildHistory(
   const limit = intIn(filters.get("limit"), 50, 100);
   const offset = intIn(filters.get("offset"), 0, 5000);
   return {
+    project,
     days: RUN_HISTORY_DAYS,
     count: matches.length,
     offset,
@@ -79,6 +93,42 @@ function reasonOf(step: StepRun, interrupted: boolean): RunReason | null {
   return null;
 }
 
+function attemptOf(run: CardRun, byId: ReadonlyMap<string, CardRun>): number {
+  let attempt = 1;
+  const seen = new Set([runId(run)]);
+  for (let at = run; at.retryOf;) {
+    const before = byId.get(at.retryOf);
+    if (!before || seen.has(runId(before))) break;
+    seen.add(runId(before));
+    attempt++;
+    at = before;
+  }
+  return attempt;
+}
+
+// Why a run that was tried again stopped or waited: its last step's reason.
+// A step still "on" in such a run was interrupted.
+function lastReason(run: CardRun): RunReason | null {
+  const step = run.steps.at(-1);
+  return step ? reasonOf(step, true) : null;
+}
+
+// What let a retry go on, said from what the run before it stopped for:
+// the owner's word, a request, a pause that ended, a tool that works again,
+// or a plain automatic try.
+function proceededBy(run: CardRun, previous: CardRun): Proceeded {
+  if (run.resumedBy === "owner-answer") return "owner-answer";
+  if (run.resumedBy === "retry-requested") return "retry-requested";
+  const why = lastReason(previous);
+  if (why === "transient" || why === "owner-paused") return "pause-ended";
+  const stoppedAgain = run.steps.some(
+    (step) => step.outcome === "failed" || step.outcome === "stopped",
+  );
+  if ((why === "environment" || why === "proof-tooling") && !stoppedAgain)
+    return "capability-recovered";
+  return "automatic-retry";
+}
+
 function historyRun(
   run: CardRun,
   byId: ReadonlyMap<string, CardRun>,
@@ -109,6 +159,9 @@ function historyRun(
     retryOf: run.retryOf ?? null,
     resumedBy: run.resumedBy ?? null,
     responded: run.responded ?? null,
+    attempt: attemptOf(run, byId),
+    waitedFor: previous ? lastReason(previous) : null,
+    proceededBy: previous ? proceededBy(run, previous) : null,
     steps: run.steps
       .map((entry) => ({
         ...entry,

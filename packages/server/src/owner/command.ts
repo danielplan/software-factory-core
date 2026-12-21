@@ -22,6 +22,9 @@ software-factory kobble wait <X-n> [--seconds <n>]
 software-factory kobble hand-off <X-n>       hand it off to the builder
 software-factory kobble board [--all]        the cards not done (all with --all), stuck questions
 software-factory kobble answer <card> <text> the owner's answer on a card the builder is stuck on
+software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>] [--limit <n>] [--offset <n>]
+                                             the last 30 days of the builder's runs as JSON: runs, retries, why each
+                                             waited or stopped, and counts of runs and cards per reason
                                              (each with --port <port> when the factory's own record is missing)`;
 
 const OPTIONS = {
@@ -29,9 +32,31 @@ const OPTIONS = {
   idea: { type: "string" },
   all: { type: "boolean" },
   seconds: { type: "string" },
+  card: { type: "string" },
+  step: { type: "string" },
+  reason: { type: "string" },
+  since: { type: "string" },
+  until: { type: "string" },
+  limit: { type: "string" },
+  offset: { type: "string" },
 } as const;
 
-type Values = { port?: string; idea?: string; all?: boolean; seconds?: string };
+const HISTORY_FILTERS = [
+  "card",
+  "step",
+  "reason",
+  "since",
+  "until",
+  "limit",
+  "offset",
+] as const;
+
+type Values = {
+  port?: string;
+  idea?: string;
+  all?: boolean;
+  seconds?: string;
+} & Partial<Record<(typeof HISTORY_FILTERS)[number], string>>;
 type Verb = (
   kobble: Kobble,
   words: string[],
@@ -108,6 +133,17 @@ const VERBS: Record<string, Verb | undefined> = {
       await kobble.read<BoardRead>("/api/kobble/factory"),
       values.all === true,
     ),
+  history: async (kobble, _words, values) => {
+    const query = new URLSearchParams();
+    for (const name of HISTORY_FILTERS) {
+      const value = values[name];
+      if (value) query.set(name, value);
+    }
+    const history = await kobble.readAsOwner<unknown>(
+      `/api/kobble/factory/history?${query.toString()}`,
+    );
+    return [JSON.stringify(history, null, 2)];
+  },
   answer: async (kobble, [number, ...words]) => {
     const card = Number(needed(number, "the card's number"));
     const text = needed(words.join(" "), "the answer");

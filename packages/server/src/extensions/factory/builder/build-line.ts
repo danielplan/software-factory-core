@@ -16,9 +16,8 @@ import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { checkOnce, type Earlier, type Shell } from "./checks.ts";
-import { installProblem } from "./install.ts";
-import { readyCopy } from "./shared-builds.ts";
 import { ownStepTurn } from "./copy-products.ts";
+import { withImplementProducts } from "./implement-products.ts";
 import { doubtsIn } from "./not-proven.ts";
 import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
@@ -37,7 +36,7 @@ import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { nothingToCheck, provenOr } from "./check-ends.ts";
 import { type Note, readNote } from "./protocol.ts";
-import { upgradeDoneAlready } from "./upgrade-card.ts";
+import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
@@ -207,11 +206,16 @@ export class BuildLine {
     return await headOf((await this.tools.at.build()).path);
   }
 
-  private async turn(prompt: string, clashes?: string[]): Promise<Answer> {
+  private async turn(
+    prompt: string,
+    clashes?: string[],
+    needs?: Parameters<LineTools["agent"]>[3],
+  ): Promise<Answer> {
     const answer = await this.tools.agent(
       prompt,
       { ...this.conversation },
       clashes,
+      needs,
     );
     this.conversation.resume = true;
     return answer;
@@ -237,29 +241,9 @@ export class BuildLine {
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
     if (elsewhere) return setupStop(elsewhere);
     const clashes = await copy.bringInMain();
-    if (clashes.length === 0) return await this.ready(copy.path);
+    if (clashes.length === 0) return await readyOnMain(this.tools, copy.path);
     this.tools.onActivity(`Bringing main in: ${clashes.join(", ")} clash`);
     return { kind: "fail", report: clashes.join("\n") };
-  }
-
-  // On the newest main, before any work: an earlier Kobble's upgrade card
-  // main has already is done; otherwise the packages follow main's lock
-  // file (install.ts) and the products' prepare commands run (shared-builds.ts).
-  private async ready(copy: string): Promise<Outcome> {
-    const { card, cards, say } = this.tools;
-    const done = upgradeDoneAlready(card.title, copy);
-    if (done !== null) {
-      await say(done, "nothing-to-change");
-      await cards.move(card.number, "done");
-      return { kind: "left", why: done };
-    }
-    const installed = await readyCopy(copy, this.tools);
-    if (installed.ok) return passed();
-    return {
-      kind: "stop",
-      text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
-      note: "setup-failed",
-    };
   }
 
   // The clash settled by the agent; what it left clashing stops the card
@@ -276,7 +260,8 @@ export class BuildLine {
     return outcomeOf(answer);
   }
 
-  // A few sessions in a row while it is not finished; what it says when it
+  // A few sessions in a row while it is not finished, each with the copy's
+  // products running (implement-products.ts); what it says when it
   // is becomes the pull request's description.
   private async implement(input: StepInput): Promise<Outcome> {
     const { card } = this.tools;
@@ -288,8 +273,10 @@ export class BuildLine {
       session: (earlier) => {
         sessions += 1;
         if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
-        return this.turn(
+        return withImplementProducts(
+          this.tools,
           buildPrompt(card, earlier, this.tools.at.name, input.report),
+          (prompt, needs) => this.turn(prompt, undefined, needs),
         );
       },
       head: async () => headOf((await this.tools.at.build()).path),

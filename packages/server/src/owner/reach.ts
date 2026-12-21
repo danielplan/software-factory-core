@@ -11,6 +11,8 @@ export type Kobble = {
   // The page's address, for links to show the owner.
   address: string;
   read: <T>(path: string) => Promise<T>;
+  // A read the page's owner alone may make (the run history).
+  readAsOwner: <T>(path: string) => Promise<T>;
   press: <T>(path: string, body: unknown) => Promise<T>;
 };
 
@@ -43,15 +45,19 @@ export function kobbleHere(from: string, port?: number): Kobble {
       );
     return body as T;
   };
+  const owner = () => ({
+    authorization: `Bearer ${appToken(factory, false, OWNER_TOKEN_FILE)}`,
+  });
   return {
     address,
     read: (path) => ask(path, {}),
+    readAsOwner: (path) => ask(path, { headers: owner() }),
     press: (path, body) =>
       ask(path, {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          authorization: `Bearer ${appToken(factory, false, OWNER_TOKEN_FILE)}`,
+          ...owner(),
         },
         body: JSON.stringify(body),
       }),

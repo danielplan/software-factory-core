@@ -20,7 +20,7 @@ When it is done:
   was left as it is** when the hand-off left that card to the builder, and
   **Handed off as card #N** when the page only saw the exploration closed:
   the card may have moved on), with **See the card**, a link that
-  opens the card's panel on the Build page (`/build?open=N`). It is shadcn's
+  opens the card's panel on the Build page (`/factory?open=N`). It is shadcn's
   toast, Sonner (`components/ui/sonner.tsx`), mounted once at the app root
   (`app/app.tsx`), so it outlives the window that made it. The button and the
   page seeing the exploration closed (a hand-off by Doodle too) tell the same

@@ -42,6 +42,7 @@ const SHORT = 160;
 const MOST_ERRORS = 8;
 const MOST_LONG = 6;
 const MOST_SESSION = 4_000;
+const OPENS_A_PAGE = /browser_(navigate|tabs)$/;
 // A session is in a run when it began while the run lasted; one may begin
 // this much after the run ended (the clocks of the builder and Claude Code).
 const ROOM_MS = 5 * 60_000;
@@ -209,7 +210,11 @@ function take(read: Read, entry: Entry, part: Part, at: number | null): void {
 function answered(call: Call | undefined, part: Part, at: number | null) {
   if (!call) return;
   if (at !== null && call.started) call.ms = at - call.started;
-  if (part.is_error) call.error = short(resultText(part.content), 220);
+  if (!part.is_error) return;
+  // Why a page would not open is kept whole: cut off, nobody could tell
+  // what refused it (#722).
+  const most = OPENS_A_PAGE.test(call.tool) ? MOST_SESSION / 2 : 220;
+  call.error = short(resultText(part.content), most);
 }
 
 // The calls of a session, each with how long it took and its error, and the

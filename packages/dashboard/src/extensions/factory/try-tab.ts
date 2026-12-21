@@ -5,7 +5,7 @@
 import type { TryItView } from "../../api/schemas/factory.ts";
 
 export const tryTabPath = (number: number): string =>
-  `/build/try/${String(number)}`;
+  `/factory/try/${String(number)}`;
 
 // The card of the tab the address names (what follows /build/), else null.
 export function tryTabNumber(open: string | null): number | null {

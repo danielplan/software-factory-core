@@ -30,7 +30,7 @@ export function ConnectPage({ trackers }: Readonly<{ trackers: AddOnView[] }>) {
           <Button
             className="h-10 justify-self-start px-4"
             onClick={() => {
-              void navigate("/build");
+              void navigate("/factory");
             }}
           >
             <ArrowRight aria-hidden />

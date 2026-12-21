@@ -104,7 +104,8 @@ that product's `verify` in full at once and uses its result. A recheck that
 reports a failing test stays red. The library, extension, knowledge and record checks run every round.
 The library check counts only the packages the branch adds: a package a
 product already had on the base branch without a row is not the card's to
-settle.
+settle. A package is listed by its exact name in a table's Library column,
+with or without backticks; a family (`@scope/*`) only in backticks.
 Browser click-throughs run in one browser (Chromium) in every kit.
 Each turn's Claude Code ends with its answer, with everything it started
 (its process group; `packages/core/src/agents/warm.ts`), so no session works

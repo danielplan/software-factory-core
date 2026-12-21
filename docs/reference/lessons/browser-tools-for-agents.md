@@ -15,6 +15,15 @@
   deferred, which `ENABLE_TOOL_SEARCH=false` would not do. Every browser
   the factory gives an agent is made by `browserMcp`
   (`packages/server/src/kobble/browser.ts`), so none is forgotten.
+- **The builder had to start the product itself, and was often refused.**
+  Only the feature check got the products started, so Implement stopped, or
+  handed over changes it had never seen. Keep: a step that must see the
+  product gets it [started by the factory](../features/step-products.md), and
+  a product that does not start never stops the building. A refusal's reason
+  was cut off in the retrospective's digest, so a page that would not open
+  keeps it whole (`traces.ts`); why the reported one was refused is still
+  unknown
+  ([card 722](../../../factory/runs/issue-722-implement-started-product.md)).
 - **Helper scripts went to a folder the browser refuses.** The browser reads
   and writes only inside its workspace root, the agent's copy, and a
   script saved in a temporary folder was refused. Keep: the turn's

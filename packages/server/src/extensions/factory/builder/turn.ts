@@ -21,6 +21,7 @@ import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
+import { answerAfterAsking } from "./stop-reason.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -102,26 +103,28 @@ export async function builderTurn(
   )
     result = await turn(CARRY_ON, true);
   result = await oneMoreGo(copy, clashes, result, turn);
+  // A stop without its reason is asked about once (stop-reason.ts).
+  const { answer, error } = await answerAfterAsking(
+    result,
+    prompt,
+    turn,
+    NUDGES + 1,
+  );
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
+  if (error) pauseOn(error, options.now);
   if (unsettled) return { status: "blocked", text: unsettled };
   if (!result.ok)
     return {
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
-  const read = readStatusLine(result.text);
-  return read.status
-    ? {
-        status: read.status,
-        text: await linkedIn(options.host, copy.path, read.text),
-      }
-    : {
-        status: "failed",
-        text: `${read.text}\n\nThe builder stopped ${String(NUDGES + 1)} times without finishing.`,
-      };
+  return {
+    status: answer.status,
+    text: await linkedIn(options.host, copy.path, answer.text),
+  };
 }
 
 // The files an answer names, linked in the commit the turn ended on (what

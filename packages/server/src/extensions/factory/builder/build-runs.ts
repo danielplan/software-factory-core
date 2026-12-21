@@ -15,6 +15,7 @@ import {
 import { dirname, join } from "node:path";
 
 import { runDiagnostic } from "./run-diagnostic.ts";
+import { withRunsLock } from "./run-lock.ts";
 import type { Outcome } from "./walk.ts";
 
 export type StepOutcome = "now" | "passed" | "failed" | "stopped";
@@ -112,7 +113,7 @@ function needsCheckpoint(run: CardRun): boolean {
 
 function saveRuns(file: string, runs: CardRun[], now: Date): void {
   mkdirSync(dirname(file), { recursive: true });
-  const pending = file + ".pending";
+  const pending = `${file}.${String(process.pid)}.pending`;
   writeFileSync(pending, JSON.stringify({ runs: retained(runs, now) }) + "\n", {
     mode: 0o600,
   });
@@ -125,11 +126,13 @@ export function recordRunResponse(
   kind: NonNullable<CardRun["responded"]>["kind"],
   now: Date,
 ): void {
-  const runs = readRuns(file);
-  const last = runs.findLast((run) => run.card === card);
-  if (!last) return;
-  last.responded = { at: now.toISOString(), kind };
-  saveRuns(file, runs, now);
+  withRunsLock(file, () => {
+    const runs = readRuns(file);
+    const last = runs.findLast((run) => run.card === card);
+    if (!last) return;
+    last.responded = { at: now.toISOString(), kind };
+    saveRuns(file, runs, now);
+  });
 }
 
 // One job's run, written as it goes.
@@ -146,22 +149,26 @@ export class BuildRun {
   ) {
     this.file = file;
     this.now = now;
-    const previous = readRuns(file).findLast((run) => run.card === card);
-    this.run = {
-      card,
-      id: randomUUID(),
-      started: now().toISOString(),
-      ended: null,
-      steps: [],
-      ...(worker ? { worker } : {}),
-      ...(previous
-        ? {
-            retryOf: runId(previous),
-            resumedBy: previous.responded?.kind ?? "automatic",
-          }
-        : {}),
-    };
-    this.save();
+    // Reading the card's last run and adding this one is one change.
+    this.run = withRunsLock(file, () => {
+      const previous = readRuns(file).findLast((run) => run.card === card);
+      const run: CardRun = {
+        card,
+        id: randomUUID(),
+        started: now().toISOString(),
+        ended: null,
+        steps: [],
+        ...(worker ? { worker } : {}),
+        ...(previous
+          ? {
+              retryOf: runId(previous),
+              resumedBy: previous.responded?.kind ?? "automatic",
+            }
+          : {}),
+      };
+      appendRun(file, run);
+      return run;
+    });
   }
 
   // A step starts.
@@ -205,17 +212,24 @@ export class BuildRun {
   }
 
   private save(): void {
-    const runs = readRuns(this.file);
-    const i = runs.findIndex((one) => one.id === this.run.id);
-    if (i < 0) runs.push(this.run);
-    else runs[i] = { ...runs[i], ...this.run };
-    const step = this.run.steps.at(-1);
-    saveRuns(
-      this.file,
-      runs,
-      new Date(this.run.ended ?? step?.ended ?? step?.at ?? this.run.started),
-    );
+    appendRun(this.file, this.run);
   }
+}
+
+// Writes the run into the file: added, or merged over its earlier copy.
+function appendRun(file: string, run: CardRun): void {
+  withRunsLock(file, () => {
+    const runs = readRuns(file);
+    const i = runs.findIndex((one) => one.id === run.id);
+    if (i < 0) runs.push(run);
+    else runs[i] = { ...runs[i], ...run };
+    const step = run.steps.at(-1);
+    saveRuns(
+      file,
+      runs,
+      new Date(run.ended ?? step?.ended ?? step?.at ?? run.started),
+    );
+  });
 }
 
 // The steps the card's last run passed when that run never ended (the

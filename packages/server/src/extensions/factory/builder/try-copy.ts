@@ -19,7 +19,8 @@ import {
 
 import { CopyProblem, type TryCopy } from "../../../plugs/work.ts";
 import { productsSection } from "./copy-products.ts";
-import { ScreensDidNotStart, withCopyProducts } from "./copy-servers.ts";
+import { withCopyProducts } from "./copy-servers.ts";
+import { ScreensDidNotStart } from "./screens-failed.ts";
 import { readyCopy } from "./shared-builds.ts";
 
 // What the copy is made, readied and started with: the real ones, unless a

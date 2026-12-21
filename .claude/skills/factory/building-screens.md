@@ -18,10 +18,13 @@ Read this with [board.md](board.md) (Building).
   run's folder (`…/factory/runs/issue-<card>-<what>.png`) and open it from
   that path: a short name is read from your copy's top folder, not your
   shell's, and a folder outside your copy is refused.
-  In the feature check the factory has started your copy's products
-  with a screen, and your prompt gives their addresses. Elsewhere, start
-  the product with its own start command (its `product.json`, or its
-  kit's) on your copy's ports, in a command that ends within your turn.
+  In Implement and the feature check the factory has started your copy's
+  products with a screen, and your prompt gives their addresses: never start
+  them yourself, and restart one that does not reload by itself as the prompt
+  says. When the prompt says they did not start, go on building and say what
+  you could not see. In another step, start the product with its own start
+  command (its `product.json`, or its kit's) on your copy's ports, in a
+  command that ends within your turn.
   Open it with your own browser (the `browser` tools: headless, nobody
   sees it): `browser_navigate`, then `browser_take_screenshot` with
   `filename` set to the full path, and look at it with Read.

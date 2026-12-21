@@ -16,6 +16,11 @@
   (`packages/core/test`, `packages/server/test`, `packages/dashboard/test`),
   each in the foreground with a long timeout. The server's 1,000-odd tests
   take a few minutes.
+- **A bare `node --test` on one file can hang.** A test that leaves a server
+  open (a cleanup that calls a method that does not exist) keeps the run
+  going until the shell's limit kills it. Keep: `npm run test:file -- <file>`,
+  which has the full run's time limit and ends anyway
+  ([card 809](../../../factory/runs/issue-809-one-test-file-cannot-hang.md)).
 - **A test on the example company can go stale when the example changes.**
   The example's Orders start command changed and the core's test of the
   example kept the old one, failing on main. Keep: a change to
@@ -53,3 +58,11 @@
   `packages/dashboard/src/app/project-gate.tsx`), so a folder-wide write put
   unrelated changes in the diff. Keep: write only the files the card changed,
   and restore the rest with `git checkout` before committing.
+- **The commit hooks do not check types.** A moved export whose importers
+  were not all changed was committed and only the tests showed it. Keep: run
+  `npm run typecheck` before committing a move
+  ([card 722](../../../factory/runs/issue-722-implement-started-product.md)).
+- **An old copy's scratch folder floods the unused-code check.** Demo
+  projects left in `factory/scratch/` by earlier cards show as unresolved
+  imports in `npm run deadcode`, and as unformatted files. Keep: read the
+  lines that name your own files; do not delete what you did not put there.

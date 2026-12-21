@@ -9,6 +9,7 @@ import { type BoardCard, reviewTimeline } from "./decide.ts";
 import type { MergedLater } from "./main-check.ts";
 import { type Message } from "../../../code-host.ts";
 import { isFactory, readNote, stripMarker } from "./protocol.ts";
+import { answerSection } from "./stop-reason.ts";
 
 const GUIDE =
   "the factory skill's guide board.md (in .claude/skills/factory/ or .agents/skills/factory/)";
@@ -64,7 +65,7 @@ ${copyLine(copy)}
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked", "setup", "continue", "already-done")}
+${answerSection(["done", "blocked", "setup", "continue", "already-done"])}
 
 \`already-done\`: before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main; say what you tried and what you saw. The factory then closes the card without a pull request.`;
 }
@@ -92,7 +93,7 @@ ${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, ${whose(ow
 
 ${cardText(card)}
 
-${answer("done", "back", "blocked", "setup")}
+${answerSection(["done", "back", "blocked", "setup"])}
 
 \`back\`: ${own.own ? "the feature needs changes you cannot make in a few lines (make the small ones yourself); give the rest as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
 }
@@ -122,7 +123,7 @@ ${list}
 
 ${cardText(card)}
 
-${answer("done", "already-fixed")}
+${answerSection(["done", "already-fixed"])}
 
 \`already-fixed\`: one of the cards above fixed what this card is about, or its feature is there already; say which card (as #number) and what you saw. \`done\`: none of them did, or you are not sure.`;
 }
@@ -138,7 +139,7 @@ The factory could not read the Proof in your Result: ${why}.
 
 Change only the text of the Proof in the run file so that it can be read, keeping what you found and every verdict as it is, and commit it. Do not check the feature again.
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // Where the step stands: in the builder's conversation, or in its own.
@@ -161,7 +162,7 @@ You are on branch \`${branchOf(card.number)}\`. ${clashPrompt(files)}
 
 ${cardText(card)}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // What a run file says when the knowledge base has nothing to change.
@@ -179,7 +180,7 @@ ${copyLine(copy)}
 
 ${cardText(card)}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 export function fixChecksPrompt(
@@ -198,7 +199,7 @@ ${report}
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // Main moved while the card was built and now clashes with it: settled
@@ -212,7 +213,7 @@ You are on branch \`${branchOf(card.number)}\`. The card is built, but main move
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // The latest main was merged into the branch and clashed: settled first.
@@ -230,11 +231,6 @@ Follow the \`resolve-conflicts\` skill: settle them before anything else, then \
 // For a turn that ended without its status line: the job is not done.
 export const CARRY_ON = `Your turn ended without a STATUS line, so the job is not finished, and nothing you started keeps running once your turn ends: there is no "later" and no one to tell you a command finished.
 Carry on now: run what you were waiting for in the foreground and wait for it, fix what fails and run it again, until the task is done. Then end with the STATUS line your task asked for.`;
-
-function answer(...statuses: string[]): string {
-  const lines = statuses.map((s) => `\`STATUS: ${s}\``).join(" or ");
-  return `## Your answer\n\nEnd with exactly one of these last lines: ${lines}.`;
-}
 
 function cardText(card: BoardCard, thread: Message[] = card.thread): string {
   const said = thread

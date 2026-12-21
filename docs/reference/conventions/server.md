@@ -38,6 +38,14 @@ rules (`packages/kits/rules/typescript-package/conventions.md`).
 - **A kobold's work** is Claude Code through the core's `Claude`; its tools
   are MCP servers (`packages/server/src/mcp.ts`), each checking its own token.
 
+- **A file several processes write** (the builder's run records) is changed
+  under a lock held around the whole read, change and write, and each writer
+  has a pending file of its own before the rename. A rename alone does not
+  keep the others' changes. Example to copy:
+  `packages/server/src/extensions/factory/builder/run-lock.ts`; its test runs
+  several writer processes at once
+  (`packages/server/test/factory-run-history.test.ts`).
+
 ## Tests
 
 The server's tests are in `packages/server/test/`, run with node's test

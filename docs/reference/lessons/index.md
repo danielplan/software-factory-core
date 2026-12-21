@@ -24,6 +24,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [A kobold that uses the product](a-kobold-that-uses-the-product.md): core
   files the page reads import no Node, one owner of the copy, background
   results survive a save, a failure is never "works".
+- [An agent's answer](an-agents-answer.md): why it stopped.
 - [A new step in the build line](a-new-step-in-the-build-line.md): what a step
   touches, a stop that must not repeat, "made after the card".
 - [Links to files the factory wrote](links-to-built-files.md): why a link
@@ -31,6 +32,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
+- [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
   guide's word counts, a switch is offered only when the page shows it.

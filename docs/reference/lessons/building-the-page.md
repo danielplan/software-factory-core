@@ -4,11 +4,11 @@
 
 **Type:** Reference · Answers: which traps have we hit while building Kobble's page (`packages/dashboard`), and what do we keep doing because of them?
 
-- **A new library fails a test until its package is named in backticks.**
-  `packages/kits/test/libraries.test.ts` reads the package names from the
-  backticks in a blueprint's libraries table: a row that names only the
-  library's words (**Sonner**, shadcn's toast) left `sonner` without a row.
-  Keep: the Library cell has the package in backticks, as the voice rows do
+- **A new library fails a test until its package is named.**
+  `packages/kits/test/libraries.test.ts` reads the Library column of a
+  blueprint's libraries table: a row that names only the library's words
+  (**Sonner**, shadcn's toast) left `sonner` without a row. Keep: the cell
+  has the exact package name, in backticks
   ([run](../../../runs/issue-547-quiet-hand-off.md)).
 - **What a button does that ends its screen is told by a toast.** A hand-off
   closes the window or page it was pressed on, so a line on that screen
@@ -19,7 +19,7 @@
   tell it without showing it twice
   ([quiet hand-off](../features/quiet-hand-off.md)).
 - **An address parameter can already mean something on a sibling address.**
-  `/build` and `/build/flow` are the same page, and `?card=` already opens
+  `/factory` and `/factory/flow` are the same page, and `?card=` already opens
   the flow dialog. Keep: look for the parameter's name before adding it; the
   Build page's card link is `?open=`.
 - **A state that follows the address is set while rendering, not in an
