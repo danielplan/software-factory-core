@@ -23,7 +23,16 @@ const stepSchema = z.object({
   reason: reasonSchema.nullable(),
 });
 
+export const proceededSchema = z.enum([
+  "owner-answer",
+  "retry-requested",
+  "pause-ended",
+  "capability-recovered",
+  "automatic-retry",
+]);
+
 export const historySchema = z.object({
+  project: z.string().nullable(),
   count: z.number(),
   reasons: z.array(
     z.object({ reason: reasonSchema, runs: z.number(), cards: z.number() }),
@@ -45,6 +54,9 @@ export const historySchema = z.object({
           kind: z.enum(["owner-answer", "retry-requested"]),
         })
         .nullable(),
+      attempt: z.number(),
+      waitedFor: reasonSchema.nullable(),
+      proceededBy: proceededSchema.nullable(),
       steps: z.array(stepSchema),
       recovered: z.array(z.string()),
     }),
@@ -52,3 +64,4 @@ export const historySchema = z.object({
 });
 
 export type HistoryRun = z.infer<typeof historySchema>["runs"][number];
+export type HistorySummary = z.infer<typeof historySchema>["reasons"][number];
