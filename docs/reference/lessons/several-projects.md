@@ -49,8 +49,9 @@ the traps met building it ([card 572](../../../factory/runs/issue-572-multi-proj
   (`software-factory owner-token` in the first project's folder); a new hub
   button needs nothing more, `answerRoute` asks `mayPress` for every POST
   (run [issue-592](../../../factory/runs/issue-592-owner-token-hub.md)).
-- **A hub test that fails before `stop()` hangs the run.** The hub's server
-  and its projects' factories keep the process alive, so one failed assertion
-  left `node --test` waiting until the shell's 10 minutes ran out, with no
-  failure shown. Keep: run a new hub test with `timeout 240` in front, and
-  read its first failure rather than waiting.
+- **A hub test that fails before `stop()` can hang a bare `node --test`.** The
+  hub's server and its projects' factories keep the process alive, so one
+  failed assertion once left the run waiting until the shell's 10 minutes ran
+  out, with no failure shown. Keep: run one test file with
+  `npm run test:file -- <file>`, which ends the run even when something is
+  left open.

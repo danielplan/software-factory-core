@@ -46,7 +46,7 @@
 - **A board's width decides row or column, so try both.** Four made-up ways
   stand in one row on a wide window and in one column on a narrow one (1,600
   and 1,100 pixels wide, with the side panel open): resize the browser, and
-  load the page again. An exploration is at `/explore/<id>` (not
+  load the page again. An exploration is at `/explorations/<id>` (not
   `/explorations/<id>`), and a demo exploration with only an
   `exploration.json` takes a `board.json` of made-up things beside it. The
   server was started with `PORT=… nohup node scripts/kobble-demo-server.mjs &`
@@ -56,7 +56,7 @@
   `node --experimental-strip-types scripts/make-environment.ts ../<copy>-demo-server`
   makes it once; edit a board in it, then start the server on the folder with
   `--port <your port> --no-open` (`kobble-demo-server.mjs` would make it fresh
-  again and wipe the board). The page of an exploration is `/explore/X-1`.
+  again and wipe the board). The page of an exploration is `/explorations/X-1`.
   Stop it by the saved process id. A test that creates an exploration expects
   the next free id after the example's own (`examples/acme` holds X-1 to X-5
   now, and `explorations.test.ts` still expects X-4: that failure was there
@@ -66,7 +66,7 @@
   update, so the screenshot came from `scripts/kobble-prototype.mjs` (the
   demo project) with the browser's `page.route` changing the answer of
   `/api/kobble/factory` (match it with a regular expression: the page asks it
-  with and without a query). The page lives at `/build`, not `#factory`. The
+  with and without a query). The page lives at `/factory`, not `#factory`. The
   data shape stays covered by the server test; say in the run that the
   picture is patched. Stop the script by its process ids (its parent, the
   server and the page server)

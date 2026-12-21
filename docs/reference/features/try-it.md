@@ -53,7 +53,7 @@ starts again.
 ## The tab is never empty
 
 A copy can take minutes, so the tab opens at once on a page of Kobble's own,
-`/build/try/<card>` (`try-page.tsx`, without the sidebar): the card, "Starting
+`/factory/try/<card>` (`try-page.tsx`, without the sidebar): the card, "Starting
 it" with the step it is on, why it could not start, and, once it runs, on to the
 copy's address. The tab presses Try it itself and follows the copy on its own
 (`try-tab.ts`), so it does not depend on the card staying open; the card hears of

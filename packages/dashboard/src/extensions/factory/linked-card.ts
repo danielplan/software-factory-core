@@ -1,5 +1,5 @@
 // The card whose panel is open on the Build page. A link to a card
-// (`/build?open=12`, from a hand-off's toast) opens it, also when the page
+// (`/factory?open=12`, from a hand-off's toast) opens it, also when the page
 // is already showing.
 
 import { useState } from "react";

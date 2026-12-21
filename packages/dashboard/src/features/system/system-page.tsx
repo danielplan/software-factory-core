@@ -82,7 +82,7 @@ export function SystemPage({ state }: Readonly<{ state: FactoryState }>) {
         <p className="py-6 text-center text-[13px] text-muted-foreground">
           {s("system.noPartsBefore")}{" "}
           <Link
-            to="/explore"
+            to="/explorations"
             className="text-foreground underline underline-offset-2"
           >
             {t("shell.pages.explore")}

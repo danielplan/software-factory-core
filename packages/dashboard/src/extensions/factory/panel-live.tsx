@@ -49,7 +49,7 @@ export function Live({
           onSent={onSent}
         />
         <Link
-          to={`/build/flow?card=${String(panel.number)}`}
+          to={`/factory/flow?card=${String(panel.number)}`}
           className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-wash-foreground hover:underline"
         >
           <Workflow aria-hidden className="size-3.5" />

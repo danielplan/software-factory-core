@@ -26,7 +26,7 @@ import { FIELD_AREA } from "@/lib/field-style";
 import { askSupport } from "@/lib/ask-support";
 import { cn } from "@/lib/utils";
 
-import { reasonOf, type Stuck, stuckFor } from "@/lib/stuck-view";
+import { reasonOf, saidOf, type Stuck, stuckFor } from "@/lib/stuck-view";
 
 import { IconAction, StuckFoot } from "./stuck-close";
 import { QuickPicks } from "./stuck-picks";
@@ -230,9 +230,7 @@ function Reason({ one }: Readonly<{ one: Stuck }>) {
       />
       <Markdown
         text={
-          one.note === "setup-failed"
-            ? (one.text.split("\n\n")[0] ?? "")
-            : reasonOf(one, t)
+          one.note === "setup-failed" ? saidOf(one.text) : reasonOf(one, t)
         }
         inline
       />

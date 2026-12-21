@@ -19,7 +19,7 @@
   tell it without showing it twice
   ([quiet hand-off](../features/quiet-hand-off.md)).
 - **An address parameter can already mean something on a sibling address.**
-  `/build` and `/build/flow` are the same page, and `?card=` already opens
+  `/factory` and `/factory/flow` are the same page, and `?card=` already opens
   the flow dialog. Keep: look for the parameter's name before adding it; the
   Build page's card link is `?open=`.
 - **A state that follows the address is set while rendering, not in an

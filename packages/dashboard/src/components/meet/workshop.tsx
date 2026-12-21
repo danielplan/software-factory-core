@@ -5,6 +5,7 @@
 // sleeps, eyes closed, breathing gently. A click opens its card. Nothing
 // moves when the computer asks for calm.
 
+import { pagePath } from "@/lib/routes";
 import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -135,7 +136,7 @@ function Card({
           {t("meet.card.worksAt")}{" "}
           {member.page ? (
             <Link
-              to={`/${member.page}`}
+              to={pagePath(member.page)}
               onClick={closeTeam}
               className="font-medium text-foreground underline underline-offset-2"
             >
