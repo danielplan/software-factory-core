@@ -41,8 +41,9 @@ the result needs are there
 | `gave_up`         | done, missing, why                                                   |
 
 The finish is kept in the card's comment as a hidden block, which the page
-reads the kind and fields from. A `factory_problem` is also reported as a
-signal. A session that ends without a finish is sent back once; then the card
+reads the kind and fields from. Every factory problem (that result, or an
+install or access the build line finds failing) is also reported in the
+project's Signals. A session that ends without a finish is sent back once; then the card
 is Could not finish with "It ended without saying why". The other steps of the
 build line still end with a `STATUS` line.
 

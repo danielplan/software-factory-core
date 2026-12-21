@@ -116,6 +116,13 @@ export function FinishLines({
       </>
     );
   if (finish?.result === "continue")
-    return <Line label={t("builder.stuck.done")} text={finish.done} />;
+    return (
+      <>
+        <Line label={t("builder.stuck.done")} text={finish.done} />
+        {kind === "gave-up" && (
+          <Line label={t("builder.stuck.missing")} text={finish.next} />
+        )}
+      </>
+    );
   return null;
 }

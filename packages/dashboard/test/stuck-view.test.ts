@@ -213,3 +213,15 @@ test("the count line leaves paused cards out of what it could not finish", () =>
     paused: 1,
   });
 });
+
+test("sessions that added nothing are a give-up, not Paused", () => {
+  const stalled = stuck({
+    note: "failed",
+    finish: { result: "continue", done: "the button", next: "the screen" },
+  });
+  assert.equal(kindOf(stalled), "gave-up");
+  assert.equal(
+    reasonOf(stalled),
+    "Two sessions in a row added nothing, so it stopped.",
+  );
+});

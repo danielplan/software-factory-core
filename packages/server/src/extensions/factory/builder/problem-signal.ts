@@ -1,9 +1,10 @@
-// A factory problem the builder ended with (its typed finish) is reported to
-// the factory as a signal in Signals, so the team that makes the factory
-// sees it; the card waits for Retry once it is fixed.
+// A stop that is the factory's problem, not the card's (a `factory_problem`
+// finish, or one the build line found itself: an install, access) is
+// reported as a signal in Signals; the card waits for Retry once it is fixed.
 
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { readFinish } from "./finish-mark.ts";
+import { type Note, stripMarker } from "./protocol.ts";
 
 export type Signals = () => {
   report: (signals: NewSignal[]) => unknown;
@@ -12,12 +13,11 @@ export type Signals = () => {
 export function reportFactoryProblem(
   signals: Signals | undefined,
   card: { number: number; title: string },
-  text: string,
+  stop: { text: string; note: Note },
   now: Date,
 ): void {
-  const finish = readFinish(text);
   const plug = signals?.();
-  if (!plug || finish?.result !== "factory_problem") return;
+  if (!plug || stop.note !== "setup-failed") return;
   plug.report([
     {
       type: "bug",
@@ -26,9 +26,18 @@ export function reportFactoryProblem(
       customer: null,
       persona: null,
       at: now.toISOString(),
-      text: `${card.title}: ${finish.failed} It tried: ${finish.tried} Instead: ${finish.instead}`,
+      text: `${card.title}: ${what(stop.text)}`,
       status: "new",
       to: null,
     },
   ]);
+}
+
+const LONGEST = 500;
+
+function what(text: string): string {
+  const finish = readFinish(text);
+  if (finish?.result === "factory_problem")
+    return `${finish.failed} It tried: ${finish.tried} Instead: ${finish.instead}`;
+  return stripMarker(text).replace(/\s+/g, " ").slice(0, LONGEST);
 }

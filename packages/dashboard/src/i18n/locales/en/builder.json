@@ -52,7 +52,8 @@
     "stopped": "The builder stopped and asks you.",
     "byHand": "Its branch is open in `{{folder}}`.",
     "willNotGuess": "It will not guess: {{question}}",
-    "problem": "{{failed}} {{instead}}"
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Two sessions in a row added nothing, so it stopped."
   },
   "since": {
     "justNow": "just now",

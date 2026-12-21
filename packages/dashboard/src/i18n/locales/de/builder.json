@@ -52,7 +52,8 @@
     "stopped": "Der Baumeister hat angehalten und fragt dich.",
     "byHand": "Ihr Branch ist in `{{folder}}` geöffnet.",
     "willNotGuess": "Es rät nicht: {{question}}",
-    "problem": "{{failed}} {{instead}}"
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Zwei Sitzungen hintereinander haben nichts hinzugefügt, deshalb hat er aufgehört."
   },
   "since": {
     "justNow": "gerade eben",

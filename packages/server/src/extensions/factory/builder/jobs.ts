@@ -274,7 +274,7 @@ export class Jobs {
     walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
   ): Promise<void> {
     if (walked.kind === "stop") {
-      reportFactoryProblem(this.options.signals, card, walked.text, this.now());
+      reportFactoryProblem(this.options.signals, card, walked, this.now());
       if (walked.note === "blocked")
         await this.stuck(card.number, walked.text, "blocked");
       else await this.giveUp(card, at, walked.text, walked.note, null);

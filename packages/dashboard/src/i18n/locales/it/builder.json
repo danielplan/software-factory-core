@@ -55,7 +55,8 @@
     "stopped": "Il costruttore si è fermato e ti chiede.",
     "byHand": "Il suo branch è aperto in `{{folder}}`.",
     "willNotGuess": "Non indovina: {{question}}",
-    "problem": "{{failed}} {{instead}}"
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Due sessioni di fila non hanno aggiunto nulla, quindi si è fermato."
   },
   "since": {
     "justNow": "proprio ora",

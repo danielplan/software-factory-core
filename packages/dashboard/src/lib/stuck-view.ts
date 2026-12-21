@@ -23,8 +23,9 @@ const firstLine = (text: string): string =>
 export type StuckKind = "needs-you" | "factory-problem" | "gave-up" | "paused";
 
 export function kindOf(stuck: Stuck): StuckKind {
-  if (stuck.note === "out-of-sessions" || stuck.finish?.result === "continue")
-    return "paused";
+  // By the note, not the finish: sessions that added nothing also end with
+  // `continue`, and those did fail.
+  if (stuck.note === "out-of-sessions") return "paused";
   if (
     stuck.note === "setup-failed" ||
     stuck.finish?.result === "factory_problem"
@@ -51,6 +52,8 @@ function finishReason(stuck: Stuck, m: TFunction): string | null {
       failed: finish.failed,
       instead: finish.instead,
     });
+  if (finish?.result === "continue" && stuck.note === "failed")
+    return m("builder.why.stalled");
   return finish?.result === "gave_up" ? finish.why : null;
 }
 
