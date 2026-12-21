@@ -26,3 +26,18 @@ Checks:
   history (`build-runs.ts`) and a "Carry on" answer, which all take the text as
   it is.
 - The offered statuses are the ones `builder/prompts.ts` lists in each prompt.
+
+## Done
+
+`builder/stop-reason.ts` reads the statuses a prompt offers and the two lines
+`Stopped:` and `Next:`; `builderTurn` asks once. `blocked` and `setup` are now
+listed by every prompt that listed `blocked`, as the go-ahead already tells
+agents to use `setup`.
+
+Decision: a step that stopped with an offered `blocked` or `setup` stays
+stopped even if the asked answer says `done`, so asking never lets a stopped
+check through.
+
+Checked: `builder-stop-reason.test.ts` (both plan checks), the builder, walk,
+proof and factory tests (145), type check, lint. Not tried with a real agent.
+No screen changes.

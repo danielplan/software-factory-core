@@ -12,6 +12,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { leaveProof } from "./pretend-check.ts";
 import { ownerQuestion } from "./factory-question.ts";
 
 // A stopped step says on the card what stopped it and what has to happen
@@ -39,9 +40,17 @@ async function checked(check: (asked: boolean) => string) {
   const sessions: (string | undefined)[] = [];
   const { claude, prompts } = pretendClaude((options) => {
     const asked = options.prompt.includes(ASKED);
-    if (options.prompt.includes(CHECK) || asked) {
-      sessions.push(options.session?.id);
-      return check(asked);
+    // The check's conversation: its step, being told to carry on, the ask.
+    const id = options.session?.id;
+    if (options.prompt.includes(CHECK) || sessions.includes(id)) {
+      sessions.push(id);
+      const answer = check(asked);
+      // As a real check that finishes after all: it leaves its Proof.
+      if (asked) {
+        const step = { ...options, prompt: `## ${CHECK}, card #11` };
+        leaveProof(step, answer);
+      }
+      return answer;
     }
     if (options.prompt.includes("building card"))
       writeFileSync(join(options.cwd, "app", "UNTESTED.md"), "x");
@@ -64,7 +73,10 @@ test("a check that stops with only what it is about to do is asked once for the 
   assert.equal(asks, 1);
   assert.equal(sessions[0], sessions[1]);
   assert.equal(readNote(said), "setup-failed");
-  assert.match(said, /Stopped: no browser opens\.\nNext: restart the factory\./);
+  assert.match(
+    said,
+    /Stopped: no browser opens\.\nNext: restart the factory\./,
+  );
   assert.match(said, /Its last notes[\s\S]*I'm going to try the page\./);
 });
 
@@ -98,10 +110,19 @@ test("a check that answers with no status at all is asked for the reason too", a
 
 test("an asked check that can finish after all goes on", async () => {
   const { asks, prs } = await checked((asked) =>
-    asked ? "Checked.\nSTATUS: done" : "Trying.\nSTATUS: setup",
+    asked ? "Checked.\nSTATUS: done" : "Trying.\nSTATUS: waiting",
   );
   assert.equal(asks, 1);
   assert.equal(prs.made.length, 1);
+});
+
+test("a stopped check asked for its reason stays stopped", async () => {
+  const { said, prs } = await checked((asked) =>
+    asked ? "Checked.\nSTATUS: done" : "Trying.\nSTATUS: setup",
+  );
+  assert.equal(prs.made.length, 0);
+  assert.equal(readNote(said), "setup-failed");
+  assert.match(said, /did not say why it stopped/);
 });
 
 test("a reason given at once, or an owner question, is not asked again", async () => {
