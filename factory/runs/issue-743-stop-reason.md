@@ -147,3 +147,8 @@ Needs sign-in (GitHub).
 - **Say:** A stopped card was seen saying why and what is next. The agent's
   last notes were not seen on a GitHub issue; if they were missing there, only
   that extra text would be lost.
+
+## Learnings
+
+A new lessons page, `docs/reference/lessons/an-agents-answer.md`, listed in the
+lessons index.
