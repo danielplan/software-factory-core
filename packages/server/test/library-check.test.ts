@@ -33,6 +33,7 @@ test("a touched product with a library no table names fails, with what to do", a
   assert.match(report, /Shop: libraries no table names/);
   assert.match(report, /`home-made-i18n`/);
   assert.match(report, /## Libraries/);
+  assert.match(report, /exact name in the Library column, in backticks/);
   assert.equal(
     await libraryReport(copy, AVAILABLE, ["orders/src/main.ts"]),
     "",
