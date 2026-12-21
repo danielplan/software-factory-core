@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import {
   kindOf,
   reasonOf,
+  saidOf,
   type Stuck,
   type StuckKind,
   stuckFor,
@@ -279,7 +280,7 @@ function Reason({ one }: Readonly<{ one: Stuck }>) {
       <Markdown
         text={
           one.note === "setup-failed" && !one.finish
-            ? (one.text.split("\n\n")[0] ?? "")
+            ? saidOf(one.text)
             : reasonOf(one, t)
         }
         inline

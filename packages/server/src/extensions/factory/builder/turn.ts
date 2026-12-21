@@ -23,6 +23,7 @@ import { CARRY_ON, clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
+import { answerAfterAsking } from "./stop-reason.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -89,6 +90,20 @@ async function ran<R extends { ok: boolean; text: string }>(
   return result;
 }
 
+// How the turn ended: a build session by its typed finish, any other step by
+// its status line, a stop without its reason asked about once
+// (stop-reason.ts).
+async function endOf(
+  finish: FinishTool | undefined,
+  result: Parameters<typeof answerAfterAsking>[0],
+  prompt: string,
+  turn: Parameters<typeof answerAfterAsking>[2],
+): ReturnType<typeof answerAfterAsking> {
+  return finish
+    ? { answer: finishAnswer(finish.taken() ?? NO_FINISH) }
+    : await answerAfterAsking(result, prompt, turn, NUDGES + 1);
+}
+
 export async function builderTurn(
   options: TurnOptions,
 ): Promise<{ status: string; text: string }> {
@@ -115,34 +130,22 @@ export async function builderTurn(
   );
   let result = await ran(options.finish, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
+  const { answer, error } = await endOf(options.finish, result, prompt, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
+  if (error) pauseOn(error, options.now);
   if (unsettled) return { status: "blocked", text: unsettled };
   if (!result.ok)
     return {
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
-  const { finish } = options;
-  if (finish) {
-    const made = finishAnswer(finish.taken() ?? NO_FINISH);
-    return {
-      status: made.status,
-      text: await linkedIn(options.host, copy.path, made.text),
-    };
-  }
-  const read = readStatusLine(result.text);
-  return read.status
-    ? {
-        status: read.status,
-        text: await linkedIn(options.host, copy.path, read.text),
-      }
-    : {
-        status: "failed",
-        text: `${read.text}\n\nThe builder stopped ${String(NUDGES + 1)} times without finishing.`,
-      };
+  return {
+    status: answer.status,
+    text: await linkedIn(options.host, copy.path, answer.text),
+  };
 }
 
 // The files an answer names, linked in the commit the turn ended on (what

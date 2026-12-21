@@ -47,7 +47,7 @@ pins, which a merge never changes.)
 2. Run the page's tests on words:
 
    ```sh
-   node --experimental-strip-types --test-isolation=none --test packages/dashboard/test/i18n.test.ts
+   npm run test:file -- packages/dashboard/test/i18n.test.ts
    ```
 
 3. Run the import rules: `npm run check:borders:dashboard`. Had you imported

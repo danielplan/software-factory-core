@@ -98,7 +98,8 @@ here reach every company with its next upgrade, so they are made with care.
 
 At the root: `npm install` once, then `npm run verify` (format, lint, type
 check, unused code, copy-paste, tests with coverage, the docs check).
-One test file: `node --experimental-strip-types --test-isolation=none --test packages/core/test/some.test.ts`.
+One test file: `npm run test:file -- packages/core/test/some.test.ts` (the
+same limits and setup as the full run).
 
 The git hooks (`lefthook.yml`) run the checks on commit and push; never bypass
 them with `--no-verify`.

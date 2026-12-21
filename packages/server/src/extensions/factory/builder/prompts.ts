@@ -9,6 +9,7 @@ import { type BoardCard, reviewTimeline } from "./decide.ts";
 import type { MergedLater } from "./main-check.ts";
 import { type Message } from "../../../code-host.ts";
 import { isFactory, readNote, stripMarker } from "./protocol.ts";
+import { answerSection } from "./stop-reason.ts";
 
 const GUIDE =
   "the factory skill's guide board.md (in .claude/skills/factory/ or .agents/skills/factory/)";
@@ -108,7 +109,7 @@ ${step.about}${skill} You are on branch \`${branchOf(card.number)}\`, ${whose(ow
 
 ${cardText(card)}
 
-${answer("done", "back", "blocked", "setup")}
+${answerSection(["done", "back", "blocked", "setup"])}
 
 \`back\`: ${own.own ? "the feature needs changes you cannot make in a few lines (make the small ones yourself); give the rest as a change list (what, where, the evidence: the steps, what happened, a screenshot), so the builder can make them" : "the work does not do what the card asks; say what you found, with how to see it again (the steps, what happened, a screenshot), so it can go back and be fixed"}.`;
 }
@@ -138,7 +139,7 @@ ${list}
 
 ${cardText(card)}
 
-${answer("done", "already-fixed")}
+${answerSection(["done", "already-fixed"])}
 
 \`already-fixed\`: one of the cards above fixed what this card is about, or its feature is there already; say which card (as #number) and what you saw. \`done\`: none of them did, or you are not sure.`;
 }
@@ -154,7 +155,7 @@ The factory could not read the Proof in your Result: ${why}.
 
 Change only the text of the Proof in the run file so that it can be read, keeping what you found and every verdict as it is, and commit it. Do not check the feature again.
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // Where the step stands: in the builder's conversation, or in its own.
@@ -177,7 +178,7 @@ You are on branch \`${branchOf(card.number)}\`. ${clashPrompt(files)}
 
 ${cardText(card)}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // What a run file says when the knowledge base has nothing to change.
@@ -195,7 +196,7 @@ ${copyLine(copy)}
 
 ${cardText(card)}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 export function fixChecksPrompt(
@@ -214,7 +215,7 @@ ${report}
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // Main moved while the card was built and now clashes with it: settled
@@ -228,7 +229,7 @@ You are on branch \`${branchOf(card.number)}\`. The card is built, but main move
 
 ${cardText(card, reviewTimeline(card))}
 
-${answer("done", "blocked")}`;
+${answerSection(["done", "blocked", "setup"])}`;
 }
 
 // The latest main was merged into the branch and clashed: settled first.
@@ -250,11 +251,6 @@ Carry on now: run what you were waiting for in the foreground and wait for it, f
 // For a build session that ended without calling its finish tool.
 export const FINISH_AGAIN = `Your turn ended without calling the \`finish\` tool, so the build is not finished: the factory cannot tell what happened.
 Call \`finish\` now with your result: done, continue, needs_you, factory_problem or gave_up, with every field it asks for. Run anything you were waiting for in the foreground first.`;
-
-function answer(...statuses: string[]): string {
-  const lines = statuses.map((s) => `\`STATUS: ${s}\``).join(" or ");
-  return `## Your answer\n\nEnd with exactly one of these last lines: ${lines}.`;
-}
 
 function cardText(card: BoardCard, thread: Message[] = card.thread): string {
   const said = thread
