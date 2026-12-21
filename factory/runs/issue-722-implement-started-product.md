@@ -35,3 +35,11 @@ the products (the plan names Implement).
 
 Not proven: a real build session with an agent that opens the address and
 saves a screenshot of a visible change (this card changes no screen).
+
+## Refactor
+
+Reviewed the diff and its callers. Removed the re-export of
+`ScreensDidNotStart` and `shortened` from `copy-servers.ts` (their users
+import `screens-failed.ts`), and corrected comments, `session.md` and the
+stand-ins page, which still said only the feature check gets stand-ins. No
+behaviour change.

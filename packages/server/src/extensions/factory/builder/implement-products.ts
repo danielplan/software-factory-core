@@ -6,10 +6,8 @@
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
 import { productsSection } from "./copy-products.ts";
-import {
-  ScreensDidNotStart,
-  withRestartableCopyProducts,
-} from "./copy-servers.ts";
+import { withRestartableCopyProducts } from "./copy-servers.ts";
+import { ScreensDidNotStart } from "./screens-failed.ts";
 import type { Available } from "@software-factory/core";
 
 export async function withImplementProducts<A>(

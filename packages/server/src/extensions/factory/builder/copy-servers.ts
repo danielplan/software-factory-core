@@ -23,8 +23,6 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
 import { didNotStart } from "./screens-failed.ts";
 
-export { ScreensDidNotStart, shortened } from "./screens-failed.ts";
-
 // A product the factory started for the step, and where it answers. `screen`:
 // people open it in a browser; the others came up because a screen needs
 // them (a server behind a page), and the step is told about them too: their
@@ -33,7 +31,7 @@ export type Started = { id: string; address: string; screen: boolean };
 
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
-// product's stand-ins on are added (the feature check's products only).
+// product's stand-ins on are added (the products started for Implement and the feature check).
 export function copyParts(
   copy: string,
   available: Available,

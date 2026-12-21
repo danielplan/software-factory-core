@@ -5,9 +5,10 @@ import type { Part } from "@software-factory/core";
 import type { PartView } from "@software-factory/launcher";
 
 // The copy's products did not start: what the launcher said, and the last
-// lines each one wrote while starting. The step is not run (an agent shown
-// a copy that does not answer only guessed that "the servers are down",
-// with no reason), the card says why.
+// lines each one wrote while starting. The feature check is then not run (an
+// agent shown a copy that does not answer only guessed that "the servers are
+// down", with no reason) and the card says why; Implement goes on, told why
+// (implement-products.ts).
 export class ScreensDidNotStart extends Error {
   // `output`: each failing part's problem and what it wrote, by itself.
   readonly output: string;
@@ -33,9 +34,9 @@ export function shortened(details: string[]): string[] {
   ];
 }
 
-// Why the products did not start, as the check's card says it: the launcher's own
-// words for each part with a problem (a screen, or what it needs first) and
-// the tail of what it wrote.
+// Why the products did not start, as the check's card says it: the
+// launcher's own words for each part with a problem (a screen, or what it
+// needs first) and the tail of what it wrote.
 export function didNotStart(
   state: PartView[],
   failing: Part[],

@@ -9,10 +9,10 @@ import type { Part } from "@software-factory/core";
 import {
   onOwnPorts,
   ScreensDidNotStart,
-  shortened,
   withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
+import { shortened } from "../src/extensions/factory/builder/screens-failed.ts";
 
 // The feature check's products are started by the factory, on the copy's
 // own ports, and stopped after its step: the agent cannot keep a server
