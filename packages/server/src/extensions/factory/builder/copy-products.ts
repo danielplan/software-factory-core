@@ -37,6 +37,8 @@ export function productsSection(
   copy: string,
   available: Available,
   started: Started[] = [],
+  // Implement is not told what only the check writes (its Proof, Try it).
+  step: "check" | "implement" = "check",
 ): string {
   const root = join(copy, FACTORY_FOLDER);
   const parts = copyParts(copy, available);
@@ -65,7 +67,7 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${tryItSection(copy, available, started)}
+${standInsSection(copy, available, started)}${step === "check" ? realAiSection(copy, available, started) + tryItSection(copy, available, started) : ""}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
 }
 

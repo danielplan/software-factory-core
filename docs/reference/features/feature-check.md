@@ -93,7 +93,7 @@ resumes at the check, not at Implement: a job that ended with a step stopped
 for the owner goes on at that step once they answer, and the agent's steps
 before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
 `resumeAt` of `walkLine`). A copy's screen that does not start is
-`ScreensDidNotStart` (`builder/copy-servers.ts`)
+`ScreensDidNotStart` (`builder/screens-failed.ts`)
 ([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
 A product that makes its own folder inside a copy's `{data}` starts because
 the factory makes `{data}` itself first (`withEnv` in `builder/copy-servers.ts`).
@@ -115,10 +115,4 @@ reason), so a paused card can be clicked through. A flow behind its AI answers
 or the code host is a [limited check](limited-feature-check.md)
 ([card 480](../../../runs/issue-480-paused-cards-real-reason.md)).
 
-### Restarting a product during the check
-
-The factory gives a checker a scoped restart control for products it started
-in the check copy. Use the command in the checker prompt with the declared
-product ID. The control restarts that product and waits for it to answer
-before the browser check continues. Other products and the demo project stay
-in place. A failed restart leaves the affected proof pending.
+The checker, and Implement, can [restart a product](step-products.md).
