@@ -47,7 +47,7 @@
     "knip": "^6.41.0",
     "lefthook": "2.2.1",
     "prettier": "^3.9.10",
-    "software-factory": "github:danielplan/software-factory-core#release-0.16.2",
+    "software-factory": "github:danielplan/software-factory-core#release-0.16.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2"
   },
