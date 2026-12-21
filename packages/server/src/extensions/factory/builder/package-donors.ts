@@ -33,6 +33,13 @@ const LOCK = "package-lock.json";
 const PREPARED = ".factory-prepared";
 // What packages are cloned under before they take their place.
 const CLONING = ".cloning";
+// Removals try again when something still writes in the folder (ENOTEMPTY).
+const SWEEP = {
+  recursive: true,
+  force: true,
+  maxRetries: 5,
+  retryDelay: 100,
+};
 
 export type DonorTools = {
   clone?: (from: string, to: string) => Promise<void>;
@@ -189,14 +196,13 @@ async function cloneInto(
   const before = marker(donor);
   const made: { passing: string; to: string }[] = [];
   const undo = () => {
-    for (const one of made)
-      rmSync(one.passing, { recursive: true, force: true });
+    for (const one of made) rmSync(one.passing, SWEEP);
   };
   try {
     for (const from of packagesOf(donor)) {
       const to = join(home, relative(donor, from));
       const passing = `${to}${CLONING}`;
-      rmSync(passing, { recursive: true, force: true });
+      rmSync(passing, SWEEP);
       made.push({ passing, to });
       await clone(from, passing);
       rmSync(join(passing, PREPARED), { recursive: true, force: true });
@@ -208,13 +214,12 @@ async function cloneInto(
     undo();
     return false;
   }
-  for (const old of packagesOf(home))
-    rmSync(old, { recursive: true, force: true });
+  for (const old of packagesOf(home)) rmSync(old, SWEEP);
   // A `node_modules` that is a link (to the project's, say) is not a folder
   // the walker lists, and a folder cannot be renamed onto a link (ENOTDIR):
   // the link goes, never what it points to.
   for (const one of made) {
-    rmSync(one.to, { recursive: true, force: true });
+    rmSync(one.to, SWEEP);
     renameSync(one.passing, one.to);
   }
   return true;
