@@ -9,8 +9,8 @@ Read this with [check-feature](SKILL.md).
   small things under "Later". Commit, and end with `STATUS: done`.
 - **A promise is not proven. Never `done`.** Say which in the Proof ("Not
   proven: promises 2 and 5") and end with `back` when the build is wrong
-  (a change list), or with `setup` when no setup can show it, a mock of its
-  surroundings included (say what would). Where the real thing is only hard to
+  (a change list). When no setup can show it, a mock of its surroundings
+  included, it is a limited check (below), never a stop. Where the real thing is only hard to
   set up, make a mock first ([mocks.md](mocks.md)): a promise seen so is
   Proven, with the mock named. Never move a promise to "Not checked" and end with `done`: the
   factory reads your Proof and stops the card when it says Not proven.
@@ -43,10 +43,11 @@ Read this with [check-feature](SKILL.md).
   card waits for the owner in Review (yellow, Merge asks first) and ends
   with `STATUS: done` only when everything else is proven.
 - **Could not test**: the main flow could not be clicked through to the end
-  (the product would not start after a second try, a screen cannot be
-  reached, a browser tool fails). This is never "holds up". Say what you could not do and why, and
-  what would make it testable, in the question shape the Factory page
-  shows, and end with `STATUS: setup`; the proof remains pending.
+  (no device or emulator, the product would not start after a second try, a
+  screen cannot be reached, a browser tool fails). This is never "holds up",
+  and never a reason to leave the card stuck: follow [limited.md](limited.md),
+  say what you could not do and what would make it testable, and end with
+  `STATUS: done`. The card goes to Review marked not proven.
 - **The card itself is unclear or contradicts the prototype**, so no build
   could be right: say what is unclear and end with `STATUS: blocked`; the
   team is asked on the card.

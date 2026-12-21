@@ -106,14 +106,14 @@ Proof, never a line under "Not checked", and the card does not end `done`.
 - **All proven:** `STATUS: done`.
 - **Not proven because the build is wrong** (the screen shows something else):
   a change list with the promise and the evidence, `STATUS: back`.
-- **Not proven because nothing could show it** (no setup can, a browser tool
-  fails, the product will not start; "needs live AI" is no reason where your
-  prompt says the real AI is there, [real-ai.md](real-ai.md)): `STATUS: setup`, saying what would
-  make it provable. The owner decides. First try a mock of its surroundings
-  ([mocks.md](mocks.md)); the owner's word ([owner.md](owner.md)) lets it go on.
+- **Not proven because nothing could show it** (no setup can, no device, a
+  browser tool fails, the product will not start; "needs live AI" is no reason
+  where your prompt says the real AI is there, [real-ai.md](real-ai.md)):
+  first try a mock of its surroundings ([mocks.md](mocks.md)), then a limited
+  check.
 - **A limited check** ([limited.md](limited.md)) is the one case where a
-  promise Not proven goes with `done`: the promises behind an account or a
-  live service the copy lacks, each with how the owner tries it.
+  promise Not proven goes with `done`: what nothing could show, each with how
+  the owner tries it. The card waits in Review and Merge asks first.
 
 ## 6. The builder's doubts, and what the factory does with the Proof
 
