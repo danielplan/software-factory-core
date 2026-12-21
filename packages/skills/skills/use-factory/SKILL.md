@@ -87,7 +87,11 @@ Answer Doodle only with what the owner already said or decided; a new decision a
 ```sh
 npx software-factory kobble board [--all]
 npx software-factory kobble answer 42 "<the owner's answer>"
+npx software-factory kobble history [--card 42] [--step <step>] [--reason <code>] [--since <date>] [--until <date>]
 ```
+
+`history` prints JSON: the last 30 days of the builder's runs, why each waited or stopped, what let a retry go on, and per reason how many runs and cards.
+Use it to see which kind of stop recurs; only `owner-decision` is a question for the owner.
 
 Show a stuck builder's question and answer it only with the owner's answer.
 A stuck builder, an idea that is not ready, a card to add to: [on-the-board.md](on-the-board.md).

@@ -50,7 +50,8 @@ export async function libraryReport(
           list,
           `Each job has one library, named in the libraries table of the kit's conventions (\`npx software-factory rules ${product.id}\`). ` +
             "Use the library the table names for that job instead; " +
-            "when the job is not there, add a row with the job, the library and why to the product's `BLUEPRINT.md` under `## Libraries` (the same columns).",
+            "when the job is not there, add a row with the job, the library and why to the product's `BLUEPRINT.md` under `## Libraries` (the same columns). " +
+            "Write the package's exact name in the Library column, in backticks.",
         ].join("\n\n");
       }),
   );

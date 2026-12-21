@@ -94,6 +94,49 @@ test("a product may add a library in its blueprint; one no table names is said",
   assert.deepEqual(unlistedPackagesOf(folder, kit.rules), ["left-pad"]);
 });
 
+test("a package's exact name in the Library column counts without backticks too", () => {
+  const folder = mkdtempSync(join(tmpdir(), "product-"));
+  const [kit] = allKits.filter((one) => one.id === "react-web-app");
+  assert.ok(kit);
+  const dependencies = [
+    "date-fns",
+    "@scope/bold",
+    "lodash.debounce",
+    "in-brackets",
+    "in-job",
+    "in-why",
+    "in-command",
+    "part",
+    "family-one",
+  ];
+  writeFileSync(
+    join(folder, "package.json"),
+    JSON.stringify({
+      dependencies: Object.fromEntries(dependencies.map((name) => [name, "1"])),
+    }),
+  );
+  writeFileSync(
+    join(folder, "BLUEPRINT.md"),
+    [
+      "## Libraries",
+      "",
+      "| Job | Library | Why |",
+      "| --- | --- | --- |",
+      "| Dates | date-fns, **@scope/bold** | - |",
+      "| Waiting | lodash.debounce. (in-brackets) | - |",
+      "| in-job | part-two, added with `npx add in-command` | in-why |",
+      "| Family | family-* | - |",
+    ].join("\n"),
+  );
+  assert.deepEqual(unlistedPackagesOf(folder, kit.rules), [
+    "in-job",
+    "in-why",
+    "in-command",
+    "part",
+    "family-one",
+  ]);
+});
+
 test("Kobble keeps to its kits: the page to the React web app's libraries and its blueprint", () => {
   const dashboard = join(import.meta.dirname, "..", "..", "dashboard");
   const [kit] = allKits.filter((one) => one.id === "react-web-app");

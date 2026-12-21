@@ -62,6 +62,28 @@ test("the assistant starts an exploration, reads it back and says something to D
   }
 });
 
+test("the assistant reads the run history as JSON, with the filters it is given", async () => {
+  const factory = await kobbleFactory();
+  const port = new URL(factory.base).port;
+  try {
+    const read = await said(
+      ["history", "--card", "755", "--reason", "environment", "--port", port],
+      factory.root,
+    );
+    assert.equal(read.code, 0, read.said);
+    const history = JSON.parse(read.said) as {
+      count: number;
+      days: number;
+      reasons: unknown[];
+    };
+    assert.equal(history.days, 30);
+    assert.equal(history.count, 0);
+    assert.deepEqual(history.reasons, []);
+  } finally {
+    factory.close();
+  }
+});
+
 test("without a running factory, a wrong command or a wrong port, it says so", async () => {
   const project = mkdtempSync(join(tmpdir(), "kobble-command-"));
   const factory = join(project, "factory");
