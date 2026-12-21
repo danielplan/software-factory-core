@@ -21,3 +21,12 @@ Read the diff against its callers (History route, page, `kobble history`). Respo
 ## Later
 
 - No provider/agent name is recorded per run (only the worker copy).
+
+## Check: change list (round 1)
+
+The History page, the reason summary, the retry links, the `kobble history` command, restart, retention and redaction all work in the running copy (seeded runs modelled on #723 and #672 in the demo project's `build-runs.json`; screenshots `issue-755-*.png`). One promise fails:
+
+1. **Concurrent workers lose records and crash** (promise: "Preserve history across restart and concurrent workers"; the card's check: "Simulate concurrent completions").
+   - Steps: four `node` processes at once, each making 40 `BuildRun`s (begin, end, finish) on different cards in the same runs file (`BuildRun` from `packages/server/src/extensions/factory/builder/build-runs.ts`).
+   - Happened: three of the four died with `ENOENT: rename 'conc-test.json.pending' -> 'conc-test.json'` (`saveRuns`, line ~119: every writer uses the same `.pending` name), and the file held 42 of 160 runs, two never finished (read-modify-write with no lock: the last writer's snapshot wins).
+   - Change: make the write safe across processes: a lock around read-modify-write in `BuildRun.save` / `recordRunResponse` (for example an exclusive lock file with a short wait and stale-lock cleanup), and a `.pending` name that is unique per writer. Add a test that runs several writers at once (separate processes) and expects every run and no crash.
