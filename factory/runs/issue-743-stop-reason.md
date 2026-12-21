@@ -41,3 +41,16 @@ check through.
 Checked: `builder-stop-reason.test.ts` (both plan checks), the builder, walk,
 proof and factory tests (145), type check, lint. Not tried with a real agent.
 No screen changes.
+
+## Refactor review
+
+Reviewed `stop-reason.ts` and its callers (`turn.ts`, `prompts.ts`): the
+asking sits in one place, after the turn's own nudges and clash round, so every
+agent step gets it. Small changes: the "blocked or setup" test and the list of
+offered statuses are each written once; the offered line is read without a bit
+trick. Reading the statuses back from the prompt is kept: the prompt is what
+the agent was offered, and no caller has to pass the list again.
+
+## Later
+
+- `walk.ts` (`stopNote`) has its own "blocked or setup" list; left as it is.

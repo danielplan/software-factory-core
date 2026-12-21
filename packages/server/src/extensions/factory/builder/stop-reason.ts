@@ -14,20 +14,29 @@ const GOES_ON = ["done", "back", "continue", "already-done", "already-fixed"];
 
 const OFFERS = "End with exactly one of these last lines: ";
 
+// The statuses an agent stops a step with on purpose.
+function namesStop(status: string | null): status is "blocked" | "setup" {
+  return status === "blocked" || status === "setup";
+}
+
+function offering(statuses: string[]): string {
+  const lines = statuses.map((s) => `\`STATUS: ${s}\``).join(" or ");
+  return `${OFFERS}${lines}.`;
+}
+
 // The statuses a prompt offers, and the reason it asks of a stop (prompts.ts).
 export function answerSection(statuses: string[]): string {
-  const lines = statuses.map((s) => `\`STATUS: ${s}\``).join(" or ");
-  const stops = statuses.some((s) => s === "blocked" || s === "setup")
+  const stops = statuses.some(namesStop)
     ? `\n\nWhen you stop without asking the owner a question, say it in two lines before the status: \`Stopped:\` what stopped you, and \`Next:\` what has to happen next.`
     : "";
-  return `## Your answer\n\n${OFFERS}${lines}.${stops}`;
+  return `## Your answer\n\n${offering(statuses)}${stops}`;
 }
 
 // The statuses the prompt offers; none when it names none.
 export function offeredIn(prompt: string): string[] {
   const at = prompt.lastIndexOf(OFFERS);
   if (at === -1) return [];
-  const line = prompt.slice(at, prompt.indexOf("\n", at) >>> 0);
+  const [line = ""] = prompt.slice(at).split("\n");
   return [...line.matchAll(/STATUS: ([a-z-]+)/g)].map((m) => m[1] ?? "");
 }
 
@@ -56,13 +65,10 @@ function toAsk(answer: string, offered: string[]): boolean {
 // status, or none, the agent may also have finished and named it wrong.
 function stoppedAsOffered(answer: string, offered: string[]): boolean {
   const { status } = readStatusLine(answer);
-  return (
-    (status === "blocked" || status === "setup") && offered.includes(status)
-  );
+  return namesStop(status) && offered.includes(status);
 }
 
 function askWhy(first: string, offered: string[]): string {
-  const lines = offered.map((s) => `\`STATUS: ${s}\``).join(" or ");
   const finished = stoppedAsOffered(first, offered)
     ? ""
     : " If the task is in fact finished, give your whole answer for it and end with the right status. Otherwise:";
@@ -71,7 +77,7 @@ function askWhy(first: string, offered: string[]): string {
 Stopped: what stopped you
 Next: what has to happen next, and who does it
 
-${OFFERS}${lines}.`;
+${offering(offered)}`;
 }
 
 // What the card gets after asking: the first answer and the one asked for
@@ -89,7 +95,7 @@ function afterAsking(
   const answers = [second, first].filter((one) => one !== null);
   const why = answers.find(saysWhy);
   const stated = readStatusLine(why ?? first).status;
-  const status = stated === "blocked" || stated === "setup" ? stated : "failed";
+  const status = namesStop(stated) ? stated : "failed";
   const notes = [first, second]
     .filter((one) => one !== null && one !== why)
     .map((one) => readStatusLine(one ?? "").text)
