@@ -17,6 +17,35 @@ const firstLine = (text: string): string =>
     .map((part) => part.replace(/\s+/g, " ").trim())
     .find(Boolean) ?? "";
 
+const STOP_LINE = /^[ \t>*_-]*(stopped|next):/i;
+
+// The lines from the first `Stopped:` or `Next:` one on; none without one.
+const fromStopLine = (paragraph: string): string => {
+  const lines = paragraph.split("\n");
+  const at = lines.findIndex((line) => STOP_LINE.test(line));
+  return at === -1 ? "" : lines.slice(at).join("\n");
+};
+
+// The two lines a stopped step says (stop-reason.ts on the server), wherever
+// the agent wrote them before its last notes; none without both.
+const stopLines = (text: string): string => {
+  const [said = ""] = text.split("**Its last notes:**");
+  const found = said
+    .split(/\n\s*\n/)
+    .map(fromStopLine)
+    .filter(Boolean)
+    .join("\n");
+  const both = ["stopped", "next"].every((word) =>
+    new RegExp(`^[ \\t>*_-]*${word}:`, "im").test(found),
+  );
+  return both ? found : "";
+};
+
+// What a stopped card shows of its comment: why it stopped and what is next,
+// else its first paragraph.
+export const saidOf = (text: string): string =>
+  stopLines(text) || (text.split("\n\n")[0] ?? "");
+
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");
@@ -28,6 +57,8 @@ export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.note === "by-hand" && stuck.heldIn)
     return m("builder.why.byHand", { folder: stuck.heldIn.folder });
   if (stuck.ask) return m("builder.why.asks", { question: stuck.ask.question });
+  const stop = stopLines(stuck.text);
+  if (stop) return stop.replace(/\s+/g, " ").trim();
   const first = firstLine(stuck.text);
   if (!first) return m("builder.why.stopped");
   return first.length > LONGEST ? `${first.slice(0, LONGEST - 1)}…` : first;
