@@ -2,7 +2,9 @@
   "name": "Kobble",
   "about": "Kobble, the software factory: a page on the team's own computer where signals come in, explorations are thought through with the kobold and prototyped, and the factory builds the agreed cards. Built in this repository (the factory core).",
   "tracker": "github",
-  "extensions": [],
+  "extensions": [
+    "retrospectives"
+  ],
   "without": [
     "jira"
   ],
