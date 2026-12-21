@@ -31,6 +31,10 @@ line with what it built before each pull request.
   run-diary headings, and the shape itself (`SKELETON` in
   `packages/knowledge-base/src/rules.ts`). A page past 1200 words gets a hint
   to split it.
+- **Page size:** a page that grows past 1200 words is refused at the commit
+  (`software-factory check-size`). The `record-learnings` step runs that check
+  on its staged pages before it finishes, and puts a lesson whose page is full
+  on a new topic page listed in the lessons index.
 - **In a company:** `npx software-factory check-docs` runs them on the
   project's `docs/`. The builder runs them before each pull request
   (`knowledgeReport`), so a branch never leaves the knowledge base broken or
