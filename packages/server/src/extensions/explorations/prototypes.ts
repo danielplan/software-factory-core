@@ -9,6 +9,7 @@
 // (FACTORY_WORLD_URL). Each version is pushed to origin once made, so a
 // teammate opens it too; when it cannot be, the board says so.
 
+import { AddressWatch } from "../../prototypes/address-watch.ts";
 import type { Claude, Exploration, KobbleStore } from "@software-factory/core";
 
 import { removeIdeaCopies, versionCopy } from "../../prototypes/copies.ts";
@@ -72,6 +73,8 @@ export class ExplorationPrototypes {
   // The phones that follow the board, one link per prototype.
   readonly phones: PhoneLinks;
   private readonly startUp: StartUp;
+  // Each running address asked for its page: a frame never stays grey.
+  private readonly watch: AddressWatch;
   // Its versions: kept, chosen between, gone back to.
   private readonly versions: VersionKeeping;
   // The states the factory opens before a prototype is called ready.
@@ -94,6 +97,8 @@ export class ExplorationPrototypes {
       beforeStart: (...on) => this.versions.catchUp.beforeStart(...on),
     });
     this.copyUpkeep = copyUpkeepOf(options, this.mode);
+    this.watch = new AddressWatch(this.mode);
+    this.watch.begin();
     const upkeep = upkeepOf(options.cards);
     this.startUp = new StartUp({ ...options, mode: this.mode, upkeep });
     this.states = new StatesHeld({
@@ -350,6 +355,7 @@ export class ExplorationPrototypes {
   }
 
   close(): void {
+    this.watch.end();
     this.phones.close();
     this.mode.close();
   }
