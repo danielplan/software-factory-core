@@ -86,3 +86,15 @@ export function stoppedRun(idea: string, version: string): VersionRun {
     start: null,
   };
 }
+
+// The card's usual starting state, from the copy being made.
+export function startingNow(): Partial<VersionRun> {
+  return {
+    state: "starting",
+    url: null,
+    phone: null,
+    problem: null,
+    startProblem: null,
+    start: { step: "copy", line: null, since: new Date().toISOString() },
+  };
+}

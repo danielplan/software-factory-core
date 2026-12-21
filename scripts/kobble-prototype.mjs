@@ -45,6 +45,38 @@ function freePort() {
   });
 }
 
+// Whether nothing listens on the port.
+function isFree(port) {
+  return new Promise((done) => {
+    const server = createServer();
+    server.on("error", () => done(false));
+    server.listen(port, "127.0.0.1", () => server.close(() => done(true)));
+  });
+}
+
+// The version's ports kept beside its copy, so a start again comes up at
+// the same address: its card, its phone link and anything open on it stay
+// true. A port someone else took meanwhile is replaced.
+async function ports() {
+  const file = `${copy}.ports.json`;
+  let kept = {};
+  try {
+    kept = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    // None yet.
+  }
+  const got = {};
+  for (const name of ["api", "page"]) {
+    const port = Number(kept[name]);
+    got[name] =
+      port > 0 && !Object.values(got).includes(port) && (await isFree(port))
+        ? port
+        : await freePort();
+  }
+  writeFileSync(file, JSON.stringify(got));
+  return got;
+}
+
 // A fresh environment each start: Kobble's own (examples/acme) made a
 // project, with its board (scripts/make-environment.ts), next to the copy.
 // A copy cut before that script existed (a version made on an older main
@@ -107,8 +139,7 @@ async function answers(url) {
 
 packages();
 const folder = demo();
-const api = await freePort();
-const page = await freePort();
+const { api, page } = await ports();
 const children = [
   // Dev mode: the server starts again by itself when the kobold changes one
   // of its files, as the page reloads by itself through Vite.
