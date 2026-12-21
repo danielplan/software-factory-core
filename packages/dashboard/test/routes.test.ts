@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  cardPath,
   noPageWhy,
   PAGES,
   personaPath,
@@ -84,4 +85,15 @@ test("a missing page says why: its extension is gone, or the link may be wrong",
   assert.equal(noPageWhy("/nowhere", pages), "link");
   assert.equal(noPageWhy("/explore/X-999", pages), "link");
   assert.equal(noPageWhy("/board", pages), "link");
+});
+
+test("an address is the page's name in the sidebar, and the old one still finds it", () => {
+  for (const [address, page] of [
+    ["/factory", "build"],
+    ["/explorations", "explore"],
+    ["/marketplace", "extensions"],
+    ["/build", "build"],
+  ] as const)
+    assert.equal(placeOf(address)?.page, page);
+  assert.equal(cardPath(12), "/factory?open=12");
 });

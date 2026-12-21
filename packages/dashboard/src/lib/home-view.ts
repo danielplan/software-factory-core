@@ -67,7 +67,7 @@ export function waitingOf(
       title: row.title,
       about: row.line ?? "",
       number: null,
-      href: `/explore/${encodeURIComponent(row.id)}`,
+      href: `/explorations/${encodeURIComponent(row.id)}`,
       outside: false,
     }));
   const sort: WaitingItem[] =
@@ -100,7 +100,7 @@ function answersOf(
     title,
     about,
     number: `#${String(number)}`,
-    href: "/build",
+    href: "/factory",
     outside: false,
   });
   return [
@@ -168,7 +168,7 @@ export function loopOf(
                 ? m("home.stages.pieces", { count: pieces })
                 : place.by,
             items: [],
-            href: "/extensions",
+            href: "/marketplace",
           },
         ];
   });
@@ -198,7 +198,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: input.exploring.length,
       says: m("home.stages.exploring"),
       items: two(input.exploring.map((row) => row.title)),
-      href: "/explore",
+      href: "/explorations",
     },
     {
       id: "build",
@@ -209,7 +209,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
           ? m("home.stages.toBuildAndReview", { review: review.length })
           : m("home.stages.toBuild"),
       items: two([...review, ...building].map((card) => card.title)),
-      href: "/build",
+      href: "/factory",
     },
     {
       id: "done",
@@ -217,7 +217,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: done.length,
       says: m("home.stages.merged"),
       items: two(done.map((card) => card.title)),
-      href: "/build",
+      href: "/factory",
     },
   ];
 }

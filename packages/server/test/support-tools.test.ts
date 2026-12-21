@@ -166,14 +166,14 @@ test("Sprocket hands work on to the other kobolds and takes the person there, or
     assert.match(answers[4] ?? "", /not a place in Kobble/);
     assert.match(
       answers[5] ?? "",
-      /Told Doodle\. They are now at \/explore\/X-1/,
+      /Told Doodle\. They are now at \/explorations\/X-1/,
     );
     assert.equal(store.get("signals", "S-0002")?.status, "explored");
     // The page follows each move once: the last one, counted.
     const { went } = view;
     assert.ok(went);
     assert.equal(went.n, 3);
-    assert.match(went.to, /^\/explore\/X-\d+$/);
+    assert.match(went.to, /^\/explorations\/X-\d+$/);
   } finally {
     staged.session.close();
     staged.server.close();

@@ -28,7 +28,7 @@
   team reads is in the notes of each GitHub release, drafted at release
   ([decision 0016](../../decisions/0016-release-notes-on-github-releases.md)).
 - **A link in a guide can be read as a heading.** Sprocket's guide wrote the
-  Marketplace's address as a Markdown link (`/extensions`), and the docs
+  Marketplace's address as a Markdown link (`/marketplace`), and the docs
   check looked for a heading with that name. Keep: addresses inside the page
   are written in backticks in guides.
 - **One feature reaching into another ties them together.** The page's areas
@@ -107,7 +107,7 @@
   ([card 460](../../../runs/issue-460-no-prototype-for-small-screens.md)).
 
 - **An address is written in many places, so changing its shape touches
-  them all.** Moving the page from `#explore/X-1` to `/explore/X-1` meant
+  them all.** Moving the page from `#explore/X-1` to `/explorations/X-1` meant
   the router, Home's links, Sprocket's moves, the server's messages (links in
   Markdown text) and the docs. Keep: write a page's address from one helper
   (`packages/dashboard/src/lib/routes.ts`) where code can, and look for the

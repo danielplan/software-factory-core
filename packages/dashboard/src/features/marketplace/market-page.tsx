@@ -37,7 +37,7 @@ const tabOf = (open: string | null): TabId =>
   TABS.find((one) => one.id === open)?.id ?? "extensions";
 
 const tabPath = (tab: TabId) =>
-  tab === "extensions" ? "/extensions" : `/extensions/${tab}`;
+  tab === "extensions" ? "/marketplace" : `/marketplace/${tab}`;
 
 export function MarketPage({
   state,

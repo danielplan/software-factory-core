@@ -9,10 +9,10 @@ styled like the [persona card](sprocket.md#what-extensions-plug-in): an icon,
 what happened, a few words about it with no dot or separator, and **Open**.
 Every other action stays words. A card has no Undo.
 
-| Action                                                    | Title            | Second line      | Open goes to                |
-| --------------------------------------------------------- | ---------------- | ---------------- | --------------------------- |
-| A signal made (`add_exploration` parks an idea as signal) | Signal #212 made | the idea's title | `/signals/S-0212`           |
-| A card paused (`pause_card`)                              | Card 87 paused   | the card's title | `/build?open=87` (the card) |
+| Action                                                    | Title            | Second line      | Open goes to                  |
+| --------------------------------------------------------- | ---------------- | ---------------- | ----------------------------- |
+| A signal made (`add_exploration` parks an idea as signal) | Signal #212 made | the idea's title | `/signals/S-0212`             |
+| A card paused (`pause_card`)                              | Card 87 paused   | the card's title | `/factory?open=87` (the card) |
 
 The words are the page's (English, Italian, German: `support.did.*`), and the
 number of a signal is the number in its id (`S-0212`). A card whose title

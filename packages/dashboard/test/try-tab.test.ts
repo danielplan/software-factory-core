@@ -23,7 +23,7 @@ const view = (over: Partial<TryItView>): TryItView => ({
 });
 
 test("the tab has an address of its own that names the card", () => {
-  assert.equal(tryTabPath(708), "/build/try/708");
+  assert.equal(tryTabPath(708), "/factory/try/708");
   assert.equal(tryTabNumber("try/708"), 708);
   for (const other of [null, "flow", "try/", "try/x", "try/7/8"])
     assert.equal(tryTabNumber(other), null);
