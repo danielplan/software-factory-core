@@ -51,6 +51,7 @@
   },
   "handChoice": "Ha un pensiero su questa scelta",
   "ask": "Chiedi il parere dell'Esperto",
+  "reply": "Rispondi",
   "askAbout": "@Expert Dai un'occhiata a \"{{title}}\".",
   "onOption": "L'Esperto su questa opzione",
   "askAll": "Chiedi all'Esperto di controllare la lavagna",

@@ -29,6 +29,7 @@ import { Acts } from "./point-acts";
 import { AskedLine, Change, Suggestion } from "./point-notes";
 import { BasedOn, Part } from "./point-parts";
 import { Preview } from "./point-preview";
+import { ReplyButton } from "./reply-to-expert";
 import { Work } from "./point-work";
 import { EXPERT, type Point } from "./expert-face";
 import { pointAnchor } from "./points";
@@ -111,8 +112,19 @@ function RaisedHand({
         {(open || working) && (
           <PointBody id={page.exploration.id} text={said.text} point={point} />
         )}
+        <ReplyUnder open={open} />
       </div>
     </Member>
+  );
+}
+
+// Under an opened point: Reply, to answer the Expert in the chat.
+function ReplyUnder({ open }: Readonly<{ open: boolean }>) {
+  if (!open) return null;
+  return (
+    <div className="px-2 pb-1.5">
+      <ReplyButton />
+    </div>
   );
 }
 
@@ -236,6 +248,7 @@ function Answer({ said }: Readonly<{ said: Said }>) {
         <div className="text-foreground">
           <Markdown text={said.text} />
         </div>
+        <ReplyButton />
       </div>
     </Member>
   );

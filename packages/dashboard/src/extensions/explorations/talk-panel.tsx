@@ -29,6 +29,7 @@ import {
   useChatPictures,
 } from "./chat-pictures";
 import { ExpertChip } from "./expert/expert-chip";
+import { ReplyToExpert } from "./expert/reply-to-expert";
 import { TalkToExpert } from "./expert/talk-to-expert";
 import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
@@ -55,34 +56,45 @@ export function ChatTab({
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
   const call = useKoboldCall(page, attached, onSent);
+  // Whether what is typed goes to the Expert (until switched off); a Reply
+  // under what it said switches it on and puts the cursor in the box.
+  const [direct, setDirect] = useState(false);
+  const reply = () => {
+    setDirect(true);
+    box.current?.focus();
+  };
   return (
-    <TalkCall.Provider value={call}>
-      <Messages
-        page={page}
-        refused={refused}
-        onOwnWords={() => box.current?.focus()}
-        onTryAgain={() => {
-          post("/api/kobble/explorations/again", {
-            id: page.exploration.id,
-          }).catch((error: unknown) => {
-            onRefused(messageOf(error));
-          });
-        }}
-      />
-      {open && attached.length > 0 && (
-        <Attached page={page} attached={attached} onDetach={onDetach} />
-      )}
-      {open && (
-        <TalkBox
+    <ReplyToExpert.Provider value={reply}>
+      <TalkCall.Provider value={call}>
+        <Messages
           page={page}
-          call={call}
-          attached={attached}
-          box={box}
-          onSent={onSent}
-          onRefused={onRefused}
+          refused={refused}
+          onOwnWords={() => box.current?.focus()}
+          onTryAgain={() => {
+            post("/api/kobble/explorations/again", {
+              id: page.exploration.id,
+            }).catch((error: unknown) => {
+              onRefused(messageOf(error));
+            });
+          }}
         />
-      )}
-    </TalkCall.Provider>
+        {open && attached.length > 0 && (
+          <Attached page={page} attached={attached} onDetach={onDetach} />
+        )}
+        {open && (
+          <TalkBox
+            page={page}
+            call={call}
+            attached={attached}
+            box={box}
+            direct={direct}
+            onDirect={setDirect}
+            onSent={onSent}
+            onRefused={onRefused}
+          />
+        )}
+      </TalkCall.Provider>
+    </ReplyToExpert.Provider>
   );
 }
 
@@ -93,6 +105,8 @@ function TalkBox({
   call,
   attached,
   box,
+  direct,
+  onDirect,
   onSent,
   onRefused,
 }: Readonly<{
@@ -100,12 +114,13 @@ function TalkBox({
   call: VoiceCall;
   attached: string[];
   box: RefObject<HTMLTextAreaElement | null>;
+  // Whether what is typed goes to the Expert, and the switch for it.
+  direct: boolean;
+  onDirect: (direct: boolean) => void;
   onSent: () => void;
   onRefused: (problem: string | null) => void;
 }>) {
   const [text, setText] = useState("");
-  // Whether what is typed goes to the Expert (until switched off).
-  const [direct, setDirect] = useState(false);
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
@@ -160,7 +175,7 @@ function TalkBox({
       }}
       expert={page.expert.jumpsIn}
       direct={direct}
-      onDirect={setDirect}
+      onDirect={onDirect}
       pictures={pictures}
     />
   );
