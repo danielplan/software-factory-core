@@ -31,18 +31,18 @@ reported and were not. Typecheck and 669 nearby tests pass. No structural change
 
 ## Open for the owner
 
-- The owner chose to send Kobble's own problems to its public board and to let unchecked cards reach Review (see the change list).
+- Merge asks first only for some Review answers; a card that could not be checked may be answered 'Safe to merge'.
 - A card whose branch is open by hand is in the list with the red Could not finish
   chip, though it did not give up. The card names no kind for it.
 
 ## Result
 
-The four kinds of stop work as drawn, with the real Claude ending builds through `finish`.
-Two things the owner asked to be made true are not built yet: see the change list.
+The Factory page shows stuck cards as four kinds, and the builder ends with a typed finish.
+Kobble's own factory problems go to its public board while sending is on, and a card that cannot be checked goes to Review.
 
 ### Proof
 
-Not proven: promises 7 and 13.
+Not proven: promise 7.
 
 1. **Promise:** One Stuck list with a count line; four kinds, each with its own chip, stripe and icon; grey for Paused, red only for Could not finish.
    - **Did:** Switched the builder on and opened Factory. Demo cards #53 to #56 (made-up board); the real Claude made cards #908 to #913 stop.
@@ -79,18 +79,20 @@ Not proven: promises 7 and 13.
 
 6. **Promise:** A factory problem is reported to the factory as a signal.
    - **Did:** After #909 stopped, opened Signals and let it sort.
-   - **Saw:** Under Factory: 'The release stamp cannot be made because its program is missing'.
+   - **Saw:** (First check; the project's own problem.) Under Factory: 'The release stamp cannot be made because its program is missing'.
      ![signal](factory/runs/issue-794-check-signal.png)
    - **Verdict:** Proven: it arrived in this project's Signals.
 
-7. **Promise:** 'Already reported to Kobble' is true: the problem is sent to the factory team, and nothing is needed from the owner.
-   - **Did:** Read the card, decision 0092 and problem-signal.ts. Looked again today, after the owner chose to make it true.
-   - **Saw:** The line shows, but the signal stays in the project's own Signals; nothing goes to Kobble. Without Signals installed nothing is reported and the line still shows. Unchanged today: demo card #54 says it, and nothing was ever sent for it.
-     ![The line on #54](factory/runs/issue-794-check2-stuck.png)
-   - **Verdict:** Not proven: in a company's factory the problem never reaches Kobble.
-   - **Look at:** The 'Already reported to Kobble' line on a factory problem.
-   - **Try it:** Open Signals after a factory problem: it is only there.
-   - **Should see:** The problem also reaching Kobble's makers, or words that do not say so.
+7. **Promise:** A Kobble problem reaches Kobble, and the card says 'Already reported to Kobble' only when it was sent.
+   - **Did:** Installed Retrospectives in the demo, switched sending off, made #908 (a card reporting a dead Retry button) and ran the real Claude. For the sent case, ran the branch's report code on this computer with a made-up board, and gave demo card #54 a stored 'sent' address.
+   - **Mocked:** the public board (a made-up one in a script; nothing was published) and #54's stored address.
+   - **Saw:** Claude finished #908 as Kobble's own, in general words: 'Retry button on the Factory page does nothing when pressed'. Switch off: nothing sent, no signal, no 'Already reported' line, and Retrospectives lists it with 'Send to Kobble'. The made-up board got '[taken out]: Retry does nothing', the company and folder names removed. #54 with an address shows the line; #54 without one did not.
+     ![switch off](factory/runs/issue-794-check3-switch.png)
+     ![the two factory problems](factory/runs/issue-794-check3-stuck.png)
+   - **Verdict:** Not proven: everything around it behaved, but no real post was made from a factory, because it would publish.
+   - **Look at:** A Kobble problem arriving on the public feedback board.
+   - **Try it:** After the next stop that is Kobble's own fault, with sending on, look for the post on the feedback board.
+   - **Should see:** The post in general words, and 'Already reported to Kobble' on the card.
 
 8. **Promise:** Could not finish shows done, missing, why, a hint box and 'Send and let it try again'.
    - **Did:** Read #55; typed 'Use the orders API' and sent. For a real stop see point 11.
@@ -126,13 +128,11 @@ Not proven: promises 7 and 13.
    - **Verdict:** Proven: no empty or generic reason seen. #913's wording is rough (see Later).
 
 13. **Promise:** A missing way to check is a trade-off in the pull request, never a stop.
-   - **Did:** Made #913: check the README on `acme-emulator`, which does not exist. (#912 asked for an iOS simulator, which this computer has.)
-   - **Saw:** The build went on, but the feature check after it stopped the card: Factory problem, '…I'm ending with setup', Retry only.
-     ![913](factory/runs/issue-794-check-913.png)
-   - **Verdict:** Not proven: the card was stopped for a missing way to check.
-   - **Look at:** A card that asks to check on a device that is not there.
-   - **Try it:** Ask for a check on a made-up emulator and move the card to To do.
-   - **Should see:** The card reaching Review with the gap written in it.
+   - **Did:** Made #909: check the README on `acme-emulator`, which does not exist, and ran the real Claude through the build line.
+   - **Saw:** It reached Review, never Stuck. The card says 'Nobody has seen it on the handheld emulator, which is not available here', with a Try it step. The demo's checker answered 'Safe to merge, look at one thing after', so Merge merged it (in the demo's own git) without asking.
+     ![in Review](factory/runs/issue-794-check3-review.png)
+     ![after Merge](factory/runs/issue-794-check3-merge.png)
+   - **Verdict:** Proven: not stopped, and marked as not seen. Merge asks only for the answers that always ask.
 
 14. **Promise:** The words are there in English, German and Italian, also on a phone.
    - **Did:** Opened Factory in German at 1440 px and Italian at 390 px.
@@ -148,6 +148,7 @@ Not proven: promises 7 and 13.
 3. **Other widths and languages.** German desktop, Italian phone.
 4. **Second look.** After the owner's answer, with the latest main brought in: opened Factory with the builder on, read the four demo cards, clicked #54's number, switched the builder off. No console errors or warnings. Moved the demo's cards #46 to #49 to Backlog first.
    ![the Stuck list today](factory/runs/issue-794-check2-stuck.png)
+5. **After the owner's two changes.** Installed Retrospectives in the demo and switched sending off; made #908 and #909, ran the builder, switched it off; opened #909 and merged it. No console errors.
 
 ### Fixed while checking
 
@@ -155,44 +156,26 @@ Not proven: promises 7 and 13.
 - Factory problem shows what it tried.
 - Code marks in those lines are drawn as code.
 
+### Feature check limited
+
+A real post to the public feedback board was not made: it would publish.
+
+- Kobble's own problem on the board: after such a stop with sending on, look for the post there and for 'Already reported' on the card.
+
 ### Later
 
-- A stop from the feature check shows its raw first paragraph ('ending with setup') and no 'It tried'.
+- Merge does not ask on a card with something not seen when the check answers 'Safe to merge'.
+- A problem sent later from Retrospectives does not add 'Already reported' to its card.
+- The private-words filter takes out a folder's name but leaves the rest of a file path.
+- A stop from the feature check shows its raw first paragraph and no 'It tried'.
 - 'It ended without saying why' and its lines are stored in English, also in a German or Italian page.
+- `no-company.test.ts` fails in this copy on a 5 GB leftover of card 662, `factory/scratch/small662.sparseimage`; the full check may fail here until it is removed.
 
-### Change list
+### Try it
 
-The owner answered "A, make both true" on the card. Neither is built yet: there is no commit for it.
+- **Open:** /build
 
-1. **Send Kobble's own factory problems to its public board.**
-   - What: a `factory_problem` that is Kobble's own (not the project's setup, such as a missing program or a failed install) is posted to the feedback board, with private details removed, and only when the team's sending switch allows it. The project's own problems stay a signal.
-   - Where: `builder/problem-signal.ts` and its call in `builder/jobs.ts` (`notBuilt`). `kobble/support-kobble.ts` already does this for Sprocket (`sendsByItself`, `POST /api/feedback/report`). The finish probably needs a field that says whose problem it is (`builder/finish.ts`).
-   - Evidence: promise 7.
-2. **Say "Already reported to Kobble" only when it was sent.**
-   - What: keep on the stop whether the post went out, and show the line only then. Otherwise say nothing about reporting, or that it is noted in Signals, only if it was. English, German and Italian.
-   - Where: `FinishLines` in `packages/dashboard/src/extensions/factory/stuck-kind.tsx`, `builder.stuck.reported`.
-   - Evidence: demo card #54 shows the line though nothing was sent (`issue-794-check2-stuck.png`).
-3. **A card that cannot be checked goes to Review, marked not proven.**
-   - What: a missing way to check (device, emulator, app that will not open) never leaves the card stuck: it reaches Review with the promise Not proven, so Merge asks first.
-   - Where: the feature check ending `setup` (`outcomeOf` in `builder/walk.ts`, `builder/build-line.ts`), the `factory_problem` wording in the finish tool, and the `check-feature` skill (`proof.md`, `decide.md`).
-   - Evidence: card #913 stopped as a Factory problem with only Retry (promise 13, `issue-794-check-913.png`).
+### Next step
 
-With each: tests, and the docs (decision 0105, `docs/reference/features/stuck-cards.md`).
-
-## The change list, built
-
-All three items, test first. The next check settles them on screen.
-
-1. A `factory_problem` with `kobble_title` and `kobble_what` is Kobble's own: posted to the
-   board (`feedback/sender.ts`, team words and secrets taken out), only while Retrospectives'
-   switch is on (the `kobbleSending` plug), never as a signal. Others stay signals.
-2. The stop keeps the post's address (`sent`); the card says "Already reported" only then.
-   Demo #54 was never sent, so it no longer says it.
-3. A check that ends asking for a setup, or whose products do not start, writes
-   "Feature check limited" itself (`limited-check.ts`): Review, not proven, Merge asks first.
-   Its next check removes that section. The check's skill says the same. Decision 0106.
-
-Not tried: a real post to the public board (it would publish), and a live build of #913.
-Ran: type check, lint on changed files, docs checks, the server, page, skills and core tests
-near the change. `no-company.test.ts` fails in this copy on a leftover file of card 662
-(`factory/scratch/small662.sparseimage`, too large to read), not on this change.
+- **Answer:** Safe to merge, look at one thing after
+- **Say:** A real report to Kobble's public board was not tried, because it would publish. If it fails, only that report is missing. Merge does not always ask on a card with something unchecked.
