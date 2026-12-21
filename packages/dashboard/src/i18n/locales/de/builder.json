@@ -28,7 +28,20 @@
     "notNeeded": "Nicht nötig",
     "cancel": "Abbrechen",
     "issues": "Probleme der Factory",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "moveTitle": "Dein Zug",
+    "moveNeedsYou": "Wähle eine Antwort.",
+    "moveFactoryProblem": "Noch nichts. Versuche es erneut, sobald es behoben ist.",
+    "moveGaveUp": "Gib einen Hinweis, oder schließe die Karte.",
+    "movePaused": "Weiter, mit einem Hinweis, wenn du magst.",
+    "finished": "Bisher fertig",
+    "done": "Erledigt",
+    "missing": "Fehlt",
+    "reported": "Bereits an Kobble gemeldet. Versuche es erneut, sobald es behoben ist.",
+    "tried": "Es hat versucht",
+    "instead": "Stattdessen",
+    "hintExample": "z. B. „Nimm die Tags-API“",
+    "whyCannot": "Warum es nicht entscheiden kann"
   },
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",
@@ -36,7 +49,9 @@
     "outOfSessions": "Er hat seine drei Sitzungen gebraucht und ist noch nicht fertig. Weiter gibt ihm drei weitere.",
     "asks": "Der Baumeister fragt: {{question}}",
     "stopped": "Der Baumeister hat angehalten und fragt dich.",
-    "byHand": "Ihr Branch ist in `{{folder}}` geöffnet."
+    "byHand": "Ihr Branch ist in `{{folder}}` geöffnet.",
+    "willNotGuess": "Es rät nicht: {{question}}",
+    "problem": "{{failed}} {{instead}}"
   },
   "since": {
     "justNow": "Gerade festgefahren",
@@ -44,5 +59,11 @@
     "hours": "Seit {{n}} Std. festgefahren",
     "days_one": "Seit 1 Tag festgefahren",
     "days_other": "Seit {{count}} Tagen festgefahren"
+  },
+  "kind": {
+    "needsYou": "Braucht dich",
+    "factoryProblem": "Problem der Fabrik",
+    "gaveUp": "Nicht fertig geworden",
+    "paused": "Pausiert"
   }
 }

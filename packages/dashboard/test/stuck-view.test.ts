@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { WorkView } from "../src/api/client.ts";
-import { reasonOf, type Stuck, stuckFor } from "../src/lib/stuck-view.ts";
+import {
+  kindOf,
+  reasonOf,
+  type Stuck,
+  stuckFor,
+} from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
 const stuck = (over: Partial<Stuck>): Stuck => ({
@@ -68,6 +73,104 @@ test("a stuck card says why in one plain line", () => {
       }),
     ),
     "Its branch is open in `/work/shop-2`.",
+  );
+});
+
+test("a stuck card is one of four kinds: a card that only ran out of sessions is Paused, not Could not finish", () => {
+  const ask = {
+    about: "",
+    where: "",
+    question: "Include archived notes?",
+    answers: [],
+    suggested: null,
+  };
+  assert.equal(kindOf(stuck({ note: "out-of-sessions" })), "paused");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "out-of-sessions",
+        finish: {
+          result: "continue",
+          done: "Two of three.",
+          next: "The tag list.",
+        },
+      }),
+    ),
+    "paused",
+  );
+  assert.equal(kindOf(stuck({ note: "blocked", ask })), "needs-you");
+  assert.equal(kindOf(stuck({ note: "setup-failed" })), "factory-problem");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "setup-failed",
+        finish: {
+          result: "factory_problem",
+          failed: "x",
+          tried: "y",
+          instead: "z",
+        },
+      }),
+    ),
+    "factory-problem",
+  );
+  // Every other give-up is Could not finish.
+  assert.equal(kindOf(stuck({ note: "failed" })), "gave-up");
+  assert.equal(kindOf(stuck({ note: "checks-failed" })), "gave-up");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "failed",
+        finish: { result: "gave_up", done: "a", missing: "b", why: "c" },
+      }),
+    ),
+    "gave-up",
+  );
+});
+
+test("the explanation line comes from the finish, in plain words", () => {
+  assert.equal(
+    reasonOf(
+      stuck({
+        finish: {
+          result: "needs_you",
+          question: "include archived notes in the export?",
+          why: "w",
+          answers: [],
+          suggested: "A",
+          finished: "f",
+        },
+      }),
+    ),
+    "It will not guess: include archived notes in the export?",
+  );
+  assert.equal(
+    reasonOf(
+      stuck({
+        note: "setup-failed",
+        finish: {
+          result: "factory_problem",
+          failed: "The app would not open, so nothing could be tried.",
+          tried: "t",
+          instead: "It read the code instead (unchecked).",
+        },
+      }),
+    ),
+    "The app would not open, so nothing could be tried. It read the code instead (unchecked).",
+  );
+  assert.equal(
+    reasonOf(
+      stuck({
+        note: "failed",
+        finish: {
+          result: "gave_up",
+          done: "a",
+          missing: "b",
+          why: "Two data sources, could not pick one.",
+        },
+      }),
+    ),
+    "Two data sources, could not pick one.",
   );
 });
 

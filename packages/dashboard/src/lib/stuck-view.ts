@@ -17,8 +17,40 @@ const firstLine = (text: string): string =>
     .map((part) => part.replace(/\s+/g, " ").trim())
     .find(Boolean) ?? "";
 
+// The four kinds of stop: the builder needs the owner's answer, the factory
+// itself failed, the builder really gave up, or it only ran out of sessions
+// (paused: it did not fail).
+export type StuckKind = "needs-you" | "factory-problem" | "gave-up" | "paused";
+
+export function kindOf(stuck: Stuck): StuckKind {
+  if (stuck.note === "out-of-sessions" || stuck.finish?.result === "continue")
+    return "paused";
+  if (
+    stuck.note === "setup-failed" ||
+    stuck.finish?.result === "factory_problem"
+  )
+    return "factory-problem";
+  if (stuck.ask !== null) return "needs-you";
+  return "gave-up";
+}
+
+// What the builder's finish says, in one line; none without one.
+function finishReason(stuck: Stuck, m: TFunction): string | null {
+  const { finish } = stuck;
+  if (finish?.result === "needs_you")
+    return m("builder.why.willNotGuess", { question: finish.question });
+  if (finish?.result === "factory_problem")
+    return m("builder.why.problem", {
+      failed: finish.failed,
+      instead: finish.instead,
+    });
+  return finish?.result === "gave_up" ? finish.why : null;
+}
+
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
+  const said = finishReason(stuck, m);
+  if (said !== null) return said;
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");
   // A failure says what happened when it knows: the generic line only
   // stands in when the builder left no words.

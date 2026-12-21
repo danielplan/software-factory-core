@@ -28,7 +28,20 @@
     "notNeeded": "Not needed",
     "cancel": "Cancel",
     "issues": "Factory issues",
-    "retry": "Retry"
+    "retry": "Retry",
+    "moveTitle": "Your move",
+    "moveNeedsYou": "Pick an answer.",
+    "moveFactoryProblem": "Nothing yet. Retry once it is fixed.",
+    "moveGaveUp": "Give a hint, or close the card.",
+    "movePaused": "Continue, with a hint if you like.",
+    "finished": "Finished so far",
+    "done": "Done",
+    "missing": "Missing",
+    "reported": "Already reported to Kobble. Retry once it is fixed.",
+    "tried": "It tried",
+    "instead": "Instead",
+    "hintExample": "e.g. “Use the tags API”",
+    "whyCannot": "Why it cannot decide"
   },
   "why": {
     "checksFailed": "The checks stayed red after three tries.",
@@ -36,7 +49,9 @@
     "outOfSessions": "It used its three sessions and is not finished yet. Continue gives it three more.",
     "asks": "The builder asks: {{question}}",
     "stopped": "The builder stopped and asks you.",
-    "byHand": "Its branch is open in `{{folder}}`."
+    "byHand": "Its branch is open in `{{folder}}`.",
+    "willNotGuess": "It will not guess: {{question}}",
+    "problem": "{{failed}} {{instead}}"
   },
   "since": {
     "justNow": "Stuck just now",
@@ -44,5 +59,11 @@
     "hours": "Stuck for {{n}} h",
     "days_one": "Stuck for 1 day",
     "days_other": "Stuck for {{count}} days"
+  },
+  "kind": {
+    "needsYou": "Needs you",
+    "factoryProblem": "Factory problem",
+    "gaveUp": "Could not finish",
+    "paused": "Paused"
   }
 }

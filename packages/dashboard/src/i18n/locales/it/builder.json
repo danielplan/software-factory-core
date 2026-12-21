@@ -30,7 +30,20 @@
     "notNeeded": "Non serve",
     "cancel": "Annulla",
     "issues": "Problemi della Factory",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "moveTitle": "La tua mossa",
+    "moveNeedsYou": "Scegli una risposta.",
+    "moveFactoryProblem": "Ancora niente. Riprova quando sarà risolto.",
+    "moveGaveUp": "Dai un suggerimento, o chiudi la scheda.",
+    "movePaused": "Continua, con un suggerimento se vuoi.",
+    "finished": "Finito finora",
+    "done": "Fatto",
+    "missing": "Manca",
+    "reported": "Già segnalato a Kobble. Riprova quando sarà risolto.",
+    "tried": "Ha provato",
+    "instead": "Invece",
+    "hintExample": "es. “Usa l’API dei tag”",
+    "whyCannot": "Perché non può decidere"
   },
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",
@@ -38,7 +51,9 @@
     "outOfSessions": "Ha usato le sue tre sessioni e non ha ancora finito. Continua gliene dà altre tre.",
     "asks": "Il costruttore chiede: {{question}}",
     "stopped": "Il costruttore si è fermato e ti chiede.",
-    "byHand": "Il suo branch è aperto in `{{folder}}`."
+    "byHand": "Il suo branch è aperto in `{{folder}}`.",
+    "willNotGuess": "Non indovina: {{question}}",
+    "problem": "{{failed}} {{instead}}"
   },
   "since": {
     "justNow": "Bloccata ora",
@@ -47,5 +62,11 @@
     "days_one": "Bloccata da 1 giorno",
     "days_other": "Bloccata da {{count}} giorni",
     "days_many": "Bloccata da {{count}} giorni"
+  },
+  "kind": {
+    "needsYou": "Serve te",
+    "factoryProblem": "Problema della fabbrica",
+    "gaveUp": "Non è riuscito a finire",
+    "paused": "In pausa"
   }
 }
