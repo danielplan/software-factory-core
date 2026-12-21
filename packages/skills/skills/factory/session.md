@@ -65,3 +65,12 @@ allows, so you never spend a turn on a command it refuses.
   stand-ins a product declares (`standIns` in its `product.json`) for
   what needs a key or an account; the flows behind them are clicked
   through against those, as `check-feature` says.
+
+## How a build session ends
+
+A **build** session (Implement) ends by calling the `finish` tool instead,
+never with a `STATUS` line. Where this guide or a skill names a status
+there: `done` is `done` (`already-done`: with `already_done: true`),
+`continue` is `continue`, `blocked` is `needs_you`, `setup` is
+`factory_problem`; `gave_up` is for a card you really cannot go on with.
+The tool refuses a finish until its fields are all there.

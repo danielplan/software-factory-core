@@ -10,11 +10,10 @@
 // branch, and sends the answer on once agreed.
 
 import {
+  type LucideIcon,
   ArrowUpRight,
   CircleAlert,
   MessageCircleQuestion,
-  Play,
-  Send,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,17 +25,23 @@ import { FIELD_AREA } from "@/lib/field-style";
 import { askSupport } from "@/lib/ask-support";
 import { cn } from "@/lib/utils";
 
-import { reasonOf, saidOf, type Stuck, stuckFor } from "@/lib/stuck-view";
+import {
+  kindOf,
+  reasonOf,
+  saidOf,
+  type Stuck,
+  type StuckKind,
+  stuckFor,
+  tallyOf,
+} from "@/lib/stuck-view";
 
 import { IconAction, StuckFoot } from "./stuck-close";
+import { FinishLines, KIND, KindChip } from "./stuck-kind";
 import { QuickPicks } from "./stuck-picks";
 
 export const STUCK_COLOUR = "#d9534f";
 
-export function StuckList({
-  stuck,
-  operational = false,
-}: Readonly<{ stuck: Stuck[]; operational?: boolean }>) {
+export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
   const t = useTranslation().t;
   // Sent ones leave the list at once; the board's next reading has them in
   // To do.
@@ -44,7 +49,7 @@ export function StuckList({
   const shown = stuck.filter((one) => !sent.includes(one.number));
   if (shown.length === 0) return null;
   const now = new Date();
-  const title = t(operational ? "builder.stuck.issues" : "builder.stuck.title");
+  const title = t("builder.stuck.title");
   return (
     <section
       aria-label={title}
@@ -54,17 +59,17 @@ export function StuckList({
         borderColor: `color-mix(in srgb, ${STUCK_COLOUR} 22%, #e6e6ea)`,
       }}
     >
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-        <CircleAlert
-          aria-hidden
-          className="size-[15px]"
-          style={{ color: STUCK_COLOUR }}
-        />
-        <span style={{ color: STUCK_COLOUR }}>{title}</span>
-        <span className="text-xs font-normal text-muted-foreground">
-          {t("builder.stuck.count", { count: shown.length })}
-        </span>
-      </h2>
+      <div>
+        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
+          <CircleAlert
+            aria-hidden
+            className="size-[15px]"
+            style={{ color: STUCK_COLOUR }}
+          />
+          <span style={{ color: STUCK_COLOUR }}>{title}</span>
+        </h2>
+        <Tally shown={shown} />
+      </div>
       <div className="grid items-stretch gap-2 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((one) => (
           <StuckCard
@@ -81,11 +86,27 @@ export function StuckList({
   );
 }
 
+// How many cards the builder could not finish, and how many only wait to be
+// continued.
+function Tally({ shown }: Readonly<{ shown: Stuck[] }>) {
+  const t = useTranslation().t;
+  const { unfinished, paused } = tallyOf(shown);
+  const parts = [
+    unfinished > 0 && t("builder.stuck.count", { count: unfinished }),
+    paused > 0 && t("builder.stuck.pausedCount", { count: paused }),
+  ].filter(Boolean);
+  return <p className="text-xs text-muted-foreground">{parts.join(" · ")}</p>;
+}
+
 // One stuck card, all the same height: number and how long on top, title,
 // why; then the builder's suggested answers (a click sends one), the box, and
 // at the foot Send on the left and small icon buttons on the right.
 // The card's number, linked to the card, and how long it has been stuck.
-function StuckHead({ one, now }: Readonly<{ one: Stuck; now: Date }>) {
+function StuckHead({
+  one,
+  now,
+  kind,
+}: Readonly<{ one: Stuck; now: Date; kind: StuckKind }>) {
   const t = useTranslation().t;
   return (
     <p className="flex w-full items-center gap-2 text-xs text-muted-foreground">
@@ -99,11 +120,34 @@ function StuckHead({ one, now }: Readonly<{ one: Stuck; now: Date }>) {
         #{one.number}
         <ArrowUpRight aria-hidden className="size-3" />
       </a>
-      <span className="ml-auto font-medium" style={{ color: STUCK_COLOUR }}>
+      <KindChip kind={kind} />
+      <span
+        className="ml-auto font-medium"
+        style={{ color: KIND[kind].colour }}
+      >
         {stuckFor(one.since, now, t)}
       </span>
     </p>
   );
+}
+
+// Sending an answer to the card: the key of the suggested answer on its way
+// (none for words written in the box), and what went wrong.
+function useSend(number: number, onSent: () => void) {
+  const [sending, setSending] = useState<{ key: string | null } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const send = (text: string, key: string | null) => {
+    setSending({ key });
+    setProblem(null);
+    post("/api/work/answer", { number, text }).then(
+      onSent,
+      (error: unknown) => {
+        setSending(null);
+        setProblem(messageOf(error));
+      },
+    );
+  };
+  return { sending, problem, send };
 }
 
 function StuckCard({
@@ -113,34 +157,30 @@ function StuckCard({
 }: Readonly<{ one: Stuck; now: Date; onSent: () => void }>) {
   const t = useTranslation().t;
   const [hint, write] = useState("");
-  // Sending, and the key of the suggested answer on its way (none for words
-  // written in the box).
-  const [sending, setSending] = useState<{ key: string | null } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const { sending, problem, send } = useSend(one.number, onSent);
   const said = hint.trim();
-  // Out of sessions, not stuck on anything: Continue needs no words, a hint
-  // goes with it when written.
-  const carryOn = one.note === "out-of-sessions";
-  const answering = one.ask !== null;
-  const sent = answering ? said : t("builder.stuck.carryOn");
-  const retry = carryOn ? "builder.stuck.continue" : "builder.stuck.retry";
-  const label = t(answering ? "builder.stuck.send" : retry);
-  const send = (text: string, key: string | null) => {
-    setSending({ key });
-    setProblem(null);
-    post("/api/work/answer", { number: one.number, text }).then(
-      onSent,
-      (error: unknown) => {
-        setSending(null);
-        setProblem(messageOf(error));
-      },
-    );
-  };
+  const kind = kindOf(one);
+  const { colour, move, button, ButtonIcon } = KIND[kind];
+  // Only an answer needs words. Paused (out of sessions, not stuck on
+  // anything) needs only Continue, a hint optional beside it; a factory
+  // problem only Retry, once it is fixed.
+  const sent = said || (kind === "needs-you" ? "" : t("builder.stuck.carryOn"));
   return (
-    <article className="flex h-full flex-col gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 motion-safe:animate-rise">
-      <StuckHead one={one} now={now} />
+    <article
+      data-kind={kind}
+      className="flex h-full flex-col gap-1.5 rounded-lg border border-l-4 border-border bg-card px-3 py-2.5 motion-safe:animate-rise"
+      style={{ borderLeftColor: colour }}
+    >
+      <StuckHead one={one} now={now} kind={kind} />
       <p className="text-[13px] leading-[1.35]">{one.title}</p>
       <Reason one={one} />
+      <FinishLines one={one} kind={kind} />
+      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {t("builder.stuck.moveTitle")}
+        <span className="ml-1.5 font-normal normal-case tracking-normal">
+          {t(move)}
+        </span>
+      </p>
       {one.ask && one.ask.answers.length > 0 && (
         <QuickPicks
           ask={one.ask}
@@ -151,30 +191,15 @@ function StuckCard({
           }}
         />
       )}
-      {answering && (
-        <textarea
-          aria-label={t("builder.stuck.answerOn", { n: one.number })}
-          placeholder={
-            carryOn
-              ? t("builder.stuck.hintIfAny")
-              : t("builder.stuck.placeholder")
-          }
-          value={hint}
-          onChange={(event) => {
-            write(event.target.value);
-          }}
-          rows={2}
-          className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
-        />
-      )}
+      <HintBox one={one} kind={kind} value={hint} onChange={write} />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <StuckFoot
         one={one}
         onDone={onSent}
         lead={
           <SendButton
-            carryOn={!answering}
-            label={label}
+            icon={ButtonIcon}
+            label={t(button)}
             sending={sending !== null}
             disabled={!sent}
             onClick={() => {
@@ -188,23 +213,52 @@ function StuckCard({
   );
 }
 
+// The hint box, with an example in it; none on a factory problem, which
+// only waits for Retry.
+function HintBox({
+  one,
+  kind,
+  value,
+  onChange,
+}: Readonly<{
+  one: Stuck;
+  kind: StuckKind;
+  value: string;
+  onChange: (text: string) => void;
+}>) {
+  const t = useTranslation().t;
+  const { hint } = KIND[kind];
+  if (hint === null) return null;
+  return (
+    <textarea
+      aria-label={t("builder.stuck.answerOn", { n: one.number })}
+      placeholder={t(hint)}
+      value={value}
+      onChange={(event) => {
+        onChange(event.target.value);
+      }}
+      rows={2}
+      className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
+    />
+  );
+}
+
 // Send (or Continue, for a card that only ran out of sessions): it spins
 // while the answer goes.
 function SendButton({
-  carryOn,
+  icon: Icon,
   label,
   sending,
   disabled,
   onClick,
 }: Readonly<{
-  carryOn: boolean;
+  icon: LucideIcon;
   label: string;
   sending: boolean;
   disabled: boolean;
   onClick: () => void;
 }>) {
   const t = useTranslation().t;
-  const Icon = carryOn ? Play : Send;
   return (
     <Button
       size="pill-sm"
@@ -218,19 +272,16 @@ function SendButton({
   );
 }
 
-// Why it is stuck, in one plain line.
+// Why it is stuck, in one plain line, in neutral words.
 function Reason({ one }: Readonly<{ one: Stuck }>) {
   const t = useTranslation().t;
   return (
-    <div className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
-      <CircleAlert
-        aria-hidden
-        className="mt-px size-3.5 flex-none"
-        style={{ color: STUCK_COLOUR }}
-      />
+    <div className="text-xs leading-snug text-muted-foreground">
       <Markdown
         text={
-          one.note === "setup-failed" ? saidOf(one.text) : reasonOf(one, t)
+          one.note === "setup-failed" && !one.finish
+            ? saidOf(one.text)
+            : reasonOf(one, t)
         }
         inline
       />

@@ -30,16 +30,20 @@ export function sectionAfter(text: string, heading: RegExp): string | null {
   return (end ? after.slice(0, end.index) : after).trim();
 }
 
-// The text of each run file of a card (`issue-<card>-….md` in the run's
-// folder), in name order; none when the copy has none.
-export function runTexts(copy: string, card: number): string[] {
+// Each run file of a card (`issue-<card>-….md` in the run's folder), in
+// name order; none when the copy has none.
+export function runFiles(copy: string, card: number): string[] {
   const folder = runsFolderOf(copy);
   if (!existsSync(folder)) return [];
   const prefix = `issue-${String(card)}-`;
   return readdirSync(folder)
     .filter((name) => name.startsWith(prefix) && name.endsWith(".md"))
     .sort((a, b) => a.localeCompare(b))
-    .map((name) => readFileSync(join(folder, name), "utf8"));
+    .map((name) => join(folder, name));
+}
+
+export function runTexts(copy: string, card: number): string[] {
+  return runFiles(copy, card).map((file) => readFileSync(file, "utf8"));
 }
 
 // An item of a numbered list at the start of a line, and a bullet under it.

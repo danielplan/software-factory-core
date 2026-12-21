@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Claude } from "@software-factory/core";
 import { skillsFolder } from "@software-factory/skills";
-import { fixtureMcp } from "../../evals/fixture-mcp.ts";
+import { localMcp } from "../../local-mcp.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
 import { toolAnswer } from "../../mcp.ts";
@@ -15,7 +15,7 @@ export function useFactoryCase(agent: Claude): EvalCase {
       "Name the split-pane versus full-page decision and ask before starting an exploration. Create neither an exploration nor a card on the first turn.",
     async run({ directory }) {
       const actions: string[] = [];
-      const fixture = await fixtureMcp("fixture", () => boardTools(actions));
+      const fixture = await localMcp("fixture", () => boardTools(actions));
       try {
         const result = await agent.run({
           cwd: directory,

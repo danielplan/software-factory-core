@@ -17,6 +17,7 @@ import type { BuildStatus } from "./build-status.ts";
 import { takenByAnother } from "./claim.ts";
 import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
+import { readFinish } from "./finish-mark.ts";
 import {
   AGREEMENT_NOTES,
   type Ask,
@@ -271,6 +272,7 @@ export function stuckOf(
     // Whether that copy is clean is read on this computer after
     // (card-controls.ts).
     heldIn: heldInFolder(last.body),
+    finish: readFinish(last.body),
   };
 }
 

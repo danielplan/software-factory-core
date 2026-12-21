@@ -3,7 +3,10 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { readNote } from "../src/extensions/factory/builder/protocol.ts";
+import {
+  notProvenOf,
+  readNote,
+} from "../src/extensions/factory/builder/protocol.ts";
 import { withPlan } from "../src/cards/cards.ts";
 import {
   type Kept,
@@ -14,9 +17,10 @@ import {
 } from "./builder-stage.ts";
 import { ownerQuestion } from "./factory-question.ts";
 
-// The check could not click the main flow through to the end: it says so
-// and the card waits for the owner, it never goes to Review as "holds up".
-test("a feature check that could not test the feature records the operational problem and keeps the proof pending", async () => {
+// The check could not click the main flow through to the end (no device, the
+// app will not open): the card is not stuck for that. It goes to Review
+// marked as not proven, so Merge asks first, and never merges by itself.
+test("a feature check that could not look sends the card to Review marked not proven", async () => {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
     [
@@ -31,19 +35,19 @@ test("a feature check that could not test the feature records the operational pr
   ]);
   const { claude } = pretendClaude((options) => {
     if (options.prompt.includes("Your step: Check the feature"))
-      return "Couldn't test: Hand off needs a code host and none answered.\nSTATUS: blocked";
+      return "Couldn't test: there is no device acme-emulator.\n\n## Detail\n\nMore.\nSTATUS: setup";
     if (options.prompt.includes("building card"))
       writeFileSync(join(options.cwd, "app", "UNTESTED.md"), "x");
     return "Done.\nSTATUS: done";
   });
-  const { work, prs } = setUp(kept, claude, copy, []);
+  const { work, prs } = setUp(kept, claude, copy, [true]);
   work.switch("build", true);
   await settled(work);
-  assert.equal(prs.made.length, 0);
-  assert.notEqual(kept.get(11)?.stage, "review");
+  assert.equal(prs.made.length, 1);
+  assert.equal(kept.get(11)?.stage, "review");
   const said = kept.get(11)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(said), "setup-failed");
-  assert.match(said, /Couldn't test/);
+  assert.equal(readNote(said), "review-ready");
+  assert.match(notProvenOf(said).join(" "), /no device acme-emulator/);
 });
 
 // The owner answers a card stuck at the check: the walk goes on at the check
@@ -67,7 +71,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
     if (options.prompt.includes("Your step: Check the feature"))
       return answered
         ? "Checked.\nSTATUS: done"
-        : "Couldn't test: the servers are down.\nSTATUS: blocked";
+        : ownerQuestion("Which of the two should the servers show?");
     if (options.prompt.includes("building card"))
       writeFileSync(join(options.cwd, "app", "UNTESTED.md"), "x");
     return "Done.\nSTATUS: done";
@@ -76,7 +80,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
   work.switch("build", true);
   await settled(work);
   const card = kept.get(12);
-  assert.equal(readNote(card?.comments.at(-1)?.body ?? ""), "setup-failed");
+  assert.equal(readNote(card?.comments.at(-1)?.body ?? ""), "blocked");
   const built = () => prompts.filter((p) => p.includes("building card"));
   assert.equal(built().length, 1);
   // The owner answers; the card is in To do again.

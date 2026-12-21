@@ -237,7 +237,7 @@ test("a card whose problem no longer happens ends at Implement: Done, no pull re
   assert.equal(card?.stage, "done");
   assert.equal(prs.made.length, 0);
   assert.equal(prompts.length, 1);
-  assert.match(prompts[0] ?? "", /STATUS: already-done/);
+  assert.match(prompts[0] ?? "", /already_done: true/);
   const last = card.comments.at(-1)?.body ?? "";
   assert.equal(readNote(last), "nothing-to-change");
   assert.match(last, /the list stays still/);

@@ -6,7 +6,7 @@ import { KobbleStore, type Claude } from "@software-factory/core";
 import { skillsFolder } from "@software-factory/skills";
 import { z } from "zod";
 import { withPlan } from "../../cards/cards.ts";
-import { fixtureMcp } from "../../evals/fixture-mcp.ts";
+import { localMcp } from "../../local-mcp.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
 import { newExploration } from "../../extensions/explorations/actions.ts";
@@ -149,7 +149,7 @@ function builderTools(events: string[]) {
 
 async function builder(agent: Claude, directory: string) {
   const events: string[] = [];
-  const fixture = await fixtureMcp("fixture", builderTools(events));
+  const fixture = await localMcp("fixture", builderTools(events));
   try {
     const result = await agent.run({
       ...restricted(directory),
@@ -203,7 +203,7 @@ async function exploration(agent: Claude, directory: string) {
     onChange: () => undefined,
     beforeAsk: () => undefined,
   });
-  const fixture = await fixtureMcp("fixture", () => {
+  const fixture = await localMcp("fixture", () => {
     const server = new McpServer({ name: "fixture", version: "1" });
     addPlanTool(server, tools);
     return server;
@@ -245,7 +245,7 @@ function explorationTurn(
   directory: string,
   store: KobbleStore,
   id: string,
-  mcp: Awaited<ReturnType<typeof fixtureMcp>>["mcp"],
+  mcp: Awaited<ReturnType<typeof localMcp>>["mcp"],
 ) {
   const sessionId = randomUUID();
   const instructions = doodleInstructions(

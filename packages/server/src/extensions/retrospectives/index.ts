@@ -57,6 +57,11 @@ export function serve(host: Host): Served {
   let timer: ReturnType<typeof setInterval> | null = null;
   return {
     routes: retrospectivesRoutes(retrospectives),
+    offers: {
+      kobbleSending: {
+        byItself: () => retrospectives.view().sendToKobble,
+      },
+    },
     start: () => {
       timer = setInterval(() => {
         void retrospectives.lookBack().catch(() => undefined);

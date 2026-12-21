@@ -5,7 +5,10 @@
 import { z } from "zod";
 
 import { buildSignSchema, pauseReasonSchema } from "./build-sign.ts";
-import type { Asking as ServedAsking } from "../../../../server/src/api.ts";
+import type {
+  Asking as ServedAsking,
+  Finish as ServedFinish,
+} from "../../../../server/src/api.ts";
 import type { CardPanel as ServedPanel } from "../../../../server/src/extensions/factory/factory-card.ts";
 import type {
   FactoryCard as ServedCard,
@@ -78,12 +81,53 @@ const askingSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<ServedAsking>;
 
+// How the builder's last session ended, from its typed finish.
+const finishSchema = z.discriminatedUnion("result", [
+  z.object({
+    result: z.literal("done"),
+    description: z.string(),
+    already: z.boolean().optional(),
+  }),
+  z.object({
+    result: z.literal("continue"),
+    done: z.string(),
+    next: z.string(),
+  }),
+  z.object({
+    result: z.literal("needs_you"),
+    question: z.string(),
+    why: z.string(),
+    answers: z.array(
+      z.object({ key: z.string(), answer: z.string(), means: z.string() }),
+    ),
+    suggested: z.string(),
+    finished: z.string(),
+  }),
+  z.object({
+    result: z.literal("factory_problem"),
+    failed: z.string(),
+    tried: z.string(),
+    instead: z.string(),
+    kobble: z
+      .object({ title: z.string(), what: z.string(), expected: z.string() })
+      .optional(),
+    sent: z.string().optional(),
+  }),
+  z.object({
+    result: z.literal("gave_up"),
+    done: z.string(),
+    missing: z.string(),
+    why: z.string(),
+  }),
+]) satisfies z.ZodType<ServedFinish>;
+
 // A card the builder got stuck on: its last word, and since when.
 const stuckSchema = askingSchema.extend({
   note: z.string(),
   since: z.string(),
   // Its branch is open by hand there; clean: nothing uncommitted.
   heldIn: z.object({ folder: z.string(), clean: z.boolean() }).nullish(),
+  finish: finishSchema.nullish(),
 });
 
 export const factoryViewSchema = z.object({

@@ -37,6 +37,7 @@ import { runsFileIn } from "./build-runs.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
+import { type JobsOptions, reportersOf } from "./jobs-options.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
 import { roomFor, tidyingFor } from "./tidy-copies.ts";
 import {
@@ -95,7 +96,7 @@ export type WorkSettings = {
   boards: TaskBoards;
   // Signals' report, when it is installed.
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
-};
+} & Pick<JobsOptions, "toKobble">;
 
 // A builder's copy of the project, named for its job.
 export function copyMaker(
@@ -157,7 +158,7 @@ export function workFor(settings: WorkSettings):
     },
     ...readEachJob(root, available),
     runs: runsFileIn(copies),
-    ...(settings.signals ? { signals: settings.signals } : {}),
+    ...reportersOf(settings),
     ...(browser ? { browser } : {}),
   });
   const work = new BoardWork({

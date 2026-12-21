@@ -17,7 +17,9 @@ import { stopLeftoversIn } from "./leftovers.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
+import { finishAnswer, NO_FINISH } from "./finish.ts";
+import type { FinishTool } from "./finish-tool.ts";
+import { CARRY_ON, clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
@@ -51,6 +53,9 @@ export type TurnOptions = {
   // Its own browser, its only MCP server, so it never gets the person's
   // (their Claude Code's plugins and their browser profile).
   browser?: Mcp | null;
+  // The typed finish the session ends with (finish-tool.ts), in place of
+  // the trailing STATUS line: none for a step that still ends with one.
+  finish?: FinishTool;
   // The conversation it goes on in (one per job on the build line); none:
   // a new one.
   conversation?: { id: string; resume: boolean };
@@ -68,6 +73,36 @@ export type TurnOptions = {
 
 // Times a turn that stopped halfway is told to carry on.
 const NUDGES = 2;
+
+// A turn that ends without its finish (or its status line) stopped halfway or
+// forgot: the same conversation goes on, a typed finish sent back once.
+async function ran<R extends { ok: boolean; text: string }>(
+  finish: FinishTool | undefined,
+  turn: (text: string, resume: boolean) => Promise<R>,
+  first: R,
+): Promise<R> {
+  let result = first;
+  const ended = () =>
+    finish ? finish.taken() !== null : readStatusLine(result.text).status;
+  const nudges = finish ? 1 : NUDGES;
+  for (let nudge = 1; result.ok && !ended() && nudge <= nudges; nudge++)
+    result = await turn(finish ? FINISH_AGAIN : CARRY_ON, true);
+  return result;
+}
+
+// How the turn ended: a build session by its typed finish, any other step by
+// its status line, a stop without its reason asked about once
+// (stop-reason.ts).
+async function endOf(
+  finish: FinishTool | undefined,
+  result: Parameters<typeof answerAfterAsking>[0],
+  prompt: string,
+  turn: Parameters<typeof answerAfterAsking>[2],
+): ReturnType<typeof answerAfterAsking> {
+  return finish
+    ? { answer: finishAnswer(finish.taken() ?? NO_FINISH) }
+    : await answerAfterAsking(result, prompt, turn, NUDGES + 1);
+}
 
 export async function builderTurn(
   options: TurnOptions,
@@ -93,23 +128,9 @@ export async function builderTurn(
     options.onActivity,
     options.unreachableWaitsMs,
   );
-  let result = await turn(prompt, resume);
-  // A turn that ends without its status line stopped halfway (waiting for
-  // something it left running, say): the same conversation goes on.
-  for (
-    let nudge = 1;
-    result.ok && !readStatusLine(result.text).status && nudge <= NUDGES;
-    nudge++
-  )
-    result = await turn(CARRY_ON, true);
+  let result = await ran(options.finish, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
-  // A stop without its reason is asked about once (stop-reason.ts).
-  const { answer, error } = await answerAfterAsking(
-    result,
-    prompt,
-    turn,
-    NUDGES + 1,
-  );
+  const { answer, error } = await endOf(options.finish, result, prompt, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
@@ -159,6 +180,9 @@ function runIn(
     cwd: options.copy.path,
     prompt: [
       resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
+      options.finish
+        ? "End by calling the `finish` tool (from the `finish` MCP server) with your result, never with a STATUS line."
+        : undefined,
       options.browser
         ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
         : undefined,
@@ -174,7 +198,7 @@ function runIn(
       options.onActivity(line);
     },
     ...(options.model ? { model: options.model } : {}),
-    ...(options.browser ? { mcp: options.browser } : {}),
+    ...mcpsOf(options),
     codexFullAccess: true,
     ...(options.env ? { env: options.env } : {}),
   });
@@ -228,4 +252,12 @@ async function leftClashing(
   if (!tried) return null;
   const files = left.map((file) => "`" + file + "`").join(", ");
   return `Bringing the latest main into this branch clashed in ${files}, and the builder could not settle it. Say how the two sides should go together, or settle it on the branch.`;
+}
+
+// The session's MCP servers: its browser and its finish tool.
+function mcpsOf(options: TurnOptions): { mcp?: Mcp; alsoMcp?: Mcp[] } {
+  const [first, ...rest] = [options.browser, options.finish?.mcp].filter(
+    (one): one is Mcp => one !== null && one !== undefined,
+  );
+  return first ? { mcp: first, ...(rest.length ? { alsoMcp: rest } : {}) } : {};
 }

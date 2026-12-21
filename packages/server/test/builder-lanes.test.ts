@@ -21,6 +21,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { finishLike } from "./pretend-finish.ts";
 
 // The builder's lanes: several cards at once, the latest main brought into
 // a card's branch, and Claude's usage limit as a pause.
@@ -117,6 +118,7 @@ test("main is brought into a card's branch; a clash goes to the builder, who set
           },
         );
       }
+      await finishLike(options, "Settled and built.\nSTATUS: done");
       return { ok: true, text: "Settled and built.\nSTATUS: done" };
     },
   };

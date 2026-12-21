@@ -1,7 +1,9 @@
 # A limited check
 
-Read this with [check-feature](SKILL.md) when the main flow needs a signed-in
-account or a live AI service and your copy has no stand-in for it. A copy
+Read this with [check-feature](SKILL.md) when the main flow needs something
+your copy lacks and has no stand-in for (a signed-in account, a live AI
+service, a device or emulator), or when you have no way to look (the product
+will not start, a browser tool fails). A copy
 that reaches the real AI (your prompt says so, [real-ai.md](real-ai.md)) is
 not limited by an AI: the AI is used for real.
 
@@ -34,7 +36,7 @@ limited. Only what no stand-in and no mock can show is limited. Then:
 - Never stop the run for it, never make an account (a sign-up, a database
   row, a token) and never look for a real key.
 - In the Result add a section **`### Feature check limited`**: the reason in
-  one line (needs sign-in, needs live AI), then a list of the parts you could
+  one line (needs sign-in, needs live AI, no emulator), then a list of the parts you could
   not try, each with how the owner tries it by hand.
   The factory reads this heading: the pull request is not merged by itself and
   waits in Review with your list, and the promises Not proven show yellow

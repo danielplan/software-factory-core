@@ -9,6 +9,8 @@
     "title": "Festgefahren",
     "count_one": "1 Karte, die der Baumeister nicht fertigstellen konnte",
     "count_other": "{{count}} Karten, die der Baumeister nicht fertigstellen konnte",
+    "pausedCount_one": "1 pausiert",
+    "pausedCount_other": "{{count}} pausiert",
     "seeCard": "Die ganze Karte ansehen",
     "answerOn": "Dem Baumeister auf Karte #{{n}} antworten",
     "placeholder": "Antworte dem Baumeister, gib ihm einen Hinweis oder frag Sprocket",
@@ -27,8 +29,20 @@
     "alreadyDone": "Schon erledigt",
     "notNeeded": "Nicht nötig",
     "cancel": "Abbrechen",
-    "issues": "Probleme der Factory",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "moveTitle": "Dein Zug",
+    "moveNeedsYou": "Wähle eine Antwort.",
+    "moveFactoryProblem": "Noch nichts. Versuche es erneut, sobald es behoben ist.",
+    "moveGaveUp": "Gib einen Hinweis, oder schließe die Karte.",
+    "movePaused": "Weiter, mit einem Hinweis, wenn du magst.",
+    "finished": "Bisher fertig",
+    "done": "Erledigt",
+    "missing": "Fehlt",
+    "reported": "Bereits an Kobble gemeldet. Versuche es erneut, sobald es behoben ist.",
+    "tried": "Es hat versucht",
+    "instead": "Stattdessen",
+    "hintExample": "z. B. „Nimm die Tags-API“",
+    "whyCannot": "Warum es nicht entscheiden kann"
   },
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",
@@ -36,13 +50,22 @@
     "outOfSessions": "Er hat seine drei Sitzungen gebraucht und ist noch nicht fertig. Weiter gibt ihm drei weitere.",
     "asks": "Der Baumeister fragt: {{question}}",
     "stopped": "Der Baumeister hat angehalten und fragt dich.",
-    "byHand": "Ihr Branch ist in `{{folder}}` geöffnet."
+    "byHand": "Ihr Branch ist in `{{folder}}` geöffnet.",
+    "willNotGuess": "Es rät nicht: {{question}}",
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Zwei Sitzungen hintereinander haben nichts hinzugefügt, deshalb hat er aufgehört."
   },
   "since": {
-    "justNow": "Gerade festgefahren",
-    "minutes": "Seit {{n}} Min. festgefahren",
-    "hours": "Seit {{n}} Std. festgefahren",
-    "days_one": "Seit 1 Tag festgefahren",
-    "days_other": "Seit {{count}} Tagen festgefahren"
+    "justNow": "gerade eben",
+    "minutes": "{{n}} Min.",
+    "hours": "{{n}} Std.",
+    "days_one": "1 T.",
+    "days_other": "{{count}} T."
+  },
+  "kind": {
+    "needsYou": "Braucht dich",
+    "factoryProblem": "Problem der Fabrik",
+    "gaveUp": "Nicht fertig geworden",
+    "paused": "Pausiert"
   }
 }

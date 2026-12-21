@@ -237,7 +237,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   assert.equal(readNote(last()), "blocked");
   const notes = card.comments.map((c) => readNote(c.body));
   assert.equal(notes.filter((n) => n === "started").length, 2);
-  assert.equal(work.view().stuck?.[0]?.text, "Which colour?");
+  assert.match(work.view().stuck?.[0]?.text ?? "", /^Which colour\?\n/);
   // Not handed back yet: it waits.
   await work.refresh();
   await settled(work);
@@ -261,7 +261,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   await work.refresh();
   await settled(work);
   assert.equal(card.stage, "backlog");
-  assert.match(last(), /stopped 3 times without finishing/);
+  assert.match(last(), /It ended without saying why/);
   work.switch("build", false);
   assert.equal(work.view().builder.on, false);
 });
@@ -414,7 +414,7 @@ test("a builder that stops halfway is told to carry on in the same conversation"
   assert.equal(kept.get(8)?.stage, "review");
   assert.equal(sessions[1]?.resume, true);
   assert.equal(sessions[1].id, sessions[0]?.id);
-  assert.match(prompts[1] ?? "", /nothing you started keeps running/);
+  assert.match(prompts[1] ?? "", /without calling the `finish` tool/);
 });
 
 test("the feature check runs in a conversation of its own and sends a change list back", async () => {

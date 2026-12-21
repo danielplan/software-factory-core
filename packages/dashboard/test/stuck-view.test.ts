@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { WorkView } from "../src/api/client.ts";
-import { reasonOf, saidOf, type Stuck, stuckFor } from "../src/lib/stuck-view.ts";
+import {
+  kindOf,
+  reasonOf,
+  reported,
+  saidOf,
+  type Stuck,
+  stuckFor,
+  tallyOf,
+} from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
 const stuck = (over: Partial<Stuck>): Stuck => ({
@@ -71,6 +79,118 @@ test("a stuck card says why in one plain line", () => {
   );
 });
 
+test("a stuck card is one of four kinds: a card that only ran out of sessions is Paused, not Could not finish", () => {
+  const ask = {
+    about: "",
+    where: "",
+    question: "Include archived notes?",
+    answers: [],
+    suggested: null,
+  };
+  assert.equal(kindOf(stuck({ note: "out-of-sessions" })), "paused");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "out-of-sessions",
+        finish: {
+          result: "continue",
+          done: "Two of three.",
+          next: "The tag list.",
+        },
+      }),
+    ),
+    "paused",
+  );
+  assert.equal(kindOf(stuck({ note: "blocked", ask })), "needs-you");
+  assert.equal(kindOf(stuck({ note: "setup-failed" })), "factory-problem");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "setup-failed",
+        finish: {
+          result: "factory_problem",
+          failed: "x",
+          tried: "y",
+          instead: "z",
+        },
+      }),
+    ),
+    "factory-problem",
+  );
+  // Every other give-up is Could not finish.
+  assert.equal(kindOf(stuck({ note: "failed" })), "gave-up");
+  assert.equal(kindOf(stuck({ note: "checks-failed" })), "gave-up");
+  assert.equal(
+    kindOf(
+      stuck({
+        note: "failed",
+        finish: { result: "gave_up", done: "a", missing: "b", why: "c" },
+      }),
+    ),
+    "gave-up",
+  );
+});
+
+test("the explanation line comes from the finish, in plain words", () => {
+  assert.equal(
+    reasonOf(
+      stuck({
+        finish: {
+          result: "needs_you",
+          question: "include archived notes in the export?",
+          why: "w",
+          answers: [],
+          suggested: "A",
+          finished: "f",
+        },
+      }),
+    ),
+    "It will not guess: include archived notes in the export?",
+  );
+  assert.equal(
+    reasonOf(
+      stuck({
+        note: "setup-failed",
+        finish: {
+          result: "factory_problem",
+          failed: "The app would not open, so nothing could be tried.",
+          tried: "t",
+          instead: "It read the code instead (unchecked).",
+        },
+      }),
+    ),
+    "The app would not open, so nothing could be tried. It read the code instead (unchecked).",
+  );
+  assert.equal(
+    reasonOf(
+      stuck({
+        note: "failed",
+        finish: {
+          result: "gave_up",
+          done: "a",
+          missing: "b",
+          why: "Two data sources, could not pick one.",
+        },
+      }),
+    ),
+    "Two data sources, could not pick one.",
+  );
+});
+
+test("a card says it was reported only when it was sent", () => {
+  const problem = {
+    result: "factory_problem" as const,
+    failed: "x",
+    tried: "y",
+    instead: "z",
+  };
+  assert.equal(reported(stuck({ finish: problem })), false);
+  assert.equal(
+    reported(stuck({ finish: { ...problem, sent: "https://board/1" } })),
+    true,
+  );
+});
+
 test("a stop shows what stopped it and what is next, wherever the agent wrote them", () => {
   const report = "I looked at the page.\n\nStopped: no key.\nNext: add it.";
   assert.equal(saidOf(report), "Stopped: no key.\nNext: add it.");
@@ -96,11 +216,11 @@ test("a stop shows what stopped it and what is next, wherever the agent wrote th
 test("how long a card has been stuck, in plain words", () => {
   const since = "2026-11-19T10:00:00Z";
   const at = (iso: string) => stuckFor(since, new Date(iso));
-  assert.equal(at("2026-11-19T10:00:30Z"), "Stuck just now");
-  assert.equal(at("2026-11-19T10:20:00Z"), "Stuck for 20 min");
-  assert.equal(at("2026-11-19T12:00:00Z"), "Stuck for 2 h");
-  assert.equal(at("2026-11-20T11:00:00Z"), "Stuck for 1 day");
-  assert.equal(at("2026-11-23T10:00:00Z"), "Stuck for 4 days");
+  assert.equal(at("2026-11-19T10:00:30Z"), "just now");
+  assert.equal(at("2026-11-19T10:20:00Z"), "20 min");
+  assert.equal(at("2026-11-19T12:00:00Z"), "2 h");
+  assert.equal(at("2026-11-20T11:00:00Z"), "1 d");
+  assert.equal(at("2026-11-23T10:00:00Z"), "4 d");
 });
 
 test("Home lists a stuck card among what waits, leading to the Factory page", () => {
@@ -122,4 +242,24 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
     href: "/factory",
     outside: false,
   });
+});
+
+test("the count line leaves paused cards out of what it could not finish", () => {
+  const paused = stuck({ note: "out-of-sessions" });
+  assert.deepEqual(tallyOf([paused, stuck({ note: "failed" }), stuck({})]), {
+    unfinished: 2,
+    paused: 1,
+  });
+});
+
+test("sessions that added nothing are a give-up, not Paused", () => {
+  const stalled = stuck({
+    note: "failed",
+    finish: { result: "continue", done: "the button", next: "the screen" },
+  });
+  assert.equal(kindOf(stalled), "gave-up");
+  assert.equal(
+    reasonOf(stalled),
+    "Two sessions in a row added nothing, so it stopped.",
+  );
 });

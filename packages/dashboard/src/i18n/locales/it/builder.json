@@ -11,6 +11,9 @@
     "count_one": "1 scheda che il costruttore non ha potuto finire",
     "count_other": "{{count}} schede che il costruttore non ha potuto finire",
     "count_many": "{{count}} schede che il costruttore non ha potuto finire",
+    "pausedCount_one": "1 in pausa",
+    "pausedCount_other": "{{count}} in pausa",
+    "pausedCount_many": "{{count}} in pausa",
     "seeCard": "Vedi tutta la scheda",
     "answerOn": "Rispondi al costruttore sulla scheda #{{n}}",
     "placeholder": "Rispondi al costruttore, dagli un suggerimento o chiedi a Sprocket",
@@ -29,8 +32,20 @@
     "alreadyDone": "Già fatta",
     "notNeeded": "Non serve",
     "cancel": "Annulla",
-    "issues": "Problemi della Factory",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "moveTitle": "La tua mossa",
+    "moveNeedsYou": "Scegli una risposta.",
+    "moveFactoryProblem": "Ancora niente. Riprova quando sarà risolto.",
+    "moveGaveUp": "Dai un suggerimento, o chiudi la scheda.",
+    "movePaused": "Continua, con un suggerimento se vuoi.",
+    "finished": "Finito finora",
+    "done": "Fatto",
+    "missing": "Manca",
+    "reported": "Già segnalato a Kobble. Riprova quando sarà risolto.",
+    "tried": "Ha provato",
+    "instead": "Invece",
+    "hintExample": "es. “Usa l’API dei tag”",
+    "whyCannot": "Perché non può decidere"
   },
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",
@@ -38,14 +53,23 @@
     "outOfSessions": "Ha usato le sue tre sessioni e non ha ancora finito. Continua gliene dà altre tre.",
     "asks": "Il costruttore chiede: {{question}}",
     "stopped": "Il costruttore si è fermato e ti chiede.",
-    "byHand": "Il suo branch è aperto in `{{folder}}`."
+    "byHand": "Il suo branch è aperto in `{{folder}}`.",
+    "willNotGuess": "Non indovina: {{question}}",
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Due sessioni di fila non hanno aggiunto nulla, quindi si è fermato."
   },
   "since": {
-    "justNow": "Bloccata ora",
-    "minutes": "Bloccata da {{n}} min",
-    "hours": "Bloccata da {{n}} h",
-    "days_one": "Bloccata da 1 giorno",
-    "days_other": "Bloccata da {{count}} giorni",
-    "days_many": "Bloccata da {{count}} giorni"
+    "justNow": "proprio ora",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "days_one": "1 g",
+    "days_other": "{{count}} g",
+    "days_many": "{{count}} g"
+  },
+  "kind": {
+    "needsYou": "Serve te",
+    "factoryProblem": "Problema della fabbrica",
+    "gaveUp": "Non è riuscito a finire",
+    "paused": "In pausa"
   }
 }

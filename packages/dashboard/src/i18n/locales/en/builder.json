@@ -9,6 +9,8 @@
     "title": "Stuck",
     "count_one": "1 card the builder could not finish",
     "count_other": "{{count}} cards the builder could not finish",
+    "pausedCount_one": "1 paused",
+    "pausedCount_other": "{{count}} paused",
     "seeCard": "See the whole card",
     "answerOn": "Answer the builder on card #{{n}}",
     "placeholder": "Answer the builder, give it a hint, or ask Sprocket",
@@ -27,8 +29,20 @@
     "alreadyDone": "Already done",
     "notNeeded": "Not needed",
     "cancel": "Cancel",
-    "issues": "Factory issues",
-    "retry": "Retry"
+    "retry": "Retry",
+    "moveTitle": "Your move",
+    "moveNeedsYou": "Pick an answer.",
+    "moveFactoryProblem": "Nothing yet. Retry once it is fixed.",
+    "moveGaveUp": "Give a hint, or close the card.",
+    "movePaused": "Continue, with a hint if you like.",
+    "finished": "Finished so far",
+    "done": "Done",
+    "missing": "Missing",
+    "reported": "Already reported to Kobble. Retry once it is fixed.",
+    "tried": "It tried",
+    "instead": "Instead",
+    "hintExample": "e.g. “Use the tags API”",
+    "whyCannot": "Why it cannot decide"
   },
   "why": {
     "checksFailed": "The checks stayed red after three tries.",
@@ -36,13 +50,22 @@
     "outOfSessions": "It used its three sessions and is not finished yet. Continue gives it three more.",
     "asks": "The builder asks: {{question}}",
     "stopped": "The builder stopped and asks you.",
-    "byHand": "Its branch is open in `{{folder}}`."
+    "byHand": "Its branch is open in `{{folder}}`.",
+    "willNotGuess": "It will not guess: {{question}}",
+    "problem": "{{failed}} {{instead}}",
+    "stalled": "Two sessions in a row added nothing, so it stopped."
   },
   "since": {
-    "justNow": "Stuck just now",
-    "minutes": "Stuck for {{n}} min",
-    "hours": "Stuck for {{n}} h",
-    "days_one": "Stuck for 1 day",
-    "days_other": "Stuck for {{count}} days"
+    "justNow": "just now",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "days_one": "1 d",
+    "days_other": "{{count}} d"
+  },
+  "kind": {
+    "needsYou": "Needs you",
+    "factoryProblem": "Factory problem",
+    "gaveUp": "Could not finish",
+    "paused": "Paused"
   }
 }

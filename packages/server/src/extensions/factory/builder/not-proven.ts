@@ -236,6 +236,11 @@ function proofLines(copy: string, card: number, proof: Proof | null): string[] {
   const lines = notProvenInProof(proof);
   const waived = waivedOf(copy, card);
   if (waived !== null && lines.length === 0) lines.push(waivedLine(waived));
+  // A check that could only look at part of the card never counts as proven,
+  // also when it got to no promise.
+  const limited = limitedCheckOf(copy, card);
+  if (limited !== null && lines.length === 0)
+    lines.push(limited.replace(/\s+/g, " "));
   return lines;
 }
 
