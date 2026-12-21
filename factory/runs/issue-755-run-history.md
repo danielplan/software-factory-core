@@ -36,3 +36,7 @@ The History page, the reason summary, the retry links, the `kobble history` comm
 - `run-lock.ts`: a lock folder beside the runs file (stale after 10 s), taken around every read-modify-write in `build-runs.ts`; each writer has its own `.pending` name.
 - Test `several processes writing at once keep every run` (4 processes, 100 runs): fails without the lock, passes with it.
 - "Went on once the missing tool worked again" is now said only when the retry did not stop or fail again.
+
+## Check: round 2
+
+Concurrent writers fixed: four processes, 160 of 160 runs, no crash; a stale lock is taken over. History page rechecked (`issue-755-final-history.png`): #723 attempt 2 now says "automatic retry". All promises proven.
