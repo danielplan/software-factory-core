@@ -152,7 +152,9 @@ function useClosed(exploration: Page["exploration"] | undefined): void {
   const was = useRef(status);
   const navigate = useNavigate();
   useEffect(() => {
-    const open = (one: string | undefined) => one === "exploring";
+    // Waiting or kept for later too: Build now hands off from there.
+    const open = (one: string | undefined) =>
+      one === "exploring" || one === "waiting" || one === "later";
     if (open(was.current) && status && !open(status)) {
       if (status === "handed-off" && work) toastHandedOff(work, t);
       void navigate("/explore");
