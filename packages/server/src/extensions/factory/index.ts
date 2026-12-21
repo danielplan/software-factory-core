@@ -8,6 +8,7 @@
 import { defineExtension } from "@software-factory/core";
 
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { basename } from "node:path";
 
 import { on, text } from "../../asked.ts";
 import type { WorkView } from "../../api.ts";
@@ -84,7 +85,7 @@ function historyRoutes(project: string): Record<string, Route> {
   return {
     "GET /api/kobble/factory/runs": () => runsView(runs()),
     "GET /api/kobble/factory/history": (_body, url) =>
-      buildHistory(runs(), url.searchParams),
+      buildHistory(runs(), url.searchParams, new Date(), basename(project)),
   };
 }
 
