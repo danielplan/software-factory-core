@@ -30,3 +30,11 @@ Checks:
 
 The guide has the full-page rule (step 2) and a size check before finishing and
 committing (step 6). Check 1 behaved as described.
+
+## Refactor review
+
+Reviewed the three added lines against the step's callers (`flow-steps.ts`, the
+extra knowledge round in `builder/prompts.ts`): both send the agent to the same
+guide, so the rule lives in one place. No change. Step 6 points back to step 2
+rather than being a second rule. The size check's message is left as it is (the
+plan keeps the commit check unchanged).
