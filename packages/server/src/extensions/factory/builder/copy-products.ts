@@ -14,10 +14,10 @@ import { withCheckControl } from "./check-control.ts";
 import { stepPrompt } from "./prompts.ts";
 import {
   copyParts,
-  ScreensDidNotStart,
   type Started,
   withRestartableCopyProducts,
 } from "./copy-servers.ts";
+import { ScreensDidNotStart } from "./screens-failed.ts";
 import {
   realAiSection,
   standInsSection,
