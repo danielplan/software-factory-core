@@ -14,6 +14,10 @@ This card adds attempts, what let a retry go on, a clickable reason summary, and
 - `kobble history` (JSON, owner token read).
 - Tests: `factory-run-history.test.ts`, `kobble-command.test.ts`.
 
+## Refactor review
+
+Read the diff against its callers (History route, page, `kobble history`). Responsibilities are where they belong (derivation in `run-history.ts`, display in the page, the command only passes filters through). Files are within size limits; no library or duplicated rule to replace. No change made.
+
 ## Later
 
 - No provider/agent name is recorded per run (only the worker copy).
