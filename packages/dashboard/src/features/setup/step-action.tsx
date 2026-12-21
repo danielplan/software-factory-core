@@ -141,5 +141,5 @@ async function openKobble(picked: string | null): Promise<string | null> {
   );
   if (!found) return null;
   await post("/api/kobble/explorations/start", { id: found.id });
-  return `/explore/${encodeURIComponent(found.id)}`;
+  return `/explorations/${encodeURIComponent(found.id)}`;
 }

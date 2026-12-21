@@ -9,7 +9,7 @@ import { Link } from "react-router";
 import type { Light } from "@/api/client";
 import { StatusLight } from "@/components/status-light";
 
-import type { Page } from "@/lib/routes";
+import { pagePath, type Page } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 // Each page with its own colour: its icon on a tint of it.
@@ -32,7 +32,7 @@ export function PageLink({
   const t = useTranslation().t;
   return (
     <SidebarLink
-      to={`/${item.page}`}
+      to={pagePath(item.page)}
       label={t(`shell.pages.${item.page}`)}
       color={item.color}
       icon={item.icon}

@@ -38,7 +38,7 @@
 - **The state row on a demo prototype shows once something has read the
   world.** In the demo, X-1 has two prototypes and none fetches the world, so
   the row is hidden. One `curl` of `/api/kobble/world/X-1` stands in for a
-  running prototype: after a reload of `/explore/X-1` the row shows the
+  running prototype: after a reload of `/explorations/X-1` the row shows the
   situations, and a click moves the world (`current` and `switches` in
   `/api/kobble/exploration?id=X-1`). The page's dev server took a port of the
   copy's own with `vite --port <port>` although its config says 4301

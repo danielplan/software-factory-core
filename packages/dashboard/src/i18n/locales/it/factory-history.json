@@ -11,8 +11,10 @@
   "older": "Meno recenti",
   "summary": "{{reason}} · {{runs}} · {{cards}}",
   "runs_one": "{{count}} esecuzione",
+  "runs_many": "{{count}} esecuzioni",
   "runs_other": "{{count}} esecuzioni",
   "cards_one": "{{count}} scheda",
+  "cards_many": "{{count}} schede",
   "cards_other": "{{count}} schede",
   "recovered": "Ripristinato: {{steps}}",
   "response": {

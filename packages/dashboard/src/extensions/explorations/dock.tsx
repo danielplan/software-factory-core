@@ -51,7 +51,7 @@ export function ExplorationDock({
   useGone(data?.exploration, onDone);
   const toCanvas = () => {
     onDone();
-    void navigate(`/explore/${encodeURIComponent(id)}`);
+    void navigate(`/explorations/${encodeURIComponent(id)}`);
   };
   useChatFirst(id, chatFirst, data?.board.things, toCanvas);
   if (!data) return <Faces />;

@@ -196,7 +196,7 @@ export function HowItBuilds({
     <Dialog
       open={open}
       onOpenChange={(still) => {
-        if (!still) void navigate("/build");
+        if (!still) void navigate("/factory");
       }}
     >
       <DialogContent className="max-h-[92vh] gap-3 rounded-[20px] sm:max-w-[min(1280px,94vw)]">
@@ -218,7 +218,7 @@ export function HowItBuildsButton() {
     <button
       type="button"
       onClick={() => {
-        void navigate("/build/flow");
+        void navigate("/factory/flow");
       }}
       className="inline-flex h-6 items-center gap-1 rounded-md whitespace-nowrap px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
     >
