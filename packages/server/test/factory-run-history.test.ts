@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -124,6 +125,7 @@ test("two stuck questions show different reasons, linked retries and which attem
   assert.equal(last.proceededBy, "capability-recovered");
   assert.deepEqual(last.recovered, ["check-feature"]);
   assert.equal(second.attempt, 2);
+  assert.equal(second.proceededBy, "automatic-retry");
   assert.equal(second.retryOf, history.runs[3]?.id);
   const tooling = buildHistory(
     readRuns(file),
@@ -181,4 +183,30 @@ test("old runs expire, a legacy run stays readable after a restart, and credenti
     [10],
   );
   assert.ok(!JSON.stringify(history).includes("hunter2"));
+});
+
+test("several processes writing at once keep every run", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "history-")), "runs.json");
+  const writer = join(import.meta.dirname, "run-writer.ts");
+  const codes = await Promise.all(
+    [0, 1000, 2000, 3000].map(
+      (first) =>
+        new Promise<number | null>((done) => {
+          spawn(
+            process.execPath,
+            [
+              "--experimental-strip-types",
+              "--disable-warning=ExperimentalWarning",
+              writer,
+              file,
+              String(first),
+              "25",
+            ],
+            { stdio: "inherit" },
+          ).on("close", done);
+        }),
+    ),
+  );
+  assert.deepEqual(codes, [0, 0, 0, 0]);
+  assert.equal(readRuns(file).length, 100);
 });

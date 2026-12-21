@@ -120,7 +120,10 @@ function proceededBy(run: CardRun, previous: CardRun): Proceeded {
   if (run.resumedBy === "retry-requested") return "retry-requested";
   const why = lastReason(previous);
   if (why === "transient" || why === "owner-paused") return "pause-ended";
-  if (why === "environment" || why === "proof-tooling")
+  const stoppedAgain = run.steps.some(
+    (step) => step.outcome === "failed" || step.outcome === "stopped",
+  );
+  if ((why === "environment" || why === "proof-tooling") && !stoppedAgain)
     return "capability-recovered";
   return "automatic-retry";
 }

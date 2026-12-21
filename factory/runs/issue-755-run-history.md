@@ -30,3 +30,9 @@ The History page, the reason summary, the retry links, the `kobble history` comm
    - Steps: four `node` processes at once, each making 40 `BuildRun`s (begin, end, finish) on different cards in the same runs file (`BuildRun` from `packages/server/src/extensions/factory/builder/build-runs.ts`).
    - Happened: three of the four died with `ENOENT: rename 'conc-test.json.pending' -> 'conc-test.json'` (`saveRuns`, line ~119: every writer uses the same `.pending` name), and the file held 42 of 160 runs, two never finished (read-modify-write with no lock: the last writer's snapshot wins).
    - Change: make the write safe across processes: a lock around read-modify-write in `BuildRun.save` / `recordRunResponse` (for example an exclusive lock file with a short wait and stale-lock cleanup), and a `.pending` name that is unique per writer. Add a test that runs several writers at once (separate processes) and expects every run and no crash.
+
+## Change list round 1: done
+
+- `run-lock.ts`: a lock folder beside the runs file (stale after 10 s), taken around every read-modify-write in `build-runs.ts`; each writer has its own `.pending` name.
+- Test `several processes writing at once keep every run` (4 processes, 100 runs): fails without the lock, passes with it.
+- "Went on once the missing tool worked again" is now said only when the retry did not stop or fail again.

@@ -36,6 +36,9 @@ The same history, as JSON with the same filters, is
 `npx software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>]`,
 for the owner's assistant.
 
+Several builders can write the run file at once: each change takes a lock
+folder next to it, so no record is lost.
+
 A product using the Other code kit can declare a local HTTP readiness path
 in `product.json` as `health`. The launcher waits for that path to answer
 before a check continues, including after a scoped restart.
