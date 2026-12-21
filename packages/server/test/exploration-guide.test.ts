@@ -90,6 +90,9 @@ test("the prototype page tells Doodle to build it itself, in the copy only, from
   );
   assert.match(prototype, /Start at once, in that\s+answer/);
   assert.match(prototype, /nowhere else/);
+  // Doodle leaves the prototype's processes and demo folder to the factory.
+  assert.match(prototype, /Never start, stop or restart its servers/);
+  assert.match(prototype, /write into\s+`<copy>-demo`: the factory does/);
   assert.match(prototype, /Stop ends\s+the run and what you made stays/);
   assert.doesNotMatch(prototype, /Tinker|the maker/);
   assert.doesNotMatch(guide("exploration-coach.md"), /Tinker/);
