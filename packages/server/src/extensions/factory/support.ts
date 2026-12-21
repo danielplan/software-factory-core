@@ -14,7 +14,7 @@ import type { SupportCards } from "./card-look.ts";
 import { boardButtons } from "./support-board-buttons.ts";
 
 const GUIDE = [
-  "**Factory** (`/build`): the board (Backlog, To do, In progress, Review, Done).",
+  "**Factory** (`/factory`): the board (Backlog, To do, In progress, Review, Done).",
   "The builder builds the cards in To do and opens a pull request once its checks pass; a card it gets stuck on waits at the top, under Stuck.",
   "When something seems stuck, find out first: `factory_health`, then `look_at_card`;",
   "explain in plain words what is built, what is not and why it stopped, and what you would do.",
@@ -59,7 +59,7 @@ export function factoryPlug(
         },
         run: async ({ number, text }) => ({
           said: await cards.answer(number, text),
-          to: "/build",
+          to: "/factory",
         }),
       }),
       ...tidying(board),
@@ -77,7 +77,7 @@ function tidying(board: () => Cards) {
       input: { number: cardNumber, to: stages },
       run: async ({ number, to }) => {
         await board().move(number, to);
-        return { said: `Moved ${card(number)} to ${to}.`, to: "/build" };
+        return { said: `Moved ${card(number)} to ${to}.`, to: "/factory" };
       },
     }),
     handOff({

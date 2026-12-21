@@ -57,7 +57,8 @@ All of it is on this computer, where the builder works
 
 Each run becomes a short digest (`traces.ts`): its steps, then per session
 the calls that took two minutes or more, calls never answered, errors, what
-was done three times or more, and its last words. The kobold reads only the
+was done three times or more, and its last words. Why a page would not open
+in the browser is kept whole; other errors are cut short. The kobold reads only the
 digests, with no tools (`look-back.ts`).
 
 ## What goes on the public board

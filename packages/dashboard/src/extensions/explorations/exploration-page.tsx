@@ -131,7 +131,7 @@ function usePress(id: string, say: (text: string | null) => void) {
       ...body,
     })
       .then(() => {
-        if (path === "drop") void navigate("/explore");
+        if (path === "drop") void navigate("/explorations");
       })
       .catch((error: unknown) => {
         say(messageOf(error));
@@ -157,7 +157,7 @@ function useClosed(exploration: Page["exploration"] | undefined): void {
       one === "exploring" || one === "waiting" || one === "later";
     if (open(was.current) && status && !open(status)) {
       if (status === "handed-off" && work) toastHandedOff(work, t);
-      void navigate("/explore");
+      void navigate("/explorations");
     }
     was.current = status;
   }, [status, work, navigate, t]);
@@ -230,7 +230,7 @@ function TopBar({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border bg-card px-6 py-4 max-sm:px-4 max-sm:py-3">
       <Link
-        to="/explore"
+        to="/explorations"
         className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue"
       >
         <ChevronLeft aria-hidden className="size-[15px]" strokeWidth={2.2} />

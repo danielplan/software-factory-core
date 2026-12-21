@@ -44,7 +44,7 @@ export function TypeChip({ type }: Readonly<{ type: CardType | null }>) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium",
+        "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
         shown.tint,
       )}
     >
@@ -89,7 +89,7 @@ export function TypeMenu({
           setOpen((was) => !was);
         }}
         className={cn(
-          "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium",
+          "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
           shown ? shown.tint : "bg-ground text-muted-foreground",
         )}
       >

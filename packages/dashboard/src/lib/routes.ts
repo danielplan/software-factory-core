@@ -8,8 +8,8 @@ import type { AddOnView } from "../api/client.ts";
 import { screenOf } from "./screens.ts";
 
 // "team" is a page one of the team's own extensions brings (/team/<id>).
-// Explorations is still the page "explore", and the Factory board "build":
-// their addresses stay as they were.
+// Explorations is the page "explore" and the Factory board "build" in the
+// code; their addresses are the names people see (ADDRESSES).
 export const PAGES = [
   "home",
   "system",
@@ -25,6 +25,17 @@ export const PAGES = [
   "team",
 ] as const;
 export type Page = (typeof PAGES)[number];
+
+// The pages whose address is not their id: the name the sidebar shows. The
+// old address (the id) still works and turns into this one.
+export const ADDRESSES: Partial<Record<string, string>> = {
+  explore: "explorations",
+  build: "factory",
+  extensions: "marketplace",
+};
+
+// The address of a page, without what is open in it.
+export const pagePath = (page: string) => `/${ADDRESSES[page] ?? page}`;
 
 // The page, and what is open in it: an exploration, a persona. Connecting a board (/connect) is a page of its own,
 // outside the sidebar.
@@ -51,7 +62,7 @@ export function placeOf(address: string): Place | null {
   const { asked, rest } = partsOf(address);
   if (asked === "") return { page: FIRST, open: null };
   if (asked === "connect") return { page: asked, open: rest };
-  const page = PAGES.find((one) => one === asked);
+  const page = PAGES.find((one) => one === asked || ADDRESSES[one] === asked);
   return page ? { page, open: rest } : null;
 }
 
@@ -65,7 +76,7 @@ export const signalPath = (id: string | null) =>
   id ? `/signals/${encodeURIComponent(id)}` : "/signals";
 
 // A card on the Factory board, opened (/build?open=<number>).
-export const cardPath = (number: number) => `/build?open=${String(number)}`;
+export const cardPath = (number: number) => `/factory?open=${String(number)}`;
 
 // A test's page (/testing/<id>), a new test (/testing/new, for a persona
 // when given), or the list.

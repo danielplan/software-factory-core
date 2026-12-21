@@ -6,7 +6,14 @@
 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router";
 
 import type { FactoryState, State } from "@/api/client";
 import { NoPage } from "@/components/layout/no-page";
@@ -19,7 +26,13 @@ import { MarketPage } from "@/features/marketplace/market-page";
 import { GuidedSetup } from "@/features/setup/guided-setup";
 import { SystemPage } from "@/features/system/system-page";
 import type { ExtensionPage } from "@/lib/page-module";
-import { noPageWhy, placeOf, placeShown } from "@/lib/routes";
+import {
+  ADDRESSES,
+  noPageWhy,
+  pagePath,
+  placeOf,
+  placeShown,
+} from "@/lib/routes";
 import { screenOf } from "@/lib/screens";
 
 import { blocksOf, pagesOf } from "./extensions";
@@ -53,7 +66,7 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
         <Route path="home" element={home} />
         <Route path="system" element={<SystemPage state={state} />} />
         <Route
-          path="extensions/*"
+          path="marketplace/*"
           element={
             <WithOpen
               show={(open) => <MarketPage state={state} open={open} />}
@@ -73,7 +86,7 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
         {pages.map((page) => (
           <Route
             key={page.id}
-            path={`${page.id}/*`}
+            path={`${pagePath(page.id)}/*`}
             element={
               <WithOpen
                 show={(open) => <page.Page state={state} open={open} />}
@@ -81,11 +94,26 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
             }
           />
         ))}
+        {Object.keys(ADDRESSES).map((old) => (
+          <Route
+            key={old}
+            path={`${old}/*`}
+            element={<Moved to={pagePath(old)} />}
+          />
+        ))}
         {/* No page here: the frame shows the no-page screen. */}
         <Route path="*" element={null} />
       </Route>
     </Routes>
   );
+}
+
+// An old address turns into the new one, keeping what follows it.
+function Moved({ to }: Readonly<{ to: string }>) {
+  const rest = useParams()["*"];
+  const { search, hash } = useLocation();
+  const path = rest ? `${to}/${rest}` : to;
+  return <Navigate replace to={{ pathname: path, search, hash }} />;
 }
 
 // The frame around the page: the sidebar lit at the page shown, a line when

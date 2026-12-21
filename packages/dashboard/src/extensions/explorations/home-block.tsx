@@ -23,7 +23,7 @@ export function ExploringBlock({
         input.exploring.slice(0, 4).map((row) => (
           <Link
             key={row.id}
-            to={`/explore/${encodeURIComponent(row.id)}`}
+            to={`/explorations/${encodeURIComponent(row.id)}`}
             className="grid gap-0.5 border-t border-line-soft px-4 py-2.5 first:border-t-0 hover:bg-surface"
           >
             <span className="truncate text-[13px]">{row.title}</span>

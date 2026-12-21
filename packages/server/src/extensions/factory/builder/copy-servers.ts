@@ -21,6 +21,7 @@ import {
 import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
+import { didNotStart } from "./screens-failed.ts";
 
 // A product the factory started for the step, and where it answers. `screen`:
 // people open it in a browser; the others came up because a screen needs
@@ -28,20 +29,9 @@ import { placeOf, PORTS_EACH } from "./copy-env.ts";
 // stand-ins and real AI are the feature's, though nobody opens them (#686).
 export type Started = { id: string; address: string; screen: boolean };
 
-// The copy's products did not start: what the launcher said, and the last
-// lines each one wrote while starting. The step is not run (an agent shown
-// a copy that does not answer only guessed that "the servers are down",
-// with no reason), the card says why.
-export class ScreensDidNotStart extends Error {}
-
-const OUTPUT_LINES = 15;
-// Of those, the first lines are kept too: a crash puts what went wrong (the
-// missing module's name) at the top and the stack under it.
-const HEAD_LINES = 5;
-
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
-// product's stand-ins on are added (the feature check's products only).
+// product's stand-ins on are added (the products started for Implement and the feature check).
 export function copyParts(
   copy: string,
   available: Available,
@@ -305,8 +295,7 @@ async function openOwnedScreens(
       ),
     );
     const failing = screens.filter((screen) => !links.has(screen.id));
-    if (failing.length > 0)
-      throw new ScreensDidNotStart(whyNot(state, failing));
+    if (failing.length > 0) throw didNotStart(state, failing);
     return {
       started: runningOf(root, parts, state, links),
       stop,
@@ -346,32 +335,4 @@ export function runningOf(
       return address ? [{ id: part.id, address, screen: false }] : [];
     }),
   ];
-}
-
-// The first lines and the last of what a part wrote, when it wrote more than
-// fits.
-export function shortened(details: string[]): string[] {
-  if (details.length <= OUTPUT_LINES) return details;
-  return [
-    ...details.slice(0, HEAD_LINES),
-    "…",
-    ...details.slice(-(OUTPUT_LINES - HEAD_LINES)),
-  ];
-}
-
-// Why the products did not start, as the card says it: the launcher's own
-// words for each part with a problem (a screen, or what it needs first) and
-// the tail of what it wrote.
-function whyNot(state: PartView[], failing: Part[]): string {
-  const lines = state.flatMap(({ id, name, problem }) => {
-    if (!problem) return [];
-    const tail = shortened(problem.details).join("\n");
-    const said = tail ? `\n\n\`\`\`\n${tail}\n\`\`\`` : "";
-    return [
-      `- **${name}** (\`${id}\`): ${problem.title}. ${problem.text}${said}`,
-    ];
-  });
-  const names = failing.map((part) => `**${part.name}**`).join(", ");
-  const why = lines.map((line) => `\n\n${line}`).join("");
-  return `The factory could not start the copy's products to check the feature (${names} did not answer), so the check did not run.${why}`;
 }

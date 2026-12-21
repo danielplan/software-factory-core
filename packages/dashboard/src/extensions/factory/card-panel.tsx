@@ -202,10 +202,11 @@ function PanelHead({
           href={away.url}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary"
+          aria-label={t("factory.openOn", { site: away.site })}
+          title={t("factory.openOn", { site: away.site })}
+          className="grid size-8 flex-none place-items-center rounded-lg text-muted-foreground hover:bg-ground"
         >
-          {t("factory.openOn", { site: away.site })}{" "}
-          <ArrowUpRight className="size-3.5" aria-hidden />
+          <ArrowUpRight className="size-4" aria-hidden />
         </a>
       )}
       {menu}

@@ -55,14 +55,14 @@ export function signalsPlug(on: {
                 if (kobold === "builder") {
                   await fixSignal(on.store(), id, on.cards);
                   on.changed("signals");
-                  return { said: "Handed to the builder.", to: "/build" };
+                  return { said: "Handed to the builder.", to: "/factory" };
                 }
                 const { exploration } = exploreSignal(on.store(), id, ideas);
                 on.changed("signals");
                 on.changed("explorations");
                 return {
                   said: "Handed to Doodle.",
-                  to: ideas?.address(exploration.id) ?? "/explore",
+                  to: ideas?.address(exploration.id) ?? "/explorations",
                 };
               },
             }),
