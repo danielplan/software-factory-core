@@ -18,6 +18,7 @@ import { run } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { cloneFolder } from "../copy-on-write.ts";
+import { oneAtATime } from "../one-at-a-time.ts";
 
 const PACKAGES = "node_modules";
 
@@ -37,8 +38,8 @@ export async function bringPackages(
     await going;
     return;
   }
-  const work = cloneAll(project, copy, clone).finally(() =>
-    cloning.delete(copy),
+  const work = oneAtATime(copy, () => cloneAll(project, copy, clone)).finally(
+    () => cloning.delete(copy),
   );
   cloning.set(copy, work);
   await work;

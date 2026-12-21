@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
+import { oneAtATime } from "../../../one-at-a-time.ts";
 import type { Check, Shell } from "./checks.ts";
 import {
   bringFromDonor,
@@ -47,12 +48,20 @@ const lockHash = (home: string) =>
 // (package-donors.ts): clones that take almost no room on the disk. With
 // `again`, it installs whatever the stamp says: a check found a command of
 // the packages missing.
-export async function installIfStale(
+export const installIfStale = (
   copy: string,
   folder: string,
   shell: Shell,
   again = false,
   tools: InstallTools = {},
+) => oneAtATime(copy, () => installHere(copy, folder, shell, again, tools));
+
+async function installHere(
+  copy: string,
+  folder: string,
+  shell: Shell,
+  again: boolean,
+  tools: InstallTools,
 ) {
   const home = lockHome(copy, folder);
   if (!home) return { ok: true, output: "" };
