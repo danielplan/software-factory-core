@@ -1,0 +1,19 @@
+{
+  "id": "56",
+  "number": 56,
+  "title": "Let customers reorder a past order",
+  "body": "On an old order, add a button that puts the same items in the basket again.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder used its three sessions and is not finished yet. Nothing failed: the Reorder button and its tests are in place, the basket step is still to do.\n\n<!-- software-factory:out-of-sessions -->",
+      "at": "2026-12-21T07:40:00.000Z"
+    }
+  ],
+  "at": "2026-12-17T09:00:00.000Z"
+}

@@ -36,10 +36,16 @@ export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
 // The three kinds of stop, as the Factory page tells them apart: the builder
 // asks the owner (needs-you), the factory itself failed (factory-problem), or
 // the builder gave up (could-not-finish).
-export type StuckKind = "needs-you" | "factory-problem" | "could-not-finish";
+export type StuckKind =
+  | "needs-you"
+  | "factory-problem"
+  | "could-not-finish"
+  | "paused";
 
 export function kindOf(stuck: Stuck): StuckKind {
   if (stuck.ask !== null) return "needs-you";
+  // Out of sessions is not a failure: it only waits for Continue.
+  if (stuck.note === "out-of-sessions") return "paused";
   if (stuck.note === "setup-failed") return "factory-problem";
   return "could-not-finish";
 }

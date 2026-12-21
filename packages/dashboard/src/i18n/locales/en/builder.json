@@ -31,7 +31,8 @@
     "kind": {
       "needs-you": "Needs you",
       "factory-problem": "Factory problem",
-      "could-not-finish": "Could not finish"
+      "could-not-finish": "Could not finish",
+      "paused": "Paused"
     },
     "move": "Your move",
     "moveNeedsYou": "Pick an answer. It carries on at once.",

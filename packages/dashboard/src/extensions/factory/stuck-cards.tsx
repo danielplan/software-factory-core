@@ -13,6 +13,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Pause,
   CircleAlert,
   CircleHelp,
   MessageCircleQuestion,
@@ -50,11 +51,13 @@ const KIND_COLOUR: Record<StuckKind, string> = {
   "needs-you": "var(--blue)",
   "factory-problem": "var(--type-feedback)",
   "could-not-finish": "var(--source-errors)",
+  paused: "var(--muted-foreground)",
 };
 const KIND_ICON = {
   "needs-you": CircleHelp,
   "factory-problem": Wrench,
   "could-not-finish": X,
+  paused: Pause,
 } as const;
 
 export function StuckList({
@@ -353,6 +356,16 @@ function Why({ one, kind }: Readonly<{ one: Stuck; kind: StuckKind }>) {
           </Row>
         )}
       </div>
+    );
+  if (kind === "paused")
+    return (
+      <Row
+        icon={<Pause />}
+        colour={KIND_COLOUR[kind]}
+        label={t("builder.stuck.kind.paused")}
+      >
+        {reasonOf(one, t)}
+      </Row>
     );
   const done = parts.lines.Done;
   const missing = parts.lines.Missing;
