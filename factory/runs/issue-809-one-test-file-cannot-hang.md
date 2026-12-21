@@ -35,3 +35,10 @@ By hand, with throwaway tests (removed afterwards):
 - A test that never finishes, with a server open: stopped with `test timed out after 120000ms`, the
   run ending at 2:00.
 - A normal file (`packages/core/test`): 5 of 5 pass in under 1 second.
+
+## Refactor review
+
+Read the diff against the card and searched for other places that give the one-file command (none
+left). The flags are repeated in `test`, `test:coverage` and `test:file`; one shared script would
+rewrite the full run, which the plan keeps as it is, and the new test catches drift between `test`
+and `test:file`. No change made.
