@@ -60,6 +60,10 @@ Chosen: Sprocket sends on its own, following the switch.
 
 ## More Information
 
+The builder follows the same rule for a stop on a problem with Kobble
+itself, and reads the switch through the `kobbleSending` plug
+([stuck cards](../reference/features/stuck-cards.md#how-a-build-session-ends)).
+
 [Sprocket](../reference/features/sprocket.md),
 [the feedback board](../reference/features/feedback-board.md),
 `packages/skills/guides/support-kobold-kobble.md`.

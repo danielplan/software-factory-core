@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 
 import type { Stage } from "../src/api.ts";
+import { finishLike } from "./pretend-finish.ts";
 import { leaveProof, withProof } from "./pretend-check.ts";
 import {
   BoardWork,
@@ -289,21 +290,20 @@ export function pretendPullRequests() {
 export function pretendClaude(turn: (options: RunOptions) => string | null) {
   const prompts: string[] = [];
   const claude: Claude = {
-    run: (options) => {
+    run: async (options) => {
       // As the real one (warm.ts): every conversation has its id.
       if (!options.session?.id)
-        return Promise.reject(
-          new Error("A warm conversation needs a session id."),
-        );
+        throw new Error("A warm conversation needs a session id.");
       prompts.push(options.prompt);
       options.onActivity("Reading");
       const text = turn(options);
       leaveProof(options, text);
-      return Promise.resolve(
-        text === null
-          ? { ok: false, text: "", error: "spawn claude ENOENT" }
-          : { ok: true, text },
-      );
+      // A build session ends by calling its finish tool: what a pretend
+      // builder says with a STATUS line is turned into that call.
+      if (text !== null) await finishLike(options, text);
+      return text === null
+        ? { ok: false, text: "", error: "spawn claude ENOENT" }
+        : { ok: true, text };
     },
   };
   return { claude, prompts };

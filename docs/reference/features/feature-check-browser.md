@@ -6,6 +6,11 @@
 
 Each turn gets a browser of its own (Playwright's MCP server, headless).
 
+- **Local pages open.** The builder's and the check's browser is started
+  with `--allow-unrestricted-file-access`, so a page made on disk opens by its
+  `file://` address. Their agent reads files anyway. The switch also lifts the
+  rule that a screenshot stays inside the copy. Doodle's, the personas' and
+  signal try-outs' browsers do not get it.
 - **Made sure of first.** Before the server starts, `usableBrowser`
   (`kobble/browser.ts`) looks for Google Chrome: when the computer has it,
   nothing changes. Otherwise it installs Playwright's Chromium once

@@ -15,7 +15,8 @@
   stop the card goes in `GOES_ON` there, or the agent is asked why it stopped.
 - **Asking again must not let a stop through.** A stand-in check that stopped
   and then answered `done` to the question moved on. Keep: an offered
-  `blocked` or `setup` stays stopped, whatever the second answer says.
+  `blocked` or `setup` stays stopped, whatever the second answer says (a
+  feature check's then waits in Review, marked not proven, never as proven).
 - **A stand-in agent that picks its answer by the prompt's words misses a
   follow-up.** A turn that asks or says to carry on has no step heading, so it
   got the default `done`. Keep: in a test, follow the conversation by its

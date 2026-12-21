@@ -16,10 +16,19 @@
   new work.
 - **A step that needs the products does not run without them.** The factory
   starts the copy's products before the check agent; when one does not
-  answer, the step stops with the launcher's words and the last 15 lines of
-  each failing product's output (`ScreensDidNotStart`). An agent handed a
+  answer, the agent is not run and the launcher's words and the last 15 lines
+  of each failing product's output (`ScreensDidNotStart`) are kept: the card
+  goes to Review marked not proven, with those words
+  ([a limited check](../features/limited-feature-check.md)). An agent handed a
   dead copy only guessed "the servers are down", with no reason, and the
   0.15.34 data-folder fault stayed hidden behind that guess.
+- **"Never a stop" has to hold in every step.** The builder carried on
+  without a way to check, and the feature check after it stopped the card
+  anyway. Keep: a promise about how a card ends is tried with a real card to
+  the end of the line, not only in the step that was changed. The same for
+  words that say something was done ("Already reported"): they follow what the
+  action answered, never the fact that it was due
+  ([card 794](../../../factory/runs/issue-794-stuck-cards-three-kinds.md)).
 - **A test that starts a product needs a folder that exists.** A product's
   own folder inside `{data}` is made by the product, never `{data}`: test
   with a start command that makes it without `recursive`

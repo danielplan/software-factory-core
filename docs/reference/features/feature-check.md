@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what does the feature check do to a card's feature, when does it say "couldn't test", and how do stand-ins let it click through flows behind a key?
+**Type:** Reference · Answers: what does the feature check do to a card's feature, what happens when it cannot test, and how do stand-ins let it click through flows behind a key?
 
 The check is a step of the build line (`check-feature`, after Refactor): a
 checker that did not build the feature, in a conversation of its own, uses
@@ -58,10 +58,7 @@ account), with how the owner tries it.
 | Every promise proven, main flow clicked through                            | `STATUS: done`                                      | goes on                                  |
 | Changes it cannot make in a few lines, a promise not proven                | `STATUS: back` (the change list)                    | goes back to Implement, up to two rounds |
 | It needs sign-in or live AI, no stand-in                                   | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
-| The main flow could not be clicked through, or no setup can show a promise | `STATUS: blocked` ("couldn't test")                 | waits for the owner                      |
-
-"Couldn't test" is `asksWhen` on the step
-(`extensions/factory/flow-steps.ts`); the dashboard's step panel lists it.
+| The main flow could not be clicked through, or no setup can show a promise | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
 
 ## Stand-ins
 
@@ -93,7 +90,7 @@ resumes at the check, not at Implement: a job that ended with a step stopped
 for the owner goes on at that step once they answer, and the agent's steps
 before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
 `resumeAt` of `walkLine`). A copy's screen that does not start is
-`ScreensDidNotStart` (`builder/copy-servers.ts`)
+`ScreensDidNotStart` (`builder/screens-failed.ts`)
 ([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
 A product that makes its own folder inside a copy's `{data}` starts because
 the factory makes `{data}` itself first (`withEnv` in `builder/copy-servers.ts`).
@@ -115,10 +112,4 @@ reason), so a paused card can be clicked through. A flow behind its AI answers
 or the code host is a [limited check](limited-feature-check.md)
 ([card 480](../../../runs/issue-480-paused-cards-real-reason.md)).
 
-### Restarting a product during the check
-
-The factory gives a checker a scoped restart control for products it started
-in the check copy. Use the command in the checker prompt with the declared
-product ID. The control restarts that product and waits for it to answer
-before the browser check continues. Other products and the demo project stay
-in place. A failed restart leaves the affected proof pending.
+The checker, and Implement, can [restart a product](step-products.md).

@@ -4,7 +4,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { withPlan } from "../src/cards/cards.ts";
-import { readNote } from "../src/extensions/factory/builder/protocol.ts";
+import {
+  notProvenOf,
+  readNote,
+} from "../src/extensions/factory/builder/protocol.ts";
 import {
   type Kept,
   pretendClaude,
@@ -21,6 +24,14 @@ import { ownerQuestion } from "./factory-question.ts";
 
 const CHECK = "Your step: Check the feature";
 const ASKED = "You stopped without";
+
+// A check that stopped for want of a way to look never leaves the card
+// stuck (decision 0106): it waits in Review marked not proven, with the
+// reason it gave.
+function unproven(said: string, why: RegExp) {
+  assert.equal(readNote(said), "review-ready");
+  assert.match(notProvenOf(said).join(" "), why);
+}
 
 // The card built and checked: `check` answers the feature check and what
 // the factory asks after it.
@@ -72,12 +83,10 @@ test("a check that stops with only what it is about to do is asked once for the 
   );
   assert.equal(asks, 1);
   assert.equal(sessions[0], sessions[1]);
-  assert.equal(readNote(said), "setup-failed");
-  assert.match(
+  unproven(
     said,
-    /Stopped: no browser opens\.\nNext: restart the factory\./,
+    /Stopped: no browser opens\. Next: restart the factory\..*Its last notes.*I'm going to try the page\./,
   );
-  assert.match(said, /Its last notes[\s\S]*I'm going to try the page\./);
 });
 
 test("a check that still gives no reason has the card say so, with its last notes", async () => {
@@ -85,9 +94,10 @@ test("a check that still gives no reason has the card say so, with its last note
     () => "I'm going to try the page.\nSTATUS: setup",
   );
   assert.equal(asks, 1);
-  assert.equal(readNote(said), "setup-failed");
-  assert.match(said, /did not say why it stopped or what has to happen next/);
-  assert.match(said, /Its last notes[\s\S]*I'm going to try the page\./);
+  unproven(
+    said,
+    /did not say why it stopped or what has to happen next.*Its last notes.*I'm going to try the page\./,
+  );
 });
 
 test("a status the step does not offer is asked about, even with a reason", async () => {
@@ -116,13 +126,11 @@ test("an asked check that can finish after all goes on", async () => {
   assert.equal(prs.made.length, 1);
 });
 
-test("a stopped check asked for its reason stays stopped", async () => {
-  const { said, prs } = await checked((asked) =>
+test("a stopped check asked for its reason never counts as proven", async () => {
+  const { said } = await checked((asked) =>
     asked ? "Checked.\nSTATUS: done" : "Trying.\nSTATUS: setup",
   );
-  assert.equal(prs.made.length, 0);
-  assert.equal(readNote(said), "setup-failed");
-  assert.match(said, /did not say why it stopped/);
+  unproven(said, /did not say why it stopped/);
 });
 
 test("a reason given at once, or an owner question, is not asked again", async () => {
@@ -130,7 +138,7 @@ test("a reason given at once, or an owner question, is not asked again", async (
     () => "Stopped: no key.\nNext: add it.\nSTATUS: setup",
   );
   assert.equal(reason.asks, 0);
-  assert.equal(readNote(reason.said), "setup-failed");
+  unproven(reason.said, /no key\./);
   const question = await checked(() =>
     ownerQuestion("May the check use the live account?", true),
   );

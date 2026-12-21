@@ -23,6 +23,7 @@ function withoutWorld(project: string): void {
 
 // The project's prototype commands, with the reset command that makes data
 // for the situation it is told (FACTORY_SITUATION) and the situations named.
+// Like a start command it keeps running: one that ends counts as a crash.
 function nameSituations(root: string, base: string): void {
   const file = join(root, "factory.json");
   const company = JSON.parse(readFileSync(file, "utf8")) as {
@@ -34,7 +35,7 @@ function nameSituations(root: string, base: string): void {
       ...company,
       prototype: {
         ...company.prototype,
-        reset: `sh -c 'echo "$FACTORY_SITUATION" > situation.txt; echo FACTORY_URL=${base}'`,
+        reset: `sh -c 'echo "$FACTORY_SITUATION" > situation.txt; echo FACTORY_URL=${base}; exec sleep 600'`,
         situations: [
           { key: "ordinary-day", name: "An ordinary day" },
           { key: "first-visit", name: "A first visit" },

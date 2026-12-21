@@ -9,7 +9,7 @@ import {
   inCopyOfMain,
   type TryCopyTools,
 } from "../src/extensions/factory/builder/try-copy.ts";
-import { ScreensDidNotStart } from "../src/extensions/factory/builder/copy-servers.ts";
+import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
 import { CopyProblem } from "../src/plugs/work.ts";
 import { available, copyWithShop } from "./copy-with-shop.ts";
 

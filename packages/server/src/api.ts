@@ -384,5 +384,5 @@ export type StagesView = {
   clash: { first: string; second: string } | null;
 };
 export type { ShownPart, ShownView, SlotState } from "@software-factory/core";
-export type { Asking, StuckView } from "./asking-view.ts";
+export type { Asking, Finish, StuckView } from "./asking-view.ts";
 export type { Board } from "./connect/board-file.ts";

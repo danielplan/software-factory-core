@@ -18,9 +18,9 @@ import {
   copyParts,
   isScreen,
   openScreens,
-  ScreensDidNotStart,
   type Started,
 } from "../builder/copy-servers.ts";
+import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { handOffFor } from "./hand-off.ts";

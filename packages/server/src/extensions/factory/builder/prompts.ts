@@ -26,10 +26,11 @@ export function goAhead(card: number): string {
 Card #${String(card)} is approved work: the owner moved it to To do, the go-ahead to build it, and its plan (on the card and in the run file) is what they asked for. That includes changes the card asks for to tests, checks, git hooks or when the checks run: make them as planned. Nothing is pushed until the factory's own checks pass, and the owner reviews every change in the pull request.
 Use the tools and authority already supplied. For setup failures, try supported recovery and work on any independent parts.
 Try only twice per failure: the supported fix, then one other supported tool.
-If the same failure comes back, or the access you have cannot provide the capability, stop at once with STATUS: setup instead of trying more.
+If the same failure comes back, or the access you have cannot provide the capability, stop at once with a \`factory_problem\` finish (STATUS: setup in a step that ends with a status line) instead of trying more.
 Respect tool access rules and keep proof pending when it cannot be gathered.
-If a capability is still missing, say what failed, what you tried, and what remains, then use STATUS: setup.
-Use STATUS: blocked for decisions that change the agreed outcome or authority only the owner can grant.
+If a capability is still missing, say what failed, what you tried, and what remains, then end the same way.
+A missing way to check (no device or emulator, the app will not open) is never such a stop: carry on and mark what you could not see as not proven.
+Use a \`needs_you\` finish (STATUS: blocked in a step that ends with a status line) for decisions that change the agreed outcome or authority only the owner can grant.
 Write the focused structured question with the consequences of the options or the exact authority required.
 Use your judgment for reversible implementation choices and missing run notes.`;
 }
@@ -65,9 +66,24 @@ ${copyLine(copy)}
 
 ${cardText(card, reviewTimeline(card))}
 
-${answerSection(["done", "blocked", "setup", "continue", "already-done"])}
+${finishEnd()}`;
+}
 
-\`already-done\`: before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main; say what you tried and what you saw. The factory then closes the card without a pull request.`;
+// How a build session ends: the typed finish, never a STATUS line.
+function finishEnd(): string {
+  return `## Your answer
+
+End by calling the \`finish\` tool once, as your last act, with one of five results; it is refused until its fields are all there, in plain words:
+
+- \`done\`: the whole scope is built and checked. \`description\` is the pull request's description.
+  When before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main:
+  say what you tried and what you saw, with \`already_done: true\`; the factory then closes the card without a pull request.
+- \`continue\`: the scope is not finished and nothing is wrong (the session ran long): \`done\` and \`next\`.
+- \`needs_you\`: only the owner can decide, or grant an authority: one \`question\`, \`why\` you cannot decide it, two to four \`answers\` each with what it \`means\` in practice, \`suggested\` (its letter) and what is \`finished\`.
+- \`factory_problem\`: the factory or this computer failed (a tool, an install, access), not the card's own work: \`failed\`, \`tried\`, \`instead\`. Try the supported fix, then one other; the same failure again, or no way to get the capability, ends here.
+- \`gave_up\`: you really cannot go on: \`done\`, \`missing\`, \`why\`.
+
+Keep going until you are really stuck. A missing way to check (the app will not open, no simulator) is a trade-off for the pull request's description, never a stop: take the next-best way and mark what you could not see as unverified.`;
 }
 
 // A step of the build line after Implement, in the same conversation, or
@@ -231,6 +247,10 @@ Follow the \`resolve-conflicts\` skill: settle them before anything else, then \
 // For a turn that ended without its status line: the job is not done.
 export const CARRY_ON = `Your turn ended without a STATUS line, so the job is not finished, and nothing you started keeps running once your turn ends: there is no "later" and no one to tell you a command finished.
 Carry on now: run what you were waiting for in the foreground and wait for it, fix what fails and run it again, until the task is done. Then end with the STATUS line your task asked for.`;
+
+// For a build session that ended without calling its finish tool.
+export const FINISH_AGAIN = `Your turn ended without calling the \`finish\` tool, so the build is not finished: the factory cannot tell what happened.
+Call \`finish\` now with your result: done, continue, needs_you, factory_problem or gave_up, with every field it asks for. Run anything you were waiting for in the foreground first.`;
 
 function cardText(card: BoardCard, thread: Message[] = card.thread): string {
   const said = thread

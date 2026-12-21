@@ -37,13 +37,17 @@ export function browserMcp(url: string): Mcp {
 // wants only the folder its files are saved in (its copy), where the
 // browser writes nothing of its own: a screenshot named by its full path
 // in the copy's run folder (`factory/runs/issue-7-list.png`, the turn's
-// prompt says it: copy-products.ts) lands there, and a path outside the
-// copy is refused.
+// prompt says it: copy-products.ts) lands there. A path outside the folder
+// is refused, unless the browser may open local files (localFiles).
 // Playwright's MCP resolves a named file against its workspace root, the
 // folder it runs in, so it runs in that folder (browserFolder).
 export type BrowserWish = {
   shots?: string;
   saveIn?: string;
+  // Local pages (file://) and paths outside the folder are open to it: the
+  // builder's and the check's only, whose agent reads files anyway. One that
+  // visits web pages for others (Doodle, personas, try-outs) never gets it.
+  localFiles?: boolean;
   locale?: string | null;
   timeZone?: string | null;
 };
@@ -269,7 +273,10 @@ export function browserFolder(wish: BrowserWish): string | undefined {
 // file (written in that folder) with the language and time zone.
 export function browserOptions(wish: BrowserWish): string[] {
   if (!wish.shots)
-    return wish.saveIn ? ["--output-dir", ownFilesIn(wish.saveIn)] : [];
+    return [
+      ...(wish.saveIn ? ["--output-dir", ownFilesIn(wish.saveIn)] : []),
+      ...(wish.localFiles ? ["--allow-unrestricted-file-access"] : []),
+    ];
   // The failed requests reported to the console (request-watch.ts).
   const watch = join(wish.shots, "watch-requests.js");
   writeFileSync(watch, REQUEST_WATCH);

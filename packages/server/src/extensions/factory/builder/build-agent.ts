@@ -11,6 +11,7 @@ import { prepareCopyTools } from "./copy-tools.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
+import { startFinish } from "./finish-tool.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
 const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;
@@ -26,6 +27,8 @@ export async function buildAgent(
     conversation: Conversation;
     clashes: string[] | undefined;
     needsBrowser: boolean;
+    // The session ends with the typed finish (finish-tool.ts).
+    typedFinish?: boolean;
     env?: Record<string, string>;
   },
 ) {
@@ -47,6 +50,7 @@ export async function buildAgent(
   );
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
+  const finish = turn.typedFinish ? await startFinish() : undefined;
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {
     return await holds.turn(card.number, stop, () =>
@@ -64,6 +68,7 @@ export async function buildAgent(
         host: options.codeHost,
         now: options.now?.() ?? new Date(),
         browser: opened.browser ? browserMcp(opened.browser.url) : null,
+        ...(finish ? { finish } : {}),
         env: { ...builderEnvOf(copy.path, available), ...turn.env },
         conversation: turn.conversation,
         prepared: true,
@@ -72,5 +77,6 @@ export async function buildAgent(
     );
   } finally {
     opened.browser?.close();
+    await finish?.close();
   }
 }

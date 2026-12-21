@@ -11,6 +11,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [The Factory](factory.md)                                        | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                 | Factory        | `/factory`           |
 | [Factory readiness and run history](factory-history.md)          | Preparing build tools and tracking stops and retries                                         | Factory        | `/factory/flow`      |
 | [Stuck and paused cards](stuck-and-paused-cards.md)              | Stuck, Pause, Resume, Take it back, Close card                                               | Factory        | `/factory`           |
+| [Stuck cards](stuck-cards.md)                                    | The four kinds of stop, the typed finish                                                     | Factory        | `/factory`           |
 | [Taking over a card](taking-over-a-card.md)                      | Build here, a card another computer's factory holds                                          | Factory        | `/factory`           |
 | [Ready cards](ready-cards.md)                                    | A card is Ready only when no owner decision is left                                          | Factory        | `/factory`           |
 | [The status sign on a card](building-status.md)                  | What the builder does on each Building card, from any computer                               | Factory        | `/factory`           |
@@ -19,7 +20,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Merging](merging.md)                                            | Merge, Merge all, Merge by itself, a clash settled by the builder                            | Factory        | `/factory`           |
 | [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/factory`           |
 | [The builder's checks](factory-checks.md)                        | How a card's checks run, again after a fix, and what a refused push says                     | Factory        | `/factory`           |
-| [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, couldn't test         | Factory        | `/factory`           |
+| [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/factory`           |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |

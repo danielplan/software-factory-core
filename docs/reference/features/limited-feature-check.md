@@ -31,6 +31,12 @@ test") after the whole build, with the card stopped for the owner
   request but does not merge on green; the card goes to Review
   ("review-ready") with the section's text. An owner's own "merge" still
   merges.
+- **A check that cannot look at all** (no device or emulator, the app will
+  not open, no browser) is never a stop. When it ends asking for a setup
+  anyway, or the copy's products do not start, the factory writes the section
+  itself and the card goes to Review marked not proven, so Merge asks first
+  ([decision 0106](../../decisions/0106-a-card-that-cannot-be-checked-goes-to-review.md)).
+  The next check of the card starts without the factory's section.
 - **A broken part** is told on the card; it goes back to To do like any
   change the owner asks for, is built again and checked again.
 

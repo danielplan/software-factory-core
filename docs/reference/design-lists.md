@@ -19,6 +19,11 @@ uses, so a page does not write its own.
 - **No counts of things** above the filters or in the chips. A pile of new
   things is one stack card with the real count inside it, not a list.
 - **One weight for status text**; only the picked filter is slightly bolder.
+- **A stuck card's kind shows at a glance.** Each kind has one colour, used by
+  its chip, its icon and the card's left stripe, and a chip means one
+  situation only. Red is only for a card that really gave up; a card that
+  did not fail (Paused) is grey with nothing red
+  (`stuck-kind.tsx`; the kinds: [stuck cards](features/stuck-cards.md)).
 
 First built on the Signals page ([run](../../factory/runs/issue-595-signals-x24-rest.md),
 [Sieve](features/sieve.md)).

@@ -58,8 +58,8 @@ journeys above are final.
   start (under "No screenshots this turn"), there are no browser tools and
   no screenshots. Reading the code and running the product's tests do not
   prove what a person sees ([proof.md](proof.md)): every promise about the
-  screen is **Not proven**, and the check ends `STATUS: setup`, saying
-  that the browser did not start and what would make it testable. Never build
+  screen is **Not proven**: a limited check ([limited.md](limited.md)),
+  saying that the browser did not start and what would make it testable. Never build
   a screenshot tool of your own: nothing it makes is worth the time it takes.
 
 ## Stand-ins

@@ -11,7 +11,7 @@
   "comments": [
     {
       "author": "acme-owner",
-      "body": "The builder got stuck: the orders service has no export route yet. Which columns does the accountant need?",
+      "body": "Include cancelled orders in the export?\n\nThe card does not say, and the accountant may want either.\n\nFinished so far: export button, file format, tests for the columns\n\n<!-- software-factory:ask {\"about\":\"\",\"where\":\"The card does not say, and the accountant may want either.\",\"question\":\"Include cancelled orders in the export?\",\"answers\":[{\"key\":\"A\",\"answer\":\"Include them\",\"means\":\"The export has every order, cancelled ones marked.\"},{\"key\":\"B\",\"answer\":\"Only completed orders\",\"means\":\"The export skips cancelled orders.\"}],\"suggested\":\"B\"} -->\n<!-- software-factory:finish {\"result\":\"needs_you\",\"question\":\"Include cancelled orders in the export?\",\"why\":\"The card does not say, and the accountant may want either.\",\"answers\":[{\"key\":\"A\",\"answer\":\"Include them\",\"means\":\"The export has every order, cancelled ones marked.\"},{\"key\":\"B\",\"answer\":\"Only completed orders\",\"means\":\"The export skips cancelled orders.\"}],\"suggested\":\"B\",\"finished\":\"export button, file format, tests for the columns\"} -->\n\n<!-- software-factory:blocked -->",
       "at": "2026-12-08T12:00:00.000Z"
     }
   ],

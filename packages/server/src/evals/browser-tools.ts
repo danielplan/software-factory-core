@@ -8,7 +8,7 @@ import {
 import { join } from "node:path";
 import { playwrightBrowser } from "../kobble/browser.ts";
 import { fixtureFileCall, fixtureFileTools, SHOT } from "./checker-files.ts";
-import { fixtureMcp } from "./fixture-mcp.ts";
+import { localMcp } from "../local-mcp.ts";
 
 const BROWSER_TOOLS = new Set([
   "browser_navigate",
@@ -41,7 +41,7 @@ async function fixtureBrowser(
   shots: readonly string[],
 ) {
   const events: string[] = [];
-  const fixture = await fixtureMcp("browser", () =>
+  const fixture = await localMcp("browser", () =>
     toolServer(browser, page, directory, events, shots),
   );
   return { ...fixture, events };

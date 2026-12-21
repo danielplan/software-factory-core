@@ -1,0 +1,19 @@
+{
+  "id": "56",
+  "number": 56,
+  "title": "Let customers reorder a past order",
+  "body": "A customer who bought before can order the same again in one tap.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "reorder button, the order is copied into a new basket\n\nNext: the empty-basket case and the tests for out-of-stock items\n\n<!-- software-factory:finish {\"result\":\"continue\",\"done\":\"reorder button, the order is copied into a new basket\",\"next\":\"the empty-basket case and the tests for out-of-stock items\"} -->\n\n<!-- software-factory:out-of-sessions -->",
+      "at": "2026-12-08T11:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-06T09:00:00.000Z"
+}

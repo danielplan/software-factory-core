@@ -1,4 +1,4 @@
-// A report to Kobble's feedback board, as Sprocket sends it: what Kobble did
+// A report to Kobble's feedback board, as Sprocket and the factory send it: what Kobble did
 // and what was expected, in general words. The board is public, so what is
 // the team's or a secret is taken out first (team-words.ts). Before a new
 // post is made, the board is read: when a post already says the same, it
@@ -83,6 +83,8 @@ export async function report(
   words: TeamWords,
   version: string,
   input: ReportInput,
+  // Who found it, said on the post.
+  by = "Sprocket",
 ): Promise<Reported> {
   const said = [input.title, input.what, input.expected].map((text) =>
     text.trim(),
@@ -109,7 +111,7 @@ export async function report(
   const body = [
     what,
     expected && `**Expected:** ${expected}`,
-    `Seen on Kobble ${version}. Sent by Sprocket.`,
+    `Seen on Kobble ${version}. Sent by ${by}.`,
   ]
     .filter(Boolean)
     .join("\n\n");

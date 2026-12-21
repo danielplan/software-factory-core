@@ -23,6 +23,7 @@ import { giveUpText, HAND_BACK } from "./give-up.ts";
 import { whyFailed } from "./why-failed.ts";
 import { changedFiles } from "./checks.ts";
 import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
+import { reportFactoryProblem } from "./problem-signal.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
@@ -177,7 +178,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes, needs) =>
+      agent: (prompt, conversation, clashes, needs, typedFinish) =>
         buildAgent(this.options, this.holds, {
           card,
           at,
@@ -187,6 +188,7 @@ export class Jobs {
           clashes,
           needsBrowser: needs?.browser ?? false,
           ...(needs?.env ? { env: needs.env } : {}),
+          ...(typedFinish ? { typedFinish } : {}),
         }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
@@ -272,9 +274,19 @@ export class Jobs {
     walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
   ): Promise<void> {
     if (walked.kind === "stop") {
+      const { signals, toKobble } = this.options;
+      const text = await reportFactoryProblem(
+        {
+          ...(signals ? { signals } : {}),
+          ...(toKobble ? { toKobble } : {}),
+        },
+        card,
+        walked,
+        this.now(),
+      );
       if (walked.note === "blocked")
-        await this.stuck(card.number, walked.text, "blocked");
-      else await this.giveUp(card, at, walked.text, walked.note, null);
+        await this.stuck(card.number, text, "blocked");
+      else await this.giveUp(card, at, text, walked.note, null);
       return;
     }
     const failed = whyFailed(walked);
