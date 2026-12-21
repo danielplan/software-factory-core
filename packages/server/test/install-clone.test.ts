@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -261,6 +263,24 @@ test("a lock file of its own per product, and workspaces under one at the top, a
       "utf8",
     ),
     "web's",
+  );
+  assert.deepEqual(ran, []);
+});
+
+test("packages lent over a node_modules that is a link replace the link, not what it points to", async () => {
+  const { project, copy } = setup();
+  const { ran, shell } = calls();
+  symlinkSync(join(project, "node_modules"), join(copy, "node_modules"));
+
+  await installIfStale(copy, copy, shell, false, tools());
+  assert.equal(lstatSync(join(copy, "node_modules")).isSymbolicLink(), false);
+  assert.equal(
+    readFileSync(join(copy, "node_modules", "left-pad", "index.js"), "utf8"),
+    "the project's",
+  );
+  assert.equal(
+    readFileSync(join(project, "node_modules", "left-pad", "index.js"), "utf8"),
+    "the project's",
   );
   assert.deepEqual(ran, []);
 });
