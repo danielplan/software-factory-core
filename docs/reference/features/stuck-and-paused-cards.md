@@ -114,6 +114,6 @@ paused and ending the shared wait (`builder-lanes.test.ts`); the reasons on
 the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean copy, refused on one
 with changes; Close card (`card-controls.test.ts`); the panel's words
 (`card-view.test.ts`, `stuck-view.test.ts` in the page); what a stopped step
-says, with a stand-in agent (`builder-stop-reason.test.ts`). Not tried with a real agent, nor by a
-test: the buttons in a browser. A factory that restarts forgets a Pause on
+says (`builder-stop-reason.test.ts`, `stuck-view.test.ts`); tried with a real
+agent. Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
 its way ([decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).
