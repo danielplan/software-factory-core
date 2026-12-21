@@ -36,3 +36,10 @@ kobble say X-1 …`, `wait X-1`, run from the demo project's folder) got a real
   ideas, wait for the first title and check that each case has its own
   exploration number and chat before counting it as evidence.
   [Independent check on card 692](../../../factory/runs/issue-692-expert-asks.md#independent-check-after-merging-main)
+- **A change to a skill's words is tried by a fresh agent in a throwaway
+  project.** The demo's builder starts from the demo's `origin/main`, and a
+  session that may not push cannot put the new skill there. Keep: make a small
+  project with the real commit hook, give a new agent only the skill and the
+  run to record, not what is being tested, and read the hook's log and the
+  commit
+  ([card 726](../../../factory/runs/issue-726-lesson-page-size.md#proof)).
