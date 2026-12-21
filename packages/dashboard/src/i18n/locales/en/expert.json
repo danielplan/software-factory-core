@@ -50,6 +50,7 @@
   },
   "handChoice": "Has a thought about this choice",
   "ask": "Get Expert opinion",
+  "reply": "Reply",
   "askAbout": "@Expert Have a look at \"{{title}}\".",
   "onOption": "The Expert on this option",
   "askAll": "Ask the Expert to check the board",

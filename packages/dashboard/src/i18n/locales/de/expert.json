@@ -50,6 +50,7 @@
   },
   "handChoice": "Hat einen Gedanken zu dieser Wahl",
   "ask": "Expertenmeinung holen",
+  "reply": "Antworten",
   "askAbout": "@Expert Schau dir „{{title}}“ an.",
   "onOption": "Der Experte zu dieser Option",
   "askAll": "Den Experten das Board prüfen lassen",
