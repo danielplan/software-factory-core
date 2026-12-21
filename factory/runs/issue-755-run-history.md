@@ -41,6 +41,12 @@ The History page, the reason summary, the retry links, the `kobble history` comm
 
 Concurrent writers fixed: four processes, 160 of 160 runs, no crash; a stale lock is taken over. History page rechecked (`issue-755-final-history.png`): #723 attempt 2 now says "automatic retry". All promises proven.
 
+## Check: could not run
+
+The copy's server had started before the copy switched to this branch and
+still ran card #794's code, so the page could not read its answer. The
+restart control refused to restart it; the owner stopped it.
+
 ## Check: round 3 (the server runs this card's code)
 
 The History tab loads. Checked with seeded runs and a real builder run in the demo project.
@@ -144,3 +150,9 @@ The History screens are not in the agreed prototype (there is none) and main had
 
 - **Answer:** Ready to merge
 - **Say:** The history, its filters, retries, restart and the history command were all seen working. It records which builder ran a card, not which AI service.
+
+## Learnings
+
+- A file several processes write: the server's conventions.
+- A server older than the branch switch: the lessons page on servers in a reused copy.
+- Suggestion for the factory core: before a check, restart (or say it cannot use) any server in the copy that started before the branch switch.
