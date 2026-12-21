@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { WorkView } from "../src/api/client.ts";
-import { reasonOf, type Stuck, stuckFor } from "../src/lib/stuck-view.ts";
+import { reasonOf, saidOf, type Stuck, stuckFor } from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
 const stuck = (over: Partial<Stuck>): Stuck => ({
@@ -69,6 +69,28 @@ test("a stuck card says why in one plain line", () => {
     ),
     "Its branch is open in `/work/shop-2`.",
   );
+});
+
+test("a stop shows what stopped it and what is next, wherever the agent wrote them", () => {
+  const report = "I looked at the page.\n\nStopped: no key.\nNext: add it.";
+  assert.equal(saidOf(report), "Stopped: no key.\nNext: add it.");
+  assert.equal(
+    saidOf("Report.\n**Stopped:** no key.\n\n**Next:** add it.\n\nMore."),
+    "**Stopped:** no key.\n**Next:** add it.",
+  );
+  assert.equal(
+    reasonOf(stuck({ note: "failed", text: report })),
+    "Stopped: no key. Next: add it.",
+  );
+  const long = `Stopped: ${"x".repeat(300)}.\nNext: add it.`;
+  assert.match(
+    reasonOf(stuck({ note: "failed", text: long })),
+    /Next: add it\.$/,
+  );
+  // The agent's last notes are not its reason.
+  const none =
+    "The agent did not say why.\n\n**Its last notes:**\n\nStopped: a\nNext: b";
+  assert.equal(saidOf(none), "The agent did not say why.");
 });
 
 test("how long a card has been stuck, in plain words", () => {
