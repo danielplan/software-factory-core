@@ -1,0 +1,19 @@
+{
+  "id": "55",
+  "number": 55,
+  "title": "Show the order count on each customer",
+  "body": "On the customer list, show how many orders each customer made.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The builder could not finish this card.\n\nDone: the order count in the orders service, with tests.\nMissing: the customer list screen.\nWhy it stopped: the screen takes its customers from two places (the old list and the new service) and it could not tell which one is right.\n\n<!-- software-factory:failed -->",
+      "at": "2026-12-21T05:20:00.000Z"
+    }
+  ],
+  "at": "2026-12-18T09:00:00.000Z"
+}

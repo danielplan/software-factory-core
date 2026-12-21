@@ -1,0 +1,19 @@
+{
+  "id": "54",
+  "number": 54,
+  "title": "Find why checkout fails on Safari",
+  "body": "Some customers on Safari cannot pay. Find out why.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The app would not open on the builder's computer, so it could not try the bug.\n\nWhat it tried: starting the app twice, with the same error each time.\nWhat it did instead: read the checkout code. Nothing was run, so the finding is unchecked.\n\nThis was reported to the factory as a signal, not held against the card.\n\n<!-- software-factory:setup-failed -->",
+      "at": "2026-12-20T09:30:00.000Z"
+    }
+  ],
+  "at": "2026-12-19T09:00:00.000Z"
+}

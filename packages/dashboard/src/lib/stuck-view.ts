@@ -27,6 +27,35 @@ export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   return first.length > LONGEST ? `${first.slice(0, LONGEST - 1)}…` : first;
 }
 
+// The three kinds of stop, as the Factory page tells them apart: the builder
+// asks the owner (needs-you), the factory itself failed (factory-problem), or
+// the builder gave up (could-not-finish).
+export type StuckKind = "needs-you" | "factory-problem" | "could-not-finish";
+
+export function kindOf(stuck: Stuck): StuckKind {
+  if (stuck.ask !== null) return "needs-you";
+  if (stuck.note === "setup-failed") return "factory-problem";
+  return "could-not-finish";
+}
+
+// The labelled lines of a stop ("Done: ...", "Missing: ...", "Why it
+// stopped: ...") and the words before them.
+export function partsOf(text: string): {
+  lead: string;
+  lines: Record<string, string>;
+} {
+  const lines: Record<string, string> = {};
+  const rest: string[] = [];
+  for (const line of text.split("\n")) {
+    const found = /^(Done|Missing|Why it stopped|What it tried|What it did instead):\s*(.+)$/.exec(
+      line.trim(),
+    );
+    if (found?.[1] && found[2]) lines[found[1]] = found[2];
+    else if (line.trim()) rest.push(line.trim());
+  }
+  return { lead: rest[0] ?? "", lines };
+}
+
 const MINUTE = 60_000;
 
 // How long it has been stuck, in plain words.

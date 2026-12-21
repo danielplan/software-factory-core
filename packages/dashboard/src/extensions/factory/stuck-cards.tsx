@@ -10,13 +10,18 @@
 // branch, and sends the answer on once agreed.
 
 import {
+  ArrowRight,
   ArrowUpRight,
+  Check,
   CircleAlert,
+  CircleHelp,
   MessageCircleQuestion,
   Play,
   Send,
+  Wrench,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -26,17 +31,35 @@ import { FIELD_AREA } from "@/lib/field-style";
 import { askSupport } from "@/lib/ask-support";
 import { cn } from "@/lib/utils";
 
-import { reasonOf, type Stuck, stuckFor } from "@/lib/stuck-view";
+import {
+  kindOf,
+  partsOf,
+  reasonOf,
+  type Stuck,
+  type StuckKind,
+  stuckFor,
+} from "@/lib/stuck-view";
 
 import { IconAction, StuckFoot } from "./stuck-close";
 import { QuickPicks } from "./stuck-picks";
 
 export const STUCK_COLOUR = "#d9534f";
 
+// One colour and one icon for each kind of stop.
+const KIND_COLOUR: Record<StuckKind, string> = {
+  "needs-you": "var(--blue)",
+  "factory-problem": "var(--type-feedback)",
+  "could-not-finish": "var(--source-errors)",
+};
+const KIND_ICON = {
+  "needs-you": CircleHelp,
+  "factory-problem": Wrench,
+  "could-not-finish": X,
+} as const;
+
 export function StuckList({
   stuck,
-  operational = false,
-}: Readonly<{ stuck: Stuck[]; operational?: boolean }>) {
+}: Readonly<{ stuck: Stuck[] }>) {
   const t = useTranslation().t;
   // Sent ones leave the list at once; the board's next reading has them in
   // To do.
@@ -44,7 +67,7 @@ export function StuckList({
   const shown = stuck.filter((one) => !sent.includes(one.number));
   if (shown.length === 0) return null;
   const now = new Date();
-  const title = t(operational ? "builder.stuck.issues" : "builder.stuck.title");
+  const title = t("builder.stuck.title");
   return (
     <section
       aria-label={title}
@@ -118,13 +141,30 @@ function StuckCard({
   const [sending, setSending] = useState<{ key: string | null } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const said = hint.trim();
+  const kind = kindOf(one);
+  const colour = KIND_COLOUR[kind];
+  const KindIcon = KIND_ICON[kind];
   // Out of sessions, not stuck on anything: Continue needs no words, a hint
   // goes with it when written.
   const carryOn = one.note === "out-of-sessions";
-  const answering = one.ask !== null;
-  const sent = answering ? said : t("builder.stuck.carryOn");
-  const retry = carryOn ? "builder.stuck.continue" : "builder.stuck.retry";
-  const label = t(answering ? "builder.stuck.send" : retry);
+  const answering = kind === "needs-you";
+  const hasBox = kind !== "factory-problem";
+  const sent = answering ? said : said || t("builder.stuck.carryOn");
+  const label = t(
+    kind === "factory-problem"
+      ? "builder.stuck.retry"
+      : carryOn
+        ? "builder.stuck.continue"
+        : "builder.stuck.send",
+  );
+  const move =
+    kind === "needs-you"
+      ? "builder.stuck.moveNeedsYou"
+      : kind === "factory-problem"
+        ? "builder.stuck.moveFactory"
+        : carryOn
+          ? "builder.stuck.moveCarryOn"
+          : "builder.stuck.moveGaveUp";
   const send = (text: string, key: string | null) => {
     setSending({ key });
     setProblem(null);
@@ -137,36 +177,56 @@ function StuckCard({
     );
   };
   return (
-    <article className="flex h-full flex-col gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5 motion-safe:animate-rise">
+    <article
+      className="flex h-full flex-col gap-2 rounded-lg border border-l-4 border-border bg-card px-3 py-2.5 motion-safe:animate-rise"
+      style={{ borderLeftColor: colour }}
+    >
       <StuckHead one={one} now={now} />
-      <p className="text-[13px] leading-[1.35]">{one.title}</p>
-      <Reason one={one} />
-      {one.ask && one.ask.answers.length > 0 && (
-        <QuickPicks
-          ask={one.ask}
-          sending={sending?.key ?? null}
-          // A suggested answer goes at once, as the answer.
-          onPick={(key, answer) => {
-            send(answer, key);
-          }}
-        />
-      )}
-      {answering && (
-        <textarea
-          aria-label={t("builder.stuck.answerOn", { n: one.number })}
-          placeholder={
-            carryOn
-              ? t("builder.stuck.hintIfAny")
-              : t("builder.stuck.placeholder")
-          }
-          value={hint}
-          onChange={(event) => {
-            write(event.target.value);
-          }}
-          rows={2}
-          className={cn(FIELD_AREA, "mt-1 resize-y text-xs")}
-        />
-      )}
+      <div className="flex items-center gap-2">
+        <span
+          className="inline-flex h-6 flex-none items-center gap-1 rounded-full px-2.5 text-xs font-medium text-white"
+          style={{ backgroundColor: colour }}
+        >
+          <KindIcon aria-hidden className="size-3.5" />
+          {t(`builder.stuck.kind.${kind}`)}
+        </span>
+      </div>
+      <p className="text-[13px] leading-[1.35] font-medium">{one.title}</p>
+      <Why one={one} kind={kind} />
+      <div className="grid gap-1.5 rounded-lg bg-wash px-2.5 py-2 text-wash-foreground">
+        <p className="flex items-center gap-1.5 text-xs font-semibold">
+          <ArrowRight aria-hidden className="size-3.5 flex-none" />
+          <span>
+            {t("builder.stuck.move")}: {t(move)}
+          </span>
+        </p>
+        {one.ask && one.ask.answers.length > 0 && (
+          <QuickPicks
+            ask={one.ask}
+            sending={sending?.key ?? null}
+            // A suggested answer goes at once, as the answer.
+            onPick={(key, answer) => {
+              send(answer, key);
+            }}
+          />
+        )}
+        {hasBox && (
+          <textarea
+            aria-label={t("builder.stuck.answerOn", { n: one.number })}
+            placeholder={
+              answering
+                ? t("builder.stuck.placeholder")
+                : t("builder.stuck.hintIfAny")
+            }
+            value={hint}
+            onChange={(event) => {
+              write(event.target.value);
+            }}
+            rows={2}
+            className={cn(FIELD_AREA, "resize-y bg-card text-xs text-foreground")}
+          />
+        )}
+      </div>
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <StuckFoot
         one={one}
@@ -218,24 +278,129 @@ function SendButton({
   );
 }
 
-// Why it is stuck, in one plain line.
-function Reason({ one }: Readonly<{ one: Stuck }>) {
-  const t = useTranslation().t;
+// One line of the explanation: a round icon, a bold label, the words.
+function Row({
+  icon,
+  colour,
+  label,
+  children,
+}: Readonly<{
+  icon: ReactNode;
+  colour: string;
+  label: string;
+  children: ReactNode;
+}>) {
   return (
-    <div className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
-      <CircleAlert
-        aria-hidden
-        className="mt-px size-3.5 flex-none"
-        style={{ color: STUCK_COLOUR }}
-      />
-      <Markdown
-        text={
-          one.note === "setup-failed"
-            ? (one.text.split("\n\n")[0] ?? "")
-            : reasonOf(one, t)
-        }
-        inline
-      />
+    <div className="flex items-start gap-2 text-xs leading-snug">
+      <span
+        className="mt-px grid size-[18px] flex-none place-items-center rounded-full text-white [&_svg]:size-2.5 [&_svg]:stroke-[3]"
+        style={{ backgroundColor: colour }}
+      >
+        {icon}
+      </span>
+      <p>
+        <b>{label}</b>
+        <span className="text-muted-foreground"> · {children}</span>
+      </p>
+    </div>
+  );
+}
+
+// What happened, in plain words and with a picture for each part, by kind.
+function Why({ one, kind }: Readonly<{ one: Stuck; kind: StuckKind }>) {
+  const t = useTranslation().t;
+  const parts = partsOf(one.text);
+  const green = "var(--source-app)";
+  if (kind === "needs-you" && one.ask)
+    return (
+      <div className="grid gap-1.5">
+        <Row
+          icon={<CircleHelp />}
+          colour={KIND_COLOUR[kind]}
+          label={t("builder.stuck.stoppedAt")}
+        >
+          <b className="text-foreground">{one.ask.question}</b>
+        </Row>
+        {parts.lead && <Markdown text={parts.lead} inline />}
+      </div>
+    );
+  if (kind === "factory-problem")
+    return (
+      <div className="grid gap-1.5">
+        <Row
+          icon={<X />}
+          colour="var(--source-errors)"
+          label={t("builder.stuck.whatBroke")}
+        >
+          {parts.lead}
+        </Row>
+        {parts.lines["What it tried"] && (
+          <Row
+            icon={<Wrench />}
+            colour={KIND_COLOUR[kind]}
+            label={t("builder.stuck.tried")}
+          >
+            {parts.lines["What it tried"]}
+          </Row>
+        )}
+        {parts.lines["What it did instead"] && (
+          <Row
+            icon={<ArrowRight />}
+            colour={KIND_COLOUR[kind]}
+            label={t("builder.stuck.didInstead")}
+          >
+            {parts.lines["What it did instead"]}
+          </Row>
+        )}
+      </div>
+    );
+  const done = parts.lines.Done;
+  const missing = parts.lines.Missing;
+  if (!done && !missing)
+    return (
+      <div className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
+        <CircleAlert
+          aria-hidden
+          className="mt-px size-3.5 flex-none"
+          style={{ color: STUCK_COLOUR }}
+        />
+        <Markdown text={reasonOf(one, t)} inline />
+      </div>
+    );
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+        <span className="flex-[3]" style={{ backgroundColor: green }} />
+        <span className="flex-[2] bg-border" />
+      </div>
+      <div className="grid grid-cols-2 gap-1.5 text-xs">
+        <p className="rounded-md border border-border px-2 py-1.5">
+          <b className="flex items-center gap-1" style={{ color: green }}>
+            <Check aria-hidden className="size-3" />
+            {t("builder.stuck.done")}
+          </b>
+          {done}
+        </p>
+        <p className="rounded-md border border-border px-2 py-1.5">
+          <b
+            className="flex items-center gap-1"
+            style={{ color: "var(--source-errors)" }}
+          >
+            <X aria-hidden className="size-3" />
+            {t("builder.stuck.missing")}
+          </b>
+          {missing}
+        </p>
+      </div>
+      {parts.lines["Why it stopped"] && (
+        <p className="text-xs leading-snug">
+          <b>{t("builder.stuck.whyStopped")}</b>
+          <span className="text-muted-foreground">
+            {" "}
+            · {parts.lines["Why it stopped"]}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

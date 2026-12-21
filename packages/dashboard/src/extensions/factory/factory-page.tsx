@@ -164,11 +164,7 @@ function Board({
       <SetupList products={products} />
       {view.connected && (
         <>
-          <StuckList stuck={view.stuck.filter((card) => card.ask !== null)} />
-          <StuckList
-            stuck={view.stuck.filter((card) => card.ask === null)}
-            operational
-          />
+          <StuckList stuck={view.stuck} />
         </>
       )}
       <Columns view={view} />

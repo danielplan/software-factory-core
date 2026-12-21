@@ -28,6 +28,24 @@
     "notNeeded": "Not needed",
     "cancel": "Cancel",
     "issues": "Factory issues",
+    "kind": {
+      "needs-you": "Needs you",
+      "factory-problem": "Factory problem",
+      "could-not-finish": "Could not finish"
+    },
+    "move": "Your move",
+    "moveNeedsYou": "Pick an answer. It carries on at once.",
+    "moveFactory": "Nothing yet. This is already reported to Kobble. When it is fixed, press Retry.",
+    "moveGaveUp": "Give it a hint, or close the card.",
+    "moveCarryOn": "Press Continue to give it more sessions.",
+    "stoppedAt": "Stopped at",
+    "finished": "Finished",
+    "done": "Done",
+    "missing": "Missing",
+    "whyStopped": "Why it stopped",
+    "whatBroke": "What broke",
+    "didInstead": "What it did instead",
+    "tried": "What it tried",
     "retry": "Retry"
   },
   "why": {
