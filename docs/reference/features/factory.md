@@ -165,7 +165,7 @@ card instead of looking for a way around it.
    It is up to three sessions in a row: a session that ends unfinished is
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
-   pull request's description. ([typed finish](stuck-cards.md).) It first looks whether the card's problem
+   pull request's description ([typed finish](stuck-cards.md)). It first looks whether the card's problem
    still happens; when not, it builds nothing (`already_done`) and
    the card goes to Done ("nothing-to-change") with what it saw.
 3. **Refactor** (`refactor`, once per card: work the check sends back
