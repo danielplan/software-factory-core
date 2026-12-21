@@ -22,3 +22,18 @@ To see it, move the demo's To do cards away first, so no real session starts.
 
 - On main: eslint fails in `explorations/expert-asks.ts:215`, knip names `vite` in
   `app/dev-page.ts`, and `check:borders:server` finds 6 violations.
+
+## Refactor
+
+Reviewed the diff and its callers. Fixed two defects, test first: sessions that added
+nothing showed as Paused; factory problems the build line found itself claimed to be
+reported and were not. Typecheck and 669 nearby tests pass. No structural change.
+
+## Open for the owner
+
+- "Already reported to Kobble": the signal stays in the project's own Signals, so in a
+  company's factory it does not reach Kobble's makers (decision 0092 sends those to
+  Kobble's repository). The words are the card's. Without Signals installed, nothing
+  is reported.
+- A card whose branch is open by hand is in the list with the red Could not finish
+  chip, though it did not give up. The card names no kind for it.
