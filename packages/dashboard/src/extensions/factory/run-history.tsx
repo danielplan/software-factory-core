@@ -220,8 +220,8 @@ function ReasonSummary({
           >
             {t("factory.history.summary", {
               reason: t(`factory.history.reason.${row.reason}`),
-              runs: row.runs,
-              cards: row.cards,
+              runs: t("factory.history.runs", { count: row.runs }),
+              cards: t("factory.history.cards", { count: row.cards }),
             })}
           </button>
         </li>

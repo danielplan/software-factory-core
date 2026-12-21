@@ -166,6 +166,17 @@ test("only a genuine owner decision is a question for the owner", () => {
   assert.equal(after.runs[0]?.proceededBy, "pause-ended");
 });
 
+test("a retry says the attempt before it was interrupted", () => {
+  const { now, file, clock } = fixture();
+  new BuildRun(file, 810, clock).begin("implement");
+  const retry = new BuildRun(file, 810, clock);
+  retry.begin("implement");
+  retry.end("passed", null);
+  const history = buildHistory(readRuns(file), new URLSearchParams(), now);
+  assert.equal(history.runs[0]?.waitedFor, "interrupted");
+  assert.equal(history.runs[0].proceededBy, "automatic-retry");
+});
+
 test("old runs expire, a legacy run stays readable after a restart, and credentials stay out", () => {
   const { now, file, clock } = fixture();
   const old = new BuildRun(file, 9, () => new Date("2026-10-01T00:00:00Z"));

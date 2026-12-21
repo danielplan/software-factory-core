@@ -9,7 +9,11 @@
   "empty": "Keine Läufe passen zu diesen Filtern.",
   "newer": "Neuere",
   "older": "Ältere",
-  "summary": "{{reason}} · {{runs}} Läufe · {{cards}} Karten",
+  "summary": "{{reason}} · {{runs}} · {{cards}}",
+  "runs_one": "{{count}} Lauf",
+  "runs_other": "{{count}} Läufe",
+  "cards_one": "{{count}} Karte",
+  "cards_other": "{{count}} Karten",
   "recovered": "Wieder erfolgreich: {{steps}}",
   "response": {
     "owner-answer": "Antwort erhalten um {{at}}",

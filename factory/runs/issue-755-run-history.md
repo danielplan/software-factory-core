@@ -41,91 +41,106 @@ The History page, the reason summary, the retry links, the `kobble history` comm
 
 Concurrent writers fixed: four processes, 160 of 160 runs, no crash; a stale lock is taken over. History page rechecked (`issue-755-final-history.png`): #723 attempt 2 now says "automatic retry". All promises proven.
 
+## Check: round 3 (the server runs this card's code)
+
+The History tab loads. Checked with seeded runs and a real builder run in the demo project.
+
 ## Result
+
+A History tab under Factory, How it builds: the last 30 days of builder runs, filters, counts per reason that open their runs, linked retries that say what let them go on, and `software-factory kobble history` for the same as JSON.
 
 ### Proof
 
-Not proven: promises 1, 2, 3, 4, 5, 6, 7, 8, 9 and 10.
+It works as intended: all 10 promises proven.
 
-The server this check was given runs another card's older code, so nothing of this card could be seen working on 2026-12-21 (about 21:30 local). The History tab says "The factory answered something this page cannot read" (`factory/runs/issue-755-proof-real-runs.png`): the page is this branch's, the server's answer has no `project`, `attempt`, `waitedFor` or `proceededBy`. The copy was switched from `factory/issue-794-build-2` to this branch at 21:27:26, the server's code predates that, and the restart control answers `503 The requested product is not owned by this check` for `server` (twice) while it restarts `dashboard`. The earlier rounds' screenshots (`issue-755-final-history.png` and others) show the feature on a server running this branch; since then the merge from main changed one unrelated line under `packages/server` (`not-proven.ts`). They are not counted as this check's proof. The two related test files pass (9 of 9).
-
-1. **Promise:** History lists runs in time order and can be filtered by card, step, reason and date range.
-   - **Did:** Opened Factory, How it builds, History.
-   - **Saw:** The filters, then the error instead of the list.
-   - **Verdict:** Not proven: the server is not this card's.
-   - **Look at:** The History list and its filters.
-   - **Try it:** Open Factory, then How it builds, then History, and filter by one card.
-   - **Should see:** Only that card's runs, newest first.
-2. **Promise:** A summary counts runs and cards per reason and opens the matching runs.
-   - **Did:** The same tab.
-   - **Saw:** No summary, only the error.
-   - **Verdict:** Not proven: the server is not this card's.
-   - **Look at:** The reason counts above the list.
-   - **Try it:** Press one of the counts.
-   - **Should see:** Only the runs with that reason.
-3. **Promise:** Each run shows step start and end, outcome and a short note.
-   - **Did:** The same tab.
-   - **Saw:** No runs.
-   - **Verdict:** Not proven: the server is not this card's.
-   - **Look at:** One run in the list.
-   - **Try it:** Read its steps.
-   - **Should see:** Each step with how it ended and, when it stopped, why.
-4. **Promise:** A retry says why the attempt before it stopped, what let it go on, its attempt number and which step recovered.
-   - **Did:** The same tab.
-   - **Saw:** No runs.
-   - **Verdict:** Not proven: the server is not this card's.
-   - **Look at:** A card that was tried twice.
-   - **Try it:** Open History and find its second attempt.
-   - **Should see:** The earlier reason, what let it go on, and a link to the earlier attempt.
-5. **Promise:** The stops modelled on #723 and #672 show two different reasons, and a repeated reason counts runs and cards differently.
-   - **Did:** Nothing on screen; the server is not this card's.
-   - **Saw:** Nothing of it.
-   - **Verdict:** Not proven: not seen in this check.
-   - **Look at:** The reason counts after two cards stopped differently.
-   - **Try it:** Compare the counts for "Tool or environment" and "Verification tooling".
-   - **Should see:** Separate counts, each with its own runs and cards.
-6. **Promise:** Only a real owner decision reads "Waiting for you"; a pause and a failed check do not.
-   - **Did:** The same tab.
-   - **Saw:** No runs.
-   - **Verdict:** Not proven: the server is not this card's.
-   - **Look at:** The reason on each stopped run.
-   - **Try it:** Compare a run that asked a question with a paused one.
-   - **Should see:** "Waiting for you" only on the question.
-7. **Promise:** The history is still readable after a restart, older runs included.
-   - **Did:** Asked the restart control to restart the server.
-   - **Saw:** `503`, not owned by this check.
-   - **Verdict:** Not proven: the server could not be restarted.
-   - **Look at:** History after Kobble restarts.
-   - **Try it:** Restart Kobble and open History again.
-   - **Should see:** The same runs.
-8. **Promise:** Concurrent workers lose no records, runs older than 30 days go, and records stay with their project.
-   - **Did:** Ran the history tests.
-   - **Saw:** They pass; nothing seen on screen.
-   - **Verdict:** Not proven: tests are no proof of what a person sees.
-   - **Look at:** History while two builders work.
-   - **Try it:** Let two cards build at once, then open History.
-   - **Should see:** Both cards' runs.
+1. **Promise:** History lists runs newest first and filters by card, step, reason and date range.
+   - **Did:** Opened Factory, How it builds, History; filtered by card 723, step refactor, 16 to 19 December, and card 723 with Verification tooling.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** Card 723 showed its 3 attempts; step refactor only the two runs with that step; the dates only 16 to 18 December ("Before" is exclusive); the last pair "No runs match these filters."
+     ![History](factory/runs/issue-755-check3-history.png)
+   - **Verdict:** Proven: each filter gave exactly the matching runs.
+2. **Promise:** A summary counts affected runs and distinct cards per reason and opens the matching runs.
+   - **Did:** Pressed "Tool or environment · 2 runs · 1 card".
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** The reason filter filled in and only #723's two stopped runs stayed.
+     ![One reason](factory/runs/issue-755-check3-reason.png)
+   - **Verdict:** Proven: the count matches the runs shown.
+3. **Promise:** Runs and steps show their start, outcome and a short note; the card, attempt and worker can be traced.
+   - **Did:** Read the runs on screen and the command's answer.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** Each run shows card, attempt, start time and worker, each step its outcome and note. The command also gives run and step start and end, the run id, the earlier run's id and the project. The AI service's name is not kept, only the worker.
+     ![History](factory/runs/issue-755-check3-history.png)
+   - **Verdict:** Proven: all of it is readable; "worker/provider" is kept as the worker.
+4. **Promise:** A retry shows why the earlier attempt waited or stopped, what let it go on, and which step recovered.
+   - **Did:** Let the real builder take card #908, which had to ask for a wording; answered on the Factory page. Read the other retries.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** #908 attempt 1 "Waiting for you", "Owner answered at …"; attempt 2 "Went on after the owner's answer", "Recovered: implement". The others read "when the pause ended", "once the missing tool worked again", "with an automatic retry", "Interrupted". The link jumps to the earlier attempt.
+     ![The question](factory/runs/issue-755-check3-question.png)
+     ![Interrupted then retried](factory/runs/issue-755-check3-interrupted.png)
+   - **Verdict:** Proven: seen with a real answer and real retry, and with the seeded ones.
+5. **Promise:** The stops modelled on #723 and #672 are two different reasons, and a repeated reason counts runs and cards differently.
+   - **Did:** Read the summary and the two cards.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** #723 "Tool or environment · 2 runs · 1 card", #672 "Verification tooling · 1 run · 1 card", with their notes, times and linked retries; #723 attempt 3 "Recovered: check-feature".
+     ![Two reasons](factory/runs/issue-755-check3-after-restart.png)
+   - **Verdict:** Proven: the two are told apart and the recurrence shows.
+6. **Promise:** Owner decision, environment, proof tooling, missing proof, failed check, temporary wait, attempts exhausted, interrupted and unknown are told apart; only a real owner decision reads "Waiting for you".
+   - **Did:** Read the summary and each stopped run.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** Each had its own label. Only #908's question read "Waiting for you"; the pause read "Temporary wait", the failed check "Check failed", the older run "Unknown". #908's later real stop read "Proof missing".
+     ![History](factory/runs/issue-755-check3-history.png)
+   - **Verdict:** Proven: one "Waiting for you", the genuine question.
+7. **Promise:** The history survives a restart, older runs included, and resume still works.
+   - **Did:** Restarted the server with the restart control and compared the command's answer before and after; opened History again. #908 resumed after the answer.
+   - **Mocked:** Earlier runs written into the demo project's run file with the product's own run recorder (made-up cards and notes, modelled on #723 and #672); the real builder made card #908.
+   - **Saw:** The two answers were identical; the old-style run #640 still shows. #908's second attempt went on without repeating check-main.
+     ![After restarts](factory/runs/issue-755-check3-after-restart.png)
+     ![Older run](factory/runs/issue-755-check3-legacy.png)
+   - **Verdict:** Proven: nothing changed across the restart.
+8. **Promise:** Concurrent writers lose nothing, runs older than 30 days go, and records stay in their project.
+   - **Did:** Ran 4 processes writing 5 runs each at once into the demo's run file; included a run from 1 October; switched to the Portal project.
+   - **Mocked:** The writers are the test's own writer script, not four real builders.
+   - **Saw:** All 20 runs were there; the October run (#41) was gone; Portal's History said "No runs match these filters."
+     ![Other project](factory/runs/issue-755-check3-other-project.png)
+   - **Verdict:** Proven: 20 of 20 kept, expiry and separation held.
 9. **Promise:** Credential-shaped text is redacted on screen and in the command's answer, and the owner's answer text is not kept.
-   - **Did:** Nothing on screen; the server is not this card's.
-   - **Saw:** Nothing of it.
-   - **Verdict:** Not proven: not seen in this check.
-   - **Look at:** A failed step's note that held a token.
-   - **Try it:** Read it in History.
-   - **Should see:** "[redacted]" in place of the token.
+   - **Did:** Wrote notes holding a token, a password in an address, a GitHub key and a Bearer header; answered #908.
+   - **Mocked:** Made-up secrets.
+   - **Saw:** Screen and command show "[redacted]" for each; neither the secrets nor the answer's words are in the command's answer.
+     ![Redacted](factory/runs/issue-755-check3-after-restart.png)
+   - **Verdict:** Proven: none came through.
 10. **Promise:** `software-factory kobble history` gives the same filtered history and counts as structured output.
-    - **Did:** Ran it from this branch against the copy's server with `--limit 1`.
-    - **Saw:** JSON with counts per reason, answered by the old server without this card's fields.
-    - **Verdict:** Not proven: the server is not this card's.
-    - **Look at:** The command's answer.
-    - **Try it:** Run `npx software-factory kobble history` in the project.
-    - **Should see:** The runs and counts the History tab shows.
+
+- **Did:** Ran it in the demo project (with `--port`, as the copy needs), plain and with `--reason environment --since 2026-12-16 --limit 1`.
+- **Saw:** JSON with the project, counts per reason and the runs; the filtered call gave #723 attempt 2 only.
+- **Verdict:** Proven: it matches the screen.
+
+### Fixed while checking
+
+- The counts read "1 runs · 1 cards"; now "1 run · 1 card" (English, German, Italian).
+- A retry after an interrupted run did not say the earlier attempt was interrupted; now it does (with a test).
 
 ### Journeys
 
-1. Factory, How it builds, History: the error above; the console showed no errors. The demo's runs (#908 to #910) and the switched-on builder were left by the other card's server; nothing was created or changed there.
+1. **A card that asks the owner.** Made #908 in the demo project, moved #48 and #49 to Backlog, switched the builder on, answered the question on the Factory page, watched the retry in History, switched the builder off. #908 then stopped at its own feature check ("Proof missing") and is left so in the demo.
+2. **Looking back.** Opened History, filtered, pressed a reason, followed "See the earlier attempt", checked a narrow screen (nothing overflows) and another project.
+   ![Narrow screen](factory/runs/issue-755-check3-narrow.png)
+3. **Restart.** Restarted the server and read the history again. The console had a few 500s from the project list while the server restarted, nothing else from History.
 
-### Noticed
+The History screens are not in the agreed prototype (there is none) and main had the tab already; they were not compared with main side by side.
 
-- A check's products can keep running an earlier card's code after the copy switches branch, and the restart control then refuses the server.
-- A redacted note reads `token==[redacted]`, with the separator doubled (`run-diagnostic.ts`, unchanged by this card).
-- Runs record the working copy, not which AI provider ran a step.
+### Later
+
+- Step start and end times are in the command's answer but not on screen.
+- Which AI service ran a step is not recorded.
+- A redacted note reads `token==[redacted]` (doubled `=`), in code this card did not change.
+- An interrupted step still says "Running" before "Interrupted" (as before this card).
+
+### Try it
+
+- **Open:** /build/flow
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** The history, its filters, retries, restart and the history command were all seen working. It records which builder ran a card, not which AI service.

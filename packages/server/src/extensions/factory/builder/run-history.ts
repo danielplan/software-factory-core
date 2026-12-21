@@ -106,10 +106,11 @@ function attemptOf(run: CardRun, byId: ReadonlyMap<string, CardRun>): number {
   return attempt;
 }
 
-// Why a run stopped or waited: its last step's reason.
+// Why a run that was tried again stopped or waited: its last step's reason.
+// A step still "on" in such a run was interrupted.
 function lastReason(run: CardRun): RunReason | null {
   const step = run.steps.at(-1);
-  return step ? reasonOf(step, false) : null;
+  return step ? reasonOf(step, true) : null;
 }
 
 // What let a retry go on, said from what the run before it stopped for:
