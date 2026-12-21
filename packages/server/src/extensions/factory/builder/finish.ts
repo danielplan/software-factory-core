@@ -94,10 +94,12 @@ export function checkFinish(input: FinishInput): Finish {
       `\`result\` must be one of ${FINISH_RESULTS.join(", ")}. Call finish again.`,
     );
   const lacking = missingOf(input, result);
-  if (lacking.length > 0)
+  if (lacking.length > 0) {
+    const list = lacking.map((line) => "- " + line).join("\n");
     throw new Refused(
-      `Not finished: a \`${result}\` finish needs these, in plain words:\n${lacking.map((line) => `- ${line}`).join("\n")}\nCall finish again with them.`,
+      `Not finished: a \`${result}\` finish needs these, in plain words:\n${list}\nCall finish again with them.`,
     );
+  }
   const t = (value: string | undefined) => (value ?? "").trim();
   switch (result) {
     case "done":

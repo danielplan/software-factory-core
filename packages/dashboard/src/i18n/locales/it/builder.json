@@ -11,6 +11,9 @@
     "count_one": "1 scheda che il costruttore non ha potuto finire",
     "count_other": "{{count}} schede che il costruttore non ha potuto finire",
     "count_many": "{{count}} schede che il costruttore non ha potuto finire",
+    "pausedCount_one": "1 in pausa",
+    "pausedCount_other": "{{count}} in pausa",
+    "pausedCount_many": "{{count}} in pausa",
     "seeCard": "Vedi tutta la scheda",
     "answerOn": "Rispondi al costruttore sulla scheda #{{n}}",
     "placeholder": "Rispondi al costruttore, dagli un suggerimento o chiedi a Sprocket",
@@ -29,7 +32,6 @@
     "alreadyDone": "Già fatta",
     "notNeeded": "Non serve",
     "cancel": "Annulla",
-    "issues": "Problemi della Factory",
     "retry": "Riprova",
     "moveTitle": "La tua mossa",
     "moveNeedsYou": "Scegli una risposta.",
@@ -56,12 +58,12 @@
     "problem": "{{failed}} {{instead}}"
   },
   "since": {
-    "justNow": "Bloccata ora",
-    "minutes": "Bloccata da {{n}} min",
-    "hours": "Bloccata da {{n}} h",
-    "days_one": "Bloccata da 1 giorno",
-    "days_other": "Bloccata da {{count}} giorni",
-    "days_many": "Bloccata da {{count}} giorni"
+    "justNow": "proprio ora",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "days_one": "1 g",
+    "days_other": "{{count}} g",
+    "days_many": "{{count}} g"
   },
   "kind": {
     "needsYou": "Serve te",

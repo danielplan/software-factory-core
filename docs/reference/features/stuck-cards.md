@@ -1,0 +1,79 @@
+# Stuck cards
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
+
+**Type:** Reference · Answers: what does a card the builder got stuck on show, and how does a build session end?
+
+When the builder asks a question, cannot finish, or the checks stay red after
+three rounds, it says why on the card, labels it `factory: stuck` and moves
+it to Backlog. The Factory page shows all of them in one list, **Stuck**, with
+a count of the cards it could not finish (paused ones are counted apart).
+Each card has its number (a link), how long ago it stopped (`2 h`, `1 d`),
+its title, what happened in plain words, and under **Your move** what the
+owner does next. A coloured chip, icon and left stripe name its kind:
+
+| Kind                    | When                                        | Your move                                    |
+| ----------------------- | ------------------------------------------- | -------------------------------------------- |
+| Needs you (blue)        | only the owner can decide                   | a lettered answer (one is Suggested), a hint |
+| Factory problem (amber) | a tool, an install or access failed         | **Retry** once it is fixed                   |
+| Could not finish (red)  | it really gave up, or the checks stayed red | a hint, or close                             |
+| Paused (grey)           | it only ran out of sessions                 | **Continue**, a hint optional                |
+
+Sending posts the answer and moves the card to To do. At the foot of each
+card are the button on the left and small icon buttons on the right (Ask
+Sprocket, Take it back, Close card). Unfinished work stays on the branch in
+the factory's copy. A plan that still leaves a decision to the owner puts its
+card here before the builder takes it: [ready cards](ready-cards.md).
+
+## How a build session ends
+
+The builder ends by calling a `finish` tool, served on this computer for that
+session only, with one of five results. The call is refused until the fields
+the result needs are there
+([decision 0105](../../decisions/0105-the-builder-ends-with-a-typed-finish.md)):
+
+| Result            | Fields                                                               |
+| ----------------- | -------------------------------------------------------------------- |
+| `done`            | the pull request's description (`already_done` when nothing changed) |
+| `continue`        | done, next                                                           |
+| `needs_you`       | question, why, two to four answers, suggested, finished              |
+| `factory_problem` | failed, tried, instead                                               |
+| `gave_up`         | done, missing, why                                                   |
+
+The finish is kept in the card's comment as a hidden block, which the page
+reads the kind and fields from. A `factory_problem` is also reported as a
+signal. A session that ends without a finish is sent back once; then the card
+is Could not finish with "It ended without saying why". The other steps of the
+build line still end with a `STATUS` line.
+
+- **Out of sessions** is not a failure: its button is **Continue**, which gives
+  three more sessions
+  ([decision 0008](../../decisions/0008-out-of-sessions-is-not-a-failure.md)).
+- **Ask Sprocket** opens Sprocket's conversation about the card: Sprocket
+  looks at the card and its branch, and sends the agreed answer on.
+- Moving the card to To do on the board hands it back the same way.
+- **Close card** closes it where it is tracked, after a short choice,
+  **Already done** (completed) or **Not needed** (not planned), with a line
+  on the card saying which, and moves it to Done.
+- A card whose branch is open by hand in a copy outside the factory's
+  says "Its branch is open in `<folder>`". **Take it back**, shown only
+  while that copy has nothing uncommitted, detaches that copy at its commit,
+  as the factory does with its own copies, and moves the card to To do: the
+  commits stay on the branch, and the builder pushes them with its own work
+  once the checks pass ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
+  A copy with uncommitted changes is never touched; Close card frees the
+  branch only from a clean one (`builder/card-controls.ts`,
+  [decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).
+
+## Where it lives
+
+The finish: `packages/server/src/extensions/factory/builder/`
+(`finish.ts`, `finish-tool.ts`, `finish-mark.ts`, `problem-signal.ts`). The
+page: `packages/dashboard/src/extensions/factory/` (`stuck-cards.tsx`,
+`stuck-kind.tsx`).
+
+## Checked and not checked
+
+Checked by tests: what each result must have (`finish.test.ts`), the kind and
+words of a card (`stuck-view.test.ts` in the page). Not tried: a real build
+session calling the tool.

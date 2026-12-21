@@ -1,0 +1,19 @@
+{
+  "id": "55",
+  "number": 55,
+  "title": "Show the order count on the pick-up points list",
+  "body": "Each pick-up point should say how many orders wait there.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "Two data sources could not be told apart, and neither could be picked.\n\nDone: count in the API\n\nMissing: the pick-up points screen\n\n<!-- software-factory:finish {\"result\":\"gave_up\",\"done\":\"count in the API\",\"missing\":\"the pick-up points screen\",\"why\":\"Two data sources could not be told apart, and neither could be picked.\"} -->\n\n<!-- software-factory:failed -->",
+      "at": "2026-12-08T10:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-06T09:00:00.000Z"
+}

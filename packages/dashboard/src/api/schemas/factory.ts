@@ -5,7 +5,10 @@
 import { z } from "zod";
 
 import { buildSignSchema, pauseReasonSchema } from "./build-sign.ts";
-import type { Asking as ServedAsking } from "../../../../server/src/api.ts";
+import type {
+  Asking as ServedAsking,
+  Finish as ServedFinish,
+} from "../../../../server/src/api.ts";
 import type { CardPanel as ServedPanel } from "../../../../server/src/extensions/factory/factory-card.ts";
 import type {
   FactoryCard as ServedCard,
@@ -112,7 +115,7 @@ const finishSchema = z.discriminatedUnion("result", [
     missing: z.string(),
     why: z.string(),
   }),
-]);
+]) satisfies z.ZodType<ServedFinish>;
 
 // A card the builder got stuck on: its last word, and since when.
 const stuckSchema = askingSchema.extend({

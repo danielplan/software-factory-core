@@ -34,6 +34,13 @@ export function kindOf(stuck: Stuck): StuckKind {
   return "gave-up";
 }
 
+// The count under the list's heading: a paused card did not fail, so it is
+// counted apart from the cards the builder could not finish.
+export function tallyOf(shown: Stuck[]) {
+  const paused = shown.filter((one) => kindOf(one) === "paused").length;
+  return { unfinished: shown.length - paused, paused };
+}
+
 // What the builder's finish says, in one line; none without one.
 function finishReason(stuck: Stuck, m: TFunction): string | null {
   const { finish } = stuck;

@@ -10,7 +10,7 @@ export const FINISH_RESULTS = [
   "factory_problem",
   "gave_up",
 ] as const;
-export type { Finish, FinishAnswer } from "../../../asking-view.ts";
+export type { Finish } from "../../../asking-view.ts";
 import type { Finish } from "../../../asking-view.ts";
 
 const START = "<!-- software-factory:finish";

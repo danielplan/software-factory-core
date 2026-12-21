@@ -78,3 +78,9 @@ export async function finishLike(
       why: text || "It could not finish.",
     });
 }
+
+// A turn that says this and calls the finish tool it amounts to.
+export async function finished(options: RunOptions, said: string) {
+  await finishLike(options, said);
+  return { ok: true, text: said };
+}

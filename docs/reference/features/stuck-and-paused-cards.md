@@ -55,34 +55,8 @@ or stuck) as a sign: [the status sign](building-status.md).
 
 ## Stuck cards
 
-When the builder asks a question, cannot finish, or the checks stay red after
-three rounds, it says why on the card, labels it `factory: stuck` and moves
-it to Backlog. The Factory page shows it in **Stuck**, with why in one line,
-for how long, the builder's suggested answers (a click sends one at once) and
-a box for a hint. Sending posts the hint and moves the card to To do. The
-cards are the same height, with Send at the foot on the left and small icon
-buttons on the right (Ask Sprocket, Take it back, Close card). Its unfinished work stays on the
-branch in the factory's copy. A plan that still leaves a decision to the owner
-puts its card here before the builder takes it: [ready cards](ready-cards.md).
-
-- **Out of sessions** is not a failure: it has its own note, and its button
-  is **Continue**, a hint optional; it gives three more sessions
-  ([decision 0008](../../decisions/0008-out-of-sessions-is-not-a-failure.md)).
-- **Ask Sprocket** opens Sprocket's conversation about the card: Sprocket
-  looks at the card and its branch, and sends the agreed answer on.
-- Moving the card to To do on the board hands it back the same way.
-- **Close card** closes it where it is tracked, after a short choice,
-  **Already done** (completed) or **Not needed** (not planned), with a line
-  on the card saying which, and moves it to Done.
-- A card whose branch is open by hand in a copy outside the factory's
-  says "Its branch is open in `<folder>`". **Take it back**, shown only
-  while that copy has nothing uncommitted, detaches that copy at its commit,
-  as the factory does with its own copies, and moves the card to To do: the
-  commits stay on the branch, and the builder pushes them with its own work
-  once the checks pass ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-  A copy with uncommitted changes is never touched; Close card frees the
-  branch only from a clean one (`builder/card-controls.ts`,
-  [decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).
+What a stuck card shows, its four kinds and how a build session ends:
+[stuck cards](stuck-cards.md).
 
 ## Where it lives
 

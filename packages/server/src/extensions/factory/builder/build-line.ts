@@ -9,20 +9,16 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Available, PlacedStep } from "@software-factory/core";
+import type { PlacedStep } from "@software-factory/core";
 
-import type { Cards } from "../../../cards/cards.ts";
-import type { CodeHost } from "../../../code-host.ts";
 import { headOf, publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { checkOnce, type Earlier, type Shell } from "./checks.ts";
+import { checkOnce, type Earlier } from "./checks.ts";
 import { installProblem } from "./install.ts";
 import { readyCopy } from "./shared-builds.ts";
 import { ownStepTurn } from "./copy-products.ts";
 import { doubtsIn } from "./not-proven.ts";
-import type { BoardCard } from "./decide.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
-import type { MergeTools } from "./merge-on-green.ts";
 import { lookAtMain } from "./main-check.ts";
 import { onNewestMain } from "./newest-main.ts";
 import {
@@ -31,74 +27,20 @@ import {
   resolvePrompt,
   stepPrompt,
 } from "./prompts.ts";
+import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
 import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { nothingToCheck, provenOr } from "./check-ends.ts";
-import { type Note, readNote } from "./protocol.ts";
+import { readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
-import type { PullRequestLeft } from "./build-runs.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
-import type { BuildCopy } from "./turn.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 
-export type Answer = { status: string; text: string };
-
-// One conversation for the whole job: the first turn starts it, every
-// later one goes on in it.
-export type Conversation = { id: string; resume: boolean };
-
-export type LineTools = {
-  card: BoardCard;
-  at: { name: string; build: () => Promise<BuildCopy> };
-  cards: Cards;
-  codeHost: CodeHost;
-  available: Available;
-  shell?: Shell;
-  onActivity: (line: string) => void;
-  // An agent's turn on the card's branch, in the job's conversation; one
-  // that `needs` a browser is not run without it, and answers blocked.
-  agent: (
-    prompt: string,
-    conversation: Conversation,
-    clashes?: string[],
-    needs?: { browser: boolean; env?: Record<string, string> },
-    // The session ends with the typed finish, not a STATUS line.
-    typedFinish?: boolean,
-  ) => Promise<Answer>;
-  say: (text: string, note: Note) => Promise<void>;
-  // A long step goes on in its next session (the second, the third).
-  onSession?: (n: number, of: number) => void;
-  // Whether a person works on the card by hand (said on the card).
-  byHand: () => Promise<boolean>;
-  // The free bytes when the disk has too little room for a copy and its
-  // packages, after tidying (the job then waits); null: there is room.
-  room?: () => Promise<number | null>;
-  // Whether the team chose to merge on green (merge-on-green.ts), read
-  // when the pull request is open; none: it waits for review.
-  mergeOnGreen?: () => boolean;
-  signals?: NonNullable<MergeTools["signals"]>;
-  now?: () => Date;
-  // The steps the card's last job passed before the factory closed on it
-  // (build-runs.ts): a check in a conversation of its own that passed then
-  // is not run again when nothing was built since.
-  passedBefore?: string[];
-  me?: string; // this factory's name and its wait after a start (claim.ts)
-  // Takes the factory's status line off the card, when it leaves it to
-  // another factory.
-  dropStatus?: () => Promise<void>;
-  wait?: (ms: number) => Promise<void>;
-  // The pull request's description when the run before built and checked
-  // everything and stopped only at opening it (build-runs.ts): the line
-  // that follows opens it and does nothing else.
-  description?: string;
-  // Hears that GitHub did not answer while the pull request was opened:
-  // the checks passed on this commit, and only the pull request is left.
-  onlyPullRequestLeft?: (left: PullRequestLeft) => void;
-};
+export type { Answer, Conversation, LineTools };
 
 const passed = (): Outcome => ({ kind: "pass" });
 

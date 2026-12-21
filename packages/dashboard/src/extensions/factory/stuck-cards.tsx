@@ -31,6 +31,7 @@ import {
   type Stuck,
   type StuckKind,
   stuckFor,
+  tallyOf,
 } from "@/lib/stuck-view";
 
 import { IconAction, StuckFoot } from "./stuck-close";
@@ -39,10 +40,7 @@ import { QuickPicks } from "./stuck-picks";
 
 export const STUCK_COLOUR = "#d9534f";
 
-export function StuckList({
-  stuck,
-  operational = false,
-}: Readonly<{ stuck: Stuck[]; operational?: boolean }>) {
+export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
   const t = useTranslation().t;
   // Sent ones leave the list at once; the board's next reading has them in
   // To do.
@@ -50,7 +48,7 @@ export function StuckList({
   const shown = stuck.filter((one) => !sent.includes(one.number));
   if (shown.length === 0) return null;
   const now = new Date();
-  const title = t(operational ? "builder.stuck.issues" : "builder.stuck.title");
+  const title = t("builder.stuck.title");
   return (
     <section
       aria-label={title}
@@ -60,17 +58,17 @@ export function StuckList({
         borderColor: `color-mix(in srgb, ${STUCK_COLOUR} 22%, #e6e6ea)`,
       }}
     >
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-        <CircleAlert
-          aria-hidden
-          className="size-[15px]"
-          style={{ color: STUCK_COLOUR }}
-        />
-        <span style={{ color: STUCK_COLOUR }}>{title}</span>
-        <span className="text-xs font-normal text-muted-foreground">
-          {t("builder.stuck.count", { count: shown.length })}
-        </span>
-      </h2>
+      <div>
+        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
+          <CircleAlert
+            aria-hidden
+            className="size-[15px]"
+            style={{ color: STUCK_COLOUR }}
+          />
+          <span style={{ color: STUCK_COLOUR }}>{title}</span>
+        </h2>
+        <Tally shown={shown} />
+      </div>
       <div className="grid items-stretch gap-2 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((one) => (
           <StuckCard
@@ -85,6 +83,18 @@ export function StuckList({
       </div>
     </section>
   );
+}
+
+// How many cards the builder could not finish, and how many only wait to be
+// continued.
+function Tally({ shown }: Readonly<{ shown: Stuck[] }>) {
+  const t = useTranslation().t;
+  const { unfinished, paused } = tallyOf(shown);
+  const parts = [
+    unfinished > 0 && t("builder.stuck.count", { count: unfinished }),
+    paused > 0 && t("builder.stuck.pausedCount", { count: paused }),
+  ].filter(Boolean);
+  return <p className="text-xs text-muted-foreground">{parts.join(" · ")}</p>;
 }
 
 // One stuck card, all the same height: number and how long on top, title,

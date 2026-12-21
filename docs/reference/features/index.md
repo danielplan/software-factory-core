@@ -11,6 +11,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [The Factory](factory.md)                                        | The board, Bolt the builder, stuck cards, Continue, only passing work pushed                 | Factory        | `/build`            |
 | [Factory readiness and run history](factory-history.md)          | Preparing build tools and tracking stops and retries                                         | Factory        | `/build/flow`       |
 | [Stuck and paused cards](stuck-and-paused-cards.md)              | Stuck, Pause, Resume, Take it back, Close card                                               | Factory        | `/build`            |
+| [Stuck cards](stuck-cards.md)                                    | The four kinds of stop, the typed finish                                                     | Factory        | `/build`            |
 | [Taking over a card](taking-over-a-card.md)                      | Build here, a card another computer's factory holds                                          | Factory        | `/build`            |
 | [Ready cards](ready-cards.md)                                    | A card is Ready only when no owner decision is left                                          | Factory        | `/build`            |
 | [The status sign on a card](building-status.md)                  | What the builder does on each Building card, from any computer                               | Factory        | `/build`            |

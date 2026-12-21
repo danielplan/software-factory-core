@@ -9,6 +9,8 @@
     "title": "Stuck",
     "count_one": "1 card the builder could not finish",
     "count_other": "{{count}} cards the builder could not finish",
+    "pausedCount_one": "1 paused",
+    "pausedCount_other": "{{count}} paused",
     "seeCard": "See the whole card",
     "answerOn": "Answer the builder on card #{{n}}",
     "placeholder": "Answer the builder, give it a hint, or ask Sprocket",
@@ -27,7 +29,6 @@
     "alreadyDone": "Already done",
     "notNeeded": "Not needed",
     "cancel": "Cancel",
-    "issues": "Factory issues",
     "retry": "Retry",
     "moveTitle": "Your move",
     "moveNeedsYou": "Pick an answer.",
@@ -54,11 +55,11 @@
     "problem": "{{failed}} {{instead}}"
   },
   "since": {
-    "justNow": "Stuck just now",
-    "minutes": "Stuck for {{n}} min",
-    "hours": "Stuck for {{n}} h",
-    "days_one": "Stuck for 1 day",
-    "days_other": "Stuck for {{count}} days"
+    "justNow": "just now",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "days_one": "1 d",
+    "days_other": "{{count}} d"
   },
   "kind": {
     "needsYou": "Needs you",

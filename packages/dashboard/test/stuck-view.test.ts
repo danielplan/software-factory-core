@@ -7,6 +7,7 @@ import {
   reasonOf,
   type Stuck,
   stuckFor,
+  tallyOf,
 } from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
@@ -177,11 +178,11 @@ test("the explanation line comes from the finish, in plain words", () => {
 test("how long a card has been stuck, in plain words", () => {
   const since = "2026-11-19T10:00:00Z";
   const at = (iso: string) => stuckFor(since, new Date(iso));
-  assert.equal(at("2026-11-19T10:00:30Z"), "Stuck just now");
-  assert.equal(at("2026-11-19T10:20:00Z"), "Stuck for 20 min");
-  assert.equal(at("2026-11-19T12:00:00Z"), "Stuck for 2 h");
-  assert.equal(at("2026-11-20T11:00:00Z"), "Stuck for 1 day");
-  assert.equal(at("2026-11-23T10:00:00Z"), "Stuck for 4 days");
+  assert.equal(at("2026-11-19T10:00:30Z"), "just now");
+  assert.equal(at("2026-11-19T10:20:00Z"), "20 min");
+  assert.equal(at("2026-11-19T12:00:00Z"), "2 h");
+  assert.equal(at("2026-11-20T11:00:00Z"), "1 d");
+  assert.equal(at("2026-11-23T10:00:00Z"), "4 d");
 });
 
 test("Home lists a stuck card among what waits, leading to the Factory page", () => {
@@ -202,5 +203,13 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
     number: "#214",
     href: "/build",
     outside: false,
+  });
+});
+
+test("the count line leaves paused cards out of what it could not finish", () => {
+  const paused = stuck({ note: "out-of-sessions" });
+  assert.deepEqual(tallyOf([paused, stuck({ note: "failed" }), stuck({})]), {
+    unfinished: 2,
+    paused: 1,
   });
 });

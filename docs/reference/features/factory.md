@@ -165,8 +165,8 @@ card instead of looking for a way around it.
    It is up to three sessions in a row: a session that ends unfinished is
    followed by the next, with a short note on the card; two sessions in a
    row that add no commit end it. What it says when it is done becomes the
-   pull request's description. It first looks whether the card's problem
-   still happens; when not, it builds nothing (`STATUS: already-done`) and
+   pull request's description. ([typed finish](stuck-cards.md).) It first looks whether the card's problem
+   still happens; when not, it builds nothing (`already_done`) and
    the card goes to Done ("nothing-to-change") with what it saw.
 3. **Refactor** (`refactor`, once per card: work the check sends back
    goes from Implement straight to the check again, `once` on the step),
@@ -212,7 +212,7 @@ card instead of looking for a way around it.
    ("merge-again") and is built again on the newest main, at most twice;
    then its pull request waits for review.
 
-A step that asks, or rounds used up, stop the card (Stuck cards, below).
+A step that asks, or rounds used up, stop the card (below).
 So does a step that throws (the code host refuses, say): its run ends as
 failed with the error, and the card waits in Backlog, stuck, instead of
 being taken again at once.
@@ -290,7 +290,7 @@ push says: [the builder's checks](factory-checks.md).
 When the builder asks a question, cannot finish, or the checks stay red after
 three rounds, the card waits in **Stuck**, above the columns, until the owner
 hands it back, takes it back or closes it: [stuck and paused
-cards](stuck-and-paused-cards.md).
+cards](stuck-cards.md).
 
 ## Keys a product needs
 

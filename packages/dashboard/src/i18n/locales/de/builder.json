@@ -9,6 +9,8 @@
     "title": "Festgefahren",
     "count_one": "1 Karte, die der Baumeister nicht fertigstellen konnte",
     "count_other": "{{count}} Karten, die der Baumeister nicht fertigstellen konnte",
+    "pausedCount_one": "1 pausiert",
+    "pausedCount_other": "{{count}} pausiert",
     "seeCard": "Die ganze Karte ansehen",
     "answerOn": "Dem Baumeister auf Karte #{{n}} antworten",
     "placeholder": "Antworte dem Baumeister, gib ihm einen Hinweis oder frag Sprocket",
@@ -27,7 +29,6 @@
     "alreadyDone": "Schon erledigt",
     "notNeeded": "Nicht nötig",
     "cancel": "Abbrechen",
-    "issues": "Probleme der Factory",
     "retry": "Erneut versuchen",
     "moveTitle": "Dein Zug",
     "moveNeedsYou": "Wähle eine Antwort.",
@@ -54,11 +55,11 @@
     "problem": "{{failed}} {{instead}}"
   },
   "since": {
-    "justNow": "Gerade festgefahren",
-    "minutes": "Seit {{n}} Min. festgefahren",
-    "hours": "Seit {{n}} Std. festgefahren",
-    "days_one": "Seit 1 Tag festgefahren",
-    "days_other": "Seit {{count}} Tagen festgefahren"
+    "justNow": "gerade eben",
+    "minutes": "{{n}} Min.",
+    "hours": "{{n}} Std.",
+    "days_one": "1 T.",
+    "days_other": "{{count}} T."
   },
   "kind": {
     "needsYou": "Braucht dich",

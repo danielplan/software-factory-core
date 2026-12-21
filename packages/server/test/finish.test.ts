@@ -37,7 +37,7 @@ test("a finish is refused until every field its result needs is there, and says 
   );
   assert.throws(() => checkFinish({ result: "nope" }), /must be one of/);
   assert.throws(
-    () => checkFinish({ ...question, answers: [question.answers[0]] }),
+    () => checkFinish({ ...question, answers: question.answers.slice(0, 1) }),
     /`answers`/,
   );
   assert.throws(

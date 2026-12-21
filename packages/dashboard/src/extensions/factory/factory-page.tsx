@@ -162,15 +162,7 @@ function Board({
       <HoldLine hold={view.hold} />
       {view.connected && <WaitingCards waiting={view.waiting} />}
       <SetupList products={products} />
-      {view.connected && (
-        <>
-          <StuckList stuck={view.stuck.filter((card) => card.ask !== null)} />
-          <StuckList
-            stuck={view.stuck.filter((card) => card.ask === null)}
-            operational
-          />
-        </>
-      )}
+      {view.connected && <StuckList stuck={view.stuck} />}
       <Columns view={view} />
     </>
   );

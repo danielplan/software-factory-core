@@ -1,0 +1,19 @@
+{
+  "id": "54",
+  "number": 54,
+  "title": "Find why checkout fails on Safari",
+  "body": "Some customers on Safari cannot pay.",
+  "stage": "backlog",
+  "labels": ["factory: stuck"],
+  "closed": false,
+  "onBoard": true,
+  "waitsFor": [],
+  "comments": [
+    {
+      "author": "acme-owner",
+      "body": "The app would not open, so nothing could be tried.\n\nTried: Starting it twice, with and without a clean copy of the settings.\n\nInstead: It read the code instead (unchecked).\n\n<!-- software-factory:finish {\"result\":\"factory_problem\",\"failed\":\"The app would not open, so nothing could be tried.\",\"tried\":\"Starting it twice, with and without a clean copy of the settings.\",\"instead\":\"It read the code instead (unchecked).\"} -->\n\n<!-- software-factory:setup-failed -->",
+      "at": "2026-12-08T09:00:00.000Z"
+    }
+  ],
+  "at": "2026-12-06T09:00:00.000Z"
+}

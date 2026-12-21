@@ -73,6 +73,22 @@ export type TurnOptions = {
 // Times a turn that stopped halfway is told to carry on.
 const NUDGES = 2;
 
+// A turn that ends without its finish (or its status line) stopped halfway or
+// forgot: the same conversation goes on, a typed finish sent back once.
+async function ran<R extends { ok: boolean; text: string }>(
+  finish: FinishTool | undefined,
+  turn: (text: string, resume: boolean) => Promise<R>,
+  first: R,
+): Promise<R> {
+  let result = first;
+  const ended = () =>
+    finish ? finish.taken() !== null : readStatusLine(result.text).status;
+  const nudges = finish ? 1 : NUDGES;
+  for (let nudge = 1; result.ok && !ended() && nudge <= nudges; nudge++)
+    result = await turn(finish ? FINISH_AGAIN : CARRY_ON, true);
+  return result;
+}
+
 export async function builderTurn(
   options: TurnOptions,
 ): Promise<{ status: string; text: string }> {
@@ -97,16 +113,7 @@ export async function builderTurn(
     options.onActivity,
     options.unreachableWaitsMs,
   );
-  let result = await turn(prompt, resume);
-  // A turn that ends without its finish (or its status line) stopped
-  // halfway or forgot: the same conversation goes on, a typed finish sent
-  // back once.
-  const { finish } = options;
-  const ended = () =>
-    finish ? finish.taken() !== null : readStatusLine(result.text).status;
-  const nudges = finish ? 1 : NUDGES;
-  for (let nudge = 1; result.ok && !ended() && nudge <= nudges; nudge++)
-    result = await turn(finish ? FINISH_AGAIN : CARRY_ON, true);
+  let result = await ran(options.finish, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
@@ -118,6 +125,7 @@ export async function builderTurn(
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
+  const { finish } = options;
   if (finish) {
     const made = finishAnswer(finish.taken() ?? NO_FINISH);
     return {
