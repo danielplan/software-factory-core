@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Markdown } from "@/components/markdown";
 import type { Stuck, StuckKind } from "@/lib/stuck-view";
 
 export const KIND = {
@@ -90,7 +91,8 @@ export function KindChip({ kind }: Readonly<{ kind: StuckKind }>) {
 function Line({ label, text }: Readonly<{ label: string; text: string }>) {
   return (
     <p className="text-xs leading-snug text-muted-foreground">
-      <span className="font-medium text-foreground">{label}</span> {text}
+      <span className="font-medium text-foreground">{label}</span>{" "}
+      <Markdown text={text} inline />
     </p>
   );
 }
@@ -104,10 +106,20 @@ export function FinishLines({
   const { finish } = one;
   if (kind === "factory-problem")
     return (
-      <p className="text-xs leading-snug">{t("builder.stuck.reported")}</p>
+      <>
+        {finish?.result === "factory_problem" && (
+          <Line label={t("builder.stuck.tried")} text={finish.tried} />
+        )}
+        <p className="text-xs leading-snug">{t("builder.stuck.reported")}</p>
+      </>
     );
   if (finish?.result === "needs_you")
-    return <Line label={t("builder.stuck.finished")} text={finish.finished} />;
+    return (
+      <>
+        <Line label={t("builder.stuck.whyCannot")} text={finish.why} />
+        <Line label={t("builder.stuck.finished")} text={finish.finished} />
+      </>
+    );
   if (finish?.result === "gave_up")
     return (
       <>

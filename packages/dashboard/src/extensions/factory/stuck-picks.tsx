@@ -33,7 +33,6 @@ export function QuickPicks({
             key={pick.key}
             type="button"
             disabled={sending !== null}
-            title={pick.means || undefined}
             onClick={() => {
               onPick(pick.key, pick.answer);
             }}
@@ -44,7 +43,14 @@ export function QuickPicks({
             )}
           >
             <span className="w-3 font-semibold">{pick.key}</span>
-            <span className="flex-1 leading-snug">{pick.answer}</span>
+            <span className="flex-1 leading-snug">
+              {pick.answer}
+              {pick.means && (
+                <span className="block text-muted-foreground">
+                  {pick.means}
+                </span>
+              )}
+            </span>
             {ask.suggested === pick.key && !on && (
               <span className="rounded-full bg-panel px-1.5 py-px text-[11px] text-muted-foreground">
                 {t("builder.stuck.suggested")}

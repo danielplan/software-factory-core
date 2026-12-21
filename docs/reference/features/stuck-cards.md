@@ -10,7 +10,10 @@ it to Backlog. The Factory page shows all of them in one list, **Stuck**, with
 a count of the cards it could not finish (paused ones are counted apart).
 Each card has its number (a link), how long ago it stopped (`2 h`, `1 d`),
 its title, what happened in plain words, and under **Your move** what the
-owner does next. A coloured chip, icon and left stripe name its kind:
+owner does next. It also shows what the finish said: why the builder cannot
+decide and what is finished (Needs you, each answer with what it means), what
+it tried (Factory problem), what is done and missing (Could not finish). A
+coloured chip, icon and left stripe name its kind:
 
 | Kind                    | When                                        | Your move                                    |
 | ----------------------- | ------------------------------------------- | -------------------------------------------- |
@@ -76,5 +79,7 @@ page: `packages/dashboard/src/extensions/factory/` (`stuck-cards.tsx`,
 ## Checked and not checked
 
 Checked by tests: what each result must have (`finish.test.ts`), the kind and
-words of a card (`stuck-view.test.ts` in the page). Not tried: a real build
-session calling the tool.
+words of a card (`stuck-view.test.ts` in the page). Seen in the running
+factory with the real Claude: `needs_you` (then answered, built and in
+Review), `factory_problem` (and its signal), `continue` after three sessions,
+and a session that ended without a finish.
