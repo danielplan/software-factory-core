@@ -300,3 +300,14 @@ test("a turn that fails drops its question; a refused one is not shown", async (
     await factory.close();
   }
 });
+
+test("a long answer still reads on the page", async () => {
+  const { askSchema } = await import("@software-factory/core");
+  const parsed = askSchema.safeParse({
+    id: "ask-1",
+    kind: "answers",
+    question: "What happens?",
+    chips: [{ label: "x".repeat(200), line: "y".repeat(300) }, { label: "B" }],
+  });
+  assert.ok(parsed.success);
+});
