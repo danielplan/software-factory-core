@@ -70,7 +70,7 @@ Names in backticks still pass, as before.
 
 ### Later
 
-- The kits' own Library cells hold ordinary words, and some are also package names: a Shop that added `through`, `toast`, `on` or `shadcn` passes without a row (tried: only a fifth, `left-pad`, was reported). This follows the agreed rule "exact name as a whole word", so it was left as it is.
+- The kits' own Library cells hold ordinary words, and some are also package names: a Shop that added `through`, `on` or `shadcn` passes without a row (tried with those three, `toast` and `left-pad`: only the last two were reported). This follows the agreed rule "exact name as a whole word", so it was left as it is.
 
 ### Next step
 
