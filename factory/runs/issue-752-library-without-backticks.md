@@ -15,6 +15,10 @@ Card: https://github.com/danielplan/software-factory-core/issues/752
 - The page's library lesson says the same. No screen changed, so no screenshots.
 - Tests of the two files (9) and the type check pass; the full verify is the factory's.
 
+## Refactor review
+
+Read the diff against its callers (the library check's report, the kits' starter and page tests). Table reading stays in `libraries.ts`, with one helper for the Library column; no library replaces it. No change made.
+
 ## Reach
 
 - `unlistedPackagesOf` (`packages/kits/src/libraries.ts`) is used by the factory's library check and by the kits' tests (starters and the page).
