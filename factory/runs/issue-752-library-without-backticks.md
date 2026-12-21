@@ -9,6 +9,12 @@ Card: https://github.com/danielplan/software-factory-core/issues/752
 - The failure message says to write the exact name in the Library column, in backticks.
 - Checks: unit tests in `packages/kits/test/libraries.test.ts`, the message in `packages/server/test/library-check.test.ts`.
 
+## Done
+
+- `libraries.ts`: exact names without backticks count; the report says how to write one.
+- The page's library lesson says the same. No screen changed, so no screenshots.
+- Tests of the two files (9) and the type check pass; the full verify is the factory's.
+
 ## Reach
 
 - `unlistedPackagesOf` (`packages/kits/src/libraries.ts`) is used by the factory's library check and by the kits' tests (starters and the page).

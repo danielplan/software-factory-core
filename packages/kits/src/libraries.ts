@@ -2,11 +2,12 @@
 // paths, so whoever reads them finds them wherever the core is installed),
 // and the libraries a kit names for each job: the table under "## The
 // libraries" in its conventions, which a product's blueprint extends with
-// its own "## Libraries" table. A package is named in backticks in a
-// table's Library column; `@scope/*` and `name-*` stand for every package
-// that matches. A product whose `dependencies` hold a package neither table
-// names fails the factory's checks: a job the kit lacks gets its row, not
-// home-made code or an unnoticed package.
+// its own "## Libraries" table. A package is named in a table's Library
+// column, best in backticks; without them only its exact name, as a word of
+// its own, counts. `@scope/*` and `name-*` stand for every package that
+// matches, and only in backticks. A product whose `dependencies` hold a
+// package neither table names fails the factory's checks: a job the kit lacks
+// gets its row, not home-made code or an unnoticed package.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,12 +23,24 @@ export function rulesOf(kit: string): string[] {
 // The package names, and patterns, a Markdown text's libraries table names.
 export function librariesIn(markdown: string): string[] {
   const names: string[] = [];
-  for (const row of tableRows(markdown)) {
-    const library = row.split("|")[2] ?? "";
+  for (const library of libraryCells(markdown)) {
     for (const [, name] of library.matchAll(/`([^`]+)`/g))
       if (name && PACKAGE.test(name)) names.push(name);
   }
   return names;
+}
+
+// The words of the Library column outside backticks, without the punctuation
+// around them; any of them may be a package's exact name. A backticked text
+// is left out: a command there names no package. No word holds a `*`, so
+// none is read as a family.
+function plainWordsIn(markdown: string): string[] {
+  return libraryCells(markdown)
+    .flatMap((cell) =>
+      cell.replaceAll(/`[^`]*`/g, " ").split(/[\s()[\]{},;:"'<>*!?]+/),
+    )
+    .map((word) => word.replace(/^[_.]+/, "").replace(/(?<![_.])[_.]+$/, ""))
+    .filter((word) => word !== "");
 }
 
 // The packages none of the names covers, in the order given.
@@ -47,11 +60,15 @@ export function unlistedPackagesOf(
   folder: string,
   rules: readonly string[],
 ): string[] {
-  const names = [...rules, join(folder, "BLUEPRINT.md")]
+  const tables = [...rules, join(folder, "BLUEPRINT.md")]
     .filter((file) => existsSync(file))
-    .flatMap((file) => librariesIn(readFileSync(file, "utf8")));
+    .map((file) => readFileSync(file, "utf8"));
+  const names = tables.flatMap(librariesIn);
   if (names.length === 0) return [];
-  return unlisted(dependenciesOf(folder), names);
+  return unlisted(dependenciesOf(folder), [
+    ...names,
+    ...tables.flatMap(plainWordsIn),
+  ]);
 }
 
 function dependenciesOf(folder: string): string[] {
@@ -69,6 +86,10 @@ function covers(pattern: string, name: string): boolean {
   if (!pattern.includes("*")) return pattern === name;
   const [before = "", after = ""] = pattern.split("*");
   return name.startsWith(before) && name.endsWith(after);
+}
+
+function libraryCells(markdown: string): string[] {
+  return tableRows(markdown).map((row) => row.split("|")[2] ?? "");
 }
 
 // The rows of the first table after a libraries heading, without its header
