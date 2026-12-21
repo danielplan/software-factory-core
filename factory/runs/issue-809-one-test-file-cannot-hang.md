@@ -21,3 +21,17 @@ leaves a server open; the full run (`npm test`) has both.
 
 The documented command: `AGENTS.md`, `docs/reference/conventions/repository.md` and
 `docs/tutorials/first-change-to-kobble.md`. No screen.
+
+## Done
+
+- `package.json`: `npm run test:file -- <file>`, the full run's command without its list of files.
+- `AGENTS.md`, the repository's conventions and the first-change tutorial name it.
+- `packages/server/test/one-test-file.test.ts` fails when the two commands drift apart.
+
+By hand, with throwaway tests (removed afterwards):
+
+- A server left open by a cleanup that does not exist: failed with `env.stop is not a function` and
+  ended in under 1 second.
+- A test that never finishes, with a server open: stopped with `test timed out after 120000ms`, the
+  run ending at 2:00.
+- A normal file (`packages/core/test`): 5 of 5 pass in under 1 second.

@@ -32,7 +32,9 @@ and the docs following the code. The pre-push hook runs it; the pre-commit
 hook checks the format of what is staged.
 
 One test file:
-`node --experimental-strip-types --test-isolation=none --test packages/core/test/some.test.ts`.
+`npm run test:file -- packages/core/test/some.test.ts`, with the same limits and
+setup as the full run: a test is stopped after 2 minutes, and the run ends even
+when something is left open.
 
 ## Per part
 
