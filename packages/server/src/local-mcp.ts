@@ -1,11 +1,15 @@
+// A small MCP server over HTTP on this computer only (loopback, its own
+// port and token), for tools one agent's session needs while it runs: the
+// builder's finish, an eval's fixtures. `close` stops it.
+
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { readBody } from "../http.ts";
+import { readBody } from "./http.ts";
 
-export async function fixtureMcp(name: string, tools: () => McpServer) {
+export async function localMcp(name: string, tools: () => McpServer) {
   const token = randomUUID();
   const server = createServer((incoming, response) => {
     if (

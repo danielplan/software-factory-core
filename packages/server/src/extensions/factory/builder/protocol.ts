@@ -3,6 +3,7 @@
 // factory comment ends with a hidden mark naming what kind of note it is;
 // an agent ends its answer with a line "STATUS: <value>".
 
+import { withoutFinish } from "./finish-mark.ts";
 import { stripReviewMarks } from "./review-marks.ts";
 
 export const NOTES = [
@@ -191,6 +192,11 @@ function askBlock(
   };
 }
 
+// An ask as the hidden block the Factory page reads.
+export function askMark(ask: Ask): string {
+  return `${ASK_START} ${JSON.stringify(ask).replaceAll(">", "\\u003e")} ${ASK_END}`;
+}
+
 function withoutAsk(text: string): string {
   const block = askBlock(text);
   return block ? text.slice(0, block.from) + text.slice(block.to) : text;
@@ -251,7 +257,7 @@ export function stripMarker(body: string): string {
     .replace(UNTIL, "")
     .replace(REASON, "")
     .replace(HELD_IN, "");
-  return withoutAsk(unmarked).trimEnd();
+  return withoutFinish(withoutAsk(unmarked)).trimEnd();
 }
 
 // The answer and its last line's status ("STATUS: done"); no status when

@@ -20,6 +20,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { finishLike } from "./pretend-finish.ts";
 
 // Which card the builder takes, and when: never one whose pull request is
 // merged already, nor one the owner merged into another card, nor one
@@ -149,6 +150,7 @@ test("a job that ends while the board is read is not taken again on that reading
       if (turns === 1) await gate;
       if (options.prompt.includes("building card"))
         writeFileSync(join(options.cwd, "app", "ONCE.md"), "Once");
+      await finishLike(options, "Done.\nSTATUS: done");
       return { ok: true, text: "Done.\nSTATUS: done" };
     },
   };

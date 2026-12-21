@@ -17,7 +17,9 @@ import { stopLeftoversIn } from "./leftovers.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { CARRY_ON, clashPrompt, goAhead } from "./prompts.ts";
+import { finishAnswer, NO_FINISH } from "./finish.ts";
+import type { FinishTool } from "./finish-tool.ts";
+import { CARRY_ON, clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
 import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
@@ -50,6 +52,9 @@ export type TurnOptions = {
   // Its own browser, its only MCP server, so it never gets the person's
   // (their Claude Code's plugins and their browser profile).
   browser?: Mcp | null;
+  // The typed finish the session ends with (finish-tool.ts), in place of
+  // the trailing STATUS line: none for a step that still ends with one.
+  finish?: FinishTool;
   // The conversation it goes on in (one per job on the build line); none:
   // a new one.
   conversation?: { id: string; resume: boolean };
@@ -93,14 +98,15 @@ export async function builderTurn(
     options.unreachableWaitsMs,
   );
   let result = await turn(prompt, resume);
-  // A turn that ends without its status line stopped halfway (waiting for
-  // something it left running, say): the same conversation goes on.
-  for (
-    let nudge = 1;
-    result.ok && !readStatusLine(result.text).status && nudge <= NUDGES;
-    nudge++
-  )
-    result = await turn(CARRY_ON, true);
+  // A turn that ends without its finish (or its status line) stopped
+  // halfway or forgot: the same conversation goes on, a typed finish sent
+  // back once.
+  const { finish } = options;
+  const ended = () =>
+    finish ? finish.taken() !== null : readStatusLine(result.text).status;
+  const nudges = finish ? 1 : NUDGES;
+  for (let nudge = 1; result.ok && !ended() && nudge <= nudges; nudge++)
+    result = await turn(finish ? FINISH_AGAIN : CARRY_ON, true);
   result = await oneMoreGo(copy, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
@@ -112,6 +118,13 @@ export async function builderTurn(
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
+  if (finish) {
+    const made = finishAnswer(finish.taken() ?? NO_FINISH);
+    return {
+      status: made.status,
+      text: await linkedIn(options.host, copy.path, made.text),
+    };
+  }
   const read = readStatusLine(result.text);
   return read.status
     ? {
@@ -156,6 +169,9 @@ function runIn(
     cwd: options.copy.path,
     prompt: [
       resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
+      options.finish
+        ? "End by calling the `finish` tool (from the `finish` MCP server) with your result, never with a STATUS line."
+        : undefined,
       options.browser
         ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
         : undefined,
@@ -171,7 +187,7 @@ function runIn(
       options.onActivity(line);
     },
     ...(options.model ? { model: options.model } : {}),
-    ...(options.browser ? { mcp: options.browser } : {}),
+    ...mcpsOf(options),
     codexFullAccess: true,
     ...(options.env ? { env: options.env } : {}),
   });
@@ -225,4 +241,12 @@ async function leftClashing(
   if (!tried) return null;
   const files = left.map((file) => "`" + file + "`").join(", ");
   return `Bringing the latest main into this branch clashed in ${files}, and the builder could not settle it. Say how the two sides should go together, or settle it on the branch.`;
+}
+
+// The session's MCP servers: its browser and its finish tool.
+function mcpsOf(options: TurnOptions): { mcp?: Mcp; alsoMcp?: Mcp[] } {
+  const [first, ...rest] = [options.browser, options.finish?.mcp].filter(
+    (one): one is Mcp => one !== null && one !== undefined,
+  );
+  return first ? { mcp: first, ...(rest.length ? { alsoMcp: rest } : {}) } : {};
 }

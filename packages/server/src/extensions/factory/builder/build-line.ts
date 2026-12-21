@@ -66,6 +66,8 @@ export type LineTools = {
     conversation: Conversation,
     clashes?: string[],
     needs?: { browser: boolean; env?: Record<string, string> },
+    // The session ends with the typed finish, not a STATUS line.
+    typedFinish?: boolean,
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
   // A long step goes on in its next session (the second, the third).
@@ -207,11 +209,17 @@ export class BuildLine {
     return await headOf((await this.tools.at.build()).path);
   }
 
-  private async turn(prompt: string, clashes?: string[]): Promise<Answer> {
+  private async turn(
+    prompt: string,
+    clashes?: string[],
+    typedFinish = false,
+  ): Promise<Answer> {
     const answer = await this.tools.agent(
       prompt,
       { ...this.conversation },
       clashes,
+      undefined,
+      typedFinish,
     );
     this.conversation.resume = true;
     return answer;
@@ -290,6 +298,8 @@ export class BuildLine {
         if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
         return this.turn(
           buildPrompt(card, earlier, this.tools.at.name, input.report),
+          undefined,
+          true,
         );
       },
       head: async () => headOf((await this.tools.at.build()).path),
