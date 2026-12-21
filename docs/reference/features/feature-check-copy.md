@@ -13,9 +13,9 @@ A product declares stand-ins for what it cannot reach (the code host, a made-up
 board) as `standIns` in its `product.json`: `about` says what they stand in for
 and how they answer, `env` holds the settings that switch them on (`{copy}` is
 filled in). The factory adds those settings only when it starts the product for
-the check (`copyParts(…, { standIns: true })` in `builder/copy-servers.ts`, used
-by `withCopyProducts`); the owner's app and the builder's own runs never get
-them. The check's prompt lists the stand-ins that run, and the Result says the
+[Implement](step-products.md) or the check (`copyParts(…, { standIns: true })`
+in `builder/copy-servers.ts`); the owner's app and a command an agent runs
+itself never get them. The check's prompt lists the stand-ins that run, and the Result says the
 answers were stand-ins. The kits' lessons say how a product makes one. Where
 they do not reach, the check may mock what surrounds the change
 ([proof](feature-check-proof.md)).

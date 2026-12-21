@@ -61,7 +61,7 @@ allows, so you never spend a turn on a command it refuses.
   servers.
 - The owner's keys (an AI service's key among them) stay in their own
   settings and never reach your copy; its settings hold the stand-ins of
-  the examples. In the feature check the factory also switches on the
+  the examples. In Implement and the feature check the factory also switches on the
   stand-ins a product declares (`standIns` in its `product.json`) for
   what needs a key or an account; the flows behind them are clicked
   through against those, as `check-feature` says.
