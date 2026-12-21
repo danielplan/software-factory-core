@@ -57,7 +57,7 @@ export function AskForm({
   waiting,
   mark = false,
   onSent,
-}: Readonly<{ waiting: Waiting; mark?: boolean; onSent?: () => void }>) {
+}: Readonly<{ waiting: Waiting; mark?: boolean; onSent?: () => unknown }>) {
   const t = useTranslation().t;
   const [own, write] = useState("");
   // Sending, and which suggested answer is on its way (none for an own one).

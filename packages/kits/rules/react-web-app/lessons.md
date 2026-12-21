@@ -64,3 +64,7 @@ Traps met in React web apps, and what to do about them.
   and let the product create that user itself when the stand-in setting is on (a seed step at start).
   Add it in the card that builds the first feature behind sign-in.
   An AI the copy reaches with no key of its own (such as the computer's signed-in `claude`) needs no pretend one: declare `realAi` (`about`, `how`) and the check uses it for real.
+- Every button that starts work which takes a while (saving, sending, merging)
+  shows a spinner and takes no second press until it is done. Make the shared
+  Button do it from the promise its click returns, so a hook or handler must
+  return that promise: one that drops it looks idle, and nothing fails.

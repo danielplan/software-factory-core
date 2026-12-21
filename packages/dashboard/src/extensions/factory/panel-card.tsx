@@ -60,7 +60,7 @@ export function CardTab({
   waiting: Waiting | null;
   // An agent works on it: Pause and Resume are on the Live tab.
   working: boolean;
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const t = useTranslation().t;
   // Only a card in Review is tried.
@@ -133,7 +133,7 @@ function Where({
   card: FactoryCard | null;
   status: ReturnType<typeof statusOf>;
   working: boolean;
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const Here = WHERE[status.where];
   return (

@@ -39,7 +39,7 @@ export function Tabbed({
 }: Readonly<{
   panel: Panel;
   known: Known;
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const [chosen, choose] = useState<Tab | null>(null);
   const { number } = panel;

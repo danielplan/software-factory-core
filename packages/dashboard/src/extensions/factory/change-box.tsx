@@ -17,7 +17,7 @@ import { Heading } from "./card-history";
 export function ChangeBox({
   number,
   onSent,
-}: Readonly<{ number: number; onSent: () => void }>) {
+}: Readonly<{ number: number; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);

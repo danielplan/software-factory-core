@@ -15,6 +15,7 @@ import {
   Send,
   type LucideIcon,
 } from "lucide-react";
+import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -52,7 +53,7 @@ const FRAME = {
 
 // A call to the server that puts the card on its way: the page then reads
 // the card again (it is being checked, or back with the builder).
-function useAct(number: number, onSent: () => void) {
+function useAct(number: number, onSent: () => unknown) {
   const [problem, setProblem] = useState<string | null>(null);
   const act = (path: string, body: object = {}) =>
     post(`/api/kobble/factory/${path}`, { number, ...body }).then(
@@ -72,13 +73,14 @@ type Button = {
   label: string;
   icon: LucideIcon;
   press: () => unknown;
+  busy?: boolean;
 };
 
 export function ReviewAnswer({
   panel,
   onSent,
   tryIt,
-}: Readonly<{ panel: CardPanel; onSent: () => void; tryIt: TryIt }>) {
+}: Readonly<{ panel: CardPanel; onSent: () => unknown; tryIt: TryIt }>) {
   const { t, i18n } = useTranslation();
   const { act, problem } = useAct(panel.number, onSent);
   const answer = panel.answer;
@@ -113,6 +115,7 @@ export function ReviewAnswer({
         canMerge={canMerge}
         canTry={tryIt.view?.canRun === true}
         press={{ merge: merge.press, act, tryIt: tryIt.press }}
+        merging={merge.busy}
       />
       {merge.ask}
       {shown && <p className="text-[13px] text-destructive">{shown}</p>}
@@ -137,6 +140,12 @@ function Words({
   );
 }
 
+// Merge says it is at work while it is.
+function mergeButton(t: TFunction, press: () => void, busy: boolean): Button {
+  const label = t(busy ? "factory.panel.merging" : "factory.panel.merge");
+  return { label, icon: GitMerge, press, busy };
+}
+
 // The main button of the answer, and Merge, quieter beside it when it is not
 // the main one. A fault sent back takes the owner's own sentence with it.
 function AnswerButtons({
@@ -144,8 +153,11 @@ function AnswerButtons({
   canMerge,
   canTry,
   press,
+  merging,
 }: Readonly<{
   kind: AnswerKind;
+  // A merge is on its way.
+  merging: boolean;
   canMerge: boolean;
   // The project has a page the card's version can run (Try it).
   canTry: boolean;
@@ -163,11 +175,7 @@ function AnswerButtons({
       icon: FlaskConical,
       press: press.tryIt,
     },
-    merge: {
-      label: t("factory.panel.merge"),
-      icon: GitMerge,
-      press: press.merge,
-    },
+    merge: mergeButton(t, press.merge, merging),
     tried: {
       label: t("factory.answer.tried"),
       icon: CircleCheck,
@@ -222,10 +230,16 @@ function Pressed({
   label,
   icon: Icon,
   press,
+  busy = false,
   quiet = false,
 }: Readonly<Button & { quiet?: boolean }>) {
   return (
-    <Button size="pill" variant={quiet ? "outline" : "default"} onClick={press}>
+    <Button
+      size="pill"
+      variant={quiet ? "outline" : "default"}
+      busy={busy}
+      onClick={press}
+    >
       <Icon aria-hidden />
       {label}
     </Button>

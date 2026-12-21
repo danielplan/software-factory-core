@@ -154,7 +154,7 @@ function StuckCard({
   one,
   now,
   onSent,
-}: Readonly<{ one: Stuck; now: Date; onSent: () => void }>) {
+}: Readonly<{ one: Stuck; now: Date; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const [hint, write] = useState("");
   const { sending, problem, send } = useSend(one.number, onSent);
