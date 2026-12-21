@@ -15,7 +15,9 @@ import { existsSync } from "node:fs";
 import { stopTree } from "@software-factory/launcher";
 
 import { qrOf } from "../qr.ts";
-import { localAddress, runningFrom } from "./adopt.ts";
+import { runningFrom } from "./adopt.ts";
+import { OneAtATime } from "./one-at-a-time.ts";
+import { endStrays, keepStartLog } from "./strays.ts";
 import { tryStart } from "./mode-trial.ts";
 import { failedWith, shortLine } from "./start-errors.ts";
 import type { ModeListener } from "./mode-listener.ts";
@@ -29,8 +31,10 @@ import {
 } from "./mode-process.ts";
 import { Refused } from "../refused.ts";
 import { keepVersion, rememberedRun } from "./kept-run.ts";
-import { knownIn, namedSituation, pickedSituation } from "./own-situations.ts";
-import { stoppedRun, type VersionRun } from "./version-run.ts";
+import { knownIn, pickedSituation } from "./own-situations.ts";
+import { setVersionAddress } from "./set-address.ts";
+import { switchVersionTo } from "./switch-to.ts";
+import { startingNow, stoppedRun, type VersionRun } from "./version-run.ts";
 import { companyOf, phoneUrlIn, type PrototypeCopy, urlIn } from "./copies.ts";
 import { versionWorkspace } from "./workspace.ts";
 
@@ -46,6 +50,8 @@ export class PrototypeMode {
   // How often it was closed: a start closed on does not run its command.
   private closings = 0;
   private readonly listeners: ModeListener[] = [];
+  // Starting, stopping and starting again, one at a time per version.
+  private readonly lane = new OneAtATime();
 
   constructor(options: ModeOptions) {
     this.options = options;
@@ -134,27 +140,9 @@ export class PrototypeMode {
     );
   }
 
-  // Switches a version to a situation: it starts again, as Start over does,
-  // with its data made for that one (the reset command told it in
-  // FACTORY_SITUATION). It shows the one it is made for as `switching` until
-  // it runs again. One that already shows it, or is being made for it, is
-  // left as it is; one that is starting for another is started again.
-  async switchTo(
-    idea: string,
-    version: string,
-    situation: string,
-  ): Promise<VersionRun> {
-    const key = namedSituation(this.options.root, situation);
-    const now = this.runOf(idea, version);
-    if (now.knows && !now.knows.includes(key))
-      throw new Refused(
-        "This prototype's copy of the code does not know that situation.",
-      );
-    const same = this.situationOf(idea, version) === key;
-    if (same && (now.state === "running" || now.state === "starting"))
-      return now;
-    this.set(idea, version, { switching: key });
-    return this.again(idea, version);
+  // Switches a version to a situation (switch-to.ts).
+  switchTo(idea: string, version: string, s: string): Promise<VersionRun> {
+    return switchVersionTo(this, idea, version, s);
   }
 
   // The company file's prototype commands; none when it names none or
@@ -170,30 +158,32 @@ export class PrototypeMode {
 
   // Starts the version with the project's start command, in its copy (made
   // when it is not there yet). One that runs or starts is left as it is.
-  async start(idea: string, version: string): Promise<VersionRun> {
+  start(idea: string, version: string): Promise<VersionRun> {
+    return this.alone(idea, version, () => this.startNow(idea, version));
+  }
+
+  // What is asked of one version waits for what came before it.
+  private alone<T>(idea: string, version: string, work: () => Promise<T>) {
+    return this.lane.run(keyOf(idea, version), work);
+  }
+
+  private startNow(idea: string, version: string): Promise<VersionRun> {
     const start = companyOf(this.options.root).prototype?.start;
     if (!start)
       throw new Refused(
         "This prototype cannot run yet: the project has no start command, and the factory has not worked one out.",
       );
     const now = this.runOf(idea, version);
-    if (now.state === "running" || now.state === "starting") return now;
+    if (now.state === "running" || now.state === "starting")
+      return Promise.resolve(now);
     this.showStarting(idea, version);
     return this.bringUp(idea, version, start, true);
   }
 
-  // Doodle found the version running somewhere its card does not know (or
-  // a start left it with no address): the card points there. Only a local
-  // address served from the version's own copy is taken.
+  // Doodle found the version running somewhere its card does not know
+  // (set-address.ts).
   setAddress(idea: string, version: string, address: string): VersionRun {
-    const url = localAddress(address, this.copyOf(idea, version).folder);
-    this.set(idea, version, {
-      state: "running",
-      url,
-      problem: null,
-      startProblem: null,
-    });
-    return this.runOf(idea, version);
+    return setVersionAddress(this, idea, version, address);
   }
 
   // Start over: what runs stops, and the project's reset command starts it
@@ -207,7 +197,11 @@ export class PrototypeMode {
 
   // The reset command run in the place of the start command, after the
   // version is stopped.
-  private async again(idea: string, version: string): Promise<VersionRun> {
+  again(idea: string, version: string): Promise<VersionRun> {
+    return this.alone(idea, version, () => this.againNow(idea, version));
+  }
+
+  private async againNow(idea: string, version: string): Promise<VersionRun> {
     const reset = this.setupOf()?.reset;
     if (!reset)
       throw new Refused(
@@ -222,16 +216,8 @@ export class PrototypeMode {
     return this.bringUp(idea, version, reset);
   }
 
-  // The card's usual starting state, from the copy being made.
   private showStarting(idea: string, version: string): void {
-    this.set(idea, version, {
-      state: "starting",
-      url: null,
-      phone: null,
-      problem: null,
-      startProblem: null,
-      start: { step: "copy", line: null, since: new Date().toISOString() },
-    });
+    this.set(idea, version, startingNow());
   }
 
   // The version's copy made, then `command` run in it; unless `adopt` and
@@ -264,13 +250,20 @@ export class PrototypeMode {
       this.set(idea, version, { state: "stopped", start: null });
     else if (running)
       this.set(idea, version, { state: "running", url: running });
-    else this.launch(idea, version, copy, command);
+    else {
+      endStrays(copy.folder, this.children.get(keyOf(idea, version))?.pid);
+      this.launch(idea, version, copy, command);
+    }
     return this.runOf(idea, version);
   }
 
   // Stops the version: what its start command left running, then the
   // project's stop command, if it has one.
-  async stop(idea: string, version: string): Promise<void> {
+  stop(idea: string, version: string): Promise<void> {
+    return this.alone(idea, version, () => this.stopNow(idea, version));
+  }
+
+  private async stopNow(idea: string, version: string): Promise<void> {
     const lines = await this.halt(idea, version);
     if (lines) {
       this.set(idea, version, { state: "failed", ...failedWith(lines) });
@@ -295,8 +288,7 @@ export class PrototypeMode {
     return code === 0 ? null : lines;
   }
 
-  // Tries a start command in the version's copy, beside whatever else runs
-  // (mode-trial.ts). It is stopped again; nothing of it is kept.
+  // Tries a start command in the copy, beside whatever else runs (mode-trial.ts).
   trial(
     idea: string,
     version: string,
@@ -352,6 +344,7 @@ export class PrototypeMode {
     });
     this.set(idea, version, { start: step(null) });
     const heard = (line: string) => {
+      keepStartLog(copy.folder, line);
       const url = urlIn(line);
       const phone = phoneUrlIn(line);
       if (url) this.set(idea, version, { state: "running", url });
@@ -364,8 +357,15 @@ export class PrototypeMode {
       if (this.children.get(key) !== child) return;
       this.children.delete(key);
       const { state, url } = this.runOf(idea, version);
-      if (code !== 0) {
-        this.set(idea, version, { state: "failed", ...failedWith(lines) });
+      keepStartLog(copy.folder, `start command ended (code ${String(code)})`);
+      if (code !== 0 || state === "running") {
+        this.set(idea, version, {
+          state: "failed",
+          ...failedWith(lines),
+          ...(code === 0
+            ? { problem: "Its start command ended by itself." }
+            : {}),
+        });
         // It had come up: it crashed (one that never came up did not).
         if (state === "running")
           for (const listener of this.listeners)

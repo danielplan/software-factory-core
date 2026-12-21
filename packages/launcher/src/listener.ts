@@ -44,6 +44,18 @@ export function portsRunningIn(folder: string): number[] {
   return [...new Set(ports)].toSorted((a, b) => a - b);
 }
 
+// The programs that listen on TCP and run inside this folder (what a
+// prototype's start left behind, say), by pid; none when it cannot be told.
+export function pidsRunningIn(folder: string): number[] {
+  const listening = listeningPorts();
+  if (listening.size === 0) return [];
+  const mine = real(resolve(folder));
+  return fields(["-a", "-p", [...listening.keys()].join(","), "-d", "cwd"])
+    .filter(([, cwd]) => within(real(cwd), mine))
+    .map(([pid]) => Number(pid))
+    .filter((pid) => pid > 0);
+}
+
 // What listens on TCP now: the ports of each program (by its pid).
 function listeningPorts(): Map<string, number[]> {
   const listening = new Map<string, number[]>();
