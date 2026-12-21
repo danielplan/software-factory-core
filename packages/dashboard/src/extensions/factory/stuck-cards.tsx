@@ -110,7 +110,7 @@ function StuckCard({
   one,
   now,
   onSent,
-}: Readonly<{ one: Stuck; now: Date; onSent: () => void }>) {
+}: Readonly<{ one: Stuck; now: Date; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const [hint, write] = useState("");
   // Sending, and the key of the suggested answer on its way (none for words
@@ -229,9 +229,7 @@ function Reason({ one }: Readonly<{ one: Stuck }>) {
         style={{ color: STUCK_COLOUR }}
       />
       <Markdown
-        text={
-          one.note === "setup-failed" ? saidOf(one.text) : reasonOf(one, t)
-        }
+        text={one.note === "setup-failed" ? saidOf(one.text) : reasonOf(one, t)}
         inline
       />
     </div>

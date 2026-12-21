@@ -41,7 +41,7 @@ export function TryItSection({
   panel,
   tryIt,
   onSent,
-}: Readonly<{ panel: CardPanel; tryIt: TryIt; onSent: () => void }>) {
+}: Readonly<{ panel: CardPanel; tryIt: TryIt; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const { view } = tryIt;
   if (nothingToShow(panel, tryIt)) return null;
@@ -126,7 +126,7 @@ function Steps({
   panel,
   tryIt,
   onSent,
-}: Readonly<{ panel: CardPanel; tryIt: TryIt; onSent: () => void }>) {
+}: Readonly<{ panel: CardPanel; tryIt: TryIt; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const [verdicts, setVerdicts] = useState<Record<number, Verdict>>({});
   const [problem, setProblem] = useState<string | null>(null);
@@ -190,7 +190,7 @@ function StepRow({
   verdict: Verdict | undefined;
   onChoose: (verdict: Verdict) => void;
   number: number;
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const t = useTranslation().t;
   return (
@@ -245,7 +245,7 @@ function SendBack({
   stepId,
   number,
   onSent,
-}: Readonly<{ stepId: number; number: number; onSent: () => void }>) {
+}: Readonly<{ stepId: number; number: number; onSent: () => unknown }>) {
   const t = useTranslation().t;
   const [words, setWords] = useState("");
   const [problem, setProblem] = useState<string | null>(null);

@@ -100,6 +100,7 @@
     "setType": "Set type",
     "changeType": "Change type",
     "merge": "Merge",
+    "merging": "Merging…",
     "line": "Built on the line “{{line}}”"
   },
   "prStates": {

@@ -156,9 +156,7 @@ function usePanel(number: number) {
         },
       );
     },
-    onSent: () => {
-      void queryClient.invalidateQueries({ queryKey: [path] });
-    },
+    onSent: () => queryClient.invalidateQueries({ queryKey: [path] }),
   };
 }
 

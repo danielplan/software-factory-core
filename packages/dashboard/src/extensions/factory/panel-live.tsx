@@ -26,7 +26,7 @@ export function Live({
   card: FactoryCard | null;
   // What the board last read of the agent's steps.
   trace: string[];
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const t = useTranslation().t;
   const steps = useActivity(panel.number)?.steps ?? trace;

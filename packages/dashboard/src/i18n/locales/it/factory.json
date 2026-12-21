@@ -106,6 +106,7 @@
     "setType": "Scegli il tipo",
     "changeType": "Cambia il tipo",
     "merge": "Unisci",
+    "merging": "Unione in corso…",
     "line": "Costruita sulla linea «{{line}}»"
   },
   "prStates": {

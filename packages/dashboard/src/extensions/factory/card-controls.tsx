@@ -24,7 +24,7 @@ export function CardControls({
   panel: CardPanel;
   // Whose factory holds the card, from the board.
   builtBy: FactoryCard["builtBy"];
-  onSent: () => void;
+  onSent: () => unknown;
 }>) {
   const t = useTranslation().t;
   const { number } = panel;

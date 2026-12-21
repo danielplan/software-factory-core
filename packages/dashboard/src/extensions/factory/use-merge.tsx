@@ -10,26 +10,37 @@ import { messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 // `asks`: the lines Merge says before it merges, none when it merges at once.
-export function useMerge(number: number, asks: string[], onMerged: () => void) {
+export function useMerge(
+  number: number,
+  asks: string[],
+  onMerged: () => unknown,
+) {
   const [problem, setProblem] = useState<string | null>(null);
   // Merge asks first, and the server wants `anyway`.
   const [asking, setAsking] = useState(false);
+  // Until the server has answered and the card is read again: the buttons
+  // spin and take no second press.
+  const [busy, setBusy] = useState(false);
   const merge = (anyway: boolean) => {
     setAsking(false);
-    post(
-      "/api/kobble/factory/merge",
-      anyway ? { number, anyway } : { number },
-    ).then(
-      () => {
-        setProblem(null);
-        onMerged();
-      },
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
+    setBusy(true);
+    post("/api/kobble/factory/merge", anyway ? { number, anyway } : { number })
+      .then(
+        async () => {
+          setProblem(null);
+          post("/api/work/refresh").catch(() => undefined);
+          await onMerged();
+        },
+        (error: unknown) => {
+          setProblem(messageOf(error));
+        },
+      )
+      .finally(() => {
+        setBusy(false);
+      });
   };
   return {
+    busy,
     press: () => {
       if (asks.length > 0) setAsking(true);
       else merge(false);
