@@ -29,6 +29,8 @@ import {
   useChatPictures,
 } from "./chat-pictures";
 import { ExpertChip } from "./expert/expert-chip";
+import { TalkToExpert } from "./expert/talk-to-expert";
+import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
 import { TalkCall } from "./talk-call";
@@ -102,6 +104,8 @@ function TalkBox({
   onRefused: (problem: string | null) => void;
 }>) {
   const [text, setText] = useState("");
+  // Whether what is typed goes to the Expert (until switched off).
+  const [direct, setDirect] = useState(false);
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
@@ -128,7 +132,7 @@ function TalkBox({
     onRefused(null);
     post("/api/kobble/explorations/say", {
       id: page.exploration.id,
-      text,
+      text: toTheExpert(text, direct),
       attached,
       ...(pictures.pictures.length > 0 ? { pictures: pictures.pictures } : {}),
     }).then(
@@ -155,6 +159,8 @@ function TalkBox({
         call.start();
       }}
       expert={page.expert.jumpsIn}
+      direct={direct}
+      onDirect={setDirect}
       pictures={pictures}
     />
   );
@@ -175,6 +181,8 @@ function TypeBox({
   onStop,
   onTalk,
   expert,
+  direct,
+  onDirect,
   pictures,
 }: Readonly<{
   box: RefObject<HTMLTextAreaElement | null>;
@@ -188,11 +196,17 @@ function TypeBox({
   onTalk: () => void;
   // Whether the Expert speaks up by itself (its chip next to the microphone).
   expert: boolean;
+  // Whether what is typed goes to the Expert, and the switch for it.
+  direct: boolean;
+  onDirect: (direct: boolean) => void;
   // Pictures sent with the words (pasted, dropped or chosen).
   pictures: ChatPictures;
 }>) {
   const t = useTranslation().t;
   const ready = text.trim() !== "" || pictures.pictures.length > 0;
+  let placeholder = t("explore.talk.placeholder");
+  if (fresh) placeholder = t("explore.talk.yourIdea");
+  if (direct) placeholder = t("explore.talk.toExpertPlaceholder");
   return (
     <PromptInput
       className={cn(
@@ -209,9 +223,7 @@ function TypeBox({
       <PromptInputTextarea
         inputRef={box}
         aria-label={t("explore.talk.talk")}
-        placeholder={
-          fresh ? t("explore.talk.yourIdea") : t("explore.talk.placeholder")
-        }
+        placeholder={placeholder}
         rows={2}
         text={text}
         onText={onText}
@@ -220,6 +232,7 @@ function TypeBox({
       />
       <PromptInputFooter>
         <PictureButton pictures={pictures} />
+        <TalkToExpert on={direct} onChange={onDirect} />
         <ExpertChip on={expert} />
         <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
         <ChatSend busy={busy} typed={ready} onStop={onStop} />

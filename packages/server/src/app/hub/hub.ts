@@ -22,6 +22,7 @@ import {
 } from "@software-factory/core";
 
 import { readBody, type Route, send } from "../../http.ts";
+import { type DevPage, devPageOf } from "../dev-page.ts";
 import { statusOf } from "../../refused.ts";
 import { PageFiles, sendFile } from "../page-build.ts";
 import { mayPress } from "../presser.ts";
@@ -39,6 +40,8 @@ export type HubServer = {
   server: Server;
   // Where it listens, once it does.
   listening: Promise<number>;
+  // The page served from its sources ends (a prototype's), when it stops.
+  closeDev: () => Promise<void>;
 };
 
 type Options = {
@@ -47,6 +50,9 @@ type Options = {
   routes: Record<string, Route>;
   // The built page; none for a hub used only through its API.
   page: string | null;
+  // The page's folder, served from its sources inside this server (dev-page.ts):
+  // a prototype's; none otherwise.
+  devPage?: string | null;
   port: number;
   reach?: Reach;
   // The project the command was started in: its factory keeps the owner
@@ -60,8 +66,9 @@ export function startHubServer(options: Options): HubServer {
   const page = options.page === null ? null : new PageFiles(options.page);
   const routes = { ...options.routes, ...lanRoutes(reach, options.port) };
   const server = createServer((incoming, response) => {
-    void answer(incoming, response, { ...options, reach, page, routes });
+    void answer(incoming, response, { ...options, reach, page, routes, dev });
   });
+  const dev = options.devPage ? devPageOf(options.devPage, server) : null;
   const listening = new Promise<number>((resolve, reject) => {
     server.once("error", reject);
     server.once("listening", () => {
@@ -70,12 +77,16 @@ export function startHubServer(options: Options): HubServer {
     });
   });
   server.listen(options.port, reach.lan ? "0.0.0.0" : "127.0.0.1");
-  return { server, listening };
+  const closeDev = async () => {
+    await (await dev)?.close();
+  };
+  return { server, listening, closeDev };
 }
 
 type Context = Omit<Options, "page"> & {
   reach: Reach;
   page: PageFiles | null;
+  dev: Promise<DevPage> | null;
 };
 
 async function answer(
@@ -91,7 +102,8 @@ async function answer(
     return;
   }
   if (!url.pathname.startsWith("/api/") && !isTheme(url)) {
-    sendFile(response, context.page, url.pathname);
+    if (context.dev) (await context.dev).handle(incoming, response);
+    else sendFile(response, context.page, url.pathname);
     return;
   }
   // The programs on this computer reach a factory by its own token, never

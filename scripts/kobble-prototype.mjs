@@ -54,27 +54,20 @@ function isFree(port) {
   });
 }
 
-// The version's ports kept beside its copy, so a start again comes up at
-// the same address: its card, its phone link and anything open on it stay
-// true. A port someone else took meanwhile is replaced.
+// The version's port kept beside its copy, so a start again comes up at the
+// same address: its card, its phone link and anything open on it stay true.
+// A port someone else took meanwhile is replaced.
 async function ports() {
   const file = `${copy}.ports.json`;
-  let kept = {};
+  let kept = 0;
   try {
-    kept = JSON.parse(readFileSync(file, "utf8"));
+    kept = Number(JSON.parse(readFileSync(file, "utf8")).page);
   } catch {
     // None yet.
   }
-  const got = {};
-  for (const name of ["api", "page"]) {
-    const port = Number(kept[name]);
-    got[name] =
-      port > 0 && !Object.values(got).includes(port) && (await isFree(port))
-        ? port
-        : await freePort();
-  }
-  writeFileSync(file, JSON.stringify(got));
-  return got;
+  const page = kept > 0 && (await isFree(kept)) ? kept : await freePort();
+  writeFileSync(file, JSON.stringify({ page }));
+  return page;
 }
 
 // A fresh environment each start: Kobble's own (examples/acme) made a
@@ -139,10 +132,12 @@ async function answers(url) {
 
 packages();
 const folder = demo();
-const { api, page } = await ports();
+const port = await ports();
 const children = [
+  // One process at one address: the server, with the page served from its
+  // sources inside it (KOBBLE_DEV_PAGE, packages/server/src/app/dev-page.ts).
   // Dev mode: the server starts again by itself when the kobold changes one
-  // of its files, as the page reloads by itself through Vite.
+  // of its files, and the page reloads by itself.
   spawn(
     "node",
     [
@@ -151,26 +146,18 @@ const children = [
       join(copy, "packages/server/bin/software-factory.ts"),
       folder,
       "--port",
-      String(api),
+      String(port),
       "--no-open",
     ],
-    { stdio: "inherit" },
+    {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        KOBBLE_DEV_PAGE: join(copy, "packages/dashboard"),
+      },
+    },
   ),
 ];
-const config = join(folder, "vite.prototype.mjs");
-writeFileSync(
-  config,
-  `import base from ${JSON.stringify(join(copy, "packages/dashboard/vite.config.ts"))};
-export default { ...base, root: ${JSON.stringify(join(copy, "packages/dashboard"))},
-  server: { ...base.server, port: ${page}, strictPort: true, proxy: { "/api": "http://127.0.0.1:${api}" } } };
-`,
-);
-children.push(
-  spawn(join(copy, "node_modules/.bin/vite"), ["--config", config], {
-    cwd: join(copy, "packages/dashboard"),
-    stdio: "inherit",
-  }),
-);
 const stop = () => {
   for (const child of children) child.kill("SIGTERM");
   process.exit(0);
@@ -178,10 +165,10 @@ const stop = () => {
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 for (const child of children) child.on("exit", stop);
-const url = `http://127.0.0.1:${page}/`;
+const url = `http://127.0.0.1:${port}/`;
 const until = Date.now() + 120_000;
 while (
-  !(await answers(`http://127.0.0.1:${api}/api/kobble/signals`)) ||
+  !(await answers(`${url}api/kobble/signals`)) ||
   !(await answers(url))
 ) {
   if (Date.now() > until)

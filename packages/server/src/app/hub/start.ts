@@ -80,6 +80,7 @@ export async function startHub(
     host,
     routes,
     page: options.page === undefined ? PAGE : options.page,
+    devPage: process.env.KOBBLE_DEV_PAGE ?? null,
     port: options.port ?? 4300,
     opening,
     ...(options.reach ? { reach: options.reach } : {}),
@@ -107,6 +108,7 @@ export async function startHub(
     stop: async () => {
       tidying?.stop();
       await host.stopAll();
+      await hub.closeDev();
       hub.server.closeAllConnections();
       await new Promise<void>((resolve) => {
         hub.server.close(() => {
